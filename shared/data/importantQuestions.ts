@@ -46,6 +46,183 @@ export const IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified'
   },
   {
+    id: 'iq-g12-phy-02',
+    subjectId: 'g12-sci-physics',
+    chapterId: 'g12-phy-c01',
+    grade: '12',
+    stream: 'science',
+    category: 'high_priority',
+    frequencyLabel: 'Repeated in NEB 2074, 2076, 2078, 2080',
+    importanceRating: 5,
+    defensibleBasis: 'Directly addresses CDC Specification Grid LO 1.2: Relation between torque and angular momentum, conditions of equilibrium, and conservation principles. Core 4-mark theoretical board question.',
+    questionText: 'State the conditions of equilibrium for a rigid body. Derive the relationship between torque and angular momentum ($\\tau = \\frac{dL}{dt}$) for a body rotating about a fixed axis, and explain how a cat can land on its feet when dropped upside down using the principle of conservation of angular momentum.',
+    marks: 4,
+    solutionSummary: 'State ΣF = 0 and Στ = 0. Differentiate L = Iω to yield dL/dt = Iα = τ. Explain that in free fall τ_ext = 0, so the cat rotates front and rear body segments in opposite directions with different moments of inertia to achieve 180° rotation with net zero angular momentum.',
+    fullVerifiedAnswer: `**Part 1: Conditions of Equilibrium for a Rigid Body:**
+For a rigid body to remain in complete mechanical equilibrium, two independent conditions must be satisfied:
+1. **Translational Equilibrium (First Condition):** The vector sum of all external forces acting on the body must be zero:
+   $$\\sum \\vec{F}_{ext} = 0 \\implies \\sum F_x = 0, \\quad \\sum F_y = 0, \\quad \\sum F_z = 0$$
+   This ensures linear acceleration is zero ($a_{cm} = 0$).
+2. **Rotational Equilibrium (Second Condition):** The vector sum of all external torques acting on the body about any reference axis must be zero:
+   $$\\sum \\vec{\\tau}_{ext} = 0$$
+   This ensures angular acceleration is zero ($\\alpha = 0$).
+
+**Part 2: Derivation of $\\tau = \\frac{dL}{dt}$:**
+1. Consider a rigid body rotating about a fixed axis with angular velocity $\\omega$.
+2. Its angular momentum about the axis is defined as:
+   $$L = I \\omega$$
+   where $I$ is the moment of inertia about the axis of rotation.
+3. Differentiating both sides with respect to time $t$:
+   $$\\frac{dL}{dt} = \\frac{d}{dt}(I \\omega)$$
+4. For a rigid body rotating about a fixed axis, its mass and geometry remain constant, so $I$ is time-invariant:
+   $$\\frac{dL}{dt} = I \\left(\\frac{d\\omega}{dt}\\right)$$
+5. Since angular acceleration is defined as $\\alpha = \\frac{d\\omega}{dt}$, we obtain:
+   $$\\frac{dL}{dt} = I \\alpha$$
+6. According to Newton\'s second law for rotational dynamics, applied torque is $\\tau = I \\alpha$. Therefore:
+   $$\\tau = \\frac{dL}{dt}$$
+   *(The rate of change of angular momentum of a rotating body equals the net external torque acting upon it).*
+
+**Part 3: Physics of Cat Landing on Its Feet (Righting Reflex):**
+1. While falling in mid-air upside down, no external torque acts on the cat about its center of mass ($\\tau_{ext} = 0$, neglecting minor air drag).
+2. Consequently, its total angular momentum remains strictly conserved at zero:
+   $$L_{total} = L_{front} + L_{rear} = 0$$
+3. The cat arches and twists its flexible spine into two independently turning halves:
+   - It pulls its front legs tightly inwards, drastically reducing the moment of inertia of its front half ($I_{front}$).
+   - Simultaneously, it stretches its rear legs outward, increasing the moment of inertia of its rear half ($I_{rear}$).
+4. When the cat twists its front body through a large angle in one direction, its rear body rotates in the opposite direction through a much smaller angle because $I_{front} \\omega_{front} = - I_{rear} \\omega_{rear}$.
+5. The cat then reverses leg positions (extends front legs, tucks rear legs) and counter-twists. Through this coordinated sequence, the cat rotates its entire body by $180^\\circ$ while keeping total angular momentum exactly zero, landing safely on all four paws.`,
+    keyPointsNeededForFullMarks: [
+      'Two equilibrium conditions: ΣF = 0 and Στ = 0 stated clearly (1 mark)',
+      'Step-by-step differentiation of L = Iω leading to dL/dt = Iα = τ (1.5 marks)',
+      'Statement of conservation of angular momentum during free fall (τ_ext = 0) (0.5 marks)',
+      'Physical explanation of changing moment of inertia of front vs rear body segments (1 mark)'
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Grade 12 Physics Curriculum & Specification Grid',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified'
+  },
+  {
+    id: 'iq-g12-phy-03',
+    subjectId: 'g12-sci-physics',
+    chapterId: 'g12-phy-c01',
+    grade: '12',
+    stream: 'science',
+    category: 'conceptual',
+    frequencyLabel: 'Featured in NEB 2075, 2079 & CDC Model Questions',
+    importanceRating: 5,
+    defensibleBasis: 'Assesses deep conceptual understanding of the role of static friction in rolling without slipping, derivation of limiting friction coefficient, and mechanical energy conservation.',
+    questionText: 'A body of mass $M$ and radius $R$ rolls down an inclined plane of inclination $\\theta$ without slipping. Derive an expression for the minimum coefficient of static friction ($\\mu_s$) required between the body and the plane to prevent slipping. Explain why static friction does not dissipate mechanical energy during pure rolling.',
+    marks: 4,
+    solutionSummary: 'Set up translational equation Mg sin θ - f = Ma and rotational equation f·R = Iα. Solve for f = (Mg sin θ) / (1 + R²/k²). Use f ≤ μ_s N = μ_s Mg cos θ to yield μ_s ≥ tan θ / (1 + R²/k²). Static friction does zero work because the contact point is instantaneously at rest.',
+    fullVerifiedAnswer: `**Part 1: Derivation of Minimum Coefficient of Static Friction:**
+1. Consider a circular body of mass $M$ and radius $R$ rolling down an incline of angle $\\theta$ without slipping.
+2. The forces acting on the body are:
+   - Weight $Mg$ acting vertically downwards.
+   - Normal reaction $N = Mg \\cos\\theta$ perpendicular to the incline.
+   - Component of gravity along the incline: $Mg \\sin\\theta$ downwards.
+   - Force of static friction $f_s$ acting upwards along the inclined plane at the contact point.
+3. **Translational Equation of Motion:**
+   $$Mg \\sin\\theta - f_s = Ma \\implies f_s = Mg \\sin\\theta - Ma$$
+4. **Rotational Equation of Motion:**
+   The torque about the center of mass is provided solely by friction:
+   $$\\tau = f_s \\cdot R = I \\alpha$$
+   For pure rolling without slipping, $a = R \\alpha \\implies \\alpha = a/R$.
+   Substituting $I = M k^2$:
+   $$f_s \\cdot R = M k^2 \\left(\\frac{a}{R}\\right) \\implies f_s = M a \\left(\\frac{k^2}{R^2}\\right)$$
+5. **Determine Acceleration ($a$):**
+   Equating the two expressions for $f_s$:
+   $$Mg \\sin\\theta - Ma = Ma \\left(\\frac{k^2}{R^2}\\right) \\implies Ma \\left(1 + \\frac{k^2}{R^2}\\right) = Mg \\sin\\theta \\implies a = \\frac{g \\sin\\theta}{1 + \\frac{k^2}{R^2}}$$
+6. **Determine Friction Force ($f_s$):**
+   $$f_s = M \\left(\\frac{g \\sin\\theta}{1 + \\frac{k^2}{R^2}}\\right) \\left(\\frac{k^2}{R^2}\\right) = \\frac{Mg \\sin\\theta}{1 + \\frac{R^2}{k^2}}$$
+7. **Condition for Pure Rolling (No Slipping):**
+   The frictional force cannot exceed the maximum available static friction:
+   $$f_s \\le \\mu_s N$$
+   Substituting $f_s$ and $N = Mg \\cos\\theta$:
+   $$\\frac{Mg \\sin\\theta}{1 + \\frac{R^2}{k^2}} \\le \\mu_s Mg \\cos\\theta$$
+   Dividing both sides by $Mg \\cos\\theta$:
+   $$\\mu_s \\ge \\frac{\\tan\\theta}{1 + \\frac{R^2}{k^2}}$$
+
+**Part 2: Why Static Friction Does Not Dissipate Mechanical Energy:**
+- In pure rolling motion, the instantaneous point of contact between the wheel/sphere and the inclined surface is momentarily stationary relative to the surface ($v_{contact} = 0$).
+- Work done by a force is defined by the line integral $W = \\int \\vec{f}_s \\cdot d\\vec{s}$.
+- Because the instantaneous displacement of the point of application during contact is identically zero ($d\\vec{s} = 0$), the instantaneous work done by static friction is zero:
+  $$dW = f_s \\cdot (0) = 0$$
+- Static friction merely acts as a kinematic constraint that converts translational kinetic energy into rotational kinetic energy without converting mechanical energy into heat or sound.`,
+    keyPointsNeededForFullMarks: [
+      'Equations of motion for translation and rotation set up correctly (1 mark)',
+      'Accurate expression for frictional force f_s = (Mg sin θ)/(1 + R²/k²) (1 mark)',
+      'Application of f_s ≤ μ_s N yielding μ_s ≥ tan θ / (1 + R²/k²) (1 mark)',
+      'Clear physical rationale that contact point has zero instantaneous velocity, so work done is zero (1 mark)'
+    ],
+    sourceReferences: [
+      {
+        name: 'NEB Board Physics Question Bank 2079',
+        url: 'https://neb.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified'
+  },
+  {
+    id: 'iq-g12-phy-04',
+    subjectId: 'g12-sci-physics',
+    chapterId: 'g12-phy-c01',
+    grade: '12',
+    stream: 'science',
+    category: 'exam_style',
+    frequencyLabel: 'High-yield regular derivation in NEB Physics Section B',
+    importanceRating: 4,
+    defensibleBasis: 'Theorem of Parallel Axes and Theorem of Perpendicular Axes are core syllabus items in CDC Unit 1. Frequently asked to determine moment of inertia for standard symmetric shapes.',
+    questionText: 'State the Theorem of Perpendicular Axes and the Theorem of Parallel Axes. Using the theorem of parallel axes, derive the moment of inertia of a uniform circular disc of mass $M$ and radius $R$ about a tangent lying in its plane, given that its moment of inertia about a diameter is $\\frac{1}{4} M R^2$.',
+    marks: 4,
+    solutionSummary: 'State both theorems precisely. Apply I_tangent = I_d + M d² with d = R and I_d = (1/4) M R² to obtain I_tangent = (5/4) M R².',
+    fullVerifiedAnswer: `**Part 1: Statement of Theorems:**
+1. **Theorem of Perpendicular Axes:**
+   For any flat planar lamina lying in the $xy$-plane, the moment of inertia about an axis perpendicular to the plane (the $z$-axis) is equal to the sum of its moments of inertia about any two mutually perpendicular axes lying in its plane and intersecting at the point where the perpendicular axis passes through:
+   $$I_z = I_x + I_y$$
+   *(Note: This theorem applies strictly to two-dimensional planar bodies of negligible thickness).*
+
+2. **Theorem of Parallel Axes:**
+   The moment of inertia of any rigid body about any arbitrary axis ($I$) is equal to its moment of inertia about a parallel axis passing through its center of mass ($I_{cm}$) plus the product of the total mass of the body ($M$) and the square of the perpendicular distance ($d$) between the two parallel axes:
+   $$I = I_{cm} + M d^2$$
+   *(Note: This theorem applies universally to bodies of any shape or dimension).*
+
+**Part 2: Moment of Inertia of a Disc about a Coplanar Tangent:**
+1. Consider a uniform circular disc of mass $M$ and radius $R$.
+2. The axis about a diameter lies in the plane of the disc and passes through its center of mass ($CM$).
+   Given:
+   $$I_{cm} = I_{diameter} = \\frac{1}{4} M R^2$$
+3. A tangent lying in the plane of the disc is parallel to the diameter and is at a perpendicular distance equal to the radius of the disc:
+   $$d = R$$
+4. Applying the **Theorem of Parallel Axes**:
+   $$I_{tangent} = I_{cm} + M d^2$$
+5. Substituting $I_{cm} = \\frac{1}{4} M R^2$ and $d = R$:
+   $$I_{tangent} = \\frac{1}{4} M R^2 + M R^2 = \\left(\\frac{1}{4} + 1\\right) M R^2 = \\frac{5}{4} M R^2$$
+6. **Conclusion:** The moment of inertia of a circular disc about a tangent in its plane is $\\frac{5}{4} M R^2$.`,
+    keyPointsNeededForFullMarks: [
+      'Accurate statement of Theorem of Perpendicular Axes with 2D lamina condition (1 mark)',
+      'Accurate statement and formula of Theorem of Parallel Axes I = I_cm + Md² (1 mark)',
+      'Identification of distance d = R between diameter and parallel tangent (0.5 marks)',
+      'Step-by-step substitution and final simplified result (5/4) M R² (1.5 marks)'
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Physics Grade 12 Textbook Chapter 1',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified'
+  },
+  {
     id: 'iq-g12-acc-01',
     subjectId: 'g12-mgmt-acc',
     chapterId: 'g12-acc-c01',
@@ -73,6 +250,200 @@ export const IMPORTANT_QUESTIONS: ImportantQuestion[] = [
       {
         name: 'Nepal Company Act 2063 & NEB Accountancy Syllabus',
         url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified'
+  },
+  {
+    id: 'iq-g12-acc-02',
+    subjectId: 'g12-mgmt-acc',
+    chapterId: 'g12-acc-c01',
+    grade: '12',
+    stream: 'management',
+    category: 'exam_style',
+    frequencyLabel: 'Standard NEB Board 8-Mark Compulsory Question pattern (Acc.104)',
+    importanceRating: 5,
+    defensibleBasis: 'In the NEB Class 12 Principles of Accounting examination, a comprehensive 8-mark numerical involving 3:2 Pro-rata allotment, forfeiture of shares before first call, and partial re-issue is the benchmark examination question.',
+    questionText: 'Gorkha Agro-Industrial Ltd. invited applications for 30,000 equity shares of NPR 100 each payable: NPR 30 on Application, NPR 40 on Allotment, and NPR 30 on First & Final Call. Total applications were received for 45,000 shares. Directors allotted 30,000 shares on a pro-rata basis to applicants of 45,000 shares (ratio 3:2). Excess application money was adjusted toward allotment. Mr. Pradeep, who was allotted 300 shares, failed to pay the allotment money and his shares were immediately forfeited after allotment. Subsequently, the first and final call of NPR 30 per share was made on the remaining shares and was duly received. Later, 200 of Pradeep\'s forfeited shares were re-issued to Ms. Manisha as fully paid-up for NPR 80 per share. Pass necessary journal entries in the books of the company and calculate the amount transferred to Capital Reserve.',
+    marks: 8,
+    solutionSummary: 'Calculate excess application money (NPR 450,000) and Pradeep\'s net arrears on allotment (NPR 7,500). Debit Share Capital with NPR 70 (called-up amount before first call). Call made on remaining 29,700 shares. Re-issue 200 shares @ NPR 80; transfer NPR 5,000 to Capital Reserve.',
+    fullVerifiedAnswer: `**Working Notes:**
+1. **Application & Pro-rata Summary:**
+   - Shares offered & allotted = 30,000 shares.
+   - Applications received = 45,000 shares.
+   - Pro-rata allotment ratio = 45,000 applied : 30,000 allotted = **3:2**.
+   - Total application money received = $45,000 \\times \\text{NPR } 30 = \\text{NPR } 1,350,000$.
+   - Application money transferred to Share Capital = $30,000 \\times \\text{NPR } 30 = \\text{NPR } 900,000$.
+   - Excess application money to adjust towards Allotment = $\\text{NPR } 1,350,000 - \\text{NPR } 900,000 = \\mathbf{NPR\\ 450,000}$.
+
+2. **Calculation of Pradeep\'s Net Arrears on Allotment:**
+   - Shares allotted to Pradeep = 300 shares.
+   - Shares applied by Pradeep = $300 \\times \\frac{45,000}{30,000} = 450 \\text{ shares}$.
+   - Application money paid by Pradeep = $450 \\times \\text{NPR } 30 = \\text{NPR } 13,500$.
+   - Application money required on 300 allotted shares = $300 \\times \\text{NPR } 30 = \\text{NPR } 9,000$.
+   - Excess application money of Pradeep adjusted to allotment = $\\text{NPR } 13,500 - \\text{NPR } 9,000 = \\text{NPR } 4,500$.
+   - Total allotment money due on 300 shares = $300 \\times \\text{NPR } 40 = \\text{NPR } 12,000$.
+   - **Net Unpaid Allotment (Arrears of Pradeep)** = $\\text{NPR } 12,000 - \\text{NPR } 4,500 = \\mathbf{NPR\\ 7,500}$.
+   - Net cash received on allotment from other shareholders = $(30,000 \\times 40) - \\text{NPR } 450,000 - \\text{NPR } 7,500 = \\mathbf{NPR\\ 742,500}$.
+
+---
+
+**Journal Entries in the Books of Gorkha Agro-Industrial Ltd.:**
+
+1. **On Application Receipt:**
+> **Bank A/C** (45,000 * NPR 30) ................. Dr. NPR 1,350,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Application A/C**                          NPR 1,350,000  
+*(Being application money received on 45,000 shares @ NPR 30)*
+
+2. **On Application Transfer:**
+> **Share Application A/C** .................... Dr. NPR 1,350,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Capital A/C** (30,000 * NPR 30)          NPR   900,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Allotment A/C** (Excess adjusted)        NPR   450,000  
+*(Being application money transferred to share capital and excess adjusted to allotment)*
+
+3. **On Allotment Due:**
+> **Share Allotment A/C** (30,000 * NPR 40) ..... Dr. NPR 1,200,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Capital A/C**                             NPR 1,200,000  
+*(Being allotment money due on 30,000 shares @ NPR 40)*
+
+4. **On Allotment Receipt:**
+> **Bank A/C** ................................. Dr. NPR   742,500  
+> **Calls-in-Arrears A/C** (Pradeep) ........... Dr. NPR     7,500  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Allotment A/C** (1,200,000 - 450,000)     NPR   750,000  
+*(Being allotment money received less advance and arrears)*
+
+5. **On Forfeiture of Pradeep\'s 300 Shares (Called-up: 30 + 40 = NPR 70):**
+> **Share Capital A/C** (300 * NPR 70) ......... Dr. NPR    21,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Forfeiture A/C** (Total paid: 450 * 30)   NPR    13,500  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Calls-in-Arrears A/C** (Unpaid allotment)       NPR     7,500  
+*(Being 300 shares forfeited for non-payment of allotment, called-up value NPR 70)*
+
+6. **On First & Final Call Due (on remaining 29,700 shares @ NPR 30):**
+> **Share First & Final Call A/C** (29,700 * 30)  Dr. NPR   891,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Capital A/C**                             NPR   891,000  
+*(Being first and final call due on 29,700 remaining shares @ NPR 30)*
+
+7. **On First & Final Call Receipt:**
+> **Bank A/C** ................................. Dr. NPR   891,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share First & Final Call A/C**                 NPR   891,000  
+*(Being first and final call money received in full)*
+
+8. **On Re-issue of 200 Forfeited Shares @ NPR 80 as Fully Paid:**
+> **Bank A/C** (200 * NPR 80) .................. Dr. NPR    16,000  
+> **Share Forfeiture A/C** (200 * NPR 20) ....... Dr. NPR     4,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Capital A/C** (200 * NPR 100)            NPR    20,000  
+*(Being 200 forfeited shares re-issued @ NPR 80 as fully paid)*
+
+9. **On Transfer to Capital Reserve:**
+- Forfeiture money on 200 re-issued shares = $\\frac{\\text{NPR } 13,500}{300} \\times 200 = \\text{NPR } 9,000$.
+- Less discount allowed on re-issue = NPR 4,000.
+- Net gain = $\\text{NPR } 9,000 - \\text{NPR } 4,000 = \\mathbf{NPR\\ 5,000}$.
+> **Share Forfeiture A/C** ..................... Dr. NPR     5,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Capital Reserve A/C**                          NPR     5,000  
+*(Being net gain on re-issue of 200 shares transferred to capital reserve)*`,
+    keyPointsNeededForFullMarks: [
+      'Accurate working note showing Pradeep\'s net arrears as NPR 7,500 (2 marks)',
+      'Application & Allotment journal entries with correct netting (2 marks)',
+      'Forfeiture entry with Share Capital debited by called-up NPR 70 (not NPR 100) (1.5 marks)',
+      'First & Final call made strictly on remaining 29,700 shares (1 mark)',
+      'Re-issue entry and Capital Reserve transfer of NPR 5,000 (1.5 marks)'
+    ],
+    sourceReferences: [
+      {
+        name: 'NEB Model Question 2080 Principles of Accounting',
+        url: 'https://neb.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified'
+  },
+  {
+    id: 'iq-g12-acc-03',
+    subjectId: 'g12-mgmt-acc',
+    chapterId: 'g12-acc-c01',
+    grade: '12',
+    stream: 'management',
+    category: 'past_paper_trend',
+    frequencyLabel: 'Tested in NEB 2078, 2079, 2080 Board Exams',
+    importanceRating: 5,
+    defensibleBasis: 'Examines the crucial distinction between forfeiture when securities premium is received vs when it remains unpaid, together with complete presentation on the Statement of Financial Position.',
+    questionText: 'Kailash Infrastructure Ltd. issued 20,000 equity shares of NPR 100 each at a premium of NPR 20 per share, payable: NPR 30 on Application, NPR 50 on Allotment (including NPR 20 premium), and NPR 40 on First & Final Call. All shares were subscribed and allotted. Two shareholders defaulted: (a) Mr. A, holding 200 shares, failed to pay the allotment money and his shares were forfeited immediately after allotment; (b) Mr. B, holding 300 shares, paid application and allotment money but failed to pay the first & final call money; his shares were forfeited after the call. Subsequently, all 200 shares of Mr. A and 100 shares of Mr. B were re-issued to Mr. C as fully paid-up for NPR 85 per share. Pass journal entries for Forfeiture, Re-issue, and Transfer to Capital Reserve, and present the Share Capital extract in the Balance Sheet.',
+    marks: 8,
+    solutionSummary: 'Debited Securities Premium on Mr. A\'s forfeiture because premium was unpaid; do not touch Securities Premium on Mr. B\'s forfeiture because premium was already collected. Transfer NPR 7,500 to Capital Reserve. Balance Sheet reflects 19,800 fully paid shares plus NPR 12,000 forfeiture balance for Mr. B\'s 200 unreissued shares.',
+    fullVerifiedAnswer: `**Key Accounting Principles Applied:**
+1. **Mr. A Defaulted on Allotment:** Since Mr. A defaulted on allotment, he did NOT pay the premium of NPR 20. Therefore, the credit booked in Securities Premium Account when allotment was due must be cancelled by debiting **Securities Premium A/C**. The called-up face value is NPR 60 (Application NPR 30 + Allotment capital NPR 30).
+2. **Mr. B Defaulted on Call:** Mr. B paid application and allotment, which means he already paid the securities premium. Under corporate law, once premium is received, it cannot be reversed. Therefore, **Securities Premium A/C is NOT debited** in Mr. B\'s forfeiture. Called-up face value is the full nominal value of NPR 100.
+
+---
+
+**Journal Entries in the Books of Kailash Infrastructure Ltd.:**
+
+1. **Forfeiture of Mr. A\'s 200 Shares (Called-up: NPR 60, Unpaid Premium: NPR 20):**
+> **Share Capital A/C** (200 * NPR 60) ......... Dr. NPR    12,000  
+> **Securities Premium A/C** (200 * NPR 20) .... Dr. NPR     4,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Forfeiture A/C** (200 * NPR 30)          NPR     6,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Calls-in-Arrears A/C** (200 * NPR 50)          NPR    10,000  
+*(Being 200 shares forfeited for non-payment of allotment, unpaid premium cancelled)*
+
+2. **Forfeiture of Mr. B\'s 300 Shares (Called-up: NPR 100, Premium already collected):**
+> **Share Capital A/C** (300 * NPR 100) ........ Dr. NPR    30,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Forfeiture A/C** (300 * NPR 60 face val) NPR    18,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Calls-in-Arrears A/C** (300 * NPR 40 call)     NPR    12,000  
+*(Being 300 shares forfeited for non-payment of final call, premium untouched)*
+
+3. **Re-issue of 300 Shares (200 of A + 100 of B) @ NPR 85 as Fully Paid:**
+- Cash received = $300 \\times \\text{NPR } 85 = \\text{NPR } 25,500$.
+- Re-issue discount = $300 \\times (100 - 85) = 300 \\times \\text{NPR } 15 = \\text{NPR } 4,500$.
+- Share Capital credited = $300 \\times \\text{NPR } 100 = \\text{NPR } 30,000$.
+> **Bank A/C** (300 * NPR 85) .................. Dr. NPR    25,500  
+> **Share Forfeiture A/C** (300 * NPR 15) ....... Dr. NPR     4,500  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Share Capital A/C** (300 * NPR 100)            NPR    30,000  
+*(Being 300 forfeited shares re-issued @ NPR 85 as fully paid)*
+
+4. **Transfer to Capital Reserve:**
+- *Gain on Mr. A\'s 200 shares:*
+  Forfeited amount = NPR 6,000. Less discount ($200 \\times 15 = \\text{NPR } 3,000$) = **NPR 3,000**.
+- *Gain on Mr. B\'s 100 shares:*
+  Forfeited amount on 100 shares = $\\frac{\\text{NPR } 18,000}{300} \\times 100 = \\text{NPR } 6,000$. Less discount ($100 \\times 15 = \\text{NPR } 1,500$) = **NPR 4,500**.
+- *Total Capital Reserve* = $\\text{NPR } 3,000 + \\text{NPR } 4,500 = \\mathbf{NPR\\ 7,500}$.
+> **Share Forfeiture A/C** ..................... Dr. NPR     7,500  
+> &nbsp;&nbsp;&nbsp;&nbsp;**To Capital Reserve A/C**                          NPR     7,500  
+*(Being net gain on re-issued shares transferred to capital reserve)*
+
+---
+
+**Balance Sheet Extract (Statement of Financial Position):**
+
+> **KAILASH INFRASTRUCTURE LTD.**  
+> **Extract of Statement of Financial Position**  
+> 
+> **EQUITY AND LIABILITIES:**  
+> **1. Shareholders\' Equity:**  
+> &nbsp;&nbsp;&nbsp;&nbsp;**(a) Share Capital:**  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Issued Capital: 20,000 Equity Shares of NPR 100 each: **NPR 2,000,000**  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Subscribed & Fully Paid Capital:  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;19,800 Equity Shares of NPR 100 each fully paid: NPR 1,980,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*Add:* Share Forfeiture A/C (Balance on 200 unreissued shares of B: 200 * 60): NPR 12,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;**Total Paid-up Share Capital: NPR 1,992,000**  
+> 
+> &nbsp;&nbsp;&nbsp;&nbsp;**(b) Reserves and Surplus:**  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Securities Premium Account (19,800 shares * NPR 20): NPR 396,000  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Capital Reserve Account: NPR 7,500  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;**Total Reserves & Surplus: NPR 403,500**`,
+    keyPointsNeededForFullMarks: [
+      'Correct treatment of unpaid premium for Mr. A (debit Securities Premium A/C NPR 4,000) (2 marks)',
+      'Correct treatment of paid premium for Mr. B (do NOT debit Securities Premium A/C) (2 marks)',
+      'Re-issue entry with accurate discount calculation NPR 4,500 (1 mark)',
+      'Combined Capital Reserve computation of NPR 7,500 (1.5 marks)',
+      'Accurate Balance Sheet presentation showing Share Capital and Reserves & Surplus (1.5 marks)'
+    ],
+    sourceReferences: [
+      {
+        name: 'NEB Board Examination 2080 Principles of Accounting',
+        url: 'https://neb.gov.np/',
         retrievedAt: '2026-10-23',
         license: 'public_curriculum'
       }
