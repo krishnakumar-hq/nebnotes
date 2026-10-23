@@ -14,12 +14,18 @@ import { QuizScreen } from './src/screens/QuizScreen';
 import { SavedScreen } from './src/screens/SavedScreen';
 import { MathTestScreen } from './src/screens/MathTestScreen';
 import { THEME } from './src/theme';
+import { mobileStore } from './src/store';
+import { GradeId } from '../shared';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'notes' | 'solver' | 'quiz' | 'saved' | 'mathTest'>('home');
   const [activeSubjectId, setActiveSubjectId] = useState('g12-sci-physics');
 
   const handleSelectGrade = (gradeId: string) => {
+    const subjectsForGrade = mobileStore.getSubjects(gradeId as GradeId);
+    if (subjectsForGrade.length > 0) {
+      setActiveSubjectId(subjectsForGrade[0].id);
+    }
     setActiveTab('notes');
   };
 

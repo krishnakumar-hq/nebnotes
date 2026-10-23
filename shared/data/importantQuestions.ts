@@ -1,19 +1,25 @@
 import { ImportantQuestion } from '../types';
 import { GRADE12_SCIENCE_IMPORTANT_QUESTIONS } from './grade12ScienceImportantQuestions';
+import { GRADE12_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade12ManagementImportantQuestions';
 import { SEE_GRADE10_IMPORTANT_QUESTIONS } from './seeGrade10ImportantQuestions';
 import { GRADE11_SCIENCE_IMPORTANT_QUESTIONS } from './grade11ScienceImportantQuestions';
 import { GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade11ManagementImportantQuestions';
+import { BASIC_SECONDARY_IMPORTANT_QUESTIONS } from './basicSecondaryImportantQuestions';
 
 export { GRADE12_SCIENCE_IMPORTANT_QUESTIONS } from './grade12ScienceImportantQuestions';
+export { GRADE12_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade12ManagementImportantQuestions';
 export { SEE_GRADE10_IMPORTANT_QUESTIONS } from './seeGrade10ImportantQuestions';
 export { GRADE11_SCIENCE_IMPORTANT_QUESTIONS } from './grade11ScienceImportantQuestions';
 export { GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade11ManagementImportantQuestions';
+export { BASIC_SECONDARY_IMPORTANT_QUESTIONS } from './basicSecondaryImportantQuestions';
 
 export const IMPORTANT_QUESTIONS: ImportantQuestion[] = [
   ...GRADE12_SCIENCE_IMPORTANT_QUESTIONS,
+  ...GRADE12_MANAGEMENT_IMPORTANT_QUESTIONS,
   ...SEE_GRADE10_IMPORTANT_QUESTIONS,
   ...GRADE11_SCIENCE_IMPORTANT_QUESTIONS,
   ...GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS,
+  ...BASIC_SECONDARY_IMPORTANT_QUESTIONS,
   {
     id: 'iq-g12-phy-01',
     subjectId: 'g12-sci-physics',

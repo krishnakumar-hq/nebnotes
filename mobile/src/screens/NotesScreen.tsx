@@ -17,9 +17,11 @@ interface NotesScreenProps {
 
 export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g12-sci-physics' }) => {
   const [selectedSubjectId, setSelectedSubjectId] = useState(initialSubjectId);
+  const currentSubject = mobileStore.getSubjectById(selectedSubjectId);
+  const activeGrade = currentSubject?.grade || '12';
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>('g12-phy-c01');
 
-  const subjects = mobileStore.getSubjects('12');
+  const subjects = mobileStore.getSubjects(activeGrade);
   const chapters = mobileStore.getChapters(selectedSubjectId);
   const activeChapterNote = selectedChapterId ? mobileStore.getChapterNote(selectedChapterId) : null;
   const isSaved = activeChapterNote ? mobileStore.isBookmarked(activeChapterNote.id) : false;

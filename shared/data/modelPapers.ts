@@ -1,19 +1,25 @@
 import { ModelPaper } from '../types';
 import { GRADE12_SCIENCE_MODEL_PAPERS } from './grade12ScienceModelPapers';
+import { GRADE12_MANAGEMENT_MODEL_PAPERS } from './grade12ManagementModelPapers';
 import { SEE_GRADE10_MODEL_PAPERS } from './seeGrade10ModelPapers';
 import { GRADE11_SCIENCE_MODEL_PAPERS } from './grade11ScienceModelPapers';
 import { GRADE11_MANAGEMENT_MODEL_PAPERS } from './grade11ManagementModelPapers';
+import { BASIC_SECONDARY_MODEL_PAPERS } from './basicSecondaryModelPapers';
 
 export { GRADE12_SCIENCE_MODEL_PAPERS } from './grade12ScienceModelPapers';
+export { GRADE12_MANAGEMENT_MODEL_PAPERS } from './grade12ManagementModelPapers';
 export { SEE_GRADE10_MODEL_PAPERS } from './seeGrade10ModelPapers';
 export { GRADE11_SCIENCE_MODEL_PAPERS } from './grade11ScienceModelPapers';
 export { GRADE11_MANAGEMENT_MODEL_PAPERS } from './grade11ManagementModelPapers';
+export { BASIC_SECONDARY_MODEL_PAPERS } from './basicSecondaryModelPapers';
 
 export const MODEL_PAPERS: ModelPaper[] = [
   ...GRADE12_SCIENCE_MODEL_PAPERS,
+  ...GRADE12_MANAGEMENT_MODEL_PAPERS,
   ...SEE_GRADE10_MODEL_PAPERS,
   ...GRADE11_SCIENCE_MODEL_PAPERS,
   ...GRADE11_MANAGEMENT_MODEL_PAPERS,
+  ...BASIC_SECONDARY_MODEL_PAPERS,
   {
     id: 'mp-g12-phy-2080',
     subjectId: 'g12-sci-physics',

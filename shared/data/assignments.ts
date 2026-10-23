@@ -1,19 +1,25 @@
 import { AssignmentItem } from '../types';
 import { GRADE12_SCIENCE_ASSIGNMENTS } from './grade12ScienceAssignments';
+import { GRADE12_MANAGEMENT_ASSIGNMENTS } from './grade12ManagementAssignments';
 import { SEE_GRADE10_ASSIGNMENTS } from './seeGrade10Assignments';
 import { GRADE11_SCIENCE_ASSIGNMENTS } from './grade11ScienceAssignments';
 import { GRADE11_MANAGEMENT_ASSIGNMENTS } from './grade11ManagementAssignments';
+import { BASIC_SECONDARY_ASSIGNMENTS } from './basicSecondaryAssignments';
 
 export { GRADE12_SCIENCE_ASSIGNMENTS } from './grade12ScienceAssignments';
+export { GRADE12_MANAGEMENT_ASSIGNMENTS } from './grade12ManagementAssignments';
 export { SEE_GRADE10_ASSIGNMENTS } from './seeGrade10Assignments';
 export { GRADE11_SCIENCE_ASSIGNMENTS } from './grade11ScienceAssignments';
 export { GRADE11_MANAGEMENT_ASSIGNMENTS } from './grade11ManagementAssignments';
+export { BASIC_SECONDARY_ASSIGNMENTS } from './basicSecondaryAssignments';
 
 export const ASSIGNMENTS: AssignmentItem[] = [
   ...GRADE12_SCIENCE_ASSIGNMENTS,
+  ...GRADE12_MANAGEMENT_ASSIGNMENTS,
   ...SEE_GRADE10_ASSIGNMENTS,
   ...GRADE11_SCIENCE_ASSIGNMENTS,
   ...GRADE11_MANAGEMENT_ASSIGNMENTS,
+  ...BASIC_SECONDARY_ASSIGNMENTS,
   {
     id: 'asg-g12-phy-01',
     subjectId: 'g12-sci-physics',

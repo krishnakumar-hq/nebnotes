@@ -1,19 +1,25 @@
 import { ChapterNote } from '../types';
 import { GRADE12_SCIENCE_NOTES } from './grade12ScienceNotes';
+import { GRADE12_MANAGEMENT_NOTES } from './grade12ManagementNotes';
 import { SEE_GRADE10_NOTES } from './seeGrade10Notes';
 import { GRADE11_SCIENCE_NOTES } from './grade11ScienceNotes';
 import { GRADE11_MANAGEMENT_NOTES } from './grade11ManagementNotes';
+import { BASIC_SECONDARY_NOTES } from './basicSecondaryNotes';
 
 export { GRADE12_SCIENCE_NOTES } from './grade12ScienceNotes';
+export { GRADE12_MANAGEMENT_NOTES } from './grade12ManagementNotes';
 export { SEE_GRADE10_NOTES } from './seeGrade10Notes';
 export { GRADE11_SCIENCE_NOTES } from './grade11ScienceNotes';
 export { GRADE11_MANAGEMENT_NOTES } from './grade11ManagementNotes';
+export { BASIC_SECONDARY_NOTES } from './basicSecondaryNotes';
 
 export const CHAPTER_NOTES: ChapterNote[] = [
   ...GRADE12_SCIENCE_NOTES,
+  ...GRADE12_MANAGEMENT_NOTES,
   ...SEE_GRADE10_NOTES,
   ...GRADE11_SCIENCE_NOTES,
   ...GRADE11_MANAGEMENT_NOTES,
+  ...BASIC_SECONDARY_NOTES,
   {
     id: 'note-g12-phy-c01',
     chapterId: 'g12-phy-c01',
