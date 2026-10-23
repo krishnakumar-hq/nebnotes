@@ -1,5 +1,6 @@
 import { Subject, Chapter, GradeId, StreamId } from '../types';
 import { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curriculum';
+import { GRADE11_SCIENCE_SUBJECTS, GRADE11_SCIENCE_CHAPTERS } from './grade11ScienceCurriculum';
 import { SEE_RESOURCE_DOCUMENTS } from './resourceDocuments';
 
 export const GRADES: { id: GradeId; name: string; nepaliName: string; level: string; description: string }[] = [
@@ -13,6 +14,7 @@ export const GRADES: { id: GradeId; name: string; nepaliName: string; level: str
 ];
 
 export { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curriculum';
+export { GRADE11_SCIENCE_SUBJECTS, GRADE11_SCIENCE_CHAPTERS } from './grade11ScienceCurriculum';
 export { SEE_RESOURCE_DOCUMENTS } from './resourceDocuments';
 
 export const STREAMS: { id: StreamId; name: string; nepaliName: string; description: string; applicableGrades: GradeId[] }[] = [
@@ -190,110 +192,8 @@ export const SUBJECTS: Subject[] = [
     availableResourcesCount: 18,
   },
 
-  // Grade 11 Science
-  {
-    id: 'g11-sci-physics',
-    code: 'Phy.101',
-    name: 'Physics',
-    nepaliName: 'भौतिकशास्त्र',
-    grade: '11',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Mechanics (Vectors, Kinematics, Dynamics, Work-Energy, Circular Motion, Gravitation), Heat, Optics, Magnetism.',
-    creditHours: 5,
-    iconName: 'Atom',
-    colorScheme: 'teal',
-    totalChapters: 20,
-    availableResourcesCount: 38,
-  },
-  {
-    id: 'g11-sci-chem',
-    code: 'Chem.201',
-    name: 'Chemistry',
-    nepaliName: 'रसायनशास्त्र',
-    grade: '11',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Stoichiometry, Atomic Structure, Periodic Table, Chemical Bonding, States of Matter, Hydrogen, Alkali Metals, Hydrocarbons.',
-    creditHours: 5,
-    iconName: 'FlaskConical',
-    colorScheme: 'emerald',
-    totalChapters: 17,
-    availableResourcesCount: 30,
-  },
-  {
-    id: 'g11-sci-math',
-    code: 'Mat.401',
-    name: 'Mathematics',
-    nepaliName: 'गणित',
-    grade: '11',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Sets, Real Numbers, Quadratic Equations, Matrices & Determinants, Coordinate Geometry, Trigonometry, and Differential Calculus.',
-    creditHours: 5,
-    iconName: 'Calculator',
-    colorScheme: 'coral',
-    totalChapters: 15,
-    availableResourcesCount: 34,
-  },
-  {
-    id: 'g11-eng',
-    code: 'Eng.003',
-    name: 'Compulsory English',
-    nepaliName: 'अनिवार्य अंग्रेजी',
-    grade: '11',
-    category: 'compulsory',
-    description: 'Language development, critical reading, grammar, summary writing, and literary interpretations.',
-    creditHours: 4,
-    iconName: 'BookOpen',
-    colorScheme: 'amber',
-    totalChapters: 18,
-    availableResourcesCount: 22,
-  },
-  {
-    id: 'g11-nep',
-    code: 'Nep.001',
-    name: 'Compulsory Nepali',
-    nepaliName: 'अनिवार्य नेपाली',
-    grade: '11',
-    category: 'compulsory',
-    description: 'साहित्यिक विधा (कविता, कथा, निबन्ध), भाषिक सम्पादन, शब्दभण्डार र सञ्चार सीप ।',
-    creditHours: 3,
-    iconName: 'Feather',
-    colorScheme: 'coral',
-    totalChapters: 12,
-    availableResourcesCount: 20,
-  },
-  {
-    id: 'g11-sci-bio',
-    code: 'Bio.301',
-    name: 'Biology',
-    nepaliName: 'जीवविज्ञान',
-    grade: '11',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Botany (Cell Biology, Biodiversity, Cryptogams, Gymnosperms) and Zoology (Animal Diversity, Origin of Life, Evolution).',
-    creditHours: 5,
-    iconName: 'Dna',
-    colorScheme: 'emerald',
-    totalChapters: 18,
-    availableResourcesCount: 26,
-  },
-  {
-    id: 'g11-sci-cs',
-    code: 'Com.427',
-    name: 'Computer Science',
-    nepaliName: 'कम्प्युटर विज्ञान',
-    grade: '11',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Computer System, Number Systems, Boolean Logic, Software & Operating System, Programming in C, and Web Design.',
-    creditHours: 5,
-    iconName: 'Laptop',
-    colorScheme: 'teal',
-    totalChapters: 8,
-    availableResourcesCount: 20,
-  },
+  // Grade 11 Science Stream (Comprehensive NCF 2076 & NEB Specification Grid)
+  ...GRADE11_SCIENCE_SUBJECTS,
 
   // Grade 11 Management
   {
@@ -825,58 +725,8 @@ export const CHAPTERS: Chapter[] = [
   // Grade 10 (SEE - Comprehensive 125 Units & Chapters)
   ...SEE_GRADE10_CHAPTERS,
 
-  // Grade 11 Science Chapters
-  {
-    id: 'g11-phy-c01',
-    subjectId: 'g11-sci-physics',
-    number: 1,
-    title: 'Vectors and Physical Quantities',
-    nepaliTitle: 'भ्याक्टर तथा भौतिक परिमाणहरू',
-    description: 'Scalar and vector quantities, vector addition (triangle and parallelogram law), rectangular components, scalar and vector products.',
-    topics: ['Scalars vs Vectors', 'Triangle and Parallelogram Law of Vector Addition', 'Resolution of Vectors into Rectangular Components', 'Dot (Scalar) Product and Properties', 'Cross (Vector) Product and Physical Applications', 'Unit Vectors in 3D Space'],
-    keyFormulas: [
-      { name: 'Resultant of Two Vectors', latex: 'R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\theta}', note: 'Parallelogram law of vector addition' },
-      { name: 'Direction of Resultant', latex: '\\tan\\alpha = \\frac{Q\\sin\\theta}{P + Q\\cos\\theta}', note: '\\alpha is angle with vector P' },
-      { name: 'Scalar Product', latex: '\\vec{A} \\cdot \\vec{B} = AB\\cos\\theta', note: 'Dot product yields a scalar quantity' },
-      { name: 'Vector Product Magnitude', latex: '|\\vec{A} \\times \\vec{B}| = AB\\sin\\theta', note: 'Cross product perpendicular to both vectors' }
-    ],
-    verifiedNoteId: 'note-g11-phy-c01',
-    estimatedStudyTimeMinutes: 65,
-    examWeightageMarks: 5,
-  },
-  {
-    id: 'g11-phy-c02',
-    subjectId: 'g11-sci-physics',
-    number: 2,
-    title: 'Kinematics & Projectile Motion',
-    nepaliTitle: 'शुद्ध गतिशास्त्र तथा प्रक्षेप्य गति',
-    description: 'Equations of uniformly accelerated motion, relative velocity, horizontal and oblique projectile motion, time of flight, maximum height, and horizontal range.',
-    topics: ['Uniform and Accelerated Motion Equations', 'Relative Velocity in 1D and 2D', 'Principle of Physical Independence of Motions', 'Oblique Projectile Motion Trajectory (Parabola)', 'Time of Flight, Maximum Height and Horizontal Range', 'Maximum Range Condition (45 degrees)'],
-    keyFormulas: [
-      { name: 'Time of Flight', latex: 'T = \\frac{2u\\sin\\theta}{g}', note: 'Total time in air for oblique projectile' },
-      { name: 'Maximum Height', latex: 'H_{max} = \\frac{u^2\\sin^2\\theta}{2g}', note: 'Vertical peak achieved by projectile' },
-      { name: 'Horizontal Range', latex: 'R = \\frac{u^2\\sin(2\\theta)}{g}', note: 'Maximum range when \\theta = 45^\\circ' }
-    ],
-    verifiedNoteId: 'note-g11-phy-c02',
-    estimatedStudyTimeMinutes: 70,
-    examWeightageMarks: 6,
-  },
-  {
-    id: 'g11-chem-c01',
-    subjectId: 'g11-sci-chem',
-    number: 1,
-    title: 'Foundation of Chemistry & Stoichiometry',
-    nepaliTitle: 'रसायनशास्त्रको आधार तथा स्टोइचियोमेट्री',
-    description: 'Atomic mass, molecular mass, mole concept, Avogadro number, empirical and molecular formula, chemical stoichiometry, and limiting reactant.',
-    topics: ['Mole Concept and Avogadro Constant', 'Gram Atomic Mass and Gram Molecular Mass', 'Percentage Composition of Elements', 'Empirical and Molecular Formula Calculations', 'Stoichiometric Calculations Based on Balanced Equations', 'Limiting Reactant and Theoretical Yield'],
-    keyFormulas: [
-      { name: 'Number of Moles', latex: 'n = \\frac{\\text{Mass in grams}}{\\text{Molar Mass}} = \\frac{N}{N_A} = \\frac{V_{STP}}{22.4\\text{ L}}', note: 'Central conversion formula' },
-      { name: 'Empirical to Molecular Formula', latex: '\\text{Molecular Formula} = (\\text{Empirical Formula})_n, \\quad n = \\frac{\\text{Molar Mass}}{\\text{Empirical Mass}}', note: 'Integer multiplier n' }
-    ],
-    verifiedNoteId: 'note-g11-chem-c01',
-    estimatedStudyTimeMinutes: 65,
-    examWeightageMarks: 6,
-  },
+  // Grade 11 Science Stream Chapters (Physics 20 ch, Math 16 ch, Chem, Bio, CS, Env)
+  ...GRADE11_SCIENCE_CHAPTERS,
 
   // Grade 11 Management Chapters
   {

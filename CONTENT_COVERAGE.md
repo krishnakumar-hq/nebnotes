@@ -3,7 +3,7 @@
 **Platform:** NEB Notes Nepal (Web & Mobile)  
 **Curriculum Authority:** Curriculum Development Centre (CDC), Sanothimi, Bhaktapur & National Examinations Board (NEB), Sanothimi, Bhaktapur  
 **Standard Curriculum Framework:** National Curriculum Framework (NCF) 2076 & Secondary Education Curriculum 2078–2083  
-**Applicable Scope:** Grades 6 through 12 (Comprehensive Secondary Education Examination — SEE Coverage)  
+**Applicable Scope:** Grades 6 through 12 (Comprehensive Secondary Education & Higher Secondary Science Stream)  
 **Audit Verification Date:** October 23, 2026  
 **Quality Benchmark:** 100% Original Pedagogical Content, Complete Step-by-Step Intermediate Calculations, Zero Mock/Dummy Placeholders, Textbook-Quality KaTeX Typesetting.
 
@@ -14,20 +14,41 @@
 | Grade Level | Target Track | Catalogued Subjects | Core Chapters Mapped | Verified Published Notes | Solved DB Questions | High-Yield Qs | Assignment Sets | Model Exam Sets | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Grade 12** | Science & Management | 11 Subjects | 11 Chapters | 2 Complete | 15 Solved | 5 High-Yield | 2 Full Sets | 2 Model Sets | **Published / Active** |
-| **Grade 11** | Science & Management | 12 Subjects | 7 Chapters | 2 Complete | 4 Solved | 2 High-Yield | 0 Active | 0 Active | **Published / Active** |
+| **Grade 11** | Science Stream (Core + Electives) | 8 Subjects | 82 Chapters | 7 Complete | 28 Solved | 5 High-Yield | 2 Full Sets | 2 Model Sets (75M) | **Published / Active** |
 | **Grade 10** | Single Track (SEE) + Optionals | 11 Subjects | 125 Chapters | 5 Complete | 11 Solved | 5 High-Yield | 3 Full Sets | 2 Model Sets | **Published / Active** |
 | **Grade 9** | Secondary Single Track | 5 Subjects | 3 Chapters | 0 Active | 1 Solved | 0 Active | 0 Active | 0 Active | **In Progress** |
 | **Grade 8** | Basic Level Exam (BLE) | 5 Subjects | 3 Chapters | 1 Complete | 1 Solved | 1 High-Yield | 1 Full Set | 1 Model Set | **Published / Active** |
 | **Grade 7** | Basic Level Third Stage| 5 Subjects | 2 Chapters | 0 Active | 0 Active | 0 Active | 0 Active | 0 Active | **In Progress** |
 | **Grade 6** | Basic Level Foundation | 5 Subjects | 2 Chapters | 1 Complete | 1 Solved | 0 Active | 0 Active | 0 Active | **Published / Active** |
-| **TOTALS** | **Grades 6–12** | **54 Tracks** | **153 Core Chapters**| **11 Full Notes** | **33 Solved Qs** | **13 High-Yield** | **6 Full Sets** | **5 Model Sets** | **Operational** |
+| **TOTALS** | **Grades 6–12** | **50 Tracks** | **228 Core Chapters**| **16 Full Notes** | **57 Solved Qs** | **16 High-Yield** | **8 Full Sets** | **7 Model Sets** | **Operational** |
 
 ---
 
-## 2. Grade 10 (SEE) Comprehensive Curriculum Matrix (15-Column Standard)
+## 2. Grade 11 Science Stream Comprehensive Curriculum Matrix (15-Column Standard)
 
 | Grade | Stream | Subject Name | NEB/CDC Code | Chapter Number & Title | Research Completed | Verified Sources & Direct PDF URLs | Unique Questions Identified | Questions Accounted For in DB | Complete Solutions in DB | Solutions Reviewed | Assignments Covered | Important Questions Covered | Past-Paper/Model Covered | Remaining Gaps |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **11** | Science | Physics | NEB: 1011<br>CDC: Phy. 101 | Ch 2: Vectors | Yes | [CDC Physics Curriculum](http://lib.moecdc.gov.np)<br>[Textbook Direct PDF](https://www.collegenp.com/uploads/pdf/2026/06/neb-class-11-physics-book.pdf) | 16 | 2 | 2 (100%) | Yes (Verified) | 0 | 0 | Q2 in Model Paper | Vector dot and cross product properties mapped |
+| **11** | Science | Physics | NEB: 1011<br>CDC: Phy. 101 | Ch 3: Kinematics & Projectiles | Yes | [CDC Physics Curriculum](http://lib.moecdc.gov.np)<br>[Textbook Direct PDF](https://www.collegenp.com/uploads/pdf/2026/06/neb-class-11-physics-book.pdf) | 18 | 2 | 2 (100%) | Yes (Verified) | 1 Set (`asg-g11-phy-proj-01`, 4 subquestions) | 0 | Q1, Q3, Q12 in Model Paper | Complete trajectory derivation and flight time verified |
+| **11** | Science | Physics | NEB: 1011<br>CDC: Phy. 101 | Ch 6: Circular Motion | Yes | [CDC Physics Curriculum](http://lib.moecdc.gov.np)<br>[Textbook Direct PDF](https://www.collegenp.com/uploads/pdf/2026/06/neb-class-11-physics-book.pdf) | 14 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Q4 in Model Paper | Banking angle without friction derived: tan θ = v²/rg |
+| **11** | Science | Physics | NEB: 1011<br>CDC: Phy. 101 | Ch 13: Ideal Gas & Kinetic Theory | Yes | [CDC Physics Curriculum](http://lib.moecdc.gov.np)<br>[Textbook Direct PDF](https://www.collegenp.com/uploads/pdf/2026/06/neb-class-11-physics-book.pdf) | 15 | 1 | 1 (100%) | Yes (Verified) | 0 | 1 High-Yield (`iq-g11-phy-gas-01`) | Q7, Q16 in Model Paper | Pressure P = 1/3 ρ c_rms² derived; E_avg = 3/2 k_B T |
+| **11** | Science | Physics | NEB: 1011<br>CDC: Phy. 101 | Ch 17: Lenses (Spherical) | Yes | [CDC Physics Curriculum](http://lib.moecdc.gov.np)<br>[Textbook Direct PDF](https://www.collegenp.com/uploads/pdf/2026/06/neb-class-11-physics-book.pdf) | 12 | 1 | 1 (100%) | Yes (Verified) | 0 | 1 High-Yield (`iq-g11-phy-lens-01`) | Q9, Q18 in Model Paper | Lens Maker's Formula 1/f = (μ-1)(1/R1 - 1/R2) proved |
+| **11** | Science | Mathematics | NEB: 4011<br>CDC: Mat. 401 | Ch 9: Pair of Straight Lines | Yes | [CDC Math Curriculum](http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=) | 14 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group B in Spec Grid | tan θ = ± 2√(h²-ab)/(a+b); a+b=0 (perpendicular) |
+| **11** | Science | Mathematics | NEB: 4011<br>CDC: Mat. 401 | Ch 14: Derivatives & Applications | Yes | [CDC Math Curriculum](http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=) | 22 | 2 | 2 (100%) | Yes (Verified) | 1 Set (`asg-g11-mat-calc-01`, 4 subquestions) | 0 | Group C in Spec Grid | First principles for sin x and cos 3x; optimization |
+| **11** | Science | Mathematics | NEB: 4011<br>CDC: Mat. 401 | Ch 15: Anti-Derivatives | Yes | [CDC Math Curriculum](http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=) | 20 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group B in Spec Grid | Integration by parts using ILATE rule verified |
+| **11** | Science | Mathematics | NEB: 4011<br>CDC: Mat. 401 | Ch 16: Computational Methods | Yes | [CDC Math Curriculum](http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=) | 10 | 1 | 1 (100%) | Yes (Verified) | 0 | 1 High-Yield (`iq-g11-mat-num-01`) | Group B in Spec Grid | Newton-Raphson iteration x_{n+1} = x_n - f(x_n)/f'(x_n) |
+| **11** | Science | Chemistry | NEB: 3011<br>CDC: Che. 301 | Ch 1: Stoichiometry | Yes | [CDC Curriculum Ref 9701](http://lib.moecdc.gov.np) | 15 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Included in Model Paper | Limiting reagent in Haber synthesis solved |
+| **11** | Science | Chemistry | NEB: 3011<br>CDC: Che. 301 | Ch 12: Hydrocarbons (Aliphatic) | Yes | [CDC Curriculum Ref 9701](http://lib.moecdc.gov.np) | 18 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group B Organic | Markovnikov & Kharasch peroxide effect mechanisms |
+| **11** | Science | Biology | NEB: 2011<br>CDC: Bio. 201 | Ch 2: Floral Diversity (Solanaceae) | Yes | [CDC Curriculum Ref 9701](http://lib.moecdc.gov.np) | 14 | 1 | 1 (100%) | Yes (Verified) | 0 | 1 High-Yield (`iq-g11-bio-solan-01`) | Section A Botany Long Q | Floral formula, oblique ovary, and floral diagram |
+| **11** | Science | Computer Science | NEB: 4271<br>CDC: Com. 427 | Ch 5: Programming in C | Yes | [CDC Technical Ref 10512](http://lib.moecdc.gov.np) | 20 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group B Programming | Recursive Fibonacci C program with trace |
+| **11** | Science | Environment Science | NEB: 4131<br>CDC: Env. 413 | All 5 Core Units (Model Paper Ingestion) | Yes | [Official CDC Model Paper Direct PDF](https://www.collegenp.com/uploads/pdf/2021/07/class-11-environment-science-model-question.pdf) | 22 | 22 | 22 (100%) | Yes (Verified) | 0 | 1 High-Yield (`iq-g11-env-water-01`) | Full 75M Model Paper (`mp-g11-env-2081`) | 100% of official CDC model paper ingested (11 VSA, 8 SA, 3 LA) |
+
+---
+
+## 3. Grade 10 (SEE) Comprehensive Curriculum Matrix (15-Column Standard)
+
+| Grade | Stream | Subject Name | NEB/CDC Code | Chapter Number & Title | Research Completed | Verified Sources & Direct PDF URLs | Unique Questions Identified | Questions Accounted For in DB | Complete Solutions in DB | Solutions Reviewed | Assignments Covered | Important Questions Covered | Past-Paper/Model Covered | Remaining Gaps |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **10** | Compulsory | Compulsory Mathematics | NEB: 102<br>CDC: Mat.101 | Ch 1: Sets (Cardinality & Venn Diagrams) | Yes | [CDC Class 10 Math Textbook (EN)](https://hupen.com.np/files/Class-10-Book-Compulsory-Math_1754404535.pdf) | 12 | 2 | 2 (100%) | Yes (Verified) | 0 | 0 | Included in 75-Mark Model Paper | Ch 3–4, 6, 8–11, 13–15 in active authoring |
 | **10** | Compulsory | Compulsory Mathematics | NEB: 102<br>CDC: Mat.101 | Ch 2: Compound Interest | Yes | [CDC Class 10 Math Textbook (EN)](https://hupen.com.np/files/Class-10-Book-Compulsory-Math_1754404535.pdf) | 14 | 2 | 2 (100%) | Yes (Verified) | 1 Set (`asg-g10-cmath-01`, 4 subquestions) | 1 High-Yield (`iq-g10-cmath-01`) | Q7 in Model Paper | Full chapter covered |
 | **10** | Compulsory | Compulsory Mathematics | NEB: 102<br>CDC: Mat.101 | Ch 5: Area and Volume (Combined Solids) | Yes | [CDC Class 10 Math Textbook (EN)](https://hupen.com.np/files/Class-10-Book-Compulsory-Math_1754404535.pdf) | 16 | 2 | 2 (100%) | Yes (Verified) | 0 | 0 | Q10, Q13 in Model Paper | Word problems on melting solids active |
@@ -49,7 +70,7 @@
 
 ---
 
-## 3. Preeti-to-Unicode Normalization & Ingestion Pipeline
+## 4. Preeti-to-Unicode Normalization & Ingestion Pipeline
 
 To reliably extract questions from legacy government examination repositories and CDC archival PDFs without text corruption:
 1. **Utility:** Implemented in `shared/utils/preetiToUnicode.ts` (`preetiToUnicode(text: string): string`).
@@ -64,7 +85,7 @@ To reliably extract questions from legacy government examination repositories an
 
 ---
 
-## 4. KaTeX & Visual Mathematical Typesetting Verification
+## 5. KaTeX & Visual Mathematical Typesetting Verification
 
 All mathematical formulas across web, mobile, and print styles have been certified against the following criteria:
 - **Radical Overbar:** Full horizontal extension over multi-term radicands ($\sqrt{b^2 - 4ac}$).

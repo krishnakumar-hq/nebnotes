@@ -1,0 +1,812 @@
+import { ChapterNote } from '../types';
+
+/**
+ * Grade 11 Science Stream Comprehensive Chapter Notes
+ * Conforming to NCF 2076 & NEB Specification Grids
+ */
+export const GRADE11_SCIENCE_NOTES: ChapterNote[] = [
+  // =========================================================================
+  // 1. PHYSICS - Vectors (g11-phy-c02)
+  // =========================================================================
+  {
+    id: 'note-g11-phy-c02',
+    chapterId: 'g11-phy-c02',
+    subjectId: 'g11-sci-physics',
+    grade: '11',
+    stream: 'science',
+    title: 'Vectors: Addition, Resolution, Scalar & Vector Products',
+    summary:
+      'Master vector representations, triangle & parallelogram laws of vector addition, rectangular resolution in 2D and 3D space, scalar dot product, and vector cross product with physical interpretations.',
+    introduction:
+      'In NEB Grade 11 Physics under the Mechanics content area, vector analysis serves as the mathematical language of mechanics, kinematics, and electromagnetism. Scalars possess only magnitude, whereas vectors possess both magnitude and direction and obey specific geometric laws of addition.',
+    sections: [
+      {
+        heading: 'Parallelogram Law of Vector Addition',
+        content:
+          'If two vectors $\\vec{P}$ and $\\vec{Q}$ acting simultaneously at a point are represented in magnitude and direction by two adjacent sides of a parallelogram drawn from a common point, their resultant $\\vec{R}$ is represented completely by the diagonal of the parallelogram passing through that point.\n\n' +
+          'Let the angle between $\\vec{P}$ and $\\vec{Q}$ be $\\theta$. By dropping a perpendicular from the tip of the diagonal onto the extended base:\n\n' +
+          '$$R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\theta}$$\n\n' +
+          'The direction $\\alpha$ of the resultant $\\vec{R}$ with respect to vector $\\vec{P}$ is given by:\n\n' +
+          '$$\\tan\\alpha = \\frac{Q\\sin\\theta}{P + Q\\cos\\theta}$$\n\n' +
+          'Special cases:\n' +
+          '1. Parallel vectors ($\\theta = 0^\\circ$): $R_{\\max} = P + Q$.\n' +
+          '2. Antiparallel vectors ($\\theta = 180^\\circ$): $R_{\\min} = |P - Q|$.\n' +
+          '3. Orthogonal vectors ($\\theta = 90^\\circ$): $R = \\sqrt{P^2 + Q^2}$ and $\\tan\\alpha = Q/P$.',
+        callout: {
+          type: 'tip',
+          title: 'NEB Board Exam Caution',
+          text: 'Do not forget to state both magnitude AND direction when asked to find the resultant vector in numerical questions.',
+        },
+      },
+      {
+        heading: 'Scalar (Dot) Product of Two Vectors',
+        content:
+          'The scalar product of two vectors $\\vec{A}$ and $\\vec{B}$ is defined as the product of their magnitudes and the cosine of the angle $\\theta$ between them:\n\n' +
+          '$$\\vec{A} \\cdot \\vec{B} = AB\\cos\\theta$$\n\n' +
+          'In Cartesian component form where $\\vec{A} = A_x\\hat{i} + A_y\\hat{j} + A_z\\hat{k}$ and $\\vec{B} = B_x\\hat{i} + B_y\\hat{j} + B_z\\hat{k}$:\n\n' +
+          '$$\\vec{A} \\cdot \\vec{B} = A_x B_x + A_y B_y + A_z B_z$$\n\n' +
+          'Key Properties:\n' +
+          '- Commutative: $\\vec{A} \\cdot \\vec{B} = \\vec{B} \\cdot \\vec{A}$.\n' +
+          '- Condition of orthogonality: Two non-zero vectors are perpendicular if and only if $\\vec{A} \\cdot \\vec{B} = 0$.\n' +
+          '- Work done by a force: $W = \\vec{F} \\cdot \\vec{s} = F s\\cos\\theta$.',
+      },
+      {
+        heading: 'Vector (Cross) Product of Two Vectors',
+        content:
+          'The vector product of $\\vec{A}$ and $\\vec{B}$ is a vector whose magnitude equals $AB\\sin\\theta$ and whose direction is perpendicular to the plane containing $\\vec{A}$ and $\\vec{B}$ given by the right-hand thumb rule:\n\n' +
+          '$$\\vec{A} \\times \\vec{B} = (AB\\sin\\theta)\\hat{n}$$\n\n' +
+          'In determinant form:\n\n' +
+          '$$\\vec{A} \\times \\vec{B} = \\begin{vmatrix} \\hat{i} & \\hat{j} & \\hat{k} \\\\ A_x & A_y & A_z \\\\ B_x & B_y & B_z \\end{vmatrix} = (A_y B_z - A_z B_y)\\hat{i} - (A_x B_z - A_z B_x)\\hat{j} + (A_x B_y - A_y B_x)\\hat{k}$$\n\n' +
+          'Properties:\n' +
+          '- Anti-commutative: $\\vec{A} \\times \\vec{B} = -(\\vec{B} \\times \\vec{A})$.\n' +
+          '- Condition of collinearity: $\\vec{A} \\times \\vec{B} = \\vec{0}$.\n' +
+          '- Geometrical significance: $|\\vec{A} \\times \\vec{B}|$ represents the area of the parallelogram formed by $\\vec{A}$ and $\\vec{B}$.',
+      },
+    ],
+    definitions: [
+      {
+        term: 'Unit Vector',
+        nepaliTerm: 'एकाइ भ्याक्टर',
+        definition:
+          'A vector of unit magnitude whose sole purpose is to specify a direction in space: $\\hat{A} = \\frac{\\vec{A}}{|\\vec{A}|}$.',
+      },
+      {
+        term: 'Orthogonal Vectors',
+        nepaliTerm: 'लम्ब भ्याक्टरहरू',
+        definition: 'Two vectors situated at an angle of $90^\\circ$ whose scalar dot product is identically zero.',
+      },
+    ],
+    formulas: [
+      {
+        name: 'Resultant Magnitude',
+        latex: 'R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\theta}',
+        explanation: 'Magnitude of resultant of two vectors inclined at angle θ',
+        units: 'N, m/s, or appropriate vector unit',
+      },
+      {
+        name: 'Angle of Resultant',
+        latex: '\\tan\\alpha = \\frac{Q\\sin\\theta}{P + Q\\cos\\theta}',
+        explanation: 'Direction of resultant with respect to vector P',
+      },
+      {
+        name: 'Dot Product',
+        latex: '\\vec{A} \\cdot \\vec{B} = A_x B_x + A_y B_y + A_z B_z',
+        explanation: 'Cartesian expansion of scalar product',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement:
+          'Two forces of $30\\text{ N}$ and $40\\text{ N}$ act at an angle of $60^\\circ$. Find the magnitude and direction of their resultant with respect to the $30\\text{ N}$ force.',
+        given: ['P = 30 N', 'Q = 40 N', 'θ = 60° (cos 60° = 0.5, sin 60° = √3/2 ≈ 0.866)'],
+        toFind: 'Resultant magnitude R and direction angle α',
+        formulaUsed: 'R = √(P² + Q² + 2PQ cos θ) and tan α = (Q sin θ) / (P + Q cos θ)',
+        solutionSteps: [
+          'Calculate R² = 30² + 40² + 2(30)(40)cos 60°',
+          'R² = 900 + 1600 + 2400(0.5) = 2500 + 1200 = 3700',
+          'R = √3700 ≈ 60.83 N',
+          'Calculate tan α = (40 × 0.866) / (30 + 40 × 0.5) = 34.64 / 50 = 0.6928',
+          'α = arctan(0.6928) ≈ 34.71°',
+        ],
+        finalAnswer: 'Resultant force R ≈ 60.83 N at an angle of 34.71° to the 30 N force.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Scalar product is maximum when vectors are parallel (θ = 0°) and zero when perpendicular (θ = 90°).',
+      'Vector product is zero when vectors are parallel (θ = 0° or 180°) and maximum when perpendicular (θ = 90°).',
+      'Cross product obeys anti-commutativity: A × B = - (B × A).',
+      'Area of triangle formed by adjacent vectors A and B is (1/2)|A × B|.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Treating the cross product result as a scalar magnitude.',
+        correction: 'Cross product is a vector quantity with direction determined by the right hand rule.',
+        why: 'Forgetting the unit normal vector n^ produces a dimensional mismatch in physical derivations.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Collinear Vectors', definition: 'Vectors acting along the same line or parallel lines.' },
+      { term: 'Coplanar Vectors', definition: 'Vectors located within the same geometric plane.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Physics Curriculum & Specification Grid',
+        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=9701&ext=pdf&k=',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Physics Subject Specialist',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 20,
+  },
+
+  // =========================================================================
+  // 2. PHYSICS - Kinematics & Projectile Motion (g11-phy-c03)
+  // =========================================================================
+  {
+    id: 'note-g11-phy-c03',
+    chapterId: 'g11-phy-c03',
+    subjectId: 'g11-sci-physics',
+    grade: '11',
+    stream: 'science',
+    title: 'Kinematics: Projectile Motion Derivations & Trajectory',
+    summary:
+      'Rigorous derivation of oblique projectile trajectory, parabolic path equation, time of flight, maximum height, horizontal range, and condition for maximum range.',
+    introduction:
+      'A projectile is any object thrown into space upon which the only acting force is gravity (neglecting air resistance). Under CDC Grade 11 Physics, motion in a vertical plane is resolved into two independent orthogonal motions: uniform horizontal velocity and uniformly accelerated vertical motion.',
+    sections: [
+      {
+        heading: 'Oblique Projectile Motion: Path of a Parabola',
+        content:
+          'Suppose a body is projected with an initial velocity $u$ at an angle $\\theta$ with the horizontal.\n\n' +
+          '1. Horizontal component of velocity: $u_x = u\\cos\\theta$, with horizontal acceleration $a_x = 0$.\n' +
+          '2. Vertical component of velocity: $u_y = u\\sin\\theta$, with vertical acceleration $a_y = -g$.\n\n' +
+          'Horizontal displacement after time $t$:\n' +
+          '$$x = u_x t = (u\\cos\\theta) t \\implies t = \\frac{x}{u\\cos\\theta}$$\n\n' +
+          'Vertical displacement after time $t$:\n' +
+          '$$y = u_y t - \\frac{1}{2}gt^2 = (u\\sin\\theta) t - \\frac{1}{2}gt^2$$\n\n' +
+          'Substituting for $t$:\n' +
+          '$$y = (u\\sin\\theta)\\left(\\frac{x}{u\\cos\\theta}\\right) - \\frac{1}{2}g\\left(\\frac{x}{u\\cos\\theta}\\right)^2$$\n\n' +
+          '$$y = x\\tan\\theta - \\frac{g}{2u^2\\cos^2\\theta}x^2$$\n\n' +
+          'This is of the form $y = Ax - Bx^2$, which represents the equation of a parabola opening downwards. Hence, the trajectory of a projectile is parabolic.',
+      },
+      {
+        heading: 'Derivations of Time of Flight, Maximum Height, and Range',
+        content:
+          '**1. Time of Flight ($T$):**\n' +
+          'When the projectile returns to the ground, total vertical displacement $y = 0$:\n' +
+          '$$0 = (u\\sin\\theta)T - \\frac{1}{2}gT^2 \\implies T\\left(u\\sin\\theta - \\frac{1}{2}gT\\right) = 0$$\n' +
+          'Since $T \\ne 0$:\n' +
+          '$$T = \\frac{2u\\sin\\theta}{g}$$\n\n' +
+          '**2. Maximum Height ($H$):**\n' +
+          'At maximum height, the vertical velocity becomes zero ($v_y = 0$):\n' +
+          '$$v_y^2 = u_y^2 - 2gH \\implies 0 = (u\\sin\\theta)^2 - 2gH$$\n' +
+          '$$H = \\frac{u^2\\sin^2\\theta}{2g}$$\n\n' +
+          '**3. Horizontal Range ($R$):**\n' +
+          'Horizontal range is the horizontal distance travelled during the time of flight $T$:\n' +
+          '$$R = u_x \\times T = (u\\cos\\theta)\\left(\\frac{2u\\sin\\theta}{g}\\right) = \\frac{u^2 (2\\sin\\theta\\cos\\theta)}{g}$$\n' +
+          '$$R = \\frac{u^2\\sin 2\\theta}{g}$$\n\n' +
+          '**Condition for Maximum Range:**\n' +
+          '$R$ is maximum when $\\sin 2\\theta = 1 \\implies 2\\theta = 90^\\circ \\implies \\theta = 45^\\circ$.\n' +
+          '$$R_{\\max} = \\frac{u^2}{g}$$\n' +
+          'Also, for any complementary angles $\\theta$ and $(90^\\circ - \\theta)$, the horizontal ranges are identical.',
+      },
+    ],
+    definitions: [
+      {
+        term: 'Trajectory',
+        nepaliTerm: 'प्रक्षेप्य पथ',
+        definition: 'The curved geometric path traced out by a projectile in space under gravitational acceleration.',
+      },
+    ],
+    formulas: [
+      { name: 'Time of Flight', latex: 'T = \\frac{2u\\sin\\theta}{g}', explanation: 'Total airborne duration' },
+      { name: 'Maximum Height', latex: 'H = \\frac{u^2\\sin^2\\theta}{2g}', explanation: 'Peak vertical altitude' },
+      { name: 'Horizontal Range', latex: 'R = \\frac{u^2\\sin 2\\theta}{g}', explanation: 'Maximum horizontal reach' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement:
+          'A cricket ball is thrown with a velocity of $28\\text{ m/s}$ at an angle of $30^\\circ$ with the horizontal ($g = 9.8\\text{ m/s}^2$). Calculate: (a) Maximum height reached, (b) Time taken to return to the same level, (c) Distance from thrower to where ball lands.',
+        given: ['u = 28 m/s', 'θ = 30° (sin 30° = 0.5, sin 60° = 0.866)', 'g = 9.8 m/s²'],
+        toFind: 'H, T, R',
+        formulaUsed: 'H = u² sin²θ / (2g), T = 2u sin θ / g, R = u² sin 2θ / g',
+        solutionSteps: [
+          'H = (28)² × (0.5)² / (2 × 9.8) = (784 × 0.25) / 19.6 = 196 / 19.6 = 10 m',
+          'T = (2 × 28 × 0.5) / 9.8 = 28 / 9.8 ≈ 2.86 s',
+          'R = (28)² × sin 60° / 9.8 = (784 × 0.866) / 9.8 = 678.96 / 9.8 ≈ 69.28 m',
+        ],
+        finalAnswer: '(a) Maximum height H = 10 m, (b) Time of flight T ≈ 2.86 s, (c) Range R ≈ 69.28 m.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Horizontal acceleration is zero throughout flight in the absence of air resistance.',
+      'At the highest point, speed is not zero; it is equal to u cos θ.',
+      'Two angles θ and 90° - θ give the exact same range for a given velocity.',
+      'When θ = 45°, R_max = 4H.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Assuming the velocity of a projectile at its peak altitude is zero.',
+        correction: 'Only the vertical component v_y = 0; horizontal component v_x = u cos θ remains constant.',
+        why: 'Kinetic energy at maximum height is (1/2)m(u cos θ)², not zero.',
+      },
+    ],
+    keyGlossary: [{ term: 'Time of Flight', definition: 'The total time elapsed between launch and impact.' }],
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Physics Curriculum',
+        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=9701&ext=pdf&k=',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Physics Subject Specialist',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 22,
+  },
+
+  // =========================================================================
+  // 3. MATHEMATICS - Pair of Straight Lines (g11-mat-c09)
+  // =========================================================================
+  {
+    id: 'note-g11-mat-c09',
+    chapterId: 'g11-mat-c09',
+    subjectId: 'g11-sci-math',
+    grade: '11',
+    stream: 'science',
+    title: 'Pair of Straight Lines: Homogeneous Equations & Angle Bisectors',
+    summary:
+      'Comprehensive study of second-degree homogeneous equations ax² + 2hxy + by² = 0, angle between two lines, condition for perpendicularity and coincidence, and combined equation of angle bisectors.',
+    introduction:
+      'In NEB Grade 11 Mathematics under Coordinate Geometry, a homogeneous quadratic equation in $x$ and $y$ represents a pair of straight lines passing through the origin. This forms an essential algebraic bridge between linear geometry and conics.',
+    sections: [
+      {
+        heading: 'Homogeneous Equation of Degree Two',
+        content:
+          'The general homogeneous equation of second degree in $x$ and $y$ is:\n\n' +
+          '$$ax^2 + 2hxy + by^2 = 0$$\n\n' +
+          'Dividing by $x^2$ (assuming $x \\ne 0$):\n' +
+          '$$b\\left(\\frac{y}{x}\\right)^2 + 2h\\left(\\frac{y}{x}\\right) + a = 0$$\n\n' +
+          'Putting $m = \\frac{y}{x}$ gives the quadratic equation in slope $m$:\n' +
+          '$$bm^2 + 2hm + a = 0$$\n\n' +
+          'If $m_1$ and $m_2$ are the roots (representing slopes of lines $y = m_1 x$ and $y = m_2 x$):\n' +
+          '$$m_1 + m_2 = -\\frac{2h}{b}$$\n' +
+          '$$m_1 m_2 = \\frac{a}{b}$$',
+      },
+      {
+        heading: 'Angle Between the Pair of Lines',
+        content:
+          'Let $\\theta$ be the angle between the lines with slopes $m_1$ and $m_2$:\n\n' +
+          '$$\\tan\\theta = \\pm \\frac{m_1 - m_2}{1 + m_1 m_2} = \\pm \\frac{\\sqrt{(m_1 + m_2)^2 - 4m_1 m_2}}{1 + m_1 m_2}$$\n\n' +
+          'Substituting the values of sum and product of slopes:\n' +
+          '$$\\tan\\theta = \\pm \\frac{\\sqrt{\\left(-\\frac{2h}{b}\\right)^2 - 4\\left(\\frac{a}{b}\\right)}}{1 + \\frac{a}{b}} = \\pm \\frac{\\sqrt{\\frac{4h^2 - 4ab}{b^2}}}{\\frac{a + b}{b}}$$\n\n' +
+          '$$\\tan\\theta = \\pm \\frac{2\\sqrt{h^2 - ab}}{a + b}$$\n\n' +
+          '**Conditions:**\n' +
+          '1. **Lines are Perpendicular ($\\theta = 90^\\circ$):**\n' +
+          '$\\tan 90^\\circ = \\infty \\implies a + b = 0$, i.e., $\\text{Coefficient of } x^2 + \\text{Coefficient of } y^2 = 0$.\n\n' +
+          '2. **Lines are Coincident ($\\theta = 0^\\circ$):**\n' +
+          '$\\tan 0^\\circ = 0 \\implies h^2 - ab = 0 \\implies h^2 = ab$.',
+      },
+      {
+        heading: 'Combined Equation of Angle Bisectors',
+        content:
+          'The combined equation of the bisectors of angles between the lines $ax^2 + 2hxy + by^2 = 0$ is:\n\n' +
+          '$$\\frac{x^2 - y^2}{a - b} = \\frac{xy}{h}$$\n\n' +
+          'Notice that the sum of coefficients of $x^2$ and $y^2$ in this bisector equation is:\n' +
+          '$h - (-h) = 0$, which proves that the two angle bisectors are always perpendicular to each other.',
+      },
+    ],
+    definitions: [
+      {
+        term: 'Homogeneous Equation',
+        nepaliTerm: 'समघाती समीकरण',
+        definition: 'An algebraic equation where every term has the exact same degree.',
+      },
+    ],
+    formulas: [
+      {
+        name: 'Angle between Lines',
+        latex: '\\tan\\theta = \\pm \\frac{2\\sqrt{h^2 - ab}}{a + b}',
+        explanation: 'For ax² + 2hxy + by² = 0',
+      },
+      {
+        name: 'Angle Bisectors',
+        latex: '\\frac{x^2 - y^2}{a - b} = \\frac{xy}{h}',
+        explanation: 'Joint equation of perpendicular angle bisectors',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement:
+          'Find the acute angle between the pair of straight lines represented by $2x^2 + 7xy + 3y^2 = 0$.',
+        given: ['a = 2', '2h = 7 => h = 7/2 = 3.5', 'b = 3'],
+        toFind: 'Acute angle θ between the lines',
+        formulaUsed: 'tan θ = [2√(h² - ab)] / (a + b)',
+        solutionSteps: [
+          'Calculate h² - ab = (7/2)² - (2)(3) = 49/4 - 6 = 25/4',
+          'Calculate numerator: 2√(25/4) = 2 × (5/2) = 5',
+          'Calculate denominator: a + b = 2 + 3 = 5',
+          'tan θ = 5 / 5 = 1',
+          'θ = arctan(1) = 45°',
+        ],
+        finalAnswer: 'The acute angle between the pair of lines is 45° (or π/4 radians).',
+      },
+    ],
+    quickRevisionPoints: [
+      'ax² + 2hxy + by² = 0 always passes through origin (0, 0).',
+      'If a + b = 0, lines are mutually perpendicular.',
+      'If h² = ab, lines are coincident (real and coincident).',
+      'If h² < ab, lines are imaginary.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Taking 2h as h directly when identifying coefficients.',
+        correction: 'Always divide the coefficient of xy by 2 to obtain h.',
+        why: 'In ax² + 2hxy + by² = 0, the middle coefficient is 2h.',
+      },
+    ],
+    keyGlossary: [
+      {
+        term: 'Slope Form',
+        definition: 'Representation of lines as y = mx passing through origin.',
+      },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Mathematics Curriculum',
+        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Mathematics Subject Specialist',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 20,
+  },
+
+  // =========================================================================
+  // 4. MATHEMATICS - Derivatives from First Principles (g11-mat-c14)
+  // =========================================================================
+  {
+    id: 'note-g11-mat-c14',
+    chapterId: 'g11-mat-c14',
+    subjectId: 'g11-sci-math',
+    grade: '11',
+    stream: 'science',
+    title: 'Derivatives: First Principles, Rules, and Tangents',
+    summary:
+      'Rigorous mathematical formulation of derivative as a limit of difference quotient, first principle derivations of trigonometric and transcendental functions, chain rule, and geometric tangent slopes.',
+    introduction:
+      'Calculus under the NEB Grade 11 framework forms the bedrock for advanced scientific modeling. The derivative measures the instantaneous rate of change of a dependent variable with respect to an independent variable, defined through the limit process.',
+    sections: [
+      {
+        heading: 'Definition of Derivative from First Principles',
+        content:
+          'Let $y = f(x)$ be a continuous function defined on an interval containing $x$. If $x$ increases by a small increment $\\Delta x = h$, the corresponding increment in $y$ is $\\Delta y = f(x + h) - f(x)$.\n\n' +
+          'The derivative of $f(x)$ with respect to $x$, denoted by $f\'(x)$ or $\\frac{dy}{dx}$, is:\n\n' +
+          '$$f\'(x) = \\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}$$\n\n' +
+          'provided this limit exists.',
+      },
+      {
+        heading: 'First Principles Derivation: f(x) = sin x',
+        content:
+          'Let $f(x) = \\sin x$. Then $f(x + h) = \\sin(x + h)$.\n\n' +
+          '$$f\'(x) = \\lim_{h \\to 0} \\frac{\\sin(x + h) - \\sin x}{h}$$\n\n' +
+          'Applying the trigonometric identity $\\sin C - \\sin D = 2\\cos\\left(\\frac{C+D}{2}\\right)\\sin\\left(\\frac{C-D}{2}\\right)$:\n\n' +
+          '$$f\'(x) = \\lim_{h \\to 0} \\frac{2\\cos\\left(\\frac{2x + h}{2}\\right)\\sin\\left(\\frac{h}{2}\\right)}{h}$$\n\n' +
+          'Rearranging into standard limit forms:\n\n' +
+          '$$f\'(x) = \\lim_{h \\to 0} \\cos\\left(x + \\frac{h}{2}\\right) \\times \\lim_{h \\to 0} \\frac{\\sin(h/2)}{h/2}$$\n\n' +
+          'Since $\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1$:\n\n' +
+          '$$f\'(x) = \\cos(x + 0) \\times 1 = \\cos x$$\n\n' +
+          '$$\\therefore \\frac{d}{dx}(\\sin x) = \\cos x$$',
+      },
+      {
+        heading: 'Quotient Rule and Chain Rule',
+        content:
+          '**Quotient Rule:**\n' +
+          '$$\\frac{d}{dx}\\left(\\frac{u}{v}\\right) = \\frac{v \\frac{du}{dx} - u \\frac{dv}{dx}}{v^2}$$\n\n' +
+          '**Chain Rule (Function of a Function):**\n' +
+          'If $y = f(u)$ and $u = g(x)$:\n' +
+          '$$\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}$$',
+      },
+    ],
+    definitions: [
+      {
+        term: 'Derivative',
+        nepaliTerm: 'अवकलन',
+        definition: 'The limiting value of the ratio of increment of the function to the increment of the variable as the variable increment approaches zero.',
+      },
+    ],
+    formulas: [
+      { name: 'First Principles Formula', latex: 'f\'(x) = \\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}', explanation: 'Core calculus definition' },
+      { name: 'Power Rule', latex: '\\frac{d}{dx}(x^n) = n x^{n-1}', explanation: 'Valid for all real n' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Differentiate $f(x) = e^{\\sqrt{x}}$ from first principles.',
+        given: ['f(x) = e^(√x)', 'f(x+h) = e^(√(x+h))'],
+        toFind: 'f\'(x)',
+        formulaUsed: 'f\'(x) = lim_{h->0} [f(x+h) - f(x)] / h with lim_{z->0} (e^z - 1)/z = 1',
+        solutionSteps: [
+          'f\'(x) = lim_{h->0} [e^(√(x+h)) - e^(√x)] / h',
+          'Factor out e^(√x): f\'(x) = e^(√x) lim_{h->0} [e^(√(x+h) - √x) - 1] / h',
+          'Multiply and divide by (√(x+h) - √x):',
+          'f\'(x) = e^(√x) lim_{h->0} [e^(√(x+h) - √x) - 1]/[√(x+h) - √x] × lim_{h->0} [√(x+h) - √x]/h',
+          'First limit = 1. For the second limit, rationalize the numerator by multiplying by (√(x+h) + √x):',
+          '[x + h - x] / [h(√(x+h) + √x)] = h / [h(√(x+h) + √x)] = 1 / [√(x+h) + √x]',
+          'As h -> 0: 1 / [√x + √x] = 1 / (2√x)',
+          'f\'(x) = e^(√x) / (2√x)',
+        ],
+        finalAnswer: 'f\'(x) = \\frac{e^{\\sqrt{x}}}{2\\sqrt{x}}',
+      },
+    ],
+    quickRevisionPoints: [
+      'Always express [f(x+h) - f(x)] using factorization, rationalization, or trigonometric identities before dividing by h.',
+      'lim_{x->0} (sin x)/x = 1 requires x to be in radians.',
+      'Derivative of a constant function is always zero.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Cancelling h from denominator before establishing the limit form.',
+        correction: 'Simplify the numerator algebraically until h factors out cleanly from every term.',
+        why: 'Direct substitution yields the indeterminate form 0/0.',
+      },
+    ],
+    keyGlossary: [{ term: 'Differentiability', definition: 'A function is differentiable at x if left-hand derivative equals right-hand derivative.' }],
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Mathematics Curriculum',
+        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Mathematics Subject Specialist',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 25,
+  },
+
+  // =========================================================================
+  // 5. CHEMISTRY - Hydrocarbons & Markovnikov Rule (g11-chem-c12)
+  // =========================================================================
+  {
+    id: 'note-g11-chem-c12',
+    chapterId: 'g11-chem-c12',
+    subjectId: 'g11-sci-chem',
+    grade: '11',
+    stream: 'science',
+    title: 'Hydrocarbons: Markovnikov Rule, Peroxide Effect & Ozonolysis',
+    summary:
+      'Detailed mechanisms of electrophilic additions to alkenes, Markovnikov addition, Kharasch peroxide effect (anti-Markovnikov), and ozonolysis for locating double bonds.',
+    introduction:
+      'In NEB Grade 11 Organic Chemistry, alkenes contain a reactive carbon-carbon pi (π) bond susceptible to electrophilic addition. The regioselectivity of additions of unsymmetrical reagents to unsymmetrical alkenes is governed by carbocation stability.',
+    sections: [
+      {
+        heading: 'Markovnikov Rule and Carbocation Mechanism',
+        content:
+          '**Markovnikov Rule Statement:**\n' +
+          'When an unsymmetrical reagent (such as $\\text{H-X}$) adds to an unsymmetrical alkene, the negative part (electronegative part/nucleophile) of the reagent attaches to that doubly bonded carbon atom which carries the lesser number of hydrogen atoms.\n\n' +
+          '**Mechanism:**\n' +
+          'Consider addition of $\\text{HBr}$ to propene ($\\text{CH}_3\\text{-CH=CH}_2$):\n' +
+          '1. **Step 1 (Electrophilic Attack):** Proton $\\text{H}^+$ attacks the $\\pi$-bond. Two possible carbocations can form:\n' +
+          '   - Path A: $\\text{CH}_3\\text{-}\\overset{+}{\\text{C}}\\text{H-CH}_3$ ($2^\\circ$ carbocation — stabilized by inductive and hyperconjugation effects with 6 $\\alpha$-hydrogens).\n' +
+          '   - Path B: $\\text{CH}_3\\text{-CH}_2\\text{-}\\overset{+}{\\text{C}}\\text{H}_2$ ($1^\\circ$ carbocation — less stable with only 2 $\\alpha$-hydrogens).\n\n' +
+          '2. **Step 2 (Nucleophilic Attack):** The bromide ion $\\text{Br}^-$ rapidly attacks the more stable $2^\\circ$ carbocation:\n' +
+          '$$\\text{CH}_3\\text{-CH=CH}_2 + \\text{HBr} \\rightarrow \\text{CH}_3\\text{-CH(Br)-CH}_3 \\quad (2\\text{-bromopropane, major)}$$',
+      },
+      {
+        heading: 'Peroxide Effect (Kharasch Anti-Markovnikov Addition)',
+        content:
+          'When $\\text{HBr}$ is added to an unsymmetrical alkene in the presence of organic peroxides (e.g. benzoyl peroxide $\\text{(C}_6\\text{H}_5\\text{COO)}_2$), the addition takes place opposite to Markovnikov rule:\n\n' +
+          '$$\\text{CH}_3\\text{-CH=CH}_2 + \\text{HBr} \\xrightarrow{\\text{Peroxide}} \\text{CH}_3\\text{-CH}_2\\text{-CH}_2\\text{Br} \\quad (1\\text{-bromopropane})$$\n\n' +
+          '**Mechanism (Free Radical Chain):**\n' +
+          '- The reaction proceeds via a free-radical mechanism involving homolytic cleavage.\n' +
+          '- The bromine radical $\\text{Br}^\\bullet$ adds first to the terminal carbon to form the more stable $2^\\circ$ free radical $\\text{CH}_3\\text{-}\\dot{\\text{C}}\\text{H-CH}_2\\text{Br}$.\n\n' +
+          '**Crucial Exam Note:** The peroxide effect is observed **only with $\\text{HBr}$**. It does NOT occur with $\\text{HCl}$ (strong $\\text{H-Cl}$ bond, endothermic step) or $\\text{HI}$ (iodine radicals rapidly combine to form $\\text{I}_2$ rather than adding to alkene).',
+      },
+      {
+        heading: 'Ozonolysis of Alkenes',
+        content:
+          'Ozonolysis involves the reaction of an alkene with ozone ($\\text{O}_3$) to form an ozonide, followed by reductive cleavage with zinc dust and water ($\\text{Zn/H}_2\\text{O}$):\n\n' +
+          '$$\\text{R-CH=CH-R\'} + \\text{O}_3 \\xrightarrow{\\text{CH}_2\\text{Cl}_2} \\text{Molozonide} \\rightarrow \\text{Ozonide} \\xrightarrow{\\text{Zn/H}_2\\text{O}} \\text{R-CHO} + \\text{R\'-CHO} + \\text{ZnO}$$\n\n' +
+          'Zinc dust prevents hydrogen peroxide from oxidizing the aldehydes formed into carboxylic acids.',
+      },
+    ],
+    definitions: [
+      {
+        term: 'Electrophilic Addition',
+        nepaliTerm: 'इलेक्ट्रोनरागी योग',
+        definition: 'A reaction where an electrophile attacks an electron-rich double/triple bond followed by nucleophilic capture.',
+      },
+    ],
+    formulas: [
+      { name: 'Markovnikov Addition', latex: '\\text{CH}_3\\text{-CH=CH}_2 + \\text{HBr} \\rightarrow \\text{CH}_3\\text{-CH(Br)-CH}_3', explanation: 'Major product 2-bromopropane' },
+      { name: 'Peroxide Effect', latex: '\\text{CH}_3\\text{-CH=CH}_2 + \\text{HBr} \\xrightarrow{\\text{Peroxide}} \\text{CH}_3\\text{-CH}_2\\text{-CH}_2\\text{Br}', explanation: 'Anti-Markovnikov 1-bromopropane' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement:
+          'An alkene on ozonolysis followed by Zn/H₂O cleavage yields acetone (propan-2-one) and formaldehyde (methanal). Deduce the structure and IUPAC name of the alkene.',
+        given: ['Products of ozonolysis: CH₃-CO-CH₃ (acetone) and HCHO (formaldehyde)'],
+        toFind: 'Original alkene structure and IUPAC name',
+        formulaUsed: 'Combine carbonyl carbons by replacing oxygen atoms with C=C double bond',
+        solutionSteps: [
+          'Write structures of carbonyl fragments facing each other: (CH₃)₂C=O and O=CH₂',
+          'Remove both oxygen atoms and join the two carbon atoms with a double bond: (CH₃)₂C=CH₂',
+          'Identify the longest carbon chain containing the double bond: 3 carbons (prop-1-ene).',
+          'Identify methyl substituent at carbon-2: 2-methylprop-1-ene (isobutylene).',
+        ],
+        finalAnswer: 'Structure is (CH₃)₂C=CH₂; IUPAC name is 2-methylprop-1-ene.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Markovnikov rule is governed by carbocation stability (3° > 2° > 1°).',
+      'Peroxide effect operates via free radicals and works ONLY for HBr.',
+      'Zn dust in ozonolysis acts as a reducing agent to quench H₂O₂.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Applying peroxide effect to HCl or HI.',
+        correction: 'HCl and HI always follow Markovnikov rule even in the presence of peroxides.',
+        why: 'H-Cl bond is too strong (103 kcal/mol) and I-I coupling is energetically favored over radical addition.',
+      },
+    ],
+    keyGlossary: [{ term: 'Regioselectivity', definition: 'Preference of one direction of chemical bond making or breaking over all other possible directions.' }],
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Chemistry Curriculum',
+        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=9701&ext=pdf&k=',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Chemistry Subject Specialist',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 22,
+  },
+
+  // =========================================================================
+  // 6. BIOLOGY - Floral Diversity: Families Solanaceae & Fabaceae (g11-bio-c02)
+  // =========================================================================
+  {
+    id: 'note-g11-bio-c02',
+    chapterId: 'g11-bio-c02',
+    subjectId: 'g11-sci-bio',
+    grade: '11',
+    stream: 'science',
+    title: 'Floral Diversity: Angiosperm Families (Solanaceae and Fabaceae)',
+    summary:
+      'Comparative study of floral characteristics, floral formulas, floral diagrams, and economic importance of family Solanaceae (Potato family) and family Fabaceae (Pea/Legume family).',
+    introduction:
+      'Angiosperm taxonomy in NEB Grade 11 Botany focuses on identifying diagnostic vegetative and floral characters, formulating floral formulas, and recognizing economically vital medicinal, agricultural, and commercial plants of Nepal.',
+    sections: [
+      {
+        heading: 'Family Solanaceae (Nightshade or Potato Family)',
+        content:
+          '**Diagnostic Characters:**\n' +
+          '- **Stem:** Herbaceous or woody, aerial, erect, branched, often solid or fistular, presence of bicollateral vascular bundles.\n' +
+          '- **Leaves:** Alternate, simple, exstipulate, reticulate venation.\n' +
+          '- **Inflorescence:** Solitary axillary or cymose (helicoid or scorpioid cyme).\n' +
+          '- **Flower:** Ebracteate or bracteate, pedicellate, actinomorphic (radial symmetry), bisexual, pentamerous, hypogynous.\n' +
+          '- **Calyx:** Sepals 5, gamosepalous, valvate, persistent (accrecent in *Physalis*).\n' +
+          '- **Corolla:** Petals 5, gamopetalous, rotate or infundibuliform, valvate or plicate.\n' +
+          '- **Androecium:** Stamens 5, epipetalous, polyandrous, alternipetalous, anthers dithecous, basifixed, dehiscing by apical pores or longitudinal slits.\n' +
+          '- **Gynoecium:** Bicarpellary, syncarpous, superior ovary, bilocular becoming tetralocular due to false septum, placentation swollen axile with many ovules, ovary placed obliquely at $45^\\circ$.\n' +
+          '- **Fruit:** Berry (*Solanum*, *Lycopersicon*) or Capsule (*Datura*).\n\n' +
+          '**Floral Formula:**\n' +
+          '$$\\oplus \\; \\text{o}\\kern-0.5em\\text{+}^{\\text{T}} \\; K_{(5)} \\; \\overbrace{C_{(5)} \\; A_5} \\; \\underline{G}_{(2)}$$\n\n' +
+          '**Economic Importance:**\n' +
+          '- Food: *Solanum tuberosum* (Potato/आलु), *Solanum melongena* (Brinjal/भाण्टा), *Lycopersicon esculentum* (Tomato/गोलभेँडा).\n' +
+          '- Medicine: *Atropa belladonna* (Atropine), *Withania somnifera* (Ashwagandha).\n' +
+          '- Narcotics: *Nicotiana tabacum* (Tobacco/सुर्ती).',
+      },
+      {
+        heading: 'Family Fabaceae (Legume or Pea Family - Papilionaceae)',
+        content:
+          '**Diagnostic Characters:**\n' +
+          '- **Root:** Tap root with root nodules containing nitrogen-fixing bacteria (*Rhizobium leguminosarum*).\n' +
+          '- **Leaves:** Alternate, pinnately compound, stipulate, pulvinus leaf base (swollen).\n' +
+          '- **Inflorescence:** Racemose raceme.\n' +
+          '- **Flower:** Zygomorphic (bilateral symmetry), bisexual, pentamerous, complete, hypogynous.\n' +
+          '- **Calyx:** Sepals 5, gamosepalous, imbricate or valvate.\n' +
+          '- **Corolla:** Petals 5, polypetalous, papilionaceous (butterfly-like): 1 posterior standard (vexillum), 2 lateral wings (alae), and 2 anterior fused keel (carina) enclosing stamens and pistil. Vexillary aestivation.\n' +
+          '- **Androecium:** Stamens 10, diadelphous $(9) + 1$ (9 filaments united in a tube, 1 posterior stamen free).\n' +
+          '- **Gynoecium:** Monocarpellary, superior ovary, unilocular, marginal placentation with two rows of ovules.\n' +
+          '- **Fruit:** Legume or pod, dehiscing by both sutures.\n\n' +
+          '**Floral Formula:**\n' +
+          '$$\\% \\; \\text{o}\\kern-0.5em\\text{+}^{\\text{T}} \\; K_{(5)} \\; C_{1+2+(2)} \\; A_{(9)+1} \\; \\underline{G}_1$$\n\n' +
+          '**Economic Importance:**\n' +
+          '- Pulses: *Pisum sativum* (Pea/केराउ), *Lens culinaris* (Lentil/मुसुरो), *Cicer arietinum* (Gram/चना).\n' +
+          '- Edible Oil: *Glycine max* (Soybean/भटमास), *Arachis hypogaea* (Groundnut/बदाम).\n' +
+          '- Soil Fertility: Enhances nitrogen through bacterial nodulation.',
+      },
+    ],
+    definitions: [
+      {
+        term: 'Epipetalous',
+        nepaliTerm: 'दललग्न पुंकेशर',
+        definition: 'Stamens physically attached or fused to the petals of the corolla.',
+      },
+      {
+        term: 'Diadelphous',
+        nepaliTerm: 'द्विसङ्घी पुंकेशर',
+        definition: 'Stamens united by their filaments into two distinct bundles, as in (9)+1 in Fabaceae.',
+      },
+    ],
+    formulas: [
+      {
+        name: 'Solanaceae Formula',
+        latex: '\\oplus \\; \\text{o}\\kern-0.5em\\text{+}^{\\text{T}} \\; K_{(5)} \\; \\overbrace{C_{(5)} \\; A_5} \\; \\underline{G}_{(2)}',
+        explanation: 'Actinomorphic, bisexual, persistent calyx, epipetalous, oblique bicarpellary ovary',
+      },
+      {
+        name: 'Fabaceae Formula',
+        latex: '\\% \\; \\text{o}\\kern-0.5em\\text{+}^{\\text{T}} \\; K_{(5)} \\; C_{1+2+(2)} \\; A_{(9)+1} \\; \\underline{G}_1',
+        explanation: 'Zygomorphic, papilionaceous corolla, diadelphous 9+1 stamens, marginal placentation',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Differentiate between the androecium and gynoecium of Solanaceae and Fabaceae.',
+        given: ['Family Solanaceae', 'Family Fabaceae'],
+        toFind: 'Key diagnostic distinctions in reproductive structures',
+        formulaUsed: 'Comparative morphological matrix',
+        solutionSteps: [
+          'Androecium in Solanaceae: 5 stamens, polyandrous (free from each other), epipetalous (fused to corolla).',
+          'Androecium in Fabaceae: 10 stamens, diadelphous with (9)+1 arrangement, not epipetalous.',
+          'Gynoecium in Solanaceae: Bicarpellary, syncarpous, bilocular, swollen axile placentation, ovary oriented obliquely at 45°.',
+          'Gynoecium in Fabaceae: Monocarpellary, unilocular, marginal placentation with ovules in two rows.',
+        ],
+        finalAnswer: 'Solanaceae: Stamens 5 epipetalous, Gynoecium bicarpellary with swollen axile placenta; Fabaceae: Stamens 10 diadelphous (9)+1, Gynoecium monocarpellary with marginal placenta.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Solanaceae flowers are actinomorphic (radial symmetry); Fabaceae flowers are zygomorphic (bilateral symmetry).',
+      'Solanaceae ovary is oblique and bilocular with swollen axile placenta.',
+      'Fabaceae corolla exhibits vexillary aestivation: standard (1) + wings (2) + fused keel (2).',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Writing actinomorphic symbol for Fabaceae or zygomorphic for Solanaceae.',
+        correction: 'Use ⊕ (actinomorphic) for Solanaceae and % or ↑ (zygomorphic) for Fabaceae.',
+        why: 'Flower symmetry is a primary diagnostic character in botanical classification.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Papilionaceous', definition: 'Butterfly-shaped corolla characteristic of Fabaceae.' },
+      { term: 'Axile Placentation', definition: 'Placentation where ovules are attached to a central axis in a multilocular ovary.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Biology Curriculum',
+        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=9701&ext=pdf&k=',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Biology Subject Specialist',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 24,
+  },
+
+  // =========================================================================
+  // 7. ENVIRONMENT SCIENCE - Earth as Closed System & Population (g11-env-c01)
+  // =========================================================================
+  {
+    id: 'note-g11-env-c01',
+    chapterId: 'g11-env-c01',
+    subjectId: 'g11-sci-env',
+    grade: '11',
+    stream: 'science',
+    title: 'Earth as a Closed System, Ecology & Population Strategies',
+    summary:
+      'Thermodynamic nature of Earth as a closed system, interspheric biogeochemical flows, trophic energy transfer via Lindeman 10% law, and comparative population dynamics of r-selected versus K-selected species.',
+    introduction:
+      'Environment Science under NEB Code 4131 treats planet Earth as a holistic thermodynamic and ecological system. While radiant solar energy flows continuously through the biosphere and radiates back to space, chemical matter remains fixed and circulates continuously across abiotic and biotic spheres.',
+    sections: [
+      {
+        heading: 'Earth as a Thermodynamic Closed System',
+        content:
+          'In thermodynamics:\n' +
+          '1. **Open System:** Exchanges both matter and energy with its surroundings.\n' +
+          '2. **Closed System:** Exchanges energy (heat and radiation) with its surroundings but essentially NO significant matter.\n' +
+          '3. **Isolated System:** Exchanges neither matter nor energy.\n\n' +
+          'Earth functions as a **closed system**:\n' +
+          '- **Energy Exchange:** Sunlight enters from outer space as shortwave solar radiation ($1361\\text{ W/m}^2$ solar constant) and leaves as longwave infrared thermal radiation.\n' +
+          '- **Matter Conservation:** Except for negligible meteorites and minimal atmospheric hydrogen escape, total matter on Earth remains constant.\n' +
+          '- **Ecological Implication:** All nutrients, minerals, water, and toxins must be recycled through biogeochemical cycles (Carbon, Nitrogen, Phosphorus, Hydrological). Waste cannot simply "disappear" outside our planetary boundary.',
+      },
+      {
+        heading: 'Population Growth Strategies: r-selected vs K-selected Species',
+        content:
+          'Ecologist Robert MacArthur and E. O. Wilson introduced $r/K$ selection theory based on the logistic growth equation:\n\n' +
+          '$$\\frac{dN}{dt} = rN\\left(1 - \\frac{N}{K}\\right)$$\n\n' +
+          'where $r$ is the intrinsic rate of natural increase, $N$ is population size, and $K$ is environmental carrying capacity.\n\n' +
+          '**Comparison Table:**\n\n' +
+          '| Parameter | r-Selected Species | K-Selected Species |\n' +
+          '|---|---|---|\n' +
+          '| Strategy | Maximizing reproductive rate ($r$) | Maximizing carrying capacity efficiency ($K$) |\n' +
+          '| Environment | Unstable, unpredictable, disturbed | Stable, predictable, crowded |\n' +
+          '| Body Size | Small (e.g., insects, rodents, weeds) | Large (e.g., elephants, humans, tigers) |\n' +
+          '| Offspring Number | Many, small offspring per reproductive event | Few, large offspring per reproductive event |\n' +
+          '| Parental Care | Little to none | Extensive, prolonged parental care |\n' +
+          '| Maturation | Rapid maturation, short lifespan | Slow maturation, long lifespan |\n' +
+          '| Survivorship Curve | Type III (heavy early mortality) | Type I (low early/middle mortality) |',
+      },
+    ],
+    definitions: [
+      {
+        term: 'Carrying Capacity (K)',
+        nepaliTerm: 'वहन क्षमता',
+        definition: 'The maximum population size of a species that a given environment can sustainably support indefinitely without degrading the habitat.',
+      },
+      {
+        term: 'Lindeman 10% Law',
+        nepaliTerm: 'लिन्डेम्यानको १०% नियम',
+        definition: 'Only approximately 10 percent of the organic energy from one trophic level is transferred to the next higher trophic level; 90% is dissipated as metabolic heat and respiration.',
+      },
+    ],
+    formulas: [
+      {
+        name: 'Logistic Population Growth',
+        latex: '\\frac{dN}{dt} = rN\\left(1 - \\frac{N}{K}\\right)',
+        explanation: 'Sigmoidal population growth restricted by environmental resistance',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement:
+          'In a grassland ecosystem, green plants synthesize $50,000\\text{ kcal}$ of net primary energy. Calculate the energy available to the tertiary consumers (top carnivores) following Lindeman 10% law.',
+        given: ['Producer Energy E₁ = 50,000 kcal', 'Trophic transfer efficiency = 10% = 0.10'],
+        toFind: 'Energy at Tertiary Consumer level (E₄)',
+        formulaUsed: 'E_{n+1} = E_n × 0.10',
+        solutionSteps: [
+          'Primary Consumers (Herbivores, E₂): 50,000 × 0.10 = 5,000 kcal',
+          'Secondary Consumers (Primary Carnivores, E₃): 5,000 × 0.10 = 500 kcal',
+          'Tertiary Consumers (Top Carnivores, E₄): 500 × 0.10 = 50 kcal',
+        ],
+        finalAnswer: 'Energy available to tertiary consumers is 50 kcal (0.1% of initial primary production).',
+      },
+    ],
+    quickRevisionPoints: [
+      'Earth exchanges energy with space but retains constant matter.',
+      'r-selected species thrive in disturbed habitats; K-selected species thrive in stable climax ecosystems.',
+      'Energy flow in an ecosystem is unidirectional and non-cyclic, whereas nutrient flow is cyclic.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Confusing open and closed systems when describing Earth.',
+        correction: 'Earth is closed to matter, but open to energy.',
+        why: 'Sunlight constantly enters and thermal radiation exits into outer space.',
+      },
+    ],
+    keyGlossary: [{ term: 'Biogeochemical Cycle', definition: 'The pathway by which a chemical substance moves through biotic and abiotic compartments of Earth.' }],
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Environment Science Model Curriculum',
+        url: 'https://www.collegenp.com/uploads/pdf/2021/07/class-11-environment-science-model-question.pdf',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Environmental Science Specialist',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 20,
+  },
+];

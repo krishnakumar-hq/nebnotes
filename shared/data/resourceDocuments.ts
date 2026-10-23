@@ -1,4 +1,7 @@
 import { ResourceDocument } from '../types';
+import { GRADE11_SCIENCE_RESOURCE_DOCUMENTS } from './grade11ScienceResourceDocuments';
+
+export { GRADE11_SCIENCE_RESOURCE_DOCUMENTS } from './grade11ScienceResourceDocuments';
 
 /**
  * Official CDC / NEB Verified Resource Documents for Grade 10 (SEE)
@@ -146,4 +149,9 @@ export const SEE_RESOURCE_DOCUMENTS: ResourceDocument[] = [
     sourceUrl: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=3864&ext=pdf&k=',
     isVerified: true,
   },
+];
+
+export const ALL_RESOURCE_DOCUMENTS: ResourceDocument[] = [
+  ...SEE_RESOURCE_DOCUMENTS,
+  ...GRADE11_SCIENCE_RESOURCE_DOCUMENTS,
 ];
