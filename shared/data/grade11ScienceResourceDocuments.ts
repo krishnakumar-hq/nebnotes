@@ -49,6 +49,14 @@ export const GRADE11_SCIENCE_RESOURCE_DOCUMENTS: ResourceDocument[] = [
     isVerified: true,
   },
   {
+    id: 'res-g11-mat-complete-manual',
+    subjectId: 'g11-sci-math',
+    title: 'A Complete Manual to Basic Mathematics Grade XI (CDC Aligned 22 Chapters Solution Reference)',
+    documentType: 'textbook_exercise',
+    sourceUrl: '/api/proxy-pdf?url=curriculum%2Fgrade11%2Fmathematics-complete-manual.pdf',
+    isVerified: true,
+  },
+  {
     id: 'res-g11-mat-portal-ref',
     subjectId: 'g11-sci-math',
     title: 'Class 11 Mathematics Reference Notes Portal',

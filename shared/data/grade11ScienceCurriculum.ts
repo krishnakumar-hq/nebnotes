@@ -62,8 +62,8 @@ export const GRADE11_SCIENCE_SUBJECTS: Subject[] = [
     practicalMarks: 25,
     iconName: 'Calculator',
     colorScheme: 'coral',
-    totalChapters: 16,
-    availableResourcesCount: 42,
+    totalChapters: 18,
+    availableResourcesCount: 65,
   },
   {
     id: 'g11-sci-bio',
@@ -689,6 +689,36 @@ export const GRADE11_SCIENCE_CHAPTERS: Chapter[] = [
       { name: 'Trapezoidal Rule', latex: '\\int_a^b f(x) \\, dx \\approx \\frac{h}{2}\\left[ (y_0 + y_n) + 2(y_1 + y_2 + \\dots + y_{n-1}) \\right]', note: 'h = (b - a)/n' }
     ],
     estimatedStudyTimeMinutes: 65,
+    examWeightageMarks: 6,
+  },
+  {
+    id: 'g11-mat-c17',
+    subjectId: 'g11-sci-math',
+    number: 17,
+    title: 'Mechanics — Statics',
+    nepaliTitle: 'यान्त्रिकी — स्थिति विज्ञान (Statics)',
+    description: 'Parallelogram law of forces, triangle of forces, Lami\'s theorem, resolution of coplanar forces in equilibrium, parallel forces, couples and moments.',
+    topics: ['Parallelogram Law of Forces: R = √(P² + Q² + 2PQ cos α)', 'Triangle Law of Forces and Polygon of Forces', 'Lami\'s Theorem: P / sin α = Q / sin β = R / sin γ', 'Resolution of Forces and Equilibrium Conditions: ΣX = 0, ΣY = 0', 'Like and Unlike Parallel Forces', 'Moment of a Force and Couples: τ = F × d'],
+    keyFormulas: [
+      { name: 'Resultant of Two Forces', latex: 'R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\alpha}', note: 'Magnitude of resultant force' },
+      { name: 'Lami\'s Theorem', latex: '\\frac{P}{\\sin\\alpha} = \\frac{Q}{\\sin\\beta} = \\frac{R}{\\sin\\gamma}', note: 'Three concurrent coplanar forces in equilibrium' }
+    ],
+    estimatedStudyTimeMinutes: 70,
+    examWeightageMarks: 6,
+  },
+  {
+    id: 'g11-mat-c18',
+    subjectId: 'g11-sci-math',
+    number: 18,
+    title: 'Mechanics — Dynamics',
+    nepaliTitle: 'यान्त्रिकी — गति विज्ञान (Dynamics)',
+    description: 'Kinematics of rectilinear motion with uniform acceleration, vertical motion under gravity, projectile motion, motion on smooth and rough inclined planes.',
+    topics: ['Equations of Uniformly Accelerated Motion: v = u + at, s = ut + ½at², v² = u² + 2as', 'Vertical Motion under Gravity: Free Fall and Vertical Projection', 'Distance in the n-th Second: s_n = u + ½a(2n - 1)', 'Motion on Inclined Plane: a = g(sin α - μ cos α)', 'Work, Energy, and Power in Dynamics'],
+    keyFormulas: [
+      { name: 'Distance in n-th Second', latex: 's_n = u + \\frac{1}{2}a(2n - 1)', note: 'Displacement in single second n' },
+      { name: 'Acceleration on Rough Incline', latex: 'a = g(\\sin\\alpha - \\mu\\cos\\alpha)', note: 'Motion down a rough incline' }
+    ],
+    estimatedStudyTimeMinutes: 75,
     examWeightageMarks: 6,
   },
 

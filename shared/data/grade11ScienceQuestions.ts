@@ -1,11 +1,25 @@
 import { SolvedQuestion } from '../types';
+import { GRADE11_MATH_SOLUTIONS_UNIT1 } from './grade11MathematicsSolutionsUnit1';
+import { GRADE11_MATH_SOLUTIONS_UNIT2TO4 } from './grade11MathematicsSolutionsUnit2to4';
+import { GRADE11_MATH_SOLUTIONS_CALCULUS } from './grade11MathematicsSolutionsCalculus';
+import { GRADE11_MATH_SOLUTIONS_APPLIED } from './grade11MathematicsSolutionsApplied';
+
+export { GRADE11_MATH_SOLUTIONS_UNIT1 } from './grade11MathematicsSolutionsUnit1';
+export { GRADE11_MATH_SOLUTIONS_UNIT2TO4 } from './grade11MathematicsSolutionsUnit2to4';
+export { GRADE11_MATH_SOLUTIONS_CALCULUS } from './grade11MathematicsSolutionsCalculus';
+export { GRADE11_MATH_SOLUTIONS_APPLIED } from './grade11MathematicsSolutionsApplied';
 
 /**
  * Grade 11 Science Stream Solved Questions Library
  * Complete worked solutions conforming to NCF 2076 & NEB Specification Grids.
- * Includes all 22 official Environment Science Model Questions with full pedagogical answers.
+ * Includes all 22 official Environment Science Model Questions with full pedagogical answers,
+ * and the complete Grade 11 Mathematics Solution Manual across all 22 chapters / 8 units.
  */
 export const GRADE11_SCIENCE_QUESTIONS: SolvedQuestion[] = [
+  ...GRADE11_MATH_SOLUTIONS_UNIT1,
+  ...GRADE11_MATH_SOLUTIONS_UNIT2TO4,
+  ...GRADE11_MATH_SOLUTIONS_CALCULUS,
+  ...GRADE11_MATH_SOLUTIONS_APPLIED,
   // =========================================================================
   // 1. PHYSICS - Mechanics (Kinematics & Projectile Motion)
   // =========================================================================
