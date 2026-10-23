@@ -1,7 +1,9 @@
 import { ResourceDocument } from '../types';
+import { GRADE12_SCIENCE_RESOURCE_DOCUMENTS } from './grade12ScienceResourceDocuments';
 import { GRADE11_SCIENCE_RESOURCE_DOCUMENTS } from './grade11ScienceResourceDocuments';
 import { GRADE11_MANAGEMENT_RESOURCE_DOCUMENTS } from './grade11ManagementResourceDocuments';
 
+export { GRADE12_SCIENCE_RESOURCE_DOCUMENTS } from './grade12ScienceResourceDocuments';
 export { GRADE11_SCIENCE_RESOURCE_DOCUMENTS } from './grade11ScienceResourceDocuments';
 export { GRADE11_MANAGEMENT_RESOURCE_DOCUMENTS } from './grade11ManagementResourceDocuments';
 
@@ -154,6 +156,7 @@ export const SEE_RESOURCE_DOCUMENTS: ResourceDocument[] = [
 ];
 
 export const ALL_RESOURCE_DOCUMENTS: ResourceDocument[] = [
+  ...GRADE12_SCIENCE_RESOURCE_DOCUMENTS,
   ...SEE_RESOURCE_DOCUMENTS,
   ...GRADE11_SCIENCE_RESOURCE_DOCUMENTS,
   ...GRADE11_MANAGEMENT_RESOURCE_DOCUMENTS,

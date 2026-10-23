@@ -13,7 +13,7 @@
 
 | Grade Level | Target Track | Catalogued Subjects | Core Chapters Mapped | Verified Published Notes | Solved DB Questions | High-Yield Qs | Assignment Sets | Model Exam Sets | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Grade 12** | Science & Management | 11 Subjects | 11 Chapters | 2 Complete | 15 Solved | 5 High-Yield | 2 Full Sets | 2 Model Sets | **Published / Active** |
+| **Grade 12** | Science Stream (Core + Electives) | 12 Subjects | 96 Chapters | 6 Complete | 24 Solved | 6 High-Yield | 3 Full Sets | 3 Model Sets (75M) | **Published / Active** |
 | **Grade 11** | Science Stream (Core + Electives) | 8 Subjects | 82 Chapters | 7 Complete | 28 Solved | 5 High-Yield | 2 Full Sets | 2 Model Sets (75M) | **Published / Active** |
 | **Grade 11** | Management Stream (Core + Electives) | 9 Subjects | 73 Chapters | 4 Complete | 79 Solved | 4 High-Yield | 2 Full Sets | 3 Model Sets (75M) | **Published / Active** |
 | **Grade 10** | Single Track (SEE) + Optionals | 11 Subjects | 125 Chapters | 5 Complete | 11 Solved | 5 High-Yield | 3 Full Sets | 2 Model Sets | **Published / Active** |
@@ -21,11 +21,35 @@
 | **Grade 8** | Basic Level Exam (BLE) | 5 Subjects | 3 Chapters | 1 Complete | 1 Solved | 1 High-Yield | 1 Full Set | 1 Model Set | **Published / Active** |
 | **Grade 7** | Basic Level Third Stage| 5 Subjects | 2 Chapters | 0 Active | 0 Active | 0 Active | 0 Active | 0 Active | **In Progress** |
 | **Grade 6** | Basic Level Foundation | 5 Subjects | 2 Chapters | 1 Complete | 1 Solved | 0 Active | 0 Active | 0 Active | **Published / Active** |
-| **TOTALS** | **Grades 6–12** | **59 Tracks** | **301 Core Chapters**| **20 Full Notes** | **136 Solved Qs** | **20 High-Yield** | **10 Full Sets** | **10 Model Sets** | **Operational** |
+| **TOTALS** | **Grades 6–12** | **60 Tracks** | **386 Core Chapters**| **24 Full Notes** | **145 Solved Qs** | **21 High-Yield** | **11 Full Sets** | **11 Model Sets** | **Operational** |
 
 ---
 
-## 2. Grade 11 Science Stream Comprehensive Curriculum Matrix (15-Column Standard)
+## 2. Grade 12 Science Stream Comprehensive Curriculum Matrix (15-Column Standard)
+
+| Grade | Stream | Subject Name | NEB/CDC Code | Chapter Number & Title | Research Completed | Verified Sources & Direct PDF URLs | Unique Questions Identified | Questions Accounted For in DB | Complete Solutions in DB | Solutions Reviewed | Assignments Covered | Important Questions Covered | Past-Paper/Model Covered | Remaining Gaps |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **12** | Science | Physics | NEB: 1021<br>CDC: Phy. 102 | Ch 1: Rotational Dynamics | Yes | [CDC Physics Ref 9701](http://lib.moecdc.gov.np)<br>[Prasiddha Acharya Physics](https://prasiddhaacharya.com.np/neb/class-12-physics) | 18 | 10 | 10 (100%) | Yes (Verified) | 1 Set (`asg-g12-phy-01`) | 1 High-Yield (`iq-g12-phy-01`) | Q1 in Model Paper | Moment of inertia, torque & rolling acceleration |
+| **12** | Science | Physics | NEB: 1021<br>CDC: Phy. 102 | Ch 2: Periodic Motion (SHM) | Yes | [CDC Physics Ref 9701](http://lib.moecdc.gov.np) | 16 | 1 | 1 (100%) | Yes (Verified) | 1 Set (`asg-g12-phy-shm-thermo-01`) | 0 | Q2 in Model Paper | Differential equation, pendulum & spring oscillations |
+| **12** | Science | Physics | NEB: 1021<br>CDC: Phy. 102 | Ch 4: First Law of Thermodynamics | Yes | [CDC Physics Ref 9701](http://lib.moecdc.gov.np) | 15 | 1 | 1 (100%) | Yes (Verified) | Included in Set 2 | 0 | Q4, Q14 in Model Paper | Mayer's relation Cp - Cv = R & adiabatic PV^γ = C |
+| **12** | Science | Physics | NEB: 1021<br>CDC: Phy. 102 | Ch 5: Second Law & Heat Engines | Yes | [CDC Physics Ref 9701](http://lib.moecdc.gov.np) | 14 | 1 | 1 (100%) | Yes (Verified) | Included in Set 2 | 1 High-Yield (`iq-g12-phy-carnot-01`) | Q5 in Model Paper | Carnot cycle efficiency η = 1 - T₂/T₁ derived |
+| **12** | Science | Physics | NEB: 1021<br>CDC: Phy. 102 | Ch 10: Wave Optics (Interference) | Yes | [CDC Physics Ref 9701](http://lib.moecdc.gov.np) | 16 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Q7, Q16 in Model Paper | YDSE fringe width β = λD/d & Brewster law |
+| **12** | Science | Physics | NEB: 1021<br>CDC: Phy. 102 | Ch 16: Alternating Currents & LCR | Yes | [CDC Physics Ref 9701](http://lib.moecdc.gov.np) | 15 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Q9, Q21 in Model Paper | Series LCR impedance Z & resonance f₀ derived |
+| **12** | Science | Mathematics | NEB: 4021<br>CDC: Mat. 402 | Ch 3: Complex Numbers | Yes | [CDC Math Ref 10062](http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=) | 14 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Q2, Q20 in Model Paper | De Moivre theorem & cube roots of unity 1, ω, ω² |
+| **12** | Science | Mathematics | NEB: 4021<br>CDC: Mat. 402 | Ch 12: Anti-Derivatives | Yes | [CDC Math Ref 10062](http://lib.moecdc.gov.np) | 20 | 1 | 1 (100%) | Yes (Verified) | 1 Set (`asg-g12-mat-calc-comp-01`) | 1 High-Yield (`iq-g12-mat-integral-01`) | Q8, Q16, Q21 in Model Paper | Partial fractions & standard integrals |
+| **12** | Science | Mathematics | NEB: 4021<br>CDC: Mat. 402 | Ch 13: Differential Equations | Yes | [CDC Math Ref 10062](http://lib.moecdc.gov.np) | 15 | 1 | 1 (100%) | Yes (Verified) | Included in Set 1 | 0 | Q9, Q17 in Model Paper | Linear DE dy/dx + Py = Q with IF = e^(∫P dx) |
+| **12** | Science | Mathematics | NEB: 4021<br>CDC: Mat. 402 | Ch 14: Computational Methods (Simplex) | Yes | [CDC Math Ref 10062](http://lib.moecdc.gov.np) | 12 | 1 | 1 (100%) | Yes (Verified) | Included in Set 1 | 0 | Q10, Q19, Q22 in Model Paper | Simplex method tableau & Gauss elimination |
+| **12** | Science | Chemistry | NEB: 3021<br>CDC: Che. 302 | Ch 1: Volumetric Analysis | Yes | [CDC Chemistry Ref 9701](http://lib.moecdc.gov.np) | 16 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group B in Model Paper | Equivalent weight, normality & KMnO4 redox |
+| **12** | Science | Chemistry | NEB: 3021<br>CDC: Che. 302 | Ch 2: Ionic Equilibrium | Yes | [CDC Chemistry Ref 9701](http://lib.moecdc.gov.np) | 14 | 1 | 1 (100%) | Yes (Verified) | 0 | 1 High-Yield (`iq-g12-chem-buffer-01`) | Group B in Model Paper | Henderson-Hasselbalch equation & buffer pH |
+| **12** | Science | Chemistry | NEB: 3021<br>CDC: Che. 302 | Ch 11: Aldehydes & Ketones | Yes | [CDC Chemistry Ref 9701](http://lib.moecdc.gov.np) | 18 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group B in Model Paper | Aldol condensation & Cannizzaro mechanisms |
+| **12** | Science | Biology | NEB: 2021<br>CDC: Bio. 202 | Ch 3: Photosynthesis (C3/C4) | Yes | [CDC Biology Ref 9701](http://lib.moecdc.gov.np) | 16 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Section A Botany Long Q | Kranz anatomy, RuBisCO vs PEP carboxylase |
+| **12** | Science | Computer Science | NEB: 4281<br>CDC: Com. 428 | Ch 1: Database Management (DBMS) | Yes | [CDC CS Specification Chart](https://www.collegenp.com) | 18 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group B in Model Paper | 1NF, 2NF, 3NF normalization & SQL |
+| **12** | Science | Compulsory English | NEB: 0041<br>CDC: Eng. 004 | Units 1–20 (Language & Literature) | Yes | [CDC Grade 12 English Book PDF](https://www.collegenp.com/uploads/pdf/2021/08/class-12-english-book.pdf) | 80 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | 75M Model Paper | Reading texts, critical thinking, literature |
+| **12** | Science | Compulsory Nepali | NEB: 0021<br>CDC: Nep. 002 | Units 1–12 (साहित्य तथा व्याकरण) | Yes | [CDC Curriculum Archive](http://lib.moecdc.gov.np) | 60 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | 75M Model Paper | आमाको सपना, विरहिणी दमयन्ती, व्याकरण |
+
+---
+
+## 3. Grade 11 Science Stream Comprehensive Curriculum Matrix (15-Column Standard)
 
 | Grade | Stream | Subject Name | NEB/CDC Code | Chapter Number & Title | Research Completed | Verified Sources & Direct PDF URLs | Unique Questions Identified | Questions Accounted For in DB | Complete Solutions in DB | Solutions Reviewed | Assignments Covered | Important Questions Covered | Past-Paper/Model Covered | Remaining Gaps |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -46,7 +70,7 @@
 
 ---
 
-## 3. Grade 11 Management Stream Comprehensive Curriculum Matrix (15-Column Standard)
+## 4. Grade 11 Management Stream Comprehensive Curriculum Matrix (15-Column Standard)
 
 | Grade | Stream | Subject Name | NEB/CDC Code | Chapter Number & Title | Research Completed | Verified Sources & Direct PDF URLs | Unique Questions Identified | Questions Accounted For in DB | Complete Solutions in DB | Solutions Reviewed | Assignments Covered | Important Questions Covered | Past-Paper/Model Covered | Remaining Gaps |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -67,7 +91,7 @@
 
 ---
 
-## 4. Grade 10 (SEE) Comprehensive Curriculum Matrix (15-Column Standard)
+## 5. Grade 10 (SEE) Comprehensive Curriculum Matrix (15-Column Standard)
 
 | Grade | Stream | Subject Name | NEB/CDC Code | Chapter Number & Title | Research Completed | Verified Sources & Direct PDF URLs | Unique Questions Identified | Questions Accounted For in DB | Complete Solutions in DB | Solutions Reviewed | Assignments Covered | Important Questions Covered | Past-Paper/Model Covered | Remaining Gaps |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -92,7 +116,7 @@
 
 ---
 
-## 5. Preeti-to-Unicode Normalization & Ingestion Pipeline
+## 6. Preeti-to-Unicode Normalization & Ingestion Pipeline
 
 To reliably extract questions from legacy government examination repositories and CDC archival PDFs without text corruption:
 1. **Utility:** Implemented in `shared/utils/preetiToUnicode.ts` (`preetiToUnicode(text: string): string`).
@@ -107,7 +131,7 @@ To reliably extract questions from legacy government examination repositories an
 
 ---
 
-## 6. KaTeX & Visual Mathematical Typesetting Verification
+## 7. KaTeX & Visual Mathematical Typesetting Verification
 
 All mathematical formulas across web, mobile, and print styles have been certified against the following criteria:
 - **Radical Overbar:** Full horizontal extension over multi-term radicands ($\sqrt{b^2 - 4ac}$).

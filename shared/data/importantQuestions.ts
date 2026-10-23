@@ -1,13 +1,16 @@
 import { ImportantQuestion } from '../types';
+import { GRADE12_SCIENCE_IMPORTANT_QUESTIONS } from './grade12ScienceImportantQuestions';
 import { SEE_GRADE10_IMPORTANT_QUESTIONS } from './seeGrade10ImportantQuestions';
 import { GRADE11_SCIENCE_IMPORTANT_QUESTIONS } from './grade11ScienceImportantQuestions';
 import { GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade11ManagementImportantQuestions';
 
+export { GRADE12_SCIENCE_IMPORTANT_QUESTIONS } from './grade12ScienceImportantQuestions';
 export { SEE_GRADE10_IMPORTANT_QUESTIONS } from './seeGrade10ImportantQuestions';
 export { GRADE11_SCIENCE_IMPORTANT_QUESTIONS } from './grade11ScienceImportantQuestions';
 export { GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade11ManagementImportantQuestions';
 
 export const IMPORTANT_QUESTIONS: ImportantQuestion[] = [
+  ...GRADE12_SCIENCE_IMPORTANT_QUESTIONS,
   ...SEE_GRADE10_IMPORTANT_QUESTIONS,
   ...GRADE11_SCIENCE_IMPORTANT_QUESTIONS,
   ...GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS,

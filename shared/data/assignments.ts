@@ -1,13 +1,16 @@
 import { AssignmentItem } from '../types';
+import { GRADE12_SCIENCE_ASSIGNMENTS } from './grade12ScienceAssignments';
 import { SEE_GRADE10_ASSIGNMENTS } from './seeGrade10Assignments';
 import { GRADE11_SCIENCE_ASSIGNMENTS } from './grade11ScienceAssignments';
 import { GRADE11_MANAGEMENT_ASSIGNMENTS } from './grade11ManagementAssignments';
 
+export { GRADE12_SCIENCE_ASSIGNMENTS } from './grade12ScienceAssignments';
 export { SEE_GRADE10_ASSIGNMENTS } from './seeGrade10Assignments';
 export { GRADE11_SCIENCE_ASSIGNMENTS } from './grade11ScienceAssignments';
 export { GRADE11_MANAGEMENT_ASSIGNMENTS } from './grade11ManagementAssignments';
 
 export const ASSIGNMENTS: AssignmentItem[] = [
+  ...GRADE12_SCIENCE_ASSIGNMENTS,
   ...SEE_GRADE10_ASSIGNMENTS,
   ...GRADE11_SCIENCE_ASSIGNMENTS,
   ...GRADE11_MANAGEMENT_ASSIGNMENTS,

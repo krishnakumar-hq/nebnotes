@@ -1,4 +1,5 @@
 import { Subject, Chapter, GradeId, StreamId } from '../types';
+import { GRADE12_SCIENCE_SUBJECTS, GRADE12_SCIENCE_CHAPTERS } from './grade12ScienceCurriculum';
 import { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curriculum';
 import { GRADE11_SCIENCE_SUBJECTS, GRADE11_SCIENCE_CHAPTERS } from './grade11ScienceCurriculum';
 import { GRADE11_MANAGEMENT_SUBJECTS, GRADE11_MANAGEMENT_CHAPTERS } from './grade11ManagementCurriculum';
@@ -14,6 +15,7 @@ export const GRADES: { id: GradeId; name: string; nepaliName: string; level: str
   { id: '6', name: 'Grade 6', nepaliName: 'कक्षा ६', level: 'Basic Level', description: 'Transition to structured secondary foundation with clear, visual guides' },
 ];
 
+export { GRADE12_SCIENCE_SUBJECTS, GRADE12_SCIENCE_CHAPTERS } from './grade12ScienceCurriculum';
 export { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curriculum';
 export { GRADE11_SCIENCE_SUBJECTS, GRADE11_SCIENCE_CHAPTERS } from './grade11ScienceCurriculum';
 export { GRADE11_MANAGEMENT_SUBJECTS, GRADE11_MANAGEMENT_CHAPTERS } from './grade11ManagementCurriculum';
@@ -27,110 +29,8 @@ export const STREAMS: { id: StreamId; name: string; nepaliName: string; descript
 ];
 
 export const SUBJECTS: Subject[] = [
-  // Grade 12 Science
-  {
-    id: 'g12-sci-physics',
-    code: 'Phy.102',
-    name: 'Physics',
-    nepaliName: 'भौतिकशास्त्र',
-    grade: '12',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Mechanics (Rotational & Fluid), Waves & Optics, Electrostatics, Electromagnetism, and Modern Physics.',
-    creditHours: 5,
-    iconName: 'Atom',
-    colorScheme: 'teal',
-    totalChapters: 21,
-    availableResourcesCount: 42,
-  },
-  {
-    id: 'g12-sci-chem',
-    code: 'Chem.202',
-    name: 'Chemistry',
-    nepaliName: 'रसायनशास्त्र',
-    grade: '12',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Physical Chemistry (Volumetric Analysis, Ionic Equilibrium), Organic (Haloalkanes, Alcohols, Carbonyls), and Inorganic.',
-    creditHours: 5,
-    iconName: 'FlaskConical',
-    colorScheme: 'emerald',
-    totalChapters: 18,
-    availableResourcesCount: 36,
-  },
-  {
-    id: 'g12-sci-math',
-    code: 'Mat.402',
-    name: 'Mathematics',
-    nepaliName: 'गणित',
-    grade: '12',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Calculus (Techniques of Integration, Differential Equations), Vectors, Probability & Statistics, and Mechanics.',
-    creditHours: 5,
-    iconName: 'Calculator',
-    colorScheme: 'coral',
-    totalChapters: 16,
-    availableResourcesCount: 35,
-  },
-  {
-    id: 'g12-sci-bio',
-    code: 'Bio.302',
-    name: 'Biology',
-    nepaliName: 'जीवविज्ञान',
-    grade: '12',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Botany (Plant Physiology, Genetics & Molecular Biology) and Zoology (Human Physiology, Animal Behavior & Applied Biology).',
-    creditHours: 5,
-    iconName: 'Dna',
-    colorScheme: 'emerald',
-    totalChapters: 19,
-    availableResourcesCount: 28,
-  },
-  {
-    id: 'g12-sci-cs',
-    code: 'Com.428',
-    name: 'Computer Science',
-    nepaliName: 'कम्प्युटर विज्ञान',
-    grade: '12',
-    stream: 'science',
-    category: 'stream_core',
-    description: 'Database Management Systems (DBMS), Networking, OOP in C++, Web Technology, and Contemporary AI/Cloud Concepts.',
-    creditHours: 5,
-    iconName: 'Laptop',
-    colorScheme: 'teal',
-    totalChapters: 8,
-    availableResourcesCount: 22,
-  },
-  {
-    id: 'g12-eng',
-    code: 'Eng.004',
-    name: 'Compulsory English',
-    nepaliName: 'अनिवार्य अंग्रेजी',
-    grade: '12',
-    category: 'compulsory',
-    description: 'Reading texts (Short stories, Poems, Essays, One-act Plays), Critical Thinking, and Advanced Technical Writing.',
-    creditHours: 4,
-    iconName: 'BookOpen',
-    colorScheme: 'amber',
-    totalChapters: 20,
-    availableResourcesCount: 30,
-  },
-  {
-    id: 'g12-nep',
-    code: 'Nep.002',
-    name: 'Compulsory Nepali',
-    nepaliName: 'अनिवार्य नेपाली',
-    grade: '12',
-    category: 'compulsory',
-    description: 'नेपाली साहित्य, समसामयिक निबन्ध, व्याकरण (पदवर्ग, कारक, समास) र व्यावहारिक लेखन ।',
-    creditHours: 3,
-    iconName: 'Feather',
-    colorScheme: 'coral',
-    totalChapters: 12,
-    availableResourcesCount: 24,
-  },
+  // Grade 12 Science Stream (Comprehensive NCF 2076 & NEB Specification Grid)
+  ...GRADE12_SCIENCE_SUBJECTS,
 
   // Grade 12 Management
   {
@@ -493,112 +393,8 @@ export const SUBJECTS: Subject[] = [
 ];
 
 export const CHAPTERS: Chapter[] = [
-  // Grade 12 Physics Chapters (CDC verified)
-  {
-    id: 'g12-phy-c01',
-    subjectId: 'g12-sci-physics',
-    number: 1,
-    title: 'Rotational Dynamics',
-    nepaliTitle: 'घूर्णन गतिशास्त्र',
-    description: 'Angular kinematics, moment of inertia of regular bodies, torque, rotational kinetic energy, angular momentum and its conservation.',
-    topics: ['Angular Displacement and Velocity', 'Equations of Rotational Motion', 'Torque and Angular Acceleration', 'Moment of Inertia and Radius of Gyration', 'Rotational Kinetic Energy', 'Conservation of Angular Momentum', 'Work and Power in Rotational Motion'],
-    keyFormulas: [
-      { name: 'Rotational Kinetic Energy', latex: 'K_{rot} = \\frac{1}{2} I \\omega^2', note: 'I is moment of inertia, \\omega is angular velocity' },
-      { name: 'Torque Formula', latex: '\\tau = I \\alpha = r F \\sin\\theta', note: '\\alpha is angular acceleration' },
-      { name: 'Angular Momentum', latex: 'L = I \\omega = r \\times p', note: 'Conserved when external torque is zero' },
-      { name: 'Conservation of Angular Momentum', latex: 'I_1 \\omega_1 = I_2 \\omega_2', note: 'Key principle used by ice skaters and divers' }
-    ],
-    verifiedNoteId: 'note-g12-phy-c01',
-    estimatedStudyTimeMinutes: 65,
-    examWeightageMarks: 6,
-  },
-  {
-    id: 'g12-phy-c02',
-    subjectId: 'g12-sci-physics',
-    number: 2,
-    title: 'Periodic Motion & Simple Harmonic Motion (SHM)',
-    nepaliTitle: 'आवर्ती गति तथा सरल आवर्त गति',
-    description: 'Simple harmonic motion equations, simple pendulum, mass-spring systems, energy conservation in SHM, and angular oscillations.',
-    topics: ['Characteristics of SHM', 'Displacement, Velocity and Acceleration in SHM', 'Simple Pendulum Time Period', 'Mass-Spring Oscillator', 'Energy in SHM: Potential and Kinetic', 'Free, Damped and Forced Oscillations', 'Resonance Phenomenon'],
-    keyFormulas: [
-      { name: 'Time Period of Simple Pendulum', latex: 'T = 2\\pi \\sqrt{\\frac{l}{g}}', note: 'l = length of pendulum, g = acceleration due to gravity' },
-      { name: 'Time Period of Spring System', latex: 'T = 2\\pi \\sqrt{\\frac{m}{k}}', note: 'k = spring force constant, m = oscillating mass' },
-      { name: 'Total Energy in SHM', latex: 'E_{total} = \\frac{1}{2} m \\omega^2 A^2', note: 'A is amplitude; total energy remains constant' }
-    ],
-    verifiedNoteId: 'note-g12-phy-c02',
-    estimatedStudyTimeMinutes: 60,
-    examWeightageMarks: 6,
-  },
-  {
-    id: 'g12-phy-c03',
-    subjectId: 'g12-sci-physics',
-    number: 3,
-    title: 'Fluid Statics & Dynamics',
-    nepaliTitle: 'तरल पदार्थको स्थिति तथा गति विज्ञान',
-    description: 'Surface tension, angle of contact, capillarity, viscosity, Poiseuille formula, Stokes law, equation of continuity, and Bernoulli principle.',
-    topics: ['Surface Tension and Surface Energy', 'Angle of Contact and Capillary Rise', 'Viscosity and Coefficient of Viscosity', 'Stokes Law and Terminal Velocity', 'Equation of Continuity', 'Bernoulli Principle and Applications', 'Venturi meter and Aerofoil Lift'],
-    keyFormulas: [
-      { name: 'Bernoulli Equation', latex: 'P + \\frac{1}{2}\\rho v^2 + \\rho g h = \\text{constant}', note: 'Conservation of energy for streamline ideal fluid flow' },
-      { name: 'Stokes Law', latex: 'F_v = 6\\pi \\eta r v', note: '\\eta is viscosity coefficient, r is sphere radius' },
-      { name: 'Terminal Velocity', latex: 'v_t = \\frac{2r^2(\\rho - \\sigma)g}{9\\eta}', note: '\\rho is sphere density, \\sigma is fluid density' }
-    ],
-    verifiedNoteId: 'note-g12-phy-c03',
-    estimatedStudyTimeMinutes: 70,
-    examWeightageMarks: 7,
-  },
-  {
-    id: 'g12-phy-c04',
-    subjectId: 'g12-sci-physics',
-    number: 4,
-    title: 'Wave Motion and Stationary Waves',
-    nepaliTitle: 'तरंग गति तथा स्थिर तरंगहरू',
-    description: 'Progressive wave equation, superposition principle, stationary waves in organ pipes and stretched strings, and Doppler effect.',
-    topics: ['Progressive Wave Equation', 'Superposition Principle', 'Stationary Waves in Stretched Strings', 'Modes of Vibration in Open and Closed Organ Pipes', 'End Correction', 'Beats and Beat Frequency', 'Doppler Effect in Sound'],
-    keyFormulas: [
-      { name: 'Progressive Wave Equation', latex: 'y = A \\sin\\left(2\\pi \\left(\\frac{t}{T} - \\frac{x}{\\lambda}\\right)\\right)', note: 'Traveling harmonic wave moving along +x axis' },
-      { name: 'Doppler Frequency Shift', latex: "f' = f \\left( \\frac{v \\pm v_o}{v \\mp v_s} \\right)", note: 'v is sound speed, v_o observer speed, v_s source speed' },
-      { name: 'Fundamental Frequency of Closed Pipe', latex: 'f = \\frac{v}{4(l + e)}', note: 'Contains only odd harmonics (1:3:5...)' }
-    ],
-    verifiedNoteId: 'note-g12-phy-c04',
-    estimatedStudyTimeMinutes: 75,
-    examWeightageMarks: 8,
-  },
-
-  // Grade 12 Chemistry Chapters
-  {
-    id: 'g12-chem-c01',
-    subjectId: 'g12-sci-chem',
-    number: 1,
-    title: 'Volumetric Analysis',
-    nepaliTitle: 'आयतनमितीय विश्लेषण',
-    description: 'Primary and secondary standard solutions, normality, molarity, molality, law of chemical equivalence, titration curves, indicators.',
-    topics: ['Concentration Expressions: Molarity, Normality, ppm', 'Primary and Secondary Standards', 'Principle of Acid-Base Titration', 'Titration Curves and Choice of Indicators', 'Back Titration and Double Titration Calculations', 'Redox Titration with KMnO4'],
-    keyFormulas: [
-      { name: 'Equivalence Law', latex: 'N_1 V_1 = N_2 V_2', note: 'N = Normality, V = Volume in mL' },
-      { name: 'Molarity to Normality', latex: '\\text{Normality} = \\text{Molarity} \\times \\text{Valency factor (n)}', note: 'n is basicity for acids, acidity for bases' },
-      { name: 'Gram Equivalent Weight', latex: 'E = \\frac{\\text{Molar Mass}}{\\text{Valency factor}}', note: 'Crucial for volumetric calculations' }
-    ],
-    verifiedNoteId: 'note-g12-chem-c01',
-    estimatedStudyTimeMinutes: 70,
-    examWeightageMarks: 8,
-  },
-  {
-    id: 'g12-chem-c02',
-    subjectId: 'g12-sci-chem',
-    number: 2,
-    title: 'Ionic Equilibrium',
-    nepaliTitle: 'आयोनिक सन्तुलन',
-    description: 'Ostwald dilution law, pH calculations, common ion effect, solubility product (Ksp), buffer solutions, Henderson-Hasselbalch equation.',
-    topics: ['Ionization of Weak Acids and Bases', 'Ostwald Dilution Law', 'Self Ionization of Water and Kw', 'pH and pOH Scale', 'Common Ion Effect and Applications', 'Buffer Solutions and Henderson Equation', 'Solubility Product (Ksp) and Selective Precipitation'],
-    keyFormulas: [
-      { name: 'pH Definition', latex: '\\text{pH} = -\\log_{10}[\\text{H}^+]', note: 'Measure of hydrogen ion activity in aqueous solution' },
-      { name: 'Henderson-Hasselbalch Equation for Acidic Buffer', latex: '\\text{pH} = \\text{p}K_a + \\log\\left(\\frac{[\\text{Conjugate Base}]}{[\\text{Acid}]}\\right)', note: 'Calculates buffer solution pH' },
-      { name: 'Solubility Product Condition', latex: 'Q_{sp} > K_{sp} \\implies \\text{Precipitate forms}', note: 'Used in qualitative salt analysis' }
-    ],
-    verifiedNoteId: 'note-g12-chem-c02',
-    estimatedStudyTimeMinutes: 65,
-    examWeightageMarks: 6,
-  },
+  // Grade 12 Science Stream Chapters (Physics, Chemistry, Math, Biology, Computer Science, English, Nepali)
+  ...GRADE12_SCIENCE_CHAPTERS,
 
   // Grade 12 Accountancy (Management)
   {
