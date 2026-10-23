@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "NEB Notes Nepal",
+    "slug": "neb-notes-nepal",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#FAF9F6",
+      "resizeMode": "contain"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nebnotes.nepal"
+    },
+    "android": {
+      "package": "com.nebnotes.nepal",
+      "adaptiveIcon": {
+        "backgroundColor": "#0D9488"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

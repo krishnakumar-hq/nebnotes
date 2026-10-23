@@ -1,0 +1,14 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { dataStore } from '../../../lib/dataStore';
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const q = searchParams.get('q') || '';
+  const grade = searchParams.get('grade') || undefined;
+  const stream = searchParams.get('stream') || undefined;
+  const category = searchParams.get('category') || undefined;
+  const subjectId = searchParams.get('subjectId') || undefined;
+
+  const results = dataStore.search(q, { grade, stream, category, subjectId });
+  return NextResponse.json({ query: q, total: results.length, results });
+}

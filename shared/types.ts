@@ -1,0 +1,260 @@
+export type GradeId = '6' | '7' | '8' | '9' | '10' | '11' | '12';
+
+export type StreamId = 'general' | 'science' | 'management' | 'humanities' | 'education';
+
+export type ResourceStatus =
+  | 'draft'
+  | 'needs_review'
+  | 'verified'
+  | 'published'
+  | 'rejected'
+  | 'needs_correction';
+
+export type ResourceCategory =
+  | 'notes'
+  | 'solutions'
+  | 'assignments'
+  | 'important_questions'
+  | 'past_papers'
+  | 'model_tests'
+  | 'study_tools';
+
+export type QuestionType =
+  | 'vsa'          // Very Short Answer
+  | 'sa'           // Short Answer
+  | 'la'           // Long Answer
+  | 'conceptual'   // Conceptual Question
+  | 'numerical'    // Numerical Calculation
+  | 'derivation'   // Derivation / Proof
+  | 'mcq'          // Multiple Choice Question
+  | 'definition'   // Definition based
+  | 'diagram';     // Diagram based
+
+export interface SourceReference {
+  name: string;
+  url: string;
+  publisher?: string;
+  retrievedAt: string;
+  license: 'public_curriculum' | 'open_educational' | 'permission_granted' | 'citation_only';
+  notes?: string;
+}
+
+export interface Subject {
+  id: string;
+  code: string;
+  name: string;
+  nepaliName: string;
+  grade: GradeId;
+  stream?: StreamId;
+  category: 'compulsory' | 'optional_1' | 'optional_2' | 'stream_core';
+  description: string;
+  creditHours: number;
+  iconName: string;
+  colorScheme: 'teal' | 'emerald' | 'coral' | 'amber' | 'slate';
+  totalChapters: number;
+  availableResourcesCount: number;
+}
+
+export interface Chapter {
+  id: string;
+  subjectId: string;
+  number: number;
+  title: string;
+  nepaliTitle: string;
+  description: string;
+  topics: string[];
+  keyFormulas?: { name: string; latex: string; note?: string }[];
+  verifiedNoteId?: string;
+  estimatedStudyTimeMinutes: number;
+  examWeightageMarks?: number;
+}
+
+export interface ChapterNote {
+  id: string;
+  chapterId: string;
+  subjectId: string;
+  grade: GradeId;
+  stream?: StreamId;
+  title: string;
+  summary: string;
+  introduction: string;
+  sections: {
+    heading: string;
+    content: string; // Markdown with KaTeX support
+    subsections?: { title: string; content: string }[];
+    callout?: { type: 'tip' | 'warning' | 'info' | 'formula'; title: string; text: string };
+  }[];
+  definitions: { term: string; nepaliTerm?: string; definition: string }[];
+  formulas: { name: string; latex: string; explanation: string; units?: string }[];
+  stepByStepExamples: {
+    problemStatement: string;
+    given: string[];
+    toFind: string;
+    formulaUsed: string;
+    solutionSteps: string[];
+    finalAnswer: string;
+    tips?: string;
+  }[];
+  quickRevisionPoints: string[];
+  commonMistakesToAvoid: { mistake: string; correction: string; why: string }[];
+  keyGlossary: { term: string; definition: string }[];
+  sourceReferences: SourceReference[];
+  status: ResourceStatus;
+  version: number;
+  author: string;
+  verifiedBy?: string;
+  lastUpdated: string;
+  readTimeMinutes: number;
+}
+
+export interface SolvedQuestion {
+  id: string;
+  chapterId: string;
+  subjectId: string;
+  grade: GradeId;
+  stream?: StreamId;
+  type: QuestionType;
+  questionText: string;
+  marks: number;
+  difficulty: 'easy' | 'medium' | 'hard';
+  curriculumRef?: string;
+  isModelQuestion?: boolean;
+  pastExamYear?: number;
+  // Solution payload
+  givenData?: string[];
+  toCalculateOrProve?: string;
+  relevantFormula?: string;
+  intermediateSteps: string[];
+  finalAnswer: string;
+  unit?: string;
+  conclusionOrNote?: string;
+  diagramDescription?: string;
+  // Multiple choice fields
+  options?: { key: 'A' | 'B' | 'C' | 'D'; text: string }[];
+  correctOptionKey?: 'A' | 'B' | 'C' | 'D';
+  mcqExplanation?: string;
+  status: ResourceStatus;
+  sourceReferences: SourceReference[];
+}
+
+export interface AssignmentItem {
+  id: string;
+  subjectId: string;
+  chapterId: string;
+  grade: GradeId;
+  stream?: StreamId;
+  assignmentNumber: number;
+  title: string;
+  instructions: string;
+  totalMarks: number;
+  suggestedDurationMinutes: number;
+  subQuestions: {
+    number: string; // e.g. "1.a", "1.b"
+    marks: number;
+    question: string;
+    fullSolution: string; // formatted with steps & KaTeX
+    workingNotes?: string[];
+    finalResult?: string;
+  }[];
+  sourceReferences: SourceReference[];
+  status: ResourceStatus;
+  createdAt: string;
+}
+
+export interface ImportantQuestion {
+  id: string;
+  subjectId: string;
+  chapterId: string;
+  grade: GradeId;
+  stream?: StreamId;
+  category: 'high_priority' | 'conceptual' | 'exam_style' | 'past_paper_trend';
+  frequencyLabel: string; // e.g. "Frequent in NEB 2075-2080"
+  importanceRating: 1 | 2 | 3 | 4 | 5;
+  defensibleBasis: string; // e.g. "Covers core specification grid LO 3.2 on Projectile Motion"
+  questionText: string;
+  marks: number;
+  solutionSummary: string;
+  fullVerifiedAnswer: string;
+  keyPointsNeededForFullMarks: string[];
+  sourceReferences: SourceReference[];
+  status: ResourceStatus;
+}
+
+export interface ModelPaper {
+  id: string;
+  subjectId: string;
+  grade: GradeId;
+  stream?: StreamId;
+  title: string;
+  examinationType: 'neb_official_sample' | 'neb_past_paper' | 'practice_model_set';
+  academicYear: string; // e.g. "2080", "2081"
+  fullMarks: number;
+  passMarks: number;
+  timeAllowedHours: number;
+  specificationGridNotes: string;
+  officialSourceUrl?: string;
+  sections: {
+    sectionName: string;
+    instructions: string;
+    totalMarks: number;
+    questions: {
+      qNumber: number;
+      marks: number;
+      question: string;
+      answerHint?: string;
+      fullSolution?: string;
+      orAlternative?: { question: string; fullSolution?: string };
+    }[];
+  }[];
+}
+
+export interface Flashcard {
+  id: string;
+  subjectId: string;
+  chapterId: string;
+  grade: GradeId;
+  front: string;
+  back: string;
+  category: 'definition' | 'formula' | 'rule' | 'concept' | 'date';
+  hint?: string;
+}
+
+export interface UserBookmark {
+  id: string;
+  userId: string;
+  resourceId: string;
+  resourceType: ResourceCategory;
+  title: string;
+  subjectId: string;
+  chapterId?: string;
+  savedAt: string;
+}
+
+export interface UserStudyProgress {
+  userId: string;
+  chapterId: string;
+  subjectId: string;
+  notesRead: boolean;
+  questionsAttempted: number;
+  flashcardsMastered: number;
+  quizScorePercent?: number;
+  lastStudiedAt: string;
+}
+
+export interface ContentCoverageSummary {
+  grade: GradeId;
+  subjectId: string;
+  subjectName: string;
+  stream?: StreamId;
+  totalChapters: number;
+  chaptersWithNotes: number;
+  chaptersWithSolutions: number;
+  chaptersWithAssignments: number;
+  chaptersWithImportantQ: number;
+  totalQuestions: number;
+  verifiedSourceCount: number;
+  pendingReviewCount: number;
+  missingChapters: string[];
+  lastUpdated: string;
+  completionPercent: number;
+}

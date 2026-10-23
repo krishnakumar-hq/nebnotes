@@ -1,0 +1,68 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Download, FileDown, Check, Loader2 } from 'lucide-react';
+import { ChapterNote, AssignmentItem, Subject, Chapter } from '../../shared';
+import { exportChapterNotesToPdf, exportAssignmentToPdf } from '../lib/pdfGenerator';
+
+interface PdfDownloadButtonProps {
+  type: 'note' | 'assignment';
+  note?: ChapterNote;
+  assignment?: AssignmentItem;
+  subject?: Subject;
+  chapter?: Chapter;
+  className?: string;
+}
+
+export const PdfDownloadButton: React.FC<PdfDownloadButtonProps> = ({
+  type,
+  note,
+  assignment,
+  subject,
+  chapter,
+  className = '',
+}) => {
+  const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+
+  const handleDownload = () => {
+    setDownloading(true);
+    setTimeout(() => {
+      try {
+        if (type === 'note' && note) {
+          exportChapterNotesToPdf(note, subject, chapter);
+        } else if (type === 'assignment' && assignment) {
+          exportAssignmentToPdf(assignment, subject, chapter);
+        }
+        setDownloaded(true);
+        setTimeout(() => setDownloaded(false), 2500);
+      } catch (err) {
+        console.error('PDF export error:', err);
+      } finally {
+        setDownloading(false);
+      }
+    }, 400);
+  };
+
+  return (
+    <button
+      onClick={handleDownload}
+      disabled={downloading}
+      className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-soft transition-all ${
+        downloaded
+          ? 'bg-emerald-600 text-white'
+          : 'bg-nepal-navy hover:bg-slate-800 text-white'
+      } ${className}`}
+      title="Download clean formatted PDF with formulas and steps"
+    >
+      {downloading ? (
+        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+      ) : downloaded ? (
+        <Check className="w-3.5 h-3.5" />
+      ) : (
+        <FileDown className="w-3.5 h-3.5" />
+      )}
+      <span>{downloading ? 'Generating PDF...' : downloaded ? 'Downloaded!' : 'Download PDF'}</span>
+    </button>
+  );
+};

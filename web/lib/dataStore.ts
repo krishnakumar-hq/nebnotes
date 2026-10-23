@@ -1,0 +1,369 @@
+import {
+  GRADES,
+  STREAMS,
+  SUBJECTS,
+  CHAPTERS,
+  CHAPTER_NOTES,
+  SOLVED_QUESTIONS,
+  ASSIGNMENTS,
+  IMPORTANT_QUESTIONS,
+  MODEL_PAPERS,
+  FLASHCARDS,
+  getContentCoverageSummary,
+  Subject,
+  Chapter,
+  ChapterNote,
+  SolvedQuestion,
+  AssignmentItem,
+  ImportantQuestion,
+  ModelPaper,
+  Flashcard,
+  UserBookmark,
+  UserStudyProgress,
+  GradeId,
+  StreamId,
+  ResourceCategory,
+  ResourceStatus,
+} from '../../shared';
+import { supabase, isSupabaseConfigured } from './supabase';
+
+const BOOKMARKS_STORAGE_KEY = 'neb_notes_user_bookmarks';
+const PROGRESS_STORAGE_KEY = 'neb_notes_user_progress';
+const QUIZ_HISTORY_KEY = 'neb_notes_quiz_history';
+const ERROR_REPORTS_KEY = 'neb_notes_error_reports';
+const REVIEWS_STORAGE_KEY = 'neb_notes_admin_reviews';
+
+export const dataStore = {
+  // Grades & Streams
+  getGrades: () => GRADES,
+  getGradeById: (id: GradeId) => GRADES.find((g) => g.id === id),
+  getStreams: () => STREAMS,
+  getStreamById: (id: StreamId) => STREAMS.find((s) => s.id === id),
+
+  // Subjects
+  getSubjects: (grade?: GradeId, stream?: StreamId) => {
+    return SUBJECTS.filter((s) => {
+      if (grade && s.grade !== grade) return false;
+      if (stream && s.stream && s.stream !== stream && s.category === 'stream_core') return false;
+      return true;
+    });
+  },
+  getSubjectById: (id: string) => SUBJECTS.find((s) => s.id === id),
+
+  // Chapters
+  getChaptersBySubject: (subjectId: string) => {
+    return CHAPTERS.filter((c) => c.subjectId === subjectId).sort((a, b) => a.number - b.number);
+  },
+  getChapterById: (id: string) => CHAPTERS.find((c) => c.id === id),
+
+  // Chapter Notes
+  getChapterNote: (chapterId: string) => {
+    return CHAPTER_NOTES.find((n) => n.chapterId === chapterId);
+  },
+  getAllNotes: () => CHAPTER_NOTES,
+
+  // Solved Questions
+  getQuestions: (filter?: {
+    grade?: GradeId;
+    subjectId?: string;
+    chapterId?: string;
+    type?: string;
+    isModelQuestion?: boolean;
+  }) => {
+    return SOLVED_QUESTIONS.filter((q) => {
+      if (filter?.grade && q.grade !== filter.grade) return false;
+      if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
+      if (filter?.chapterId && q.chapterId !== filter.chapterId) return false;
+      if (filter?.type && q.type !== filter.type) return false;
+      if (filter?.isModelQuestion !== undefined && q.isModelQuestion !== filter.isModelQuestion) return false;
+      return true;
+    });
+  },
+  getQuestionById: (id: string) => SOLVED_QUESTIONS.find((q) => q.id === id),
+
+  // Assignments
+  getAssignments: (filter?: { grade?: GradeId; subjectId?: string; chapterId?: string }) => {
+    return ASSIGNMENTS.filter((a) => {
+      if (filter?.grade && a.grade !== filter.grade) return false;
+      if (filter?.subjectId && a.subjectId !== filter.subjectId) return false;
+      if (filter?.chapterId && a.chapterId !== filter.chapterId) return false;
+      return true;
+    });
+  },
+  getAssignmentById: (id: string) => ASSIGNMENTS.find((a) => a.id === id),
+
+  // Important Questions
+  getImportantQuestions: (filter?: {
+    grade?: GradeId;
+    subjectId?: string;
+    chapterId?: string;
+    category?: string;
+  }) => {
+    return IMPORTANT_QUESTIONS.filter((iq) => {
+      if (filter?.grade && iq.grade !== filter.grade) return false;
+      if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
+      if (filter?.chapterId && iq.chapterId !== filter.chapterId) return false;
+      if (filter?.category && iq.category !== filter.category) return false;
+      return true;
+    });
+  },
+
+  // Model Papers
+  getModelPapers: (filter?: { grade?: GradeId; subjectId?: string }) => {
+    return MODEL_PAPERS.filter((p) => {
+      if (filter?.grade && p.grade !== filter.grade) return false;
+      if (filter?.subjectId && p.subjectId !== filter.subjectId) return false;
+      return true;
+    });
+  },
+
+  // Flashcards
+  getFlashcards: (subjectId?: string, chapterId?: string) => {
+    return FLASHCARDS.filter((fc) => {
+      if (subjectId && fc.subjectId !== subjectId) return false;
+      if (chapterId && fc.chapterId !== chapterId) return false;
+      return true;
+    });
+  },
+
+  // Content Coverage
+  getContentCoverage: () => getContentCoverageSummary(),
+
+  // Unified Search
+  search: (query: string, filters?: { grade?: string; stream?: string; category?: string; subjectId?: string }) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+
+    const results: Array<{
+      id: string;
+      title: string;
+      snippet: string;
+      category: ResourceCategory;
+      url: string;
+      grade?: string;
+      subjectName?: string;
+      badgeText?: string;
+    }> = [];
+
+    // Search Notes
+    CHAPTER_NOTES.forEach((note) => {
+      const subject = SUBJECTS.find((s) => s.id === note.subjectId);
+      if (filters?.grade && note.grade !== filters.grade) return;
+      if (filters?.subjectId && note.subjectId !== filters.subjectId) return;
+      if (filters?.category && filters.category !== 'notes') return;
+
+      const titleMatch = note.title.toLowerCase().includes(q);
+      const summaryMatch = note.summary.toLowerCase().includes(q);
+      const introMatch = note.introduction.toLowerCase().includes(q);
+
+      if (titleMatch || summaryMatch || introMatch) {
+        results.push({
+          id: note.id,
+          title: note.title,
+          snippet: note.summary.slice(0, 150) + '...',
+          category: 'notes',
+          url: `/subjects/${note.subjectId}/chapters/${note.chapterId}`,
+          grade: note.grade,
+          subjectName: subject?.name,
+          badgeText: 'Verified Notes',
+        });
+      }
+    });
+
+    // Search Solved Questions
+    SOLVED_QUESTIONS.forEach((quest) => {
+      const subject = SUBJECTS.find((s) => s.id === quest.subjectId);
+      if (filters?.grade && quest.grade !== filters.grade) return;
+      if (filters?.subjectId && quest.subjectId !== filters.subjectId) return;
+      if (filters?.category && filters.category !== 'solutions') return;
+
+      const qMatch = quest.questionText.toLowerCase().includes(q);
+      const ansMatch = quest.finalAnswer.toLowerCase().includes(q);
+
+      if (qMatch || ansMatch) {
+        results.push({
+          id: quest.id,
+          title: quest.questionText.slice(0, 85) + '...',
+          snippet: `Solution: ${quest.finalAnswer.slice(0, 140)}...`,
+          category: 'solutions',
+          url: `/solutions?id=${quest.id}`,
+          grade: quest.grade,
+          subjectName: subject?.name,
+          badgeText: `${quest.type.toUpperCase()} • ${quest.marks} Marks`,
+        });
+      }
+    });
+
+    // Search Assignments
+    ASSIGNMENTS.forEach((asg) => {
+      const subject = SUBJECTS.find((s) => s.id === asg.subjectId);
+      if (filters?.grade && asg.grade !== filters.grade) return;
+      if (filters?.subjectId && asg.subjectId !== filters.subjectId) return;
+      if (filters?.category && filters.category !== 'assignments') return;
+
+      const titleMatch = asg.title.toLowerCase().includes(q);
+      const instrMatch = asg.instructions.toLowerCase().includes(q);
+      const subqMatch = asg.subQuestions.some((sq) => sq.question.toLowerCase().includes(q));
+
+      if (titleMatch || instrMatch || subqMatch) {
+        results.push({
+          id: asg.id,
+          title: asg.title,
+          snippet: `Assignment: ${asg.instructions.slice(0, 130)}...`,
+          category: 'assignments',
+          url: `/assignments?id=${asg.id}`,
+          grade: asg.grade,
+          subjectName: subject?.name,
+          badgeText: `Assignment • ${asg.totalMarks} Marks`,
+        });
+      }
+    });
+
+    // Search Important Questions
+    IMPORTANT_QUESTIONS.forEach((iq) => {
+      const subject = SUBJECTS.find((s) => s.id === iq.subjectId);
+      if (filters?.grade && iq.grade !== filters.grade) return;
+      if (filters?.subjectId && iq.subjectId !== filters.subjectId) return;
+      if (filters?.category && filters.category !== 'important_questions') return;
+
+      const textMatch = iq.questionText.toLowerCase().includes(q);
+      const basisMatch = iq.defensibleBasis.toLowerCase().includes(q);
+
+      if (textMatch || basisMatch) {
+        results.push({
+          id: iq.id,
+          title: iq.questionText.slice(0, 85) + '...',
+          snippet: iq.defensibleBasis,
+          category: 'important_questions',
+          url: `/important-questions?id=${iq.id}`,
+          grade: iq.grade,
+          subjectName: subject?.name,
+          badgeText: iq.frequencyLabel,
+        });
+      }
+    });
+
+    return results;
+  },
+
+  // Student Bookmarks (Browser Storage + Supabase sync)
+  getBookmarks: (): UserBookmark[] => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const saved = localStorage.getItem(BOOKMARKS_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  toggleBookmark: (item: {
+    resourceId: string;
+    resourceType: ResourceCategory;
+    title: string;
+    subjectId: string;
+    chapterId?: string;
+  }): boolean => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const current = dataStore.getBookmarks();
+      const existingIndex = current.findIndex((b) => b.resourceId === item.resourceId);
+      let isSaved = false;
+
+      if (existingIndex >= 0) {
+        current.splice(existingIndex, 1);
+        isSaved = false;
+      } else {
+        current.push({
+          id: `bm-${Date.now()}`,
+          userId: 'local-student',
+          resourceId: item.resourceId,
+          resourceType: item.resourceType,
+          title: item.title,
+          subjectId: item.subjectId,
+          chapterId: item.chapterId,
+          savedAt: new Date().toISOString(),
+        });
+        isSaved = true;
+      }
+
+      localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(current));
+      return isSaved;
+    } catch {
+      return false;
+    }
+  },
+
+  isBookmarked: (resourceId: string): boolean => {
+    if (typeof window === 'undefined') return false;
+    const current = dataStore.getBookmarks();
+    return current.some((b) => b.resourceId === resourceId);
+  },
+
+  // Study Progress
+  getProgress: (): Record<string, UserStudyProgress> => {
+    if (typeof window === 'undefined') return {};
+    try {
+      const saved = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  },
+
+  toggleChapterCompleted: (chapterId: string, subjectId: string): boolean => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const progress = dataStore.getProgress();
+      const current = progress[chapterId] || {
+        userId: 'local-student',
+        chapterId,
+        subjectId,
+        notesRead: false,
+        questionsAttempted: 0,
+        flashcardsMastered: 0,
+        lastStudiedAt: new Date().toISOString(),
+      };
+
+      current.notesRead = !current.notesRead;
+      current.lastStudiedAt = new Date().toISOString();
+      progress[chapterId] = current;
+
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+      return current.notesRead;
+    } catch {
+      return false;
+    }
+  },
+
+  // Error Report Submission
+  submitErrorReport: (report: {
+    resourceId: string;
+    resourceType: string;
+    description: string;
+    suggestedCorrection?: string;
+  }) => {
+    if (typeof window === 'undefined') return;
+    try {
+      const current = JSON.parse(localStorage.getItem(ERROR_REPORTS_KEY) || '[]');
+      current.push({
+        ...report,
+        id: `err-${Date.now()}`,
+        submittedAt: new Date().toISOString(),
+        status: 'pending',
+      });
+      localStorage.setItem(ERROR_REPORTS_KEY, JSON.stringify(current));
+    } catch {
+      // ignore
+    }
+  },
+
+  getErrorReports: () => {
+    if (typeof window === 'undefined') return [];
+    try {
+      return JSON.parse(localStorage.getItem(ERROR_REPORTS_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  },
+};
