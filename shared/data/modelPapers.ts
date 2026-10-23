@@ -1,6 +1,8 @@
 import { ModelPaper } from '../types';
+import { SEE_GRADE10_MODEL_PAPERS } from './seeGrade10ModelPapers';
 
 export const MODEL_PAPERS: ModelPaper[] = [
+  ...SEE_GRADE10_MODEL_PAPERS,
   {
     id: 'mp-g12-phy-2080',
     subjectId: 'g12-sci-physics',

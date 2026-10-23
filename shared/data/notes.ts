@@ -1,6 +1,8 @@
 import { ChapterNote } from '../types';
+import { SEE_GRADE10_NOTES } from './seeGrade10Notes';
 
 export const CHAPTER_NOTES: ChapterNote[] = [
+  ...SEE_GRADE10_NOTES,
   {
     id: 'note-g12-phy-c01',
     chapterId: 'g12-phy-c01',
@@ -576,8 +578,8 @@ $$\\text{Capital Reserve} = \\left(\\frac{\\text{Total Forfeited Amount}}{\\text
     readTimeMinutes: 22,
   },
   {
-    id: 'note-g10-sci-c01',
-    chapterId: 'g10-sci-c01',
+    id: 'note-g10-sci-c07',
+    chapterId: 'g10-sci-c07',
     subjectId: 'g10-sci',
     grade: '10',
     stream: 'general',
@@ -962,8 +964,8 @@ $$\\text{Assets} = \\text{Liabilities} + \\text{Capital} + \\text{Revenues} - \\
     readTimeMinutes: 16,
   },
   {
-    id: 'note-g10-cmath-c01',
-    chapterId: 'g10-cmath-c01',
+    id: 'note-g10-cmath-c02',
+    chapterId: 'g10-cmath-c02',
     subjectId: 'g10-cmath',
     grade: '10',
     stream: 'general',

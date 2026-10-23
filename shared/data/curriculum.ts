@@ -1,4 +1,6 @@
 import { Subject, Chapter, GradeId, StreamId } from '../types';
+import { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curriculum';
+import { SEE_RESOURCE_DOCUMENTS } from './resourceDocuments';
 
 export const GRADES: { id: GradeId; name: string; nepaliName: string; level: string; description: string }[] = [
   { id: '12', name: 'Grade 12', nepaliName: 'कक्षा १२', level: 'NEB Higher Secondary', description: 'National Examinations Board final graduation level (Science, Management, Humanities)' },
@@ -10,7 +12,11 @@ export const GRADES: { id: GradeId; name: string; nepaliName: string; level: str
   { id: '6', name: 'Grade 6', nepaliName: 'कक्षा ६', level: 'Basic Level', description: 'Transition to structured secondary foundation with clear, visual guides' },
 ];
 
+export { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curriculum';
+export { SEE_RESOURCE_DOCUMENTS } from './resourceDocuments';
+
 export const STREAMS: { id: StreamId; name: string; nepaliName: string; description: string; applicableGrades: GradeId[] }[] = [
+
   { id: 'science', name: 'Science Stream', nepaliName: 'विज्ञान संकाय', description: 'Physics, Chemistry, Biology, Mathematics & Computer Science under CDC guidelines', applicableGrades: ['11', '12'] },
   { id: 'management', name: 'Management Stream', nepaliName: 'व्यवस्थापन संकाय', description: 'Accountancy, Economics, Business Studies, and Business Mathematics', applicableGrades: ['11', '12'] },
   { id: 'general', name: 'General / Compulsory', nepaliName: 'साधारण / अनिवार्य', description: 'Compulsory national subjects for Grades 6 through 10, plus compulsory English and Nepali for 11-12', applicableGrades: ['6', '7', '8', '9', '10', '11', '12'] },
@@ -365,91 +371,8 @@ export const SUBJECTS: Subject[] = [
     availableResourcesCount: 20,
   },
 
-  // Grade 10 (SEE)
-  {
-    id: 'g10-sci',
-    code: 'Sci.101',
-    name: 'Science & Technology',
-    nepaliName: 'विज्ञान तथा प्रविधि',
-    grade: '10',
-    category: 'compulsory',
-    description: 'Physics (Force, Pressure, Energy, Heat, Light, Electricity), Chemistry (Periodic Table, Metals, Carbon), Biology (Nervous system, Genetics), Astronomy & Environment.',
-    creditHours: 5,
-    iconName: 'Sparkles',
-    colorScheme: 'teal',
-    totalChapters: 18,
-    availableResourcesCount: 45,
-  },
-  {
-    id: 'g10-cmath',
-    code: 'Mat.101',
-    name: 'Compulsory Mathematics',
-    nepaliName: 'अनिवार्य गणित',
-    grade: '10',
-    category: 'compulsory',
-    description: 'Sets, Compound Interest, Mensuration (Cylinder, Sphere, Prism), Algebra (HCF/LCM, Quadratic equations), Geometry (Theorems & Constructions), Statistics, Probability.',
-    creditHours: 5,
-    iconName: 'Calculator',
-    colorScheme: 'coral',
-    totalChapters: 16,
-    availableResourcesCount: 48,
-  },
-  {
-    id: 'g10-eng',
-    code: 'Eng.101',
-    name: 'Compulsory English',
-    nepaliName: 'अनिवार्य अंग्रेजी',
-    grade: '10',
-    category: 'compulsory',
-    description: 'Unseen comprehension, poem interpretation, free writing (letters, essays, reviews, dialogues), contextual grammar.',
-    creditHours: 4,
-    iconName: 'BookOpen',
-    colorScheme: 'amber',
-    totalChapters: 16,
-    availableResourcesCount: 30,
-  },
-  {
-    id: 'g10-nep',
-    code: 'Nep.101',
-    name: 'Compulsory Nepali',
-    nepaliName: 'अनिवार्य नेपाली',
-    grade: '10',
-    category: 'compulsory',
-    description: 'नेपाली पाठ्यपुस्तकका सम्पूर्ण पाठहरू, व्याकरण, जीवनी, तार्किक उत्तर र विवेचनात्मक लेखन ।',
-    creditHours: 4,
-    iconName: 'Feather',
-    colorScheme: 'coral',
-    totalChapters: 16,
-    availableResourcesCount: 28,
-  },
-  {
-    id: 'g10-soc',
-    code: 'Soc.101',
-    name: 'Social Studies',
-    nepaliName: 'सामाजिक अध्ययन',
-    grade: '10',
-    category: 'compulsory',
-    description: 'We and Our Society, Constitution and Civic Sense, Our Past, Economic Activities, Our Earth, and International Relations.',
-    creditHours: 4,
-    iconName: 'Globe',
-    colorScheme: 'emerald',
-    totalChapters: 9,
-    availableResourcesCount: 22,
-  },
-  {
-    id: 'g10-optmath',
-    code: 'OptMat.101',
-    name: 'Optional Mathematics',
-    nepaliName: 'ऐच्छिक गणित',
-    grade: '10',
-    category: 'optional_1',
-    description: 'Functions, Polynomials, Matrices, Coordinate Geometry (Pair of Lines, Conic sections), Trigonometry (Compound angles), Vectors, Transformation.',
-    creditHours: 4,
-    iconName: 'Binary',
-    colorScheme: 'teal',
-    totalChapters: 10,
-    availableResourcesCount: 24,
-  },
+  // Grade 10 (SEE - Comprehensive Compulsory, Optional, and Technical Tracks)
+  ...SEE_GRADE10_SUBJECTS,
 
   // Grade 9
   {
@@ -899,79 +822,8 @@ export const CHAPTERS: Chapter[] = [
     examWeightageMarks: 8,
   },
 
-  // Grade 10 Science (SEE)
-  {
-    id: 'g10-sci-c01',
-    subjectId: 'g10-sci',
-    number: 1,
-    title: 'Force and Gravitation',
-    nepaliTitle: 'बल तथा गुरुत्वाकर्षण',
-    description: "Newton's universal law of gravitation, gravity, acceleration due to gravity (g), variation of g, weightlessness, and free fall.",
-    topics: ["Newton's Universal Law of Gravitation", 'Gravitational Constant (G) and its Unit', 'Difference between Gravity and Gravitation', 'Acceleration due to Gravity and its Variation with Altitude, Depth & Shape', 'Mass vs Weight', 'Free Fall and Weightlessness Condition', 'Numerical Problems on Gravitation and Weight'],
-    keyFormulas: [
-      { name: "Newton's Universal Gravitation Law", latex: 'F = G \\frac{m_1 m_2}{d^2}', note: 'G = 6.67 \\times 10^{-11} \\text{ N}\\cdot\\text{m}^2/\\text{kg}^2' },
-      { name: 'Acceleration due to Gravity on Earth Surface', latex: 'g = \\frac{GM}{R^2}', note: 'M = mass of Earth (6 \\times 10^{24} kg), R = radius of Earth' },
-      { name: 'Variation of g with Height', latex: "g' = \\frac{GM}{(R + h)^2}", note: 'g decreases with height above Earth surface' }
-    ],
-    verifiedNoteId: 'note-g10-sci-c01',
-    estimatedStudyTimeMinutes: 60,
-    examWeightageMarks: 5,
-  },
-  {
-    id: 'g10-sci-c02',
-    subjectId: 'g10-sci',
-    number: 2,
-    title: 'Pressure',
-    nepaliTitle: 'चाप',
-    description: "Pascal's law, hydraulic machines (press, brake, lift), Archimedes principle, law of floatation, atmospheric pressure, and barometers.",
-    topics: ['Pressure in Solids: Force per Unit Area', 'Liquid Pressure: P = h rho g and its Characteristics', "Pascal's Law and Hydraulic Machines", 'Atmospheric Pressure and Torricellian Barometer', "Archimedes' Principle and Upthrust", 'Law of Floatation and Density Considerations', 'Working of Hydrometer and Submarine'],
-    keyFormulas: [
-      { name: 'Liquid Pressure Formula', latex: 'P = h \\rho g', note: 'h = liquid depth, \\rho = liquid density, g = gravity' },
-      { name: "Pascal's Law in Hydraulic Press", latex: '\\frac{F_1}{A_1} = \\frac{F_2}{A_2} \\implies F_2 = F_1 \\left( \\frac{A_2}{A_1} \\right)', note: 'Mechanical force multiplier' },
-      { name: 'Upthrust (Archimedes)', latex: 'U = V \\rho g = \\text{Weight of displaced liquid}', note: 'V = volume of submerged body' }
-    ],
-    verifiedNoteId: 'note-g10-sci-c02',
-    estimatedStudyTimeMinutes: 65,
-    examWeightageMarks: 6,
-  },
-
-  // Grade 10 Compulsory Mathematics (SEE)
-  {
-    id: 'g10-cmath-c01',
-    subjectId: 'g10-cmath',
-    number: 1,
-    title: 'Compound Interest',
-    nepaliTitle: 'चक्रिय ब्याज',
-    description: 'Annual compound interest, semi-annual compound interest, compound depreciation, population growth and compounding intervals.',
-    topics: ['Concept of Simple vs Compound Interest', 'Formula for Annual Compounding Amount and Interest', 'Half-Yearly (Semi-annual) Compounding Formula', 'Compound Depreciation of Assets', 'Population Growth and Compound Rate Formula', 'Multi-year Rate Variation Problems'],
-    keyFormulas: [
-      { name: 'Annual Compound Amount', latex: 'CA = P \\left(1 + \\frac{R}{100}\\right)^T', note: 'P = principal, R = annual rate %, T = time years' },
-      { name: 'Semi-annual Compound Amount', latex: 'CA = P \\left(1 + \\frac{R}{200}\\right)^{2T}', note: 'Compounded half-yearly' },
-      { name: 'Compound Depreciation', latex: 'V_T = V_0 \\left(1 - \\frac{R}{100}\\right)^T', note: 'Asset depreciates over time' },
-      { name: 'Compound Population Growth', latex: 'P_T = P_0 \\left(1 + \\frac{R}{100}\\right)^T', note: 'Demographic population prediction formula' }
-    ],
-    verifiedNoteId: 'note-g10-cmath-c01',
-    estimatedStudyTimeMinutes: 60,
-    examWeightageMarks: 4,
-  },
-  {
-    id: 'g10-cmath-c02',
-    subjectId: 'g10-cmath',
-    number: 2,
-    title: 'Mensuration: Cylinder, Sphere and Cone',
-    nepaliTitle: 'क्षेत्रमिति: बेलना, गोला र सोली',
-    description: 'Curved and total surface area, volume of solids, combined solids (hemisphere + cylinder, cone + cylinder) for SEE 5-mark compulsory questions.',
-    topics: ['Curved Surface Area and Total Surface Area of Cylinder', 'Volume of Cylinder', 'Surface Area and Volume of Sphere and Hemisphere', 'Cone: Slant Height, CSA, TSA, and Volume', 'Combined Solids in Daily Life', 'Word Problems on Melting and Recasting Solids'],
-    keyFormulas: [
-      { name: 'Cylinder TSA', latex: 'TSA = 2\\pi r (r + h)', note: 'Curved area 2πrh plus two circular bases' },
-      { name: 'Sphere Volume', latex: 'V = \\frac{4}{3}\\pi r^3', note: 'r = radius of sphere' },
-      { name: 'Cone Volume', latex: 'V = \\frac{1}{3}\\pi r^2 h', note: 'One-third of enclosing cylinder' },
-      { name: 'Cone Slant Height', latex: 'l = \\sqrt{r^2 + h^2}', note: 'Pythagorean relation in right cone' }
-    ],
-    verifiedNoteId: 'note-g10-cmath-c02',
-    estimatedStudyTimeMinutes: 65,
-    examWeightageMarks: 5,
-  },
+  // Grade 10 (SEE - Comprehensive 125 Units & Chapters)
+  ...SEE_GRADE10_CHAPTERS,
 
   // Grade 11 Science Chapters
   {

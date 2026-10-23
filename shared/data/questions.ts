@@ -1,6 +1,8 @@
 import { SolvedQuestion } from '../types';
+import { SEE_GRADE10_QUESTIONS } from './seeGrade10Questions';
 
 export const SOLVED_QUESTIONS: SolvedQuestion[] = [
+  ...SEE_GRADE10_QUESTIONS,
   // Grade 12 Physics (Rotational Dynamics)
   {
     id: 'q-g12-phy-01',
