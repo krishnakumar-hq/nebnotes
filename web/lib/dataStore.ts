@@ -66,21 +66,65 @@ export const dataStore = {
   // Solved Questions
   getQuestions: (filter?: {
     grade?: GradeId;
+    stream?: StreamId;
     subjectId?: string;
     chapterId?: string;
     type?: string;
     isModelQuestion?: boolean;
+    exercise?: string;
+    topic?: string;
+    searchQuery?: string;
   }) => {
     return SOLVED_QUESTIONS.filter((q) => {
       if (filter?.grade && q.grade !== filter.grade) return false;
+      if (filter?.stream && q.stream && q.stream !== filter.stream) return false;
       if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && q.chapterId !== filter.chapterId) return false;
       if (filter?.type && q.type !== filter.type) return false;
       if (filter?.isModelQuestion !== undefined && q.isModelQuestion !== filter.isModelQuestion) return false;
+      if (filter?.exercise) {
+        const ex = q.exerciseNumber || (q.curriculumRef?.match(/Exercise\s+([\d\.]+)/i)?.[1]);
+        if (ex !== filter.exercise) return false;
+      }
+      if (filter?.topic) {
+        const top = (q.topicTitle || '').toLowerCase();
+        if (!top.includes(filter.topic.toLowerCase())) return false;
+      }
+      if (filter?.searchQuery) {
+        const sq = filter.searchQuery.toLowerCase();
+        const matches =
+          q.questionText.toLowerCase().includes(sq) ||
+          q.finalAnswer.toLowerCase().includes(sq) ||
+          (q.curriculumRef && q.curriculumRef.toLowerCase().includes(sq)) ||
+          (q.topicTitle && q.topicTitle.toLowerCase().includes(sq));
+        if (!matches) return false;
+      }
       return true;
     });
   },
   getQuestionById: (id: string) => SOLVED_QUESTIONS.find((q) => q.id === id),
+
+  // Exercises helper
+  getExercisesByChapter: (chapterId: string) => {
+    const questions = SOLVED_QUESTIONS.filter((q) => q.chapterId === chapterId);
+    const exercisesMap = new Map<string, { exerciseNumber: string; count: number; topicTitle?: string }>();
+    questions.forEach((q) => {
+      const exNum = q.exerciseNumber || (q.curriculumRef?.match(/Exercise\s+([\d\.]+)/i)?.[1]);
+      if (exNum) {
+        const existing = exercisesMap.get(exNum);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          exercisesMap.set(exNum, { exerciseNumber: exNum, count: 1, topicTitle: q.topicTitle });
+        }
+      }
+    });
+    return Array.from(exercisesMap.values()).sort((a, b) => {
+      const [a1, a2] = a.exerciseNumber.split('.').map(Number);
+      const [b1, b2] = b.exerciseNumber.split('.').map(Number);
+      return a1 !== b1 ? a1 - b1 : (a2 || 0) - (b2 || 0);
+    });
+  },
 
   // Assignments
   getAssignments: (filter?: { grade?: GradeId; subjectId?: string; chapterId?: string }) => {
@@ -96,15 +140,31 @@ export const dataStore = {
   // Important Questions
   getImportantQuestions: (filter?: {
     grade?: GradeId;
+    stream?: StreamId;
     subjectId?: string;
     chapterId?: string;
+    topic?: string;
     category?: string;
+    searchQuery?: string;
   }) => {
     return IMPORTANT_QUESTIONS.filter((iq) => {
       if (filter?.grade && iq.grade !== filter.grade) return false;
+      if (filter?.stream && iq.stream && iq.stream !== filter.stream) return false;
       if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && iq.chapterId !== filter.chapterId) return false;
       if (filter?.category && iq.category !== filter.category) return false;
+      if (filter?.topic) {
+        const top = (iq.topicTitle || iq.defensibleBasis || '').toLowerCase();
+        if (!top.includes(filter.topic.toLowerCase())) return false;
+      }
+      if (filter?.searchQuery) {
+        const sq = filter.searchQuery.toLowerCase();
+        const matches =
+          iq.questionText.toLowerCase().includes(sq) ||
+          iq.solutionSummary.toLowerCase().includes(sq) ||
+          iq.defensibleBasis.toLowerCase().includes(sq);
+        if (!matches) return false;
+      }
       return true;
     });
   },
@@ -131,7 +191,7 @@ export const dataStore = {
   getContentCoverage: () => getContentCoverageSummary(),
 
   // Unified Search
-  search: (query: string, filters?: { grade?: string; stream?: string; category?: string; subjectId?: string }) => {
+  search: (query: string, filters?: { grade?: string; stream?: string; category?: string; subjectId?: string; chapterId?: string }) => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
 
@@ -158,6 +218,7 @@ export const dataStore = {
       const subject = SUBJECTS.find((s) => s.id === note.subjectId);
       if (filters?.grade && note.grade !== filters.grade) return;
       if (filters?.subjectId && note.subjectId !== filters.subjectId) return;
+      if (filters?.chapterId && note.chapterId !== filters.chapterId) return;
       if (filters?.category && filters.category !== 'notes') return;
 
       const titleMatch = matchesQuery(note.title);
@@ -186,6 +247,7 @@ export const dataStore = {
       const subject = SUBJECTS.find((s) => s.id === quest.subjectId);
       if (filters?.grade && quest.grade !== filters.grade) return;
       if (filters?.subjectId && quest.subjectId !== filters.subjectId) return;
+      if (filters?.chapterId && quest.chapterId !== filters.chapterId) return;
       if (filters?.category && filters.category !== 'solutions') return;
 
       const qMatch = matchesQuery(quest.questionText);
@@ -211,6 +273,7 @@ export const dataStore = {
       const subject = SUBJECTS.find((s) => s.id === asg.subjectId);
       if (filters?.grade && asg.grade !== filters.grade) return;
       if (filters?.subjectId && asg.subjectId !== filters.subjectId) return;
+      if (filters?.chapterId && asg.chapterId !== filters.chapterId) return;
       if (filters?.category && filters.category !== 'assignments') return;
 
       const titleMatch = matchesQuery(asg.title);
@@ -238,6 +301,7 @@ export const dataStore = {
       const subject = SUBJECTS.find((s) => s.id === iq.subjectId);
       if (filters?.grade && iq.grade !== filters.grade) return;
       if (filters?.subjectId && iq.subjectId !== filters.subjectId) return;
+      if (filters?.chapterId && iq.chapterId !== filters.chapterId) return;
       if (filters?.category && filters.category !== 'important_questions') return;
 
       const textMatch = matchesQuery(iq.questionText);

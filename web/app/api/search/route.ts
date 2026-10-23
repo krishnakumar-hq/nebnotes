@@ -8,7 +8,8 @@ export async function GET(req: NextRequest) {
   const stream = searchParams.get('stream') || undefined;
   const category = searchParams.get('category') || undefined;
   const subjectId = searchParams.get('subjectId') || undefined;
+  const chapterId = searchParams.get('chapterId') || undefined;
 
-  const results = dataStore.search(q, { grade, stream, category, subjectId });
+  const results = dataStore.search(q, { grade, stream, category, subjectId, chapterId });
   return NextResponse.json({ query: q, total: results.length, results });
 }

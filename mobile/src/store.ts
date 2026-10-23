@@ -70,16 +70,67 @@ class MobileDataStore {
     return CHAPTER_NOTES.find((n) => n.chapterId === chapterId);
   }
 
-  getQuestions(subjectId?: string) {
-    return SOLVED_QUESTIONS.filter((q) => (!subjectId ? true : q.subjectId === subjectId));
+  getQuestions(filter?: {
+    grade?: GradeId;
+    stream?: StreamId;
+    subjectId?: string;
+    chapterId?: string;
+    exercise?: string;
+    topic?: string;
+    type?: string;
+  } | string) {
+    if (typeof filter === 'string') {
+      return SOLVED_QUESTIONS.filter((q) => q.subjectId === filter);
+    }
+    return SOLVED_QUESTIONS.filter((q) => {
+      if (filter?.grade && q.grade !== filter.grade) return false;
+      if (filter?.stream && q.stream && q.stream !== filter.stream) return false;
+      if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
+      if (filter?.chapterId && q.chapterId !== filter.chapterId) return false;
+      if (filter?.type && q.type !== filter.type) return false;
+      if (filter?.exercise) {
+        const ex = q.exerciseNumber || (q.curriculumRef?.match(/Exercise\s+([\d\.]+)/i)?.[1]);
+        if (ex !== filter.exercise) return false;
+      }
+      if (filter?.topic) {
+        const top = (q.topicTitle || '').toLowerCase();
+        if (!top.includes(filter.topic.toLowerCase())) return false;
+      }
+      return true;
+    });
   }
 
-  getAssignments(subjectId?: string) {
-    return ASSIGNMENTS.filter((a) => (!subjectId ? true : a.subjectId === subjectId));
+  getAssignments(subjectId?: string, chapterId?: string) {
+    return ASSIGNMENTS.filter((a) => {
+      if (subjectId && a.subjectId !== subjectId) return false;
+      if (chapterId && a.chapterId !== chapterId) return false;
+      return true;
+    });
   }
 
-  getImportantQuestions(subjectId?: string) {
-    return IMPORTANT_QUESTIONS.filter((i) => (!subjectId ? true : i.subjectId === subjectId));
+  getImportantQuestions(filter?: {
+    grade?: GradeId;
+    stream?: StreamId;
+    subjectId?: string;
+    chapterId?: string;
+    category?: string;
+    topic?: string;
+  } | string) {
+    if (typeof filter === 'string') {
+      return IMPORTANT_QUESTIONS.filter((i) => i.subjectId === filter);
+    }
+    return IMPORTANT_QUESTIONS.filter((iq) => {
+      if (filter?.grade && iq.grade !== filter.grade) return false;
+      if (filter?.stream && iq.stream && iq.stream !== filter.stream) return false;
+      if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
+      if (filter?.chapterId && iq.chapterId !== filter.chapterId) return false;
+      if (filter?.category && iq.category !== filter.category) return false;
+      if (filter?.topic) {
+        const top = (iq.topicTitle || iq.defensibleBasis || '').toLowerCase();
+        if (!top.includes(filter.topic.toLowerCase())) return false;
+      }
+      return true;
+    });
   }
 
   getModelPapers(grade?: string, subjectId?: string) {

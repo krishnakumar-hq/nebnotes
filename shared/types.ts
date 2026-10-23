@@ -274,6 +274,13 @@ export interface SolvedQuestion {
   curriculumRef?: string;
   isModelQuestion?: boolean;
   pastExamYear?: number;
+  // Curriculum hierarchy relationships
+  exerciseNumber?: string; // e.g. "1.1", "2.3", "18.5"
+  exerciseId?: string; // e.g. "ex1_1"
+  topicId?: string;
+  topicTitle?: string;
+  questionNumber?: string; // e.g. "1", "4"
+  subQuestionNumber?: string; // e.g. "(a)", "(b)", "(i)"
   // Solution payload
   givenData?: string[];
   toCalculateOrProve?: string;
@@ -322,6 +329,7 @@ export interface ImportantQuestion {
   grade: GradeId;
   stream?: StreamId;
   category: 'high_priority' | 'conceptual' | 'exam_style' | 'past_paper_trend';
+  topicTitle?: string;
   frequencyLabel: string; // e.g. "Frequent in NEB 2075-2080"
   importanceRating: 1 | 2 | 3 | 4 | 5;
   defensibleBasis: string; // e.g. "Covers core specification grid LO 3.2 on Projectile Motion"
