@@ -198,7 +198,12 @@ export type QuestionType =
   | 'derivation'   // Derivation / Proof
   | 'mcq'          // Multiple Choice Question
   | 'definition'   // Definition based
-  | 'diagram';     // Diagram based
+  | 'diagram'      // Diagram based
+  | 'vocabulary'   // English Ways with Words / Vocabulary
+  | 'comprehension'// Reading comprehension
+  | 'critical_thinking' // Reflective / Extended answers
+  | 'grammar'      // Grammar transformations / word classes
+  | 'writing';     // Composition / writing tasks
 
 export interface SourceReference {
   name: string;
@@ -217,6 +222,10 @@ export interface Chapter {
   nepaliTitle: string;
   description: string;
   topics: string[];
+  unitNumber?: number;
+  unitTitle?: string;
+  lessonNumber?: number;
+  lessonTitle?: string;
   keyFormulas?: { name: string; latex: string; note?: string }[];
   verifiedNoteId?: string;
   estimatedStudyTimeMinutes: number;
@@ -281,6 +290,11 @@ export interface SolvedQuestion {
   topicTitle?: string;
   questionNumber?: string; // e.g. "1", "4"
   subQuestionNumber?: string; // e.g. "(a)", "(b)", "(i)"
+  unitNumber?: number;
+  unitTitle?: string;
+  lessonNumber?: number;
+  lessonTitle?: string;
+  sectionName?: string; // e.g. "Ways with words", "Comprehension", "Critical thinking", "Grammar"
   // Solution payload
   givenData?: string[];
   toCalculateOrProve?: string;

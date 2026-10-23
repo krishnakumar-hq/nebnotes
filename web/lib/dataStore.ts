@@ -120,9 +120,12 @@ export const dataStore = {
       }
     });
     return Array.from(exercisesMap.values()).sort((a, b) => {
-      const [a1, a2] = a.exerciseNumber.split('.').map(Number);
-      const [b1, b2] = b.exerciseNumber.split('.').map(Number);
-      return a1 !== b1 ? a1 - b1 : (a2 || 0) - (b2 || 0);
+      const aParts = a.exerciseNumber.split('.').map(Number);
+      const bParts = b.exerciseNumber.split('.').map(Number);
+      if (!isNaN(aParts[0]) && !isNaN(bParts[0])) {
+        return aParts[0] !== bParts[0] ? aParts[0] - bParts[0] : (aParts[1] || 0) - (bParts[1] || 0);
+      }
+      return a.exerciseNumber.localeCompare(b.exerciseNumber);
     });
   },
 

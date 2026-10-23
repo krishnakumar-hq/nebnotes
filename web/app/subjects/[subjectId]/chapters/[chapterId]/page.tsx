@@ -122,9 +122,29 @@ function ChapterNotesReaderContent() {
         items={[
           { label: `Grade ${subject.grade}`, href: `/grades/${subject.grade}` },
           { label: subject.name, href: `/subjects/${subject.id}` },
-          { label: `Ch ${chapter.number}: ${chapter.title}`, href: `/subjects/${subject.id}/chapters/${chapter.id}` },
+          ...(chapter.unitTitle
+            ? [
+                { label: `Unit ${chapter.unitNumber}: ${chapter.unitTitle}` },
+                {
+                  label: `Lesson ${chapter.lessonNumber || chapter.number}: ${chapter.lessonTitle || chapter.title}`,
+                  href: `/subjects/${subject.id}/chapters/${chapter.id}`,
+                },
+              ]
+            : [
+                {
+                  label: `Ch ${chapter.number}: ${chapter.title}`,
+                  href: `/subjects/${subject.id}/chapters/${chapter.id}`,
+                },
+              ]),
           ...(activeTab === 'solutions' && selectedExercise !== 'all'
-            ? [{ label: `Exercise ${selectedExercise}` }]
+            ? [
+                {
+                  label:
+                    selectedExercise.startsWith('Ex') || /^\d/.test(selectedExercise)
+                      ? `Exercise ${selectedExercise}`
+                      : `Section: ${selectedExercise}`,
+                },
+              ]
             : []),
         ]}
       />
@@ -134,7 +154,9 @@ function ChapterNotesReaderContent() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-2">
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
-              Unit {chapter.number} • Class {subject.grade}
+              {chapter.unitTitle
+                ? `Unit ${chapter.unitNumber} • Lesson ${chapter.lessonNumber || chapter.number}`
+                : `Unit ${chapter.number}`} • Class {subject.grade}
             </span>
             <span className="text-xs text-gray-400 font-medium">
               {subject.name} ({subject.code})
@@ -586,9 +608,14 @@ function ChapterNotesReaderContent() {
                   className="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 text-xs font-medium text-nepal-navy focus:outline-none"
                 >
                   <option value="all">All Question Types</option>
-                  <option value="vsa">Very Short Answer (VSA • 1 Mark)</option>
-                  <option value="sa">Short Answer (SA • 3-5 Marks)</option>
-                  <option value="la">Long Answer (LA • 5-8 Marks)</option>
+                  <option value="vocabulary">Vocabulary (Ways with words)</option>
+                  <option value="comprehension">Reading Comprehension</option>
+                  <option value="critical_thinking">Critical Thinking</option>
+                  <option value="grammar">Grammar & Word Classes</option>
+                  <option value="writing">Writing & Composition</option>
+                  <option value="vsa">Very Short Answer (VSA)</option>
+                  <option value="sa">Short Answer (SA)</option>
+                  <option value="la">Long Answer (LA)</option>
                   <option value="numerical">Numerical Calculation</option>
                   <option value="derivation">Derivations & Proofs</option>
                   <option value="conceptual">Conceptual Reasoning</option>

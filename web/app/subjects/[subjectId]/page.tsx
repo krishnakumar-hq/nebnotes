@@ -136,7 +136,9 @@ export default function SubjectDetailPage() {
                       {chap.number}
                     </span>
                     <span className="text-xs text-gray-400 font-medium">
-                      Unit {chap.number} • {chap.nepaliTitle}
+                      {chap.unitTitle
+                        ? `Unit ${chap.unitNumber}: ${chap.unitTitle} • Lesson ${chap.lessonNumber || chap.number}`
+                        : `Unit ${chap.number} • ${chap.nepaliTitle}`}
                     </span>
                     {hasNote && (
                       <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">

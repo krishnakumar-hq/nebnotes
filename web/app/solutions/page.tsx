@@ -483,6 +483,11 @@ function SolutionsContent() {
               className="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-medium text-nepal-navy focus:outline-none"
             >
               <option value="all">All Question Types</option>
+              <option value="vocabulary">Vocabulary (Ways with words)</option>
+              <option value="comprehension">Reading Comprehension</option>
+              <option value="critical_thinking">Critical Thinking</option>
+              <option value="grammar">Grammar & Word Classes</option>
+              <option value="writing">Writing & Composition</option>
               <option value="vsa">Very Short Answer (VSA • 1 Mark)</option>
               <option value="sa">Short Answer (SA • 3–5 Marks)</option>
               <option value="la">Long Answer (LA • 5–8 Marks)</option>
