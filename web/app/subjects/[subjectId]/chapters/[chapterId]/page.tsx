@@ -388,6 +388,55 @@ export default function ChapterNotesReaderPage() {
         </div>
       )}
 
+      {/* VIEW 1 FALLBACK: CHAPTER SYLLABUS OVERVIEW WHEN NOTE IS IN DRAFTING */}
+      {activeTab === 'notes' && !note && (
+        <div className="bg-white rounded-3xl p-8 border border-cream-200 shadow-soft text-center space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-cream-100 flex items-center justify-center mx-auto text-nepal-teal">
+            <BookOpen className="w-7 h-7" />
+          </div>
+          <div>
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cream-100 text-nepal-slate uppercase tracking-wider">
+              Unit {chapter.number} Curriculum Framework
+            </span>
+            <h2 className="text-xl font-bold text-nepal-navy mt-2">
+              {chapter.title}
+            </h2>
+            <p className="text-xs text-gray-400 font-medium">
+              {chapter.nepaliTitle}
+            </p>
+          </div>
+          <p className="text-xs sm:text-sm text-nepal-slate max-w-lg mx-auto leading-relaxed">
+            {chapter.description}
+          </p>
+
+          <div className="bg-cream-50 p-5 rounded-2xl text-left max-w-lg mx-auto border border-cream-200 space-y-2.5">
+            <span className="text-[11px] font-bold text-nepal-navy uppercase tracking-wider block">
+              Curriculum Specification Topics:
+            </span>
+            <ul className="text-xs text-nepal-slate space-y-1.5 list-disc list-inside">
+              {chapter.topics.map((t, idx) => (
+                <li key={idx} className="leading-relaxed">{t}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href={`/solutions?subjectId=${subject.id}`}
+              className="px-4 py-2.5 rounded-2xl bg-nepal-teal hover:bg-nepal-teal-dark text-white text-xs font-bold shadow-soft transition-all"
+            >
+              Practice Chapter Solved Questions
+            </Link>
+            <Link
+              href={`/subjects/${subject.id}`}
+              className="px-4 py-2.5 rounded-2xl bg-cream-100 hover:bg-cream-200 text-nepal-navy text-xs font-semibold transition-all"
+            >
+              All {subject.name} Chapters
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* VIEW 2: QUIZ TAB */}
       {activeTab === 'quiz' && (
         <div className="space-y-6">

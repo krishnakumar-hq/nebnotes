@@ -64,9 +64,11 @@ function SolutionsContent() {
           className="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-medium text-nepal-navy focus:outline-none"
         >
           <option value="all">All Grades</option>
-          <option value="12">Grade 12</option>
-          <option value="11">Grade 11</option>
-          <option value="10">Grade 10 (SEE)</option>
+          {dataStore.getGrades().map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name} ({g.nepaliName})
+            </option>
+          ))}
         </select>
 
         {/* Subject filter */}
@@ -90,12 +92,13 @@ function SolutionsContent() {
           className="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-medium text-nepal-navy focus:outline-none"
         >
           <option value="all">All Question Types</option>
-          <option value="derivation">Derivations & Proofs</option>
+          <option value="vsa">Very Short Answer (VSAQ • 1 Mark)</option>
+          <option value="sa">Short Answer (SAQ • 3–5 Marks)</option>
+          <option value="la">Long Answer (LAQ • 5–8 Marks)</option>
           <option value="numerical">Numerical Calculations</option>
+          <option value="derivation">Derivations & Proofs</option>
           <option value="conceptual">Conceptual Reasoning</option>
           <option value="mcq">Multiple Choice (MCQ)</option>
-          <option value="sa">Short Answer (SA)</option>
-          <option value="la">Long Answer (LA)</option>
         </select>
 
         <span className="ml-auto text-nepal-teal font-bold">

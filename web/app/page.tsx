@@ -127,29 +127,41 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-          {grades.map((g) => (
-            <Link
-              key={g.id}
-              href={`/grades/${g.id}`}
-              className="bg-white rounded-2xl p-4 border border-cream-200 hover:border-nepal-teal hover:shadow-card transition-all text-center group flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-[10px] font-bold text-nepal-teal uppercase tracking-wider block mb-1">
-                  {g.level.split(' ')[0]}
-                </span>
-                <h3 className="text-lg font-bold text-nepal-navy group-hover:text-nepal-teal transition-colors">
-                  {g.name}
-                </h3>
-                <p className="text-[11px] text-gray-500 font-medium mt-0.5">
-                  {g.nepaliName}
-                </p>
-              </div>
-              <div className="mt-3 pt-2 border-t border-cream-100 flex items-center justify-center text-[11px] font-semibold text-nepal-teal group-hover:translate-x-0.5 transition-transform">
-                <span>Browse</span>
-                <ChevronRight className="w-3 h-3 ml-0.5" />
-              </div>
-            </Link>
-          ))}
+          {grades.map((g) => {
+            const getBadgeInfo = (id: string) => {
+              if (id === '12') return { text: 'NEB Board', color: 'bg-teal-50 text-teal-700 border-teal-200' };
+              if (id === '11') return { text: 'NEB Board', color: 'bg-teal-50 text-teal-700 border-teal-200' };
+              if (id === '10') return { text: 'SEE Board', color: 'bg-amber-50 text-amber-800 border-amber-200 font-bold' };
+              if (id === '8') return { text: 'BLE Board', color: 'bg-indigo-50 text-indigo-800 border-indigo-200 font-bold' };
+              if (id === '9') return { text: 'Secondary', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+              return { text: 'Basic Level', color: 'bg-slate-50 text-slate-700 border-slate-200' };
+            };
+            const badge = getBadgeInfo(g.id);
+
+            return (
+              <Link
+                key={g.id}
+                href={`/grades/${g.id}`}
+                className="bg-white rounded-2xl p-4 border border-cream-200 hover:border-nepal-teal hover:shadow-card transition-all text-center group flex flex-col justify-between"
+              >
+                <div>
+                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border inline-block mb-1.5 ${badge.color}`}>
+                    {badge.text}
+                  </span>
+                  <h3 className="text-lg font-bold text-nepal-navy group-hover:text-nepal-teal transition-colors">
+                    {g.name}
+                  </h3>
+                  <p className="text-[11px] text-gray-500 font-medium mt-0.5">
+                    {g.nepaliName}
+                  </p>
+                </div>
+                <div className="mt-3 pt-2 border-t border-cream-100 flex items-center justify-center text-[11px] font-semibold text-nepal-teal group-hover:translate-x-0.5 transition-transform">
+                  <span>Browse</span>
+                  <ChevronRight className="w-3 h-3 ml-0.5" />
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

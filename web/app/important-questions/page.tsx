@@ -66,9 +66,11 @@ function ImportantQuestionsContent() {
           className="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-medium text-nepal-navy focus:outline-none"
         >
           <option value="all">All Grades</option>
-          <option value="12">Class 12</option>
-          <option value="11">Class 11</option>
-          <option value="10">Class 10 (SEE)</option>
+          {dataStore.getGrades().map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name} ({g.nepaliName})
+            </option>
+          ))}
         </select>
 
         <select

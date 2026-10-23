@@ -15,8 +15,10 @@ import {
 } from 'lucide-react';
 
 export default function ModelPapersPage() {
-  const modelPapers = dataStore.getModelPapers();
-  const [expandedPaperId, setExpandedPaperId] = useState<string | null>(modelPapers[0]?.id || null);
+  const [selectedGrade, setSelectedGrade] = useState<string>('all');
+  const allPapers = dataStore.getModelPapers();
+  const modelPapers = allPapers.filter((p) => selectedGrade === 'all' || p.grade === selectedGrade);
+  const [expandedPaperId, setExpandedPaperId] = useState<string | null>(allPapers[0]?.id || null);
 
   const toggleExpand = (id: string) => {
     setExpandedPaperId(expandedPaperId === id ? null : id);
@@ -33,6 +35,29 @@ export default function ModelPapersPage() {
         <p className="text-sm text-nepal-slate mt-1">
           Complete board examination papers structured by official specification grids with full marks, time limits, and step-by-step solutions.
         </p>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="bg-white rounded-2xl p-4 border border-cream-200 shadow-soft flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="text-gray-400 font-semibold">Filter Grade:</span>
+          <select
+            value={selectedGrade}
+            onChange={(e) => setSelectedGrade(e.target.value)}
+            className="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-medium text-nepal-navy focus:outline-none"
+          >
+            <option value="all">All Grades ({allPapers.length} Papers)</option>
+            {dataStore.getGrades().map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name} ({g.nepaliName})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <span className="text-nepal-teal font-bold">
+          Showing {modelPapers.length} of {allPapers.length} Model Sets
+        </span>
       </div>
 
       <div className="space-y-6">

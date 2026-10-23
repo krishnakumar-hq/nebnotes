@@ -24,6 +24,7 @@ import {
   StreamId,
   ResourceCategory,
   ResourceStatus,
+  preetiToUnicode,
 } from '../../shared';
 import { supabase, isSupabaseConfigured } from './supabase';
 
@@ -134,6 +135,13 @@ export const dataStore = {
     const q = query.trim().toLowerCase();
     if (!q) return [];
 
+    // Also support search with Preeti-normalized candidate
+    const unicodeCandidate = preetiToUnicode(query.trim()).toLowerCase();
+    const matchesQuery = (str: string) => {
+      const lower = str.toLowerCase();
+      return lower.includes(q) || (unicodeCandidate !== q && lower.includes(unicodeCandidate));
+    };
+
     const results: Array<{
       id: string;
       title: string;
@@ -145,18 +153,21 @@ export const dataStore = {
       badgeText?: string;
     }> = [];
 
-    // Search Notes
+    // Search Notes (Title, Summary, Intro, Section Headings & Content)
     CHAPTER_NOTES.forEach((note) => {
       const subject = SUBJECTS.find((s) => s.id === note.subjectId);
       if (filters?.grade && note.grade !== filters.grade) return;
       if (filters?.subjectId && note.subjectId !== filters.subjectId) return;
       if (filters?.category && filters.category !== 'notes') return;
 
-      const titleMatch = note.title.toLowerCase().includes(q);
-      const summaryMatch = note.summary.toLowerCase().includes(q);
-      const introMatch = note.introduction.toLowerCase().includes(q);
+      const titleMatch = matchesQuery(note.title);
+      const summaryMatch = matchesQuery(note.summary);
+      const introMatch = matchesQuery(note.introduction);
+      const sectionMatch = note.sections.some(
+        (sec) => matchesQuery(sec.heading) || matchesQuery(sec.content)
+      );
 
-      if (titleMatch || summaryMatch || introMatch) {
+      if (titleMatch || summaryMatch || introMatch || sectionMatch) {
         results.push({
           id: note.id,
           title: note.title,
@@ -170,17 +181,18 @@ export const dataStore = {
       }
     });
 
-    // Search Solved Questions
+    // Search Solved Questions (Question Prompt, Final Answer, Intermediate Solution Steps)
     SOLVED_QUESTIONS.forEach((quest) => {
       const subject = SUBJECTS.find((s) => s.id === quest.subjectId);
       if (filters?.grade && quest.grade !== filters.grade) return;
       if (filters?.subjectId && quest.subjectId !== filters.subjectId) return;
       if (filters?.category && filters.category !== 'solutions') return;
 
-      const qMatch = quest.questionText.toLowerCase().includes(q);
-      const ansMatch = quest.finalAnswer.toLowerCase().includes(q);
+      const qMatch = matchesQuery(quest.questionText);
+      const ansMatch = matchesQuery(quest.finalAnswer);
+      const stepsMatch = quest.intermediateSteps.some((step) => matchesQuery(step));
 
-      if (qMatch || ansMatch) {
+      if (qMatch || ansMatch || stepsMatch) {
         results.push({
           id: quest.id,
           title: quest.questionText.slice(0, 85) + '...',
@@ -194,16 +206,18 @@ export const dataStore = {
       }
     });
 
-    // Search Assignments
+    // Search Assignments (Title, Instructions, Subquestions)
     ASSIGNMENTS.forEach((asg) => {
       const subject = SUBJECTS.find((s) => s.id === asg.subjectId);
       if (filters?.grade && asg.grade !== filters.grade) return;
       if (filters?.subjectId && asg.subjectId !== filters.subjectId) return;
       if (filters?.category && filters.category !== 'assignments') return;
 
-      const titleMatch = asg.title.toLowerCase().includes(q);
-      const instrMatch = asg.instructions.toLowerCase().includes(q);
-      const subqMatch = asg.subQuestions.some((sq) => sq.question.toLowerCase().includes(q));
+      const titleMatch = matchesQuery(asg.title);
+      const instrMatch = matchesQuery(asg.instructions);
+      const subqMatch = asg.subQuestions.some(
+        (sq) => matchesQuery(sq.question) || matchesQuery(sq.fullSolution)
+      );
 
       if (titleMatch || instrMatch || subqMatch) {
         results.push({
@@ -219,17 +233,18 @@ export const dataStore = {
       }
     });
 
-    // Search Important Questions
+    // Search Important Questions (Prompt, Basis, Full Verified Answer)
     IMPORTANT_QUESTIONS.forEach((iq) => {
       const subject = SUBJECTS.find((s) => s.id === iq.subjectId);
       if (filters?.grade && iq.grade !== filters.grade) return;
       if (filters?.subjectId && iq.subjectId !== filters.subjectId) return;
       if (filters?.category && filters.category !== 'important_questions') return;
 
-      const textMatch = iq.questionText.toLowerCase().includes(q);
-      const basisMatch = iq.defensibleBasis.toLowerCase().includes(q);
+      const textMatch = matchesQuery(iq.questionText);
+      const basisMatch = matchesQuery(iq.defensibleBasis);
+      const ansMatch = matchesQuery(iq.fullVerifiedAnswer);
 
-      if (textMatch || basisMatch) {
+      if (textMatch || basisMatch || ansMatch) {
         results.push({
           id: iq.id,
           title: iq.questionText.slice(0, 85) + '...',

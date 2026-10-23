@@ -57,18 +57,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.gradeScroll}>
-          {grades.map((g) => (
-            <TouchableOpacity
-              key={g.id}
-              onPress={() => onSelectGrade(g.id)}
-              style={styles.gradeCard}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.gradeCardLevel}>{g.level.split(' ')[0]}</Text>
-              <Text style={styles.gradeCardName}>{g.name}</Text>
-              <Text style={styles.gradeCardNepali}>{g.nepaliName}</Text>
-            </TouchableOpacity>
-          ))}
+          {grades.map((g) => {
+            const badgeText =
+              g.id === '12' ? 'NEB 12' :
+              g.id === '11' ? 'NEB 11' :
+              g.id === '10' ? 'SEE 10' :
+              g.id === '8' ? 'BLE 8' :
+              g.id === '9' ? 'Class 9' : 'Basic';
+
+            return (
+              <TouchableOpacity
+                key={g.id}
+                onPress={() => onSelectGrade(g.id)}
+                style={styles.gradeCard}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.gradeCardLevel}>{badgeText}</Text>
+                <Text style={styles.gradeCardName}>{g.name}</Text>
+                <Text style={styles.gradeCardNepali}>{g.nepaliName}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
       </View>
 

@@ -7,6 +7,7 @@ import {
   SOLVED_QUESTIONS,
   ASSIGNMENTS,
   IMPORTANT_QUESTIONS,
+  MODEL_PAPERS,
   FLASHCARDS,
   GradeId,
   StreamId,
@@ -71,6 +72,32 @@ class MobileDataStore {
 
   getQuestions(subjectId?: string) {
     return SOLVED_QUESTIONS.filter((q) => (!subjectId ? true : q.subjectId === subjectId));
+  }
+
+  getAssignments(subjectId?: string) {
+    return ASSIGNMENTS.filter((a) => (!subjectId ? true : a.subjectId === subjectId));
+  }
+
+  getImportantQuestions(subjectId?: string) {
+    return IMPORTANT_QUESTIONS.filter((i) => (!subjectId ? true : i.subjectId === subjectId));
+  }
+
+  getModelPapers(grade?: string, subjectId?: string) {
+    return MODEL_PAPERS.filter((m) => {
+      if (grade && m.grade !== grade) return false;
+      if (subjectId && m.subjectId !== subjectId) return false;
+      return true;
+    });
+  }
+
+  search(query: string) {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return [
+      ...CHAPTER_NOTES.filter((n) => n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q)),
+      ...SOLVED_QUESTIONS.filter((s) => s.questionText.toLowerCase().includes(q) || s.finalAnswer.toLowerCase().includes(q)),
+      ...IMPORTANT_QUESTIONS.filter((i) => i.questionText.toLowerCase().includes(q) || i.solutionSummary.toLowerCase().includes(q)),
+    ];
   }
 
   getFlashcards(subjectId?: string) {

@@ -24,14 +24,22 @@ function GradeDetailContent() {
   const initialStream = (searchParams.get('stream') as StreamId) || 'all';
 
   const [selectedStream, setSelectedStream] = useState<string>(initialStream);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const grade = dataStore.getGradeById(gradeId);
   const isHigherSec = gradeId === '11' || gradeId === '12';
 
-  const subjects = dataStore.getSubjects(
+  const rawSubjects = dataStore.getSubjects(
     gradeId,
     selectedStream !== 'all' ? (selectedStream as StreamId) : undefined
   );
+
+  const subjects = rawSubjects.filter((s) => {
+    if (selectedCategory === 'all') return true;
+    if (selectedCategory === 'compulsory') return s.category === 'compulsory';
+    if (selectedCategory === 'optional') return s.category !== 'compulsory';
+    return true;
+  });
 
   if (!grade) {
     return (
@@ -70,43 +78,78 @@ function GradeDetailContent() {
           </p>
         </div>
 
-        {/* Stream Filter for Grade 11 & 12 */}
-        {isHigherSec && (
-          <div className="bg-cream-100 p-1.5 rounded-2xl flex items-center space-x-1 shrink-0 self-start md:self-center">
-            <button
-              onClick={() => setSelectedStream('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                selectedStream === 'all'
-                  ? 'bg-white text-nepal-navy shadow-soft'
-                  : 'text-nepal-slate hover:text-nepal-navy'
-              }`}
-            >
-              All Streams
-            </button>
-            <button
-              onClick={() => setSelectedStream('science')}
-              className={`flex items-center space-x-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                selectedStream === 'science'
-                  ? 'bg-nepal-teal text-white shadow-soft'
-                  : 'text-nepal-slate hover:text-nepal-navy'
-              }`}
-            >
-              <Atom className="w-3.5 h-3.5" />
-              <span>Science</span>
-            </button>
-            <button
-              onClick={() => setSelectedStream('management')}
-              className={`flex items-center space-x-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                selectedStream === 'management'
-                  ? 'bg-amber-600 text-white shadow-soft'
-                  : 'text-nepal-slate hover:text-nepal-navy'
-              }`}
-            >
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>Management</span>
-            </button>
-          </div>
-        )}
+        {/* Filters: Stream for Grade 11 & 12, Category for All Grades */}
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-center">
+          {isHigherSec ? (
+            <div className="bg-cream-100 p-1.5 rounded-2xl flex items-center space-x-1 shrink-0">
+              <button
+                onClick={() => setSelectedStream('all')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  selectedStream === 'all'
+                    ? 'bg-white text-nepal-navy shadow-soft'
+                    : 'text-nepal-slate hover:text-nepal-navy'
+                }`}
+              >
+                All Streams
+              </button>
+              <button
+                onClick={() => setSelectedStream('science')}
+                className={`flex items-center space-x-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  selectedStream === 'science'
+                    ? 'bg-nepal-teal text-white shadow-soft'
+                    : 'text-nepal-slate hover:text-nepal-navy'
+                }`}
+              >
+                <Atom className="w-3.5 h-3.5" />
+                <span>Science</span>
+              </button>
+              <button
+                onClick={() => setSelectedStream('management')}
+                className={`flex items-center space-x-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  selectedStream === 'management'
+                    ? 'bg-amber-600 text-white shadow-soft'
+                    : 'text-nepal-slate hover:text-nepal-navy'
+                }`}
+              >
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span>Management</span>
+              </button>
+            </div>
+          ) : (
+            <div className="bg-cream-100 p-1.5 rounded-2xl flex items-center space-x-1 shrink-0">
+              <button
+                onClick={() => setSelectedCategory('all')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  selectedCategory === 'all'
+                    ? 'bg-white text-nepal-navy shadow-soft'
+                    : 'text-nepal-slate hover:text-nepal-navy'
+                }`}
+              >
+                All Subjects
+              </button>
+              <button
+                onClick={() => setSelectedCategory('compulsory')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  selectedCategory === 'compulsory'
+                    ? 'bg-nepal-teal text-white shadow-soft'
+                    : 'text-nepal-slate hover:text-nepal-navy'
+                }`}
+              >
+                Compulsory
+              </button>
+              <button
+                onClick={() => setSelectedCategory('optional')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  selectedCategory === 'optional'
+                    ? 'bg-amber-600 text-white shadow-soft'
+                    : 'text-nepal-slate hover:text-nepal-navy'
+                }`}
+              >
+                Optional / Technical
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Subjects Grid */}
@@ -116,7 +159,7 @@ function GradeDetailContent() {
             Prescribed Subjects ({subjects.length})
           </h2>
           <span className="text-xs text-gray-400">
-            Click any subject to view its syllabus and chapter notes
+            Click any subject to view its syllabus, chapters, and verified solutions
           </span>
         </div>
 
@@ -129,11 +172,11 @@ function GradeDetailContent() {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-cream-100 text-nepal-navy">
-                    {sub.code}
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-cream-100 text-nepal-navy font-mono">
+                    {sub.nebSubjectCode ? `NEB: ${sub.nebSubjectCode} • CDC: ${sub.code}` : sub.code}
                   </span>
-                  <span className="text-[11px] font-semibold text-nepal-teal">
-                    {sub.creditHours} Credit Hours
+                  <span className="text-[11px] font-bold text-nepal-teal">
+                    {sub.creditHours} Credits ({sub.theoryMarks}/{sub.practicalMarks}M)
                   </span>
                 </div>
 
