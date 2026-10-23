@@ -9,6 +9,7 @@ import {
 import { THEME } from '../theme';
 import { mobileStore } from '../store';
 import { ChapterNote } from '../../../shared';
+import { MathRendererMobile } from '../components/MathRendererMobile';
 
 interface NotesScreenProps {
   initialSubjectId?: string;
@@ -143,9 +144,7 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
             {/* Introduction */}
             <View style={styles.sectionBlock}>
               <Text style={styles.sectionTitle}>1. Introduction</Text>
-              <Text style={styles.bodyText}>
-                {activeChapterNote.introduction.replace(/\$/g, '')}
-              </Text>
+              <MathRendererMobile content={activeChapterNote.introduction} />
             </View>
 
             {/* Definitions */}
@@ -157,7 +156,7 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
                     <Text style={styles.defTerm}>
                       • {def.term} {def.nepaliTerm ? `(${def.nepaliTerm})` : ''}
                     </Text>
-                    <Text style={styles.defText}>{def.definition.replace(/\$/g, '')}</Text>
+                    <MathRendererMobile content={def.definition} />
                   </View>
                 ))}
               </View>
@@ -170,12 +169,8 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
                 {activeChapterNote.formulas.map((f, idx) => (
                   <View key={idx} style={styles.formulaItem}>
                     <Text style={styles.formulaName}>[ {f.name} ]</Text>
-                    <View style={styles.formulaEquationBox}>
-                      <Text style={styles.formulaEquationText}>
-                        {f.latex.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)').replace(/\\[a-zA-Z]+/g, ' ')}
-                      </Text>
-                    </View>
-                    <Text style={styles.formulaDesc}>{f.explanation.replace(/\$/g, '')}</Text>
+                    <MathRendererMobile content={f.latex} isBlock />
+                    <MathRendererMobile content={f.explanation} />
                   </View>
                 ))}
               </View>
@@ -187,15 +182,11 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
                 <Text style={styles.sectionTitle}>4. Model Solved Problem</Text>
                 {activeChapterNote.stepByStepExamples.map((ex, idx) => (
                   <View key={idx} style={styles.exampleBox}>
-                    <Text style={styles.exampleProblem}>
-                      {ex.problemStatement.replace(/\$/g, '')}
-                    </Text>
+                    <MathRendererMobile content={ex.problemStatement} />
                     <View style={styles.exampleSteps}>
                       <Text style={styles.exampleStepsLabel}>Working Solution Steps:</Text>
                       {ex.solutionSteps.map((st, sIdx) => (
-                        <Text key={sIdx} style={styles.exampleStepLine}>
-                          {st.replace(/\$/g, '').replace(/\*\*/g, '')}
-                        </Text>
+                        <MathRendererMobile key={sIdx} content={st} />
                       ))}
                     </View>
                     <View style={styles.exampleAnswerBox}>

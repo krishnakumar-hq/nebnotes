@@ -2,6 +2,176 @@ export type GradeId = '6' | '7' | '8' | '9' | '10' | '11' | '12';
 
 export type StreamId = 'general' | 'science' | 'management' | 'humanities' | 'education';
 
+// --- NCF 2076 & Secondary Education Curriculum 2078-2083 Taxonomy ---
+
+export type CurriculumLevel =
+  | 'Basic Level Third Stage'      // Grades 6-8
+  | 'Secondary Level Single Track' // Grades 9-10
+  | 'Secondary Level NEB';         // Grades 11-12
+
+export type ExamBoard = 'BLE' | 'SEE' | 'NEB';
+
+export type StreamName =
+  | 'General Compulsory'
+  | 'Optional Electives'
+  | 'Science'
+  | 'Management'
+  | 'Technical & Vocational'
+  | 'Sanskrit & Traditional';
+
+export interface Grade {
+  id: string;
+  gradeNumber: 6 | 7 | 8 | 9 | 10 | 11 | 12;
+  level: CurriculumLevel;
+  examBoard?: ExamBoard;
+  description?: string;
+}
+
+export interface Stream {
+  id: string;
+  name: StreamName;
+  slug: StreamId | string;
+  description?: string;
+}
+
+export interface Subject {
+  id: string;
+  code: string;
+  name: string;
+  nepaliName: string;
+  grade: GradeId;
+  stream?: StreamId;
+  category: 'compulsory' | 'optional_1' | 'optional_2' | 'stream_core';
+  description: string;
+  creditHours: number;
+  iconName: string;
+  colorScheme: 'teal' | 'emerald' | 'coral' | 'amber' | 'slate';
+  totalChapters: number;
+  availableResourcesCount: number;
+
+  // NCF 2076 & NEB Specification Grid fields:
+  gradeId?: GradeId;
+  streamId?: string;
+  nebSubjectCode?: string;     // e.g. "0011", "0031", "1011", "3011", "2011", "4011", etc.
+  cdcCurriculumCode?: string;  // e.g. "Eng. 003", "Phy. 101", "Mat. 401", "Bmt. 405"
+  isCompulsory?: boolean;
+  workingHours?: number;       // 128 or 160
+  theoryMarks?: number;        // 75 or 50
+  practicalMarks?: number;     // 25 or 50
+}
+
+export interface UnitChapter {
+  id: string;
+  subjectId: string;
+  unitNumber: number;
+  chapterNumber: number;
+  title: string;
+  nepaliTitle?: string;
+  workingHours?: number;
+  summaryNotes?: {
+    overview?: string;
+    ast?: any;
+  };
+  formulaSheet?: { name: string; latex: string; explanation?: string }[];
+  keyDefinitions?: { term: string; nepaliTerm?: string; definition: string }[];
+}
+
+export type ResourceDocumentType =
+  | 'textbook_exercise'
+  | 'model_paper'
+  | 'past_paper'
+  | 'quick_revision'
+  | 'lab_manual';
+
+export interface ResourceDocument {
+  id: string;
+  chapterId?: string;
+  subjectId: string;
+  title: string;
+  documentType: ResourceDocumentType;
+  year?: number; // e.g. 2080, 2079
+  sourceUrl?: string;
+  isVerified: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type QuestionTaxonomyType =
+  | 'MCQ'
+  | 'VSA'
+  | 'SA'
+  | 'LA'
+  | 'Numerical'
+  | 'Proof_Derivation'
+  | 'Diagram'
+  | 'FillInTheBlank'
+  | 'TrueFalse'
+  | 'AssertionReason';
+
+export type CognitiveLevel =
+  | 'Knowledge'
+  | 'Understanding'
+  | 'Application'
+  | 'Higher_Ability';
+
+export interface Question {
+  id: string;
+  chapterId: string;
+  resourceDocumentId?: string;
+  subQuestionLabel?: string; // e.g. "(a)", "(b)", "i)", "ii)"
+  questionText: string;
+  nepaliText?: string;
+  marks: number;
+  questionType: QuestionTaxonomyType;
+  cognitiveLevel: CognitiveLevel;
+  orderIndex: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type SolutionTemplateType =
+  | 'standard'
+  | 'math_step_by_step'
+  | 'physics_numerical'
+  | 'accounting_journal_ledger'
+  | 'science_diagram_labeled'
+  | 'nepali_literature_bhavartha';
+
+export interface SolutionStep {
+  stepNumber: number;
+  title: string;
+  content: string;
+  mathFormula?: string;
+}
+
+export interface AccountingRow {
+  date?: string;
+  particulars: string;
+  lf?: string;
+  debit?: number | string;
+  credit?: number | string;
+}
+
+export interface MarkingRubricItem {
+  criterion: string;
+  marksAllocated: number;
+}
+
+export interface Solution {
+  id: string;
+  questionId: string;
+  templateType: SolutionTemplateType;
+  finalAnswer: string;
+  steps: SolutionStep[];
+  accountingTables?: AccountingRow[];
+  diagramUrl?: string;
+  verifiedByTeacher: boolean;
+  verifiedByTeacherName?: string;
+  markingRubric?: MarkingRubricItem[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export type ResourceStatus =
   | 'draft'
   | 'needs_review'
@@ -37,22 +207,6 @@ export interface SourceReference {
   retrievedAt: string;
   license: 'public_curriculum' | 'open_educational' | 'permission_granted' | 'citation_only';
   notes?: string;
-}
-
-export interface Subject {
-  id: string;
-  code: string;
-  name: string;
-  nepaliName: string;
-  grade: GradeId;
-  stream?: StreamId;
-  category: 'compulsory' | 'optional_1' | 'optional_2' | 'stream_core';
-  description: string;
-  creditHours: number;
-  iconName: string;
-  colorScheme: 'teal' | 'emerald' | 'coral' | 'amber' | 'slate';
-  totalChapters: number;
-  availableResourcesCount: number;
 }
 
 export interface Chapter {

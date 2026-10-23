@@ -12,10 +12,11 @@ import { NotesScreen } from './src/screens/NotesScreen';
 import { SolverScreen } from './src/screens/SolverScreen';
 import { QuizScreen } from './src/screens/QuizScreen';
 import { SavedScreen } from './src/screens/SavedScreen';
+import { MathTestScreen } from './src/screens/MathTestScreen';
 import { THEME } from './src/theme';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'home' | 'notes' | 'solver' | 'quiz' | 'saved'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'notes' | 'solver' | 'quiz' | 'saved' | 'mathTest'>('home');
   const [activeSubjectId, setActiveSubjectId] = useState('g12-sci-physics');
 
   const handleSelectGrade = (gradeId: string) => {
@@ -51,12 +52,20 @@ export default function App() {
           </View>
         </View>
 
-        <TouchableOpacity
-          style={styles.aiSolverHeaderBtn}
-          onPress={() => setActiveTab('solver')}
-        >
-          <Text style={styles.aiSolverHeaderBtnText}>AI Solver ✨</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <TouchableOpacity
+            style={[styles.aiSolverHeaderBtn, { backgroundColor: '#F1F5F9', borderColor: '#CBD5E1' }]}
+            onPress={() => setActiveTab('mathTest')}
+          >
+            <Text style={[styles.aiSolverHeaderBtnText, { color: '#475569' }]}>Math QA 📐</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.aiSolverHeaderBtn}
+            onPress={() => setActiveTab('solver')}
+          >
+            <Text style={styles.aiSolverHeaderBtnText}>AI Solver ✨</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Screen Container */}
@@ -76,6 +85,7 @@ export default function App() {
         {activeTab === 'saved' && (
           <SavedScreen onOpenResource={handleOpenSaved} />
         )}
+        {activeTab === 'mathTest' && <MathTestScreen />}
       </View>
 
       {/* Native Bottom Tab Navigation Bar */}

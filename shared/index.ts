@@ -8,3 +8,5 @@ export * from './data/modelPapers';
 export * from './data/flashcards';
 export * from './data/coverage';
 export * from './data/aiSolver';
+export * from './utils/preetiToUnicode';
+

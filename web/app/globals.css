@@ -1,3 +1,4 @@
+@import 'katex/dist/katex.min.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,17 +9,76 @@
   }
 }
 
-/* Custom Math and Typography Enhancements */
+/* Textbook-Quality Math & Formula Rendering */
+.math-content {
+  line-height: 1.7;
+}
+
 .math-content .katex {
   font-size: 1.05em;
-  line-height: 1.2;
+  line-height: 1.25;
+  text-rendering: optimizeLegibility;
+}
+
+/* Radical overbar and fraction rendering */
+.math-content .katex .sqrt > .root {
+  margin-left: 0.25em;
 }
 
 .math-content .katex-display {
-  margin: 0.85em 0;
+  display: block;
+  margin: 1.25rem 0;
+  text-align: center;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.5em 0;
+  max-width: 100%;
+  padding: 0.75rem 0.5rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Display math container inside notes / solution cards */
+.math-display-wrapper {
+  overflow-x: auto;
+  max-width: 100%;
+  text-align: center;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  border-radius: 0.75rem;
+  background-color: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+
+/* Accounting Tables Styling */
+.accounting-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+  margin: 1rem 0;
+}
+
+.accounting-table th,
+.accounting-table td {
+  border: 1px solid #CBD5E1;
+  padding: 0.5rem 0.75rem;
+}
+
+.accounting-table th {
+  background-color: #F1F5F9;
+  font-weight: 600;
+  text-align: left;
+}
+
+.accounting-table .text-right {
+  text-align: right;
+}
+
+.accounting-table .narration {
+  font-style: italic;
+  color: #475569;
+  font-size: 0.8125rem;
+  padding-left: 1.5rem;
 }
 
 /* Custom Scrollbars */
@@ -39,3 +99,4 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
 }
+

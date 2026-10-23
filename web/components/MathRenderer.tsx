@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef } from 'react';
 import katex from 'katex';
-import 'katex/dist/katex.min.css';
 
 interface MathRendererProps {
   content: string;
@@ -10,85 +9,236 @@ interface MathRendererProps {
   block?: boolean;
 }
 
-export const MathRenderer: React.FC<MathRendererProps> = ({ content, className = '', block = false }) => {
-  const containerRef = useRef<HTMLSpanElement>(null);
+/**
+ * Parses simple inline markdown (bold, italic, code, line breaks) into an HTML string
+ * ensuring zero raw markdown tokens leak out to the student.
+ */
+function renderMarkdownText(text: string): string {
+  // Escape HTML entities to prevent XSS
+  let html = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  // Bold: **text** or __text__
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-nepal-navy">$1</strong>');
+  html = html.replace(/__(.+?)__/g, '<strong class="font-semibold text-nepal-navy">$1</strong>');
+
+  // Italic: *text* or _text_
+  html = html.replace(/\*([^*]+?)\*/g, '<em class="italic">$1</em>');
+  html = html.replace(/_([^_]+?)_/g, '<em class="italic">$1</em>');
+
+  // Inline code: `code`
+  html = html.replace(/`([^`]+?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-nepal-teal-dark font-medium">$1</code>');
+
+  // Headings: ### Heading
+  html = html.replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-nepal-navy mt-3 mb-1">$1</h3>');
+  html = html.replace(/^## (.*$)/gim, '<h2 class="text-lg font-bold text-nepal-navy mt-4 mb-2">$1</h2>');
+
+  // Bullet points: lines starting with - or *
+  html = html.replace(/^\s*[-*]\s+(.*$)/gim, '<li class="ml-4 list-disc">$1</li>');
+
+  // Line breaks
+  html = html.replace(/\n\n/g, '<div class="h-2"></div>');
+  html = html.replace(/\n/g, '<br/>');
+
+  return html;
+}
+
+interface Segment {
+  type: 'text' | 'inline-math' | 'block-math';
+  content: string;
+}
+
+/**
+ * Tokenizes content containing mixed Markdown and LaTeX delimiters:
+ * $$...$$, \[...\], $...$, \(...\)
+ */
+function parseMathSegments(rawText: string): Segment[] {
+  const segments: Segment[] = [];
+  let remaining = rawText;
+
+  while (remaining.length > 0) {
+    type Candidate = { type: 'block' | 'inline'; startIdx: number; endIdx: number; math: string; leadText: string };
+    const candidates: Candidate[] = [];
+
+    // Find $$
+    const dblDollarIdx = remaining.indexOf('$$');
+    if (dblDollarIdx !== -1) {
+      const closingIdx = remaining.indexOf('$$', dblDollarIdx + 2);
+      if (closingIdx !== -1) {
+        candidates.push({
+          type: 'block',
+          startIdx: dblDollarIdx,
+          endIdx: closingIdx + 2,
+          math: remaining.substring(dblDollarIdx + 2, closingIdx),
+          leadText: remaining.substring(0, dblDollarIdx),
+        });
+      }
+    }
+
+    // Find \[
+    const bracketIdx = remaining.indexOf('\\[');
+    if (bracketIdx !== -1) {
+      const closingBracket = remaining.indexOf('\\]', bracketIdx + 2);
+      if (closingBracket !== -1) {
+        candidates.push({
+          type: 'block',
+          startIdx: bracketIdx,
+          endIdx: closingBracket + 2,
+          math: remaining.substring(bracketIdx + 2, closingBracket),
+          leadText: remaining.substring(0, bracketIdx),
+        });
+      }
+    }
+
+    // Find $ (single dollar inline, not $$)
+    let sIdx = 0;
+    while (sIdx < remaining.length) {
+      const dollar = remaining.indexOf('$', sIdx);
+      if (dollar === -1) break;
+      if (remaining[dollar + 1] === '$') {
+        sIdx = dollar + 2;
+        continue;
+      }
+      // Look for closing single dollar
+      let closeD = dollar + 1;
+      let foundClose = -1;
+      while (closeD < remaining.length) {
+        if (remaining[closeD] === '$' && remaining[closeD - 1] !== '\\' && remaining[closeD + 1] !== '$') {
+          foundClose = closeD;
+          break;
+        }
+        if (remaining[closeD] === '\n') {
+          break;
+        }
+        closeD++;
+      }
+
+      if (foundClose !== -1) {
+        candidates.push({
+          type: 'inline',
+          startIdx: dollar,
+          endIdx: foundClose + 1,
+          math: remaining.substring(dollar + 1, foundClose),
+          leadText: remaining.substring(0, dollar),
+        });
+        break;
+      }
+      sIdx = dollar + 1;
+    }
+
+    // Find \(
+    const parenIdx = remaining.indexOf('\\(');
+    if (parenIdx !== -1) {
+      const closingParen = remaining.indexOf('\\)', parenIdx + 2);
+      if (closingParen !== -1) {
+        candidates.push({
+          type: 'inline',
+          startIdx: parenIdx,
+          endIdx: closingParen + 2,
+          math: remaining.substring(parenIdx + 2, closingParen),
+          leadText: remaining.substring(0, parenIdx),
+        });
+      }
+    }
+
+    if (candidates.length === 0) {
+      segments.push({ type: 'text', content: remaining });
+      break;
+    }
+
+    candidates.sort((a, b) => a.startIdx - b.startIdx);
+    const earliest = candidates[0];
+
+    if (earliest.leadText.length > 0) {
+      segments.push({ type: 'text', content: earliest.leadText });
+    }
+
+    segments.push({
+      type: earliest.type === 'block' ? 'block-math' : 'inline-math',
+      content: earliest.math.trim(),
+    });
+
+    remaining = remaining.substring(earliest.endIdx);
+  }
+
+  return segments;
+}
+
+export const MathRenderer: React.FC<MathRendererProps> = ({
+  content,
+  className = '',
+  block = false,
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
+    containerRef.current.innerHTML = '';
+
+    if (!content) return;
 
     if (block) {
+      const blockDiv = document.createElement('div');
+      blockDiv.className = 'katex-display math-display-wrapper';
       try {
-        katex.render(content, containerRef.current, {
+        katex.render(content.trim(), blockDiv, {
           displayMode: true,
           throwOnError: false,
+          output: 'htmlAndMathml',
+          strict: false,
         });
       } catch {
-        containerRef.current.textContent = content;
+        blockDiv.textContent = content;
       }
+      containerRef.current.appendChild(blockDiv);
       return;
     }
 
-    // Process mixed markdown and LaTeX: parse $$...$$ for block and $...$ for inline
-    const parts: Array<{ type: 'text' | 'inline' | 'block'; text: string }> = [];
-    let remaining = content;
+    const segments = parseMathSegments(content);
 
-    while (remaining.length > 0) {
-      const blockStart = remaining.indexOf('$$');
-      const inlineStart = remaining.indexOf('$');
-
-      if (blockStart !== -1 && (inlineStart === -1 || blockStart <= inlineStart)) {
-        // Block math found
-        if (blockStart > 0) {
-          parts.push({ type: 'text', text: remaining.substring(0, blockStart) });
-        }
-        const blockEnd = remaining.indexOf('$$', blockStart + 2);
-        if (blockEnd !== -1) {
-          parts.push({ type: 'block', text: remaining.substring(blockStart + 2, blockEnd) });
-          remaining = remaining.substring(blockEnd + 2);
-        } else {
-          parts.push({ type: 'text', text: remaining.substring(blockStart) });
-          break;
-        }
-      } else if (inlineStart !== -1) {
-        // Inline math found
-        if (inlineStart > 0) {
-          parts.push({ type: 'text', text: remaining.substring(0, inlineStart) });
-        }
-        const inlineEnd = remaining.indexOf('$', inlineStart + 1);
-        if (inlineEnd !== -1) {
-          parts.push({ type: 'inline', text: remaining.substring(inlineStart + 1, inlineEnd) });
-          remaining = remaining.substring(inlineEnd + 1);
-        } else {
-          parts.push({ type: 'text', text: remaining.substring(inlineStart) });
-          break;
-        }
-      } else {
-        parts.push({ type: 'text', text: remaining });
-        break;
-      }
-    }
-
-    // Render into container
-    containerRef.current.innerHTML = '';
-    parts.forEach((part) => {
-      if (part.type === 'text') {
-        const span = document.createElement('span');
-        span.textContent = part.text;
-        containerRef.current?.appendChild(span);
-      } else {
-        const mathSpan = document.createElement('span');
+    segments.forEach((seg) => {
+      if (seg.type === 'text') {
+        const textSpan = document.createElement('span');
+        textSpan.innerHTML = renderMarkdownText(seg.content);
+        containerRef.current?.appendChild(textSpan);
+      } else if (seg.type === 'block-math') {
+        const blockDiv = document.createElement('div');
+        blockDiv.className = 'katex-display math-display-wrapper my-3';
         try {
-          katex.render(part.text, mathSpan, {
-            displayMode: part.type === 'block',
+          katex.render(seg.content, blockDiv, {
+            displayMode: true,
             throwOnError: false,
+            output: 'htmlAndMathml',
+            strict: false,
           });
         } catch {
-          mathSpan.textContent = part.text;
+          blockDiv.textContent = seg.content;
         }
-        containerRef.current?.appendChild(mathSpan);
+        containerRef.current?.appendChild(blockDiv);
+      } else if (seg.type === 'inline-math') {
+        const inlineSpan = document.createElement('span');
+        inlineSpan.className = 'inline-katex inline-block px-0.5';
+        try {
+          katex.render(seg.content, inlineSpan, {
+            displayMode: false,
+            throwOnError: false,
+            output: 'htmlAndMathml',
+            strict: false,
+          });
+        } catch {
+          inlineSpan.textContent = seg.content;
+        }
+        containerRef.current?.appendChild(inlineSpan);
       }
     });
   }, [content, block]);
 
-  return <span ref={containerRef} className={`math-content ${className}`} />;
+  return (
+    <div
+      ref={containerRef}
+      className={`math-content text-nepal-navy leading-relaxed ${className}`}
+    />
+  );
 };
