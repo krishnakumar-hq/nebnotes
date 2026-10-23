@@ -202,5 +202,199 @@ If the tail rotor fails, the balancing counter-torque vanishes immediately. The 
     ],
     status: 'verified',
     createdAt: '2026-10-23'
+  },
+  {
+    id: 'asg-g10-cmath-01',
+    subjectId: 'g10-cmath',
+    chapterId: 'g10-cmath-c01',
+    grade: '10',
+    stream: 'general',
+    assignmentNumber: 1,
+    title: 'SEE Model Problem Set: Compound Interest & Applied Mensuration',
+    instructions: 'Solve all multi-part questions showing detailed formulas, arithmetic substitutions, and final answers with units.',
+    totalMarks: 20,
+    suggestedDurationMinutes: 50,
+    subQuestions: [
+      {
+        number: '1.a',
+        marks: 5,
+        question: 'Shyam deposited NPR 150,000 in a commercial bank for 2 years at 8% per annum compounded semi-annually. The bank deducts 5% Tax Deducted at Source (TDS) on the interest earned. Calculate: (i) the compound interest before tax, (ii) the net interest after tax deduction, and (iii) the final net amount received by Shyam.',
+        fullSolution: `**Given:**
+- Principal $P = \\text{NPR } 150,000$
+- Rate $R = 8\\%$ per annum
+- Time $T = 2\\text{ years}$
+- Compounding: Semi-annually
+- Tax rate on interest = $5\\%$
+
+**Calculations:**
+1. **Semi-annual Compound Amount before Tax:**
+   $$CA = P \\left(1 + \\frac{R}{200}\\right)^{2T} = 150,000 \\left(1 + \\frac{8}{200}\\right)^{2 \\times 2} = 150,000 \\times (1.04)^4$$
+   $$(1.04)^2 = 1.0816, \\quad (1.04)^4 = 1.16985856$$
+   $$CA = 150,000 \\times 1.16985856 = \\text{NPR } 175,478.78$$
+2. **Gross Compound Interest:**
+   $$CI_{gross} = 175,478.78 - 150,000 = \\text{NPR } 25,478.78$$
+3. **Tax Deducted at Source (5%):**
+   $$\\text{Tax} = 5\\% \\times 25,478.78 = 0.05 \\times 25,478.78 = \\text{NPR } 1,273.94$$
+4. **Net Interest after Tax:**
+   $$CI_{net} = 25,478.78 - 1,273.94 = \\text{NPR } 24,204.84$$
+5. **Final Net Amount Received:**
+   $$\\text{Net Amount} = P + CI_{net} = 150,000 + 24,204.84 = \\text{NPR } 174,204.84$$`,
+        workingNotes: ['TDS is deducted solely on the interest component, never on principal.'],
+        finalResult: 'Gross CI = NPR 25,478.78; Net CI = NPR 24,204.84; Net Final Amount = NPR 174,204.84'
+      },
+      {
+        number: '1.b',
+        marks: 5,
+        question: 'A transport entrepreneur purchased a bus for NPR 4,000,000. If the value of the bus depreciates at a compound rate of 10% per annum for the first 2 years and 15% per annum for the third year, calculate: (i) the depreciated value of the bus at the end of 3 years, and (ii) the total depreciation amount incurred.',
+        fullSolution: `**Given:**
+- Initial Cost $V_0 = \\text{NPR } 4,000,000$
+- Depreciation Rate for Years 1 & 2: $R_1 = 10\\%$
+- Depreciation Rate for Year 3: $R_2 = 15\\%$
+
+**Calculations:**
+1. **Value at the end of 2 years ($V_2$):**
+   $$V_2 = V_0 \\left(1 - \\frac{10}{100}\\right)^2 = 4,000,000 \\times (0.90)^2 = 4,000,000 \\times 0.81 = \\text{NPR } 3,240,000$$
+2. **Value at the end of 3 years ($V_3$):**
+   $$V_3 = V_2 \\left(1 - \\frac{15}{100}\\right) = 3,240,000 \\times 0.85 = \\text{NPR } 2,754,000$$
+3. **Total Depreciation Incurred:**
+   $$\\text{Total Depreciation} = V_0 - V_3 = 4,000,000 - 2,754,000 = \\text{NPR } 1,246,000$$`,
+        finalResult: 'Depreciated value after 3 years = NPR 2,754,000; Total depreciation loss = NPR 1,246,000'
+      },
+      {
+        number: '1.c',
+        marks: 5,
+        question: 'A solid wooden toy is composed of a cone mounted symmetrically on a hemisphere with a common base of radius $7\\text{ cm}$. If the vertical height of the conical portion is $24\\text{ cm}$, calculate: (i) the slant height of the cone, (ii) the total surface area of the toy, and (iii) the volume of the toy. (Take $\\pi = \\frac{22}{7}$)',
+        fullSolution: `**Given:**
+- Common radius $r = 7\\text{ cm}$
+- Conical height $h = 24\\text{ cm}$
+
+**Calculations:**
+1. **Slant Height of Cone ($l$):**
+   $$l = \\sqrt{r^2 + h^2} = \\sqrt{7^2 + 24^2} = \\sqrt{49 + 576} = \\sqrt{625} = 25\\text{ cm}$$
+2. **Total Surface Area (TSA of Toy):**
+   The circular flat base is internally joined, so TSA consists only of the curved surface of the cone plus curved surface of the hemisphere:
+   $$TSA = \\pi r l + 2\\pi r^2 = \\pi r (l + 2r)$$
+   $$TSA = \\frac{22}{7} \\times 7 \\times (25 + 2 \\times 7) = 22 \\times (25 + 14) = 22 \\times 39 = 858\\text{ cm}^2$$
+3. **Volume of the Toy:**
+   $$V = V_{cone} + V_{hemisphere} = \\frac{1}{3}\\pi r^2 h + \\frac{2}{3}\\pi r^3 = \\frac{1}{3}\\pi r^2 (h + 2r)$$
+   $$V = \\frac{1}{3} \\times \\frac{22}{7} \\times 49 \\times (24 + 14) = \\frac{1}{3} \\times 22 \\times 7 \\times 38 = \\frac{154 \\times 38}{3} = \\frac{5852}{3} \\approx 1,950.67\\text{ cm}^3$$`,
+        finalResult: 'Slant height = 25 cm; Total surface area = 858 cm²; Volume = 1,950.67 cm³'
+      },
+      {
+        number: '1.d',
+        marks: 5,
+        question: 'The population of a municipality in Nepal increased from 80,000 to 92,610 in 3 years at a constant compound annual growth rate. Find the annual percentage growth rate of the municipality.',
+        fullSolution: `**Given:**
+- Initial population $P_0 = 80,000$
+- Population after 3 years $P_3 = 92,610$
+- Time $T = 3\\text{ years}$
+
+**Calculation:**
+$$P_T = P_0 \\left(1 + \\frac{R}{100}\\right)^T$$
+$$92,610 = 80,000 \\left(1 + \\frac{R}{100}\\right)^3$$
+$$\\frac{92,610}{80,000} = \\left(1 + \\frac{R}{100}\\right)^3$$
+$$\\frac{9,261}{8,000} = \\left(1 + \\frac{R}{100}\\right)^3$$
+Notice that $9,261 = 21^3$ and $8,000 = 20^3$:
+$$\\left(\\frac{21}{20}\\right)^3 = \\left(1 + \\frac{R}{100}\\right)^3$$
+Taking cube root on both sides:
+$$\\frac{21}{20} = 1 + \\frac{R}{100}$$
+$$1.05 = 1 + \\frac{R}{100} \\implies \\frac{R}{100} = 0.05 \\implies R = 5\\%$$`,
+        finalResult: 'Annual compound growth rate of the municipality is 5% per annum.'
+      }
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Nepal Secondary Mathematics Curriculum Model Practice',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified',
+    createdAt: '2026-10-23'
+  },
+  {
+    id: 'asg-g8-sci-01',
+    subjectId: 'g8-sci',
+    chapterId: 'g8-sci-c02',
+    grade: '8',
+    stream: 'general',
+    assignmentNumber: 1,
+    title: 'BLE Science Practice Set: Simple Machines & Density Measurements',
+    instructions: 'Answer all parts with neat formulas, step-by-step arithmetic working, and clear physical explanations.',
+    totalMarks: 15,
+    suggestedDurationMinutes: 40,
+    subQuestions: [
+      {
+        number: '1.a',
+        marks: 5,
+        question: 'An irregular solid stone of mass $180\\text{ g}$ is completely immersed into a measuring cylinder having water at initial level $50\\text{ mL}$. The water level rises to $110\\text{ mL}$. Find: (i) the volume of the stone, (ii) the density of the stone in g/cm³ and kg/m³, and (iii) state whether the stone will sink or float in a liquid of density $1.5\\text{ g/cm}^3$ with justification.',
+        fullSolution: `**Given:**
+- Mass of stone $M = 180\\text{ g}$
+- Initial volume $V_1 = 50\\text{ mL}$
+- Final volume $V_2 = 110\\text{ mL}$
+
+**Calculations:**
+1. **Volume of Stone:**
+   $$V = V_2 - V_1 = 110 - 50 = 60\\text{ mL} = 60\\text{ cm}^3$$
+2. **Density of Stone:**
+   $$D = \\frac{M}{V} = \\frac{180\\text{ g}}{60\\text{ cm}^3} = 3.0\\text{ g/cm}^3$$
+   In SI units:
+   $$D_{SI} = 3.0 \\times 1000 = 3,000\\text{ kg/m}^3$$
+3. **Floating / Sinking Behavior:**
+   - Density of the stone ($3.0\\text{ g/cm}^3$) is greater than the density of the liquid ($1.5\\text{ g/cm}^3$).
+   - According to the principle of floatation, an object whose average density exceeds the surrounding liquid will **sink**. Therefore, the stone will sink to the bottom.`,
+        finalResult: 'Volume = 60 cm³; Density = 3.0 g/cm³ (3,000 kg/m³); The stone will sink because its density exceeds that of the liquid.'
+      },
+      {
+        number: '1.b',
+        marks: 5,
+        question: 'A wheel and axle has a wheel radius of $40\\text{ cm}$ and an axle radius of $8\\text{ cm}$. An effort of $60\\text{ N}$ is applied to the wheel to raise a load of $240\\text{ N}$ attached to the axle. Calculate: (i) Velocity Ratio (VR), (ii) Mechanical Advantage (MA), and (iii) Efficiency of the wheel and axle.',
+        fullSolution: `**Given:**
+- Radius of wheel $R = 40\\text{ cm}$
+- Radius of axle $r = 8\\text{ cm}$
+- Effort applied $E = 60\\text{ N}$
+- Load lifted $L = 240\\text{ N}$
+
+**Calculations:**
+1. **Velocity Ratio (VR):**
+   $$\\text{VR} = \\frac{\\text{Radius of Wheel (R)}}{\\text{Radius of Axle (r)}} = \\frac{40\\text{ cm}}{8\\text{ cm}} = 5.0$$
+2. **Mechanical Advantage (MA):**
+   $$\\text{MA} = \\frac{\\text{Load (L)}}{\\text{Effort (E)}} = \\frac{240\\text{ N}}{60\\text{ N}} = 4.0$$
+3. **Efficiency ($\\eta$):**
+   $$\\eta = \\frac{\\text{MA}}{\\text{VR}} \\times 100\\% = \\frac{4.0}{5.0} \\times 100\\% = 80\\%$$`,
+        finalResult: 'VR = 5.0; MA = 4.0; Efficiency = 80%'
+      },
+      {
+        number: '1.c',
+        marks: 5,
+        question: 'What is a third-class lever? In a third-class lever, why is the Mechanical Advantage always less than 1? Give two examples of third-class levers used in daily life in Nepal.',
+        fullSolution: `**1. Definition of Third-Class Lever:**
+A third-class lever is a lever in which the **effort (E) is located between the fulcrum (F) and the load (L)**: (F - E - L).
+
+**2. Why Mechanical Advantage is Always Less Than 1 ($MA < 1$):**
+- In any third-class lever, because the effort is applied between the fulcrum and the load, the effort arm is always shorter than the load arm:
+  $$\\text{Effort Arm} < \\text{Load Arm}$$
+- Consequently, Velocity Ratio:
+  $$\\text{VR} = \\frac{\\text{Effort Arm}}{\\text{Load Arm}} < 1$$
+- Since $\\text{MA} = \\eta \\times \\text{VR}$, and efficiency $\\eta < 100\\%$, Mechanical Advantage is always strictly less than 1 ($\\text{MA} < 1$).
+- *Purpose:* While third-class levers do not multiply force, they multiply **speed and displacement**, allowing precise handling over a larger distance.
+
+**3. Two Daily Life Examples:**
+1. **Fire tongs / Chimta (चिम्टा):** Used in kitchens and blacksmith shops to grip hot coals.
+2. **Human Forearm holding an object:** The elbow acts as the fulcrum, the bicep muscle exerts effort in the middle, and the hand holds the load.`,
+        finalResult: 'Third-class lever has effort between fulcrum and load; MA < 1 because effort arm is shorter than load arm; Examples: fire tongs (chimta) and human forearm.'
+      }
+    ],
+    sourceReferences: [
+      {
+        name: 'BLE Class 8 Science Assessment Framework',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified',
+    createdAt: '2026-10-23'
   }
 ];

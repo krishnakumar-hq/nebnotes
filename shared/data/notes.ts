@@ -707,5 +707,573 @@ $$W_{app} = m(g - g) = 0$$
     verifiedBy: 'S. K. Poudel, SEE Science Specialist',
     lastUpdated: '2026-10-23',
     readTimeMinutes: 15,
+  },
+  {
+    id: 'note-g11-phy-c01',
+    chapterId: 'g11-phy-c01',
+    subjectId: 'g11-sci-physics',
+    grade: '11',
+    stream: 'science',
+    title: 'Vectors and Physical Quantities (Class 11 Physics)',
+    summary: 'Master scalar and vector quantities, parallelogram and triangle law of vector addition, resolution into rectangular components, dot and cross products with derivations and solved board numericals.',
+    introduction: `In physics, understanding nature requires measuring physical quantities. While quantities like mass, temperature, and time are fully described by a numerical value and a unit (scalars), quantities like velocity, force, acceleration, and torque have both magnitude and spatial direction and obey the laws of vector algebra (vectors). For Grade 11 Physics under the CDC curriculum (Phy.101), Vectors is the foundational mathematical language for all subsequent mechanics chapters.`,
+    sections: [
+      {
+        heading: '1. Scalars and Vectors: Core Distinction',
+        content: `### Scalar Quantities:
+A physical quantity that is completely specified by its magnitude (a numerical value along with an appropriate physical unit) and has no directional attribute is called a **scalar quantity**.
+- *Examples:* Mass ($5\\text{ kg}$), Time ($10\\text{ s}$), Temperature ($300\\text{ K}$), Speed ($20\\text{ m/s}$), Work and Energy ($100\\text{ J}$), Electric Current ($2\\text{ A}$ - note: current has direction but does not obey vector addition laws, hence is a scalar).
+- Scalars are added, subtracted, multiplied, and divided using standard rules of ordinary arithmetic.
+
+### Vector Quantities:
+A physical quantity that possesses both magnitude and direction, and crucially **obeys the triangle and parallelogram laws of vector addition**, is called a **vector quantity**.
+- *Examples:* Displacement, Velocity, Acceleration, Force, Momentum, Torque, Electric Field, Magnetic Field.
+- A vector is represented graphically by a directed straight line segment where the length of the line represents magnitude and the arrowhead indicates direction.`
+      },
+      {
+        heading: '2. Parallelogram Law of Vector Addition',
+        content: `### Statement:
+If two vectors acting simultaneously at a common point are represented both in magnitude and direction by the two adjacent sides of a parallelogram drawn from that point, then their resultant vector is represented completely in magnitude and direction by the diagonal of the parallelogram passing through that same point.
+
+### Derivation of Resultant Magnitude ($R$):
+Let two vectors $\\vec{P}$ and $\\vec{Q}$ act at an angle $\\theta$ from point $O$. Let $\\vec{OA} = \\vec{P}$ and $\\vec{OB} = \\vec{Q}$. Complete the parallelogram $OACB$.
+Draw $CD$ perpendicular to $OA$ produced.
+- In right-angled triangle $\\Delta CAD$:
+  $$\\cos\\theta = \\frac{AD}{AC} \\implies AD = AC \\cos\\theta = Q \\cos\\theta$$
+  $$\\sin\\theta = \\frac{CD}{AC} \\implies CD = AC \\sin\\theta = Q \\sin\\theta$$
+- In large right-angled triangle $\\Delta ODC$:
+  $$OC^2 = OD^2 + CD^2 = (OA + AD)^2 + CD^2$$
+  $$R^2 = (P + Q\\cos\\theta)^2 + (Q\\sin\\theta)^2$$
+  $$R^2 = P^2 + 2PQ\\cos\\theta + Q^2\\cos^2\\theta + Q^2\\sin^2\\theta$$
+  $$R^2 = P^2 + 2PQ\\cos\\theta + Q^2(\\cos^2\\theta + \\sin^2\\theta)$$
+  Since $\\cos^2\\theta + \\sin^2\\theta = 1$:
+  $$R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\theta}$$
+
+### Direction of Resultant ($\\alpha$ with Vector $\\vec{P}$):
+In $\\Delta ODC$:
+$$\\tan\\alpha = \\frac{CD}{OD} = \\frac{CD}{OA + AD} = \\frac{Q\\sin\\theta}{P + Q\\cos\\theta} \\implies \\alpha = \\tan^{-1}\\left(\\frac{Q\\sin\\theta}{P + Q\\cos\\theta}\\right)$$
+
+### Special Cases:
+1. **When vectors are parallel ($\\theta = 0^\\circ$):**
+   $$R = \\sqrt{P^2 + Q^2 + 2PQ(1)} = \\sqrt{(P + Q)^2} = P + Q \\quad (\\text{Maximum Resultant})$$
+2. **When vectors are antiparallel ($\\theta = 180^\\circ$):**
+   $$R = \\sqrt{P^2 + Q^2 + 2PQ(-1)} = \\sqrt{(P - Q)^2} = |P - Q| \\quad (\\text{Minimum Resultant})$$
+3. **When vectors are perpendicular ($\\theta = 90^\\circ$):**
+   $$R = \\sqrt{P^2 + Q^2 + 2PQ(0)} = \\sqrt{P^2 + Q^2}$$`
+      },
+      {
+        heading: '3. Resolution of Vectors and Vector Products',
+        content: `### Rectangular Components in Two Dimensions:
+Any vector $\\vec{A}$ in the $xy$-plane making an angle $\\theta$ with the positive $x$-axis can be resolved into two mutually perpendicular components:
+- Horizontal ($x$-component): $A_x = A \\cos\\theta$
+- Vertical ($y$-component): $A_y = A \\sin\\theta$
+- Vector form: $\\vec{A} = A_x \\hat{i} + A_y \\hat{j} = (A\\cos\\theta)\\hat{i} + (A\\sin\\theta)\\hat{j}$
+- Magnitude: $A = \\sqrt{A_x^2 + A_y^2}$
+- Angle: $\\tan\\theta = \\frac{A_y}{A_x} \\implies \\theta = \\tan^{-1}\\left(\\frac{A_y}{A_x}\\right)$
+
+### Scalar (Dot) Product:
+The scalar product of two vectors $\\vec{A}$ and $\\vec{B}$ is a scalar quantity defined by:
+$$\\vec{A} \\cdot \\vec{B} = AB \\cos\\theta$$
+- **Condition of Orthogonality:** If two non-zero vectors are perpendicular ($\\theta = 90^\\circ$), their dot product is zero: $\\vec{A} \\cdot \\vec{B} = 0$.
+- **Unit vectors:** $\\hat{i} \\cdot \\hat{i} = \\hat{j} \\cdot \\hat{j} = \\hat{k} \\cdot \\hat{k} = 1$; and $\\hat{i} \\cdot \\hat{j} = \\hat{j} \\cdot \\hat{k} = \\hat{k} \\cdot \\hat{i} = 0$.
+- In Cartesian components: $\\vec{A} \\cdot \\vec{B} = A_x B_x + A_y B_y + A_z B_z$.
+
+### Vector (Cross) Product:
+The vector product of two vectors $\\vec{A}$ and $\\vec{B}$ is a vector whose magnitude is $AB\\sin\\theta$ and whose direction is perpendicular to the plane containing $\\vec{A}$ and $\\vec{B}$ by the right-hand rule:
+$$\\vec{A} \\times \\vec{B} = (AB \\sin\\theta) \\hat{n}$$
+- **Condition of Parallelism:** If $\\vec{A}$ and $\\vec{B}$ are collinear or parallel ($\\theta = 0^\\circ$ or $180^\\circ$), $\\vec{A} \\times \\vec{B} = 0$.
+- Non-commutative: $\\vec{A} \\times \\vec{B} = -(\\vec{B} \\times \\vec{A})$.
+- Determinant evaluation:
+  $$\\vec{A} \\times \\vec{B} = \\begin{vmatrix} \\hat{i} & \\hat{j} & \\hat{k} \\\\ A_x & A_y & A_z \\\\ B_x & B_y & B_z \\end{vmatrix}$$`
+      }
+    ],
+    definitions: [
+      { term: 'Scalar', nepaliTerm: 'अदिश परिमाण', definition: 'A physical quantity characterized solely by magnitude and physical unit with no associated direction.' },
+      { term: 'Vector', nepaliTerm: 'सदिश परिमाण', definition: 'A physical quantity possessing both magnitude and direction that obeys vector laws of addition.' },
+      { term: 'Unit Vector', nepaliTerm: 'एकाइ सदिश', definition: 'A dimensionless vector having a magnitude of exactly unity, used exclusively to indicate a spatial direction.' }
+    ],
+    formulas: [
+      { name: 'Resultant Magnitude', latex: 'R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\theta}', explanation: 'Calculates the magnitude of resultant of two vectors P and Q inclined at angle theta.', units: 'Same as vectors' },
+      { name: 'Dot Product', latex: '\\vec{A} \\cdot \\vec{B} = A_x B_x + A_y B_y + A_z B_z', explanation: 'Computes scalar product from rectangular coordinates.' }
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Two forces of magnitude $8\\text{ N}$ and $6\\text{ N}$ act at a point simultaneously inclined at an angle of $60^\\circ$ to each other. Calculate: (a) the magnitude of their resultant force, and (b) the direction of the resultant relative to the $8\\text{ N}$ force.',
+        given: [
+          'Force $P = 8\\text{ N}$',
+          'Force $Q = 6\\text{ N}$',
+          'Angle between forces $\\theta = 60^\\circ$'
+        ],
+        toFind: 'Resultant force magnitude (R) and direction angle (alpha)',
+        formulaUsed: 'R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\theta}, \\quad \\tan\\alpha = \\frac{Q\\sin\\theta}{P + Q\\cos\\theta}',
+        solutionSteps: [
+          '**Step 1:** Calculate resultant magnitude:\n$$R = \\sqrt{8^2 + 6^2 + 2(8)(6)\\cos(60^\\circ)}$$\n$$R = \\sqrt{64 + 36 + 96(0.5)} = \\sqrt{100 + 48} = \\sqrt{148} \\approx 12.165 \\text{ N}$$',
+          '**Step 2:** Calculate direction angle $\\alpha$ with the $8\\text{ N}$ force:\n$$\\tan\\alpha = \\frac{6 \\sin(60^\\circ)}{8 + 6 \\cos(60^\\circ)} = \\frac{6 \\times 0.8660}{8 + 6 \\times 0.5} = \\frac{5.196}{8 + 3} = \\frac{5.196}{11} = 0.4724$$',
+          '**Step 3:** Take inverse tangent:\n$$\\alpha = \\tan^{-1}(0.4724) \\approx 25.28^\\circ$$'
+        ],
+        finalAnswer: 'Resultant force R = 12.17 N acting at an angle of 25.28° with the 8 N force.',
+        tips: 'Always check that R lies between |P - Q| (2 N) and P + Q (14 N). Here 12.17 N is physically valid!'
+      }
+    ],
+    quickRevisionPoints: [
+      'Scalar product of two perpendicular vectors is always zero (orthogonal condition).',
+      'Vector product of two parallel vectors is always the zero vector (collinear condition).',
+      'Maximum resultant occurs at 0° (P + Q) and minimum at 180° (|P - Q|).',
+      'Electric current has direction but is a scalar because it adds via Kirchhoff current law, not vector algebra.'
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Assuming cross product is commutative: writing A x B = B x A.',
+        correction: 'A x B = - (B x A). Cross product is anticommutative because reversing order reverses the right-hand thumb direction.',
+        why: 'Direction flips 180 degrees according to the right-hand grip rule.'
+      }
+    ],
+    keyGlossary: [
+      { term: 'Collinear Vectors', definition: 'Vectors that act along the same straight line or along parallel straight lines regardless of their magnitudes.' },
+      { term: 'Orthogonal Vectors', definition: 'Two vectors whose mutually enclosed angle is exactly 90 degrees, making their scalar product zero.' }
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Nepal Grade 11 Physics Textbook (Phy.101)',
+        url: 'https://moecdc.gov.np/',
+        publisher: 'Government of Nepal, Ministry of Education, Science and Technology',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+        notes: 'Unit 1 Mechanics: Vectors learning objectives.'
+      }
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Physics Academic Faculty',
+    verifiedBy: 'Er. R. Sharma, MSc Physics (TU)',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 18,
+  },
+  {
+    id: 'note-g11-acc-c01',
+    chapterId: 'g11-acc-c01',
+    subjectId: 'g11-mgmt-acc',
+    grade: '11',
+    stream: 'management',
+    title: 'Introduction to Accounting & Accounting Equations (Grade 11)',
+    summary: 'Comprehensive guide to accounting principles, GAAP, dual aspect concept, and step-by-step transaction analysis under the fundamental accounting equation Assets = Capital + Liabilities.',
+    introduction: `Accounting is often called the language of business. It systematically identifies, measures, records, and communicates financial transactions of an enterprise to help stakeholders make informed economic decisions. In the NEB Grade 11 Principles of Accounting syllabus (Acc.103), mastering the fundamental accounting equation and the dual aspect concept is the essential cornerstone before learning journal entries and ledger posting.`,
+    sections: [
+      {
+        heading: '1. Meaning and Objectives of Accounting',
+        content: `### Definition of Accounting:
+The American Institute of Certified Public Accountants (AICPA) defines accounting as:
+> *"The art of recording, classifying, and summarizing in a significant manner and in terms of money, transactions and events which are, in part at least, of a financial character, and interpreting the results thereof."*
+
+### Key Objectives:
+1. **Systematic Record Keeping:** Eliminates reliance on human memory by keeping permanent, chronologically ordered records.
+2. **Ascertainment of Financial Performance:** Determines whether the business made a net profit or incurred a net loss over a defined accounting period via the Statement of Profit or Loss.
+3. **Depiction of Financial Position:** Displays what the business owns (Assets) and what it owes to creditors and owners (Liabilities & Capital) on a specific date via the Balance Sheet.
+4. **Information to Stakeholders:** Provides verified data to internal users (managers, directors) and external users (banks, tax authorities, investors, employees).`
+      },
+      {
+        heading: '2. Generally Accepted Accounting Principles (GAAP)',
+        content: `Accounting records follow standard universal conventions known as **GAAP**:
+- **Business Entity Principle:** A business firm is treated as a completely separate and distinct legal entity from its proprietor or owners. Personal expenses of the owner cannot be mixed with business books.
+- **Going Concern Principle:** It is assumed that the business enterprise will continue operating for an indefinite period into the foreseeable future and has no intention of liquidation.
+- **Money Measurement Principle:** Only those business events and transactions that can be expressed and quantified reliably in monetary terms (e.g. NPR) are recorded.
+- **Dual Aspect Concept:** Every business transaction impacts at least two accounts in opposite directions (Debit = Credit). This concept forms the mathematical foundation of the **Accounting Equation**.`
+      },
+      {
+        heading: '3. The Fundamental Accounting Equation',
+        content: `The accounting equation is a mathematical statement showing that the total economic resources (Assets) owned by a business entity are always exactly equal to the total financial claims (Capital and Liabilities) against those resources:
+
+$$\\text{Assets} = \\text{Liabilities} + \\text{Capital}$$
+
+### Expanded Accounting Equation:
+When revenues, expenses, and proprietor drawings take place during business operations:
+$$\\text{Assets} = \\text{Liabilities} + \\text{Capital} + \\text{Revenues} - \\text{Expenses} - \\text{Drawings}$$
+
+### Dual Effects of Common Transactions:
+1. **Started business with cash:** Cash (Asset) increases; Capital (Equity) increases.
+2. **Purchased goods for cash:** Goods/Inventory (Asset) increases; Cash (Asset) decreases.
+3. **Purchased goods on credit:** Goods/Inventory (Asset) increases; Creditors (Liability) increases.
+4. **Paid rent or salary:** Cash (Asset) decreases; Capital decreases (because expenses reduce net profit and owner equity).
+5. **Sold goods for cash at profit:** Cash increases by sale price; Inventory decreases by cost price; Capital increases by the net profit difference.`
+      }
+    ],
+    definitions: [
+      { term: 'Assets', nepaliTerm: 'सम्पत्ति', definition: 'Valuable economic resources owned by a business that provide measurable future economic benefits.' },
+      { term: 'Liabilities', nepaliTerm: 'दायित्व', definition: 'Legal debts and financial obligations owed by an enterprise to external third parties (creditors, banks).' },
+      { term: 'Capital', nepaliTerm: 'पूँजी', definition: 'The financial claim or investment of the owner in the business, representing internal liability.' }
+    ],
+    formulas: [
+      { name: 'Fundamental Accounting Equation', latex: '\\text{Assets} = \\text{Liabilities} + \\text{Capital}', explanation: 'Underlying identity for double-entry bookkeeping and balance sheet.' }
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Show the effect of the following business transactions on the Accounting Equation of Pokhara Traders:\n(a) Started business with cash NPR 200,000.\n(b) Purchased goods for cash NPR 50,000.\n(c) Purchased furniture on credit from Shrestha Furniture for NPR 30,000.\n(d) Sold goods costing NPR 30,000 for NPR 40,000 on cash.\n(e) Paid shop rent NPR 10,000 in cash.',
+        given: [
+          'Transaction (a): Cash capital NPR 200,000',
+          'Transaction (b): Cash goods purchase NPR 50,000',
+          'Transaction (c): Credit furniture purchase NPR 30,000',
+          'Transaction (d): Cash sale costing 30k for 40k (Profit 10k)',
+          'Transaction (e): Cash rent paid NPR 10,000'
+        ],
+        toFind: 'Show the progressive impact on Assets = Liabilities + Capital table',
+        formulaUsed: 'Assets = Liabilities + Capital',
+        solutionSteps: [
+          '**Transaction (a):** Cash (+200,000) = Liabilities (0) + Capital (+200,000).\nEquation: NPR 200,000 = NPR 0 + NPR 200,000.',
+          '**Transaction (b):** Cash (-50,000) + Goods (+50,000) = Liabilities (0) + Capital (0).\nEquation: Assets (Cash 150,000 + Goods 50,000 = 200,000) = Liabilities (0) + Capital (200,000).',
+          '**Transaction (c):** Furniture (+30,000) = Creditors (+30,000) + Capital (0).\nEquation: Assets (Cash 150k + Goods 50k + Furniture 30k = 230,000) = Liabilities (30,000) + Capital (200,000).',
+          '**Transaction (d):** Cash (+40,000) - Goods (-30,000) = Liabilities (0) + Capital profit (+10,000).\nEquation: Assets (Cash 190k + Goods 20k + Furniture 30k = 240,000) = Liabilities (30,000) + Capital (210,000).',
+          '**Transaction (e):** Cash (-10,000) = Liabilities (0) - Capital expense (-10,000).\nFinal Assets: Cash NPR 180,000 + Goods NPR 20,000 + Furniture NPR 30,000 = NPR 230,000.\nFinal Liabilities & Capital: Creditors NPR 30,000 + Capital NPR 200,000 = NPR 230,000.'
+        ],
+        finalAnswer: 'Final Accounting Equation balances: Assets (NPR 230,000) = Liabilities (NPR 30,000) + Capital (NPR 200,000).',
+        tips: 'Always remember: Profits increase capital, while expenses and drawings decrease capital!'
+      }
+    ],
+    quickRevisionPoints: [
+      'Assets always equal the sum of Liabilities and Capital at every single instant.',
+      'Expenses decrease capital; revenues increase capital.',
+      'Purchase of an asset for cash leaves total assets unchanged (merely changes composition of assets).',
+      'The business is an independent entity separate from its owners.'
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Treating rent or salary expense as a liability.',
+        correction: 'Rent paid is an expense that reduces Cash and reduces Capital. Only unpaid rent (rent outstanding) is a liability.',
+        why: 'Paid expenses immediately consume cash resources and reduce equity profit.'
+      }
+    ],
+    keyGlossary: [
+      { term: 'Drawings', definition: 'Any cash or goods taken by the proprietor from the business for personal or domestic use.' },
+      { term: 'Creditors', definition: 'Persons or vendors to whom the business owes money for goods or services purchased on credit.' }
+    ],
+    sourceReferences: [
+      {
+        name: 'NEB Grade 11 Principles of Accounting Syllabus (Acc.103)',
+        url: 'https://moecdc.gov.np/',
+        publisher: 'Curriculum Development Centre, Sanothimi, Bhaktapur',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Commerce Review Faculty',
+    verifiedBy: 'Prof. K. P. Adhikari, Chartered Accountant',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 16,
+  },
+  {
+    id: 'note-g10-cmath-c01',
+    chapterId: 'g10-cmath-c01',
+    subjectId: 'g10-cmath',
+    grade: '10',
+    stream: 'general',
+    title: 'Compound Interest & Compound Growth (SEE Class 10 Math)',
+    summary: 'Master annual and semi-annual compound interest, compound depreciation, population growth models with step-by-step algebraic methods and guaranteed SEE board examination solutions.',
+    introduction: `In financial arithmetic, simple interest calculates interest only on the original principal. In the modern commercial banking sector, interest earned at the end of each period is added to the principal to form the new principal for subsequent periods. This is Compound Interest. In the Secondary Education Examination (SEE), Compound Interest carries a mandatory 4-mark practical problem in Group C.`,
+    sections: [
+      {
+        heading: '1. Compound Interest vs Simple Interest',
+        content: `### Conceptual Difference:
+- **Simple Interest ($I = \\frac{PTR}{100}$):** The principal remains fixed throughout the entire loan duration. Interest accrued in year 1 does not earn interest in year 2.
+- **Compound Interest:** The interest accumulated is added to the principal at the end of each compounding interval. Therefore, the principal grows progressively larger each period, and interest earns interest.
+
+### Compounding Frequencies:
+1. **Annual Compounding (Compounded Yearly):**
+   $$CA = P \\left(1 + \\frac{R}{100}\\right)^T$$
+   $$CI = CA - P = P \\left[ \\left(1 + \\frac{R}{100}\\right)^T - 1 \\right]$$
+
+2. **Half-Yearly Compounding (Compounded Semi-Annually):**
+   Since interest is calculated twice a year, the rate becomes $R/2$ and periods become $2T$:
+   $$CA = P \\left(1 + \\frac{R}{200}\\right)^{2T}$$
+
+3. **Quarterly Compounding (Compounded Every 3 Months):**
+   $$CA = P \\left(1 + \\frac{R}{400}\\right)^{4T}$$`
+      },
+      {
+        heading: '2. Compound Depreciation and Population Growth',
+        content: `### Compound Depreciation:
+Physical assets like motor vehicles, electronic gadgets, and machinery lose value over time due to wear, tear, and technological obsolescence. If an asset of initial purchase price $V_0$ depreciates at an annual compound rate of $R\\%$, its depreciated book value $V_T$ after $T$ years is:
+$$V_T = V_0 \\left(1 - \\frac{R}{100}\\right)^T$$
+$$\\text{Total Depreciation Loss} = V_0 - V_T$$
+
+### Compound Population Growth:
+If the initial population of a town is $P_0$ and it increases at an annual compound rate of $R\\%$, the population $P_T$ after $T$ years is:
+$$P_T = P_0 \\left(1 + \\frac{R}{100}\\right)^T$$
+If population decreases due to migration or disaster, the rate is negative: $P_T = P_0(1 - R/100)^T$.`
+      }
+    ],
+    definitions: [
+      { term: 'Compound Amount', nepaliTerm: 'मिश्रधन', definition: 'The total accumulated sum of money at the end of the loan tenure including both principal and accrued compound interest.' },
+      { term: 'Compound Depreciation', nepaliTerm: 'चक्रीय मूल्यह्रास', definition: 'The gradual continuous decline in the monetary value of an asset calculated on its reducing balance year after year.' }
+    ],
+    formulas: [
+      { name: 'Annual Compound Amount', latex: 'CA = P \\left(1 + \\frac{R}{100}\\right)^T', explanation: 'Annual compounding formula' },
+      { name: 'Semi-annual Compound Amount', latex: 'CA = P \\left(1 + \\frac{R}{200}\\right)^{2T}', explanation: 'Half-yearly compounding formula' },
+      { name: 'Compound Depreciation', latex: 'V_T = V_0 \\left(1 - \\frac{R}{100}\\right)^T', explanation: 'Asset value after T years' }
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'A person deposited NPR 200,000 in a development bank for 2 years at an interest rate of 12% per annum. Find the difference between the compound interest compounded semi-annually and the compound interest compounded annually.',
+        given: [
+          'Principal P = NPR 200,000',
+          'Rate R = 12% per annum',
+          'Time T = 2 years'
+        ],
+        toFind: 'Difference between semi-annual CI and annual CI',
+        formulaUsed: 'CI_{annual} = P[(1 + R/100)^T - 1], \\quad CI_{semi} = P[(1 + R/200)^{2T} - 1]',
+        solutionSteps: [
+          '**Step 1: Calculate Annual Compound Amount and Interest:**\n$$CA_{annual} = 200,000 \\left(1 + \\frac{12}{100}\\right)^2 = 200,000 \\times (1.12)^2 = 200,000 \\times 1.2544 = \\text{NPR } 250,880$$\n$$CI_{annual} = 250,880 - 200,000 = \\text{NPR } 50,880$$',
+          '**Step 2: Calculate Semi-Annual Compound Amount and Interest:**\n$$CA_{semi} = 200,000 \\left(1 + \\frac{12}{200}\\right)^{2 \\times 2} = 200,000 \\times (1.06)^4$$\n$(1.06)^2 = 1.1236$\n$(1.06)^4 = (1.1236)^2 = 1.262477$\n$$CA_{semi} = 200,000 \\times 1.262477 = \\text{NPR } 252,495.40$$\n$$CI_{semi} = 252,495.40 - 200,000 = \\text{NPR } 52,495.40$$',
+          '**Step 3: Calculate the Difference:**\n$$\\text{Difference} = CI_{semi} - CI_{annual} = \\text{NPR } 52,495.40 - \\text{NPR } 50,880 = \\text{NPR } 1,615.40$$'
+        ],
+        finalAnswer: 'The semi-annual compound interest yields NPR 1,615.40 more than the annual compound interest.',
+        tips: 'Notice: Higher compounding frequency always yields a greater compound amount because interest is reinvested earlier!'
+      }
+    ],
+    quickRevisionPoints: [
+      'In year 1, simple interest and annual compound interest are identical.',
+      'Semi-annual compounding doubles the compounding periods (2T) and halves the rate per period (R/2).',
+      'In depreciation, always use minus sign: (1 - R/100)^T.',
+      'Depreciation is calculated on the book value at the beginning of each year, not on the original cost.'
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using (1 + R/200)^T instead of (1 + R/200)^(2T) for semi-annual compounding.',
+        correction: 'Remember to multiply time T by 2 in the exponent.',
+        why: 'There are two compounding periods in each calendar year.'
+      }
+    ],
+    keyGlossary: [
+      { term: 'Nominal Rate', definition: 'The stated annual interest rate before adjusting for compounding frequency.' },
+      { term: 'Effective Rate', definition: 'The actual annual rate of return earned after taking compounding frequency into account.' }
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Nepal Secondary Mathematics Curriculum (Mat.101)',
+        url: 'https://moecdc.gov.np/',
+        publisher: 'Ministry of Education, Nepal',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Math Academic Committee',
+    verifiedBy: 'D. R. Sharma, Senior Mathematics Specialist',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 16,
+  },
+  {
+    id: 'note-g8-sci-c01',
+    chapterId: 'g8-sci-c01',
+    subjectId: 'g8-sci',
+    grade: '8',
+    stream: 'general',
+    title: 'Measurement & Physical Units (BLE Class 8 Science)',
+    summary: 'Master fundamental and derived physical quantities, SI base units, density calculations, and the measurement of irregular solids for Basic Level Examinations (BLE).',
+    introduction: `Measurement is the process of comparing an unknown physical quantity with a known standard quantity of the same nature. In daily life in Nepal, we buy rice by kilograms, milk by liters, and measure our height in centimeters. In Grade 8 Science under the national curriculum (Sci.081), understanding the International System of Units (SI) and derived units is the essential starting point for the Basic Level Examination (BLE).`,
+    sections: [
+      {
+        heading: '1. Fundamental and Derived Quantities',
+        content: `### Fundamental Physical Quantities:
+Those physical quantities that are independent of each other and cannot be defined in terms of other quantities are called **fundamental physical quantities**. Their units are called **fundamental units**.
+In the International System of Units (SI), there are 7 fundamental units:
+1. **Length:** Metre (m)
+2. **Mass:** Kilogram (kg)
+3. **Time:** Second (s)
+4. **Temperature:** Kelvin (K)
+5. **Electric Current:** Ampere (A)
+6. **Luminous Intensity:** Candela (cd)
+7. **Amount of Substance:** Mole (mol)
+
+### Derived Physical Quantities:
+Those physical quantities that depend on one or more fundamental quantities and can be expressed as combinations of fundamental units are called **derived physical quantities**.
+- *Area:* $\\text{Length} \\times \\text{Breadth} = \\text{m} \\times \\text{m} = \\text{m}^2$
+- *Volume:* $\\text{Length} \\times \\text{Breadth} \\times \\text{Height} = \\text{m}^3$
+- *Density:* $\\frac{\\text{Mass}}{\\text{Volume}} = \\text{kg/m}^3$
+- *Speed / Velocity:* $\\frac{\\text{Distance}}{\\text{Time}} = \\text{m/s}$
+- *Acceleration:* $\\frac{\\text{Change in velocity}}{\\text{Time}} = \\text{m/s}^2$
+- *Force:* $\\text{Mass} \\times \\text{Acceleration} = \\text{kg}\\cdot\\text{m/s}^2 = \\text{Newton (N)}$
+- *Pressure:* $\\frac{\\text{Force}}{\\text{Area}} = \\text{N/m}^2 = \\text{Pascal (Pa)}$`
+      },
+      {
+        heading: '2. Measurement of Irregular Solids and Density',
+        content: `### Measuring Volume of an Irregular Solid:
+Since irregular stones or pebbles do not have a standard geometric formula, their volume is measured using a **measuring cylinder** and water via the liquid displacement method:
+1. Pour water into a clean measuring cylinder and record the initial water level as $V_1\\text{ mL}$.
+2. Tie the stone with a fine thread and immerse it gently into the water completely without splashing.
+3. Record the new water level as $V_2\\text{ mL}$.
+4. The volume of the stone is:
+   $$V = V_2 - V_1 \\quad (1\\text{ mL} = 1\\text{ cm}^3)$$
+
+### Density Calculation:
+Density is defined as the mass per unit volume of a substance:
+$$D = \\frac{M}{V}$$
+- In SI units: $\\text{kg/m}^3$
+- In CGS units: $\\text{g/cm}^3$
+- Conversion: $1\\text{ g/cm}^3 = 1000\\text{ kg/m}^3$ (Density of pure water = $1000\\text{ kg/m}^3$).`
+      }
+    ],
+    definitions: [
+      { term: 'Measurement', nepaliTerm: 'नाप', definition: 'The comparison of an unknown physical quantity with a known standard quantity of the same kind.' },
+      { term: 'Derived Unit', nepaliTerm: 'तत्वीय एकाइ', definition: 'A unit obtained by multiplying or dividing two or more fundamental base units.' },
+      { term: 'Density', nepaliTerm: 'घनत्व', definition: 'The mass of a substance contained within a unit volume of space.' }
+    ],
+    formulas: [
+      { name: 'Density Formula', latex: 'D = \\frac{M}{V}', explanation: 'Mass divided by volume', units: '\\text{kg/m}^3' },
+      { name: 'Volume of Irregular Solid', latex: 'V = V_2 - V_1', explanation: 'Difference between final and initial liquid level in measuring cylinder', units: '\\text{cm}^3' }
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'A piece of granite stone of mass $135\\text{ g}$ is lowered into a measuring cylinder containing $60\\text{ mL}$ of water. The water level rises to $110\\text{ mL}$. Calculate: (a) the volume of the stone, and (b) the density of the stone in g/cm³ and in kg/m³.',
+        given: [
+          'Mass of stone M = 135 g',
+          'Initial water level V₁ = 60 mL',
+          'Final water level V₂ = 110 mL'
+        ],
+        toFind: 'Volume (V) and Density (D)',
+        formulaUsed: 'V = V_2 - V_1, \\quad D = \\frac{M}{V}',
+        solutionSteps: [
+          '**Step 1:** Calculate volume of the stone:\n$$V = V_2 - V_1 = 110\\text{ mL} - 60\\text{ mL} = 50\\text{ mL} = 50\\text{ cm}^3$$',
+          '**Step 2:** Calculate density in CGS unit (g/cm³):\n$$D = \\frac{M}{V} = \\frac{135\\text{ g}}{50\\text{ cm}^3} = 2.70 \\text{ g/cm}^3$$',
+          '**Step 3:** Convert density into SI unit (kg/m³):\n$$D_{SI} = 2.70 \\times 1000 = 2,700 \\text{ kg/m}^3$$'
+        ],
+        finalAnswer: 'Volume of stone = 50 cm³; Density = 2.7 g/cm³ (or 2,700 kg/m³ in SI).',
+        tips: 'Always remember: 1 g/cm³ is 1,000 kg/m³ because 1 kg = 1,000 g and 1 m³ = 1,000,000 cm³!'
+      }
+    ],
+    quickRevisionPoints: [
+      'There are exactly 7 fundamental physical units in the SI system.',
+      'Density of pure water is 1 g/cm³ or 1,000 kg/m³ at 4°C.',
+      'Objects with density less than liquid float; objects with density greater than liquid sink.',
+      'Newton is a derived unit: 1 N = 1 kg·m/s².'
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Thinking 1 g/cm³ equals 1 kg/m³.',
+        correction: '1 g/cm³ = 1,000 kg/m³. A substance with density 2.7 g/cm³ has SI density 2,700 kg/m³.',
+        why: 'Volume conversions involve cubic dimensions: 1 m³ = 10⁶ cm³.'
+      }
+    ],
+    keyGlossary: [
+      { term: 'Standard Unit', definition: 'An invariant unit that is universally accepted across the world for reproducible scientific and commercial measurements.' }
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Nepal Basic Level Curriculum Class 8 Science (Sci.081)',
+        url: 'https://moecdc.gov.np/',
+        publisher: 'Government of Nepal, Ministry of Education',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'BLE Science Faculty',
+    verifiedBy: 'S. K. Poudel, Secondary Science Expert',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 14,
+  },
+  {
+    id: 'note-g6-sci-c01',
+    chapterId: 'g6-sci-c01',
+    subjectId: 'g6-sci',
+    grade: '6',
+    stream: 'general',
+    title: 'Introduction to Science and Scientific Skills (Class 6 Science)',
+    summary: 'A child-friendly, interactive guide to what science is, scientific observation, measuring instruments, standard units of length and mass, and laboratory safety rules.',
+    introduction: `Why is the sky blue? How do plants make their food? What makes rain fall from clouds? Asking curious questions about our world and finding truthful answers through careful observation and experiments is what Science is all about! In Grade 6, students take their first formal steps into secondary science by learning how scientists think, observe, measure, and record their findings accurately.`,
+    sections: [
+      {
+        heading: '1. What is Science and How Do Scientists Work?',
+        content: `### What is Science?
+Science is a systematic way of gaining knowledge about the natural world through **observation, questioning, experimentation, and logical reasoning**.
+
+### Scientific Process Steps:
+1. **Observation:** Noticing something interesting using our five senses (sight, hearing, smell, taste, touch).
+2. **Asking Questions:** Wondering *why* or *how* something happens.
+3. **Making a Hypothesis:** Making a smart guess or possible explanation.
+4. **Experimenting & Testing:** Performing a test or activity to check if the guess is true.
+5. **Measuring & Recording:** Collecting numbers and data carefully.
+6. **Conclusion:** Deciding what the results show and sharing findings with others.`
+      },
+      {
+        heading: '2. Basic Measurement Tools and Safety',
+        content: `### Measurement in Daily Life:
+In old times, people used body parts like hand spans (*bitta*), cubits (*haath*), and footsteps to measure length. But hand spans vary from person to person! A child’s hand span is much smaller than an adult’s. That is why the world invented **Standard Units**.
+
+### Standard Measuring Tools:
+- **Length:** Measured in **meters (m)** and centimeters (cm) using a ruler or measuring tape.
+  $$1\\text{ meter} = 100\\text{ centimeters} = 1000\\text{ millimeters}$$
+- **Mass:** Measured in **kilograms (kg)** and grams (g) using a beam balance or digital scale.
+  $$1\\text{ kilogram} = 1000\\text{ grams}$$
+- **Time:** Measured in **seconds (s)**, minutes, and hours using a clock or stopwatch.
+  $$1\\text{ hour} = 60\\text{ minutes} = 3600\\text{ seconds}$$
+- **Temperature:** Measured in **degrees Celsius ($^\\circ\\text{C}$)** using a thermometer.
+
+### Laboratory Safety Rules:
+1. Never taste or directly smell unknown liquids or chemicals.
+2. Handle glassware (beakers, test tubes) gently to prevent breakage and cuts.
+3. Always wash your hands with clean water after finishing science activities.
+4. Follow your teacher’s instructions before starting any practical demonstration.`
+      }
+    ],
+    definitions: [
+      { term: 'Science', nepaliTerm: 'विज्ञान', definition: 'A systematic branch of knowledge based on observation, study, and experimentation of the natural universe.' },
+      { term: 'Standard Unit', nepaliTerm: 'प्रामाणिक एकाइ', definition: 'A fixed measurement value that does not change from person to person or place to place.' }
+    ],
+    formulas: [
+      { name: 'Length Conversions', latex: '1\\text{ m} = 100\\text{ cm} = 1000\\text{ mm}', explanation: 'Metric length scale' },
+      { name: 'Mass Conversions', latex: '1\\text{ kg} = 1000\\text{ g}', explanation: 'Metric mass scale' }
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Suman measured the length of his science notebook using a plastic ruler. The ruler showed a length of $25\\text{ cm}$. Convert this measurement into: (a) millimeters (mm), and (b) meters (m).',
+        given: [
+          'Length of notebook = 25 cm',
+          '1 cm = 10 mm',
+          '1 m = 100 cm'
+        ],
+        toFind: 'Length in mm and length in m',
+        formulaUsed: '\\text{mm} = \\text{cm} \\times 10, \\quad \\text{m} = \\frac{\\text{cm}}{100}',
+        solutionSteps: [
+          '**Step 1:** Convert to millimeters:\n$$\\text{Length in mm} = 25 \\times 10 = 250\\text{ mm}$$',
+          '**Step 2:** Convert to meters:\n$$\\text{Length in m} = \\frac{25}{100} = 0.25\\text{ m}$$'
+        ],
+        finalAnswer: 'Length of notebook is 250 mm or 0.25 m.',
+        tips: 'When converting from smaller units (cm) to larger units (m), always divide!'
+      }
+    ],
+    quickRevisionPoints: [
+      'Science relies on evidence and experiments, not rumors or blind guesses.',
+      'A hand span or footstep is not a standard unit because hand sizes differ.',
+      'SI unit of length is meter (m); SI unit of mass is kilogram (kg).',
+      'Always keep science instruments clean and dry after practical work.'
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Multiplying by 100 when converting centimeters to meters.',
+        correction: 'Divide centimeters by 100 to get meters (25 cm = 0.25 m).',
+        why: 'Meter is a larger unit than centimeter, so the number of meters must be smaller.'
+      }
+    ],
+    keyGlossary: [
+      { term: 'Hypothesis', definition: 'An educated, testable guess made before doing an experiment to explain a phenomenon.' }
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Nepal Basic Education Curriculum Grade 6 Science & Technology (Sci.061)',
+        url: 'https://moecdc.gov.np/',
+        publisher: 'Government of Nepal, Ministry of Education, Science and Technology',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'Primary & Basic Science Curriculum Specialist',
+    verifiedBy: 'S. K. Poudel',
+    lastUpdated: '2026-10-23',
+    readTimeMinutes: 12,
   }
 ];

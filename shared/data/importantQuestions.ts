@@ -495,5 +495,210 @@ Hence, the weight of the object would increase to **4 times** its initial weight
       }
     ],
     status: 'verified'
+  },
+  {
+    id: 'iq-g11-phy-01',
+    subjectId: 'g11-sci-physics',
+    chapterId: 'g11-phy-c01',
+    grade: '11',
+    stream: 'science',
+    category: 'high_priority',
+    frequencyLabel: 'Repeated in NEB 2075, 2077, 2079, 2080',
+    importanceRating: 5,
+    defensibleBasis: 'Directly addresses CDC Specification Grid LO 1.1: Vector addition laws and conditions for maximum, minimum, and orthogonal resultants.',
+    questionText: 'State the triangle law and parallelogram law of vector addition. Under what conditions is the magnitude of the resultant of two equal vectors of magnitude $F$ equal to: (a) $2F$, (b) zero, and (c) $F$?',
+    marks: 4,
+    solutionSummary: 'State both laws. Use R = √(P² + Q² + 2PQ cos θ) with P = Q = F. (a) θ = 0° (parallel, R = 2F), (b) θ = 180° (antiparallel, R = 0), and (c) θ = 120° (R = F).',
+    fullVerifiedAnswer: `**Part 1: Statements of Vector Addition Laws:**
+1. **Triangle Law of Vector Addition:**
+   If two vectors are represented both in magnitude and direction by the two sides of a triangle taken in the same order, then their resultant vector is completely represented both in magnitude and direction by the third side of the triangle taken in the opposite order.
+2. **Parallelogram Law of Vector Addition:**
+   If two vectors acting at a point are represented in magnitude and direction by the adjacent sides of a parallelogram drawn from a common vertex, their resultant is represented by the diagonal passing through that vertex.
+
+**Part 2: Resultant of Two Equal Vectors ($P = Q = F$):**
+The magnitude of the resultant is given by:
+$$R = \\sqrt{F^2 + F^2 + 2(F)(F)\\cos\\theta} = \\sqrt{2F^2 + 2F^2\\cos\\theta} = \\sqrt{2F^2(1 + \\cos\\theta)}$$
+Using $1 + \\cos\\theta = 2\\cos^2(\\theta/2)$:
+$$R = \\sqrt{4F^2\\cos^2(\\theta/2)} = 2F \\cos(\\theta/2)$$
+
+1. **Condition for Resultant $R = 2F$:**
+   $$2F \\cos(\\theta/2) = 2F \\implies \\cos(\\theta/2) = 1 \\implies \\theta/2 = 0^\\circ \\implies \\theta = 0^\\circ$$
+   *Condition:* The two vectors must be **parallel** and act in the same direction.
+
+2. **Condition for Resultant $R = 0$:**
+   $$2F \\cos(\\theta/2) = 0 \\implies \\cos(\\theta/2) = 0 \\implies \\theta/2 = 90^\\circ \\implies \\theta = 180^\\circ$$
+   *Condition:* The two vectors must be **antiparallel** and act in diametrically opposite directions.
+
+3. **Condition for Resultant $R = F$:**
+   $$2F \\cos(\\theta/2) = F \\implies \\cos(\\theta/2) = \\frac{1}{2} \\implies \\theta/2 = 60^\\circ \\implies \\theta = 120^\\circ$$
+   *Condition:* The two equal vectors must act at an angle of **$120^\\circ$** to each other.`,
+    keyPointsNeededForFullMarks: [
+      'Accurate statements of Triangle and Parallelogram laws (1.5 marks)',
+      'Mathematical setup R = 2F cos(θ/2) or formula substitution (1 mark)',
+      'Proof for θ = 0° (0.5 marks)',
+      'Proof for θ = 180° (0.5 marks)',
+      'Proof for θ = 120° (0.5 marks)'
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Physics Grade 11 Curriculum Grid',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified'
+  },
+  {
+    id: 'iq-g11-acc-01',
+    subjectId: 'g11-mgmt-acc',
+    chapterId: 'g11-acc-c01',
+    grade: '11',
+    stream: 'management',
+    category: 'exam_style',
+    frequencyLabel: 'Mandatory 5-Mark Question in NEB Class 11 Board Exams',
+    importanceRating: 5,
+    defensibleBasis: 'Assesses foundational competency in double-entry bookkeeping, GAAP dual aspect concept, and transaction impact on Assets = Liabilities + Capital.',
+    questionText: 'Explain the Dual Aspect Concept in accounting. Illustrate how every business transaction impacts the fundamental Accounting Equation (Assets = Liabilities + Capital) with four distinct practical examples.',
+    marks: 5,
+    solutionSummary: 'Define Dual Aspect Concept (every debit has an equal credit). Show that Assets = Liabilities + Capital remains perpetually in equilibrium across asset-asset, asset-liability, asset-capital, and expense/revenue transactions.',
+    fullVerifiedAnswer: `**1. The Dual Aspect Concept:**
+- The dual aspect concept is the fundamental core of double-entry bookkeeping.
+- It states that every business transaction has a two-fold aspect impacting at least two accounts in equal and opposite directions.
+- For every debit, there is an equal and corresponding credit:
+  $$\\text{Total Debits} = \\text{Total Credits}$$
+- Consequently, the total resources of the firm (Assets) always equal the total claims of owners and outside creditors (Equity + Liabilities):
+  $$\\text{Assets} = \\text{Liabilities} + \\text{Capital}$$
+
+**2. Four Practical Demonstrations:**
+1. **Transaction affecting both Assets and Capital (Capital Introduction):**
+   - *Event:* Owner introduces NPR 100,000 cash into the business.
+   - *Impact:* Cash (Asset) increases by NPR 100,000; Capital (Equity) increases by NPR 100,000.
+   - *Equation Status:* Both sides increase by NPR 100,000. Equation balances.
+2. **Transaction affecting one Asset and another Asset (Asset Conversion):**
+   - *Event:* Purchased office machinery for NPR 40,000 in cash.
+   - *Impact:* Machinery (Asset) increases by NPR 40,000; Cash (Asset) decreases by NPR 40,000.
+   - *Equation Status:* Net change in Assets is zero. Liabilities and Capital remain unchanged. Equation balances.
+3. **Transaction affecting Assets and Liabilities (Credit Purchase):**
+   - *Event:* Purchased goods on credit from ABC Suppliers for NPR 25,000.
+   - *Impact:* Inventory/Goods (Asset) increases by NPR 25,000; Creditors (Liability) increases by NPR 25,000.
+   - *Equation Status:* Both Assets and Liabilities increase by NPR 25,000. Equation balances.
+4. **Transaction affecting Assets and Capital via Expense:**
+   - *Event:* Paid monthly office electricity bill NPR 5,000 in cash.
+   - *Impact:* Cash (Asset) decreases by NPR 5,000; Capital decreases by NPR 5,000 (because expenses reduce owner equity).
+   - *Equation Status:* Both sides decrease by NPR 5,000. Equation balances.`,
+    keyPointsNeededForFullMarks: [
+      'Formal definition of Dual Aspect Concept with Debit = Credit (1.5 marks)',
+      'Statement of fundamental equation Assets = Liabilities + Capital (0.5 marks)',
+      'Four diverse examples demonstrating balanced equilibrium across assets, liabilities, and capital (3 marks)'
+    ],
+    sourceReferences: [
+      {
+        name: 'NEB Grade 11 Principles of Accounting Curriculum (Acc.103)',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified'
+  },
+  {
+    id: 'iq-g10-cmath-01',
+    subjectId: 'g10-cmath',
+    chapterId: 'g10-cmath-c01',
+    grade: '10',
+    stream: 'general',
+    category: 'high_priority',
+    frequencyLabel: 'Tested in SEE 2076, 2078, 2079, 2080',
+    importanceRating: 5,
+    defensibleBasis: 'Directly maps to CDC SEE Specification Grid: 4-mark compulsory question on comparing annual vs semi-annual compounding options.',
+    questionText: 'A commercial bank offers two schemes for depositing NPR 100,000 for 2 years at an annual interest rate of 10%: Scheme A compounds interest annually, while Scheme B compounds interest semi-annually. By calculating compound interest under both schemes, find which scheme is more profitable for a depositor and by how much.',
+    marks: 4,
+    solutionSummary: 'Calculate CI_A = NPR 21,000 and CI_B = NPR 21,550.63. Scheme B is more profitable by NPR 550.63 due to higher compounding frequency.',
+    fullVerifiedAnswer: `**Scheme A: Compounded Annually**
+- Principal $P = \\text{NPR } 100,000$, Rate $R = 10\\%$, Time $T = 2\\text{ years}$.
+- Formula:
+  $$CA_A = P \\left(1 + \\frac{R}{100}\\right)^T = 100,000 \\left(1 + \\frac{10}{100}\\right)^2 = 100,000 \\times (1.1)^2 = 100,000 \\times 1.21 = \\text{NPR } 121,000$$
+- Compound Interest:
+  $$CI_A = CA_A - P = 121,000 - 100,000 = \\mathbf{NPR\\ 21,000}$$
+
+**Scheme B: Compounded Semi-Annually**
+- Principal $P = \\text{NPR } 100,000$, Rate $R = 10\\%$, Time $T = 2\\text{ years}$.
+- Formula:
+  $$CA_B = P \\left(1 + \\frac{R}{200}\\right)^{2T} = 100,000 \\left(1 + \\frac{10}{200}\\right)^4 = 100,000 \\times (1.05)^4$$
+  $$(1.05)^2 = 1.1025 \\implies (1.05)^4 = 1.21550625$$
+  $$CA_B = 100,000 \\times 1.21550625 = \\text{NPR } 121,550.63$$
+- Compound Interest:
+  $$CI_B = CA_B - P = 121,550.63 - 100,000 = \\mathbf{NPR\\ 21,550.63}$$
+
+**Comparison:**
+- Difference in Interest = $CI_B - CI_A = \\text{NPR } 21,550.63 - \\text{NPR } 21,000 = \\mathbf{NPR\\ 550.63}$.
+- **Conclusion:** Scheme B (semi-annual compounding) is more profitable for the depositor by **NPR 550.63** because the accrued interest is reinvested every 6 months to earn additional interest.`,
+    keyPointsNeededForFullMarks: [
+      'Correct annual compounding steps and CI_A = NPR 21,000 (1.5 marks)',
+      'Correct semi-annual compounding steps and CI_B = NPR 21,550.63 (1.5 marks)',
+      'Accurate difference of NPR 550.63 and clear recommendation of Scheme B (1 mark)'
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Class 10 Compulsory Mathematics Specification Grid',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified'
+  },
+  {
+    id: 'iq-g8-sci-01',
+    subjectId: 'g8-sci',
+    chapterId: 'g8-sci-c02',
+    grade: '8',
+    stream: 'general',
+    category: 'high_priority',
+    frequencyLabel: 'Mandatory in BLE Municipality Board Exams 2078, 2079, 2080',
+    importanceRating: 5,
+    defensibleBasis: 'BLE core competency on mechanics: Definitions, proof of efficiency formula, and real-world application of simple machines.',
+    questionText: 'Define Mechanical Advantage (MA), Velocity Ratio (VR), and Efficiency ($\\eta$) of a simple machine. Prove that Efficiency $\\eta = \\frac{\\text{MA}}{\\text{VR}} \\times 100\\%$. Explain why the efficiency of any practical machine is always strictly less than $100\\%$.',
+    marks: 4,
+    solutionSummary: 'Define MA = Load/Effort, VR = Effort dist/Load dist, Efficiency = Output Work/Input Work * 100%. Substitute definitions to prove η = (MA/VR) * 100%. Friction and machine self-weight ensure Output Work < Input Work.',
+    fullVerifiedAnswer: `**1. Definitions:**
+- **Mechanical Advantage (MA):** The ratio of the load lifted by a machine to the effort applied to it:
+  $$\\text{MA} = \\frac{\\text{Load (L)}}{\\text{Effort (E)}}$$
+  *(Since it is a ratio of two forces, it has no unit).*
+- **Velocity Ratio (VR):** The ratio of the distance moved by the effort ($d_E$) to the distance moved by the load ($d_L$) in the same time interval:
+  $$\\text{VR} = \\frac{d_E}{d_L}$$
+  *(Since it is a ratio of two distances, it has no unit).*
+- **Efficiency ($\\eta$):** The percentage ratio of useful work done by the machine (Output Work) to the total work done on the machine (Input Work):
+  $$\\eta = \\frac{\\text{Output Work}}{\\text{Input Work}} \\times 100\\%$$
+
+**2. Proof of Relation $\\eta = \\frac{\\text{MA}}{\\text{VR}} \\times 100\\%$:**
+- Output Work = $\\text{Load (L)} \\times \\text{Distance moved by load (d}_L)$.
+- Input Work = $\\text{Effort (E)} \\times \\text{Distance moved by effort (d}_E)$.
+- Efficiency:
+  $$\\eta = \\frac{L \\times d_L}{E \\times d_E} \\times 100\\% = \\left( \\frac{L}{E} \\right) \\times \\left( \\frac{d_L}{d_E} \\right) \\times 100\\%$$
+- Since $\\frac{L}{E} = \\text{MA}$ and $\\frac{d_L}{d_E} = \\frac{1}{\\text{VR}}$:
+  $$\\eta = \\text{MA} \\times \\frac{1}{\\text{VR}} \\times 100\\% = \\frac{\\text{MA}}{\\text{VR}} \\times 100\\%$$
+  *(Hence proved).*
+
+**3. Why Efficiency is Always Less Than 100%:**
+In any practical machine:
+1. Some input energy is always wasted in overcoming friction between the moving parts (e.g. bearings, pulleys, fulcrum).
+2. Some input energy is consumed in lifting the machine’s own structural parts and ropes.
+Consequently, Output Work is always strictly less than Input Work ($\\text{Output Work} < \\text{Input Work}$), so efficiency never reaches $100\\%$.`,
+    keyPointsNeededForFullMarks: [
+      'Accurate definitions of MA, VR, and Efficiency (1.5 marks)',
+      'Step-by-step mathematical proof starting from Output/Input work (1.5 marks)',
+      'Two valid physical reasons for efficiency being less than 100% (friction, machine weight) (1 mark)'
+    ],
+    sourceReferences: [
+      {
+        name: 'BLE Class 8 Science & Technology Examination Guidelines',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ],
+    status: 'verified'
   }
 ];

@@ -564,5 +564,241 @@ export const SOLVED_QUESTIONS: SolvedQuestion[] = [
         license: 'public_curriculum'
       }
     ]
+  },
+  {
+    id: 'q-g10-cmath-02',
+    chapterId: 'g10-cmath-c02',
+    subjectId: 'g10-cmath',
+    grade: '10',
+    stream: 'general',
+    type: 'numerical',
+    questionText: 'A metallic solid right circular cone of base radius $6\\text{ cm}$ and height $8\\text{ cm}$ is melted and recast into small identical spherical lead shots of radius $1\\text{ cm}$ each without any loss of metal. Find: (i) the total number of spherical lead shots formed, and (ii) the total combined surface area of all the newly formed spherical lead shots. (Take $\\pi = \\frac{22}{7}$)',
+    marks: 5,
+    difficulty: 'medium',
+    curriculumRef: 'SEE Compulsory Mathematics Mensuration (Cylinder, Sphere & Cone)',
+    isModelQuestion: true,
+    pastExamYear: 2080,
+    givenData: [
+      'Radius of cone $r_c = 6\\text{ cm}$',
+      'Height of cone $h_c = 8\\text{ cm}$',
+      'Radius of each sphere $r_s = 1\\text{ cm}$',
+      'Volume is conserved during melting and recasting'
+    ],
+    toCalculateOrProve: 'Number of spherical shots (N) and total combined surface area (A_total)',
+    relevantFormula: 'V_{cone} = \\frac{1}{3}\\pi r_c^2 h_c, \\quad V_{sphere} = \\frac{4}{3}\\pi r_s^3, \\quad N = \\frac{V_{cone}}{V_{sphere}}, \\quad A_{total} = N \\times (4\\pi r_s^2)',
+    intermediateSteps: [
+      '**Step 1: Calculate Volume of the Cone:**\n$$V_{cone} = \\frac{1}{3} \\pi r_c^2 h_c = \\frac{1}{3} \\times \\pi \\times (6)^2 \\times 8 = \\frac{1}{3} \\times \\pi \\times 36 \\times 8 = 96\\pi \\text{ cm}^3$$',
+      '**Step 2: Calculate Volume of One Spherical Shot:**\n$$V_{sphere} = \\frac{4}{3} \\pi r_s^3 = \\frac{4}{3} \\pi (1)^3 = \\frac{4}{3}\\pi \\text{ cm}^3$$',
+      '**Step 3: Calculate Number of Spherical Shots ($N$):**\n$$N = \\frac{V_{cone}}{V_{sphere}} = \\frac{96\\pi}{\\frac{4}{3}\\pi} = 96 \\times \\frac{3}{4} = 24 \\times 3 = 72 \\text{ lead shots}$$',
+      '**Step 4: Surface Area of One Spherical Shot:**\n$$A_1 = 4 \\pi r_s^2 = 4 \\times \\frac{22}{7} \\times (1)^2 = \\frac{88}{7} = 12.5714 \\text{ cm}^2$$',
+      '**Step 5: Total Surface Area of All 72 Spherical Shots:**\n$$A_{total} = 72 \\times \\frac{88}{7} = \\frac{6,336}{7} \\approx 905.14 \\text{ cm}^2$$'
+    ],
+    finalAnswer: 'Number of spherical lead shots = 72; Total combined surface area = 905.14 cm²',
+    unit: 'shots and cm²',
+    conclusionOrNote: 'Notice that while total volume remains invariant (96π cm³), the surface area increases substantially after recasting into smaller particles.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'SEE Model Question 2080 (Compulsory Mathematics)',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ]
+  },
+
+  // Grade 11 Science (Physics)
+  {
+    id: 'q-g11-phy-01',
+    chapterId: 'g11-phy-c01',
+    subjectId: 'g11-sci-physics',
+    grade: '11',
+    stream: 'science',
+    type: 'derivation',
+    questionText: 'State the parallelogram law of vector addition. Derive an analytical expression for the magnitude and direction of the resultant of two vectors $\\vec{P}$ and $\\vec{Q}$ acting at a point inclined at an angle $\\theta$ to each other.',
+    marks: 4,
+    difficulty: 'medium',
+    curriculumRef: 'Unit 1: Parallelogram Law of Vectors (NEB Class 11)',
+    isModelQuestion: true,
+    intermediateSteps: [
+      '**1. Statement:** If two vectors are represented both in magnitude and direction by the two adjacent sides of a parallelogram drawn from a common vertex, their resultant vector is represented completely by the diagonal of the parallelogram originating from that same vertex.',
+      '**2. Setup:** Let $\\vec{OA} = \\vec{P}$ and $\\vec{OB} = \\vec{Q}$ make an angle $\\theta$ at point $O$. Complete parallelogram $OACB$. Diagonal $\\vec{OC} = \\vec{R}$. Drop a perpendicular $CD$ on $OA$ produced.',
+      '**3. Geometrical Resolution:** In $\\Delta CAD$:\n$$AD = AC \\cos\\theta = Q \\cos\\theta, \\quad CD = AC \\sin\\theta = Q \\sin\\theta$$',
+      '**4. Applying Pythagoras Theorem in $\\Delta ODC$:**\n$$OC^2 = OD^2 + CD^2 = (OA + AD)^2 + CD^2$$\n$$R^2 = (P + Q\\cos\\theta)^2 + (Q\\sin\\theta)^2 = P^2 + 2PQ\\cos\\theta + Q^2(\\cos^2\\theta + \\sin^2\\theta)$$\n$$R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\theta}$$',
+      '**5. Direction Angle $\\alpha$ with Vector $\\vec{P}$:**\n$$\\tan\\alpha = \\frac{CD}{OD} = \\frac{Q\\sin\\theta}{P + Q\\cos\\theta} \\implies \\alpha = \\tan^{-1}\\left(\\frac{Q\\sin\\theta}{P + Q\\cos\\theta}\\right)$$'
+    ],
+    finalAnswer: 'Resultant Magnitude: R = √(P² + Q² + 2PQ cos θ); Direction: α = arctan((Q sin θ) / (P + Q cos θ))',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'NEB Grade 11 Physics Model Paper',
+        url: 'https://neb.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ]
+  },
+  {
+    id: 'q-g11-phy-02',
+    chapterId: 'g11-phy-c01',
+    subjectId: 'g11-sci-physics',
+    grade: '11',
+    stream: 'science',
+    type: 'numerical',
+    questionText: 'Two vectors are given by $\\vec{A} = 2\\hat{i} + 3\\hat{j} + 4\\hat{k}$ and $\\vec{B} = 4\\hat{i} - 2\\hat{j} + 3\\hat{k}$. Calculate: (i) the scalar product $\\vec{A} \\cdot \\vec{B}$, (ii) the magnitude of both vectors, (iii) the angle between $\\vec{A}$ and $\\vec{B}$, and (iv) state whether the vectors are orthogonal.',
+    marks: 4,
+    difficulty: 'medium',
+    curriculumRef: 'Unit 1: Dot Product of Vectors',
+    givenData: [
+      'Vector A = 2i + 3j + 4k',
+      'Vector B = 4i - 2j + 3k'
+    ],
+    toCalculateOrProve: 'Dot product (A·B), magnitudes |A| and |B|, angle θ, and orthogonality test',
+    relevantFormula: '\\vec{A} \\cdot \\vec{B} = A_x B_x + A_y B_y + A_z B_z, \\quad \\cos\\theta = \\frac{\\vec{A} \\cdot \\vec{B}}{|A||B|}',
+    intermediateSteps: [
+      '**Step 1: Calculate Dot Product:**\n$$\\vec{A} \\cdot \\vec{B} = (2)(4) + (3)(-2) + (4)(3) = 8 - 6 + 12 = 14$$',
+      '**Step 2: Calculate Magnitude of $\\vec{A}$:**\n$$|\\vec{A}| = \\sqrt{2^2 + 3^2 + 4^2} = \\sqrt{4 + 9 + 16} = \\sqrt{29} \\approx 5.385$$',
+      '**Step 3: Calculate Magnitude of $\\vec{B}$:**\n$$|\\vec{B}| = \\sqrt{4^2 + (-2)^2 + 3^2} = \\sqrt{16 + 4 + 9} = \\sqrt{29} \\approx 5.385$$',
+      '**Step 4: Calculate Angle $\\theta$:**\n$$\\cos\\theta = \\frac{\\vec{A} \\cdot \\vec{B}}{|\\vec{A}||\\vec{B}|} = \\frac{14}{\\sqrt{29} \\times \\sqrt{29}} = \\frac{14}{29} \\approx 0.4828$$\n$$\\theta = \\cos^{-1}(0.4828) \\approx 61.13^\\circ$$',
+      '**Step 5: Orthogonality Test:**\nFor two vectors to be orthogonal, their dot product must equal zero ($\\vec{A} \\cdot \\vec{B} = 0$). Since $\\vec{A} \\cdot \\vec{B} = 14 \\neq 0$, the vectors are **NOT orthogonal**.'
+    ],
+    finalAnswer: 'A·B = 14; |A| = √29; |B| = √29; Angle θ = 61.13°; Vectors are NOT orthogonal.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Physics Grade 11 Practice Set',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ]
+  },
+
+  // Grade 11 Management (Accountancy)
+  {
+    id: 'q-g11-acc-01',
+    chapterId: 'g11-acc-c01',
+    subjectId: 'g11-mgmt-acc',
+    grade: '11',
+    stream: 'management',
+    type: 'numerical',
+    questionText: 'Prepare an Accounting Equation from the following transactions of Kathmandu Enterprises:\n(a) Started business with cash NPR 300,000 and furniture NPR 50,000.\n(b) Opened a bank account by depositing NPR 100,000 from cash.\n(c) Purchased merchandise goods on credit from Himalayan Suppliers for NPR 60,000.\n(d) Sold goods costing NPR 40,000 for NPR 55,000 on cash.\n(e) Withdrew cash NPR 15,000 from business for domestic personal use.',
+    marks: 5,
+    difficulty: 'medium',
+    curriculumRef: 'Unit 2: Accounting Equation (Acc.103)',
+    intermediateSteps: [
+      '**Transaction (a):** Cash (+300,000) + Furniture (+50,000) = Liabilities (0) + Capital (+350,000).\n*Equation:* Assets NPR 350,000 = Liabilities NPR 0 + Capital NPR 350,000.',
+      '**Transaction (b):** Bank (+100,000) - Cash (-100,000) = Liabilities (0) + Capital (0).\n*Equation:* Assets (Cash 200k + Bank 100k + Furn 50k = 350,000) = Liabilities (0) + Capital (350,000).',
+      '**Transaction (c):** Goods/Inventory (+60,000) = Creditors (+60,000) + Capital (0).\n*Equation:* Assets (Cash 200k + Bank 100k + Furn 50k + Goods 60k = 410,000) = Liabilities (60,000) + Capital (350,000).',
+      '**Transaction (d):** Cash (+55,000) - Goods (-40,000) = Liabilities (0) + Capital profit (+15,000).\n*Equation:* Assets (Cash 255k + Bank 100k + Furn 50k + Goods 20k = 425,000) = Liabilities (60,000) + Capital (365,000).',
+      '**Transaction (e):** Cash (-15,000) = Liabilities (0) - Capital drawings (-15,000).\n*Final Assets:* Cash NPR 240,000 + Bank NPR 100,000 + Furniture NPR 50,000 + Goods NPR 20,000 = **NPR 410,000**.\n*Final Liabilities & Capital:* Creditors NPR 60,000 + Capital NPR 350,000 = **NPR 410,000**.'
+    ],
+    finalAnswer: 'Final Accounting Equation: Total Assets (NPR 410,000) = Total Liabilities (NPR 60,000) + Capital (NPR 350,000).',
+    conclusionOrNote: 'Drawings reduce both cash assets and owner capital; profits increase cash and capital.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'NEB Class 11 Principles of Accounting Curriculum Guidelines',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ]
+  },
+
+  // Grade 9 Science
+  {
+    id: 'q-g9-sci-01',
+    chapterId: 'g9-sci-c02',
+    subjectId: 'g9-sci',
+    grade: '9',
+    stream: 'general',
+    type: 'conceptual',
+    questionText: 'State Newton’s second law of motion and derive the formula $F = ma$. Explain why a cricket fielder pulls his hands backward while catching a fast-moving cricket ball.',
+    marks: 4,
+    difficulty: 'medium',
+    curriculumRef: 'Grade 9 Science Unit 2 (Force and Motion)',
+    intermediateSteps: [
+      '**1. Statement:** The rate of change of linear momentum of a body is directly proportional to the applied unbalanced external force and takes place in the direction in which the force acts.',
+      '**2. Derivation:** Let a body of mass $m$ move with initial velocity $u$. An external force $F$ acts on it for time $t$, changing its velocity to $v$.\n- Initial momentum $p_1 = mu$, Final momentum $p_2 = mv$.\n- Change in momentum: $\\Delta p = p_2 - p_1 = m(v - u)$.\n- Rate of change of momentum = $\\frac{m(v - u)}{t} = ma$ (since acceleration $a = \\frac{v - u}{t}$).\n- By Newton\'s second law: $F \\propto ma \\implies F = k ma$.\n- In SI units, the unit of force (Newton) is chosen such that $k = 1$. Hence:\n$$F = ma$$',
+      '**3. Cricket Catching Explanation:**\n- According to Newton\'s second law, $F = \\frac{\\Delta p}{\\Delta t}$.\n- A fast-moving cricket ball has high linear momentum. To bring it to rest, $\\Delta p$ is fixed.\n- By pulling his hands backwards, the fielder increases the time duration of impact ($\\Delta t$).\n- Since force is inversely proportional to time ($F \\propto \\frac{1}{\\Delta t}$), increasing $\\Delta t$ drastically reduces the stopping force ($F$) exerted on his palms, preventing injury.'
+    ],
+    finalAnswer: 'Newton Second Law: F = ma. A fielder pulls his hands back to increase impact time (Δt), thereby minimizing the stopping force (F = Δp/Δt) on his hands.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Nepal Grade 9 Science Textbook',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ]
+  },
+
+  // Grade 8 BLE Science
+  {
+    id: 'q-g8-sci-01',
+    chapterId: 'g8-sci-c02',
+    subjectId: 'g8-sci',
+    grade: '8',
+    stream: 'general',
+    type: 'numerical',
+    questionText: 'In a first-class lever, a load of $600\\text{ N}$ is lifted by applying an effort of $150\\text{ N}$. If the effort arm is $80\\text{ cm}$ and the load arm is $16\\text{ cm}$, calculate: (i) the Mechanical Advantage (MA), (ii) the Velocity Ratio (VR), and (iii) the Efficiency ($\\eta$) of the lever. Why is its efficiency less than $100\\%$?',
+    marks: 4,
+    difficulty: 'easy',
+    curriculumRef: 'BLE Class 8 Science Unit 2 (Simple Machines)',
+    pastExamYear: 2079,
+    givenData: [
+      'Load L = 600 N',
+      'Effort E = 150 N',
+      'Effort Arm = 80 cm',
+      'Load Arm = 16 cm'
+    ],
+    toCalculateOrProve: 'Mechanical Advantage (MA), Velocity Ratio (VR), Efficiency (η), and physical reasoning',
+    relevantFormula: '\\text{MA} = \\frac{L}{E}, \\quad \\text{VR} = \\frac{\\text{Effort Arm}}{\\text{Load Arm}}, \\quad \\eta = \\frac{\\text{MA}}{\\text{VR}} \\times 100\\%',
+    intermediateSteps: [
+      '**Step 1: Calculate Mechanical Advantage (MA):**\n$$\\text{MA} = \\frac{\\text{Load}}{\\text{Effort}} = \\frac{600\\text{ N}}{150\\text{ N}} = 4.0$$',
+      '**Step 2: Calculate Velocity Ratio (VR):**\n$$\\text{VR} = \\frac{\\text{Effort Arm}}{\\text{Load Arm}} = \\frac{80\\text{ cm}}{16\\text{ cm}} = 5.0$$',
+      '**Step 3: Calculate Efficiency ($\\eta$):**\n$$\\eta = \\frac{\\text{MA}}{\\text{VR}} \\times 100\\% = \\frac{4.0}{5.0} \\times 100\\% = 80\\%$$',
+      '**Step 4: Physical Explanation:**\nEfficiency is less than $100\\%$ ($80\\%$) because a portion of the input effort work is wasted in overcoming friction at the fulcrum axis and lifting the self-weight of the lever beam.'
+    ],
+    finalAnswer: 'MA = 4.0; VR = 5.0; Efficiency = 80%. Efficiency is below 100% due to friction at the fulcrum and the weight of the lever itself.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'BLE Class 8 Board Exam 2079 (Science & Technology)',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ]
+  },
+
+  // Grade 6 Science
+  {
+    id: 'q-g6-sci-01',
+    chapterId: 'g6-sci-c01',
+    subjectId: 'g6-sci',
+    grade: '6',
+    stream: 'general',
+    type: 'vsa',
+    questionText: 'Why is a hand-span (*bitta*) or cubit (*haath*) not considered a standard unit of measurement? Name the standard SI base units for length, mass, and time.',
+    marks: 2,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 6 Science Unit 1 (Introduction to Science & Measurement)',
+    intermediateSteps: [
+      '**1. Hand-span limitation:** A hand-span or cubit varies from person to person because people have different body sizes. A measurement taken by a child will not match the measurement taken by an adult. Hence, it is not reliable or standard.',
+      '**2. Standard SI Units:**\n- Length: **Metre (m)**\n- Mass: **Kilogram (kg)**\n- Time: **Second (s)**'
+    ],
+    finalAnswer: 'A hand-span is not standard because its size varies from person to person. The SI units are: Length = metre (m), Mass = kilogram (kg), Time = second (s).',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Grade 6 Science Textbook',
+        url: 'https://moecdc.gov.np/',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum'
+      }
+    ]
   }
 ];

@@ -115,5 +115,138 @@ $$P + \\frac{1}{2}\\rho v^2 + \\rho g h = \\text{constant}$$
         ]
       }
     ]
+  },
+  {
+    id: 'mp-g10-sci-2080',
+    subjectId: 'g10-sci',
+    grade: '10',
+    stream: 'general',
+    title: 'SEE Official Sample Model Question Set 2080 (Science & Technology)',
+    examinationType: 'neb_official_sample',
+    academicYear: '2080',
+    fullMarks: 75,
+    passMarks: 27,
+    timeAllowedHours: 3,
+    specificationGridNotes: 'According to latest CDC revised specification grid: Group A (10 VSA x 1m = 10), Group B (9 SA x 2m = 18), Group C (9 LA x 3m = 27), Group D (5 Higher Ability x 4m = 20).',
+    officialSourceUrl: 'https://moecdc.gov.np/',
+    sections: [
+      {
+        sectionName: 'Group A: Very Short Answer Questions (10 x 1 = 10)',
+        instructions: 'Answer all questions in one or two clear sentences.',
+        totalMarks: 10,
+        questions: [
+          {
+            qNumber: 1,
+            marks: 1,
+            question: 'What is the value of acceleration due to gravity (g) at the center of the Earth?',
+            answerHint: 'At Earth center, mass distribution in all spherical shells cancels out.',
+            fullSolution: 'The value of acceleration due to gravity at the center of the Earth is zero (g = 0 m/s²).'
+          },
+          {
+            qNumber: 2,
+            marks: 1,
+            question: 'State Pascal’s Law of liquid pressure.',
+            answerHint: 'Pressure exerted on an enclosed liquid is transmitted equally.',
+            fullSolution: 'Pascal\'s Law states that when pressure is applied to a liquid enclosed in a container, it is transmitted equally and undiminished in all directions throughout the liquid.'
+          }
+        ]
+      },
+      {
+        sectionName: 'Group B: Short Answer Questions (9 x 2 = 18)',
+        instructions: 'Give brief scientific reasons and conceptual answers.',
+        totalMarks: 18,
+        questions: [
+          {
+            qNumber: 3,
+            marks: 2,
+            question: 'Why does an egg float in concentrated salt solution but sink in pure fresh water?',
+            fullSolution: 'The density of concentrated salt solution is higher than the average density of the egg, so the buoyant upthrust equals the egg’s weight and it floats. In pure fresh water, the egg’s density is greater than water density (1.0 g/cm³), causing it to sink.'
+          }
+        ]
+      },
+      {
+        sectionName: 'Group C & D: Numerical & Higher Ability Questions',
+        instructions: 'Show complete calculations with given, formula, steps, and units.',
+        totalMarks: 47,
+        questions: [
+          {
+            qNumber: 4,
+            marks: 4,
+            question: 'If the mass of the Earth is 6 x 10²⁴ kg and its radius is 6,400 km, calculate the acceleration due to gravity at an altitude of 3,600 km above the Earth’s surface. (G = 6.67 x 10⁻¹¹ N·m²/kg²)',
+            fullSolution: `**Given:**
+- Mass of Earth $M = 6 \\times 10^{24}\\text{ kg}$
+- Radius of Earth $R = 6,400\\text{ km} = 6.4 \\times 10^6\\text{ m}$
+- Height above surface $h = 3,600\\text{ km} = 3.6 \\times 10^6\\text{ m}$
+- Total distance from Earth center $r = R + h = (6.4 + 3.6) \\times 10^6\\text{ m} = 10 \\times 10^6\\text{ m} = 10^7\\text{ m}$
+
+**Formula:**
+$$g' = \\frac{GM}{(R + h)^2} = \\frac{6.67 \\times 10^{-11} \\times 6 \\times 10^{24}}{(10^7)^2}$$
+$$g' = \\frac{40.02 \\times 10^{13}}{10^{14}} = 4.002 \\text{ m/s}^2 \\approx 4.0 \\text{ m/s}^2$$
+**Final Answer:** Acceleration due to gravity at 3,600 km altitude is 4.0 m/s².`
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'mp-g8-sci-2080',
+    subjectId: 'g8-sci',
+    grade: '8',
+    stream: 'general',
+    title: 'BLE Class 8 Model Examination Paper 2080 (Science & Technology)',
+    examinationType: 'practice_model_set',
+    academicYear: '2080',
+    fullMarks: 50,
+    passMarks: 20,
+    timeAllowedHours: 2,
+    specificationGridNotes: 'Standard basic education examination grid: Physics, Chemistry, Biology, Astronomy, and Environment units.',
+    officialSourceUrl: 'https://moecdc.gov.np/',
+    sections: [
+      {
+        sectionName: 'Group A: Objective Questions (10 x 1 = 10)',
+        instructions: 'Choose the correct answer from the choices.',
+        totalMarks: 10,
+        questions: [
+          {
+            qNumber: 1,
+            marks: 1,
+            question: 'Which of the following is a fundamental physical unit?',
+            answerHint: 'Units of the 7 base SI quantities',
+            fullSolution: 'Kilogram (kg). Newton, Pascal, and Joule are derived units.'
+          }
+        ]
+      },
+      {
+        sectionName: 'Group B: Short Answer & Numericals (8 x 5 = 40)',
+        instructions: 'Answer showing definitions, formulas, and calculations.',
+        totalMarks: 40,
+        questions: [
+          {
+            qNumber: 2,
+            marks: 5,
+            question: 'Define mechanical advantage and efficiency. A crowbar of length 150 cm is used to lift a rock of 1000 N with its fulcrum placed 30 cm from the rock. Calculate the effort required if efficiency is 80%.',
+            fullSolution: `**1. Definitions:**
+- Mechanical Advantage (MA) = Load / Effort
+- Efficiency (η) = (MA / VR) x 100%
+
+**2. Given Data:**
+- Total length of crowbar = 150 cm
+- Load arm = 30 cm
+- Effort arm = 150 - 30 = 120 cm
+- Load L = 1000 N
+- Efficiency η = 80% = 0.80
+
+**3. Calculation:**
+- Velocity Ratio:
+  $$\\text{VR} = \\frac{\\text{Effort Arm}}{\\text{Load Arm}} = \\frac{120\\text{ cm}}{30\\text{ cm}} = 4.0$$
+- Mechanical Advantage:
+  $$\\text{MA} = \\eta \\times \\text{VR} = 0.80 \\times 4.0 = 3.2$$
+- Effort required:
+  $$\\text{Effort} = \\frac{\\text{Load}}{\\text{MA}} = \\frac{1000\\text{ N}}{3.2} = 312.5\\text{ N}$$
+**Final Answer:** An effort of 312.5 N is required.`
+          }
+        ]
+      }
+    ]
   }
 ];

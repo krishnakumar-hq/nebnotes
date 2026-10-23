@@ -95,5 +95,75 @@ export const FLASHCARDS: Flashcard[] = [
     back: 'Because Earth is an oblate spheroid. The polar radius ($R_p$) is shorter than equatorial radius ($R_e$) by ~21 km. Since $g \\propto \\frac{1}{R^2}$, smaller radius yields higher gravity.',
     category: 'concept',
     hint: 'Earth is not a sphere; inverse square law'
+  },
+
+  // Grade 11 Physics
+  {
+    id: 'fc-phy11-01',
+    subjectId: 'g11-sci-physics',
+    chapterId: 'g11-phy-c01',
+    grade: '11',
+    front: 'What is the condition for two vectors to be orthogonal (mutually perpendicular)?',
+    back: 'Their scalar (dot) product must be zero:\n$$\\vec{A} \\cdot \\vec{B} = AB\\cos(90^\\circ) = 0$$\nIn rectangular coordinates: $A_x B_x + A_y B_y + A_z B_z = 0$.',
+    category: 'rule',
+    hint: 'Dot product equals zero'
+  },
+  {
+    id: 'fc-phy11-02',
+    subjectId: 'g11-sci-physics',
+    chapterId: 'g11-phy-c01',
+    grade: '11',
+    front: 'At what launch angle is the horizontal range of a projectile maximum on a flat plane?',
+    back: '$$\\theta = 45^\\circ$$\nFrom $R = \\frac{u^2 \\sin(2\\theta)}{g}$, range is maximum when $\\sin(2\\theta) = 1 \\implies 2\\theta = 90^\\circ \\implies \\theta = 45^\\circ$. Maximum range: $R_{max} = \\frac{u^2}{g}$.',
+    category: 'concept',
+    hint: 'Half of 90 degrees'
+  },
+
+  // Grade 11 Accounting
+  {
+    id: 'fc-acc11-01',
+    subjectId: 'g11-mgmt-acc',
+    chapterId: 'g11-acc-c01',
+    grade: '11',
+    front: 'State the fundamental accounting equation and its expanded form.',
+    back: '$$\\text{Assets} = \\text{Liabilities} + \\text{Capital}$$\nExpanded: $\\text{Assets} = \\text{Liabilities} + \\text{Capital} + \\text{Revenues} - \\text{Expenses} - \\text{Drawings}$.',
+    category: 'formula',
+    hint: 'Assets equals the sum of two claims'
+  },
+
+  // Grade 10 Math (SEE)
+  {
+    id: 'fc-mat10-01',
+    subjectId: 'g10-cmath',
+    chapterId: 'g10-cmath-c01',
+    grade: '10',
+    front: 'What is the formula for Compound Amount when interest is compounded semi-annually (half-yearly)?',
+    back: '$$CA = P \\left(1 + \\frac{R}{200}\\right)^{2T}$$\nwhere $P$ is principal, $R$ is annual rate %, and $T$ is time in years.',
+    category: 'formula',
+    hint: 'Rate divided by 200, time multiplied by 2'
+  },
+
+  // Grade 8 Science (BLE)
+  {
+    id: 'fc-sci8-01',
+    subjectId: 'g8-sci',
+    chapterId: 'g8-sci-c02',
+    grade: '8',
+    front: 'What is the relationship between Mechanical Advantage (MA), Velocity Ratio (VR), and Efficiency (η)?',
+    back: '$$\\eta = \\frac{\\text{MA}}{\\text{VR}} \\times 100\\% \\implies \\text{MA} = \\eta \\times \\text{VR}$$\nSince $\\eta < 100\\%$, MA is always strictly less than VR in real machines.',
+    category: 'formula',
+    hint: 'Efficiency = (MA / VR) x 100%'
+  },
+
+  // Grade 6 Science
+  {
+    id: 'fc-sci6-01',
+    subjectId: 'g6-sci',
+    chapterId: 'g6-sci-c01',
+    grade: '6',
+    front: 'What are the SI base units of Length, Mass, and Time?',
+    back: '- Length: **Metre (m)**\n- Mass: **Kilogram (kg)**\n- Time: **Second (s)**',
+    category: 'definition',
+    hint: 'Meter, Kilogram, Second'
   }
 ];
