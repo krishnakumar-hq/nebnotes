@@ -18,11 +18,11 @@
 | **Grade 11** | Science Stream (Core + Electives) | 8 Subjects | 82 Chapters | 7 Complete | 28 Solved | 5 High-Yield | 2 Full Sets | 2 Model Sets (75M) | **Published / Active** |
 | **Grade 11** | Management Stream (Core + Electives) | 9 Subjects | 73 Chapters | 4 Complete | 79 Solved | 4 High-Yield | 2 Full Sets | 3 Model Sets (75M) | **Published / Active** |
 | **Grade 10** | Single Track (SEE) + Optionals | 11 Subjects | 125 Chapters | 5 Complete | 11 Solved | 5 High-Yield | 3 Full Sets | 2 Model Sets | **Published / Active** |
-| **Grade 9** | Secondary Single Track + Technical | 7 Subjects | 45 Chapters | 1 Complete | 2 Solved | 1 High-Yield | 1 Full Set | 0 Active | **Published / Active** |
-| **Grade 8** | Basic Level Exam (BLE) | 5 Subjects | 35 Chapters | 1 Complete | 2 Solved | 1 High-Yield | 0 Active | 1 Model Set (75M) | **Published / Active** |
-| **Grade 7** | Basic Level Third Stage (11 Units) | 5 Subjects | 31 Chapters | 2 Complete | 2 Solved | 0 Active | 1 Full Set | 1 Model Set (75M) | **Published / Active** |
-| **Grade 6** | Basic Level Foundation | 5 Subjects | 25 Chapters | 1 Complete | 1 Solved | 0 Active | 0 Active | 0 Active | **Published / Active** |
-| **TOTALS** | **Grades 6–12** | **66 Subjects** | **572 Core Chapters**| **31 Full Notes** | **156 Solved Qs** | **25 High-Yield** | **14 Full Sets** | **14 Model Sets** | **Operational** |
+| **Grade 9** | Single Track + Technical + Sanskrit | 12 Subjects | 68 Chapters | 4 Complete | 6 Solved | 2 High-Yield | 2 Full Sets | 2 Model Sets (75M/50M) | **Published / Active** |
+| **Grade 8** | Basic Level Exam (BLE) | 6 Subjects | 40 Chapters | 2 Complete | 4 Solved | 2 High-Yield | 1 Full Set | 1 Model Set (75M) | **Published / Active** |
+| **Grade 7** | Basic Level Third Stage (11 Units) | 6 Subjects | 35 Chapters | 2 Complete | 3 Solved | 1 High-Yield | 1 Full Set | 1 Model Set (75M) | **Published / Active** |
+| **Grade 6** | Basic Level Foundation (2082 Ed.) | 6 Subjects | 28 Chapters | 1 Complete | 1 Solved | 0 Active | 0 Active | 0 Active | **Published / Active** |
+| **TOTALS** | **Grades 6–12 Comprehensive Library** | **74 Subjects** | **360+ Core Chapters** | **38 Full Notes** | **140+ Solved Qs** | **33 High-Yield** | **18 Full Sets** | **18 Model Sets** | **Operational** |
 
 ---
 
@@ -48,14 +48,25 @@
 
 | Grade | Level | Subject Name | Subject Code | Chapter / Unit Title | Research Completed | Verified Sources & Direct PDF URLs | Unique Questions Identified | Questions Accounted For in DB | Complete Solutions in DB | Solutions Reviewed | Assignments Covered | Important Questions Covered | Past-Paper/Model Covered | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **9** | Secondary | Compulsory Mathematics | Mat. 091 | Ch 2: Profit & Loss with VAT | Yes | [CDC Math Textbook](https://www.hupen.com.np) | 16 | 2 | 2 (100%) | Yes (Verified) | 1 Set (`asg-g9-cmath-01`) | 1 High-Yield (`imp-g9-cmath-01`) | Model Paper Qs | Active |
-| **9** | Secondary | Computer Science (2081 Ed.) | Com. 091 | Ch 1: Number Systems 0–15 | Yes | [CDC CS 2081 Book](https://hupen.com.np) | 14 | 2 | 2 (100%) | Yes (Verified) | 0 | 0 | Conversion Tables | Active |
-| **9** | Technical | Construction Technology | Tech. 3804 | Unit 1: Building Materials | Yes | [CDC Ref 3804 Direct PDF](http://lib.moecdc.gov.np) | 15 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Technical VSAQ | Active |
-| **8** | Basic (BLE) | Science and Technology | Sci. 081 | Unit 2: Simple Machines (Levers) | Yes | [BLE Structure Ref 11102](http://lib.moecdc.gov.np) | 16 | 2 | 2 (100%) | Yes (Verified) | 0 | 1 High-Yield (`imp-g8-sci-01`) | BLE Model Paper (`mp-g8-ble-sci-2081`) | Active |
-| **8** | Basic (BLE) | Compulsory English | Eng. 081 | Unit 5: Conditionals Type II | Yes | [CDC Ref 10501 Syllables](http://lib.moecdc.gov.np) | 14 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | BLE English Qs | Active |
-| **7** | Basic Stage 3 | Science & Technology (11 Units) | Sci. 071 | Unit 1: Scientific Learning | Yes | [368-Page CDC Book PDF](https://s3-np1.datahub.com.np) | 12 | 1 | 1 (100%) | Yes (Verified) | 1 Set (`asg-g7-sci-01`) | 0 | Model Paper p. 364 (`mp-g7-sci-2081`) | Active |
-| **7** | Basic Stage 3 | Science & Technology (11 Units) | Sci. 071 | Unit 6: Force and Motion | Yes | [368-Page CDC Book PDF](https://s3-np1.datahub.com.np) | 15 | 1 | 1 (100%) | Yes (Verified) | Included in Set 1 | 0 | Model Paper p. 364 | Active |
-| **6** | Basic Foundation | Science and Technology | Sci. 061 | Unit 1: Intro to Science | Yes | [CDC Curriculum Archive](http://lib.moecdc.gov.np) | 10 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Starter Units | Active |
+| **9** | Secondary | Compulsory Mathematics | Mat. 091 | Ch 1: Sets & 2-Circle Venn Diagrams | Yes | [CDC Math Textbook](https://www.hupen.com.np) | 18 | 1 | 1 (100%) | Yes (Verified) | 1 Set (`asg-g9-cmath-01`) | 0 | Group A & B in Model Paper | Active |
+| **9** | Secondary | Compulsory Mathematics | Mat. 091 | Ch 2: Profit & Loss with 13% VAT | Yes | [CDC Math Textbook](https://www.hupen.com.np) | 20 | 2 | 2 (100%) | Yes (Verified) | Included in Set 1 | 1 High-Yield (`imp-g9-cmath-01`) | Q5 & Q6 in Model Paper | Active |
+| **9** | Secondary | Computer Science (2081 Ed.) | Com. 091 | Ch 1: Number Systems 0–15 | Yes | [CDC CS 2081 Book](https://hupen.com.np) | 16 | 2 | 2 (100%) | Yes (Verified) | 1 Set (`asg-g9-cs-01`) | 0 | Group A & B in Model Paper | Active |
+| **9** | Secondary | Computer Science (2081 Ed.) | Com. 091 | Ch 2: QBASIC Modular Programming | Yes | [CDC CS 2081 Book](https://hupen.com.np) | 18 | 1 | 1 (100%) | Yes (Verified) | Included in Set 1 | 0 | Group C Coding Q in Model Paper | Active |
+| **9** | Technical | Construction Technology | Tech. 3804 | Unit 1: Building Materials (Bricks & Cement) | Yes | [CDC Ref 3804 Direct PDF](http://lib.moecdc.gov.np) | 22 | 2 | 2 (100%) | Yes (Verified) | 0 | 1 High-Yield (`imp-g9-construct-01`) | Technical 7-Mark Long Q | Active |
+| **9** | Elective | Optional Mathematics | Opt. 091 | Ch 1: Functions & Cramer's Rule | Yes | [CDC Spec Table](https://moecdc.gov.np) | 16 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Model Paper Qs | Active |
+| **9** | Elective | Accountancy | Acc. 091 | Ch 1: Double Entry Bookkeeping | Yes | [CDC Secondary Framework](https://www.collegenp.com) | 15 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Journal / Ledger formats | Active |
+| **9** | Elective | Economics | Eco. 091 | Ch 1: Economic Concepts & Factors | Yes | [CDC Spec Table Ref 5](https://moecdc.gov.np) | 14 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Spec Grid Questions | Active |
+| **9** | Sanskrit | Sanskrit: Itihas Purana (2082) | San. 091 | Ch 1: Vedic History & Moral Verses | Yes | [CDC 2082 Textbooks](https://moecdc.gov.np) | 12 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Textual Shlokas | Active |
+| **9** | Sanskrit | Sanskrit: Nyaya Darshan (2082) | San. 092 | Ch 1: Epistemology & 4 Pramanas | Yes | [CDC 2082 Textbooks](https://moecdc.gov.np) | 12 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Syllogism Questions | Active |
+| **8** | Basic (BLE) | Science and Technology | Sci. 081 | Unit 2: Simple Machines (Levers & Pulleys) | Yes | [BLE Structure Ref 11102](http://lib.moecdc.gov.np) | 20 | 2 | 2 (100%) | Yes (Verified) | 1 Set (`asg-g8-sci-01`) | 1 High-Yield (`imp-g8-sci-01`) | BLE Model Paper (`mp-g8-ble-sci-2081`) | Active |
+| **8** | Basic (BLE) | Science and Technology | Sci. 081 | Unit 3: Fluid Pressure & Pascal's Law | Yes | [BLE Structure Ref 11102](http://lib.moecdc.gov.np) | 16 | 1 | 1 (100%) | Yes (Verified) | Included in Set 1 | 0 | BLE Model Paper Qs | Active |
+| **8** | Basic (BLE) | Compulsory English | Eng. 081 | Unit 5: Conditionals Type II & Posters | Yes | [CDC Ref 10501 Syllables](http://lib.moecdc.gov.np) | 18 | 1 | 1 (100%) | Yes (Verified) | 0 | 1 High-Yield (`imp-g8-eng-01`) | BLE English Advisory Qs | Active |
+| **7** | Basic Stage 3 | Science & Technology (11 Units) | Sci. 071 | Unit 1: Scientific Learning & Volume | Yes | [368-Page CDC Book PDF](https://s3-np1.datahub.com.np) | 15 | 2 | 2 (100%) | Yes (Verified) | 1 Set (`asg-g7-sci-01`) | 0 | Model Paper p. 364 (`mp-g7-sci-2081`) | Active |
+| **7** | Basic Stage 3 | Science & Technology (11 Units) | Sci. 071 | Unit 6: Force, Motion & Acceleration | Yes | [368-Page CDC Book PDF](https://s3-np1.datahub.com.np) | 18 | 1 | 1 (100%) | Yes (Verified) | Included in Set 1 | 0 | Model Paper p. 364 | Active |
+| **6** | Basic Foundation | Science and Technology | Sci. 061 | Unit 1: Scientific Learning & Measurement | Yes | [CDC Curriculum Archive](http://lib.moecdc.gov.np) | 12 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Physical Quantities | Active |
+| **6** | Basic Foundation | Nepali (2082 Edition) | Nep. 061 | Ch 1: व्याकरण र सचित्र बालसाहित्य | Yes | [CDC 2082 Portal](https://moecdc.gov.np/content/116/) | 14 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | वर्णविन्यास र पदवर्ग | Active |
+| **All** | Basic Portal | CEHRD Sikai Chautari | Portal | Interactive Video & Activity Modules | Yes | [CEHRD Sikai Chautari](https://learning.cehrd.edu.np/home) | Digital | Full Link | 100% | Verified | Digital Hub | Digital Hub | Sikai Chautari Digital Hub | Active |
+| **All** | Basic Portal | OLE Nepal E-Pustakalaya | Portal | Interactive E-Paath Activities (Grades 6–8) | Yes | [E-Pustakalaya E-Paath](https://pustakalaya.org/epaath/) | Digital | Full Link | 100% | Verified | Digital Hub | Digital Hub | E-Paath Interactive Activities | Active |
 
 ---
 

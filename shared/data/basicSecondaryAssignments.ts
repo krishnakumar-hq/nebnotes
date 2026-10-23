@@ -91,4 +91,90 @@ export const BASIC_SECONDARY_ASSIGNMENTS: AssignmentItem[] = [
     status: 'verified',
     createdAt: '2026-10-23',
   },
+  {
+    id: 'asg-g9-cs-01',
+    subjectId: 'g9-cs',
+    chapterId: 'g9-cs-c01',
+    grade: '9',
+    assignmentNumber: 1,
+    title: 'Grade 9 Computer Science Assignment: Number Systems & Conversions',
+    instructions: 'Show full step-by-step division, power expansion, and grouping.',
+    totalMarks: 20,
+    suggestedDurationMinutes: 45,
+    subQuestions: [
+      {
+        number: '1.a',
+        marks: 10,
+        question:
+          'Construct the complete standard conversion table for decimal numbers 10 through 15 in Binary (4 bits), Octal, and Hexadecimal.',
+        fullSolution:
+          '1. Decimal 10: Binary = 1010, Octal = 12, Hex = A.\n2. Decimal 11: Binary = 1011, Octal = 13, Hex = B.\n3. Decimal 12: Binary = 1100, Octal = 14, Hex = C.\n4. Decimal 13: Binary = 1101, Octal = 15, Hex = D.\n5. Decimal 14: Binary = 1110, Octal = 16, Hex = E.\n6. Decimal 15: Binary = 1111, Octal = 17, Hex = F.',
+        workingNotes: ['Hexadecimal symbols 10-15 correspond to English capital letters A through F.'],
+        finalResult: '10: (1010)₂=(12)₈=(A)₁₆ ... 15: (1111)₂=(17)₈=(F)₁₆',
+      },
+      {
+        number: '1.b',
+        marks: 10,
+        question:
+          'Convert the binary number (11010110)₂ into (i) Octal, and (ii) Hexadecimal by bit grouping.',
+        fullSolution:
+          '1. To Octal: Group into 3 bits from right: 011 | 010 | 110 -> (011)₂ = 3, (010)₂ = 2, (110)₂ = 6. Result: (326)₈.\n2. To Hexadecimal: Group into 4 bits from right: 1101 | 0110 -> (1101)₂ = 13 = D, (0110)₂ = 6. Result: (D6)₁₆.',
+        workingNotes: ['Prepend leading zero to leftmost group if fewer than 3 or 4 bits.'],
+        finalResult: '(11010110)₂ = (326)₈ = (D6)₁₆',
+      },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Grade 9 Computer Science Textbook (2081 Ed.)',
+        url: 'https://hupen.com.np/files/Class-9-Book-Computer-Science-2081_1758105741.pdf',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+      },
+    ],
+    status: 'verified',
+    createdAt: '2026-10-23',
+  },
+  {
+    id: 'asg-g8-sci-01',
+    subjectId: 'g8-sci',
+    chapterId: 'g8-sci-u02',
+    grade: '8',
+    assignmentNumber: 1,
+    title: 'Grade 8 BLE Science Assignment: Simple Machines & Hydraulics',
+    instructions: 'Apply principle of moments and Pascal\'s Law with complete formulas and SI units.',
+    totalMarks: 20,
+    suggestedDurationMinutes: 45,
+    subQuestions: [
+      {
+        number: '1.a',
+        marks: 10,
+        question:
+          'A hydraulic lift has a small piston of cross-sectional area 0.02 m² and a large piston of area 1.5 m². If a force of 400 N is applied on the small piston, calculate: (i) the pressure transmitted through the hydraulic liquid, and (ii) the maximum load in kg that can be lifted by the large piston (g = 10 m/s²).',
+        fullSolution:
+          '1. Transmitted pressure P = F1 / A1 = 400 N / 0.02 m² = 20,000 N/m² (Pascals).\n2. Upward force on large piston F2 = P × A2 = 20,000 N/m² × 1.5 m² = 30,000 N.\n3. Maximum mass lifted m = F2 / g = 30,000 / 10 = 3,000 kg (3 metric tons).',
+        workingNotes: ['Liquid pressure is transmitted undiminished in all directions per Pascal\'s Law.'],
+        finalResult: 'Pressure = 20,000 Pa; Maximum lifted load = 3,000 kg',
+      },
+      {
+        number: '1.b',
+        marks: 10,
+        question:
+          'In a pulley system with 4 pulleys (VR = 4), a load of 1,200 N is raised by applying an effort of 400 N. Calculate the mechanical advantage and efficiency of the system.',
+        fullSolution:
+          '1. Mechanical Advantage MA = Load / Effort = 1,200 N / 400 N = 3.0.\n2. Given Velocity Ratio VR = 4.0.\n3. Efficiency η = (MA / VR) × 100% = (3.0 / 4.0) × 100% = 75%.',
+        workingNotes: ['Efficiency is less than 100% due to friction in axle and weight of movable pulleys.'],
+        finalResult: 'MA = 3.0, Efficiency = 75%',
+      },
+    ],
+    sourceReferences: [
+      {
+        name: 'National Curriculum Framework Basic Education (Ref 11102)',
+        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=11102&ext=pdf&k=',
+        retrievedAt: '2026-10-23',
+        license: 'public_curriculum',
+      },
+    ],
+    status: 'verified',
+    createdAt: '2026-10-23',
+  },
 ];

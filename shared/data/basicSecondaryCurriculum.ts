@@ -134,6 +134,96 @@ export const BASIC_SECONDARY_SUBJECTS: Subject[] = [
     totalChapters: 10,
     availableResourcesCount: 20,
   },
+  {
+    id: 'g9-optmath',
+    code: 'Opt.091',
+    name: 'Optional Mathematics',
+    nepaliName: 'ऐच्छिक गणित (कक्षा ९)',
+    grade: '9',
+    category: 'optional_1',
+    description:
+      'Functions, Polynomials, Matrix operations, Coordinate Geometry (lines, angles between lines), Trigonometric compound angles and identities, Vectors, and Geometric Transformations per CDC Specification Table.',
+    creditHours: 4,
+    workingHours: 128,
+    theoryMarks: 75,
+    practicalMarks: 25,
+    iconName: 'Compass',
+    colorScheme: 'slate',
+    totalChapters: 8,
+    availableResourcesCount: 20,
+  },
+  {
+    id: 'g9-acc',
+    code: 'Acc.091',
+    name: 'Accountancy',
+    nepaliName: 'लेखा (कक्षा ९)',
+    grade: '9',
+    category: 'optional_2',
+    description:
+      'Introduction to Bookkeeping, Double Entry System, Journal Entries, Ledger Accounts, Cash Book, Petty Cash Book, and Trial Balance.',
+    creditHours: 4,
+    workingHours: 128,
+    theoryMarks: 75,
+    practicalMarks: 25,
+    iconName: 'BookOpen',
+    colorScheme: 'coral',
+    totalChapters: 9,
+    availableResourcesCount: 18,
+  },
+  {
+    id: 'g9-eco',
+    code: 'Eco.091',
+    name: 'Economics',
+    nepaliName: 'अर्थशास्त्र (कक्षा ९)',
+    grade: '9',
+    category: 'optional_2',
+    description:
+      'Basic economic concepts, Goods and Services, Factors of Production, Division of Labor, Money and Banking basics, National Income, and Nepalese Economic Sectors.',
+    creditHours: 4,
+    workingHours: 128,
+    theoryMarks: 75,
+    practicalMarks: 25,
+    iconName: 'Scale',
+    colorScheme: 'teal',
+    totalChapters: 8,
+    availableResourcesCount: 16,
+  },
+  {
+    id: 'g9-san-itihas',
+    code: 'San.091',
+    name: 'Sanskrit: Itihas Purana',
+    nepaliName: 'संस्कृत: इतिहासपुराणम् (कक्षा ९ - २०८२ संस्करण)',
+    grade: '9',
+    category: 'optional_1',
+    description:
+      'Puranic literature, Vedic history, narrative verses, ethical discourses from Ramayana and Mahabharata, and cultural values (CDC 2082 1st Edition).',
+    creditHours: 4,
+    workingHours: 128,
+    theoryMarks: 75,
+    practicalMarks: 25,
+    iconName: 'Feather',
+    colorScheme: 'amber',
+    totalChapters: 7,
+    availableResourcesCount: 14,
+  },
+  {
+    id: 'g9-san-nyaya',
+    code: 'San.092',
+    name: 'Sanskrit: Nyaya Darshan',
+    nepaliName: 'संस्कृत: न्यायदर्शनम् (कक्षा ९ - २०८२ संस्करण)',
+    grade: '9',
+    category: 'optional_2',
+    description:
+      'Foundations of Indian logic and philosophy: Pramanas (epistemology), Perception (Pratyaksha), Inference (Anumana), Comparison (Upamana), and Testimony (Shabda) per CDC 2082 1st Edition.',
+    creditHours: 4,
+    workingHours: 128,
+    theoryMarks: 75,
+    practicalMarks: 25,
+    iconName: 'Compass',
+    colorScheme: 'amber',
+    totalChapters: 6,
+    availableResourcesCount: 12,
+  },
 
   // ==========================================
   // GRADE 8 SUBJECTS (BLE - BASIC LEVEL EXAM)
@@ -227,6 +317,24 @@ export const BASIC_SECONDARY_SUBJECTS: Subject[] = [
     colorScheme: 'emerald',
     totalChapters: 9,
     availableResourcesCount: 18,
+  },
+  {
+    id: 'g8-hpe',
+    code: 'Hpe.081',
+    name: 'Health, Physical & Creative Arts',
+    nepaliName: 'स्वास्थ्य, शारीरिक तथा सिर्जनात्मक कला (कक्षा ८ - बीएलई)',
+    grade: '8',
+    category: 'compulsory',
+    description:
+      'Personal Hygiene, Environmental Health, Nutrition, First Aid, Physical Fitness, Traditional Games, Music, and Visual Arts.',
+    creditHours: 3,
+    workingHours: 96,
+    theoryMarks: 50,
+    practicalMarks: 50,
+    iconName: 'Sparkles',
+    colorScheme: 'coral',
+    totalChapters: 8,
+    availableResourcesCount: 12,
   },
 
   // ==========================================
@@ -322,6 +430,24 @@ export const BASIC_SECONDARY_SUBJECTS: Subject[] = [
     totalChapters: 8,
     availableResourcesCount: 16,
   },
+  {
+    id: 'g7-hpe',
+    code: 'Hpe.071',
+    name: 'Health, Physical & Creative Arts',
+    nepaliName: 'स्वास्थ्य, शारीरिक तथा सिर्जनात्मक कला (कक्षा ७)',
+    grade: '7',
+    category: 'compulsory',
+    description:
+      'Human body hygiene, Nutrition and Balanced Diet, Safety and First Aid, Posture, Athletics, and Folk Dances of Nepal.',
+    creditHours: 3,
+    workingHours: 96,
+    theoryMarks: 50,
+    practicalMarks: 50,
+    iconName: 'Sparkles',
+    colorScheme: 'coral',
+    totalChapters: 8,
+    availableResourcesCount: 12,
+  },
 
   // ==========================================
   // GRADE 6 SUBJECTS
@@ -415,6 +541,24 @@ export const BASIC_SECONDARY_SUBJECTS: Subject[] = [
     colorScheme: 'slate',
     totalChapters: 8,
     availableResourcesCount: 14,
+  },
+  {
+    id: 'g6-hpe',
+    code: 'Hpe.061',
+    name: 'Health, Physical & Creative Arts',
+    nepaliName: 'स्वास्थ्य, शारीरिक तथा सिर्जनात्मक कला (कक्षा ६)',
+    grade: '6',
+    category: 'compulsory',
+    description:
+      'Healthy Living, Clean Water and Sanitation, Communicable Diseases, Basic Physical Drills, Gymnastics, and Local Craft Making.',
+    creditHours: 3,
+    workingHours: 96,
+    theoryMarks: 50,
+    practicalMarks: 50,
+    iconName: 'Sparkles',
+    colorScheme: 'coral',
+    totalChapters: 8,
+    availableResourcesCount: 12,
   },
 ];
 
@@ -795,5 +939,550 @@ export const BASIC_SECONDARY_CHAPTERS: Chapter[] = [
     verifiedNoteId: 'note-g8-eng-c05',
     estimatedStudyTimeMinutes: 50,
     examWeightageMarks: 8,
+  },
+  {
+    id: 'g8-eng-c06',
+    subjectId: 'g8-eng',
+    number: 6,
+    title: 'Unit 6: Reading I "My Holiday Plan" & Future Time Expressions',
+    nepaliTitle: 'एकाइ ६: "मेरो बिदाको योजना" र भविष्य जनाउने अभिव्यक्तिहरू',
+    description:
+      'CDC Ref 10501 Unit 6: Reading comprehension "My Holiday Plan", expressing future intentions using "going to" and "will", writing travel itineraries, and email correspondence.',
+    topics: [
+      'Reading comprehension: "My Holiday Plan" - travel destinations in Nepal (Pokhara, Chitwan, Mustang)',
+      'Grammar: Expressing future plans with "be going to + V1" vs spontaneous decisions with "will + V1"',
+      'Writing a 4-day holiday itinerary for visiting Pokhara and Annapurna Conservation Area',
+      'Informal email writing to a friend about vacation arrangements',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g8-eng-c06',
+    estimatedStudyTimeMinutes: 45,
+    examWeightageMarks: 7,
+  },
+
+  // ==========================================
+  // GRADE 9 COMPULSORY MATHEMATICS
+  // ==========================================
+  {
+    id: 'g9-cmath-c01',
+    subjectId: 'g9-cmath',
+    number: 1,
+    title: 'Sets & Cardinality of Two Sets (Venn Diagrams)',
+    nepaliTitle: 'समूह तथा दुई समूहको गणनात्मकता (भेनलचित्र)',
+    description:
+      'Universal set, subset, union, intersection, difference, complement of sets, and solving 2-circle Venn diagram word problems using cardinal formulas.',
+    topics: [
+      'Representation of sets: listing, description, and set builder form',
+      'Venn diagrams for overlapping, disjoint, and subset relations',
+      'Cardinality formula: n(A ∪ B) = n(A) + n(B) - n(A ∩ B)',
+      'Only formula: n_o(A) = n(A) - n(A ∩ B)',
+      'Complement formula: n(A ∪ B)\' = n(U) - n(A ∪ B)',
+      'Solving real-life survey word problems with Venn diagrams',
+    ],
+    keyFormulas: [
+      {
+        name: 'Union of Two Overlapping Sets',
+        latex: 'n(A \\cup B) = n(A) + n(B) - n(A \\cap B)',
+        note: 'Counts elements in A or B or both',
+      },
+      {
+        name: 'Complement of Union',
+        latex: "n(A \\cup B)' = n(U) - n(A \\cup B)",
+        note: 'Elements belonging to neither set A nor set B',
+      },
+    ],
+    verifiedNoteId: 'note-g9-cmath-c01',
+    estimatedStudyTimeMinutes: 55,
+    examWeightageMarks: 8,
+  },
+  {
+    id: 'g9-cmath-c02',
+    subjectId: 'g9-cmath',
+    number: 2,
+    title: 'Commercial Arithmetic: Profit/Loss, Compound Depreciation & 13% VAT',
+    nepaliTitle: 'व्यावसायिक गणित: नाफा/नोक्सान, मिश्र ह्रास तथा १३% मूल्य अभिवृद्धि कर (VAT)',
+    description:
+      'Cost price, marked price, trade discount, profit & loss percent, compound annual depreciation formula, and application of Nepal\'s statutory 13% Value Added Tax.',
+    topics: [
+      'Marked Price (MP), Discount percent, and Selling Price (SP)',
+      'Statutory 13% Nepal Value Added Tax (VAT) computation on discounted selling price',
+      'Compound Annual Depreciation: V_t = V_0(1 - R/100)^t',
+      'Depreciation with varying annual rates: V_t = V_0(1 - R_1/100)(1 - R_2/100)',
+      'Multi-step business transaction problems combining discount, depreciation, and VAT',
+    ],
+    keyFormulas: [
+      {
+        name: 'Selling Price after Discount',
+        latex: 'SP = MP \\left(1 - \\frac{D}{100}\\right)',
+        note: 'D is discount percentage',
+      },
+      {
+        name: 'Final Price with VAT',
+        latex: 'SP_{\\text{VAT}} = SP + 13\\% \\text{ of } SP = 1.13 \\times SP',
+        note: 'Standard Nepal VAT rate is 13%',
+      },
+      {
+        name: 'Compound Depreciation',
+        latex: 'V_t = V_0 \\left(1 - \\frac{R}{100}\\right)^t',
+        note: 'V_0 = initial cost, R = annual rate of depreciation, t = time in years',
+      },
+    ],
+    verifiedNoteId: 'note-g9-cmath-c02',
+    estimatedStudyTimeMinutes: 60,
+    examWeightageMarks: 10,
+  },
+  {
+    id: 'g9-cmath-c03',
+    subjectId: 'g9-cmath',
+    number: 3,
+    title: 'Geometry: Triangles and Parallelograms',
+    nepaliTitle: 'ज्यामिति: त्रिभुज र समानान्तर चतुर्भुजका साध्यहरू',
+    description:
+      'Theorems on congruent triangles, properties of parallelograms, mid-point theorem, intercepts, and formal theoretical geometric proofs and numerical deductions.',
+    topics: [
+      'Conditions of congruence of triangles (SSS, SAS, ASA, RHS)',
+      'Properties of parallelograms: opposite sides and angles are equal, diagonals bisect each other',
+      'Mid-point Theorem: Line joining mid-points of two sides of a triangle is parallel to third side and half of it',
+      'Theoretical proofs using Statement-Reason two-column table',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g9-cmath-c03',
+    estimatedStudyTimeMinutes: 55,
+    examWeightageMarks: 10,
+  },
+  {
+    id: 'g9-cmath-c04',
+    subjectId: 'g9-cmath',
+    number: 4,
+    title: 'Mensuration: Area of Triangles & Solids',
+    nepaliTitle: 'क्षेत्रमिति: त्रिभुज र ठोस वस्तुहरूको क्षेत्रफल',
+    description:
+      'Area of scalene triangles using Heron\'s formula, equilateral and isosceles triangles, total surface area and volume of triangular prisms and right circular cylinders.',
+    topics: [
+      'Heron\'s formula for area of triangle with sides a, b, c',
+      'Semi-perimeter s = (a + b + c) / 2',
+      'Total surface area and volume of right prism',
+      'Curved surface area, total surface area, and volume of cylinder',
+    ],
+    keyFormulas: [
+      {
+        name: "Heron's Formula",
+        latex: 'A = \\sqrt{s(s-a)(s-b)(s-c)}',
+        note: 's = (a+b+c)/2 is semi-perimeter',
+      },
+      {
+        name: 'Volume of Right Cylinder',
+        latex: 'V = \\pi r^2 h',
+        note: 'r = base radius, h = height',
+      },
+    ],
+    verifiedNoteId: 'note-g9-cmath-c04',
+    estimatedStudyTimeMinutes: 50,
+    examWeightageMarks: 8,
+  },
+
+  // ==========================================
+  // GRADE 9 COMPUTER SCIENCE (ADDITIONAL CHAPTERS)
+  // ==========================================
+  {
+    id: 'g9-cs-c03',
+    subjectId: 'g9-cs',
+    number: 3,
+    title: 'HTML & CSS Web Page Authoring',
+    nepaliTitle: 'एचटीएमएल तथा सीएसएस वेबपेज निर्माण',
+    description:
+      'Structure of HTML documents, core tags (headings, paragraphs, lists, anchor links, images, tables), and CSS styling (inline, internal, external).',
+    topics: [
+      'HTML document skeleton: <!DOCTYPE html>, <html>, <head>, <title>, <body>',
+      'Text formatting: <h1>-<h6>, <p>, <b>, <i>, <u>, <br>, <hr>',
+      'Ordered lists (<ol>), unordered lists (<ul>), and list items (<li>)',
+      'Hyperlinks with <a href="..."> and embedding images with <img src="..." alt="...">',
+      'Building tables: <table>, <tr>, <th>, <td>, border and cell spacing',
+      'CSS basics: color, background-color, font-family, and text-align properties',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g9-cs-c03',
+    estimatedStudyTimeMinutes: 50,
+    examWeightageMarks: 8,
+  },
+  {
+    id: 'g9-cs-c04',
+    subjectId: 'g9-cs',
+    number: 4,
+    title: 'Computer Fundamentals & Hardware Architecture',
+    nepaliTitle: 'कम्प्युटरका आधारभूत सिद्धान्त र हार्डवेयर संरचना',
+    description:
+      'History and generations of computers, Von Neumann architecture, CPU components (ALU, CU, Registers), primary memory (RAM, ROM), secondary storage devices, and system software vs application software.',
+    topics: [
+      'Generations of computers (1st vacuum tubes to 5th AI)',
+      'Von Neumann architecture: Input -> CPU -> Output, with secondary storage',
+      'Arithmetic Logic Unit (ALU), Control Unit (CU), and CPU clock speed (GHz)',
+      'Primary memory: RAM (volatile) vs ROM (non-volatile, PROM, EPROM, EEPROM)',
+      'Operating Systems: functions of OS (memory, process, file, device management)',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g9-cs-c04',
+    estimatedStudyTimeMinutes: 50,
+    examWeightageMarks: 8,
+  },
+
+  // ==========================================
+  // GRADE 9 OPTIONAL MATHEMATICS
+  // ==========================================
+  {
+    id: 'g9-optmath-c01',
+    subjectId: 'g9-optmath',
+    number: 1,
+    title: 'Functions, Polynomials & Matrix Operations',
+    nepaliTitle: 'फलन, बहुपदीय व्यञ्जक तथा म्याट्रिक्स सञ्चालनहरू',
+    description:
+      'Domain and range of functions, types of functions (one-to-one, onto), synthetic division of polynomials, remainder theorem, factor theorem, matrix addition, multiplication, and 2x2 determinants.',
+    topics: [
+      'Functions: ordered pairs, arrow diagrams, domain, co-domain, and range',
+      'Polynomials: degree, synthetic division method, Remainder Theorem and Factor Theorem',
+      'Matrix multiplication condition (columns of first = rows of second)',
+      'Determinant of 2x2 matrix: det(A) = ad - bc',
+      'Solving simultaneous linear equations using Cramer\'s Rule for 2 variables',
+    ],
+    keyFormulas: [
+      {
+        name: '2x2 Matrix Determinant',
+        latex: '|A| = \\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc',
+        note: 'Determinant of 2nd order square matrix',
+      },
+      {
+        name: "Cramer's Rule for 2 Variables",
+        latex: 'x = \\frac{D_x}{D}, \\quad y = \\frac{D_y}{D}',
+        note: 'Provided determinant D ≠ 0',
+      },
+    ],
+    verifiedNoteId: 'note-g9-optmath-c01',
+    estimatedStudyTimeMinutes: 60,
+    examWeightageMarks: 12,
+  },
+  {
+    id: 'g9-optmath-c02',
+    subjectId: 'g9-optmath',
+    number: 2,
+    title: 'Coordinate Geometry: Straight Lines & Angles',
+    nepaliTitle: 'निर्देशांक ज्यामिति: सरल रेखाहरू र कोणहरू',
+    description:
+      'Slope of line, equation of lines in various forms (slope-intercept, double-intercept, perpendicular form), angle between two straight lines, and conditions for parallelism and perpendicularity.',
+    topics: [
+      'Slope m = (y_2 - y_1) / (x_2 - x_1) = -a/b for ax + by + c = 0',
+      'Slope-intercept form y = mx + c, Double-intercept form x/a + y/b = 1',
+      'Angle between two lines: tan θ = ± (m_1 - m_2) / (1 + m_1 m_2)',
+      'Parallel lines condition: m_1 = m_2',
+      'Perpendicular lines condition: m_1 × m_2 = -1',
+      'Perpendicular distance from a point (x_1, y_1) to ax + by + c = 0',
+    ],
+    keyFormulas: [
+      {
+        name: 'Angle Between Two Lines',
+        latex: '\\tan \\theta = \\pm \\frac{m_1 - m_2}{1 + m_1 m_2}',
+        note: 'Acute angle (+), obtuse angle (-)',
+      },
+      {
+        name: 'Perpendicularity Condition',
+        latex: 'm_1 m_2 = -1',
+        note: 'Two non-vertical lines are perpendicular if product of slopes is -1',
+      },
+    ],
+    verifiedNoteId: 'note-g9-optmath-c02',
+    estimatedStudyTimeMinutes: 60,
+    examWeightageMarks: 12,
+  },
+  {
+    id: 'g9-optmath-c03',
+    subjectId: 'g9-optmath',
+    number: 3,
+    title: 'Trigonometry: Compound Angles & Transformations',
+    nepaliTitle: 'त्रिकोणमिति: संयुक्त कोणहरू र रूपान्तरण सूत्रहरू',
+    description:
+      'Trigonometric ratios of compound angles sin(A±B), cos(A±B), tan(A±B), multiple angles 2A, 3A, and transformation of products into sums/differences.',
+    topics: [
+      'Compound angle expansions: sin(A + B) = sin A cos B + cos A sin B',
+      'cos(A + B) = cos A cos B - sin A sin B',
+      'tan(A + B) = (tan A + tan B) / (1 - tan A tan B)',
+      'Multiple angles: sin 2A = 2 sin A cos A; cos 2A = cos² A - sin² A',
+      'Transformation formulas: 2 sin A cos B = sin(A + B) + sin(A - B)',
+      'Conditional trigonometric identities for A + B + C = π',
+    ],
+    keyFormulas: [
+      {
+        name: 'Sine Compound Angle',
+        latex: '\\sin(A \\pm B) = \\sin A \\cos B \\pm \\cos A \\sin B',
+        note: 'Expansion of compound angle sine',
+      },
+      {
+        name: 'Cosine Compound Angle',
+        latex: '\\cos(A \\pm B) = \\cos A \\cos B \\mp \\sin A \\sin B',
+        note: 'Expansion of compound angle cosine',
+      },
+    ],
+    verifiedNoteId: 'note-g9-optmath-c03',
+    estimatedStudyTimeMinutes: 65,
+    examWeightageMarks: 14,
+  },
+
+  // ==========================================
+  // GRADE 9 ACCOUNTANCY
+  // ==========================================
+  {
+    id: 'g9-acc-c01',
+    subjectId: 'g9-acc',
+    number: 1,
+    title: 'Bookkeeping Fundamentals & Double Entry System',
+    nepaliTitle: 'लेखाविधिको आधार र दोहोरो लेखा प्रणाली',
+    description:
+      'Meaning and objectives of bookkeeping, basic accounting terms (assets, liabilities, capital, revenue, expense), the Accounting Equation (Assets = Liabilities + Capital), and Golden Rules of Accounting.',
+    topics: [
+      'Meaning and necessity of bookkeeping in commercial enterprises',
+      'Basic accounting equation: Assets = Capital + Liabilities',
+      'Classification of accounts: Personal, Real, and Nominal accounts',
+      'Golden rules of Debit and Credit for each account type',
+      'Transaction analysis and impact on financial position',
+    ],
+    keyFormulas: [
+      {
+        name: 'Basic Accounting Equation',
+        latex: '\\text{Assets} = \\text{Liabilities} + \\text{Capital}',
+        note: 'Fundamental balance sheet identity',
+      },
+    ],
+    verifiedNoteId: 'note-g9-acc-c01',
+    estimatedStudyTimeMinutes: 55,
+    examWeightageMarks: 10,
+  },
+  {
+    id: 'g9-acc-c02',
+    subjectId: 'g9-acc',
+    number: 2,
+    title: 'Journal Entries, Ledger & Trial Balance',
+    nepaliTitle: 'गोश्वारा भौचर (जर्नल), खाता (लेजर) तथा सन्तुलन परीक्षण',
+    description:
+      'Recording transactions in Journal, rules for compound entries, posting to Ledger accounts, balancing accounts, and preparation of Trial Balance to check arithmetical accuracy.',
+    topics: [
+      'Journalizing rules, narrations, and 5-column journal layout (Date, Particulars, LF, Debit, Credit)',
+      'Compound journal entries for purchases with discount and cash payment',
+      'Ledger posting and balancing (c/d and b/d carry forward)',
+      'Trial Balance: meaning, objectives, and method of preparation (Total method and Balance method)',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g9-acc-c02',
+    estimatedStudyTimeMinutes: 60,
+    examWeightageMarks: 14,
+  },
+
+  // ==========================================
+  // GRADE 9 ECONOMICS
+  // ==========================================
+  {
+    id: 'g9-eco-c01',
+    subjectId: 'g9-eco',
+    number: 1,
+    title: 'Basic Economic Concepts & Factors of Production',
+    nepaliTitle: 'आधारभूत अर्थशास्त्रीय अवधारणा र उत्पादनका साधनहरू',
+    description:
+      'Definitions of Economics (Adam Smith wealth, Alfred Marshall welfare, Lionel Robbins scarcity), needs vs wants, economic goods vs free goods, and the four factors of production: Land, Labor, Capital, and Organization.',
+    topics: [
+      'Definitions of economics: wealth-centric, welfare-centric, and scarcity-choice',
+      'Economic problem: unlimited wants, scarce resources, and alternative uses',
+      'Four factors of production: Land (rent), Labor (wages), Capital (interest), Organization (profit)',
+      'Division of labor: advantages, limitations, and impact on productivity',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g9-eco-c01',
+    estimatedStudyTimeMinutes: 50,
+    examWeightageMarks: 10,
+  },
+
+  // ==========================================
+  // GRADE 9 SANSKRIT
+  // ==========================================
+  {
+    id: 'g9-san-itihas-c01',
+    subjectId: 'g9-san-itihas',
+    number: 1,
+    title: 'Itihas Purana: Vedic History & Moral Verses (2082 Ed.)',
+    nepaliTitle: 'इतिहासपुराणम्: वैदिक इतिहास र नीति श्लोकहरू (२०८२ संस्करण)',
+    description:
+      'CDC 2082 1st Edition: Introduction to Puranic literature, narrative episodes from Valmiki Ramayana and Vyasa Mahabharata, moral subhashitani, and Vedic cultural values.',
+    topics: [
+      'Introduction to 18 Mahapuranas and their universal message (परोपकाराय पुण्याय पापाय परपीडनम्)',
+      'Character ideals: Rama\'s filial duty and truthfulness (सत्यं वद धर्मं चर)',
+      'Subhashita verses with word-by-word meaning and contextual moral interpretation',
+      'Sanskrit grammatical sandhi and basic vibhakti in textual shlokas',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g9-san-itihas-c01',
+    estimatedStudyTimeMinutes: 50,
+    examWeightageMarks: 12,
+  },
+  {
+    id: 'g9-san-nyaya-c01',
+    subjectId: 'g9-san-nyaya',
+    number: 1,
+    title: 'Nyaya Darshan: Epistemology & Four Pramanas (2082 Ed.)',
+    nepaliTitle: 'न्यायदर्शनम्: ज्ञानमीमांसा र चार प्रमाणहरू (२०८२ संस्करण)',
+    description:
+      'CDC 2082 1st Edition: Foundations of Gautama\'s Nyaya philosophy: Perception (Pratyaksha), Inference (Anumana), Comparison (Upamana), and Verbal Testimony (Shabda).',
+    topics: [
+      'Origin of Nyaya philosophy founded by Sage Gautama (Aksapada)',
+      'Four valid sources of knowledge (प्रमाणानि): Pratyaksha, Anumana, Upamana, Shabda',
+      'Structure of Anumana: Pratijna, Hetu, Udaharana, Upanaya, Nigamana (Five-membered syllogism)',
+      'Application of logical reasoning in everyday analysis and debate (vada)',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g9-san-nyaya-c01',
+    estimatedStudyTimeMinutes: 50,
+    examWeightageMarks: 12,
+  },
+
+  // ==========================================
+  // GRADE 8 BLE SCIENCE & TECHNOLOGY
+  // ==========================================
+  {
+    id: 'g8-sci-u02',
+    subjectId: 'g8-sci',
+    number: 2,
+    title: 'Force and Simple Machines (Three Classes of Levers & Pulleys)',
+    nepaliTitle: 'बल र सरल यन्त्रहरू (तीन प्रकारका उत्तोलक र घिर्नी)',
+    description:
+      'Principles of simple machines: Mechanical Advantage (MA = L/E), Velocity Ratio (VR = d_E / d_L), Efficiency (η = MA/VR × 100%), three classes of levers, wheel & axle, inclined plane, and pulley systems.',
+    topics: [
+      'Simple machine definition, functions, and principle of work (Work Input = Work Output in ideal machine)',
+      'Mechanical Advantage: MA = Load / Effort; Velocity Ratio: VR = Effort Distance / Load Distance',
+      'Efficiency: η = (MA / VR) × 100%; why practical efficiency is always < 100% due to friction and machine weight',
+      'First Class Lever (Fulcrum in middle), Second Class Lever (Load in middle, MA > 1), Third Class Lever (Effort in middle, MA < 1)',
+      'Single fixed pulley (VR = 1, changes direction), single movable pulley (VR = 2), and combined pulley system',
+      'Inclined plane: VR = Length of slope / Height = l / h',
+    ],
+    keyFormulas: [
+      {
+        name: 'Mechanical Advantage',
+        latex: '\\text{MA} = \\frac{\\text{Load } (L)}{\\text{Effort } (E)}',
+        note: 'Ratio of load overcome to effort applied',
+      },
+      {
+        name: 'Velocity Ratio',
+        latex: '\\text{VR} = \\frac{d_E}{d_L}',
+        note: 'Ratio of distance moved by effort to distance moved by load',
+      },
+      {
+        name: 'Mechanical Efficiency',
+        latex: '\\eta = \\frac{\\text{MA}}{\\text{VR}} \\times 100\\%',
+        note: 'Percentage of useful work output to work input',
+      },
+      {
+        name: 'Velocity Ratio of Inclined Plane',
+        latex: '\\text{VR} = \\frac{l}{h}',
+        note: 'l = length of inclined plane, h = vertical height',
+      },
+    ],
+    verifiedNoteId: 'note-g8-sci-u02',
+    estimatedStudyTimeMinutes: 60,
+    examWeightageMarks: 10,
+  },
+  {
+    id: 'g8-sci-u03',
+    subjectId: 'g8-sci',
+    number: 3,
+    title: 'Pressure in Fluids & Atmospheric Pressure',
+    nepaliTitle: 'चाप: तरल पदार्थको चाप र वायुमण्डलीय चाप',
+    description:
+      'Definition of pressure (P = F/A), Pascal\'s Law, hydraulic press and brakes, liquid pressure (P = hρg), upthrust, Archimedes\' principle, and law of flotation.',
+    topics: [
+      'Pressure P = F / A (Pascal or N/m² in SI units)',
+      'Liquid pressure characteristics: increases with depth, acts equally in all directions, P = hρg',
+      'Pascal\'s Law of transmission of liquid pressure and its application in hydraulic machines (F_1/A_1 = F_2/A_2)',
+      'Atmospheric pressure, Torricellian barometer, and applications (syringe, rubber sucker, bicycle pump)',
+      'Upthrust (buoyant force), Archimedes\' Principle, and conditions of flotation (density of object vs fluid)',
+    ],
+    keyFormulas: [
+      {
+        name: 'Fluid Pressure',
+        latex: 'P = h \\rho g',
+        note: 'h = depth of liquid column, ρ = liquid density, g = 9.8 m/s²',
+      },
+      {
+        name: "Pascal's Law Principle",
+        latex: '\\frac{F_1}{A_1} = \\frac{F_2}{A_2}',
+        note: 'Equal transmission of pressure across connected hydraulic pistons',
+      },
+    ],
+    verifiedNoteId: 'note-g8-sci-u03',
+    estimatedStudyTimeMinutes: 55,
+    examWeightageMarks: 8,
+  },
+
+  // ==========================================
+  // GRADE 6 FOUNDATION CHAPTERS
+  // ==========================================
+  {
+    id: 'g6-sci-u01',
+    subjectId: 'g6-sci',
+    number: 1,
+    title: 'Scientific Learning & Measurement of Physical Quantities',
+    nepaliTitle: 'वैज्ञानिक सिकाइ तथा भौतिक परिमाणको नाप',
+    description:
+      'Fundamental physical quantities (length, mass, time), standard units (SI system), measuring tools (ruler, beam balance, stopwatch), and scientific observation habits.',
+    topics: [
+      'What is science? Observation, curiosity, and experimentation',
+      'Physical quantities: Fundamental (length, mass, time) vs Derived (area, volume, speed)',
+      'SI units: Metre (m), Kilogram (kg), Second (s)',
+      'Measuring length using metre scale and avoiding parallax error',
+      'Measuring mass using physical balance and time using stopwatch',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g6-sci-u01',
+    estimatedStudyTimeMinutes: 45,
+    examWeightageMarks: 8,
+  },
+  {
+    id: 'g6-cmath-c01',
+    subjectId: 'g6-cmath',
+    number: 1,
+    title: 'Whole Numbers, Factors, Multiples (HCF & LCM)',
+    nepaliTitle: 'पूर्ण संख्याहरू, गुणनखण्ड र गुणज (म.स. र ल.स.)',
+    description:
+      'Prime and composite numbers, divisibility tests for 2, 3, 4, 5, 6, 9, 10, prime factorization method, and finding Highest Common Factor (HCF) and Lowest Common Multiple (LCM).',
+    topics: [
+      'Prime numbers and composite numbers between 1 and 100',
+      'Divisibility rules for numbers 2, 3, 5, 9, and 10',
+      'Prime factorization using factor tree and continuous division',
+      'Highest Common Factor (HCF / महत्तम समापवर्तक) by division and factorization',
+      'Lowest Common Multiple (LCM / लघुत्तम समापवर्त्य) and relation: HCF × LCM = Product of two numbers',
+    ],
+    keyFormulas: [
+      {
+        name: 'Relation between HCF and LCM',
+        latex: '\\text{HCF} \\times \\text{LCM} = A \\times B',
+        note: 'Product of two numbers equals product of their HCF and LCM',
+      },
+    ],
+    verifiedNoteId: 'note-g6-cmath-c01',
+    estimatedStudyTimeMinutes: 50,
+    examWeightageMarks: 10,
+  },
+  {
+    id: 'g6-nep-c01',
+    subjectId: 'g6-nep',
+    number: 1,
+    title: 'नेपाली व्याकरण तथा सचित्र बालसाहित्य (२०८२ संस्करण)',
+    nepaliTitle: 'नेपाली भाषा र व्याकरण (२०८२ संस्करण)',
+    description:
+      'CDC 2082 Edition: पदवर्ग परिचय (नाम, सर्वनाम, विशेषण, क्रियापद), शुद्ध वर्णविन्यास (ह्रस्व-दीर्घ, श-ष-स), र सचित्र बालसाहित्य पाठ पठन र बोध ।',
+    topics: [
+      'नाम (व्यक्तिवाचक, जातिवाचक, समूहवाचक, द्रव्यवाचक, भाववाचक)',
+      'सर्वनाम (पुरुषवाचक, निजवाचक, दर्शकवाचक, सम्बन्धवाचक, प्रश्नवाचक)',
+      'विशेषण (गुणबोधक, संख्याबोधक, परिमाणबोधक, सार्वनामिक)',
+      'ह्रस्व र दीर्घ नियम तथा वर्णविन्यास सुधार',
+      'कथा तथा कविता बोध प्रश्न र उत्तर लेखन',
+    ],
+    keyFormulas: [],
+    verifiedNoteId: 'note-g6-nep-c01',
+    estimatedStudyTimeMinutes: 45,
+    examWeightageMarks: 10,
   },
 ];

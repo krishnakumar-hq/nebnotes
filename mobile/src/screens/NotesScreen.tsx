@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   View,
@@ -19,7 +19,13 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
   const [selectedSubjectId, setSelectedSubjectId] = useState(initialSubjectId);
   const currentSubject = mobileStore.getSubjectById(selectedSubjectId);
   const activeGrade = currentSubject?.grade || '12';
-  const [selectedChapterId, setSelectedChapterId] = useState<string | null>('g12-phy-c01');
+  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedSubjectId(initialSubjectId);
+    const subChapters = mobileStore.getChapters(initialSubjectId);
+    setSelectedChapterId(subChapters[0]?.id || null);
+  }, [initialSubjectId]);
 
   const subjects = mobileStore.getSubjects(activeGrade);
   const chapters = mobileStore.getChapters(selectedSubjectId);
