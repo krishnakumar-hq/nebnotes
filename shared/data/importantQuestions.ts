@@ -1,13 +1,16 @@
 import { ImportantQuestion } from '../types';
 import { SEE_GRADE10_IMPORTANT_QUESTIONS } from './seeGrade10ImportantQuestions';
 import { GRADE11_SCIENCE_IMPORTANT_QUESTIONS } from './grade11ScienceImportantQuestions';
+import { GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade11ManagementImportantQuestions';
 
 export { SEE_GRADE10_IMPORTANT_QUESTIONS } from './seeGrade10ImportantQuestions';
 export { GRADE11_SCIENCE_IMPORTANT_QUESTIONS } from './grade11ScienceImportantQuestions';
+export { GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade11ManagementImportantQuestions';
 
 export const IMPORTANT_QUESTIONS: ImportantQuestion[] = [
   ...SEE_GRADE10_IMPORTANT_QUESTIONS,
   ...GRADE11_SCIENCE_IMPORTANT_QUESTIONS,
+  ...GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS,
   {
     id: 'iq-g12-phy-01',
     subjectId: 'g12-sci-physics',

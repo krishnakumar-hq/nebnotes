@@ -1,13 +1,16 @@
 import { ChapterNote } from '../types';
 import { SEE_GRADE10_NOTES } from './seeGrade10Notes';
 import { GRADE11_SCIENCE_NOTES } from './grade11ScienceNotes';
+import { GRADE11_MANAGEMENT_NOTES } from './grade11ManagementNotes';
 
 export { SEE_GRADE10_NOTES } from './seeGrade10Notes';
 export { GRADE11_SCIENCE_NOTES } from './grade11ScienceNotes';
+export { GRADE11_MANAGEMENT_NOTES } from './grade11ManagementNotes';
 
 export const CHAPTER_NOTES: ChapterNote[] = [
   ...SEE_GRADE10_NOTES,
   ...GRADE11_SCIENCE_NOTES,
+  ...GRADE11_MANAGEMENT_NOTES,
   {
     id: 'note-g12-phy-c01',
     chapterId: 'g12-phy-c01',

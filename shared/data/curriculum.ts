@@ -1,6 +1,7 @@
 import { Subject, Chapter, GradeId, StreamId } from '../types';
 import { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curriculum';
 import { GRADE11_SCIENCE_SUBJECTS, GRADE11_SCIENCE_CHAPTERS } from './grade11ScienceCurriculum';
+import { GRADE11_MANAGEMENT_SUBJECTS, GRADE11_MANAGEMENT_CHAPTERS } from './grade11ManagementCurriculum';
 import { SEE_RESOURCE_DOCUMENTS } from './resourceDocuments';
 
 export const GRADES: { id: GradeId; name: string; nepaliName: string; level: string; description: string }[] = [
@@ -15,6 +16,7 @@ export const GRADES: { id: GradeId; name: string; nepaliName: string; level: str
 
 export { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curriculum';
 export { GRADE11_SCIENCE_SUBJECTS, GRADE11_SCIENCE_CHAPTERS } from './grade11ScienceCurriculum';
+export { GRADE11_MANAGEMENT_SUBJECTS, GRADE11_MANAGEMENT_CHAPTERS } from './grade11ManagementCurriculum';
 export { SEE_RESOURCE_DOCUMENTS } from './resourceDocuments';
 
 export const STREAMS: { id: StreamId; name: string; nepaliName: string; description: string; applicableGrades: GradeId[] }[] = [
@@ -195,81 +197,8 @@ export const SUBJECTS: Subject[] = [
   // Grade 11 Science Stream (Comprehensive NCF 2076 & NEB Specification Grid)
   ...GRADE11_SCIENCE_SUBJECTS,
 
-  // Grade 11 Management
-  {
-    id: 'g11-mgmt-acc',
-    code: 'Acc.103',
-    name: 'Principles of Accounting I',
-    nepaliName: 'लेखाविधि सिद्धान्त १',
-    grade: '11',
-    stream: 'management',
-    category: 'stream_core',
-    description: 'Bookkeeping & Accounting Concepts, Accounting Equations, Journal, Ledger, Trial Balance, Subsidiary Books, and Bank Reconciliation.',
-    creditHours: 5,
-    iconName: 'Coins',
-    colorScheme: 'teal',
-    totalChapters: 13,
-    availableResourcesCount: 30,
-  },
-  {
-    id: 'g11-mgmt-eco',
-    code: 'Eco.303',
-    name: 'Economics I',
-    nepaliName: 'अर्थशास्त्र १',
-    grade: '11',
-    stream: 'management',
-    category: 'stream_core',
-    description: 'Microeconomics: Nature of Economics, Basic Economic Problems, Demand and Supply Analysis, Elasticity, Consumer Behavior, and Cost Theories.',
-    creditHours: 5,
-    iconName: 'TrendingUp',
-    colorScheme: 'emerald',
-    totalChapters: 10,
-    availableResourcesCount: 24,
-  },
-  {
-    id: 'g11-mgmt-bus',
-    code: 'Bus.215',
-    name: 'Business Studies I',
-    nepaliName: 'व्यावसायिक अध्ययन १',
-    grade: '11',
-    stream: 'management',
-    category: 'stream_core',
-    description: 'Nature and Scope of Business, Sole Proprietorship, Partnership Firm, Joint Stock Company, and Public Enterprises in Nepal.',
-    creditHours: 5,
-    iconName: 'Briefcase',
-    colorScheme: 'slate',
-    totalChapters: 9,
-    availableResourcesCount: 18,
-  },
-  {
-    id: 'g11-mgmt-bmath',
-    code: 'B.Mat.405',
-    name: 'Business Mathematics I',
-    nepaliName: 'व्यावसायिक गणित १',
-    grade: '11',
-    stream: 'management',
-    category: 'optional_2',
-    description: 'Algebra, Matrices & Determinants, Coordinate Geometry, Commercial Arithmetic (Ratio, Percentage, Interest), and Limits.',
-    creditHours: 5,
-    iconName: 'Percent',
-    colorScheme: 'coral',
-    totalChapters: 11,
-    availableResourcesCount: 20,
-  },
-  {
-    id: 'g11-soc',
-    code: 'Soc.005',
-    name: 'Social Studies & Life Skills',
-    nepaliName: 'सामाजिक अध्ययन तथा जीवनोपयोगी शिक्षा',
-    grade: '11',
-    category: 'compulsory',
-    description: 'Contemporary Nepali Society, Constitution & Democracy, Global Citizenship, Information Technology & Practical Life Skills.',
-    creditHours: 4,
-    iconName: 'Globe',
-    colorScheme: 'amber',
-    totalChapters: 10,
-    availableResourcesCount: 20,
-  },
+  // Grade 11 Management Stream (Comprehensive NCF 2076 & NEB Specification Grid)
+  ...GRADE11_MANAGEMENT_SUBJECTS,
 
   // Grade 10 (SEE - Comprehensive Compulsory, Optional, and Technical Tracks)
   ...SEE_GRADE10_SUBJECTS,
@@ -728,38 +657,8 @@ export const CHAPTERS: Chapter[] = [
   // Grade 11 Science Stream Chapters (Physics 20 ch, Math 16 ch, Chem, Bio, CS, Env)
   ...GRADE11_SCIENCE_CHAPTERS,
 
-  // Grade 11 Management Chapters
-  {
-    id: 'g11-acc-c01',
-    subjectId: 'g11-mgmt-acc',
-    number: 1,
-    title: 'Introduction to Accounting & Accounting Equations',
-    nepaliTitle: 'लेखाविधिको परिचय तथा लेखा समीकरण',
-    description: 'Meaning, objectives, and branches of accounting, GAAP principles, dual aspect concept, fundamental accounting equation (Assets = Capital + Liabilities), and transaction analysis.',
-    topics: ['Meaning, Objectives and Users of Accounting Information', 'Branches of Accounting (Financial, Cost, Management)', 'Generally Accepted Accounting Principles (GAAP)', 'Dual Aspect Concept and Double Entry System', 'Fundamental Accounting Equation: Assets = Liabilities + Capital', 'Impact of Business Transactions on Accounting Equation'],
-    keyFormulas: [
-      { name: 'Accounting Equation', latex: '\\text{Assets} = \\text{Liabilities} + \\text{Capital}', note: 'Fundamental balance sheet identity' },
-      { name: 'Expanded Accounting Equation', latex: '\\text{Assets} = \\text{Liabilities} + (\\text{Capital} + \\text{Revenue} - \\text{Expenses} - \\text{Drawings})', note: 'Includes income statement items' }
-    ],
-    verifiedNoteId: 'note-g11-acc-c01',
-    estimatedStudyTimeMinutes: 60,
-    examWeightageMarks: 5,
-  },
-  {
-    id: 'g11-eco-c01',
-    subjectId: 'g11-mgmt-eco',
-    number: 1,
-    title: 'Basic Concepts of Economics & Allocation of Resources',
-    nepaliTitle: 'अर्थशास्त्रका आधारभूत अवधारणाहरू र साधनको बाँडफाँड',
-    description: 'Definitions of economics (Adam Smith, Alfred Marshall, Lionel Robbins), scarcity and choice, production possibility curve (PPC), and economic systems.',
-    topics: ['Classical Definition (Adam Smith: Wealth)', 'Neo-Classical Definition (Alfred Marshall: Welfare)', 'Modern Definition (Lionel Robbins: Scarcity and Choice)', 'Microeconomics vs Macroeconomics', 'Production Possibility Curve (PPC) and Opportunity Cost', 'Basic Economic Problems: What, How, and For Whom to Produce'],
-    keyFormulas: [
-      { name: 'Marginal Rate of Transformation (MRT)', latex: '\\text{MRT}_{xy} = \\frac{\\Delta y}{\\Delta x} = \\text{Slope of PPC}', note: 'Measures opportunity cost of good x in terms of good y' }
-    ],
-    verifiedNoteId: 'note-g11-eco-c01',
-    estimatedStudyTimeMinutes: 60,
-    examWeightageMarks: 6,
-  },
+  // Grade 11 Management Stream Chapters (Accounting, Economics, Business Studies, Business Math, Finance, Marketing, Hotel Management, Tourism, Social Studies)
+  ...GRADE11_MANAGEMENT_CHAPTERS,
 
   // Grade 9 Chapters
   {

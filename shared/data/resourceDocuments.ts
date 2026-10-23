@@ -1,7 +1,9 @@
 import { ResourceDocument } from '../types';
 import { GRADE11_SCIENCE_RESOURCE_DOCUMENTS } from './grade11ScienceResourceDocuments';
+import { GRADE11_MANAGEMENT_RESOURCE_DOCUMENTS } from './grade11ManagementResourceDocuments';
 
 export { GRADE11_SCIENCE_RESOURCE_DOCUMENTS } from './grade11ScienceResourceDocuments';
+export { GRADE11_MANAGEMENT_RESOURCE_DOCUMENTS } from './grade11ManagementResourceDocuments';
 
 /**
  * Official CDC / NEB Verified Resource Documents for Grade 10 (SEE)
@@ -154,4 +156,5 @@ export const SEE_RESOURCE_DOCUMENTS: ResourceDocument[] = [
 export const ALL_RESOURCE_DOCUMENTS: ResourceDocument[] = [
   ...SEE_RESOURCE_DOCUMENTS,
   ...GRADE11_SCIENCE_RESOURCE_DOCUMENTS,
+  ...GRADE11_MANAGEMENT_RESOURCE_DOCUMENTS,
 ];

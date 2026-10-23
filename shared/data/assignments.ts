@@ -1,13 +1,16 @@
 import { AssignmentItem } from '../types';
 import { SEE_GRADE10_ASSIGNMENTS } from './seeGrade10Assignments';
 import { GRADE11_SCIENCE_ASSIGNMENTS } from './grade11ScienceAssignments';
+import { GRADE11_MANAGEMENT_ASSIGNMENTS } from './grade11ManagementAssignments';
 
 export { SEE_GRADE10_ASSIGNMENTS } from './seeGrade10Assignments';
 export { GRADE11_SCIENCE_ASSIGNMENTS } from './grade11ScienceAssignments';
+export { GRADE11_MANAGEMENT_ASSIGNMENTS } from './grade11ManagementAssignments';
 
 export const ASSIGNMENTS: AssignmentItem[] = [
   ...SEE_GRADE10_ASSIGNMENTS,
   ...GRADE11_SCIENCE_ASSIGNMENTS,
+  ...GRADE11_MANAGEMENT_ASSIGNMENTS,
   {
     id: 'asg-g12-phy-01',
     subjectId: 'g12-sci-physics',

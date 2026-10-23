@@ -15,12 +15,13 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Grade 12** | Science & Management | 11 Subjects | 11 Chapters | 2 Complete | 15 Solved | 5 High-Yield | 2 Full Sets | 2 Model Sets | **Published / Active** |
 | **Grade 11** | Science Stream (Core + Electives) | 8 Subjects | 82 Chapters | 7 Complete | 28 Solved | 5 High-Yield | 2 Full Sets | 2 Model Sets (75M) | **Published / Active** |
+| **Grade 11** | Management Stream (Core + Electives) | 9 Subjects | 73 Chapters | 4 Complete | 79 Solved | 4 High-Yield | 2 Full Sets | 3 Model Sets (75M) | **Published / Active** |
 | **Grade 10** | Single Track (SEE) + Optionals | 11 Subjects | 125 Chapters | 5 Complete | 11 Solved | 5 High-Yield | 3 Full Sets | 2 Model Sets | **Published / Active** |
 | **Grade 9** | Secondary Single Track | 5 Subjects | 3 Chapters | 0 Active | 1 Solved | 0 Active | 0 Active | 0 Active | **In Progress** |
 | **Grade 8** | Basic Level Exam (BLE) | 5 Subjects | 3 Chapters | 1 Complete | 1 Solved | 1 High-Yield | 1 Full Set | 1 Model Set | **Published / Active** |
 | **Grade 7** | Basic Level Third Stage| 5 Subjects | 2 Chapters | 0 Active | 0 Active | 0 Active | 0 Active | 0 Active | **In Progress** |
 | **Grade 6** | Basic Level Foundation | 5 Subjects | 2 Chapters | 1 Complete | 1 Solved | 0 Active | 0 Active | 0 Active | **Published / Active** |
-| **TOTALS** | **Grades 6–12** | **50 Tracks** | **228 Core Chapters**| **16 Full Notes** | **57 Solved Qs** | **16 High-Yield** | **8 Full Sets** | **7 Model Sets** | **Operational** |
+| **TOTALS** | **Grades 6–12** | **59 Tracks** | **301 Core Chapters**| **20 Full Notes** | **136 Solved Qs** | **20 High-Yield** | **10 Full Sets** | **10 Model Sets** | **Operational** |
 
 ---
 
@@ -45,7 +46,28 @@
 
 ---
 
-## 3. Grade 10 (SEE) Comprehensive Curriculum Matrix (15-Column Standard)
+## 3. Grade 11 Management Stream Comprehensive Curriculum Matrix (15-Column Standard)
+
+| Grade | Stream | Subject Name | NEB/CDC Code | Chapter Number & Title | Research Completed | Verified Sources & Direct PDF URLs | Unique Questions Identified | Questions Accounted For in DB | Complete Solutions in DB | Solutions Reviewed | Assignments Covered | Important Questions Covered | Past-Paper/Model Covered | Remaining Gaps |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **11** | Management | Principles of Accounting I | NEB: 1031<br>CDC: Acc. 103 | Ch 4: Bank Reconciliation Statement (BRS) | Yes | [CDC Accounting Spec Grid](https://moecdc.gov.np)<br>[CollegeNP Notes Archive](https://www.collegenp.com) | 18 | 2 | 2 (100%) | Yes (Verified) | 1 Set (`asg-g11-acc-brs-01`, 4 subquestions) | 1 High-Yield (`iq-g11-acc-brs-01`) | Group B in 75M Model Paper | Full reconciliation table & causes formatted |
+| **11** | Management | Principles of Accounting I | NEB: 1031<br>CDC: Acc. 103 | Ch 5: Depreciation (SLM & DBM) | Yes | [CDC Accounting Spec Grid](https://moecdc.gov.np) | 16 | 1 | 1 (100%) | Yes (Verified) | Included in Set 1 | 0 | Group B in Model Paper | 3-year Machinery Account with sale & loss |
+| **11** | Management | Principles of Accounting I | NEB: 1031<br>CDC: Acc. 103 | Ch 12: Government Accounting in Nepal | Yes | [GoN FCGO Accounting Guidelines](https://fcgo.gov.np) | 15 | 1 | 1 (100%) | Yes (Verified) | Included in Set 1 | 0 | Group C in Model Paper | AGF 203 Goswara Voucher with budget heads |
+| **11** | Management | Business Mathematics | NEB: 4051<br>CDC: Bmt. 405 | Ch 1: Linear Functions & Break-Even Analysis | Yes | [CDC Math Ref 9740](http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=9740&ext=pdf&k=)<br>[Prasiddha Acharya Portal](https://prasiddhaacharya.com.np/neb/class-11-business-math) | 14 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group B in Model Paper | Revenue/Cost intersection & BEP in units |
+| **11** | Management | Business Mathematics | NEB: 4051<br>CDC: Bmt. 405 | Ch 5: Differential & Integral Calculus | Yes | [CDC Math Ref 9740](http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=9740&ext=pdf&k=) | 20 | 1 | 1 (100%) | Yes (Verified) | 1 Set (`asg-g11-bmath-calc-01`, 4 subquestions) | 1 High-Yield (`iq-g11-bmath-opt-01`) | Group C in Model Paper | Profit maximization & marginal analysis |
+| **11** | Management | Business Mathematics | NEB: 4051<br>CDC: Bmt. 405 | Ch 6: Linear Programming & Excel Modeling | Yes | [CDC Math Ref 9740](http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=9740&ext=pdf&k=) | 12 | 1 | 1 (100%) | Yes (Verified) | Included in Set 1 | 0 | Group B in Model Paper | Graphical corner-point evaluation & Excel formulas |
+| **11** | Management | Economics I | NEB: 3031<br>CDC: Eco. 303 | Ch 3: Consumer Behavior (LDMU) | Yes | [CDC Economics Spec Grid](https://moecdc.gov.np) | 16 | 1 | 1 (100%) | Yes (Verified) | 0 | 1 High-Yield (`iq-g11-eco-ldmu-01`) | Group B in Model Paper | LDMU assumptions, schedule, diagram & limitations |
+| **11** | Management | Economics I | NEB: 3031<br>CDC: Eco. 303 | Ch 6: National Income Accounting | Yes | [CDC Economics Spec Grid](https://moecdc.gov.np) | 18 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group C in Model Paper | GDP, GNP, NNP, NI, PI, DI & real GDP formulas |
+| **11** | Management | Business Studies I | NEB: 2151<br>CDC: Bst. 215 | Ch 2: Forms of Business Ownership | Yes | [CDC Business Studies Spec Grid](https://moecdc.gov.np) | 22 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | Group B in Model Paper | Sole proprietorship, partnership & company laws |
+| **11** | Management | Finance (Elective) | NEB: 4171<br>CDC: Fin. 417 | All 9 Core Units (Full Model Paper Ingestion) | Yes | [CDC Class 11 Finance Model Question PDF](https://www.collegenp.com/uploads/pdf/2021/07/class-11-finance-model-question.pdf) | 22 | 22 | 22 (100%) | Yes (Verified) | 0 | 1 High-Yield (`iq-g11-fin-amort-01`) | Full 75M Model Paper (`mp-g11-fin-2081`) | 100% of official CDC model paper ingested (11 VSA, 8 SA, 3 LA) |
+| **11** | Management | Marketing (Elective) | NEB: 3071<br>CDC: Mkt. 307 | All 8 Core Units (Full Model Paper Ingestion) | Yes | [CDC Class 11 Marketing Model Question PDF](https://www.collegenp.com/uploads/pdf/2021/07/class-11-marketing-model-question.pdf) | 22 | 22 | 22 (100%) | Yes (Verified) | 0 | 0 | Full 75M Model Paper | 100% of official CDC model paper ingested (11 VSA, 8 SA, 3 LA) |
+| **11** | Management | Hotel Management (Elective)| NEB: 4391<br>CDC: Hot. 439 | All 6 Core Units (Full Model Paper Ingestion) | Yes | [CDC Class 11 Hotel Management Model Question PDF](https://www.collegenp.com/uploads/pdf/2021/07/class-11-hotel-management-model-question.pdf) | 16 | 16 | 16 (100%) | Yes (Verified) | 0 | 0 | Full 50M Model Paper | 100% of official CDC model paper ingested (9 VSA, 5 SA, 2 LA) |
+| **11** | Management | Tourism & Mountaineering | NEB: 3051<br>CDC: Tou. 305 | All 6 Core Units (Full Model Paper Ingestion) | Yes | [CDC Class 11 Tourism Model Question PDF](https://www.collegenp.com/uploads/pdf/2021/07/class-11-tourism-and-mountaineering-studies-model-question.pdf) | 16 | 16 | 16 (100%) | Yes (Verified) | 0 | 0 | Full 50M Model Paper | 100% of official CDC model paper ingested (9 VSA, 5 SA, 2 LA) |
+| **11** | Management | Compulsory Social Studies | NEB: 0051<br>CDC: Soc. 005 | Units 1–6 (हाम्रो समाज र जीवनोपयोगी सीप) | Yes | [CDC Grade 11 Social Studies Spec Grid (Ref 9458)](http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=9458&ext=pdf&k=) | 25 | 1 | 1 (100%) | Yes (Verified) | 0 | 0 | pp. 24–27 Spec Grid | 4-Credit framework; bilingual notes active |
+
+---
+
+## 4. Grade 10 (SEE) Comprehensive Curriculum Matrix (15-Column Standard)
 
 | Grade | Stream | Subject Name | NEB/CDC Code | Chapter Number & Title | Research Completed | Verified Sources & Direct PDF URLs | Unique Questions Identified | Questions Accounted For in DB | Complete Solutions in DB | Solutions Reviewed | Assignments Covered | Important Questions Covered | Past-Paper/Model Covered | Remaining Gaps |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -70,7 +92,7 @@
 
 ---
 
-## 4. Preeti-to-Unicode Normalization & Ingestion Pipeline
+## 5. Preeti-to-Unicode Normalization & Ingestion Pipeline
 
 To reliably extract questions from legacy government examination repositories and CDC archival PDFs without text corruption:
 1. **Utility:** Implemented in `shared/utils/preetiToUnicode.ts` (`preetiToUnicode(text: string): string`).
@@ -85,7 +107,7 @@ To reliably extract questions from legacy government examination repositories an
 
 ---
 
-## 5. KaTeX & Visual Mathematical Typesetting Verification
+## 6. KaTeX & Visual Mathematical Typesetting Verification
 
 All mathematical formulas across web, mobile, and print styles have been certified against the following criteria:
 - **Radical Overbar:** Full horizontal extension over multi-term radicands ($\sqrt{b^2 - 4ac}$).
