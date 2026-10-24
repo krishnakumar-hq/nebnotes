@@ -1,6 +1,9 @@
 import { ChapterNote } from '../types';
+import { GRADE11_ENGLISH_NOTES_SHORT_STORIES } from './grade11EnglishNotesShortStories';
 
-export const GRADE11_ENGLISH_NOTES: ChapterNote[] = [
+export { GRADE11_ENGLISH_NOTES_SHORT_STORIES } from './grade11EnglishNotesShortStories';
+
+const GRADE11_ENGLISH_NOTES_LANGUAGE_UNITS: ChapterNote[] = [
   // =========================================================================
   // UNIT 1: EDUCATION AND HUMANITY — LESSON 1: EDUCATION FIRST
   // =========================================================================
@@ -2595,4 +2598,9 @@ When two or more adjectives precede a noun, English syntax follows a precise nat
     lastUpdated: '2026-10-24',
     readTimeMinutes: 19,
   },
+];
+
+export const GRADE11_ENGLISH_NOTES: ChapterNote[] = [
+  ...GRADE11_ENGLISH_NOTES_LANGUAGE_UNITS,
+  ...GRADE11_ENGLISH_NOTES_SHORT_STORIES,
 ];

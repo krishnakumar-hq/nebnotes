@@ -903,4 +903,343 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     ],
     status: 'verified',
   },
+
+  // =========================================================================
+  // SECTION II: LITERATURE — SHORT STORIES (Board Exam Questions)
+  // =========================================================================
+
+  // Short Story 1: Neighbours (Tim Winton)
+  {
+    id: 'iq-g11-eng-ss01-01',
+    chapterId: 'g11-eng-ss-01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 21,
+    unitTitle: 'Section II: Literature — Short Stories',
+    lessonNumber: 1,
+    lessonTitle: 'Neighbours (Tim Winton)',
+    category: 'exam_style',
+    topicTitle: 'Multicultural Solidarity and the Epiphany of the Twentieth-Century Novel',
+    frequencyLabel: 'Very High Frequency in NEB Grade 11 English Board Examinations',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Literature Grid (Short Stories): Flags Tim Winton’s Neighbours as a core text exploring multicultural integration, overcoming ethnic prejudice, and lived human solidarity.',
+    questionText:
+      'How does Tim Winton demonstrate that linguistic and cultural differences cannot prevent authentic human solidarity in "Neighbours"? Explain the significance of the concluding line: "The twentieth-century novel had not prepared him for this."',
+    marks: 5,
+    solutionSummary:
+      'Winton shows that practical kindness (gardening advice, hen-house repair) and shared biological milestones (pregnancy, childbirth) transcend linguistic barriers. The closing line highlights that abstract modernist literary theory on alienation collapses before the transcendent warmth of lived communal love.',
+    fullVerifiedAnswer:
+      'In *Neighbours*, Tim Winton portrays how an educated, culturally prejudiced Australian couple learns that human empathy, practical labor, and shared life milestones transcend all linguistic and ethnic barriers:\n\n' +
+      '### 1. Transcending Cultural and Linguistic Barriers:\n' +
+      '- **Practical Labor over Spoken Language:** When the young couple begins clearing their overgrown backyard, the European immigrant neighbours cross property lines without spoken English. The Macedonian woman demonstrates vegetable spacing, mulching, and presents a bag of garlic cloves, while the Polish widower silently rebuilds their ruined poultry shed from discarded bricks.\n' +
+      '- **Communal Care During Pregnancy:** Rather than respecting cold Anglo-Saxon conventions of privacy, the neighbours shower the expectant mother with homemade nourishing food, baby booties, and protective advice, treating the pregnancy as a shared communal blessing.\n' +
+      '- **The Universal Celebration of Childbirth:** When the baby is born, the entire street unites in spontaneous, joyous shouting, weeping, and clinking glasses across fences, proving that love and solidarity speak a universal language.\n\n' +
+      '### 2. Significance of the Concluding Epiphany:\n' +
+      'The young man was writing an academic thesis on the twentieth-century novel—a genre dominated by modernist cynicism, psychological estrangement, existential isolation, and broken communication. When his child is born and his immigrant neighbours celebrate with tearful affection, his intellectual theories crumble. The concluding realization—**"The twentieth-century novel had not prepared him for this"**—reveals that living human compassion is infinitely more profound, miraculous, and unifying than academic despair.',
+    keyPointsNeededForFullMarks: [
+      'Contrast between initial cultural alienation and eventual integration.',
+      'Textual examples of practical kindness: garlic cloves, rebuilt hen-house, pregnancy gifts.',
+      'Universal celebration of childbirth across the neighborhood.',
+      'Explanation of the twentieth-century novel representing modernist alienation vs. lived human love.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (Neighbours)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Short Story 2: A Respectable Woman (Kate Chopin)
+  {
+    id: 'iq-g11-eng-ss02-01',
+    chapterId: 'g11-eng-ss-02',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 21,
+    unitTitle: 'Section II: Literature — Short Stories',
+    lessonNumber: 2,
+    lessonTitle: 'A Respectable Woman (Kate Chopin)',
+    category: 'exam_style',
+    topicTitle: 'Internal Conflict, Victorian Respectability, and the Ambiguous Twist Ending',
+    frequencyLabel: 'Frequently Examined Core Literature Long/Short Question in NEB Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Literature Grid (Short Stories): Kate Chopin’s psychological realism examines female interiority, social decorum, and suppressed desire in 19th-century society.',
+    questionText:
+      'Discuss the internal conflict experienced by Mrs. Baroda in Kate Chopin’s "A Respectable Woman." How does her role as a "respectable woman" restrain her desires, and how do you interpret her ambiguous final statement?',
+    marks: 5,
+    solutionSummary:
+      'Mrs. Baroda experiences a clash between her sudden physical attraction to Gouvernail and her internalized Victorian duty as a respectable married woman. Her final statement—"I have overcome everything!"—is delightfully ambiguous: either she has conquered her prejudice to become a courteous hostess, or she has conquered her moral fear of respectability to pursue her desire.',
+    fullVerifiedAnswer:
+      'Kate Chopin’s *A Respectable Woman* is a psychological masterpiece exploring the silent struggle between sensual female desire and the repressive social codes of late nineteenth-century Southern society:\n\n' +
+      '### 1. The Nature of Mrs. Baroda’s Internal Conflict:\n' +
+      '- Mrs. Baroda is happily married to Gaston, yet finds herself unexpectedly drawn to his quiet, contemplative college friend, Gouvernail. His reserved, unpretentious demeanor frustrates her conscious mind while awakening deep subconscious physical longing.\n' +
+      '- The conflict peaks during the warm moonlit night on the garden bench when Gouvernail recites lines from Walt Whitman’s sensual poem *Song of Myself*. Mrs. Baroda feels an intense, primal urge to touch his face and whisper words of love, yet forces herself to remain motionless.\n\n' +
+      '### 2. The Restraining Power of "Respectability":\n' +
+      '- Her identity as a "respectable woman" functions as an internalized social barrier. In Victorian society, respectability demanded total emotional chastity and unwavering marital obedience. To act on her desire would destroy her social reputation and self-esteem. Consequently, she flees to the city the next morning to escape temptation.\n\n' +
+      '### 3. Interpretation of the Ambiguous Ending:\n' +
+      'When she unexpectedly proposes inviting Gouvernail back, declaring, **“I have overcome everything! You will see that I shall hereafter be only too polite to him,”** Chopin presents a masterclass in literary ambiguity:\n' +
+      '- **Conventional View:** She has conquered her irrational irritation and is ready to behave as an impeccably polite hostess.\n' +
+      '- **Subversive Feminist View:** She has conquered her fear of respectability and societal guilt, and is now resolved to indulge the romantic passion she formerly suppressed.',
+    keyPointsNeededForFullMarks: [
+      'Analysis of Mrs. Baroda’s attraction to Gouvernail vs. marital loyalty to Gaston.',
+      'The climactic bench scene with Walt Whitman’s poetry.',
+      'The role of Victorian respectability as psychological restraint.',
+      'Dual interpretation of the ending: moral triumph vs. surrender to awakened desire.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (A Respectable Woman)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Short Story 3: A Devoted Son (Anita Desai)
+  {
+    id: 'iq-g11-eng-ss03-01',
+    chapterId: 'g11-eng-ss-03',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 21,
+    unitTitle: 'Section II: Literature — Short Stories',
+    lessonNumber: 3,
+    lessonTitle: 'A Devoted Son (Anita Desai)',
+    category: 'exam_style',
+    topicTitle: 'The Paradox of Filial Devotion: Duty Turned into Medical Tyranny',
+    frequencyLabel: 'High-Yield Board Exam Long Question on Family Dynamics & Irony',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Literature Grid (Short Stories): Anita Desai’s tragic realism critiques the shifting balance of power in Indian families and the clash between Western clinical detachment and traditional filial piety.',
+    questionText:
+      'Critically analyze the title "A Devoted Son." How does Dr. Rakesh’s filial devotion transform into a clinical tyranny for his aging father, Varma?',
+    marks: 5,
+    solutionSummary:
+      'The title is deeply ironic. Rakesh begins as the ideal dutiful son who touches his father’s feet, but as a doctor, his obsession with prolonging his father’s biological life strips Varma of culinary joy, dignity, and autonomy, driving the old man to curse his medicine and beg for death.',
+    fullVerifiedAnswer:
+      'In *A Devoted Son*, Anita Desai masterfully uses dramatic irony to expose how unconditional filial devotion can become an unbearable instrument of psychological torture when governed by cold medical rationalism:\n\n' +
+      '### 1. The Ideal Devoted Son (The Exposition):\n' +
+      '- Rakesh initially exemplifies the classical Indian ideal of the dutiful son (*Shravan Kumar*). After topping medical exams and studying in the US, he returns to India, touches his father’s feet, marries an uneducated village girl chosen by his mother, and opens a successful clinic, bringing glory to his working-class family.\n\n' +
+      '### 2. The Transformation into Clinical Tyranny:\n' +
+      '- Following his mother’s death, Rakesh takes charge of his father’s health. However, he stops treating Varma as a respected father and begins managing him as a physiological patient.\n' +
+      '- Driven by scientific dogma, Rakesh bans all fried sweets (jalebis, halwa), ghee, butter, and spices, placing Varma on a joyless diet of boiled lentils and tonics. When Varma bribes his grandchildren for sweets, Rakesh reprimands both the children and his father with clinical coolness.\n\n' +
+      '### 3. The Tragic Inversion and Despair:\n' +
+      '- Varma’s veranda becomes a prison bed where he is denied the simple sensory pleasures of his remaining days. In the climactic confrontation, Varma shatters his medicine bottle on the floor, weeping: *"Let me die! Just let me die!"*\n' +
+      '- **Conclusion:** The title is profoundly ironic. Rakesh succeeds in keeping his father biologically alive, but by prioritizing medical longevity over empathy and paternal dignity, his devotion becomes a destructive tyranny.',
+    keyPointsNeededForFullMarks: [
+      'Initial traditional devotion: touching feet, returning from US, honoring parents.',
+      'Shift to clinical authoritarianism: banning sweets, ghee, spices; controlling diet.',
+      'Varma’s sense of imprisonment and loss of dignity.',
+      'Explanation of title irony: biological preservation vs. emotional destruction.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (A Devoted Son)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Short Story 4: The Treasure in the Forest (H.G. Wells)
+  {
+    id: 'iq-g11-eng-ss04-01',
+    chapterId: 'g11-eng-ss-04',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 21,
+    unitTitle: 'Section II: Literature — Short Stories',
+    lessonNumber: 4,
+    lessonTitle: 'The Treasure in the Forest (H.G. Wells)',
+    category: 'exam_style',
+    topicTitle: 'Colonial Greed, Poetic Justice, and Foreshadowing in Mystery Fiction',
+    frequencyLabel: 'Frequently Examined Core Suspense & Moral Allegory Question',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Literature Grid (Short Stories): H.G. Wells’s suspense fiction evaluates moral retribution, poetic justice, and the devastating consequences of imperialist greed.',
+    questionText:
+      'How does H.G. Wells employ foreshadowing to build suspense in "The Treasure in the Forest"? Explain how the story delivers poetic justice to Evans and Hooker.',
+    marks: 5,
+    solutionSummary:
+      'Wells uses Chang-hi’s dying smile, Hooker’s recurring nightmare, and the discovery of a decaying corpse in the clearing to foreshadow lethal danger. Poetic justice is delivered when the murderers succumb to the very poison-thorn trap engineered by their victim, dying beside the useless gold.',
+    fullVerifiedAnswer:
+      'In *The Treasure in the Forest*, H.G. Wells constructs a tense moral thriller that examines how imperialist greed blinds men to imminent danger, culminating in chilling poetic justice:\n\n' +
+      '### 1. Foreshadowing and the Construction of Suspense:\n' +
+      '- **Chang-hi’s Malicious Smile:** Hooker repeatedly recalls the murdered Chinese sailor’s enigmatic, mocking grin as he lay dying, hinting that Chang-hi possessed a lethal secret.\n' +
+      '- **The Ominous Dream:** Evans experiences a feverish nightmare of laughing corpses in the forest, subconsciously foreshadowing that the gold is cursed.\n' +
+      '- **The Corpse in the Ferns:** Upon reaching the treasure clearing, they find the swollen, decomposed corpse of an earlier treasure hunter who had died without visible wounds, warning of an invisible, deadly guardian.\n\n' +
+      '### 2. The Delivery of Poetic Justice:\n' +
+      '- Evans and Hooker murdered Chang-hi in cold blood to rob his map, treating non-European life as worthless in their pursuit of Spanish gold ingots.\n' +
+      '- However, Chang-hi had anticipated theft by coating the underside of each gold bar with razor-sharp thorns dipped in lethal neurotoxin.\n' +
+      '- Evans pricks his thumb while lifting the gold, and Hooker accidentally pricks his finger while handling the ingots. Both collapse in agonizing paralysis, dying beside the rotting corpse and the untouched gold.\n' +
+      '- **Conclusion:** Their criminal avarice and colonial arrogance earn them only an agonizing, unmarked grave, affirming that evil and greed inevitably destroy themselves.',
+    keyPointsNeededForFullMarks: [
+      'Three instances of foreshadowing: Chang-hi’s grin, Evans’s nightmare, corpse in the clearing.',
+      'The nature of the secret trap: neurotoxin-coated thorns on the gold ingots.',
+      'Definition of poetic justice: punishment fitting the crime.',
+      'Moral conclusion: ill-gotten wealth brings death rather than prosperity.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (The Treasure in the Forest)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Short Story 5: My Old Home (Lu Xun)
+  {
+    id: 'iq-g11-eng-ss05-01',
+    chapterId: 'g11-eng-ss-05',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 21,
+    unitTitle: 'Section II: Literature — Short Stories',
+    lessonNumber: 5,
+    lessonTitle: 'My Old Home (Lu Xun)',
+    category: 'exam_style',
+    topicTitle: 'Feudal Class Estrangement, Runtu’s Transformation, and the Metaphor of Hope',
+    frequencyLabel: 'Very High Frequency Masterpiece Question in NEB English Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Literature Grid (Short Stories): Lu Xun’s My Old Home is a flagship text on social stratification, rural decay, lost innocence, and the existential definition of hope.',
+    questionText:
+      'Contrast Runtu’s childhood character with his adult reality in Lu Xun’s "My Old Home." What does his address "Master!" signify, and how does the author define "hope" at the end of the story?',
+    marks: 5,
+    solutionSummary:
+      'Young Runtu was vibrant, brave, knowledgeable about nature, and equal to Xun; adult Runtu is weathered, impoverished, and numbed by taxes and famines. His address "Master!" marks the tragic barrier of feudal hierarchy. Hope is defined as a road: it does not exist pre-formed, but is created when many people walk together.',
+    fullVerifiedAnswer:
+      'Lu Xun’s *My Old Home* is a poignant exploration of social decay and the tragic loss of human equality under feudalism:\n\n' +
+      '### 1. Contrast: Childhood Runtu vs. Adult Runtu:\n' +
+      '- **In Youth:** Runtu was a lively, sunburnt boy wearing a silver necklet, brimming with vitality. He possessed an intimate knowledge of nature—trapping birds, identifying shells, and bravely spearing the watermelon-stealing *zha* under the silver moon. He was an equal brother to Xun.\n' +
+      '- **In Adulthood:** After thirty years of social oppression, Runtu is prematurely aged, wrinkled, and emaciated, with hands cracked like tree bark. Crushed by famines, taxes, soldiers, and large family burdens, his spirit has been hollowed out into a numb, superstitious wooden figure.\n\n' +
+      '### 2. The Significance of "Master!":\n' +
+      '- When Xun eagerly calls him "Brother Runtu," Runtu bows deferentially and utters the crushing honorific: **"Master!" (Laoye)**. That single word erects an unbridgeable wall of feudal class hierarchy between childhood equals, showing how oppressive social structures destroy authentic human love.\n\n' +
+      '### 3. The Philosophical Definition of Hope:\n' +
+      '- Observing his nephew Hong’er and Runtu’s son Shuisheng playing together, Xun reflects on the future. He concludes with world literature’s most famous aphorism: **"Hope cannot be said to exist, nor can it be said not to exist. It is just like roads across the earth. For actually the earth had no roads to begin with, but when many men pass one way, a road is made."** Hope is not passive wishful thinking, but an active path forged through collective human struggle.',
+    keyPointsNeededForFullMarks: [
+      'Physical and psychological contrast between young Runtu and adult Runtu.',
+      'Socio-economic causes of his decline: taxes, famines, soldiers, large family.',
+      'Significance of "Master!" as the internalization of feudal hierarchy.',
+      'Detailed explanation of the concluding road metaphor for hope.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (My Old Home)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Short Story 6: The Half-closed Eyes of the Buddha (Shankar Lamichhane)
+  {
+    id: 'iq-g11-eng-ss06-01',
+    chapterId: 'g11-eng-ss-06',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 21,
+    unitTitle: 'Section II: Literature — Short Stories',
+    lessonNumber: 6,
+    lessonTitle: 'The Half-closed Eyes of the Buddha and Slowly Sinking Sun (Shankar Lamichhane)',
+    category: 'exam_style',
+    topicTitle: 'Stream of Consciousness, the Motif of Eyes, and Confronting Human Suffering',
+    frequencyLabel: 'Core Nepali Modernist Literature Question in NEB Examinations',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Literature Grid (Short Stories): Assesses Shankar Lamichhane’s stream-of-consciousness narrative, contrasting romanticized tourism with the raw reality of poverty and disease.',
+    questionText:
+      'How does Shankar Lamichhane contrast the tourist’s romanticized vision of Kathmandu with the guide’s revelation of lived reality? Explain the symbolic significance of the paralyzed child’s eyes.',
+    marks: 5,
+    solutionSummary:
+      'The tourist perceives Kathmandu as an exotic fairy tale of peaceful stupas and timeless art. The guide brings him to a rustic cottage to witness a child paralyzed by polio. The child’s wide, unblinking eyes symbolize the raw, inescapable reality of human suffering that surpasses cold stone monuments.',
+    fullVerifiedAnswer:
+      'In *The Half-closed Eyes of the Buddha and Slowly Sinking Sun*, Shankar Lamichhane employs stream-of-consciousness to orchestrate a dialectical confrontation between romantic aestheticism and lived human sorrow:\n\n' +
+      '### 1. The Tourist’s Romanticized Vision (Thesis):\n' +
+      '- The Western tourist is intoxicated by the visual and spiritual splendor of Kathmandu: the serene half-closed eyes of the Buddha on stupas, traditional clay homes, intricate woodcarvings, the legend of Manjushree, and the peaceful coexistence of religions at Adinath. To the outsider, Nepal is an exotic Shangri-La untouched by worldly anxiety.\n\n' +
+      '### 2. The Guide’s Revelation of Lived Reality (Antithesis):\n' +
+      '- The Nepali guide refuses to permit the visitor to leave with only a superficial souvenir postcard. He guides the tourist away from heritage monuments to an impoverished rustic village, introducing him to a humble Newar peasant family whose young son is completely paralyzed by polio.\n\n' +
+      '### 3. Symbolic Significance of the Paralyzed Child’s Eyes:\n' +
+      '- Unlike the stone Buddha’s half-closed, detached eyes that look inward in meditative serenity, the paralyzed boy’s eyes are **wide open, moist, unblinking, and filled with silent, helpless agony**. His eyes are the only living part of his wasted body, reflecting both awareness of the world and utter physical imprisonment.\n' +
+      '- **Conclusion:** Lamichhane asserts that true spiritual awakening requires looking beyond the serene eyes of carved deities to confront and alleviate the living, breathing suffering of fellow human beings.',
+    keyPointsNeededForFullMarks: [
+      'The tourist’s perspective: art, stupas, Manjushree legend, peaceful syncretism.',
+      'The guide’s ethical purpose: revealing authentic rural poverty and disease.',
+      'Contrast between the Buddha’s stone eyes and the paralyzed child’s living eyes.',
+      'Thematic synthesis: true compassion embraces living human distress over inert stone idols.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (The Half-closed Eyes of the Buddha)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Short Story 7: A Very Old Man with Enormous Wings (Gabriel García Márquez)
+  {
+    id: 'iq-g11-eng-ss07-01',
+    chapterId: 'g11-eng-ss-07',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 21,
+    unitTitle: 'Section II: Literature — Short Stories',
+    lessonNumber: 7,
+    lessonTitle: 'A Very Old Man with Enormous Wings (Gabriel García Márquez)',
+    category: 'exam_style',
+    topicTitle: 'Magical Realism, De-mythologizing Angels, and Satire on Human Cruelty',
+    frequencyLabel: 'Very High Frequency World Literature Question in NEB Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Literature Grid (Short Stories): Gabriel García Márquez’s canonical magical realist fable explores human cruelty, institutional religious hypocrisy, and the commercialization of the supernatural.',
+    questionText:
+      'How does Gabriel García Márquez use "magical realism" to satirize human behavior in "A Very Old Man with Enormous Wings"? How do Pelayo, Elisenda, Father Gonzaga, and the crowd treat the fallen angel?',
+    marks: 5,
+    solutionSummary:
+      'Márquez combines mundane household life with fantastical elements (a winged old man, a spider girl). Instead of revering the celestial visitor, Pelayo and Elisenda cage him in a chicken coop and charge admission; Father Gonzaga subjects him to sterile Latin dogma; and the crowd tortures him with branding irons.',
+    fullVerifiedAnswer:
+      'In *A Very Old Man with Enormous Wings*, Gabriel García Márquez utilizes Magical Realism to de-mythologize religious folklore and expose the cruelty, greed, and institutional sterility of human society:\n\n' +
+      '### 1. Magical Realism and Subversion of the Angelic Myth:\n' +
+      '- Rather than a radiant, majestic seraph, Márquez portrays an angel who is decrepit, muddy, balding, toothless, infested with parasites, and dressed in rags. The fantastic (enormous buzzard wings) is integrated matter-of-factly into dreary daily reality (dead crabs and mud).\n\n' +
+      '### 2. Satire on Human Greed and Exploitation (Pelayo & Elisenda):\n' +
+      '- Pelayo and Elisenda imprison the divine visitor in a wire chicken coop alongside roosting hens. Seeing the immense crowd of curiosity-seekers, Elisenda sets up a ticket booth charging five cents admission, using the accumulated fortune to build a mansion while leaving the angel in filth.\n\n' +
+      '### 3. Satire on Institutional Bureaucracy (Father Gonzaga):\n' +
+      '- Father Gonzaga tests the supernatural visitor with dogmatic checklists. Because the old man does not understand Latin, Gonzaga doubts his divinity and writes endless bureaucratic letters to Rome, completely blind to the living miracle before him.\n\n' +
+      '### 4. Satire on Mob Cruelty and Fickleness:\n' +
+      '- The mob treats the angel like a circus freak: plucking his feathers, throwing stones, and branding his side with a hot iron. They quickly abandon him when a woman transformed into a tarantula arrives, showing the public’s shallow craving for sensational moralizing.\n' +
+      '- **Conclusion:** When genuine transcendence enters ordinary human life, it is caged, commercialized, abused, and ultimately dismissed as an inconvenience.',
+    keyPointsNeededForFullMarks: [
+      'Definition of magical realism: blending fantastical elements seamlessly with everyday realism.',
+      'Subversion of the angelic archetype (decrepit, dirty, buzzard-winged old man).',
+      'Pelayo and Elisenda’s commercial exploitation (five-cent ticket booth).',
+      'Father Gonzaga’s dogmatic scholasticism and the mob’s cruelty and fickle nature.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (A Very Old Man with Enormous Wings)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
 ];
