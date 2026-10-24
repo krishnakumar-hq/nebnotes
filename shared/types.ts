@@ -241,6 +241,13 @@ export interface ChapterNote {
   title: string;
   summary: string;
   introduction: string;
+  lessonText?: string; // The complete original lesson reading text / study material
+  mainThemes?: string[]; // Bulleted key themes and concepts of the lesson
+  keyCharactersOrFigures?: { name: string; role: string; significance: string }[];
+  unitNumber?: number;
+  unitTitle?: string;
+  lessonNumber?: number;
+  lessonTitle?: string;
   sections: {
     heading: string;
     content: string; // Markdown with KaTeX support
@@ -342,9 +349,14 @@ export interface ImportantQuestion {
   chapterId: string;
   grade: GradeId;
   stream?: StreamId;
+  unitNumber?: number;
+  unitTitle?: string;
+  lessonNumber?: number;
+  lessonTitle?: string;
   category: 'high_priority' | 'conceptual' | 'exam_style' | 'past_paper_trend';
   topicTitle?: string;
   frequencyLabel: string; // e.g. "Frequent in NEB 2075-2080"
+  examFrequency?: string; // alias for frequencyLabel
   importanceRating: 1 | 2 | 3 | 4 | 5;
   defensibleBasis: string; // e.g. "Covers core specification grid LO 3.2 on Projectile Motion"
   questionText: string;

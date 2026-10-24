@@ -52,8 +52,25 @@ export const dataStore = {
   getSubjectById: (id: string) => SUBJECTS.find((s) => s.id === id),
 
   // Chapters
-  getChaptersBySubject: (subjectId: string) => {
-    return CHAPTERS.filter((c) => c.subjectId === subjectId).sort((a, b) => a.number - b.number);
+  getChaptersBySubject: (subjectId: string, unitNumber?: number) => {
+    return CHAPTERS.filter((c) => {
+      if (c.subjectId !== subjectId) return false;
+      if (unitNumber !== undefined && c.unitNumber !== unitNumber) return false;
+      return true;
+    }).sort((a, b) => a.number - b.number);
+  },
+  getUnitsBySubject: (subjectId: string) => {
+    const chaps = CHAPTERS.filter((c) => c.subjectId === subjectId);
+    const unitMap = new Map<number, { unitNumber: number; unitTitle: string; chapters: Chapter[] }>();
+    chaps.forEach((c) => {
+      const uNum = c.unitNumber || c.number;
+      const uTitle = c.unitTitle || c.title;
+      if (!unitMap.has(uNum)) {
+        unitMap.set(uNum, { unitNumber: uNum, unitTitle: uTitle, chapters: [] });
+      }
+      unitMap.get(uNum)!.chapters.push(c);
+    });
+    return Array.from(unitMap.values()).sort((a, b) => a.unitNumber - b.unitNumber);
   },
   getChapterById: (id: string) => CHAPTERS.find((c) => c.id === id),
 
@@ -69,6 +86,8 @@ export const dataStore = {
     stream?: StreamId;
     subjectId?: string;
     chapterId?: string;
+    unitNumber?: number;
+    lessonNumber?: number;
     type?: string;
     isModelQuestion?: boolean;
     exercise?: string;
@@ -80,6 +99,8 @@ export const dataStore = {
       if (filter?.stream && q.stream && q.stream !== filter.stream) return false;
       if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && q.chapterId !== filter.chapterId) return false;
+      if (filter?.unitNumber !== undefined && q.unitNumber !== filter.unitNumber) return false;
+      if (filter?.lessonNumber !== undefined && q.lessonNumber !== filter.lessonNumber) return false;
       if (filter?.type && q.type !== filter.type) return false;
       if (filter?.isModelQuestion !== undefined && q.isModelQuestion !== filter.isModelQuestion) return false;
       if (filter?.exercise) {
@@ -146,6 +167,8 @@ export const dataStore = {
     stream?: StreamId;
     subjectId?: string;
     chapterId?: string;
+    unitNumber?: number;
+    lessonNumber?: number;
     topic?: string;
     category?: string;
     searchQuery?: string;
@@ -155,6 +178,8 @@ export const dataStore = {
       if (filter?.stream && iq.stream && iq.stream !== filter.stream) return false;
       if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && iq.chapterId !== filter.chapterId) return false;
+      if (filter?.unitNumber !== undefined && iq.unitNumber !== filter.unitNumber) return false;
+      if (filter?.lessonNumber !== undefined && iq.lessonNumber !== filter.lessonNumber) return false;
       if (filter?.category && iq.category !== filter.category) return false;
       if (filter?.topic) {
         const top = (iq.topicTitle || iq.defensibleBasis || '').toLowerCase();

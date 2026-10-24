@@ -54,7 +54,19 @@ for (const eu of expectedUnits) {
     console.error(`FAIL: Note for chapter ${eu.id} has missing required content sections!`);
     process.exit(1);
   }
-  console.log(`PASS: Note for ${eu.id} present (${note.quickRevisionPoints.length} revision points, sections: ${note.sections.length})`);
+  if (!note.lessonText || note.lessonText.length < 200) {
+    console.error(`FAIL: Note for chapter ${eu.id} is missing authentic full lessonText! (len: ${note.lessonText?.length})`);
+    process.exit(1);
+  }
+  if (!note.mainThemes || note.mainThemes.length < 3) {
+    console.error(`FAIL: Note for chapter ${eu.id} is missing mainThemes!`);
+    process.exit(1);
+  }
+  if (note.unitNumber !== eu.unit || note.lessonNumber !== eu.lesson) {
+    console.error(`FAIL: Note for chapter ${eu.id} unit/lesson mismatch!`);
+    process.exit(1);
+  }
+  console.log(`PASS: Note for ${eu.id} present (Text length: ${note.lessonText.length} chars, ${note.mainThemes.length} themes, ${note.quickRevisionPoints.length} revision points, sections: ${note.sections.length})`);
 }
 
 // 4. Verify Important Questions
@@ -64,7 +76,13 @@ for (const eu of expectedUnits) {
     console.error(`FAIL: No important questions found for ${eu.id}!`);
     process.exit(1);
   }
-  console.log(`PASS: Important Questions for ${eu.id}: ${impQs.length} questions`);
+  for (const iq of impQs) {
+    if (iq.unitNumber !== eu.unit || iq.lessonNumber !== eu.lesson) {
+      console.error(`FAIL: Important Question ${iq.id} metadata mismatch! Expected Unit ${eu.unit} Lesson ${eu.lesson}, got Unit ${iq.unitNumber} Lesson ${iq.lessonNumber}`);
+      process.exit(1);
+    }
+  }
+  console.log(`PASS: Important Questions for ${eu.id}: ${impQs.length} questions (strictly tagged with Unit ${eu.unit}, Lesson ${eu.lesson})`);
 }
 
 // 5. Verify Solved Questions per Unit and Strict Zero-Leakage Separation

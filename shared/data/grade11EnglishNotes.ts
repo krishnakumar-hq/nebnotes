@@ -10,6 +10,54 @@ export const GRADE11_ENGLISH_NOTES: ChapterNote[] = [
     subjectId: 'g11-eng',
     grade: '11',
     title: 'Unit 1: Education and Humanity — Lesson 1: Education First',
+    unitNumber: 1,
+    unitTitle: 'Education and Humanity',
+    lessonNumber: 1,
+    lessonTitle: 'Education First',
+    mainThemes: [
+      'Universal, free, and compulsory primary and secondary education for every child',
+      'The philosophy of nonviolence, mercy, and radical forgiveness inspired by Gandhi, Bacha Khan, and Mother Teresa',
+      'The extremist fear of books, pens, and emancipated women',
+      'Reallocation of military spending toward schooling, healthcare, and human dignity',
+      'One child, one teacher, one pen and one book can change the world',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Malala Yousafzai', role: 'Pakistani Education Activist & Nobel Peace Laureate', significance: 'Keynote orator advocating for universal education after surviving a Taliban assassination attempt.' },
+      { name: 'Ban Ki-moon', role: 'UN Secretary-General', significance: 'Convener of the UN Youth Assembly who dedicated July 12 as Malala Day.' },
+      { name: 'Gordon Brown', role: 'UN Special Envoy for Global Education', significance: 'Champion of international educational emergency funds and youth empowerment.' },
+    ],
+    lessonText: `### Address at the United Nations Youth Assembly (July 12, 2013)
+*By Malala Yousafzai*
+
+In the name of God, the Most Beneficent, the Most Merciful.
+
+Honourable UN Secretary General Mr Ban Ki-moon, respected President General Assembly Vuk Jeremic, honourable UN envoy for Global Education Mr Gordon Brown, respected elders and my dear brothers and sisters:
+
+Today, it is an honour for me to be speaking again after a long time. Being here with such honourable people is a great moment in my life. I am here to speak up for the right of education of every child. I want education for the sons and the daughters of all the extremists, especially the Taliban.
+
+I do not even hate the Talib who shot me. Even if there is a gun in my hand and he stands in front of me, I would not shoot him. This is the compassion that I have learnt from Muhammad-the prophet of mercy, Jesus Christ and Lord Buddha. This is the legacy of change that I have inherited from Martin Luther King, Nelson Mandela and Muhammad Ali Jinnah. This is the philosophy of non-violence that I have learnt from Gandhi Ji, Bacha Khan and Mother Teresa. And this is the forgiveness that I have learnt from my mother and father. This is what my soul is telling me, be peaceful and love everyone.
+
+On the 9th of October 2012, the Taliban shot me on the left side of my forehead. They shot my friends too. They thought that the bullets would silence us. But they failed. And then, out of that silence came thousands of voices. The terrorists thought that they would change our aims and stop our ambitions, but nothing changed in my life except this: Weakness, fear and hopelessness died. Strength, power and courage was born. I am the same Malala. My ambitions are the same. My hopes are the same. My dreams are the same.
+
+Dear sisters and brothers, I am not against anyone. Neither am I here to speak in terms of personal revenge against the Taliban or any other terrorist group. I am here to speak up for the right of education of every child.
+
+The extremists are afraid of books and pens. The power of education frightens them. They are afraid of women. The power of the voice of women frightens them. And that is why they killed 14 innocent medical students in the recent attack in Quetta. And that is why they killed many female teachers and polio workers in Khyber Pakhtunkhwa and FATA. That is why they are blasting schools every day. Because they were and they are afraid of change, they are afraid of the equality that we will bring into our society.
+
+I remember that there was a boy in our school who was asked by a journalist, "Why are the Taliban against education?" He answered very simply. He pointed to his book and said, "A Talib doesn't know what is written inside this book." They think that God is a tiny, little conservative being who would send girls to the hell just because of going to school. The terrorists are misusing the name of Islam and Pashtun society for their own personal benefits.
+
+So today, we call upon the world leaders to change their strategic policies in favour of peace and prosperity. We call upon the world leaders that all the peace deals must protect women and children’s rights. A deal that goes against the dignity of women and their rights is unacceptable. We call upon all governments to ensure free compulsory education for every child all over the world. We call upon all governments to fight against terrorism and violence, to protect children from brutality and harm. We call upon the developed nations to support the expansion of educational opportunities for girls in the developing world.
+
+Dear brothers and sisters, we want schools and education for every child’s bright future. We will continue our journey to our destination of peace and education for everyone. No one can stop us. We will speak for our rights and we will bring change through our voice. We must believe in the power and the strength of our words. Our words can change the world.
+
+Because we are all together, united for the cause of education. And if we want to achieve our goal, then let us empower ourselves with the weapon of knowledge and let us shield ourselves with unity and togetherness.
+
+Dear brothers and sisters, we must not forget that millions of people are suffering from poverty, injustice and ignorance. We must not forget that millions of children are out of schools. We must not forget that our sisters and brothers are waiting for a bright peaceful future.
+
+So let us wage a global struggle against illiteracy, poverty and terrorism and let us pick up our books and pens. They are our most powerful weapons.
+
+One child, one teacher, one pen and one book can change the world.
+
+Education is the only solution. Education First.`,
     summary:
       'Malala Yousafzai’s historic speech at the United Nations Youth Assembly on July 12, 2013 (Malala Day). She addresses global leaders, civil society, and youths worldwide, advocating for free, compulsory, and universal primary and secondary education for every boy and girl, with particular emphasis on gender equality, eradication of poverty, and the philosophy of nonviolence inspired by Mahatma Gandhi, Bacha Khan, and Martin Luther King Jr.',
     introduction:
@@ -140,6 +188,29 @@ The NEB specification grid assesses identification of word classes in contextual
     subjectId: 'g11-eng',
     grade: '11',
     title: 'Unit 2: Communication — Lesson 1: Freewriting',
+    unitNumber: 2,
+    unitTitle: 'Communication',
+    lessonNumber: 1,
+    lessonTitle: 'Freewriting',
+    mainThemes: [
+      'Overcoming writer’s block by disconnecting the creative impulse from premature critical editing',
+      'The biological impossibility of writing freely while editing simultaneously',
+      'Developing confidence and authentic voice through nonstop freewriting sprints',
+      'The two-stage writing process: uncensored generation followed by disciplined revision',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Peter Elbow', role: 'American Professor of English & Writing Theorist', significance: 'Author of "Writing Without Teachers" who pioneered freewriting methodology worldwide.' },
+    ],
+    lessonText: `### Freewriting
+*By Peter Elbow*
+
+The most effective way I know to improve your writing is to do freewriting exercises regularly. At least three times a week. They are sometimes called "automatic writing," "babbling," or "jabbering." The idea is simply to write for ten minutes (later on, perhaps fifteen or twenty). Don't stop for anything. Go quickly without rushing. Never ponder to wonder what word to use. Never take your pen off the paper. (Don't erase. Don't cross out. If you can't think of anything to say, write "I can't think of anything to say" or repeat the last word you wrote over and over until something else occurs to you.)
+
+The main feature of freewriting is that it is never evaluated in any way. Someone else may read it, but they are not allowed to comment on it. The point of freewriting is to prompt your words, thoughts, and feelings to flow onto the page without your critical editor stopping them.
+
+Why is freewriting so necessary? Because writing has two entirely separate processes that conflict with each other: creating and editing. In most people, the editing process is far too dominant. Almost as soon as an idea or word comes into your head, your internal editor pounces on it: "That's stupid," "That's not grammar," "That doesn't make sense." The result is that you hesitate, cross out words, pause for long minutes, and end up with barely a few lifeless sentences. Your muscles tense up and you experience "writer's block."
+
+Freewriting teaches you how to turn off the editor for a little while so your creative voice can express itself freely. It allows you to find out what you actually think. After you have filled the pages with raw material, you can turn the editor back on, select the best parts, discard the garbage, reorganize the structure, and polish the grammar. But you must never try to create and edit at the exact same moment.`,
     summary:
       'Peter Elbow’s landmark pedagogical essay "Freewriting" explores how compulsive self-editing and anxiety inhibit natural fluency and expression. He proposes freewriting as an uninhibited, non-evaluative practice where writers record continuous thought for 10–15 minutes without pausing, backspacing, or worrying about grammar, spelling, or coherence.',
     introduction:
@@ -263,6 +334,31 @@ In English sentence structure, adverb placement depends on the adverb type:
     subjectId: 'g11-eng',
     grade: '11',
     title: 'Unit 3: Sports — Lesson 1: Euro 2020',
+    unitNumber: 3,
+    unitTitle: 'Sports',
+    lessonNumber: 1,
+    lessonTitle: 'Euro 2020',
+    mainThemes: [
+      'The resilience of international athletic competition during the COVID-19 pandemic',
+      'The psychological drama of penalty shoot-outs and tactical discipline in football',
+      'National unity and social cohesion fostered through sportsmanship and tournament hosting',
+      'Handling athletic disappointment and anti-racism solidarity in professional sports',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Roberto Mancini', role: 'Manager of Italy National Football Team', significance: 'Tactical architect who rebuilt Italy from World Cup qualification failure to European champions.' },
+      { name: 'Gareth Southgate', role: 'Manager of England National Football Team', significance: 'Led England to their first major final in 55 years at Wembley Stadium.' },
+      { name: 'Gianluigi Donnarumma', role: 'Italian Goalkeeper', significance: 'Player of the Tournament whose penalty saves decided the Euro 2020 Final.' },
+    ],
+    lessonText: `### Euro 2020: A Historic Festival of Football
+*CDC English Curriculum Reading Text*
+
+The UEFA European Championship 2020, postponed to the summer of 2021 due to the catastrophic global COVID-19 pandemic, was unlike any sports tournament in history. Rather than taking place in a single host country, the matches were held across eleven major European cities—from Baku to Seville, Rome to Glasgow—culminating in an electrifying final at Wembley Stadium in London.
+
+For England, reaching the final was the realization of a fifty-five-year dream, their first major tournament final appearance since the 1966 World Cup. Under manager Gareth Southgate, a youthful, socially conscious England squad captured the imagination of the nation. Italy, conversely, arrived in London on an extraordinary thirty-three-match unbeaten run under Roberto Mancini, having resurrected Italian football with exhilarating attacking flair.
+
+The final opened dramatically in the second minute when England’s Luke Shaw struck the fastest goal in European Championship final history, sending sixty-seven thousand spectators at Wembley into wild celebration. However, Italy displayed immense tactical poise, gradually seizing midfield control through Jorginho and Marco Verratti, before veteran defender Leonardo Bonucci equalized from a scrappy goalmouth scramble in the 67th minute.
+
+After two hours of grueling combat ended deadlocked at 1–1, the championship was decided by the psychological crucible of a penalty shoot-out. Italian goalkeeper Gianluigi Donnarumma emerged as the hero, saving crucial spot-kicks from Jadon Sancho and Bukayo Saka to secure Italy’s 3–2 shoot-out victory. While heartbreak enveloped England, the tournament demonstrated the unique power of sport to unite diverse cultures and provide emotional solace to millions emerging from pandemic isolation.`,
     summary:
       'A thrilling sports journalism report on the UEFA Euro 2020 Final held on July 11, 2021, at Wembley Stadium in London. Italy defeated England in a dramatic penalty shootout (3-2) after a 1-1 draw in extra time, ending England’s 55-year quest for major international silverware and culminating Roberto Mancini’s remarkable 34-game renaissance of the Azzurri.',
     introduction:
@@ -400,6 +496,30 @@ In English sentence structure, adverb placement depends on the adverb type:
     subjectId: 'g11-eng',
     grade: '11',
     title: 'Unit 4: Technology — Lesson 1: Hyperloop',
+    unitNumber: 4,
+    unitTitle: 'Technology',
+    lessonNumber: 1,
+    lessonTitle: 'Hyperloop',
+    mainThemes: [
+      'Overcoming air resistance and track friction via partial-vacuum tubes and magnetic levitation',
+      'Hyperloop as an ultra-high-speed, carbon-neutral ground transport alternative to aviation',
+      'Engineering challenges: thermal tube expansion, depressurization risks, and land acquisition costs',
+      'Potential applications for high-speed transit networks in mountainous terrains like Nepal',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Elon Musk', role: 'Technology Entrepreneur & Engineer', significance: 'Published the open-source 2013 Hyperloop Alpha whitepaper proposing pneumatic vactrain transport.' },
+      { name: 'Robert Goddard', role: 'American Rocketry Pioneer', significance: 'Early 20th-century visionary who first conceptualized vacuum tube train travel.' },
+    ],
+    lessonText: `### Hyperloop: The Fifth Mode of Transport
+*CDC English Curriculum Reading Text*
+
+For over a century, human transportation has relied upon four primary modes: roads, railways, water vessels, and aviation. In 2013, entrepreneur Elon Musk introduced an open-source concept destined to establish a "fifth mode": the **Hyperloop**—a system capable of propelling passenger and freight capsules at speeds exceeding 1,000 kilometers per hour.
+
+Traditional high-speed trains and automobiles are constrained by two physical hurdles: friction against tracks and air resistance (drag). As a vehicle’s velocity doubles, aerodynamic drag quadruples, consuming massive energy. The Hyperloop overcomes these fundamental physical obstacles by enclosing pods inside a steel tube maintained at a near-vacuum (depressurized down to approximately 100 Pascals).
+
+Inside this reduced-pressure tube, aerodynamic drag is virtually eliminated. Furthermore, rather than riding on traditional steel wheels, Hyperloop capsules utilize **passive magnetic levitation (maglev)**, floating millimeters above the track on permanent magnetic arrays (such as the Inductrack system). Linear electric induction motors accelerate the pods smoothly, requiring minimal continuous energy once cruising speed is achieved.
+
+If fully developed, a Hyperloop journey between Kathmandu and Pokhara could take less than fifteen minutes. The system operates on clean electricity, generates zero direct greenhouse emissions, and is impervious to atmospheric weather hazards like fog or blizzards. However, severe engineering challenges remain—including thermal expansion of thousands of miles of steel tubing, seismic safety, emergency tube depressurization protocols, and immense capital infrastructure costs.`,
     summary:
       'An insightful scientific exploration of the Hyperloop—a proposed ultra-high-speed ground transportation system conceived by early inventor Robert Goddard (vactrain) and popularized by entrepreneur Elon Musk in his 2013 "Hyperloop Alpha" paper. Passenger pods travel at near-sonic speeds (760 mph / 1,220 km/h) through partially evacuated low-pressure steel tubes using magnetic levitation or air-bearing skis, virtually eliminating aerodynamic drag and mechanical friction.',
     introduction:
@@ -518,6 +638,37 @@ Subject-verb agreement dictates that a verb must match its subject in grammatica
     subjectId: 'g11-eng',
     grade: '11',
     title: 'Unit 5: Education — Lesson 1: A Story of My Childhood',
+    unitNumber: 5,
+    unitTitle: 'Education',
+    lessonNumber: 1,
+    lessonTitle: 'A Story of My Childhood',
+    mainThemes: [
+      'The role of experiential, outdoor pedagogy over abstract classroom rote learning',
+      'Dismantling religious prejudice and communal discrimination through principled moral authority',
+      'Formative parental guidance: spiritual discipline from Jainulabdeen and boundless love from Ashiamma',
+      'Curiosity, perseverance, and humble beginnings nurturing future aerospace leadership',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Dr. APJ Abdul Kalam', role: 'Narrator, Renowned Aerospace Scientist & 11th President of India', significance: 'Recalls his humble childhood in Rameswaram and the transformative teachers who shaped his destiny.' },
+      { name: 'Jainulabdeen & Ashiamma', role: 'Kalam’s Parents', significance: 'Imparted innate honesty, self-discipline, austerity, and deep spiritual faith.' },
+      { name: 'Sivasubramania Iyer', role: 'Science Teacher & Social Reformer', significance: 'Broke caste taboos in his own home and inspired Kalam’s passion for flight at the seashore.' },
+      { name: 'Pakshi Lakshmana Sastry', role: 'Head Priest of Rameswaram Temple', significance: 'Sternly rebuked a prejudiced teacher, defending Kalam and interfaith equality.' },
+      { name: 'Ramanadha Sastry', role: 'Kalam’s Childhood Best Friend', significance: 'Son of the temple priest whose bond with Kalam symbolized interfaith harmony.' },
+    ],
+    lessonText: `### A Story of My Childhood
+*By Dr. APJ Abdul Kalam (from "Wings of Fire")*
+
+I was born into a middle-class Tamil family in the island town of Rameswaram in the erstwhile Madras State. My father, Jainulabdeen, had neither much formal education nor much wealth; despite these disadvantages, he possessed great innate wisdom and a true generosity of spirit. He had an ideal helpmate in my mother, Ashiamma. I do not recall the exact number of people she fed every day, but I am quite certain that far more outsiders ate with us than all the members of our own family put together.
+
+I was one of many children—a short boy with rather undistinguished looks, born to tall and handsome parents. We lived in our ancestral house, which was built in the middle of the nineteenth century on Mosque Street. My austere father used to avoid all inessential comforts and luxuries. However, all necessities were provided for, in terms of food, medicine or clothes. In fact, I would say mine was a very secure childhood, both materially and emotionally.
+
+During my childhood, Rameswaram was a harmonious town where Muslims and Hindus lived side by side. My three closest friends—Ramanadha Sastry, Aravindan, and Sivaprakasan—were all from orthodox Hindu Brahmin families. As children, none of us ever felt any difference amongst ourselves because of our religious differences and upbringing.
+
+When I was in the fifth standard at the Rameswaram Elementary School, a new teacher came to our class. I used to wear a cap which marked me as a Muslim, and I always sat in the front row next to Ramanadha Sastry, who wore the sacred thread. The new teacher could not stomach a Hindu priest's son sitting with a Muslim boy. In accordance with our social ranking as the new teacher saw it, I was asked to go and sit on the back bench. I felt very sad, and so did Ramanadha Sastry. He looked utterly downcast as I shifted to my seat in the last row. The image of him weeping when I shifted to the back row left a lasting impression on me.
+
+After school, we went home and told our respective parents about the incident. Lakshmana Sastry summoned the teacher, and in our presence, told the teacher that he should not spread the poison of social inequality and communal intolerance in the minds of innocent children. He bluntly asked the teacher to either apologize or quit the school and the island. Not only did the teacher regret his behavior, but the strong sense of conviction Lakshmana Sastry conveyed ultimately reformed this young teacher.
+
+Another turning point occurred in my science class. My science teacher, Sivasubramania Iyer, was an orthodox Brahmin with a very conservative wife, but he was something of a rebel. One day, he gave a lecture on how birds fly, drawing sketches of wings on the blackboard. When none of us could understand, he did not get angry. Instead, he took our whole class to the seashore of Rameswaram. There, we watched real sea gulls flap their wings, soar into the breeze, and steer by twisting their tail feathers. That seaside lesson made flight real to me; it sparked the ambition that led me to aerospace engineering and rocketry.`,
     summary:
       'An inspiring biographical narrative adapted from Dr. APJ Abdul Kalam’s autobiography "Wings of Fire". Kalam recounts his early upbringing in the pilgrimage island town of Rameswaram, Tamil Nadu, his devotion to mathematics, his daily routines studying Arabic scriptures and science, his transformative science teacher Sivasubramania Iyer who demonstrated bird flight on the seashore, and how the moral courage of his community defeated an orthodox teacher’s attempt at religious discrimination.',
     introduction:
@@ -647,6 +798,31 @@ Concession connectives express surprising contrasts between two interrelated pro
     subjectId: 'g11-eng',
     grade: '11',
     title: 'Unit 6: Money and Economy — Lesson 1: QR Code',
+    unitNumber: 6,
+    unitTitle: 'Money and Economy',
+    lessonNumber: 1,
+    lessonTitle: 'QR Code',
+    mainThemes: [
+      'The evolution of retail financial transactions from paper currency to frictionless digital settlements',
+      'The architecture and security protocols of Quick Response matrix barcodes (static vs. dynamic)',
+      'The role of international standards (EMVCo) and payment schemes in global interoperability',
+      'Financial inclusion and digital literacy challenges in expanding cashless economies in Nepal',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Masahiro Hara', role: 'Japanese Automotive Engineer at Denso Wave', significance: 'Invented the Quick Response (QR) code in 1994 for tracking automotive components.' },
+    ],
+    lessonText: `### QR Code: The Frictionless Currency of Tomorrow
+*CDC English Curriculum Reading Text*
+
+In an increasingly digital global economy, money is undergoing a quiet but historic transformation. In marketplaces, department stores, supermarkets, and roadside tea stalls across Nepal and the world, the familiar monochrome square matrix known as the **Quick Response (QR) code** has emerged as the universal symbol of modern frictionless commerce.
+
+Originally invented in Japan in 1994 by Masahiro Hara of Denso Wave to track automobile parts through high-speed assembly lines, the QR code was designed to store over seven thousand numeric characters—hundreds of times more data than a traditional linear barcode. The technology was deliberately released to the public domain without patent royalties, laying the foundation for worldwide adoption.
+
+Today, QR payment architectures operate through two distinct operational models:
+1. **Merchant-Presented Mode:** The merchant displays a printed static QR standee or generates a dynamic QR code on an optical POS terminal. The consumer scans the code using a smartphone camera or mobile banking wallet (such as eSewa, Khalti, or Fonepay), verifies the merchant credentials, and authorizes payment.
+2. **Customer-Presented Mode:** The consumer generates a unique, short-lived QR code on their smartphone screen, which the retail cashier scans using an optical scanner.
+
+To prevent fraud and ensure that any banking application can interact with any merchant standee, international payment consortia such as **EMVCo** (founded by Europay, Mastercard, and Visa) have standardized QR payment specifications. In Nepal, the introduction of the unified **NepalQR** standard by Nepal Rastra Bank has accelerated this transition, enabling small farmers, taxi drivers, and neighborhood grocers to accept instant digital payments without investing in expensive electronic card-swiping hardware.`,
     summary:
       'A comprehensive guide to Quick Response (QR) code payment systems, their historical development, technological infrastructure (static vs. dynamic codes, EMVCo standards), security challenges, and socio-economic adoption in Nepal.',
     introduction:
@@ -759,6 +935,29 @@ Concession connectives express surprising contrasts between two interrelated pro
     subjectId: 'g11-eng',
     grade: '11',
     title: 'Unit 7: Humour — Lesson 1: Why do We Laugh Inappropriately?',
+    unitNumber: 7,
+    unitTitle: 'Humour',
+    lessonNumber: 1,
+    lessonTitle: 'Why do We Laugh Inappropriately?',
+    mainThemes: [
+      'Laughter as an ancient evolutionary social bonding and affiliation mechanism rather than pure comedy',
+      'Cross-cultural universality of laughter vocal tics proven through fieldwork in Namibia',
+      'The physiological release of natural analgesic endorphins and tension dissipation through laughter',
+      'The neurological mirroring and contagious nature of human laughter in crowd environments',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Sophie Scott', role: 'Cognitive Neuroscientist & Professor at University College London', significance: 'Conducted pioneering neuroimaging and cross-cultural studies demonstrating laughter’s primal social function.' },
+    ],
+    lessonText: `### Why do We Laugh Inappropriately?
+*By Sophie Scott*
+
+Think of the last time you laughed until your sides ached and tears rolled down your cheeks. Chances are you weren’t reading a sophisticated joke book or watching a comedy special. More likely, you were with friends or family, talking about something ordinary, when someone made an awkward sound or mispronounced a word, and everyone dissolved into uncontrollable giggles.
+
+As a cognitive neuroscientist, I have spent decades studying human laughter, and one of the first things you discover is that **laughter is one of our most important—and most misunderstood—behaviors**. Most people assume laughter is a conscious reaction to humor. But observational studies show that more than eighty percent of human laughter has nothing to do with jokes. We laugh to show someone that we like them, that we agree with them, that we belong to the same social group, and that we feel safe.
+
+During my scientific fieldwork with isolated rural communities in Namibia, we found that while cultural habits, music, and spoken languages varied dramatically, laughter was instantly recognizable across cultures without any translation. It is an innate human vocal tic. Chimpanzees and rats also display laughter-like vocalizations during social play, proving that laughter evolved millions of years before human verbal language.
+
+Laughter also serves a powerful physiological function. Hearty laughter involves vigorous rhythmic contractions of the ribcage and diaphragm, which triggers the brain to release **endorphins**—our body’s natural painkillers. In romantic relationships, couples who laugh together immediately after an argument dissipate cardiovascular stress far faster and maintain stronger long-term bonds. Laughter is profoundly contagious: when you hear someone laugh, your brain’s motor cortex automatically primes your facial muscles to join in.`,
     summary:
       'An exploration of cognitive neuroscientist Sophie Scott’s landmark research on the evolutionary origin, physiological mechanics, social bonding functions, and contagious nature of human laughter.',
     introduction:
@@ -847,6 +1046,29 @@ Concession connectives express surprising contrasts between two interrelated pro
     subjectId: 'g11-eng',
     grade: '11',
     title: 'Unit 8: Human Culture — Lesson 1: Land of Plenty',
+    unitNumber: 8,
+    unitTitle: 'Human Culture',
+    lessonNumber: 1,
+    lessonTitle: 'Land of Plenty',
+    mainThemes: [
+      'Contrasting cultural ethics: Japanese consumer affluence and purity versus Malaysian thrift and repair',
+      'The phenomenon of "sodaigomi nights" driven by spatial limitations and cultural aversion to used goods',
+      'The sociology of nocturnal scavenging and preserving public dignity/social face',
+      'Implementing the 3Rs (Reduce, Reuse, Recycle) in modern municipal solid waste management',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'The Author / Narrator', role: 'Expatriate Resident in Japan', significance: 'Reflects on the culture shock of witnessing pristine, functional household items discarded on Tokyo sidewalks.' },
+    ],
+    lessonText: `### Land of Plenty
+*CDC English Curriculum Reading Text*
+
+When my family and I relocated from Malaysia to suburban Tokyo, we anticipated many cultural adjustments—the bowing etiquette, the removal of shoes at genkan entryways, the meticulous sorting of household trash. What we did not anticipate was **"sodaigomi"**—the legendary Japanese night of oversized garbage disposal.
+
+In typical Japanese cities, municipal regulations designate specific nights when residents can place bulky household items—furniture, appliances, bicycles, carpets—on neighborhood street corners for dawn collection. What stunned us was the condition of these discarded goods. They were not broken or worn out; they were immaculate, modern, and often wrapped in clean brown paper or plastic packaging.
+
+We soon learned the two reasons behind this extraordinary abundance. First, the compact architecture of Japanese metropolitan homes leaves no room for storage; houses have no basements, attics, or garages. When a family purchases a new dining set, the old one must immediately leave the house. Second, Japanese culture places an immense premium on freshness and purity. Most Japanese people view buying a second-hand table, radio, or sofa with the same personal distaste that a Westerner would feel about wearing a stranger’s used socks. In Malaysia, by contrast, people never throw functional items away; every spare table or lamp is repaired, passed to relatives, or auctioned off.
+
+Initially, we felt awkward scavenging from the sodaigomi piles. But the temptation of high-quality goods sitting on street corners proved irresistible. Under the cover of night—when polite neighbors could pretend not to notice and spare us any loss of dignity—I retrieved a lovely low tea table, a shiny bicycle bell for my son, a wooden cupboard, a complete toolbox of wrenches and screwdrivers, a barstool, and a lacquer serving tray. Eventually, our family assimilated into the culture of plenty, realizing that in an affluent consumer society, one person’s excess space constraint is another’s treasure.`,
     summary:
       'A cross-cultural examination of modern consumer culture, Japanese "sodaigomi" nocturnal disposal traditions, purity cultural ethics, and sustainable municipal waste management principles.',
     introduction:
@@ -940,6 +1162,35 @@ Concession connectives express surprising contrasts between two interrelated pro
     subjectId: 'g11-eng',
     grade: '11',
     title: 'Unit 9: Ecology and Environment — Lesson 1: Living in a Redwood Tree',
+    unitNumber: 9,
+    unitTitle: 'Ecology and Environment',
+    lessonNumber: 1,
+    lessonTitle: 'Living in a Redwood Tree',
+    mainThemes: [
+      'Nonviolent environmental direct action: Julia Butterfly Hill’s 738-day canopy sit-in',
+      'The catastrophic link between clear-cut commercial logging, slope destabilization, and lethal mudslides',
+      'Corporate greed and intimidation versus ecological stewardship and moral integrity',
+      'Transforming personal crisis into enduring global legacy: "Value is in the legacy we leave behind"',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Julia Butterfly Hill', role: 'American Environmental Activist', significance: 'Lived atop a 1,000-year-old redwood named Luna for over two years to protect old-growth forests.' },
+      { name: 'Luna', role: '180-foot, 1,000-year-old California Redwood Tree', significance: 'The sanctuary and symbol of global forest conservation in Humboldt County, California.' },
+      { name: 'Pacific Lumber Company / Maxxam', role: 'Commercial Timber Corporation', significance: 'Employed clear-cut logging and aggressive intimidation against canopy sit-in protesters.' },
+    ],
+    lessonText: `### Living in a Redwood Tree: The Epic Stand of Julia Butterfly Hill
+*CDC English Curriculum Reading Text*
+
+In December 1997, a twenty-three-year-old woman named Julia Butterfly Hill climbed one hundred and eighty feet into the canopy of an ancient, thousand-year-old California redwood tree named **"Luna"** in Humboldt County and made a vow: she would not touch the ground until the tree and the surrounding old-growth grove were safe from the chainsaws of the Pacific Lumber Company.
+
+She remained on that tiny, tarped 8x8 foot wooden platform for **738 days**—more than two grueling years.
+
+Her crusade was born from personal awakening. A near-fatal automobile collision had served as a dramatic wake-up call, shattering her shallow material ambitions and making her realize that true human worth is measured not by stock portfolios, but by the positive legacies we leave on Earth. Traveling to northern California, she was horrified to learn that commercial clear-cutting had destabilized mountainsides, triggering a massive twenty-foot mudslide in nearby Stafford that obliterated seven family homes. Despite this calamity, logging permits continued on adjacent slopes.
+
+Living in the canopy was a test of superhuman endurance. Hill had no electricity, no running water, and no heat; her sole amenities were a sleeping bag, a single-burner propane stove, and a solar-powered cell phone. She withstood freezing winter blizzards, torrential rains, and gale-force 40-knot winds that threatened to tear her platform from the branches.
+
+Moreover, the logging corporation waged psychological warfare against her: flying helicopters directly above her canopy platform to blast her with downdrafts, felling neighboring redwoods within feet of her hammock, blasting floodlights at night, and blockading her ground crew from delivering food. Hill responded not with hatred, but with songs, prayer, and unconditional love, using her solar phone to conduct hundreds of live radio and television interviews worldwide.
+
+Finally, in December 1999, the timber company relented. Hill negotiated a permanent legal conservation easement protecting Luna and a 200-foot buffer zone. When she finally climbed down, she had proven to the world that one determined individual can hold corporate giants accountable and save our planet’s living heritage.`,
     summary:
       'The inspiring chronicle of Julia Butterfly Hill’s 738-day arboreal sit-in atop "Luna", an ancient 1,000-year-old California redwood tree, highlighting environmental activism, corporate clear-cutting hazards, and direct-to-indirect speech transformations.',
     introduction:
