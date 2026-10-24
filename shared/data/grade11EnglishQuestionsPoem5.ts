@@ -28,11 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate instances where the speaker declares "I became soft" or "I grow soft" in the poem.',
-      'Enlist the specific encounters: seeing a weeping child, witnessing the blood-stained shirt, and observing human suffering amidst societal decay.',
-      'Summarize into a concise answer.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker grows soft when witnessing profound human suffering, vulnerability, and injustice in society. Specifically, he grows soft on occasions such as:\n1. When seeing a starving, emaciated child wailing helplessly for a morsel of bread;\n2. When observing a blood-stained shirt speaking to the earth with bruised lips, representing historical violence and political martyrs;\n3. When walking through the cold, indifferent city streets where human compassion has been extinguished by greed.',
     sourceReferences: [
@@ -65,11 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Understanding the text, Question b',
-    intermediateSteps: [
-      'Analyze the phrase "this seamless city" in the context of contemporary urban Kathmandu.',
-      'Examine the physical appearance of continuous concrete, roads, and structures.',
-      'Contrast physical unbroken connectivity with moral and spiritual alienation.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'By **"this seamless city,"** the poet refers to an unbroken, sprawling modern urban expanse (representing contemporary Kathmandu) where highways, concrete buildings, and commercial spaces blend together continuously without green pauses. Ironical in tone, the physical seamlessness contrasts sharply with the deep emotional fractures, social inequalities, and spiritual isolation of its inhabitants.',
     sourceReferences: [
@@ -102,11 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Understanding the text, Question c',
-    intermediateSteps: [
-      'Locate physical descriptions of the street children.',
-      'Highlight visual details: dried lips, sunken eyes, skeletal frames, and outstretched hands.',
-      'Note their abandonment by callous urban society.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The poor children in the poem are portrayed as **deeply vulnerable, starving, and forsaken by society**. They have dried cracked lips, sunken hollow eyes, and emaciated skeletal frames, forced to roam the asphalt streets with outstretched hands begging for a scrap of bread while affluent crowds pass by indifferently.',
     sourceReferences: [
@@ -139,11 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Understanding the text, Question d',
-    intermediateSteps: [
-      'Analyze the metaphorical phrase "unwedded gardens of history".',
-      'Explain "unwedded" (untended, neglected, unfulfilled, barren of harmony).',
-      'Relate to forgotten traumas and unfulfilled democratic promises in Nepali history.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '**"The unwedded gardens of history"** is a poetic metaphor referring to **neglected, unfulfilled, and traumatized chapters of our collective historical past**. Like an overgrown, untended garden that was never united with fruitful care, history is filled with forgotten sacrifices, unresolved political violence, and promises of justice that never blossomed.',
     sourceReferences: [
@@ -176,11 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Understanding the text, Question e',
-    intermediateSteps: [
-      'Locate the stanza describing the forlorn child.',
-      'Identify the physical and emotional causes of the child’s distress.',
-      'State hunger, neglect, and utter helplessness.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The forlorn child was wailing due to **intense physical hunger, exhaustion, and complete societal neglect**. His emaciated hands were stretched out desperately hoping for a piece of bread, yet he received only cold indifference from the bustling crowd.',
     sourceReferences: [
@@ -213,11 +193,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Understanding the text, Question f',
-    intermediateSteps: [
-      'Examine the oxymoronic title of the poem.',
-      'Contrast "soft" (gentle, tender, compassionate) with "storm" (tempest, turmoil, upheaval).',
-      'Explain that it represents an inner emotional tempest of empathy.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'A **"soft storm"** is an oxymoronic metaphor describing **a quiet yet overwhelming internal tempest of compassion, grief, and moral indignation** experienced by a sensitive human being. Rather than manifesting as destructive physical violence, this storm rages silently within the soul as tender tears, moral awakening, and solidarity with the suffering.',
     sourceReferences: [
@@ -250,11 +226,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Understanding the text, Question g',
-    intermediateSteps: [
-      'Locate the phrase "mad time" in the poem.',
-      'Examine the symptoms of societal madness: political greed, moral corruption, apathy, and senseless violence.',
-      'Summarize into a concise answer.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker calls our era a **"mad time"** because society has become **blinded by unbridled greed, political opportunism, callous materialism, and violence**, causing people to lose their basic humanity, empathy, and moral conscience.',
     sourceReferences: [
@@ -287,11 +259,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Understanding the text, Question h',
-    intermediateSteps: [
-      'Examine the closing declarations of the speaker.',
-      'Identify his resistance to hardening his heart.',
-      'Explain that he desires to remain "soft", compassionate, and vocal for the downtrodden.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In "hard times," the speaker wants to **remain soft, deeply compassionate, and emotionally responsive**. Rather than hardening his heart into cynical indifference or responding with retaliatory brutality, he chooses to preserve his humanity, weep for the oppressed, and stand as a gentle beacon of moral resistance.',
     sourceReferences: [
@@ -329,11 +297,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Reference to the context, Question a',
-    intermediateSteps: [
-      'Identify the literary device: oxymoron / paradoxical juxtaposition.',
-      'Contrast conventional definitions of "storm/gale" (destructive violence) with "soft" (gentle tender touch).',
-      'Explain how this paradox forces the reader to confront inner moral turbulence and nonviolent resistance.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'By pairing the adjective **"soft"** with violent meteorological nouns like **"storm"** and **"gale,"** Dr. Abhi Subedi crafts a striking **oxymoron (paradox)** that accomplishes several powerful literary and thematic effects:\n\n1. **Highlighting Emotional Turmoil vs. Physical Violence:** While physical storms devastate cities with noise and force, a "soft storm" represents the silent, agonizing emotional tempest occurring within an empathetic conscience witnessing injustice. It is a storm of grief, tears, and sorrow.\n2. **Defamiliarization and Cognitive Impact:** The linguistic clash shocks the reader out of conventional complacency. It creates poetic tension between gentle human vulnerability and the harsh brutality of modern society.\n3. **Redefining Strength and Resistance:** Conventional society equates strength with aggression and hardness. By calling his storm "soft," Subedi suggests that tenderness and empathy possess a profound, subversive power capable of penetrating societal armor far more deeply than gunfire.',
     sourceReferences: [
@@ -366,11 +330,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Reference to the context, Question b',
-    intermediateSteps: [
-      'Examine the speaker’s dual perspective: moral disgust toward political corruption/apathy vs. steadfast commitment to compassion.',
-      'Identify his diagnosis of modern society as a "mad time".',
-      'Conclude that his attitude is one of sorrowful critique blended with ethical defiance.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker exhibits a **deeply critical, sorrowful, yet defiantly compassionate attitude** toward the contemporary era he describes:\n\n- **Indignation Against a "Mad Time":** He diagnoses modern society as fundamentally disordered, hypocritical, and desensitized. He sees political leaders squandering public trust, cities growing physically while degenerating morally, and vulnerable children starving on street corners.\n- **Refusal to Succumb to Cynicism:** Despite profound anguish, the speaker does not retreat into nihilism or retaliatory violence. Instead, his attitude is marked by ethical resistance: he consciously chooses to remain "soft," refusing to permit modern callousness to poison his capacity for love and tears.',
     sourceReferences: [
@@ -395,21 +355,23 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     sectionName: 'Reference to the context',
     exerciseNumber: '2',
     exerciseId: 'p05_ctx',
-    topicTitle: 'Is the Speaker a Rebel or a Sensitive Observer?',
+    topicTitle: 'Characterization of the Speaker: Rebel of Compassion',
     questionNumber: 'c',
     subQuestionNumber: '(c)',
     type: 'critical_thinking',
-    questionText: 'What is the speaker: a rebel or a sensitive observer? Discuss.',
+    questionText: 'What is the speaker like? Is he a rebel? Why? Why not?',
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Reference to the context, Question c',
-    intermediateSteps: [
-      'Evaluate characteristics of a sensitive observer (keen eye, emotional empathy, sorrow).',
-      'Evaluate characteristics of a rebel (defying the dominant ethos, refusing conformity, resisting dehumanization).',
-      'Synthesize that the speaker is an "empathetic rebel" whose sensitivity is his form of rebellion.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      'The speaker is **both a sensitive observer and a profound moral rebel**, embodying the role of an **"empathetic rebel"**:\n\n1. **As a Sensitive Observer:** He possesses an acute perceptual lens, noticing what hurried city crowds ignore — the dry lips of a wailing street child, the silent testimony of a blood-stained shirt, and the eerie solitude of the moon over history. He absorbs the world’s suffering directly into his psyche.\n2. **As a Moral Rebel:** Unlike conventional rebels who wield weapons and inflict bloodshed, the speaker’s rebellion is spiritual and philosophical. In a society that glorifies ruthlessness, material accumulation, and indifference, **choosing to remain gentle, tearful, and compassionate is the ultimate act of rebellion**. He defiantly rejects the corrupt status quo by refusing to let his heart turn to stone.',
+      'The speaker in Abhi Subedi’s "Soft Storm" is a deeply sensitive, contemplative, and compassionate individual who is profoundly affected by the suffering, violence, and inequalities of contemporary society:\n\n' +
+      '1. **Is He a Rebel?** Yes, the speaker can be considered a rebel, but not in the conventional sense of an armed revolutionary or violent insurgent. Rather, he is a **rebel of conscience and compassion**.\n\n' +
+      '2. **Why He Is a Rebel:**\n' +
+      '   - He rebels against the pervasive indifference, cynicism, and moral numbness of modern city life.\n' +
+      '   - In an era where hardness, cruelty, and political dishonesty are normalized, choosing to remain "soft", weeping for a wailing child and listening to the bruised lips of a blood-stained shirt is a courageous act of defiance.\n' +
+      '   - He refuses to conform to the desensitization of the "mad time", insisting on human empathy as the true path to healing society.\n\n' +
+      '3. **Why He Is Not a Traditional Rebel:** He does not seek violent confrontation or political power; his rebellion is ethical, psychological, and spiritual, aimed at waking human consciousness through quiet empathy.',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Poems (Soft Storm (Abhi Subedi))',
@@ -441,11 +403,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Reference to the context, Question d',
-    intermediateSteps: [
-      'Break down the stanza’s key surrealist images: blood-stained shirt, bruised lips speaking to earth, moon of history and dreams, open museums.',
-      'Connect the imagery to historical political martyrdom and violent conflicts in Nepal.',
-      'Explain the speaker’s empathetic response: becoming "soft" in reverence and mourning.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In this haunting stanza, Dr. Abhi Subedi crafts a surrealist meditation on **political martyrdom, historical trauma, and human empathy**:\n\n- **The Blood-Stained Shirt with Bruised Lips:** The blood-soaked garment symbolizes the sacrificed bodies of democratic martyrs, victims of war, and silenced protesters. Personified as having "bruised human lips," the shirt desperately whispers the truth of human suffering directly into the ears of Mother Earth, pleading for remembrance.\n- **The Moon of History and Dreams:** Set beneath the nocturnal sky, the scene bridges historical reality with unfulfilled utopian dreams for peace and justice.\n- **Open Museums of Human Times:** The world itself is an "open museum" where the relics of past violence are laid bare for all to witness, though society often ignores them like a game of hide-and-seek.\n- **Becoming Soft:** Confronted by this visceral emblem of sacrificed life, the speaker’s defenses collapse; he becomes "soft" with reverence, weeping for lost lives and renewing his commitment never to forget the cost of freedom.',
     sourceReferences: [
@@ -482,11 +440,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 8,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Structure a comprehensive socio-political critique of contemporary Nepal across four domains: Political, Economic, Social, and Cultural.',
-      'Highlight concrete challenges: corruption, youth brain drain, caste/gender discrimination, cultural erosion.',
-      'Conclude with an impassioned call for institutional reform and citizen awakening.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '# Nepal at the Crossroads: Confronting Contemporary Socio-Political Crises\n\n### Introduction: The Unfulfilled Democratic Promise\nFollowing the historic promulgation of the 2015 Constitution and the establishment of a federal democratic republic, the people of Nepal aspired toward a new dawn of social justice, political stability, and economic prosperity. Tragically, a vast gulf remains between constitutional ideals and lived realities. Like the speaker in Dr. Abhi Subedi’s *"Soft Storm"*, sensitive citizens today find themselves navigating a turbulent "mad time" defined by political cynicism, economic stagnation, persistent social inequities, and cultural erosion.\n\n### 1. Political Instability and Institutional Corruption\nAt the forefront of public disillusionment is Nepal’s chronic political instability. Decades of fragile coalition governments have reduced governance to a game of musical chairs among entrenched political elites. Meritocracy is routinely sacrificed for nepotism (*aafno maanchhe* culture), while corruption scandals engulf major infrastructure projects, public procurements, and administrative bodies. Public trust in democratic institutions has been severely eroded as politicians prioritize party survival over national interest.\n\n### 2. Economic Stagnation and Youth Exodus\nEconomically, the country suffers from severe de-industrialization and an inability to generate domestic employment. Agriculture remains underdeveloped, while our national economy relies precariously on the remittances of over four million youths laboring in desert heat abroad. The rampant "brain drain" deprives Nepal of its most skilled doctors, engineers, and teachers, leaving the country intellectually impoverished and economically dependent on imported goods.\n\n### 3. Persistent Social Inequalities\nSocially, despite legal guarantees of equality, deep-rooted discrimination based on caste, gender, and geography persists. Dalits and marginalized indigenous communities continue to face horrific social exclusion, violence, and economic disenfranchisement. Gender-based violence, dowry-related abuse, and unequal pay remain prevalent, mocking the constitutional guarantee of human dignity.\n\n### 4. Cultural Erosion in an Age of Unbridled Consumerism\nCulturally, the rapid, chaotic modernization of urban hubs like Kathmandu has degraded traditional architectural heritage, community cooperation (*parma*), and indigenous languages. The commercialization of festivals and uncritical imitation of consumerist lifestyle has replaced sacred community values with shallow materialism.\n\n### Conclusion: The Urgent Path to Renewal\nExpressing dissatisfaction is not an exercise in cynicism, but the first vital step toward renewal. Nepal cannot afford to remain paralyzed by political apathy. Overcoming these intersecting crises demands active youth engagement, zero-tolerance policies toward public corruption, massive investments in domestic manufacturing and education, and a revitalized moral conscience that places human welfare above partisan greed.',
     sourceReferences: [
@@ -519,11 +473,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM5: SolvedQuestion[] = [
     marks: 8,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 5 (Soft Storm), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Adopt the passionate, articulate persona of a progressive moral rebel.',
-      'Address fellow citizens with urgency, moral clarity, and an inspiring vision.',
-      'Enlist concrete pillars of reform: eradication of corruption, equality, educational revolution, and ethical leadership.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '# A Rebel’s Manifesto for a Just Tomorrow: Vision for Transformative Change\n\n**Respected teachers, courageous youths, and fellow citizens,**\n\nI stand before you today not as a rebel of the gun, but as a **rebel of the conscience**. Throughout history, society has labeled those who refuse to tolerate injustice as rebels. If loving truth in an age of deceit is rebellion, then I proudly plead guilty. If demanding food for the starving child on Kathmandu’s pavement is rebellion, then let rebellion resound in every valley!\n\nFor too long, our motherland has been shackled by the twin monsters of **institutional corruption** and **social hypocrisy**. We have stood silently while our political leaders barter national resources for personal fortunes. We have looked away while our brothers and sisters are humiliated because of their caste or gender. We have accepted a culture of mediocrity that forces millions of our finest young minds to flee abroad in despair. **Today, I declare: enough is enough!**\n\nMy vision for a transformed society rests upon **four unbreakable pillars**:\n\n1. **Ruthless Elimination of Corruption:** We must dismantle the nexus between dirty money and political power. Every public official must be subject to transparent public scrutiny, with severe consequences for graft, ensuring public wealth serves the public good.\n2. **A Revolution in Education:** Education must cease to be a factory for producing obedient job-seekers. It must become an incubator of critical thinking, scientific creativity, and moral integrity, free and accessible to every child from the Terai plains to the Himalayan heights.\n3. **Radical Equality and Social Dignity:** We must eradicate caste untouchability and gender discrimination once and for all. A society that degrades its own citizens degrades its own soul. True justice means every daughter and son of Nepal stands tall with equal dignity and equal opportunity.\n4. **Revitalizing Our Domestic Economy:** We must restore dignity to labor and agriculture, creating a green, innovative industrial base so that no Nepali youth is forced to leave family behind just to earn a daily meal.\n\nFellow citizens, systemic change is never handed down by benevolent rulers; it is forged through the courageous solidarity of ordinary people. Let us rise above narrow divisions. Let us be the gentle storm that sweeps away the rot of corruption and nurtures the seeds of justice.\n\nJoin hands, awaken your conscience, and let us build the Nepal of our dreams!  \n**Thank you, and Jai Nepal!**',
     sourceReferences: [

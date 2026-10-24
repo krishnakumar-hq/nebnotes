@@ -28,11 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate textual description of the couple’s cottage in the exposition of the story.',
-      'Note physical architectural characteristics: small size, high ceilings, paned windows.',
-      'Identify view from the study window toward the park and Moreton Bay fig trees.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The young couple’s house was small, yet its **high ceilings and paned windows** gave it the charming, spacious atmosphere of an elegant cottage. From the study window where the young man wrote his academic thesis on the twentieth-century novel, he enjoyed an expansive view of the park and the towering **Moreton Bay figs**, providing a tranquil contrast to the bustling suburban street outside.',
     sourceReferences: [
@@ -65,10 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Understanding the text, Question b',
-    intermediateSteps: [
-      'Examine how the couple categorized people upon arriving in the suburb.',
-      'Identify ethnic and national labels used (Macedonian, Polish, Italian).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In the beginning of their arrival, the young couple identified their neighbours strictly by their **nationalities and ethnic backgrounds** rather than as unique individuals with personal names. They viewed them through cultural stereotypes—distinguishing the loud **Macedonian family** on the left, the solitary **Polish widower** on the right, and the robust **Italian family** nearby.',
     sourceReferences: [
@@ -101,10 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Understanding the text, Question c',
-    intermediateSteps: [
-      'Detail the practical agricultural guidance given by the immigrant neighbours.',
-      'Mention specific gifts (garlic cloves) and construction help (rebuilding the hen-house).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The neighbours assisted the young couple in the kitchen garden with spontaneous practical generosity:\n\n' +
       '1. **Horticultural Advice:** They offered expert advice regarding proper soil preparation, planting depth, spacing, hilling, and mulching.\n' +
@@ -140,10 +130,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Understanding the text, Question d',
-    intermediateSteps: [
-      'Examine traditional gender role expectations among European immigrants in postwar Australia.',
-      'Contrast traditional roles with the young couple’s domestic arrangement (husband staying home writing; wife going out to work).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The people in the neighborhood were surprised because the young couple’s domestic roles subverted traditional patriarchal expectations. In the immigrant community, men performed strenuous manual labor outside the home while women maintained domestic duties. In contrast, the **young man stayed inside the house all day writing his academic thesis and doing housework**, while his **wife went out to work long shifts at the hospital**. To the traditional European neighbours, seeing a young, healthy man stay home while his wife earned the family living seemed extraordinary and unconventional.',
     sourceReferences: [
@@ -176,10 +163,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Understanding the text, Question e',
-    intermediateSteps: [
-      'Trace how the community reacted when the young woman became noticeably pregnant.',
-      'Detail the expressions of care, protective guidance, and knitted gifts.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The neighbours responded to the young woman’s pregnancy with immense warmth, protective excitement, and spontaneous generosity. They showered the expectant couple with gifts, including knitted woollen garments, baby booties, homemade delicacies, and continuous folk wisdom regarding pregnancy and infant health. The Italian and Macedonian women smiled approvingly, gave affectionate gestures, and treated the upcoming birth as an impending communal blessing rather than merely a private domestic affair.',
     sourceReferences: [
@@ -212,10 +196,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Understanding the text, Question f',
-    intermediateSteps: [
-      'Analyze the emotional climax of childbirth in the cottage.',
-      'Contrast the man’s theoretical worldview with the profound reality of human birth and communal solidarity.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The young man began to weep at the end of the story because he was **completely overwhelmed by emotional awe, catharsis, and profound humility**. Hearing his neighbours cheer, celebrate, and weep with joy outside over the birth of his child completely dissolved his previous intellectual arrogance and cynicism. He recognized the miraculous sanctity of new human life and felt deeply touched by the unconditional love and solidarity of a community he had once disdained.',
     sourceReferences: [
@@ -248,10 +229,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Understanding the text, Question g',
-    intermediateSteps: [
-      'Examine universalizing literary techniques.',
-      'Explain how omitting names transforms characters into archetypes representing all immigrants and newcomers.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Tim Winton deliberately withheld proper personal names to **universalize the narrative experience**. By referring to characters simply as "the young man," "the young woman," "the Macedonian family," and "the Polish widower," Winton elevates them into archetypes representing any newcomers encountering immigrant communities. It emphasizes that cultural prejudice, initial alienation, and eventual communal solidarity are universal human experiences that transcend individual identities.',
     sourceReferences: [
@@ -289,11 +267,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Reference to the context, Question a',
-    intermediateSteps: [
-      'Formulate thesis: Genuine human relationships are built on practical kindness, shared labor, and empathy rather than shared language.',
-      'Cite textual evidence: gardening advice, rebuilding the hen-house, pregnancy gifts, and childbirth celebration.',
-      'Conclude on the universality of human connection.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Tim Winton’s *Neighbours* vividly demonstrates that cultural, linguistic, and national differences are superficial barriers that dissolve before authentic human empathy, practical kindness, and communal solidarity.\n\n' +
       '### Textual Examples Transcending Cultural & Linguistic Barriers:\n' +
@@ -333,11 +307,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Reference to the context, Question b',
-    intermediateSteps: [
-      'Analyze the nature of the twentieth-century modernist novel (alienation, cynicism, psychological fragmentation).',
-      'Contrast this with lived human reality in the multicultural suburb (spontaneous warmth, communal solidarity, biological wonder).',
-      'Explain the young man’s final epiphany.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The climactic sentence—**“The twentieth-century novel had not prepared him for this”**—captures a profound epiphany wherein abstract academic theory shatters against the raw, vibrant reality of genuine human relationships.\n\n' +
       '### Key Differences Between Twentieth-Century Novels and Lived Human Relations:\n' +
@@ -375,11 +345,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Reference to the context, Question c',
-    intermediateSteps: [
-      'Translate and interpret the proverb ("छिमेकी जन्ती जाँदा पनि चाहिन्छ, मलामी जाँदा पनि चाहिन्छ").',
-      'Correlate the proverb with the events in Winton’s narrative.',
-      'Provide textual justification from both joyful milestones and vulnerable crises.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Yes, the timeless Nepali proverb **“Neighbors are companions for wedding procession as well as for funeral procession”** (*छिमेकी जन्ती जाँदा पनि चाहिन्छ, मलामी जाँदा पनि चाहिन्छ*) applies perfectly to the narrative arc of Tim Winton’s *Neighbours*.\n\n' +
       '### Justification from the Story:\n' +
@@ -417,11 +383,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Reference to the context, Question d',
-    intermediateSteps: [
-      'Define multiculturalism in the modern global context.',
-      'Explain socioeconomic and political drivers (globalization, labor migration, refugee crises).',
-      'Detail the dual aspects: enriching cultural diversity vs. ethnic tensions and xenophobia.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Multiculturalism has emerged as one of the defining socioeconomic and political issues of the twenty-first century due to unprecedented levels of international migration and global interconnectedness.\n\n' +
       '### Why Multiculturalism is a Critical Global Issue:\n' +
@@ -463,11 +425,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 7,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Structure a formal descriptive essay: Introduction, Cultural Rituals (Nwaran/Chhathi), Communal Role, Conclusion.',
-      'Incorporate authentic Nepali cultural traditions (herbal soups, naming ceremonies, maternal care).',
-      'Connect the celebration to communal bonding and spiritual renewal.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Celebration of Childbirth in My Community\n\n' +
       'Childbirth is universally revered as one of the most sacred and joyful rites of passage in human civilization. In Nepali society, the arrival of a newborn is not merely a private milestone for the immediate parents; it is a momentous communal celebration that mobilizes extended families, neighbours, and community elders in a shared outpouring of gratitude, blessings, and social solidarity.\n\n' +
@@ -505,10 +463,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 1 (Neighbours), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Compare narrative reactions with personal observations in Nepali community life.',
-      'Provide two concrete examples illustrating protective care during pregnancy and joy during childbirth.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Yes, the people in my community respond with remarkably similar warmth, protective solidarity, and exuberant celebration upon pregnancy and childbirth as depicted in Tim Winton’s *Neighbours*.\n\n' +
       '### Illustrative Examples from My Community:\n' +

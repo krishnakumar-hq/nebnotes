@@ -28,10 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate the opening paragraph describing Mrs. Baroda’s reaction to Gaston’s announcement.',
-      'Identify her desire for marital privacy and peaceful seclusion after a busy social winter in New Orleans.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Mrs. Baroda was unhappy with the information about Gouvernail’s visit because she and her husband Gaston had just spent an exhausting winter entertaining in New Orleans, and she was eagerly looking forward to a period of uninterrupted **peace, leisure, and exclusive marital intimacy** on their Louisiana sugar plantation. The impending arrival of a college friend whom she had never met threatened to disrupt her longed-for solitude.',
     sourceReferences: [
@@ -64,10 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Understanding the text, Question b',
-    intermediateSteps: [
-      'Contrast Mrs. Baroda’s mental image with Gouvernail’s actual physical presence.',
-      'Note traits: quiet, modest, courteous, unpretentious.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Mrs. Baroda had mentally constructed Gouvernail as an annoying, brilliant, and demanding intellectual—either an insufferable cynic wearing eyeglasses or a boisterous conversationalist who would monopolize her home. In reality, Gouvernail was remarkably **quiet, slim, courteous, unassuming, and unobtrusive**, making no demands on her hospitality and preferring silence to fashionable chatter.',
     sourceReferences: [
@@ -100,10 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Understanding the text, Question c',
-    intermediateSteps: [
-      'Examine the character differences between the two men.',
-      'Highlight Gaston’s active, robust, practical nature vs. Gouvernail’s contemplative, languid mystery.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Mrs. Baroda compares Gouvernail with her husband in terms of temperament and social demeanor. While her husband Gaston is **robust, practical, outgoing, energetic, and talkative**, Gouvernail is **enigmatic, quiet, contemplative, and languid**. Unlike Gaston, who is deeply involved in plantation management and lively conversation, Gouvernail appears detached from ambitious worldly pursuits, possessing an elusive poetic depth that both baffles and intrigues her.',
     sourceReferences: [
@@ -136,10 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Understanding the text, Question d',
-    intermediateSteps: [
-      'Analyze Mrs. Baroda’s psychological motivation (frustration that he seemed indifferent to her charms).',
-      'Detail the strategies she used (accompanying him on walks, engaging him on the plantation).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Mrs. Baroda tried to change Gouvernail’s solitary habits because his aloofness piqued her feminine vanity and left her unsettled; she could not comprehend why a guest would remain so impassive and indifferent in her company. She attempted to draw him out by **accompanying him on walks across the plantation grounds, initiating discussions about literature and politics, and urging him to participate in fishing and outdoor excursions** with Gaston.',
     sourceReferences: [
@@ -172,10 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Understanding the text, Question e',
-    intermediateSteps: [
-      'Identify Mrs. Baroda’s complaints to Gaston (calling Gouvernail tiresome, dull, and unresponsive).',
-      'Present Gaston’s defense of his friend’s intellect, exhaustion, and integrity.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'When Mrs. Baroda complains that Gouvernail is dull, uninteresting, and devoid of brilliance, Gaston strongly disagrees. Gaston defends his college friend, explaining that Gouvernail is not lazy or uninteresting, but simply **overworked, exhausted from his demanding newspaper journalism in the city, and in desperate need of peaceful rest**. Gaston insists that Gouvernail is an exceptionally capable, lovable, and upright companion who requires quiet rejuvenation rather than social demands.',
     sourceReferences: [
@@ -208,10 +193,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Understanding the text, Question f',
-    intermediateSteps: [
-      'Examine Mrs. Baroda’s previous hostility toward Gouvernail.',
-      'Show how her sudden willingness to invite him back surprises Gaston.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Gaston is surprised because Mrs. Baroda had previously demonstrated an intense, stubborn resistance to having Gouvernail in their home, even abruptly fleeing to the city to avoid him. When she unexpectedly approaches Gaston before the next summer, cordially embraces him, and eagerly proposes that they invite Gouvernail back to the plantation, Gaston is astonished by her sudden, radical reversal of attitude.',
     sourceReferences: [
@@ -249,11 +231,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Reference to the context, Question a',
-    intermediateSteps: [
-      'Identify the root cause of internal conflict: subconscious sexual and romantic attraction to an outsider vs. marital duty.',
-      'Analyze the sociological significance of "respectability" in Victorian America.',
-      'Show how respectability acts as both an internal psychological barrier and a social constraint.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The core conflict in Mrs. Baroda’s mind stems from the **acute tension between subconscious sensual attraction and rigid Victorian social decorum**.\n\n' +
       '### The Cause of Conflict:\n' +
@@ -292,11 +270,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Reference to the context, Question b',
-    intermediateSteps: [
-      'Detail Gouvernail’s personality, lifestyle, habits, and poetic nature.',
-      'Detail Gaston’s personality, social standing, and openness.',
-      'Contrast them across demeanor, ambition, and psychological effect on Louise.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In *A Respectable Woman*, Kate Chopin crafts a sharp psychological contrast between Gaston Baroda and Gouvernail, representing two divergent archetypes of masculinity.\n\n' +
       '### Character Sketch of Gouvernail:\n' +
@@ -335,11 +309,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Reference to the context, Question c',
-    intermediateSteps: [
-      'Examine the consequences of confession in Victorian marriage.',
-      'Analyze Mrs. Baroda’s self-respect and pride.',
-      'Highlight Gaston’s innocence and deep friendship with Gouvernail.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Mrs. Baroda refuses to disclose her turbulent feelings towards Gouvernail to her husband Gaston for several profound psychological and social reasons:\n\n' +
       '1. **Preservation of Social and Marital Sanctity:** Admitting an erotic attraction to her husband’s closest college friend would destroy Gaston’s trust, humiliate him, and irreparably shatter their peaceful marriage.\n' +
@@ -377,11 +347,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Reference to the context, Question d',
-    intermediateSteps: [
-      'Quote or reference the last lines: “I have overcome everything! You will see that I shall hereafter be only too polite to him.”',
-      'Analyze the dual interpretations: moral victory vs. secret sensual surrender.',
-      'Connect to Chopin’s overarching critique of female sexual repression.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The concluding lines of the story—**“I have overcome everything! You will see that I shall hereafter be only too polite to him”**—deliver a brilliant, open-ended psychological twist that can be interpreted in two contrasting ways:\n\n' +
       '### Interpretation 1: The Victory of Moral Decorum (Conventional Reading)\n' +
@@ -423,11 +389,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 7,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Develop narrative arc: a loving couple, the arrival of a gentle/talented third party, shifting psychological balances, erosion of intimacy, peaceful separation without villainy.',
-      'Reflect Chekhovian nuance where no one is explicitly evil or at fault.',
-      'Draw conclusion on psychological fragility of relationships.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### The Silent Intruder: A Chekhovian Tragedy\n\n' +
       'For six years, Emily and Julian lived in harmonious domestic tranquility in a quiet hill town. Julian was an earnest, dedicated school administrator, and Emily was a botanist who curated local flora. Their marriage was not fiery, but it was anchored in deep companionship, quiet respect, and shared laughter.\n\n' +
@@ -466,11 +428,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY2: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 2 (A Respectable Woman), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Acknowledge societal/family pressures regarding marriage.',
-      'Articulate mature criteria: emotional intelligence, mutual respect, shared values, and intellectual compatibility.',
-      'Maintain clear 200-word essay structure with strong conclusion.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Qualities I Seek in a Future Life Partner\n\n' +
       'Marriage is an enduring sacred partnership requiring deep emotional maturity, reciprocal respect, and psychological harmony rather than superficial societal conformity. In navigating family expectations regarding marriage, I believe that choosing a life partner must be guided by genuine compatibility rather than social pressure.\n\n' +

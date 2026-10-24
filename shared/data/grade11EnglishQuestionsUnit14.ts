@@ -33,9 +33,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT14: SolvedQuestion[] = [
     marks: 8,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 14 (Human Rights), Working with words, Exercise A',
-    intermediateSteps: [
-      'Match each target psychological/moral term with its exact opposite antonym.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Opposites (Antonyms) Pairing:\n\n' +
       '| Target Word | Exact Opposite (Antonym) |\n' +

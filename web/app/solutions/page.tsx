@@ -610,10 +610,9 @@ function SolutionsContent() {
                   <MathRenderer content={q.questionText} />
                 </div>
 
-                {/* Reference & Topic */}
+                {/* Reference & Link */}
                 <div className="flex flex-wrap items-center gap-3 text-xs text-[#86868B] italic">
                   {q.curriculumRef && <span>Ref: {q.curriculumRef}</span>}
-                  {q.topicTitle && <span>• Topic: {q.topicTitle}</span>}
                   {chapter && (
                     <Link
                       href={`/subjects/${q.subjectId}/chapters/${q.chapterId}${
@@ -635,18 +634,9 @@ function SolutionsContent() {
                         <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
                           Answer:
                         </span>
-                        <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] space-y-3">
-                          {q.intermediateSteps && q.intermediateSteps.length > 0 ? (
-                            q.intermediateSteps.map((step, sIdx) => (
-                              <div key={sIdx}>
-                                <MathRenderer content={step} />
-                              </div>
-                            ))
-                          ) : null}
+                        <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] font-normal space-y-3">
                           {q.finalAnswer && (
-                            <div className="font-medium">
-                              <MathRenderer content={q.finalAnswer} />
-                            </div>
+                            <MathRenderer content={q.finalAnswer} />
                           )}
                         </div>
                       </div>
@@ -720,7 +710,7 @@ function SolutionsContent() {
                 ) : (
                   <div className="pt-3 border-t border-[#E5E5EA]">
                     <p className="text-sm text-[#86868B] italic">
-                      Answer not yet available — awaiting verified solution.
+                      Answer not yet available — awaiting solution.
                     </p>
                   </div>
                 )}

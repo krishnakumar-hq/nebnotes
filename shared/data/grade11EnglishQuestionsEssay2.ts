@@ -28,11 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate paragraph 1 of Stephen L. Nock’s essay.',
-      'Identify his definition beyond a private romantic arrangement.',
-      'Highlight legal, conventional, and cultural assumptions.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'According to the author, marriage is **a culturally patterned and socially integrated relationship that extends far beyond the two individuals involved**. It is defined by shared legal, moral, and conventional assumptions, and is deeply embedded within other major social institutions such as the economy, politics, and education.',
     sourceReferences: [
@@ -65,11 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Understanding the text, Question b',
-    intermediateSteps: [
-      'Examine sociological criteria for an institution in the text.',
-      'Explain that it has established rules, shared social expectations, and boundaries originating outside the couple.',
-      'Highlight legal and cultural integration.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Marriage is an institution because **it possesses established rules, public boundaries, and cultural expectations that originate outside any specific individual couple**. Society patterns the rights, duties, and allowable behaviors of spouses through legal frameworks, religious traditions, and community norms, making it distinct from private casual relationships.',
     sourceReferences: [
@@ -102,11 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Understanding the text, Question c',
-    intermediateSteps: [
-      'Identify what Nock calls "rules of marriage".',
-      'Mention fidelity, financial responsibility, parental commitment, and division of roles.',
-      'Explain that these rules create "soft boundaries" around the union.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The rules of marriage are the **widely understood, socially enforceable allowable limits of behavior** that govern spouses. These include expectations of sexual fidelity, mutual emotional and financial support, joint responsibility for raising children, and culturally recognized roles that separate a marital union from informal cohabitation.',
     sourceReferences: [
@@ -139,11 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Understanding the text, Question d',
-    intermediateSteps: [
-      'Locate Nock’s sociological analysis regarding male psychology and marriage.',
-      'Explain how marriage organizes male ambition, curbs reckless impulses, and provides purpose.',
-      'Summarize into a concise answer.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Marriage matters deeply to men because **it organizes their ambitions, stabilizes their lives, and provides clear social purpose**. By channeling male energies toward providing for a family and fulfilling domestic responsibilities, marriage acts as a restraining force that curbs otherwise restless, self-destructive impulses and fosters long-term health and happiness.',
     sourceReferences: [
@@ -176,11 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Understanding the text, Question e',
-    intermediateSteps: [
-      'Locate Nock’s discussion on insatiable desires in advanced societies.',
-      'Identify the difficulty of setting legitimate boundaries around desires for comfort, luxury, and prestige.',
-      'Connect this to anomie and social instability.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'One of the central problems in modern society is **establishing legitimate, healthy boundaries around insatiable desires for luxury, wealth, comfort, and prestige**. In affluent societies where basic biological survival needs are met, human desires expand indefinitely; without stabilizing institutions like marriage, this leads to chronic frustration and social instability.',
     sourceReferences: [
@@ -213,11 +193,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Understanding the text, Question f',
-    intermediateSteps: [
-      'Examine Nock’s definition of social capital.',
-      'Identify extensive networks of trust, reciprocity, kinship, and mutual obligation.',
-      'Explain its economic and social value.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Social capital consists of **extensive networks of individuals linked by mutual trust, shared norms, and obligations of reciprocity**. It resides in the relationships between people, enabling communities to exchange assistance, financial credit, child-rearing support, and vital information efficiently.',
     sourceReferences: [
@@ -250,11 +226,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Understanding the text, Question g',
-    intermediateSteps: [
-      'Define "normative marriage" as the culturally idealized model.',
-      'Explain that it represents collective societal consensus and sets benchmarks for behavior.',
-      'Mention its dimensions (voluntary entry, primary earner, fidelity, parenthood).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '**Normative marriage** refers to the **culturally idealized and socially approved standard of marriage** in a society. It embodies collective consensus regarding the proper roles, responsibilities, and boundaries of spouses, serving as a powerful benchmark of social control that guides individual aspirations toward stable family formation.',
     sourceReferences: [
@@ -291,11 +263,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Reference to the context, Question a',
-    intermediateSteps: [
-      'Enlist Nock’s six core dimensions of normative marriage.',
-      'Explain each dimension: Voluntary entry, Maturity/Heterosexuality, Primary male earner, Sexual fidelity, Commitment to parenthood, and Public legitimacy.',
-      'Synthesize how these dimensions maintain social equilibrium.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Stephen L. Nock identifies **six foundational dimensions** that define normative marriage in American society:\n\n1. **Voluntary Entry:** Marriage is entered freely and willingly by both partners based on mutual consent and affection, rather than through external force or coercion.\n2. **Maturity and Heterosexuality:** The partners are expected to be mature adults who have attained emotional, psychological, and legal adulthood, traditionally adhering to opposite-sex unions.\n3. **The Husband as Primary Earner:** Normative tradition historically assigns the husband the primary responsibility of breadwinning and economic provision for the household.\n4. **Strict Sexual Fidelity:** Spouses make an explicit, mutually binding commitment to sexual exclusivity, viewing infidelity as a severe breach of trust.\n5. **Parenthood and Child-Rearing:** Marriage is culturally oriented toward creating a family, with spouses committed to bearing, socializing, and nurturing children.\n6. **Legal, Social, and Ceremonial Legitimacy:** The union is sanctified by legal contracts and public community ceremonies, embedding the couple within wider networks of kin and civil accountability.',
     sourceReferences: [
@@ -320,21 +288,17 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     sectionName: 'Reference to the context',
     exerciseNumber: '2',
     exerciseId: 'es02_ctx',
-    topicTitle: 'Gender Differences in the Experience of Marriage',
+    topicTitle: 'Cultural Differences in Marriage: Nepal vs. America',
     questionNumber: 'b',
     subQuestionNumber: '(b)',
     type: 'critical_thinking',
-    questionText: 'Do women experience marriage differently than men? Discuss based on the essay.',
+    questionText: 'Do marriages differ according to culture? How is your marriage practice different from marriage in America?',
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Reference to the context, Question b',
-    intermediateSteps: [
-      'Analyze sociological evidence presented by Nock regarding gender roles.',
-      'Compare how men derive external social order and curbing of impulses vs how women bear domestic and emotional burdens.',
-      'Discuss changing modern expectations of gender equality within marriage.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      'Yes, sociological research and Stephen L. Nock’s essay demonstrate that **women and men often experience the institution of marriage differently**:\n\n- **Impact on Men (Behavioral Stabilization):** For men, marriage serves primarily as a domesticating and stabilizing anchor. It channels restless male aggression, encourages career ambition, curbs reckless hedonism, and significantly increases physical health, longevity, and wage earning.\n- **Impact on Women (Caregiving and Dual Burdens):** Historically, normative marriage has placed disproportionate domestic and emotional burdens upon women. Even in modern dual-earner households, women often shoulder the "second shift" of unpaid housework and primary childcare. Consequently, while women gain security, they may also experience constraints on individual career autonomy.\n- **Conclusion:** While both partners gain emotional companionship and social capital, their psychological and functional experiences reflect the asymmetrical gender roles established by historical institutional norms.',
+      'Yes, marriages differ significantly according to culture. Marriage practices vary widely across different societies, reflecting their unique historical values, customs, traditions, and social structures.\n\nComparing marriage practices in our culture (Nepal) with marriage in America highlights several key distinctions:\n\n1. **Arranged vs. Self-Chosen Marriages:** In traditional Nepali culture, arranged marriages remain prevalent, especially in rural areas and among traditional families where parents play a major role in matchmaking. In mainstream American culture, arranged marriages are rare, and individuals possess complete autonomy in dating and choosing their life partners.\n2. **The Role of Extended Family:** In Nepal, marriage is regarded as a sacred union between two entire families, lineages (*kula*), and communities, rather than just two individuals. Extended family members actively participate in matchmaking, dowry negotiations, and multi-day rituals. In America, marriage is predominantly viewed as a private union between two individuals, with far less structural control exerted by extended relatives.\n3. **Wedding Ceremonies and Rituals:** Nepali weddings are elaborate, multi-day religious celebrations steeped in Vedic, Buddhist, or indigenous traditions (such as *Sagai*, *Mehendi*, *Janti*, *Kanyadan*, and *Sindur-Pote*). American weddings tend to be shorter, centered on civil vows, personal declarations of love, and a celebratory reception.\n4. **Age at Marriage and Cohabitation:** Historically, marriage occurred at a younger age in Nepal, though recent laws set the minimum age at 20. In America, people marry later (typically in their late twenties or thirties), and cohabitation before marriage is widely accepted.\n5. **Gender Roles and Domestic Structure:** Traditional Nepali marriages traditionally emphasized distinct gender roles, with men as outside breadwinners and women managing the household. In America, there is greater cultural emphasis on egalitarian partnerships and flexible divisions of labor.\n\nWhile modernization and education are bridging some differences—such as the rapid growth of love marriages in urban Nepal—the core spiritual and communal emphasis of Nepali marriage contrasts with the more individualistic model of American marriage.',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Essays (Marriage as a Social Institution (Stephen L. Nock))',
@@ -361,22 +325,17 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     sectionName: 'Reference beyond the text',
     exerciseNumber: '3',
     exerciseId: 'es02_bey',
-    topicTitle: 'Sociological Essay: Marriage in Nepal (Traditions, Transformations & Legal Reforms)',
+    topicTitle: 'Essay: Marriage Practices in My Own Culture (Nepal)',
     questionNumber: 'a',
     subQuestionNumber: '(a)',
     type: 'writing',
-    questionText: 'Write an essay on ‘Marriage in Nepal: Traditions, Modern Transformations and Challenges’.',
+    questionText: 'Write an essay on the marriage practice in your own culture.',
     marks: 8,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Structure a multi-paragraph sociological essay on the institution of marriage in Nepal.',
-      'Cover traditional arranged marriages, rituals, caste endogamy, and extended family networks.',
-      'Analyze contemporary shifts: love marriages, female education, declining dowry, and Civil Code 2074 legal reforms.',
-      'Conclude with the balance between cultural preservation and human rights.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      '# Marriage in Nepal: Traditions, Modern Transformations, and Contemporary Challenges\n\n### Introduction: The Sacred Covenant of Nepali Society\nIn Nepal’s diverse socio-cultural landscape, marriage (*Bibaha*) has historically been revered not merely as an individual romantic union, but as a sacred covenant uniting two extended families, lineages (*kula*), and communities. Embedded in deep religious customs across Hindu, Buddhist, Kirat, and indigenous traditions, marriage serves as the bedrock of social organization. However, under the rapid currents of education, urbanization, global media, and legal modernization, this ancient institution is undergoing profound transformations.\n\n### 1. Traditional Foundations: Arranged Marriages and Caste Endogamy\nHistorically, the overwhelming majority of Nepali marriages were strictly arranged by parents and family elders. Major considerations included caste compatibility (*jaat*), horoscope matching (*cheena*), socioeconomic status, and family reputation. Marriage was viewed through the lens of duty (*dharma*), continuity of ancestral lineage, and the formation of reciprocal kinship networks. While this system provided strong familial support and low divorce rates, it often suppressed individual autonomy, particularly denying young women a voice in selecting their life partners.\n\n### 2. The Modern Shift: Rise of Love Marriages and Youth Agency\nIn contemporary Nepal, particularly among urban and educated youth, the paradigm has shifted dramatically toward "love marriages" and self-chosen partnerships. Young men and women interacting in colleges, workplaces, and digital social platforms increasingly choose spouses based on mutual affection, shared intellectual goals, and personal compatibility. Inter-caste and inter-ethnic marriages, once strictly taboo and socially punished, are gradually gaining wider social acceptance, signaling a progressive breakdown of feudal hierarchies.\n\n### 3. Legal Reforms and Female Empowerment\nThe enactment of the National Civil Code 2074 (2018) marked a monumental legal turning point. Setting the minimum legal age of marriage at 20 years for both men and women, criminalizing child marriage, outlawing dowry (*daijo/tilak*), and establishing equal property and divorce rights for women have reshaped marital dynamics. As Nepali women achieve higher education and financial independence, traditional male dominance is replaced by partnerships based on mutual respect and shared decision-making.\n\n### 4. Contemporary Challenges: Rising Divorce and Social Friction\nThese rapid changes have also brought new social challenges. The clash between modern individualistic expectations and traditional in-law obligations often leads to domestic friction. Divorce rates, once statistically negligible in Nepal, are rising rapidly in metropolitan areas like Kathmandu, Pokhara, and Chitwan. Furthermore, lavish, hyper-expensive wedding celebrations fueled by consumerist competition place immense financial strain upon families.\n\n### Conclusion: Preserving Harmony in an Era of Change\nThe institution of marriage in Nepal reflects the dynamic evolution of the nation itself. While embracing progressive values of gender equality, human rights, and individual choice, Nepali society must continue to cherish the enduring virtues of familial solidarity, mutual sacrifice, and spiritual sanctity that have long defined our marital heritage.',
+      '# Marriage Practices in Nepal: Tradition, Culture, and Changing Dynamics\n\nMarriage is a central and revered social institution in Nepali society, deeply rooted in religious beliefs, cultural traditions, and communal bonds. Nepal’s rich multi-ethnic and multi-religious diversity is vividly reflected in its varied marital customs across Brahmin, Chhetri, Newar, Gurung, Magar, Tamang, Tharu, and Madhesi communities.\n\n### Traditional Foundations: The Role of Family and Arranged Marriage\nIn traditional Nepali society, arranged marriages have long been the customary norm. Parents and senior relatives take the lead in seeking suitable partners for their children, evaluating factors such as social standing, family reputation, character, and horoscope (*cheena*) compatibility. Marriage is never seen as a mere private contract between two individuals; it is an enduring alliance connecting two extended family networks. The wedding involves deep-rooted customs, including the proposal, engagement (*Sagai*), and the negotiation of gifts that symbolize goodwill between the participating families.\n\n### Colorful Rites and Ceremonial Celebrations\nNepali wedding ceremonies are vibrant, joyous, and deeply symbolic. They typically unfold over several days with specific cultural rites: the groom’s joyous procession (*Janti*), the ceremonial giving away of the bride (*Kanyadan*), the seven sacred circumambulations around the sacred fire (*Saptapadi*), and the application of vermilion powder (*Sindur*) and the sacred necklace (*Mangalsutra*). The entire community—extended kin, neighbors, and friends—participates actively in the feast and celebrations, reinforcing communal unity and collective blessing.\n\n### Modern Transformations: Youth Autonomy and Love Marriages\nIn recent decades, urbanization, higher education, access to digital technology, and economic independence have sparked significant social shifts. Today, young Nepalis are exerting far greater autonomy in choosing their life partners. "Love marriages", where couples meet through colleges, workplaces, or social circles and choose one another based on mutual love and compatibility, are increasingly common, particularly in urban areas. Inter-caste and inter-ethnic marriages, once strictly forbidden, are gaining social acceptance.\n\n### Legal Safeguards and Gender Equality\nFurthermore, progressive legal reforms—such as the National Civil Code of 2074—have established 20 years as the minimum marriage age for both partners, provided strict penalties for child marriage and dowry demands, and ensured equal property and divorce rights for women. As women achieve greater educational and financial parity, relationships are increasingly founded upon mutual respect and shared responsibilities rather than rigid patriarchal subordination.\n\n### Conclusion\nIn conclusion, marriage in Nepal is a dynamic institution that harmoniously balances age-old cultural sanctity with progressive modern values. While embracing individual choice, gender equality, and personal fulfillment, Nepali society continues to treasure the family solidarity, moral commitment, and spiritual beauty that have defined our marriage traditions for generations.',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Essays (Marriage as a Social Institution (Stephen L. Nock))',
@@ -407,11 +366,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY2: SolvedQuestion[] = [
     marks: 8,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 2 (Marriage as a Social Institution), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Define what constitutes a social institution from a sociological standpoint.',
-      'Examine the institutional characteristics of marriage: public boundaries, cultural patterning, legal sanctions, child socialization, and production of social capital.',
-      'Conclude that marriage is undeniably a fundamental social institution.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '# Is Marriage a Social Institution? A Comprehensive Sociological Analysis\n\n### Introduction: The Sociological Reality of Marriage\nIn popular romantic culture, marriage is often portrayed as an entirely private matter — a personal love affair between two consenting souls. Sociologically, however, this private view is incomplete. As Stephen L. Nock powerfully articulates, **marriage is undeniably a fundamental social institution**. An institution is an organized, enduring pattern of social behavior, norms, and roles established by a society to fulfill essential human needs and ensure collective survival.\n\n### 1. Cultural Patterning and External Boundaries\nWhat distinguishes marriage from mere dating or informal cohabitation is that its rules originate outside any individual relationship. Society establishes clear "soft boundaries" and expectations regarding sexual fidelity, mutual care, inheritance, and division of labor. Couples entering marriage step into an already existing cultural blueprint recognized by law, religion, and the wider community.\n\n### 2. Legal Sanctions and State Recognition\nMarriage is governed by extensive civil laws and public regulations. The state confers specific legal rights and obligations upon married couples — including tax privileges, property inheritance, health insurance benefits, and child custody rules. Dissolving a marriage requires formal legal divorce granted by the state, demonstrating that society maintains a permanent stake in the stability of the union.\n\n### 3. Socialization of Children and Generational Continuity\nEvery civilization requires an orderly, stable mechanism for the reproduction and socialization of the next generation. Marriage provides children with recognized legal parentage, emotional security, and economic protection. It ensures that children are integrated into kinship networks and educated in societal values, maintaining cultural continuity across generations.\n\n### 4. Generation of Social Capital\nFinally, marriage is a primary engine for producing "social capital". Marital unions bind two distinct families and kinship networks together into a web of reciprocal trust and mutual assistance. When families unite, communities become more resilient against economic hardship and social isolation.\n\n### Conclusion\nIn conclusion, while the emotional bond between spouses is intensely personal, the framework governing their union is entirely institutional. Marriage is a vital social institution that stabilizes individual desires, protects children, generates community trust, and maintains the order and cohesion of human civilization.',
     sourceReferences: [

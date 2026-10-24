@@ -28,11 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate stanza 1 of Emily Dickinson’s poem "A Day".',
-      'Identify the central metaphor used for the rising sun ("A ribbon at a time").',
-      'Explain how this imagery reflects a slow, gradual, and decorative ascendance.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In the first stanza, the poet describes the morning sun as rising gradually and rhythmically, comparing its ascent to **"a ribbon at a time"** being unfurled across the sky. Rather than bursting suddenly, the sunlight spreads in graceful, layered bands of colour, creating an intimate domestic image of slow, deliberate dawn.',
     sourceReferences: [
@@ -65,11 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Understanding the text, Question b',
-    intermediateSteps: [
-      'Identify the simile "like squirrels ran" in line 4.',
-      'Analyze the behavioural qualities of squirrels (swift, darting, energetic).',
-      'Connect this movement to the rapid spread of daylight announcing dawn across the countryside.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The line **"The news like squirrels ran"** is a vivid simile. It means that the announcement of sunrise spread swiftly, playfully, and energetically across nature, just as agile squirrels dart quickly and unpredictably from branch to branch. The sudden movement conveys the rapid awakening of the natural world at first light.',
     sourceReferences: [
@@ -102,11 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Understanding the text, Question c',
-    intermediateSteps: [
-      'Identify the personification of hills wearing and untying "bonnets".',
-      'Recall what a bonnet is (a tied woman\'s cap covering the head).',
-      'Explain the natural meteorological phenomenon (morning mists and clouds lifting from the hilltops).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The line **"The hills untied their bonnets"** is a charming personification. As the sun rises and warms the earth, the early morning mist and clouds that capped the hilltops disperse and evaporate, just like women removing their tied bonnets. This reveals the bright, green slopes beneath, signifying nature casting aside its nighttime veil.',
     sourceReferences: [
@@ -139,11 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Understanding the text, Question d',
-    intermediateSteps: [
-      'Examine the speaker’s firsthand descriptive confidence in stanzas 1 and 2.',
-      'Analyze the spoken line: "Then I said softly to myself, ‘That must have been the sun!’"',
-      'Deduce whether the speaker is observing directly or reflecting on sensory evidence.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Yes, the speaker is keenly watching the effects of the morning sun with childlike fascination. Although the speaker cannot gaze directly into the blinding solar orb itself, she observes the unfolding illumination across the landscape — church steeples glowing in amethyst, dispersing mists, and singing bobolinks. Her quiet exclamation, **"That must have been the sun!"**, conveys an epiphany upon witnessing these wondrous visual transformations firsthand.',
     sourceReferences: [
@@ -176,11 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Understanding the text, Question e',
-    intermediateSteps: [
-      'Examine stanzas 3 and 4 of "A Day".',
-      'Identify the speaker’s admission of mystery ("How it set, I did not know").',
-      'Explain the metaphorical visual imagery: yellow boys and girls, purple stile, and the dominie in gray.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The sun sets in a quiet, mysterious, and allegorical manner. Unlike the clear steps of sunrise, the speaker admits, **"How it set, I did not know."** Metaphorically, yellow rays of sunlight (personified as little yellow boys and girls) climb over a purple stile (the dusk horizon), until a **"dominie in gray"** gently puts up the evening bars, quietly closing down the daylight and guiding nature into peaceful slumber.',
     sourceReferences: [
@@ -217,11 +197,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Reference to the context, Question a',
-    intermediateSteps: [
-      'Examine the broader philosophical symbolism behind Dickinson’s portrayal of a single day.',
-      'Trace the progression from dawn to dusk as an allegory for human life.',
-      'Explain the transition from youthful optimism to nocturnal rest/mortality.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'According to the speaker, **a day is a profound metaphor for the entire journey of human life**:\n\n1. **Dawn as Birth and Youth:** The morning begins with vibrant optimism, colorful curiosity, and boundless energy ("ribbons" unfurling and singing bobolinks), mirroring childhood innocence and the dawn of consciousness.\n2. **The Active Journey of Maturity:** As the day advances, one encounters diverse experiences, absorbs knowledge, and participates fully in the vital activity of living.\n3. **Sunset as Mortality and Transcendence:** The transition into dusk, where yellow children climb the purple stile and the dominie in gray closes the bars, represents aging and the peaceful return to eternity. The mystery of sunset reflects human uncertainty regarding the afterlife.\n\nThus, a day is not merely a 24-hour meteorological cycle, but a complete microcosm of mortal existence — bright and knowable in its living beginnings, yet mystical and sacred in its conclusion.',
     sourceReferences: [
@@ -254,11 +230,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Reference to the context, Question b',
-    intermediateSteps: [
-      'Identify Dickinson’s signature punctuation device: the dash/hyphen.',
-      'Examine line 1: "I\'ll tell you how the sun rose — / A ribbon at a time."',
-      'Explain its rhythmic, dramatic, and visual functions in pacing the reader.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In the first line, Dickinson’s characteristic use of the **hyphen (or dash)** serves several essential poetic and rhythmic purposes:\n\n- **Creating a Dramatic Pause (Caesura):** It introduces a brief, suspenseful pause after the speaker’s confident claim ("I\'ll tell you how the sun rose —"), building anticipation before revealing how dawn occurs.\n- **Mirroring the Gradual Process of Sunrise:** The pause slows down the meter, perfectly harmonizing with the visual concept of the sun unfurling *"A ribbon at a time."* The punctuation physically forces the reader to slow down and experience the deliberate, measured unfolding of morning light.\n- **Conversational and Intimate Tone:** The dash replicates natural spoken speech, establishing an intimate, conversational bond between the speaker and the reader, as if sharing a personal secret.',
     sourceReferences: [
@@ -291,11 +263,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Reference to the context, Question c',
-    intermediateSteps: [
-      'Define lyrical (musical, song-like emotional expression) and sonorous (resonant, pleasing phonetic sounds).',
-      'Analyze meter, rhyme, alliteration, assonance, and imagery in "A Day".',
-      'Synthesize how these techniques create musical harmony.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Emily Dickinson’s "A Day" is exceptionally lyrical (possessing melodic, song-like emotional expression) and sonorous (rich and resonant in acoustic sound) through several deliberate poetic techniques:\n\n1. **Rhythm and Meter:** The poem follows a buoyant ballad/hymn meter variation (alternating tetrameter and trimeter), creating an infectious, musical cadence that rolls naturally off the tongue.\n2. **Vivid Sensory Imagery:** Dickinson employs resonant visual and kinetic imagery — *"steeples swam in amethyst,"* *"hills untied their bonnets,"* and *"purple stile"* — that enchants the auditory and visual senses.\n3. **Alliteration and Assonance:** The acoustic resonance is heightened through repeating consonant and vowel sounds, such as the sibilance in *"steeples swam"* and the rhythmic plosives in *"bobolinks begun."*\n4. **Symbolic Balance and Parallelism:** The structural balance between the luminous ascent of dawn and the quiet pastoral closure of sunset creates an overarching musical harmony, evoking the cyclical symphony of nature.',
     sourceReferences: [
@@ -328,11 +296,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Reference to the context, Question d',
-    intermediateSteps: [
-      'Analyze the tone, vocabulary, and imagery of the poem.',
-      'Identify childlike metaphors (ribbons, squirrels, bonnets, yellow boys and girls).',
-      'Explain why children serve as the primary audience, while offering deeper allegorical layers for adults.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The primary target audience of the speaker in "A Day" is **children**, although the poem operates on dual levels that equally enchant adult readers:\n\n- **Playful, Accessible Imagery:** The speaker relies on familiar, tactile domestic comparisons that directly captivate a child’s imagination — ribbons unraveling, hills wearing tied bonnets, quick little squirrels, and yellow schoolchildren climbing over stiles.\n- **Tone of Innocent Wonder:** The narrator adopts the voice of an inquisitive peer sharing a magical discovery (*"I’ll tell you how..."* and *"That must have been the sun!"*), validating a child’s innate awe toward nature.\n- **Gentle Moral and Educational Purpose:** By presenting the progression of day as an unhurried, reassuring journey led by a caring "dominie in gray," the poem gently introduces young minds to the passage of time without invoking fear or morbid dread.',
     sourceReferences: [
@@ -366,11 +330,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Reference to the context, Question e',
-    intermediateSteps: [
-      'Examine how adult perceptions differ from childish innocence.',
-      'Identify philosophical themes appreciated by mature readers (mortality, nostalgia, transience).',
-      'Incorporate reflective dialogue with parents/guardians on the poem’s pastoral allegory.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'While "A Day" appears to be an innocent children’s poem on the surface, adult readers respond to it with profound emotional and philosophical appreciation:\n\n1. **Appreciation of Transience and Mortality:** Adults immediately recognize the allegorical weight behind the shifting light. The transition from confident sunrise to the unknowable sunset (*"How it set, I did not know"*) strikes a chord with adults who reflect on the fleeting nature of life and the mystery of human mortality.\n2. **Nostalgia for Lost Innocence:** For mature individuals burdened by societal responsibilities, the poem evokes tender nostalgia for childhood, when the morning was pure magic and the world was filled with wonder.\n3. **Parental Discussion Reflection:** When discussing this poem with my parents, they resonated deeply with the comparison between a single day and the human lifespan. They noted that their own youth felt like an energetic morning filled with unfurling possibilities, whereas approaching the evening of life brought a quieter, reverent appreciation for peaceful rest, guided by divine grace symbolized by the "dominie in gray."',
     sourceReferences: [
@@ -407,11 +367,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Observe natural sensory details of an early morning in a Nepali settlement.',
-      'Construct rhyming stanzas utilizing vivid visual, tactile, and auditory imagery.',
-      'Capture tranquility, awakening fauna, and morning sunlight.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Golden Awakening\n\n*In Prembasti’s quiet morning glow,*\n*The rising sun paints a golden show;*\n*The emerald hills shake off their chill,*\n*As misty breezes drift past the mill.*\n\n*The chirping sparrows tune their flute,*\n*Awakening leaves both ripe and mute;*\n*Dewdrops sparkle on rose and fern,*\n*As ancient lamps of the heavens burn.*\n\n*With silver footprints along the stream,*\n*The world awakens from night’s soft dream;*\n*A peaceful rhythm, a gentle grace,*\n*Fills every corner of this sacred place.*',
     sourceReferences: [
@@ -444,11 +400,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM1: SolvedQuestion[] = [
     marks: 8,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 1 (A Day), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Structure personal reflective essay: Introduction, Morning arrival, Academic engagement, Social lunchtime, Extracurriculars, and Conclusion.',
-      'Use evocative, descriptive language to capture the atmosphere of a secondary school day.',
-      'Emphasize intellectual growth, community camaraderie, and personal development.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '# A Day in the School\n\n### Introduction: The Gates of Opportunity\nAs a Grade 11 student in Nepal, each school day represents a vibrant tapestry of intellectual discovery, character formation, and enduring camaraderie. Stepping through the iron school gates as the crisp morning air greets my face, I am struck by the hum of energy that defines our campus. School is far more than a physical space containing chalkboards and desks; it is an incubator of aspirations where young minds learn to navigate the complexities of life.\n\n### Morning Routine and the Spark of Knowledge\nThe day commences with the solemn morning assembly. Standing in neat rows under the morning sun, singing the national anthem and reciting words of encouragement cultivates an immediate sense of collective purpose. As we disperse into our respective classrooms, the atmosphere turns focused and expectant. \n\nIn the lecture rooms, each period offers a window into human knowledge. During Compulsory English, discussions on lyric poetry and literary symbolism challenge us to read beneath surface appearances. In mathematics and the natural sciences, our educators unravel intricate equations and scientific laws, transforming abstract formulas into tangible understandings of the cosmos. Heated debates and questions spark across the aisles, guided by dedicated teachers who nurture intellectual curiosity rather than mere rote memorization.\n\n### Midday Respite and Friendship\nWhen the midday bell rings, the courtyard instantly transforms into a joyous hub of laughter, chatter, and shared tiffin boxes. Gathering under the shade of eucalyptus and peepal trees, friends swap regional delicacies, share humorous anecdotes, and discuss ongoing assignments. In these unstructured moments of friendship, we develop empathy, social agility, and mutual trust that sustain us through academic stresses.\n\n### Afternoon Labs, Sports, and Departure\nAfternoons are dedicated to practical application and extracurricular endeavors. In the science and computer laboratories, hands-on experiments bridge theoretical concepts with empirical reality. On the sports field, spirited games of football and volleyball teach us resilience, strategic coordination, and graceful sportsmanship under pressure.\n\nAs the final dismissal bell echoes across the corridors, a satisfying wave of exhaustion washes over me. Walking home with notebooks tucked securely underarm, I reflect upon the challenges conquered and ideas discovered throughout the day. School remains a sanctuary where we are shaped into enlightened, compassionate citizens prepared to contribute meaningfully to society.',
     sourceReferences: [

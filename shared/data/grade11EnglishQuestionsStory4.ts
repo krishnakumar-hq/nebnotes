@@ -28,10 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate the opening paragraph describing the canoe and setting.',
-      'Identify the characters (Evans and Hooker), their physical actions (rowing under burning sun, studying a map), and atmospheric details.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The expository scene opens *in medias res* on a small canoe paddling across the calm, mirror-like sea toward an uninhabited tropical coral island. Under a **blistering, midday tropical sun**, the two exhausted English adventurers, **Evans and Hooker**, are heading toward an opening in the barrier reef. Hooker sits in the bow intently studying a dirty, creased paper map with dotted lines and crosses, while Evans rows with mechanical effort in the humid, oppressive silence.',
     sourceReferences: [
@@ -64,11 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Understanding the text, Question b',
-    intermediateSteps: [
-      'Describe the physical condition of the parchment (creased, soiled, rough sketch).',
-      'Detail the markings: straight line for creek, bend, three coconut palms, dotted cross markings.',
-      'Explain their interpretation of the cross as the treasure site.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The map is a crude, soiled, and creased piece of paper showing a rough sketch of the island. It features a straight line representing a freshwater creek entering a lagoon, a distinctive bend marked with **three coconut trees**, and a cluster of curious **dotted lines and small crosses**. Evans and Hooker interpret the map as a direct navigational guide leading to buried Spanish gold ingots, assuming that the largest cross marks the precise excavation ditch.',
     sourceReferences: [
@@ -101,10 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Understanding the text, Question c',
-    intermediateSteps: [
-      'Detail the backstory in the seaport tavern/cabin.',
-      'Explain their interaction with Chang-hi: eavesdropping, violent assault, and murder.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Evans and Hooker learned about the treasure in a squalid seaport town by **overhearing a conversation between Chinese sailors** regarding a shipwrecked Spanish galleon’s buried cargo. Driven by unbridled greed, they ambushed, tortured, and murdered the Chinese sailor named **Chang-hi** to steal the parchment map from his possession, believing they had successfully looted his secret.',
     sourceReferences: [
@@ -137,10 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Understanding the text, Question d',
-    intermediateSteps: [
-      'Recall the psychological nightmare Evans experiences during the voyage.',
-      'Highlight Chang-hi’s mocking grin and laughter in the nightmare.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'During the voyage, Evans was plagued by a terrifying, hallucinatory nightmare. In his dream, he saw the dark tropical forest, the glittering pile of gold ingots, and the shadowy clearing. However, instead of finding peace, he saw **Chang-hi’s murdered face grinning malevolently at him**, laughing with demonic amusement as if Chang-hi possessed a secret, lethal knowledge that doomed Evans to a horrific fate.',
     sourceReferences: [
@@ -173,10 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Understanding the text, Question e',
-    intermediateSteps: [
-      'Detail the physical landscape observed upon landing.',
-      'Mention the white coral sand, mangrove thickets, freshwater stream, and towering palm trees.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'As Evans and Hooker stepped ashore and walked into the island, they saw a blinding white coral beach, dense **mangrove swamps tangled with exposed aerial roots**, a sluggish freshwater creek winding inland, and a silent, suffocating tropical jungle dominated by towering coconut palms, giant ferns, and hanging creepers shrouded in humid stillness.',
     sourceReferences: [
@@ -209,10 +193,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Understanding the text, Question f',
-    intermediateSteps: [
-      'Locate the discovery of the corpse in the clearing.',
-      'Detail the body’s position: face-down in the ferns, bloated and blackened, decayed by the tropical elements.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The treasure hunters found the dead man lying **face-down among the tangled ferns and tall grass** in a clearing near the treasure trench. His body was in an advanced state of decomposition—swollen, blackened by the tropical heat, swarming with insects, and completely devoid of any obvious physical gunshot or blade wounds, leaving them bewildered as to the cause of his sudden demise.',
     sourceReferences: [
@@ -245,10 +226,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Understanding the text, Question g',
-    intermediateSteps: [
-      'State the method used to transport the heavy gold bars.',
-      'Mention using Hooker’s coat/jacket as an improvised sling or stretcher.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Because the heavy gold ingots were too cumbersome to carry in their bare hands across the dense jungle undergrowth, Evans and Hooker took off **Hooker’s coat, tied the sleeves together to create an improvised sling or stretcher**, piled several blackened gold bars inside it, and carried it between them.',
     sourceReferences: [
@@ -281,11 +259,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Understanding the text, Question h',
-    intermediateSteps: [
-      'Identify the real weapon: poisoned thorns, not contaminated water.',
-      'Explain Chang-hi’s trap on the underside of each ingot.',
-      'Show how both Evans and Hooker were pricked.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Evan and Hooker were poisoned by **tiny, venomous thorns coated with a lethal neurotoxin** that Chang-hi had ingeniously affixed to the underside and edges of the gold ingots. When Evans handled the ingots, a thorn pricked his thumb, triggering rapid paralysis and fatal convulsions. Shortly thereafter, while trying to pry out the thorn or handle the gold, Hooker also accidentally pricked his fingers against the venomous spines, suffering the same agonizing death.',
     sourceReferences: [
@@ -322,11 +296,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Reference to the context, Question a',
-    intermediateSteps: [
-      'Identify geographical and climatic markers in Wells’s descriptions.',
-      'Cite specific flora and fauna (mangroves, coral reef, coconut palms, creepers).',
-      'Describe the oppressive atmospheric heat and tropical stillness.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'H.G. Wells establishes the tropical island setting through vivid, sensory descriptions of climate, geography, flora, and marine ecology:\n\n' +
       '### Textual Evidence of a Tropical Setting:\n' +
@@ -365,11 +335,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Reference to the context, Question b',
-    intermediateSteps: [
-      'Analyze the psychology of greed and desire for effortless instant wealth.',
-      'Discuss the historical lure of Spanish galleon bullion.',
-      'Show their moral recklessness and underestimation of danger.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Evan and Hooker undertook this perilous expedition driven by **insatiable avarice, desperate socio-economic ambition, and colonial hubris**:\n\n' +
       '1. **The Irresistible Allure of Spanish Gold:** The prospect of uncovering dozens of solid gold ingots from a historic Spanish galleon offered life-changing fortunes that would instantly elevate them from desperate drifters to wealthy gentlemen.\n' +
@@ -406,11 +372,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Reference to the context, Question c',
-    intermediateSteps: [
-      'Distinguish between the characters’ racism and the author’s/narrator’s satirical lens.',
-      'Cite characters’ derogatory views of Chang-hi and "Chinamen".',
-      'Explain how Wells uses poetic justice to punish and expose colonial racial arrogance.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In *The Treasure in the Forest*, a critical distinction must be drawn between the **overt colonial racism of the characters (Evans and Hooker)** and the **narrator’s ironic, moralistic perspective**:\n\n' +
       '### The Characters’ Racism and False Superiority:\n' +
@@ -447,10 +409,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Reference to the context, Question d',
-    intermediateSteps: [
-      'Identify core themes: destructive avarice, retribution for murder, poetic justice.',
-      'Synthesize the moral: ill-gotten wealth brings destruction; greed blinds reason.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The overarching moral of *The Treasure in the Forest* is that **unbridled greed and ill-gotten wealth lead inevitably to self-destruction and fatal retribution**.\n\n' +
       '### Key Dimensions of the Moral Lesson:\n' +
@@ -491,10 +450,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Analyze genre elements: cryptic clues (the map, crosses, dotted lines), enigmatic crime, psychological dread, uncanny discovery (the dead body), and the twist solution (poison thorns).',
-      'Explain how Wells maintains suspense until the final moments.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### *The Treasure in the Forest* as a Classic Mystery Tale\n\n' +
       'H.G. Wells’s *The Treasure in the Forest* functions brilliantly as a psychological mystery thriller, adhering to the fundamental conventions of suspense fiction while delivering an unexpected, lethal climax.\n\n' +
@@ -532,11 +488,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY4: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 4 (The Treasure in the Forest), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Reference a childhood classic (e.g. Robert Louis Stevenson’s Treasure Island or Tomb Raider).',
-      'Compare conventions: maps, tropical islands, buried gold, adventure.',
-      'Contrast moral tone, character morality, violence, and narrative outcome (triumphant reward vs. lethal punishment).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Comparative Essay: Childhood Treasure Quests vs. H.G. Wells’s Dark Allegory\n\n' +
       'Treasure hunting has captivated human imagination for centuries, serving as a staple genre in children’s literature. In Robert Louis Stevenson’s classic *Treasure Island*, treasure seeking is framed as an exhilarating coming-of-age heroic adventure. The youthful protagonist, Jim Hawkins, navigates perils through courage, resourcefulness, and teamwork, and is ultimately rewarded with wealth and moral maturity.\n\n' +

@@ -252,9 +252,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT3: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit: Sports, Comprehension, Exercise 2',
     givenData: ['6 analytical questions covering match psychology, tactical patterns, and historical context'],
     toCalculateOrProve: 'Provide comprehensive, factually grounded answers from the sports journalism piece',
-    intermediateSteps: [
-      'Synthesize textual evidence for each question with clarity and analytical depth.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '**a.** The reporter states that England is waiting to heal its half-century-long pain because the English national team has endured a 55-year title drought, having failed to win any major international trophy since their solitary World Cup victory in 1966.\n\n' +
       '**b.** As soon as Gianluigi Donnarumma saved the decisive penalty, Italian players erupted in euphoric celebrations, running across Wembley, embracing in tears, and shouting enthusiastically into the television broadcast cameras. Veteran defender Leonardo Bonucci famously mocked England’s anthem catchphrase, roaring *"It’s coming to Rome!"* instead of *"It’s coming home."*\n\n' +
@@ -396,12 +394,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT3: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit: Sports, Writing, Exercise 1',
     givenData: ['Unpunctuated run-on narrative paragraph'],
     toCalculateOrProve: 'Insert full stops at sentence boundaries, capitalize proper nouns (Australia, Ibiza), add possessive apostrophes (brother’s) and contraction apostrophes (he’d, she’d, it’s)',
-    intermediateSteps: [
-      'Identify complete independent clauses to end run-on sentences with periods.',
-      'Capitalize initial letters of sentences and proper nouns.',
-      'Insert commas in serial listings ("relaxing on a beach, exploring cities, and skiing").',
-      'Add apostrophes: hed $\\to$ he\'d; brothers $\\to$ brother\'s; shed $\\to$ she\'d; its $\\to$ it\'s.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'A lot of people try to get away from home for a few days each year for a holiday. There are lots of things to choose from, and where you go depends on how much money you have got to spend. Ideas for holidays include relaxing on a beach, exploring cities, and skiing. One man wanted to go to Australia, but thought he\'d never have enough money to get there. He will go to his brother\'s caravan at the seaside instead. A young woman wanted to go clubbing in Ibiza, as she\'d heard it\'s a lot of fun.',
     status: 'verified',
@@ -713,14 +706,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT3: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit: Sports, Grammar, Exercise 4',
     givenData: ['6 sentences testing definite/indefinite articles, countability, and mass agreement'],
     toCalculateOrProve: 'Select the syntactically correct determiner or verb form',
-    intermediateSteps: [
-      'a. Specific identified money (that I owe you) $\\to$ the.',
-      'b. Any non-specific boat with that capability $\\to$ a.',
-      'c. Polite request expecting positive answer $\\to$ some.',
-      'd. "Only" strictly collocates with positive "a few" $\\to$ a few.',
-      'e. Vowel sound /ʌ/ in umbrella $\\to$ an.',
-      'f. "Water" is uncountable, taking singular verb $\\to$ was.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'a. Give me **the** money I owe you.\n' +
       'b. I want **a** boat which would take me to the island.\n' +

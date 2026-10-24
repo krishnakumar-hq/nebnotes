@@ -32,10 +32,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15 (Leisure and Entertainment), Working with words, Exercise A',
-    intermediateSteps: [
-      'Locate each vocabulary term in an advanced English dictionary.',
-      'Provide precise contextual definitions matching the travelogue and hospitality domain.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Dictionary Meanings:\n\n' +
       '| Word | Contextual Meaning |\n' +
@@ -81,10 +78,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15 (Leisure and Entertainment), Working with words, Exercise B',
-    intermediateSteps: [
-      'Define content words: words that carry lexical meaning (nouns, main verbs, adjectives, and adverbs), contrasting with grammatical function words (articles, prepositions, auxiliary verbs, pronouns).',
-      'Identify each content word across sentences a through e.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Content Words in Sentences:\n\n' +
       '*(Content words carrying essential lexical meaning are highlighted in **bold**)*:\n\n' +
@@ -129,10 +123,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15 (Leisure and Entertainment), Comprehension, Question a',
-    intermediateSteps: [
-      'Locate the author’s opening motivation in the text.',
-      'Explain the contrast with Kathmandu city life and the influence of their native friend.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The author and his classmates decided to visit Bandipur because they were deeply fatigued by the hectic pace, noise, and pollution of the Kathmandu metropolis and sought an escape from their monotonous daily academic routine. Furthermore, they had been inspired by vivid descriptions from a native classmate who consistently extolled Bandipur\'s serene ambiance, prompting them to organize a weekend discovery excursion.',
     sourceReferences: [
@@ -164,9 +155,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15 (Leisure and Entertainment), Comprehension, Question b',
-    intermediateSteps: [
-      'Identify architectural, cultural, and geographic highlights of Bandipur mentioned in the passage.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Bandipur is special because it functions as a **"living museum of Newar culture"**. Its pedestrian-only cobbled streets are lined with preserved 18th-century Newar houses featuring ornate carved woodwork, classical brickwork, and slate roofs that evoke medieval charm. Additionally, its hilltop ridge location provides an extraordinary panoramic vista of the Himalayan chain—stretching from Dhaulagiri, Annapurna, and Machhapuchhre in the west to Manaslu, Ganesh Himal, and Langtang in the east.',
     sourceReferences: [
@@ -267,9 +256,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15 (Leisure and Entertainment), Comprehension, Question e',
-    intermediateSteps: [
-      'Locate the textual reference explaining how older townspeople acquire English fluency.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The local people in Bandipur learn to speak English from the local school children, who share their school-taught language skills with elders and guesthouse hosts to help them converse easily with international tourists.',
     sourceReferences: [
@@ -339,11 +326,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15 (Leisure and Entertainment), Critical thinking, Question 1',
-    intermediateSteps: [
-      'Synthesize the author’s romantic view of rural peace against urban pollution and stress.',
-      'Present a balanced, exam-ready critical essay analyzing the merits and limitations of both lifestyles.',
-      'Formulate a mature conclusion addressing sustainable balance.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Critical Analysis: Rural vs. Urban Quality of Life\n\n' +
       'While the author presents an alluring, romantic appraisal of rural life in Bandipur, a critical examination reveals that both rural and urban environments possess distinct merits and structural challenges:\n\n' +

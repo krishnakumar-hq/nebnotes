@@ -226,18 +226,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT7: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 7 (Humour), Comprehension, Exercise B',
     givenData: ['10 analytical questions on Sophie Scott’s neurobiological text on laughter'],
     toCalculateOrProve: 'Provide detailed, evidence-based answers based on cognitive neurology and evolutionary biology',
-    intermediateSteps: [
-      'a. Explain nervous/inappropriate laughter as a stress-relief and social soothing reflex.',
-      'b. Describe Namibian indigenous recognition of laughter as an innate universal vocal tic.',
-      'c. Detail how laughter communicates affiliation, mutual liking, and in-group membership.',
-      'd. Analyze tension dissipation and relationship stabilization in marital dynamics.',
-      'e. Explain endorphin release via strenuous diaphragmatic contraction acting as natural analgesia.',
-      'f. Highlight motor cortex and visualization brain area activation.',
-      'g. Identify crying (infants) vs. laughter (adult social communication).',
-      'h. Explain how comedians exploit social contagion and audience feedback loops.',
-      'i. Describe crowd density accelerating emotional contagion and wave propagation.',
-      'j. Clarify that laughter encodes subtle social and emotional signals rather than random noise.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '**a. Why do people giggle at someone’s pain or suffering?**\n' +
       'People often giggle or laugh when witnessing someone else’s minor pain, awkward stumble, or acute embarrassment not out of cruelty, but because laughter acts as an automatic, contagious **social coping mechanism**. It helps defuse acute anxiety, dissipate awkward tension, and reassure bystanders that the mishap is not lethal.\n\n' +

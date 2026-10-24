@@ -28,11 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate paragraph 1 of Oliver Sacks’s essay "On Libraries".',
-      'Identify his childhood habit of becoming immersed in reading.',
-      'State clearly where he was discovered.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'When the author was late for lunch or dinner, he could invariably be found **tucked away in a quiet corner of the family library or local library, completely absorbed in reading a book**.',
     sourceReferences: [
@@ -65,10 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Understanding the text, Question b',
-    intermediateSteps: [
-      'Locate the author’s opening reflections on earliest childhood.',
-      'Identify the central objects in his memory: books and the domestic library.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The author’s earliest memories **revolve around books and his family’s domestic library**. He recalls sitting on the floor surrounded by towering shelves of books even before he could read words, fascinated by their bindings, illustrations, and tactile weight.',
     sourceReferences: [
@@ -101,11 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Understanding the text, Question c',
-    intermediateSteps: [
-      'Locate Sacks’s critique of formal classroom schooling.',
-      'Identify why passive instruction did not suit him (went in one ear and out the other).',
-      'Contrast passive listening with active self-directed learning.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The author disliked school because he found **sitting passively in class receiving teacher-directed instruction ineffective and suffocating** for his active mind. Classroom lectures seemed to go in one ear and out the other; he preferred an active, self-directed style where he could explore subjects independently at his own pace.',
     sourceReferences: [
@@ -138,10 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Understanding the text, Question d',
-    intermediateSteps: [
-      'Identify the emotional atmosphere Sacks associated with libraries.',
-      'Highlight feelings of freedom, intellectual autonomy, and quiet camaraderie.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'At the library, the author felt **an exhilarating sense of intellectual freedom, wonder, and deep peace**. He loved roaming the towering shelves, discovering unexpected books by serendipity, and basking in the quiet, supportive companionship of fellow readers who were each pursuing their own intellectual quests.',
     sourceReferences: [
@@ -174,10 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Understanding the text, Question e',
-    intermediateSteps: [
-      'Locate the author’s boyhood passions for physical sciences.',
-      'Explain his intrinsic hunger to understand the material composition of the cosmos.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'He was passionately biased toward sciences, especially astronomy and chemistry, because **he possessed an insatiable curiosity about the physical structure and underlying order of the universe**. He hungered to understand the elements of the periodic table, planetary movements, and chemical reactions, devouring scientific texts voraciously in public libraries.',
     sourceReferences: [
@@ -210,11 +193,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Understanding the text, Question f',
-    intermediateSteps: [
-      'Locate Sacks’s encounter with Theodore Hook’s works at the Bodleian Library.',
-      'Identify Hook’s eccentric personality: 19th-century theatrical wit, musical improviser, prankster.',
-      'Explain how this sparked Sacks’s desire to write a biography.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'He became fascinated by Theodore Hook, an early nineteenth-century wit and musical improviser, because of **Hook’s extraordinary eccentric intellect, theatrical humor, and dazzling talent for spontaneous rhymes and pranks**. Encountering Hook’s forgotten writings in Oxford’s Bodleian Library captivated Sacks so intensely that he contemplated authoring a detailed case-history biography about him.',
     sourceReferences: [
@@ -247,11 +226,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Understanding the text, Question g',
-    intermediateSteps: [
-      'Locate Sacks’s description of Queen’s College Library at Oxford.',
-      'Note architecture (designed by Christopher Wren) and rare holdings (incunabula, original editions of Darwin, Gesner).',
-      'Highlight the subterranean chambers.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The library at Queen’s College, Oxford, was housed in **a magnificent historic building designed by the great architect Sir Christopher Wren**. Beneath its elegant main hall lay vast subterranean holdings of ancient manuscripts and rare *incunabula* (books printed before 1501). Holding centuries-old first editions of Darwin, Gesner’s *Historiae Animalium*, and Sir Thomas Browne in his hands gave Sacks a reverent connection to living history.',
     sourceReferences: [
@@ -284,11 +259,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Understanding the text, Question h',
-    intermediateSteps: [
-      'Locate the transition occurring in the 1990s.',
-      'Identify the emergence of computers and electronic search engines.',
-      'Explain that students turned their backs to book stacks to stare at computer screens.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In the 1990s, students started ignoring physical bookshelves because **they increasingly accessed computerized databases, digital catalogues, and online screens**. The majority of library visitors sat with their backs to the book stacks, viewing physical books as unnecessary relics in the age of instant electronic retrieval.',
     sourceReferences: [
@@ -321,11 +292,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Understanding the text, Question i',
-    intermediateSteps: [
-      'Locate the climactic contemporary visit in Sacks’s essay.',
-      'Describe what happened to the books (shelves stripped bare, books discarded/pulped).',
-      'Explain Sacks’s moral horror at this cultural destruction.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'When he visited his college library shortly before writing the essay, the author was horrified to discover that **the towering bookshelves were almost empty, with thousands of physical books and bound periodicals thrown out or discarded** under the rationalization that digital files rendered physical volumes obsolete. He considered this unceremonious purge an unforgivable cultural crime.',
     sourceReferences: [
@@ -362,11 +329,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Reference to the context, Question a',
-    intermediateSteps: [
-      'Examine Sacks’s distinction between being a conformist "pupil" and being a genuine "learner/listener".',
-      'Cite textual evidence regarding his boredom in classrooms vs. his self-directed focus in libraries.',
-      'Highlight his voracious appetite for scientific books and historical inquiry.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Oliver Sacks justifies his statement that he **“was not a good pupil, but a good learner/listener”** through compelling autobiographical evidence:\n\n1. **Failure in Traditional Classroom Pedagogy:** Sacks struggled in conventional schools because sitting passively at a desk listening to teacher lectures did not engage his active intellect. Spoken instruction felt mechanical, and forced syllabi dampened his natural curiosity.\n2. **Excellence as a Self-Directed Learner:** However, when placed inside a library, Sacks transformed into a brilliant, self-motivated scholar. He had the freedom to choose his own curriculum, roaming the aisles to devour complex volumes on inorganic chemistry, astronomy, and clinical neurology.\n3. **Attentive to the Voices of the Past:** As a "listener," Sacks listened profoundly to the great authors of human history. Holding works by Darwin, Gesner, and Sir Thomas Browne in Queen’s College Library, he listened to centuries of scientific dialogue with deep reverence, demonstrating that true learning is driven by intrinsic curiosity rather than classroom coercion.',
     sourceReferences: [
@@ -391,21 +354,17 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     sectionName: 'Reference to the context',
     exerciseNumber: '2',
     exerciseId: 'es01_ctx',
-    topicTitle: 'Libraries as Sanctuaries for Independent Learners',
+    topicTitle: 'Application of the Proverb: "Nothing is pleasanter than exploring a library"',
     questionNumber: 'b',
     subQuestionNumber: '(b)',
     type: 'critical_thinking',
-    questionText: 'Discuss the role of libraries in nurturing independent learners and critical thinkers.',
+    questionText: 'A proverb says, "Nothing is pleasanter than exploring a library." Does this proverb apply in the essay? Explain.',
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Reference to the context, Question b',
-    intermediateSteps: [
-      'Examine how physical libraries provide autonomy and freedom of exploration.',
-      'Discuss the concept of intellectual serendipity in library stacks.',
-      'Explain how deep, uninterrupted reading fosters critical thinking.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      'In his essay, Oliver Sacks presents physical libraries as **irreplaceable sanctuaries that cultivate independent learning and critical thinking**:\n\n- **Autonomy and Self-Discovery:** Unlike standardized classrooms where every student is forced down the same rigid syllabus, a library grants total freedom. Students can follow their natural passions, test hypotheses, and discover unique interdisciplinary connections across diverse fields.\n- **The Magic of Serendipity:** Browsing physical stacks allows learners to encounter unexpected adjacent volumes that algorithms would never recommend. Stumbling upon forgotten historical treasures (such as Sacks discovering Hook) ignites genuine original research.\n- **A Haven of Quiet Focus:** In a loud, distracted world, the quiet architecture of a library fosters deep, contemplative reading. Surrounded by centuries of preserved thought, students develop the mental stamina and critical skepticism necessary for serious scholarship.',
+      'Yes, the proverb **"Nothing is pleasanter than exploring a library"** applies perfectly to Oliver Sacks’s essay. Throughout the text, Sacks expresses a lifelong love and reverence for libraries, portraying them as sanctuaries of wonder, intellectual adventure, and immense personal joy.\n\n1. **Joy in Every Type of Library:** Sacks recalls the deep happiness he felt exploring spaces of learning at every stage of his life—from his family’s book-lined living room in childhood, to the Willesden Public Library in London, and finally the historic subterranean stacks of Queen’s College and the Bodleian Library at Oxford.\n2. **The Freedom of Serendipitous Discovery:** The author highlights the unmatched thrill of roaming the shelves without an assigned curriculum, following his curiosity in chemistry, astronomy, and clinical medicine. Not knowing what his eyes might stumble upon and discovering unexpected treasures (such as the forgotten works of Theodore Hook) captured the purest essence of intellectual adventure.\n3. **Atmosphere of Quiet Companionship:** Beyond the physical books, Sacks relished the special atmosphere of quiet fellowship with other readers who, like himself, were immersed in their own quests for knowledge.\n\nThus, the proverb encapsulates the central theme of the essay: exploring a library is one of the most delightful, liberating, and transformative human experiences.',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Essays (On Libraries (Oliver Sacks))',
@@ -428,21 +387,17 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     sectionName: 'Reference to the context',
     exerciseNumber: '2',
     exerciseId: 'es01_ctx',
-    topicTitle: 'Impact of Internet and Digital Devices on Reading Habits',
+    topicTitle: 'Services That Could Be Added to Modern Libraries',
     questionNumber: 'c',
     subQuestionNumber: '(c)',
     type: 'critical_thinking',
-    questionText: 'How does the advent of the internet and electronic devices affect traditional reading habits and libraries? Discuss based on Sacks’s essay.',
+    questionText: 'Are there any other services that you would like to see added to the library?',
     marks: 5,
-    difficulty: 'hard',
+    difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Reference to the context, Question c',
-    intermediateSteps: [
-      'Contrast digital screen consumption with tactile print reading.',
-      'Explain Sacks’s warning about loss of physical interaction and destruction of book archives.',
-      'Discuss the dangers of fragmented attention spans in the digital age.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      'Based on Oliver Sacks’s essay, the rise of the internet and digital devices has drastically altered traditional reading habits and threatened the survival of physical libraries:\n\n1. **Destruction of Physical Archives:** Sacks is deeply alarmed that institutions prematurely pulp, sell, or discard centuries-old physical books under the illusion that digital databases are permanent. Digital formats are ephemeral, vulnerable to obsolescence and censorship, whereas physical paper has preserved human thought for millennia.\n2. **Loss of Tactile and Sensory Intimacy:** Reading on a screen is flat and disembodied. In contrast, physical books possess distinct tactile weights, textures, paper scents, and marginalia that anchor memories deeply in human cognition.\n3. **Fragmented Attention vs. Deep Contemplation:** Screen culture encourages skimming, frantic clicking, and fragmented multitasking. Traditional reading in library stacks cultivated sustained, immersive contemplation — an essential intellectual virtue being lost to the digital deluge.',
+      'To meet the evolving educational and community needs of modern students while preserving the traditional love for physical reading, several innovative services could be added to our libraries:\n\n1. **Integrated Digital Archives and Audiobooks:** Offering access to curated academic e-books, research databases, and audiobooks alongside physical print collections ensures digital inclusion for diverse learning styles and visually impaired patrons.\n2. **Creative Maker Spaces:** Establishing dedicated maker areas equipped with 3D printers, coding equipment, robotics kits, and multimedia tools to encourage experiential learning, collaborative innovation, and hands-on scientific experimentation.\n3. **Collaborative Discussion and Project Rooms:** Providing soundproof study hubs equipped with whiteboards and presentation technology, allowing students to work on group assignments without disrupting the quiet reflection of the main reading hall.\n4. **Community Workshops and Author Talks:** Hosting regular writing seminars, book clubs, guest lectures, and storytelling sessions to foster cultural engagement and lifelong learning within the community.\n5. **Personalized Reader Advisory and Research Guidance:** Having trained librarians provide tailored reading recommendations and workshops on information literacy, helping students discern credible academic sources from online misinformation.\n\nThese enhanced services ensure the library remains a dynamic, inclusive, and multi-functional center of intellectual discovery.',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Essays (On Libraries (Oliver Sacks))',
@@ -469,21 +424,17 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     sectionName: 'Reference beyond the text',
     exerciseNumber: '3',
     exerciseId: 'es01_bey',
-    topicTitle: 'Comprehensive Essay: Importance of Libraries for Students in Digital Age',
+    topicTitle: 'Essay: Libraries and Its Uses for Students',
     questionNumber: 'a',
     subQuestionNumber: '(a)',
     type: 'writing',
-    questionText: 'Write an essay highlighting the importance of libraries for students in the digital age.',
+    questionText: 'Write an essay on Libraries and its uses for students.',
     marks: 8,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Structure an analytical essay examining why physical libraries remain essential despite smartphones and Google.',
-      'Discuss equal access, curated reliable knowledge vs misinformation, digital detox, and communal learning spaces.',
-      'Provide clear conclusions relevant to secondary students in Nepal.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      '# The Enduring Sanctuary: The Importance of Libraries for Students in the Digital Age\n\n### Introduction: The Myth of the Paperless Mind\nIn an era dominated by high-speed internet, smartphones, and artificial intelligence, an increasingly common claim asserts that physical libraries have become obsolete. Why walk into a brick-and-mortar building filled with dusty books when vast global databases are accessible in seconds via a pocket screen? Yet, as legendary neurologist Oliver Sacks reminds us in *"On Libraries"*, equating information access with genuine education is a dangerous mistake. Libraries remain indispensable intellectual sanctuaries for modern students, serving functions that no digital algorithm can replicate.\n\n### 1. Equalizer of Opportunity and Bridging the Digital Divide\nIn developing nations like Nepal, the digital divide remains a stark reality. Millions of students lack high-speed home internet, personal laptops, or the financial means to purchase expensive academic journals and specialized textbooks. Public and institutional libraries democratize knowledge. They offer free, universal access to reference volumes, air-conditioned study rooms, high-speed Wi-Fi, and computer terminals, ensuring that poverty does not bar a determined student from academic excellence.\n\n### 2. Curated Truth in an Ocean of Digital Misinformation\nWhile the internet provides infinite data, it also drowns users in misinformation, commercial clickbait, and algorithmic echo chambers. Anyone can publish unverified content online. In contrast, library collections are curated with care by expert librarians, housing peer-reviewed scholarly works, validated historical records, and enduring literary classics. Libraries teach students how to evaluate source integrity, cross-reference historical facts, and cultivate authentic intellectual rigor.\n\n### 3. A Sanctuary for Deep Reading and Digital Detox\nThe contemporary student’s greatest battle is against chronic distraction. Smartphones bombard young minds with notifications, social media algorithms, and short-form videos designed to fragment attention spans. The serene, quiet architecture of a library provides a vital "digital detox". Entering a library establishes a psychological boundary that encourages deep, immersive reading, sustained problem-solving, and reflective contemplation.\n\n### Conclusion: Cultivating Lifelong Scholars\nIn conclusion, modern libraries are not static storehouses of obsolete paper, but dynamic community centers that bridge socio-economic divides, safeguard verified truth, and nurture deep intellectual habits. As students navigating an increasingly complex digital world, we must actively support and utilize our libraries, preserving these sanctuaries of wisdom for generations to come.',
+      '# Libraries: Empowering Students Through Knowledge and Exploration\n\n### Introduction\nLibraries have long been regarded as invaluable resources for students, serving as gateways to knowledge, inspiration, and personal growth. These hallowed spaces offer a wealth of information, diverse literature, and an environment deeply conducive to focused study. For secondary and college students, libraries support academic excellence, foster curiosity, and nurture lifelong intellectual habits.\n\n### Gateways to Vast and Curated Information\nLibraries are treasure troves of information housing comprehensive collections of textbooks, reference encyclopedias, peer-reviewed journals, and digital archives. When preparing assignments or examination materials, students can explore diverse viewpoints and gather reliable evidence far superior to uncurated internet search results. Guided by knowledgeable librarians, students develop critical research methodologies, learn to verify primary sources, and acquire essential information literacy skills.\n\n### A Tranquil Sanctuary for Deep Concentration\nUnlike bustling classrooms, noisy family homes, or distracting commercial cafés, libraries offer a tranquil, disciplined atmosphere where students can escape digital notifications and focus deeply. The quiet presence of other readers working diligently creates an atmosphere of collective motivation and intellectual seriousness, enabling sustained concentration that is rare in today’s hyper-connected world.\n\n### Fostering a Lifelong Passion for Reading\nBy offering a rich array of literature—classic novels, poetry, science fiction, biographies, and historical treatises—libraries ignite imagination and encourage reading for pleasure. Reading widely sharpens vocabulary, enhances linguistic fluency, and expands empathy. As Oliver Sacks demonstrated in his own youth, a student who browses library shelves freely often discovers passions that define their future career.\n\n### Comprehensive Academic Support and Digital Access\nModern libraries provide essential technological resources, including free high-speed Wi-Fi, computer workstations, printing services, and quiet group-study rooms. This bridges the digital divide for underprivileged students who lack computers or expensive reference materials at home, democratizing educational opportunities for all.\n\n### Conclusion\nIn an era dominated by rapid technological change and surface-level information skimming, libraries remain irreplaceable sanctuaries of wisdom. They empower students to excel academically, cultivate critical thinking, and embrace the joy of discovery, standing as enduring bastions of human culture and enlightenment.',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Essays (On Libraries (Oliver Sacks))',
@@ -514,11 +465,7 @@ export const GRADE11_ENGLISH_QUESTIONS_ESSAY1: SolvedQuestion[] = [
     marks: 8,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Essays, Essay 1 (On Libraries), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Identify local public library (e.g. Nepal National Library / Kaiser Library / community library).',
-      'Provide specific real-world examples of how diverse community members utilize the facility.',
-      'Highlight students studying for competitive exams, elderly readers, and researchers.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '# Public Library in My Locality: A Vital Community Resource\n\nYes, in my locality, we have access to a vibrant community public library (as well as the historic Kaiser Library in Kathmandu). Observing daily life inside this public institution reveals how profoundly people of diverse generations rely upon it as an intellectual and communal resource. Here are several prominent examples:\n\n### 1. Dedicated Examination Preparation for Youths\nEvery morning before the doors officially open, dozens of college students and civil service aspirants queue with their backpacks. These students rely heavily on the library’s quiet reading hall to prepare for the rigorous Public Service Commission (*Lok Sewa Aayog*) examinations, medical and engineering entrance tests, and NEB board exams. At home, cramped living conditions and noisy neighborhoods make concentrated study difficult; the library offers a disciplined, climate-controlled environment with free reference materials.\n\n### 2. Leisure Reading and Civic Engagement for Senior Citizens\nIn the afternoons, the library’s newspaper and periodical section is occupied by retired seniors and neighborhood elders. They gather quietly to read daily Nepali and English broadsheets (*Kantipur*, *The Rising Nepal*, *The Kathmandu Post*) and literary magazines. For these senior citizens, the library serves as an enriching civic space to stay informed about national affairs and engage in dignified intellectual fellowship.\n\n### 3. Digital Literacy and School Research Projects\nLocal secondary school students frequently utilize the library’s multimedia computer stations to complete assignments, conduct digital research, and learn computer skills. Librarians actively assist young children with storytelling programs on Saturdays, sparking an early love of reading among underprivileged children who lack books at home.\n\nThese concrete examples demonstrate that public libraries remain living, indispensable community hubs that foster lifelong education, social inclusion, and civic harmony.',
     sourceReferences: [

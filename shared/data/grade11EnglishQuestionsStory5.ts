@@ -28,10 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate the opening paragraphs describing the bleak winter journey.',
-      'Identify the contrast between romantic nostalgic anticipation and actual dreary reality.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The narrator describes his feelings upon arriving at his ancestral home as a profound sense of **bleak melancholy, disillusionment, and depression**. As his boat glides toward the village under a dull, overcast winter sky, he sees only scattered dilapidated huts, dry yellow weeds, and desolate soil. He feels a sinking sorrow, realizing that the romanticized, vibrant paradise preserved in his childhood memories bears no resemblance to the actual dreary, decaying reality.',
     sourceReferences: [
@@ -65,10 +62,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Understanding the text, Question b',
-    intermediateSteps: [
-      'Identify the three categories from the text: year-long servants, short-term day laborers, and "busy-monthers".',
-      'Explain what this labor stratification reveals about feudal Chinese social inequality.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In traditional Chinese society, the three classes of domestic servants were:\n\n' +
       '1. **Year-long servants:** Servants hired on an annual contract living permanently within the master’s household.\n' +
@@ -105,10 +99,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Understanding the text, Question c',
-    intermediateSteps: [
-      'Detail the source of nostalgia: the impending sale of the ancestral estate and his mother mentioning Runtu.',
-      'List their teenage activities: catching birds with bamboo baskets, collecting seashells, hunting wild animals.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The narrator is made nostalgic by the sight of his childhood home and his mother’s mention that his boyhood companion, Runtu, is coming to visit. In their teenage years, Runtu opened an enchanting natural world to the sheltered young master: **trapping various birds under bamboo hampers in the snow, collecting colorful seashells by the seaside, gathering tide-borne treasures, and guarding watermelon fields under the moonlight**.',
     sourceReferences: [
@@ -141,10 +132,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Understanding the text, Question d',
-    intermediateSteps: [
-      'Locate Runtu’s famous description under the moonlit watermelon patch.',
-      'Explain the pitchfork technique against the mischievous, slippery animal.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In his youth, Runtu hunted the **zha** (a small, fierce, badger-like creature with oily fur that steals watermelons) by standing vigil in the sandy seaside melon patch under the bright moonlight. When he heard the rustling of the animal gnawing on melons, he would **stealthily creep forward and thrust at it forcefully with a sharp iron pitchfork**. However, the zha was extraordinarily agile and would frequently slip between his legs and escape.',
     sourceReferences: [
@@ -177,10 +165,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Understanding the text, Question e',
-    intermediateSteps: [
-      'Recall her famous nickname: "A Beanstalk" or "A pair of compasses".',
-      'Describe her skinny physique, aggressive demeanor, and petty greed.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The narrator creates a sharp, satirical caricature of Mrs. Yang—the former neighborhood beauty who once ran the beancurd shop across the street. He humorously compares her to **“a pair of compasses from a drawing set”** because she stands with her hands perched on her hips, her thin legs planted wide apart without skirts. Her shrill voice, spiteful accusations of stinginess, and frantic greed in looting discarded household goods paint a comically pathetic portrait of petty bourgeois decay.',
     sourceReferences: [
@@ -214,10 +199,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Understanding the text, Question f',
-    intermediateSteps: [
-      'Locate the narrator’s explicit sociological catalog of Runtu’s burdens.',
-      'List the systemic oppressions: famine, taxes, soldiers, bandits, officials, and many children.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'According to the narrator, Runtu’s devastating poverty was caused by systemic social oppressions rather than personal laziness. The crushing burdens that ruined him were: **too many children, severe famines and crop failures, extortionate government taxes, plunder by marauding soldiers, banditry, corrupt official gentry, and social oppression**. These continuous disasters stripped him of his land and vitality, reducing him to a numb, wooden figure.',
     sourceReferences: [
@@ -250,10 +232,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Understanding the text, Question g',
-    intermediateSteps: [
-      'Detail the household items given to Runtu.',
-      'Mention furniture, kitchenware, tables, chairs, and incense burner ashes.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Before permanently leaving the old home, the narrator and his mother generously allow Runtu to choose whatever he needs from their unsold household possessions. Runtu selects **two long tables, four wooden chairs, an incense burner, candlesticks, and a kitchen scale**, and also asks for all the ashes from the kitchen hearth to use as agricultural fertilizer for his barren fields.',
     sourceReferences: [
@@ -286,10 +265,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Understanding the text, Question h',
-    intermediateSteps: [
-      'Contrast Runtu’s superstitious idols with the narrator’s intellectual idols.',
-      'Explain idol of clay/superstition vs. idol of abstract hope/longing.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The author differentiates between two kinds of idols that hold human minds captive:\n\n' +
       '1. **Runtu’s Idols (Superstitious Clay Idols):** Tangible religious shrines, incense burners, and ancestral gods to which the uneducated peasant prays blindly for immediate miracles out of fatalistic desperation.\n' +
@@ -329,11 +305,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Reference to the context, Question a',
-    intermediateSteps: [
-      'Summarize the mythological parallel: boyhood intimacy across vast economic differences.',
-      'Highlight specific textual moments: boyhood equality, the joyful gift-sharing, and adult reunion.',
-      'Contrast the myth’s happy transcendence with Lu Xun’s tragic realistic barrier.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The boyhood relationship between Xun and Runtu strongly evokes the revered Hindu mythological friendship between **Lord Krishna and Sudama** (*Gurukul companionship across class divides*).\n\n' +
       '### Descriptions Evoking the Mythological Parallel:\n' +
@@ -371,11 +343,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Reference to the context, Question b',
-    intermediateSteps: [
-      'Define childhood innocence and disinterest (free of socio-economic calculation).',
-      'Cite childhood interactions between Xun and Runtu (sharing knowledge, absence of subservience).',
-      'Contrast with adult estrangement enforced by feudal social classes.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Lu Xun’s *My Old Home* provides profound literary validation for the truth that **childhood relationships are inherently innocent, impartial, and disinterested**, existing purely for authentic fellowship before being contaminated by adult societal divisions.\n\n' +
       '### Evidence from the Story:\n' +
@@ -413,11 +381,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Reference to the context, Question c',
-    intermediateSteps: [
-      'Analyze the historical context of early 20th-century China (post-1911 revolution).',
-      'Identify systemic economic failures: landlord exploitation, warlordism, taxes.',
-      'Identify cultural stagnation: Confucian subservience, fatalism, decay of rural communities.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Through the poignant microcosm of his decaying village, Lu Xun paints an unsparing portrait of the **collapse of early twentieth-century Chinese society under the dual weights of feudalism and political instability**:\n\n' +
       '### Inferences About the Economic System:\n' +
@@ -457,10 +421,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Reference to the context, Question d',
-    intermediateSteps: [
-      'Extract geographical details: Shaoxing water town topography.',
-      'Mention canals, rivers, bridges, boats, sandy seaside melon patches, and agricultural fields.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The story portrays the distinctive geography of a **Jiangnan water-town region in eastern coastal China** (modeled on Lu Xun’s native Shaoxing in Zhejiang province):\n\n' +
       '### Geographical Features Indicated in the Text:\n' +
@@ -503,9 +464,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 7,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Structure formal essay: Historical context of migration, Internal rural-to-urban shifts, Foreign labor migration (Gulf, Malaysia), Socio-economic benefits (remittance) vs. costs (brain drain, social disruption), Conclusion.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### The Trend of Migration in Nepal: Opportunities and Dilemmas\n\n' +
       'Migration has been an indelible part of human civilization since prehistoric times. Driven by the search for resources, safety, and prosperity, human beings have continually crossed geographic borders to forge new paths. In Nepal, migration has evolved from a historical coping strategy into the dominant demographic and socio-economic phenomenon shaping contemporary national life.\n\n' +
@@ -544,11 +503,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY5: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 5 (My Old Home), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Format as a formal interview report.',
-      'Select a concrete case (e.g., an uncle or friend migrating from rural Palpa to Kathmandu).',
-      'Detail the emotional turmoil, departure day sensations, adjustment challenges, and bittersweet reflections.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Personal Report: The Emotional Experience of Leaving One’s Ancestral Home\n\n' +
       '**Interviewee:** Ramesh Adhikari (Age 42, migrated from a village in Palpa to Kathmandu)\n' +

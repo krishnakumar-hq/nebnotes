@@ -162,9 +162,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT4: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit: Technology, Comprehension, Questions (a)–(h)',
     givenData: ['8 analytical questions exploring the engineering, physics, and history of the Hyperloop'],
     toCalculateOrProve: 'Provide comprehensive, scientifically accurate answers explaining vactrain technology',
-    intermediateSteps: [
-      'Synthesize engineering concepts: low-pressure tubes, magnetic levitation, air resistance formulas, historical vactrains, and economic feasibility.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '**a.** A **Hyperloop** is a proposed ultra-high-speed ground mass-transit system designed to transport passengers and cargo in streamlined capsules inside sealed, low-pressure steel tubes. It works by evacuating almost all air from the tubes to eliminate aerodynamic drag, allowing pods propelled by linear induction motors to shoot through the tubes at near-sonic speeds of up to $760\\text{ mph}$ ($1,220\\text{ km/h}$) while floating on magnetic levitation or air-bearing skis.\n\n' +
       '**b.** Hyperloop is far more beneficial than traditional high-speed rail because it travels two to three times faster, requires less energy, produces zero direct carbon emissions, and is projected to be cheaper to build and maintain per kilometer than conventional bullet train tracks. Furthermore, by diverting intercity transit off congested highways and skies, it eliminates road gridlock and reduces airport delays.\n\n' +

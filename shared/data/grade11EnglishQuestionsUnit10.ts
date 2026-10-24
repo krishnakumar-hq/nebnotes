@@ -181,10 +181,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT10: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 10 (Career Opportunities), Working with words, Exercise C',
-    intermediateSteps: [
-      'Identify the centring diphthong /ɪə/ rhyming with "here": Fear, Beer, Ear, Leer, Cheer, Sheer, Shear, Tear (noun - weeping), Mere, Deer, Dear, Clear, Sneer, Gear.',
-      'Identify the centring diphthong /eə/ rhyming with "hare": Fare, Bear, Bare, Care, Air, Share, Lair, Chair, Tear (verb - rip), Mare, Dare, Snare, Heir.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Vowel Sound Rhyming Categorization:\n\n' +
       '| Sound Rhymes with **"here"** (/ɪə/) | Sound Rhymes with **"hare"** (/eə/) |\n' +

@@ -13,7 +13,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Education First',
     category: 'exam_style',
     topicTitle: 'Education First — The Power of Education over Extremism',
-    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 1 (Reading Texts - Short/Long Answer): Speech of Malala Yousafzai is a flagship text on universal human rights and education.',
@@ -58,7 +58,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Freewriting',
     category: 'conceptual',
     topicTitle: 'Freewriting — Overcoming Premature Editing & Writer’s Block',
-    frequencyLabel: 'Core Pedagogical Question in CDC Communication Unit',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 1: Peter Elbow’s freewriting theory tests student understanding of the dual stages of composition (generating vs editing).',
@@ -105,7 +105,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Euro 2020',
     category: 'past_paper_trend',
     topicTitle: 'Euro 2020 — Athletic Resilience and Pressure Management',
-    frequencyLabel: 'High-Yield Analytical Essay Question in Board Examinations',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 1: Sports journalism analysis testing comprehension of psychological dynamics, penalty pressure, and tactical resilience.',
@@ -147,7 +147,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Hyperloop',
     category: 'exam_style',
     topicTitle: 'Hyperloop — Engineering Innovation and the Physics of Friction',
-    frequencyLabel: 'Core Science-Technology Expository Question',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 1: Technical expository reading text testing physical comprehension of aerodynamic drag and vacuum transit.',
@@ -189,7 +189,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'A Story of My Childhood',
     category: 'conceptual',
     topicTitle: 'A Story of My Childhood — Pedagogical Inspiration and Communal Harmony',
-    frequencyLabel: 'Repeatedly Tested Theme in NEB Board Literature & Education Units',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 1: Biographical narrative evaluation examining pedagogical effectiveness and moral courage in educational environments.',
@@ -231,7 +231,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'QR Code',
     category: 'exam_style',
     topicTitle: 'QR Code — Cashless Transition and Financial Inclusion in Nepal',
-    frequencyLabel: 'High probability essay and comprehension theme in NEB Compulsory English',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 1 (Reading / Critical Thinking): Contemporary technology & financial literacy themes.',
@@ -278,7 +278,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Why do We Laugh Inappropriately?',
     category: 'conceptual',
     topicTitle: 'Why do We Laugh Inappropriately? — Neurobiology and Social Function of Laughter',
-    frequencyLabel: 'Key scientific comprehension & critical evaluation topic in NEB exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Humour — Analytical evaluation of behavioral science and non-verbal human communication.',
@@ -324,7 +324,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Land of Plenty',
     category: 'exam_style',
     topicTitle: 'Land of Plenty — Japanese Sodaigomi, Consumer Affluence and Circular Economy',
-    frequencyLabel: 'Frequently featured in NEB Board cultural and environmental writing prompts',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Human Culture — Anthropological critique of consumerism and modern sustainable waste management.',
@@ -371,7 +371,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Living in a Redwood Tree',
     category: 'exam_style',
     topicTitle: 'Living in a Redwood Tree — Eco-Activism vs. Corporate Exploitation',
-    frequencyLabel: 'Flagship Environmental Non-Fiction text for NEB Grade 11 Examinations',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Ecology and Environment — Exploration of environmental courage, corporate accountability, and direct action.',
@@ -417,7 +417,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Presenting Yourself',
     category: 'exam_style',
     topicTitle: 'Presenting Yourself — The Purpose and Tactical Strategies of a Curriculum Vitae (CV)',
-    frequencyLabel: 'Frequently tested in NEB Grade 11 English Formal Writing & Comprehension',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Career Opportunities — Core competency in professional communication, self-presentation, and recruitment credentials.',
@@ -461,7 +461,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'On Walking',
     category: 'exam_style',
     topicTitle: 'On Walking — Pedestrianism, Mindfulness, and Spatial Adaptation',
-    frequencyLabel: 'High-Yield Reflective Essay Topic in NEB Grade 11 Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Hobbies — Focuses on reflective personal essay writing, sensory imagery, and psychological well-being.',
@@ -505,7 +505,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'The Medusa and the Snail',
     category: 'exam_style',
     topicTitle: 'The Medusa and the Snail — Biological Individuality vs. Ecological Symbiosis',
-    frequencyLabel: 'Frequently examined in NEB Grade 11 Science & Language Section',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Animal World — Dr. Lewis Thomas’s essay deconstructing human egoism through marine biological symbiosis.',
@@ -548,7 +548,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'After the World Trade Centre',
     category: 'exam_style',
     topicTitle: 'After the World Trade Centre — Structural Attachment and Evacuation Heroism',
-    frequencyLabel: 'High-Impact Historical Narrative Question in NEB Grade 11 English',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: History — Exploration of architectural passion, disaster response, and civilian heroism during the 9/11 attacks.',
@@ -591,7 +591,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: '“I am Sorry”- The Hardest Three Words to Say',
     category: 'exam_style',
     topicTitle: '“I am Sorry” — Apartheid Trauma and the Liberating Power of Radical Forgiveness',
-    frequencyLabel: 'Flagship Human Rights and Moral Philosophy Question in NEB Grade 11',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Human Rights — Analysis of systemic oppression, generational trauma, and the restorative ethics of forgiveness.',
@@ -636,7 +636,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'A Journey Back in Time!',
     category: 'exam_style',
     topicTitle: 'Bandipur — Living Museum & Sustainable Community Tourism',
-    frequencyLabel: 'High-Yield Board Exam Long Question on Travel Writing and Heritage Preservation',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Leisure and Entertainment — Evaluates students’ ability to analyze community-based tourism, historical architecture preservation, and the contrast between urban and rural quality of life.',
@@ -682,7 +682,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'The Romance of a Busy Broker',
     category: 'exam_style',
     topicTitle: 'Satire of Capitalist Overwork and O. Henry’s Plot Twist',
-    frequencyLabel: 'Core Short Story Analysis Question in NEB Grade 11 Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Literature Section: O. Henry’s satirical storytelling, situational irony, character dissociation, and critique of hyper-mechanized labor in modern financial systems.',
@@ -728,7 +728,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Train to Pakistan',
     category: 'exam_style',
     topicTitle: 'Partition Trauma and Moral Contradictions in Mano Majra',
-    frequencyLabel: 'Frequently examined Historical Fiction & Sociological Essay Question',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: War and Peace — Analysis of Khushwant Singh’s representation of Partition violence, communal morality, and the clash between Western legalism and local village codes.',
@@ -774,7 +774,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'A Life of Sound and Silence',
     category: 'exam_style',
     topicTitle: 'Beethoven’s Triumph Over Deafness and the Inner Ear',
-    frequencyLabel: 'Core Biographical Analysis Question in NEB Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Music and Creation — Explores resilience, artistic transcendence, Helen Keller’s philosophy of sensory impairment, and Beethoven\'s creative will.',
@@ -820,7 +820,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Dediasporization: Homeland and Hostland',
     category: 'exam_style',
     topicTitle: 'Dediasporization and the Non-Resident Nepali Dual Citizenship Question',
-    frequencyLabel: 'High-Yield Board Exam Sociological & Current Affairs Question',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Migration and Diaspora — Analyzes the sociological phases of migration, statutory reincorporation, and contemporary Nepali citizenship debates.',
@@ -870,7 +870,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'An Open Letter to Mary Daly',
     category: 'exam_style',
     topicTitle: 'Audre Lorde\'s Intersectional Feminist Critique of Gyn/Ecology',
-    frequencyLabel: 'Core Political Essay & Critical Feminist Philosophy Question in NEB Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Curriculum Unit: Power and Politics — Assesses comprehension of Audre Lorde’s landmark critique of racial bias in white feminist theory, intersectionality, and the archetype of Afrekete.',
@@ -920,7 +920,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Neighbours (Tim Winton)',
     category: 'exam_style',
     topicTitle: 'Multicultural Solidarity and the Epiphany of the Twentieth-Century Novel',
-    frequencyLabel: 'Very High Frequency in NEB Grade 11 English Board Examinations',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Literature Grid (Short Stories): Flags Tim Winton’s Neighbours as a core text exploring multicultural integration, overcoming ethnic prejudice, and lived human solidarity.',
@@ -966,7 +966,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'A Respectable Woman (Kate Chopin)',
     category: 'exam_style',
     topicTitle: 'Internal Conflict, Victorian Respectability, and the Ambiguous Twist Ending',
-    frequencyLabel: 'Frequently Examined Core Literature Long/Short Question in NEB Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Literature Grid (Short Stories): Kate Chopin’s psychological realism examines female interiority, social decorum, and suppressed desire in 19th-century society.',
@@ -1015,7 +1015,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'A Devoted Son (Anita Desai)',
     category: 'exam_style',
     topicTitle: 'The Paradox of Filial Devotion: Duty Turned into Medical Tyranny',
-    frequencyLabel: 'High-Yield Board Exam Long Question on Family Dynamics & Irony',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Literature Grid (Short Stories): Anita Desai’s tragic realism critiques the shifting balance of power in Indian families and the clash between Western clinical detachment and traditional filial piety.',
@@ -1063,7 +1063,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'The Treasure in the Forest (H.G. Wells)',
     category: 'exam_style',
     topicTitle: 'Colonial Greed, Poetic Justice, and Foreshadowing in Mystery Fiction',
-    frequencyLabel: 'Frequently Examined Core Suspense & Moral Allegory Question',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Literature Grid (Short Stories): H.G. Wells’s suspense fiction evaluates moral retribution, poetic justice, and the devastating consequences of imperialist greed.',
@@ -1112,7 +1112,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'My Old Home (Lu Xun)',
     category: 'exam_style',
     topicTitle: 'Feudal Class Estrangement, Runtu’s Transformation, and the Metaphor of Hope',
-    frequencyLabel: 'Very High Frequency Masterpiece Question in NEB English Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Literature Grid (Short Stories): Lu Xun’s My Old Home is a flagship text on social stratification, rural decay, lost innocence, and the existential definition of hope.',
@@ -1159,7 +1159,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'The Half-closed Eyes of the Buddha and Slowly Sinking Sun (Shankar Lamichhane)',
     category: 'exam_style',
     topicTitle: 'Stream of Consciousness, the Motif of Eyes, and Confronting Human Suffering',
-    frequencyLabel: 'Core Nepali Modernist Literature Question in NEB Examinations',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Literature Grid (Short Stories): Assesses Shankar Lamichhane’s stream-of-consciousness narrative, contrasting romanticized tourism with the raw reality of poverty and disease.',
@@ -1206,7 +1206,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'A Very Old Man with Enormous Wings (Gabriel García Márquez)',
     category: 'exam_style',
     topicTitle: 'Magical Realism, De-mythologizing Angels, and Satire on Human Cruelty',
-    frequencyLabel: 'Very High Frequency World Literature Question in NEB Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Literature Grid (Short Stories): Gabriel García Márquez’s canonical magical realist fable explores human cruelty, institutional religious hypocrisy, and the commercialization of the supernatural.',
@@ -1257,7 +1257,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'A Day',
     category: 'exam_style',
     topicTitle: 'A Day — The Symbolic Contrast Between Sunrise and Sunset',
-    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 2 (Literature - Poems): Emily Dickinson’s lyrical nature allegory exploring human life, perceptual knowledge, and the mystery of mortality.',
@@ -1304,7 +1304,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Every Morning I Wake',
     category: 'exam_style',
     topicTitle: 'Every Morning I Wake — Human Fragility and Divine Compassion',
-    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 2 (Literature - Poems): Dylan Thomas’s hymn from Under Milk Wood celebrating divine grace upon imperfect humanity.',
@@ -1349,7 +1349,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'I Was My Own Route',
     category: 'exam_style',
     topicTitle: 'I Was My Own Route — Rejection of Patriarchal Subjugation',
-    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 2 (Literature - Poems): Julia de Burgos’s flagship feminist text asserting female agency against conservative oppression.',
@@ -1395,7 +1395,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'The Awakening Age',
     category: 'exam_style',
     topicTitle: 'The Awakening Age — Human Solidarity and Overcoming Poverty',
-    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 2 (Literature - Poems): Ben Okri’s postcolonial utopian sonnet celebrating human brotherhood, resilience, and transnational enlightenment.',
@@ -1440,7 +1440,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Soft Storm',
     category: 'exam_style',
     topicTitle: 'Soft Storm — The Paradox of Tenderness in a Brutal Age',
-    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 2 (Literature - Poems): Dr. Abhi Subedi’s postmodern verse dramatizing empathy, urban alienation, and political trauma in Kathmandu.',
@@ -1489,7 +1489,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'On Libraries',
     category: 'exam_style',
     topicTitle: 'On Libraries — Self-Directed Learning and the Defense of Physical Books',
-    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 2 (Literature - Essays): Oliver Sacks’s autobiographical defense of intellectual freedom, libraries, and tactile print culture.',
@@ -1535,7 +1535,7 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     lessonTitle: 'Marriage as a Social Institution',
     category: 'exam_style',
     topicTitle: 'Marriage as a Social Institution — Boundaries, Desires and Social Capital',
-    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    frequencyLabel: 'Exam Preparation Question',
     importanceRating: 5,
     defensibleBasis:
       'CDC Specification Grid Section 2 (Literature - Essays): Stephen L. Nock’s sociological analysis of marital norms, self-regulation, and civic capital.',

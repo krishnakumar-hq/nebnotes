@@ -643,12 +643,6 @@ function ChapterNotesReaderContent() {
                             <MathRenderer content={q.questionText} />
                           </div>
 
-                          {q.topicTitle && (
-                            <p className="text-xs text-[#86868B] italic">
-                              Topic: {q.topicTitle}
-                            </p>
-                          )}
-
                           {/* Answer — Always Visible Directly Below */}
                           {hasAnswer ? (
                             <div className="pt-3 space-y-3">
@@ -658,18 +652,9 @@ function ChapterNotesReaderContent() {
                                   <span className="text-xs font-bold text-[#0071E3] uppercase tracking-wider block">
                                     Answer:
                                   </span>
-                                  <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.85] space-y-3">
-                                    {q.intermediateSteps && q.intermediateSteps.length > 0 ? (
-                                      q.intermediateSteps.map((step, sIdx) => (
-                                        <div key={sIdx}>
-                                          <MathRenderer content={step} />
-                                        </div>
-                                      ))
-                                    ) : null}
+                                  <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.85] font-normal space-y-3">
                                     {q.finalAnswer && (
-                                      <div className="font-normal">
-                                        <MathRenderer content={q.finalAnswer} />
-                                      </div>
+                                      <MathRenderer content={q.finalAnswer} />
                                     )}
                                   </div>
                                 </div>
@@ -761,7 +746,7 @@ function ChapterNotesReaderContent() {
                           ) : (
                             <div className="pt-2">
                               <p className="text-sm text-[#86868B] italic">
-                                Answer not yet available — awaiting verified solution.
+                                Answer not yet available — awaiting solution.
                               </p>
                             </div>
                           )}
@@ -787,12 +772,12 @@ function ChapterNotesReaderContent() {
                       </h2>
                     </div>
                     <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#6E6E73] border border-[#E5E5EA]">
-                      CDC Spec Grid Verified
+                      Exam Preparation
                     </span>
                   </div>
 
                   <p className="text-sm text-[#6E6E73] leading-relaxed">
-                    High-probability exam questions curated specifically for {chapter.lessonTitle || chapter.title}.
+                    Practice questions curated specifically for {chapter.lessonTitle || chapter.title}.
                   </p>
 
                   <div className="space-y-4">
@@ -806,7 +791,7 @@ function ChapterNotesReaderContent() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#1D1D1F] text-white">
-                                NEB Priority
+                                Exam Focus
                               </span>
                               {(iq.frequencyLabel || iq.examFrequency) && (
                                 <span className="text-xs font-medium px-2 py-0.5 rounded bg-[#F5F5F7] text-[#6E6E73]">
@@ -835,7 +820,7 @@ function ChapterNotesReaderContent() {
                           {hasAnswer ? (
                             <div className="pt-4 border-t border-[#E5E5EA] space-y-3">
                               <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
-                                Verified Solution & Marking Scheme:
+                                Model Answer & Key Marking Points:
                               </span>
 
                               {iq.keyPointsNeededForFullMarks && iq.keyPointsNeededForFullMarks.length > 0 && (
@@ -858,7 +843,7 @@ function ChapterNotesReaderContent() {
                           ) : (
                             <div className="pt-3 border-t border-[#E5E5EA]">
                               <p className="text-sm text-[#86868B] italic">
-                                Answer not yet available — awaiting verified solution.
+                                Answer not yet available — awaiting solution.
                               </p>
                             </div>
                           )}

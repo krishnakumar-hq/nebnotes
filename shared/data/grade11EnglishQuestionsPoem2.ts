@@ -28,11 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Understanding the text, Question a',
-    intermediateSteps: [
-      'Identify the temporal markers in stanzas 1 and 2.',
-      'Locate morning reference in line 1 ("Every morning when I wake").',
-      'Locate evening reference in line 5 ("And every evening at sun-down").',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker prays to the Lord twice each day: first **every morning upon waking**, promising his daily devotion, and second **every evening at sun-down** as night approaches.',
     sourceReferences: [
@@ -65,11 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Understanding the text, Question b',
-    intermediateSteps: [
-      'Analyze what is requested in the morning prayer (divine watchfulness over mortal creatures).',
-      'Analyze what is requested in the evening prayer (a blessing on the town and preservation through the night).',
-      'Summarize the core prayer for seeing another day.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker prays for **God’s protective care, mercy, and blessings**. In the morning, he asks the Almighty to keep a loving eye on all frail mortals born to die. In the evening, he asks for a blessing on the entire town of Milk Wood, imploring God to preserve them through the uncertain dangers of the night so they may wake to see another day.',
     sourceReferences: [
@@ -102,11 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Understanding the text, Question c',
-    intermediateSteps: [
-      'Examine the phrase "all poor creatures born to die" in line 4.',
-      'Identify who is included (all human beings / living mortal entities).',
-      'Explain the adjective "poor" in terms of existential fragility and vulnerability.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The **"poor creatures"** are all mortal human beings, particularly the vulnerable inhabitants living under Milk Wood. The speaker calls them "poor creatures" to emphasize their **frailty, helplessness, and inescapable mortality**. Because every living soul is destined to face physical death, human beings are deserving of profound divine pity, mercy, and compassion.',
     sourceReferences: [
@@ -139,11 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Understanding the text, Question d',
-    intermediateSteps: [
-      'Examine the phrase "Who live our lives under Milk Wood".',
-      'Explain the literary context of Dylan Thomas’s radio play "Under Milk Wood".',
-      'Differentiate between lumber/timber and a geographic town/place.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '**Milk Wood sounds like a place rather than a type of timber.** In Dylan Thomas’s poetic radio drama *Under Milk Wood*, it refers to the fictional seaside town and its overlooking wooded hill in Wales. The prepositional phrase *"under Milk Wood"* denotes people residing in a physical locality beneath the sheltering landscape of the hill.',
     sourceReferences: [
@@ -176,11 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Understanding the text, Question e',
-    intermediateSteps: [
-      'Examine the final two lines of the poem.',
-      'Analyze the meaning of bowing to the setting sun.',
-      'Explain the hopeful reservation in the words "but just for now".',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The inhabitants bow to the setting sun "but just for now" because **their farewell to daylight is only temporary, not an eternal goodbye**. Bowing shows reverent gratitude for having lived through the day, while the qualifier *"just for now"* conveys joyful faith that night will pass, and the sun will rise anew tomorrow to grant them another day of life.',
     sourceReferences: [
@@ -217,11 +197,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Reference to the context, Question a',
-    intermediateSteps: [
-      'Analyze the structural and thematic components of the poem as a traditional hymn/prayer.',
-      'Discuss invocation, supplication for community welfare, and confession of mortal imperfection.',
-      'Evaluate the reverent and hopeful tone throughout.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '“Every Morning I Wake” functions as a **deeply moving, hymn-like prayer** marked by humility, devotion, and community intercession:\n\n1. **Routine and Reverence:** The speaker structures his entire existence around divine devotion, opening every morning and closing every evening with prayers, acknowledging utter dependence on God.\n2. **Supplication for Mortal Humanity:** Unlike selfish prayers for material wealth or prestige, the speaker’s petition is selfless: he pleads for divine mercy over *"all poor creatures born to die"* and asks for safety upon his neighbors during the perilous night.\n3. **Honest Confession of Moral Ambiguity:** In Stanza 3, the prayer offers a candid assessment of the human condition: *"We are not wholly bad or good."* The speaker relies on divine benevolence, trusting that God’s infinite love will highlight humanity’s virtues rather than condemn our flaws.\n4. **Benediction and Gratitude:** The poem concludes as a genuine benediction, expressing gratitude for mortal life and looking forward with hope to tomorrow’s dawn.',
     sourceReferences: [
@@ -254,11 +230,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Reference to the context, Question b',
-    intermediateSteps: [
-      'Compare worldly authorities (kings, billionaires, scientists) with divine omnipotence.',
-      'Highlight the limitations of political power, monetary wealth, and empirical technology against death.',
-      'Explain why only God possesses unconditional grace and sovereignty over mortality.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker directs his prayer to God rather than earthly figures of power like kings, billionaires, or scientists for compelling existential reasons:\n\n- **The Limitation of Earthly Power:** Kings command political armies, billionaires possess financial fortunes, and scientists understand empirical mechanisms; however, **none of them have power over life, death, or eternity**. They too are mortal beings who must die.\n- **Unconditional Compassion and Grace:** Earthly rulers judge based on utility, obedience, and social hierarchy. In contrast, God sees into the human heart with unconditional love, recognizing the best in flawed people who are *"not wholly bad or good."*\n- **Existential Providence:** Only the Divine Creator commands cosmic order, governs the cyclical rising of the sun, and sustains life through the dark uncertainty of the night. Thus, turning to God represents ultimate faith in transcendent justice and mercy.',
     sourceReferences: [
@@ -283,21 +255,21 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     sectionName: 'Reference to the context',
     exerciseNumber: '2',
     exerciseId: 'p02_ctx',
-    topicTitle: 'Description of Milk Wood Village and Its People',
+    topicTitle: 'Highlighting the Magnificence of God',
     questionNumber: 'c',
     subQuestionNumber: '(c)',
     type: 'critical_thinking',
-    questionText: 'How does the poet describe Milk Wood village and its people in the poem?',
+    questionText: 'How does the poet highlight the magnificence of the God?',
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Reference to the context, Question c',
-    intermediateSteps: [
-      'Examine the characterization of the village of Milk Wood and its populace.',
-      'Focus on the description of moral duality ("not wholly bad or good").',
-      'Explain the communal solidarity and shared vulnerability of the townsfolk.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      'In the poem, Dylan Thomas paints a tender, realistic portrait of **Milk Wood and its inhabitants**:\n\n1. **A Vulnerable Pastoral Settlement:** The town is sheltered beneath Milk Wood, exposed to the elements and the fragile rhythms of nature. Its residents live day by day, acknowledging that their nighttime survival is *"always touch-and-go."*\n2. **Ordinary, Flawed Humanity:** The townsfolk are neither saints nor irredeemable sinners; they are ordinary human beings who are **"not wholly bad or good."** They navigate daily mistakes, trivial desires, and simple virtues with genuine authenticity.\n3. **A Shared Bond of Solidarity and Reverence:** Inhabitants share a communal identity where blessings are sought collectively for the entire village. At sunset, all unite in humble reverence, bowing to the departing sun and cherishing the shared gift of existence.',
+      'The poet highlights the magnificence of God through several key poetic and thematic elements in the poem:\n\n' +
+      '1. **Elevated Language and Imagery:** The poet employs reverent, devotional language to address God, emphasizing divine majesty and benevolence. Expressions like *"Dear Lord"*, *"Thy loving eye"*, and *"bless us all this night, I pray"* convey awe, humility, and filial respect.\n\n' +
+      '2. **Humility and Human Dependence:** The speaker’s prayer reflects absolute dependence on divine grace. By characterizing humanity as mortal *"poor creatures born to die"*, the poet contrasts frail, finite human vulnerability with the supreme, everlasting power of God.\n\n' +
+      '3. **Divine Benevolence and Forgiveness:** The speaker trusts unconditionally in God’s mercy, proclaiming: *"And Thou, I know, wilt be the first / To see our best side, not our worst."* Unlike human arbiters who condemn imperfections, God’s magnificence is expressed through compassionate understanding.\n\n' +
+      '4. **Sovereignty over the Rhythms of Life:** The prayer acknowledges divine providence over day and night, life and death. The cyclical rising of the sun and the protection through the perilous darkness of the night bear testament to God’s omnipotence and enduring care.',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Poems (Every Morning I Wake (Dylan Thomas))',
@@ -320,21 +292,24 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     sectionName: 'Reference to the context',
     exerciseNumber: '2',
     exerciseId: 'p02_ctx',
-    topicTitle: 'Stanza Rhyme Scheme and Structural Analysis',
+    topicTitle: 'Rhyme Scheme and Reinforcement of the Message',
     questionNumber: 'd',
     subQuestionNumber: '(d)',
     type: 'critical_thinking',
-    questionText: 'What is the rhyme scheme of this poem? Analyze the stanzas and show the rhyming pattern.',
+    questionText: 'How does the rhyme scheme of the poem reinforce its message?',
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Reference to the context, Question d',
-    intermediateSteps: [
-      'Examine each of the four quatrains.',
-      'Identify the end rhymes line by line.',
-      'Demonstrate how the paired rhyming couplet structure (AABB CCDD EEFF GGHH) creates musical symmetry.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      'The poem has a regular, harmonious rhyme scheme composed of **rhyming couplets in four stanzas**, following the pattern **AABB CCDD EEFF GGHH**:\n\n- **Stanza 1 (AABB):**\n  - *wake* (A) / *make* (A)\n  - *eye* (B) / *die* (B)\n- **Stanza 2 (CCDD):**\n  - *sun-down* (C) / *town* (C)\n  - *no* (D) / *touch-and-go* (D)\n- **Stanza 3 (EEFF):**\n  - *good* (E) / *Wood* (E)\n  - *first* (F) / *worst* (F)\n- **Stanza 4 (GGHH):**\n  - *day* (G) / *pray* (G)\n  - *bow* (H) / *now* (H)\n\n**Significance of the Structure:** This strict couplet scheme gives the poem the smooth, melodic cadence of a church hymn or bedtime nursery prayer, making it accessible, memorable, and spiritually comforting.',
+      'The poem follows a consistent and balanced rhyme scheme of rhyming couplets (**AABB CCDD EEFF GGHH** across four quatrains), which reinforces its spiritual message in several essential ways:\n\n' +
+      '1. **Rhythm and Hymn-Like Flow:** The regular rhyming couplets create a soothing, melodic cadence reminiscent of a church hymn or bedtime devotion. This musicality invites the reader into a meditative, prayerful state suitable for quiet spiritual reflection.\n\n' +
+      '2. **Unity and Moral Equilibrium:** The symmetrical structure reflects cosmic order and divine balance. Just as each couplet resolves neatly (*wake/make, eye/die, good/Wood*), the speaker finds peace and security in God’s orderly providence amidst life’s uncertainties.\n\n' +
+      '3. **Emphasis on Core Thematic Pairs:** Rhyming key words together directly highlights the poem’s central tensions:\n' +
+      '   - *eye / die*: Links God’s watchful protective care with human mortality.\n' +
+      '   - *good / Wood*: Contrasts human ethical struggle with the peaceful natural sanctuary of Milk Wood.\n' +
+      '   - *first / worst*: Emphasizes divine mercy overlooking human flaws.\n\n' +
+      '4. **Memorability and Daily Practice:** The regular, accessible rhymes make the poem easily memorized and recited, perfectly reflecting a prayer meant to be repeated every morning and evening.',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Poems (Every Morning I Wake (Dylan Thomas))',
@@ -369,11 +344,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Examine the philosophical, cosmological, and personal dimensions of the question.',
-      'Present arguments from natural order, teleological design, and personal spiritual experience.',
-      'Formulate a balanced, mature conclusion honoring human diversity of belief.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The question of whether God exists is one of the most profound and timeless inquiries in human philosophy. In my view, **God exists not necessarily as an anthropomorphic figure sitting in the clouds, but as the supreme conscious order, creative energy, and moral essence that animates the cosmos**:\n\n1. **The Argument from Cosmic Design (Teleological Order):** When observing the breathtaking precision of our universe — from the fine-tuned physical constants that permit life to the symmetry of snowflake crystals and DNA replication — it is reasonable to perceive an underlying supreme intelligence rather than blind random chaos.\n2. **The Inner Moral Compass and Consciousness:** Human beings possess an innate conscience that yearns for justice, unconditional love, and spiritual transcendence. This moral sense cannot be reduced solely to biological survival instincts; it reflects a connection to a higher divine source.\n3. **Personal and Cultural Meaning:** Whether through prayer during times of grief or awe when gazing at the sunrise over the Himalayas, millions experience a real, tangible sense of divine presence that brings inner peace, resilience, and compassion.\n\nWhile scientific inquiry explains the physical *mechanisms* of our universe, belief in God addresses its ultimate *meaning and purpose*. For me, God is the loving foundation of existence that inspires humanity to transcend selfishness and live with gratitude and empathy.',
     sourceReferences: [
@@ -407,11 +378,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM2: SolvedQuestion[] = [
     marks: 8,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 2 (Every Morning I Wake), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Analyze Voltaire’s quote: emphasizing the sociological necessity of belief in God for maintaining ethical order.',
-      'Structure the essay: Introduction, Moral anchor and restraint, Social cohesion and community, Solace during tragedy, and Conclusion.',
-      'Provide concrete examples relevant to social stability and human flourishing.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '# The Importance of God in Society: A Reflection on Voltaire’s Dictum\n\n### Introduction: The Social Function of the Divine\nIn his 1768 philosophical epistle, the French Enlightenment thinker Voltaire famously proclaimed: *"Si Dieu n’existait pas, il faudrait l’inventer"* (“Even if God didn’t exist, it would be necessary to invent him”). Voltaire, though an outspoken critic of religious dogmatism and institutional corruption, recognized that belief in a supreme divine power serves an indispensable role in maintaining civil order, moral accountability, and social harmony. This essay examines why the concept of God remains a fundamental pillar of human civilization.\n\n### 1. The Bedrock of Moral Restraint and Accountability\nLaws enforced by police and courts can only punish visible crimes that are detected. However, human laws cannot govern the secret thoughts of the human heart. Belief in God introduces an omniscient moral witness and an ultimate cosmic justice. Whether through the concept of divine judgment in Western traditions or the law of *Karma* in Eastern philosophy, belief in God instills an internal moral compass. It urges individuals to practice honesty, charity, and self-restraint even when no earthly authority is watching.\n\n### 2. Social Cohesion and Communal Solidarity\nBelief in God creates profound social bonds that transcend linguistic, ethnic, and economic divides. Shared places of worship — whether temples, churches, or mosques — serve as vital communal hubs where people gather as equals before the Almighty. Religious festivals foster mutual aid, philanthropy, and intergenerational connection. The shared premise that all human beings are children of God provides the ideological foundation for universal human dignity, equality, and compassion toward the underprivileged.\n\n### 3. Solace and Psychological Resilience Amid Suffering\nHuman life is inevitably fraught with suffering, grief, injustice, and mortality. When confronting tragic losses that medical science or human reason cannot avert, belief in a benevolent God offers deep emotional sanctuary. It reassures individuals that suffering is not meaningless and that death is not total annihilation. As Dylan Thomas illustrates in his prayer for the townsfolk of Milk Wood, faith provides the courage to face another day with hope.\n\n### Conclusion: An Irreplaceable Cultural Anchor\nWhile modern societies have advanced scientifically, technological sophistication cannot replace the spiritual and moral needs of the human psyche. As Voltaire keenly perceived, belief in God provides society with an ethical anchor, a source of communal brotherhood, and solace in times of adversity. Cultivating this reverent awareness enables human civilization to flourish in peace, compassion, and mutual respect.',
     sourceReferences: [

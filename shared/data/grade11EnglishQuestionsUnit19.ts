@@ -39,9 +39,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT19: SolvedQuestion[] = [
     marks: 8,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 19 (Migration and Diaspora), Working with words, Exercise A',
-    intermediateSteps: [
-      'Identify each sociological vocabulary term from the reading passage on dediasporization.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Migration Vocabulary Terms:\n\n' +
       '| Clue & Definition | Correct Lexical Term |\n' +
@@ -181,9 +179,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT19: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 19 (Migration and Diaspora), Comprehension, Question b',
-    intermediateSteps: [
-      'Identify the under-researched dimension highlighted in the opening thesis.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Researchers have persistently neglected the aspect of **"backward motion"**—the process through which returnee migrants journey back and reincorporate themselves socially, politically, and legally into their sending homeland.',
     sourceReferences: [
@@ -351,9 +347,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT19: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 19 (Migration and Diaspora), Comprehension, Question g',
-    intermediateSteps: [
-      'Locate the textual reference describing social alienation between native Germans and Aussiedler returnees.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Native Germans harbor complex, distant feelings and often maintain a sense of social alienation toward ethnic German returnees from Russia, Kazakhstan, and Uzbekistan, viewing them with cultural skepticism despite their shared ancestral German lineage.',
     sourceReferences: [
@@ -385,9 +379,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT19: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 19 (Migration and Diaspora), Comprehension, Question h',
-    intermediateSteps: [
-      'Identify the unique political empowerment and immediate citizenship granted to Jewish returnees under the Law of Return.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Returnees\' activities in Israel differ markedly because, under the Law of Return, Jewish returnees are granted immediate full constitutional citizenship. Rather than assimilating passively, they actively organize influential political parties, enter the Knesset, and directly advocate for legislative reforms and state resources.',
     sourceReferences: [

@@ -41,9 +41,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT18: SolvedQuestion[] = [
     marks: 10,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18 (Music and Creation), Working with words, Exercise A',
-    intermediateSteps: [
-      'Identify each technical medical, psychological, or musical term.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Single Words for Definitions:\n\n' +
       '| Definition | Single Word |\n' +
@@ -352,9 +350,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT18: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18 (Music and Creation), Comprehension, Question c',
-    intermediateSteps: [
-      'Locate Beethoven\'s age when tinnitus and high-frequency hearing loss began.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Beethoven first noticed his hearing problems around the age of twenty-seven (circa 1797–1798), when he began experiencing constant high-pitched buzzing and ringing (tinnitus) in his ears.',
     sourceReferences: [
@@ -522,9 +518,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT18: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18 (Music and Creation), Comprehension, Question h',
-    intermediateSteps: [
-      'Locate the historical point when playing piano before audiences became impossible.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Beethoven permanently gave up public piano performances around 1814 (following an embarrassing performance of the "Archduke" Trio Op. 97), after which his inability to hear other instruments and pitch made public playing entirely unviable.',
     sourceReferences: [
@@ -590,9 +584,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT18: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18 (Music and Creation), Comprehension, Question j',
-    intermediateSteps: [
-      'Identify his letters, conversation books, and tempestuous musical scores.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Beethoven expressed the conflict in his mind through anguished personal correspondence to intimate friends (such as Franz Wegeler), the tragic confessions of the *Heiligenstadt Testament*, written conversation books, and above all, through the turbulent, defiant dramatic contrasts of his musical compositions.',
     sourceReferences: [

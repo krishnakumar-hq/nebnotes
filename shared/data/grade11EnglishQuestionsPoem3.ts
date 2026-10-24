@@ -28,11 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate lines 1–3 of the poem.',
-      'Identify the patriarchal pressure on women to conform.',
-      'Explain that her initial desire was an attempt to gain societal acceptance and avoid ostracism.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker initially tried to be the way men wanted her to be because of **intense societal conditioning and the desire for social acceptance**. In traditional patriarchal society, women were pressured to mold their personalities according to male desires and domestic conventions in order to belong and survive without conflict.',
     sourceReferences: [
@@ -65,11 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Understanding the text, Question b',
-    intermediateSteps: [
-      'Examine the metaphor of walking backwards versus moving forward.',
-      'Connect "feet" to physical autonomy and spiritual determination.',
-      'Explain the refusal to regress into outdated patriarchal subordination.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The phrase **"her feet would not accept walking backwards"** symbolizes the speaker’s **uncompromising refusal to regress into outdated traditions or submit to patriarchal subjugation**. Having awakened to personal dignity and freedom, her inner consciousness propelled her forward into progressive self-determination, making it impossible to return to past submissiveness.',
     sourceReferences: [
@@ -102,11 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Understanding the text, Question c',
-    intermediateSteps: [
-      'Identify who "the old guards" represent in the sociopolitical context of the poem.',
-      'Explain their traditional patriarchal authority.',
-      'Describe why women’s defiance causes desperation and aggressive resistance among them.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The **"old guards"** represent the conservative patriarchal authorities, traditionalists, and societal gatekeepers who enforce orthodox gender roles. They grew desperate because the speaker’s fearless defiance and independent progress **threatened their traditional dominance, authority, and control** over women’s lives.',
     sourceReferences: [
@@ -139,11 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Understanding the text, Question a',
-    intermediateSteps: [
-      'Examine the phrase "a feeling of intimate liberation".',
-      'Identify the source of this feeling: harmony between her life and her authentic inner truth.',
-      'Explain the joy of shedding external social masks.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker attained **"a feeling of intimate liberation"** by breaking free from external patriarchal demands and aligning her actions with her genuine inner self. Embracing her personal truth and charting her own unpaved path gave her profound spiritual freedom, unburdened by the expectations of others.',
     sourceReferences: [
@@ -176,11 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Understanding the text, Question e',
-    intermediateSteps: [
-      'Examine the stanza mentioning: "the branch was uncurling of the precise balance, / and the desire to follow men warped in me".',
-      'Explain the meaning of "warped" (bent, twisted, dissolved, lost its power).',
-      'Connect it to the empowering awakening of autonomous selfhood.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker’s desire to follow men warped (twisted, decayed, and dissolved) because **she discovered the supreme value of self-sovereignty and autonomous identity**. Once she tasted the joy of forging her own path, the submissive impulse to emulate or please men lost all attraction and crumbled before the superior power of her liberated spirit.',
     sourceReferences: [
@@ -217,11 +197,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Reference to the context, Question a',
-    intermediateSteps: [
-      'Analyze the opening lines of the poem.',
-      'Explain the psychology of playing "hide and seek" with one’s own soul.',
-      'Relate this to female self-repression under patriarchal surveillance.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'When the speaker states that she was playing **"a game of hide and seek with my being,"** she articulates the intense psychological alienation and internal conflict caused by patriarchal conditioning:\n\n1. **Suppression of True Identity:** To satisfy social expectations and be approved of by men, she felt compelled to conceal her genuine passions, thoughts, and intellectual autonomy.\n2. **The Illusion of Existence:** Subjugating herself to an externally dictated role felt like an *"attempt at life"* rather than authentic living. She was constantly running away from her core self to wear a socially acceptable mask.\n3. **Internal Division:** The childhood game metaphor reflects the exhausting division between her authentic self (hidden in the shadows) and her compliant outward persona (seeking approval from a patriarchal world).',
     sourceReferences: [
@@ -254,11 +230,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Reference to the context, Question b',
-    intermediateSteps: [
-      'Analyze the imagery of "back ripped by the desperate flapping wings of the old guard".',
-      'Explain what the "flapping wings" represent (frantic, dying struggles of conservative orthodoxy).',
-      'Explain the emotional, physical, and social injuries sustained by feminist pioneers.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The speaker’s back was ripped by the desperate flapping wings of the old guard as a metaphor for the **harsh social backlash, emotional abuse, and institutional hostility** endured by any woman who dares to break away from traditional subjugation:\n\n- **Frantic Resistance of Traditionalists:** The "old guard" refers to the entrenched patriarchal establishment. Seeing their dominance challenged by a woman carving her own path, they reacted with frantic, aggressive desperation — like predatory birds flapping their wings in anger.\n- **The Cost of Pioneerhood:** Progress carries a painful cost. Walking away from accepted norms leaves one’s back exposed to slander, moral condemnation, and societal ostracism. The ripping of her back symbolizes the deep emotional wounds inflicted by society upon rebellious women.\n- **Resilience in Motion:** Crucially, her back was ripped while *advancing forward*, proving that despite the pain and bleeding, she refused to halt her march toward freedom.',
     sourceReferences: [
@@ -291,11 +263,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Reference to the context, Question c',
-    intermediateSteps: [
-      'Examine the descriptions of liberation in stanzas 3 and 4.',
-      'Highlight "intimate liberation", radiant expansion of the face, and inner equilibrium.',
-      'Summarize the emotional and spiritual sensation of autonomy.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'According to the speaker, being free felt like an **empowering, luminous surge of "intimate liberation"**:\n\n1. **Inner Harmony:** Freedom brought a profound equilibrium between her lived actions and the truth of her soul, replacing the internal fracture of pretending to be someone else.\n2. **Radiant Physical and Spiritual Expansion:** She describes her face unfolding in an expansive, serene expression. No longer compressed by shame or fear, her visage radiated the joy of authenticity.\n3. **Sovereignty over Her Journey:** Freedom felt like shedding all subservience to external masters. Rather than following predetermined footsteps left by men, she experienced the exhilarating clarity of being her own creator and guide.',
     sourceReferences: [
@@ -320,21 +288,20 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     sectionName: 'Reference to the context',
     exerciseNumber: '2',
     exerciseId: 'p03_ctx',
-    topicTitle: 'Significance of "I Was My Own Route"',
+    topicTitle: 'Preference for the Present over the Past',
     questionNumber: 'd',
     subQuestionNumber: '(d)',
     type: 'critical_thinking',
-    questionText: 'Why does the speaker say ‘I was my own route’?',
+    questionText: 'Why does the speaker prefer the present to the past?',
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Reference to the context, Question d',
-    intermediateSteps: [
-      'Analyze the title and concluding line of the poem.',
-      'Contrast traveling a pre-existing road versus becoming the route itself.',
-      'Explain the declaration of radical female agency and self-creation.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      'The speaker proclaims **"I was my own route"** to declare **absolute self-determination and radical agency**:\n\n- **Rejecting Pre-mapped Roads:** Traditional patriarchal society provides women with predetermined, well-trodden paths — submissive wifehood, domestic confinement, and passive obedience. The speaker refuses to walk these ancient, dusty paths.\n- **Becoming the Waymaker:** Rather than merely following an alternative guide, the speaker transforms herself into the path itself. Every decision, mistake, triumph, and step arises directly from her own consciousness.\n- **Ultimate Feminist Triumph:** The statement asserts that a woman does not need male permission, conventional approval, or societal maps to fulfill her destiny; her existence is inherently valid and self-directed.',
+      'The speaker in the poem prefers the present to the past for several key existential and symbolic reasons:\n\n' +
+      '1. **Embracing the Living Moment ("Made of Nows"):** The speaker explicitly proclaims that she is *"made of nows"*. She lives dynamically in the unfolding present moment rather than remaining trapped in rigid memories or outdated societal traditions.\n\n' +
+      '2. **Refusal to Regress ("Feet Would Not Accept Walking Backwards"):** Her feet, firmly set on the *"promissory earth"*, refuse to retreat. For her, the past represents a period of quiet compromise, patriarchal servitude, and playing hide-and-seek with her true identity. Going backward would mean surrendering her hard-won autonomy.\n\n' +
+      '3. **Severing the Ties of the "Old Guard":** The past is guarded by patriarchal sentinels and conservative traditionalists who seek to limit female destiny. By firmly prioritizing the present, the speaker liberates herself from their stifling constraints and establishes a new path of self-determination.',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Poems (I Was My Own Route (Julia de Burgos))',
@@ -357,21 +324,23 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     sectionName: 'Reference to the context',
     exerciseNumber: '2',
     exerciseId: 'p03_ctx',
-    topicTitle: 'Feminist Struggle for Identity and Equality',
+    topicTitle: 'Interconnectedness vs Individual Liberation (Donne vs Burgos)',
     questionNumber: 'e',
     subQuestionNumber: '(e)',
     type: 'critical_thinking',
-    questionText: 'How does the poem reflect the feminist struggle for identity and equality?',
+    questionText: 'John Donne, in his poem “No Man is an Island”, says, “No man is an island entire of itself.” Would Burgos agree with Donne? Do you agree with Donne or Burgos?',
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Reference to the context, Question e',
-    intermediateSteps: [
-      'Situate the poem within second-wave and third-wave feminist discourse.',
-      'Discuss the systemic nature of gender inequality and patriarchal expectations.',
-      'Show how Burgos uses poetic form and imagery to advocate for female equality and self-realization.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
-      'Julia de Burgos’s poem is an iconic **masterpiece of feminist literature** that encapsulates the historical struggle of women for identity, voice, and equality:\n\n1. **Critique of the Male Gaze and Patriarchal Norms:** The poem exposes how women are historically socialized to please men (*"an attempt at life"*), rendering female identity a mere shadow of male desire.\n2. **Depiction of Structural Retaliation:** The violence of the *"old guard"* illustrates how conservative social institutions (family, church, state) actively punish women who demand autonomy, using social shame and economic dependence as instruments of control.\n3. **Reclaiming the Body and Mind:** By declaring that her feet were *"made of nows"* and refusing to walk backward, the speaker reclaims bodily agency and intellectual sovereignty, inspiring all marginalized women to discard patriarchal shackles and assert their equal humanity.',
+      '### Would Burgos Agree with Donne?\n' +
+      'Julia de Burgos would likely offer a nuanced and critical perspective on John Donne’s famous assertion. While she would not deny that human beings share an emotional and social world, she would emphasize that for centuries, women were forced to be mere extensions of men and societal institutions rather than self-defined individuals. For Burgos, declaring oneself an autonomous "island" — sovereign, separate from patriarchal control, and walking an independent route — was a necessary act of survival and liberation before any healthy, equal relationship with society could take place.\n\n' +
+      '### Comparative Evaluation and Personal Perspective:\n' +
+      'Between Donne and Burgos, both offer fundamental truths about human existence:\n' +
+      '- **John Donne’s Insight:** Donne correctly emphasizes human interdependence. We are social beings who rely on our communities for compassion, solidarity, and mutual sustenance. No person flourishes in absolute isolation from the human family.\n' +
+      '- **Burgos’s Insight:** Burgos highlights the equally essential principle of **individual autonomy and self-determination**. When social connections become oppressive and enforce servitude under the guise of unity, one must carve one’s own route.\n\n' +
+      '**Conclusion:** In a just world, Donne’s interconnected community and Burgos’s personal sovereignty must coexist: individuals should be free to define their own destiny (as Burgos champions) while maintaining compassionate solidarity with their fellow human beings (as Donne articulates).',
     sourceReferences: [
       {
         name: 'CDC Compulsory English Textbook — Literature Section: Poems (I Was My Own Route (Julia de Burgos))',
@@ -402,15 +371,11 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     questionNumber: 'a',
     subQuestionNumber: '(a)',
     type: 'writing',
-    questionText: 'Write an essay on ‘My Idea of Freedom’.',
+    questionText: 'Write an essay on My Idea of Freedom.',
     marks: 8,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Define freedom beyond mere absence of physical chains (intellectual, social, emotional).',
-      'Discuss external freedom (civil liberties, equality of opportunity) and internal freedom (psychological liberation, moral integrity).',
-      'Provide concrete examples from youth experience in modern Nepal.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '# My Idea of Freedom\n\n### Introduction: Beyond Absence of Chains\nFreedom is often narrowly defined as the absence of physical restraint or political tyranny. However, true freedom is a far richer, multidimensional concept encompassing intellectual autonomy, social equality, and internal spiritual liberation. As Julia de Burgos passionately demonstrates in *"I Was My Own Route"*, freedom is not a passive gift bestowed by others, but an active, courageous state of being wherein an individual lives authentically according to their own conscience.\n\n### 1. Intellectual and Individual Autonomy\nThe cornerstone of freedom is the right to think critically, express oneself without fear of censorship, and make life choices unhindered by dogmatic coercion. For young students, this includes the liberty to pursue academic disciplines matching personal passion rather than parental or societal dictation. True freedom requires breaking free from the herd mentality, allowing individuals to question orthodoxy and explore new horizons.\n\n### 2. Societal Equality and Social Justice\nIndividual freedom cannot flourish in a vacuum of social injustice. A society where poverty, gender discrimination, caste prejudice, and systemic inequality persist can never be truly free. Authentic freedom demands equal access to quality education, healthcare, and economic opportunity for every citizen regardless of gender or social background. When marginalized individuals are empowered to realize their full potential, freedom becomes a living communal reality.\n\n### 3. Inner Psychological Liberation\nFinally, the highest and most challenging dimension of freedom is internal. Many people who enjoy political rights remain prisoners of self-doubt, societal anxiety, fear of failure, and greed. Cultivating inner freedom means developing emotional resilience, self-acceptance, and ethical clarity. It means shedding the desperate need for external validation and finding peace in one’s moral truth.\n\n### Conclusion\nIn essence, my idea of freedom is the harmonious fusion of individual autonomy, societal justice, and inner liberation. It is the sacred capability to stand proudly upon the earth, refuse to walk backward into prejudice, and boldly declare: *"I am the architect of my own route."*',
     sourceReferences: [
@@ -444,11 +409,7 @@ export const GRADE11_ENGLISH_QUESTIONS_POEM3: SolvedQuestion[] = [
     marks: 8,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Literature Section: Poems, Poem 3 (I Was My Own Route), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Examine William Faulkner’s deterministic perspective on the lingering power of history and heredity.',
-      'Contrast Faulkner’s historical determinism with Julia de Burgos’s revolutionary agency ("made of nows").',
-      'Synthesize both viewpoints: acknowledging historical constraints while defending human capacity for transformative choice.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '# The Weight of History vs. The Triumph of Agency: A Dialogue Between Faulkner and Burgos\n\n### Introduction: Two Conflicting Visions of Human Freedom\nIn *Requiem for a Nun* (1951), American novelist William Faulkner offered his famous observation on human destiny: *“The past is never dead. It’s not even past. All of us labor in webs spun long before we were born...”* In stark contrast, Puerto Rican poet Julia de Burgos asserts that the human spirit is *“made of nows”* and capable of completely severing ancestral chains to forge an independent path. Analyzing these two viewpoints reveals the subtle tension between historical determinism and human agency.\n\n### 1. The Validity of Faulkner’s Perspective: Historical and Social Conditioning\nThere is profound truth in Faulkner’s assertion. No human being is born into a vacuum; we inherit the genetic codes, linguistic structures, cultural traditions, economic systems, and historical traumas of our ancestors. In Nepali society, for instance, centuries of feudal structures, gender norms, and socioeconomic stratifications continue to shape individual opportunities and worldviews. Faulkner accurately observes that the past actively lives within our present institutions and subconscious prejudices.\n\n### 2. The Power of Burgos’s Defiance: Agency and Conscious Transformation\nHowever, accepting Faulkner’s perspective entirely would lead to fatalistic despair. If the past completely determined the future, no revolution, civil rights movement, or feminist breakthrough could ever succeed. Julia de Burgos represents the indispensable power of **human agency**. While the "old guard" attempts to bind us to ancient webs, human beings possess consciousness, moral courage, and the capacity to say "No" to inherited injustices. History is not a prison sentence; it is a canvas upon which conscious individuals can redraw the future.\n\n### Conclusion: A Dynamic Synthesis\nIn conclusion, I agree with Faulkner that we operate within inherited historical webs, but I stand firmly with Julia de Burgos in affirming that those webs can be transformed. The past influences where we start, but our conscious choices determine where we arrive. By recognizing our historical conditioning while boldly embracing the present, we can break oppressive cycles and carve our own autonomous routes toward justice and liberation.',
     sourceReferences: [

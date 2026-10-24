@@ -40,9 +40,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT20: SolvedQuestion[] = [
     marks: 9,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 20 (Power and Politics), Working with words, Exercise A',
-    intermediateSteps: [
-      'Locate and verify each vocabulary item in Audre Lorde\'s essay.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Textual Vocabulary Items:\n\n' +
       '| Clue & Definition | Textual Term |\n' +
@@ -181,9 +179,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT20: SolvedQuestion[] = [
     marks: 10,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 20 (Power and Politics), Working with words, Exercise D',
-    intermediateSteps: [
-      'Identify consonant clusters (sequences of two or more adjacent consonants in the same syllable without intervening vowels).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Consonant Clusters Identified:\n\n' +
       '*(Consonant clusters are highlighted in **bold**)*:\n\n' +
@@ -228,9 +224,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT20: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 20 (Power and Politics), Comprehension, Question a',
-    intermediateSteps: [
-      'Locate the opening reference to Mary Daly’s public speak-out at Boston University.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Audre Lorde considered the event a victory because a massive number of women attended the Boston speak-out, demonstrating a powerful public display of unified feminist solidarity that opened up broader institutional space for feminist discourse.',
     sourceReferences: [

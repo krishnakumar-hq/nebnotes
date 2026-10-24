@@ -37,9 +37,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT17: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 17 (War and Peace), Working with words, Exercise A',
-    intermediateSteps: [
-      'Analyze the context in Khushwant Singh\'s narrative to select the exact semantic synonym.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Contextual Meanings:\n\n' +
       '| Sentence / Underlined Term | Contextual Meaning |\n' +
@@ -132,9 +130,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT17: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 17 (War and Peace), Comprehension, Question a',
-    intermediateSteps: [
-      'Locate Iqbal\'s physical condition after his grueling train voyage.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Iqbal wanted to sleep in the afternoon because he had spent the preceding night traveling in an intensely overcrowded train compartment, where oppressive heat, foul odors, relentless noise, and lack of space had prevented him from getting any restful sleep.',
     sourceReferences: [
@@ -268,9 +264,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT17: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 17 (War and Peace), Comprehension, Question e',
-    intermediateSteps: [
-      'Identify Bhai Meet Singh\'s role and the news he shared.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Bhai Meet Singh was the elderly Sikh priest (granthi) of the village Gurudwara in Mano Majra. He welcomed Iqbal and reported that a local Hindu moneylender named Lala Ram Lal had been brutally murdered the previous night during a dacoity, with primary suspicion falling upon the village outlaw, Juggut "Jugga" Singh.',
     sourceReferences: [
@@ -370,9 +364,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT17: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 17 (War and Peace), Comprehension, Question h',
-    intermediateSteps: [
-      'Identify Hukum Chand\'s administrative post and the colonial patronage strategy he used.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Hukum Chand was the Deputy Commissioner and district magistrate of the area, known respectfully among villagers as the "Nar Adami" (Big Man). He had succeeded in his administrative career through shrewd bureaucratic opportunism—pleasing his British colonial superiors ("Sahibs") and securing sequential promotions.',
     sourceReferences: [

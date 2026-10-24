@@ -286,10 +286,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT11: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 11 (Hobbies), Critical thinking, Question 3',
-    intermediateSteps: [
-      'Provide a balanced analytical evaluation examining both the transformative advantages and the severe pitfalls of commercializing a personal hobby.',
-      'Synthesize conclusions on psychological balance, intrinsic vs extrinsic motivation, and realistic career planning.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Turning a beloved hobby into a professional career is an alluring aspiration for many, but whether it is ultimately beneficial depends on an individual’s temperament, financial resilience, and ability to manage pressure.\n\n' +
       '### The Compelling Advantages:\n' +

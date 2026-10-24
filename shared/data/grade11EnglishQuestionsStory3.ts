@@ -28,10 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate the opening paragraph describing the arrival of examination results in the morning newspaper.',
-      'State Rakesh’s rank: topping the nationwide Medical Examination.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The morning papers brought a joyous atmosphere of festive celebration to the Varma family because they printed the official nationwide medical examination results, revealing that **Rakesh had stood first in the entire country**. For an uneducated, working-class family whose father worked at a kerosene depot, their son’s academic triumph was an unprecedented honor and a source of boundless pride.',
     sourceReferences: [
@@ -64,10 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question b',
-    intermediateSteps: [
-      'Detail the influx of visitors, relatives, and neighbors.',
-      'Mention traditional festive elements: garlands, sweets, colorful clothes, and congratulations.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The neighborhood community celebrated Rakesh’s success by streaming into his little yellow house at the end of the road in large, enthusiastic crowds. Well-wishers brought **garlands of marigolds, gifts, and boxes of sweets**, congratulating both Rakesh and his proud parents. The modest house and courtyard quickly resembled a carnival or wedding celebration, filled with laughter, festive attire, and social congratulations.',
     sourceReferences: [
@@ -100,10 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question c',
-    intermediateSteps: [
-      'Examine the family’s socio-economic background (uneducated kerosene dealer).',
-      'Highlight Rakesh’s humble traditional gesture: touching his father’s feet.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Rakesh’s success was a special talking point in the neighborhood because he was the **first person in his entire family lineage to receive an education**, achieved through forty years of grueling parental sacrifice. What impressed the neighbors even more than his academic brilliance was his exemplary traditional humility: the moment he read his results, he immediately bent down and **touched his father’s feet**, proving that modern education had not corrupted his filial piety.',
     sourceReferences: [
@@ -136,10 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question d',
-    intermediateSteps: [
-      'Examine Varma’s pedantic pride regarding terminology.',
-      'Show the comic distinction he makes between his sophisticated vocabulary and that of his neighbors.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Anita Desai humorously satirizes uneducated snobbery through Mr. Varma’s linguistic pedantry. When Rakesh wins a prestigious medical fellowship, Mr. Varma meticulously instructs the entire family to refer to the destination strictly as **‘the USA’**, declaring that saying ‘America’ was common slang used only by ignorant, unrefined neighbors. The author mocks Varma’s innocent delusion that using the abbreviation ‘USA’ conferred intellectual sophistication and elite status upon his household.',
     sourceReferences: [
@@ -172,10 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question e',
-    intermediateSteps: [
-      'Describe Veena’s background, appearance, and demeanor.',
-      'Note that she was chosen by his parents: traditional, village-bred, compliant.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The author characterizes Rakesh’s wife, Veena, as an **uneducated, old-fashioned, plump, and tranquil village girl** chosen entirely by his mother. Desai describes her as placid, complaisant, and rather indolent, but fundamentally good-natured, modest, and obedient. Despite Rakesh’s prestigious American medical training, he willfully accepted a traditional bride who would cook, manage the household, and respect his parents without asserting modern feminist independence.',
     sourceReferences: [
@@ -208,10 +193,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question f',
-    intermediateSteps: [
-      'Trace his career steps: medical graduate -> American fellowship -> city hospital physician -> hospital director -> private clinic owner.',
-      'Note his twin reputation: the most skilled doctor and the wealthiest doctor.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Rakesh’s career represents a meteoric rise through dedication and intellect:\n\n' +
       '1. **Medical Honors and Overseas Specialization:** After graduating top of his medical college, he completed advanced specialization and clinical training in the USA.\n' +
@@ -247,11 +229,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question g',
-    intermediateSteps: [
-      'Detail the grandfather’s occupation (vegetable vendor).',
-      'Detail the father’s job (depot hand for a kerosene dealer).',
-      'Emphasize the mother’s domestic life and their lifelong thrift.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The author describes Rakesh’s family as belonging to the **underprivileged working-class in India**. His grandfather had been a humble vegetable vendor, and his father, Varma, worked forty grueling years at a depot for a kerosene dealer, while his mother spent her entire existence inside a cramped, smoky kitchen. Despite their poverty and lack of formal literacy, the parents practiced extreme thrift and self-denial to finance Rakesh’s schooling and medical education.',
     sourceReferences: [
@@ -284,10 +262,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question h',
-    intermediateSteps: [
-      'Describe Varma’s emotional collapse and loneliness.',
-      'Explain the onset of hypochondria and chronic ailments.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The death of his wife completely broke Mr. Varma emotionally and spiritually. Deprived of his lifelong companion, he fell into deep loneliness, rapid physical decline, and chronic hypochondria. He began suffering from mysterious illnesses and irritable whims that baffled even medical logic, taking to his small bed on the veranda and adopting an attitude of bitter, childish despondency.',
     sourceReferences: [
@@ -320,10 +295,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question i',
-    intermediateSteps: [
-      'List morning routines: personal morning tea in brass tumbler, reading newspaper.',
-      'List evening routines: assisting father down steps, settling his pillows, providing personal medical attention.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'To make his father’s old age comfortable, Rakesh instituted thoughtful, affectionate routines:\n\n' +
       '1. **Morning Rituals:** He brought Varma his morning tea personally in his favorite old brass tumbler, sat at the edge of his bed, adjusted his pillows, and read out the daily news headlines.\n' +
@@ -359,10 +331,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question j',
-    intermediateSteps: [
-      'Explain Rakesh’s strict dietary restrictions.',
-      'Show Varma’s desperate craving for fried sweets and jalebis from the bazaar.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The old man tried to bribe his grandchildren with small coins so they would secretly slip away to the bazaar crossroad and buy him **jalebis and fried sweets**. Because Dr. Rakesh had placed him on a strictly regimented, joyless medical diet free of sugar, oil, and spices, Varma was desperate to taste his favorite fried treats in defiance of his son’s medical bans.',
     sourceReferences: [
@@ -395,11 +364,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 4,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Understanding the text, Question k',
-    intermediateSteps: [
-      'Examine the medical standpoint (Rakesh: low-fat, low-sugar diet extends life).',
-      'Examine the psychological/geriatric standpoint (Varma: deprivation of simple pleasures destroys dignity and will to live).',
-      'Provide a balanced analytical evaluation.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Mr. Varma’s complaints about his diet are **psychologically reasonable, even if medically problematic**:\n\n' +
       '1. **From a Medical Standpoint (Unreasonable):** Dr. Rakesh’s dietary restrictions (eliminating rich sweets, heavy ghee, and spices) are scientifically sound. Eating oily, sugary foods in advanced age with heart and gastrointestinal complications could trigger acute illness or death.\n' +
@@ -438,11 +403,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Reference to the context, Question a',
-    intermediateSteps: [
-      'Detail the parents’ socio-economic constraints.',
-      'Explain forty years of physical labor at the kerosene depot and kitchen.',
-      'Show how every rupee was saved for Rakesh’s tuition, textbooks, and medical college fees.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In *A Devoted Son*, the Varma couple’s lifelong sacrifices illustrate the profound, selfless devotion of working-class Indian parents toward their children’s educational advancement.\n\n' +
       '### Sacrifices Made by the Parents:\n' +
@@ -480,11 +441,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Reference to the context, Question b',
-    intermediateSteps: [
-      'Examine the psychosomatic nature of Varma’s decline.',
-      'Analyze the emotional impact of spousal bereavement on elderly health.',
-      'Contrast his state before and after his wife’s passing.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'While Mr. Varma would inevitably have experienced natural biological aging, **he would almost certainly not have succumbed to the same rapid, debilitating cascade of diseases had his wife lived**.\n\n' +
       '### Psychological and Psychosomatic Dimensions of His Illness:\n' +
@@ -522,11 +479,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Reference to the context, Question c',
-    intermediateSteps: [
-      'Define the two conflicting roles (Son = emotional warmth, filial obedience; Doctor = rational science, physiological preservation).',
-      'Explain how Rakesh resolves the conflict by subsuming the son’s role under the doctor’s authority.',
-      'Highlight the tragic consequences of this resolution.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Dr. Rakesh faces an agonizing ethical and psychological dilemma between his identity as a loving son and his professional identity as a physician.\n\n' +
       '### How Rakesh Resolves the Dilemma:\n' +
@@ -564,11 +517,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Reference to the context, Question d',
-    intermediateSteps: [
-      'Analyze the generational and cultural divide caused by modern education.',
-      'Show how Rakesh’s scientific rationalism clashes with Varma’s traditional worldview.',
-      'Discuss how education can unintentionally lead to paternal alienation and disempowerment.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Anita Desai’s *A Devoted Son* offers a piercing commentary on the complex, fraught dynamics between highly educated children and their uneducated, traditional parents.\n\n' +
       '### Insights from the Story:\n' +
@@ -605,12 +554,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Reference to the context, Question e',
-    intermediateSteps: [
-      'Define the duality of the title "A Devoted Son" (literal vs. ironic).',
-      'Provide reasons supporting his devotion (loyalty, return from US, personal care).',
-      'Provide reasons highlighting the tragic flaw in his devotion (clinical tyranny, lack of empathy).',
-      'Synthesize a nuanced conclusion.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Whether Rakesh is truly a "devoted son" depends upon how one defines devotion: as **biological preservation** or as **empathetic companionship**.\n\n' +
       '### Yes, He is a Devoted Son (In Duty and Loyalty):\n' +
@@ -656,10 +600,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 7,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Structure an analytical essay: Introduction, Cultural Roots of Parental Ambition, Key Focus Areas (Education, Medicine, Engineering, Civil Service), Positive vs. Negative Consequences, Conclusion.',
-      'Contextualize within Nepali socio-economic reality.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### The Parents’ Ambition for their Children in Nepal\n\n' +
       'In Nepali society, the bond between parents and children is deeply anchored in mutual devotion, self-sacrifice, and elevated aspirations. For generations, Nepali parents have viewed their children not only as beloved progeny, but as the torchbearers who will liberate the family lineage from financial vulnerability and elevate its social standing. Consequently, parental ambitions in Nepal exert a profound influence on youth development, academic pursuits, and career trajectories.\n\n' +
@@ -698,10 +639,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Analyze the quote: excessive reliance on pharmaceuticals in geriatric care.',
-      'Propose practical holistic solutions: balanced organic diet, active mobility, mental health, and family social connection.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In contemporary society, aging is increasingly medicalized, often resulting in elderly individuals consuming an alarming array of pharmaceutical pills that virtually replace wholesome meals. To reduce excessive dependence on medicine and promote natural, healthy longevity, a holistic approach combining lifestyle, nutrition, and psychological well-being is required:\n\n' +
       '1. **Wholesome, Nutrient-Dense Diet:** Lifelong nutrition should focus on whole foods, fiber, leafy greens, antioxidant-rich fruits, lean proteins, and traditional restorative spices (turmeric, ginger, garlic) that naturally regulate blood pressure, digestion, and cholesterol without heavy reliance on synthetic drugs.\n' +
@@ -739,10 +677,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY3: SolvedQuestion[] = [
     marks: 7,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 3 (A Devoted Son), Reference beyond the text, Question c',
-    intermediateSteps: [
-      'Structure a formal essay: Introduction, Demographic Realities, Physical Healthcare Needs, Emotional/Mental Support, Societal & Governmental Responsibilities, Conclusion.',
-      'Emphasize dignity, autonomy, and respect in senior care.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Care of Elderly Citizens: A Moral Imperative\n\n' +
       'The moral character of any civilization is judged by how it treats its most vulnerable members, particularly its senior citizens. With advancements in public health and modern medicine, global life expectancy has risen significantly, leading to a rapidly expanding elderly population. However, increasing longevity without guaranteed dignity, healthcare, and emotional support poses an urgent humanitarian challenge.\n\n' +

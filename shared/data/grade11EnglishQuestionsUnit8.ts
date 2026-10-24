@@ -348,13 +348,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT8: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 8 (Human Culture), Writing, Exercise B',
     givenData: ['Writing task requiring a formal Letter to the Editor regarding Nepalese municipal waste'],
     toCalculateOrProve: 'Draft a properly structured formal letter with recipient, salutation, diagnosis, recommendations, and conclusion',
-    intermediateSteps: [
-      'Format sender address, date, editor designation, newspaper name (The Kathmandu Post).',
-      'State purpose of writing: urgent urban garbage crisis in Kathmandu/Nepalese cities.',
-      'Identify root causes: lack of source segregation, open dumping, erratic municipal trucks.',
-      'Propose pragmatic solutions: 3Rs, decentralized composting, public penalties, recycling incentives.',
-      'Formal closing with student name.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The Editor  \n' +
       'The Kathmandu Post  \n' +

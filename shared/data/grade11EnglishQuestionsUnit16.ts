@@ -33,9 +33,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
     marks: 10,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16 (Fantasy), Working with words, Exercise A',
-    intermediateSteps: [
-      'Correlate each target word from O. Henry\'s short story with its precise definition.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Word-Definition Matches:\n\n' +
       '| Target Word | Matching Definition |\n' +
@@ -180,9 +178,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16 (Fantasy), Comprehension, Question a',
-    intermediateSteps: [
-      'Locate the opening paragraph describing Maxwell’s entrance.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Maxwell entered his office with brisk, hurried energy at half-past nine in the company of his young lady stenographer. He tossed an abrupt "Good morning" to his clerk Pitcher and rushed directly to his desk as if leaping over a hurdle, instantly plunging into opening letters and telegrams.',
     sourceReferences: [
@@ -316,9 +312,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16 (Fantasy), Comprehension, Question e',
-    intermediateSteps: [
-      'Identify Maxwell’s rushed marriage proposal during the temporary lull.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'During a fleeting lull in market activity, stimulated by the fragrance of lilac, Maxwell rushed into Miss Leslie\'s office and made a passionate, hurried marriage proposal, urging her to become his wife immediately because he had no time to court her in the conventional leisurely way.',
     sourceReferences: [
@@ -478,9 +472,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16 (Fantasy), Grammar, Exercise A',
-    intermediateSteps: [
-      'Identify the relative clauses introduced by relative adverbs or pronouns (when, where, that).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Relative Clauses Identified:\n\n' +
       'a. I snatched a minute **when things had slackened a minute**.\n' +
@@ -584,9 +576,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
     marks: 10,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16 (Fantasy), Grammar, Exercise C',
-    intermediateSteps: [
-      'Synthesize each sentence pair into a grammatically cohesive complex sentence with appropriate punctuation for defining vs. non-defining clauses.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Combined Sentences with Relative Clauses:\n\n' +
       'a. **The building that was destroyed in the fire has now been rebuilt.**\n' +

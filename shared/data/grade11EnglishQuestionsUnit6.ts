@@ -385,12 +385,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT6: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 6 (Money and Economy), Critical thinking, Question 2',
     givenData: ['The global shift from paper cash to digital financial settlement mechanisms'],
     toCalculateOrProve: 'Critically analyze the realistic feasibility of establishing a cashless economy in Nepal',
-    intermediateSteps: [
-      'Assess current status: high cash reliance in informal agriculture and petty trade.',
-      'Assess opportunities: skyrocketing smartphone penetration and youth demographic.',
-      'Identify critical structural requirements: device accessibility, literacy, cybersecurity, interoperability, and financial inclusion.',
-      'Synthesize concluding assessment: viable through gradual hybrid transition rather than overnight mandate.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Transitioning to a predominantly cashless payment model in Nepal is both **technologically possible and economically desirable**, but it must be approached as a phased, multi-year evolution rather than an abrupt transition.\n\n' +
       '### Key Factors for Successful Implementation in Nepal:\n' +

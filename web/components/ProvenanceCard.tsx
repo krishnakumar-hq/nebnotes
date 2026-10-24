@@ -32,9 +32,9 @@ export const ProvenanceCard: React.FC<ProvenanceCardProps> = ({
   title,
   status,
   version = 1,
-  author = 'NEB Notes Academic Review Committee',
-  verifiedBy = 'Senior Subject Specialist (TU / NEB Panel)',
-  lastUpdated = '2026-10-23',
+  author = 'NEB Notes Preparation Team',
+  verifiedBy = 'Editorial Review',
+  lastUpdated = '2026-10-24',
   sourceReferences,
 }) => {
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -46,25 +46,25 @@ export const ProvenanceCard: React.FC<ProvenanceCardProps> = ({
       case 'verified':
       case 'published':
         return {
-          label: 'Editorial Verified & Published',
+          label: 'Curated Study Resource',
           classes: 'bg-emerald-50 text-emerald-800 border-emerald-200',
           icon: <ShieldCheck className="w-4 h-4 text-emerald-600" />,
         };
       case 'needs_review':
         return {
-          label: 'Awaiting Final Moderator Review',
+          label: 'Awaiting Editorial Review',
           classes: 'bg-amber-50 text-amber-800 border-amber-200',
           icon: <AlertTriangle className="w-4 h-4 text-amber-600" />,
         };
       case 'needs_correction':
         return {
-          label: 'Needs Editorial Correction',
+          label: 'Needs Correction',
           classes: 'bg-rose-50 text-rose-800 border-rose-200',
           icon: <AlertTriangle className="w-4 h-4 text-rose-600" />,
         };
       default:
         return {
-          label: 'Editorial Draft',
+          label: 'Practice Resource',
           classes: 'bg-slate-100 text-slate-800 border-slate-200',
           icon: <FileCheck className="w-4 h-4 text-slate-600" />,
         };
@@ -96,7 +96,7 @@ export const ProvenanceCard: React.FC<ProvenanceCardProps> = ({
         <div className="flex items-center space-x-2">
           {badge.icon}
           <span className="text-xs font-bold uppercase tracking-wider text-nepal-navy">
-            Content Provenance & Verification
+            Curriculum Sourcing & Reference
           </span>
         </div>
         <div className={`flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium border ${badge.classes}`}>
@@ -108,19 +108,19 @@ export const ProvenanceCard: React.FC<ProvenanceCardProps> = ({
       {/* Provenance Metadata Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         <div>
-          <span className="text-gray-400 block mb-0.5 font-medium">Original Author / Contributor</span>
+          <span className="text-gray-400 block mb-0.5 font-medium">Content Contributor</span>
           <span className="text-nepal-navy font-semibold">{author}</span>
         </div>
         <div>
-          <span className="text-gray-400 block mb-0.5 font-medium">Verified By</span>
+          <span className="text-gray-400 block mb-0.5 font-medium">Review Status</span>
           <span className="text-nepal-navy font-semibold">{verifiedBy}</span>
         </div>
         <div>
-          <span className="text-gray-400 block mb-0.5 font-medium">Curriculum Version</span>
-          <span className="text-nepal-navy font-semibold">v{version}.0 (CDC 2078/2080 Grid)</span>
+          <span className="text-gray-400 block mb-0.5 font-medium">Curriculum Alignment</span>
+          <span className="text-nepal-navy font-semibold">CDC Syllabus Aligned</span>
         </div>
         <div>
-          <span className="text-gray-400 block mb-0.5 font-medium">Last Verified Date</span>
+          <span className="text-gray-400 block mb-0.5 font-medium">Last Updated</span>
           <span className="text-nepal-navy font-semibold">{lastUpdated}</span>
         </div>
       </div>
@@ -128,7 +128,7 @@ export const ProvenanceCard: React.FC<ProvenanceCardProps> = ({
       {/* Official Sourcing & Attributions */}
       <div className="bg-white rounded-xl p-3.5 border border-cream-200 space-y-2">
         <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-          Legitimate Official Curriculum References
+          Curriculum References & Textbooks
         </div>
         <div className="space-y-1.5">
           {sourceReferences.map((ref, idx) => (

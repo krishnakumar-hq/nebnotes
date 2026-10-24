@@ -350,10 +350,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 1, Comprehension, Question 2',
     givenData: ['Speech paragraph addressing social activists and human rights defenders'],
     toCalculateOrProve: 'State the collective goals pursued by human rights activists worldwide',
-    intermediateSteps: [
-      'Locate text: "thousands of people have been killed by the terrorists and millions have been injured. I am just one of them..."',
-      'Activist goals explicitly named: achieving education, peace, and equality.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'According to the speaker, hundreds of human rights activists and social workers are not only speaking for their personal rights, but are actively struggling to achieve universal goals of education, sustainable peace, and social equality for all marginalized communities.',
     status: 'verified',
@@ -387,9 +384,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 1, Comprehension, Question 3',
     givenData: ['Reference to historical mentors of nonviolence in the text'],
     toCalculateOrProve: 'Identify the specific principle Malala derived from Mahatma Gandhi',
-    intermediateSteps: [
-      'Locate quotation: "This is the philosophy of nonviolence that I have learnt from Gandhi, Bacha Khan and Mother Teresa."',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'From Mahatma Gandhi, she learnt the profound philosophy of **nonviolence**—the commitment to resist oppression and injustice through moral strength and peaceful means rather than hatred, revenge, or bloodshed.',
     status: 'verified',
@@ -461,9 +456,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
     curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 1, Comprehension, Question 5',
     givenData: ['Speech passage on common global hardships'],
     toCalculateOrProve: 'Identify the common social evils highlighted by Malala',
-    intermediateSteps: [
-      'Locate text: "Poverty, ignorance, injustice, racism and the deprivation of basic rights are the main problems faced by both men and women."',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'According to the speaker, the primary challenges confronting both men and women across the world are **poverty, ignorance, injustice, racism, and the deprivation of fundamental human rights**.',
     status: 'verified',

@@ -28,10 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate the opening paragraphs describing the third day of torrential rain.',
-      'Identify environmental effects: sea turned to stew, gray sky and ash-colored sea, house flooded, crabs crawling into bedrooms.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In the exposition, the narrator describes a relentless, dreary **three-day coastal downpour** that blurs the boundary between sky and earth into a uniform ash-gray soup. The relentless rain inundates Pelayo’s home, turning the courtyard into a muddy swamp and rotting the air with the stench of dead sea crabs that crawl into bedrooms, sickening their newborn child with high fever.',
     sourceReferences: [
@@ -64,10 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Understanding the text, Question b',
-    intermediateSteps: [
-      'Locate Pelayo’s initial discovery of the man in the mud.',
-      'Detail physical appearance: dressed in rags, bald head, few teeth, enormous half-plucked wings stuck in the mud, mumbling a sailor dialect.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'When Pelayo and Elisenda first encounter the strange man, he is lying face-down in the mud, struggling to rise because his enormous wings are hopelessly ensnared in the muck. He is dressed like a ragpicker, with a bald head, almost no teeth, and an aged, withered body. His **gigantic buzzard-like wings are filthy, half-plucked, and crawling with parasites**, dragging in the mire as he mumbles in an unintelligible seafaring dialect.',
     sourceReferences: [
@@ -100,10 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Understanding the text, Question c',
-    intermediateSteps: [
-      'Explain the neighbor woman’s declaration that he is an angel come for the sick child.',
-      'Show Pelayo’s caution and fear, leading them to confine the supernatural creature in the wire coop alongside hens.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Pelayo and Elisenda imprisoned the old man in their wire chicken coop because their superstitious neighbor woman declared that he was a **celestial angel who had arrived to take their feverish child to heaven**, but was knocked down by the heavy gale. Although they felt too frightened to club him to death as the neighbor recommended, they locked him in the chicken coop to contain any potential danger while they decided what to do with him.',
     sourceReferences: [
@@ -136,10 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Understanding the text, Question d',
-    intermediateSteps: [
-      'Detail Father Gonzaga’s theological checklist.',
-      'Mention lack of Latin fluency, filthy physical state, terrible smell, and human frailties.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Father Gonzaga doubted that the old man was an angel because the creature failed all scholastic ecclesiastical tests. When Gonzaga greeted him in Latin, the man failed to respond in the sacred language of God. Furthermore, his **untidy, parasite-infested body, decrepit physical appearance, intolerable odor, and lack of celestial dignity** seemed incompatible with Catholic angelology, prompting Gonzaga to suspect he might be a demonic imposter.',
     sourceReferences: [
@@ -172,9 +160,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Understanding the text, Question e',
-    intermediateSteps: [
-      'Examine popular psychology: sensationalism, curiosity, search for miracles, and carnival entertainment.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The crowd assembled out of **sensational curiosity, superstitious desperation, and the appetite for bizarre entertainment**. News of a living winged creature spread like wildfire across the province, attracting pilgrims seeking cures for incurable ailments, gamblers seeking lucky lottery numbers, and carnival-goers eager to gawk at a freak spectacle that defied normal natural laws.',
     sourceReferences: [
@@ -207,10 +193,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Understanding the text, Question f',
-    intermediateSteps: [
-      'Detail Márquez’s satirical "miracles" that parody biblical signs.',
-      'List the specific absurd occurrences: blind man growing new teeth, paralytic almost winning the lottery, leper sprouting sunflowers.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'In classic magical realist satire, the "miracles" attributed to the angel were absurd, unhelpful, and bizarrely inverted parodies of biblical wonders:\n\n' +
       '1. **The Blind Man:** He did not recover his eyesight, but inexplicably sprouted three new teeth.\n' +
@@ -247,10 +230,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Understanding the text, Question g',
-    intermediateSteps: [
-      'List the indignities inflicted on the caged angel.',
-      'Mention plucking feathers, throwing stones, burning him with branding irons.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The spectators subjected the captive winged man to constant indignities and cruelty:\n\n' +
       '1. **Physical Abuse:** Visitors threw stones and fruit peels at him to force him to stand up and flap his wings.\n' +
@@ -286,11 +266,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Understanding the text, Question h',
-    intermediateSteps: [
-      'Explain the traveling carnival spectacle.',
-      'Detail the cause: disobeying parents to go to a dance.',
-      'Detail the physical transformation: struck by lightning and brimstone into a tarantula with a human girl’s head.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The traveling carnival woman was changed into a **giant tarantula the size of a ram with the head of a sad maiden** because of filial disobedience. As a young girl, she had snuck out of her parents’ home without permission to attend a village dance. While walking back through the dark woods, a terrifying bolt of lightning struck the forest, tearing the sky open and transforming her instantly into a monstrous spider as divine retribution for her disobedience.',
     sourceReferences: [
@@ -323,10 +299,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Understanding the text, Question i',
-    intermediateSteps: [
-      'Locate the closing scene of the story.',
-      'Describe Elisenda cutting onions in the kitchen, observing his awkward initial flaps until he catches the sea breeze and fades on the horizon.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'While standing in her kitchen cutting onions, Elisenda noticed a sudden breeze and glanced out the window. She watched the old man make clumsy, awkward attempts to run across the courtyard, his enormous wings furrowing the vegetable beds like an old vulture. Finally, catching a strong thermal sea breeze, he gained altitude and began flapping smoothly over the rooftops. Elisenda watched him until he became **merely an imaginary dot on the horizon of the sea**, sighing with immense relief that he was no longer an annoying encumbrance in her life.',
     sourceReferences: [
@@ -364,12 +337,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Reference to the context, Question a',
-    intermediateSteps: [
-      'Detail the Neighbor Woman’s interpretation: supernatural folklore (fallen angel).',
-      'Detail Father Gonzaga’s interpretation: rigid scholastic bureaucracy (suspected demon due to lack of Latin).',
-      'Detail the Doctor’s interpretation: empirical anatomy (amazed by natural biological integration of wings).',
-      'Explain why they differ: epistemology shaped by individual social role and worldview.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The divergent interpretations of the winged stranger reflect how human beings perceive the unknown through the distorting lens of their own professional and ideological conditioning:\n\n' +
       '### The Three Interpretations:\n' +
@@ -409,10 +377,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Reference to the context, Question b',
-    intermediateSteps: [
-      'Define magical realism: accepting the supernatural matter-of-factly within everyday realism.',
-      'List five distinct textual happenings with narrative citations.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Gabriel García Márquez masterfully executes **Magical Realism** by presenting supernatural events in a calm, journalistic, matter-of-fact tone alongside mundane household chores:\n\n' +
       '### Five Magical Realist Happenings in the Story:\n' +
@@ -452,11 +417,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Reference to the context, Question c',
-    intermediateSteps: [
-      'Contrast the angel’s silence with the spider woman’s moralistic storytelling.',
-      'Explain the sudden shift in audience attention and the collapse of Elisenda’s ticket booth.',
-      'Show how it shifts the angel from a lucrative carnival commodity back to an annoying domestic stray.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The introduction of the **Spider Woman** represents the crucial turning point that abruptly alters the narrative direction and thematic focus of the story:\n\n' +
       '### How It Changes the Narrative Direction:\n' +
@@ -494,11 +455,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Reference to the context, Question d',
-    intermediateSteps: [
-      'Explain Elisenda’s ticket booth scheme (five cents admission).',
-      'Describe the vast crowds of pilgrims and sensation-seekers.',
-      'Show the immense wealth accumulated and used to build a two-story mansion.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Pelayo and Elisenda capitalize ruthlessly on the public’s insatiable appetite for the supernatural by converting an exhausted, helpless being into a **lucrative commercial commodity**:\n\n' +
       '### How They Exploit Public Gullibility:\n' +
@@ -540,10 +497,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 7,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Narrate a vivid real-life episode: e.g. a viral social media rumor of a "miracle" tree leaking holy water or Black Friday shopping frenzy.',
-      'Analyze the crowd psychology: herd mentality, irrational sensationalism, lack of critical reflection.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### The Herd of Curiosity: The Viral Miracle Tree of Butwal\n\n' +
       'Human beings possess a powerful, often irrational herd instinct that drives them to assemble in frenzied multitudes, not for noble civic causes or moral revolutions, but out of sensational curiosity and superstitious gullibility. A striking real-life manifestation of this occurred in a suburban neighborhood near Butwal a few years ago.\n\n' +
@@ -582,11 +536,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY7: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 7 (A Very Old Man with Enormous Wings), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Note Márquez’s explicit subtitle: "A Tale for Children".',
-      'Identify child-friendly fairy tale tropes: a man with wings, chicken coop cage, spider woman, magical occurrences.',
-      'Contrast child perspective (innocent acceptance of magic) with adult perspective (exploitation, dogma, irritation).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Gabriel García Márquez explicitly subtitled this work **"A Tale for Children"** (*Un señor muy viejo con unas alas enormes: Cuento para niños*), embedding key narrative elements that appeal directly to the imaginative psychology of young readers:\n\n' +
       '### Elements that Align with Children’s Storytelling:\n' +

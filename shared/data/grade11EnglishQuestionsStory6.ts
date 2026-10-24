@@ -28,10 +28,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question a',
-    intermediateSteps: [
-      'Locate the opening monologue of the foreign tourist.',
-      'Identify sensory imagery: red/yellow/white houses, earthy smell of soil, snow-capped peaks, serene atmosphere.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The tourist describes his initial impression of the Kathmandu Valley with romantic wonder and aesthetic ecstasy. He marvels at the picturesque mountain amphitheater, the pristine Himalayan air, the earthy fragrance of the fertile soil, and the charming traditional clay houses painted in vibrant bands of **red, yellow, and white**. He views the valley as an idyllic sanctuary where nature, ancient art, and timeless spiritual peace exist in perfect harmony.',
     sourceReferences: [
@@ -64,10 +61,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question b',
-    intermediateSteps: [
-      'Analyze the tourist’s reflections on civilizational exchange.',
-      'List the Eastern contributions: ancient philosophies, palm-leaf manuscripts, brass sculptures, ivory carvings, and spiritual tranquility.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'According to the tourist, the Western world is profoundly indebted to the East because the East bestowed upon humanity its foundational **spiritual philosophies, contemplative wisdom, and transcendent art**. While the West advanced in technological materialism, it inherited from the East sacred palm-leaf manuscripts, copperplate inscriptions, intricate wood and ivory carvings, exquisite bronze icons, and above all, the enduring message of non-violence, compassion, and inner peace.',
     sourceReferences: [
@@ -100,10 +94,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question c',
-    intermediateSteps: [
-      'Locate description of the monastic gaze ("samyak gaze").',
-      'Explain its meaning: detachment, compassion, lack of worldly prejudice or greed.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The tourist interprets the gaze of the Buddhist monks and nuns as the sacred **"samyak gaze" (equanimous vision)**. He perceives their eyes as completely purified of earthly greed, passion, and prejudice. To him, their calm, unblinking look reflects profound inner awakening, spiritual serenity, universal benevolence (*karuna*), and total transcendence above worldly delusions.',
     sourceReferences: [
@@ -136,9 +127,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question d',
-    intermediateSteps: [
-      'Examine the tourist’s praise of social tolerance, hospitality, and peaceful coexistence.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Tourists consider the Nepali people wonderful and exceptional because of their **unfailing gentleness, humble hospitality, and innate capacity to live in serene communal harmony**. Despite ethnic and linguistic diversity, Nepalis respect one another’s beliefs, share common religious spaces with mutual reverence, and endure life’s hardships with dignity and an uncomplaining smile.',
     sourceReferences: [
@@ -172,10 +161,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question e',
-    intermediateSteps: [
-      'Identify the historical cultural groups (Aryans, non-Aryans, Newars, Hindus, Buddhists).',
-      'Explain their syncretic integration: sharing festivals, temples, and philosophical heritage.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The Kathmandu Valley is inhabited by an extraordinary mosaic of communities: **Aryans, Mongoloids/non-Aryans, Kiratis, Newars, Hindus, and Buddhists**. They coexist harmoniously through deep cultural syncretism: Hindu deities are worshipped alongside Buddhist Bodhisattvas in shared temple compounds, and shared national festivals are celebrated jointly, proving that Nepal’s cultural soil nurtures unity amidst diversity.',
     sourceReferences: [
@@ -208,10 +194,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 2,
     difficulty: 'easy',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question f',
-    intermediateSteps: [
-      'Locate description of Adinath atop Chobhar hill.',
-      'Explain its syncretic symbolism (Buddhism and Shaivism united under one roof).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Viewing the temple of Adinath perched majestically atop Chobhar hill, the tourist feels deep reverence. He perceives it as a **living monument to religious tolerance and philosophical synthesis**, where Buddhist and Shaivite icons are venerated simultaneously, symbolizing the historic convergence of multiple faiths under a single sanctum.',
     sourceReferences: [
@@ -244,10 +227,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question g',
-    intermediateSteps: [
-      'Explain the guide’s dissatisfaction with superficial monument tours.',
-      'Show his desire to reveal the unvarnished reality of rural life, human suffering, and dignity.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The guide takes the tourist to a remote, rustic village to **transcend postcard tourism and reveal the authentic, lived human reality of Nepal**. He wants the visitor to witness what glossy travel brochures and stone monuments conceal: the daily struggles, quiet poverty, disease, and remarkable spiritual endurance of ordinary farming families.',
     sourceReferences: [
@@ -280,10 +260,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question h',
-    intermediateSteps: [
-      'Examine the farming parents’ attitude toward medical science.',
-      'Explain their belief that doctors possess divine, miraculous healing power.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The innocent village couple regards the doctor with **childlike faith and reverent awe**, viewing medical doctors not merely as scientific practitioners, but as **divine saviors or gods** (*Dhanvantari*). Desperate to save their paralyzed son, they believe that a physician’s touch possesses miraculous power capable of injecting life back into the boy’s withered limbs.',
     sourceReferences: [
@@ -316,10 +293,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question i',
-    intermediateSteps: [
-      'Detail the boy’s condition: polio, total motor paralysis, unable to speak, eat, or move; living only through his eyes.',
-      'Contrast with the sister: energetic infant, crawling, exploring the dirt, placing objects in her mouth.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The author establishes a stark physical contrast between the two siblings:\n\n' +
       '1. **The Paralyzed Boy:** Entirely incapacitated by polio; his muscles are wasted, his vocal cords mute, and his limbs motionless. He cannot chew, spit, or move; his only living, active organ is his haunting, unblinking eyes.\n' +
@@ -354,10 +328,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 3,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Understanding the text, Question j',
-    intermediateSteps: [
-      'Explain the moral obligation felt by the guide.',
-      'Show how confronting real suffering completes the tourist’s spiritual awakening.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The guide shows instances of poverty to **complete the tourist’s moral and spiritual perception of Nepal**. He refuses to let the visitor leave with merely an exoticized, postcard illusion of stone monuments. By confronting the tourist with the unblinking gaze of the paralyzed child, the guide demonstrates that true spiritual awakening requires active compassion for living human suffering rather than passive admiration of carved stone Buddhas.',
     sourceReferences: [
@@ -395,11 +366,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Reference to the context, Question a',
-    intermediateSteps: [
-      'Identify the modernist technique: Stream of Consciousness (*Chetanapravaha*) and interior monologues.',
-      'Explain the dual monologue structure without conversational dialogue markers.',
-      'Contrast with conventional linear storytelling (chronological plot, exposition, climax, resolution).',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Shankar Lamichhane employs the modernist technique of **Stream of Consciousness (*Chetanapravaha*)**, arranged as a **contrapuntal montage of two interior monologues**.\n\n' +
       '### How It Differs from a Conventional Story:\n' +
@@ -437,11 +404,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Reference to the context, Question b',
-    intermediateSteps: [
-      'Identify Fragment 1: Tourist’s romantic impressions of art and nature.',
-      'Identify Fragment 2: Guide’s confrontation with rural poverty and the paralyzed child.',
-      'Explain the unifying motifs: the motif of "eyes" and the motif of the "setting sun".',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Shankar Lamichhane seamlessly integrates the two disparate narrative fragments through **philosophical complementarity and recurring symbolic motifs**:\n\n' +
       '### Techniques of Integration:\n' +
@@ -479,10 +442,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Reference to the context, Question c',
-    intermediateSteps: [
-      'Extract mythic/historical allusions: Manjushree cleaving Chobhar gorge, Kashyapa Buddha, Adinath temple, ancient Newar architecture.',
-      'Explain their thematic significance: creating mythic depth and contrasting myth with modern human vulnerability.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Lamichhane enriches the narrative with foundational mythic and historical allusions that anchor Kathmandu Valley in civilizational antiquity:\n\n' +
       '### Key References in the Text:\n' +
@@ -522,11 +482,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 5,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Reference to the context, Question d',
-    intermediateSteps: [
-      'Trace all variations of "eyes" throughout the text.',
-      'Explain how eyes function as organs of perception, spiritual judgment, aesthetic appreciation, and living suffering.',
-      'Show how the motif builds toward the climactic realization.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'The motif of **"eyes"** functions as the central thematic thread that unifies the narrative’s aesthetic, philosophical, and moral dimensions:\n\n' +
       '### Progression of the Motif:\n' +
@@ -570,9 +526,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 7,
     difficulty: 'hard',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Reference beyond the text, Question a',
-    intermediateSteps: [
-      'Structure formal reflective essay: Introduction, Psychological & Physical Benefits of Nature, Spiritual Connectedness, Modern Urban Alienation, Sustainable Living, Conclusion.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       '### Living Proximity to Nature: Reclaiming Our Vital Harmony\n\n' +
       'Human beings are intrinsic biological offspring of the natural world, shaped over millennia by the rhythms of sunrise, changing seasons, and organic ecosystems. However, contemporary technological urbanization has constructed artificial concrete environments that increasingly alienate modern citizens from the natural world. Living in close proximity to nature is therefore not merely a pastoral luxury; it is an indispensable psychological, physiological, and spiritual necessity for authentic human flourishing.\n\n' +
@@ -611,11 +565,7 @@ export const GRADE11_ENGLISH_QUESTIONS_STORY6: SolvedQuestion[] = [
     marks: 6,
     difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English Textbook, Short Stories, Story 6 (The Half-closed Eyes of the Buddha), Reference beyond the text, Question b',
-    intermediateSteps: [
-      'Analyze the historical roots of Nepali syncretism (interweaving of Hinduism and Buddhism).',
-      'Discuss core cultural values: mutual tolerance, shared shrines (Muktinath, Swayambhu), inclusive festivals.',
-      'Highlight civilizational pride in diversity and constitutional secularism.',
-    ],
+    intermediateSteps: [],
     finalAnswer:
       'Nepal presents an extraordinary global paradigm of durable communal and religious harmony, where diverse ethnic groups, linguistic traditions, and religious faiths have peacefully coexisted for centuries without communal bloodshed.\n\n' +
       '### Factors Enabling Nepal’s Unique Communal Harmony:\n' +

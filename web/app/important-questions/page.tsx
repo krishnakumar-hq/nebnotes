@@ -528,7 +528,7 @@ function ImportantQuestionsContent() {
 
                     <div className="bg-[#F5F5F7] p-5 sm:p-6 rounded-xl border border-[#E5E5EA] space-y-2">
                       <span className="font-semibold text-[#0071E3] uppercase tracking-wider text-xs block">
-                        Complete Verified Solution:
+                        Model Answer & Solution:
                       </span>
                       <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] whitespace-pre-line">
                         <MathRenderer content={iq.fullVerifiedAnswer || iq.solutionSummary} />
@@ -538,7 +538,7 @@ function ImportantQuestionsContent() {
                 ) : (
                   <div className="pt-3 border-t border-[#E5E5EA]">
                     <p className="text-sm text-[#86868B] italic">
-                      Answer not yet available — awaiting verified solution.
+                      Answer not yet available — awaiting solution.
                     </p>
                   </div>
                 )}
