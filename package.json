@@ -1,0 +1,24 @@
+{
+  "name": "neb-notes-nepal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEB Notes Nepal - Comprehensive Curriculum Platform for Grades 6-12",
+  "scripts": {
+    "build": "npm --prefix web run build",
+    "dev": "npm --prefix web run dev",
+    "start": "npm --prefix web run start",
+    "lint": "npm --prefix web run lint",
+    "test:verify": "npx tsx scripts/verify-grade11-english.ts",
+    "typecheck:mobile": "npm --prefix mobile run typecheck"
+  },
+  "keywords": [
+    "neb",
+    "nepal",
+    "education",
+    "curriculum",
+    "grade11",
+    "grade12"
+  ],
+  "author": "NEB Notes Nepal Editorial Team",
+  "license": "UNLICENSED"
+}

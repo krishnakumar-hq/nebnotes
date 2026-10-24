@@ -52,6 +52,7 @@ export const dataStore = {
   getSubjectById: (id: string) => SUBJECTS.find((s) => s.id === id),
 
   // Chapters
+  getChapters: () => CHAPTERS,
   getChaptersBySubject: (subjectId: string, unitNumber?: number) => {
     return CHAPTERS.filter((c) => {
       if (c.subjectId !== subjectId) return false;
