@@ -18,6 +18,8 @@ import {
   FileText,
 } from 'lucide-react';
 
+export const runtime = 'edge';
+
 export default function StudyToolsPage() {
   const [activeTool, setActiveTool] = useState<'flashcards' | 'quiz' | 'formula_sheet' | 'checklist'>('flashcards');
   const [selectedSubject, setSelectedSubject] = useState<string>('g12-sci-physics');

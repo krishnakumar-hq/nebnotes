@@ -23,6 +23,8 @@ import {
 import { SearchModal } from '../components/SearchModal';
 import { dataStore } from '../lib/dataStore';
 
+export const runtime = 'edge';
+
 export default function HomePage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const grades = dataStore.getGrades();

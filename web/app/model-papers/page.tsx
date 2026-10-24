@@ -14,6 +14,8 @@ import {
   Download,
 } from 'lucide-react';
 
+export const runtime = 'edge';
+
 export default function ModelPapersPage() {
   const [selectedGrade, setSelectedGrade] = useState<string>('all');
   const allPapers = dataStore.getModelPapers();

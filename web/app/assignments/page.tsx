@@ -19,6 +19,8 @@ import {
   ChevronUp,
 } from 'lucide-react';
 
+export const runtime = 'edge';
+
 function AssignmentsContent() {
   const searchParams = useSearchParams();
   const initialSubjectId = searchParams.get('subjectId') || 'all';

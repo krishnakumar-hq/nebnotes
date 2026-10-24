@@ -3,6 +3,7 @@
 import React, { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { BookmarkButton } from '../../components/BookmarkButton';
@@ -19,7 +20,10 @@ import {
   BookOpen,
   Layers,
   RotateCcw,
+  Check,
 } from 'lucide-react';
+
+export const runtime = 'edge';
 
 function SolutionsContent() {
   const searchParams = useSearchParams();
@@ -42,7 +46,9 @@ function SolutionsContent() {
   const [selectedTopic, setSelectedTopic] = useState<string>(initialTopic);
   const [selectedType, setSelectedType] = useState<string>(initialType);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  // Set of expanded question IDs for smooth individual & bulk toggle
+  const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
 
   // Sync state to URL without full page reload
   const updateUrl = (newParams: Record<string, string | undefined>) => {
@@ -233,8 +239,28 @@ function SolutionsContent() {
     });
   }, [selectedGrade, selectedStream, selectedSubject, selectedChapter, selectedExercise, selectedTopic, selectedType, searchQuery]);
 
-  const toggleExpand = (id: string) => {
-    setExpandedId(expandedId === id ? null : id);
+  // Toggle single question
+  const toggleQuestion = (id: string) => {
+    setExpandedQuestions((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  // Global toggle all
+  const allExpanded = filteredQuestions.length > 0 && filteredQuestions.every((q) => expandedQuestions.has(q.id));
+
+  const toggleAllAnswers = () => {
+    if (allExpanded) {
+      setExpandedQuestions(new Set());
+    } else {
+      setExpandedQuestions(new Set(filteredQuestions.map((q) => q.id)));
+    }
   };
 
   // Build dynamic breadcrumb items
@@ -273,36 +299,36 @@ function SolutionsContent() {
       <Breadcrumb items={breadcrumbItems} />
 
       <div className="border-b border-cream-200 pb-5 space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-nepal-navy tracking-tight">
           Question & Answer Solutions Directory
         </h1>
-        <p className="text-sm text-nepal-slate">
+        <p className="text-base sm:text-[17px] text-nepal-slate leading-relaxed">
           Strictly organized by Grade → Subject → Chapter → Exercise → Question. Filter content within your exact curriculum scope.
         </p>
 
         {/* Current Active Scope Pill */}
         <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
-          <span className="font-bold text-gray-400 uppercase text-[10px]">Active Scope:</span>
-          <span className="px-2.5 py-0.5 rounded-full bg-cream-100 font-semibold text-nepal-navy">
+          <span className="font-bold text-gray-400 uppercase text-[11px] tracking-wider">Active Scope:</span>
+          <span className="px-3 py-1 rounded-full bg-cream-100 font-semibold text-nepal-navy">
             {selectedGrade === 'all' ? 'All Grades' : `Grade ${selectedGrade}`}
           </span>
           {selectedStream !== 'all' && (
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 font-semibold text-emerald-800 capitalize">
+            <span className="px-3 py-1 rounded-full bg-emerald-50 font-semibold text-emerald-800 capitalize border border-emerald-200">
               {selectedStream} Stream
             </span>
           )}
           {activeSubjectObj && (
-            <span className="px-2.5 py-0.5 rounded-full bg-nepal-teal-soft font-semibold text-nepal-teal">
+            <span className="px-3 py-1 rounded-full bg-nepal-teal-soft font-semibold text-nepal-teal border border-nepal-teal/20">
               {activeSubjectObj.name}
             </span>
           )}
           {activeChapterObj && (
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-50 font-semibold text-amber-800">
+            <span className="px-3 py-1 rounded-full bg-amber-50 font-semibold text-amber-800 border border-amber-200">
               Ch {activeChapterObj.number}: {activeChapterObj.title.split(':')[0]}
             </span>
           )}
           {selectedExercise !== 'all' && (
-            <span className="px-2.5 py-0.5 rounded-full bg-nepal-navy font-bold text-white">
+            <span className="px-3 py-1 rounded-full bg-nepal-navy font-bold text-white">
               Exercise {selectedExercise}
             </span>
           )}
@@ -310,25 +336,25 @@ function SolutionsContent() {
       </div>
 
       {/* Cascading Hierarchy Filters Box */}
-      <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-3">
+      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-cream-200 shadow-soft space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-100 pb-3.5">
           <div className="flex items-center space-x-2">
             <Filter className="w-4 h-4 text-nepal-teal" />
-            <span className="text-xs font-bold text-nepal-navy uppercase tracking-wider">
+            <span className="text-xs sm:text-sm font-bold text-nepal-navy uppercase tracking-wider">
               Hierarchical Content Filters
             </span>
           </div>
 
-          <div className="flex items-center space-x-3 text-xs">
+          <div className="flex items-center space-x-3 text-sm">
             <span className="text-nepal-teal font-bold">
               {filteredQuestions.length} Solutions in Scope
             </span>
             {(selectedGrade !== 'all' || selectedSubject !== 'all' || selectedChapter !== 'all' || selectedExercise !== 'all' || selectedTopic !== 'all' || selectedType !== 'all' || searchQuery) && (
               <button
                 onClick={handleResetFilters}
-                className="text-gray-400 hover:text-rose-600 font-semibold flex items-center gap-1 transition-colors"
+                className="text-gray-400 hover:text-rose-600 font-semibold flex items-center gap-1 transition-colors text-xs"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Filters</span>
               </button>
             )}
@@ -336,16 +362,16 @@ function SolutionsContent() {
         </div>
 
         {/* Level 1: Grade, Stream, Subject */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           {/* Grade */}
           <div>
-            <label className="text-[10px] font-bold uppercase text-gray-400 block mb-1">
+            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
               1. Grade / Class
             </label>
             <select
               value={selectedGrade}
               onChange={(e) => handleGradeChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-medium text-nepal-navy focus:outline-none"
+              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
             >
               <option value="all">All Grades</option>
               {dataStore.getGrades().map((g) => (
@@ -358,13 +384,13 @@ function SolutionsContent() {
 
           {/* Stream */}
           <div>
-            <label className="text-[10px] font-bold uppercase text-gray-400 block mb-1">
+            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
               2. Stream (Grades 11–12)
             </label>
             <select
               value={selectedStream}
               onChange={(e) => handleStreamChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-medium text-nepal-navy focus:outline-none"
+              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
             >
               <option value="all">All Streams</option>
               {availableStreams.map((st) => (
@@ -377,13 +403,13 @@ function SolutionsContent() {
 
           {/* Subject (filtered by Grade and Stream) */}
           <div>
-            <label className="text-[10px] font-bold uppercase text-gray-400 block mb-1">
+            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
               3. Subject {selectedGrade !== 'all' ? `(Grade ${selectedGrade})` : ''}
             </label>
             <select
               value={selectedSubject}
               onChange={(e) => handleSubjectChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-medium text-nepal-navy focus:outline-none"
+              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
             >
               <option value="all">
                 All Subjects {selectedGrade !== 'all' ? `in Grade ${selectedGrade}` : ''}
@@ -399,16 +425,16 @@ function SolutionsContent() {
 
         {/* Level 2: Chapter, Exercise, Topic (Active only when Subject is selected) */}
         {selectedSubject !== 'all' && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-cream-100">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2 border-t border-cream-100">
             {/* Chapter */}
             <div>
-              <label className="text-[10px] font-bold uppercase text-gray-400 block mb-1">
+              <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
                 4. Chapter / Lesson {activeSubjectObj ? `(${activeSubjectObj.name})` : ''}
               </label>
               <select
                 value={selectedChapter}
                 onChange={(e) => handleChapterChange(e.target.value)}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-medium text-nepal-navy focus:outline-none"
+                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
               >
                 <option value="all">
                   All Chapters in {activeSubjectObj?.name || 'Subject'} ({availableChapters.length})
@@ -423,14 +449,14 @@ function SolutionsContent() {
 
             {/* Exercise (Active when Chapter is selected) */}
             <div>
-              <label className="text-[10px] font-bold uppercase text-gray-400 block mb-1">
+              <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
                 5. Exercise {activeChapterObj ? `(Unit ${activeChapterObj.number})` : ''}
               </label>
               <select
                 value={selectedExercise}
                 onChange={(e) => handleExerciseChange(e.target.value)}
                 disabled={selectedChapter === 'all' || availableExercises.length === 0}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-medium text-nepal-navy focus:outline-none disabled:opacity-50"
+                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal disabled:opacity-50"
               >
                 <option value="all">
                   {selectedChapter === 'all'
@@ -447,14 +473,14 @@ function SolutionsContent() {
 
             {/* Topic Filter */}
             <div>
-              <label className="text-[10px] font-bold uppercase text-gray-400 block mb-1">
+              <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
                 6. Topic / Subtopic
               </label>
               <select
                 value={selectedTopic}
                 onChange={(e) => handleTopicChange(e.target.value)}
                 disabled={selectedChapter === 'all' || !activeChapterObj}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-medium text-nepal-navy focus:outline-none disabled:opacity-50"
+                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal disabled:opacity-50"
               >
                 <option value="all">
                   {selectedChapter === 'all'
@@ -472,15 +498,15 @@ function SolutionsContent() {
         )}
 
         {/* Level 3: Question Type & Contextual Search */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-cream-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-cream-100">
           <div>
-            <label className="text-[10px] font-bold uppercase text-gray-400 block mb-1">
+            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
               7. Question Type
             </label>
             <select
               value={selectedType}
               onChange={(e) => handleTypeChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-medium text-nepal-navy focus:outline-none"
+              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
             >
               <option value="all">All Question Types</option>
               <option value="vocabulary">Vocabulary (Ways with words)</option>
@@ -499,7 +525,7 @@ function SolutionsContent() {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold uppercase text-gray-400 block mb-1">
+            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
               8. Contextual Search (within current scope)
             </label>
             <div className="relative">
@@ -526,60 +552,83 @@ function SolutionsContent() {
                     ? `Search inside ${activeSubjectObj.name}...`
                     : 'Search questions in current scope...'
                 }
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl pl-8 pr-3 py-2 text-xs text-nepal-navy focus:outline-none"
+                className="w-full bg-cream-50 border border-cream-300 rounded-xl pl-9 pr-3 py-2.5 text-sm text-nepal-navy focus:outline-none focus:border-nepal-teal"
               />
-              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
             </div>
           </div>
         </div>
       </div>
 
+      {/* Solutions Header with Global Show/Hide Answers */}
+      {filteredQuestions.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <p className="text-sm font-semibold text-nepal-slate">
+            Showing {filteredQuestions.length} questions
+          </p>
+          <button
+            onClick={toggleAllAnswers}
+            className="px-4 py-2 rounded-xl text-sm font-bold bg-cream-100 hover:bg-cream-200 text-nepal-navy border border-cream-200 transition-colors shadow-xs flex items-center gap-1.5"
+          >
+            <span>{allExpanded ? 'Hide all answers' : 'Show all answers'}</span>
+            {allExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+        </div>
+      )}
+
       {/* Solutions List */}
       {filteredQuestions.length === 0 ? (
         <div className="bg-white rounded-3xl p-10 border border-cream-200 shadow-soft text-center space-y-4">
           <HelpCircle className="w-12 h-12 text-gray-300 mx-auto" />
-          <h2 className="text-lg font-bold text-nepal-navy">
+          <h2 className="text-xl font-bold text-nepal-navy">
             No questions found matching your filter criteria.
           </h2>
-          <p className="text-xs text-gray-500 max-w-md mx-auto">
-            Try expanding your selection by choosing "All Chapters" or "All Exercises", or resetting your search term.
+          <p className="text-sm text-gray-500 max-w-md mx-auto">
+            Try expanding your selection by choosing &quot;All Chapters&quot; or &quot;All Exercises&quot;, or resetting your search term.
           </p>
           <button
             onClick={handleResetFilters}
-            className="px-4 py-2 rounded-xl bg-nepal-teal text-white text-xs font-bold shadow-soft"
+            className="px-5 py-2.5 rounded-xl bg-nepal-teal text-white text-sm font-bold shadow-soft"
           >
             Reset All Filters
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {filteredQuestions.map((q) => {
-            const isExpanded = expandedId === q.id;
+            const isExpanded = expandedQuestions.has(q.id);
             const subject = dataStore.getSubjectById(q.subjectId);
             const chapter = dataStore.getChapterById(q.chapterId);
+            const isLanguageSubject = subject
+              ? ['english', 'nepali'].some(
+                  (l) =>
+                    subject.id.toLowerCase().includes(l) ||
+                    subject.name.toLowerCase().includes(l)
+                )
+              : false;
 
             return (
               <div
                 key={q.id}
-                className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft transition-all space-y-4"
+                className="bg-white rounded-3xl p-6 sm:p-7 border border-cream-200 shadow-soft hover:border-nepal-teal/30 transition-all space-y-4"
               >
-                {/* Question Header */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-3">
+                {/* Question Header & Toggle Button */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-100 pb-3.5">
                   <div className="flex flex-wrap items-center gap-2">
                     {q.exerciseNumber && (
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-nepal-teal text-white uppercase tracking-wider">
+                      <span className="text-xs font-bold px-2.5 py-1 rounded bg-nepal-teal text-white">
                         Exercise {q.exerciseNumber}
                       </span>
                     )}
                     {q.questionNumber && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-nepal-navy text-white">
+                      <span className="text-xs font-bold px-2.5 py-1 rounded bg-nepal-navy text-white">
                         Q{q.questionNumber}{q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}
                       </span>
                     )}
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cream-100 text-nepal-slate uppercase">
+                    <span className="text-xs font-bold px-2.5 py-1 rounded bg-cream-100 text-nepal-slate uppercase">
                       {q.type} • {q.marks} Marks
                     </span>
-                    <span className="text-xs text-gray-400 font-medium">
+                    <span className="text-xs text-gray-500 font-medium">
                       Class {q.grade} {subject ? `• ${subject.name}` : ''}
                       {chapter ? ` • Unit ${chapter.number}` : ''}
                     </span>
@@ -594,22 +643,27 @@ function SolutionsContent() {
                       chapterId={q.chapterId}
                     />
                     <button
-                      onClick={() => toggleExpand(q.id)}
-                      className="text-xs font-bold text-nepal-teal hover:underline flex items-center gap-1"
+                      onClick={() => toggleQuestion(q.id)}
+                      aria-expanded={isExpanded}
+                      className={`px-3.5 py-1.5 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 ${
+                        isExpanded
+                          ? 'bg-cream-200 text-nepal-navy hover:bg-cream-300'
+                          : 'bg-nepal-teal-soft text-nepal-teal hover:bg-nepal-teal hover:text-white border border-nepal-teal/30 shadow-xs'
+                      }`}
                     >
-                      <span>{isExpanded ? 'Hide Working' : 'View Full Solution'}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      <span>{isExpanded ? 'Hide Answer' : 'Show Answer'}</span>
+                      {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
 
-                {/* Question Text */}
-                <div className="text-sm font-semibold text-nepal-navy leading-relaxed">
+                {/* Question Statement in Comfortable 18px+ Bold Font */}
+                <div className="text-[18px] sm:text-[19px] font-bold text-nepal-navy leading-[1.6]">
                   <MathRenderer content={q.questionText} />
                 </div>
 
                 {/* Reference & Topic */}
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-400 italic">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 italic">
                   {q.curriculumRef && <span>Ref: {q.curriculumRef}</span>}
                   {q.topicTitle && <span>• Topic: {q.topicTitle}</span>}
                   {chapter && (
@@ -624,68 +678,105 @@ function SolutionsContent() {
                   )}
                 </div>
 
-                {/* Full Solution Breakdown */}
-                {isExpanded && (
-                  <div className="pt-4 border-t border-cream-200 space-y-4 animate-in fade-in duration-150">
-                    {(q.givenData?.length || q.toCalculateOrProve) && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                        {q.givenData && q.givenData.length > 0 && (
-                          <div className="bg-cream-50 p-3.5 rounded-2xl border border-cream-200">
-                            <span className="font-bold text-gray-500 uppercase text-[10px] block mb-1">
-                              Given / Known Data:
-                            </span>
-                            <ul className="space-y-1 text-nepal-slate">
-                              {q.givenData.map((g, gIdx) => (
-                                <li key={gIdx}>• <MathRenderer content={g} /></li>
-                              ))}
-                            </ul>
+                {/* Smooth Animated Answer Reveal */}
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.div
+                      key="answer"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22, ease: 'easeInOut' }}
+                      className="overflow-hidden pt-4 border-t border-cream-200 space-y-4"
+                    >
+                      {isLanguageSubject ? (
+                        /* LANGUAGE SUBJECT ANSWER FORMAT (Pure textbook paragraphs) */
+                        <div className="bg-cream-50/70 p-5 sm:p-6 rounded-2xl border border-cream-200 space-y-3.5">
+                          <span className="text-xs font-bold text-nepal-teal uppercase tracking-wider block">
+                            Answer & Comprehensive Solution:
+                          </span>
+                          <div className="text-[17px] sm:text-[18px] text-nepal-navy leading-[1.8] space-y-3">
+                            {q.intermediateSteps && q.intermediateSteps.length > 0 ? (
+                              q.intermediateSteps.map((step, sIdx) => (
+                                <div key={sIdx}>
+                                  <MathRenderer content={step} />
+                                </div>
+                              ))
+                            ) : null}
+                            {q.finalAnswer && (
+                              <div className="font-medium">
+                                <MathRenderer content={q.finalAnswer} />
+                              </div>
+                            )}
                           </div>
-                        )}
-
-                        {q.toCalculateOrProve && (
-                          <div className="bg-cream-50 p-3.5 rounded-2xl border border-cream-200">
-                            <span className="font-bold text-gray-500 uppercase text-[10px] block mb-1">
-                              Objective / To Calculate:
-                            </span>
-                            <p className="text-nepal-slate">
-                              <MathRenderer content={q.toCalculateOrProve} />
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {q.relevantFormula && (
-                      <div className="bg-nepal-teal-soft/40 p-3.5 rounded-2xl border border-nepal-teal/30 text-xs">
-                        <span className="font-bold text-nepal-teal uppercase text-[10px] block mb-1">
-                          Theorem / Formula Applied:
-                        </span>
-                        <div className="text-nepal-navy font-mono text-xs">
-                          <MathRenderer content={`$$${q.relevantFormula}$$`} />
                         </div>
-                      </div>
-                    )}
+                      ) : (
+                        /* SCIENCE / NUMERICAL SUBJECT ANSWER FORMAT */
+                        <div className="space-y-4">
+                          {(q.givenData?.length || q.toCalculateOrProve) && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                              {q.givenData && q.givenData.length > 0 && (
+                                <div className="bg-cream-50 p-3.5 rounded-xl border border-cream-200">
+                                  <span className="font-bold text-gray-500 uppercase text-xs block mb-1">
+                                    Given Data:
+                                  </span>
+                                  <ul className="space-y-1 text-nepal-slate">
+                                    {q.givenData.map((g, gIdx) => (
+                                      <li key={gIdx}>• <MathRenderer content={g} /></li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
 
-                    <div className="space-y-2 bg-cream-50/50 p-4 rounded-2xl border border-cream-200 text-xs">
-                      <span className="font-bold text-nepal-navy uppercase text-[10px] block">
-                        Step-by-Step Derivation & Intermediate Calculations:
-                      </span>
-                      <div className="space-y-2.5 text-nepal-slate leading-relaxed">
-                        {q.intermediateSteps.map((step, sIdx) => (
-                          <div key={sIdx} className="bg-white p-3 rounded-xl border border-cream-200">
-                            <MathRenderer content={step} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                              {q.toCalculateOrProve && (
+                                <div className="bg-cream-50 p-3.5 rounded-xl border border-cream-200">
+                                  <span className="font-bold text-gray-500 uppercase text-xs block mb-1">
+                                    Target / To Prove:
+                                  </span>
+                                  <p className="text-nepal-slate">
+                                    <MathRenderer content={q.toCalculateOrProve} />
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          )}
 
-                    <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-900 flex items-center justify-between">
-                      <span className="leading-relaxed">
-                        <MathRenderer content={`**Final Answer:** ${q.finalAnswer}`} />
-                      </span>
-                    </div>
-                  </div>
-                )}
+                          {q.relevantFormula && (
+                            <div className="bg-nepal-teal-soft/40 p-3.5 rounded-xl border border-nepal-teal/30 text-sm">
+                              <span className="font-bold text-nepal-teal uppercase text-xs block mb-1">
+                                Formula Applied:
+                              </span>
+                              <MathRenderer content={`$$${q.relevantFormula}$$`} />
+                            </div>
+                          )}
+
+                          {q.intermediateSteps && q.intermediateSteps.length > 0 && (
+                            <div className="bg-cream-50/70 p-4 sm:p-5 rounded-2xl border border-cream-200 space-y-2.5">
+                              <span className="font-bold text-nepal-navy uppercase text-xs block">
+                                Step-by-Step Working:
+                              </span>
+                              <div className="space-y-2 text-[17px] sm:text-[18px] text-nepal-slate leading-[1.8]">
+                                {q.intermediateSteps.map((step, sIdx) => (
+                                  <div key={sIdx} className="bg-white p-3 rounded-xl border border-cream-200">
+                                    <MathRenderer content={step} />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {q.finalAnswer && (
+                            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-bold flex items-center justify-between">
+                              <span className="leading-relaxed">
+                                <MathRenderer content={`**Final Answer:** ${q.finalAnswer}`} />
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
@@ -697,7 +788,7 @@ function SolutionsContent() {
 
 export default function SolutionsPage() {
   return (
-    <Suspense fallback={<div className="max-w-5xl mx-auto p-8 text-center text-xs text-gray-400">Loading directory...</div>}>
+    <Suspense fallback={<div className="max-w-5xl mx-auto p-8 text-center text-sm text-gray-400">Loading directory...</div>}>
       <SolutionsContent />
     </Suspense>
   );

@@ -42,10 +42,19 @@ export const dataStore = {
   getStreamById: (id: StreamId) => STREAMS.find((s) => s.id === id),
 
   // Subjects
-  getSubjects: (grade?: GradeId, stream?: StreamId) => {
+  getSubjects: (grade?: GradeId | string, stream?: StreamId | string) => {
     return SUBJECTS.filter((s) => {
-      if (grade && s.grade !== grade) return false;
-      if (stream && s.stream && s.stream !== stream && s.category === 'stream_core') return false;
+      if (grade && grade !== 'all' && s.grade !== grade) return false;
+      if (stream && stream !== 'all') {
+        const isCompulsory = s.category === 'compulsory' || !s.stream || s.stream === 'general';
+        if (stream === 'general') {
+          return isCompulsory;
+        }
+        // If subject has a specific stream (science or management), it MUST match the selected stream!
+        if (s.stream && s.stream !== 'general' && s.stream !== stream) {
+          return false;
+        }
+      }
       return true;
     });
   },

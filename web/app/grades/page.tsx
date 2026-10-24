@@ -1,24 +1,29 @@
 'use client';
 
+export const runtime = 'edge';
+
 import React from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { dataStore } from '../../lib/dataStore';
-import { ChevronRight, GraduationCap, BookOpen } from 'lucide-react';
+import { ChevronRight, GraduationCap, BookOpen, ArrowRight } from 'lucide-react';
 
 export default function GradesPage() {
   const grades = dataStore.getGrades();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <Breadcrumb items={[{ label: 'Grades & Curriculum' }]} />
 
-      <div className="border-b border-cream-200 pb-5">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
-          Nepal School Curriculum: Grades 6 to 12
+      <div className="bg-white rounded-3xl p-7 sm:p-9 border border-cream-200 shadow-soft space-y-3">
+        <span className="text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-nepal-teal-soft text-nepal-teal">
+          Official Nepal Curriculum Framework
+        </span>
+        <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-nepal-navy tracking-tight leading-tight">
+          Curriculum Standards: Grades 6 to 12
         </h1>
-        <p className="text-sm text-nepal-slate mt-1">
-          Explore complete CDC syllabi, verified subjects, chapter notes, and examination materials organized by grade level.
+        <p className="text-base sm:text-lg text-nepal-slate max-w-3xl leading-relaxed">
+          Comprehensive curriculum libraries, CDC specification charts, verified chapter notes, textbook solutions, and examination practice sets organized by grade.
         </p>
       </div>
 
@@ -26,41 +31,42 @@ export default function GradesPage() {
         {grades.map((g) => {
           const subjects = dataStore.getSubjects(g.id);
           return (
-            <div
+            <Link
               key={g.id}
-              className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft hover:shadow-card hover:border-nepal-teal transition-all flex flex-col justify-between"
+              href={`/grades/${g.id}`}
+              className="bg-white rounded-3xl p-7 border border-cream-200 shadow-soft hover:shadow-card hover:border-nepal-teal transition-all flex flex-col justify-between group space-y-5"
             >
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
+                  <span className="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
                     {g.level}
                   </span>
-                  <span className="text-xs font-semibold text-gray-400">
+                  <span className="text-sm font-semibold text-nepal-slate/80 font-nepali">
                     {g.nepaliName}
                   </span>
                 </div>
-                <h2 className="text-xl font-bold text-nepal-navy">
+                <h2 className="text-2xl font-bold text-nepal-navy group-hover:text-nepal-teal transition-colors">
                   {g.name}
                 </h2>
-                <p className="text-xs text-nepal-slate leading-relaxed">
+                <p className="text-sm sm:text-base text-nepal-slate leading-relaxed">
                   {g.description}
                 </p>
 
                 <div className="pt-2">
-                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
-                    Available Subjects ({subjects.length})
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1.5">
+                    Prescribed Subjects ({subjects.length})
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {subjects.slice(0, 4).map((s) => (
                       <span
                         key={s.id}
-                        className="text-[11px] px-2 py-0.5 rounded bg-cream-100 text-nepal-navy font-medium"
+                        className="text-xs px-2.5 py-1 rounded-md bg-cream-100 text-nepal-navy font-medium"
                       >
                         {s.name}
                       </span>
                     ))}
                     {subjects.length > 4 && (
-                      <span className="text-[11px] px-2 py-0.5 rounded bg-cream-50 text-gray-500 font-medium">
+                      <span className="text-xs px-2.5 py-1 rounded-md bg-cream-50 text-gray-500 font-medium">
                         +{subjects.length - 4} more
                       </span>
                     )}
@@ -68,16 +74,11 @@ export default function GradesPage() {
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-cream-100 flex items-center justify-between">
-                <Link
-                  href={`/grades/${g.id}`}
-                  className="inline-flex items-center space-x-1.5 text-xs font-bold text-nepal-teal hover:text-nepal-teal-dark"
-                >
-                  <span>Enter {g.name} Curriculum</span>
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
+              <div className="pt-4 border-t border-cream-100 flex items-center justify-between text-sm font-bold text-nepal-teal">
+                <span>Explore {g.name}</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>

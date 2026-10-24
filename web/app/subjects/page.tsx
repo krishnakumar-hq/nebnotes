@@ -1,31 +1,36 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { dataStore } from '../../lib/dataStore';
 import { GradeId, StreamId } from '../../../shared';
 import { BookOpen, Search, ArrowRight, Filter, ChevronRight } from 'lucide-react';
 
+export const runtime = 'edge';
+
 export default function SubjectsCatalogPage() {
   const [selectedGrade, setSelectedGrade] = useState<string>('all');
   const [selectedStream, setSelectedStream] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const allSubjects = dataStore.getSubjects();
+  const scopedSubjects = useMemo(() => {
+    return dataStore.getSubjects(
+      selectedGrade !== 'all' ? (selectedGrade as GradeId) : undefined,
+      selectedStream !== 'all' ? (selectedStream as StreamId) : undefined
+    );
+  }, [selectedGrade, selectedStream]);
 
-  const filteredSubjects = allSubjects.filter((s) => {
-    if (selectedGrade !== 'all' && s.grade !== selectedGrade) return false;
-    if (selectedStream !== 'all' && s.stream && s.stream !== selectedStream) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
+  const filteredSubjects = useMemo(() => {
+    if (!searchQuery.trim()) return scopedSubjects;
+    const q = searchQuery.toLowerCase();
+    return scopedSubjects.filter((s) => {
       const matchName = s.name.toLowerCase().includes(q);
       const matchCode = s.code.toLowerCase().includes(q);
       const matchNep = s.nepaliName.includes(q);
-      if (!matchName && !matchCode && !matchNep) return false;
-    }
-    return true;
-  });
+      return matchName || matchCode || matchNep;
+    });
+  }, [scopedSubjects, searchQuery]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">

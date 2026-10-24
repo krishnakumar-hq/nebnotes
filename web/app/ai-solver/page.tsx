@@ -19,6 +19,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
+export const runtime = 'edge';
+
 function AiSolverContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
