@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Student User Profiles
+    match /users/{userId} {
+      // 1. A student can only read their own profile
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      // 2. A student can only create their own profile with role 'student' and phoneVerified == false
+      allow create: if request.auth != null 
+        && request.auth.uid == userId
+        && request.resource.data.role == 'student'
+        && request.resource.data.phoneVerified == false;
+
+      // 3. A student can only update their own profile and CANNOT escalate privileges to 'admin'
+      // nor mark their phone as verified (no SMS verification mechanism)
+      allow update: if request.auth != null 
+        && request.auth.uid == userId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.phoneVerified == resource.data.phoneVerified;
+
+      // 4. A student can delete their own profile record (GDPR / Privacy compliance)
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Default deny for all other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

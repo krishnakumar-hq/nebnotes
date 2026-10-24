@@ -16,15 +16,20 @@ import {
   FileText,
   Flame,
   Award,
+  User as UserIcon,
+  LogOut,
 } from 'lucide-react';
 import { SearchModal } from './SearchModal';
+import { useAuth } from '../lib/authContext';
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [gradesDropdownOpen, setGradesDropdownOpen] = useState(false);
   const [resourcesDropdownOpen, setResourcesDropdownOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const pathname = usePathname();
+  const { user, profile, loading, signOutUser } = useAuth();
 
   // Keyboard shortcut Ctrl+K or Cmd+K to open search
   useEffect(() => {
@@ -43,6 +48,7 @@ export const Navbar: React.FC = () => {
     setMobileMenuOpen(false);
     setGradesDropdownOpen(false);
     setResourcesDropdownOpen(false);
+    setUserDropdownOpen(false);
   }, [pathname]);
 
   const isGradesActive = pathname.startsWith('/grades');
@@ -269,7 +275,7 @@ export const Navbar: React.FC = () => {
               </nav>
             </div>
 
-            {/* Right Side: Search, AI Solver, Bookmarks, Mobile Toggle */}
+            {/* Right Side: Search, AI Solver, Bookmarks, Account, Mobile Toggle */}
             <div className="flex items-center space-x-2 sm:space-x-3">
               {/* Apple-style Spotlight Search Button */}
               <button
@@ -287,7 +293,7 @@ export const Navbar: React.FC = () => {
               {/* AI Solver Minimal Pill */}
               <Link
                 href="/ai-solver"
-                className="hidden sm:inline-flex items-center space-x-1.5 bg-[#0071E3] hover:bg-[#0077ED] text-white px-3.5 py-1.5 rounded-full text-xs font-medium transition-all"
+                className="hidden lg:inline-flex items-center space-x-1.5 bg-[#0071E3] hover:bg-[#0077ED] text-white px-3.5 py-1.5 rounded-full text-xs font-medium transition-all shadow-sm"
               >
                 <Sparkles className="w-3 h-3" />
                 <span>AI Solver</span>
@@ -301,6 +307,91 @@ export const Navbar: React.FC = () => {
               >
                 <Bookmark className="w-4 h-4" />
               </Link>
+
+              {/* Auth Button or User Menu */}
+              {!loading && (
+                <>
+                  {user ? (
+                    <div
+                      className="relative"
+                      onMouseEnter={() => setUserDropdownOpen(true)}
+                      onMouseLeave={() => setUserDropdownOpen(false)}
+                    >
+                      <button
+                        onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                        aria-expanded={userDropdownOpen}
+                        className="flex items-center space-x-2 pl-1.5 pr-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-[#E5E5EA] text-xs font-medium text-[#1D1D1F] transition-all"
+                      >
+                        <div className="w-6 h-6 rounded-full bg-[#0071E3] text-white flex items-center justify-center text-[11px] font-bold uppercase shrink-0">
+                          {user.displayName ? user.displayName.charAt(0) : (user.email ? user.email.charAt(0) : 'S')}
+                        </div>
+                        <span className="hidden sm:inline-block max-w-[90px] truncate text-[13px]">
+                          {user.displayName?.split(' ')[0] || 'Student'}
+                        </span>
+                        <ChevronDown className="w-3 h-3 text-[#86868B]" />
+                      </button>
+
+                      {userDropdownOpen && (
+                        <div className="absolute right-0 mt-1 w-56 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                          <div className="px-3 py-2 border-b border-[#E5E5EA] mb-1">
+                            <p className="text-xs font-semibold text-[#1D1D1F] truncate">
+                              {user.displayName || 'NEB Student'}
+                            </p>
+                            <p className="text-[11px] text-[#6E6E73] truncate">
+                              {user.email}
+                            </p>
+                            {profile?.phoneNumber && (
+                              <p className="text-[10px] text-[#86868B] mt-0.5 font-mono">
+                                {profile.phoneNumber}
+                              </p>
+                            )}
+                          </div>
+                          <Link
+                            href="/profile"
+                            className="flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                          >
+                            <UserIcon className="w-3.5 h-3.5 text-[#6E6E73]" />
+                            <span>Student Profile</span>
+                          </Link>
+                          <Link
+                            href="/dashboard"
+                            className="flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                          >
+                            <Bookmark className="w-3.5 h-3.5 text-[#6E6E73]" />
+                            <span>Saved Notes</span>
+                          </Link>
+                          <div className="border-t border-[#E5E5EA] my-1"></div>
+                          <button
+                            onClick={async () => {
+                              await signOutUser();
+                              setUserDropdownOpen(false);
+                            }}
+                            className="w-full flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#FF3B30] hover:bg-[#FF3B30]/10 transition-colors"
+                          >
+                            <LogOut className="w-3.5 h-3.5" />
+                            <span>Sign Out</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center space-x-1.5">
+                      <Link
+                        href="/auth/login"
+                        className="px-3 py-1.5 text-xs font-semibold rounded-full text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7] transition-colors"
+                      >
+                        Sign In
+                      </Link>
+                      <Link
+                        href="/auth/register"
+                        className="hidden sm:inline-flex px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#1D1D1F] hover:bg-black text-white transition-colors"
+                      >
+                        Sign Up
+                      </Link>
+                    </div>
+                  )}
+                </>
+              )}
 
               {/* Mobile Menu Button */}
               <button
@@ -377,6 +468,56 @@ export const Navbar: React.FC = () => {
               >
                 AI Question Solver
               </Link>
+            </div>
+
+            {/* Mobile Account Section */}
+            <div className="border-t border-[#E5E5EA] pt-3">
+              {user ? (
+                <div className="space-y-2">
+                  <div className="flex items-center space-x-3 px-3 py-2 rounded-xl bg-[#F5F5F7]">
+                    <div className="w-8 h-8 rounded-full bg-[#0071E3] text-white flex items-center justify-center text-xs font-bold uppercase shrink-0">
+                      {user.displayName ? user.displayName.charAt(0) : (user.email ? user.email.charAt(0) : 'S')}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-[#1D1D1F] truncate">
+                        {user.displayName || 'NEB Student'}
+                      </p>
+                      <p className="text-[11px] text-[#6E6E73] truncate">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href="/profile"
+                      className="text-center py-2 text-xs font-semibold rounded-xl border border-[#E5E5EA] hover:bg-[#F5F5F7] text-[#1D1D1F] transition-colors"
+                    >
+                      Profile
+                    </Link>
+                    <button
+                      onClick={() => signOutUser()}
+                      className="text-center py-2 text-xs font-semibold rounded-xl text-[#FF3B30] hover:bg-[#FF3B30]/10 border border-[#FF3B30]/20 transition-colors"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/auth/login"
+                    className="text-center py-2 text-xs font-semibold rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] transition-colors"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    className="text-center py-2 text-xs font-semibold rounded-xl bg-[#0071E3] text-white hover:bg-[#0077ED] transition-colors"
+                  >
+                    Sign Up Free
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         )}
