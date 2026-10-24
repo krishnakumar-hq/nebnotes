@@ -1,5 +1,7 @@
 'use client';
 
+export const runtime = 'edge';
+
 import React, { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -12,18 +14,12 @@ import { GradeId, StreamId } from '../../../shared';
 import {
   Flame,
   Filter,
-  CheckCircle2,
-  ShieldCheck,
   ChevronDown,
   ChevronUp,
   AlertCircle,
   Search,
   RotateCcw,
-  BookOpen,
-  Layers,
 } from 'lucide-react';
-
-export const runtime = 'edge';
 
 function ImportantQuestionsContent() {
   const searchParams = useSearchParams();
@@ -260,40 +256,35 @@ function ImportantQuestionsContent() {
   }, [selectedGrade, activeSubjectObj, activeChapterObj, selectedSubject]);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
       <Breadcrumb items={breadcrumbItems} />
 
-      <div className="border-b border-cream-200 pb-5 space-y-2">
-        <div className="flex items-center space-x-2">
-          <span className="p-1.5 rounded-lg bg-rose-50 text-rose-600">
-            <Flame className="w-5 h-5 fill-rose-500" />
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-nepal-navy tracking-tight">
-            High-Yield & Frequently Examined Questions
-          </h1>
-        </div>
-        <p className="text-base sm:text-[17px] text-nepal-slate leading-relaxed">
-          Questions analyzed and curated from official NEB/CDC past papers, recurring blueprint patterns, and comprehensive marking keys.
+      <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
+          High-Yield & Frequently Examined Questions
+        </h1>
+        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+          Questions curated and analyzed from official NEB/CDC past papers, recurring blueprint patterns, and full-mark rubrics.
         </p>
 
         {/* Current Active Scope Pill */}
         <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
-          <span className="font-bold text-gray-400 uppercase text-[11px] tracking-wider">Active Scope:</span>
-          <span className="px-3 py-1 rounded-full bg-cream-100 font-semibold text-nepal-navy">
+          <span className="font-semibold text-[#86868B] uppercase text-[11px] tracking-wider">Active Scope:</span>
+          <span className="px-3 py-1 rounded-full bg-[#F5F5F7] font-medium text-[#1D1D1F] border border-[#E5E5EA]">
             {selectedGrade === 'all' ? 'All Grades' : `Grade ${selectedGrade}`}
           </span>
           {selectedStream !== 'all' && (
-            <span className="px-3 py-1 rounded-full bg-emerald-50 font-semibold text-emerald-800 capitalize border border-emerald-200">
+            <span className="px-3 py-1 rounded-full bg-[#F5F5F7] font-medium text-[#1D1D1F] capitalize border border-[#E5E5EA]">
               {selectedStream} Stream
             </span>
           )}
           {activeSubjectObj && (
-            <span className="px-3 py-1 rounded-full bg-nepal-teal-soft font-semibold text-nepal-teal border border-nepal-teal/20">
+            <span className="px-3 py-1 rounded-full bg-[#0071E3]/10 font-semibold text-[#0071E3]">
               {activeSubjectObj.name}
             </span>
           )}
           {activeChapterObj && (
-            <span className="px-3 py-1 rounded-full bg-amber-50 font-semibold text-amber-800 border border-amber-200">
+            <span className="px-3 py-1 rounded-full bg-[#F5F5F7] font-medium text-[#1D1D1F] border border-[#E5E5EA]">
               Ch {activeChapterObj.number}: {activeChapterObj.title.split(':')[0]}
             </span>
           )}
@@ -301,23 +292,23 @@ function ImportantQuestionsContent() {
       </div>
 
       {/* Cascading Filter Box */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-cream-200 shadow-soft space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-100 pb-3.5">
+      <div className="bg-[#F5F5F7] rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3.5">
           <div className="flex items-center space-x-2">
-            <Filter className="w-4 h-4 text-nepal-teal" />
-            <span className="text-xs sm:text-sm font-bold text-nepal-navy uppercase tracking-wider">
+            <Filter className="w-4 h-4 text-[#0071E3]" />
+            <span className="text-xs sm:text-sm font-semibold text-[#1D1D1F] uppercase tracking-wider">
               Exam Hierarchy Filters
             </span>
           </div>
 
           <div className="flex items-center space-x-3 text-sm">
-            <span className="text-rose-600 font-bold">
+            <span className="text-[#1D1D1F] font-semibold text-xs">
               {importantList.length} High-Yield Questions in Scope
             </span>
             {(selectedGrade !== 'all' || selectedSubject !== 'all' || selectedChapter !== 'all' || selectedTopic !== 'all' || selectedCategory !== 'all' || searchQuery) && (
               <button
                 onClick={handleResetFilters}
-                className="text-gray-400 hover:text-rose-600 font-semibold flex items-center gap-1 transition-colors text-xs"
+                className="text-[#86868B] hover:text-[#1D1D1F] font-medium flex items-center gap-1 transition-colors text-xs"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Filters</span>
@@ -330,13 +321,13 @@ function ImportantQuestionsContent() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           {/* Grade */}
           <div>
-            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+            <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
               1. Grade / Class
             </label>
             <select
               value={selectedGrade}
               onChange={(e) => handleGradeChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
+              className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
             >
               <option value="all">All Grades</option>
               {dataStore.getGrades().map((g) => (
@@ -349,13 +340,13 @@ function ImportantQuestionsContent() {
 
           {/* Stream */}
           <div>
-            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+            <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
               2. Stream (Grades 11–12)
             </label>
             <select
               value={selectedStream}
               onChange={(e) => handleStreamChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
+              className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
             >
               <option value="all">All Streams</option>
               {availableStreams.map((st) => (
@@ -368,13 +359,13 @@ function ImportantQuestionsContent() {
 
           {/* Subject */}
           <div>
-            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+            <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
               3. Subject {selectedGrade !== 'all' ? `(Grade ${selectedGrade})` : ''}
             </label>
             <select
               value={selectedSubject}
               onChange={(e) => handleSubjectChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
+              className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
             >
               <option value="all">
                 All Subjects {selectedGrade !== 'all' ? `in Grade ${selectedGrade}` : ''}
@@ -390,15 +381,15 @@ function ImportantQuestionsContent() {
 
         {/* Secondary Row: Chapter & Search */}
         {selectedSubject !== 'all' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-cream-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-[#E5E5EA]">
             <div>
-              <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+              <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
                 4. Chapter / Lesson {activeSubjectObj ? `(${activeSubjectObj.name})` : ''}
               </label>
               <select
                 value={selectedChapter}
                 onChange={(e) => handleChapterChange(e.target.value)}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
+                className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
               >
                 <option value="all">
                   All Chapters in {activeSubjectObj?.name || 'Subject'} ({availableChapters.length})
@@ -412,8 +403,8 @@ function ImportantQuestionsContent() {
             </div>
 
             <div>
-              <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
-                5. Search within current scope
+              <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
+                5. Search in current scope
               </label>
               <div className="relative">
                 <input
@@ -438,9 +429,9 @@ function ImportantQuestionsContent() {
                       ? `Search inside ${activeSubjectObj.name}...`
                       : 'Search important questions in current scope...'
                   }
-                  className="w-full bg-cream-50 border border-cream-300 rounded-xl pl-9 pr-3 py-2.5 text-sm text-nepal-navy focus:outline-none focus:border-nepal-teal"
+                  className="w-full bg-white border border-[#D2D2D7] rounded-xl pl-8 pr-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
                 />
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+                <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-2.5" />
               </div>
             </div>
           </div>
@@ -450,38 +441,38 @@ function ImportantQuestionsContent() {
       {/* Questions Header with Global Show/Hide Answers */}
       {importantList.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-          <p className="text-sm font-semibold text-nepal-slate">
+          <p className="text-sm font-medium text-[#6E6E73]">
             Showing {importantList.length} high-yield questions
           </p>
           <button
             onClick={toggleAllAnswers}
-            className="px-4 py-2 rounded-xl text-sm font-bold bg-cream-100 hover:bg-cream-200 text-nepal-navy border border-cream-200 transition-colors shadow-xs flex items-center gap-1.5"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] transition-colors flex items-center gap-1.5"
           >
             <span>{allExpanded ? 'Hide all answer keys' : 'Show all answer keys'}</span>
-            {allExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {allExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>
       )}
 
       {/* Important Questions List */}
       {importantList.length === 0 ? (
-        <div className="bg-white rounded-3xl p-10 border border-cream-200 shadow-soft text-center space-y-4">
-          <AlertCircle className="w-12 h-12 text-gray-300 mx-auto" />
-          <h2 className="text-xl font-bold text-nepal-navy">
+        <div className="bg-white rounded-2xl p-10 border border-[#E5E5EA] text-center space-y-4">
+          <AlertCircle className="w-10 h-10 text-[#86868B] mx-auto" />
+          <h2 className="text-lg font-bold text-[#1D1D1F]">
             No important questions found matching your filter criteria.
           </h2>
-          <p className="text-sm text-gray-500 max-w-md mx-auto">
+          <p className="text-sm text-[#6E6E73] max-w-md mx-auto">
             Try expanding your selection by choosing &quot;All Chapters&quot; or resetting your search term.
           </p>
           <button
             onClick={handleResetFilters}
-            className="px-5 py-2.5 rounded-xl bg-nepal-teal text-white text-sm font-bold shadow-soft"
+            className="px-5 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold shadow-apple-sm"
           >
             Reset All Filters
           </button>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {importantList.map((iq) => {
             const isExpanded = expandedQuestions.has(iq.id);
             const subject = dataStore.getSubjectById(iq.subjectId);
@@ -490,23 +481,22 @@ function ImportantQuestionsContent() {
             return (
               <div
                 key={iq.id}
-                className="bg-white rounded-3xl p-6 sm:p-7 border border-cream-200 shadow-soft hover:border-nepal-teal/30 transition-all space-y-4"
+                className="bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
               >
                 {/* Header & Toggle Button */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-100 pb-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
                       {iq.frequencyLabel}
                     </span>
-                    <span className="text-xs text-gray-500 font-medium">
+                    <span className="text-xs text-[#86868B]">
                       Class {iq.grade} {subject ? `• ${subject.name}` : ''}
                       {chapter ? ` • Unit ${chapter.number}` : ''}
                     </span>
                   </div>
 
                   <div className="flex items-center space-x-2">
-                    <div className="flex items-center space-x-1 text-amber-600 text-xs px-2.5 py-1 rounded-lg bg-amber-50 font-bold border border-amber-200">
-                      <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                    <div className="flex items-center space-x-1 text-[#1D1D1F] text-xs px-2.5 py-0.5 rounded-full bg-[#F5F5F7] font-semibold border border-[#E5E5EA]">
                       <span>Rating: {iq.importanceRating} / 5</span>
                     </div>
                     <BookmarkButton
@@ -519,42 +509,42 @@ function ImportantQuestionsContent() {
                     <button
                       onClick={() => toggleQuestion(iq.id)}
                       aria-expanded={isExpanded}
-                      className={`px-3.5 py-1.5 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 ${
+                      className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
                         isExpanded
-                          ? 'bg-cream-200 text-nepal-navy hover:bg-cream-300'
-                          : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-xs'
+                          ? 'bg-[#E5E5EA] text-[#1D1D1F]'
+                          : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7]'
                       }`}
                     >
                       <span>{isExpanded ? 'Hide Solution' : 'View Answer Key'}</span>
-                      {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
 
                 {/* Question Statement in Comfortable 18px+ Bold Font */}
-                <div className="text-[18px] sm:text-[19px] font-bold text-nepal-navy leading-[1.6]">
+                <div className="text-[18px] sm:text-[19px] font-bold text-[#1D1D1F] leading-[1.6]">
                   <MathRenderer content={iq.questionText} />
                 </div>
 
                 {/* Defensible Basis Pill */}
-                <div className="bg-cream-50 p-4 rounded-2xl border border-cream-200 text-xs space-y-1">
-                  <span className="font-bold text-gray-400 uppercase text-[10px] tracking-wider block">
+                <div className="bg-[#F5F5F7] p-4 rounded-xl border border-[#E5E5EA] text-xs space-y-1">
+                  <span className="font-semibold text-[#86868B] uppercase text-[10px] tracking-wider block">
                     Defensible Pedagogical Basis:
                   </span>
-                  <p className="text-nepal-slate italic text-sm">
+                  <p className="text-[#6E6E73] italic text-xs leading-relaxed">
                     {iq.defensibleBasis}
                   </p>
                 </div>
 
                 {/* Solution Summary */}
-                <div className="text-xs sm:text-sm text-gray-600 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs text-[#6E6E73] flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <strong>Approach Summary:</strong> {iq.solutionSummary}
+                    <strong className="text-[#1D1D1F]">Approach Summary:</strong> {iq.solutionSummary}
                   </div>
                   {chapter && (
                     <Link
                       href={`/subjects/${iq.subjectId}/chapters/${iq.chapterId}`}
-                      className="text-nepal-teal font-semibold hover:underline"
+                      className="text-[#0071E3] font-medium hover:underline"
                     >
                       Open Chapter Unit {chapter.number} Notes →
                     </Link>
@@ -570,28 +560,27 @@ function ImportantQuestionsContent() {
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.22, ease: 'easeInOut' }}
-                      className="overflow-hidden pt-4 border-t border-cream-200 space-y-4"
+                      className="overflow-hidden pt-4 border-t border-[#E5E5EA] space-y-4"
                     >
-                      <div className="bg-emerald-50/70 p-5 rounded-2xl border border-emerald-200 text-sm space-y-2.5">
-                        <div className="flex items-center space-x-2 text-emerald-800 font-bold uppercase tracking-wider text-xs">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          <span>NEB Examiner Marking Rubric (Criteria for Full Marks):</span>
-                        </div>
-                        <ul className="space-y-1.5 text-emerald-950 text-sm">
+                      <div className="bg-[#F5F5F7] p-4 rounded-xl border border-[#E5E5EA] text-xs space-y-2">
+                        <span className="text-[#1D1D1F] font-semibold uppercase tracking-wider text-[11px] block">
+                          Criteria for Full Marks:
+                        </span>
+                        <ul className="space-y-1 text-[#6E6E73]">
                           {iq.keyPointsNeededForFullMarks.map((pt, idx) => (
                             <li key={idx} className="flex items-start space-x-2">
-                              <span className="font-bold shrink-0">{idx + 1}.</span>
+                              <span className="font-bold text-[#1D1D1F] shrink-0">{idx + 1}.</span>
                               <span><MathRenderer content={pt} /></span>
                             </li>
                           ))}
                         </ul>
                       </div>
 
-                      <div className="bg-cream-50/50 p-5 sm:p-6 rounded-2xl border border-cream-200 space-y-3">
-                        <span className="font-bold text-nepal-teal uppercase tracking-wider text-xs block">
-                          Complete Verified Textbook Solution:
+                      <div className="bg-[#F5F5F7] p-5 rounded-xl border border-[#E5E5EA] space-y-2">
+                        <span className="font-semibold text-[#0071E3] uppercase tracking-wider text-xs block">
+                          Complete Verified Solution:
                         </span>
-                        <div className="text-[17px] sm:text-[18px] text-nepal-navy leading-[1.8]">
+                        <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8]">
                           <MathRenderer content={iq.fullVerifiedAnswer} />
                         </div>
                       </div>

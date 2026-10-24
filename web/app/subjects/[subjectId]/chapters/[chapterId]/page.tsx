@@ -12,8 +12,6 @@ import { ProvenanceCard } from '../../../../../components/ProvenanceCard';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
-import { QuizPlayer } from '../../../../../components/QuizPlayer';
-import { FlashcardDeck } from '../../../../../components/FlashcardDeck';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   BookOpen,
@@ -36,11 +34,8 @@ import {
   BookCheck,
   Star,
   Users,
-  Compass,
-  Bookmark,
   Eye,
   EyeOff,
-  Menu,
   X,
 } from 'lucide-react';
 
@@ -58,89 +53,86 @@ function ChapterNotesReaderContent() {
   const allChapterQuestions = useMemo(() => dataStore.getQuestions({ chapterId }), [chapterId]);
   const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId }), [chapterId]);
   const exercises = useMemo(() => dataStore.getExercisesByChapter(chapterId), [chapterId]);
-  const flashcards = useMemo(() => dataStore.getFlashcards(subjectId, chapterId), [subjectId, chapterId]);
 
-  // All chapters in this subject for desktop sidebar & mobile drawer
-  const subjectChapters = useMemo(() => {
-    return dataStore.getChaptersBySubject(subjectId);
-  }, [subjectId]);
-
-  // Group chapters by unit
-  const chaptersByUnit = useMemo(() => {
-    const map = new Map<number, { unitNumber: number; unitTitle: string; chapters: typeof subjectChapters }>();
-    subjectChapters.forEach((ch) => {
-      const uNum = ch.unitNumber || ch.number;
-      const uTitle = ch.unitTitle || ch.title;
-      if (!map.has(uNum)) {
-        map.set(uNum, { unitNumber: uNum, unitTitle: uTitle, chapters: [] });
-      }
-      map.get(uNum)!.chapters.push(ch);
-    });
-    return Array.from(map.values());
-  }, [subjectChapters]);
-
-  // Current lesson index for Prev/Next navigation
-  const currentIndex = subjectChapters.findIndex((c) => c.id === chapterId);
-  const prevChapter = currentIndex > 0 ? subjectChapters[currentIndex - 1] : null;
-  const nextChapter = currentIndex >= 0 && currentIndex < subjectChapters.length - 1 ? subjectChapters[currentIndex + 1] : null;
-
-  // Language subject check (English, Nepali) vs numerical/science
-  const isLanguageSubject = useMemo(() => {
-    const code = (subject?.code || '').toLowerCase();
-    const name = (subject?.name || '').toLowerCase();
-    return (
-      code.includes('eng') ||
-      code.includes('nep') ||
-      name.includes('english') ||
-      name.includes('nepali') ||
-      subjectId.includes('-eng') ||
-      subjectId.includes('-nep')
-    );
-  }, [subject, subjectId]);
-
-  // Filters state
-  const initialExercise = searchParams?.get('exercise') || 'all';
-  const initialType = searchParams?.get('type') || 'all';
+  // Read initial filter params
+  const initialExercise = searchParams.get('exercise') || 'all';
+  const initialType = searchParams.get('type') || 'all';
 
   const [selectedExercise, setSelectedExercise] = useState<string>(initialExercise);
   const [selectedType, setSelectedType] = useState<string>(initialType);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Expandable state: Set of question IDs currently expanded
+  // Expandable state for questions: Set of question IDs for bulk & individual control
   const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
   const [expandedImportantId, setExpandedImportantId] = useState<string | null>(null);
 
-  // UI State: Sidebar collapse & Mobile drawer
+  // Desktop sidebar collapsed state
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  // Mobile drawer open state
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
-  const [isReadingTextCollapsed, setIsReadingTextCollapsed] = useState<boolean>(false);
+
+  // Font size toggle for prescribed lesson text
   const [readingTextFontSize, setReadingTextFontSize] = useState<'base' | 'lg'>('base');
+  const [isReadingTextCollapsed, setIsReadingTextCollapsed] = useState<boolean>(false);
 
-  // Filter questions strictly within this chapter
+  // Chapters of current subject grouped by unit for sidebar navigation
+  const chaptersByUnit = useMemo(() => {
+    if (!subject) return [];
+    return dataStore.getUnitsBySubject(subject.id);
+  }, [subject]);
+
+  const subjectChapters = useMemo(() => {
+    if (!subject) return [];
+    return dataStore.getChaptersBySubject(subject.id);
+  }, [subject]);
+
+  // Previous and next chapter navigation
+  const currentChapterIndex = subjectChapters.findIndex((c) => c.id === chapterId);
+  const prevChapter = currentChapterIndex > 0 ? subjectChapters[currentChapterIndex - 1] : null;
+  const nextChapter = currentChapterIndex >= 0 && currentChapterIndex < subjectChapters.length - 1
+    ? subjectChapters[currentChapterIndex + 1]
+    : null;
+
+  // Filtered textbook questions
   const filteredQuestions = useMemo(() => {
-    return dataStore.getQuestions({
-      chapterId,
-      exercise: selectedExercise !== 'all' ? selectedExercise : undefined,
-      type: selectedType !== 'all' ? (selectedType as any) : undefined,
-      searchQuery: searchQuery || undefined,
+    return allChapterQuestions.filter((q) => {
+      if (selectedExercise !== 'all' && q.exerciseNumber !== selectedExercise) return false;
+      if (selectedType !== 'all' && q.type !== selectedType) return false;
+      if (searchQuery.trim()) {
+        const query = searchQuery.toLowerCase();
+        const inQ = q.questionText.toLowerCase().includes(query);
+        const inA = q.finalAnswer.toLowerCase().includes(query);
+        const inRef = (q.curriculumRef || '').toLowerCase().includes(query);
+        if (!inQ && !inA && !inRef) return false;
+      }
+      return true;
     });
-  }, [chapterId, selectedExercise, selectedType, searchQuery]);
+  }, [allChapterQuestions, selectedExercise, selectedType, searchQuery]);
 
-  // Toggle single question answer
-  const toggleQuestion = (qId: string) => {
+  // Check if subject is language (English or Nepali)
+  const isLanguageSubject = useMemo(() => {
+    if (!subject) return false;
+    const nameLower = subject.name.toLowerCase();
+    const idLower = subject.id.toLowerCase();
+    return nameLower.includes('english') || nameLower.includes('nepali') || idLower.includes('eng') || idLower.includes('nep');
+  }, [subject]);
+
+  // Toggle single question
+  const toggleQuestion = (id: string) => {
     setExpandedQuestions((prev) => {
       const next = new Set(prev);
-      if (next.has(qId)) {
-        next.delete(qId);
+      if (next.has(id)) {
+        next.delete(id);
       } else {
-        next.add(qId);
+        next.add(id);
       }
       return next;
     });
   };
 
-  // Toggle all answers at once
+  // Global toggle all answers
   const allExpanded = filteredQuestions.length > 0 && filteredQuestions.every((q) => expandedQuestions.has(q.id));
+
   const toggleAllAnswers = () => {
     if (allExpanded) {
       setExpandedQuestions(new Set());
@@ -149,20 +141,21 @@ function ChapterNotesReaderContent() {
     }
   };
 
-  // Available question types in this chapter
+  // Available question types in current chapter
   const availableTypes = useMemo(() => {
-    const set = new Set(allChapterQuestions.map((q) => q.type));
-    return Array.from(set);
+    const types = new Set<string>();
+    allChapterQuestions.forEach((q) => types.add(q.type));
+    return Array.from(types);
   }, [allChapterQuestions]);
 
   const getQuestionTypeLabel = (type: string) => {
     switch (type) {
       case 'vocabulary':
-        return 'Vocabulary (Ways with words)';
+        return 'Ways with Words (Vocabulary)';
       case 'comprehension':
-        return 'Reading Comprehension';
+        return 'Reading & Comprehension';
       case 'critical_thinking':
-        return 'Critical Thinking';
+        return 'Critical Thinking & Analysis';
       case 'grammar':
         return 'Grammar & Word Classes';
       case 'writing':
@@ -189,11 +182,11 @@ function ChapterNotesReaderContent() {
   if (!chapter || !subject) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-nepal-navy">Lesson or Chapter Not Found</h2>
-        <p className="text-nepal-slate text-base">The requested lesson record could not be located.</p>
+        <h2 className="text-2xl font-bold text-[#1D1D1F]">Lesson or Chapter Not Found</h2>
+        <p className="text-[#6E6E73] text-base">The requested lesson record could not be located.</p>
         <Link
           href="/subjects"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nepal-teal text-white font-bold text-sm shadow-soft hover:bg-nepal-teal-dark transition-all"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0071E3] text-white font-medium text-sm transition-all shadow-apple-sm"
         >
           <BookOpen className="w-4 h-4" />
           <span>Browse All Subjects</span>
@@ -208,10 +201,10 @@ function ChapterNotesReaderContent() {
     : 0;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] pb-24">
+    <div className="min-h-screen bg-white pb-24">
       {/* Top Breadcrumb & Mobile Lesson Switcher Bar */}
-      <div className="bg-white border-b border-cream-200 sticky top-16 z-30 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <div className="bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
           <Breadcrumb
             items={[
               { label: `Grade ${subject.grade}`, href: `/grades/${subject.grade}` },
@@ -237,9 +230,9 @@ function ChapterNotesReaderContent() {
           {/* Mobile Lesson Drawer Trigger Button */}
           <button
             onClick={() => setIsMobileDrawerOpen(true)}
-            className="lg:hidden shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-nepal-navy text-sm font-bold border border-cream-200"
+            className="lg:hidden shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold border border-[#E5E5EA]"
           >
-            <Layers className="w-4 h-4 text-nepal-teal" />
+            <Layers className="w-3.5 h-3.5 text-[#0071E3]" />
             <span>Lessons ({subjectChapters.length})</span>
           </button>
         </div>
@@ -256,34 +249,34 @@ function ChapterNotesReaderContent() {
               isSidebarCollapsed ? 'w-14' : 'w-72 xl:w-80'
             }`}
           >
-            <div className="sticky top-32 bg-white rounded-2xl border border-cream-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100vh-9.5rem)]">
+            <div className="sticky top-28 bg-white rounded-2xl border border-[#E5E5EA] shadow-apple-sm overflow-hidden flex flex-col max-h-[calc(100vh-8.5rem)]">
               {/* Sidebar Header with Collapse Button */}
-              <div className="p-4 border-b border-cream-200 bg-cream-50/70 flex items-center justify-between gap-2">
+              <div className="p-4 border-b border-[#E5E5EA] bg-[#F5F5F7] flex items-center justify-between gap-2">
                 {!isSidebarCollapsed && (
                   <div className="overflow-hidden">
-                    <span className="text-xs font-bold text-nepal-teal uppercase tracking-wider block truncate">
+                    <span className="text-[11px] font-semibold text-[#0071E3] uppercase tracking-wider block truncate">
                       {subject.name}
                     </span>
-                    <h2 className="text-base font-extrabold text-nepal-navy truncate">
+                    <h2 className="text-[15px] font-bold text-[#1D1D1F] truncate">
                       Course Curriculum
                     </h2>
                   </div>
                 )}
                 <button
                   onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-                  className="p-1.5 rounded-lg hover:bg-cream-200 text-nepal-slate transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-[#E5E5EA] text-[#6E6E73] transition-colors"
                   title={isSidebarCollapsed ? 'Expand syllabus navigation' : 'Collapse syllabus navigation'}
                 >
-                  {isSidebarCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
+                  {isSidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
                 </button>
               </div>
 
               {/* Sidebar Lesson List */}
               {!isSidebarCollapsed && (
-                <div className="overflow-y-auto p-3 space-y-4 text-sm divide-y divide-cream-100">
+                <div className="overflow-y-auto p-3 space-y-3 text-sm divide-y divide-[#E5E5EA]">
                   {chaptersByUnit.map((unitGroup) => (
                     <div key={unitGroup.unitNumber} className="pt-3 first:pt-0 space-y-1.5">
-                      <span className="text-xs font-bold text-gray-500 uppercase tracking-wider px-2 block">
+                      <span className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider px-2 block">
                         Unit {unitGroup.unitNumber}: {unitGroup.unitTitle}
                       </span>
                       <div className="space-y-1">
@@ -293,10 +286,10 @@ function ChapterNotesReaderContent() {
                             <Link
                               key={ch.id}
                               href={`/subjects/${subject.id}/chapters/${ch.id}`}
-                              className={`block px-3 py-2 rounded-xl font-medium transition-all text-sm leading-snug ${
+                              className={`block px-3 py-2 rounded-xl text-[13px] font-medium transition-all leading-snug ${
                                 isActive
-                                  ? 'bg-nepal-teal text-white font-bold shadow-soft'
-                                  : 'text-nepal-slate hover:bg-cream-100 hover:text-nepal-navy'
+                                  ? 'bg-[#0071E3]/10 text-[#0071E3] font-semibold'
+                                  : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
@@ -316,28 +309,28 @@ function ChapterNotesReaderContent() {
 
               {/* In-Lesson Quick Anchor Links (Desktop) */}
               {!isSidebarCollapsed && (
-                <div className="p-3 border-t border-cream-200 bg-cream-50/50 space-y-1 text-xs font-semibold text-nepal-slate">
-                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block px-1">
+                <div className="p-3 border-t border-[#E5E5EA] bg-[#F5F5F7] space-y-1 text-xs font-medium text-[#6E6E73]">
+                  <span className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider block px-1">
                     On this page:
                   </span>
                   {note?.lessonText && (
-                    <a href="#section-lesson-text" className="block px-2 py-1 rounded hover:bg-cream-100 hover:text-nepal-teal transition-colors">
-                      📜 Lesson Reading Text
+                    <a href="#section-lesson-text" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
+                      Reading Text
                     </a>
                   )}
                   {note?.summary && (
-                    <a href="#section-summary" className="block px-2 py-1 rounded hover:bg-cream-100 hover:text-nepal-teal transition-colors">
-                      💡 Summary & Key Themes
+                    <a href="#section-summary" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
+                      Summary & Themes
                     </a>
                   )}
                   {allChapterQuestions.length > 0 && (
-                    <a href="#section-questions" className="block px-2 py-1 rounded hover:bg-cream-100 hover:text-nepal-teal transition-colors">
-                      ✍️ Questions & Answers ({allChapterQuestions.length})
+                    <a href="#section-questions" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
+                      Questions & Answers ({allChapterQuestions.length})
                     </a>
                   )}
                   {chapterImportantQuestions.length > 0 && (
-                    <a href="#section-important" className="block px-2 py-1 rounded hover:bg-cream-100 hover:text-nepal-teal transition-colors">
-                      ⭐ High-Yield Questions ({chapterImportantQuestions.length})
+                    <a href="#section-important" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
+                      High-Yield Questions ({chapterImportantQuestions.length})
                     </a>
                   )}
                 </div>
@@ -350,15 +343,15 @@ function ChapterNotesReaderContent() {
           {/* ============================================================ */}
           <main className="flex-1 max-w-[820px] mx-auto space-y-8 w-full">
             {/* Lesson Master Header Card */}
-            <div className="bg-white rounded-3xl p-7 sm:p-9 border border-cream-200 shadow-soft space-y-5">
+            <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
                     {chapter.unitTitle
                       ? `Unit ${chapter.unitNumber} • Lesson ${chapter.lessonNumber || chapter.number}`
                       : `Unit ${chapter.number}`} • Class {subject.grade}
                   </span>
-                  <span className="text-xs sm:text-sm text-gray-500 font-medium">
+                  <span className="text-xs text-[#86868B] font-medium">
                     {subject.name} ({subject.code})
                   </span>
                 </div>
@@ -384,18 +377,18 @@ function ChapterNotesReaderContent() {
               </div>
 
               <div>
-                <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-nepal-navy tracking-tight leading-tight">
+                <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#1D1D1F] tracking-tight leading-tight">
                   {chapter.title}
                 </h1>
                 {chapter.nepaliTitle && (
-                  <p className="text-base sm:text-lg font-semibold text-nepal-slate/80 mt-1.5 font-nepali">
+                  <p className="text-base sm:text-lg font-medium text-[#6E6E73] mt-1.5 font-nepali">
                     {chapter.nepaliTitle}
                   </p>
                 )}
               </div>
 
               {chapter.description && (
-                <p className="text-base sm:text-[18px] text-nepal-slate leading-relaxed pt-2 border-t border-cream-100">
+                <p className="text-[17px] sm:text-[18px] text-[#6E6E73] leading-relaxed pt-2 border-t border-[#E5E5EA]">
                   {chapter.description}
                 </p>
               )}
@@ -406,17 +399,17 @@ function ChapterNotesReaderContent() {
             {/* ============================================================ */}
             {note?.lessonText && (
               <section id="section-lesson-text" className="scroll-mt-32 space-y-4">
-                <div className="bg-white rounded-3xl p-7 sm:p-9 border border-cream-200 shadow-soft space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-100 pb-4">
+                <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
                     <div className="flex items-center space-x-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-nepal-teal-soft flex items-center justify-center text-nepal-teal">
-                        <FileText className="w-5 h-5" />
+                      <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#1D1D1F]">
+                        <FileText className="w-4 h-4" />
                       </div>
                       <div>
-                        <h2 className="text-xl sm:text-2xl font-bold text-nepal-navy">
+                        <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
                           Prescribed Lesson Text
                         </h2>
-                        <span className="text-xs sm:text-sm text-gray-500 font-medium">
+                        <span className="text-xs text-[#86868B] font-medium">
                           Official Reading Material • ~{readingTimeMinutes} min read ({note.lessonText.split(/\s+/).length} words)
                         </span>
                       </div>
@@ -424,19 +417,19 @@ function ChapterNotesReaderContent() {
 
                     <div className="flex items-center space-x-2">
                       {/* Font Size Toggle */}
-                      <div className="flex items-center bg-cream-100 rounded-lg p-0.5 border border-cream-200 text-xs">
+                      <div className="flex items-center bg-[#F5F5F7] rounded-full p-0.5 border border-[#E5E5EA] text-xs">
                         <button
                           onClick={() => setReadingTextFontSize('base')}
-                          className={`px-2.5 py-1 rounded font-bold ${
-                            readingTextFontSize === 'base' ? 'bg-white text-nepal-navy shadow-xs' : 'text-gray-500'
+                          className={`px-3 py-1 rounded-full font-semibold transition-all ${
+                            readingTextFontSize === 'base' ? 'bg-white text-[#1D1D1F] shadow-apple-sm' : 'text-[#86868B]'
                           }`}
                         >
                           A
                         </button>
                         <button
                           onClick={() => setReadingTextFontSize('lg')}
-                          className={`px-2.5 py-1 rounded font-bold ${
-                            readingTextFontSize === 'lg' ? 'bg-white text-nepal-navy shadow-xs' : 'text-gray-500'
+                          className={`px-3 py-1 rounded-full font-semibold transition-all ${
+                            readingTextFontSize === 'lg' ? 'bg-white text-[#1D1D1F] shadow-apple-sm' : 'text-[#86868B]'
                           }`}
                         >
                           A+
@@ -445,7 +438,7 @@ function ChapterNotesReaderContent() {
 
                       <button
                         onClick={() => setIsReadingTextCollapsed(!isReadingTextCollapsed)}
-                        className="px-3 py-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-nepal-navy text-xs font-semibold"
+                        className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold border border-[#E5E5EA] transition-colors"
                       >
                         {isReadingTextCollapsed ? 'Expand Text' : 'Collapse Text'}
                       </button>
@@ -454,7 +447,7 @@ function ChapterNotesReaderContent() {
 
                   {!isReadingTextCollapsed && (
                     <article
-                      className={`bg-[#FAF9F6] rounded-2xl p-6 sm:p-8 border border-cream-200 text-nepal-navy leading-[1.8] space-y-5 font-serif whitespace-pre-line ${
+                      className={`bg-[#F5F5F7] rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] text-[#1D1D1F] leading-[1.85] space-y-5 whitespace-pre-line ${
                         readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
                       }`}
                     >
@@ -471,14 +464,14 @@ function ChapterNotesReaderContent() {
             {note && (note.summary || (note.mainThemes && note.mainThemes.length > 0)) && (
               <section id="section-summary" className="scroll-mt-32 space-y-6">
                 {note.summary && (
-                  <div className="bg-gradient-to-r from-teal-50/80 via-emerald-50/40 to-white rounded-3xl p-7 sm:p-8 border border-nepal-teal/30 space-y-2.5 shadow-xs">
-                    <div className="flex items-center space-x-2 text-nepal-teal">
-                      <Lightbulb className="w-5 h-5" />
-                      <span className="text-xs sm:text-sm font-bold uppercase tracking-wider">
-                        Lesson Summary & Objectives
+                  <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-2">
+                    <div className="flex items-center space-x-2 text-[#0071E3]">
+                      <Lightbulb className="w-4 h-4" />
+                      <span className="text-xs font-semibold uppercase tracking-wider">
+                        Lesson Summary & Key Concepts
                       </span>
                     </div>
-                    <p className="text-[17px] sm:text-[18px] text-nepal-navy leading-[1.8] font-medium">
+                    <p className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] font-normal">
                       {note.summary}
                     </p>
                   </div>
@@ -486,23 +479,20 @@ function ChapterNotesReaderContent() {
 
                 {/* Main Themes */}
                 {note.mainThemes && note.mainThemes.length > 0 && (
-                  <div className="bg-white rounded-3xl p-7 sm:p-8 border border-cream-200 shadow-soft space-y-4">
-                    <div className="flex items-center space-x-2.5">
-                      <Sparkles className="w-5 h-5 text-amber-500" />
-                      <h2 className="text-xl sm:text-2xl font-bold text-nepal-navy">
-                        Core Themes & Main Ideas
-                      </h2>
-                    </div>
+                  <div className="bg-white rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
+                      Core Themes & Main Ideas
+                    </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       {note.mainThemes.map((theme, idx) => (
                         <div
                           key={idx}
-                          className="p-4 rounded-2xl bg-cream-50/80 border border-cream-200 flex items-start space-x-3.5"
+                          className="p-4 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] flex items-start space-x-3"
                         >
-                          <span className="w-7 h-7 rounded-xl bg-nepal-teal text-white flex items-center justify-center text-sm font-bold shrink-0 mt-0.5">
+                          <span className="w-6 h-6 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                             {idx + 1}
                           </span>
-                          <p className="text-[16px] sm:text-[17px] text-nepal-navy font-medium leading-relaxed">
+                          <p className="text-[15px] sm:text-[16px] text-[#1D1D1F] leading-relaxed">
                             {theme}
                           </p>
                         </div>
@@ -513,28 +503,25 @@ function ChapterNotesReaderContent() {
 
                 {/* Key Figures */}
                 {note.keyCharactersOrFigures && note.keyCharactersOrFigures.length > 0 && (
-                  <div className="bg-white rounded-3xl p-7 sm:p-8 border border-cream-200 shadow-soft space-y-4">
-                    <div className="flex items-center space-x-2.5">
-                      <Users className="w-5 h-5 text-indigo-600" />
-                      <h2 className="text-xl sm:text-2xl font-bold text-nepal-navy">
-                        Key Figures & Historical / Literary Figures
-                      </h2>
-                    </div>
+                  <div className="bg-white rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
+                      Key Figures & Historical / Literary Personalities
+                    </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {note.keyCharactersOrFigures.map((fig, idx) => (
                         <div
                           key={idx}
-                          className="p-4 rounded-2xl bg-indigo-50/40 border border-indigo-100 space-y-1.5"
+                          className="p-4 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] space-y-1.5"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-base font-bold text-indigo-950">
+                            <span className="text-[15px] font-bold text-[#1D1D1F]">
                               {fig.name}
                             </span>
-                            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">
+                            <span className="text-xs px-2.5 py-0.5 rounded-full bg-white text-[#6E6E73] font-medium border border-[#E5E5EA]">
                               {fig.role}
                             </span>
                           </div>
-                          <p className="text-sm sm:text-[15px] text-indigo-950/80 leading-relaxed">
+                          <p className="text-sm text-[#6E6E73] leading-relaxed">
                             {fig.significance}
                           </p>
                         </div>
@@ -551,17 +538,17 @@ function ChapterNotesReaderContent() {
             {allChapterQuestions.length > 0 && (
               <section id="section-questions" className="scroll-mt-32 space-y-5">
                 {/* Section Header with Show/Hide All Answers Button */}
-                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-cream-200 shadow-soft space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-100 pb-4">
+                <div className="bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
                     <div className="flex items-center space-x-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-nepal-teal-soft flex items-center justify-center text-nepal-teal">
-                        <BookCheck className="w-5 h-5" />
+                      <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#1D1D1F]">
+                        <BookCheck className="w-4 h-4" />
                       </div>
                       <div>
-                        <h2 className="text-xl sm:text-2xl font-bold text-nepal-navy">
+                        <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
                           Textbook Exercises & Solutions
                         </h2>
-                        <span className="text-xs sm:text-sm text-gray-500 font-medium">
+                        <span className="text-xs text-[#86868B] font-medium">
                           Showing {filteredQuestions.length} of {allChapterQuestions.length} Solved Questions
                         </span>
                       </div>
@@ -570,13 +557,9 @@ function ChapterNotesReaderContent() {
                     {/* Show All Answers / Hide All Answers Control */}
                     <button
                       onClick={toggleAllAnswers}
-                      className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
-                        allExpanded
-                          ? 'bg-cream-200 text-nepal-navy hover:bg-cream-300'
-                          : 'bg-nepal-teal text-white hover:bg-nepal-teal-dark shadow-soft'
-                      }`}
+                      className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] transition-colors flex items-center gap-1.5"
                     >
-                      {allExpanded ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {allExpanded ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       <span>{allExpanded ? 'Hide all answers' : 'Show all answers'}</span>
                     </button>
                   </div>
@@ -584,16 +567,16 @@ function ChapterNotesReaderContent() {
                   {/* Filter Pills for Exercises */}
                   {exercises.length > 1 && (
                     <div className="space-y-2">
-                      <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block">
+                      <span className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider block">
                         Select Exercise:
                       </span>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => setSelectedExercise('all')}
-                          className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                             selectedExercise === 'all'
-                              ? 'bg-nepal-navy text-white shadow-soft'
-                              : 'bg-cream-100 hover:bg-cream-200 text-nepal-navy'
+                              ? 'bg-[#1D1D1F] text-white'
+                              : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
                           }`}
                         >
                           All Exercises ({allChapterQuestions.length})
@@ -602,10 +585,10 @@ function ChapterNotesReaderContent() {
                           <button
                             key={ex.exerciseNumber}
                             onClick={() => setSelectedExercise(ex.exerciseNumber)}
-                            className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                               selectedExercise === ex.exerciseNumber
-                                ? 'bg-nepal-teal text-white shadow-soft'
-                                : 'bg-cream-100 hover:bg-cream-200 text-nepal-navy'
+                                ? 'bg-[#0071E3] text-white'
+                                : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
                             }`}
                           >
                             Ex {ex.exerciseNumber} ({ex.count})
@@ -619,13 +602,13 @@ function ChapterNotesReaderContent() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     {availableTypes.length > 1 && (
                       <div>
-                        <label className="text-xs font-bold uppercase text-gray-400 block mb-1">
+                        <label className="text-[11px] font-semibold uppercase text-[#86868B] block mb-1">
                           Section / Activity Type
                         </label>
                         <select
                           value={selectedType}
                           onChange={(e) => setSelectedType(e.target.value)}
-                          className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 text-sm font-medium text-nepal-navy focus:outline-none"
+                          className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
                         >
                           <option value="all">All Question Types ({allChapterQuestions.length})</option>
                           {availableTypes.map((t) => (
@@ -638,7 +621,7 @@ function ChapterNotesReaderContent() {
                     )}
 
                     <div>
-                      <label className="text-xs font-bold uppercase text-gray-400 block mb-1">
+                      <label className="text-[11px] font-semibold uppercase text-[#86868B] block mb-1">
                         Search in this Lesson
                       </label>
                       <div className="relative">
@@ -647,9 +630,10 @@ function ChapterNotesReaderContent() {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search questions or answers..."
-                          className="w-full bg-cream-50 border border-cream-300 rounded-xl pl-9 pr-3 py-2 text-sm text-nepal-navy focus:outline-none"
-                        />
-                        <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                          className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl pl-8 pr-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+                        >
+                        </input>
+                        <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-2.5" />
                       </div>
                     </div>
                   </div>
@@ -657,47 +641,47 @@ function ChapterNotesReaderContent() {
 
                 {/* List of Question & Answer Cards */}
                 {filteredQuestions.length === 0 ? (
-                  <div className="bg-white rounded-3xl p-8 border border-cream-200 shadow-soft text-center space-y-3">
-                    <p className="text-base text-gray-500">No questions match your current filter.</p>
+                  <div className="bg-white rounded-2xl p-8 border border-[#E5E5EA] text-center space-y-3">
+                    <p className="text-sm text-[#6E6E73]">No questions match your current filter.</p>
                     <button
                       onClick={() => {
                         setSelectedExercise('all');
                         setSelectedType('all');
                         setSearchQuery('');
                       }}
-                      className="px-4 py-2 rounded-xl bg-nepal-teal text-white text-sm font-bold"
+                      className="px-4 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold"
                     >
                       Reset Filters
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-5">
+                  <div className="space-y-4">
                     {filteredQuestions.map((q, qIdx) => {
                       const isExpanded = expandedQuestions.has(q.id);
                       return (
                         <div
                           key={q.id}
-                          className="bg-white rounded-2xl border border-cream-200/90 shadow-sm p-6 sm:p-7 space-y-4 hover:border-nepal-teal/30 transition-all"
+                          className="bg-white rounded-2xl border border-[#E5E5EA] p-6 sm:p-7 space-y-4 hover:border-[#D2D2D7] shadow-apple-sm transition-all"
                         >
                           {/* Question Top Metadata & Show/Hide Button */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-3.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3">
                             <div className="flex flex-wrap items-center gap-2">
                               {q.sectionName && (
-                                <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-cream-100 text-nepal-navy uppercase tracking-wider">
+                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] uppercase tracking-wider">
                                   {q.sectionName}
                                 </span>
                               )}
                               {q.exerciseNumber && (
-                                <span className="text-xs font-bold px-2.5 py-1 rounded bg-nepal-teal text-white">
+                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
                                   Ex {q.exerciseNumber}
                                 </span>
                               )}
-                              <span className="text-xs font-semibold px-2.5 py-1 rounded bg-cream-50 text-nepal-slate">
+                              <span className="text-xs font-medium text-[#86868B]">
                                 Question {q.questionNumber || qIdx + 1}{q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}
                               </span>
                               {q.marks && (
-                                <span className="text-xs font-medium text-gray-400">
-                                  {q.marks} Marks
+                                <span className="text-xs font-medium text-[#86868B]">
+                                  • {q.marks} Marks
                                 </span>
                               )}
                             </div>
@@ -706,25 +690,25 @@ function ChapterNotesReaderContent() {
                             <button
                               onClick={() => toggleQuestion(q.id)}
                               aria-expanded={isExpanded}
-                              className={`px-3.5 py-1.5 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 ${
+                              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
                                 isExpanded
-                                  ? 'bg-cream-200 text-nepal-navy hover:bg-cream-300'
-                                  : 'bg-nepal-teal-soft text-nepal-teal hover:bg-nepal-teal hover:text-white border border-nepal-teal/30 shadow-xs'
+                                  ? 'bg-[#E5E5EA] text-[#1D1D1F]'
+                                  : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7]'
                               }`}
                             >
                               <span>{isExpanded ? 'Hide Answer' : 'Show Answer'}</span>
-                              {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                              {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                             </button>
                           </div>
 
                           {/* Question Statement in Comfortable 18px+ Bold Font */}
-                          <div className="text-[18px] sm:text-[19px] font-bold text-nepal-navy leading-[1.6]">
+                          <div className="text-[18px] sm:text-[19px] font-bold text-[#1D1D1F] leading-[1.6]">
                             <MathRenderer content={q.questionText} />
                           </div>
 
                           {/* Reference topic if available */}
                           {q.topicTitle && (
-                            <p className="text-xs text-gray-400 italic">
+                            <p className="text-xs text-[#86868B] italic">
                               Topic: {q.topicTitle}
                             </p>
                           )}
@@ -738,17 +722,15 @@ function ChapterNotesReaderContent() {
                                 animate={{ opacity: 1, height: 'auto' }}
                                 exit={{ opacity: 0, height: 0 }}
                                 transition={{ duration: 0.22, ease: 'easeInOut' }}
-                                className="overflow-hidden pt-4 border-t border-cream-200 space-y-4"
+                                className="overflow-hidden pt-4 border-t border-[#E5E5EA] space-y-4"
                               >
                                 {isLanguageSubject ? (
-                                  /* ============================================================ */
-                                  /* LANGUAGE SUBJECT ANSWER FORMAT (Pure textbook paragraphs)    */
-                                  /* ============================================================ */
-                                  <div className="bg-cream-50/70 p-5 sm:p-6 rounded-2xl border border-cream-200 space-y-3.5">
-                                    <span className="text-xs font-bold text-nepal-teal uppercase tracking-wider block">
-                                      Answer & Comprehensive Solution:
+                                  /* LANGUAGE SUBJECT ANSWER FORMAT (Pure textbook paragraphs) */
+                                  <div className="bg-[#F5F5F7] p-5 sm:p-6 rounded-2xl border border-[#E5E5EA] space-y-3">
+                                    <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
+                                      Answer & Comprehensive Explanation:
                                     </span>
-                                    <div className="text-[17px] sm:text-[18px] text-nepal-navy leading-[1.8] space-y-3">
+                                    <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] space-y-3">
                                       {q.intermediateSteps && q.intermediateSteps.length > 0 ? (
                                         q.intermediateSteps.map((step, sIdx) => (
                                           <div key={sIdx}>
@@ -764,19 +746,17 @@ function ChapterNotesReaderContent() {
                                     </div>
                                   </div>
                                 ) : (
-                                  /* ============================================================ */
-                                  /* SCIENCE / NUMERICAL SUBJECT ANSWER FORMAT                    */
-                                  /* ============================================================ */
+                                  /* SCIENCE / NUMERICAL SUBJECT ANSWER FORMAT */
                                   <div className="space-y-4">
                                     {/* Given data & Objective */}
                                     {(q.givenData?.length || q.toCalculateOrProve) && (
                                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                                         {q.givenData && q.givenData.length > 0 && (
-                                          <div className="bg-cream-50 p-3.5 rounded-xl border border-cream-200">
-                                            <span className="font-bold text-gray-500 uppercase text-xs block mb-1">
+                                          <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                            <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                               Given Data:
                                             </span>
-                                            <ul className="space-y-1 text-nepal-slate">
+                                            <ul className="space-y-1 text-[#1D1D1F]">
                                               {q.givenData.map((g, gIdx) => (
                                                 <li key={gIdx}>• <MathRenderer content={g} /></li>
                                               ))}
@@ -785,11 +765,11 @@ function ChapterNotesReaderContent() {
                                         )}
 
                                         {q.toCalculateOrProve && (
-                                          <div className="bg-cream-50 p-3.5 rounded-xl border border-cream-200">
-                                            <span className="font-bold text-gray-500 uppercase text-xs block mb-1">
+                                          <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                            <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                               Target / To Prove:
                                             </span>
-                                            <p className="text-nepal-slate">
+                                            <p className="text-[#1D1D1F]">
                                               <MathRenderer content={q.toCalculateOrProve} />
                                             </p>
                                           </div>
@@ -799,8 +779,8 @@ function ChapterNotesReaderContent() {
 
                                     {/* Formula Used */}
                                     {q.relevantFormula && (
-                                      <div className="bg-nepal-teal-soft/40 p-3.5 rounded-xl border border-nepal-teal/30 text-sm">
-                                        <span className="font-bold text-nepal-teal uppercase text-xs block mb-1">
+                                      <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA] text-sm">
+                                        <span className="font-semibold text-[#0071E3] uppercase text-xs block mb-1">
                                           Formula Applied:
                                         </span>
                                         <MathRenderer content={`$$${q.relevantFormula}$$`} />
@@ -809,13 +789,13 @@ function ChapterNotesReaderContent() {
 
                                     {/* Step-by-step calculation */}
                                     {q.intermediateSteps && q.intermediateSteps.length > 0 && (
-                                      <div className="bg-cream-50/70 p-4 sm:p-5 rounded-2xl border border-cream-200 space-y-2.5">
-                                        <span className="font-bold text-nepal-navy uppercase text-xs block">
+                                      <div className="bg-[#F5F5F7] p-4 sm:p-5 rounded-2xl border border-[#E5E5EA] space-y-2.5">
+                                        <span className="font-semibold text-[#1D1D1F] uppercase text-xs block">
                                           Step-by-Step Working:
                                         </span>
-                                        <div className="space-y-2 text-[17px] sm:text-[18px] text-nepal-slate leading-[1.8]">
+                                        <div className="space-y-2 text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8]">
                                           {q.intermediateSteps.map((step, sIdx) => (
-                                            <div key={sIdx} className="bg-white p-3 rounded-xl border border-cream-200">
+                                            <div key={sIdx} className="bg-white p-3 rounded-xl border border-[#E5E5EA]">
                                               <MathRenderer content={step} />
                                             </div>
                                           ))}
@@ -825,7 +805,7 @@ function ChapterNotesReaderContent() {
 
                                     {/* Final Answer Banner */}
                                     {q.finalAnswer && (
-                                      <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-sm sm:text-base font-bold text-emerald-950">
+                                      <div className="p-4 rounded-xl bg-[#F5F5F7] border border-[#D2D2D7] text-sm sm:text-base font-bold text-[#1D1D1F]">
                                         <MathRenderer content={`**Final Answer:** ${q.finalAnswer}`} />
                                       </div>
                                     )}
@@ -847,20 +827,20 @@ function ChapterNotesReaderContent() {
             {/* ============================================================ */}
             {chapterImportantQuestions.length > 0 && (
               <section id="section-important" className="scroll-mt-32 space-y-4">
-                <div className="bg-gradient-to-r from-amber-500/10 via-amber-50/60 to-white rounded-3xl p-7 sm:p-8 border border-amber-300 shadow-soft space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/60 pb-3.5">
-                    <div className="flex items-center space-x-2.5">
-                      <Star className="w-5 h-5 text-amber-600 fill-amber-500" />
-                      <h2 className="text-xl sm:text-2xl font-bold text-amber-950">
+                <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3.5">
+                    <div className="flex items-center space-x-2">
+                      <Star className="w-4 h-4 text-[#1D1D1F]" />
+                      <h2 className="text-xl font-bold text-[#1D1D1F]">
                         High-Yield Exam Focus Questions ({chapterImportantQuestions.length})
                       </h2>
                     </div>
-                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 uppercase tracking-wider">
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#6E6E73] border border-[#E5E5EA]">
                       CDC Spec Grid Verified
                     </span>
                   </div>
 
-                  <p className="text-sm sm:text-base text-amber-900/80 leading-relaxed font-medium">
+                  <p className="text-sm text-[#6E6E73] leading-relaxed">
                     High-probability exam questions curated specifically for {chapter.lessonTitle || chapter.title}.
                   </p>
 
@@ -870,20 +850,20 @@ function ChapterNotesReaderContent() {
                       return (
                         <div
                           key={iq.id}
-                          className="bg-white rounded-2xl p-6 border border-amber-200 shadow-xs space-y-3.5"
+                          className="bg-white rounded-xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-3"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500 text-white uppercase tracking-wider">
+                              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#1D1D1F] text-white">
                                 NEB Priority
                               </span>
                               {(iq.frequencyLabel || iq.examFrequency) && (
-                                <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-cream-100 text-nepal-navy">
+                                <span className="text-xs font-medium px-2 py-0.5 rounded bg-[#F5F5F7] text-[#6E6E73]">
                                   {iq.frequencyLabel || iq.examFrequency}
                                 </span>
                               )}
                               {iq.marks && (
-                                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+                                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#F5F5F7] text-[#1D1D1F]">
                                   {iq.marks} Marks
                                 </span>
                               )}
@@ -891,20 +871,20 @@ function ChapterNotesReaderContent() {
 
                             <button
                               onClick={() => setExpandedImportantId(isExpanded ? null : iq.id)}
-                              className="text-sm font-bold text-amber-800 hover:underline flex items-center gap-1"
+                              className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA] flex items-center gap-1 transition-colors"
                             >
-                              <span>{isExpanded ? 'Hide Solution' : 'Show Solution'}</span>
-                              {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                              <span>{isExpanded ? 'Hide Solution' : 'View Answer Key'}</span>
+                              {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                             </button>
                           </div>
 
-                          <h3 className="text-[18px] sm:text-[19px] font-bold text-nepal-navy leading-[1.6]">
+                          <h3 className="text-[18px] sm:text-[19px] font-bold text-[#1D1D1F] leading-[1.6]">
                             <MathRenderer content={iq.questionText} />
                           </h3>
 
                           {iq.defensibleBasis && (
-                            <p className="text-xs sm:text-sm text-gray-500 italic bg-amber-50/50 p-2.5 rounded-xl border border-amber-100">
-                              🎯 <strong>Exam Rationale:</strong> {iq.defensibleBasis}
+                            <p className="text-xs text-[#6E6E73] italic bg-[#F5F5F7] p-2.5 rounded-lg">
+                              Exam Rationale: {iq.defensibleBasis}
                             </p>
                           )}
 
@@ -916,21 +896,21 @@ function ChapterNotesReaderContent() {
                                 animate={{ opacity: 1, height: 'auto' }}
                                 exit={{ opacity: 0, height: 0 }}
                                 transition={{ duration: 0.22, ease: 'easeInOut' }}
-                                className="overflow-hidden pt-3 border-t border-cream-200 space-y-3"
+                                className="overflow-hidden pt-3 border-t border-[#E5E5EA] space-y-3"
                               >
                                 {iq.keyPointsNeededForFullMarks && iq.keyPointsNeededForFullMarks.length > 0 && (
-                                  <div className="bg-amber-50/60 p-3.5 rounded-xl border border-amber-200 text-xs sm:text-sm">
-                                    <span className="font-bold text-amber-900 uppercase text-xs block mb-1">
-                                      Key Points Needed for Full Marks:
+                                  <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA] text-xs">
+                                    <span className="font-semibold text-[#1D1D1F] uppercase text-[11px] block mb-1">
+                                      Key Criteria Needed for Full Marks:
                                     </span>
-                                    <ul className="space-y-1 text-amber-950">
+                                    <ul className="space-y-1 text-[#6E6E73]">
                                       {iq.keyPointsNeededForFullMarks.map((pt, pIdx) => (
                                         <li key={pIdx}>✓ <MathRenderer content={pt} /></li>
                                       ))}
                                     </ul>
                                   </div>
                                 )}
-                                <div className="bg-cream-50 p-5 rounded-xl border border-cream-200 text-[17px] sm:text-[18px] text-nepal-navy leading-[1.8] whitespace-pre-line">
+                                <div className="bg-[#F5F5F7] p-4 rounded-xl border border-[#E5E5EA] text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] whitespace-pre-line">
                                   <MathRenderer content={iq.fullVerifiedAnswer || iq.solutionSummary} />
                                 </div>
                               </motion.div>
@@ -950,17 +930,14 @@ function ChapterNotesReaderContent() {
             {note && (note.quickRevisionPoints?.length > 0 || note.commonMistakesToAvoid?.length > 0) && (
               <section className="space-y-6">
                 {note.quickRevisionPoints?.length > 0 && (
-                  <div className="bg-white rounded-3xl p-7 sm:p-8 border border-cream-200 shadow-soft space-y-4">
-                    <div className="flex items-center space-x-2.5">
-                      <CheckCircle2 className="w-5 h-5 text-nepal-teal" />
-                      <h2 className="text-xl sm:text-2xl font-bold text-nepal-navy">
-                        Quick Revision Takeaways
-                      </h2>
-                    </div>
-                    <ul className="space-y-2.5 text-base sm:text-[17px] text-nepal-slate leading-relaxed">
+                  <div className="bg-white rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+                    <h2 className="text-xl font-bold text-[#1D1D1F]">
+                      Quick Revision Takeaways
+                    </h2>
+                    <ul className="space-y-2.5 text-base sm:text-[17px] text-[#1D1D1F] leading-relaxed">
                       {note.quickRevisionPoints.map((pt, idx) => (
                         <li key={idx} className="flex items-start space-x-3">
-                          <span className="w-2 h-2 rounded-full bg-nepal-teal mt-2 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1D1D1F] mt-2.5 shrink-0" />
                           <span><MathRenderer content={pt} /></span>
                         </li>
                       ))}
@@ -969,27 +946,24 @@ function ChapterNotesReaderContent() {
                 )}
 
                 {note.commonMistakesToAvoid?.length > 0 && (
-                  <div className="bg-rose-50/50 rounded-3xl p-7 sm:p-8 border border-rose-200 space-y-4">
-                    <div className="flex items-center space-x-2 text-rose-800">
-                      <AlertTriangle className="w-5 h-5 text-rose-600" />
-                      <h2 className="text-xl sm:text-2xl font-bold">
-                        Common Exam Pitfalls to Avoid
-                      </h2>
-                    </div>
+                  <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-4">
+                    <h2 className="text-xl font-bold text-[#1D1D1F]">
+                      Common Exam Pitfalls to Avoid
+                    </h2>
                     <div className="space-y-3">
                       {note.commonMistakesToAvoid.map((item, idx) => (
                         <div
                           key={idx}
-                          className="bg-white p-4 sm:p-5 rounded-2xl border border-rose-200 text-sm sm:text-base space-y-1.5"
+                          className="bg-white p-4 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
                         >
-                          <p className="text-rose-900 font-bold">
-                            ❌ Mistake: {item.mistake}
+                          <p className="text-[#1D1D1F] font-semibold">
+                            ⚠️ Common Error: {item.mistake}
                           </p>
-                          <p className="text-emerald-800 font-semibold">
-                            ✓ Correction: {item.correction}
+                          <p className="text-[#6E6E73]">
+                            ✓ Correct Approach: {item.correction}
                           </p>
                           {item.why && (
-                            <p className="text-gray-500 text-xs italic">
+                            <p className="text-[#86868B] text-xs italic">
                               Why: {item.why}
                             </p>
                           )}
@@ -1004,18 +978,18 @@ function ChapterNotesReaderContent() {
             {/* ============================================================ */}
             {/* SECTION 6: PREVIOUS / NEXT LESSON NAVIGATION FOOTER          */}
             {/* ============================================================ */}
-            <div className="pt-6 border-t border-cream-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="pt-6 border-t border-[#E5E5EA] flex flex-col sm:flex-row items-center justify-between gap-4">
               {prevChapter ? (
                 <Link
                   href={`/subjects/${subject.id}/chapters/${prevChapter.id}`}
-                  className="w-full sm:w-auto flex items-center gap-3 p-4 rounded-2xl bg-white border border-cream-200 hover:border-nepal-teal hover:shadow-soft transition-all group"
+                  className="w-full sm:w-auto flex items-center gap-3 p-4 rounded-2xl bg-white border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card transition-all group"
                 >
-                  <ArrowLeft className="w-5 h-5 text-nepal-teal group-hover:-translate-x-1 transition-transform" />
+                  <ArrowLeft className="w-4 h-4 text-[#6E6E73] group-hover:-translate-x-1 transition-transform" />
                   <div className="text-left">
-                    <span className="text-xs font-semibold text-gray-400 block uppercase">
+                    <span className="text-[11px] font-semibold text-[#86868B] block uppercase tracking-wider">
                       Previous Lesson
                     </span>
-                    <span className="text-sm font-bold text-nepal-navy group-hover:text-nepal-teal transition-colors line-clamp-1">
+                    <span className="text-sm font-semibold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors line-clamp-1">
                       {prevChapter.lessonTitle || prevChapter.title}
                     </span>
                   </div>
@@ -1027,17 +1001,17 @@ function ChapterNotesReaderContent() {
               {nextChapter ? (
                 <Link
                   href={`/subjects/${subject.id}/chapters/${nextChapter.id}`}
-                  className="w-full sm:w-auto flex items-center justify-end gap-3 p-4 rounded-2xl bg-white border border-cream-200 hover:border-nepal-teal hover:shadow-soft transition-all group sm:ml-auto"
+                  className="w-full sm:w-auto flex items-center justify-end gap-3 p-4 rounded-2xl bg-white border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card transition-all group sm:ml-auto"
                 >
                   <div className="text-right">
-                    <span className="text-xs font-semibold text-gray-400 block uppercase">
+                    <span className="text-[11px] font-semibold text-[#86868B] block uppercase tracking-wider">
                       Next Lesson
                     </span>
-                    <span className="text-sm font-bold text-nepal-navy group-hover:text-nepal-teal transition-colors line-clamp-1">
+                    <span className="text-sm font-semibold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors line-clamp-1">
                       {nextChapter.lessonTitle || nextChapter.title}
                     </span>
                   </div>
-                  <ArrowRight className="w-5 h-5 text-nepal-teal group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4 text-[#6E6E73] group-hover:translate-x-1 transition-transform" />
                 </Link>
               ) : (
                 <div />
@@ -1079,20 +1053,20 @@ function ChapterNotesReaderContent() {
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="fixed inset-x-0 bottom-0 max-h-[85vh] bg-white rounded-t-3xl border-t border-cream-200 shadow-2xl flex flex-col overflow-hidden"
+              className="fixed inset-x-0 bottom-0 max-h-[85vh] bg-white rounded-t-3xl border-t border-[#E5E5EA] shadow-apple-elevated flex flex-col overflow-hidden"
             >
-              <div className="p-4 border-b border-cream-200 flex items-center justify-between">
+              <div className="p-4 border-b border-[#E5E5EA] flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-nepal-teal uppercase tracking-wider block">
+                  <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
                     {subject.name}
                   </span>
-                  <h3 className="text-lg font-bold text-nepal-navy">
+                  <h3 className="text-base font-bold text-[#1D1D1F]">
                     Select Lesson ({subjectChapters.length})
                   </h3>
                 </div>
                 <button
                   onClick={() => setIsMobileDrawerOpen(false)}
-                  className="p-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-nepal-slate"
+                  className="p-2 rounded-full bg-[#F5F5F7] text-[#6E6E73]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1101,7 +1075,7 @@ function ChapterNotesReaderContent() {
               <div className="overflow-y-auto p-4 space-y-4">
                 {chaptersByUnit.map((unitGroup) => (
                   <div key={unitGroup.unitNumber} className="space-y-2">
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block px-1">
+                    <span className="text-xs font-semibold text-[#86868B] uppercase tracking-wider block px-1">
                       Unit {unitGroup.unitNumber}: {unitGroup.unitTitle}
                     </span>
                     <div className="space-y-1.5">
@@ -1114,8 +1088,8 @@ function ChapterNotesReaderContent() {
                             onClick={() => setIsMobileDrawerOpen(false)}
                             className={`block p-3 rounded-xl font-medium text-sm transition-all ${
                               isActive
-                                ? 'bg-nepal-teal text-white font-bold'
-                                : 'bg-cream-50 text-nepal-navy hover:bg-cream-100 border border-cream-200'
+                                ? 'bg-[#0071E3] text-white font-semibold'
+                                : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]'
                             }`}
                           >
                             <div className="flex items-center justify-between">

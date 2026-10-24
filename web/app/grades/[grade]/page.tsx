@@ -15,9 +15,6 @@ import {
   TrendingUp,
   Layers,
   ChevronRight,
-  Clock,
-  Sparkles,
-  BookCheck,
 } from 'lucide-react';
 
 function GradeDetailContent() {
@@ -52,11 +49,11 @@ function GradeDetailContent() {
   if (!grade) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-nepal-navy">Grade Level Not Found</h2>
-        <p className="text-nepal-slate text-base">The requested grade could not be found.</p>
+        <h2 className="text-2xl font-bold text-[#1D1D1F]">Grade Level Not Found</h2>
+        <p className="text-[#6E6E73] text-base">The requested grade could not be found.</p>
         <Link
           href="/grades"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nepal-teal text-white font-bold text-sm shadow-soft hover:bg-nepal-teal-dark transition-all"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0071E3] text-white font-medium text-sm shadow-apple-sm hover:bg-[#0077ED] transition-all"
         >
           <BookOpen className="w-4 h-4" />
           <span>Return to All Grades</span>
@@ -66,7 +63,7 @@ function GradeDetailContent() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
       <Breadcrumb
         items={[
           { label: 'Grades', href: '/grades' },
@@ -75,18 +72,18 @@ function GradeDetailContent() {
       />
 
       {/* Grade Master Header Card */}
-      <div className="bg-white rounded-3xl p-7 sm:p-9 border border-cream-200 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="flex items-center space-x-2.5">
-            <span className="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
               {grade.level}
             </span>
-            <span className="text-xs sm:text-sm text-gray-500 font-medium">• CDC Nepal Curriculum</span>
+            <span className="text-xs text-[#86868B] font-medium">• CDC Nepal Curriculum</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-nepal-navy tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#1D1D1F] tracking-tight leading-tight">
             {grade.name} Study Hub
           </h1>
-          <p className="text-base sm:text-lg text-nepal-slate max-w-2xl leading-relaxed">
+          <p className="text-[17px] sm:text-[18px] text-[#6E6E73] max-w-2xl leading-relaxed">
             {grade.description}
           </p>
         </div>
@@ -94,145 +91,137 @@ function GradeDetailContent() {
         {/* Stream Filter Pills */}
         <div className="flex flex-wrap items-center gap-2.5 self-start md:self-center">
           {isHigherSec ? (
-            <div className="bg-cream-100 p-1.5 rounded-2xl flex items-center space-x-1.5 shrink-0">
+            <div className="bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] flex items-center space-x-1 shrink-0">
               <button
                 onClick={() => setSelectedStream('all')}
-                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'all'
-                    ? 'bg-white text-nepal-navy shadow-soft'
-                    : 'text-nepal-slate hover:text-nepal-navy'
+                    ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                 }`}
               >
                 All Streams
               </button>
               <button
                 onClick={() => setSelectedStream('science')}
-                className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                className={`flex items-center space-x-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'science'
-                    ? 'bg-nepal-teal text-white shadow-soft'
-                    : 'text-nepal-slate hover:text-nepal-navy'
+                    ? 'bg-[#0071E3] text-white shadow-apple-sm'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                 }`}
               >
-                <Atom className="w-4 h-4" />
+                <Atom className="w-3.5 h-3.5" />
                 <span>Science</span>
               </button>
               <button
                 onClick={() => setSelectedStream('management')}
-                className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                className={`flex items-center space-x-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'management'
-                    ? 'bg-amber-600 text-white shadow-soft'
-                    : 'text-nepal-slate hover:text-nepal-navy'
+                    ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                 }`}
               >
-                <TrendingUp className="w-4 h-4" />
+                <TrendingUp className="w-3.5 h-3.5" />
                 <span>Management</span>
               </button>
             </div>
           ) : (
-            <div className="bg-cream-100 p-1.5 rounded-2xl flex items-center space-x-1.5 shrink-0">
-              <button
-                onClick={() => setSelectedCategory('all')}
-                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
-                  selectedCategory === 'all'
-                    ? 'bg-white text-nepal-navy shadow-soft'
-                    : 'text-nepal-slate hover:text-nepal-navy'
-                }`}
-              >
-                All Subjects
-              </button>
-              <button
-                onClick={() => setSelectedCategory('compulsory')}
-                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
-                  selectedCategory === 'compulsory'
-                    ? 'bg-nepal-teal text-white shadow-soft'
-                    : 'text-nepal-slate hover:text-nepal-navy'
-                }`}
-              >
-                Compulsory
-              </button>
-              <button
-                onClick={() => setSelectedCategory('optional')}
-                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
-                  selectedCategory === 'optional'
-                    ? 'bg-amber-600 text-white shadow-soft'
-                    : 'text-nepal-slate hover:text-nepal-navy'
-                }`}
-              >
-                Optional
-              </button>
+            <div className="px-4 py-1.5 rounded-full bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] border border-[#E5E5EA]">
+              National Standard Track
             </div>
           )}
         </div>
       </div>
 
-      {/* Subjects Grid */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-2xl font-bold text-nepal-navy">
-            Prescribed Subjects ({subjects.length})
-          </h2>
-          <span className="text-sm text-gray-500">
-            {selectedStream === 'science' ? 'Compulsory & Science Subjects' : selectedStream === 'management' ? 'Compulsory & Management Subjects' : 'All Prescribed Subjects'}
-          </span>
-        </div>
+      {/* Scope Counter & Secondary Filter */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm px-1">
+        <span className="text-sm font-semibold text-[#1D1D1F]">
+          Showing {subjects.length} Subjects for {grade.name}
+          {selectedStream !== 'all' ? ` (${selectedStream === 'science' ? 'Science' : 'Management'} Stream)` : ''}
+        </span>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {subjects.map((sub) => {
-            const actualChapters = dataStore.getChaptersBySubject(sub.id);
-            const actualQs = dataStore.getQuestions({ subjectId: sub.id });
+        {isHigherSec && (
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => setSelectedCategory('all')}
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                selectedCategory === 'all'
+                  ? 'bg-[#1D1D1F] text-white'
+                  : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'
+              }`}
+            >
+              All Types
+            </button>
+            <button
+              onClick={() => setSelectedCategory('compulsory')}
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                selectedCategory === 'compulsory'
+                  ? 'bg-[#1D1D1F] text-white'
+                  : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'
+              }`}
+            >
+              Compulsory Only
+            </button>
+            <button
+              onClick={() => setSelectedCategory('optional')}
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                selectedCategory === 'optional'
+                  ? 'bg-[#1D1D1F] text-white'
+                  : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'
+              }`}
+            >
+              Stream Core / Electives
+            </button>
+          </div>
+        )}
+      </div>
 
-            return (
-              <Link
-                key={sub.id}
-                href={`/subjects/${sub.id}`}
-                className="bg-white rounded-3xl p-7 border border-cream-200 hover:border-nepal-teal hover:shadow-card transition-all flex flex-col justify-between group space-y-5"
-              >
-                <div className="space-y-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold px-3 py-1 rounded-md bg-cream-100 text-nepal-navy font-mono">
-                      {sub.nebSubjectCode ? `NEB ${sub.nebSubjectCode}` : sub.code}
-                    </span>
-                    <span className="text-xs font-bold text-nepal-teal">
-                      {sub.creditHours} Credits
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-xl font-bold text-nepal-navy group-hover:text-nepal-teal transition-colors">
-                      {sub.name}
-                    </h3>
-                    {sub.nepaliName && (
-                      <p className="text-sm text-gray-500 font-medium font-nepali mt-0.5">
-                        {sub.nepaliName}
-                      </p>
-                    )}
-                  </div>
-
-                  <p className="text-sm sm:text-base text-nepal-slate line-clamp-2 leading-relaxed">
-                    {sub.description}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-cream-100 flex items-center justify-between text-xs sm:text-sm font-semibold text-nepal-slate">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-lg bg-cream-50 border border-cream-200">
-                      {actualChapters.length} {actualChapters.length === 1 ? 'Lesson' : 'Lessons'}
-                    </span>
-                    {actualQs.length > 0 && (
-                      <span className="px-2.5 py-1 rounded-lg bg-nepal-teal-soft text-nepal-teal">
-                        {actualQs.length} Q&A
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-nepal-teal group-hover:translate-x-1 transition-transform flex items-center gap-1 font-bold">
-                    <span>Explore</span>
-                    <ArrowRight className="w-4 h-4" />
+      {/* Grid of Subjects */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {subjects.map((sub) => (
+          <Link
+            key={sub.id}
+            href={`/subjects/${sub.id}`}
+            className="bg-white rounded-2xl p-6 border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all flex flex-col justify-between group"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
+                  {sub.code}
+                </span>
+                {sub.stream && (
+                  <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">
+                    {sub.stream}
                   </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+                )}
+              </div>
+
+              <div>
+                <h3 className="text-lg font-bold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors leading-snug">
+                  {sub.name}
+                </h3>
+                <p className="text-xs text-[#86868B] font-medium font-nepali mt-0.5">
+                  {sub.nepaliName}
+                </p>
+              </div>
+
+              <p className="text-[14px] text-[#6E6E73] line-clamp-2 leading-relaxed">
+                {sub.description}
+              </p>
+
+              <div className="flex items-center space-x-2 text-xs text-[#86868B] font-medium pt-1">
+                <span>{sub.totalChapters} Units</span>
+                <span>•</span>
+                <span>{sub.creditHours} Credit Hours</span>
+              </div>
+            </div>
+
+            <div className="mt-5 pt-3 border-t border-[#E5E5EA] flex items-center justify-between text-xs font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
+              <span>View Chapters & Notes</span>
+              <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </Link>
+        ))}
       </div>
     </div>
   );
@@ -240,7 +229,7 @@ function GradeDetailContent() {
 
 export default function GradeDetailPage() {
   return (
-    <Suspense fallback={<div className="max-w-4xl mx-auto p-12 text-center text-sm text-gray-400">Loading grade...</div>}>
+    <Suspense fallback={<div className="max-w-5xl mx-auto p-12 text-center text-sm text-gray-400">Loading grade...</div>}>
       <GradeDetailContent />
     </Suspense>
   );

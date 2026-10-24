@@ -1,20 +1,16 @@
 'use client';
 
+export const runtime = 'edge';
+
 import React, { useState } from 'react';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { dataStore } from '../../lib/dataStore';
 import {
-  FileText,
-  Clock,
-  Award,
   ExternalLink,
   ChevronDown,
   ChevronUp,
-  Download,
 } from 'lucide-react';
-
-export const runtime = 'edge';
 
 export default function ModelPapersPage() {
   const [selectedGrade, setSelectedGrade] = useState<string>('all');
@@ -27,26 +23,26 @@ export default function ModelPapersPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
       <Breadcrumb items={[{ label: 'Old Papers & Model Question Sets' }]} />
 
-      <div className="border-b border-cream-200 pb-5">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
+      <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
           Official NEB Model Sets & Past Papers
         </h1>
-        <p className="text-sm text-nepal-slate mt-1">
-          Complete board examination papers structured by official specification grids with full marks, time limits, and step-by-step solutions.
+        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+          Authentic board examination question papers structured by official specification grids with full marks, time limits, and section breakdowns.
         </p>
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-2xl p-4 border border-cream-200 shadow-soft flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-[#F5F5F7] rounded-2xl p-4 border border-[#E5E5EA] flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
-          <span className="text-gray-400 font-semibold">Filter Grade:</span>
+          <span className="text-[#86868B] font-medium">Filter Grade:</span>
           <select
             value={selectedGrade}
             onChange={(e) => setSelectedGrade(e.target.value)}
-            className="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-medium text-nepal-navy focus:outline-none"
+            className="bg-white border border-[#D2D2D7] rounded-xl px-3 py-1.5 font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
           >
             <option value="all">All Grades ({allPapers.length} Papers)</option>
             {dataStore.getGrades().map((g) => (
@@ -57,7 +53,7 @@ export default function ModelPapersPage() {
           </select>
         </div>
 
-        <span className="text-nepal-teal font-bold">
+        <span className="text-[#0071E3] font-semibold">
           Showing {modelPapers.length} of {allPapers.length} Model Sets
         </span>
       </div>
@@ -70,16 +66,16 @@ export default function ModelPapersPage() {
           return (
             <div
               key={paper.id}
-              className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-4"
+              className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
             >
               {/* Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3">
                 <div className="flex items-center space-x-2">
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
                     {paper.examinationType.replace(/_/g, ' ')}
                   </span>
-                  <span className="text-xs text-gray-400 font-medium">
-                    Academic Session {paper.academicYear} BS
+                  <span className="text-xs text-[#86868B] font-medium">
+                    Session {paper.academicYear} BS
                   </span>
                 </div>
 
@@ -89,15 +85,15 @@ export default function ModelPapersPage() {
                       href={paper.officialSourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-semibold text-nepal-teal hover:underline flex items-center gap-1"
+                      className="text-xs font-medium text-[#0071E3] hover:underline flex items-center gap-1"
                     >
-                      <span>Official NEB Source</span>
+                      <span>Official Source</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   )}
                   <button
                     onClick={() => toggleExpand(paper.id)}
-                    className="text-xs font-bold text-nepal-teal hover:underline flex items-center gap-1"
+                    className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] transition-colors flex items-center gap-1"
                   >
                     <span>{isExpanded ? 'Collapse Paper' : 'View Full Paper'}</span>
                     {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -107,78 +103,88 @@ export default function ModelPapersPage() {
 
               {/* Title & Exam Meta */}
               <div>
-                <h3 className="text-lg font-bold text-nepal-navy">
+                <h3 className="text-xl font-bold text-[#1D1D1F]">
                   {paper.title}
                 </h3>
-                <p className="text-xs text-nepal-slate mt-0.5 font-medium">
+                <p className="text-xs text-[#6E6E73] mt-0.5 font-medium">
                   Subject: {subject?.name} (Code: {subject?.code}) • Class {paper.grade}
                 </p>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs">
-                  <div className="p-2.5 rounded-xl bg-cream-50">
-                    <span className="text-[10px] text-gray-400 uppercase font-bold block">Full Marks</span>
-                    <span className="font-bold text-nepal-navy">{paper.fullMarks}</span>
+                  <div className="p-3 rounded-xl bg-[#F5F5F7]">
+                    <span className="text-[10px] text-[#86868B] uppercase font-semibold block">Full Marks</span>
+                    <span className="font-bold text-[#1D1D1F] text-sm">{paper.fullMarks}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-cream-50">
-                    <span className="text-[10px] text-gray-400 uppercase font-bold block">Pass Marks</span>
-                    <span className="font-bold text-nepal-navy">{paper.passMarks}</span>
+                  <div className="p-3 rounded-xl bg-[#F5F5F7]">
+                    <span className="text-[10px] text-[#86868B] uppercase font-semibold block">Pass Marks</span>
+                    <span className="font-bold text-[#1D1D1F] text-sm">{paper.passMarks}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-cream-50">
-                    <span className="text-[10px] text-gray-400 uppercase font-bold block">Time Allowed</span>
-                    <span className="font-bold text-nepal-navy">{paper.timeAllowedHours} Hours</span>
+                  <div className="p-3 rounded-xl bg-[#F5F5F7]">
+                    <span className="text-[10px] text-[#86868B] uppercase font-semibold block">Time Limit</span>
+                    <span className="font-bold text-[#1D1D1F] text-sm">{paper.timeAllowedHours} Hours</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-cream-50">
-                    <span className="text-[10px] text-gray-400 uppercase font-bold block">Grid Standard</span>
-                    <span className="font-bold text-nepal-teal">CDC 2080 Grid</span>
+                  <div className="p-3 rounded-xl bg-[#F5F5F7]">
+                    <span className="text-[10px] text-[#86868B] uppercase font-semibold block">Sections</span>
+                    <span className="font-bold text-[#1D1D1F] text-sm">{paper.sections.length} Parts</span>
                   </div>
                 </div>
-
-                <p className="text-[11px] text-gray-500 mt-2 italic">
-                  Specification Grid: {paper.specificationGridNotes}
-                </p>
               </div>
 
-              {/* Paper Sections */}
+              {/* Expandable Sections */}
               {isExpanded && (
-                <div className="space-y-6 pt-4 border-t border-cream-200 animate-in fade-in duration-150">
+                <div className="space-y-6 pt-4 border-t border-[#E5E5EA]">
+                  {paper.specificationGridNotes && (
+                    <div className="p-4 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-xs text-[#6E6E73] space-y-1">
+                      <span className="font-semibold text-[#1D1D1F] uppercase text-[10px] tracking-wider block">
+                        Specification Grid Notes:
+                      </span>
+                      <p>{paper.specificationGridNotes}</p>
+                    </div>
+                  )}
+
                   {paper.sections.map((sec, sIdx) => (
-                    <div
-                      key={sIdx}
-                      className="bg-cream-50/50 rounded-2xl p-5 border border-cream-200 space-y-4"
-                    >
-                      <div className="flex items-center justify-between border-b border-cream-200/80 pb-2">
-                        <div>
-                          <h4 className="text-sm font-bold text-nepal-navy">
-                            {sec.sectionName}
-                          </h4>
-                          <p className="text-[11px] text-gray-500">{sec.instructions}</p>
-                        </div>
-                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-white border border-cream-200 text-nepal-teal">
-                          {sec.totalMarks} Marks
+                    <div key={sIdx} className="space-y-3">
+                      <div className="flex items-center justify-between border-b border-[#E5E5EA] pb-2">
+                        <span className="text-sm font-bold text-[#1D1D1F]">
+                          Section {sec.sectionName} ({sec.totalMarks} Marks)
+                        </span>
+                        <span className="text-xs text-[#86868B]">
+                          {sec.instructions}
                         </span>
                       </div>
 
-                      <div className="space-y-4">
-                        {sec.questions.map((q) => (
+                      <div className="space-y-3">
+                        {sec.questions.map((q, qIdx) => (
                           <div
-                            key={q.qNumber}
-                            className="bg-white p-4 rounded-xl border border-cream-200 text-xs space-y-2"
+                            key={q.qNumber || qIdx}
+                            className="bg-[#F5F5F7] p-4 sm:p-5 rounded-xl border border-[#E5E5EA] space-y-2 text-sm"
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="font-bold text-nepal-navy">
-                                Q{q.qNumber}. ({q.marks} Marks)
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-white text-[#1D1D1F] border border-[#E5E5EA]">
+                                Q{q.qNumber}
+                              </span>
+                              <span className="text-xs text-[#86868B] font-medium">
+                                {q.marks} Marks
                               </span>
                             </div>
-                            <div className="text-nepal-slate font-medium">
+
+                            <div className="font-semibold text-[#1D1D1F] text-[15px] leading-relaxed">
                               <MathRenderer content={q.question} />
                             </div>
 
                             {q.fullSolution && (
-                              <div className="pt-2 border-t border-cream-100 text-xs text-nepal-slate bg-cream-50/50 p-3 rounded-lg">
-                                <span className="font-bold text-emerald-800 text-[11px] block mb-1">
-                                  Model Answer & Marking Key:
+                              <div className="mt-2 pt-3 border-t border-[#E5E5EA] text-xs text-[#1D1D1F] bg-white p-3.5 rounded-xl border border-[#E5E5EA] space-y-1">
+                                <span className="font-semibold text-[#0071E3] text-[11px] block">
+                                  Model Solution & Marking Key:
                                 </span>
                                 <MathRenderer content={q.fullSolution} />
+                              </div>
+                            )}
+
+                            {q.answerHint && !q.fullSolution && (
+                              <div className="mt-2 pt-2 border-t border-[#E5E5EA] text-xs text-[#6E6E73]">
+                                <span className="font-medium text-[#1D1D1F]">Hint: </span>
+                                <MathRenderer content={q.answerHint} />
                               </div>
                             )}
                           </div>

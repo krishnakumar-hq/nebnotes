@@ -2,23 +2,19 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   Search,
-  BookOpen,
-  Sparkles,
   ArrowRight,
-  ShieldCheck,
+  ChevronRight,
+  Sparkles,
   Atom,
   TrendingUp,
-  FileText,
-  HelpCircle,
+  BookOpen,
   Award,
-  CheckCircle2,
-  Bookmark,
   Layers,
-  ChevronRight,
-  Flame,
-  Zap,
+  HelpCircle,
+  FileText,
 } from 'lucide-react';
 import { SearchModal } from '../components/SearchModal';
 import { dataStore } from '../lib/dataStore';
@@ -29,137 +25,155 @@ export default function HomePage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const grades = dataStore.getGrades();
   const popularSubjects = dataStore.getSubjects().slice(0, 6);
-  const sampleNotes = dataStore.getAllNotes();
-  const sampleQuestions = dataStore.getQuestions().slice(0, 4);
-  const sampleAssignments = dataStore.getAssignments().slice(0, 2);
-  const sampleImportant = dataStore.getImportantQuestions().slice(0, 3);
-  const sampleModelPapers = dataStore.getModelPapers().slice(0, 2);
 
   return (
-    <div className="space-y-16 pb-16">
-      {/* 1. HERO SECTION WITH PROMINENT SEARCH */}
-      <section className="relative overflow-hidden pt-8 pb-12 sm:pt-14 sm:pb-16 bg-gradient-to-b from-cream-100/60 via-cream-50 to-cream-50 border-b border-cream-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            {/* Tagline Pill */}
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-nepal-teal-soft border border-nepal-teal/20 text-nepal-teal text-xs font-semibold shadow-soft">
-              <Sparkles className="w-3.5 h-3.5 text-nepal-teal" />
-              <span>Nepal Curriculum CDC & NEB Aligned • Grades 6 to 12</span>
+    <div className="bg-white min-h-screen">
+      {/* 1. HERO SECTION — Apple-inspired restraint & massive typography */}
+      <section className="relative pt-16 pb-20 sm:pt-24 sm:pb-32 px-4 sm:px-6 lg:px-8 border-b border-[#E5E5EA] overflow-hidden">
+        <div className="max-w-5xl mx-auto text-center space-y-6">
+          {/* Subtle Category Pill */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
+            className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] text-[#6E6E73] text-[12px] font-medium tracking-wide uppercase"
+          >
+            <span>Nepal Curriculum Framework • Grades 6 to 12</span>
+          </motion.div>
+
+          {/* Large Hero Title */}
+          <motion.h1
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.05, ease: 'easeOut' }}
+            className="text-4xl sm:text-6xl lg:text-[72px] font-bold text-[#1D1D1F] tracking-tight leading-[1.06]"
+          >
+            Learn Clearly. <br className="hidden sm:inline" />
+            Practice Smartly.
+          </motion.h1>
+
+          {/* Subtitle */}
+          <motion.p
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.1, ease: 'easeOut' }}
+            className="text-lg sm:text-xl text-[#6E6E73] max-w-2xl mx-auto font-normal leading-relaxed"
+          >
+            Verified chapter notes, step-by-step textbook solutions, and board examination preparation crafted for students across Nepal.
+          </motion.p>
+
+          {/* Spotlight Search Field */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.15, ease: 'easeOut' }}
+            className="pt-2 max-w-xl mx-auto"
+          >
+            <div
+              onClick={() => setSearchOpen(true)}
+              className="cursor-pointer bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-[#D2D2D7] rounded-full p-2.5 sm:p-3 flex items-center justify-between transition-all duration-200 shadow-apple-sm hover:shadow-apple-card group"
+            >
+              <div className="flex items-center space-x-3 pl-2">
+                <Search className="w-4 h-4 text-[#86868B] group-hover:text-[#1D1D1F] transition-colors" />
+                <span className="text-[14px] text-[#86868B] group-hover:text-[#1D1D1F] font-normal">
+                  Search subjects, chapters, or questions...
+                </span>
+              </div>
+              <kbd className="hidden sm:inline-block px-2 py-0.5 text-[11px] font-medium bg-white text-[#86868B] rounded-full border border-[#D2D2D7]">
+                ⌘K
+              </kbd>
             </div>
 
-            {/* Main Headline */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-nepal-navy leading-[1.15]">
-              Everything You Need to <br className="hidden sm:inline" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-nepal-teal to-emerald-600">
-                Learn, Practice & Prepare.
-              </span>
-            </h1>
-
-            {/* Subtitle */}
-            <p className="text-sm sm:text-base text-nepal-slate max-w-2xl mx-auto leading-relaxed">
-              Clear chapter notes, verified step-by-step solutions, assignment breakdowns, and exam preparation designed specifically for students across Nepal.
-            </p>
-
-            {/* Prominent Search Bar (Immediate utility on first screen!) */}
-            <div className="pt-2 max-w-2xl mx-auto">
-              <div
-                onClick={() => setSearchOpen(true)}
-                className="cursor-pointer bg-white rounded-2xl p-2 sm:p-2.5 shadow-card border-2 border-cream-300 hover:border-nepal-teal transition-all flex items-center space-x-3 group"
-              >
-                <div className="w-10 h-10 rounded-xl bg-nepal-teal-soft text-nepal-teal flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <Search className="w-5 h-5" />
-                </div>
-                <div className="flex-1 text-left">
-                  <span className="text-xs sm:text-sm text-gray-400 group-hover:text-nepal-navy transition-colors font-medium">
-                    Search your class, subject, chapter, or question...
-                  </span>
-                </div>
-                <div className="flex items-center space-x-1.5 shrink-0">
-                  <span className="hidden sm:inline-block px-2.5 py-1 text-[11px] font-semibold bg-cream-100 text-nepal-slate rounded-lg border border-cream-300">
-                    Ctrl K
-                  </span>
-                  <div className="px-4 py-2 rounded-xl bg-nepal-teal text-white text-xs font-bold shadow-soft">
-                    Search
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Jump Suggestions */}
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-nepal-slate">
-                <span className="text-gray-400 text-[11px]">Popular searches:</span>
-                {[
-                  'Class 12 Physics',
-                  'Forfeiture of Shares',
-                  'SEE Class 10 Gravitation',
-                  'Compound Interest',
-                  'NEB 2080 Model Sets',
-                ].map((tag) => (
-                  <button
-                    key={tag}
-                    onClick={() => setSearchOpen(true)}
-                    className="px-2.5 py-0.5 rounded-full bg-cream-100 hover:bg-cream-200 text-nepal-navy text-[11px] font-medium transition-colors"
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
+            {/* Quick Keyword Links */}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[12px] text-[#6E6E73]">
+              <span className="text-[#86868B]">Popular:</span>
+              {['Class 12 Physics', 'SEE Science', 'Accounting Ledgers', 'Class 11 English'].map((tag) => (
+                <button
+                  key={tag}
+                  onClick={() => setSearchOpen(true)}
+                  className="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition-colors"
+                >
+                  {tag}
+                </button>
+              ))}
             </div>
-          </div>
+          </motion.div>
+
+          {/* Primary Action Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.2, ease: 'easeOut' }}
+            className="pt-4 flex flex-wrap items-center justify-center gap-3"
+          >
+            <Link
+              href="/grades"
+              className="inline-flex items-center space-x-2 bg-[#0071E3] hover:bg-[#0077ED] text-white px-6 py-2.5 rounded-full text-[14px] font-medium transition-all shadow-apple-sm"
+            >
+              <span>Explore All Grades</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/subjects"
+              className="inline-flex items-center space-x-2 bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] px-6 py-2.5 rounded-full text-[14px] font-medium transition-all"
+            >
+              <span>Browse Subjects</span>
+            </Link>
+          </motion.div>
         </div>
       </section>
 
-      {/* 2. QUICK-SELECTION CARDS FOR GRADES 6–12 */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-6">
+      {/* 2. GRADE SELECTION — Minimalist editorial tiles */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-12 gap-2">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-nepal-navy">
-              Select Your Grade Level
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#1D1D1F] tracking-tight">
+              Select Your Class
             </h2>
-            <p className="text-xs sm:text-sm text-nepal-slate">
-              Complete subject syllabi and learning resources for Nepal&apos;s school curriculum
+            <p className="text-[15px] text-[#6E6E73] mt-1">
+              Curriculum standards, chapter notes, and question banks for each grade.
             </p>
           </div>
           <Link
             href="/grades"
-            className="text-xs font-semibold text-nepal-teal hover:underline flex items-center gap-1"
+            className="text-[14px] font-medium text-[#0071E3] hover:underline inline-flex items-center gap-1"
           >
-            <span>View All Grades</span>
+            <span>All Grades (6–12)</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
           {grades.map((g) => {
-            const getBadgeInfo = (id: string) => {
-              if (id === '12') return { text: 'NEB Board', color: 'bg-teal-50 text-teal-700 border-teal-200' };
-              if (id === '11') return { text: 'NEB Board', color: 'bg-teal-50 text-teal-700 border-teal-200' };
-              if (id === '10') return { text: 'SEE Board', color: 'bg-amber-50 text-amber-800 border-amber-200 font-bold' };
-              if (id === '8') return { text: 'BLE Board', color: 'bg-indigo-50 text-indigo-800 border-indigo-200 font-bold' };
-              if (id === '9') return { text: 'Secondary', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
-              return { text: 'Basic Level', color: 'bg-slate-50 text-slate-700 border-slate-200' };
+            const getBadgeLabel = (id: string) => {
+              if (id === '12') return 'NEB Final';
+              if (id === '11') return 'NEB Core';
+              if (id === '10') return 'SEE Board';
+              if (id === '9') return 'Secondary';
+              if (id === '8') return 'BLE Board';
+              return 'Basic';
             };
-            const badge = getBadgeInfo(g.id);
 
             return (
               <Link
                 key={g.id}
                 href={`/grades/${g.id}`}
-                className="bg-white rounded-2xl p-4 border border-cream-200 hover:border-nepal-teal hover:shadow-card transition-all text-center group flex flex-col justify-between"
+                className="bg-white rounded-2xl p-5 border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group"
               >
                 <div>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border inline-block mb-1.5 ${badge.color}`}>
-                    {badge.text}
+                  <span className="text-[11px] font-medium text-[#86868B] uppercase tracking-wider block mb-2">
+                    {getBadgeLabel(g.id)}
                   </span>
-                  <h3 className="text-lg font-bold text-nepal-navy group-hover:text-nepal-teal transition-colors">
-                    {g.name}
-                  </h3>
-                  <p className="text-[11px] text-gray-500 font-medium mt-0.5">
+                  <div className="text-2xl font-bold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
+                    Class {g.id}
+                  </div>
+                  <p className="text-[13px] text-[#6E6E73] mt-0.5 font-nepali">
                     {g.nepaliName}
                   </p>
                 </div>
-                <div className="mt-3 pt-2 border-t border-cream-100 flex items-center justify-center text-[11px] font-semibold text-nepal-teal group-hover:translate-x-0.5 transition-transform">
-                  <span>Browse</span>
-                  <ChevronRight className="w-3 h-3 ml-0.5" />
+                <div className="mt-4 pt-3 border-t border-[#E5E5EA] flex items-center justify-between text-[12px] font-medium text-[#6E6E73] group-hover:text-[#0071E3]">
+                  <span>Explore</span>
+                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </Link>
             );
@@ -167,152 +181,164 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. DEDICATED SCIENCE & MANAGEMENT ENTRY POINTS (Grade 11 & 12 Focus) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Science Stream Card */}
-          <div className="bg-gradient-to-br from-nepal-teal/10 via-white to-emerald-50/50 rounded-3xl p-6 sm:p-8 border border-nepal-teal/20 shadow-card flex flex-col justify-between relative overflow-hidden">
-            <div className="space-y-3 relative z-10">
-              <div className="w-12 h-12 rounded-2xl bg-nepal-teal text-white flex items-center justify-center shadow-soft">
-                <Atom className="w-6 h-6" />
-              </div>
-              <div className="flex items-center space-x-2">
-                <span className="text-xs font-bold px-2 py-0.5 rounded bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
-                  Grades 11 & 12
-                </span>
-                <span className="text-xs text-gray-400">• CDC Aligned</span>
-              </div>
-              <h3 className="text-2xl font-bold text-nepal-navy">
-                Science Stream Hub
-              </h3>
-              <p className="text-xs sm:text-sm text-nepal-slate leading-relaxed">
-                Master Physics, Chemistry, Biology, Mathematics, and Computer Science with step-by-step numerical derivations, formula sheets, and past board trends.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['Rotational Dynamics', 'Ionic Equilibrium', 'Calculus Integration', 'Genetics', 'DBMS C++'].map((topic) => (
-                  <span
-                    key={topic}
-                    className="text-[11px] font-medium bg-white px-2.5 py-1 rounded-lg border border-cream-200 text-nepal-navy"
-                  >
-                    {topic}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="pt-6 mt-4 border-t border-cream-200/80 flex items-center justify-between">
-              <Link
-                href="/grades/12?stream=science"
-                className="inline-flex items-center space-x-2 text-xs font-bold text-nepal-teal hover:text-nepal-teal-dark"
-              >
-                <span>Enter Class 12 Science</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <Link
-                href="/grades/11?stream=science"
-                className="text-xs font-semibold text-nepal-slate hover:text-nepal-navy"
-              >
-                Class 11 Science →
-              </Link>
-            </div>
+      {/* 3. SCIENCE & MANAGEMENT SHOWCASE — Samsung / Apple editorial duality */}
+      <section className="bg-[#F5F5F7] py-16 sm:py-24 border-y border-[#E5E5EA]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+            <span className="text-[12px] font-semibold text-[#86868B] uppercase tracking-wider">
+              Grades 11 & 12 Specialized Streams
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
+              Two Streams. Pure Focus.
+            </h2>
+            <p className="text-[15px] text-[#6E6E73]">
+              Curriculum material organized strictly by stream to eliminate confusion and cross-stream clutter.
+            </p>
           </div>
 
-          {/* Management Stream Card */}
-          <div className="bg-gradient-to-br from-amber-500/10 via-white to-orange-50/50 rounded-3xl p-6 sm:p-8 border border-amber-500/20 shadow-card flex flex-col justify-between relative overflow-hidden">
-            <div className="space-y-3 relative z-10">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-soft">
-                <TrendingUp className="w-6 h-6" />
-              </div>
-              <div className="flex items-center space-x-2">
-                <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 uppercase tracking-wider">
-                  Grades 11 & 12
-                </span>
-                <span className="text-xs text-gray-400">• CDC Aligned</span>
-              </div>
-              <h3 className="text-2xl font-bold text-nepal-navy">
-                Management Stream Hub
-              </h3>
-              <p className="text-xs sm:text-sm text-nepal-slate leading-relaxed">
-                Comprehensive practical guidance on Principles of Accounting, Economics, Business Studies, and Business Mathematics with Nepal Company Act formats.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['Share Capital & Forfeiture', 'Cash Flow Statement', 'National Income', 'Financial Math', 'Management Principles'].map((topic) => (
-                  <span
-                    key={topic}
-                    className="text-[11px] font-medium bg-white px-2.5 py-1 rounded-lg border border-cream-200 text-nepal-navy"
-                  >
-                    {topic}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            {/* Science Stream Card */}
+            <div className="bg-white rounded-3xl p-8 sm:p-10 border border-[#E5E5EA] shadow-apple-card flex flex-col justify-between hover:shadow-apple-hover transition-all duration-300">
+              <div className="space-y-4">
+                <div className="w-10 h-10 rounded-xl bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center">
+                  <Atom className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-[12px] font-semibold text-[#0071E3] uppercase tracking-wider block mb-1">
+                    Science Stream
                   </span>
-                ))}
+                  <h3 className="text-2xl font-bold text-[#1D1D1F] tracking-tight">
+                    Physics, Chemistry, Biology & Math
+                  </h3>
+                </div>
+                <p className="text-[15px] text-[#6E6E73] leading-relaxed">
+                  Clear mathematical steps, formula derivations, solved numericals, and board blueprint trends.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {['Physics', 'Chemistry', 'Mathematics', 'Biology', 'Computer Science'].map((sub) => (
+                    <span
+                      key={sub}
+                      className="text-[12px] font-medium bg-[#F5F5F7] text-[#1D1D1F] px-3 py-1 rounded-full border border-[#E5E5EA]"
+                    >
+                      {sub}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-8 mt-6 border-t border-[#E5E5EA] flex items-center justify-between">
+                <Link
+                  href="/grades/12?stream=science"
+                  className="inline-flex items-center space-x-1.5 text-[14px] font-semibold text-[#0071E3] hover:underline"
+                >
+                  <span>Class 12 Science →</span>
+                </Link>
+                <Link
+                  href="/grades/11?stream=science"
+                  className="text-[14px] font-medium text-[#6E6E73] hover:text-[#1D1D1F]"
+                >
+                  Class 11 Science →
+                </Link>
               </div>
             </div>
-            <div className="pt-6 mt-4 border-t border-cream-200/80 flex items-center justify-between">
-              <Link
-                href="/grades/12?stream=management"
-                className="inline-flex items-center space-x-2 text-xs font-bold text-amber-700 hover:text-amber-800"
-              >
-                <span>Enter Class 12 Management</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <Link
-                href="/grades/11?stream=management"
-                className="text-xs font-semibold text-nepal-slate hover:text-nepal-navy"
-              >
-                Class 11 Management →
-              </Link>
+
+            {/* Management Stream Card */}
+            <div className="bg-white rounded-3xl p-8 sm:p-10 border border-[#E5E5EA] shadow-apple-card flex flex-col justify-between hover:shadow-apple-hover transition-all duration-300">
+              <div className="space-y-4">
+                <div className="w-10 h-10 rounded-xl bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-[12px] font-semibold text-[#0071E3] uppercase tracking-wider block mb-1">
+                    Management Stream
+                  </span>
+                  <h3 className="text-2xl font-bold text-[#1D1D1F] tracking-tight">
+                    Accounting, Economics & Business
+                  </h3>
+                </div>
+                <p className="text-[15px] text-[#6E6E73] leading-relaxed">
+                  Nepal Company Act accounting formats, cash flow statements, macroeconomic formulas, and business principles.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {['Accountancy', 'Economics', 'Business Studies', 'Business Math', 'Finance'].map((sub) => (
+                    <span
+                      key={sub}
+                      className="text-[12px] font-medium bg-[#F5F5F7] text-[#1D1D1F] px-3 py-1 rounded-full border border-[#E5E5EA]"
+                    >
+                      {sub}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-8 mt-6 border-t border-[#E5E5EA] flex items-center justify-between">
+                <Link
+                  href="/grades/12?stream=management"
+                  className="inline-flex items-center space-x-1.5 text-[14px] font-semibold text-[#0071E3] hover:underline"
+                >
+                  <span>Class 12 Management →</span>
+                </Link>
+                <Link
+                  href="/grades/11?stream=management"
+                  className="text-[14px] font-medium text-[#6E6E73] hover:text-[#1D1D1F]"
+                >
+                  Class 11 Management →
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. POPULAR SUBJECTS QUICK ACCESS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-6">
+      {/* 4. POPULAR SUBJECTS — Uncluttered, clean typography */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-12 gap-2">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-nepal-navy">
-              Popular Subjects
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#1D1D1F] tracking-tight">
+              Curriculum Subjects
             </h2>
-            <p className="text-xs sm:text-sm text-nepal-slate">
-              Curriculum guides, chapter notes, and solutions ready for instant study
+            <p className="text-[15px] text-[#6E6E73] mt-1">
+              Select any subject to view textbook chapters, revision points, and solutions.
             </p>
           </div>
           <Link
             href="/subjects"
-            className="text-xs font-semibold text-nepal-teal hover:underline flex items-center gap-1"
+            className="text-[14px] font-medium text-[#0071E3] hover:underline inline-flex items-center gap-1"
           >
-            <span>All Subjects</span>
+            <span>All Subjects Directory</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {popularSubjects.map((sub) => (
             <Link
               key={sub.id}
               href={`/subjects/${sub.id}`}
-              className="bg-white rounded-2xl p-5 border border-cream-200 hover:border-nepal-teal hover:shadow-card transition-all flex flex-col justify-between group"
+              className="bg-white rounded-2xl p-6 border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group"
             >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-cream-100 text-nepal-slate">
-                    {sub.code} • Class {sub.grade}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-medium text-[#86868B]">
+                    Class {sub.grade} • {sub.code}
                   </span>
-                  <span className="text-[11px] font-semibold text-nepal-teal">
-                    {sub.totalChapters} Chapters
+                  <span className="text-[12px] font-medium text-[#0071E3]">
+                    {sub.totalChapters} Units
                   </span>
                 </div>
-                <h3 className="text-base font-bold text-nepal-navy group-hover:text-nepal-teal transition-colors">
+                <h3 className="text-[18px] font-bold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
                   {sub.name}
                 </h3>
-                <p className="text-xs text-gray-500 mb-2 font-medium">
+                <p className="text-[13px] text-[#86868B] font-nepali">
                   {sub.nepaliName}
                 </p>
-                <p className="text-xs text-nepal-slate line-clamp-2 leading-relaxed">
+                <p className="text-[14px] text-[#6E6E73] line-clamp-2 leading-relaxed pt-1">
                   {sub.description}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-cream-100 flex items-center justify-between text-xs text-nepal-teal font-semibold">
-                <span>Explore Notes & Solutions</span>
+              <div className="mt-5 pt-3 border-t border-[#E5E5EA] flex items-center justify-between text-[13px] font-medium text-[#1D1D1F] group-hover:text-[#0071E3]">
+                <span>Read Notes & Solutions</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
@@ -320,248 +346,95 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. CHAPTER NOTES & VERIFIED SOLUTIONS SHOWCASE */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-cream-100/60 rounded-3xl p-6 sm:p-8 border border-cream-200">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div>
-              <div className="flex items-center space-x-2 mb-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
-                  Editor Verified
-                </span>
-                <span className="text-xs text-gray-500">• 100% Original Pedagogy</span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-nepal-navy">
-                Featured Chapter Notes & Solved Questions
-              </h2>
-            </div>
-            <Link
-              href="/solutions"
-              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-white border border-cream-300 text-xs font-semibold text-nepal-navy hover:bg-cream-200 transition-all shadow-soft"
-            >
-              <span>Browse All Solutions</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Notes Card */}
-            {sampleNotes.slice(0, 1).map((note) => (
-              <div
-                key={note.id}
-                className="bg-white rounded-2xl p-6 border border-cream-200 shadow-soft flex flex-col justify-between"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-nepal-teal bg-nepal-teal-soft px-2.5 py-0.5 rounded-full">
-                      Chapter Note
-                    </span>
-                    <span className="text-xs text-gray-400">Class {note.grade} Physics</span>
-                  </div>
-                  <h3 className="text-lg font-bold text-nepal-navy">
-                    {note.title}
-                  </h3>
-                  <p className="text-xs text-nepal-slate line-clamp-3 leading-relaxed">
-                    {note.summary}
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 pt-2 text-xs">
-                    <div className="p-2 rounded-lg bg-cream-50">
-                      <span className="text-[10px] text-gray-400 uppercase font-bold block">Definitions</span>
-                      <span className="font-semibold text-nepal-navy">{note.definitions.length} Key Concepts</span>
-                    </div>
-                    <div className="p-2 rounded-lg bg-cream-50">
-                      <span className="text-[10px] text-gray-400 uppercase font-bold block">Formulas</span>
-                      <span className="font-semibold text-nepal-navy">{note.formulas.length} Mathematical Steps</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-5 pt-3 border-t border-cream-100 flex items-center justify-between">
-                  <Link
-                    href={`/subjects/${note.subjectId}/chapters/${note.chapterId}`}
-                    className="inline-flex items-center space-x-1 text-xs font-bold text-nepal-teal hover:underline"
-                  >
-                    <span>Read Full Note</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <span className="text-xs text-gray-400">18 min read</span>
-                </div>
-              </div>
-            ))}
-
-            {/* Solved Questions Column */}
-            <div className="space-y-3">
-              {sampleQuestions.slice(0, 3).map((q) => (
-                <Link
-                  key={q.id}
-                  href={`/solutions?id=${q.id}`}
-                  className="block bg-white rounded-2xl p-4 border border-cream-200 hover:border-nepal-teal hover:shadow-soft transition-all group"
-                >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cream-100 text-nepal-slate uppercase">
-                      {q.type} • {q.marks} Marks
-                    </span>
-                    <span className="text-[11px] font-semibold text-emerald-700">
-                      Verified Answer ✓
-                    </span>
-                  </div>
-                  <h4 className="text-xs sm:text-sm font-semibold text-nepal-navy group-hover:text-nepal-teal transition-colors line-clamp-2">
-                    {q.questionText}
-                  </h4>
-                  <p className="text-[11px] text-gray-500 mt-1 line-clamp-1">
-                    {q.curriculumRef || 'CDC Syllabus Question'}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. ASSIGNMENTS & IMPORTANT QUESTIONS SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Assignment Solutions Preview */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-bold text-nepal-navy">
-                  Assignment Solutions
-                </h2>
-                <p className="text-xs text-nepal-slate">
-                  Multi-part problems with working steps & downloadable PDF
-                </p>
-              </div>
-              <Link
-                href="/assignments"
-                className="text-xs font-semibold text-nepal-teal hover:underline flex items-center gap-0.5"
-              >
-                <span>All Assignments</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            <div className="space-y-3">
-              {sampleAssignments.map((asg) => (
-                <div
-                  key={asg.id}
-                  className="bg-white rounded-2xl p-5 border border-cream-200 shadow-soft space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cream-100 text-nepal-navy">
-                      Assignment #{asg.assignmentNumber} • {asg.totalMarks} Marks
-                    </span>
-                    <span className="text-xs text-nepal-teal font-medium">
-                      Class {asg.grade}
-                    </span>
-                  </div>
-                  <h4 className="text-sm font-bold text-nepal-navy">
-                    {asg.title}
-                  </h4>
-                  <p className="text-xs text-nepal-slate line-clamp-2">
-                    {asg.instructions}
-                  </p>
-                  <div className="pt-2 border-t border-cream-100 flex items-center justify-between text-xs">
-                    <Link
-                      href={`/assignments?id=${asg.id}`}
-                      className="font-bold text-nepal-teal hover:underline flex items-center gap-1"
-                    >
-                      <span>View Detailed Solutions ({asg.subQuestions.length} parts)</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Important Questions Preview */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-bold text-nepal-navy">
-                  Important Exam Questions
-                </h2>
-                <p className="text-xs text-nepal-slate">
-                  High-priority revision with defensible syllabus basis
-                </p>
-              </div>
-              <Link
-                href="/important-questions"
-                className="text-xs font-semibold text-nepal-teal hover:underline flex items-center gap-0.5"
-              >
-                <span>View Bank</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            <div className="space-y-3">
-              {sampleImportant.map((iq) => (
-                <div
-                  key={iq.id}
-                  className="bg-white rounded-2xl p-4 border border-cream-200 shadow-soft space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700">
-                      {iq.frequencyLabel}
-                    </span>
-                    <div className="flex items-center space-x-1 text-amber-500 text-xs">
-                      <Flame className="w-3.5 h-3.5 fill-amber-500" />
-                      <span className="font-bold">Priority {iq.importanceRating}/5</span>
-                    </div>
-                  </div>
-                  <h4 className="text-xs sm:text-sm font-semibold text-nepal-navy line-clamp-2">
-                    {iq.questionText}
-                  </h4>
-                  <p className="text-[11px] text-gray-500 line-clamp-1 italic">
-                    Basis: {iq.defensibleBasis}
-                  </p>
-                  <div className="pt-2 border-t border-cream-100 flex items-center justify-between text-xs">
-                    <Link
-                      href={`/important-questions?id=${iq.id}`}
-                      className="font-bold text-nepal-teal hover:underline"
-                    >
-                      Read Marking Key & Solution →
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. STUDY TOOLS PREVIEW */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-nepal-navy to-slate-900 rounded-3xl p-8 text-white shadow-elevated relative overflow-hidden">
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <span className="text-xs font-bold text-nepal-teal-light uppercase tracking-wider">
-              Built-in Active Recall Suite
+      {/* 5. DARK FEATURE SECTION — Samsung Flagship / Apple Pro Cinematic Module */}
+      <section className="bg-[#141414] text-[#F5F5F7] py-20 sm:py-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto text-center space-y-4 mb-16">
+            <span className="text-[12px] font-semibold text-[#86868B] uppercase tracking-wider">
+              Smart Study Tools
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold">
-              Practice Quizzes, Flashcards & Formula Sheets
+            <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">
+              Engineered for Exam Confidence.
             </h2>
-            <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-              Test your recall with interactive quizzes, flip through essential formula cards, track completed chapters, and save questions for exam eve revision.
+            <p className="text-[16px] text-[#A1A1A6] leading-relaxed">
+              Active recall flashcards, step-by-step AI question reasoning, and official NEB blueprint specifications.
             </p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Link
-                href="/study-tools"
-                className="px-5 py-2.5 rounded-xl bg-nepal-teal text-white text-xs font-bold hover:bg-nepal-teal-dark shadow-card transition-all"
-              >
-                Open Study Tools
-              </Link>
-              <Link
-                href="/ai-solver"
-                className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold backdrop-blur-md transition-all flex items-center gap-1.5"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Try AI Question Solver</span>
-              </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Tool 1 */}
+            <div className="bg-[#1C1C1E] border border-[#2C2C2E] rounded-3xl p-7 flex flex-col justify-between hover:border-[#3A3A3C] transition-all">
+              <div className="space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-white/10 text-white flex items-center justify-center">
+                  <Sparkles className="w-5 h-5 text-[#0071E3]" />
+                </div>
+                <h3 className="text-xl font-bold text-white">
+                  AI Question Solver
+                </h3>
+                <p className="text-[14px] text-[#A1A1A6] leading-relaxed">
+                  Submit any numerical calculation or theoretical problem for instant structured steps with formulas and explanations.
+                </p>
+              </div>
+              <div className="pt-6 mt-4">
+                <Link
+                  href="/ai-solver"
+                  className="inline-flex items-center space-x-1.5 text-[14px] font-semibold text-[#0071E3] hover:underline"
+                >
+                  <span>Try AI Solver →</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Tool 2 */}
+            <div className="bg-[#1C1C1E] border border-[#2C2C2E] rounded-3xl p-7 flex flex-col justify-between hover:border-[#3A3A3C] transition-all">
+              <div className="space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-white/10 text-white flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-white">
+                  Active Recall Suite
+                </h3>
+                <p className="text-[14px] text-[#A1A1A6] leading-relaxed">
+                  Digital flashcards, interactive quizzes, and printable formula cheat sheets tailored to CDC specifications.
+                </p>
+              </div>
+              <div className="pt-6 mt-4">
+                <Link
+                  href="/study-tools"
+                  className="inline-flex items-center space-x-1.5 text-[14px] font-semibold text-[#0071E3] hover:underline"
+                >
+                  <span>Open Study Suite →</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Tool 3 */}
+            <div className="bg-[#1C1C1E] border border-[#2C2C2E] rounded-3xl p-7 flex flex-col justify-between hover:border-[#3A3A3C] transition-all">
+              <div className="space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-white/10 text-white flex items-center justify-center">
+                  <Award className="w-5 h-5 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-white">
+                  Model Question Papers
+                </h3>
+                <p className="text-[14px] text-[#A1A1A6] leading-relaxed">
+                  Authentic board question sets with marking schemes, time limits, and section breakdowns for high marks.
+                </p>
+              </div>
+              <div className="pt-6 mt-4">
+                <Link
+                  href="/model-papers"
+                  className="inline-flex items-center space-x-1.5 text-[14px] font-semibold text-[#0071E3] hover:underline"
+                >
+                  <span>Practice Model Sets →</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Global Search Dialog Modal */}
       <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );

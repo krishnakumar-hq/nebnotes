@@ -1,5 +1,7 @@
 'use client';
 
+export const runtime = 'edge';
+
 import React, { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -8,22 +10,15 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { BookmarkButton } from '../../components/BookmarkButton';
 import { dataStore } from '../../lib/dataStore';
-import { QuestionType, GradeId, StreamId } from '../../../shared';
+import { GradeId, StreamId } from '../../../shared';
 import {
   HelpCircle,
   Filter,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Sparkles,
   Search,
-  BookOpen,
-  Layers,
   RotateCcw,
-  Check,
 } from 'lucide-react';
-
-export const runtime = 'edge';
 
 function SolutionsContent() {
   const searchParams = useSearchParams();
@@ -295,40 +290,40 @@ function SolutionsContent() {
   }, [selectedGrade, activeSubjectObj, activeChapterObj, selectedSubject, selectedExercise]);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
       <Breadcrumb items={breadcrumbItems} />
 
-      <div className="border-b border-cream-200 pb-5 space-y-2">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-nepal-navy tracking-tight">
+      <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
           Question & Answer Solutions Directory
         </h1>
-        <p className="text-base sm:text-[17px] text-nepal-slate leading-relaxed">
+        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
           Strictly organized by Grade → Subject → Chapter → Exercise → Question. Filter content within your exact curriculum scope.
         </p>
 
         {/* Current Active Scope Pill */}
         <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
-          <span className="font-bold text-gray-400 uppercase text-[11px] tracking-wider">Active Scope:</span>
-          <span className="px-3 py-1 rounded-full bg-cream-100 font-semibold text-nepal-navy">
+          <span className="font-semibold text-[#86868B] uppercase text-[11px] tracking-wider">Active Scope:</span>
+          <span className="px-3 py-1 rounded-full bg-[#F5F5F7] font-medium text-[#1D1D1F] border border-[#E5E5EA]">
             {selectedGrade === 'all' ? 'All Grades' : `Grade ${selectedGrade}`}
           </span>
           {selectedStream !== 'all' && (
-            <span className="px-3 py-1 rounded-full bg-emerald-50 font-semibold text-emerald-800 capitalize border border-emerald-200">
+            <span className="px-3 py-1 rounded-full bg-[#F5F5F7] font-medium text-[#1D1D1F] capitalize border border-[#E5E5EA]">
               {selectedStream} Stream
             </span>
           )}
           {activeSubjectObj && (
-            <span className="px-3 py-1 rounded-full bg-nepal-teal-soft font-semibold text-nepal-teal border border-nepal-teal/20">
+            <span className="px-3 py-1 rounded-full bg-[#0071E3]/10 font-semibold text-[#0071E3]">
               {activeSubjectObj.name}
             </span>
           )}
           {activeChapterObj && (
-            <span className="px-3 py-1 rounded-full bg-amber-50 font-semibold text-amber-800 border border-amber-200">
+            <span className="px-3 py-1 rounded-full bg-[#F5F5F7] font-medium text-[#1D1D1F] border border-[#E5E5EA]">
               Ch {activeChapterObj.number}: {activeChapterObj.title.split(':')[0]}
             </span>
           )}
           {selectedExercise !== 'all' && (
-            <span className="px-3 py-1 rounded-full bg-nepal-navy font-bold text-white">
+            <span className="px-3 py-1 rounded-full bg-[#1D1D1F] font-bold text-white">
               Exercise {selectedExercise}
             </span>
           )}
@@ -336,23 +331,23 @@ function SolutionsContent() {
       </div>
 
       {/* Cascading Hierarchy Filters Box */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-cream-200 shadow-soft space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-100 pb-3.5">
+      <div className="bg-[#F5F5F7] rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3.5">
           <div className="flex items-center space-x-2">
-            <Filter className="w-4 h-4 text-nepal-teal" />
-            <span className="text-xs sm:text-sm font-bold text-nepal-navy uppercase tracking-wider">
-              Hierarchical Content Filters
+            <Filter className="w-4 h-4 text-[#0071E3]" />
+            <span className="text-xs sm:text-sm font-semibold text-[#1D1D1F] uppercase tracking-wider">
+              Curriculum Filters
             </span>
           </div>
 
           <div className="flex items-center space-x-3 text-sm">
-            <span className="text-nepal-teal font-bold">
+            <span className="text-[#0071E3] font-semibold text-xs">
               {filteredQuestions.length} Solutions in Scope
             </span>
             {(selectedGrade !== 'all' || selectedSubject !== 'all' || selectedChapter !== 'all' || selectedExercise !== 'all' || selectedTopic !== 'all' || selectedType !== 'all' || searchQuery) && (
               <button
                 onClick={handleResetFilters}
-                className="text-gray-400 hover:text-rose-600 font-semibold flex items-center gap-1 transition-colors text-xs"
+                className="text-[#86868B] hover:text-[#1D1D1F] font-medium flex items-center gap-1 transition-colors text-xs"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Filters</span>
@@ -365,13 +360,13 @@ function SolutionsContent() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           {/* Grade */}
           <div>
-            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+            <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
               1. Grade / Class
             </label>
             <select
               value={selectedGrade}
               onChange={(e) => handleGradeChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
+              className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
             >
               <option value="all">All Grades</option>
               {dataStore.getGrades().map((g) => (
@@ -384,13 +379,13 @@ function SolutionsContent() {
 
           {/* Stream */}
           <div>
-            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+            <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
               2. Stream (Grades 11–12)
             </label>
             <select
               value={selectedStream}
               onChange={(e) => handleStreamChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
+              className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
             >
               <option value="all">All Streams</option>
               {availableStreams.map((st) => (
@@ -403,13 +398,13 @@ function SolutionsContent() {
 
           {/* Subject (filtered by Grade and Stream) */}
           <div>
-            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+            <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
               3. Subject {selectedGrade !== 'all' ? `(Grade ${selectedGrade})` : ''}
             </label>
             <select
               value={selectedSubject}
               onChange={(e) => handleSubjectChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
+              className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
             >
               <option value="all">
                 All Subjects {selectedGrade !== 'all' ? `in Grade ${selectedGrade}` : ''}
@@ -425,16 +420,16 @@ function SolutionsContent() {
 
         {/* Level 2: Chapter, Exercise, Topic (Active only when Subject is selected) */}
         {selectedSubject !== 'all' && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2 border-t border-cream-100">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2 border-t border-[#E5E5EA]">
             {/* Chapter */}
             <div>
-              <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+              <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
                 4. Chapter / Lesson {activeSubjectObj ? `(${activeSubjectObj.name})` : ''}
               </label>
               <select
                 value={selectedChapter}
                 onChange={(e) => handleChapterChange(e.target.value)}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
+                className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
               >
                 <option value="all">
                   All Chapters in {activeSubjectObj?.name || 'Subject'} ({availableChapters.length})
@@ -449,14 +444,14 @@ function SolutionsContent() {
 
             {/* Exercise (Active when Chapter is selected) */}
             <div>
-              <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+              <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
                 5. Exercise {activeChapterObj ? `(Unit ${activeChapterObj.number})` : ''}
               </label>
               <select
                 value={selectedExercise}
                 onChange={(e) => handleExerciseChange(e.target.value)}
                 disabled={selectedChapter === 'all' || availableExercises.length === 0}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal disabled:opacity-50"
+                className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3] disabled:opacity-50"
               >
                 <option value="all">
                   {selectedChapter === 'all'
@@ -473,14 +468,14 @@ function SolutionsContent() {
 
             {/* Topic Filter */}
             <div>
-              <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+              <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
                 6. Topic / Subtopic
               </label>
               <select
                 value={selectedTopic}
                 onChange={(e) => handleTopicChange(e.target.value)}
                 disabled={selectedChapter === 'all' || !activeChapterObj}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal disabled:opacity-50"
+                className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3] disabled:opacity-50"
               >
                 <option value="all">
                   {selectedChapter === 'all'
@@ -498,15 +493,15 @@ function SolutionsContent() {
         )}
 
         {/* Level 3: Question Type & Contextual Search */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-cream-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-[#E5E5EA]">
           <div>
-            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
+            <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
               7. Question Type
             </label>
             <select
               value={selectedType}
               onChange={(e) => handleTypeChange(e.target.value)}
-              className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2.5 text-sm font-medium text-nepal-navy focus:outline-none focus:border-nepal-teal"
+              className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
             >
               <option value="all">All Question Types</option>
               <option value="vocabulary">Vocabulary (Ways with words)</option>
@@ -525,8 +520,8 @@ function SolutionsContent() {
           </div>
 
           <div>
-            <label className="text-xs font-bold uppercase text-gray-500 block mb-1.5">
-              8. Contextual Search (within current scope)
+            <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
+              8. Search in current scope
             </label>
             <div className="relative">
               <input
@@ -552,9 +547,9 @@ function SolutionsContent() {
                     ? `Search inside ${activeSubjectObj.name}...`
                     : 'Search questions in current scope...'
                 }
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl pl-9 pr-3 py-2.5 text-sm text-nepal-navy focus:outline-none focus:border-nepal-teal"
+                className="w-full bg-white border border-[#D2D2D7] rounded-xl pl-8 pr-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
               />
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+              <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-2.5" />
             </div>
           </div>
         </div>
@@ -563,38 +558,38 @@ function SolutionsContent() {
       {/* Solutions Header with Global Show/Hide Answers */}
       {filteredQuestions.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-          <p className="text-sm font-semibold text-nepal-slate">
+          <p className="text-sm font-medium text-[#6E6E73]">
             Showing {filteredQuestions.length} questions
           </p>
           <button
             onClick={toggleAllAnswers}
-            className="px-4 py-2 rounded-xl text-sm font-bold bg-cream-100 hover:bg-cream-200 text-nepal-navy border border-cream-200 transition-colors shadow-xs flex items-center gap-1.5"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] transition-colors flex items-center gap-1.5"
           >
             <span>{allExpanded ? 'Hide all answers' : 'Show all answers'}</span>
-            {allExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {allExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>
       )}
 
       {/* Solutions List */}
       {filteredQuestions.length === 0 ? (
-        <div className="bg-white rounded-3xl p-10 border border-cream-200 shadow-soft text-center space-y-4">
-          <HelpCircle className="w-12 h-12 text-gray-300 mx-auto" />
-          <h2 className="text-xl font-bold text-nepal-navy">
+        <div className="bg-white rounded-2xl p-10 border border-[#E5E5EA] text-center space-y-4">
+          <HelpCircle className="w-10 h-10 text-[#86868B] mx-auto" />
+          <h2 className="text-lg font-bold text-[#1D1D1F]">
             No questions found matching your filter criteria.
           </h2>
-          <p className="text-sm text-gray-500 max-w-md mx-auto">
-            Try expanding your selection by choosing &quot;All Chapters&quot; or &quot;All Exercises&quot;, or resetting your search term.
+          <p className="text-sm text-[#6E6E73] max-w-md mx-auto">
+            Try expanding your selection by choosing &quot;All Chapters&quot; or resetting your search term.
           </p>
           <button
             onClick={handleResetFilters}
-            className="px-5 py-2.5 rounded-xl bg-nepal-teal text-white text-sm font-bold shadow-soft"
+            className="px-5 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold shadow-apple-sm"
           >
             Reset All Filters
           </button>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {filteredQuestions.map((q) => {
             const isExpanded = expandedQuestions.has(q.id);
             const subject = dataStore.getSubjectById(q.subjectId);
@@ -610,26 +605,26 @@ function SolutionsContent() {
             return (
               <div
                 key={q.id}
-                className="bg-white rounded-3xl p-6 sm:p-7 border border-cream-200 shadow-soft hover:border-nepal-teal/30 transition-all space-y-4"
+                className="bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
               >
                 {/* Question Header & Toggle Button */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-100 pb-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
                   <div className="flex flex-wrap items-center gap-2">
                     {q.exerciseNumber && (
-                      <span className="text-xs font-bold px-2.5 py-1 rounded bg-nepal-teal text-white">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
                         Exercise {q.exerciseNumber}
                       </span>
                     )}
                     {q.questionNumber && (
-                      <span className="text-xs font-bold px-2.5 py-1 rounded bg-nepal-navy text-white">
+                      <span className="text-xs font-medium text-[#86868B]">
                         Q{q.questionNumber}{q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}
                       </span>
                     )}
-                    <span className="text-xs font-bold px-2.5 py-1 rounded bg-cream-100 text-nepal-slate uppercase">
-                      {q.type} • {q.marks} Marks
+                    <span className="text-xs font-medium text-[#86868B]">
+                      • {q.type.toUpperCase()} • {q.marks} Marks
                     </span>
-                    <span className="text-xs text-gray-500 font-medium">
-                      Class {q.grade} {subject ? `• ${subject.name}` : ''}
+                    <span className="text-xs text-[#86868B]">
+                      • Class {q.grade} {subject ? `• ${subject.name}` : ''}
                       {chapter ? ` • Unit ${chapter.number}` : ''}
                     </span>
                   </div>
@@ -645,25 +640,25 @@ function SolutionsContent() {
                     <button
                       onClick={() => toggleQuestion(q.id)}
                       aria-expanded={isExpanded}
-                      className={`px-3.5 py-1.5 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 ${
+                      className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
                         isExpanded
-                          ? 'bg-cream-200 text-nepal-navy hover:bg-cream-300'
-                          : 'bg-nepal-teal-soft text-nepal-teal hover:bg-nepal-teal hover:text-white border border-nepal-teal/30 shadow-xs'
+                          ? 'bg-[#E5E5EA] text-[#1D1D1F]'
+                          : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7]'
                       }`}
                     >
                       <span>{isExpanded ? 'Hide Answer' : 'Show Answer'}</span>
-                      {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
 
                 {/* Question Statement in Comfortable 18px+ Bold Font */}
-                <div className="text-[18px] sm:text-[19px] font-bold text-nepal-navy leading-[1.6]">
+                <div className="text-[18px] sm:text-[19px] font-bold text-[#1D1D1F] leading-[1.6]">
                   <MathRenderer content={q.questionText} />
                 </div>
 
                 {/* Reference & Topic */}
-                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 italic">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#86868B] italic">
                   {q.curriculumRef && <span>Ref: {q.curriculumRef}</span>}
                   {q.topicTitle && <span>• Topic: {q.topicTitle}</span>}
                   {chapter && (
@@ -671,7 +666,7 @@ function SolutionsContent() {
                       href={`/subjects/${q.subjectId}/chapters/${q.chapterId}?tab=solutions${
                         q.exerciseNumber ? `&exercise=${q.exerciseNumber}` : ''
                       }`}
-                      className="text-nepal-teal not-italic hover:underline font-semibold"
+                      className="text-[#0071E3] not-italic hover:underline font-medium"
                     >
                       Open Chapter Unit {chapter.number} →
                     </Link>
@@ -687,15 +682,15 @@ function SolutionsContent() {
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.22, ease: 'easeInOut' }}
-                      className="overflow-hidden pt-4 border-t border-cream-200 space-y-4"
+                      className="overflow-hidden pt-4 border-t border-[#E5E5EA] space-y-4"
                     >
                       {isLanguageSubject ? (
                         /* LANGUAGE SUBJECT ANSWER FORMAT (Pure textbook paragraphs) */
-                        <div className="bg-cream-50/70 p-5 sm:p-6 rounded-2xl border border-cream-200 space-y-3.5">
-                          <span className="text-xs font-bold text-nepal-teal uppercase tracking-wider block">
+                        <div className="bg-[#F5F5F7] p-5 sm:p-6 rounded-2xl border border-[#E5E5EA] space-y-3">
+                          <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
                             Answer & Comprehensive Solution:
                           </span>
-                          <div className="text-[17px] sm:text-[18px] text-nepal-navy leading-[1.8] space-y-3">
+                          <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] space-y-3">
                             {q.intermediateSteps && q.intermediateSteps.length > 0 ? (
                               q.intermediateSteps.map((step, sIdx) => (
                                 <div key={sIdx}>
@@ -716,11 +711,11 @@ function SolutionsContent() {
                           {(q.givenData?.length || q.toCalculateOrProve) && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                               {q.givenData && q.givenData.length > 0 && (
-                                <div className="bg-cream-50 p-3.5 rounded-xl border border-cream-200">
-                                  <span className="font-bold text-gray-500 uppercase text-xs block mb-1">
+                                <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                  <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                     Given Data:
                                   </span>
-                                  <ul className="space-y-1 text-nepal-slate">
+                                  <ul className="space-y-1 text-[#1D1D1F]">
                                     {q.givenData.map((g, gIdx) => (
                                       <li key={gIdx}>• <MathRenderer content={g} /></li>
                                     ))}
@@ -729,11 +724,11 @@ function SolutionsContent() {
                               )}
 
                               {q.toCalculateOrProve && (
-                                <div className="bg-cream-50 p-3.5 rounded-xl border border-cream-200">
-                                  <span className="font-bold text-gray-500 uppercase text-xs block mb-1">
+                                <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                  <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                     Target / To Prove:
                                   </span>
-                                  <p className="text-nepal-slate">
+                                  <p className="text-[#1D1D1F]">
                                     <MathRenderer content={q.toCalculateOrProve} />
                                   </p>
                                 </div>
@@ -742,8 +737,8 @@ function SolutionsContent() {
                           )}
 
                           {q.relevantFormula && (
-                            <div className="bg-nepal-teal-soft/40 p-3.5 rounded-xl border border-nepal-teal/30 text-sm">
-                              <span className="font-bold text-nepal-teal uppercase text-xs block mb-1">
+                            <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA] text-sm">
+                              <span className="font-semibold text-[#0071E3] uppercase text-xs block mb-1">
                                 Formula Applied:
                               </span>
                               <MathRenderer content={`$$${q.relevantFormula}$$`} />
@@ -751,13 +746,13 @@ function SolutionsContent() {
                           )}
 
                           {q.intermediateSteps && q.intermediateSteps.length > 0 && (
-                            <div className="bg-cream-50/70 p-4 sm:p-5 rounded-2xl border border-cream-200 space-y-2.5">
-                              <span className="font-bold text-nepal-navy uppercase text-xs block">
+                            <div className="bg-[#F5F5F7] p-4 sm:p-5 rounded-2xl border border-[#E5E5EA] space-y-2.5">
+                              <span className="font-semibold text-[#1D1D1F] uppercase text-xs block">
                                 Step-by-Step Working:
                               </span>
-                              <div className="space-y-2 text-[17px] sm:text-[18px] text-nepal-slate leading-[1.8]">
+                              <div className="space-y-2 text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8]">
                                 {q.intermediateSteps.map((step, sIdx) => (
-                                  <div key={sIdx} className="bg-white p-3 rounded-xl border border-cream-200">
+                                  <div key={sIdx} className="bg-white p-3 rounded-xl border border-[#E5E5EA]">
                                     <MathRenderer content={step} />
                                   </div>
                                 ))}
@@ -766,7 +761,7 @@ function SolutionsContent() {
                           )}
 
                           {q.finalAnswer && (
-                            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-bold flex items-center justify-between">
+                            <div className="p-4 rounded-xl bg-[#F5F5F7] border border-[#D2D2D7] text-[#1D1D1F] text-sm font-bold flex items-center justify-between">
                               <span className="leading-relaxed">
                                 <MathRenderer content={`**Final Answer:** ${q.finalAnswer}`} />
                               </span>

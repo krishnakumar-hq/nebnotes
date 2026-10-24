@@ -4,18 +4,18 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BookOpen,
   Search,
-  Sparkles,
   Menu,
   X,
-  GraduationCap,
-  Bookmark,
-  CheckCircle2,
-  Layers,
   ChevronDown,
-  Atom,
-  TrendingUp,
+  Bookmark,
+  Sparkles,
+  ArrowRight,
+  BookOpen,
+  HelpCircle,
+  FileText,
+  Flame,
+  Award,
 } from 'lucide-react';
 import { SearchModal } from './SearchModal';
 
@@ -23,6 +23,7 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [gradesDropdownOpen, setGradesDropdownOpen] = useState(false);
+  const [resourcesDropdownOpen, setResourcesDropdownOpen] = useState(false);
   const pathname = usePathname();
 
   // Keyboard shortcut Ctrl+K or Cmd+K to open search
@@ -37,173 +38,266 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Close mobile menu on route change
+  // Close menus on route change
   useEffect(() => {
     setMobileMenuOpen(false);
     setGradesDropdownOpen(false);
+    setResourcesDropdownOpen(false);
   }, [pathname]);
 
-  const navLinks = [
-    { name: 'Grades', href: '/grades', hasDropdown: true },
-    { name: 'Notes', href: '/subjects' },
-    { name: 'Solutions', href: '/solutions' },
-    { name: 'Assignments', href: '/assignments' },
-    { name: 'Important Qs', href: '/important-questions' },
-    { name: 'Model Sets', href: '/model-papers' },
-    { name: 'Study Tools', href: '/study-tools' },
-  ];
+  const isGradesActive = pathname.startsWith('/grades');
+  const isSubjectsActive = pathname.startsWith('/subjects');
+  const isResourcesActive =
+    pathname.startsWith('/solutions') ||
+    pathname.startsWith('/assignments') ||
+    pathname.startsWith('/important-questions') ||
+    pathname.startsWith('/model-papers') ||
+    pathname.startsWith('/study-tools');
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-cream-50/95 backdrop-blur-md border-b border-cream-200">
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Brand Logo */}
-            <div className="flex items-center space-x-3">
-              <Link href="/" className="flex items-center space-x-2.5 group">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-nepal-teal-dark to-nepal-teal flex items-center justify-center text-white shadow-card group-hover:scale-105 transition-transform duration-200">
-                  <GraduationCap className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="flex items-center space-x-1.5">
-                    <span className="font-bold text-lg tracking-tight text-nepal-navy">
-                      NEB Notes
-                    </span>
-                    <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-nepal-teal-soft text-nepal-teal border border-nepal-teal/20">
-                      Nepal
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-nepal-slate hidden sm:block tracking-normal -mt-0.5 font-medium">
-                    Learn Clearly. Practice Smartly.
-                  </p>
-                </div>
+          <div className="flex items-center justify-between h-14 sm:h-16">
+            {/* Brand Logo - Minimalist & Confident */}
+            <div className="flex items-center space-x-6">
+              <Link href="/" className="flex items-center space-x-2 group">
+                <span className="text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
+                  NEB Notes
+                </span>
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] border border-[#E5E5EA]">
+                  Nepal
+                </span>
               </Link>
-            </div>
 
-            {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center space-x-1">
-              {/* Grades Dropdown */}
-              <div className="relative">
-                <button
-                  onClick={() => setGradesDropdownOpen(!gradesDropdownOpen)}
-                  className={`flex items-center space-x-1 px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
-                    pathname.startsWith('/grades')
-                      ? 'text-nepal-teal bg-nepal-teal-soft font-semibold'
-                      : 'text-nepal-slate hover:text-nepal-navy hover:bg-cream-100'
-                  }`}
+              {/* Desktop Primary Navigation */}
+              <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+                {/* 1. Grades Dropdown */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setGradesDropdownOpen(true)}
+                  onMouseLeave={() => setGradesDropdownOpen(false)}
                 >
-                  <span>Grades</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </button>
-
-                {gradesDropdownOpen && (
-                  <div
-                    onMouseLeave={() => setGradesDropdownOpen(false)}
-                    className="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-elevated border border-cream-200 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-                  >
-                    <div className="px-3 py-1.5 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                      Secondary & Higher Sec
-                    </div>
-                    <Link
-                      href="/grades/12"
-                      className="flex items-center justify-between px-3.5 py-2 text-sm text-nepal-navy hover:bg-nepal-teal-soft hover:text-nepal-teal"
-                    >
-                      <span className="font-semibold">Grade 12 (NEB Final)</span>
-                      <span className="text-xs px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">Sci / Mgmt</span>
-                    </Link>
-                    <Link
-                      href="/grades/11"
-                      className="flex items-center justify-between px-3.5 py-2 text-sm text-nepal-navy hover:bg-nepal-teal-soft hover:text-nepal-teal"
-                    >
-                      <span className="font-semibold">Grade 11 (NEB)</span>
-                      <span className="text-xs px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">Sci / Mgmt</span>
-                    </Link>
-                    <Link
-                      href="/grades/10"
-                      className="flex items-center justify-between px-3.5 py-2 text-sm text-nepal-navy hover:bg-nepal-teal-soft hover:text-nepal-teal"
-                    >
-                      <span className="font-semibold">Grade 10 (SEE Board)</span>
-                      <span className="text-xs px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-medium">SEE 2081</span>
-                    </Link>
-                    <Link
-                      href="/grades/9"
-                      className="flex items-center justify-between px-3.5 py-2 text-sm text-nepal-navy hover:bg-nepal-teal-soft hover:text-nepal-teal"
-                    >
-                      <span>Grade 9 (Secondary)</span>
-                    </Link>
-                    <div className="border-t border-cream-200 my-1"></div>
-                    <div className="px-3 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                      Basic Level (Grades 6–8)
-                    </div>
-                    <Link
-                      href="/grades/8"
-                      className="flex items-center justify-between px-3.5 py-2 text-sm text-nepal-navy hover:bg-nepal-teal-soft hover:text-nepal-teal"
-                    >
-                      <span>Grade 8 (BLE)</span>
-                    </Link>
-                    <Link
-                      href="/grades/7"
-                      className="flex items-center px-3.5 py-1.5 text-sm text-nepal-slate hover:bg-nepal-teal-soft hover:text-nepal-teal"
-                    >
-                      <span>Grade 7</span>
-                    </Link>
-                    <Link
-                      href="/grades/6"
-                      className="flex items-center px-3.5 py-1.5 text-sm text-nepal-slate hover:bg-nepal-teal-soft hover:text-nepal-teal"
-                    >
-                      <span>Grade 6</span>
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              {navLinks.slice(1).map((link) => {
-                const isActive = pathname.startsWith(link.href);
-                return (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
-                      isActive
-                        ? 'text-nepal-teal bg-nepal-teal-soft font-semibold'
-                        : 'text-nepal-slate hover:text-nepal-navy hover:bg-cream-100'
+                  <button
+                    onClick={() => setGradesDropdownOpen(!gradesDropdownOpen)}
+                    aria-expanded={gradesDropdownOpen}
+                    className={`flex items-center space-x-1 px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                      isGradesActive
+                        ? 'text-[#0071E3] bg-[#0071E3]/10 font-semibold'
+                        : 'text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7]'
                     }`}
                   >
-                    {link.name}
-                  </Link>
-                );
-              })}
-            </nav>
+                    <span>Grades</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#86868B]" />
+                  </button>
 
-            {/* Quick Actions & AI Solver Trigger */}
+                  {gradesDropdownOpen && (
+                    <div className="absolute left-0 mt-1 w-64 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                      <div className="px-3 py-1.5 text-[11px] font-semibold text-[#86868B] uppercase tracking-wider">
+                        Higher Secondary & SEE
+                      </div>
+                      <Link
+                        href="/grades/12"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                      >
+                        <span className="font-medium">Grade 12</span>
+                        <span className="text-[12px] text-[#6E6E73]">Science / Mgmt</span>
+                      </Link>
+                      <Link
+                        href="/grades/11"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                      >
+                        <span className="font-medium">Grade 11</span>
+                        <span className="text-[12px] text-[#6E6E73]">Science / Mgmt</span>
+                      </Link>
+                      <Link
+                        href="/grades/10"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                      >
+                        <span className="font-medium">Grade 10</span>
+                        <span className="text-[12px] text-[#6E6E73]">SEE Board</span>
+                      </Link>
+
+                      <div className="border-t border-[#E5E5EA] my-1"></div>
+                      <div className="px-3 py-1.5 text-[11px] font-semibold text-[#86868B] uppercase tracking-wider">
+                        Secondary & Basic
+                      </div>
+                      <Link
+                        href="/grades/9"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                      >
+                        <span>Grade 9</span>
+                      </Link>
+                      <Link
+                        href="/grades/8"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                      >
+                        <span>Grade 8</span>
+                        <span className="text-[12px] text-[#6E6E73]">BLE</span>
+                      </Link>
+                      <Link
+                        href="/grades"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl font-medium text-[#0071E3] hover:bg-[#0071E3]/10 transition-colors mt-1"
+                      >
+                        <span>View All Grades (6–12)</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. Subjects Direct Link */}
+                <Link
+                  href="/subjects"
+                  className={`px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                    isSubjectsActive
+                      ? 'text-[#0071E3] bg-[#0071E3]/10 font-semibold'
+                      : 'text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7]'
+                  }`}
+                >
+                  Subjects
+                </Link>
+
+                {/* 3. Study Resources Dropdown */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setResourcesDropdownOpen(true)}
+                  onMouseLeave={() => setResourcesDropdownOpen(false)}
+                >
+                  <button
+                    onClick={() => setResourcesDropdownOpen(!resourcesDropdownOpen)}
+                    aria-expanded={resourcesDropdownOpen}
+                    className={`flex items-center space-x-1 px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                      isResourcesActive
+                        ? 'text-[#0071E3] bg-[#0071E3]/10 font-semibold'
+                        : 'text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7]'
+                    }`}
+                  >
+                    <span>Study Resources</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#86868B]" />
+                  </button>
+
+                  {resourcesDropdownOpen && (
+                    <div className="absolute left-0 mt-1 w-72 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150 space-y-1">
+                      <Link
+                        href="/solutions"
+                        className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
+                          <HelpCircle className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
+                            Q&A Solutions
+                          </div>
+                          <div className="text-[12px] text-[#6E6E73] line-clamp-1">
+                            Step-by-step textbook solutions
+                          </div>
+                        </div>
+                      </Link>
+
+                      <Link
+                        href="/assignments"
+                        className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
+                            Assignment Solutions
+                          </div>
+                          <div className="text-[12px] text-[#6E6E73] line-clamp-1">
+                            Multi-part problem sets & PDF exports
+                          </div>
+                        </div>
+                      </Link>
+
+                      <Link
+                        href="/important-questions"
+                        className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
+                          <Flame className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
+                            High-Yield Questions
+                          </div>
+                          <div className="text-[12px] text-[#6E6E73] line-clamp-1">
+                            Analyzed NEB exam questions
+                          </div>
+                        </div>
+                      </Link>
+
+                      <Link
+                        href="/model-papers"
+                        className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
+                          <Award className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
+                            Model Question Papers
+                          </div>
+                          <div className="text-[12px] text-[#6E6E73] line-clamp-1">
+                            Full CDC board specifications
+                          </div>
+                        </div>
+                      </Link>
+
+                      <Link
+                        href="/study-tools"
+                        className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
+                          <BookOpen className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
+                            Active Recall Suite
+                          </div>
+                          <div className="text-[12px] text-[#6E6E73] line-clamp-1">
+                            Interactive quizzes & formula sheets
+                          </div>
+                        </div>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </nav>
+            </div>
+
+            {/* Right Side: Search, AI Solver, Bookmarks, Mobile Toggle */}
             <div className="flex items-center space-x-2 sm:space-x-3">
-              {/* Search Bar Button */}
+              {/* Apple-style Spotlight Search Button */}
               <button
                 onClick={() => setSearchModalOpen(true)}
-                className="flex items-center space-x-2 bg-white hover:bg-cream-100 text-nepal-slate hover:text-nepal-navy px-3 py-1.5 rounded-xl border border-cream-200 text-xs shadow-soft transition-all"
-                title="Search (Ctrl + K)"
+                className="flex items-center space-x-2 bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#6E6E73] hover:text-[#1D1D1F] px-3.5 py-1.5 rounded-full border border-[#E5E5EA] text-xs font-medium transition-all"
+                title="Search curriculum (Ctrl + K)"
               >
-                <Search className="w-3.5 h-3.5 text-nepal-teal" />
-                <span className="hidden sm:inline">Search curriculum...</span>
-                <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] bg-cream-100 text-gray-500 rounded border border-gray-200">
-                  Ctrl K
+                <Search className="w-3.5 h-3.5 text-[#86868B]" />
+                <span className="hidden sm:inline">Search</span>
+                <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] bg-white text-[#86868B] rounded border border-[#E5E5EA]">
+                  ⌘K
                 </kbd>
               </button>
 
-              {/* AI Solver Pill */}
+              {/* AI Solver Minimal Pill */}
               <Link
                 href="/ai-solver"
-                className="flex items-center space-x-1.5 bg-gradient-to-r from-nepal-teal to-emerald-600 hover:from-nepal-teal-dark hover:to-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-card transition-all transform hover:-translate-y-0.5"
+                className="hidden sm:inline-flex items-center space-x-1.5 bg-[#0071E3] hover:bg-[#0077ED] text-white px-3.5 py-1.5 rounded-full text-xs font-medium transition-all"
               >
-                <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+                <Sparkles className="w-3 h-3" />
                 <span>AI Solver</span>
               </Link>
 
-              {/* Student Dashboard link */}
+              {/* Dashboard / Saved Items */}
               <Link
                 href="/dashboard"
-                className="p-2 text-nepal-slate hover:text-nepal-teal hover:bg-cream-100 rounded-xl transition-colors"
-                title="My Study Dashboard & Bookmarks"
+                className="p-2 text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-full transition-colors"
+                title="Saved Notes & Bookmarks"
               >
                 <Bookmark className="w-4 h-4" />
               </Link>
@@ -211,7 +305,7 @@ export const Navbar: React.FC = () => {
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-xl text-nepal-slate hover:text-nepal-navy hover:bg-cream-100"
+                className="md:hidden p-2 rounded-full text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors"
                 aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -222,70 +316,66 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-cream-50 border-b border-cream-200 px-4 pt-2 pb-6 space-y-3 animate-in slide-in-from-top duration-200">
-            <div className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2">
-              Select Grade
-            </div>
-            <div className="grid grid-cols-4 gap-1.5 px-2">
-              {['12', '11', '10', '9', '8', '7', '6'].map((g) => (
-                <Link
-                  key={g}
-                  href={`/grades/${g}`}
-                  className="text-center py-2 text-xs font-semibold rounded-lg bg-white border border-cream-200 text-nepal-navy hover:bg-nepal-teal hover:text-white transition-colors"
-                >
-                  Grade {g}
-                </Link>
-              ))}
+          <div className="md:hidden bg-white border-b border-[#E5E5EA] px-5 py-5 space-y-4 animate-in slide-in-from-top-1 duration-200">
+            <div>
+              <div className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider mb-2">
+                Grades
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {['12', '11', '10', '9', '8', '7', '6'].map((g) => (
+                  <Link
+                    key={g}
+                    href={`/grades/${g}`}
+                    className="text-center py-2 text-[13px] font-medium rounded-xl bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#0071E3] hover:text-white transition-colors"
+                  >
+                    Grade {g}
+                  </Link>
+                ))}
+              </div>
             </div>
 
-            <div className="border-t border-cream-200 pt-2 space-y-1">
-              <Link
-                href="/grades"
-                className="block px-3 py-2 text-sm font-medium text-nepal-slate hover:bg-white rounded-lg"
-              >
-                All Grades (6–12)
-              </Link>
+            <div className="border-t border-[#E5E5EA] pt-3 space-y-1">
               <Link
                 href="/subjects"
-                className="block px-3 py-2 text-sm font-medium text-nepal-slate hover:bg-white rounded-lg"
+                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
-                Chapter Notes
+                Curriculum Subjects
               </Link>
               <Link
                 href="/solutions"
-                className="block px-3 py-2 text-sm font-medium text-nepal-slate hover:bg-white rounded-lg"
+                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
-                Q&A Solutions
+                Q&A Solutions Directory
               </Link>
               <Link
                 href="/assignments"
-                className="block px-3 py-2 text-sm font-medium text-nepal-slate hover:bg-white rounded-lg"
+                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
                 Assignment Solutions
               </Link>
               <Link
                 href="/important-questions"
-                className="block px-3 py-2 text-sm font-medium text-nepal-slate hover:bg-white rounded-lg"
+                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
-                Important Exam Questions
+                High-Yield Questions
               </Link>
               <Link
                 href="/model-papers"
-                className="block px-3 py-2 text-sm font-medium text-nepal-slate hover:bg-white rounded-lg"
+                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
                 Model Question Papers
               </Link>
               <Link
                 href="/study-tools"
-                className="block px-3 py-2 text-sm font-medium text-nepal-slate hover:bg-white rounded-lg"
+                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
-                Study Tools & Flashcards
+                Active Recall Suite
               </Link>
               <Link
-                href="/admin"
-                className="block px-3 py-2 text-sm font-medium text-nepal-teal hover:bg-nepal-teal-soft rounded-lg"
+                href="/ai-solver"
+                className="block px-3 py-2 text-[15px] font-medium text-[#0071E3] hover:bg-[#0071E3]/10 rounded-xl"
               >
-                Admin & Coverage Dashboard
+                AI Question Solver
               </Link>
             </div>
           </div>

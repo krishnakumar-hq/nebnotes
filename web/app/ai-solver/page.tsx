@@ -84,29 +84,29 @@ function AiSolverContent() {
       <Breadcrumb items={[{ label: 'AI Curriculum Question Solver' }]} />
 
       <div className="space-y-2">
-        <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-nepal-teal-soft text-nepal-teal text-xs font-semibold">
+        <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] text-xs font-semibold">
           <Sparkles className="w-3.5 h-3.5 animate-pulse" />
           <span>Intelligent Curriculum Assistant • Grades 6–12</span>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-nepal-navy">
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1D1D1F]">
           Step-by-Step AI Question Solver
         </h1>
-        <p className="text-xs sm:text-sm text-nepal-slate leading-relaxed">
+        <p className="text-sm sm:text-base text-[#6E6E73] max-w-2xl leading-relaxed">
           Type or paste your question, homework problem, or derivation below. The solver formats responses specifically for NEB and SEE grading requirements.
         </p>
       </div>
 
       {/* Question Submission Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-card space-y-4">
-        <form onSubmit={handleSolve} className="space-y-4">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-subtle space-y-5">
+        <form onSubmit={handleSolve} className="space-y-5">
           {/* Target Parameters */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
             <div>
-              <label className="block text-gray-500 font-bold mb-1">Grade Level</label>
+              <label className="block text-[#6E6E73] font-medium mb-1.5">Grade Level</label>
               <select
                 value={grade}
                 onChange={(e) => setGrade(e.target.value)}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-medium text-nepal-navy focus:outline-none"
+                className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-2xl px-3.5 py-2.5 font-medium text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition-all"
               >
                 <option value="12">Class 12</option>
                 <option value="11">Class 11</option>
@@ -117,11 +117,11 @@ function AiSolverContent() {
             </div>
 
             <div>
-              <label className="block text-gray-500 font-bold mb-1">Subject</label>
+              <label className="block text-[#6E6E73] font-medium mb-1.5">Subject</label>
               <select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-medium text-nepal-navy focus:outline-none"
+                className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-2xl px-3.5 py-2.5 font-medium text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition-all"
               >
                 <option value="Physics">Physics</option>
                 <option value="Chemistry">Chemistry</option>
@@ -135,11 +135,11 @@ function AiSolverContent() {
             </div>
 
             <div>
-              <label className="block text-gray-500 font-bold mb-1">Stream / Track</label>
+              <label className="block text-[#6E6E73] font-medium mb-1.5">Stream / Track</label>
               <select
                 value={stream}
                 onChange={(e) => setStream(e.target.value)}
-                className="w-full bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 font-medium text-nepal-navy focus:outline-none"
+                className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-2xl px-3.5 py-2.5 font-medium text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition-all"
               >
                 <option value="Science">Science</option>
                 <option value="Management">Management</option>
@@ -150,7 +150,7 @@ function AiSolverContent() {
 
           {/* Text Area */}
           <div>
-            <label className="block text-gray-500 font-bold text-xs mb-1">
+            <label className="block text-[#6E6E73] font-medium text-xs mb-1.5">
               Question Statement or Numerical Problem
             </label>
             <textarea
@@ -158,14 +158,14 @@ function AiSolverContent() {
               value={questionText}
               onChange={(e) => setQuestionText(e.target.value)}
               placeholder="e.g. A solid cylinder of mass 4 kg and radius 10 cm rolls without slipping down a 30° incline. Calculate its linear acceleration."
-              className="w-full text-xs sm:text-sm p-4 rounded-2xl bg-cream-50 border border-cream-300 focus:outline-none focus:border-nepal-teal leading-relaxed text-nepal-navy"
+              className="w-full text-sm p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] text-[#1D1D1F] placeholder:text-[#86868B] transition-all leading-relaxed"
               required
             />
           </div>
 
           {/* Quick Preset Questions */}
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
-            <span className="font-semibold text-[11px]">Try example:</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-medium text-[#86868B] text-[11px]">Try example:</span>
             {[
               'Rolling cylinder acceleration on incline',
               'Forfeiture of shares and capital reserve',
@@ -176,7 +176,7 @@ function AiSolverContent() {
                 type="button"
                 key={preset}
                 onClick={() => setQuestionText(preset)}
-                className="px-2.5 py-1 rounded-full bg-cream-100 hover:bg-nepal-teal-soft hover:text-nepal-teal text-[11px] font-medium transition-colors"
+                className="px-3 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA] text-[11px] font-medium transition-colors"
               >
                 {preset}
               </button>
@@ -185,8 +185,8 @@ function AiSolverContent() {
 
           {/* Actions */}
           <div className="flex items-center justify-between pt-2">
-            <label className="flex items-center space-x-1.5 text-xs text-gray-500 cursor-pointer hover:text-nepal-navy">
-              <Upload className="w-4 h-4 text-nepal-teal" />
+            <label className="flex items-center space-x-2 text-xs text-[#6E6E73] cursor-pointer hover:text-[#1D1D1F] transition-colors">
+              <Upload className="w-4 h-4 text-[#0071E3]" />
               <span>Attach question photo/PDF (OCR preview)</span>
               <input
                 type="file"
@@ -207,7 +207,7 @@ function AiSolverContent() {
             <button
               type="submit"
               disabled={loading || !questionText.trim()}
-              className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-nepal-teal to-emerald-600 hover:from-nepal-teal-dark hover:to-emerald-700 text-white text-xs font-bold shadow-card transition-all disabled:opacity-50"
+              className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold shadow-sm transition-all disabled:opacity-40"
             >
               {loading ? (
                 <>
@@ -227,25 +227,25 @@ function AiSolverContent() {
 
       {/* Structured Solution Output */}
       {solution && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-elevated space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-subtle space-y-6">
           {/* Header Badge */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-100 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-4">
             <div className="flex items-center space-x-2">
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] tracking-wide">
                 {solution.subject} • Class {solution.grade}
               </span>
-              <span className="text-xs text-gray-400 font-medium">
+              <span className="text-xs text-[#86868B] font-medium">
                 Topic: {solution.identifiedTopic}
               </span>
             </div>
 
             <div className="flex items-center space-x-2 text-xs">
-              <span className="bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded-full text-[10px]">
+              <span className="bg-[#F5F5F7] text-[#6E6E73] border border-[#E5E5EA] font-medium px-2.5 py-0.5 rounded-full text-[11px]">
                 AI-Assisted Solution
               </span>
               <button
                 onClick={() => setReportModalOpen(true)}
-                className="text-gray-400 hover:text-rose-600 underline"
+                className="text-[#86868B] hover:text-[#FF3B30] text-xs transition-colors"
               >
                 Report Discrepancy
               </button>
@@ -253,11 +253,11 @@ function AiSolverContent() {
           </div>
 
           {/* Governing Concept / Law */}
-          <div className="p-4 rounded-2xl bg-cream-50/70 border border-cream-200 space-y-1">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+          <div className="p-5 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] space-y-1.5">
+            <span className="text-[10px] font-semibold text-[#86868B] uppercase tracking-wider block">
               Governing Physical Law / Curriculum Principle:
             </span>
-            <div className="text-xs sm:text-sm font-semibold text-nepal-navy">
+            <div className="text-sm font-semibold text-[#1D1D1F]">
               <MathRenderer content={solution.conceptOrLaw} />
             </div>
           </div>
@@ -265,11 +265,11 @@ function AiSolverContent() {
           {/* Given Data and Target */}
           {solution.givenData && solution.givenData.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="bg-cream-50 p-4 rounded-2xl border border-cream-200">
-                <span className="font-bold text-gray-400 uppercase text-[10px] block mb-1">
+              <div className="bg-[#F5F5F7] p-5 rounded-2xl border border-[#E5E5EA]">
+                <span className="font-semibold text-[#86868B] uppercase text-[10px] block mb-2">
                   Given Information:
                 </span>
-                <ul className="space-y-1 text-nepal-slate">
+                <ul className="space-y-1.5 text-[#1D1D1F]">
                   {solution.givenData.map((item, idx) => (
                     <li key={idx}>• <MathRenderer content={item} /></li>
                   ))}
@@ -277,11 +277,11 @@ function AiSolverContent() {
               </div>
 
               {solution.relevantFormula && (
-                <div className="bg-cream-50 p-4 rounded-2xl border border-cream-200">
-                  <span className="font-bold text-gray-400 uppercase text-[10px] block mb-1">
+                <div className="bg-[#F5F5F7] p-5 rounded-2xl border border-[#E5E5EA]">
+                  <span className="font-semibold text-[#86868B] uppercase text-[10px] block mb-2">
                     Relevant Formula Applied:
                   </span>
-                  <div className="text-nepal-teal font-mono text-xs pt-1">
+                  <div className="text-[#0071E3] font-mono text-xs pt-1">
                     <MathRenderer content={`$$${solution.relevantFormula}$$`} />
                   </div>
                 </div>
@@ -290,8 +290,8 @@ function AiSolverContent() {
           )}
 
           {/* Step-by-Step Working */}
-          <div className="space-y-3 bg-cream-50/40 p-5 rounded-2xl border border-cream-200 text-xs sm:text-sm text-nepal-slate">
-            <span className="font-bold text-nepal-navy block text-xs uppercase tracking-wider">
+          <div className="space-y-3.5 bg-[#F5F5F7]/60 p-6 rounded-2xl border border-[#E5E5EA] text-sm text-[#1D1D1F]">
+            <span className="font-semibold text-[#1D1D1F] block text-xs uppercase tracking-wider">
               Step-by-Step Mathematical & Conceptual Progression:
             </span>
             {solution.stepByStepWorking.map((step, idx) => (
@@ -302,26 +302,26 @@ function AiSolverContent() {
           </div>
 
           {/* Final Result Card */}
-          <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-xs sm:text-sm space-y-1">
-            <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
+          <div className="p-5 rounded-2xl bg-[#34C759]/10 border-2 border-[#34C759]/30 text-xs sm:text-sm space-y-1.5">
+            <span className="text-[10px] font-bold text-[#248A3D] uppercase tracking-wider block">
               Final Answer with Units:
             </span>
-            <div className="font-bold text-emerald-950 text-sm">
+            <div className="font-bold text-[#1D1D1F] text-base">
               <MathRenderer content={solution.finalAnswer} />
             </div>
             {solution.unit && solution.unit !== 'N/A' && (
-              <span className="text-[11px] text-emerald-800 font-semibold block">
+              <span className="text-xs text-[#248A3D] font-medium block">
                 Standard SI Units: {solution.unit}
               </span>
             )}
           </div>
 
           {/* Exam Note & Disclaimer */}
-          <div className="space-y-1 text-xs text-gray-500 pt-2 border-t border-cream-100">
+          <div className="space-y-1.5 text-xs text-[#6E6E73] pt-3 border-t border-[#E5E5EA]">
             <p>
-              💡 <strong>Board Marking Recommendation:</strong> {solution.explanationNote}
+              💡 <strong className="text-[#1D1D1F]">Board Marking Recommendation:</strong> {solution.explanationNote}
             </p>
-            <p className="text-[10px] text-gray-400 italic">
+            <p className="text-[11px] text-[#86868B] italic">
               {solution.disclaimer}
             </p>
           </div>
@@ -330,16 +330,16 @@ function AiSolverContent() {
 
       {/* Discrepancy Reporting Modal */}
       {reportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-elevated border border-cream-200 space-y-4">
-            <h4 className="text-sm font-bold text-nepal-navy">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#E5E5EA] space-y-4">
+            <h4 className="text-base font-bold text-[#1D1D1F]">
               Report Inaccuracy in AI Solution
             </h4>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-[#6E6E73] leading-relaxed">
               Help our academic committee verify and improve this solution for Nepal students.
             </p>
             {reportSuccess ? (
-              <div className="p-4 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-semibold text-center">
+              <div className="p-4 bg-[#34C759]/10 text-[#248A3D] rounded-2xl text-xs font-semibold text-center border border-[#34C759]/20">
                 Report logged for academic moderator review!
               </div>
             ) : (
@@ -349,20 +349,20 @@ function AiSolverContent() {
                   value={reportNote}
                   onChange={(e) => setReportNote(e.target.value)}
                   placeholder="Explain what is incorrect, missing, or requires revised CDC notation..."
-                  className="w-full text-xs p-3 rounded-xl border border-cream-300 focus:outline-none focus:border-nepal-teal"
+                  className="w-full text-xs p-3.5 rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3]"
                   required
                 />
-                <div className="flex justify-end space-x-2">
+                <div className="flex justify-end space-x-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setReportModalOpen(false)}
-                    className="px-3 py-1.5 text-xs text-nepal-slate hover:bg-cream-100 rounded-lg"
+                    className="px-4 py-2 text-xs font-medium text-[#6E6E73] hover:bg-[#F5F5F7] rounded-full transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-1.5 text-xs font-semibold bg-nepal-teal text-white rounded-lg hover:bg-nepal-teal-dark"
+                    className="px-5 py-2 text-xs font-semibold bg-[#0071E3] text-white rounded-full hover:bg-[#0077ED] transition-colors"
                   >
                     Submit Report
                   </button>

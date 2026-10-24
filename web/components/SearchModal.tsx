@@ -12,10 +12,8 @@ import {
   AlertCircle,
   ArrowRight,
   Filter,
-  CheckCircle,
 } from 'lucide-react';
 import { dataStore } from '../lib/dataStore';
-import { ResourceCategory } from '../../shared';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -55,49 +53,45 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150">
       <div
-        className="relative w-full max-w-2xl bg-white rounded-3xl shadow-elevated border border-cream-200 overflow-hidden flex flex-col max-h-[80vh]"
+        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Input Header */}
-        <div className="p-4 border-b border-cream-200 flex items-center space-x-3 bg-cream-50/50">
-          <Search className="w-5 h-5 text-nepal-teal shrink-0" />
+        <div className="p-4 border-b border-[#E5E5EA] flex items-center space-x-3 bg-white">
+          <Search className="w-4 h-4 text-[#86868B] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search questions, formulas, chapters (e.g. 'torque', 'share capital', 'gravitation')..."
-            className="w-full bg-transparent border-none text-nepal-navy placeholder:text-gray-400 text-sm focus:outline-none focus:ring-0"
+            placeholder="Search questions, formulas, chapters (e.g. 'torque', 'share capital')..."
+            className="w-full bg-transparent border-none text-[#1D1D1F] placeholder:text-[#86868B] text-sm focus:outline-none focus:ring-0"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="text-gray-400 hover:text-nepal-navy p-1"
+              className="text-[#86868B] hover:text-[#1D1D1F] p-1"
             >
               <X className="w-4 h-4" />
             </button>
           )}
           <button
             onClick={onClose}
-            className="text-xs bg-cream-200 hover:bg-cream-300 text-nepal-slate px-2 py-1 rounded-lg"
+            className="text-[11px] font-medium bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#6E6E73] px-2 py-1 rounded-md border border-[#E5E5EA]"
           >
             ESC
           </button>
         </div>
 
-        {/* Filter Pills */}
-        <div className="px-4 py-2 bg-cream-50/30 border-b border-cream-100 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-gray-400 font-medium flex items-center gap-1">
-            <Filter className="w-3 h-3" /> Filters:
-          </span>
-
+        {/* Filter Bar */}
+        <div className="px-4 py-2 bg-[#F5F5F7] border-b border-[#E5E5EA] flex flex-wrap items-center gap-2 text-xs">
           {/* Grade filter */}
           <select
             value={gradeFilter}
             onChange={(e) => setGradeFilter(e.target.value)}
-            className="bg-white border border-cream-200 text-nepal-navy rounded-lg px-2 py-1 text-xs focus:outline-none"
+            className="bg-white border border-[#D2D2D7] text-[#1D1D1F] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#0071E3]"
           >
             <option value="all">All Grades</option>
             <option value="12">Grade 12</option>
@@ -111,7 +105,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-white border border-cream-200 text-nepal-navy rounded-lg px-2 py-1 text-xs focus:outline-none"
+            className="bg-white border border-[#D2D2D7] text-[#1D1D1F] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#0071E3]"
           >
             <option value="all">All Resource Types</option>
             <option value="notes">Chapter Notes</option>
@@ -121,94 +115,68 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
           </select>
 
           {results.length > 0 && (
-            <span className="ml-auto text-nepal-teal font-medium">
-              {results.length} verified {results.length === 1 ? 'match' : 'matches'}
+            <span className="ml-auto text-[#0071E3] font-medium">
+              {results.length} {results.length === 1 ? 'match' : 'matches'}
             </span>
           )}
         </div>
 
         {/* Results Body */}
-        <div className="overflow-y-auto p-4 space-y-3 flex-1">
+        <div className="overflow-y-auto p-4 space-y-2.5 flex-1">
           {query.trim() === '' ? (
             <div className="py-12 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-nepal-teal-soft text-nepal-teal flex items-center justify-center mx-auto mb-3">
-                <Search className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#86868B] flex items-center justify-center mx-auto mb-3">
+                <Search className="w-5 h-5" />
               </div>
-              <h4 className="text-sm font-semibold text-nepal-navy mb-1">
-                Instant Curriculum Search
+              <h4 className="text-sm font-semibold text-[#1D1D1F] mb-1">
+                Spotlight Curriculum Search
               </h4>
-              <p className="text-xs text-nepal-slate max-w-sm mx-auto">
-                Type any exam topic, formula, or phrase from a textbook or past paper. We search across all official NEB and SEE notes and solutions.
+              <p className="text-xs text-[#6E6E73] max-w-sm mx-auto leading-relaxed">
+                Type any curriculum topic, mathematical derivation, accounting term, or lesson title.
               </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs">
-                {['Rotational Dynamics', 'Forfeiture of Shares', 'Compound Interest', 'Law of Gravitation', 'Doppler Effect'].map((sug) => (
-                  <button
-                    key={sug}
-                    onClick={() => setQuery(sug)}
-                    className="px-2.5 py-1 rounded-full bg-cream-100 text-nepal-navy hover:bg-nepal-teal-soft hover:text-nepal-teal transition-colors"
-                  >
-                    {sug}
-                  </button>
-                ))}
-              </div>
             </div>
           ) : results.length === 0 ? (
-            <div className="py-12 text-center">
-              <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-nepal-navy">
-                No matching verified content found
+            <div className="py-10 text-center space-y-2">
+              <AlertCircle className="w-8 h-8 text-[#86868B] mx-auto" />
+              <p className="text-sm font-medium text-[#1D1D1F]">
+                No matching results found for &quot;{query}&quot;.
               </p>
-              <p className="text-xs text-nepal-slate mt-1 max-w-sm mx-auto">
-                Try adjusting your search terms or ask our AI Question Solver to solve this exact question step-by-step.
+              <p className="text-xs text-[#6E6E73]">
+                Try adjusting your search query or selecting &quot;All Grades&quot;.
               </p>
-              <button
-                onClick={() => {
-                  onClose();
-                  router.push(`/ai-solver?q=${encodeURIComponent(query)}`);
-                }}
-                className="mt-4 inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-nepal-teal text-white text-xs font-semibold hover:bg-nepal-teal-dark transition-all"
-              >
-                <span>Ask AI Solver: &quot;{query.slice(0, 30)}...&quot;</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
             </div>
           ) : (
-            results.map((item) => (
-              <Link
-                key={item.id}
-                href={item.url}
-                onClick={onClose}
-                className="block p-3 rounded-2xl border border-cream-200 hover:border-nepal-teal/40 hover:bg-cream-50/60 transition-all group"
+            results.map((item, idx) => (
+              <div
+                key={idx}
+                onClick={() => {
+                  onClose();
+                  router.push(item.url);
+                }}
+                className="p-3.5 rounded-xl border border-[#E5E5EA] hover:border-[#D2D2D7] hover:bg-[#F5F5F7] cursor-pointer transition-colors space-y-1 group"
               >
-                <div className="flex items-center justify-between gap-2 mb-1">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wide">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase">
                       {item.category.replace('_', ' ')}
                     </span>
-                    {item.grade && (
-                      <span className="text-[10px] font-medium text-gray-500">
-                        Class {item.grade}
-                      </span>
-                    )}
-                    {item.subjectName && (
-                      <span className="text-[10px] font-medium text-gray-500">
-                        • {item.subjectName}
-                      </span>
-                    )}
-                  </div>
-                  {item.badgeText && (
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">
-                      {item.badgeText}
+                    <span className="text-xs text-[#86868B]">
+                      Class {item.grade} • {item.subjectName}
                     </span>
-                  )}
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#86868B] group-hover:text-[#0071E3] group-hover:translate-x-0.5 transition-all" />
                 </div>
-                <h4 className="text-sm font-semibold text-nepal-navy group-hover:text-nepal-teal transition-colors">
+
+                <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors line-clamp-1">
                   {item.title}
-                </h4>
-                <p className="text-xs text-nepal-slate mt-1 line-clamp-2">
-                  {item.snippet}
-                </p>
-              </Link>
+                </div>
+
+                {item.preview && (
+                  <p className="text-xs text-[#6E6E73] line-clamp-2 leading-relaxed">
+                    {item.preview}
+                  </p>
+                )}
+              </div>
             ))
           )}
         </div>

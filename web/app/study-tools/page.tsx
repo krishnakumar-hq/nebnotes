@@ -1,24 +1,19 @@
 'use client';
 
+export const runtime = 'edge';
+
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { FlashcardDeck } from '../../components/FlashcardDeck';
 import { QuizPlayer } from '../../components/QuizPlayer';
 import { MathRenderer } from '../../components/MathRenderer';
 import { dataStore } from '../../lib/dataStore';
 import {
-  Sparkles,
-  BookOpen,
   HelpCircle,
-  Award,
-  CheckCircle2,
-  Clock,
-  Printer,
   FileText,
+  Printer,
+  CheckCircle2,
 } from 'lucide-react';
-
-export const runtime = 'edge';
 
 export default function StudyToolsPage() {
   const [activeTool, setActiveTool] = useState<'flashcards' | 'quiz' | 'formula_sheet' | 'checklist'>('flashcards');
@@ -31,27 +26,27 @@ export default function StudyToolsPage() {
   const subjectNotes = dataStore.getAllNotes().filter((n) => n.subjectId === selectedSubject);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
       <Breadcrumb items={[{ label: 'Study Tools & Active Recall' }]} />
 
-      <div className="border-b border-cream-200 pb-5">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
-          Interactive Study Tools
+      <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
+          Active Recall & Practice Tools
         </h1>
-        <p className="text-sm text-nepal-slate mt-1">
-          Active recall flashcards, timed practice quizzes, printable formula sheets, and chapter checklists.
+        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+          Interactive flashcard decks, timed practice quizzes, printable formula sheets, and chapter checklists.
         </p>
       </div>
 
       {/* Tool Navigation Tabs & Subject Picker */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-cream-200 shadow-soft flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div className="bg-[#F5F5F7] rounded-2xl p-4 sm:p-5 border border-[#E5E5EA] flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTool('flashcards')}
-            className={`px-4 py-2 rounded-xl font-bold transition-all ${
+            className={`px-4 py-2 rounded-full font-semibold transition-all ${
               activeTool === 'flashcards'
-                ? 'bg-nepal-teal text-white shadow-soft'
-                : 'bg-cream-100 hover:bg-cream-200 text-nepal-slate'
+                ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
+                : 'bg-white hover:bg-[#E5E5EA] text-[#6E6E73] border border-[#E5E5EA]'
             }`}
           >
             Flashcards ({flashcards.length})
@@ -59,10 +54,10 @@ export default function StudyToolsPage() {
 
           <button
             onClick={() => setActiveTool('quiz')}
-            className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-full font-semibold transition-all flex items-center gap-1.5 ${
               activeTool === 'quiz'
-                ? 'bg-nepal-teal text-white shadow-soft'
-                : 'bg-cream-100 hover:bg-cream-200 text-nepal-slate'
+                ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
+                : 'bg-white hover:bg-[#E5E5EA] text-[#6E6E73] border border-[#E5E5EA]'
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -71,10 +66,10 @@ export default function StudyToolsPage() {
 
           <button
             onClick={() => setActiveTool('formula_sheet')}
-            className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-full font-semibold transition-all flex items-center gap-1.5 ${
               activeTool === 'formula_sheet'
-                ? 'bg-nepal-teal text-white shadow-soft'
-                : 'bg-cream-100 hover:bg-cream-200 text-nepal-slate'
+                ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
+                : 'bg-white hover:bg-[#E5E5EA] text-[#6E6E73] border border-[#E5E5EA]'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -83,10 +78,10 @@ export default function StudyToolsPage() {
 
           <button
             onClick={() => setActiveTool('checklist')}
-            className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-full font-semibold transition-all flex items-center gap-1.5 ${
               activeTool === 'checklist'
-                ? 'bg-nepal-teal text-white shadow-soft'
-                : 'bg-cream-100 hover:bg-cream-200 text-nepal-slate'
+                ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
+                : 'bg-white hover:bg-[#E5E5EA] text-[#6E6E73] border border-[#E5E5EA]'
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
@@ -96,11 +91,11 @@ export default function StudyToolsPage() {
 
         {/* Subject Picker */}
         <div className="flex items-center space-x-2">
-          <span className="text-gray-400 font-semibold text-[11px]">Subject:</span>
+          <span className="text-[#86868B] font-medium text-xs">Subject:</span>
           <select
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value)}
-            className="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-bold text-nepal-navy focus:outline-none"
+            className="bg-white border border-[#D2D2D7] rounded-xl px-3 py-1.5 font-medium text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
           >
             {allSubjects.map((s) => (
               <option key={s.id} value={s.id}>
@@ -130,48 +125,48 @@ export default function StudyToolsPage() {
 
       {/* ACTIVE TOOL VIEW 3: FORMULA CHEAT SHEET */}
       {activeTool === 'formula_sheet' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-6">
-          <div className="flex items-center justify-between border-b border-cream-200 pb-4">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-6">
+          <div className="flex items-center justify-between border-b border-[#E5E5EA] pb-4">
             <div>
-              <h3 className="text-xl font-bold text-nepal-navy">
+              <h3 className="text-xl font-bold text-[#1D1D1F]">
                 {subjectObj?.name} Formula & Rule Sheet
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-[#86868B]">
                 Official CDC definitions, derivations, and algebraic constants
               </p>
             </div>
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl border border-cream-300 bg-cream-50 hover:bg-cream-100 text-nepal-navy text-xs font-semibold"
+              className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print Sheet</span>
             </button>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {subjectNotes.flatMap((n) => n.formulas).length === 0 ? (
-              <p className="text-xs text-gray-500 italic">No formula sheet records found for this subject.</p>
+              <p className="text-sm text-[#86868B] italic">No formula sheet records found for this subject.</p>
             ) : (
               subjectNotes.flatMap((n) => n.formulas).map((f, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl bg-cream-50/70 border border-cream-200 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  className="p-4 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
-                    <span className="text-xs font-bold text-nepal-navy">
+                    <span className="text-xs font-bold text-[#1D1D1F]">
                       {f.name}
                     </span>
-                    <p className="text-xs text-nepal-slate">
+                    <p className="text-xs text-[#6E6E73]">
                       <MathRenderer content={f.explanation} />
                     </p>
                     {f.units && (
-                      <span className="text-[10px] text-gray-400 font-semibold block">
+                      <span className="text-[11px] text-[#86868B] font-medium block">
                         Units: {f.units}
                       </span>
                     )}
                   </div>
-                  <div className="bg-white px-5 py-3 rounded-xl border border-cream-300 text-center shrink-0 font-mono text-sm">
+                  <div className="bg-white px-5 py-2.5 rounded-xl border border-[#E5E5EA] text-center shrink-0 font-mono text-sm">
                     <MathRenderer content={`$$${f.latex}$$`} />
                   </div>
                 </div>
@@ -183,17 +178,17 @@ export default function StudyToolsPage() {
 
       {/* ACTIVE TOOL VIEW 4: REVISION CHECKLIST */}
       {activeTool === 'checklist' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-6">
-          <div className="border-b border-cream-200 pb-3">
-            <h3 className="text-xl font-bold text-nepal-navy">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-6">
+          <div className="border-b border-[#E5E5EA] pb-3">
+            <h3 className="text-xl font-bold text-[#1D1D1F]">
               Board Exam Readiness Checklist • {subjectObj?.name}
             </h3>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-[#86868B]">
               Confirm your understanding of essential learning objectives before the exam
             </p>
           </div>
 
-          <div className="space-y-3 text-xs">
+          <div className="space-y-2 text-xs">
             {[
               'Derived key theorems and verified boundary conditions with intermediate steps.',
               'Memorized standard SI units, dimensions, and numerical constants (e.g. G, g, pi).',
@@ -204,13 +199,13 @@ export default function StudyToolsPage() {
             ].map((item, idx) => (
               <label
                 key={idx}
-                className="flex items-start space-x-3 p-3.5 rounded-xl border border-cream-200 hover:bg-cream-50 cursor-pointer transition-colors"
+                className="flex items-start space-x-3 p-3.5 rounded-xl border border-[#E5E5EA] hover:bg-[#F5F5F7] cursor-pointer transition-colors"
               >
                 <input
                   type="checkbox"
-                  className="rounded border-gray-300 text-nepal-teal focus:ring-nepal-teal mt-0.5"
+                  className="rounded border-[#D2D2D7] text-[#0071E3] focus:ring-[#0071E3] mt-0.5"
                 />
-                <span className="text-nepal-slate font-medium leading-relaxed">
+                <span className="text-[#1D1D1F] font-medium leading-relaxed">
                   {item}
                 </span>
               </label>

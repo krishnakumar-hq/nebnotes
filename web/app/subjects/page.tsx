@@ -1,13 +1,13 @@
 'use client';
 
+export const runtime = 'edge';
+
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { dataStore } from '../../lib/dataStore';
 import { GradeId, StreamId } from '../../../shared';
-import { BookOpen, Search, ArrowRight, Filter, ChevronRight } from 'lucide-react';
-
-export const runtime = 'edge';
+import { Search, ChevronRight } from 'lucide-react';
 
 export default function SubjectsCatalogPage() {
   const [selectedGrade, setSelectedGrade] = useState<string>('all');
@@ -33,30 +33,26 @@ export default function SubjectsCatalogPage() {
   }, [scopedSubjects, searchQuery]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
       <Breadcrumb items={[{ label: 'All Subjects' }]} />
 
-      <div className="border-b border-cream-200 pb-5">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
+      <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
           Curriculum Subjects Directory
         </h1>
-        <p className="text-sm text-nepal-slate mt-1">
-          Browse official textbook chapters, lecture notes, solved numericals, and revision guides for every subject across Grades 6–12.
+        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+          Official textbook chapters, lecture notes, solved numericals, and revision guides for every subject across Grades 6–12.
         </p>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white rounded-2xl p-4 border border-cream-200 shadow-soft flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-[#F5F5F7] rounded-2xl p-4 border border-[#E5E5EA] flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-gray-400 font-semibold flex items-center gap-1">
-            <Filter className="w-3.5 h-3.5" /> Filters:
-          </span>
-
           {/* Grade filter */}
           <select
             value={selectedGrade}
             onChange={(e) => setSelectedGrade(e.target.value)}
-            className="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-medium text-nepal-navy focus:outline-none"
+            className="bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
           >
             <option value="all">All Grades (6–12)</option>
             <option value="12">Class 12</option>
@@ -72,23 +68,23 @@ export default function SubjectsCatalogPage() {
           <select
             value={selectedStream}
             onChange={(e) => setSelectedStream(e.target.value)}
-            className="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-medium text-nepal-navy focus:outline-none"
+            className="bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
           >
             <option value="all">All Streams</option>
-            <option value="science">Science</option>
-            <option value="management">Management</option>
+            <option value="science">Science Stream</option>
+            <option value="management">Management Stream</option>
           </select>
         </div>
 
         {/* Text Search */}
-        <div className="relative min-w-[220px]">
-          <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-2.5" />
+        <div className="relative min-w-[240px]">
+          <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-3 top-2.5" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter subject name or code..."
-            className="w-full bg-cream-50 border border-cream-300 rounded-xl pl-8 pr-3 py-1.5 text-xs text-nepal-navy focus:outline-none focus:border-nepal-teal"
+            placeholder="Search subject name or code..."
+            className="w-full bg-white border border-[#D2D2D7] rounded-xl pl-8 pr-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
           />
         </div>
       </div>
@@ -99,41 +95,41 @@ export default function SubjectsCatalogPage() {
           <Link
             key={sub.id}
             href={`/subjects/${sub.id}`}
-            className="bg-white rounded-3xl p-6 border border-cream-200 hover:border-nepal-teal hover:shadow-card transition-all flex flex-col justify-between group"
+            className="bg-white rounded-2xl p-6 border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all flex flex-col justify-between group"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-cream-100 text-nepal-navy">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
                   Class {sub.grade} • {sub.code}
                 </span>
                 {sub.stream && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 uppercase">
+                  <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">
                     {sub.stream}
                   </span>
                 )}
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-nepal-navy group-hover:text-nepal-teal transition-colors">
+                <h3 className="text-lg font-bold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors leading-snug">
                   {sub.name}
                 </h3>
-                <p className="text-xs text-gray-400 font-medium">
+                <p className="text-xs text-[#86868B] font-medium font-nepali mt-0.5">
                   {sub.nepaliName}
                 </p>
               </div>
 
-              <p className="text-xs text-nepal-slate line-clamp-2 leading-relaxed">
+              <p className="text-[14px] text-[#6E6E73] line-clamp-2 leading-relaxed">
                 {sub.description}
               </p>
 
-              <div className="flex items-center space-x-2 text-[11px] text-gray-500 font-medium pt-1">
+              <div className="flex items-center space-x-2 text-xs text-[#86868B] font-medium pt-1">
                 <span>{sub.totalChapters} Units</span>
                 <span>•</span>
                 <span>{sub.creditHours} Credit Hours</span>
               </div>
             </div>
 
-            <div className="mt-5 pt-3 border-t border-cream-100 flex items-center justify-between text-xs font-bold text-nepal-teal">
+            <div className="mt-5 pt-3 border-t border-[#E5E5EA] flex items-center justify-between text-xs font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
               <span>Open Subject Guide</span>
               <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
