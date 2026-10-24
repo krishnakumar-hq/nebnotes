@@ -10,7 +10,87 @@ interface MathRendererProps {
 }
 
 /**
- * Parses simple inline markdown (bold, italic, code, line breaks) into an HTML string
+ * Parses markdown tables into clean responsive HTML tables
+ */
+function parseMarkdownTables(text: string): string {
+  const lines = text.split('\n');
+  const result: string[] = [];
+  let inTable = false;
+  let tableHeader: string[] = [];
+  let tableRows: string[][] = [];
+
+  const flushTable = () => {
+    if (!inTable) return;
+    let tableHtml = '<div class="overflow-x-auto my-3 rounded-xl border border-[#E5E5EA] shadow-apple-sm"><table class="w-full text-sm text-left border-collapse min-w-[340px]">';
+    if (tableHeader.length > 0) {
+      tableHtml += '<thead class="bg-[#F5F5F7] text-[#1D1D1F] text-xs font-semibold border-b border-[#E5E5EA]"><tr>';
+      tableHeader.forEach((h) => {
+        tableHtml += `<th class="px-4 py-2.5 font-bold">${h}</th>`;
+      });
+      tableHtml += '</tr></thead>';
+    }
+    tableHtml += '<tbody class="divide-y divide-[#E5E5EA] bg-white text-[#1D1D1F]">';
+    tableRows.forEach((row) => {
+      tableHtml += '<tr class="hover:bg-[#F5F5F7]/50 transition-colors">';
+      row.forEach((cell) => {
+        tableHtml += `<td class="px-4 py-2.5 text-xs sm:text-sm">${cell}</td>`;
+      });
+      tableHtml += '</tr>';
+    });
+    tableHtml += '</tbody></table></div>';
+    result.push(tableHtml);
+    inTable = false;
+    tableHeader = [];
+    tableRows = [];
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (line.startsWith('|') && line.endsWith('|')) {
+      const cells = line
+        .slice(1, -1)
+        .split('|')
+        .map((c) => c.trim());
+
+      const isSeparator = cells.every((c) => /^:?-+:?$/.test(c));
+
+      if (!inTable) {
+        if (i + 1 < lines.length) {
+          const nextLine = lines[i + 1].trim();
+          if (nextLine.startsWith('|') && nextLine.endsWith('|')) {
+            const nextCells = nextLine.slice(1, -1).split('|').map((c) => c.trim());
+            if (nextCells.every((c) => /^:?-+:?$/.test(c))) {
+              inTable = true;
+              tableHeader = cells;
+              tableRows = [];
+              i++; // skip separator line
+              continue;
+            }
+          }
+        }
+      } else {
+        if (isSeparator) continue;
+        tableRows.push(cells);
+        continue;
+      }
+    }
+
+    if (inTable) {
+      flushTable();
+    }
+
+    result.push(lines[i]);
+  }
+
+  if (inTable) {
+    flushTable();
+  }
+
+  return result.join('\n');
+}
+
+/**
+ * Parses simple inline markdown (bold, italic, code, line breaks, tables) into an HTML string
  * ensuring zero raw markdown tokens leak out to the student.
  */
 function renderMarkdownText(text: string): string {
@@ -21,24 +101,27 @@ function renderMarkdownText(text: string): string {
     .replace(/>/g, '&gt;');
 
   // Bold: **text** or __text__
-  html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-nepal-navy">$1</strong>');
-  html = html.replace(/__(.+?)__/g, '<strong class="font-semibold text-nepal-navy">$1</strong>');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
+  html = html.replace(/__(.+?)__/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
 
   // Italic: *text* or _text_
   html = html.replace(/\*([^*]+?)\*/g, '<em class="italic">$1</em>');
   html = html.replace(/_([^_]+?)_/g, '<em class="italic">$1</em>');
 
   // Inline code: `code`
-  html = html.replace(/`([^`]+?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-nepal-teal-dark font-medium">$1</code>');
+  html = html.replace(/`([^`]+?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3] font-medium">$1</code>');
 
   // Headings: ### Heading
-  html = html.replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-nepal-navy mt-3 mb-1">$1</h3>');
-  html = html.replace(/^## (.*$)/gim, '<h2 class="text-lg font-bold text-nepal-navy mt-4 mb-2">$1</h2>');
+  html = html.replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-[#1D1D1F] mt-3 mb-1">$1</h3>');
+  html = html.replace(/^## (.*$)/gim, '<h2 class="text-lg font-bold text-[#1D1D1F] mt-4 mb-2">$1</h2>');
 
   // Bullet points: lines starting with - or *
   html = html.replace(/^\s*[-*]\s+(.*$)/gim, '<li class="ml-4 list-disc">$1</li>');
 
-  // Line breaks
+  // Parse Markdown Tables before replacing line breaks
+  html = parseMarkdownTables(html);
+
+  // Line breaks (ignore empty divs inside table html)
   html = html.replace(/\n\n/g, '<div class="h-2"></div>');
   html = html.replace(/\n/g, '<br/>');
 
@@ -238,7 +321,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`math-content text-nepal-navy leading-relaxed ${className}`}
+      className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}
     />
   );
 };

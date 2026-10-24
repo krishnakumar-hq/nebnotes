@@ -5,7 +5,6 @@ export const runtime = 'edge';
 import React, { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { BookmarkButton } from '../../components/BookmarkButton';
@@ -14,8 +13,6 @@ import { GradeId, StreamId } from '../../../shared';
 import {
   HelpCircle,
   Filter,
-  ChevronDown,
-  ChevronUp,
   Search,
   RotateCcw,
 } from 'lucide-react';
@@ -41,9 +38,6 @@ function SolutionsContent() {
   const [selectedTopic, setSelectedTopic] = useState<string>(initialTopic);
   const [selectedType, setSelectedType] = useState<string>(initialType);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
-
-  // Set of expanded question IDs for smooth individual & bulk toggle
-  const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
 
   // Sync state to URL without full page reload
   const updateUrl = (newParams: Record<string, string | undefined>) => {
@@ -234,29 +228,7 @@ function SolutionsContent() {
     });
   }, [selectedGrade, selectedStream, selectedSubject, selectedChapter, selectedExercise, selectedTopic, selectedType, searchQuery]);
 
-  // Toggle single question
-  const toggleQuestion = (id: string) => {
-    setExpandedQuestions((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
-
-  // Global toggle all
-  const allExpanded = filteredQuestions.length > 0 && filteredQuestions.every((q) => expandedQuestions.has(q.id));
-
-  const toggleAllAnswers = () => {
-    if (allExpanded) {
-      setExpandedQuestions(new Set());
-    } else {
-      setExpandedQuestions(new Set(filteredQuestions.map((q) => q.id)));
-    }
-  };
+  // Available question types in current filtered set
 
   // Build dynamic breadcrumb items
   const breadcrumbItems = useMemo(() => {
@@ -555,19 +527,12 @@ function SolutionsContent() {
         </div>
       </div>
 
-      {/* Solutions Header with Global Show/Hide Answers */}
+      {/* Solutions Header */}
       {filteredQuestions.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <p className="text-sm font-medium text-[#6E6E73]">
-            Showing {filteredQuestions.length} questions
+            Showing {filteredQuestions.length} solved questions
           </p>
-          <button
-            onClick={toggleAllAnswers}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] transition-colors flex items-center gap-1.5"
-          >
-            <span>{allExpanded ? 'Hide all answers' : 'Show all answers'}</span>
-            {allExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
         </div>
       )}
 
@@ -591,7 +556,6 @@ function SolutionsContent() {
       ) : (
         <div className="space-y-4">
           {filteredQuestions.map((q) => {
-            const isExpanded = expandedQuestions.has(q.id);
             const subject = dataStore.getSubjectById(q.subjectId);
             const chapter = dataStore.getChapterById(q.chapterId);
             const isLanguageSubject = subject
@@ -601,13 +565,14 @@ function SolutionsContent() {
                     subject.name.toLowerCase().includes(l)
                 )
               : false;
+            const hasAnswer = !!(q.finalAnswer || (q.intermediateSteps && q.intermediateSteps.length > 0));
 
             return (
               <div
                 key={q.id}
                 className="bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
               >
-                {/* Question Header & Toggle Button */}
+                {/* Question Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
                   <div className="flex flex-wrap items-center gap-2">
                     {q.exerciseNumber && (
@@ -637,18 +602,6 @@ function SolutionsContent() {
                       subjectId={q.subjectId}
                       chapterId={q.chapterId}
                     />
-                    <button
-                      onClick={() => toggleQuestion(q.id)}
-                      aria-expanded={isExpanded}
-                      className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                        isExpanded
-                          ? 'bg-[#E5E5EA] text-[#1D1D1F]'
-                          : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7]'
-                      }`}
-                    >
-                      <span>{isExpanded ? 'Hide Answer' : 'Show Answer'}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
                   </div>
                 </div>
 
@@ -663,8 +616,8 @@ function SolutionsContent() {
                   {q.topicTitle && <span>• Topic: {q.topicTitle}</span>}
                   {chapter && (
                     <Link
-                      href={`/subjects/${q.subjectId}/chapters/${q.chapterId}?tab=solutions${
-                        q.exerciseNumber ? `&exercise=${q.exerciseNumber}` : ''
+                      href={`/subjects/${q.subjectId}/chapters/${q.chapterId}${
+                        q.exerciseNumber ? `?exercise=${q.exerciseNumber}` : ''
                       }`}
                       className="text-[#0071E3] not-italic hover:underline font-medium"
                     >
@@ -673,105 +626,104 @@ function SolutionsContent() {
                   )}
                 </div>
 
-                {/* Smooth Animated Answer Reveal */}
-                <AnimatePresence initial={false}>
-                  {isExpanded && (
-                    <motion.div
-                      key="answer"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.22, ease: 'easeInOut' }}
-                      className="overflow-hidden pt-4 border-t border-[#E5E5EA] space-y-4"
-                    >
-                      {isLanguageSubject ? (
-                        /* LANGUAGE SUBJECT ANSWER FORMAT (Pure textbook paragraphs) */
-                        <div className="bg-[#F5F5F7] p-5 sm:p-6 rounded-2xl border border-[#E5E5EA] space-y-3">
-                          <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
-                            Answer & Comprehensive Solution:
-                          </span>
-                          <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] space-y-3">
-                            {q.intermediateSteps && q.intermediateSteps.length > 0 ? (
-                              q.intermediateSteps.map((step, sIdx) => (
-                                <div key={sIdx}>
-                                  <MathRenderer content={step} />
-                                </div>
-                              ))
-                            ) : null}
-                            {q.finalAnswer && (
-                              <div className="font-medium">
-                                <MathRenderer content={q.finalAnswer} />
+                {/* Answer — Always Visible by Default */}
+                {hasAnswer ? (
+                  <div className="pt-4 border-t border-[#E5E5EA] space-y-4">
+                    {isLanguageSubject ? (
+                      /* LANGUAGE SUBJECT ANSWER FORMAT */
+                      <div className="space-y-3">
+                        <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
+                          Answer:
+                        </span>
+                        <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] space-y-3">
+                          {q.intermediateSteps && q.intermediateSteps.length > 0 ? (
+                            q.intermediateSteps.map((step, sIdx) => (
+                              <div key={sIdx}>
+                                <MathRenderer content={step} />
+                              </div>
+                            ))
+                          ) : null}
+                          {q.finalAnswer && (
+                            <div className="font-medium">
+                              <MathRenderer content={q.finalAnswer} />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      /* SCIENCE / NUMERICAL SUBJECT ANSWER FORMAT */
+                      <div className="space-y-4">
+                        <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
+                          Solution:
+                        </span>
+
+                        {(q.givenData?.length || q.toCalculateOrProve) && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                            {q.givenData && q.givenData.length > 0 && (
+                              <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
+                                  Given Data:
+                                </span>
+                                <ul className="space-y-1 text-[#1D1D1F]">
+                                  {q.givenData.map((g, gIdx) => (
+                                    <li key={gIdx}>• <MathRenderer content={g} /></li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {q.toCalculateOrProve && (
+                              <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
+                                  Target / To Prove:
+                                </span>
+                                <p className="text-[#1D1D1F]">
+                                  <MathRenderer content={q.toCalculateOrProve} />
+                                </p>
                               </div>
                             )}
                           </div>
-                        </div>
-                      ) : (
-                        /* SCIENCE / NUMERICAL SUBJECT ANSWER FORMAT */
-                        <div className="space-y-4">
-                          {(q.givenData?.length || q.toCalculateOrProve) && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                              {q.givenData && q.givenData.length > 0 && (
-                                <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
-                                  <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
-                                    Given Data:
-                                  </span>
-                                  <ul className="space-y-1 text-[#1D1D1F]">
-                                    {q.givenData.map((g, gIdx) => (
-                                      <li key={gIdx}>• <MathRenderer content={g} /></li>
-                                    ))}
-                                  </ul>
+                        )}
+
+                        {q.relevantFormula && (
+                          <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA] text-sm">
+                            <span className="font-semibold text-[#0071E3] uppercase text-xs block mb-1">
+                              Formula Applied:
+                            </span>
+                            <MathRenderer content={`$$${q.relevantFormula}$$`} />
+                          </div>
+                        )}
+
+                        {q.intermediateSteps && q.intermediateSteps.length > 0 && (
+                          <div className="space-y-2.5">
+                            <span className="font-semibold text-[#1D1D1F] uppercase text-xs block">
+                              Step-by-Step Working:
+                            </span>
+                            <div className="space-y-2 text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8]">
+                              {q.intermediateSteps.map((step, sIdx) => (
+                                <div key={sIdx} className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                  <MathRenderer content={step} />
                                 </div>
-                              )}
-
-                              {q.toCalculateOrProve && (
-                                <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
-                                  <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
-                                    Target / To Prove:
-                                  </span>
-                                  <p className="text-[#1D1D1F]">
-                                    <MathRenderer content={q.toCalculateOrProve} />
-                                  </p>
-                                </div>
-                              )}
+                              ))}
                             </div>
-                          )}
+                          </div>
+                        )}
 
-                          {q.relevantFormula && (
-                            <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA] text-sm">
-                              <span className="font-semibold text-[#0071E3] uppercase text-xs block mb-1">
-                                Formula Applied:
-                              </span>
-                              <MathRenderer content={`$$${q.relevantFormula}$$`} />
-                            </div>
-                          )}
-
-                          {q.intermediateSteps && q.intermediateSteps.length > 0 && (
-                            <div className="bg-[#F5F5F7] p-4 sm:p-5 rounded-2xl border border-[#E5E5EA] space-y-2.5">
-                              <span className="font-semibold text-[#1D1D1F] uppercase text-xs block">
-                                Step-by-Step Working:
-                              </span>
-                              <div className="space-y-2 text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8]">
-                                {q.intermediateSteps.map((step, sIdx) => (
-                                  <div key={sIdx} className="bg-white p-3 rounded-xl border border-[#E5E5EA]">
-                                    <MathRenderer content={step} />
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {q.finalAnswer && (
-                            <div className="p-4 rounded-xl bg-[#F5F5F7] border border-[#D2D2D7] text-[#1D1D1F] text-sm font-bold flex items-center justify-between">
-                              <span className="leading-relaxed">
-                                <MathRenderer content={`**Final Answer:** ${q.finalAnswer}`} />
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                        {q.finalAnswer && (
+                          <div className="p-4 rounded-xl bg-[#F5F5F7] border border-[#D2D2D7] text-[#1D1D1F] text-sm sm:text-base font-bold">
+                            <MathRenderer content={`**Final Answer:** ${q.finalAnswer}`} />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="pt-3 border-t border-[#E5E5EA]">
+                    <p className="text-sm text-[#86868B] italic">
+                      Answer not yet available — awaiting verified solution.
+                    </p>
+                  </div>
+                )}
               </div>
             );
           })}

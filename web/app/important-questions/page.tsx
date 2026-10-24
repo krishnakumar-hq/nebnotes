@@ -5,7 +5,6 @@ export const runtime = 'edge';
 import React, { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { BookmarkButton } from '../../components/BookmarkButton';
@@ -14,8 +13,6 @@ import { GradeId, StreamId } from '../../../shared';
 import {
   Flame,
   Filter,
-  ChevronDown,
-  ChevronUp,
   AlertCircle,
   Search,
   RotateCcw,
@@ -39,8 +36,6 @@ function ImportantQuestionsContent() {
   const [selectedTopic, setSelectedTopic] = useState<string>(initialTopic);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
-
-  const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
 
   // Sync state to URL without full reload
   const updateUrl = (newParams: Record<string, string | undefined>) => {
@@ -204,30 +199,6 @@ function ImportantQuestionsContent() {
       searchQuery: searchQuery || undefined,
     });
   }, [selectedGrade, selectedStream, selectedSubject, selectedChapter, selectedTopic, selectedCategory, searchQuery]);
-
-  // Toggle single question
-  const toggleQuestion = (id: string) => {
-    setExpandedQuestions((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
-
-  // Global toggle all
-  const allExpanded = importantList.length > 0 && importantList.every((iq) => expandedQuestions.has(iq.id));
-
-  const toggleAllAnswers = () => {
-    if (allExpanded) {
-      setExpandedQuestions(new Set());
-    } else {
-      setExpandedQuestions(new Set(importantList.map((iq) => iq.id)));
-    }
-  };
 
   // Breadcrumbs
   const breadcrumbItems = useMemo(() => {
@@ -438,19 +409,12 @@ function ImportantQuestionsContent() {
         )}
       </div>
 
-      {/* Questions Header with Global Show/Hide Answers */}
+      {/* Questions Header */}
       {importantList.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <p className="text-sm font-medium text-[#6E6E73]">
             Showing {importantList.length} high-yield questions
           </p>
-          <button
-            onClick={toggleAllAnswers}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] transition-colors flex items-center gap-1.5"
-          >
-            <span>{allExpanded ? 'Hide all answer keys' : 'Show all answer keys'}</span>
-            {allExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
         </div>
       )}
 
@@ -474,16 +438,16 @@ function ImportantQuestionsContent() {
       ) : (
         <div className="space-y-4">
           {importantList.map((iq) => {
-            const isExpanded = expandedQuestions.has(iq.id);
             const subject = dataStore.getSubjectById(iq.subjectId);
             const chapter = dataStore.getChapterById(iq.chapterId);
+            const hasAnswer = !!(iq.fullVerifiedAnswer || iq.solutionSummary);
 
             return (
               <div
                 key={iq.id}
                 className="bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
               >
-                {/* Header & Toggle Button */}
+                {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
@@ -506,18 +470,6 @@ function ImportantQuestionsContent() {
                       subjectId={iq.subjectId}
                       chapterId={iq.chapterId}
                     />
-                    <button
-                      onClick={() => toggleQuestion(iq.id)}
-                      aria-expanded={isExpanded}
-                      className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                        isExpanded
-                          ? 'bg-[#E5E5EA] text-[#1D1D1F]'
-                          : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7]'
-                      }`}
-                    >
-                      <span>{isExpanded ? 'Hide Solution' : 'View Answer Key'}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
                   </div>
                 </div>
 
@@ -527,20 +479,24 @@ function ImportantQuestionsContent() {
                 </div>
 
                 {/* Defensible Basis Pill */}
-                <div className="bg-[#F5F5F7] p-4 rounded-xl border border-[#E5E5EA] text-xs space-y-1">
-                  <span className="font-semibold text-[#86868B] uppercase text-[10px] tracking-wider block">
-                    Defensible Pedagogical Basis:
-                  </span>
-                  <p className="text-[#6E6E73] italic text-xs leading-relaxed">
-                    {iq.defensibleBasis}
-                  </p>
-                </div>
-
-                {/* Solution Summary */}
-                <div className="text-xs text-[#6E6E73] flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <strong className="text-[#1D1D1F]">Approach Summary:</strong> {iq.solutionSummary}
+                {iq.defensibleBasis && (
+                  <div className="bg-[#F5F5F7] p-4 rounded-xl border border-[#E5E5EA] text-xs space-y-1">
+                    <span className="font-semibold text-[#86868B] uppercase text-[10px] tracking-wider block">
+                      Defensible Pedagogical Basis:
+                    </span>
+                    <p className="text-[#6E6E73] italic text-xs leading-relaxed">
+                      {iq.defensibleBasis}
+                    </p>
                   </div>
+                )}
+
+                {/* Solution Summary / Chapter link */}
+                <div className="text-xs text-[#6E6E73] flex flex-wrap items-center justify-between gap-2">
+                  {iq.solutionSummary && (
+                    <div>
+                      <strong className="text-[#1D1D1F]">Approach Summary:</strong> {iq.solutionSummary}
+                    </div>
+                  )}
                   {chapter && (
                     <Link
                       href={`/subjects/${iq.subjectId}/chapters/${iq.chapterId}`}
@@ -551,17 +507,10 @@ function ImportantQuestionsContent() {
                   )}
                 </div>
 
-                {/* Expanded Answer Key & Grading Rubric with Smooth Transition */}
-                <AnimatePresence initial={false}>
-                  {isExpanded && (
-                    <motion.div
-                      key="answer"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.22, ease: 'easeInOut' }}
-                      className="overflow-hidden pt-4 border-t border-[#E5E5EA] space-y-4"
-                    >
+                {/* Answer — Always Visible by Default */}
+                {hasAnswer ? (
+                  <div className="pt-4 border-t border-[#E5E5EA] space-y-4">
+                    {iq.keyPointsNeededForFullMarks && iq.keyPointsNeededForFullMarks.length > 0 && (
                       <div className="bg-[#F5F5F7] p-4 rounded-xl border border-[#E5E5EA] text-xs space-y-2">
                         <span className="text-[#1D1D1F] font-semibold uppercase tracking-wider text-[11px] block">
                           Criteria for Full Marks:
@@ -575,18 +524,24 @@ function ImportantQuestionsContent() {
                           ))}
                         </ul>
                       </div>
+                    )}
 
-                      <div className="bg-[#F5F5F7] p-5 rounded-xl border border-[#E5E5EA] space-y-2">
-                        <span className="font-semibold text-[#0071E3] uppercase tracking-wider text-xs block">
-                          Complete Verified Solution:
-                        </span>
-                        <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8]">
-                          <MathRenderer content={iq.fullVerifiedAnswer} />
-                        </div>
+                    <div className="bg-[#F5F5F7] p-5 sm:p-6 rounded-xl border border-[#E5E5EA] space-y-2">
+                      <span className="font-semibold text-[#0071E3] uppercase tracking-wider text-xs block">
+                        Complete Verified Solution:
+                      </span>
+                      <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] whitespace-pre-line">
+                        <MathRenderer content={iq.fullVerifiedAnswer || iq.solutionSummary} />
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="pt-3 border-t border-[#E5E5EA]">
+                    <p className="text-sm text-[#86868B] italic">
+                      Answer not yet available — awaiting verified solution.
+                    </p>
+                  </div>
+                )}
               </div>
             );
           })}

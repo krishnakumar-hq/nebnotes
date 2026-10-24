@@ -13,8 +13,6 @@ import { GradeId } from '../../../shared';
 import {
   Clock,
   Award,
-  ChevronDown,
-  ChevronUp,
 } from 'lucide-react';
 
 function AssignmentsContent() {
@@ -24,17 +22,12 @@ function AssignmentsContent() {
 
   const [selectedGrade, setSelectedGrade] = useState<string>(initialGrade);
   const [selectedSubject, setSelectedSubject] = useState<string>(initialSubjectId);
-  const [expandedAsgId, setExpandedAsgId] = useState<string | null>(null);
 
   const allSubjects = dataStore.getSubjects();
   const assignments = dataStore.getAssignments({
     grade: selectedGrade !== 'all' ? (selectedGrade as GradeId) : undefined,
     subjectId: selectedSubject !== 'all' ? selectedSubject : undefined,
   });
-
-  const toggleExpand = (id: string) => {
-    setExpandedAsgId(expandedAsgId === id ? null : id);
-  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
@@ -85,14 +78,13 @@ function AssignmentsContent() {
       {/* Assignment Sets */}
       <div className="space-y-6">
         {assignments.map((asg) => {
-          const isExpanded = expandedAsgId === asg.id || assignments.length === 1;
           const subject = dataStore.getSubjectById(asg.subjectId);
           const chapter = dataStore.getChapterById(asg.chapterId);
 
           return (
             <div
               key={asg.id}
-              className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
+              className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-5"
             >
               {/* Header */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3">
@@ -119,13 +111,6 @@ function AssignmentsContent() {
                     subject={subject}
                     chapter={chapter}
                   />
-                  <button
-                    onClick={() => toggleExpand(asg.id)}
-                    className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] transition-colors flex items-center gap-1"
-                  >
-                    <span>{isExpanded ? 'Collapse' : 'Expand All Parts'}</span>
-                    {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                  </button>
                 </div>
               </div>
 
@@ -149,48 +134,59 @@ function AssignmentsContent() {
                 </div>
               </div>
 
-              {/* Subquestions and Detailed Solutions */}
-              {isExpanded && (
-                <div className="space-y-5 pt-4 border-t border-[#E5E5EA]">
-                  {asg.subQuestions.map((sq, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] p-5 space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-[#1D1D1F] bg-white px-2.5 py-0.5 rounded-md border border-[#E5E5EA]">
-                          Part {sq.number} ({sq.marks} Marks)
-                        </span>
-                        {sq.finalResult && (
-                          <span className="text-xs font-semibold text-[#0071E3] bg-white px-2.5 py-0.5 rounded-md border border-[#E5E5EA]">
-                            Verified Result ✓
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="text-[16px] font-bold text-[#1D1D1F] leading-relaxed">
-                        <MathRenderer content={sq.question} />
-                      </div>
-
-                      {/* Solution Body */}
-                      <div className="bg-white p-4 sm:p-5 rounded-xl border border-[#E5E5EA] text-sm text-[#1D1D1F] space-y-2">
-                        <span className="font-semibold text-xs text-[#86868B] uppercase tracking-wider block">
-                          Step-by-Step Solution:
-                        </span>
-                        <div className="leading-[1.8] text-[16px]">
-                          <MathRenderer content={sq.fullSolution} />
-                        </div>
-                      </div>
-
+              {/* Subquestions and Detailed Solutions — Always Visible */}
+              <div className="space-y-5 pt-4 border-t border-[#E5E5EA]">
+                {asg.subQuestions.map((sq, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] p-5 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#1D1D1F] bg-white px-2.5 py-0.5 rounded-md border border-[#E5E5EA]">
+                        Part {sq.number} ({sq.marks} Marks)
+                      </span>
                       {sq.finalResult && (
-                        <div className="p-3 rounded-lg bg-white border border-[#D2D2D7] text-xs font-semibold text-[#1D1D1F]">
-                          Result: {sq.finalResult}
-                        </div>
+                        <span className="text-xs font-semibold text-[#0071E3] bg-white px-2.5 py-0.5 rounded-md border border-[#E5E5EA]">
+                          Verified Result ✓
+                        </span>
                       )}
                     </div>
-                  ))}
-                </div>
-              )}
+
+                    <div className="text-[16px] font-bold text-[#1D1D1F] leading-relaxed">
+                      <MathRenderer content={sq.question} />
+                    </div>
+
+                    {/* Solution Body */}
+                    <div className="bg-white p-4 sm:p-5 rounded-xl border border-[#E5E5EA] text-sm text-[#1D1D1F] space-y-2">
+                      <span className="font-semibold text-xs text-[#86868B] uppercase tracking-wider block">
+                        Step-by-Step Solution:
+                      </span>
+                      <div className="leading-[1.8] text-[16px]">
+                        <MathRenderer content={sq.fullSolution} />
+                      </div>
+                    </div>
+
+                    {sq.workingNotes && sq.workingNotes.length > 0 && (
+                      <div className="bg-white p-3.5 rounded-xl border border-[#E5E5EA] text-xs text-[#6E6E73] space-y-1">
+                        <span className="font-semibold text-[#1D1D1F] uppercase text-[10px] block">
+                          Working Notes:
+                        </span>
+                        <ul className="space-y-0.5">
+                          {sq.workingNotes.map((note, nIdx) => (
+                            <li key={nIdx}>• <MathRenderer content={note} /></li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {sq.finalResult && (
+                      <div className="p-3 rounded-lg bg-white border border-[#D2D2D7] text-xs font-semibold text-[#1D1D1F]">
+                        Result: {sq.finalResult}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           );
         })}
