@@ -404,4 +404,223 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     ],
     status: 'verified',
   },
+
+  // Unit 10: Career Opportunities
+  {
+    id: 'iq-g11-eng-u10-01',
+    chapterId: 'g11-eng-u10-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 10,
+    unitTitle: 'Career Opportunities',
+    lessonNumber: 1,
+    lessonTitle: 'Presenting Yourself',
+    category: 'exam_style',
+    topicTitle: 'Presenting Yourself — The Purpose and Tactical Strategies of a Curriculum Vitae (CV)',
+    frequencyLabel: 'Frequently tested in NEB Grade 11 English Formal Writing & Comprehension',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Career Opportunities — Core competency in professional communication, self-presentation, and recruitment credentials.',
+    questionText:
+      'What is a Curriculum Vitae (CV)? Differentiate between a "staying CV" and a "leaving CV", and explain why a candidate must tailor their CV to each specific job opportunity.',
+    marks: 5,
+    solutionSummary:
+      'A CV is a biographical record of education, skills, and work experience. A staying CV emphasizes internal institutional service and administration, while a leaving CV highlights mobile research and external leadership. A CV must be tailored because different employers prioritize distinct technical and soft skills.',
+    fullVerifiedAnswer:
+      'A **Curriculum Vitae (CV)** is an authoritative, living document that systematically details an individual\'s personal information, academic qualifications, employment history, professional competencies, publications, and character references across their career.\n\n' +
+      '### Difference Between "Staying CV" and "Leaving CV":\n' +
+      '1. **The Staying CV:** Represents the posture of a loyal institutional citizen within an organization. It emphasizes heavy internal administration, pastoral student mentoring, committee leadership, and long-term departmental contributions that demonstrate dedication to community stability.\n' +
+      '2. **The Leaving CV:** Is strategically crafted to attract prospective external employers. It highlights mobile achievements, high-impact innovations, cross-organizational leadership, and adaptable skills that prove immediate value to a new organization.\n\n' +
+      '### Why Tailoring is Imperative:\n' +
+      'No single CV can effectively represent a candidate for all positions. An academic fellowship prioritizes publications and research grants, whereas an industry role demands measurable project outcomes and teamwork. Tailoring ensures that the candidate\'s relevant credentials directly answer the specific job specifications of the hiring organization.',
+    keyPointsNeededForFullMarks: [
+      'Accurate definition of Curriculum Vitae as an evolving professional marketing document.',
+      'Clear contrast between internal institutional service (staying) vs. external mobility (leaving).',
+      'Logical explanation for tailoring credentials to match specific job requirements.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 10: Career Opportunities',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 11: Hobbies
+  {
+    id: 'iq-g11-eng-u11-01',
+    chapterId: 'g11-eng-u11-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 11,
+    unitTitle: 'Hobbies',
+    lessonNumber: 1,
+    lessonTitle: 'On Walking',
+    category: 'exam_style',
+    topicTitle: 'On Walking — Pedestrianism, Mindfulness, and Spatial Adaptation',
+    frequencyLabel: 'High-Yield Reflective Essay Topic in NEB Grade 11 Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Hobbies — Focuses on reflective personal essay writing, sensory imagery, and psychological well-being.',
+    questionText:
+      'How does walking function as an instrument of self-understanding and emotional adaptation in the author\'s life? Support your answer with reference to her experiences in Kathmandu, Sydney, and the United States.',
+    marks: 5,
+    solutionSummary:
+      'Walking provides kinesthetic rhythm, emotional solitude, and geographic orientation. The author transitioned from chaotic childhood roads in Kathmandu to orderly Sydney, using pedestrian exploration of Petersham to find permanent companionship and overcome loneliness in alien landscapes.',
+    fullVerifiedAnswer:
+      'In "On Walking", pedestrianism transcends mere physical exercise to become a profound **instrument of mindfulness, emotional solace, and geographical adaptation**.\n\n' +
+      '### Sensory Contrasts and Adaptation:\n' +
+      '1. **Childhood Freedom in Kathmandu:** In Nepal, walking provided the author and her school friends with autonomy from rigid classroom routines. Traversing the vibrant, cacophonous streets of Kathmandu allowed her to absorb the living energy of her culture.\n' +
+      '2. **Overcoming Alienation in Sydney:** When relocated to Australia, the unfamiliar quietness of Sydney initially induced isolation. However, by methodically walking every street of Petersham, she discovered secluded sanctuaries—such as a quiet pocket park and a rocky enclave—converting foreign topography into comforting friends.\n' +
+      '3. **Surviving the Emptiness in the US:** Entering the vast expanse of the United States felt like landing in "a desert, to emptiness." Once again, walking served as her anchor, allowing her to establish an internal rhythm and make alien cities feel intimate and known.\n\n' +
+      'Thus, walking allows the human mind to process anxiety, reconcile dislocation, and harmonize the internal self with the physical world.',
+    keyPointsNeededForFullMarks: [
+      'Walking as an active practice of mindfulness and kinesthetic meditation.',
+      'Specific textual contrasts: Kathmandu\'s cacophonous vitality vs. Sydney\'s orderly streets.',
+      'Pedestrian exploration as a coping mechanism for overcoming diaspora loneliness and cultural dislocation.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 11: Hobbies',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 12: Animal World
+  {
+    id: 'iq-g11-eng-u12-01',
+    chapterId: 'g11-eng-u12-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 12,
+    unitTitle: 'Animal World',
+    lessonNumber: 1,
+    lessonTitle: 'The Medusa and the Snail',
+    category: 'exam_style',
+    topicTitle: 'The Medusa and the Snail — Biological Individuality vs. Ecological Symbiosis',
+    frequencyLabel: 'Frequently examined in NEB Grade 11 Science & Language Section',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Animal World — Dr. Lewis Thomas’s essay deconstructing human egoism through marine biological symbiosis.',
+    questionText:
+      'Why does Dr. Lewis Thomas assert that human uniqueness is not unique at all? How does the symbiotic relationship between the nudibranch and the medusa illustrate the principle of planetary interdependence?',
+    marks: 5,
+    solutionSummary:
+      'Dr. Thomas proves biological uniqueness is universally shared by every organism for self-preservation. The nudibranch and medusa exchange roles between host and parasite until they fuse, demonstrating that life is fundamentally interdependent and cooperative.',
+    fullVerifiedAnswer:
+      'Dr. Lewis Thomas asserts that human uniqueness is not unique because **individuality is a ubiquitous, commonplace property of all living matter**. Every minnow identifies other minnows by olfactory scent, every mouse possesses distinct tissue histocompatibility, and every plant cell bears unique membrane receptors. Because uniqueness is universally distributed throughout the biosphere for mundane self-preservation, humans cannot claim it as an exclusive virtue.\n\n' +
+      '### The Parable of the Nudibranch and the Medusa:\n' +
+      'In the Bay of Naples, the larval medusa jellyfish attaches to the ventral surface of the nudibranch snail and consumes it. However, the snail survives, grows, and in a startling reversal, engulfs and digests the medusa until only a microscopic cluster of medusa tissue remains functioning as a parasite-organ near the snail\'s mouth. Their life cycles become so physiologically entangled that biologists cannot isolate one without the other.\n\n' +
+      '### Significance for Planetary Interdependence:\n' +
+      'This bizarre symbiosis proves that our rigid notions of isolated selfhood are an illusion. Nature does not operate on solitary conflict, but on intimate co-existence and cooperation. As Dr. Thomas reflects, they *"remind me of the whole earth at once"*—demonstrating that all living beings are connected in an indivisible planetary web.',
+    keyPointsNeededForFullMarks: [
+      'Universality of biological uniqueness across all species (olfactory, histocompatibility).',
+      'The cyclical role reversal between nudibranch (snail) and medusa (jellyfish).',
+      'Deconstruction of human egoism and affirmation of planetary ecological interdependence.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 12: Animal World',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 13: History
+  {
+    id: 'iq-g11-eng-u13-01',
+    chapterId: 'g11-eng-u13-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 13,
+    unitTitle: 'History',
+    lessonNumber: 1,
+    lessonTitle: 'After the World Trade Centre',
+    category: 'exam_style',
+    topicTitle: 'After the World Trade Centre — Structural Attachment and Evacuation Heroism',
+    frequencyLabel: 'High-Impact Historical Narrative Question in NEB Grade 11 English',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: History — Exploration of architectural passion, disaster response, and civilian heroism during the 9/11 attacks.',
+    questionText:
+      'Describe Frank De Martini’s profound attachment to the World Trade Center towers. How did his architectural expertise enable him to save civilian lives on September 11, and what ultimate sacrifice did he make?',
+    marks: 5,
+    solutionSummary:
+      'Frank revered the towers with the passionate fascination of a poet admiring Dante. On 9/11, his blueprint knowledge allowed him to navigate damaged stairwells and free trapped workers on the 88th floor. He refused to evacuate with his wife and died when the tower collapsed.',
+    fullVerifiedAnswer:
+      'Frank De Martini, the Construction Manager of the World Trade Center, regarded the Twin Towers with an extraordinary, consuming passion. He spoke of the massive steel and glass structures with **"the absorbed fascination with which poets sometimes speak of Dante’s canzones"**—viewing them as majestic triumphs of structural daring and material efficiency.\n\n' +
+      '### Heroic Actions on September 11:\n' +
+      'When the terrorist flight struck the North Tower, Frank was situated on the 88th floor. While others were paralyzed by shock, Frank leveraged his intimate, encyclopedic knowledge of the towers\' architectural blueprints, service conduits, and fire stairwells to coordinate rescue operations. He kicked down drywall partitions, used pry bars to force open jammed doors, and systematically guided dozens of trapped, disoriented workers down surviving escape routes.\n\n' +
+      '### The Ultimate Sacrifice:\n' +
+      'When his wife Nicole begged him to evacuate to safety with her, Frank steadfastly refused, believing the sturdy building had absorbed the primary impact and that his duty was to clear the upper floors. He remained behind, saving lives until the very moment the North Tower collapsed. His heroism illustrates the peak of civilian courage and selfless dedication to human life.',
+    keyPointsNeededForFullMarks: [
+      'Frank\'s poetic reverence for the structural ingenuity of the Twin Towers.',
+      'Utilization of his architectural blueprint knowledge to navigate jammed doors and stairwells.',
+      'Refusal to leave with Nicole and selfless sacrifice saving colleagues until collapse.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 13: History',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 14: Human Rights
+  {
+    id: 'iq-g11-eng-u14-01',
+    chapterId: 'g11-eng-u14-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 14,
+    unitTitle: 'Human Rights',
+    lessonNumber: 1,
+    lessonTitle: '“I am Sorry”- The Hardest Three Words to Say',
+    category: 'exam_style',
+    topicTitle: '“I am Sorry” — Apartheid Trauma and the Liberating Power of Radical Forgiveness',
+    frequencyLabel: 'Flagship Human Rights and Moral Philosophy Question in NEB Grade 11',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Human Rights — Analysis of systemic oppression, generational trauma, and the restorative ethics of forgiveness.',
+    questionText:
+      'How does the author analyze his father’s abusive behavior through the lens of South African apartheid? Explain why he considers "I am sorry" the hardest words to say and why forgiveness is essential for human healing.',
+    marks: 5,
+    solutionSummary:
+      'The author realized his father was a broken victim of the dehumanizing apartheid regime, which produced frustration that exploded domestically. "I am sorry" is hardest to say because it requires dismantling pride and ego. Forgiveness is essential because it frees the victim from the poison of hatred.',
+    fullVerifiedAnswer:
+      'In his poignant memoir, the author reflects upon his childhood trauma through a mature sociological understanding of South African racial apartheid:\n\n' +
+      '### The Systemic Context of Abuse:\n' +
+      'As a young child, the author perceived his father simply as an alcoholic abuser who terrorized his mother. However, as an adult, he recognized that his father was not born cruel; he was a broken casualty of the brutal, dehumanizing apartheid machine. Systemic racism, daily humiliation, and the denial of human dignity under the Bantu Education Act generated unbearable inner trauma, which his father destructively vented within the domestic household.\n\n' +
+      '### Why "I Am Sorry" is the Hardest to Say:\n' +
+      'The author identifies "I am sorry" as the hardest three words to utter because an apology demands **the total surrender of pride and defensive ego**. Saying "I am sorry" requires a person to expose their vulnerability, acknowledge personal wrongdoing, and accept accountability for inflicting pain on another human being.\n\n' +
+      '### The Transformative Healing of Forgiveness:\n' +
+      'The author embraces Archbishop Desmond Tutu\'s insight that forgiveness is not forgetting or condoning evil; it is consciously choosing **not to strike back**. Forgiveness is performed for the liberation of the victim. Holding onto bitterness poisons the soul, whereas forgiveness breaks generational cycles of trauma, opening the pathway to genuine inner peace and reconciliation.',
+    keyPointsNeededForFullMarks: [
+      'Analysis of apartheid as the systemic catalyst for domestic trauma and frustration.',
+      'Psychological explanation of why apologizing demands dismantling defensive ego and pride.',
+      'Desmond Tutu\'s philosophy of forgiveness as liberation and choosing not to retaliate.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 14: Human Rights',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
 ];

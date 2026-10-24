@@ -1269,4 +1269,610 @@ Finally, in December 1999, the timber company relented. Hill negotiated a perman
     lastUpdated: '2026-10-24',
     readTimeMinutes: 16,
   },
+
+  // =========================================================================
+  // UNIT 10: CAREER OPPORTUNITIES — LESSON 1: PRESENTING YOURSELF
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u10-l01',
+    chapterId: 'g11-eng-u10-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 10: Career Opportunities — Lesson 1: Presenting Yourself',
+    unitNumber: 10,
+    unitTitle: 'Career Opportunities',
+    lessonNumber: 1,
+    lessonTitle: 'Presenting Yourself',
+    mainThemes: [
+      'The Curriculum Vitae (CV) as an active marketing instrument in professional life',
+      'Strategic differences between a "Staying CV" (institutional citizenship) and a "Leaving CV" (market mobility)',
+      'Academic CVs versus Industry/Non-academic CV structures and evidence of competence',
+      'The imperative role of human capital, skill development, apprenticeships, and credentials',
+      'Mastery of conditional sentences (Type 0, 1, 2, 3, and Mixed) in professional communication',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Job Applicant / Professional', role: 'Career Practitioner', significance: 'The focal individual presenting credentials, expertise, and competencies to employers and evaluators.' },
+      { name: 'Academic Referee / Evaluator', role: 'Institutional Assessor', significance: 'The authoritative mentor or supervisor validating credentials and professional character.' },
+    ],
+    lessonText: `### Presenting Yourself: The Art and Strategy of the Curriculum Vitae (CV)
+
+A Curriculum Vitae (CV), which literally means the "course of one's life" in Latin, is an indispensable living document that chronicles an individual's personal details, qualifications, educational trajectory, professional achievements, and competencies. In the contemporary knowledge economy, your CV functions as an active ambassador of your professional identity. It is demanded whenever one applies for employment, seeks promotion, applies for competitive research grants, or undergoes peer accreditation.
+
+No single CV format is universally applicable to every professional circumstance. Different employers and institutional contexts prioritize distinct facets of an applicant’s background:
+- **Academic CV:** Tends to be expansive and exhaustive, meticulously detailing university degrees, research fellowships, peer-reviewed publications, conference proceedings, thesis supervisions, and academic committee service.
+- **Industry / Non-Academic CV:** Is concise, result-oriented, and tailored directly to the specific job specifications of the vacancy. It prioritizes transferable soft skills, project management outcomes, technological proficiencies, and measurable achievements over academic theory.
+
+Furthermore, professionals often distinguish between:
+1. **The "Staying CV":** Demonstrates good institutional citizenship within an existing organization—highlighting internal committee service, departmental administration, pastoral student mentoring, and heavy operational contributions that prove dedication to long-term community vitality.
+2. **The "Leaving CV":** Re-aligns accomplishments to mirror the strategic objectives and market demands of a prospective external employer, emphasizing mobile skills, high-impact research, leadership flexibility, and external revenue or project acquisition.
+
+To draft an exemplary CV, honesty, structural clarity, brevity, and precision are paramount. Every claim must be verifiable through credentials, portfolios, or professional referees. As a young scholar or freshman, developing an accurate baseline CV serves not merely as an application instrument, but as a dynamic roadmap for deliberate skill development, on-the-job training, and lifelong career growth.`,
+    summary: 'An authoritative study guide on career communication, curriculum vitae (CV) composition, institutional citizenship vs. market mobility, job application etiquette, and conditional sentence grammar.',
+    introduction: 'In professional life, presenting oneself effectively through a clear, authentic Curriculum Vitae (CV) and formal job application is essential for career advancement. This unit equips Grade 11 students with foundational recruitment terminology, professional writing skills, and the grammar of conditional reasoning.',
+    sections: [
+      {
+        heading: '1. Anatomy of a Professional Curriculum Vitae (CV)',
+        content: `A well-structured CV comprises several standard components:
+1. **Contact Information:** Full name, physical address, professional email, phone number, and LinkedIn/portfolio links.
+2. **Career Objective / Professional Summary:** A crisp 2–3 line summary stating core expertise, key achievements, and what value you bring to the target role.
+3. **Education & Credentials:** Listed in reverse chronological order, stating degree, institution, graduation year, and academic distinctions.
+4. **Work Experience & Internships:** Position title, organization, dates of service, and bulleted action-oriented responsibilities emphasizing measurable outcomes.
+5. **Core Competencies & Skills:** Hard technical proficiencies (e.g., AutoCAD, Python, accounting software) balanced with vital soft skills (e.g., cross-cultural communication, teamwork, crisis resolution).
+6. **Referees:** Credible academic or professional references who can substantiate your competence and integrity.`,
+        callout: {
+          type: 'tip',
+          title: 'NEB Exam Writing Tip',
+          text: 'In formal job application letters, always pair the cover letter with a clearly formatted CV. Use clear headings, bulleted lists, and formal polite salutations ("Dear Hiring Manager", "Sincerely").',
+        },
+      },
+      {
+        heading: '2. Grammar in Context: Conditional Sentences',
+        content: `Conditional sentences express dependencies between a condition (if-clause) and its consequential result (main clause):
+- **Zero Conditional (Universal Truths):** If + Present Simple, ... Present Simple.
+  *Example:* If you heat water to $100^\\circ\\text{C}$, it boils.
+- **First Conditional (Real / Probable Future):** If + Present Simple, ... will + bare infinitive.
+  *Example:* If you sell your stocks now, you will not get much money for them.
+- **Second Conditional (Unreal / Hypothetical Present or Future):** If + Past Simple, ... would / could + bare infinitive.
+  *Example:* If the factory closed down, a lot of people would lose their jobs.
+- **Third Conditional (Impossible Past / Counterfactual):** If + Past Perfect, ... would have + past participle.
+  *Example:* If we had found him earlier, we could have saved his life.`,
+        callout: {
+          type: 'info',
+          title: 'Conjunction Alternatives to "If"',
+          text: '"Unless" = "if not"; "Provided that" / "as long as" = "on the condition that". Example: "Unless you follow the instructions, you will not pass the exams."',
+        },
+      },
+    ],
+    definitions: [
+      { term: 'Curriculum Vitae (CV)', definition: 'A comprehensive document detailing personal, educational, and professional achievements across working life.' },
+      { term: 'Human Capital', definition: 'The collective knowledge, skills, health, and values of individuals that enhance productivity and innovation in an economy.' },
+      { term: 'Apprenticeship', definition: 'A structured training program where a learner acquires practical trade competencies under an experienced mentor.' },
+    ],
+    formulas: [
+      { name: 'First Conditional', latex: '\\text{If} + V_1/V_5 \\implies \\text{will} + V_1', explanation: 'Expresses real, highly probable situations in the present or future.' },
+      { name: 'Second Conditional', latex: '\\text{If} + V_2 \\implies \\text{would} + V_1', explanation: 'Expresses hypothetical, improbable, or imaginary present/future situations.' },
+      { name: 'Third Conditional', latex: '\\text{If} + \\text{had} + V_3 \\implies \\text{would have} + V_3', explanation: 'Expresses counterfactual regret or impossible alternatives about past events.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Transform into a conditional sentence: "The driver was talking on the phone so the accident happened."',
+        given: ['Cause: Driver was talking on the phone (past event)', 'Effect: Accident occurred (past event)'],
+        toFind: 'Third conditional counterfactual sentence',
+        formulaUsed: 'If + Past Perfect (negative), ... would not have + past participle',
+        solutionSteps: [
+          'Identify that both clauses describe completed past events.',
+          'Formulate the counterfactual if-clause: If the driver had not been talking on the phone...',
+          'Formulate the consequence clause: ...the accident would not have happened.',
+        ],
+        finalAnswer: 'If the driver had not been talking on the phone, the accident would not have happened.',
+      },
+    ],
+    quickRevisionPoints: [
+      'A "staying CV" emphasizes internal administration, committee duties, and pastoral care; a "leaving CV" highlights external research, mobile competencies, and new leadership potential.',
+      'Third conditionals express regrets or hypothetical past alternatives using "had + V3" in the if-clause and "would have + V3" in the main clause.',
+      'Always proofread a CV thoroughly; grammatical errors and typographical blunders severely damage professional credibility.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using "would have" in the if-clause: "If I would have known, I would have told you."',
+        correction: '"If I had known, I would have told you."',
+        why: 'In standard English conditional sentences, modal verbs like "would" never appear in the conditional if-clause.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Redundant', definition: 'No longer employed because the employer has ceased or downsized the job position.' },
+      { term: 'Referee', definition: 'A designated professional person who provides a formal character or work reference on behalf of a job applicant.' },
+      { term: 'Verification', definition: 'The formal process of establishing the truth, accuracy, or validity of documents or credentials.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 10: Career Opportunities',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 15,
+  },
+
+  // =========================================================================
+  // UNIT 11: HOBBIES — LESSON 1: ON WALKING
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u11-l01',
+    chapterId: 'g11-eng-u11-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 11: Hobbies — Lesson 1: On Walking',
+    unitNumber: 11,
+    unitTitle: 'Hobbies',
+    lessonNumber: 1,
+    lessonTitle: 'On Walking',
+    mainThemes: [
+      'Walking as an active physical and psychological pathway to mindfulness, presence, and self-knowledge',
+      'Childhood explorations of unpaved paths around the ancestral home (mamaghar) versus urban landscapes',
+      'The stark contrasts in sensory geography between chaotic, vibrant Kathmandu and orderly Sydney',
+      'Pedestrian exploration as an essential mechanism for adapting, navigating, and overcoming isolation in foreign cities',
+      'Mastery of passive voice, impersonal passive constructions, and agentless reporting verbs in formal English',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'The Essayist / Narrator', role: 'Reflective Flâneur', significance: 'An observant autobiographical narrator using walking to anchor identity across geographic relocations (Nepal, Australia, USA).' },
+      { name: 'Henry David Thoreau', role: 'Philosopher and Naturalist', significance: 'Celebrated proponent of solitary morning walks as foundational spiritual blessings for the day.' },
+    ],
+    lessonText: `### On Walking: Movement, Solitude, and Geography
+*A Reflective Essay*
+
+Walking has always been my truest, most enduring hobby. It is neither an athletic competition nor a utilitarian race to reach a destination; rather, it is an exquisite physical and psychological cadence—a rhythmic undulation of the senses and the body that attunes the mind to the pulse of the living earth.
+
+When I was a young child in Nepal, my preferred paths were always the unpaved, winding trails around my mamaghar (maternal uncle’s home). They were earthy, irregular, and teeming with intimate surprises—wild shrubs, crumbling brick walls, and the damp smell of fresh morning loam. Later, walking home with school friends offered us an exhilarating taste of autonomy. Released from the regimented routine of classrooms, we charted our own meandering paths through the bustling, cacophonous streets of Kathmandu. The city was a kaleidoscope of commotion: honking tempos, temple bells, stray calves, and the fragrant steam of tea stalls. It was chaotic, loud, and vibrantly alive.
+
+Years later, when I moved across oceans to Sydney and eventually the United States, walking became my primary anchor in alien landscapes. The quiet, organized, and distant roads of suburban Sydney initially seemed sterile compared to Kathmandu’s communal warmth. Yet, by deliberately walking every street of Petersham, I uncovered its hidden treasures: a secluded pocket park that no one visited, and another rocky enclave situated between the roaring highway and the residential quietude. The streets, lampposts, and alleys gradually became my permanent, patient friends—silent companions with whom I could share feelings of loneliness, nostalgia, and gradual adaptation.
+
+Walking bridges the inner realm of human consciousness with the physical geography of the outside world. It teaches us patience, dissolves anxiety, and grants us the quiet clarity needed to understand who we truly are.`,
+    summary: 'A contemplative autobiographical study on the transformative power of walking, sensory geography across Nepal and the diaspora, the psychological benefits of movement, and English passive voice mechanics.',
+    introduction: 'In an era dominated by hyper-speed vehicles and digital screens, walking remains one of the simplest yet most profound human activities. This unit explores walking as a reflective hobby and guides students through essay writing and the grammatical mechanics of the passive voice.',
+    sections: [
+      {
+        heading: '1. Pedestrianism, Mindfulness, and Psychological Well-being',
+        content: `Walking provides unique mental and emotional dividends:
+- **Kinesthetic Grounding:** The rhythmic bilateral movement of legs and arms stimulates neurological synchronization, alleviating anxiety and cortisol buildup.
+- **Cognitive Solitude:** Away from digital notifications, a walker experiences uninterrupted stream-of-consciousness reflection, helping to resolve emotional conflicts and creative bottlenecks.
+- **Spatial Intimacy:** Walking enables intimate observation of architectural textures, human interactions, and natural cycles that are invisible from the window of a speeding automobile.`,
+        callout: {
+          type: 'info',
+          title: 'Literary Context',
+          text: 'Henry David Thoreau famously declared in his essay "Walking" that pedestrian communion with wild nature is essential for preserving intellectual freedom and spiritual vigor.',
+        },
+      },
+      {
+        heading: '2. Grammar: Passive Voice & Impersonal Constructions',
+        content: `The passive voice shifts focus from the agent performing the action to the recipient or result of the action:
+$$\\text{Active: } S + V + O \\implies \\text{Passive: } O + \\text{be} + V_3 + (\\text{by } S)$$
+
+### Key Transformations:
+1. **Reporting Verbs / Impersonal Passive:**
+   - *Active:* "People believe that the corrupt leader has embezzled millions."
+   - *Passive:* "The leader is believed to have embezzled millions." OR "It is believed that the corrupt leader has embezzled millions."
+2. **Infinitives & Gerunds:**
+   - *Active:* "I want someone to love me." $\\to$ *Passive:* "I want to be loved."
+   - *Active:* "I don't like people staring at me." $\\to$ *Passive:* "I don't like to be stared at."
+3. **Needs + -ing / Needs to be done:**
+   - "The carpet in our drawing room is very dirty. It needs cleaning" (or "needs to be cleaned").`,
+        callout: {
+          type: 'tip',
+          title: 'When to Use the Passive Voice',
+          text: 'Use passive voice when the agent is unknown, obvious, unimportant, or when describing scientific processes, historical milestones, and formal journalistic reports.',
+        },
+      },
+    ],
+    definitions: [
+      { term: 'Undulation', definition: 'A smooth, wavelike motion, outline, or rhythm.' },
+      { term: 'Cacophonous', definition: 'Involving or producing a harsh, discordant, and loud mixture of sounds.' },
+      { term: 'Solitude', definition: 'The state or situation of being alone, especially when peaceful, pleasant, and chosen.' },
+    ],
+    formulas: [
+      { name: 'Basic Passive', latex: 'O + \\text{appropriate form of "to be"} + V_3 + \\text{by} + S', explanation: 'Converts active transitivity into recipient-focused action.' },
+      { name: 'Impersonal Passive', latex: 'S + \\text{is/are said/believed/claimed to} + V_1 / \\text{have } V_3', explanation: 'Reports public opinions, hearsay, and generalized claims.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Convert into passive voice: "People claim that Changu Narayan temple is the oldest temple in Nepal."',
+        given: ['Active subject: "People"', 'Reporting verb: "claim"', 'Subordinate clause: "Changu Narayan temple is the oldest temple in Nepal"'],
+        toFind: 'Impersonal passive construction with subject promotion',
+        formulaUsed: 'Promoted Subject + is/are claimed to be + complement',
+        solutionSteps: [
+          'Promote "Changu Narayan temple" to the sentence subject.',
+          'Use present singular passive of reporting verb: "is claimed".',
+          'Convert the copula "is" into the infinitive: "to be the oldest temple in Nepal".',
+        ],
+        finalAnswer: 'Changu Narayan temple is claimed to be the oldest temple in Nepal.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Walking served as an essential psychological sanctuary for the author when adapting to unfamiliar foreign cities.',
+      'Impersonal passives ("is rumoured to", "is suspected to have") are widely utilized in journalistic and objective academic prose.',
+      'Do not mention the agent with "by someone" when the agent is indefinite, obvious, or unimportant.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using an unnecessary agent: "My car was stolen by someone."',
+        correction: '"My car was stolen."',
+        why: 'Indefinite pronouns like "someone" or "somebody" add no meaningful information and should be omitted in clean passive prose.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Dilapidated', definition: 'In a state of disrepair or partial ruin as a result of age, neglect, or misuse.' },
+      { term: 'Replicate', definition: 'To make an exact copy or reproduction of something.' },
+      { term: 'Listlessness', definition: 'Lacking energy, enthusiasm, or physical vigor; characterized by languor.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 11: Hobbies',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 16,
+  },
+
+  // =========================================================================
+  // UNIT 12: ANIMAL WORLD — LESSON 1: THE MEDUSA AND THE SNAIL
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u12-l01',
+    chapterId: 'g11-eng-u12-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 12: Animal World — Lesson 1: The Medusa and the Snail',
+    unitNumber: 12,
+    unitTitle: 'Animal World',
+    lessonNumber: 1,
+    lessonTitle: 'The Medusa and the Snail',
+    mainThemes: [
+      'The biological illusion of rigid individual selfhood and absolute autonomy',
+      'The astonishing symbiotic life-cycle of the nudibranch snail and the medusa jellyfish',
+      'Interdependence as the fundamental ecological organizing principle of the biosphere',
+      'The modern human obsession with self-help, self-awareness, and isolated individualism',
+      'Advanced passive voice construction and tense concord in scientific literature',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Dr. Lewis Thomas', role: 'Physician, Essayist & Biologist', significance: 'Author of "The Medusa and the Snail" who brilliantly uses biological symbiosis to challenge philosophical solipsism.' },
+      { name: 'The Nudibranch & The Medusa', role: 'Symbiotic Marine Organisms', significance: 'A marine gastropod and coelenterate whose entangled life-cycle blurs the boundary between parasite and host.' },
+    ],
+    lessonText: `### The Medusa and the Snail: More Notes of a Biology Watcher
+*By Dr. Lewis Thomas*
+
+We are very self-conscious about ourselves these days. The culture is saturated with buzzwords celebrating our uniqueness: self-realization, self-help, self-development, self-awareness, self-respect, and self-enlightenment. We celebrate our isolated identity as if it were a rare, singular diamond in the universe, christening it with the proud title: "Myself."
+
+Yet, if you inspect the biological world with an objective scientific eye, there is nothing uniquely special about uniqueness itself. Uniqueness is the most commonplace, ubiquitous attribute of living matter! Every minnow recognizes every other minnow by smell; every mouse rejects a foreign graft of skin from another mouse; every tree leaf bears unique cellular signatures. The property of individuality is universally distributed throughout the biosphere for the mundane task of self-preservation.
+
+What is truly startling, however, is not how organisms keep themselves apart, but how effortlessly and intimately they fuse together. Consider the bizarre narrative of the tiny marine sea slug (nudibranch) and the jellyfish (medusa) found in the Bay of Naples. In their larval infancy, the medusa attaches itself to the nudibranch's ventral tissue and begins to consume it from the inside out, growing into an adult medusa umbrella. Yet, in an astonishing ecological reversal, the nudibranch survives, develops a voracious appetite, turns upon the medusa, and gradually engulfs and digests the jellyfish until only a microscopic cluster of medusa cells remains attached near the snail’s mouth! They become so physiologically interwoven that marine biologists struggle to decide who is the host and who is the parasite.
+
+When one contemplates the nudibranch and the medusa, one is disturbed by a strange, dreamlike recognition: the boundaries of isolated selfhood are an illusion. All living things on this planet are profoundly, inescapably interdependent. We are not solitary conquerors perched above nature; we are entangled strands in a grand, collaborative planetary organism that reminds us of the whole living Earth at once.`,
+    summary: 'A landmark philosophical-scientific essay analyzing the biological phenomenon of symbiosis, deconstructing the hyper-individualistic human ego, and demonstrating planetary interdependence.',
+    introduction: 'In "The Medusa and the Snail", physician-essayist Dr. Lewis Thomas uses a fascinating marine symbiosis to dismantle our modern obsession with selfish individualism, reminding students that cooperation, co-existence, and mutual dependence are the bedrock of life.',
+    sections: [
+      {
+        heading: '1. Individualism versus Ecological Interdependence',
+        content: `Dr. Thomas contrasts modern cultural solipsism with ecological reality:
+- **The Self-Consciousness Boom:** Contemporary culture manufactures an endless array of self-oriented concepts (self-help, self-branding).
+- **The Ubiquity of Individuality:** Biological individuality is not an elite human achievement; even simple invertebrates possess biochemical cell receptors (glycoproteins, lectins) to discern self from non-self.
+- **The Parable of Symbiosis:** The nudibranch and the medusa illustrate that life thrives through symbiotic entanglement, where survival demands mutual cooperation and shared existence.`,
+        callout: {
+          type: 'info',
+          title: 'Philosophy of Science',
+          text: 'This essay mirrors James Lovelock’s Gaia Hypothesis—the view that Earth functions as a self-regulating, collaborative biological super-organism.',
+        },
+      },
+      {
+        heading: '2. Societal Analysis: Individualism in Modern Nepal',
+        content: `As traditional collectivist societies industrialize, a profound cultural transition occurs:
+- **Traditional Collectivism:** Prioritized extended family interdependence, community guthi systems, mutual agrarian labor (parma), and filial duty.
+- **Modern Individualism:** Encourages personal career ambitions, nuclear families, educational mobility, and personal autonomy.
+- **The Golden Mean:** While individualism fosters entrepreneurial innovation and personal liberty, unchecked individualism risks social alienation, isolation of the elderly, and loss of community solidarity. A healthy society must balance autonomy with mutual social responsibility.`,
+      },
+    ],
+    definitions: [
+      { term: 'Glycoproteins', definition: 'Proteins containing oligosaccharide chains covalently attached to polypeptide side-chains, essential for cellular recognition.' },
+      { term: 'Lectins', definition: 'Carbohydrate-binding proteins that bind specifically to sugar groups and trigger cellular agglutination.' },
+      { term: 'Nudibranch', definition: 'A group of soft-bodied marine gastropod molluscs that shed their protective shells after the larval stage.' },
+    ],
+    formulas: [
+      { name: 'Passive with Perfective Aspect', latex: 'O + \\text{have/has been} + V_3', explanation: 'Describes completed actions with lingering contemporary significance.' },
+      { name: 'Passive with Continuous Aspect', latex: 'O + \\text{is/are/was/were being} + V_3', explanation: 'Describes actions currently unfolding at a designated moment.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Complete with correct passive verb form: "The problem ______ (discuss) by the subject specialists at the moment."',
+        given: ['Action: "discuss"', 'Time marker: "at the moment" (present continuous)'],
+        toFind: 'Present continuous passive voice',
+        formulaUsed: 'Subject + is/are being + past participle',
+        solutionSteps: [
+          'Subject is "The problem" (third person singular).',
+          'Present continuous auxiliary: "is being".',
+          'Past participle of "discuss": "discussed".',
+        ],
+        finalAnswer: 'The problem is being discussed by the subject specialists at the moment.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Uniqueness is not a rare human gift; it is a universal property shared across all species down to bacteria.',
+      'The nudibranch snail and the medusa jellyfish switch roles between consumer and consumed, demonstrating biological fusion.',
+      'A thriving society requires harmony between personal independence and communal interdependence.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Confusing biological "uniqueness" with superiority: "Humans are the only unique creatures on Earth."',
+        correction: '"Uniqueness is a universal attribute shared by all living organisms."',
+        why: 'Dr. Thomas explicitly proves that every animal and plant possesses distinct biological individuality.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Predation', definition: 'A biological interaction where one organism hunts, kills, and consumes another organism for sustenance.' },
+      { term: 'Metamorphosis', definition: 'A biological transformation in body structure and physiology after embryonic development or hatching.' },
+      { term: 'Biomass', definition: 'The total mass of living organisms within a given trophic area or ecological biome.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 12: Animal World',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 17,
+  },
+
+  // =========================================================================
+  // UNIT 13: HISTORY — LESSON 1: AFTER THE WORLD TRADE CENTRE
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u13-l01',
+    chapterId: 'g11-eng-u13-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 13: History — Lesson 1: After the World Trade Centre',
+    unitNumber: 13,
+    unitTitle: 'History',
+    lessonNumber: 1,
+    lessonTitle: 'After the World Trade Centre',
+    mainThemes: [
+      'The architectural wonder, engineering mastery, and human attachment to the World Trade Center towers',
+      'The catastrophic terror attacks of September 11, 2001, and civilian evacuation heroism',
+      'The tragic heroism of construction manager Frank De Martini who gave his life guiding others to safety',
+      'Psychological trauma, familial intimacy, and the blinding fog of post-collapse ground zero',
+      'Mastery of prepositions (place, time, movement) and future tense variations (simple, continuous, perfect, perfect continuous)',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Frank De Martini', role: 'Construction Manager, WTC', significance: 'Structural engineer whose passionate reverence for the towers led him to coordinate rescue efforts on the 88th floor until the North Tower fell.' },
+      { name: 'Nicole De Martini', role: 'Surveillance Engineer, LERA', significance: 'Frank’s wife who survived the evacuation and recounted the nuclear-like blinding snowstorm of dust as the towers collapsed.' },
+      { name: 'Leslie E. Robertson', role: 'Lead Structural Engineer, WTC', significance: 'Visionary engineer whose firm pioneered the innovative tubular steel framed design of the Twin Towers.' },
+    ],
+    lessonText: `### After the World Trade Centre: Architecture, Catastrophe, and Memory
+*A Narrative Account of 9/11*
+
+Frank and Nicole De Martini were bound not merely by matrimony, but by an extraordinary professional and spiritual intimacy with one of humanity's grandest structural achievements: the World Trade Center. Frank served as the Construction Manager of the twin towers, while Nicole worked as a surveillance engineer at Leslie E. Robertson Associates, the renowned engineering firm that calculated and built the colossal towers.
+
+Frank spoke of the twin towers with a consuming passion that resembled the absorbed fascination with which classical poets speak of Dante’s canzones. To him, the 110-story towers were not cold monoliths of glass and steel; they were an awe-inspiring testament to human daring, structural efficiency, and architectural resilience. The two families had grown deeply intimate through their children, who were of identical ages, gender, and temperament.
+
+On the fateful morning of September 11, 2001, when hijacked airliners struck the towers, Frank immediately sprang into action on the 88th floor of the North Tower. Because of his encyclopedic knowledge of the structural blueprints, stairwells, and service conduits, he refused Nicole's desperate pleas to evacuate immediately with her. Frank believed the stout building had absorbed the initial aviation impact and that his duty was to lead trapped colleagues through damaged drywall and jammed security doors down to safety. He saved dozens of lives before the towers surrendered to blazing jet-fuel infernos.
+
+As Nicole reached street level, the South Tower collapsed. It was, she recalled, like the sudden outbreak of a nuclear war: absolute, horrifying silence followed by a blindingly bright white fog that enveloped lower Manhattan like a surreal snowstorm on a blistering summer morning. In the aftermath of that historic tragedy, human resilience, shared grief, and selfless heroism shone through the darkest ruins of modern history.`,
+    summary: 'A gripping historical narrative examining architectural engineering, the tragedy of the September 11 attacks, selfless evacuation heroism, preposition usage, and English future tense syntax.',
+    introduction: 'History is shaped not merely by grand political declarations, but by the extraordinary courage of ordinary human beings during moments of national catastrophe. This unit chronicles the 9/11 tragedy through the lens of structural engineering, examining narrative writing and grammatical mastery.',
+    sections: [
+      {
+        heading: '1. Engineering Heroism and Disaster Evacuation',
+        content: `The narrative illustrates fundamental insights into structural engineering and crisis management:
+- **Architectural Tube Structure:** The World Trade Center was built with an exterior perimeter of closely spaced steel columns acting as a hollow cantilever tube against heavy wind loads and direct physical impact.
+- **Crisis Leadership:** Frank De Martini leveraged his precise blueprint knowledge to kick down drywall partitions and locate alternative escape stairwells for trapped workers.
+- **The Psychology of Grief:** Disaster touches families in profound ways; while adults experienced devastating trauma, children often responded with initial emotional detachment or escapism through play before comprehending absolute loss.`,
+        callout: {
+          type: 'info',
+          title: 'Historical Reflection',
+          text: 'The events of September 11 transformed global geopolitical strategies, intelligence sharing, airport security protocols, and international counter-terrorism legislation.',
+        },
+      },
+      {
+        heading: '2. Grammar: Preposition Rules and Future Tenses',
+        content: `### Preposition Collocations:
+- *Emotions & Moods:* in the mood for, with ambition, in exchange for.
+- *Cause & Condition:* as a result of, because of, on duty, on sale, need of.
+- *Verbal Dependencies:* insist on, similar to, run by, married at.
+
+### Future Tense Aspects:
+1. **Simple Future ($S + \\text{will} + V_1$):** Instant decisions, voluntary offers, or unconditioned predictions (*"It will rain tomorrow."*).
+2. **Future Continuous ($S + \\text{will be} + V_4$):** Actions in progress at a specific temporal juncture in the future (*"This time next week, I will be skiing in Switzerland."*).
+3. **Future Perfect ($S + \\text{will have} + V_3$):** Actions that will be completed prior to a designated deadline (*"She will have caught the train by 3 pm."*).
+4. **Future Perfect Continuous ($S + \\text{will have been} + V_4$):** Duration of an ongoing action measured up to a future point (*"By next year, I will have been working here for a decade."*).`,
+      },
+    ],
+    definitions: [
+      { term: 'Surveillance', definition: 'Close, continuous observation of a place, structure, or person to gather data or ensure safety.' },
+      { term: 'Resilience', definition: 'The physical capacity of a material or structure to absorb stress and return to form, or human mental fortitude in disaster.' },
+      { term: 'Avuncular', definition: 'Kind, friendly, and benevolent in a manner characteristic of an uncle.' },
+    ],
+    formulas: [
+      { name: 'Future Perfect', latex: 'S + \\text{will have} + V_3 + \\text{by/before } t', explanation: 'Denotes completion prior to a stated temporal horizon.' },
+      { name: 'Future Continuous', latex: 'S + \\text{will be} + V_1\\text{-ing} + \\text{at/when } t', explanation: 'Denotes an ongoing activity at a specific future benchmark.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Formulate future perfect: "She / catch the train by 3 pm."',
+        given: ['Subject: "She"', 'Action: "catch"', 'Deadline marker: "by 3 pm"'],
+        toFind: 'Future perfect sentence expressing prior completion',
+        formulaUsed: 'Subject + will have + past participle + by 3 pm',
+        solutionSteps: [
+          'Identify the auxiliary for future perfect: "will have".',
+          'Past participle of "catch": "caught".',
+          'Combine with time marker: "by 3 pm".',
+        ],
+        finalAnswer: 'She will have caught the train by 3 pm.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Frank De Martini loved the Twin Towers and sacrificed his life guiding dozens of workers to evacuation stairwells.',
+      'Future perfect always requires "will have + past participle" and typically pairs with "by" deadlines.',
+      'Prepositions govern relationships of time, spatial location, instrument, and mental states.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using future tense in temporal time-clauses: "When I will see you tomorrow, I will show you."',
+        correction: '"When I see you tomorrow, I will show you."',
+        why: 'In English adverbial clauses of time introduced by "when", "as soon as", or "after", the present simple is grammatically mandatory.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Panorama', definition: 'An unobstructed, wide view of an extensive physical area in all directions.' },
+      { term: 'Livelihood', definition: 'A means of securing the financial necessities and sustenance of life.' },
+      { term: 'Evacuation', definition: 'The urgent extraction of individuals from a zone of immediate danger or catastrophe.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 13: History',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 18,
+  },
+
+  // =========================================================================
+  // UNIT 14: HUMAN RIGHTS — LESSON 1: “I AM SORRY”- THE HARDEST THREE WORDS TO SAY
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u14-l01',
+    chapterId: 'g11-eng-u14-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 14: Human Rights — Lesson 1: “I am Sorry”- The Hardest Three Words to Say',
+    unitNumber: 14,
+    unitTitle: 'Human Rights',
+    lessonNumber: 1,
+    lessonTitle: '“I am Sorry”- The Hardest Three Words to Say',
+    mainThemes: [
+      'The legacy of trauma under South African racial apartheid and institutionalized oppression',
+      'The transformative psychology and spiritual courage of radical forgiveness',
+      'The profound vulnerability and difficulty of uttering the words "I am sorry"',
+      'The debate between biological heredity versus social environmental conditioning in shaping human character',
+      'Mastery of temporal connectives (When, While) and causal conjunctions (Because, Due to, Since, Owing to)',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'The Autobiographical Author', role: 'South African Memoirist', significance: 'Reflects upon childhood memories of domestic abuse fueled by systemic apartheid oppression and learns to extend posthumous forgiveness to his father.' },
+      { name: 'Desmond Tutu', role: 'Archbishop & Nobel Peace Laureate', significance: 'Leader of the Truth and Reconciliation Commission who demonstrated that forgiveness is an active choice to remember without retaliation.' },
+    ],
+    lessonText: `### "I am Sorry"—The Hardest Three Words to Say
+*A Memoir on Forgiveness, Apartheid, and Healing*
+
+Growing up in South Africa during the brutal era of racial apartheid, my earliest childhood memories were scarred by domestic dread. My father was not an evil monster by genetic birth; yet our home frequently reeked of cheap alcohol, followed by the terrifying shouting, verbal cruelty, and physical blows he inflicted upon my mother. In her eyes, I witnessed an unbearable, helpless terror.
+
+For many years, blinding anger and resentment festered within my heart. Yet as I matured, studied history, and examined human society, my understanding deepened. I began to realize that my father was himself a broken casualty of a ruthless, dehumanizing sociopolitical machine. Under the Bantu Education Act and the apartheid regime, black South Africans were systematically stripped of dignity, subjected to poverty, humiliated in daily life, and rendered powerless. His domestic violence was the tragic, misdirected explosion of internal trauma, frustration, and systemic despair.
+
+This realization led me to the profound, difficult threshold of forgiveness. True forgiveness is neither passive forgetting nor condoning wrongdoing; as Archbishop Desmond Tutu eloquently reminded the world: "Forgiving is not forgetting; it’s actually remembering—remembering and choosing not to use your right to strike back. It is a second chance for a new beginning." Forgiveness is not a favor granted to the perpetrator; it is an act of liberation for the victim. Holding onto bitterness is like drinking poison and expecting the other person to perish.
+
+Equally daunting in human relationships is the humble courage required to apologize. Why is "I am sorry" the hardest phrase in the human language to speak? Because to say "I am sorry" requires dismantling one’s defensive ego, exposing vulnerability, admitting imperfection, and taking moral accountability for hurting another soul. In a fractured world, these three words remain the most powerful antidote to hatred, the true foundation of human rights, and the gateway to lasting peace.`,
+    summary: 'A moving human rights memoir analyzing the systemic trauma of South African apartheid, the restorative philosophy of forgiveness, moral character development, and connective grammar mechanics.',
+    introduction: 'Human rights encompass not only legal protections against tyranny, but also the emotional and moral courage needed to heal interpersonal wounds. This unit explores apartheid history, personal reconciliation, and English connectives of time and reason.',
+    sections: [
+      {
+        heading: '1. Apartheid, Heredity, and Character Formation',
+        content: `The text addresses the central ethical and sociological debate over human nature:
+- **No Child Born Full of Hatred:** Children are not genetically predetermined to be violent, racist, or cruel. Genetic heredity does not manufacture bigotry.
+- **The Crucible of Environment:** A cruel, oppressive, and discriminatory socio-political environment distorts human character and breeds cycles of abuse.
+- **Restorative Justice vs. Retributive Revenge:** True peace cannot be constructed through reciprocal vengeance; it requires institutional reform, honest remembrance, and mutual reconciliation.`,
+        callout: {
+          type: 'info',
+          title: 'Comparative Educational Context',
+          text: 'Just as apartheid instituted discriminatory dual education tracks in South Africa, stark resource disparities between private and public schools in Nepal perpetuate socioeconomic divides that require robust state investment.',
+        },
+      },
+      {
+        heading: '2. Grammar: Connectives of Time, Reason, and Result',
+        content: `### Connectives of Time (When vs. While):
+- **While:** Typically introduces longer background continuous actions:
+  *Example:* *"While Dil Maya was washing her pants, she found a thousand rupee note."*
+- **When:** Typically introduces short, interrupting completed events:
+  *Example:* *"When the doorbell rang, Bibha was doing her homework."*
+
+### Connectives of Reason and Result:
+- **Followed by a Clause ($S + V$):** *because, as, since, so*
+  *Example:* *"We didn't go for a morning walk because it was raining."*
+  *Example:* *"Since I was tired, I went to bed early."*
+- **Followed by a Noun Phrase ($NP$):** *due to, owing to, because of*
+  *Example:* *"He was not included in the team due to his knee injury."*
+  *Example:* *"We cancelled our trip to Rara Lake owing to the bad weather."*`,
+      },
+    ],
+    definitions: [
+      { term: 'Apartheid', definition: 'An institutionalized system of racial segregation and white minority political domination in South Africa (1948–1994).' },
+      { term: 'Restorative Justice', definition: 'A system of criminal justice that focuses on the rehabilitation of offenders through reconciliation with victims and community.' },
+      { term: 'Connectives', definition: 'Linking words or phrases that join clauses, sentences, or paragraphs to signal logical relationships.' },
+    ],
+    formulas: [
+      { name: 'Causal Clause Structure', latex: '\\text{Clause} + \\text{because/since/as} + \\text{Subordinate Clause (S + V)}', explanation: 'Links an effect to a full explanatory clause.' },
+      { name: 'Prepositional Causal Structure', latex: '\\text{Clause} + \\text{due to / because of / owing to} + \\text{Noun Phrase}', explanation: 'Links an effect to a nominal phrase.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Join the pair of sentences using "while": "Dil Maya found a thousand rupee note. She was washing her pants."',
+        given: ['Continuous background action: "She was washing her pants"', 'Interrupting discovery event: "Dil Maya found a thousand rupee note"'],
+        toFind: 'Sentence combined with "while"',
+        formulaUsed: 'While + continuous action, ... simple past action',
+        solutionSteps: [
+          'Identify that washing pants is the durative activity.',
+          'Place "While" before the washing clause: "While Dil Maya was washing her pants..."',
+          'Append the completed main clause: "...she found a thousand rupee note."',
+        ],
+        finalAnswer: 'While Dil Maya was washing her pants, she found a thousand rupee note.',
+      },
+    ],
+    quickRevisionPoints: [
+      'The author recognized that his father’s violence was fueled by the systemic humiliation of apartheid.',
+      '"Due to", "owing to", and "because of" must be followed by a noun phrase, never a finite clause.',
+      'Forgiveness does not mean forgetting or approving of past injustice; it is choosing not to retaliate.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using "because of" with a full clause: "He was unhappy because of he lost money."',
+        correction: '"He was unhappy because he lost money" OR "because of losing money."',
+        why: '"Because of" is a prepositional phrase and cannot directly govern a subject-verb clause.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Despair', definition: 'The complete loss or absence of hope.' },
+      { term: 'Eccentric', definition: 'Unconventional and slightly strange behavior.' },
+      { term: 'Restitution', definition: 'The restoration of something lost or stolen to its proper owner, or compensation for injury.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 14: Human Rights',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 17,
+  },
 ];

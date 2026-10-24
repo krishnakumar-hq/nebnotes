@@ -25,6 +25,11 @@ const expectedUnits = [
   { id: 'g11-eng-u07-l01', unit: 7, unitTitle: 'Humour', lesson: 1, lessonTitle: 'Why do We Laugh Inappropriately?' },
   { id: 'g11-eng-u08-l01', unit: 8, unitTitle: 'Human Culture', lesson: 1, lessonTitle: 'Land of Plenty' },
   { id: 'g11-eng-u09-l01', unit: 9, unitTitle: 'Ecology and Environment', lesson: 1, lessonTitle: 'Living in a Redwood Tree' },
+  { id: 'g11-eng-u10-l01', unit: 10, unitTitle: 'Career Opportunities', lesson: 1, lessonTitle: 'Presenting Yourself' },
+  { id: 'g11-eng-u11-l01', unit: 11, unitTitle: 'Hobbies', lesson: 1, lessonTitle: 'On Walking' },
+  { id: 'g11-eng-u12-l01', unit: 12, unitTitle: 'Animal World', lesson: 1, lessonTitle: 'The Medusa and the Snail' },
+  { id: 'g11-eng-u13-l01', unit: 13, unitTitle: 'History', lesson: 1, lessonTitle: 'After the World Trade Centre' },
+  { id: 'g11-eng-u14-l01', unit: 14, unitTitle: 'Human Rights', lesson: 1, lessonTitle: '“I am Sorry”- The Hardest Three Words to Say' },
 ];
 
 const engChapters = dataStore.getChaptersBySubject('g11-eng');
@@ -96,6 +101,11 @@ const expectedQuestionCounts: Record<string, number> = {
   'g11-eng-u07-l01': 9,
   'g11-eng-u08-l01': 9,
   'g11-eng-u09-l01': 10,
+  'g11-eng-u10-l01': 7,
+  'g11-eng-u11-l01': 9,
+  'g11-eng-u12-l01': 7,
+  'g11-eng-u13-l01': 11,
+  'g11-eng-u14-l01': 8,
 };
 
 let totalEnglishQuestions = 0;
@@ -142,9 +152,9 @@ for (const eu of expectedUnits) {
   totalEnglishQuestions += filtered.length;
 }
 
-console.log(`\nTOTAL Grade 11 English Solved Questions: ${totalEnglishQuestions} (Expected 103).`);
-if (totalEnglishQuestions !== 103) {
-  console.error(`FAIL: Total question count is ${totalEnglishQuestions}, expected 103`);
+console.log(`\nTOTAL Grade 11 English Solved Questions: ${totalEnglishQuestions} (Expected 145).`);
+if (totalEnglishQuestions !== 145) {
+  console.error(`FAIL: Total question count is ${totalEnglishQuestions}, expected 145`);
   process.exit(1);
 }
 
