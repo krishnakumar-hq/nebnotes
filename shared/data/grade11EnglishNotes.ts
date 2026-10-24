@@ -1,6 +1,9 @@
 import { ChapterNote } from '../types';
 
 export const GRADE11_ENGLISH_NOTES: ChapterNote[] = [
+  // =========================================================================
+  // UNIT 1: EDUCATION AND HUMANITY — LESSON 1: EDUCATION FIRST
+  // =========================================================================
   {
     id: 'note-g11-eng-u01-l01',
     chapterId: 'g11-eng-u01-l01',
@@ -127,6 +130,10 @@ The NEB specification grid assesses identification of word classes in contextual
     lastUpdated: '2026-10-23',
     readTimeMinutes: 15,
   },
+
+  // =========================================================================
+  // UNIT 2: COMMUNICATION — LESSON 1: FREEWRITING
+  // =========================================================================
   {
     id: 'note-g11-eng-u02-l01',
     chapterId: 'g11-eng-u02-l01',
@@ -245,5 +252,390 @@ In English sentence structure, adverb placement depends on the adverb type:
     author: 'NEB English Subject Specialist',
     lastUpdated: '2026-10-23',
     readTimeMinutes: 15,
+  },
+
+  // =========================================================================
+  // UNIT 3: SPORTS — LESSON 1: EURO 2020
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u03-l01',
+    chapterId: 'g11-eng-u03-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 3: Sports — Lesson 1: Euro 2020',
+    summary:
+      'A thrilling sports journalism report on the UEFA Euro 2020 Final held on July 11, 2021, at Wembley Stadium in London. Italy defeated England in a dramatic penalty shootout (3-2) after a 1-1 draw in extra time, ending England’s 55-year quest for major international silverware and culminating Roberto Mancini’s remarkable 34-game renaissance of the Azzurri.',
+    introduction:
+      'Sports serve as a universal language that reflects collective national identity, resilience, and psychological fortitude. This text showcases journalistic narrative structure, tactical football analysis, the agony of penalty shootouts, and the complex interplay between home crowd advantage and performance pressure.',
+    sections: [
+      {
+        heading: '1. Match Narrative and Psychological Dynamics',
+        content: `
+- **The Early English Euphoria:** Luke Shaw scored in the 2nd minute, igniting ecstatic celebrations across England.
+- **The Italian Resurgence:** Led by defensive stalwarts Giorgio Chiellini and Leonardo Bonucci (who scored the equalizer in the 67th minute), Italy steadily dominated possession (66%) and wore down England’s midfield.
+- **The Penalty Shootout Trauma:** Missing crucial penalties by Marcus Rashford, Jadon Sancho, and 19-year-old Bukayo Saka revisited England's half-century-long penalty heartbreak dating back to 1990, 1996, and 2006.
+- **"It’s Coming to Rome":** Italian defender Leonardo Bonucci famously yelled into the television cameras during celebrations, turning England’s anthem slogan *"It's Coming Home"* into an Italian triumph.
+        `,
+        callout: {
+          type: 'info',
+          title: 'NEB Board Exam Theme',
+          text: 'Analyze the contrast between Roberto Mancini’s positive mindset ("every match is a new opportunity") and the crushing psychological weight of home-ground pressure experienced by the English squad.',
+        },
+      },
+      {
+        heading: '2. Vocabulary: Etymology, Cricket Jargon & Phonetics',
+        content: `
+- **Etymological Origins:**
+  - *Penalty* $\\to$ French *pénalité* (punishment for a foul).
+  - *Stadium* $\\to$ Greek *stádion* (running track / venue).
+  - *Trophy* $\\to$ Greek *trópaion* (monument of enemy defeat).
+  - *Defender* $\\to$ Latin *defendere* (ward off).
+  - *Anthem* $\\to$ Greek *anthémōn* (responsive hymn).
+- **Cricket Specific Terminology:**
+  - *Yorker:* A ball pitched at the batsman’s toes or the base of the stumps.
+  - *Googly:* A delivery bowled by a right-arm leg spinner that breaks inward from off to leg.
+  - *Wicket Maiden:* An over with zero runs conceded and at least one wicket taken.
+  - *Leg-bye:* Run scored off the batsman’s body/pads without contacting the bat.
+- **Phonetics: Vowel Diphthongs /aɪ/ vs /eɪ/:**
+  - **/aɪ/ (as in fine):** *shine, why, height, bright, might, five, sight, white, by*
+  - **/eɪ/ (as in rein):** *rail, sleigh, snail, break, fake, freight, eight, game, claim, gait, hail, frame*
+        `,
+      },
+      {
+        heading: '3. Grammar Highlights: Quantifiers & Determiners',
+        content: `
+1. **Countable vs. Uncountable Quantifiers:**
+   - **Many / Few / A Few:** Used with plural countable nouns (*few friends, many books*).
+   - **Much / Little / A Little:** Used with uncountable mass nouns (*little time, much patience, little rain*).
+   - *Few / Little* indicate negative scarcity ("hardly any"); *A few / A little* indicate positive sufficiency ("some").
+2. **Each vs. Every:**
+   - **Each:** Focuses on individuals within a restricted group of two or more (*each of the two teams*).
+   - **Every:** Focuses on the group collectively, used for three or more (*every motorcycle rider*).
+3. **Partitive Expressions:**
+   - *All of, Most of, None of, Both of, Some of* require a determiner before the noun (*both of them, none of the apples*).
+        `,
+      },
+    ],
+    definitions: [
+      {
+        term: 'Penalty Shootout',
+        definition: 'A method of determining a winner in knockout association football when a match remains drawn after regulation and extra time.',
+      },
+      {
+        term: 'Home Crowd Advantage',
+        definition: 'The psychological and tactical benefit gained by athletic teams competing in front of supportive home fans in familiar climatic conditions.',
+      },
+      {
+        term: 'Etymology',
+        definition: 'The historical linguistic study of the origin of words and the way in which their meanings have developed throughout history.',
+      },
+    ],
+    formulas: [
+      {
+        name: 'Quantifier Distribution Rule',
+        latex: '\\text{Quantifier} = \\begin{cases} \\text{many, few, several} & \\text{if Noun} \\in \\text{Countable Plural} \\\\ \\text{much, little, a little} & \\text{if Noun} \\in \\text{Uncountable Mass} \\end{cases}',
+        explanation: 'Countable nouns take many/few; uncountable nouns take much/little.',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Fill in the blank: "He has got very …… (few/little) friends."',
+        given: ['Noun to quantify: friends', 'Word class: Plural countable noun'],
+        toFind: 'Correct quantifier choice',
+        formulaUsed: 'Plural countable nouns take few/many',
+        solutionSteps: [
+          'Step 1: Check whether "friends" can be counted: One friend, two friends $\\to$ Countable Plural.',
+          'Step 2: Apply rule: Countable plural takes "few".',
+          'Step 3: Combine: "He has got very few friends."',
+        ],
+        finalAnswer: 'few',
+        tips: 'Remember that "little" is exclusively reserved for uncountable mass nouns like time, money, water, or patience.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Italy defeated England 3-2 on penalties after a 1-1 draw at Wembley.',
+      'Roberto Mancini led Italy on a record 34-game unbeaten streak.',
+      'Countable plurals take many/few; uncountable take much/little.',
+      'Diphthongs /aɪ/ (fine, height, bright) vs /eɪ/ (rein, break, eight).',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using "much" with plural countable nouns (e.g., "much books").',
+        correction: 'Use "many books".',
+        why: '"Much" is strictly an uncountable quantifier in English grammar.',
+      },
+      {
+        mistake: 'Assuming "height" contains /eɪ/ due to spelling with -ei-.',
+        correction: '"Height" is pronounced with the diphthong /aɪ/ (/haɪt/).',
+        why: 'English orthography differs from phonetic pronunciation.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Jubilant', definition: 'Feeling or expressing great happiness, triumph, and celebration.' },
+      { term: 'Dejection', definition: 'A sad, depressed, or disheartened state of mind after failure.' },
+      { term: 'Suave', definition: 'Charming, confident, and sophisticated in manner.' },
+      { term: 'Podium', definition: 'A raised platform upon which winners stand to receive medals.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Sports',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 18,
+  },
+
+  // =========================================================================
+  // UNIT 4: TECHNOLOGY — LESSON 1: HYPERLOOP
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u04-l01',
+    chapterId: 'g11-eng-u04-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 4: Technology — Lesson 1: Hyperloop',
+    summary:
+      'An insightful scientific exploration of the Hyperloop—a proposed ultra-high-speed ground transportation system conceived by early inventor Robert Goddard (vactrain) and popularized by entrepreneur Elon Musk in his 2013 "Hyperloop Alpha" paper. Passenger pods travel at near-sonic speeds (760 mph / 1,220 km/h) through partially evacuated low-pressure steel tubes using magnetic levitation or air-bearing skis, virtually eliminating aerodynamic drag and mechanical friction.',
+    introduction:
+      'As urban traffic gridlock intensifies and fossil-fueled aviation accelerates carbon emissions, modern civilization demands revolutionary transit paradigms. Hyperloop combines the speed of an airplane with the energy efficiency and ground convenience of high-speed rail, offering immense economic transformation alongside daunting engineering challenges.',
+    sections: [
+      {
+        heading: '1. Engineering Architecture and Physical Principles',
+        content: `
+- **The Low-Pressure Tube:** To overcome aerodynamic friction (which increases exponentially with velocity: $F_d \\propto v^2$), air is pumped out to maintain near-vacuum conditions (approx. 100 Pa).
+- **Levitation Mechanism:** Pods glide without wheel friction using passive magnetic levitation (Inductrack) or pressurized air-bearing skis, akin to an air hockey puck.
+- **Propulsion:** Linear induction motors accelerate and decelerate the capsules smoothly.
+- **Historical Heritage:** Robert Goddard proposed the "vactrain" in the early 20th century; Elon Musk open-sourced the modern blueprint in 2013 to spur open-source corporate and academic prototyping.
+        `,
+        callout: {
+          type: 'info',
+          title: 'Core Physical Concept',
+          text: 'Speed and air resistance are directly proportional: as speed increases, aerodynamic drag rises sharply. By removing air from sealed tubes, Hyperloop pods achieve airplane speeds at ground level with minimal energy consumption.',
+        },
+      },
+      {
+        heading: '2. Benefits, Challenges & Transportation Management',
+        content: `
+- **Comparative Advantages:** Faster and cheaper than high-speed bullet trains; substantially cheaper and less polluting than jet aviation; immune to weather disruptions.
+- **Engineering Hurdles:** Thermal tube expansion, maintaining seals across hundreds of kilometers of vacuum tubes, emergency depressurization safety, and enormous capital costs.
+- **Urban Solutions for Nepal:** Curbs on private vehicles require integrated public transit investments, bus rapid transit (BRT), electric carpooling incentives, pedestrian/cycle lanes, and heavy taxes on private imports.
+        `,
+      },
+      {
+        heading: '3. Grammar Highlights: Subject-Verb Agreement',
+        content: `
+Subject-verb agreement dictates that a verb must match its subject in grammatical number:
+1. **Compound Subjects with 'And':** Plural verb (*John and Jane are going*).
+2. **Disjunctive Subjects ('Either...or', 'Neither...nor'):** Verb agrees with the subject closest to it (*Neither the boy nor the girls are ready* / *Neither the girls nor the boy is ready*).
+3. **Indefinite Pronouns:** *Everyone, someone, each, nobody, anybody* take singular verbs (*Everybody knows that...*).
+4. **Intervening Prepositional Phrases:** Words between subject and verb do not change the number (*Rob, along with his family, moves frequently*).
+5. **Expressions of Quantity:** Depend on the of-phrase (*Half of the pie is gone* vs *Half of the pies are gone*).
+        `,
+      },
+    ],
+    definitions: [
+      {
+        term: 'Hyperloop',
+        definition: 'A proposed ultra-high-speed ground transportation system in which capsules travel through low-pressure tubes on air bearings or magnetic levitation.',
+      },
+      {
+        term: 'Magnetic Levitation (Maglev)',
+        definition: 'The method by which an object is suspended in the air with no physical support other than magnetic fields.',
+      },
+      {
+        term: 'Subsonic',
+        definition: 'Relating to or flying at speeds less than the speed of sound in air (under Mach 1, approx. 343 m/s).',
+      },
+    ],
+    formulas: [
+      {
+        name: 'Disjunctive Subject-Verb Agreement Rule',
+        latex: '\\text{Neither } S_1 \\text{ nor } S_2 + V_{(S_2)}',
+        explanation: 'In correlative conjunctions (neither...nor, either...or), the conjugated verb matches the grammatical number of the nearest subject noun ($S_2$).',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Correct the error: "Everybody know that it is important to find a responsible landlord."',
+        given: ['Subject: Everybody (indefinite pronoun)', 'Verb: know'],
+        toFind: 'Correct subject-verb agreement in present tense',
+        formulaUsed: 'Indefinite pronoun "everybody" is grammatically singular and requires singular 3rd person verb (-s/-es)',
+        solutionSteps: [
+          'Step 1: Identify subject: "Everybody".',
+          'Step 2: Recall that indefinite pronouns ending in -body or -one take singular verbs.',
+          'Step 3: Conjugate "know" to 3rd person singular present: "knows".',
+        ],
+        finalAnswer: 'Everybody knows that it is important to find a responsible landlord.',
+        tips: 'Even though "everybody" refers to multiple people semantically, grammatically it is treated as a singular unit.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Hyperloop capsules shoot through low-pressure tubes at speeds up to 760 mph.',
+      'Robert Goddard invented the vactrain; Elon Musk published Hyperloop Alpha in 2013.',
+      'Air bearing skis function like an air hockey table.',
+      'In neither...nor constructions, the verb agrees with the subject closest to it.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Allowing parenthetical phrases like "along with", "as well as", or "together with" to make a singular subject plural.',
+        correction: '"The president, along with his ministers, is arriving." (Not "are arriving").',
+        why: 'Prepositional phrases do not alter the grammatical number of the primary head subject.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Pneumatic', definition: 'Containing, operated by, or using pressurized gas or air.' },
+      { term: 'Gridlock', definition: 'A traffic jam affecting a whole network of intersecting streets so that movement halts.' },
+      { term: 'Deceleration', definition: 'The rate at which an object slows down; negative acceleration.' },
+      { term: 'Levitation', definition: 'The act of rising and floating in the air in defiance of gravity.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Technology',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 16,
+  },
+
+  // =========================================================================
+  // UNIT 5: EDUCATION — LESSON 1: A STORY OF MY CHILDHOOD
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u05-l01',
+    chapterId: 'g11-eng-u05-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 5: Education — Lesson 1: A Story of My Childhood',
+    summary:
+      'An inspiring biographical narrative adapted from Dr. APJ Abdul Kalam’s autobiography "Wings of Fire". Kalam recounts his early upbringing in the pilgrimage island town of Rameswaram, Tamil Nadu, his devotion to mathematics, his daily routines studying Arabic scriptures and science, his transformative science teacher Sivasubramania Iyer who demonstrated bird flight on the seashore, and how the moral courage of his community defeated an orthodox teacher’s attempt at religious discrimination.',
+    introduction:
+      'Avul Pakir Jainulabdeen Abdul Kalam (1931–2015), fondly remembered as the "People’s President" and the "Missile Man of India", was a pioneering aerospace scientist. This memoir illustrates how elementary school teachers, compassionate parenting, and interfaith communal harmony shape a child’s lifelong intellectual and moral trajectory.',
+    sections: [
+      {
+        heading: '1. Major Childhood Experiences and Formative Mentors',
+        content: `
+- **Love for Mathematics:** Kalam attended dawn mathematics tutoring before school, fascinated by numerical patterns, arithmetic logic, and complex problem-solving.
+- **The Seashore Flight Demonstration:** When students failed to grasp a theoretical blackboard lecture on avian flight, his science teacher Sivasubramania Iyer took the entire class to the Rameswaram seashore. Watching real seagulls flap wings, steer with tails, and ride thermal currents inspired Kalam’s destiny in aeronautics.
+- **Overcoming Religious Discrimination:** In the fifth standard, a new teacher ordered Kalam (wearing a Muslim prayer cap) to move to the back bench away from his close Brahmin friend Ramanadha Sastry. Lakshmana Sastry (the head priest of Rameswaram Temple and Ramanadha’s father) severely reprimanded the teacher for poisoning innocent minds with communal bigotry, forcing him to reform or quit.
+        `,
+        callout: {
+          type: 'info',
+          title: 'NEB Board Examination Insight',
+          text: 'The seashore lesson demonstrates the supreme efficacy of experiential, practical outdoor learning over abstract rote memorization.',
+        },
+      },
+      {
+        heading: '2. Genre Terminology in Biographical Writing',
+        content: `
+The curriculum highlights distinctions between biographical sub-genres:
+- **Memoir:** An autobiographical account focusing on personal memories, specific themes, or formative experiences rather than a complete life record.
+- **Hagiography:** A reverent biography of a saint or religious figure, often including miracles.
+- **Psychobiography:** A biography interpreting life events through psychoanalytic theory.
+- **Pathography:** A biography focusing primarily on the subject’s illnesses, flaws, and failures.
+- **Chronicle:** A historical record of events arranged in strict chronological order.
+- **Obituary:** A published death notice summarizing a deceased person’s life achievements.
+        `,
+      },
+      {
+        heading: '3. Grammar Highlights: Connectives of Concession and Contrast',
+        content: `
+Concession connectives express surprising contrasts between two interrelated propositions:
+1. **Although / Though / Even Though + Clause (Subject + Finite Verb):**
+   - *Although he is a millionaire, he lives in a simple house.*
+   - *Even though the weather was bad, the pilot landed safely.*
+2. **Despite / In Spite of + Noun Phrase / Gerund (V-ing):**
+   - *Despite being a millionaire, he lives in a simple house.*
+   - *In spite of his poor eyesight, he became a successful doctor.*
+   - *Despite the bad weather, the flight landed on time.*
+3. **Key Structural Rule:**
+   - Never combine *although* and *but* in the exact same sentence!
+   - ✗ *Although he was poor, but he was honest.* $\\to$ ✓ *Although he was poor, he was honest.*
+        `,
+      },
+    ],
+    definitions: [
+      {
+        term: 'Aerospace Science',
+        definition: 'The branch of engineering and physical science concerned with the design, development, and operation of aircraft and spacecraft.',
+      },
+      {
+        term: 'Communal Harmony',
+        definition: 'The peaceful and respectful coexistence of different religious, ethnic, or cultural groups within a society.',
+      },
+      {
+        term: 'Connectives',
+        definition: 'Words or phrases (such as although, however, because, despite) used to connect clauses, sentences, or paragraphs logically.',
+      },
+    ],
+    formulas: [
+      {
+        name: 'Concession Clausal Transformation',
+        latex: '\\text{Although} + S + V + O \\iff \\text{In spite of} + [V\\text{-ing} / \\text{Noun Phrase}]',
+        explanation: 'A subordinate clause introduced by although transforms into a prepositional phrase with in spite of / despite by changing the finite verb into a gerund.',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Join the pair of sentences twice using although and in spite of: "I had an umbrella. I got wet in the rain."',
+        given: ['Sentence 1: I had an umbrella', 'Sentence 2: I got wet in the rain'],
+        toFind: 'Two grammatically distinct compound/complex sentences',
+        formulaUsed: 'Although + Clause vs In spite of + Gerund/Noun Phrase',
+        solutionSteps: [
+          'Step 1 (Although): Prefix the concession clause with although: "Although I had an umbrella, I got wet in the rain."',
+          'Step 2 (In spite of): Convert finite verb "had" into gerund "having": "I got wet in the rain in spite of having an umbrella."',
+        ],
+        finalAnswer: 'i. Although I had an umbrella, I got wet in the rain. ii. I got wet in the rain in spite of having an umbrella.',
+        tips: 'Notice that "despite" never takes "of" (despite the rain, NOT despite of the rain).',
+      },
+    ],
+    quickRevisionPoints: [
+      'Kalam scored full marks in Mathematics and Science.',
+      'Sivasubramania Iyer taught bird flight dynamics at the seashore.',
+      'Lakshmana Sastry rebuked the new teacher for communal discrimination.',
+      'Although takes a full clause (S+V); despite takes a gerund (-ing) or noun phrase.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Writing "despite of" in English sentences.',
+        correction: 'Use either "despite" alone or "in spite of".',
+        why: '"Despite" is a preposition that does not take the preposition "of".',
+      },
+      {
+        mistake: 'Using both "although" and "but" together in one sentence.',
+        correction: '"Although he worked hard, he failed." (Not: "Although he worked hard, but he failed.")',
+        why: 'English sentences cannot have both a subordinating conjunction and a coordinating conjunction linking the same two clauses.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Expectantly', definition: 'In a manner showing hope or excitement for an anticipated outcome.' },
+      { term: 'Beckon', definition: 'To make a gesture with hand or arm to encourage someone to approach.' },
+      { term: 'Grapple', definition: 'To struggle hard to solve a difficult challenge or problem.' },
+      { term: 'Flimsy', definition: 'Insubstantial, frail, and easily broken or torn.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Education',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 16,
   },
 ];

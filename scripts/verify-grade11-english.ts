@@ -1,0 +1,125 @@
+import { CHAPTERS, SUBJECTS } from '../shared/data/curriculum';
+import { CHAPTER_NOTES } from '../shared/data/notes';
+import { IMPORTANT_QUESTIONS } from '../shared/data/importantQuestions';
+import { SOLVED_QUESTIONS } from '../shared/data/solvedQuestions';
+import { dataStore } from '../web/lib/dataStore';
+
+console.log('=== VERIFYING GRADE 11 ENGLISH CURRICULUM, QUESTIONS, NOTES & SEPARATION ===\n');
+
+// 1. Verify Subject
+const engSubject = SUBJECTS.find(s => s.id === 'g11-eng');
+if (!engSubject) {
+  console.error('FAIL: Subject g11-eng not found in SUBJECTS');
+  process.exit(1);
+}
+console.log(`PASS: Found Subject: ${engSubject.name} (${engSubject.code}), Grade: ${engSubject.grade}`);
+
+// 2. Verify Chapters/Units
+const expectedUnits = [
+  { id: 'g11-eng-u01-l01', unit: 1, unitTitle: 'Education and Humanity', lesson: 1, lessonTitle: 'Education First' },
+  { id: 'g11-eng-u02-l01', unit: 2, unitTitle: 'Communication', lesson: 1, lessonTitle: 'Freewriting' },
+  { id: 'g11-eng-u03-l01', unit: 3, unitTitle: 'Sports', lesson: 1, lessonTitle: 'Euro 2020' },
+  { id: 'g11-eng-u04-l01', unit: 4, unitTitle: 'Technology', lesson: 1, lessonTitle: 'Hyperloop' },
+  { id: 'g11-eng-u05-l01', unit: 5, unitTitle: 'Education', lesson: 1, lessonTitle: 'A Story of My Childhood' }
+];
+
+const engChapters = dataStore.getChaptersBySubject('g11-eng');
+console.log(`Found ${engChapters.length} chapters for Grade 11 English.`);
+
+for (const eu of expectedUnits) {
+  const found = engChapters.find(c => c.id === eu.id);
+  if (!found) {
+    console.error(`FAIL: Chapter ${eu.id} not found in Grade 11 English`);
+    process.exit(1);
+  }
+  if (found.unitNumber !== eu.unit || found.unitTitle !== eu.unitTitle || found.lessonNumber !== eu.lesson || found.lessonTitle !== eu.lessonTitle) {
+    console.error(`FAIL: Chapter ${eu.id} metadata mismatch! Found: Unit ${found.unitNumber} (${found.unitTitle}) Lesson ${found.lessonNumber} (${found.lessonTitle})`);
+    process.exit(1);
+  }
+  console.log(`PASS: Chapter ${eu.id} correctly mapped: Unit ${eu.unit} "${eu.unitTitle}" -> Lesson ${eu.lesson} "${eu.lessonTitle}"`);
+}
+
+// 3. Verify Notes
+for (const eu of expectedUnits) {
+  const note = dataStore.getChapterNote(eu.id);
+  if (!note) {
+    console.error(`FAIL: Note for chapter ${eu.id} missing!`);
+    process.exit(1);
+  }
+  if (!note.title || !note.summary || !note.sections?.length || !note.quickRevisionPoints?.length) {
+    console.error(`FAIL: Note for chapter ${eu.id} has missing required content sections!`);
+    process.exit(1);
+  }
+  console.log(`PASS: Note for ${eu.id} present (${note.quickRevisionPoints.length} revision points, sections: ${note.sections.length})`);
+}
+
+// 4. Verify Important Questions
+for (const eu of expectedUnits) {
+  const impQs = IMPORTANT_QUESTIONS.filter(q => q.chapterId === eu.id);
+  if (impQs.length === 0) {
+    console.error(`FAIL: No important questions found for ${eu.id}!`);
+    process.exit(1);
+  }
+  console.log(`PASS: Important Questions for ${eu.id}: ${impQs.length} questions`);
+}
+
+// 5. Verify Solved Questions per Unit and Strict Zero-Leakage Separation
+const expectedQuestionCounts: Record<string, number> = {
+  'g11-eng-u01-l01': 17,
+  'g11-eng-u02-l01': 15,
+  'g11-eng-u03-l01': 14,
+  'g11-eng-u04-l01': 8,
+  'g11-eng-u05-l01': 9,
+};
+
+let totalEnglishQuestions = 0;
+
+for (const eu of expectedUnits) {
+  const filtered = dataStore.getQuestions({ chapterId: eu.id });
+  const expectedCount = expectedQuestionCounts[eu.id];
+  
+  if (filtered.length !== expectedCount) {
+    console.error(`FAIL: Question count mismatch for ${eu.id}: expected ${expectedCount}, got ${filtered.length}`);
+    process.exit(1);
+  }
+
+  // Verify zero leakage
+  const foreignQuestions = filtered.filter(q => q.chapterId !== eu.id);
+  if (foreignQuestions.length > 0) {
+    console.error(`FAIL: Separation violated! Foreign questions detected in ${eu.id}:`, foreignQuestions.map(q => q.id));
+    process.exit(1);
+  }
+
+  // Verify structural integrity of all questions in this chapter
+  for (const q of filtered) {
+    if (q.subjectId !== 'g11-eng' || q.grade !== '11') {
+      console.error(`FAIL: Question ${q.id} has invalid subjectId/grade: ${q.subjectId}/${q.grade}`);
+      process.exit(1);
+    }
+    if (q.unitNumber !== eu.unit || q.unitTitle !== eu.unitTitle || q.lessonNumber !== eu.lesson || q.lessonTitle !== eu.lessonTitle) {
+      console.error(`FAIL: Question ${q.id} unit/lesson metadata mismatch!`);
+      process.exit(1);
+    }
+    if (!q.sectionName || !q.exerciseNumber || !q.questionNumber || !q.topicTitle) {
+      console.error(`FAIL: Question ${q.id} missing hierarchical identifiers (sectionName, exerciseNumber, questionNumber, or topicTitle)`);
+      process.exit(1);
+    }
+    if (!q.finalAnswer && (!q.intermediateSteps || q.intermediateSteps.length === 0)) {
+      console.error(`FAIL: Question ${q.id} missing solution (both finalAnswer and intermediateSteps empty)!`);
+      process.exit(1);
+    }
+  }
+
+  // Verify exercises grouping
+  const exercises = dataStore.getExercisesByChapter(eu.id);
+  console.log(`PASS: ${eu.id} contains ${filtered.length} questions strictly isolated across ${exercises.length} exercises: [${exercises.map(e => e.exerciseNumber).join(', ')}]`);
+  totalEnglishQuestions += filtered.length;
+}
+
+console.log(`\nTOTAL Grade 11 English Solved Questions: ${totalEnglishQuestions} (Expected 63).`);
+if (totalEnglishQuestions !== 63) {
+  console.error(`FAIL: Total question count is ${totalEnglishQuestions}, expected 63`);
+  process.exit(1);
+}
+
+console.log('\nALL VERIFICATIONS PASSED SUCCESSFULLY! ZERO LEAKAGE DETECTED.');

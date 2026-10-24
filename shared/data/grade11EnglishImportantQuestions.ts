@@ -1,6 +1,7 @@
 import { ImportantQuestion } from '../types';
 
 export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
+  // Unit 1: Education and Humanity
   {
     id: 'iq-g11-eng-u01-01',
     chapterId: 'g11-eng-u01-l01',
@@ -40,6 +41,8 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     ],
     status: 'verified',
   },
+
+  // Unit 2: Communication
   {
     id: 'iq-g11-eng-u02-01',
     chapterId: 'g11-eng-u02-l01',
@@ -77,6 +80,120 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
         url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
         license: 'public_curriculum',
         retrievedAt: '2026-10-23',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 3: Sports
+  {
+    id: 'iq-g11-eng-u03-01',
+    chapterId: 'g11-eng-u03-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'Euro 2020 — Athletic Resilience and Pressure Management',
+    frequencyLabel: 'High-Yield Analytical Essay Question in Board Examinations',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 1: Sports journalism analysis testing comprehension of psychological dynamics, penalty pressure, and tactical resilience.',
+    questionText:
+      'How does the outcome of the Euro 2020 final illustrate the psychological contrast between home crowd support and the paralyzing fear of failure? What lessons can young athletes draw from Roberto Mancini’s management of Italy?',
+    marks: 5,
+    solutionSummary:
+      'The match demonstrated that home crowd support can inspire early euphoria but can transform into paralyzing pressure if the opponent equalizes and commands midfield possession. Mancini’s triumph shows that embracing setbacks as clean-slate learning opportunities and prioritizing collective tactical joy over fear produces enduring athletic excellence.',
+    fullVerifiedAnswer:
+      'The dramatic Euro 2020 Final between Italy and England at Wembley Stadium serves as a masterclass in sports psychology:\n\n' +
+      '1. **The Double-Edged Nature of Home Advantage:** England started with electric energy driven by 60,000 passionate home supporters, scoring in the 2nd minute. However, as Italy equalized and dominated 66% possession, the weight of 55 years of national expectation transformed into paralyzing performance anxiety, causing England’s young penalty takers to freeze during the decisive shootout.\n' +
+      '2. **Mancini’s Masterclass in Resilience:** After failing to qualify for the 2018 World Cup, Roberto Mancini instilled a philosophy that "every match is a new opportunity." He liberated his squad from defensive anxiety, teaching them to play with joy, bravery, and unity even in a hostile away environment.\n\n' +
+      '*Lesson for Athletes:* True sporting greatness requires psychological resilience—the ability to detach from external crowd pressure, embrace mistakes as growth, and stay tactically composed under extreme tension.',
+    keyPointsNeededForFullMarks: [
+      'Analysis of how home advantage reversed into performance anxiety after Italy equalized.',
+      'The tactical and psychological impact of Roberto Mancini’s mindset.',
+      'Concrete athletic lessons on pressure management and resilience.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Sports',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 4: Technology
+  {
+    id: 'iq-g11-eng-u04-01',
+    chapterId: 'g11-eng-u04-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'exam_style',
+    topicTitle: 'Hyperloop — Engineering Innovation and the Physics of Friction',
+    frequencyLabel: 'Core Science-Technology Expository Question',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 1: Technical expository reading text testing physical comprehension of aerodynamic drag and vacuum transit.',
+    questionText:
+      'Explain the scientific principles that enable Hyperloop pods to travel at airline speeds on the ground. What are the principal economic and ecological arguments for its implementation over traditional transit?',
+    marks: 5,
+    solutionSummary:
+      'Hyperloop achieves 760 mph velocities by eliminating the two main physical forces that slow down vehicles: aerodynamic drag (by pumping air out of sealed tubes) and mechanical track friction (using magnetic levitation or air-bearing skis). It offers zero direct carbon emissions, lower operating costs than rail, and relief from urban gridlock.',
+    fullVerifiedAnswer:
+      'Hyperloop achieves ground speeds exceeding $1,200\\text{ km/h}$ by systematically eliminating the fundamental physical barriers that limit conventional transit:\n\n' +
+      '1. **Overcoming Aerodynamic Drag ($F_d \\propto v^2$):** At high speeds, atmospheric air resistance consumes up to 90% of vehicle propulsion energy. By evacuating tubes to near-vacuum pressure (100 Pascals), Hyperloop removes air resistance, allowing capsules to cruise at airplane velocities with minimal thrust.\n' +
+      '2. **Eliminating Mechanical Friction:** Rather than rolling on steel rails or asphalt tires, pods hover frictionless using magnetic levitation (Maglev) or high-pressure air cushions (air-bearing skis), mimicking an air hockey puck.\n' +
+      '3. **Ecological and Economic Advantages:** Powered entirely by clean electric linear motors and rooftop solar panels, Hyperloop produces zero direct emissions, operates immune to adverse weather, and provides high-throughput mass transit between megacities without consuming precious agricultural land.',
+    keyPointsNeededForFullMarks: [
+      'Explanation of low-pressure tube removing aerodynamic drag.',
+      'Mechanism of magnetic levitation or air skis removing rolling friction.',
+      'Environmental benefit (zero emissions, solar integration) and economic decongestion.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Technology',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 5: Education
+  {
+    id: 'iq-g11-eng-u05-01',
+    chapterId: 'g11-eng-u05-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'A Story of My Childhood — Pedagogical Inspiration and Communal Harmony',
+    frequencyLabel: 'Repeatedly Tested Theme in NEB Board Literature & Education Units',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 1: Biographical narrative evaluation examining pedagogical effectiveness and moral courage in educational environments.',
+    questionText:
+      'How does Sivasubramania Iyer’s seashore flight lesson illustrate the superiority of practical experiential learning over classroom lecturing? How did Lakshmana Sastry’s decisive reaction defeat religious discrimination in Rameswaram?',
+    marks: 5,
+    solutionSummary:
+      'Iyer’s seaside demonstration transformed an abstract, incomprehensible physics lecture into a vivid living reality by allowing students to see real birds flap wings and steer. Sastry’s stern rebuke of the communal teacher proved that bigotry in schools must be confronted immediately and decisively by community elders.',
+    fullVerifiedAnswer:
+      'Dr. APJ Abdul Kalam’s childhood memoir presents two profound moral and pedagogical lessons:\n\n' +
+      '1. **Experiential Learning vs. Abstract Rote:** In the fifth standard, science teacher Sivasubramania Iyer drew bird wings on the blackboard, but the students could not understand the dynamic forces of flight. Instead of punishing them, Iyer took the class to the Rameswaram seashore. Watching seagulls flap, adjust tail feathers, and glide on sea breezes made the physics of aerodynamic lift immediately intuitive. This practical experience sparked Kalam’s lifelong ambition to become an aerospace scientist.\n' +
+      '2. **Defeating Discrimination Through Moral Authority:** When a prejudiced new teacher forced Kalam to sit away from his Hindu Brahmin friend Ramanadha Sastry, Ramanadha’s father—Lakshmana Sastry, the head priest of the town’s sacred temple—summoned the teacher. Sastry boldly commanded him to apologize to the boys or leave the school, declaring that no educator had the right to poison children’s minds with communal hatred. Sastry’s moral courage reformed the teacher and safeguarded the town’s sacred tradition of interfaith harmony.',
+    keyPointsNeededForFullMarks: [
+      'Contrast between blackboard theory and real-world seaside observation of bird flight.',
+      'The role of experiential demonstration in igniting Kalam’s aerospace ambition.',
+      'Lakshmana Sastry’s principled confrontation with the communal teacher.',
+      'The moral obligation of community leaders to eradicate discrimination in schools.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Education',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
       },
     ],
     status: 'verified',
