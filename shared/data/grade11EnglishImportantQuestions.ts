@@ -198,4 +198,174 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     ],
     status: 'verified',
   },
+
+  // Unit 6: Money and Economy
+  {
+    id: 'iq-g11-eng-u06-01',
+    chapterId: 'g11-eng-u06-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'exam_style',
+    topicTitle: 'QR Code — Cashless Transition and Financial Inclusion in Nepal',
+    frequencyLabel: 'High probability essay and comprehension theme in NEB Compulsory English',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 1 (Reading / Critical Thinking): Contemporary technology & financial literacy themes.',
+    questionText:
+      'What are the primary structural advantages of QR code payment systems over traditional cash and debit card transactions? Discuss the major technological and socio-economic hurdles in transitioning Nepal into a fully cashless economy.',
+    marks: 5,
+    solutionSummary:
+      'QR code payments lower hardware costs (no costly POS terminals), eliminate physical currency printing and counterfeit risks, and accelerate transaction speeds. In Nepal, hurdles include digital illiteracy, intermittent cellular connectivity in rural mountains, cyber fraud risks, and high cash preference.',
+    fullVerifiedAnswer:
+      '### Advantages of QR Code Payment Systems:\n' +
+      '1. **Low Infrastructure Overhead:** Unlike traditional debit/credit card systems requiring expensive Electronic Data Capture (POS) swiping machines and telephone lines, QR codes only require a printed paper display or a smartphone screen.\n' +
+      '2. **Enhanced Convenience and Speed:** Payer scans, enters or verifies the pre-populated amount, authorizes via biometric or PIN, and transaction settlements occur instantaneously.\n' +
+      '3. **Economic Formalization:** Every digital transaction is recorded electronically, curtailing black money, curbing tax evasion, and eliminating paper currency printing and physical handling costs.\n\n' +
+      '### Major Hurdles to a Cashless Nepal:\n' +
+      '1. **Digital and Financial Illiteracy:** A substantial percentage of rural and semi-urban populations lack the technical confidence to navigate mobile banking interfaces.\n' +
+      '2. **Infrastructure Disparities:** Reliable high-speed internet and uninterrupted electricity remain unreliable across mountainous and remote rural municipalities.\n' +
+      '3. **Cybersecurity & Scam Vulnerabilities:** Fraudulent static QR stickers pasted over legitimate merchant displays and lack of rapid consumer dispute resolution mechanisms inhibit consumer trust.',
+    keyPointsNeededForFullMarks: [
+      'Cost disparity between card POS terminals and QR codes.',
+      'Speed, convenience, and formalization of transaction trails.',
+      'Infrastructure barriers (internet, electricity, mobile penetration in rural areas).',
+      'Financial literacy deficit and cybersecurity trust factors.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Money and Economy',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 7: Humour
+  {
+    id: 'iq-g11-eng-u07-01',
+    chapterId: 'g11-eng-u07-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Why do We Laugh Inappropriately? — Neurobiology and Social Function of Laughter',
+    frequencyLabel: 'Key scientific comprehension & critical evaluation topic in NEB exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Humour — Analytical evaluation of behavioral science and non-verbal human communication.',
+    questionText:
+      'According to neuroscientist Sophie Scott, why is laughter described as a "social bonding mechanism" rather than merely an intellectual response to jokes? How does laughter function as a physiological painkiller?',
+    marks: 5,
+    solutionSummary:
+      'Scott discovered that most human laughter occurs during ordinary conversation to signal agreement, mutual liking, and in-group belonging. Physiologically, laughing triggers the release of endorphins—the body’s natural opioid analgesics—which soothe muscular tension and increase pain thresholds.',
+    fullVerifiedAnswer:
+      '### Laughter as a Social Bonding Mechanism:\n' +
+      'Sophie Scott’s neuroscientific fieldwork revealed that **over 80% of human laughter occurs in everyday social conversation without any punchlines or formal jokes**. Laughter serves evolutionary social functions:\n' +
+      '- **Affiliation and In-Group Safety:** Laughter signals non-aggression, emotional warmth, and mutual alignment, reassuring group members that they are safe and accepted.\n' +
+      '- **Contagious Resonance:** The human brain is neurologically hardwired to mirror positive vocalizations; hearing another person laugh activates pre-motor cortical regions that prime our facial muscles to join in.\n' +
+      '- **Dissipating Interpersonal Stress:** In conjugal and interpersonal relationships, shared laughter de-escalates cardiovascular tension following arguments.\n\n' +
+      '### Laughter as a Physiological Painkiller:\n' +
+      'When humans laugh heartily, the physical exertion of rhythmic diaphragmatic contractions stimulates the pituitary gland and hypothalamus to secrete **endorphins**. Endorphins act as natural endogenous opioids that bind to neuro-receptors, dulling physical pain, relaxing arterial blood vessels, and promoting long-term cardiovascular resilience.',
+    keyPointsNeededForFullMarks: [
+      'Distinction between comedic laughter and conversational/social laughter.',
+      'Laughter as an ancient evolutionary signal of safety, affiliation, and empathy.',
+      'Role of diaphragmatic contractions in releasing endorphins.',
+      'Physiological benefits: pain reduction, stress relief, and muscular relaxation.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Humour',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 8: Human Culture
+  {
+    id: 'iq-g11-eng-u08-01',
+    chapterId: 'g11-eng-u08-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'exam_style',
+    topicTitle: 'Land of Plenty — Japanese Sodaigomi, Consumer Affluence and Circular Economy',
+    frequencyLabel: 'Frequently featured in NEB Board cultural and environmental writing prompts',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Human Culture — Anthropological critique of consumerism and modern sustainable waste management.',
+    questionText:
+      'Analyze the cultural and practical reasons behind the Japanese practice of "sodaigomi". How can the principles of the 3Rs (Reduce, Reuse, Recycle) be practically institutionalized to tackle municipal garbage crises in Nepal?',
+    marks: 5,
+    solutionSummary:
+      'Sodaigomi stems from compact house designs lacking storage, combined with cultural demands for pristine purity and taboos against used items. In Nepal, 3Rs can be institutionalized through source segregation, decentralized composting of organic waste, and formalization of scrap-recycling enterprises.',
+    fullVerifiedAnswer:
+      '### Cultural and Practical Roots of "Sodaigomi":\n' +
+      '1. **Architectural & Spatial Constraints:** Typical Japanese metropolitan residences lack attics, cellars, or garages. When new furniture is acquired, older functional items must be evicted immediately.\n' +
+      '2. **Shinto-Influenced Purity Culture:** Discarding items reflects an ingrained cultural emphasis on newness, cleanliness, and spiritual hygiene. Buying second-hand household goods is often viewed with social unease akin to wearing someone else’s unwashed garments.\n' +
+      '3. **Social Face and Anonymity:** "Sodaigomi nights" allow residents to leave wrapped items neatly at designated curbsides under nocturnal secrecy to avoid social awkwardness.\n\n' +
+      '### Implementing the 3Rs in Nepal:\n' +
+      '1. **Reduce:** Enforce strict municipal bans and tariffs on single-use polythene packaging and non-biodegradable promotional materials.\n' +
+      '2. **Reuse:** Establish regulated municipal second-hand exchange centers, thrift stores, and online community refurbishment networks to extend product life-cycles.\n' +
+      '3. **Recycle & Compost:** Over 60% of urban waste in Kathmandu and Pokhara is organic. Establishing neighborhood-level composting and integrating informal scrap collectors ("kawasadi") into formalized recycling supply chains can divert up to 80% of waste from landfills.',
+    keyPointsNeededForFullMarks: [
+      'Two reasons for sodaigomi: compact dwelling space and cultural desire for purity.',
+      'Nocturnal scavenging dynamics and social face.',
+      'Actionable breakdown of Reduce, Reuse, Recycle for Nepalese cities.',
+      'Focus on organic waste composting and formalizing scrap-picker economies.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Human Culture',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 9: Ecology and Environment
+  {
+    id: 'iq-g11-eng-u09-01',
+    chapterId: 'g11-eng-u09-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'exam_style',
+    topicTitle: 'Living in a Redwood Tree — Eco-Activism vs. Corporate Exploitation',
+    frequencyLabel: 'Flagship Environmental Non-Fiction text for NEB Grade 11 Examinations',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Ecology and Environment — Exploration of environmental courage, corporate accountability, and direct action.',
+    questionText:
+      'What inspired Julia Butterfly Hill to undertake her 738-day arboreal sit-in atop Luna? Discuss the severe physical and corporate hardships she endured and evaluate the environmental significance of her campaign.',
+    marks: 5,
+    solutionSummary:
+      'After a traumatic car accident recalibrated her values, Hill climbed a 1,000-year-old redwood to halt clear-cutting by the Pacific Lumber Company. She survived sub-zero storms, supply blockades, helicopter intimidation, and death threats, ultimately negotiating a permanent preservation covenant.',
+    fullVerifiedAnswer:
+      '### Motivation and Awakening:\n' +
+      'A near-fatal vehicular crash served as a profound **"wake-up call"** for 23-year-old Julia Butterfly Hill. Realizing that human worth lies in positive legacies rather than financial portfolios, she visited the ancient Humboldt County redwoods and formed a deep spiritual connection with the ancient forest. Learning that clear-cut logging had destabilized nearby slopes and triggered a catastrophic 20-foot mudslide that demolished seven homes in Stafford, CA, she ascended Luna in December 1997 to stop the chainsaws.\n\n' +
+      '### Physical and Corporate Hardships:\n' +
+      '- **Environmental Vagaries:** She inhabited an 8x8 foot canopy platform 180 feet in the air without electricity, heating, or insulation, weathering 40-knot winter blizzards and freezing rain with only a sleeping bag and a single-burner propane stove.\n' +
+      '- **Corporate Intimidation:** Pacific Lumber hired 24-hour security to blockade her food supplies, flew commercial helicopters directly above her platform to blast her with downdrafts, felled neighboring trees within feet of her hammock, beamed floodlights at night, and subjected her to constant verbal abuse and death threats.\n\n' +
+      '### Environmental Legacy:\n' +
+      'Hill’s unwavering nonviolent resistance captured global media attention, forcing corporate executives and state officials to negotiate a conservation deed protecting Luna and an encircling 2.9-acre buffer zone. Her heroic campaign proved that individual nonviolent determination can hold destructive corporate conglomerates accountable and defend biodiversity.',
+    keyPointsNeededForFullMarks: [
+      'Life-transforming vehicular accident as the catalyst for her activism.',
+      'Direct link between clear-cutting and the Stafford mudslide calamity.',
+      'Specific physical hardships (cold, wind, primitive conditions) and corporate intimidation tactics.',
+      'Final achievement: preservation agreement for Luna and lasting global ecological inspiration.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Ecology and Environment',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
 ];

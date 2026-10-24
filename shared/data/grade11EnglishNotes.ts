@@ -638,4 +638,384 @@ Concession connectives express surprising contrasts between two interrelated pro
     lastUpdated: '2026-10-24',
     readTimeMinutes: 16,
   },
+  // =========================================================================
+  // UNIT 6: MONEY AND ECONOMY — LESSON 1: QR CODE
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u06-l01',
+    chapterId: 'g11-eng-u06-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 6: Money and Economy — Lesson 1: QR Code',
+    summary:
+      'A comprehensive guide to Quick Response (QR) code payment systems, their historical development, technological infrastructure (static vs. dynamic codes, EMVCo standards), security challenges, and socio-economic adoption in Nepal.',
+    introduction:
+      'First invented in 1994 by Denso Wave for automotive manufacturing tracking, Quick Response (QR) codes have revolutionized contemporary retail banking and financial transactions worldwide. In Nepal, the widespread proliferation of mobile wallets (eSewa, Khalti, IME Pay) and Fonepay merchant QR networks has spearheaded the transition toward a cashless economy.',
+    sections: [
+      {
+        heading: '1. Fundamentals and Technical Architecture of QR Payments',
+        content: `
+- **Definition:** A 2D matrix barcode that stores encoded digital data (alphanumeric text, payment URLs, encryption keys) accessible via smartphone cameras or optical POS scanners.
+- **Payment Modalities:**
+  1. *Customer-Presented Mode:* The payer displays a unique QR code on their smartphone wallet app, which the merchant scans using an optical scanner.
+  2. *Merchant-Presented Mode:* The merchant displays a printed or digital QR code that the customer scans with their banking or wallet application.
+- **Static vs. Dynamic QR Codes:**
+  - *Static:* Encodes only the merchant ID and bank account number; the customer must manually input the exact bill amount.
+  - *Dynamic:* Dynamically generated per transaction, embedding the precise amount, order number, and timestamp, drastically minimizing user entry errors and fraud.
+        `,
+        callout: {
+          type: 'info',
+          title: 'Standards & Protocols',
+          text: 'EMVCo (Europay, Mastercard, Visa) specifications govern international interoperability and cryptographic security for digital QR code payments.',
+        },
+      },
+      {
+        heading: '2. Socio-Economic Benefits and Adoption Challenges in Nepal',
+        content: `
+- **Benefits:** Low infrastructure barrier (eliminates costly POS card-swiping hardware), immediate payment confirmation, reduction in counterfeit paper currency, and expansion of financial inclusion to unbanked rural enterprises.
+- **Challenges:** Cybersecurity vulnerabilities (scamming via malicious QR stickers), digital and financial illiteracy among rural demographics, intermittent cellular/internet connectivity, and dispute resolution latency.
+        `,
+      },
+      {
+        heading: '3. Grammar: Direct vs. Indirect Questions & Wh-Questions',
+        content: `
+- **Direct Wh-Questions:** Follow standard inverted word order: *Wh-word + Auxiliary + Subject + Main Verb?*
+  - Example: *Where does Naresh live?* (Auxiliary "does" before subject "Naresh").
+- **Indirect / Embedded Questions:** Follow affirmative/statement word order without auxiliary inversion: *Introductory phrase + Wh-word/if + Subject + Verb*.
+  - Example: *Could you tell me where Market Street is?* (NOT *where is Market Street*).
+        `,
+      },
+    ],
+    definitions: [
+      { term: 'QR Code', nepaliTerm: 'द्रुत प्रतिक्रिया कोड', definition: 'A two-dimensional matrix barcode containing encoded alphanumeric payment data.' },
+      { term: 'EMVCo', nepaliTerm: 'इएमभीको', definition: 'The global technical body facilitating worldwide interoperability and security for chip, contactless, and QR payments.' },
+      { term: 'Interoperability', nepaliTerm: 'अन्तरसञ्चालनशीलता', definition: 'The ability of different digital financial software systems to exchange and process transactions seamlessly.' },
+    ],
+    formulas: [
+      {
+        name: 'Direct Wh-Question Rule',
+        latex: '\\text{Wh-Word} + \\text{Auxiliary} + \\text{Subject} + \\text{Main Verb} + \\dots?',
+        explanation: 'Inverted syntactic structure for interrogative sentences.',
+      },
+      {
+        name: 'Indirect Question Word Order',
+        latex: '\\text{Introductory Clause} + \\text{Question Word / If} + \\text{Subject} + \\text{Verb} + \\dots',
+        explanation: 'Non-inverted word order used in polite indirect inquiries.',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Transform indirect question into direct question: "Could you tell me where Market Street is?"',
+        given: ['Indirect inquiry: Could you tell me where Market Street is?'],
+        toFind: 'Direct interrogative sentence',
+        formulaUsed: 'Direct Question: Wh-word + Auxiliary + Subject + Verb?',
+        solutionSteps: [
+          'Step 1: Omit the polite embedding introductory clause ("Could you tell me").',
+          'Step 2: Invert the subject ("Market Street") and the copular verb ("is").',
+          'Step 3: Conclude with a question mark: "Where is Market Street?"',
+        ],
+        finalAnswer: 'Where is Market Street?',
+        tips: 'Remember to drop auxiliary do/does/did when transforming indirect clauses into direct present/past verbs.',
+      },
+    ],
+    quickRevisionPoints: [
+      'QR stands for Quick Response; invented in 1994 by Denso Wave.',
+      'EMVCo establishes global specifications for merchant and consumer QR payments.',
+      'Direct questions use auxiliary inversion (Where do you live?); indirect questions keep normal S-V order (Tell me where you live).',
+      'Dynamic QR codes incorporate the exact monetary amount; static QR codes require manual entry.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using inverted word order in indirect questions: "Can you tell me where does he live?"',
+        correction: '"Can you tell me where he lives?"',
+        why: 'Indirect questions require standard declarative word order (Subject + Verb) after the introductory connective.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Prominent', definition: 'Standing out conspicuously so as to be easily noticed.' },
+      { term: 'Vulnerable', definition: 'Susceptible to physical, financial, or cyber attacks and exploitation.' },
+      { term: 'Robust', definition: 'Strong, resilient, and unlikely to fail or break.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Money and Economy',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 16,
+  },
+  // =========================================================================
+  // UNIT 7: HUMOUR — LESSON 1: WHY DO WE LAUGH INAPPROPRIATELY?
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u07-l01',
+    chapterId: 'g11-eng-u07-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 7: Humour — Lesson 1: Why do We Laugh Inappropriately?',
+    summary:
+      'An exploration of cognitive neuroscientist Sophie Scott’s landmark research on the evolutionary origin, physiological mechanics, social bonding functions, and contagious nature of human laughter.',
+    introduction:
+      'Laughter is one of our most ubiquitous yet misunderstood behavioral vocalizations. In "Why do We Laugh Inappropriately?", neuroscientist Sophie Scott illustrates through cross-cultural fieldwork that laughter is primarily a vocal tool of social affinity, cohesion, and stress relief rather than purely an intellectual reaction to comedy.',
+    sections: [
+      {
+        heading: '1. Scientific Insights into Laughter as Social Bonding',
+        content: `
+- **Primary Function:** Humans are thirty times more likely to laugh in social company than when solitary. Laughter signals acceptance, affiliation, and non-aggression among social groups.
+- **Inappropriate / Stress Laughter:** Laughter during moments of tension, grief, or pain serves to dissipate acute stress, release natural analgesic endorphins, and re-establish equilibrium.
+- **Evolutionary Parallels:** Scott highlights that chimpanzees and rats also display laughter-like vocalizations during social play, evidencing that laughter evolved long before human verbal language.
+        `,
+      },
+      {
+        heading: '2. Grammar: Adverbs of Frequency and Their Placement',
+        content: `
+- **Adverbs of Definite Frequency:** (daily, weekly, yearly) usually appear at the end or beginning of a clause.
+- **Adverbs of Indefinite Frequency:** (always, often, usually, sometimes, occasionally, rarely, never):
+  - *Position 1:* Before the main verb (e.g., *My father often goes for a walk.*)
+  - *Position 2:* After the auxiliary or verb "to be" (e.g., *She is always punctual.*)
+  - *Position 3:* Between the auxiliary verb and the main verb (e.g., *I have never touched alcohol.*)
+        `,
+      },
+    ],
+    definitions: [
+      { term: 'Endorphin', nepaliTerm: 'इन्डोर्फिन', definition: 'Neurochemicals released by the brain that alleviate physical pain and elevate feelings of well-being.' },
+      { term: 'Contagious', nepaliTerm: 'संक्रामक', definition: 'Spreading rapidly from one person to another through emotional resonance or social cues.' },
+    ],
+    formulas: [
+      {
+        name: 'Frequency Adverb Canonical Position',
+        latex: '\\text{Subject} + (\\text{Auxiliary}) + \\mathbf{\\text{Adverb of Frequency}} + \\text{Main Verb}',
+        explanation: 'Standard syntactic position for indefinite frequency modifiers in English clauses.',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Insert the adverb "never" into: "My father has touched an alcoholic drink in his life."',
+        given: ['Base sentence: My father has touched an alcoholic drink in his life.', 'Adverb: never'],
+        toFind: 'Grammatically accurate placement of adverb of frequency',
+        formulaUsed: 'Subject + Auxiliary + Frequency Adverb + Main Verb',
+        solutionSteps: [
+          'Step 1: Identify auxiliary verb ("has") and past participle main verb ("touched").',
+          'Step 2: Place "never" directly between the auxiliary and the main verb: "has never touched".',
+        ],
+        finalAnswer: 'My father has never touched an alcoholic drink in his life.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Laughter is 30x more likely in social groups than in isolation.',
+      'Sophie Scott’s Namibia studies revealed laughter is recognized universally across isolated cultures.',
+      'Frequency adverbs (always, often, rarely, never) go before main verbs, after auxiliary "be" / modal verbs.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Placing indefinite frequency adverbs after the main verb: "I forget sometimes my homework."',
+        correction: '"I sometimes forget my homework" or "Sometimes, I forget my homework."',
+        why: 'In standard English, frequency adverbs do not split the transitive verb and its direct object.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Chuckle', definition: 'A quiet, suppressed laugh of amusement.' },
+      { term: 'Smirk', definition: 'An irritating, smug, or conceited smile.' },
+      { term: 'Dissipate', definition: 'To cause to disappear or disperse completely.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Humour',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 16,
+  },
+  // =========================================================================
+  // UNIT 8: HUMAN CULTURE — LESSON 1: LAND OF PLENTY
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u08-l01',
+    chapterId: 'g11-eng-u08-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 8: Human Culture — Lesson 1: Land of Plenty',
+    summary:
+      'A cross-cultural examination of modern consumer culture, Japanese "sodaigomi" nocturnal disposal traditions, purity cultural ethics, and sustainable municipal waste management principles.',
+    introduction:
+      'In "Land of Plenty", the author reflects on moving to suburban Japan and encountering "sodaigomi nights"—the ritualistic curbside disposal of pristine, functional household furnishings and consumer electronics driven by limited domestic living space and high cultural demands for absolute cleanliness and freshness.',
+    sections: [
+      {
+        heading: '1. Cultural Attitudes Toward Second-Hand Goods',
+        content: `
+- **Japanese "Sodaigomi" Nights:** Residents place bulky, high-quality domestic items on designated street corners wrapped in pristine packaging for collection at dawn.
+- **Space Constraints & Purity:** Due to compact housing devoid of attics or basements, Japanese households discard items rather than storing them. Moreover, cultural taboos associate second-hand items with personal intimacy, rendering purchasing used furniture akin to wearing a stranger’s clothing.
+- **Nocturnal Scavenging:** Foreigners and discreet residents retrieve treasures under the cover of night to avoid social embarrassment and maintain community face.
+        `,
+      },
+      {
+        heading: '2. Waste Management & The 3Rs Framework',
+        content: `
+- **Reduce:** Curtailing single-use plastics, excessive product packaging, and superfluous consumerism.
+- **Reuse:** Refurbishing, donating, and finding secondary applications for functional items.
+- **Recycle:** Industrial conversion of waste plastics, metals, paper, and glass into secondary raw materials.
+        `,
+      },
+      {
+        heading: '3. Grammar: Comparative & Superlative Structures',
+        content: `
+- **Comparative Equality:** *not as + adjective + as* (e.g., *Kabir is not as intelligent as he pretends.*)
+- **Proportional Comparative:** *The + comparative ..., the + comparative ...* (e.g., *The warmer the weather, the better I feel.*)
+        `,
+      },
+    ],
+    definitions: [
+      { term: 'Sodaigomi', nepaliTerm: 'सोदाइगोमी (ठूला घरेलु फोहोर)', definition: 'Japanese term for oversized, discarded bulky household items placed curbside on designated nights.' },
+      { term: 'Incineration', nepaliTerm: 'भस्म पार्ने प्रक्रिया', definition: 'Thermal combustion of solid municipal waste into ash, flue gas, and thermal heat.' },
+    ],
+    formulas: [
+      {
+        name: 'Proportional Comparative Construction',
+        latex: '\\text{The } + \\text{Comparative Adjective/Adverb} + \\text{Subject}_1 + \\text{Verb}_1, \\text{ the } + \\text{Comparative} + \\text{Subject}_2 + \\text{Verb}_2',
+        explanation: 'Expresses parallel increase or correlation between two processes.',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Rewrite using "not as... as": "Kabir is less intelligent than he pretends."',
+        given: ['Kabir is less intelligent than he pretends.'],
+        toFind: 'Sentence rewritten with "not as intelligent as"',
+        formulaUsed: 'Subject + is not as + Adjective + as + Object/Clause',
+        solutionSteps: [
+          'Step 1: Replace "less intelligent than" with negative equality structure "not as intelligent as".',
+          'Step 2: Maintain original subject and verb: "He is not as intelligent as he pretends."',
+        ],
+        finalAnswer: 'He is not as intelligent as he pretends.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Sodaigomi represents oversized household item disposal in Japanese communities.',
+      'Cultural aversion to second-hand items stems from Shinto concepts of purity and physical spatial limits.',
+      'Proportional comparison: The more you study, the higher you score.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using double comparatives: "more better", "more warmer".',
+        correction: '"Better", "warmer".',
+        why: 'Regular one-syllable adjectives form comparatives with "-er" without the adverb "more".',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Teetering', definition: 'Moving or balancing unsteadily; tottering.' },
+      { term: 'Abundance', definition: 'A very large, copious quantity of something.' },
+      { term: 'Hazardous Waste', definition: 'Waste containing toxic, flammable, or bio-corrosive chemical properties.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Human Culture',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 16,
+  },
+  // =========================================================================
+  // UNIT 9: ECOLOGY AND ENVIRONMENT — LESSON 1: LIVING IN A REDWOOD TREE
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u09-l01',
+    chapterId: 'g11-eng-u09-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 9: Ecology and Environment — Lesson 1: Living in a Redwood Tree',
+    summary:
+      'The inspiring chronicle of Julia Butterfly Hill’s 738-day arboreal sit-in atop "Luna", an ancient 1,000-year-old California redwood tree, highlighting environmental activism, corporate clear-cutting hazards, and direct-to-indirect speech transformations.',
+    introduction:
+      'In December 1997, 23-year-old activist Julia Butterfly Hill ascended 180 feet into an old-growth redwood named Luna in Humboldt County, California. Her two-year crusade against the Pacific Lumber Company brought international attention to the catastrophic environmental devastation of clear-cut logging, mudslides, and biodiversity loss.',
+    sections: [
+      {
+        heading: '1. Julia Butterfly Hill’s Arboreal Protest and Hardships',
+        content: `
+- **Motivation:** After a near-fatal automobile accident, Hill re-evaluated her life values, dedicating herself to protecting ancient forest ecosystems from corporate greed.
+- **Tactics of Intimidation:** The Pacific Lumber Company deployed aggressive measures: hovering helicopters directly above her canopy platform, felling neighboring trees dangerously close, employing searchlights, constant noise barrage, and physical supply blockades.
+- **Harsh Environmental Conditions:** She endured sub-freezing blizzards, freezing rains, gale-force 40-knot storms, and total isolation without electricity, relying solely on a single-burner propane stove and a solar-charged cell phone.
+- **Victory:** She descended in December 1999 after securing a permanent conservation easement protecting Luna and a 200-foot protective buffer zone.
+        `,
+      },
+      {
+        heading: '2. Grammar: Reported / Indirect Speech Rules',
+        content: `
+- **Tense Backshifting:** Present simple becomes past simple; present continuous becomes past continuous; present perfect becomes past perfect; will becomes would; can becomes could.
+- **Pronoun & Time Shifting:** *now $\\to$ then, today $\\to$ that day, yesterday $\\to$ the previous day, next week $\\to$ the following week, here $\\to$ there*.
+- **Imperative Reporting:** Transformed using infinitive clause: *told/ordered/asked + Object + to-infinitive* (e.g., *"Don't make noise" $\\to$ He told them not to make noise.*)
+        `,
+      },
+    ],
+    definitions: [
+      { term: 'Redwood', nepaliTerm: 'रेडउड (संसारको अग्लो रुख)', definition: 'Sequoiadendron/Sequoia sempervirens, colossal evergreen coniferous trees native to coastal California.' },
+      { term: 'Kyoto Protocol', nepaliTerm: 'क्योतो प्रोटोकल', definition: 'An international treaty adopted in 1997 committing industrialized nations to limit and reduce greenhouse gas emissions.' },
+    ],
+    formulas: [
+      {
+        name: 'Reported Imperative Formula',
+        latex: '\\text{Reporting Subject} + \\text{ordered / urged / told / requested} + \\text{Object} + \\text{to / not to} + \\text{Verb}_{\\text{base}}',
+        explanation: 'Syntactic rule for converting direct command/request into indirect speech.',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Convert direct imperative to indirect speech: The teacher said to the student, "You must not neglect your duty."',
+        given: ['Direct speech: The teacher said to the student, "You must not neglect your duty."'],
+        toFind: 'Accurate indirect speech representation',
+        formulaUsed: 'told + Object + not to + Verb(base)',
+        solutionSteps: [
+          'Step 1: Identify reporting verb ("said to") and convert to "told".',
+          'Step 2: Convert prohibition into infinitive clause: "not to neglect his duty".',
+        ],
+        finalAnswer: 'The teacher told the student not to neglect his duty.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Julia Hill spent 738 days (over two years) living atop the redwood named Luna.',
+      'Deforestation destabilizes hill slopes and directly causes catastrophic mudslides (e.g., Stafford, CA).',
+      'Indirect speech backshifts verb tenses unless reporting a universal scientific truth.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using "that" before an indirect question: "He asked me that where I was going."',
+        correction: '"He asked me where I was going."',
+        why: 'Indirect wh-questions already use the wh-word as the subordinating conjunction and do not accept "that".',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Detrimental', definition: 'Tending to cause definite harm, damage, or injury.' },
+      { term: 'Wake-up Call', definition: 'A shocking event that alerts someone to make urgent behavioral reforms.' },
+      { term: 'Deciduous', definition: 'Shedding leaves annually at the end of the growing season.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit: Ecology and Environment',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 16,
+  },
 ];

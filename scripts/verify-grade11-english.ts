@@ -20,7 +20,11 @@ const expectedUnits = [
   { id: 'g11-eng-u02-l01', unit: 2, unitTitle: 'Communication', lesson: 1, lessonTitle: 'Freewriting' },
   { id: 'g11-eng-u03-l01', unit: 3, unitTitle: 'Sports', lesson: 1, lessonTitle: 'Euro 2020' },
   { id: 'g11-eng-u04-l01', unit: 4, unitTitle: 'Technology', lesson: 1, lessonTitle: 'Hyperloop' },
-  { id: 'g11-eng-u05-l01', unit: 5, unitTitle: 'Education', lesson: 1, lessonTitle: 'A Story of My Childhood' }
+  { id: 'g11-eng-u05-l01', unit: 5, unitTitle: 'Education', lesson: 1, lessonTitle: 'A Story of My Childhood' },
+  { id: 'g11-eng-u06-l01', unit: 6, unitTitle: 'Money and Economy', lesson: 1, lessonTitle: 'QR Code' },
+  { id: 'g11-eng-u07-l01', unit: 7, unitTitle: 'Humour', lesson: 1, lessonTitle: 'Why do We Laugh Inappropriately?' },
+  { id: 'g11-eng-u08-l01', unit: 8, unitTitle: 'Human Culture', lesson: 1, lessonTitle: 'Land of Plenty' },
+  { id: 'g11-eng-u09-l01', unit: 9, unitTitle: 'Ecology and Environment', lesson: 1, lessonTitle: 'Living in a Redwood Tree' },
 ];
 
 const engChapters = dataStore.getChaptersBySubject('g11-eng');
@@ -70,6 +74,10 @@ const expectedQuestionCounts: Record<string, number> = {
   'g11-eng-u03-l01': 14,
   'g11-eng-u04-l01': 8,
   'g11-eng-u05-l01': 9,
+  'g11-eng-u06-l01': 12,
+  'g11-eng-u07-l01': 9,
+  'g11-eng-u08-l01': 9,
+  'g11-eng-u09-l01': 10,
 };
 
 let totalEnglishQuestions = 0;
@@ -116,9 +124,9 @@ for (const eu of expectedUnits) {
   totalEnglishQuestions += filtered.length;
 }
 
-console.log(`\nTOTAL Grade 11 English Solved Questions: ${totalEnglishQuestions} (Expected 63).`);
-if (totalEnglishQuestions !== 63) {
-  console.error(`FAIL: Total question count is ${totalEnglishQuestions}, expected 63`);
+console.log(`\nTOTAL Grade 11 English Solved Questions: ${totalEnglishQuestions} (Expected 103).`);
+if (totalEnglishQuestions !== 103) {
+  console.error(`FAIL: Total question count is ${totalEnglishQuestions}, expected 103`);
   process.exit(1);
 }
 
