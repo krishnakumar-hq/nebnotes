@@ -1,27 +1,18 @@
-import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth, Auth } from 'firebase/auth'; 
-import { getFirestore, Firestore } from 'firebase/firestore';
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAENLq9pi3E6RezBdkIGwEAUAfwvOz3Vk",
+  apiKey: "YOUR_ACTUAL_API_KEY_FROM_FIREBASE",
   authDomain: "nebnotes-nepal.firebaseapp.com",
   projectId: "nebnotes-nepal",
-  storageBucket: "nebnotes-nepal.firebasestorage.app",
-  messagingSenderId: "505598000315",
-  appId: "1:505598000315:web:2a97733d436307c1aabd9e",
+  storageBucket: "nebnotes-nepal.appspot.com",
+  messagingSenderId: "...",
+  appId: "...",
 };
 
-export const isFirebaseConfigured = (): boolean => {
-  return true;
-};
+const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-let app: FirebaseApp;
-if (!getApps().length) {
-  app = initializeApp(firebaseConfig);
-} else {
-  app = getApp();
-}
-
-export const auth: Auth = getAuth(app);        
-export const db: Firestore = getFirestore(app);
-export default app;
+export { auth, db };
