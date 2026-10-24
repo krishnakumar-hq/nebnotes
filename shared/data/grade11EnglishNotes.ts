@@ -1,7 +1,11 @@
 import { ChapterNote } from '../types';
 import { GRADE11_ENGLISH_NOTES_SHORT_STORIES } from './grade11EnglishNotesShortStories';
+import { GRADE11_ENGLISH_NOTES_POEMS } from './grade11EnglishNotesPoems';
+import { GRADE11_ENGLISH_NOTES_ESSAYS } from './grade11EnglishNotesEssays';
 
 export { GRADE11_ENGLISH_NOTES_SHORT_STORIES } from './grade11EnglishNotesShortStories';
+export { GRADE11_ENGLISH_NOTES_POEMS } from './grade11EnglishNotesPoems';
+export { GRADE11_ENGLISH_NOTES_ESSAYS } from './grade11EnglishNotesEssays';
 
 const GRADE11_ENGLISH_NOTES_LANGUAGE_UNITS: ChapterNote[] = [
   // =========================================================================
@@ -2603,4 +2607,6 @@ When two or more adjectives precede a noun, English syntax follows a precise nat
 export const GRADE11_ENGLISH_NOTES: ChapterNote[] = [
   ...GRADE11_ENGLISH_NOTES_LANGUAGE_UNITS,
   ...GRADE11_ENGLISH_NOTES_SHORT_STORIES,
+  ...GRADE11_ENGLISH_NOTES_POEMS,
+  ...GRADE11_ENGLISH_NOTES_ESSAYS,
 ];

@@ -1242,4 +1242,332 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     ],
     status: 'verified',
   },
+
+  // =========================================================================
+  // SECTION II: LITERATURE — POEMS (HIGH-YIELD BOARD EXAM QUESTIONS)
+  // =========================================================================
+  {
+    id: 'iq-g11-eng-p01-01',
+    chapterId: 'g11-eng-p-01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 22,
+    unitTitle: 'Section II: Literature — Poems',
+    lessonNumber: 1,
+    lessonTitle: 'A Day',
+    category: 'exam_style',
+    topicTitle: 'A Day — The Symbolic Contrast Between Sunrise and Sunset',
+    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 2 (Literature - Poems): Emily Dickinson’s lyrical nature allegory exploring human life, perceptual knowledge, and the mystery of mortality.',
+    questionText:
+      'How does Emily Dickinson contrast the description of sunrise with that of sunset in her poem "A Day"? What deeper philosophical meaning does this contrast convey about human life and mortality?',
+    marks: 5,
+    solutionSummary:
+      'Dickinson contrasts sunrise and sunset through differences in tone, certainty, and imagery: sunrise is radiant, knowable, and energetic representing life and youth, whereas sunset is quiet, mysterious, and unknowable representing death, rest, and eternity.',
+    fullVerifiedAnswer:
+      'In "A Day", Emily Dickinson creates a deliberate, profound contrast between sunrise and sunset that functions as an allegory for human life and mortality:\n\n' +
+      '### 1. Sunrise: Radiant Certainty, Vitality, and Life\n' +
+      '- **Tone of Confidence:** The speaker begins with triumphant certainty: *"I’ll tell you how the sun rose — / A ribbon at a time."* Dawn is an open, knowable spectacle.\n' +
+      '- **Domestic and Luminous Imagery:** The ascent is depicted through playful, domestic metaphors. Sunlight unfurls like decorative ribbons; church steeples swim in majestic purple amethyst; news runs swiftly like squirrels; and the hills untie their misty bonnets like New England women. Nature joyously awakens as bobolinks sing.\n' +
+      '- **Allegorical Meaning:** Sunrise represents childhood innocence, boundless vitality, and the vibrant dawn of human consciousness.\n\n' +
+      '### 2. Sunset: Mystical Silence, Pastoral Closure, and Mortality\n' +
+      '- **Tone of Agnosticism and Mystery:** The mood turns reverent and mysterious: *"How it set, I did not know."* Unlike sunrise, dusk cannot be reduced to simple mechanics.\n' +
+      '- **Pastoral Imagery of Rest:** Sunset is pictured as yellow children (sunbeams) climbing a purple stile (dusk horizon), until a *"dominie in gray"* (a pastor or spiritual shepherd) gently puts up the evening bars to lead the flock away.\n' +
+      '- **Allegorical Meaning:** Sunset represents old age, rest, and the quiet return of mortal souls to eternity. The mystery of sunset reflects human uncertainty regarding what lies beyond mortal existence.',
+    keyPointsNeededForFullMarks: [
+      'Contrast between speaker’s confident knowledge of dawn ("I\'ll tell you how...") and humble agnosticism about dusk ("How it set, I did not know").',
+      'Vivid morning imagery: ribbons unfurling, amethyst steeples, bonnets untied, bobolinks singing.',
+      'Evening imagery: purple stile, yellow children, dominie in gray putting up bars.',
+      'Underlying philosophical allegory: life/youth vs. death/eternity.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Poems (A Day)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  {
+    id: 'iq-g11-eng-p02-01',
+    chapterId: 'g11-eng-p-02',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 22,
+    unitTitle: 'Section II: Literature — Poems',
+    lessonNumber: 2,
+    lessonTitle: 'Every Morning I Wake',
+    category: 'exam_style',
+    topicTitle: 'Every Morning I Wake — Human Fragility and Divine Compassion',
+    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 2 (Literature - Poems): Dylan Thomas’s hymn from Under Milk Wood celebrating divine grace upon imperfect humanity.',
+    questionText:
+      'Why does the speaker in Dylan Thomas’s poem "Every Morning I Wake" pray for "all poor creatures born to die"? How does the poet view the moral nature of human beings?',
+    marks: 5,
+    solutionSummary:
+      'The speaker prays for mortals as "poor creatures born to die" because human existence is fragile and precarious ("touch-and-go"). Thomas views human nature realistically as morally complex ("not wholly bad or good"), trusting in divine mercy that sees our best side.',
+    fullVerifiedAnswer:
+      'In "Every Morning I Wake", Dylan Thomas captures the universal human longing for divine grace, protection, and forgiveness:\n\n' +
+      '### 1. Why the Speaker Prays for "Poor Creatures Born to Die":\n' +
+      '- **Universal Human Fragility:** The phrase *"poor creatures born to die"* emphasizes mortal vulnerability. Human beings are perishable, exposed to disease, misfortune, and inescapable death. The speaker views every human life with profound tenderness and pity.\n' +
+      '- **The Precariousness of Survival:** In the evening prayer, the speaker notes that whether the townsfolk *"last the night or no / I\'m sure is always touch-and-go."* Sleep is an image of mortality, making each morning of life a miraculous gift of divine grace.\n\n' +
+      '### 2. The Poet’s View of Human Moral Nature:\n' +
+      '- **Moral Nuance ("Not Wholly Bad or Good"):** Thomas rejects judgmental puritanism. He recognizes that ordinary people living under Milk Wood are complex mixtures of virtues and vices, petty failures and quiet generosities.\n' +
+      '- **Trust in Divine Benevolence:** The speaker places his faith in God’s paternal love: *"And Thou, I know, wilt be the first / To see our best side, not our worst."* The prayer is an appeal for mercy, asking God to judge humanity through love rather than condemnation.',
+    keyPointsNeededForFullMarks: [
+      'Meaning of "poor creatures born to die": existential vulnerability and mortal transience.',
+      'Explanation of "touch-and-go" nighttime survival.',
+      'Moral realism: humans are "not wholly bad or good".',
+      'Faith in divine benevolence seeing our best side rather than our worst.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Poems (Every Morning I Wake)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  {
+    id: 'iq-g11-eng-p03-01',
+    chapterId: 'g11-eng-p-03',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 22,
+    unitTitle: 'Section II: Literature — Poems',
+    lessonNumber: 3,
+    lessonTitle: 'I Was My Own Route',
+    category: 'exam_style',
+    topicTitle: 'I Was My Own Route — Rejection of Patriarchal Subjugation',
+    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 2 (Literature - Poems): Julia de Burgos’s flagship feminist text asserting female agency against conservative oppression.',
+    questionText:
+      'How does Julia de Burgos depict the struggle between traditional societal expectations and female liberation in "I Was My Own Route"? Discuss the significance of the "old guard" and the speaker’s final epiphany.',
+    marks: 5,
+    solutionSummary:
+      'Burgos depicts the conflict between patriarchal conformity and female liberation: conforming was an inauthentic "game of hide and seek with my being", whereas declaring her feet "made of nows" provoked backlash from the desperate "old guard", culminating in the epiphany "I was my own route".',
+    fullVerifiedAnswer:
+      'In "I Was My Own Route", Julia de Burgos dramatizes the liberating yet painful struggle of a modern woman casting off patriarchal shackles:\n\n' +
+      '### 1. The Trap of Patriarchal Conformity:\n' +
+      '- The speaker confesses that attempting to be what men wanted her to be reduced her life to an *"attempt at life"* — an exhausting *"game of hide and seek with my being"* in which her authentic self was buried beneath male expectations.\n\n' +
+      '### 2. Forward Rebellion and the "Old Guard":\n' +
+      '- The turning point arrives when her consciousness awakens: *"my feet level on the walking present / would not accept walking backwards / and went forward, forward."* She is *"made of nows"*, committing to dynamic agency over dead traditions.\n' +
+      '- The *"old guard"* represents entrenched conservative patriarchal authorities. Seeing their power threatened, they react frantically: her back is *"ripped by the desperate flapping wings of the old guard,"* symbolizing the slander, moral outrage, and social hostility endured by rebellious women.\n\n' +
+      '### 3. The Final Epiphany of Self-Sovereignty:\n' +
+      '- Despite the pain, her desire to follow men warps and decays. Experiencing *"intimate liberation,"* she crowns herself as her own sovereign guide: *"At each advancing step on my route forward / I was my own route."* A woman does not need patriarchal maps to define her destiny.',
+    keyPointsNeededForFullMarks: [
+      'Initial repression: conformity to male desire as a "game of hide and seek with my being".',
+      'Forward march: feet "made of nows" refusing to walk backwards.',
+      'Symbolism of the "old guard" and the wounds inflicted on her back by conservative retaliation.',
+      'Final feminist triumph: "I was my own route" asserting radical self-determination.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Poems (I Was My Own Route)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  {
+    id: 'iq-g11-eng-p04-01',
+    chapterId: 'g11-eng-p-04',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 22,
+    unitTitle: 'Section II: Literature — Poems',
+    lessonNumber: 4,
+    lessonTitle: 'The Awakening Age',
+    category: 'exam_style',
+    topicTitle: 'The Awakening Age — Human Solidarity and Overcoming Poverty',
+    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 2 (Literature - Poems): Ben Okri’s postcolonial utopian sonnet celebrating human brotherhood, resilience, and transnational enlightenment.',
+    questionText:
+      'What central message does Ben Okri convey in his sonnet "The Awakening Age"? Explain how the poet uses imagery such as the "meridian line" and "mountain rope" to champion human solidarity.',
+    marks: 5,
+    solutionSummary:
+      'Okri calls for global solidarity against poverty, using the "meridian line" to represent global migrants and marginalized humanity, and the "mountain rope" simile to illustrate mutual interdependence and collective ascent into an enlightened awakening age.',
+    fullVerifiedAnswer:
+      'In "The Awakening Age", Ben Okri delivers a prophetic vision of human brotherhood, resilience, and transnational solidarity:\n\n' +
+      '### 1. Central Message: Healing Historical Pain Through Enlightenment:\n' +
+      '- Okri welcomes all peoples who have endured the fierce rage of poverty into an *"awakening age"* — a new epoch where transformed perceptions replace suffering with a *"flowering of truth."*\n\n' +
+      '### 2. Travelers of the "Meridian Line":\n' +
+      '- The *"meridian line"* represents longitudinal geographic divisions of the globe. Okri blesses all cross-border travelers, migrants, refugees, and laborers whose struggles across geographical borders connect humanity into a shared global destiny.\n\n' +
+      '### 3. The "Mountain Rope" Simile of Solidarity:\n' +
+      '- Okri declares: *"We are bound together in hope, / Linked together like a mountain rope."* Mountaineers traversing dangerous peaks tether themselves together for mutual safety and ascent. Similarly, humanity cannot overcome systemic poverty, environmental crises, or war in isolation; we must link together in trust and mutual aid to conquer the summit of human progress.',
+    keyPointsNeededForFullMarks: [
+      'Central message: transition from poverty’s rage into an enlightened era of global solidarity and peace.',
+      'Symbolism of the "meridian line": global travelers, migrants, and cross-border humanity.',
+      'Significance of the "mountain rope" simile: mutual interdependence and collective survival.',
+      'Perceptual transformation: flowering of truth replacing historical pain.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Poems (The Awakening Age)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  {
+    id: 'iq-g11-eng-p05-01',
+    chapterId: 'g11-eng-p-05',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 22,
+    unitTitle: 'Section II: Literature — Poems',
+    lessonNumber: 5,
+    lessonTitle: 'Soft Storm',
+    category: 'exam_style',
+    topicTitle: 'Soft Storm — The Paradox of Tenderness in a Brutal Age',
+    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 2 (Literature - Poems): Dr. Abhi Subedi’s postmodern verse dramatizing empathy, urban alienation, and political trauma in Kathmandu.',
+    questionText:
+      'Explain the significance of the paradoxical title "Soft Storm" by Abhi Subedi. How does the speaker use "softness" as an act of resistance against the callousness of modern society?',
+    marks: 5,
+    solutionSummary:
+      'Subedi uses the oxymoronic title "Soft Storm" to represent an inner tempest of empathy and weeping compassion amidst modern Kathmandu’s callous "seamless city" and "mad time", redefining softness as active moral rebellion against dehumanization.',
+    fullVerifiedAnswer:
+      'In "Soft Storm", Dr. Abhi Subedi crafts a profound meditation on compassion amidst urban alienation and political trauma in Kathmandu:\n\n' +
+      '### 1. Significance of the Paradoxical Title "Soft Storm":\n' +
+      '- A storm or gale typically connotes violent physical destruction. By pairing it with *"soft"*, Subedi creates a startling oxymoron that signifies an **internal emotional tempest of empathy**. It is a storm of silent tears, moral anguish, and grief experienced by a sensitive conscience witnessing human misery.\n\n' +
+      '### 2. Diagnosis of Modern Callousness ("Seamless City" & "Mad Time"):\n' +
+      '- The poet critiques contemporary Kathmandu as a *"seamless city"* where asphalt and concrete merge, but human empathy is absent. Crowds hurry past a starving street child whose emaciated hands plead for bread.\n' +
+      '- He labels our era a *"mad time"* dominated by political violence, unbridled greed, and historical forgetfulness.\n\n' +
+      '### 3. Softness as Radical Moral Rebellion:\n' +
+      '- In a society that equates strength with ruthlessness and violence, the speaker consciously chooses to remain *"soft"*. Weeping when observing the *"blood-stained shirt"* of martyred protesters in open museums is not weakness; it is the ultimate act of moral defiance against systemic cruelty.',
+    keyPointsNeededForFullMarks: [
+      'Analysis of the oxymoron "soft storm": inner emotional tempest of empathy vs physical violence.',
+      'Critique of contemporary society: "seamless city", "mad time", starving street children.',
+      'Symbolism of the blood-stained shirt in open museums speaking to the earth.',
+      'Redefining softness as active moral courage and nonviolent rebellion against callousness.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Poems (Soft Storm)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // =========================================================================
+  // SECTION II: LITERATURE — ESSAYS (HIGH-YIELD BOARD EXAM QUESTIONS)
+  // =========================================================================
+  {
+    id: 'iq-g11-eng-es01-01',
+    chapterId: 'g11-eng-es-01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 23,
+    unitTitle: 'Section II: Literature — Essays',
+    lessonNumber: 1,
+    lessonTitle: 'On Libraries',
+    category: 'exam_style',
+    topicTitle: 'On Libraries — Self-Directed Learning and the Defense of Physical Books',
+    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 2 (Literature - Essays): Oliver Sacks’s autobiographical defense of intellectual freedom, libraries, and tactile print culture.',
+    questionText:
+      'Why does Oliver Sacks value physical libraries over traditional classroom schooling in his essay "On Libraries"? Why was he horrified by the recent transformation of modern libraries?',
+    marks: 5,
+    solutionSummary:
+      'Sacks values physical libraries because active self-directed exploration engages deep intrinsic curiosity, unlike passive classroom lectures ("in one ear and out the other"). He was horrified when college libraries discarded thousands of classic physical books under the illusion that digital screens are permanent.',
+    fullVerifiedAnswer:
+      'In "On Libraries", acclaimed neurologist Oliver Sacks offers an impassioned defense of physical books and libraries over passive institutional schooling:\n\n' +
+      '### 1. Passive Schooling vs. Active Self-Directed Exploration:\n' +
+      '- Sacks disliked conventional classroom pedagogy because sitting passively at a desk receiving teacher lectures felt artificial and ineffective; spoken facts went *"in one ear and out the other."*\n' +
+      '- In contrast, public libraries gave him total autonomy. He could roam the stacks, pull down heavy volumes at will, and follow his intrinsic fascinations with inorganic chemistry and astronomy, learning actively at his own pace.\n' +
+      '- In Queen’s College Library at Oxford (designed by Christopher Wren), holding rare centuries-old incunabula and original editions by Darwin and Gesner connected him directly with the living history of human inquiry.\n\n' +
+      '### 2. Horror at the Digital Purge of Modern Libraries:\n' +
+      '- Visiting his college library in recent years, Sacks was horrified to discover that bookshelves once overflowing with volumes were almost empty. Thousands of bound periodicals and classic texts had been discarded or pulped with little public objection.\n' +
+      '- Sacks considered this an unforgivable cultural tragedy. Digital screens encourage fragmented skimming and lack permanence, whereas physical books provide tactile intimacy, cognitive depth, and the irreplaceable joy of serendipitous discovery on a shelf.',
+    keyPointsNeededForFullMarks: [
+      'Critique of passive classroom lectures vs. empowering autonomy of self-directed library study.',
+      'Sacks’s boyhood hunger for chemistry and astronomy nurtured in London public libraries.',
+      'The sacred experience of rare incunabula in Queen’s College Library (Christopher Wren building).',
+      'Grief and outrage over emptied bookshelves and physical book purges in the computer era.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Essays (On Libraries)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  {
+    id: 'iq-g11-eng-es02-01',
+    chapterId: 'g11-eng-es-02',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 23,
+    unitTitle: 'Section II: Literature — Essays',
+    lessonNumber: 2,
+    lessonTitle: 'Marriage as a Social Institution',
+    category: 'exam_style',
+    topicTitle: 'Marriage as a Social Institution — Boundaries, Desires and Social Capital',
+    frequencyLabel: 'Frequently examined in NEB Grade 11 Compulsory English Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Specification Grid Section 2 (Literature - Essays): Stephen L. Nock’s sociological analysis of marital norms, self-regulation, and civic capital.',
+    questionText:
+      'According to Stephen L. Nock, why is marriage considered a social institution rather than merely a private contract? How does marriage restrain limitless desires and generate social capital in society?',
+    marks: 5,
+    solutionSummary:
+      'Nock defines marriage as an institution because its rules originate outside the couple and are socially enforced. Marriage curbs boundless desires in affluent societies, organizes male ambition, and generates vital social capital through networks of trust and reciprocity.',
+    fullVerifiedAnswer:
+      'In "Marriage as a Social Institution", Stephen L. Nock demonstrates that marriage is an indispensable pillar of social order:\n\n' +
+      '### 1. Marriage as an Institution Originating Outside the Couple:\n' +
+      '- Marriage is fundamentally distinct from a private love affair or informal cohabitation. An institution consists of culturally patterned rules, established limits, and public expectations that originate outside any individual couple.\n' +
+      '- Society enforces "soft boundaries" around marriage regarding fidelity, financial support, and child-rearing, granting the union unique legal and religious legitimacy.\n\n' +
+      '### 2. Restraining Limitless Desires and Organizing Ambition:\n' +
+      '- In affluent modern societies where basic biological needs are easily met, human desires for comfort, luxury, and prestige expand indefinitely. Without normative institutional boundaries, this leads to chronic psychological frustration and social instability (anomie).\n' +
+      '- For men, marriage acts as a vital stabilizing anchor. It restrains restless, self-destructive impulses and channels male ambition productively around domestic responsibility and community contribution.\n\n' +
+      '### 3. Producing Social Capital:\n' +
+      '- Marriage binds two distinct families together into dense networks of trustworthiness and reciprocity. This "social capital" enables communities to exchange mutual assistance, support children, and maintain civil cohesion.',
+    keyPointsNeededForFullMarks: [
+      'Definition of an institution: culturally patterned rules and boundaries originating outside the individual couple.',
+      'The sociological problem of insatiable desires in affluent modern societies.',
+      'How marriage stabilizes men by organizing ambition and curbing destructive impulses.',
+      'Definition of social capital: networks of trust, reciprocity, and mutual aid generated through marital kinship.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Literature Section: Essays (Marriage as a Social Institution)',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
 ];

@@ -26,6 +26,13 @@ import { GRADE11_ENGLISH_QUESTIONS_STORY4 } from './grade11EnglishQuestionsStory
 import { GRADE11_ENGLISH_QUESTIONS_STORY5 } from './grade11EnglishQuestionsStory5';
 import { GRADE11_ENGLISH_QUESTIONS_STORY6 } from './grade11EnglishQuestionsStory6';
 import { GRADE11_ENGLISH_QUESTIONS_STORY7 } from './grade11EnglishQuestionsStory7';
+import { GRADE11_ENGLISH_QUESTIONS_POEM1 } from './grade11EnglishQuestionsPoem1';
+import { GRADE11_ENGLISH_QUESTIONS_POEM2 } from './grade11EnglishQuestionsPoem2';
+import { GRADE11_ENGLISH_QUESTIONS_POEM3 } from './grade11EnglishQuestionsPoem3';
+import { GRADE11_ENGLISH_QUESTIONS_POEM4 } from './grade11EnglishQuestionsPoem4';
+import { GRADE11_ENGLISH_QUESTIONS_POEM5 } from './grade11EnglishQuestionsPoem5';
+import { GRADE11_ENGLISH_QUESTIONS_ESSAY1 } from './grade11EnglishQuestionsEssay1';
+import { GRADE11_ENGLISH_QUESTIONS_ESSAY2 } from './grade11EnglishQuestionsEssay2';
 
 export { GRADE11_ENGLISH_QUESTIONS_UNIT1 } from './grade11EnglishQuestionsUnit1';
 export { GRADE11_ENGLISH_QUESTIONS_UNIT2 } from './grade11EnglishQuestionsUnit2';
@@ -54,6 +61,13 @@ export { GRADE11_ENGLISH_QUESTIONS_STORY4 } from './grade11EnglishQuestionsStory
 export { GRADE11_ENGLISH_QUESTIONS_STORY5 } from './grade11EnglishQuestionsStory5';
 export { GRADE11_ENGLISH_QUESTIONS_STORY6 } from './grade11EnglishQuestionsStory6';
 export { GRADE11_ENGLISH_QUESTIONS_STORY7 } from './grade11EnglishQuestionsStory7';
+export { GRADE11_ENGLISH_QUESTIONS_POEM1 } from './grade11EnglishQuestionsPoem1';
+export { GRADE11_ENGLISH_QUESTIONS_POEM2 } from './grade11EnglishQuestionsPoem2';
+export { GRADE11_ENGLISH_QUESTIONS_POEM3 } from './grade11EnglishQuestionsPoem3';
+export { GRADE11_ENGLISH_QUESTIONS_POEM4 } from './grade11EnglishQuestionsPoem4';
+export { GRADE11_ENGLISH_QUESTIONS_POEM5 } from './grade11EnglishQuestionsPoem5';
+export { GRADE11_ENGLISH_QUESTIONS_ESSAY1 } from './grade11EnglishQuestionsEssay1';
+export { GRADE11_ENGLISH_QUESTIONS_ESSAY2 } from './grade11EnglishQuestionsEssay2';
 
 /**
  * Grade 11 Compulsory English (NEB Subject Code: 0031, CDC Code: Eng. 003)
@@ -110,4 +124,11 @@ export const GRADE11_ENGLISH_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_ENGLISH_QUESTIONS_STORY5,
   ...GRADE11_ENGLISH_QUESTIONS_STORY6,
   ...GRADE11_ENGLISH_QUESTIONS_STORY7,
+  ...GRADE11_ENGLISH_QUESTIONS_POEM1,
+  ...GRADE11_ENGLISH_QUESTIONS_POEM2,
+  ...GRADE11_ENGLISH_QUESTIONS_POEM3,
+  ...GRADE11_ENGLISH_QUESTIONS_POEM4,
+  ...GRADE11_ENGLISH_QUESTIONS_POEM5,
+  ...GRADE11_ENGLISH_QUESTIONS_ESSAY1,
+  ...GRADE11_ENGLISH_QUESTIONS_ESSAY2,
 ];

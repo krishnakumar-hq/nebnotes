@@ -141,8 +141,8 @@ export const GRADE11_SCIENCE_SUBJECTS: Subject[] = [
     practicalMarks: 25,
     iconName: 'BookOpen',
     colorScheme: 'amber',
-    totalChapters: 27,
-    availableResourcesCount: 37,
+    totalChapters: 34,
+    availableResourcesCount: 44,
   },
   {
     id: 'g11-nep',
