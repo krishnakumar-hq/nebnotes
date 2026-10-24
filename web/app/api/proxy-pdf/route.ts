@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+export const runtime = 'edge';
+
 /**
  * Server-side Proxy Route for Government and Academic Educational PDFs
  * Resolves CORS restrictions when streaming official textbooks and curriculum specification
