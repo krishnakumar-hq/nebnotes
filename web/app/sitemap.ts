@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next';
 import { dataStore } from '../lib/dataStore';
 
+export const runtime = 'edge';
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://nebnotesnepal.org';
 

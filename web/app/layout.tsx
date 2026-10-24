@@ -18,6 +18,11 @@ export const metadata: Metadata = {
     'AI Physics Solver Nepal'
   ],
   authors: [{ name: 'NEB Notes Nepal Editorial Committee' }],
+  icons: {
+    icon: '/icon.svg',
+    shortcut: '/icon.svg',
+    apple: '/icon.svg',
+  },
   openGraph: {
     title: 'NEB Notes Nepal — Learn Clearly. Practice Smartly. Achieve More.',
     description: 'Original chapter notes, step-by-step solved numericals, assignments, and study tools for Grades 6–12.',
