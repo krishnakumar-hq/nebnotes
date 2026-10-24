@@ -623,4 +623,284 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     ],
     status: 'verified',
   },
+
+  // Unit 15: Leisure and Entertainment
+  {
+    id: 'iq-g11-eng-u15-01',
+    chapterId: 'g11-eng-u15-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 15,
+    unitTitle: 'Leisure and Entertainment',
+    lessonNumber: 1,
+    lessonTitle: 'A Journey Back in Time!',
+    category: 'exam_style',
+    topicTitle: 'Bandipur — Living Museum & Sustainable Community Tourism',
+    frequencyLabel: 'High-Yield Board Exam Long Question on Travel Writing and Heritage Preservation',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Leisure and Entertainment — Evaluates students’ ability to analyze community-based tourism, historical architecture preservation, and the contrast between urban and rural quality of life.',
+    questionText:
+      'Why is Bandipur described as a "living museum of Newar culture"? Explain how community-based eco-tourism rejuvenated the historic hilltop town while preserving its architectural and natural heritage.',
+    marks: 5,
+    solutionSummary:
+      'Bandipur is called a living museum because it has preserved 18th-century Newar architecture, cobbled streets, and authentic cultural life without vehicular intrusion. Bypassed by the Prithvi Highway, enterprising locals and Himalayan Encounters restored decaying houses into lodges and cafes, creating a clean, pollution-free eco-tourism haven.',
+    fullVerifiedAnswer:
+      'Bandipur is celebrated as a **"living museum of Newar culture"** because unlike artificial heritage parks, it remains an authentic, vibrant residential town where centuries-old traditions and medieval architecture continue to thrive organically:\n\n' +
+      '### 1. Architectural and Cultural Preservation:\n' +
+      'The town\'s pedestrianized, ancient cobbled streets are lined on both sides with intact 18th-century Newar mansions featuring carved wooden windows (*tikijhya*), overhanging eaves, and classic brick facades. By strictly prohibiting motorized vehicles in the historic bazaar core, Bandipur has eliminated toxic exhaust and traffic hazards, allowing life to unfold at a peaceful, dignified pace.\n\n' +
+      '### 2. Historical Bypassing and Community Rejuvenation:\n' +
+      'Historically, Bandipur was a thriving commercial trading post on the trans-Himalayan trade route. When the Prithvi Highway was constructed in the 1970s along the Marshyangdi valley floor, the hill town was bypassed, leading to economic decline and out-migration. However, local residents partnered with heritage organization **Himalayan Encounters** to convert this challenge into an opportunity. Rather than replacing traditional structures with concrete blocks, they gave decaying historic buildings a face-lift, transforming them into boutique cafes, lodges, and organic guesthouses.\n\n' +
+      '### 3. Sustainable Eco-Tourism & Himalayan Splendor:\n' +
+      'Perched high on a ridge, Bandipur offers a stunning 360-degree Himalayan panorama stretching from Dhaulagiri and Machhapuchhre to Manaslu and Ganesh Himal. Local school children actively teach spoken English to village elders, demonstrating how community-led hospitality creates local economic livelihoods while preserving living cultural heritage.',
+    keyPointsNeededForFullMarks: [
+      'Preservation of 18th-century Newar architecture and pedestrian-only cobbled streets.',
+      'Historical context: trans-Himalayan trade route bypassed by the Prithvi Highway.',
+      'Adaptive reuse of heritage by enterprising locals and Himalayan Encounters.',
+      'Natural Himalayan panorama and community-led inclusive eco-tourism.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 15: Leisure and Entertainment',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 16: Fantasy
+  {
+    id: 'iq-g11-eng-u16-01',
+    chapterId: 'g11-eng-u16-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 16,
+    unitTitle: 'Fantasy',
+    lessonNumber: 1,
+    lessonTitle: 'The Romance of a Busy Broker',
+    category: 'exam_style',
+    topicTitle: 'Satire of Capitalist Overwork and O. Henry’s Plot Twist',
+    frequencyLabel: 'Core Short Story Analysis Question in NEB Grade 11 Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Literature Section: O. Henry’s satirical storytelling, situational irony, character dissociation, and critique of hyper-mechanized labor in modern financial systems.',
+    questionText:
+      'How does O. Henry satirize the frantic commercialism of Wall Street through the character of Harvey Maxwell? Explain the significance of the lilac fragrance and the story\'s poignant ironic twist.',
+    marks: 5,
+    solutionSummary:
+      'O. Henry depicts Maxwell as a dehumanized, high-pressure machine consumed by stock tickers. The momentary lilac fragrance awakens his suppressed human heart, prompting a desperate proposal to Miss Leslie, only for the tragicomic twist to reveal they were already married the previous evening.',
+    fullVerifiedAnswer:
+      'In *The Romance of a Busy Broker*, O. Henry delivers a masterful satirical critique of modern industrial capitalism and its dehumanizing psychological toll:\n\n' +
+      '### 1. Harvey Maxwell as an Automaton of Capital:\n' +
+      'Maxwell is described not as a feeling human being, but as a high-pressure machine driven by springs and gears. In his brokerage office, amidst unraveling ticker tapes, buzzing telephones, and yelling messengers, human emotions are utterly subordinated to mathematical calculations and monetary speculation. His mind is completely hijacked by market frenzy.\n\n' +
+      '### 2. The Sensory Catalyst of Lilac Fragrance:\n' +
+      'During a fleeting midday lull, a gentle breeze wafts the delicate scent of lilac through the open window. In O. Henry\'s symbolic architecture, the lilac represents the organic, tender realm of domestic human feeling. The aroma momentarily breaks the hypnotic spell of Wall Street, stirring Maxwell\'s suppressed love for his confidential stenographer, Miss Leslie.\n\n' +
+      '### 3. The Signature Ironic Twist:\n' +
+      'Compelled by an overwhelming impulse, Maxwell darts into her office and breathlessly proposes marriage, pleading that he has no time to court her conventionally. Miss Leslie responds first with astonishment, then tears, and finally a tender, sunny smile as she gently whispers the revelation: they were already married the evening before at eight o\'clock in the Little Church Around the Corner! Maxwell\'s occupational frenzy was so total that it temporarily erased his own wedding—a brilliant satirical demonstration of how capitalist obsession alienates human beings from their deepest life realities.',
+    keyPointsNeededForFullMarks: [
+      'Depiction of Maxwell as a mechanized automaton overwhelmed by stock market ticker tapes.',
+      'Symbolic role of lilac fragrance as an organic trigger for buried emotional intimacy.',
+      'Analysis of O. Henry\'s classic surprise ending: proposing to his own wife of twelve hours.',
+      'Underlying theme: commercial hyper-work eroding mindfulness and personal human bonds.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 16: Fantasy',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 17: War and Peace
+  {
+    id: 'iq-g11-eng-u17-01',
+    chapterId: 'g11-eng-u17-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 17,
+    unitTitle: 'War and Peace',
+    lessonNumber: 1,
+    lessonTitle: 'Train to Pakistan',
+    category: 'exam_style',
+    topicTitle: 'Partition Trauma and Moral Contradictions in Mano Majra',
+    frequencyLabel: 'Frequently examined Historical Fiction & Sociological Essay Question',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: War and Peace — Analysis of Khushwant Singh’s representation of Partition violence, communal morality, and the clash between Western legalism and local village codes.',
+    questionText:
+      'Discuss the moral contradictions presented through the characters of Meet Singh, Iqbal, and Jugga Singh during the traumatic summer of the 1947 Partition of India in Khushwant Singh\'s *Train to Pakistan*.',
+    marks: 5,
+    solutionSummary:
+      'Meet Singh embodies moral contradiction by defending a known violent bandit on religious scriptures out of communal loyalty; Iqbal represents alienated Western intellectualism unable to engage local reality; Jugga is the feared outlaw whose ancestral code of honor challenges simplistic classifications of good and evil.',
+    fullVerifiedAnswer:
+      'Khushwant Singh’s *Train to Pakistan* explores how the apocalyptic trauma of the 1947 Partition dismantled civilized moral frameworks through three contrasting characters in the border village of Mano Majra:\n\n' +
+      '### 1. Bhai Meet Singh’s Moral Contradictions:\n' +
+      'As the granthi (priest) of the Sikh Gurudwara, Meet Singh is expected to uphold universal ethical purity. Yet, when moneylender Ram Lal is murdered, Meet Singh shows shocking moral indifference toward the victim, instead defending the village outlaw Juggut "Jugga" Singh. Meet Singh even expresses willingness to swear falsely on the holy Granth Sahib to save Jugga from execution, placing tribal kinship and village belonging above divine truth and statutory justice.\n\n' +
+      '### 2. Iqbal’s Westernized Intellectual Alienation:\n' +
+      'Iqbal arrives in Mano Majra as a foreign-educated political organizer, armed with abstract Marxist and humanistic platitudes about class solidarity and legal justice. However, his westernized clothing, English books, and intellectual arrogance alienate him from the villagers, who revere him merely as an elite "Babu Sahib." When actual communal violence threatens, Iqbal\'s theoretical doctrines paralyze him, exposing the impotence of bourgeois intellectualism in the face of raw sectarian hatred.\n\n' +
+      '### 3. Juggut "Jugga" Singh’s Outlaw Code:\n' +
+      'Jugga is branded as the village *badmash*, feared for violence and lawlessness. Yet, unlike common criminals, Jugga inherits an ancestral tradition where bandits defended their own village against external predators. Ultimately in the novel, it is neither the pious priest Meet Singh nor the intellectual reformer Iqbal, but the illiterate, despised outlaw Jugga who sacrifices his life to save a trainload of Muslim refugees—proving that human nobility often resides outside conventional moral classifications.',
+    keyPointsNeededForFullMarks: [
+      'Meet Singh\'s paradox: a religious custodian willing to commit perjury for communal loyalty.',
+      'Iqbal\'s theoretical Western alienation and practical paralysis during crisis.',
+      'Jugga Singh\'s ancestral code and ultimate moral redemption through self-sacrifice.',
+      'Socio-historical context of the 1947 Partition of India.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 17: War and Peace',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 18: Music and Creation
+  {
+    id: 'iq-g11-eng-u18-01',
+    chapterId: 'g11-eng-u18-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 18,
+    unitTitle: 'Music and Creation',
+    lessonNumber: 1,
+    lessonTitle: 'A Life of Sound and Silence',
+    category: 'exam_style',
+    topicTitle: 'Beethoven’s Triumph Over Deafness and the Inner Ear',
+    frequencyLabel: 'Core Biographical Analysis Question in NEB Board Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Music and Creation — Explores resilience, artistic transcendence, Helen Keller’s philosophy of sensory impairment, and Beethoven\'s creative will.',
+    questionText:
+      'How does Beethoven\'s struggle with progressive deafness illustrate Helen Keller\'s remark that "blindness separates people from things; deafness separates people from people"? Explain how he overcame his suicidal crisis to compose his greatest symphonic works.',
+    marks: 5,
+    solutionSummary:
+      'Deafness isolated Beethoven from conversation, causing paranoia and suicidal despair in 1802. Overcoming this through his Heiligenstadt resolution that art demanded his survival, he internalized sound, revolutionary composing masterpieces like Symphony No. 9 in complete physical silence.',
+    fullVerifiedAnswer:
+      'Ludwig van Beethoven’s life stands as the supreme historical testament to the transcendence of the human creative spirit over catastrophic sensory loss:\n\n' +
+      '### 1. Deafness as Social Alienation:\n' +
+      'Helen Keller’s aphorism—*"blindness separates people from things; deafness separates people from people"*—profoundly elucidates Beethoven’s torment. When progressive sensorineural hearing loss and chronic tinnitus struck him at age twenty-seven, it did not merely threaten his livelihood; it severed his connection to human companionship. Unable to converse in gatherings or hear instruments during orchestral rehearsals, he was terrified of being branded an incompetent imposter. He retreated into agonizing solitude, developing severe irritability, social paranoia, and the reputation of a hostile misanthrope.\n\n' +
+      '### 2. The Heiligenstadt Crisis and the Will to Live:\n' +
+      'In October 1802, while staying in the rural village of Heiligenstadt, Beethoven’s despair grew so suffocating that he seriously contemplated suicide. In his unsent letter—the *Heiligenstadt Testament*—he confessed that only his moral duty to Art restrained his hand. He declared that it seemed impossible to leave the world until he had brought forth all the divine music he felt destined to create, choosing heroic endurance over self-destruction.\n\n' +
+      '### 3. The Miracle of the Inner Ear:\n' +
+      'Ironically, total external deafness liberated Beethoven from acoustic conventions. Relying upon his internal imagination and mathematical harmonic memory, he composed works of unprecedented emotional power: the *Eroica*, the *Missa Solemnis*, the Late String Quartets, and the monumental *Ninth Symphony (Ode to Joy)*. Conducting its 1824 premiere in Vienna, he stood oblivious to the thunderous applause until turned around to face the weeping, cheering audience—proving that true music originates not in the ear, but in the indestructible human soul.',
+    keyPointsNeededForFullMarks: [
+      'Explanation of Helen Keller\'s distinction between blindness (spatial) and deafness (social).',
+      'Analysis of the Heiligenstadt Testament (1802) and moral triumph over suicidal despair.',
+      'Transition from physical hearing to internal architectural hearing.',
+      'Creation of landmark masterpieces (Symphony No. 9) in total acoustic silence.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 18: Music and Creation',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 19: Migration and Diaspora
+  {
+    id: 'iq-g11-eng-u19-01',
+    chapterId: 'g11-eng-u19-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 19,
+    unitTitle: 'Migration and Diaspora',
+    lessonNumber: 1,
+    lessonTitle: 'Dediasporization: Homeland and Hostland',
+    category: 'exam_style',
+    topicTitle: 'Dediasporization and the Non-Resident Nepali Dual Citizenship Question',
+    frequencyLabel: 'High-Yield Board Exam Sociological & Current Affairs Question',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Migration and Diaspora — Analyzes the sociological phases of migration, statutory reincorporation, and contemporary Nepali citizenship debates.',
+    questionText:
+      'What is "dediasporization"? Explain the three aspects of migration identified in the text and critically analyze the debate over granting dual citizenship rights to Non-Resident Nepalis (NRNs).',
+    marks: 5,
+    solutionSummary:
+      'Dediasporization is the process where migrants reacquire homeland citizenship, undergo generational hostland assimilation, or reinscribe into a transnation-state. The three aspects are forward motion, diasporic incorporation, and backward return motion. NRN dual citizenship balances economic investment and skill transfer against geopolitical security and constitutional equity.',
+    fullVerifiedAnswer:
+      'In contemporary migration sociology, **dediasporization** represents a crucial theoretical concept explaining how dispersed global populations re-establish institutional bonds with their sending or host nations:\n\n' +
+      '### 1. Definition and the Tripartite Migration Continuum:\n' +
+      'Dediasporization is formally defined as the process whereby a diasporic subject either: (a) reacquires ancestral homeland citizenship by returning permanently; (b) effects generational cultural assimilation in the host country; or (c) reinscribes themselves into the institutionalized fabric of the transnation-state. The text delineates three distinct phases of migration:\n' +
+      '- **Forward Motion:** Analyzing outward emigration, push-and-pull factors, and displacement.\n' +
+      '- **Diasporic Incorporation:** How sojourners and settlers construct transnational identities, remittances, and ethnic community networks in foreign hostlands.\n' +
+      '- **Backward Motion:** The neglected return process where returnees reintegrate into the sending country under formal state legal procedures.\n\n' +
+      '### 2. Critical Analysis of NRN Dual Citizenship in Nepal:\n' +
+      '- **The Case for Dual Citizenship:** Non-Resident Nepalis argue that dual citizenship facilitates massive Foreign Direct Investment (FDI) in hydropower, tourism, and infrastructure. It fosters "brain gain" by encouraging doctors, scientists, and engineers to share expertise, while sustaining patriotic bonds across future generations.\n' +
+      '- **The Case for Constitutional Caution:** Critics and state security analysts point out that as a small buffer state situated between two geopolitical superpowers, unrestricted dual citizenship could jeopardize national sovereignty, diplomatic alignment, and equitable domestic taxation.\n\n' +
+      '**Conclusion:**\n' +
+      'Nepal\'s 2015 Constitution adopted a balanced solution: granting Non-Resident Nepali Citizenship conferring full economic, investment, and cultural property rights, while reserving sovereign voting and political leadership strictly for resident citizens.',
+    keyPointsNeededForFullMarks: [
+      'Clear three-part definition of dediasporization.',
+      'Explanation of forward motion, diasporic living, and backward return motion.',
+      'Balanced evaluation of NRN dual citizenship (FDI/skills transfer vs. security/sovereignty).',
+      'Reference to the constitutional compromise under Nepal\'s 2015 charter.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 19: Migration and Diaspora',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+
+  // Unit 20: Power and Politics
+  {
+    id: 'iq-g11-eng-u20-01',
+    chapterId: 'g11-eng-u20-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 20,
+    unitTitle: 'Power and Politics',
+    lessonNumber: 1,
+    lessonTitle: 'An Open Letter to Mary Daly',
+    category: 'exam_style',
+    topicTitle: 'Audre Lorde\'s Intersectional Feminist Critique of Gyn/Ecology',
+    frequencyLabel: 'Core Political Essay & Critical Feminist Philosophy Question in NEB Exams',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Curriculum Unit: Power and Politics — Assesses comprehension of Audre Lorde’s landmark critique of racial bias in white feminist theory, intersectionality, and the archetype of Afrekete.',
+    questionText:
+      'Why does Audre Lorde challenge Mary Daly\'s *Gyn/Ecology* for excluding Black and non-European women from archetypes of divine power? Explain why feminist solidarity must be intersectional to effectively dismantle patriarchy.',
+    marks: 5,
+    solutionSummary:
+      'Lorde challenges Daly for portraying white women as creative goddesses while reducing non-white women solely to passive victims of patriarchal mutilation. Feminist solidarity must be intersectional because ignoring race and class reinforces white supremacist structures under the guise of sisterhood.',
+    fullVerifiedAnswer:
+      'Audre Lorde’s *An Open Letter to Mary Daly* is a seminal foundation of modern intersectional feminism, challenging Eurocentric white dominance within the women\'s liberation movement:\n\n' +
+      '### 1. The Selective Omission of Black Female Power:\n' +
+      'Lorde commended Mary Daly\'s intellectual brilliance in *Gyn/Ecology*, but expressed heavy grief over its racial blindspots. When Daly explored female spiritual authority and mythic archetypes, she drew exclusively upon white European goddesses (Greek Fates, Celtic crones). However, when Daly examined non-white women—such as African genital mutilation, Indian suttee, and Chinese footbinding—she depicted them purely as passive, mutilated victims of patriarchal brutality. Daly completely erased African goddesses of wisdom and power, such as Yemanja, Mawu, and **Afrekete**.\n\n' +
+      '### 2. Tokenism and Perpetuating White Supremacy:\n' +
+      'Lorde exposed that treating non-white women only as victims of horror reduces them to decorative tokens or objects of pity. This approach unwittingly replicates the very white supremacist hierarchy that feminism seeks to destroy, positioning white Western women as the sole enlightened champions of liberation.\n\n' +
+      '### 3. The Imperative of Intersectional Solidarity:\n' +
+      'Lorde famously asserted that *"the master’s tools will never dismantle the master’s house."* Patriarchy does not exist in a vacuum; it is inextricably intertwined with racism, colonialism, and capitalism. True feminist solidarity cannot demand that women of color suppress their racial reality to fit a white middle-class agenda. As seen in Nepal with Dalit and indigenous women, liberation requires acknowledging differences without hierarchy, ensuring that all women\'s ancestral power and lived experiences guide collective emancipation.',
+    keyPointsNeededForFullMarks: [
+      'Daly\'s selective inclusion of white goddesses vs. reduction of Black women to victims of mutilation.',
+      'Significance of African deities like Afrekete representing autonomous female power.',
+      'Lorde\'s thesis: the master\'s tools will never dismantle the master\'s house.',
+      'Definition of intersectionality: unifying struggles against gender, racial, and class oppression.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 20: Power and Politics',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
 ];

@@ -1875,4 +1875,724 @@ Equally daunting in human relationships is the humble courage required to apolog
     lastUpdated: '2026-10-24',
     readTimeMinutes: 17,
   },
+
+  // =========================================================================
+  // UNIT 15: LEISURE AND ENTERTAINMENT — LESSON 1: A JOURNEY BACK IN TIME!
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u15-l01',
+    chapterId: 'g11-eng-u15-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 15: Leisure and Entertainment — Lesson 1: A Journey Back in Time!',
+    unitNumber: 15,
+    unitTitle: 'Leisure and Entertainment',
+    lessonNumber: 1,
+    lessonTitle: 'A Journey Back in Time!',
+    summary: 'A travel narrative exploring Bandipur as a living museum of Newar culture, 18th-century architecture, Himalayan panoramas, sustainable eco-tourism, and miscellaneous grammatical agreements.',
+    introduction: 'Bandipur stands as an inspiring exemplar of sustainable community eco-tourism, preserving historic Newar architecture and culture while providing tranquility away from urban stress.',
+    mainThemes: [
+      'Bandipur as a living museum of Newar culture and 18th-century medieval architecture',
+      'Community-based eco-tourism and heritage conservation preserving historical ambiance without vehicular pollution',
+      'Contrast between the stressful, hectic metropolis of Kathmandu and rural serenity',
+      'The breathtaking Himalayan panorama spanning Dhaulagiri, Machhapuchhre, Manaslu, Langtang, and Ganesh Himal',
+      'Critical analysis of the urban tourist gaze and sustainable local rejuvenation',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Author and Classmates', role: 'Urban travelers from Kathmandu', significance: 'Seek escape from monotonous urban routine to discover authentic Newar heritage.' },
+      { name: 'Enterprising Locals & Himalayan Encounters', role: 'Heritage conservation pioneers', significance: 'Restored dilapidated historic buildings into boutique cafes and traditional lodges.' },
+      { name: 'Local School Children', role: 'Cultural ambassadors', significance: 'Teach spoken English to local elders and hospitality workers to welcome international travelers.' },
+    ],
+    lessonText: `### A Journey Back in Time! (Bandipur Travelogue)
+
+Fed up with the hectic pace of life in the Kathmandu metropolis and eager to break away from our monotonous daily routine, my classmates and I decided to take a weekend trip. A native classmate had constantly extolled the pristine serenity of Bandipur, a hilltop settlement in Tanahun district perched high above Dumre on the Prithvi Highway.
+
+Upon arriving, we felt as though we had stepped directly through a temporal portal into medieval Nepal. Bandipur is truly a living museum of Newar culture. Its car-free, ancient cobbled streets are flanked on both sides by magnificent tall Newar houses exhibiting glorious 18th-century architecture with intricately carved wooden windows, slate roofs, and classical brickwork. Unlike other historic towns overrun by vehicular smog and haphazard concrete construction, Bandipur prohibited motor vehicles in its historic core, ensuring that life unfolds with quiet, timeless dignity.
+
+The panoramic spectacle from the ridge is staggering. On a clear morning, one can feast on an uninterrupted 360-degree vista of the great Himalayan range—from the imposing massif of Dhaulagiri in the west, through the fishtail silhouette of Machhapuchhre, Annapurna, and Manaslu, eastward to Langtang Lirung and Ganesh Himal.
+
+Historically, Bandipur flourished as a bustling commercial trading entrepôt along the trans-Himalayan trade route connecting Tibet with the southern plains of India. However, following the construction of the Prithvi Highway in the 1970s along the Marshyangdi valley floor, the hill town was bypassed, and many families migrated down to Dumre or to Kathmandu. For decades, Bandipur slept. 
+
+In recent years, forward-thinking locals, in partnership with heritage organization Himalayan Encounters, transformed this apparent misfortune into a blessing. Rather than demolishing the crumbling traditional mansions, they gave dilapidated edifices an authentic face-lift, repurposing them into eco-friendly lodges, heritage guesthouses, and organic cafes. Remarkably, the town retains its authentic agrarian and social fabric. Even the local school children actively share English conversational skills with elders running guesthouses, fostering seamless community hospitality. In Bandipur, time does not merely pass; it stands graciously still.`,
+    sections: [
+      {
+        heading: '1. Heritage Preservation and Community Eco-Tourism',
+        content: `### Why Bandipur is Called a "Living Museum":
+- **Preserved 18th-Century Newar Architecture:** The three-story houses feature traditional carved wooden eaves (*tunal*), latticed windows (*tikijhya*), and brick facades.
+- **Pedestrianized Historic Core:** Motorized vehicles are prohibited on the central bazaar street, eliminating traffic noise, fumes, and spatial hazards.
+- **Adaptive Reuse of Heritage:** Dilapidated residential buildings were thoughtfully restored into guesthouses without altering their historic exteriors.
+- **Community-Based Hospitality:** Tourism directly empowers local families, school children, and artisans rather than absentee corporate developers.`,
+        callout: {
+          type: 'tip',
+          title: 'The "Urban Tourist Gaze"',
+          text: 'Sociologist John Urry explains that urban tourists gaze upon rural landscapes through romanticized lenses of tranquility, often overlooking the practical challenges of healthcare, water access, and economic survival faced by permanent rural residents.',
+        },
+      },
+      {
+        heading: '2. Grammar: Miscellaneous Subject-Verb Agreements and Quantifiers',
+        content: `### Key Miscellaneous Concord Rules:
+1. **Nouns of Definite Measure & Compound Adjectives:**
+   - When a number and noun modify another noun, the modifying unit remains singular:
+     *Correct:* a **ten-rupee** note (NOT *ten rupees note*)
+     *Correct:* a **five-year** development plan (NOT *five years plan*)
+     *Correct:* a **four-day** trip (NOT *four days trip*)
+2. **Units of Distance, Time, and Money as a Single Whole:**
+   - Expressions of distance, quantity, or time considered as an integrated unit take a singular verb:
+     *Correct:* **Six miles is** a long distance to walk.
+3. **Plural vs. Singular Agreement Nuances:**
+   - *"One of the..."* is followed by a plural noun and a singular verb:
+     *Correct:* One of the **boys was** not found there.
+   - *"More than two..."* takes a plural verb:
+     *Correct:* More than two boys **were** absent.
+   - Uncountable nouns (*information*, *advice*) never take plural suffixes:
+     *Correct:* He gave me much good **advice** (NOT *advices*).
+     *Correct:* He gave wrong **information** (NOT *informations*).`,
+      },
+    ],
+    definitions: [
+      { term: 'Eco-Tourism', definition: 'Responsible travel to natural areas that conserves the environment, sustains the well-being of local people, and involves interpretation and education.' },
+      { term: 'Entrepôt', definition: 'A commercial center, trading post, or port where merchandise can be imported, stored, and traded before re-export.' },
+      { term: 'Tourist Gaze', definition: 'A sociological concept describing how tourists look upon, consume, and romanticize places and cultural practices outside their normal urban environments.' },
+    ],
+    formulas: [
+      { name: 'Compound Measure Adjective Rule', latex: '\\text{Number} + \\text{Hyphen} + \\text{Singular Noun} + \\text{Head Noun}', explanation: 'e.g., A ten-rupee note, a three-month course, a five-star hotel.' },
+      { name: 'Measure as a Single Entity', latex: '\\text{Quantity/Distance/Period} + \\text{Singular Verb (is/was)}', explanation: 'e.g., Six miles is a long distance.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Correct the sentence: "Nepal government makes five years development plan."',
+        given: ['Compound modifying phrase: "five years"', 'Head noun: "development plan"'],
+        toFind: 'Correct grammatical structure',
+        formulaUsed: 'Number + Singular Noun acting as adjective',
+        solutionSteps: [
+          'Identify that "five year" functions as a hyphenated or compound adjective qualifying "development plan".',
+          'Drop the plural ending "-s" from "years" because adjectives in English do not take plural inflection.',
+        ],
+        finalAnswer: 'Nepal government makes a five-year development plan.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Bandipur was originally a thriving trade stop on the trans-Himalayan route before the Prithvi Highway bypassed it in the 1970s.',
+      'The town prohibits vehicles on its main cobbled bazaar, creating a tranquil "living museum".',
+      'Compound measurement modifiers must never take plural forms (e.g., "four-day trip", "ten-rupee note").',
+      'Uncountable nouns like "advice" and "information" never take plural -s.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Writing "a five stars hotel" or "a ten rupees note".',
+        correction: '"A five-star hotel" and "a ten-rupee note".',
+        why: 'In English, nouns functioning as attributive adjectives before a head noun must remain singular.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Amenities', definition: 'Desirable or useful features and facilities of a building or location.' },
+      { term: 'Exquisite', definition: 'Extremely beautiful, delicate, and refined in craftsmanship.' },
+      { term: 'Mainstay', definition: 'A chief support, foundation, or primary economic pillar.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 15: Leisure and Entertainment',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 16,
+  },
+
+  // =========================================================================
+  // UNIT 16: FANTASY — LESSON 1: THE ROMANCE OF A BUSY BROKER
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u16-l01',
+    chapterId: 'g11-eng-u16-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 16: Fantasy — Lesson 1: The Romance of a Busy Broker',
+    unitNumber: 16,
+    unitTitle: 'Fantasy',
+    lessonNumber: 1,
+    lessonTitle: 'The Romance of a Busy Broker',
+    summary: 'O. Henry’s classic short story satirizing hyper-commercial Wall Street freneticism, absent-mindedness, emotional alienation, and grammatical mastery of defining and non-defining relative clauses.',
+    introduction: 'Modern commercial pressure often fractures human emotional lives. O. Henry humorously critiques financial obsession through Harvey Maxwell’s frantic brokerage day and unforgettable plot twist.',
+    mainThemes: [
+      'O. Henry’s satirical portrayal of frantic Wall Street commercialism and hyper-mechanized labor',
+      'The psychological dissociation between intense occupational obsession and domestic human emotion',
+      'The poignant, ironic twist: Harvey Maxwell forgetting he was married to Miss Leslie only the previous evening',
+      'Miss Leslie’s dignity, tenderness, and emotional poise amidst financial madness',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Harvey Maxwell', role: 'Frenzied Wall Street stockbroker', significance: 'A hyperactive broker overwhelmed by ticker tapes and stock orders who proposes to his own wife in an absent-minded trance.' },
+      { name: 'Miss Leslie', role: 'Confidential stenographer & Maxwell\'s new bride', significance: 'Gentle, modest, and elegant lady who secretly married Maxwell the night before at the Little Church Around the Corner.' },
+      { name: 'Pitcher', role: 'Discreet, veteran clerk', significance: 'Silent witness to Maxwell’s chaotic brokerage habits and office eccentricities.' },
+    ],
+    lessonText: `### The Romance of a Busy Broker
+*By O. Henry*
+
+Pitcher, confidential clerk in the brokerage office of Harvey Maxwell & Broker, allowed a look of mild interest and surprise to visit his usually impassive countenance when his employer briskly entered at half-past nine in the company of his young lady stenographer. Maxwell hurried in with brisk energy, greeted Pitcher with an abrupt "Good morning," and rushed straight to his desk as though leaping over a hurdle.
+
+The young lady lingered slightly in the outer office. She was beautiful in a way that was decidedly unstenographic. She forewent the pomp of the alluring pompadour; she wore no chains, bracelets, or lockets. Her dress was grey and plain, but it fitted her figure with fidelity and discretion. In her neat black turban hat was the gold-green wing of a macaw. She approached Pitcher and inquired softly whether Mr. Maxwell had engaged another stenographer. Pitcher confirmed that Maxwell had indeed ordered a replacement the previous afternoon. The young lady smiled gently and announced she would resume her duties until the replacement arrived.
+
+Within minutes, the brokerage exploded into full financial pandemonium. The ticker-tape machine began unraveling endless coiled ribbons of paper; telephones buzzed frantically; messengers and clients stormed the doors. Stocks were surging and plunging unpredictably. Harvey Maxwell operated like an intricate, high-speed human machine, shouting buy and sell orders, flinging memoranda, making instantaneous decisions involving hundreds of thousands of dollars.
+
+During a fleeting lull at midday, a stray breeze through the window wafted the delicate fragrance of lilac into the suffocating office. The scent stirred an unexpected chord in Maxwell’s memory. He remembered Miss Leslie—her gentleness, her radiant smile, her steadfast grace. An irresistible impulse seized him. He darted into her adjoining office, stood over her desk, and confessed impulsively: "Miss Leslie, I have only a moment, but I must speak. Will you be my wife? I haven't time to make love in the ordinary way, but I love you truly. Talk quick—those fellows are yelling for me!"
+
+Miss Leslie stared in utter astonishment. Tears rushed to her eyes, followed by a warm, sunny smile. Tenderly looping her arm around his neck, she whispered: "Harvey, don't you understand? We were married last night at eight o'clock in the Little Church Around the Corner!"`,
+    sections: [
+      {
+        heading: '1. Deconstructive Analysis of O. Henry\'s Satirical Technique',
+        content: `### The Irony of Capitalist Mechanization:
+- **Human Turned Machine:** Maxwell is described not as a feeling human being, but as a "high-pressure machine operated by wheels and springs." Capitalist market pressure dehumanizes the worker to the point where primary human bonds are completely eclipsed.
+- **The Dual Life:** Maxwell lives in two disconnected realities—the manic, quantitative realm of stock tickers and the quiet, emotional realm of affection symbolized by the lilac fragrance.
+- **The Signature O. Henry Twist:** The story subverts reader expectations. Readers initially assume Maxwell is proposing to an aloof employee, only to discover with delightful poignancy that he is proposing to his own bride of twelve hours.`,
+      },
+      {
+        heading: '2. Grammar: Defining and Non-Defining Relative Clauses',
+        content: `### Defining (Restrictive) vs. Non-Defining (Non-Restrictive) Relative Clauses:
+1. **Defining Relative Clauses:**
+   - Essential to identify the noun; no commas used.
+   - *Example:* *"The building that was destroyed in the fire has now been rebuilt."*
+   - *Example:* *"There is a lady whose wallet has been stolen."*
+2. **Non-Defining Relative Clauses:**
+   - Adds non-essential extra information about an already identified noun; enclosed in commas.
+   - *Example:* *"Shanghai, where I stayed for five years, is the most populated city in the world."*
+   - *Example:* *"He can never forget Nakkhu Jail, where he had spent 14 years."*
+3. **Relative Pronouns Summary:**
+   - **Who/Whom:** Persons (Subject/Object)
+   - **Whose:** Possession
+   - **Which/That:** Animals and inanimate things
+   - **Where:** Place | **When:** Time | **Why:** Reason`,
+      },
+    ],
+    definitions: [
+      { term: 'Relative Clause', definition: 'A subordinate clause that modifies a noun or pronoun, introduced by relative pronouns (who, which, that, whose, whom) or relative adverbs (where, when, why).' },
+      { term: 'Initial Public Offering (IPO)', definition: 'The first sale of stock issued by a company to the public to raise equity capital.' },
+      { term: 'Liquidity', definition: 'The ease and speed with which an asset or security can be converted into ready cash without affecting its market price.' },
+    ],
+    formulas: [
+      { name: 'Defining Relative Clause', latex: '\\text{Noun} + \\text{(who/which/that)} + \\text{Essential Clause (no commas)}', explanation: 'Restricts and defines the antecedent noun.' },
+      { name: 'Non-Defining Relative Clause', latex: '\\text{Proper Noun / Specific Noun} + \\text{, (who/which/where) + Clause ,} + \\text{Main Verb}', explanation: 'Provides parenthetical extra detail between commas.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Join into a single sentence using a relative clause: "Shanghai is the most populated city in the world. I stayed there for five years."',
+        given: ['Main statement: "Shanghai is the most populated city in the world"', 'Additional information: "I stayed there for five years"'],
+        toFind: 'Synthesized complex sentence',
+        formulaUsed: 'Proper Noun + , where + clause , + main clause',
+        solutionSteps: [
+          'Recognize "Shanghai" as a specific geographic place, requiring "where".',
+          'Insert ", where I stayed for five years," directly following "Shanghai".',
+        ],
+        finalAnswer: 'Shanghai, where I stayed for five years, is the most populated city in the world.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Harvey Maxwell was so consumed by Wall Street stock trading that he forgot his own wedding from the night before.',
+      'The lilac fragrance served as the sensory catalyst that momentarily snapped Maxwell out of his financial trance.',
+      'Non-defining relative clauses must be separated by commas; defining relative clauses must not have commas.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using "that" in a non-defining relative clause with commas: "Shanghai, that I visited..."',
+        correction: '"Shanghai, which I visited..." or "Shanghai, where I stayed..."',
+        why: 'The relative pronoun "that" is never used in non-defining clauses surrounded by commas in standard formal English.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Snappy', definition: 'Irritable, sharp, and impatient in speech or manner.' },
+      { term: 'Discretion', definition: 'The quality of behaving in a cautious and tactful manner without drawing embarrassing attention.' },
+      { term: 'Irresolute', definition: 'Hesitant, uncertain, and unable to make up one’s mind.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 16: Fantasy',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 18,
+  },
+
+  // =========================================================================
+  // UNIT 17: WAR AND PEACE — LESSON 1: TRAIN TO PAKISTAN
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u17-l01',
+    chapterId: 'g11-eng-u17-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 17: War and Peace — Lesson 1: Train to Pakistan',
+    unitNumber: 17,
+    unitTitle: 'War and Peace',
+    lessonNumber: 1,
+    lessonTitle: 'Train to Pakistan',
+    summary: 'An excerpt from Khushwant Singh’s historical novel depicting the trauma of the 1947 Partition of India, communal tensions, moral complexities, borrowed Hindi loanwords, and past narrative tenses.',
+    introduction: 'The 1947 Partition of India caused the displacement and suffering of millions. Through the fictional border village of Mano Majra, Khushwant Singh explores personal honor, morality, and social order.',
+    mainThemes: [
+      'The tragic human displacement, religious massacres, and sectarian agony of the 1947 Partition of India',
+      'The fictional border village of Mano Majra as a microcosm of fragile communal coexistence',
+      'The alienation of the Westernized, English-speaking intellectual (Iqbal) confronted with gritty rural realities',
+      'The moral ambiguity of crime and character: Meet Singh defending the outlaw Jugga Singh over community code',
+      'Borrowing and cross-linguistic adoption of South Asian loanwords into standard English',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Iqbal', role: 'Western-educated intellectual & political activist', significance: 'Arrives in Mano Majra on a mission of social reform; finds his ideological platitudes challenged by local sectarian dynamics.' },
+      { name: 'Bhai Meet Singh', role: 'Priest of the local Sikh Gurudwara', significance: 'Exhibits moral contradictions by offering sanctuary to Iqbal while excusing the notorious outlaw Jugga out of village solidarity.' },
+      { name: 'Juggut "Jugga" Singh', role: 'Notorious village outlaw (badmash)', significance: 'A powerful, feared dacoit whose ancestors protected the village, suspected of local murder.' },
+      { name: 'Hukum Chand', role: 'Deputy Commissioner (Nar Adami)', significance: 'Pragmatic, cynical colonial administrator navigating administrative corruption and impending communal explosion.' },
+    ],
+    lessonText: `### Train to Pakistan (Excerpt)
+*By Khushwant Singh*
+
+The summer of 1947 was not like other Indian summers. Even the weather had a different feel in India that year. It was hotter than usual, and the rains broke late. But what made that summer historic was the sudden announcement that the British were leaving, and the sub-continent was being partitioned into India and Pakistan. Millions of Sikhs, Muslims, and Hindus were uprooted overnight in the largest mass migration in human history.
+
+Yet in the quiet border village of Mano Majra, situated along the banks of the Sutlej river, communal peace had held. Muslims, Sikhs, and Hindus lived together peacefully, their daily lives governed by the timetable of the railway trains crossing the great iron bridge.
+
+Into this tense border atmosphere arrives Iqbal, a young, foreign-educated social worker and political organizer sent by his party to gauge rural sentiment. Iqbal arrived in the afternoon heat on a stiflingly crowded passenger train. The journey had been exhausting: passengers hung precariously on footboards, crammed into lavatories, and quarrelled violently over inches of wooden benches. Iqbal's luggage and an English book he was reading drew suspicious scrutiny from fellow travelers, who viewed his anglicized manners with bewilderment.
+
+Seeking refuge, Iqbal stayed at the village Sikh temple (Gurudwara), hosted by the elderly priest, Bhai Meet Singh. Meet Singh addressed Iqbal reverently as "Babu Sahib" simply because of his command of the English language. As they conversed, Meet Singh reported that a local moneylender, Lala Ram Lal, had been brutally murdered the previous night by dacoits. Suspicion immediately fell upon Juggut Singh—popularly known as "Jugga"—the village's notorious badmash. 
+
+Iqbal was intrigued by Meet Singh’s defense of the bandit. Meet Singh explained that Jugga’s ancestors had been honorable dacoits who robbed distant towns but protected their own village from outside raiders. Although Jugga had violated this unwritten ancestral code by robbing in his own locality, Meet Singh declared that he would swear on the holy Granth Sahib to save Jugga from the gallows if necessary. Iqbal was bewildered by this contradictory moral code, reflecting on how abstract Western doctrines of jurisprudence and civic morality crumbled when confronted by the ancient, personal loyalties of rural Punjab.`,
+    sections: [
+      {
+        heading: '1. Historical Context and Moral Philosophy of Partition',
+        content: `### Partition Trauma & Communal Disintegration:
+- **Historical Backdrop:** The 1947 Partition resulted in over ten million displaced refugees and an estimated one million casualties in religious riots across Punjab and Bengal.
+- **The "Babu Sahib" Phenomenon in South Asia:** Fluency in English historically served as an instrument of colonial administration and continues to function as an elite gatekeeper of prestige and power in India and Nepal.
+- **Moral Relativism vs. Rule of Law:** Iqbal’s formal Western legalism clashes with Meet Singh’s organic community ethics, where personal loyalty and kinship supersede statutory law.`,
+      },
+      {
+        heading: '2. Grammar: Past Tense Aspects and Narrative Chronology',
+        content: `### Past Simple vs. Past Continuous vs. Past Perfect:
+1. **Past Simple ($V_2$):** Expresses completed events in past time:
+   - *"I realized how hungry I was."*
+   - *"After the lesson had finished, we **ran** out of school."*
+2. **Past Continuous (was/were + $V$-ing):** Expresses actions in progress at a specific past moment:
+   - *"I **was watching** a cookery programme on TV when the phone rang."*
+3. **Past Perfect (had + $V_3$):** Expresses an action completed prior to another past event:
+   - *"When I met Jim, he **had already been** a soldier for three years."*
+   - *"I didn't go out because I **hadn't finished** my homework."*`,
+      },
+    ],
+    definitions: [
+      { term: 'Partition of India (1947)', definition: 'The division of British India into two independent dominions—India and Pakistan—triggering massive sectarian violence and forced migration.' },
+      { term: 'Badmash', definition: 'A South Asian colloquial term for a hooligan, rogue, or habitual criminal.' },
+      { term: 'Loanword', definition: 'A word adopted from one language (the donor language) into another (the recipient language) with little or no translation.' },
+    ],
+    formulas: [
+      { name: 'Past Perfect Before Past Simple', latex: '\\text{Earlier Action (had} + V_3\\text{)} + \\text{before / when} + \\text{Later Action (}V_2\\text{)}', explanation: 'Establishes precise chronological precedence between two past events.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Correct the tense error: "When I met Jim, he was already a soldier for three years."',
+        given: ['Earlier state of being a soldier for 3 years prior to past meeting', 'Later past meeting event: "When I met Jim"'],
+        toFind: 'Correct grammatical tense form',
+        formulaUsed: 'Past Perfect (had + been) for a duration leading up to a point in the past',
+        solutionSteps: [
+          'Recognize that "for three years" expresses a duration preceding the past meeting.',
+          'Replace the simple past "was" with the past perfect "had already been".',
+        ],
+        finalAnswer: 'When I met Jim, he had already been a soldier for three years.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Khushwant Singh’s *Train to Pakistan* explores the tragedy of the 1947 Partition through the border village of Mano Majra.',
+      'English loanwords originating from Hindi include *veranda, khaki, guru, karma, nirvana, bungalow, pajamas, and shampoo*.',
+      'The past perfect (*had + V3*) must be used for the earlier of two completed past actions.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using past simple when an action clearly precedes another past action: "I recognized him because I saw him before."',
+        correction: '"I recognized him because I had seen him before."',
+        why: 'The sighting occurred prior to the recognition, necessitating the past perfect aspect.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Clamour', definition: 'A loud, confused, and persistent noise or shouting.' },
+      { term: 'Precariously', definition: 'In a manner that is dangerously insecure or likely to fall.' },
+      { term: 'Abscond', definition: 'To leave hurriedly and secretly, typically to escape detection or arrest.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 17: War and Peace',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 19,
+  },
+
+  // =========================================================================
+  // UNIT 18: MUSIC AND CREATION — LESSON 1: A LIFE OF SOUND AND SILENCE
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u18-l01',
+    chapterId: 'g11-eng-u18-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 18: Music and Creation — Lesson 1: A Life of Sound and Silence',
+    unitNumber: 18,
+    unitTitle: 'Music and Creation',
+    lessonNumber: 1,
+    lessonTitle: 'A Life of Sound and Silence',
+    summary: 'A biographical study of Ludwig van Beethoven’s triumph over progressive deafness, the creation of Symphony No. 9, musical genre taxonomy, prepositions of time, and prepositional collocations.',
+    introduction: 'Artistic genius can transcend catastrophic physical affliction. This biographical chapter chronicles Beethoven’s progressive bilateral deafness and his heroic determination to compose immortal orchestral music.',
+    mainThemes: [
+      'Ludwig van Beethoven’s psychological trauma and triumph over progressive bilateral deafness',
+      'The Heiligenstadt Testament: Despair, social isolation, and moral defiance against suicide',
+      'Deafness as an ironic catalyst enabling groundbreaking internal acoustic architecture (Symphony No. 9)',
+      'Helen Keller’s poignant distinction between blindness (separating from things) and deafness (separating from people)',
+      'Prepositional collocations and precise usage of time prepositions (for, since, until, by, in)',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Ludwig van Beethoven', role: 'German classical and romantic composer', significance: 'Transcendental musical genius who revolutionized orchestral music while completely deaf.' },
+      { name: 'Helen Keller', role: 'Deaf-blind author and activist', significance: 'Provided the philosophical epigraph highlighting the profound social alienation of deafness.' },
+      { name: 'Stephen von Breuning', role: 'Devoted lifelong friend', significance: 'Recorded intimate observations of Beethoven’s emotional irritability, paranoia, and artistic brilliance.' },
+    ],
+    lessonText: `### A Life of Sound and Silence (Beethoven Biography)
+
+"Blindness separates people from things; deafness separates people from people." This profound insight by Helen Keller captures the immense psychological barrier that surrounded Ludwig van Beethoven for more than half his adult life. While history often pairs Beethoven with other impaired artistic luminaries like Milton, Van Gogh, and Toulouse-Lautrec, Beethoven’s tragedy remains unique: a musical titan stripped of the very sensory faculty upon which his artistry was founded.
+
+Born into a musical family in Bonn, Germany, in 1770, Beethoven displayed prodigal talent from childhood, learning organ, piano, violin, and viola. In his early twenties, he migrated to Vienna, studying under Joseph Haydn and quickly conquering the European musical aristocracy with his explosive improvisational virtuosity.
+
+However, around the age of twenty-seven, Beethoven noticed the first alarming symptoms of sensory failure: severe high-pitched tinnitus and difficulty distinguishing spoken words in public gatherings. Terrified of career ruin and social humiliation, he concealed his affliction for years, retreating into bitter seclusion. By 1802, while staying in the rural village of Heiligenstadt, his despair grew so dark that he contemplated ending his life. Yet in his famous unsent letter—the *Heiligenstadt Testament*—he resolved to fight on, writing that it seemed impossible to leave the world until he had produced all the music he felt called upon to create.
+
+Ironically, his deafness liberated his composition from conventional sonic constraints. No longer distracted by external acoustic performances, Beethoven composed entirely within the pristine, boundless auditorium of his mind. In his final silent decade, he conceived his greatest masterpieces: the monumental *Missa Solemnis*, the radical Late String Quartets, and the immortal *Ninth Symphony (Ode to Joy)*. At its 1824 Vienna premiere, Beethoven stood before the orchestra, still beating time after the music ended, until contralto Caroline Unger turned him around to face the ecstatic, weeping audience delivering standing ovations he could never hear. He died in 1827 at age fifty-six, leaving humanity a permanent legacy of triumph over physical limitation.`,
+    sections: [
+      {
+        heading: '1. Psychological and Artistic Dimensions of Sensory Loss',
+        content: `### The Transcendence of the Inner Ear:
+- **Tinnitus and Social Paranoia:** Beethoven’s chronic ringing in the ears (*tinnitus*) and progressive sensorineural hearing loss led to severe misanthropy, mood swings, and isolation.
+- **The Heiligenstadt Testament (1802):** A landmark humanistic document recording a creative genius choosing artistic duty over suicide.
+- **Internal vs. External Hearing:** Deafness forced Beethoven to rely on pure musical imagination and structural theory, resulting in revolutionary harmonies and rhythmic forms that anticipated modern music.`,
+      },
+      {
+        heading: '2. Grammar: Prepositional Collocations and Time Prepositions',
+        content: `### Time Prepositions: Rules and Nuances:
+- **By (Deadline / Point of Completion):** Indicates an event completed before or no later than a specific time.
+  *Example:* *"The classes will be over **by** 5 PM."*
+  *Example:* *"Breakfast is ready **by** six in the morning."*
+- **In (Duration Taken / Inside a Period):**
+  *Example:* *"Karma Sherpa reached the top of Mt. Everest **in** 8 hours."*
+  *Example:* *"I can type 120 words **in** a minute."*
+- **Until (Continuation up to a specific limit):**
+  *Example:* *"We kept on talking **until** three in the morning."*
+  *Example:* *"He lived in Jumla **until** he passed high school."*
+- **Since (Specific starting point in the past up to present):**
+  *Example:* *"She has been living in America **since** she got married."*
+  *Example:* *"It has rained **since** last Saturday."*
+- **For (Total duration / extent of time):**
+  *Example:* *"He has been playing video games **for** ten hours."*
+  *Example:* *"She practices the Sitar every day **for** five hours."*`,
+      },
+    ],
+    definitions: [
+      { term: 'Tinnitus', definition: 'A sensation of noise (such as ringing, roaring, or buzzing) in the ears caused by auditory system impairment.' },
+      { term: 'Hyperacusis', definition: 'A hearing disorder characterized by an abnormal intolerance and heightened sensitivity to everyday ambient sounds.' },
+      { term: 'Heiligenstadt Testament', definition: 'A letter written by Ludwig van Beethoven to his brothers Carl and Johann in October 1802, expressing despair over increasing deafness and his determination to overcome it through art.' },
+    ],
+    formulas: [
+      { name: 'Present Perfect + Since', latex: '\\text{Subject} + \\text{has/have} + V_3 + \\text{since} + \\text{Point in Time / Past Simple Clause}', explanation: 'Connects an action starting at a definite past moment to the present.' },
+      { name: 'Present Perfect + For', latex: '\\text{Subject} + \\text{has/have} + V_3 + \\text{for} + \\text{Duration of Time}', explanation: 'Expresses ongoing duration of an event.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Fill in the blank: "Karma Sherpa reached the top of Mt. Everest ______ 8 hours."',
+        given: ['Action: reached the summit', 'Time expression: 8 hours (duration required to accomplish the feat)'],
+        toFind: 'Appropriate preposition of duration',
+        formulaUsed: '"in" indicates the total time required to achieve a completed outcome',
+        solutionSteps: [
+          'Recognize that "8 hours" specifies the timeframe within which the task was completed.',
+          'Use preposition "in" to denote completion within that period.',
+        ],
+        finalAnswer: 'Karma Sherpa reached the top of Mt. Everest in 8 hours.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Helen Keller noted: Blindness separates people from things; deafness separates people from people.',
+      'Beethoven first experienced hearing problems at age 27 and contemplated suicide in 1802 (Heiligenstadt).',
+      'He composed Symphony No. 9 and his late string quartets while completely deaf.',
+      'Preposition "by" marks a deadline; "until" marks continuation; "since" marks a starting point; "for" marks a duration.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using "since" for duration: "He played video games since ten hours."',
+        correction: '"He played video games for ten hours."',
+        why: '"Since" requires a specific fixed point in time (e.g., since 10 AM, since yesterday), whereas "for" is used for periods of elapsed time.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Misanthrope', definition: 'A person who dislikes, distrusts, or avoids human society.' },
+      { term: 'Quintet', definition: 'A musical composition or ensemble for five instruments or voices.' },
+      { term: 'Deterioration', definition: 'The gradual process of becoming progressive worse in condition, functioning, or health.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 18: Music and Creation',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 18,
+  },
+
+  // =========================================================================
+  // UNIT 19: MIGRATION AND DIASPORA — LESSON 1: DEDIASPORIZATION
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u19-l01',
+    chapterId: 'g11-eng-u19-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 19: Migration and Diaspora — Lesson 1: Dediasporization: Homeland and Hostland',
+    unitNumber: 19,
+    unitTitle: 'Migration and Diaspora',
+    lessonNumber: 1,
+    lessonTitle: 'Dediasporization: Homeland and Hostland',
+    summary: 'A sociological examination of migration cycles, backward return motion, generational assimilation in host countries, Non-Resident Nepali (NRN) dual citizenship debates, and habitual past structures.',
+    introduction: 'Global migration encompasses not only departures and settlements, but also the return and re-incorporation of migrants into their native homelands—a complex socio-legal phenomenon known as dediasporization.',
+    mainThemes: [
+      'The tripartite taxonomy of migration: Forward motion, diasporic living, and backward motion (return)',
+      'The sociology of "dediasporization": Reacquiring homeland nationality, generational assimilation, or translocal integration',
+      'State-mandated legal frameworks and bureaucratic procedures governing diaspora returnees',
+      'Comparative global cases: Chinese in the Caribbean, German returnees from Central Asia, and Israeli Law of Return',
+      'The Non-Resident Nepali (NRN) dual citizenship debate and diaspora cultural preservation through festivals',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Migration Scholars', role: 'Sociologists of transnationalism', significance: 'Formulate theoretical frameworks analyzing return migration and legal dediasporization.' },
+      { name: 'Non-Resident Nepalis (NRNs)', role: 'Nepali global diaspora', significance: 'Advocate for dual citizenship and economic rights while sustaining Nepali traditions abroad.' },
+    ],
+    lessonText: `### Dediasporization: Homeland and Hostland (Sociological Text)
+
+Scholarly research on global migration has historically focused on two dominant dimensions: (1) forward motion—analyzing the socioeconomic and political push-and-pull factors that propel migrants across national borders; and (2) diasporic incorporation—examining how settlers, sojourners, and refugees construct transnational spaces, bipolar identities, and remittance economies in host countries. 
+
+However, migration researchers have persistently neglected the third critical phase of the migratory continuum: backward motion—the process of returnee populations and their reincorporation into their original sending homelands. This phenomenon is termed **dediasporization**.
+
+Dediasporization is formally defined as the complex socio-legal process whereby a diasporic subject either: (a) reacquires ancestral homeland citizenship by returning permanently to the sending country; (b) undergoes complete generational assimilation into the host country; or (c) reinscribes themselves into the institutionalized translocal fabric of the transnation-state.
+
+Crucially, dediasporization is not merely an individual emotional choice; it is strictly regulated by state apparatuses. Nation-states establish formal statutory procedures governing repatriation, requiring mandatory residency periods, civic loyalty oaths, and the restoration of property and constitutional rights. Comparative international studies highlight divergent patterns:
+- In the Caribbean, Chinese diaspora communities remain classified as "foreigners" despite over a century of continuous residence.
+- In Germany, ethnic German returnees (*Aussiedler*) from Russia, Kazakhstan, and Uzbekistan often encounter cultural alienation and skepticism from native Germans.
+- In Israel, Jewish returnees under the Law of Return (*Aliyah*) immediately exercise full constitutional citizenship, organizing influential political parties and reshaping public policy.
+
+For Nepal, the rapid growth of the Non-Resident Nepali (NRN) diaspora has sparked urgent debates regarding dual citizenship, economic investment rights, and the preservation of cultural identities through global celebrations of Dashain, Tihar, and Lhosar.`,
+    sections: [
+      {
+        heading: '1. Theoretical Framework of Diaspora and Return Migration',
+        content: `### Core Dimensions of Dediasporization:
+- **Forward Motion vs. Backward Motion:** Forward motion captures initial departure and emigration; backward motion captures the return, repatriation, and re-acculturation of returnees.
+- **The Role of the Nation-State:** Repatriation cannot occur through individual will alone; it requires formal statutory recognition, verification of descent, and constitutional reinscription.
+- **Generational Assimilation:** Over successive generations, original language, customs, and emotional loyalties to the sending country often dissolve into the host culture.`,
+      },
+      {
+        heading: '2. Grammar: Habitual Past Aspects (Used to vs. Didn\'t use to vs. Would)',
+        content: `### Habitual Past Rules:
+1. **Used to + Bare Infinitive:**
+   - Expresses past habits, repeated actions, or states that were true in the past but are no longer true today:
+     *Past State:* *"My sister **used to have** short hair when she was young."*
+     *Past State:* *"When I was a child, we **used to live** in a village."*
+2. **Didn't use to + Bare Infinitive:**
+   - Expresses negative past habits or states:
+     *Example:* *"When I was very young, I **didn't use to like** milk."*
+     *Example:* *"My mother **didn't use to wear** glasses at university."*
+3. **Would + Bare Infinitive:**
+   - Expresses repeated past routine actions; **cannot** be used with stative verbs (be, have, live, know):
+     *Action (Correct):* *"On Sundays, my mother **would wake up** early and visit the temple."*
+     *Action (Correct):* *"My father **would always read** me bedtime stories."*
+     *State (Incorrect):* *"~~We would live in a village.~~"* $\\rightarrow$ *Must be:* *"We **used to live** in a village."*`,
+      },
+    ],
+    definitions: [
+      { term: 'Dediasporization', definition: 'The legal and sociological process by which a migrant reacquires homeland citizenship, undergoes generational hostland assimilation, or integrates into a transnation-state.' },
+      { term: 'Sojourner', definition: 'A person who resides temporarily in a foreign place without intending permanent settlement.' },
+      { term: 'Transnationalism', definition: 'The process by which migrants maintain interconnected social, economic, and political ties spanning multiple nations.' },
+    ],
+    formulas: [
+      { name: 'Used to for Past States & Habits', latex: '\\text{Subject} + \\text{used to} + \\text{Base Verb (states & actions)}', explanation: 'e.g., We used to live in Pokhara.' },
+      { name: 'Would for Past Repeated Actions Only', latex: '\\text{Subject} + \\text{would} + \\text{Action Verb (strictly dynamic, non-stative)}', explanation: 'e.g., She would call me every evening.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Choose between "used to" or "would": "When I was a child, we ______ (live) in a village."',
+        given: ['Verb: "live" (stative verb indicating state of residence)', 'Timeframe: childhood past habit/state'],
+        toFind: 'Correct modal auxiliary',
+        formulaUsed: '"Would" cannot be used with stative verbs; "used to" is required for states',
+        solutionSteps: [
+          'Identify that "live" is a stative verb describing a past condition rather than a repeated dynamic action.',
+          'Because "would" is restricted to dynamic repeated behaviors, "used to" must be used.',
+        ],
+        finalAnswer: 'When I was a child, we used to live in a village.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Dediasporization represents the third, neglected phase of migration: backward return motion.',
+      'States establish formal statutory procedures requiring residence periods and legal verification for returnees.',
+      '"Used to" works for both past states and actions; "would" is strictly restricted to repeated past actions and cannot express past states.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Using "would" with stative verbs: "My sister would have short hair when she was young."',
+        correction: '"My sister used to have short hair when she was young."',
+        why: '"Have" (possession) is a stative verb; only "used to" expresses past states.',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Remittance', definition: 'Money sent by foreign workers back to individuals in their home country.' },
+      { term: 'Assimilation', definition: 'The gradual absorption and integration of people, ideas, or culture into a dominant wider society.' },
+      { term: 'Persecution', definition: 'Hostility and ill-treatment, especially because of race, political, or religious beliefs.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 19: Migration and Diaspora',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 17,
+  },
+
+  // =========================================================================
+  // UNIT 20: POWER AND POLITICS — LESSON 1: AN OPEN LETTER TO MARY DALY
+  // =========================================================================
+  {
+    id: 'note-g11-eng-u20-l01',
+    chapterId: 'g11-eng-u20-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    title: 'Unit 20: Power and Politics — Lesson 1: An Open Letter to Mary Daly',
+    unitNumber: 20,
+    unitTitle: 'Power and Politics',
+    lessonNumber: 1,
+    lessonTitle: 'An Open Letter to Mary Daly',
+    summary: 'Audre Lorde’s seminal intersectional feminist critique of racial exclusion in feminist theory, challenging white supremacy, questioning cultural dogma, and adjective order syntax.',
+    introduction: 'True human liberation requires acknowledging intersectionality. In this open letter, Audre Lorde challenges Eurocentric exclusions in feminist theory and calls for solidarity across race, class, and gender.',
+    mainThemes: [
+      'Audre Lorde’s seminal intersectional feminist critique of racial exclusion in white feminist theory',
+      'Critique of Mary Daly’s book *Gyn/Ecology* for treating non-white women solely as victims rather than spiritual creators and goddesses',
+      'The invocation of Afrekete and African maternal deities as authentic emblems of female power',
+      'The danger of white feminists universalizing their own historical experiences while ignoring racial and economic oppressions',
+      'Grammatical mastery of the Royal Order of Adjectives in English syntax',
+    ],
+    keyCharactersOrFigures: [
+      { name: 'Audre Lorde', role: 'African-American poet, essayist, and feminist philosopher', significance: 'Author of the open letter advocating for intersectionality and dismantling white supremacist feminist paradigms.' },
+      { name: 'Mary Daly', role: 'Radical white feminist theologian & author of Gyn/Ecology', significance: 'Recipient of the letter whose theoretical omissions catalyzed the intersectional critique.' },
+      { name: 'Afrekete', role: 'Dahomean/West African goddess archetype', significance: 'Symbol of Black female linguistic power, community, and sexual self-determination.' },
+    ],
+    lessonText: `### An Open Letter to Mary Daly (May 6, 1979)
+*By Audre Lorde*
+
+Mary, I have decided to write this letter to you openly because so many women, both Black and white, have read *Gyn/Ecology* and are being deeply affected by your words. I am glad that many women attended the speak-out in Boston and hope that the show of joined power will create more space for you to grow and be within.
+
+I thank you for sending me *Gyn/Ecology*. It is a work full of import, generative, provoking, and useful. Many of your analyses are strengthening and helpful to me. Yet, as I read through your pages, I experienced a familiar, heavy sorrow. I realized that once again, the words and realities of non-white women were being either dismissed, ghettoized, or used merely as decorative background.
+
+In *Gyn/Ecology*, when you explore the heritage of women’s mythic power, you draw almost exclusively upon Western, European, and white goddesses—the Greek Fates, the Celtic crones, the Christian virgins. But when you turn to non-European women—in your chapters on African female genital mutilation, Indian suttee, and Chinese footbinding—non-white women appear only as passive victims of patriarchal horror. Where are the African goddesses of power? Where is Yemanja, where is Oya, where is Mawu, where is Afrekete?
+
+By failing to represent non-white women in their divine, creative, and powerful aspects, you reinforce the very white-supremacist patriarchy that your work seeks to overthrow. White women must not view themselves as the sole source of feminist insight and mythic wisdom, reducing non-white women to objects of pity or pedagogical examples of victimization. The oppression of women knows no racial boundaries, but neither does the power of women. The tools of the master will never dismantle the master's house. We must learn to acknowledge difference without hierarchy, building authentic solidarity across race, sexuality, and class.`,
+    sections: [
+      {
+        heading: '1. Intersectional Feminism and the Deconstruction of White Privilege',
+        content: `### Core Themes of Lorde\'s Letter:
+- **Critique of Tokenism and Victimhood:** Lorde exposes how white feminist academia selectively included Black and Third World women only when discussing brutal victimizations (e.g., genital mutilation), completely erasing their rich histories of resistance, philosophy, and mythic power.
+- **Afrekete as a Symbol of Resistance:** Afrekete represents African matrilineal tradition, creative agency, and the poetic sisterhood of Black women.
+- **Universal vs. Particular Oppression:** While patriarchy oppresses all women globally, the specific manifestations of that oppression are inseparable from racism, colonialism, and poverty.`,
+      },
+      {
+        heading: '2. Grammar: The Royal Order of Adjectives',
+        content: `### Standard Sequence of Cumulative Adjectives:
+When two or more adjectives precede a noun, English syntax follows a precise natural order:
+1. **Opinion / Value:** *beautiful, nice, delicious, comfortable, attractive*
+2. **Size:** *big, huge, small, tall, little*
+3. **Shape:** *round, square, rectangular*
+4. **Age:** *new, old, ancient, young, antique*
+5. **Color:** *red, black, white, purple, silver, golden*
+6. **Origin / Nationality:** *Nepali, Chinese, Italian, Japanese, Indian*
+7. **Material:** *wooden, cotton, china, silk, silver*
+8. **Purpose / Type:** *sleeping (bag), five-star (hotel), writing (desk)*
+
+### Canonical Examples:
+- *"A **comfortable new red** scooter"* [Opinion $\\rightarrow$ Age $\\rightarrow$ Color]
+- *"A **delicious some**" $\\rightarrow$ "**Some delicious Chinese** food"* [Determiner $\\rightarrow$ Opinion $\\rightarrow$ Origin]
+- *"An **expensive antique** table"* [Opinion $\\rightarrow$ Age]
+- *"A **big black wooden** desk"* [Size $\\rightarrow$ Color $\\rightarrow$ Material]
+- *"A **stylish Japanese golden** watch"* [Opinion $\\rightarrow$ Origin $\\rightarrow$ Color]`,
+      },
+    ],
+    definitions: [
+      { term: 'Intersectionality', definition: 'The interconnected nature of social categorizations such as race, class, and gender, regarded as creating overlapping and interdependent systems of discrimination.' },
+      { term: 'Patriarchy', definition: 'A social system in which men hold primary power, political leadership, moral authority, social privilege, and control of property.' },
+      { term: 'Adjective Order', definition: 'The conventional syntactical sequence in which multiple attributive adjectives modify a single head noun in English.' },
+    ],
+    formulas: [
+      { name: 'Royal Adjective Order Formula', latex: '\\text{Opinion} \\rightarrow \\text{Size} \\rightarrow \\text{Shape} \\rightarrow \\text{Age} \\rightarrow \\text{Color} \\rightarrow \\text{Origin} \\rightarrow \\text{Material} \\rightarrow \\text{Purpose}', explanation: 'Mnemonic: OSASCOMP (Opinion, Size, Age, Shape, Color, Origin, Material, Purpose).' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Put the adjectives in the correct order: "She dropped (old / china / attractive / a(n)) cup."',
+        given: ['Determiner: a(n)', 'Adjectives: old (Age), china (Material), attractive (Opinion)', 'Head Noun: cup'],
+        toFind: 'Grammatically correct syntactical sequence',
+        formulaUsed: 'Determiner + Opinion + Age + Material + Noun',
+        solutionSteps: [
+          'Identify "attractive" as an Opinion adjective.',
+          'Identify "old" as an Age adjective.',
+          'Identify "china" as a Material adjective.',
+          'Arrange according to OSASCOMP: an + attractive + old + china + cup.',
+        ],
+        finalAnswer: 'She dropped an attractive old china cup and smashed it.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Audre Lorde criticized Mary Daly’s *Gyn/Ecology* for excluding Black and non-European women from positions of spiritual and mythic power.',
+      'Afrekete represents the creative, empowering tradition of Black women and African goddesses.',
+      'The order of adjectives follows: Opinion $\\rightarrow$ Size $\\rightarrow$ Shape $\\rightarrow$ Age $\\rightarrow$ Color $\\rightarrow$ Origin $\\rightarrow$ Material $\\rightarrow$ Purpose.',
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Putting origin before opinion: "an Italian delicious pizza"',
+        correction: '"a delicious Italian pizza"',
+        why: 'Opinion adjectives (delicious) must always precede origin adjectives (Italian).',
+      },
+    ],
+    keyGlossary: [
+      { term: 'Repressive', definition: 'Inhibiting or restraining personal freedom and the expression of thought.' },
+      { term: 'Mutilation', definition: 'The infliction of severe physical damage, disfigurement, or maiming upon a body.' },
+      { term: 'Ghettoize', definition: 'To restrict, isolate, or marginalize a particular group to a segregated status.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Textbook — Unit 20: Power and Politics',
+        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB English Subject Specialist',
+    lastUpdated: '2026-10-24',
+    readTimeMinutes: 19,
+  },
 ];

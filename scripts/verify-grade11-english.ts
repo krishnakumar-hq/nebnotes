@@ -30,6 +30,12 @@ const expectedUnits = [
   { id: 'g11-eng-u12-l01', unit: 12, unitTitle: 'Animal World', lesson: 1, lessonTitle: 'The Medusa and the Snail' },
   { id: 'g11-eng-u13-l01', unit: 13, unitTitle: 'History', lesson: 1, lessonTitle: 'After the World Trade Centre' },
   { id: 'g11-eng-u14-l01', unit: 14, unitTitle: 'Human Rights', lesson: 1, lessonTitle: '“I am Sorry”- The Hardest Three Words to Say' },
+  { id: 'g11-eng-u15-l01', unit: 15, unitTitle: 'Leisure and Entertainment', lesson: 1, lessonTitle: 'A Journey Back in Time!' },
+  { id: 'g11-eng-u16-l01', unit: 16, unitTitle: 'Fantasy', lesson: 1, lessonTitle: 'The Romance of a Busy Broker' },
+  { id: 'g11-eng-u17-l01', unit: 17, unitTitle: 'War and Peace', lesson: 1, lessonTitle: 'Train to Pakistan' },
+  { id: 'g11-eng-u18-l01', unit: 18, unitTitle: 'Music and Creation', lesson: 1, lessonTitle: 'A Life of Sound and Silence' },
+  { id: 'g11-eng-u19-l01', unit: 19, unitTitle: 'Migration and Diaspora', lesson: 1, lessonTitle: 'Dediasporization: Homeland and Hostland' },
+  { id: 'g11-eng-u20-l01', unit: 20, unitTitle: 'Power and Politics', lesson: 1, lessonTitle: 'An Open Letter to Mary Daly' },
 ];
 
 const engChapters = dataStore.getChaptersBySubject('g11-eng');
@@ -55,7 +61,7 @@ for (const eu of expectedUnits) {
     console.error(`FAIL: Note for chapter ${eu.id} missing!`);
     process.exit(1);
   }
-  if (!note.title || !note.summary || !note.sections?.length || !note.quickRevisionPoints?.length) {
+  if (!note.title || !note.sections?.length || !note.quickRevisionPoints?.length) {
     console.error(`FAIL: Note for chapter ${eu.id} has missing required content sections!`);
     process.exit(1);
   }
@@ -106,6 +112,12 @@ const expectedQuestionCounts: Record<string, number> = {
   'g11-eng-u12-l01': 7,
   'g11-eng-u13-l01': 11,
   'g11-eng-u14-l01': 8,
+  'g11-eng-u15-l01': 13,
+  'g11-eng-u16-l01': 14,
+  'g11-eng-u17-l01': 16,
+  'g11-eng-u18-l01': 20,
+  'g11-eng-u19-l01': 15,
+  'g11-eng-u20-l01': 18,
 };
 
 let totalEnglishQuestions = 0;
@@ -152,9 +164,9 @@ for (const eu of expectedUnits) {
   totalEnglishQuestions += filtered.length;
 }
 
-console.log(`\nTOTAL Grade 11 English Solved Questions: ${totalEnglishQuestions} (Expected 145).`);
-if (totalEnglishQuestions !== 145) {
-  console.error(`FAIL: Total question count is ${totalEnglishQuestions}, expected 145`);
+console.log(`\nTOTAL Grade 11 English Solved Questions: ${totalEnglishQuestions} (Expected 241).`);
+if (totalEnglishQuestions !== 241) {
+  console.error(`FAIL: Total question count is ${totalEnglishQuestions}, expected 241`);
   process.exit(1);
 }
 

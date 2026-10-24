@@ -13,6 +13,12 @@ import { GRADE11_ENGLISH_QUESTIONS_UNIT11 } from './grade11EnglishQuestionsUnit1
 import { GRADE11_ENGLISH_QUESTIONS_UNIT12 } from './grade11EnglishQuestionsUnit12';
 import { GRADE11_ENGLISH_QUESTIONS_UNIT13 } from './grade11EnglishQuestionsUnit13';
 import { GRADE11_ENGLISH_QUESTIONS_UNIT14 } from './grade11EnglishQuestionsUnit14';
+import { GRADE11_ENGLISH_QUESTIONS_UNIT15 } from './grade11EnglishQuestionsUnit15';
+import { GRADE11_ENGLISH_QUESTIONS_UNIT16 } from './grade11EnglishQuestionsUnit16';
+import { GRADE11_ENGLISH_QUESTIONS_UNIT17 } from './grade11EnglishQuestionsUnit17';
+import { GRADE11_ENGLISH_QUESTIONS_UNIT18 } from './grade11EnglishQuestionsUnit18';
+import { GRADE11_ENGLISH_QUESTIONS_UNIT19 } from './grade11EnglishQuestionsUnit19';
+import { GRADE11_ENGLISH_QUESTIONS_UNIT20 } from './grade11EnglishQuestionsUnit20';
 
 export { GRADE11_ENGLISH_QUESTIONS_UNIT1 } from './grade11EnglishQuestionsUnit1';
 export { GRADE11_ENGLISH_QUESTIONS_UNIT2 } from './grade11EnglishQuestionsUnit2';
@@ -28,6 +34,12 @@ export { GRADE11_ENGLISH_QUESTIONS_UNIT11 } from './grade11EnglishQuestionsUnit1
 export { GRADE11_ENGLISH_QUESTIONS_UNIT12 } from './grade11EnglishQuestionsUnit12';
 export { GRADE11_ENGLISH_QUESTIONS_UNIT13 } from './grade11EnglishQuestionsUnit13';
 export { GRADE11_ENGLISH_QUESTIONS_UNIT14 } from './grade11EnglishQuestionsUnit14';
+export { GRADE11_ENGLISH_QUESTIONS_UNIT15 } from './grade11EnglishQuestionsUnit15';
+export { GRADE11_ENGLISH_QUESTIONS_UNIT16 } from './grade11EnglishQuestionsUnit16';
+export { GRADE11_ENGLISH_QUESTIONS_UNIT17 } from './grade11EnglishQuestionsUnit17';
+export { GRADE11_ENGLISH_QUESTIONS_UNIT18 } from './grade11EnglishQuestionsUnit18';
+export { GRADE11_ENGLISH_QUESTIONS_UNIT19 } from './grade11EnglishQuestionsUnit19';
+export { GRADE11_ENGLISH_QUESTIONS_UNIT20 } from './grade11EnglishQuestionsUnit20';
 
 /**
  * Grade 11 Compulsory English (NEB Subject Code: 0031, CDC Code: Eng. 003)
@@ -49,6 +61,12 @@ export { GRADE11_ENGLISH_QUESTIONS_UNIT14 } from './grade11EnglishQuestionsUnit1
  * - Unit 12: Animal World -> Lesson 1: The Medusa and the Snail (Dr. Lewis Thomas)
  * - Unit 13: History -> Lesson 1: After the World Trade Centre
  * - Unit 14: Human Rights -> Lesson 1: “I am Sorry”- The Hardest Three Words to Say
+ * - Unit 15: Leisure and Entertainment -> Lesson 1: A Journey Back in Time! (Bandipur)
+ * - Unit 16: Fantasy -> Lesson 1: The Romance of a Busy Broker (O. Henry)
+ * - Unit 17: War and Peace -> Lesson 1: Train to Pakistan (Khushwant Singh)
+ * - Unit 18: Music and Creation -> Lesson 1: A Life of Sound and Silence (Ludwig van Beethoven)
+ * - Unit 19: Migration and Diaspora -> Lesson 1: Dediasporization: Homeland and Hostland
+ * - Unit 20: Power and Politics -> Lesson 1: An Open Letter to Mary Daly (Audre Lorde)
  */
 export const GRADE11_ENGLISH_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_ENGLISH_QUESTIONS_UNIT1,
@@ -65,4 +83,10 @@ export const GRADE11_ENGLISH_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_ENGLISH_QUESTIONS_UNIT12,
   ...GRADE11_ENGLISH_QUESTIONS_UNIT13,
   ...GRADE11_ENGLISH_QUESTIONS_UNIT14,
+  ...GRADE11_ENGLISH_QUESTIONS_UNIT15,
+  ...GRADE11_ENGLISH_QUESTIONS_UNIT16,
+  ...GRADE11_ENGLISH_QUESTIONS_UNIT17,
+  ...GRADE11_ENGLISH_QUESTIONS_UNIT18,
+  ...GRADE11_ENGLISH_QUESTIONS_UNIT19,
+  ...GRADE11_ENGLISH_QUESTIONS_UNIT20,
 ];

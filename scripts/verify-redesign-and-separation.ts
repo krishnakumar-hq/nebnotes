@@ -62,7 +62,7 @@ assert(g12Lesson12?.title.includes('व्याकरण') || false, `Lesson 12
 // 5. GRADE 11 ENGLISH LESSON INTEGRITY & ZERO LEAKAGE
 console.log('\n--- 5. Grade 11 English Lesson Integrity Audit ---');
 const g11EngChapters = dataStore.getChaptersBySubject('g11-eng');
-assert(g11EngChapters.length === 14, `Grade 11 English has 14 mapped lessons (Found: ${g11EngChapters.length})`);
+assert(g11EngChapters.length === 20, `Grade 11 English has 20 mapped lessons (Found: ${g11EngChapters.length})`);
 for (const ch of g11EngChapters) {
   const qs = dataStore.getQuestions({ chapterId: ch.id });
   const allMatch = qs.every((q) => q.chapterId === ch.id && q.subjectId === 'g11-eng');
