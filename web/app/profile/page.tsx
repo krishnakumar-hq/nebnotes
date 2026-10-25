@@ -2,12 +2,13 @@
 
 export const runtime = 'edge';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../lib/authContext';
 import { PhoneInput } from '../../components/PhoneInput';
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { dataStore } from '../../lib/dataStore';
 import {
   User,
   Mail,
@@ -18,14 +19,46 @@ import {
   Trash2,
   AlertTriangle,
   CheckCircle2,
-  Bookmark,
   BookOpen,
+  GraduationCap,
+  MapPin,
+  Target,
+  Sparkles,
   Loader2,
   RefreshCw,
-  Pencil,
   Save,
   ChevronRight,
+  RotateCcw,
+  Check,
 } from 'lucide-react';
+
+const NEPAL_PROVINCES = [
+  'Koshi Province',
+  'Madhesh Province',
+  'Bagmati Province',
+  'Gandaki Province',
+  'Lumbini Province',
+  'Karnali Province',
+  'Sudurpashchim Province',
+];
+
+const LEARNING_GOAL_OPTIONS = [
+  'NEB Board Examination (A+ Preparation)',
+  'SEE Secondary Board Examination',
+  'Engineering Entrance (IOE / Pulchowk)',
+  'Medical Entrance (CEE / MECEE)',
+  'Management & CMAT / CA Foundation',
+  'Concept Mastery & Homework Practice',
+  'Competitive / Self-Paced Learning',
+];
+
+const PREVIOUS_QUALIFICATION_OPTIONS = [
+  'SEE (Class 10 / SLC Passed)',
+  'BLE (Class 8 / Basic Level Exam Passed)',
+  'Class 11 (NEB First Year Completed)',
+  'Primary / Basic Level (Class 1-7)',
+  'Other / Equivalent Qualification',
+];
 
 function ProfileContent() {
   const router = useRouter();
@@ -37,47 +70,80 @@ function ProfileContent() {
     deleteAccount,
     resendVerificationEmail,
     reloadUser,
-    updatePhoneNumber,
-    updateAcademicPreferences,
+    updateUserProfile,
   } = useAuth();
 
+  // Verification & action state
   const [resending, setResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
   const [checkingEmail, setCheckingEmail] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  // Form saving state
+  const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
+
+  // Delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [confirmDeleteText, setConfirmDeleteText] = useState('');
   const [deleting, setDeleting] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
 
-  // Phone editing state
-  const [isEditingPhone, setIsEditingPhone] = useState(false);
-  const [phoneInput, setPhoneInput] = useState(() => profile?.phoneNumber || '+977 ');
-  const [savingPhone, setSavingPhone] = useState(false);
-  const [phoneSuccess, setPhoneSuccess] = useState(false);
-  const [phoneError, setPhoneError] = useState<string | null>(null);
+  // Form inputs
+  const [displayName, setDisplayName] = useState('');
+  const [phoneInput, setPhoneInput] = useState('+977 ');
 
-  // Academic preferences editing state
-  const [isEditingAcademic, setIsEditingAcademic] = useState(false);
-  const [selectedGrade, setSelectedGrade] = useState(() => profile?.preferences?.targetGrade || '12');
-  const [selectedStream, setSelectedStream] = useState(() => profile?.preferences?.targetStream || 'science');
-  const [savingAcademic, setSavingAcademic] = useState(false);
-  const [academicSuccess, setAcademicSuccess] = useState(false);
-  const [academicError, setAcademicError] = useState<string | null>(null);
+  // Current education
+  const [selectedGrade, setSelectedGrade] = useState('12');
+  const [selectedStream, setSelectedStream] = useState('science');
+  const [currentSchool, setCurrentSchool] = useState('');
+  const [academicYear, setAcademicYear] = useState('');
 
-  // Keep phone and academic inputs in sync when profile loads
-  React.useEffect(() => {
-    if (profile?.phoneNumber && !isEditingPhone) {
-      setPhoneInput(profile.phoneNumber);
+  // Previous education
+  const [previousGrade, setPreviousGrade] = useState('');
+  const [previousSchool, setPreviousSchool] = useState('');
+  const [completionYear, setCompletionYear] = useState('');
+
+  // Learning preferences
+  const [preferredSubjects, setPreferredSubjects] = useState<string[]>([]);
+  const [learningGoals, setLearningGoals] = useState('');
+
+  // Location
+  const [province, setProvince] = useState('');
+  const [district, setDistrict] = useState('');
+  const [municipality, setMunicipality] = useState('');
+
+  // Sync inputs when profile loads or updates (only if user hasn't started typing a draft)
+  useEffect(() => {
+    if (profile && !isDirty) {
+      setDisplayName(profile.displayName || user?.displayName || '');
+      setPhoneInput(profile.phoneNumber || '+977 ');
+      setSelectedGrade(profile.preferences?.targetGrade || '12');
+      setSelectedStream(profile.preferences?.targetStream || 'science');
+      setCurrentSchool(profile.education?.currentSchool || '');
+      setAcademicYear(profile.education?.academicYear || '');
+      setPreviousGrade(profile.education?.previousGrade || '');
+      setPreviousSchool(profile.education?.previousSchool || '');
+      setCompletionYear(profile.education?.completionYear || '');
+      setPreferredSubjects(profile.preferences?.preferredSubjects || []);
+      setLearningGoals(profile.preferences?.learningGoals || '');
+      setProvince(profile.location?.province || '');
+      setDistrict(profile.location?.district || '');
+      setMunicipality(profile.location?.municipality || '');
+    } else if (user && !profile && !isDirty) {
+      setDisplayName(user.displayName || '');
     }
-    if (profile?.preferences?.targetGrade && !isEditingAcademic) {
-      setSelectedGrade(profile.preferences.targetGrade);
-    }
-    if (profile?.preferences?.targetStream && !isEditingAcademic) {
-      setSelectedStream(profile.preferences.targetStream);
-    }
-  }, [profile, isEditingPhone, isEditingAcademic]);
+  }, [profile, user, isDirty]);
 
+  // Dynamically filter available subjects by selected grade & stream from actual curriculum
+  const availableSubjects = useMemo(() => {
+    return dataStore.getSubjects(selectedGrade, selectedStream);
+  }, [selectedGrade, selectedStream]);
+
+  // Handle grade change
   const handleGradeChange = (newGrade: string) => {
+    setIsDirty(true);
     setSelectedGrade(newGrade);
     if (newGrade === '11' || newGrade === '12') {
       if (selectedStream !== 'science' && selectedStream !== 'management') {
@@ -88,84 +154,18 @@ function ProfileContent() {
     }
   };
 
-  const handleSavePhone = async () => {
-    setPhoneError(null);
-    setPhoneSuccess(false);
-    const digitsOnly = phoneInput.replace(/\D/g, '');
-    if (digitsOnly.length < 7) {
-      setPhoneError('Please enter a valid phone number (at least 7 digits).');
-      return;
-    }
-
-    setSavingPhone(true);
-    try {
-      await updatePhoneNumber(phoneInput);
-      setPhoneSuccess(true);
-      setIsEditingPhone(false);
-    } catch (err: unknown) {
-      console.error('Failed to update phone number:', err);
-      const e = err as { message?: string };
-      setPhoneError(e.message || 'Could not save phone number. Please try again.');
-    } finally {
-      setSavingPhone(false);
-    }
+  // Toggle preferred subject selection
+  const handleToggleSubject = (subjectName: string) => {
+    setIsDirty(true);
+    setPreferredSubjects((prev) => {
+      if (prev.includes(subjectName)) {
+        return prev.filter((s) => s !== subjectName);
+      }
+      return [...prev, subjectName];
+    });
   };
 
-  const handleSaveAcademic = async () => {
-    setAcademicError(null);
-    setAcademicSuccess(false);
-    setSavingAcademic(true);
-    try {
-      const streamToSave = (selectedGrade === '11' || selectedGrade === '12')
-        ? (selectedStream === 'management' ? 'management' : 'science')
-        : 'general';
-      await updateAcademicPreferences(selectedGrade, streamToSave);
-      setAcademicSuccess(true);
-      setIsEditingAcademic(false);
-    } catch (err: unknown) {
-      console.error('Failed to update academic focus:', err);
-      const e = err as { message?: string };
-      setAcademicError(e.message || 'Could not save academic focus. Please try again.');
-    } finally {
-      setSavingAcademic(false);
-    }
-  };
-
-  const formatGradeName = (grade?: string) => {
-    switch (grade) {
-      case '12': return 'Class 12 (NEB)';
-      case '11': return 'Class 11 (NEB)';
-      case '10': return 'Class 10 (SEE)';
-      case '9': return 'Class 9';
-      case '8': return 'Class 8 (BLE)';
-      case '7': return 'Class 7';
-      case '6': return 'Class 6';
-      default: return `Class ${grade || '12'}`;
-    }
-  };
-
-  const formatStreamName = (grade?: string, stream?: string) => {
-    if (grade === '11' || grade === '12') {
-      if (stream === 'management') return 'Management Stream';
-      return 'Science Stream';
-    }
-    return 'General (Single Track)';
-  };
-
-  const getGradeHref = (grade?: string) => {
-    return `/grades/${grade || '12'}`;
-  };
-
-  const handleSignOut = async () => {
-    try {
-      await signOutUser();
-      router.push('/');
-    } catch (e: unknown) {
-      const err = e as { message?: string };
-      setActionError(err.message || 'Error signing out.');
-    }
-  };
-
+  // Resend verification email
   const handleResendVerification = async () => {
     if (resending) return;
     setActionError(null);
@@ -187,6 +187,7 @@ function ProfileContent() {
     }
   };
 
+  // Check email verification status
   const handleReloadVerification = async () => {
     if (checkingEmail) return;
     setActionError(null);
@@ -196,7 +197,7 @@ function ProfileContent() {
       if (freshUser?.emailVerified) {
         setResendSuccess(false);
       } else {
-        setActionError('Email is still unverified. If you verified on another device or just clicked the link, please wait a moment and try again.');
+        setActionError('Email is still unverified. If you verified on another device, please wait a moment and try again.');
       }
     } catch (e: unknown) {
       const err = e as { message?: string };
@@ -206,6 +207,111 @@ function ProfileContent() {
     }
   };
 
+  // Discard draft changes and reset to current profile
+  const handleResetDraft = () => {
+    setIsDirty(false);
+    setSaveSuccess(false);
+    setSaveError(null);
+    if (profile) {
+      setDisplayName(profile.displayName || user?.displayName || '');
+      setPhoneInput(profile.phoneNumber || '+977 ');
+      setSelectedGrade(profile.preferences?.targetGrade || '12');
+      setSelectedStream(profile.preferences?.targetStream || 'science');
+      setCurrentSchool(profile.education?.currentSchool || '');
+      setAcademicYear(profile.education?.academicYear || '');
+      setPreviousGrade(profile.education?.previousGrade || '');
+      setPreviousSchool(profile.education?.previousSchool || '');
+      setCompletionYear(profile.education?.completionYear || '');
+      setPreferredSubjects(profile.preferences?.preferredSubjects || []);
+      setLearningGoals(profile.preferences?.learningGoals || '');
+      setProvince(profile.location?.province || '');
+      setDistrict(profile.location?.district || '');
+      setMunicipality(profile.location?.municipality || '');
+    }
+  };
+
+  // Save all profile changes
+  const handleSaveProfile = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setSaveError(null);
+    setSaveSuccess(false);
+
+    // Validate phone number if entered
+    const trimmedPhone = phoneInput.trim();
+    const digitsOnly = trimmedPhone.replace(/\D/g, '');
+    if (trimmedPhone && trimmedPhone !== '+977' && digitsOnly.length < 7) {
+      setSaveError('Please enter a valid mobile phone number (at least 7 digits) or leave it empty.');
+      return;
+    }
+    const finalPhone = trimmedPhone === '+977' ? '' : trimmedPhone;
+
+    // Do not allow an empty display name to overwrite a valid name
+    const trimmedDisplayName = displayName.trim();
+    const finalDisplayName = trimmedDisplayName.length > 0
+      ? trimmedDisplayName
+      : (profile?.displayName || user?.displayName || 'Student');
+
+    setSaving(true);
+    try {
+      const normalizedStream = (selectedGrade === '11' || selectedGrade === '12')
+        ? (selectedStream === 'management' ? 'management' : 'science')
+        : 'general';
+
+      // Keep only selected subjects that are valid for the currently chosen grade & stream
+      const validPreferredSubjects = preferredSubjects.filter((sub) =>
+        availableSubjects.some((avail) => avail.name === sub)
+      );
+
+      await updateUserProfile({
+        displayName: finalDisplayName,
+        phoneNumber: finalPhone,
+        preferences: {
+          targetGrade: selectedGrade,
+          targetStream: normalizedStream,
+          preferredSubjects: validPreferredSubjects,
+          learningGoals: learningGoals.trim(),
+        },
+        education: {
+          currentSchool: currentSchool.trim(),
+          academicYear: academicYear.trim(),
+          previousGrade: previousGrade.trim(),
+          previousSchool: previousSchool.trim(),
+          completionYear: completionYear.trim(),
+        },
+        location: {
+          province: province.trim(),
+          district: district.trim(),
+          municipality: municipality.trim(),
+        },
+      });
+
+      // Update state with cleaned up values
+      setDisplayName(finalDisplayName);
+      setPhoneInput(finalPhone || '+977 ');
+      setPreferredSubjects(validPreferredSubjects);
+      setSaveSuccess(true);
+      setIsDirty(false);
+    } catch (err: unknown) {
+      console.error('Failed to update student profile:', err);
+      const errorObj = err as { message?: string };
+      setSaveError(errorObj.message || 'Could not save profile changes. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Sign out
+  const handleSignOut = async () => {
+    try {
+      await signOutUser();
+      router.push('/');
+    } catch (e: unknown) {
+      const err = e as { message?: string };
+      setActionError(err.message || 'Error signing out.');
+    }
+  };
+
+  // Delete account
   const handleDeleteAccount = async () => {
     if (confirmDeleteText !== 'DELETE') {
       setActionError('Please type DELETE in capital letters to confirm.');
@@ -229,6 +335,38 @@ function ProfileContent() {
     } finally {
       setDeleting(false);
     }
+  };
+
+  const getInitials = (name?: string) => {
+    if (!name) return 'S';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  };
+
+  const formatGradeName = (grade?: string) => {
+    switch (grade) {
+      case '12': return 'Class 12 (NEB Higher Secondary)';
+      case '11': return 'Class 11 (NEB Higher Secondary)';
+      case '10': return 'Class 10 (SEE Preparation)';
+      case '9': return 'Class 9 (Secondary Level)';
+      case '8': return 'Class 8 (BLE Preparation)';
+      case '7': return 'Class 7 (Basic Level)';
+      case '6': return 'Class 6 (Basic Level)';
+      default: return `Class ${grade || '12'}`;
+    }
+  };
+
+  const formatStreamName = (grade?: string, stream?: string) => {
+    if (grade === '11' || grade === '12') {
+      if (stream === 'management') return 'Management Stream';
+      return 'Science Stream';
+    }
+    return 'General Curriculum (Single Track)';
+  };
+
+  const getGradeHref = (grade?: string) => {
+    return `/grades/${grade || '12'}`;
   };
 
   if (loading) {
@@ -255,7 +393,7 @@ function ProfileContent() {
               Student Account
             </h1>
             <p className="text-sm text-[#6E6E73] leading-relaxed">
-              Sign in with your student account to access your saved bookmarks, view your profile, and manage your account.
+              Sign in with your student account to manage your profile, customize your academic curriculum, and access personalized notes.
             </p>
           </div>
 
@@ -275,33 +413,58 @@ function ProfileContent() {
           </div>
 
           <p className="text-xs text-[#86868B] leading-relaxed pt-2">
-            Remember: Public educational content, formulas, notes, and answers remain 100% free and readable without an account.
+            Remember: Public educational notes, textbook solutions, questions, and guides remain 100% free and accessible without registration.
           </p>
         </div>
       </div>
     );
   }
 
+  const avatarUrl = user?.photoURL || profile?.photoURL;
+  const currentDisplayName = profile?.displayName || user.displayName || 'Student';
+
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
       <Breadcrumb items={[{ label: 'Student Profile' }]} />
 
-      {/* Header */}
-      <div className="border-b border-[#E5E5EA] pb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
-            Student Profile
-          </span>
-          <h1 className="text-3xl font-bold text-[#1D1D1F] tracking-tight mt-1">
-            {profile?.displayName || user.displayName || 'Student'}
-          </h1>
-          <p className="text-sm text-[#6E6E73] mt-0.5">
-            NEB Notes Nepal Student Account • Spark Plan ($0 Free Tier)
-          </p>
+      {/* Header Profile Identity Card */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="flex items-center space-x-4 sm:space-x-5">
+          {/* Avatar with Google photo or clean gradient initials fallback */}
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={currentDisplayName}
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white shadow-apple-sm shrink-0"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#0071E3] to-[#42A5F5] text-white flex items-center justify-center font-bold text-xl sm:text-2xl shadow-apple-sm shrink-0">
+              {getInitials(currentDisplayName)}
+            </div>
+          )}
+
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] uppercase tracking-wider">
+                Student Profile
+              </span>
+              <span className="text-xs text-[#86868B]">
+                {formatGradeName(selectedGrade)}
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1D1D1F] tracking-tight">
+              {displayName || currentDisplayName}
+            </h1>
+            <p className="text-xs sm:text-sm text-[#6E6E73]">
+              {user.email}
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-3 shrink-0">
           <button
+            type="button"
             onClick={handleSignOut}
             className="px-4 py-2 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] transition-all flex items-center space-x-1.5"
           >
@@ -311,10 +474,25 @@ function ProfileContent() {
         </div>
       </div>
 
+      {/* Status Messages */}
       {actionError && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start space-x-2">
           <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <span>{actionError}</span>
+        </div>
+      )}
+
+      {saveError && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start space-x-2">
+          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <span>{saveError}</span>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="p-4 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] flex items-start space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0 mt-0.5" />
+          <span>Your student profile has been updated successfully!</span>
         </div>
       )}
 
@@ -325,337 +503,473 @@ function ProfileContent() {
         </div>
       )}
 
-      {/* Profile Details Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Email & Auth Information */}
-        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+      {/* Main Profile Form */}
+      <form onSubmit={handleSaveProfile} className="space-y-6">
+        {/* Section 1: Basic Information */}
+        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-5">
           <div className="flex items-center space-x-2 border-b border-[#E5E5EA] pb-3">
-            <Mail className="w-4 h-4 text-[#0071E3]" />
+            <User className="w-4 h-4 text-[#0071E3]" />
             <h2 className="text-sm font-bold text-[#1D1D1F]">
-              Email Address
+              Basic Information
             </h2>
           </div>
 
-          <div className="space-y-2">
-            <p className="text-base font-semibold text-[#1D1D1F] break-all">
-              {user.email}
-            </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Full Display Name
+              </label>
+              <input
+                type="text"
+                value={displayName}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setDisplayName(e.target.value);
+                }}
+                placeholder="Student Name"
+                maxLength={70}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Mobile Phone Number
+              </label>
+              <PhoneInput
+                value={phoneInput}
+                onChange={(val) => {
+                  setIsDirty(true);
+                  setPhoneInput(val);
+                }}
+              />
+              <span className="text-[11px] text-[#86868B] block mt-1">
+                Profile identity record. No SMS OTP required ($0 Free Tier).
+              </span>
+            </div>
+          </div>
+
+          {/* Email Address & Verification Card */}
+          <div className="p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#1D1D1F]">Account Email Address</span>
               {user.emailVerified ? (
                 <span className="inline-flex items-center space-x-1 text-xs font-semibold text-[#248A3D] bg-[#34C759]/10 px-2.5 py-0.5 rounded-full border border-[#34C759]/20">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Email Verified</span>
                 </span>
               ) : (
-                <>
-                  <span className="inline-flex items-center space-x-1 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    <span>Unverified Email</span>
-                  </span>
+                <span className="inline-flex items-center space-x-1 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  <span>Unverified Email</span>
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-[#6E6E73] font-medium break-all">
+              {user.email}
+            </p>
+            {!user.emailVerified && (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleReloadVerification}
+                  disabled={checkingEmail}
+                  className="inline-flex items-center space-x-1 text-xs text-[#0071E3] hover:underline font-medium disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${checkingEmail ? 'animate-spin' : ''}`} />
+                  <span>{checkingEmail ? 'Checking...' : "I've verified — Check again"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResendVerification}
+                  disabled={resending}
+                  className="text-xs text-[#6E6E73] hover:text-[#1D1D1F] underline disabled:opacity-50"
+                >
+                  {resending ? 'Sending...' : 'Resend verification link'}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
 
-                  <button
-                    type="button"
-                    onClick={handleReloadVerification}
-                    disabled={checkingEmail}
-                    className="inline-flex items-center space-x-1 text-xs text-[#0071E3] hover:underline font-medium disabled:opacity-50"
-                    title="Check verification status"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${checkingEmail ? 'animate-spin' : ''}`} />
-                    <span>{checkingEmail ? 'Checking...' : "I've verified — Check again"}</span>
-                  </button>
+        {/* Section 2: Current Education & Curriculum */}
+        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+          <div className="flex items-center justify-between border-b border-[#E5E5EA] pb-3">
+            <div className="flex items-center space-x-2">
+              <BookOpen className="w-4 h-4 text-[#0071E3]" />
+              <h2 className="text-sm font-bold text-[#1D1D1F]">
+                Current Education & Curriculum Focus
+              </h2>
+            </div>
+            <Link
+              href={getGradeHref(selectedGrade)}
+              className="text-xs text-[#0071E3] hover:underline font-medium inline-flex items-center space-x-1"
+            >
+              <span>Browse Class {selectedGrade} Notes</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
 
-                  <button
-                    type="button"
-                    onClick={handleResendVerification}
-                    disabled={resending}
-                    className="text-xs text-[#6E6E73] hover:text-[#1D1D1F] underline disabled:opacity-50"
-                  >
-                    {resending ? 'Sending...' : 'Resend link'}
-                  </button>
-                </>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Grade Level
+              </label>
+              <select
+                value={selectedGrade}
+                onChange={(e) => handleGradeChange(e.target.value)}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              >
+                <option value="12">Class 12 (NEB Higher Secondary)</option>
+                <option value="11">Class 11 (NEB Higher Secondary)</option>
+                <option value="10">Class 10 (SEE Preparation)</option>
+                <option value="9">Class 9 (Secondary Level)</option>
+                <option value="8">Class 8 (BLE Preparation)</option>
+                <option value="7">Class 7 (Basic Level)</option>
+                <option value="6">Class 6 (Basic Level)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Study Stream
+              </label>
+              {(selectedGrade === '11' || selectedGrade === '12') ? (
+                <select
+                  value={selectedStream}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setSelectedStream(e.target.value);
+                  }}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+                >
+                  <option value="science">Science Stream</option>
+                  <option value="management">Management Stream</option>
+                </select>
+              ) : (
+                <div className="p-2.5 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-xs text-[#6E6E73]">
+                  Single-track national curriculum for Class {selectedGrade}.
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Current School or College Name <span className="text-[#86868B] font-normal">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                value={currentSchool}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setCurrentSchool(e.target.value);
+                }}
+                placeholder="e.g. St. Xavier's, Prasadi, KMC, Budhanilkantha"
+                maxLength={100}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Academic Year or Batch <span className="text-[#86868B] font-normal">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                value={academicYear}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setAcademicYear(e.target.value);
+                }}
+                placeholder="e.g. 2081/2082 B.S. or 2024/2025"
+                maxLength={40}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Section 3: Previous Education (Optional) */}
+        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+          <div className="flex items-center space-x-2 border-b border-[#E5E5EA] pb-3">
+            <GraduationCap className="w-4 h-4 text-[#0071E3]" />
+            <h2 className="text-sm font-bold text-[#1D1D1F]">
+              Previous Education <span className="text-[#86868B] font-normal text-xs">(Optional)</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Previous Qualification
+              </label>
+              <select
+                value={previousGrade}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setPreviousGrade(e.target.value);
+                }}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              >
+                <option value="">— Select Qualification (Optional) —</option>
+                {PREVIOUS_QUALIFICATION_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Previous School / College
+              </label>
+              <input
+                type="text"
+                value={previousSchool}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setPreviousSchool(e.target.value);
+                }}
+                placeholder="Previous School Name"
+                maxLength={100}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Year of Completion
+              </label>
+              <input
+                type="text"
+                value={completionYear}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setCompletionYear(e.target.value);
+                }}
+                placeholder="e.g. 2080 B.S. / 2023"
+                maxLength={40}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Section 4: Learning Goals & Preferred Subjects (Optional) */}
+        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+          <div className="flex items-center space-x-2 border-b border-[#E5E5EA] pb-3">
+            <Target className="w-4 h-4 text-[#0071E3]" />
+            <h2 className="text-sm font-bold text-[#1D1D1F]">
+              Study Goals & Preferred Subjects <span className="text-[#86868B] font-normal text-xs">(Optional)</span>
+            </h2>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Target Examination / Academic Goal
+              </label>
+              <select
+                value={learningGoals}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setLearningGoals(e.target.value);
+                }}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              >
+                <option value="">— Select Primary Goal (Optional) —</option>
+                {LEARNING_GOAL_OPTIONS.map((goal) => (
+                  <option key={goal} value={goal}>{goal}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-xs font-semibold text-[#1D1D1F]">
+                  Preferred Subjects (Class {selectedGrade} • {formatStreamName(selectedGrade, selectedStream)})
+                </label>
+                <span className="text-[11px] text-[#86868B]">
+                  Click pills to select or remove
+                </span>
+              </div>
+
+              {availableSubjects.length > 0 ? (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {availableSubjects.map((s) => {
+                    const isSelected = preferredSubjects.includes(s.name);
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => handleToggleSubject(s.name)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center space-x-1.5 border ${
+                          isSelected
+                            ? 'bg-[#0071E3] text-white border-[#0071E3] shadow-apple-xs'
+                            : 'bg-[#F5F5F7] text-[#1D1D1F] border-[#E5E5EA] hover:bg-[#E5E5EA]'
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3 h-3 shrink-0" />}
+                        <span>{s.name}</span>
+                        {s.nepaliName && (
+                          <span className={`text-[10px] ${isSelected ? 'text-blue-100' : 'text-[#86868B]'}`}>
+                            ({s.nepaliName})
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-[#86868B] italic">
+                  No subjects listed for this specific combination.
+                </p>
               )}
             </div>
           </div>
         </div>
 
-        {/* Mobile Number Information */}
-        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E5E5EA] pb-3">
-            <div className="flex items-center space-x-2">
-              <Phone className="w-4 h-4 text-[#0071E3]" />
-              <h2 className="text-sm font-bold text-[#1D1D1F]">
-                Mobile Phone Number
-              </h2>
-            </div>
-            {!isEditingPhone && (
-              <button
-                type="button"
-                onClick={() => {
-                  setPhoneInput(profile?.phoneNumber || '+977 ');
-                  setIsEditingPhone(true);
-                  setPhoneSuccess(false);
-                  setPhoneError(null);
-                }}
-                className="inline-flex items-center space-x-1 text-xs font-semibold text-[#0071E3] hover:underline"
-              >
-                <Pencil className="w-3 h-3" />
-                <span>{profile?.phoneNumber ? 'Edit Phone' : 'Add Phone'}</span>
-              </button>
-            )}
-          </div>
-
-          {phoneSuccess && (
-            <div className="p-3 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] flex items-center space-x-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0" />
-              <span>Phone number updated successfully!</span>
-            </div>
-          )}
-
-          {phoneError && (
-            <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center space-x-1.5">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{phoneError}</span>
-            </div>
-          )}
-
-          {!isEditingPhone ? (
-            <div className="space-y-2">
-              <p className="text-base font-semibold text-[#1D1D1F]">
-                {profile?.phoneNumber || (
-                  <span className="text-[#86868B] font-normal italic">None Provided</span>
-                )}
-              </p>
-
-              <div className="pt-1">
-                <span className="inline-flex items-center space-x-1 text-[11px] font-medium text-[#6E6E73] bg-[#F5F5F7] px-2.5 py-0.5 rounded-full border border-[#E5E5EA]">
-                  <span>Contact Profile Record • Not SMS-Verified ($0 Free Tier)</span>
-                </span>
-              </div>
-
-              <p className="text-[11px] text-[#86868B] leading-relaxed">
-                Per NEB Notes privacy policy, mobile numbers are collected for student identity records without SMS messages or paid OTP services.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <PhoneInput
-                value={phoneInput}
-                onChange={(val) => setPhoneInput(val)}
-                required
-              />
-
-              <div className="flex items-center space-x-2 pt-1">
-                <button
-                  type="button"
-                  onClick={handleSavePhone}
-                  disabled={savingPhone}
-                  className="flex-1 py-2 px-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold transition-all flex items-center justify-center space-x-1 disabled:opacity-50"
-                >
-                  {savingPhone ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Saving...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-3.5 h-3.5" />
-                      <span>Save Number</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsEditingPhone(false);
-                    setPhoneError(null);
-                  }}
-                  disabled={savingPhone}
-                  className="py-2 px-4 rounded-full border border-[#D2D2D7] text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Academic Preferences */}
-        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E5E5EA] pb-3">
-            <div className="flex items-center space-x-2">
-              <BookOpen className="w-4 h-4 text-[#0071E3]" />
-              <h2 className="text-sm font-bold text-[#1D1D1F]">
-                Academic Focus & Curriculum
-              </h2>
-            </div>
-            {!isEditingAcademic && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedGrade(profile?.preferences?.targetGrade || '12');
-                  setSelectedStream(profile?.preferences?.targetStream || 'science');
-                  setIsEditingAcademic(true);
-                  setAcademicSuccess(false);
-                  setAcademicError(null);
-                }}
-                className="inline-flex items-center space-x-1 text-xs font-semibold text-[#0071E3] hover:underline"
-              >
-                <Pencil className="w-3 h-3" />
-                <span>Change Settings</span>
-              </button>
-            )}
-          </div>
-
-          {academicSuccess && (
-            <div className="p-3 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] flex items-center space-x-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0" />
-              <span>Academic focus updated successfully!</span>
-            </div>
-          )}
-
-          {academicError && (
-            <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center space-x-1.5">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{academicError}</span>
-            </div>
-          )}
-
-          {!isEditingAcademic ? (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-[#F5F5F7]">
-                  <span className="text-[10px] text-[#86868B] uppercase font-semibold block">Target Grade</span>
-                  <span className="font-bold text-[#1D1D1F] text-sm">
-                    {formatGradeName(profile?.preferences?.targetGrade || '12')}
-                  </span>
-                </div>
-                <div className="p-3 rounded-xl bg-[#F5F5F7]">
-                  <span className="text-[10px] text-[#86868B] uppercase font-semibold block">Study Stream</span>
-                  <span className="font-bold text-[#1D1D1F] text-sm capitalize">
-                    {formatStreamName(profile?.preferences?.targetGrade || '12', profile?.preferences?.targetStream)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Target grade quick jump */}
-              <div className="pt-1">
-                <Link
-                  href={getGradeHref(profile?.preferences?.targetGrade || '12')}
-                  className="inline-flex items-center justify-between w-full p-2.5 rounded-xl bg-[#0071E3]/5 hover:bg-[#0071E3]/10 text-xs font-medium text-[#0071E3] transition-colors"
-                >
-                  <span>Browse Class {profile?.preferences?.targetGrade || '12'} Syllabus & Notes</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                    Grade Level
-                  </label>
-                  <select
-                    value={selectedGrade}
-                    onChange={(e) => handleGradeChange(e.target.value)}
-                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-                  >
-                    <option value="12">Class 12 (NEB Higher Secondary)</option>
-                    <option value="11">Class 11 (NEB Higher Secondary)</option>
-                    <option value="10">Class 10 (SEE Preparation)</option>
-                    <option value="9">Class 9 (Secondary Level)</option>
-                    <option value="8">Class 8 (BLE Preparation)</option>
-                    <option value="7">Class 7 (Basic Level)</option>
-                    <option value="6">Class 6 (Basic Level)</option>
-                  </select>
-                </div>
-
-                {/* Stream dropdown is ONLY visible for Grades 11 and 12 */}
-                {(selectedGrade === '11' || selectedGrade === '12') ? (
-                  <div>
-                    <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                      Study Stream
-                    </label>
-                    <select
-                      value={selectedStream}
-                      onChange={(e) => setSelectedStream(e.target.value)}
-                      className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-                    >
-                      <option value="science">Science Stream</option>
-                      <option value="management">Management Stream</option>
-                    </select>
-                  </div>
-                ) : (
-                  <div className="p-3 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-xs text-[#6E6E73]">
-                    <span className="font-semibold text-[#1D1D1F] block mb-0.5">Single-Track Curriculum</span>
-                    <span>Streams (Science / Management) apply to Grades 11 and 12 only. Class {selectedGrade} follows a common single track.</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center space-x-2 pt-1">
-                <button
-                  type="button"
-                  onClick={handleSaveAcademic}
-                  disabled={savingAcademic}
-                  className="flex-1 py-2 px-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold transition-all flex items-center justify-center space-x-1 disabled:opacity-50"
-                >
-                  {savingAcademic ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Saving...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-3.5 h-3.5" />
-                      <span>Save Academic Focus</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsEditingAcademic(false);
-                    setAcademicError(null);
-                  }}
-                  disabled={savingAcademic}
-                  className="py-2 px-4 rounded-full border border-[#D2D2D7] text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Account Security & UID */}
-        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+        {/* Section 5: General Region / Location (Optional) */}
+        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-5">
           <div className="flex items-center space-x-2 border-b border-[#E5E5EA] pb-3">
-            <ShieldCheck className="w-4 h-4 text-[#0071E3]" />
+            <MapPin className="w-4 h-4 text-[#0071E3]" />
             <h2 className="text-sm font-bold text-[#1D1D1F]">
-              Security & Student UID
+              General Location <span className="text-[#86868B] font-normal text-xs">(Optional)</span>
             </h2>
           </div>
 
-          <div className="space-y-1.5 text-xs text-[#6E6E73]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div>
-              <span className="text-[10px] uppercase font-bold text-[#86868B] block">Unique Identifier:</span>
-              <code className="font-mono text-[11px] text-[#1D1D1F] bg-[#F5F5F7] px-2 py-0.5 rounded border border-[#E5E5EA] block truncate mt-0.5">
-                {user.uid}
-              </code>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Province
+              </label>
+              <select
+                value={province}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setProvince(e.target.value);
+                }}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              >
+                <option value="">— Select Province (Optional) —</option>
+                {NEPAL_PROVINCES.map((p) => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
             </div>
-            {profile?.createdAt && (
-              <div className="pt-1 flex items-center space-x-1.5 text-xs text-[#86868B]">
-                <Calendar className="w-3.5 h-3.5" />
-                <span>Joined on {new Date(profile.createdAt).toLocaleDateString()}</span>
-              </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                District Name
+              </label>
+              <input
+                type="text"
+                value={district}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setDistrict(e.target.value);
+                }}
+                placeholder="e.g. Kathmandu, Kaski, Morang"
+                maxLength={50}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Municipality / City
+              </label>
+              <input
+                type="text"
+                value={municipality}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setMunicipality(e.target.value);
+                }}
+                placeholder="e.g. Pokhara, Bharatpur, Lalitpur"
+                maxLength={70}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
+          </div>
+
+          <span className="text-[11px] text-[#86868B] block pt-1">
+            Broad demographic region only. Precise residential addresses or GPS locations are never requested or stored.
+          </span>
+        </div>
+
+        {/* Section 6: Action Bar (Save & Discard) */}
+        <div className="bg-white rounded-3xl p-5 border border-[#E5E5EA] shadow-apple-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs text-[#6E6E73]">
+            {isDirty ? (
+              <span className="text-amber-600 font-semibold flex items-center space-x-1">
+                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                <span>You have unsaved changes in your profile.</span>
+              </span>
+            ) : (
+              <span>Your profile information is up to date.</span>
             )}
           </div>
+
+          <div className="flex items-center space-x-3 w-full sm:w-auto">
+            {isDirty && (
+              <button
+                type="button"
+                onClick={handleResetDraft}
+                disabled={saving}
+                className="flex-1 sm:flex-initial px-4 py-2.5 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] transition-all flex items-center justify-center space-x-1.5"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Discard Changes</span>
+              </button>
+            )}
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold transition-all shadow-apple-sm flex items-center justify-center space-x-1.5 disabled:opacity-50"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Saving Profile...</span>
+                </>
+              ) : (
+                <>
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Save Profile Changes</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {/* Section 7: Account Security & UID */}
+      <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+        <div className="flex items-center space-x-2 border-b border-[#E5E5EA] pb-3">
+          <ShieldCheck className="w-4 h-4 text-[#0071E3]" />
+          <h2 className="text-sm font-bold text-[#1D1D1F]">
+            Security & Student UID
+          </h2>
+        </div>
+
+        <div className="space-y-1.5 text-xs text-[#6E6E73]">
+          <div>
+            <span className="text-[10px] uppercase font-bold text-[#86868B] block">Unique Identifier:</span>
+            <code className="font-mono text-[11px] text-[#1D1D1F] bg-[#F5F5F7] px-2 py-0.5 rounded border border-[#E5E5EA] block truncate mt-0.5">
+              {user.uid}
+            </code>
+          </div>
+          {profile?.createdAt && (
+            <div className="pt-1 flex items-center space-x-1.5 text-xs text-[#86868B]">
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Joined on {new Date(profile.createdAt).toLocaleDateString()}</span>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Account Deletion Area (GDPR Compliance) */}
+      {/* Section 8: Account Deletion (GDPR & Privacy Compliance) */}
       <div className="bg-[#F5F5F7] rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
@@ -668,6 +982,7 @@ function ProfileContent() {
           </div>
 
           <button
+            type="button"
             onClick={() => setDeleteModalOpen(true)}
             className="px-4 py-2 rounded-full border border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors flex items-center space-x-1.5"
           >

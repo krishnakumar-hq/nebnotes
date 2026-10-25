@@ -17,6 +17,27 @@ import {
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from './firebase';
 
+export interface UserEducation {
+  currentSchool?: string;
+  academicYear?: string;
+  previousGrade?: string;
+  previousSchool?: string;
+  completionYear?: string;
+}
+
+export interface UserLocation {
+  province?: string;
+  district?: string;
+  municipality?: string;
+}
+
+export interface UserPreferences {
+  targetGrade?: string;
+  targetStream?: string;
+  preferredSubjects?: string[];
+  learningGoals?: string;
+}
+
 export interface UserProfile {
   uid: string;
   displayName: string;
@@ -26,10 +47,10 @@ export interface UserProfile {
   role: 'student' | 'admin';
   createdAt: string;
   updatedAt: string;
-  preferences?: {
-    targetGrade?: string;
-    targetStream?: string;
-  };
+  photoURL?: string;
+  preferences?: UserPreferences;
+  education?: UserEducation;
+  location?: UserLocation;
 }
 
 /**
@@ -40,6 +61,29 @@ export interface UserProfile {
 export const cloneFirebaseUser = (u: User | null): User | null => {
   if (!u) return null;
   return Object.assign(Object.create(Object.getPrototypeOf(u)), u);
+};
+
+/**
+ * Recursively strips keys with undefined values from objects and arrays
+ * so they are strictly safe for Cloud Firestore writes without dropping
+ * valid falsy values (0, false, null, and empty strings "").
+ */
+export const removeUndefined = <T,>(value: T): T => {
+  if (value === null || typeof value !== 'object') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value
+      .filter((item) => item !== undefined)
+      .map((item) => (typeof item === 'object' && item !== null ? removeUndefined(item) : item)) as unknown as T;
+  }
+  const result: Record<string, any> = {};
+  for (const [key, val] of Object.entries(value)) {
+    if (val !== undefined) {
+      result[key] = typeof val === 'object' && val !== null ? removeUndefined(val) : val;
+    }
+  }
+  return result as T;
 };
 
 /**
@@ -85,6 +129,7 @@ interface AuthContextType {
   completeProfile: (phone: string, targetGrade?: string, targetStream?: string) => Promise<void>;
   updatePhoneNumber: (phone: string) => Promise<void>;
   updateAcademicPreferences: (targetGrade: string, targetStream?: string) => Promise<void>;
+  updateUserProfile: (updates: Partial<UserProfile>) => Promise<void>;
   resendVerificationEmail: () => Promise<{ alreadyVerified: boolean }>;
   sendPasswordReset: (email: string) => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -122,6 +167,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           role: 'student',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
+          photoURL: firebaseUser.photoURL || undefined,
           preferences: {
             targetGrade: '12',
             targetStream: 'science',
@@ -235,6 +281,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         role: 'student',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        photoURL: googleUser.photoURL || undefined,
         preferences: {
           targetGrade: '12',
           targetStream: 'science',
@@ -245,7 +292,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setNeedsProfileCompletion(false);
 
       // Persist profile in Firestore in background without blocking login
-      setDoc(userDocRef, newProfile, { merge: true }).catch((err) => {
+      setDoc(userDocRef, removeUndefined(newProfile), { merge: true }).catch((err) => {
         console.warn('Could not persist Google user profile in Firestore:', err);
       });
 
@@ -348,15 +395,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // 6. Update Academic Preferences (Grade & Stream)
   const updateAcademicPreferences = async (targetGrade: string, targetStream?: string) => {
-    if (!user) throw new Error('You must be signed in to update your academic focus.');
-    const userDocRef = doc(db, 'users', user.uid);
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) throw new Error('You must be signed in to update your academic focus.');
+    const userDocRef = doc(db, 'users', currentUser.uid);
 
     // Single-track general curriculum for Grades 6-10; streams apply to Grades 11-12
     const normalizedStream = (targetGrade === '11' || targetGrade === '12')
       ? (targetStream === 'management' ? 'management' : 'science')
       : 'general';
 
-    const preferences = {
+    const preferences: UserPreferences = {
+      ...(profile?.preferences || {}),
       targetGrade,
       targetStream: normalizedStream,
     };
@@ -372,15 +421,185 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         };
       }
       return {
-        uid: user.uid,
-        displayName: user.displayName || 'Student',
-        email: user.email || '',
+        uid: currentUser.uid,
+        displayName: currentUser.displayName || 'Student',
+        email: currentUser.email || '',
         phoneNumber: '',
         phoneVerified: false,
         role: 'student',
         createdAt: nowIso,
         updatedAt: nowIso,
+        photoURL: currentUser.photoURL || undefined,
         preferences,
+      };
+    });
+  };
+
+  // 7. Update Student Profile (Name, Phone, Education, Preferences, Location)
+  const updateUserProfile = async (updates: Partial<UserProfile>) => {
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) throw new Error('You must be signed in to update your profile.');
+    const userDocRef = doc(db, 'users', currentUser.uid);
+
+    // 1. Sanitize updates - NEVER allow modifying protected security attributes
+    const {
+      uid: _stripUid,
+      role: _stripRole,
+      phoneVerified: _stripPhoneVerified,
+      createdAt: _stripCreatedAt,
+      email: _stripEmail,
+      ...safeUpdates
+    } = updates as any;
+
+    // 2. Validate input types, trim whitespace, and enforce reasonable limits
+    // Do not allow an empty display name to overwrite a valid name
+    let cleanDisplayName: string | undefined = undefined;
+    if (typeof safeUpdates.displayName === 'string') {
+      const trimmed = safeUpdates.displayName.trim();
+      if (trimmed.length > 0) {
+        cleanDisplayName = trimmed.slice(0, 70);
+      } else {
+        cleanDisplayName = profile?.displayName || currentUser.displayName || 'Student';
+      }
+    }
+
+    // Preserve existing phone-number validation and behavior
+    let cleanPhone: string | undefined = undefined;
+    if (typeof safeUpdates.phoneNumber === 'string') {
+      const trimmed = safeUpdates.phoneNumber.trim();
+      cleanPhone = trimmed === '+977' ? '' : trimmed.slice(0, 25);
+    }
+
+    // 3. Deep-merge preferences (preserve targetGrade, targetStream, preferredSubjects, learningGoals)
+    let cleanPreferences: UserPreferences | undefined = undefined;
+    if (safeUpdates.preferences !== undefined || profile?.preferences !== undefined) {
+      const mergedPrefs: UserPreferences = {
+        targetGrade: '12',
+        targetStream: 'science',
+        ...(profile?.preferences || {}),
+      };
+      if (safeUpdates.preferences) {
+        if (typeof safeUpdates.preferences.targetGrade === 'string' && safeUpdates.preferences.targetGrade.trim()) {
+          mergedPrefs.targetGrade = safeUpdates.preferences.targetGrade.trim().slice(0, 20);
+        }
+        if (typeof safeUpdates.preferences.targetStream === 'string' && safeUpdates.preferences.targetStream.trim()) {
+          mergedPrefs.targetStream = safeUpdates.preferences.targetStream.trim().slice(0, 30);
+        }
+        if (typeof safeUpdates.preferences.learningGoals === 'string') {
+          mergedPrefs.learningGoals = safeUpdates.preferences.learningGoals.trim().slice(0, 100);
+        }
+        if (Array.isArray(safeUpdates.preferences.preferredSubjects)) {
+          mergedPrefs.preferredSubjects = safeUpdates.preferences.preferredSubjects
+            .filter((s: unknown) => typeof s === 'string' && (s as string).trim().length > 0)
+            .map((s: string) => s.trim().slice(0, 50))
+            .slice(0, 20);
+        }
+      } else if (Array.isArray(mergedPrefs.preferredSubjects)) {
+        mergedPrefs.preferredSubjects = mergedPrefs.preferredSubjects
+          .filter((s: unknown) => typeof s === 'string' && (s as string).trim().length > 0)
+          .map((s: string) => s.trim().slice(0, 50))
+          .slice(0, 20);
+      }
+      cleanPreferences = removeUndefined(mergedPrefs);
+    }
+
+    // 4. Deep-merge education fields
+    let cleanEducation: UserEducation | undefined = undefined;
+    if (safeUpdates.education !== undefined || profile?.education !== undefined) {
+      const mergedEdu: UserEducation = {
+        ...(profile?.education || {}),
+      };
+      if (safeUpdates.education) {
+        if (typeof safeUpdates.education.currentSchool === 'string') {
+          mergedEdu.currentSchool = safeUpdates.education.currentSchool.trim().slice(0, 100);
+        }
+        if (typeof safeUpdates.education.academicYear === 'string') {
+          mergedEdu.academicYear = safeUpdates.education.academicYear.trim().slice(0, 40);
+        }
+        if (typeof safeUpdates.education.previousGrade === 'string') {
+          mergedEdu.previousGrade = safeUpdates.education.previousGrade.trim().slice(0, 50);
+        }
+        if (typeof safeUpdates.education.previousSchool === 'string') {
+          mergedEdu.previousSchool = safeUpdates.education.previousSchool.trim().slice(0, 100);
+        }
+        if (typeof safeUpdates.education.completionYear === 'string') {
+          mergedEdu.completionYear = safeUpdates.education.completionYear.trim().slice(0, 40);
+        }
+      }
+      cleanEducation = removeUndefined(mergedEdu);
+    }
+
+    // 5. Deep-merge location fields
+    let cleanLocation: UserLocation | undefined = undefined;
+    if (safeUpdates.location !== undefined || profile?.location !== undefined) {
+      const mergedLoc: UserLocation = {
+        ...(profile?.location || {}),
+      };
+      if (safeUpdates.location) {
+        if (typeof safeUpdates.location.province === 'string') {
+          mergedLoc.province = safeUpdates.location.province.trim().slice(0, 50);
+        }
+        if (typeof safeUpdates.location.district === 'string') {
+          mergedLoc.district = safeUpdates.location.district.trim().slice(0, 50);
+        }
+        if (typeof safeUpdates.location.municipality === 'string') {
+          mergedLoc.municipality = safeUpdates.location.municipality.trim().slice(0, 70);
+        }
+      }
+      cleanLocation = removeUndefined(mergedLoc);
+    }
+
+    const nowIso = new Date().toISOString();
+
+    const payload: Record<string, any> = {
+      updatedAt: nowIso,
+    };
+    if (cleanDisplayName !== undefined) payload.displayName = cleanDisplayName;
+    if (cleanPhone !== undefined) payload.phoneNumber = cleanPhone;
+    if (currentUser.photoURL) payload.photoURL = currentUser.photoURL;
+    if (cleanPreferences !== undefined) payload.preferences = cleanPreferences;
+    if (cleanEducation !== undefined) payload.education = cleanEducation;
+    if (cleanLocation !== undefined) payload.location = cleanLocation;
+
+    // Sanitize the entire payload recursively before passing to Firestore setDoc
+    const sanitizedPayload = removeUndefined(payload);
+
+    // 6. Update in Firestore with merge: true (keeps role, phoneVerified, uid untouched)
+    await setDoc(userDocRef, sanitizedPayload, { merge: true });
+
+    // 7. Update Firebase Auth displayName if changed
+    if (cleanDisplayName && cleanDisplayName !== currentUser.displayName) {
+      try {
+        await updateProfile(currentUser, { displayName: cleanDisplayName });
+      } catch (authErr) {
+        console.warn('Could not update Firebase Auth displayName:', authErr);
+      }
+    }
+
+    // 8. Update local React state non-destructively
+    setProfile((prev): UserProfile => {
+      const base: UserProfile = prev || {
+        uid: currentUser.uid,
+        displayName: cleanDisplayName || currentUser.displayName || 'Student',
+        email: currentUser.email || '',
+        phoneNumber: cleanPhone || '',
+        phoneVerified: false,
+        role: 'student',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        photoURL: currentUser.photoURL || undefined,
+        preferences: cleanPreferences || { targetGrade: '12', targetStream: 'science' },
+      };
+
+      return {
+        ...base,
+        ...(cleanDisplayName !== undefined ? { displayName: cleanDisplayName } : {}),
+        ...(cleanPhone !== undefined ? { phoneNumber: cleanPhone } : {}),
+        photoURL: currentUser.photoURL || base.photoURL,
+        preferences: cleanPreferences || base.preferences,
+        education: cleanEducation || base.education,
+        location: cleanLocation || base.location,
+        updatedAt: nowIso,
       };
     });
   };
@@ -504,6 +723,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         completeProfile,
         updatePhoneNumber,
         updateAcademicPreferences,
+        updateUserProfile,
         resendVerificationEmail,
         sendPasswordReset,
         signOutUser,
