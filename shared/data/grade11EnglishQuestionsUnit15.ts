@@ -1,138 +1,155 @@
-/**
- * Grade 11 English - Unit 15: War and Peace (Shall there be Peace? / Train to Pakistan)
- *
- * Source-based educational questions and answers integrated from NEB Compulsory English curriculum.
- * Synthesized from CDC Curriculum, NEB Ko Guide, and NEB Plus2 Notes.
- */
-
 import { SolvedQuestion } from '../types';
 
+/**
+ * Grade 11 Compulsory English (CDC Code: Eng. 003)
+ * Unit 15: War and Peace — Reading: Shall there Be Peace? (Hermann Hesse)
+ * Grammar: Sentence Functions (Subject, Verb, Object, Complement, Adverbial)
+ *
+ * Fully verified textbook solutions conforming strictly to the Curriculum Development Centre (CDC)
+ * Grade 11 English Textbook (2077 BS / 2020 AD).
+ */
 export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
-  // ===========================================================================
-  // WAYS WITH WORDS
-  // ===========================================================================
+  // --- SECTION 1: WAYS WITH WORDS ---
   {
-    id: 'q-g11-eng-u15-l01-www-01',
+    id: 'q-g11-eng-u15-l01-voc-01',
     chapterId: 'g11-eng-u15-l01',
     subjectId: 'g11-eng',
     grade: '11',
     unitNumber: 15,
     unitTitle: 'War and Peace',
     lessonNumber: 1,
-    lessonTitle: 'Past Tenses',
+    lessonTitle: 'Shall there Be Peace?',
     sectionName: 'Ways with words',
-    exerciseNumber: '1',
-    exerciseId: 'ex_g11_u15_www_1',
-    topicTitle: 'Vocabulary & Word Study: Contextual Meanings, Loanwords, and Suffixation Rules',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u15_voc_a',
+    topicTitle: 'Contextual Word Matching from Hermann Hesse’s Essay',
     questionNumber: '1',
     type: 'vocabulary',
     questionText:
-      '### A. What do the underlined words in the following sentences mean? Select the best answer:\n' +
-      'a. There was a loud clamour on the train platform.\n' +
-      'b. The luggage was balanced precariously on the overhead rack.\n' +
-      'c. The passport underwent intense scrutiny by the border guards.\n' +
-      'd. The suspect absconded during the confusion.\n' +
-      'e. He wore an anglicized suit and carried an English novel.\n' +
-      'f. The politician offered empty platitudes about national unity.\n\n' +
-      '### B. Hindi Loanwords in English:\n' +
-      'Many words in the English language have been borrowed from Hindi and Sanskrit. Provide the meanings of the following borrowed words:\n' +
-      'Veranda, Khaki, Pashmina, Pajamas, Pukka, Pundit, Avatar, Bangle, Cheetah, Guru, Jungle, Karma, Nirvana, Shampoo, Raita.\n\n' +
-      '### C. Suffixes and Spelling Rules (Retaining or Dropping \'e\'):\n' +
-      'Add the given suffixes to the following base words. Notice whether the terminal \'e\' is retained or dropped:\n' +
-      'a. change + -able / -ing / -ed / -less\n' +
-      'b. time + -ly / -ing / -ed / -less\n' +
-      'c. notice + -able / -ing / -ed\n' +
-      'd. praise + -worthy / -ing / -ed\n' +
-      'e. home + -less / -ing / -ly',
+      'Match the words on the left side with their meanings on the right:\n' +
+      'Column A:\n' +
+      'a. proclaim\n' +
+      'b. unswerving\n' +
+      'c. magnanimous\n' +
+      'd. trample\n' +
+      'e. tremendous\n' +
+      'f. inevitable\n' +
+      'g. dire\n' +
+      'h. anguish\n' +
+      'i. impending\n' +
+      'j. ruthless\n\n' +
+      'Column B:\n' +
+      'i. generous or forgiving\n' +
+      'ii. distress\n' +
+      'iii. dreadful\n' +
+      'iv. steady or constant\n' +
+      'v. declare\n' +
+      'vi. upcoming\n' +
+      'vii. huge\n' +
+      'viii. pitiless\n' +
+      'ix. unavoidable\n' +
+      'x. crush',
     marks: 10,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 15: War and Peace, Ways with words',
-    givenData: [
-      '6 contextual vocabulary sentences',
-      '15 Hindi/Sanskrit loanwords in the global English lexicon',
-      '5 base words ending in \'e\' paired with vowel and consonant suffixes',
-    ],
-    toCalculateOrProve: 'Identify precise contextual synonyms, define South Asian loanwords accurately, and apply orthographic suffixation rules for silent \'e\'',
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15: War and Peace, Ways with words, Exercise A',
+    givenData: ['10 lexical items from Hermann Hesse\'s anti-war essay "Shall there Be Peace?"'],
+    toCalculateOrProve: 'Match each target vocabulary word to its precise dictionary definition',
     intermediateSteps: [
-      'A: Match contextual meanings: clamour -> loud and confused noise; precariously -> dangerously/insecurely; scrutiny -> close examination; absconded -> fled/hid secretly; anglicized -> adapted to English characteristics; platitudes -> trite/clichéd remarks.',
-      'B: Define borrowed cultural and linguistic terms in English.',
-      'C: Apply rule: Silent \'e\' is usually dropped before a vowel suffix (-ing, -ed, -able) unless needed to keep \'c\' or \'g\' soft (changeable, noticeable), and retained before a consonant suffix (-ly, -less, -worthy).',
+      'a. proclaim $\\to$ declare (v)',
+      'b. unswerving $\\to$ steady or constant (iv)',
+      'c. magnanimous $\\to$ generous or forgiving (i)',
+      'd. trample $\\to$ crush (x)',
+      'e. tremendous $\\to$ huge (vii)',
+      'f. inevitable $\\to$ unavoidable (ix)',
+      'g. dire $\\to$ dreadful (iii)',
+      'h. anguish $\\to$ distress (ii)',
+      'i. impending $\\to$ upcoming (vi)',
+      'j. ruthless $\\to$ pitiless (viii)',
     ],
     finalAnswer:
-      '### A. Meanings of Underlined Contextual Words\n' +
-      'a. **clamour**: A loud and confused noise, especially of people shouting or complaining.\n' +
-      'b. **precariously**: Dangerously insecurely; in a manner likely to fall or collapse.\n' +
-      'c. **scrutiny**: Critical observation or thorough, detailed examination.\n' +
-      'd. **absconded**: Left hurriedly and secretly, typically to avoid detection or arrest.\n' +
-      'e. **anglicized**: Made English in form, character, customs, or style.\n' +
-      'f. **platitudes**: Remarks or statements that have been used too often to be interesting or thoughtful.\n\n' +
-      '### B. Hindi Loanwords in English\n' +
-      '| Word | Meaning in English |\n' +
-      '| :--- | :--- |\n' +
-      '| **Veranda** | A roofed open-air platform along the outside of a building, level with the ground floor. |\n' +
-      '| **Khaki** | A durable, dust-coloured twill cloth used widely for military uniforms. |\n' +
-      '| **Pashmina** | Fine cashmere wool fabric woven from the undercoat of Himalayan mountain goats. |\n' +
-      '| **Pajamas** | Loose-fitting trousers and shirt combination worn for sleeping or lounging. |\n' +
-      '| **Pukka** | Genuine, excellent, authentic, of high and reliable quality. |\n' +
-      '| **Pundit** | An authority, learned scholar, or expert frequently called upon to share commentary. |\n' +
-      '| **Avatar** | An embodiment or manifestation of a deity or concept; a digital persona. |\n' +
-      '| **Bangle** | A rigid circular ornamental bracelet worn around the wrist. |\n' +
-      '| **Cheetah** | A large, slender spotted feline of Africa and Asia, celebrated as the fastest land animal. |\n' +
-      '| **Guru** | An influential spiritual master, venerable teacher, or preeminent expert. |\n' +
-      '| **Jungle** | Dense, tangled tropical forest vegetation teeming with wildlife. |\n' +
-      '| **Karma** | The spiritual principle where intent and actions influence future consequences. |\n' +
-      '| **Nirvana** | A transcendent state free from suffering, desire, and the cycle of rebirth. |\n' +
-      '| **Shampoo** | A liquid hair cleansing preparation (derived from Hindi *champo* - to massage/press). |\n' +
-      '| **Raita** | A cooling South Asian condiment made from seasoned yogurt with cucumbers and herbs. |\n\n' +
-      '### C. Suffixes and Orthographic Rules (Retaining vs. Dropping \'e\')\n' +
-      'a. **change**:\n' +
-      '   - + *-able*: **changeable** (*\'e\' is retained* to keep the \'g\' soft as /dʒ/)\n' +
-      '   - + *-ing*: **changing** (*\'e\' dropped* before vowel suffix)\n' +
-      '   - + *-ed*: **changed** (*\'e\' merged* before vowel suffix)\n' +
-      '   - + *-less*: **changeless** (*\'e\' retained* before consonant suffix)\n\n' +
-      'b. **time**:\n' +
-      '   - + *-ly*: **timely** (*\'e\' retained* before consonant suffix)\n' +
-      '   - + *-ing*: **timing** (*\'e\' dropped* before vowel suffix)\n' +
-      '   - + *-ed*: **timed** (*\'e\' dropped/merged* before vowel suffix)\n' +
-      '   - + *-less*: **timeless** (*\'e\' retained* before consonant suffix)\n\n' +
-      'c. **notice**:\n' +
-      '   - + *-able*: **noticeable** (*\'e\' retained* to keep \'c\' soft as /s/)\n' +
-      '   - + *-ing*: **noticing** (*\'e\' dropped* before vowel suffix)\n' +
-      '   - + *-ed*: **noticed** (*\'e\' merged* before vowel suffix)\n\n' +
-      'd. **praise**:\n' +
-      '   - + *-worthy*: **praiseworthy** (*\'e\' retained* before consonant suffix)\n' +
-      '   - + *-ing*: **praising** (*\'e\' dropped* before vowel suffix)\n' +
-      '   - + *-ed*: **praised** (*\'e\' merged* before vowel suffix)\n\n' +
-      'e. **home**:\n' +
-      '   - + *-less*: **homeless** (*\'e\' retained* before consonant suffix)\n' +
-      '   - + *-ing*: **homing** (*\'e\' dropped* before vowel suffix)\n' +
-      '   - + *-ly*: **homely** (*\'e\' retained* before consonant suffix)',
+      '### Word Matching Solutions:\n\n' +
+      '| Target Word | Matching Definition | Synonymous Meaning |\n' +
+      '| :--- | :--- | :--- |\n' +
+      '| **a. proclaim** | **v. declare** | To announce officially or publicly |\n' +
+      '| **b. unswerving** | **iv. steady or constant** | Unwavering, resolute, not turning aside |\n' +
+      '| **c. magnanimous** | **i. generous or forgiving** | Noble, especially toward a rival or less powerful person |\n' +
+      '| **d. trample** | **x. crush** | Tread heavily and forcefully so as to cause damage |\n' +
+      '| **e. tremendous** | **vii. huge** | Very great in amount, scale, or intensity |\n' +
+      '| **f. inevitable** | **ix. unavoidable** | Bound to happen; certain to occur |\n' +
+      '| **g. dire** | **iii. dreadful** | Extremely serious, disastrous, or terrible |\n' +
+      '| **h. anguish** | **ii. distress** | Severe mental or physical pain and suffering |\n' +
+      '| **i. impending** | **vi. upcoming** | About to happen; imminent |\n' +
+      '| **j. ruthless** | **viii. pitiless** | Showing no pity, mercy, or compassion |',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 15: War and Peace (p. 141)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
         retrievedAt: '2026-10-25',
       },
+    ],
+  },
+  {
+    id: 'q-g11-eng-u15-l01-voc-02',
+    chapterId: 'g11-eng-u15-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 15,
+    unitTitle: 'War and Peace',
+    lessonNumber: 1,
+    lessonTitle: 'Shall there Be Peace?',
+    sectionName: 'Ways with words',
+    exerciseNumber: 'B',
+    exerciseId: 'ex_g11_u15_voc_b',
+    topicTitle: 'Contextual Word Insertion from Vocabulary Bank',
+    questionNumber: '2',
+    type: 'vocabulary',
+    questionText:
+      'Fill in the blanks with the suitable word from the list given:\n' +
+      '[appalling, sanguine, slaughter, absurdity, futility, reluctance, bestir]\n\n' +
+      'a. The soldiers suffer …… injuries during the attack.\n' +
+      'b. She is …… about prospects for the economic development of the country.\n' +
+      'c. Innocent people get unexpected …… in the war.\n' +
+      'd. The crowd laughed at the …… of the singer’s behaviour.\n' +
+      'e. The intellectuals should be worried about the horror and …… of war.\n' +
+      'f. He sensed her …… to continue the work.\n' +
+      'g. They …… themselves at the first light of morning.',
+    marks: 7,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15: War and Peace, Ways with words, Exercise B',
+    givenData: ['7 sentence frames requiring specific lexical insertion from the given word bank'],
+    toCalculateOrProve: 'Insert the syntactically and semantically appropriate word into each sentence blank',
+    intermediateSteps: [
+      'a. Severe injuries $\\to$ appalling.',
+      'b. Optimistic prospect $\\to$ sanguine.',
+      'c. Mass killing $\\to$ slaughter.',
+      'd. Ridiculous nature $\\to$ absurdity.',
+      'e. Uselessness/pointlessness $\\to$ futility.',
+      'f. Unwillingness $\\to$ reluctance.',
+      'g. Rouse/move to action $\\to$ bestir.',
+    ],
+    finalAnswer:
+      '### Sentence Gap-Fill Solutions:\n\n' +
+      'a. The soldiers suffer **appalling** injuries during the attack.\n' +
+      'b. She is **sanguine** about prospects for the economic development of the country.\n' +
+      'c. Innocent people get unexpected **slaughter** in the war.\n' +
+      'd. The crowd laughed at the **absurdity** of the singer’s behaviour.\n' +
+      'e. The intellectuals should be worried about the horror and **futility** of war.\n' +
+      'f. He sensed her **reluctance** to continue the work.\n' +
+      'g. They **bestir** themselves at the first light of morning.',
+    status: 'verified',
+    sourceReferences: [
       {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/war-and-peace/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Ko Guide - Grade 11 English Solutions',
-        url: 'https://nebkoguide.com/subjects/class-11-english/war-and-peace-shall-there-be-peace',
-        license: 'open_educational',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 15: War and Peace (p. 141)',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
         retrievedAt: '2026-10-25',
       },
     ],
   },
 
-  // ===========================================================================
-  // COMPREHENSION
-  // ===========================================================================
+  // --- SECTION 2: COMPREHENSION ---
   {
     id: 'q-g11-eng-u15-l01-comp-01',
     chapterId: 'g11-eng-u15-l01',
@@ -141,76 +158,64 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     unitNumber: 15,
     unitTitle: 'War and Peace',
     lessonNumber: 1,
-    lessonTitle: 'Past Tenses',
+    lessonTitle: 'Shall there Be Peace?',
     sectionName: 'Comprehension',
-    exerciseNumber: '2',
+    exerciseNumber: '1',
     exerciseId: 'ex_g11_u15_comp_1',
-    topicTitle: 'Textual Comprehension: Partition Narrative, Conflict, and Moral Dilemmas',
-    questionNumber: '2',
+    topicTitle: 'Textual Reading Comprehension: Hermann Hesse’s "Shall there be Peace?"',
+    questionNumber: '1',
     type: 'comprehension',
     questionText:
-      'Answer the following comprehension questions based on the lesson:\n' +
-      'a. Why did Iqbal want to sleep in the afternoon?\n' +
-      'b. How did people react with each other in the train compartment?\n' +
-      'c. Why did the book Iqbal was reading cause a commotion among the passengers?\n' +
-      'd. Why did Iqbal have to clarify his personal identity and background?\n' +
-      'e. Who was Meet Singh, and what shocking news did he report to Iqbal?\n' +
-      'f. How, according to Meet Singh, was Jugga Singh different from his dacoit forefathers?\n' +
-      'g. How does the author reveal the moral contradiction in Meet Singh\'s character?\n' +
-      'h. Who was Hukum Chand, and by what means did he achieve career advancement?',
-    marks: 8,
+      'Answer the following comprehension questions based on the essay "Shall there be Peace?":\n' +
+      'a. Why was the Italian Socialist Mergari treated like a madman?\n' +
+      'b. Can political aims be attained by the criminal instrumentality of war? If yes, how?\n' +
+      'c. Which hopes and plans were said to be mutually contradictory?\n' +
+      'd. What can be the sacred duty of every man of good will on earth?\n' +
+      'e. Is it good to tacitly accept war as an instrument of politics? If not, what else should be done?\n' +
+      'f. How can we stop war in the world?\n' +
+      'g. What is the main message of this essay?',
+    marks: 7,
     difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 15: War and Peace, Comprehension',
-    givenData: ['8 textual comprehension questions probing character motivation, partition atmosphere, and ethical tensions'],
-    toCalculateOrProve: 'Provide detailed, analytical, and chapter-grounded textual answers',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15: War and Peace, Comprehension, Questions a–g',
+    givenData: ['7 textual comprehension questions exploring Hesse\'s philosophical, political, and moral critique of World War I'],
+    toCalculateOrProve: 'Formulate thorough, textually accurate responses grounded directly in Hesse\'s essay',
     intermediateSteps: [
-      'Analyze the historical context of Partition depicted in Khushwant Singh\'s Mano Majra / Train to Pakistan excerpt.',
-      'Synthesize key interactions between Iqbal, fellow passengers, Meet Singh, and the village hierarchy.',
-      'Explain the moral paradox of traditional village loyalty versus communal criminality.',
+      'a. Mergari spoke humane, anti-war words in a parliament swept by war fever.',
+      'b. Hesse demonstrates that ideal humanitarian goals cannot be achieved through criminal slaughter.',
+      'c. Waging devastating war while claiming to establish peace and justice.',
+      'd. To oppose mass destruction, resist militarist propaganda, and nurture goodwill.',
+      'e. Tacit acceptance leads to perpetual militarism; peaceful diplomacy must replace armed force.',
+      'f. By personal conviction against killing and refusing to let military boots trample peace.',
+      'g. War is inherently destructive and futile; lasting peace requires human brotherhood.',
     ],
     finalAnswer:
-      '**a. Iqbal\'s Afternoon Rest:**\n' +
-      'Iqbal wanted to sleep during the afternoon because he had endured an exhausting overnight journey crammed on his bedroll in a sweltering, overcrowded third-class railway compartment, leaving him physically drained.\n\n' +
-      '**b. Passenger Dynamics on the Train:**\n' +
-      'The passengers interacted with exuberant noise, boisterous arguments, and lack of privacy. Strangers freely intruded into one another\'s conversations, debated politics vehemently, and questioned fellow travelers without social inhibition.\n\n' +
-      '**c. Commotion Over the English Book:**\n' +
-      'The English book Iqbal was reading sparked commotion because villagers viewed English literacy with immense awe and respect. To the rural passengers, an individual reading an English text represented elite wisdom, administrative influence, and scholarly prestige, causing curiosity and reverent stares.\n\n' +
-      '**d. Clarification of Personal Details:**\n' +
-      'Iqbal was compelled to clarify his personal details because the inquisitive travelers perceived him as an educated outsider or government official (*Babu Sahib*). In an atmosphere heightened by partition tensions, his ambiguous name and appearance invited persistent questions regarding his caste, religion, and purpose in Mano Majra.\n\n' +
-      '**e. Meet Singh and His Report:**\n' +
-      'Meet Singh was the Sikh priest (*bhai*) of the local village Gurudwara. He informed Iqbal that Ram Lal, a wealthy Hindu moneylender of Mano Majra, had been murdered the previous night during an armed robbery, suspecting the notorious village badmash, Jugga Singh.\n\n' +
-      '**f. Jugga Singh vs. His Forefathers:**\n' +
-      'According to Meet Singh, Jugga\'s ancestors were honorable bandits who observed a traditional ethical code: they plundered wealthy targets elsewhere and protected their own village from external predators. In contrast, Jugga dishonored this code by robbing and murdering a resident of his own home village.\n\n' +
-      '**g. Moral Contradiction in Meet Singh\'s Character:**\n' +
-      'The author reveals a striking contradiction in Meet Singh: despite being a religious custodian of the Gurudwara bound by spiritual truth, he exhibits moral laxity by making excuses for Jugga, rationalizing banditry, and even expressing willingness to swear falsely on the holy scripture (*Granth Sahib*) to shield a fellow villager from the police.\n\n' +
-      '**h. Hukum Chand\'s Career Advancement:**\n' +
-      'Hukum Chand was the District Magistrate and Deputy Commissioner (*Nar Adami*). He had risen through the colonial civil service hierarchy not through merit or principle, but by sycophancy—consistently flattering British superiors, suppressing native agitation, and executing ruthless administrative expedients.',
+      '### Reading Comprehension Solutions:\n\n' +
+      '**a. Why was the Italian Socialist Mergari treated like a madman?**\n' +
+      'The Italian Socialist Mergari was treated like a madman in the Italian Chamber because, in an environment intoxicated by belligerent nationalist war fervor, he dared to utter a few natural, compassionate, and humane words advocating for peace.\n\n' +
+      '**b. Can political aims be attained by the criminal instrumentality of war? If yes, how?**\n' +
+      'No, Hermann Hesse argues that noble or humanitarian political aims can never be achieved through the criminal instrumentality of war. Rather than resolving grievances, war merely intensifies hatred, perpetuates rivalries, and ensures the triumph of destructive militarism over civilized values.\n\n' +
+      '**c. Which hopes and plans were said to be mutually contradictory?**\n' +
+      'The mutually contradictory hopes and plans refer to the paradoxical claims made by political orators and statesmen on both sides: they claimed they were mobilizing unprecedented mass slaughter, devastation, and starvation in order to achieve "a decisive victory," "enduring peace," and "humanitarian justice."\n\n' +
+      '**d. What can be the sacred duty of every man of good will on earth?**\n' +
+      'The sacred duty of every person of good will is to resist incendiary political propaganda, reject the fatalistic acceptance of militarism, actively pray for and demand peace, and extend empathy across national boundaries to heal war\'s suffering.\n\n' +
+      '**e. Is it good to tacitly accept war as an instrument of politics? If not, what else should be done?**\n' +
+      'No, tacitly accepting war as a legitimate political instrument is disastrous because it legitimizes mass murder. Instead, humanity must replace armed conflict with binding international diplomacy, mutual disarmament, and an ethical commitment to peaceful problem-solving.\n\n' +
+      '**f. How can we stop war in the world?**\n' +
+      'War can be eliminated when individuals embrace Leo Tolstoy’s maxim that true peace begins with personal conviction: if individual citizens refuse to sacrifice their moral conscience to warmongers and state propaganda, wars can no longer be sustained.\n\n' +
+      '**g. What is the main message of this essay?**\n' +
+      'The primary message of Hesse’s essay is that **war is utterly futile, criminal, and self-defeating**. Victory gained through bloodshed only entrenches militarism, and genuine human progress is attainable solely through universal compassion, dialogue, and peace.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 15: War and Peace (pp. 137–142)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/war-and-peace/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Ko Guide - Grade 11 English Solutions',
-        url: 'https://nebkoguide.com/subjects/class-11-english/war-and-peace-shall-there-be-peace',
-        license: 'open_educational',
         retrievedAt: '2026-10-25',
       },
     ],
   },
 
-  // ===========================================================================
-  // CRITICAL THINKING
-  // ===========================================================================
+  // --- SECTION 3: CRITICAL THINKING ---
   {
     id: 'q-g11-eng-u15-l01-crit-01',
     chapterId: 'g11-eng-u15-l01',
@@ -219,64 +224,55 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     unitNumber: 15,
     unitTitle: 'War and Peace',
     lessonNumber: 1,
-    lessonTitle: 'Past Tenses',
+    lessonTitle: 'Shall there Be Peace?',
     sectionName: 'Critical thinking',
-    exerciseNumber: '3',
+    exerciseNumber: '1',
     exerciseId: 'ex_g11_u15_crit_1',
-    topicTitle: 'Critical Perspectives: English Prestige, Crime & Punishment, and Pacifism',
-    questionNumber: '3',
+    topicTitle: 'Critical & Philosophical Evaluation of Warfare and Peacekeeping',
+    questionNumber: '1',
     type: 'critical_thinking',
     questionText:
-      'Address the following critical thinking issues analytically:\n' +
-      'a. Iqbal is addressed as \'Babu Sahib\' simply because he knew English. Are Nepali people who speak fluent English accorded similar elevated respect? Discuss the sociological prestige of the English language in contemporary Nepal.\n' +
-      'b. Do you agree with Iqbal\'s commentary on crime, punishment, and state hypocrisy? What systemic measures must the state, community, and individuals undertake to maintain social order and lasting peace?\n' +
-      'c. Nobel Laureate John Steinbeck observed: "All war is a symptom of man\'s failure as a thinking animal." Critically examine whether violent conflicts can ever achieve genuine peace.',
+      'Answer the following critical thinking questions:\n' +
+      'a. Are warmongers the greatest enemies for peace? What do you want to suggest to them?\n' +
+      'b. The Nobel Prize Winner American novelist John Steinbeck (1902–1968) once said, “All war is a symptom of man\'s failure as a thinking animal.” Do you agree with the novelist? Why?\n' +
+      'c. Does any war end all wars and bring lasting peace to the world? Discuss.\n' +
+      'd. Why do you think countries go to war even though they have their own recognized boundaries?',
     marks: 8,
     difficulty: 'hard',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 15: War and Peace, Critical thinking',
-    givenData: ['3 philosophical and sociological discussion prompts connecting literature to modern social reality'],
-    toCalculateOrProve: 'Synthesize sociolinguistic analysis, criminological theory, and ethical pacifism into structured, persuasive arguments',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15: War and Peace, Critical thinking, Questions a–d',
+    givenData: ['4 philosophical questions examining root causes of militarism, Steinbeck\'s critique of rational failure, and geopolitical border conflicts'],
+    toCalculateOrProve: 'Formulate insightful, coherent, and evidence-grounded arguments analyzing modern conflict and peace strategies',
     intermediateSteps: [
-      'Examine linguistic elitism and cultural capital in the Nepali socio-economic context.',
-      'Analyze the tripartite framework of peacebuilding (state justice, community cohesion, individual ethics).',
-      'Evaluate Steinbeck\'s critique of warfare and the illusion of \'just war\'.',
+      'a. Identify warmongers (arms manufacturers, chauvinistic politicians) and propose disarmament and empathy.',
+      'b. Analyze Steinbeck\'s thesis: Humans possess intellect and diplomacy yet revert to animalistic violence.',
+      'c. Critique the myth of "the war to end all wars" (WWI produced WWII).',
+      'd. Identify drivers of boundary conflicts: resource competition, ideological expansionism, and nationalism.',
     ],
     finalAnswer:
-      '### a. Sociolinguistic Prestige of English in Nepal\n' +
-      'In contemporary Nepal, English proficiency functions as powerful cultural capital. Just as the passengers in the story defer to Iqbal as *Babu Sahib*, Nepali society frequently equates English fluency with superior intelligence, elite education, and modern authority. Private English-medium schooling has created a linguistic divide where English serves as a gatekeeper to lucrative employment, civil service prominence, and international opportunities. However, this dynamic often breeds linguistic elitism, undervaluing indigenous languages and reinforcing class hierarchies. True educational progress requires appreciating English as a practical communicative tool for global engagement without treating it as an emblem of inherent intellectual or moral superiority.\n\n' +
-      '### b. Systemic Responsibilities for Social Peace and Order\n' +
-      'Iqbal rightly highlights that crime cannot be divorced from socio-economic disenfranchisement and state corruption. Sustainable peace and civic order require coordinated action across three levels:\n' +
-      '1. **The State**: Must enforce the rule of law impartially rather than using justice as a selective instrument of political control. Correctional institutions should emphasize rehabilitation over retributive brutality, ensuring transparent police governance and eliminating impunity.\n' +
-      '2. **The Community**: Local civil society must cultivate dispute resolution mechanisms, communal solidarity, and inclusive neighborhood vigilance committees that address anti-social grievances before they erupt into violent criminality.\n' +
-      '3. **The Individual**: Citizens must cultivate ethical accountability, reject communal polarization, and practice civic tolerance, understanding that genuine peace is an ongoing active practice rather than merely the absence of open violence.\n\n' +
-      '### c. Warfare as Intellectual and Ethical Failure\n' +
-      'John Steinbeck\'s assertion that "All war is a symptom of man\'s failure as a thinking animal" highlights the tragedy of organized violence. While warmongers often rationalize military aggression as a tool to establish security or defend national sovereignty, historical experience reveals that war inevitably begets further devastation, humanitarian displacement, and intergenerational trauma. As seen in global history and Nepal\'s own past, genuine and enduring reconciliation is never forged on the battlefield through slaughter; it is achieved solely through patient dialogue, structural justice, mutual disarmament, and intellectual maturity.',
+      '### Critical Thinking Analysis:\n\n' +
+      '**a. Warmongers and Advice to Them:**\n' +
+      'Yes, warmongers—including defense contractors who profit from weapons sales and chauvinistic politicians who manipulate nationalist sentiment—are among the gravest threats to global peace. I would urge them to visit field hospitals and refugee camps to witness the horrific human cost of their rhetoric. True national greatness is measured not by territorial conquest or arsenals, but by public health, scientific innovation, poverty eradication, and cultural enrichment.\n\n' +
+      '**b. John Steinbeck’s Insight on War as Failure of Reason:**\n' +
+      'I completely agree with Steinbeck’s assertion. Humans distinguish themselves from other animals through rational reflection, linguistic communication, and moral philosophy. When nations resort to warfare, they abandon rational intellect and descend into primal brute force. Every bombed hospital, burned library, and orphaned child stands as tragic proof that intellect was subjugated to destructive animal impulses.\n\n' +
+      '**c. The Illusion of "A War to End All Wars":**\n' +
+      'Historical reality decisively refutes the notion that any war can permanently extinguish future conflict. World War I was famously championed as "the war to end all wars," yet its vindictive treaties and lingering bitterness directly laid the groundwork for World War II. War breeds revenge, economic collapse, and deep-seated animosity; lasting peace is achieved only through equitable treaties, cultural exchange, and mutual security.\n\n' +
+      '**d. Reasons Sovereign Nations Engage in War:**\n' +
+      'Despite established territorial boundaries, sovereign states wage war due to several underlying drivers:\n' +
+      '1. *Resource Scarcity & Economic Ambition:* Battles over vital resources such as fresh water, oil, fertile land, and trade routes.\n' +
+      '2. *Ideological & Geopolitical Dominance:* Desires by major powers to impose political ideologies or maintain regional hegemony.\n' +
+      '3. *Internal Political Diversion:* Autocratic leaders fabricating external enemies to deflect public attention from domestic failures and corruption.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 15: War and Peace (p. 142)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/war-and-peace/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Ko Guide - Grade 11 English Solutions',
-        url: 'https://nebkoguide.com/subjects/class-11-english/war-and-peace-shall-there-be-peace',
-        license: 'open_educational',
         retrievedAt: '2026-10-25',
       },
     ],
   },
 
-  // ===========================================================================
-  // WRITING
-  // ===========================================================================
+  // --- SECTION 4: WRITING ---
   {
     id: 'q-g11-eng-u15-l01-writ-01',
     chapterId: 'g11-eng-u15-l01',
@@ -285,59 +281,46 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     unitNumber: 15,
     unitTitle: 'War and Peace',
     lessonNumber: 1,
-    lessonTitle: 'Past Tenses',
+    lessonTitle: 'Shall there Be Peace?',
     sectionName: 'Writing',
-    exerciseNumber: '4',
+    exerciseNumber: '1',
     exerciseId: 'ex_g11_u15_writ_1',
-    topicTitle: 'Applied Writing: Character Sketch and Narrative Travel Letter',
-    questionNumber: '4',
+    topicTitle: 'Formal Expository Essay: War and Peace & Youth as Agents of Prosperity',
+    questionNumber: '1',
     type: 'writing',
     questionText:
-      'Complete the following writing assignments:\n' +
-      'A. Meet Singh refers to Jugga as a badmash. There are often notorious or mischievous individuals in our own localities. Write a vivid descriptive paragraph portraying such a character.\n' +
-      'B. Write an engaging personal letter to a friend describing an unforgettable journey by public transport (bus or train) across Nepal, highlighting unique encounters and reflections.',
-    marks: 8,
+      'Write an essay in about 500 words on the topic: "War and Peace".',
+    marks: 6,
     difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 15: War and Peace, Writing',
-    givenData: ['2 authentic communicative writing prompts: descriptive character sketch and informal narrative letter'],
-    toCalculateOrProve: 'Demonstrate narrative coherence, vivid descriptive detail, authentic voice, and correct informal letter conventions',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15: War and Peace, Writing, Prompt a',
+    givenData: ['Prescribed essay prompt on the dual themes of war\'s devastating realities versus peace as the foundation of progress'],
+    toCalculateOrProve: 'Compose a structured, coherent, multi-paragraph essay with introductory hook, thesis, supporting body paragraphs, and synthesizing conclusion',
     intermediateSteps: [
-      'Compose a nuanced character sketch capturing both external appearance and behavioral contradictions.',
-      'Format an informal letter adhering to standard epistolary conventions: sender address, date, salutation, sensory journey narrative, and affectionate sign-off.',
+      'Introduction: Contrast the nature of war and peace; state thesis.',
+      'Body Paragraph 1: The devastating multi-dimensional consequences of war.',
+      'Body Paragraph 2: Peace as the essential precondition for science, art, and prosperity.',
+      'Body Paragraph 3: The moral responsibility of youths and global citizens to nurture peace.',
+      'Conclusion: Reiterate that peace is not merely the absence of war, but the active presence of justice.',
     ],
     finalAnswer:
-      '### A. Character Sketch: The Local Badmash\n' +
-      'In our neighborhood of Chabahil, everyone is familiar with Ramesh, locally nicknamed "Kanchha Don." Standing tall with a faded scar tracing across his left cheekbone and hair slicked back with mustard oil, he wanders the tea stalls with an exaggerated swagger. Ramesh possesses a complex, contradictory reputation: he is frequently reprimanded by neighborhood elders for loitering, picking heated quarrels over card games, and driving his un-muffled motorbike at reckless speeds through narrow alleys. Yet, paradoxically, when heavy monsoon floods inundated our lane last July, Ramesh was the first to dive knee-deep into the gushing drainage to rescue an elderly woman\'s stranded goats and clear the debris. Like Jugga in Mano Majra, he embodies the duality of human nature—a reckless nuisance in times of calm, but an unexpectedly courageous defender during local emergencies.\n\n' +
-      '### B. Narrative Travel Letter: An Unforgettable Journey\n' +
-      'Bagbazar, Kathmandu  \n' +
-      'October 25, 2026  \n\n' +
-      'Dear Rohan,  \n\n' +
-      'I hope this letter finds you in high spirits and glowing health. I am writing to share with you one of the most unforgettable bus journeys of my life, which I undertook last week traveling from Kathmandu to Dharan on the night coach.  \n\n' +
-      'Stepping into the bustling chaos of Gongabu Bus Park at dusk was an adventure in itself. The air buzzed with frantic luggage loaders, persistent fruit sellers, and blaring folk tunes. Once our bus groaned onto the Prithvi Highway, the rhythmic hum of the engine and the cool mountain breeze entering the window transformed the noisy cabin into a cozy sanctuary. As we wound along the Trishuli River, the silhouettes of mist-covered ridges against the moonlit sky were breathtaking.  \n\n' +
-      'What made the trip truly memorable, however, was the human camaraderie inside the bus. Beside me sat an elderly retired Gurkha soldier returning home to Bhojpur; over steamed momos and sweet cardamom tea at our midnight highway halt in Mugling, he recounted fascinating tales of his postings across Europe and Southeast Asia. Passengers shared oranges and roasted corn freely, uniting strangers from diverse walks of life into a temporary traveling family. By the time our bus descended into the lush green plains of the Tarai at dawn, I felt deeply refreshed and renewed in spirit.  \n\n' +
-      'I look forward to hearing your own vacation stories soon. Let us plan a trek together during the next holiday!  \n\n' +
-      'Warmest regards,  \n' +
-      'Aayush Thapa',
+      '### Essay: War and Peace\n\n' +
+      'Since the dawn of human civilization, history has swung between the destructive tempest of war and the flourishing calm of peace. War represents the ultimate breakdown of human reason—a state where dialogue is replaced by violence and mutual annihilation. Peace, by contrast, is not merely the passive absence of gunfire, but the active presence of justice, social harmony, and institutional cooperation. As Leo Tolstoy wisely observed, true progress is impossible where violence reigns, making the preservation of peace humanity’s most vital collective responsibility.\n\n' +
+      'The consequences of armed conflict are universally catastrophic. Modern warfare does not merely destroy military personnel; it pulverizes civilian infrastructure, ravages ecosystems, obliterates heritage, and forces millions into humiliating refugee displacement. Beyond physical destruction, war leaves enduring psychological trauma on survivors, creating generations scarred by grief, mistrust, and poverty. The trillions of dollars squandered globally on sophisticated weaponry represent squandered opportunities that could have otherwise eradicated extreme poverty, funded cancer research, and combated global climate change.\n\n' +
+      'Conversely, peace is the indispensable soil in which every human endeavor thrives. In times of stability, science accelerates, commerce flourishes, educational institutions educate the youth, and arts celebrate cultural diversity. Nations that invest in diplomacy, democratic governance, and social welfare inevitably outshine regimes built upon militaristic bravado. In our deeply interconnected global village, an outbreak of conflict in one corner sends economic tremors across the entire globe, making isolationism obsolete.\n\n' +
+      'Building enduring peace requires conscious, proactive effort from educational systems and the youth. Schools must emphasize critical thinking, media literacy, and cross-cultural empathy so that young citizens are immunized against warmongering and xenophobic propaganda. When responsive youths champion human rights and dialogue over hatred, they dismantle the ideological foundations of war.\n\n' +
+      'In conclusion, war and peace present humanity with an existential choice: mutual annihilation or collective elevation. To ensure a sustainable future for posterity, the international community must dismantle the machinery of militarism and dedicate its creative intellect to the sacred pursuit of universal peace.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 15: War and Peace (p. 142)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/war-and-peace/',
-        license: 'open_educational',
         retrievedAt: '2026-10-25',
       },
     ],
   },
 
-  // ===========================================================================
-  // GRAMMAR: PAST TENSES
-  // ===========================================================================
+  // --- SECTION 5: GRAMMAR ---
   {
     id: 'q-g11-eng-u15-l01-gram-01',
     chapterId: 'g11-eng-u15-l01',
@@ -346,74 +329,62 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT15: SolvedQuestion[] = [
     unitNumber: 15,
     unitTitle: 'War and Peace',
     lessonNumber: 1,
-    lessonTitle: 'Past Tenses',
+    lessonTitle: 'Shall there Be Peace?',
     sectionName: 'Grammar',
-    exerciseNumber: '5',
-    exerciseId: 'ex_g11_u15_gram_1',
-    topicTitle: 'Grammar in Context: Narrative Past Tenses & Error Correction',
-    questionNumber: '5',
+    exerciseNumber: 'B',
+    exerciseId: 'ex_g11_u15_gram_b',
+    topicTitle: 'Sentence Functions: Structural Division into Subject, Verb, Object, Complement, and Adverbial',
+    questionNumber: '1',
     type: 'grammar',
     questionText:
-      '### A. Fill in the gaps with the suitable form of the verb in brackets (Past Simple, Past Continuous, or Past Perfect):\n' +
-      'It was Sunday afternoon. I …… (watch) a cookery programme on TV when I …… (realise) how hungry I was. But of course, I was hungry; I …… (not eat) anything since lunch, and I …… (run) a race in the morning. "Biscuits!" I …… (think). My mother …… (give) me a jar of delicious home-made biscuits.\n' +
-      'I …… (go) into the kitchen, …… (open) the fridge and …… (pour) some milk in a big glass. Then I …… (look) for the kitchen chair but it …… (not be) there: somebody …… (take) it away. And there were no biscuits in the biscuit jar: somebody …… (eat) them all! I was sure I …… (put) the jar there the previous day and I …… (eat) only one cookie. It was very strange.\n' +
-      'A few minutes later, I …… (drink) my glass of milk when I …… (hear) a loud noise coming from the dining room. I …… (go) there quickly and I …… (open) the door. I couldn\'t believe my eyes. An enormous monkey …… (eat) the biscuits excitedly on the kitchen chair.\n\n' +
-      '### B. Rewrite the following sentences correcting the grammatical tense errors:\n' +
-      'a. She played the flute and then she had sung in their choir.\n' +
-      'b. I borrowed Rima\'s car. Had you known about it?\n' +
-      'c. After the lesson had finished, we run out of school.\n' +
-      'd. Had you be there? - Yes, the previous year.\n' +
-      'e. Did you liked my article published in the Himalayan Times yesterday?\n' +
-      'f. I recognized him because I saw him before.\n' +
-      'g. I hadn\'t gone out because I hadn\'t finished my homework.\n' +
-      'h. We had done nothing like this at that time.\n' +
-      'i. It was quite difficult. I had had no idea what to do.\n' +
-      'j. As far as I\'d known, she had always had some pets.\n' +
-      'k. When I met Jim, he was already a soldier for three years.\n' +
-      'l. He had gone to the coffee shop because somebody had told him.',
+      'Divide the following sentences into different functional parts (Subject, Verb, Object, Complement, Adverbial):\n' +
+      'a. The children are playing now.\n' +
+      'b. Srijana will be reading a story.\n' +
+      'c. Bimala is a very beautiful girl.\n' +
+      'd. She usually wears glasses.\n' +
+      'e. They elected him President.\n' +
+      'f. Rabin is laughing.\n' +
+      'g. He has a big house in Butwal.\n' +
+      'h. The man who lives next door is a professor.\n' +
+      'i. Her uncle has been living in Kathmandu for fifteen years.\n' +
+      'j. The girl with long hair asked me a question last week.',
     marks: 10,
     difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 15: War and Peace, Grammar: Past Tenses',
-    givenData: [
-      'Complete narrative paragraph testing aspectual contrasts (Simple Past, Past Continuous, Past Perfect)',
-      '12 sentences exhibiting common aspectual and modal errors in past constructions',
-    ],
-    toCalculateOrProve: 'Apply correct past aspect morphology based on chronological order of events, duration, and simultaneous actions',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 15: War and Peace, Grammar: Sentence functions, Exercise B',
+    givenData: ['10 sentences illustrating diverse canonical English clause patterns (SV, SVA, SVO, SVC, SVOC, SVOA, SVOO)'],
+    toCalculateOrProve: 'Analyze each sentence into its core functional syntactic constituents: Subject (S), Verb (V), Object (O), Complement (C), and Adverbial (A)',
     intermediateSteps: [
-      'A: Interrupted actions -> Past Continuous (was watching, was drinking) interrupted by Simple Past (realised, heard).',
-      'A: Prior actions completed before a past reference point -> Past Perfect (had not eaten, had run, had given, had taken, had eaten, had put).',
-      'B: Correct redundant or misapplied past perfect forms where simple past sequence of completed actions suffices.',
+      'a. The children (S) are playing (V) now (A) $\\to$ S + V + A.',
+      'b. Srijana (S) will be reading (V) a story (O) $\\to$ S + V + O.',
+      'c. Bimala (S) is (V) a very beautiful girl (C) $\\to$ S + V + C.',
+      'd. She (S) usually (A) wears (V) glasses (O) $\\to$ S + A + V + O.',
+      'e. They (S) elected (V) him (O) President (C) $\\to$ S + V + O + C.',
+      'f. Rabin (S) is laughing (V) $\\to$ S + V.',
+      'g. He (S) has (V) a big house (O) in Butwal (A) $\\to$ S + V + O + A.',
+      'h. The man who lives next door (S) is (V) a professor (C) $\\to$ S + V + C.',
+      'i. Her uncle (S) has been living (V) in Kathmandu (A) for fifteen years (A) $\\to$ S + V + A + A.',
+      'j. The girl with long hair (S) asked (V) me (Oi) a question (Od) last week (A) $\\to$ S + V + O + O + A.',
     ],
     finalAnswer:
-      '### A. Completed Narrative with Correct Past Verb Forms\n' +
-      'It was Sunday afternoon. I **was watching** a cookery programme on TV when I **realised** how hungry I was. But of course, I was hungry; I **hadn\'t eaten** anything since lunch, and I **had run** a race in the morning. "Biscuits!" I **thought**. My mother **had given** me a jar of delicious home-made biscuits.\n\n' +
-      'I **went** into the kitchen, **opened** the fridge and **poured** some milk in a big glass. Then I **looked** for the kitchen chair but it **wasn\'t** there: somebody **had taken** it away. And there were no biscuits in the biscuit jar: somebody **had eaten** them all! I was sure I **had put** the jar there the previous day and I **had eaten** only one cookie. It was very strange.\n\n' +
-      'A few minutes later, I **was drinking** my glass of milk when I **heard** a loud noise coming from the dining room. I **went** there quickly and I **opened** the door. I couldn\'t believe my eyes. An enormous monkey **was eating** the biscuits excitedly on the kitchen chair.\n\n' +
-      '### B. Corrected Sentences\n' +
-      'a. She played the flute and then she **sang** in their choir. *(Sequential completed past actions require Simple Past)*\n' +
-      'b. I borrowed Rima\'s car. **Did you know** about it?\n' +
-      'c. After the lesson had finished, we **ran** out of school. *(Main clause requires Simple Past \'ran\')*\n' +
-      'd. **Had you been** there? — Yes, the previous year. *(Past perfect auxiliary takes past participle \'been\')*\n' +
-      'e. Did you **like** my article published in the Himalayan Times yesterday? *(Auxiliary \'did\' takes base form \'like\')*\n' +
-      'f. I recognized him because I **had seen** him before. *(Prior acquaintance requires Past Perfect)*\n' +
-      'g. I **didn\'t go** out because I hadn\'t finished my homework. *(Result clause requires Simple Past)*\n' +
-      'h. We **did** nothing like this at that time. *(Specific past time reference takes Simple Past)*\n' +
-      'i. It was quite difficult. I **had** no idea what to do. *(State of mind at that past moment takes Simple Past \'had\')*\n' +
-      'j. As far as I **knew**, she had always had some pets.\n' +
-      'k. When I met Jim, he **had already been** a soldier for three years. *(Duration prior to past meeting takes Past Perfect)*\n' +
-      'l. He **went** to the coffee shop because somebody had told him. *(Action following prior instruction takes Simple Past)*',
+      '### Sentence Functions Functional Syntactic Division:\n\n' +
+      '| # | Complete Sentence | Functional Syntactic Breakdown | Clause Pattern |\n' +
+      '| :-: | :--- | :--- | :--- |\n' +
+      '| **a.** | The children are playing now. | **The children** [S] + **are playing** [V] + **now** [A] | **S + V + A** |\n' +
+      '| **b.** | Srijana will be reading a story. | **Srijana** [S] + **will be reading** [V] + **a story** [O] | **S + V + O** |\n' +
+      '| **c.** | Bimala is a very beautiful girl. | **Bimala** [S] + **is** [V] + **a very beautiful girl** [C] | **S + V + C** |\n' +
+      '| **d.** | She usually wears glasses. | **She** [S] + **usually** [A] + **wears** [V] + **glasses** [O] | **S + A + V + O** |\n' +
+      '| **e.** | They elected him President. | **They** [S] + **elected** [V] + **him** [O] + **President** [C] | **S + V + O + C** |\n' +
+      '| **f.** | Rabin is laughing. | **Rabin** [S] + **is laughing** [V] | **S + V** |\n' +
+      '| **g.** | He has a big house in Butwal. | **He** [S] + **has** [V] + **a big house** [O] + **in Butwal** [A] | **S + V + O + A** |\n' +
+      '| **h.** | The man who lives next door is a professor. | **The man who lives next door** [S] + **is** [V] + **a professor** [C] | **S + V + C** |\n' +
+      '| **i.** | Her uncle has been living in Kathmandu for fifteen years. | **Her uncle** [S] + **has been living** [V] + **in Kathmandu** [A] + **for fifteen years** [A] | **S + V + A + A** |\n' +
+      '| **j.** | The girl with long hair asked me a question last week. | **The girl with long hair** [S] + **asked** [V] + **me** [O] + **a question** [O] + **last week** [A] | **S + V + O + O + A** |',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 15: War and Peace (pp. 142–143)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/war-and-peace/',
-        license: 'open_educational',
         retrievedAt: '2026-10-25',
       },
     ],

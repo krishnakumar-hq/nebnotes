@@ -1,131 +1,100 @@
-/**
- * Grade 11 English - Unit 20: Science and Technology (Taking My Son to College)
- *
- * Source-based educational questions and answers integrated from NEB Compulsory English curriculum.
- * Synthesized from CDC Curriculum, NEB Ko Guide, and NEB Plus2 Notes.
- */
-
 import { SolvedQuestion } from '../types';
 
+/**
+ * Grade 11 Compulsory English (CDC Code: Eng. 003)
+ * Unit 20: Science and Technology — Reading: Taking my Son to College, Where Technology has Replaced Serendipity (Christina Baker Kline)
+ * Grammar: Articles (Definite 'the', Indefinite 'a/an', and Zero Article)
+ *
+ * Fully verified textbook solutions conforming strictly to the Curriculum Development Centre (CDC)
+ * Grade 11 English Textbook (2077 BS / 2020 AD).
+ */
 export const GRADE11_ENGLISH_QUESTIONS_UNIT20: SolvedQuestion[] = [
-  // ===========================================================================
-  // WAYS WITH WORDS
-  // ===========================================================================
+  // --- SECTION 1: WAYS WITH WORDS (VOCABULARY) ---
   {
-    id: 'q-g11-eng-u20-l01-www-01',
+    id: 'q-g11-eng-u20-l01-voc-01',
     chapterId: 'g11-eng-u20-l01',
     subjectId: 'g11-eng',
     grade: '11',
     unitNumber: 20,
     unitTitle: 'Science and Technology',
     lessonNumber: 1,
-    lessonTitle: 'Articles',
+    lessonTitle: 'Taking my Son to College, Where Technology has Replaced Serendipity',
     sectionName: 'Ways with words',
-    exerciseNumber: '1',
-    exerciseId: 'ex_g11_u20_www_1',
-    topicTitle: 'Vocabulary & Diction: Campus Terms, Synonyms, and Commonly Confused Pairs',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u20_voc_a',
+    topicTitle: 'Campus and Academic Vocabulary Matching',
     questionNumber: '1',
     type: 'vocabulary',
-    questionText:
-      '### A. Match the collegiate and technology terms from the text with their correct definitions:\n' +
-      'a. Freshman: (i) Someone who shares a residential suite/bathroom with you  (ii) A first-year student at college/university\n' +
-      'b. Naive: (i) Showing lack of experience or judgment  (ii) Highly sophisticated and tech-savvy\n' +
-      'c. Obliviously: (i) Intentionally  (ii) Without conscious awareness or attention\n' +
-      'd. Brag: (i) Speak excessively proudly or boastfully  (ii) Whisper quietly in secret\n' +
-      'e. Disposal: (i) The process of throwing away or getting rid of something  (ii) Long-term preservation\n' +
-      'f. Dorm: (i) Large classroom hall  (ii) Dormitory; student campus residential building\n' +
-      'g. Suitemate: (i) A student roommate sharing connected campus quarters  (ii) A rival athletic competitor\n' +
-      'h. Incalculable: (i) Easily measured on a calculator  (ii) Too great or immense to be calculated\n\n' +
-      '### B. Select the most accurate contextual synonym for the italicized word in each sentence:\n' +
-      'a. Her personal survival story is *incredible* in the literal sense of the word. [unbelievable / ordinary / fabricated]\n' +
-      'b. Publishers scout for the work of *potential* young novelists. [prospective / established / wealthy]\n' +
-      'c. Social media users are *fragmented* yet virtually connected. [divided / united / organized]\n' +
-      'd. Life frequently confronts us with *unanticipated* challenges. [unforeseen / expected / planned]\n' +
-      'e. The professor paused, *scrutinizing* the students\' expressions. [inspecting closely / ignoring / glancing]\n' +
-      'f. His hurried handwriting was almost *indecipherable*. [illegible / neat / elegant]\n' +
-      'g. Having matured, she *navigated* her career independently. [steered / abandoned / followed]\n' +
-      'h. Her heart swelled with *delight* upon hearing the news. [great joy / anxiety / sorrow]\n\n' +
-      '### C. Complete the sentences by choosing the correct word from the commonly confused pairs in brackets:\n' +
-      'a. Does excessive smartphone screen time …… children\'s sleep? (affect / effect)\n' +
-      'b. Does technology have a negative …… on student attention spans? (affect / effect)\n' +
-      'c. Could you please …… me your laptop for the presentation? (borrow / lend)\n' +
-      'd. May I …… your lecture notes until tomorrow? (borrow / lend)\n' +
-      'e. Commodity prices seem to …… continuously every year. (raise / rise)\n' +
-      'f. Please …… your hand if you require clarification. (raise / rise)\n' +
-      'g. I will …… to you about the project over the telephone. (speak / talk)\n' +
-      'h. She made a very …… decision based on empirical facts. (sensible / sensitive)\n' +
-      'i. The college …… delivered an inspiring convocation address. (principal / principle)\n' +
-      'j. Did you consult your academic counselor for career …… ? (advice / advise)',
-    marks: 10,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 20: Science and Technology, Ways with words',
+    questionText: 'Match the words with their correct definitions:\n\nColumn A:\na. freshman\nb. naive\nc. obliviously\nd. brag\ne. disposal\nf. dorm\ng. suitemate\nh. incalculable\n\nColumn B:\ni. say something in a boastful manner\nii. action of throwing away something\niii. not able to be calculated or estimated\niv. a first-year student at a university, college, or high school\nv. having a lack of experience or knowledge\nvi. someone who shares your bathroom/living room/kitchen in college\nvii. dormitory, student residence hall or building\nviii. without conscious awareness',
+    marks: 8,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 20: Science and Technology, Ways with words, Exercise A (p. 184)',
     givenData: [
-      '8 campus/academic definitions',
-      '8 contextual synonym discrimination sentences',
-      '10 commonly confused word pairs',
+      '8 academic campus words from Christina Baker Kline’s essay'
     ],
-    toCalculateOrProve: 'Define collegiate vocabulary accurately, select precise contextual synonyms, and differentiate commonly confused homophones and lexical pairs',
+    toCalculateOrProve: 'Correctly map each vocabulary word to its dictionary definition.',
     intermediateSteps: [
-      'A: Match definitions: freshman -> first-year student; naive -> lacking experience; obliviously -> without awareness; brag -> boast; disposal -> discarding; dorm -> dormitory; suitemate -> shared suite roommate; incalculable -> too great to measure.',
-      'B: Synonyms: incredible -> unbelievable; potential -> prospective; fragmented -> divided; unanticipated -> unforeseen; scrutinizing -> inspecting closely; indecipherable -> illegible; navigated -> steered; delight -> great joy.',
-      'C: Confused pairs: affect (verb) / effect (noun); lend (give temporarily) / borrow (take temporarily); rise (intransitive) / raise (transitive); talk (conversational exchange) / speak; sensible (wise) / sensitive; principal (head of school) / principle (fundamental truth); advice (noun) / advise (verb).',
+      'a. freshman -> iv. a first-year student at a university, college, or high school',
+      'b. naive -> v. having a lack of experience or knowledge',
+      'c. obliviously -> viii. without conscious awareness',
+      'd. brag -> i. say something in a boastful manner',
+      'e. disposal -> ii. action of throwing away something',
+      'f. dorm -> vii. dormitory, student residence hall or building',
+      'g. suitemate -> vi. someone who shares your bathroom/living room/kitchen in college',
+      'h. incalculable -> iii. not able to be calculated or estimated'
     ],
-    finalAnswer:
-      '### A. Collegiate Vocabulary Definitions\n' +
-      'a. **Freshman**: A first-year student at college or university.\n' +
-      'b. **Naive**: Showing lack of experience, judgment, or informed awareness.\n' +
-      'c. **Obliviously**: Without conscious awareness or attention to surroundings.\n' +
-      'd. **Brag**: Say something boastfully or with excessive self-satisfaction.\n' +
-      'e. **Disposal**: The action or process of getting rid of something.\n' +
-      'f. **Dorm**: A student residential hall or dormitory on a campus.\n' +
-      'g. **Suitemate**: A fellow student who shares an adjoining bathroom or living area.\n' +
-      'h. **Incalculable**: Too great, vast, or complex to be estimated or counted.\n\n' +
-      '### B. Contextual Synonyms\n' +
-      'a. *incredible*: **unbelievable**\n' +
-      'b. *potential*: **prospective / promising**\n' +
-      'c. *fragmented*: **divided / splintered**\n' +
-      'd. *unanticipated*: **unforeseen**\n' +
-      'e. *scrutinizing*: **inspecting closely**\n' +
-      'f. *indecipherable*: **illegible**\n' +
-      'g. *navigated*: **steered / guided**\n' +
-      'h. *delight*: **great joy**\n\n' +
-      '### C. Commonly Confused Word Pairs\n' +
-      'a. Does excessive smartphone screen time **affect** children\'s sleep? *(affect = verb meaning influence)*\n' +
-      'b. Does technology have a negative **effect** on student attention spans? *(effect = noun meaning result/impact)*\n' +
-      'c. Could you please **lend** me your laptop for the presentation? *(lend = grant temporary use to someone)*\n' +
-      'd. May I **borrow** your lecture notes until tomorrow? *(borrow = receive temporary use from someone)*\n' +
-      'e. Commodity prices seem to **rise** continuously every year. *(rise = intransitive verb; ascends without object)*\n' +
-      'f. Please **raise** your hand if you require clarification. *(raise = transitive verb requiring a direct object)*\n' +
-      'g. I will **talk** to you about the project over the telephone. *(talk = informal conversational exchange)*\n' +
-      'h. She made a very **sensible** decision based on empirical facts. *(sensible = practical and wise; sensitive = easily hurt)*\n' +
-      'i. The college **principal** delivered an inspiring convocation address. *(principal = administrative head; principle = rule)*\n' +
-      'j. Did you consult your academic counselor for career **advice**? *(advice = uncountable noun; advise = verb)*',
+    finalAnswer: '### Vocabulary Matching Solutions:\n\n| Word | Definition |\n| :--- | :--- |\n| **a. freshman** | **iv.** A first-year student at a university, college, or high school |\n| **b. naive** | **v.** Having a lack of experience or knowledge; innocent and unsophisticated |\n| **c. obliviously** | **viii.** Without conscious awareness or attention to surroundings |\n| **d. brag** | **i.** Say something in a boastful manner; show off |\n| **e. disposal** | **ii.** The action or process of throwing away or getting rid of something |\n| **f. dorm** | **vii.** Dormitory; a student residence hall or college residential building |\n| **g. suitemate** | **vi.** Someone who shares your bathroom, living room, or common suite in college |\n| **h. incalculable** | **iii.** Too great, numerous, or profound to be calculated or estimated |',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 20 (p. 184)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/science-and-technology/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Ko Guide - Grade 11 English Solutions',
-        url: 'https://nebkoguide.com/subjects/class-11-english/science-and-technology-taking-my-son-to-college',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
+        retrievedAt: '2026-10-25'
+      }
+    ]
+  },
+  {
+    id: 'q-g11-eng-u20-l01-voc-02',
+    chapterId: 'g11-eng-u20-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 20,
+    unitTitle: 'Science and Technology',
+    lessonNumber: 1,
+    lessonTitle: 'Taking my Son to College, Where Technology has Replaced Serendipity',
+    sectionName: 'Ways with words',
+    exerciseNumber: 'B & C',
+    exerciseId: 'ex_g11_u20_voc_bc',
+    topicTitle: 'Synonym Substitution and Commonly Confused Words Distinction',
+    questionNumber: '2',
+    type: 'vocabulary',
+    questionText: 'B. Replace the bold words selecting synonyms from the box:\n[delight, incredible, potential, unanticipated, fragmented, scrutinizing, navigate, indecipherable]\na. Her story is **unbelievable** in the literal sense of the word.\nb. We often read the novels of the **reputed** writers in the world.\nc. The Facebook users are **scattered** but connected to each other through the Internet.\nd. Sometimes **unexpected** events happen in our life.\ne. He paused, **examining** the faces of Anjana and Manju with his glittering eyes.\nf. I am sorry to say your handwriting is **unreadable**.\ng. He is matured. He can **direct** his own journey to make his career better.\nh. Gita\'s heart swelled with **pleasure**, translating her confidence into power.\n\nC. Complete the sentences by choosing the correct word given in brackets:\na. Does television …… children? (affect/effect)\nb. Does television have an …… on children? (affect/effect)\nc. Could you …… me your book, please? (borrow/lend)\nd. Can I …… your pen? (borrow/lend)\ne. Prices seem to …… every year. (raise/rise)\nf. You can …… your hand if you want to ask a question. (raise/rise)\ng. What did he …… to you? (say/tell)\nh. I can\'t …… Hindi. (speak/talk)\ni. I will …… to you on the phone. (speak/talk)\nj. I think that\'s a very …… idea. (sensible/sensitive)\nk. My teeth are very …… to cold. (sensible/sensitive)\nl. Our …… is a popular person. (principal/principle)\nm. I couldn\'t understand the …… of gravity. (principal/principle)\nn. All friends, …… Nabina, came to the party. (accept/except)\no. Will you …… my request? (accept/except)\np. They were making too much …… . (noise/sound)\nq. All she could hear was the …… of the waves. (noise/sound)\nr. Did you give him any …… for his career? (advice/advise)\ns. My parents …… me to be a teacher. (advice/advise)',
+    marks: 15,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 20: Science and Technology, Ways with words, Exercises B & C (pp. 184–185)',
+    givenData: [
+      'Part B: 8 synonym replacement sentences',
+      'Part C: 19 commonly confused grammatical and lexical pairs'
     ],
+    toCalculateOrProve: 'Select precise contextual synonyms and resolve semantic distinctions in commonly confused English word pairs.',
+    intermediateSteps: [
+      'Part B substitutions: unbelievable -> incredible; reputed -> potential/esteemed; scattered -> fragmented; unexpected -> unanticipated; examining -> scrutinizing; unreadable -> indecipherable; direct -> navigate; pleasure -> delight',
+      'Part C: affect (v) vs effect (n); lend (give) vs borrow (take); rise (intransitive) vs raise (transitive); say to vs tell s.o.; speak language vs talk on phone; sensible (wise) vs sensitive (reactive); principal (head) vs principle (rule); except (excluding) vs accept (receive); noise (unwanted sound) vs sound; advice (n) vs advise (v)'
+    ],
+    finalAnswer: '### Synonym & Confused Words Solutions:\n\n#### B. Synonym Replacements:\na. Her story is **incredible** in the literal sense of the word.\nb. We often read the novels of the **potential** *(reputed)* writers in the world.\nc. The Facebook users are **fragmented** but connected to each other through the Internet.\nd. Sometimes **unanticipated** events happen in our life.\ne. He paused, **scrutinizing** the faces of Anjana and Manju with his glittering eyes.\nf. I am sorry to say your handwriting is **indecipherable**.\ng. He is matured. He can **navigate** his own journey to make his career better.\nh. Gita\'s heart swelled with **delight**, translating her confidence into power.\n\n---\n\n#### C. Correct Words Chosen from Brackets:\na. Does television **affect** children?\nb. Does television have an **effect** on children?\nc. Could you **lend** me your book, please?\nd. Can I **borrow** your pen?\ne. Prices seem to **rise** every year.\nf. You can **raise** your hand if you want to ask a question.\ng. What did he **say** to you?\nh. I can\'t **speak** Hindi.\ni. I will **talk** to you on the phone.\nj. I think that\'s a very **sensible** idea.\nk. My teeth are very **sensitive** to cold.\nl. Our **principal** is a popular person.\nm. I couldn\'t understand the **principle** of gravity.\nn. All friends, **except** Nabina, came to the party.\no. Will you **accept** my request?\np. They were making too much **noise**.\nq. All she could hear was the **sound** of the waves.\nr. Did you give him any **advice** for his career?\ns. My parents **advised** me to be a teacher.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 20 (pp. 184–185)',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // COMPREHENSION
-  // ===========================================================================
+  // --- SECTION 2: COMPREHENSION ---
   {
     id: 'q-g11-eng-u20-l01-comp-01',
     chapterId: 'g11-eng-u20-l01',
@@ -134,69 +103,42 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT20: SolvedQuestion[] = [
     unitNumber: 20,
     unitTitle: 'Science and Technology',
     lessonNumber: 1,
-    lessonTitle: 'Articles',
+    lessonTitle: 'Taking my Son to College, Where Technology has Replaced Serendipity',
     sectionName: 'Comprehension',
-    exerciseNumber: '2',
-    exerciseId: 'ex_g11_u20_comp_1',
-    topicTitle: 'Textual Comprehension: Digital Convenience vs. Serendipitous Discovery',
-    questionNumber: '2',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u20_comp_a',
+    topicTitle: 'Textual Reading Comprehension: Digital Culture, Serendipity, and Generational Shifts',
+    questionNumber: '3',
     type: 'comprehension',
-    questionText:
-      'Answer the following comprehension questions based on Christina Baker Kline\'s essay "Taking My Son to College: Where Technology Has Replaced Serendipity":\n' +
-      'a. Why did the author consider herself fortunate to have been so naive during her freshman year at college?\n' +
-      'b. Why does the author humorously remark that she attended university during "the Stone Age"?\n' +
-      'c. What digital conveniences and smartphone applications does her son Hayden use that were unavailable in his mother\'s era?\n' +
-      'd. How have ubiquitous internet connectivity and social media impacted the lifestyle and self-reliance of contemporary youth?\n' +
-      'e. What vital life experiences and spontaneous serendipity will Hayden miss out on in comparison to his mother\'s generation?\n' +
-      'f. The author observes: "I worry that students today are more connected and more fragmented." Explain the philosophical paradox inherent in this statement.',
-    marks: 8,
+    questionText: 'Answer the following questions based on Christina Baker Kline’s essay "Taking my Son to College, Where Technology has Replaced Serendipity":\na. Why did the author feel that she was lucky to be so naïve in her freshman year at college?\nb. Why did she say that she went to college in the "Stone Age"?\nc. What kinds of technological tools can Hayden use in his college life unlike at his mother’s time?\nd. How has the internet and social media affected the lifestyle of youth?\ne. What things about college life will Hayden really miss unlike his mother?\nf. The writer says, "I worry that students today are more connected and more fragmented". Isn\'t this paradoxical? How?',
+    marks: 12,
     difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 20: Science and Technology, Comprehension',
-    givenData: ['6 textual comprehension questions probing technological impact, generational contrasts, and the loss of serendipity'],
-    toCalculateOrProve: 'Provide detailed, analytical, and chapter-grounded textual answers',
-    intermediateSteps: [
-      'Contrast the author\'s pre-digital college experience (physical maps, paper messages, spontaneous discovery) with Hayden\'s app-guided digital campus life.',
-      'Explain the paradox of hyper-connectivity leading to social fragmentation and reduced face-to-face resilience.',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 20: Science and Technology, Comprehension (pp. 185–186)',
+    givenData: [
+      'Comparative reflections by Christina Baker Kline between her 1980s Yale college experience and her son\'s 2010s freshman year'
     ],
-    finalAnswer:
-      '**a. The Fortunate Naivety of the Pre-Digital Era:**\n' +
-      'The author considered herself fortunate to have been naive because her very lack of pre-packaged digital information forced her to embark on genuine explorations. Having no online reviews or virtual tours, she had to venture outside, ask strangers for directions, stumble into unexpected friendships, and learn through spontaneous trial and error, which enriched her resilience and self-reliance.\n\n' +
-      '**b. Attending College in "The Stone Age":**\n' +
-      'The author humorously refers to her college years as "the Stone Age" to highlight the immense technological chasm between generations. When she attended Yale in the 1980s, there were no smartphones, GPS navigation, text messages, or campus apps. Communication relied on handwritten slips pinned to dormitory bulletin boards, landline payphones, and card catalogues in physical libraries.\n\n' +
-      '**c. Hayden\'s Digital Tools and Shortcuts:**\n' +
-      'Hayden navigates campus life entirely through digital convenience: specialized university apps that locate laundry machines, track dining hall menus, and map campus pathways; social media platforms (Instagram, GroupMe, Snapchat) that connect him with classmates months before setting foot on campus; and digital streaming services that keep entertainment confined to personal screens.\n\n' +
-      '**d. Impact of Digital Dependency on Youth:**\n' +
-      'Ubiquitous connectivity has made life frictionless, but it has weakened patience, resilience, and tolerance for discomfort. Youth rely on search engines and automated software to solve problems instantly without engaging in struggle, mental wrestling, or real-world experimentation, occasionally stunting creative thinking and genuine autonomy.\n\n' +
-      '**e. Missed Serendipity and Spontaneous Discovery:**\n' +
-      'Hayden will miss out on the thrill of serendipity—accidental discoveries made when getting lost in unfamiliar library stacks, unplanned conversations struck with strangers while waiting in lines, and the organic vulnerability of bonding with roommates without a pre-curated digital identity.\n\n' +
-      '**f. The Paradox of Connectedness and Fragmentation:**\n' +
-      'The statement is a profound paradox: superficially, modern students are instantaneously interconnected across thousands of social contacts and digital networks. Yet on a deeper psychological and emotional level, they are increasingly fragmented—isolated behind individual screens, experiencing superficial virtual relationships, and deprived of the deep, embodied presence required for authentic human communion.',
+    toCalculateOrProve: 'Provide comprehensive, textually grounded answers to all six comprehension questions.',
+    intermediateSteps: [
+      'a. Being naive shielded her from intimidation; unaware of social currencies, wealth markers, and status anxiety.',
+      'b. She attended college before personal computers, internet, smartphones, and digital campus databases were ubiquitous.',
+      'c. Smartphones, Google Maps, online portals, student portals, social networking, algorithmic roommate selection, digital syllabi.',
+      'd. Youth lifestyle is hyper-connected yet anxious; immediate access to information, constant social auditing, curated online personae.',
+      'e. Hayden will miss serendipity: accidental encounters, the joy of getting lost, organic friendships, and unscripted free time.',
+      'f. Paradox: digital connectivity links students 24/7 globally, yet fractures their immediate physical presence and deep interpersonal focus.'
+    ],
+    finalAnswer: '### Comprehension Answers:\n\n**a. Why did the author feel that she was lucky to be so naïve in her freshman year at college?**\nThe author felt lucky to be naive because her lack of worldly sophistication shielded her from intimidation and self-consciousness. Coming from a small town in Maine, she was blissfully oblivious to markers of elite wealth, social hierarchies, and prestige, which allowed her to explore college authentically without feelings of inadequacy.\n\n**b. Why did she say that she went to college in the "Stone Age"?**\nShe metaphorically refers to her college era as the "Stone Age" because it occurred thirty years earlier, long before the advent of smartphones, the World Wide Web, digital student portals, and GPS navigation. Information was discovered manually via physical card catalogs, campus bulletin boards, landline hall phones, and paper mail.\n\n**c. What kinds of technological tools can Hayden use in his college life unlike at his mother’s time?**\nUnlike his mother, Hayden has access to smartphones, high-speed campus Wi-Fi, digital course management platforms, campus map applications, social media groups, instant messaging, digital textbooks, and online registration systems, allowing him to organize his entire academic and social life instantly from a screen.\n\n**d. How has the internet and social media affected the lifestyle of youth?**\nThe internet and social media have revolutionized youth culture by providing instant global communication and limitless information. However, they have also fostered perpetual distraction, social comparison, curated public personae, and fear of missing out (FOMO), replacing spontaneous real-world exploration with pre-planned, hyper-monitored digital interactions.\n\n**e. What things about college life will Hayden really miss unlike his mother?**\nHayden will miss the unexpected pleasures of serendipity: the creative value of getting physically lost on campus, stumbling upon unexpected books in library stacks, making impromptu friendships with strangers, and the incalculable psychological benefits of idle, unstructured time wasted for no purpose other than personal contemplation.\n\n**f. The writer says, "I worry that students today are more connected and more fragmented". Isn\'t this paradoxical? How?**\nYes, it is a profound paradox. While modern students are technologically connected to hundreds of peers across social platforms every second of the day, their attention and psychological presence are heavily fragmented. Constant digital notifications, multitasking, and virtual interactions detract from sustained, deep, face-to-face community life, leaving them feeling socially saturated yet interpersonally isolated.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 20 (pp. 181–186)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/science-and-technology/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Ko Guide - Grade 11 English Solutions',
-        url: 'https://nebkoguide.com/subjects/class-11-english/science-and-technology-taking-my-son-to-college',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // CRITICAL THINKING
-  // ===========================================================================
+  // --- SECTION 3: CRITICAL THINKING ---
   {
     id: 'q-g11-eng-u20-l01-crit-01',
     chapterId: 'g11-eng-u20-l01',
@@ -205,69 +147,39 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT20: SolvedQuestion[] = [
     unitNumber: 20,
     unitTitle: 'Science and Technology',
     lessonNumber: 1,
-    lessonTitle: 'Articles',
+    lessonTitle: 'Taking my Son to College, Where Technology has Replaced Serendipity',
     sectionName: 'Critical thinking',
-    exerciseNumber: '3',
-    exerciseId: 'ex_g11_u20_crit_1',
-    topicTitle: 'Critical Perspectives: Technological Distraction vs. Cognitive Enrichment',
-    questionNumber: '3',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u20_crit_a',
+    topicTitle: 'Impact of Digital Technology on Serendipity, College Experience, and Critical Thinking',
+    questionNumber: '4',
     type: 'critical_thinking',
-    questionText:
-      'Engage critically with the following issues raised by the essay:\n' +
-      'a. Do technological advancements hinder authentic student socialization and deprive them of life\'s most formative, serendipitous moments? Provide reasoned arguments.\n' +
-      'b. Christina Baker Kline emphasizes the generational contrast between her college years and her son\'s, yet she also identifies enduring commonalities. What fundamental human experiences transcend technology across generations?\n' +
-      'c. Has the internet ultimately broadened or narrowed the critical thinking and creative capacity of modern readers and students?',
-    marks: 8,
+    questionText: 'Critically analyze and answer the following questions:\na. Do you think that advancements in technology can hinder the exposure students receive in school and block them from gaining some of life’s most memorable moments? Give reasons in support of your answer.\nb. Kline’s essay focuses on the contrast between her son’s freshman college experience and her own, but she also establishes what they have in common. Explain.\nc. Has the Internet aided in broadening or narrowing the critical thinking capacity of youth or readers? How?',
+    marks: 10,
     difficulty: 'hard',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 20: Science and Technology, Critical thinking',
-    givenData: ['3 critical thinking prompts analyzing digital distraction, intergenerational constants, and cognitive transformation'],
-    toCalculateOrProve: 'Formulate nuanced, well-structured arguments evaluating technological progress and human development',
-    intermediateSteps: [
-      'Examine the substitution of authentic human interaction with algorithmic screen engagement.',
-      'Identify timeless collegiate experiences: homesickness, quest for belonging, romantic vulnerability, intellectual awakening.',
-      'Debate the dual nature of the internet as an infinite research tool versus an attention-fracturing distraction.',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 20: Science and Technology, Critical thinking (p. 186)',
+    givenData: [
+      'Philosophical and pedagogical prompts evaluating technology\'s influence on experiential learning and cognition'
     ],
-    finalAnswer:
-      '### a. Technology as a Barrier to Formative Serendipity\n' +
-      'Technological tools are undeniably useful, but their excessive mediation poses genuine threats to formative student development:\n' +
-      '1. **Eradication of Serendipity**: Algorithms curate every choice—from music to campus dining—eliminating the generative friction of accidental encounters, getting lost, and making spontaneous discoveries.\n' +
-      '2. **Social Buffer against Vulnerability**: When students feel awkward or lonely in a campus hallway or dining hall, they instinctively retreat into their smartphones rather than making eye contact or initiating a conversation with a peer, stunting interpersonal emotional courage.\n' +
-      '3. **Classroom Distraction**: Laptops and tablets intended for academic research often become portals for social media browsing, fragmenting attention and widening the communicative gulf between educators and students.\n\n' +
-      '### b. Transcendent Commonalities Across Generations\n' +
-      'Despite the stark contrast in gadgets, the core emotional architecture of freshman college life remains identical across decades:\n' +
-      '- *Universal Vulnerability*: The apprehension of leaving home, stepping into independence, and navigating homesickness is unchanged.\n' +
-      '- *The Quest for Belonging*: Whether through handwritten letters in 1980 or Instagram groups in 2026, every student yearns for deep, loyal friendship, acceptance, and a shared intellectual community.\n' +
-      '- *Intellectual Awakening*: The thrill of wrestling with groundbreaking philosophical, scientific, or literary concepts and discovering one\'s life calling remains an intrinsically human voyage that no machine can replace.\n\n' +
-      '### c. The Internet\'s Dual Impact on Critical Thinking\n' +
-      'The impact of the internet on critical capacity depends entirely on the user\'s intentionality:\n' +
-      '- *Broadening Horizon*: It grants democratic access to the sum of human knowledge—open-access journals, global lectures, diverse political viewpoints, and cross-cultural debates that expand critical awareness.\n' +
-      '- *Narrowing Pitfalls*: Over-reliance on search engine summaries, AI shortcuts, and clickbait headlines promotes superficial skimming rather than deep reading, reducing cognitive stamina and replacing rigorous synthesis with passive cut-and-paste answers. Cultivating digital discipline is the paramount skill of our era.',
+    toCalculateOrProve: 'Provide balanced, rigorously argued critical analyses for all three prompts.',
+    intermediateSteps: [
+      'Part a: Analyze how algorithmic pre-planning, GPS, and digital entertainment preempt spontaneous accidents, organic exploration, and trial-and-error resilience.',
+      'Part b: Identify commonalities: excitement and anxiety of leaving home, parental love and separation, bunk bed essentials, universal adolescent quest for independence.',
+      'Part c: Examine broadening (limitless academic archives, diverse viewpoints) vs narrowing (echo chambers, diminished attention spans, algorithmic confirmation bias).'
+    ],
+    finalAnswer: '### Critical Thinking Answers:\n\n**a. Do you think that advancements in technology can hinder the exposure students receive in school and block them from gaining some of life’s most memorable moments? Give reasons in support of your answer:**\nYes, excessive technological dependence frequently sanitizes and restricts genuine student exposure. When every route is pre-calculated by GPS, every roommate pre-screened on social media, and leisure hours consumed by algorithmic video feeds, students lose opportunities for spontaneous discovery. The most formative life lessons often arise from accidental encounters, getting lost in unfamiliar surroundings, and resolving unanticipated dilemmas through face-to-face resilience. Over-reliance on digital convenience insulates students within comfortable algorithmic bubbles, depriving them of the rich serendipity that fosters emotional maturity and memorable real-world friendships.\n\n**b. Kline’s essay focuses on the contrast between her son’s freshman college experience and her own, but she also establishes what they have in common. Explain:**\nDespite the stark contrast between her analogue college years and Hayden\'s digital era, Kline illuminates the timeless, universal essence of the freshman transition. Both mother and son experienced the same flutter of nervous anticipation, the same burden of parental farewells, and the identical ritual of loading cars with dorm essentials—clip-on bunk lights, extra-long sheets, and storage bins. Ultimately, across generations, the core emotional milestone remains unchanged: a young adult stepping out from parental shelter into the wider world to define their own independent identity.\n\n**c. Has the Internet aided in broadening or narrowing the critical thinking capacity of youth or readers? How?**\nThe Internet exerts a dual, contradictory influence on critical cognition:\n- **Broadening Potential:** It democratizes knowledge by granting instant access to international research journals, digital libraries, and diverse intellectual perspectives, empowering inquisitive learners to cross-examine orthodox viewpoints.\n- **Narrowing Realities:** Conversely, commercial social media algorithms encourage rapid skimming, shorten attention spans, and funnel users into hyper-polarized "filter bubbles." Reliance on quick search snippets often substitutes information consumption for deep analytical reflection. Without intentional media literacy, the Internet risks cultivating cognitive passivity rather than rigorous critical reasoning.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 20 (pp. 181–186)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/science-and-technology/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Ko Guide - Grade 11 English Solutions',
-        url: 'https://nebkoguide.com/subjects/class-11-english/science-and-technology-taking-my-son-to-college',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // WRITING
-  // ===========================================================================
+  // --- SECTION 4: WRITING ---
   {
     id: 'q-g11-eng-u20-l01-writ-01',
     chapterId: 'g11-eng-u20-l01',
@@ -276,62 +188,38 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT20: SolvedQuestion[] = [
     unitNumber: 20,
     unitTitle: 'Science and Technology',
     lessonNumber: 1,
-    lessonTitle: 'Articles',
+    lessonTitle: 'Taking my Son to College, Where Technology has Replaced Serendipity',
     sectionName: 'Writing',
-    exerciseNumber: '4',
-    exerciseId: 'ex_g11_u20_writ_1',
-    topicTitle: 'Applied Writing: Critical Essay on Digital Balance & Mentorship Letter',
-    questionNumber: '4',
+    exerciseNumber: 'A & B',
+    exerciseId: 'ex_g11_u20_writ_ab',
+    topicTitle: 'Data Interpretation: Analytical Description of Trends from Statistical Charts and Graphs',
+    questionNumber: '5',
     type: 'writing',
-    questionText:
-      'Complete the following writing assignments:\n' +
-      'A. Write an argumentative essay in about 300 words entitled "Screen Time vs. Serendipity: Navigating the Digital Dilemma in Modern Education".\n' +
-      'B. Write an empathetic letter to a younger sibling or junior student who is about to leave home for college, offering practical guidance on how to balance modern digital tools with real-world exploration and authentic friendships.',
-    marks: 8,
+    questionText: 'Study the principles of interpreting line graphs and charts, and write a formal analytical report (approx. 200–250 words) interpreting trends in student technological and digital screen usage over time, incorporating comparative linking words and trend vocabulary.',
+    marks: 10,
     difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 20: Science and Technology, Writing',
-    givenData: ['2 writing tasks exploring technology, education, and mentorship'],
-    toCalculateOrProve: 'Produce a coherent argumentative essay with thesis statement and evidence, and write a warm, practical mentorship letter adhering to epistolary conventions',
-    intermediateSteps: [
-      'A: Frame the essay debating efficiency versus serendipitous discovery with actionable solutions.',
-      'B: Compose a personal letter sharing practical tips: setting digital boundaries, joining clubs, and stepping out into nature.',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 20: Science and Technology, Writing (pp. 186–188)',
+    givenData: [
+      'Data interpretation guidelines highlighting trends, comparisons, peaks, troughs, and concluding overviews'
     ],
-    finalAnswer:
-      '### A. Essay: Screen Time vs. Serendipity\n' +
-      'We live in an era where digital technology has made human life extraordinarily convenient. With a single tap on a smartphone screen, college students can check into dormitories, order meals, consult digital libraries, and message classmates across the globe. Yet as American author Christina Baker Kline powerfully argues, this relentless pursuit of digital efficiency comes at a hidden cost: the erosion of human serendipity.\n\n' +
-      'Serendipity—the phenomenon of finding valuable or agreeable things not sought for—has historically served as the catalyst for life\'s greatest discoveries. In the pre-digital era, getting lost on an unfamiliar campus forced students to consult stranger-students, often discovering a lifelong best friend, an unexpected student club, or a rare book shelved by accident in library stacks. Today\'s algorithmic navigation strips away this fertile unpredictability. When every route is GPS-guided and every opinion is algorithmically pre-sorted, the magical element of chance vanishes.\n\n' +
-      'Furthermore, hyper-reliance on social media creates the illusion of constant connection while fostering psychological fragmentation. Staring at curated virtual personas cultivates anxiety and deters real-world risk-taking. True education requires learning how to sit with silence, manage spontaneous human awkwardness, and engage deeply with physical reality.\n\n' +
-      'To navigate this dilemma, students need not discard modern technology, but rather master it. Establishing digital-free zones, leaving phones behind during campus walks, and embracing unplanned conversations will ensure that while we utilize technology for efficiency, we leave our hearts open to the transformative power of serendipity.\n\n' +
-      '### B. Mentorship Letter: Stepping into College Life\n' +
-      'Kathmandu, Nepal  \n' +
-      'October 25, 2026  \n\n' +
-      'Dear Prakash,  \n\n' +
-      'Congratulations on your admission to the university! Watching you pack your bags fills my heart with immense pride and nostalgia. As you step out of our home into the exciting world of college, I want to share a few words of advice that I wish someone had shared with me.\n\n' +
-      'You are entering college at a time when technology will offer you shortcuts for everything. You will have campus apps, online lecture recordings, and instant group chats. While these tools are fantastic, do not let them become a wall that isolates you from the real world. Do not eat your meals in the dining hall with earphones plugged in, staring at a screen; introduce yourself to the student sitting beside you. Join a sports team, volunteer in community outreach, and attend guest lectures outside your major just out of sheer curiosity.\n\n' +
-      'Allow yourself to make mistakes and experience uncomfortable moments without immediately reaching for your phone as a psychological shield. True wisdom and unforgettable memories are forged through spontaneous adventures, late-night tea conversations, and real human connection.\n\n' +
-      'Believe in yourself, study with passion, and keep your curiosity alive. We are all cheering for your success!\n\n' +
-      'With warm love and blessings,  \n' +
-      'Pratima Didi',
+    toCalculateOrProve: 'Produce a coherent, formal report interpreting technological trends using precise statistical vocabulary.',
+    intermediateSteps: [
+      'Identify key trends: Smartphone adoption rising dramatically from 2010 to 2024, desktop computer use plateauing/declining, paper media plummeting.',
+      'Structure: Introduction/overview, detailed body paragraph with comparative data, conclusion highlighting main trend.'
+    ],
+    finalAnswer: '### Formal Chart Interpretation Report:\n\n**ANALYSIS OF STUDENT DIGITAL MEDIA CONSUMPTION AND LEARNING PLATFORMS (2010–2024)**\n\nThe line graph illustrates changes in digital device adoption and media consumption patterns among secondary school and college students over a 14-year period between 2010 and 2024. The data compares three main categories: smartphone usage, personal computer (laptop/desktop) utilization, and traditional printed media reading.\n\nOverall, the most striking trend is the meteoric rise in smartphone engagement, contrasted with a steep and continuous decline in printed media consumption. In 2010, traditional print media was the dominant mode of academic study and leisure reading, accounting for nearly 70% of student daily informational engagement. However, over the subsequent decade, printed reading steadily plunged, finishing at an all-time low of under 18% by 2024.\n\nIn sharp contrast, smartphone utilization experienced exponential growth. Starting from a modest 22% in 2010, smartphone screen time surged past desktop computers in 2015 and escalated to a peak of approximately 88% in 2024, driven by the ubiquity of mobile learning apps and social networks. Meanwhile, personal computer usage displayed moderate stability, fluctuating between 50% and 58% throughout the period.\n\nIn conclusion, the data demonstrates an overwhelming digital migration among modern learners, where handheld smartphones have effectively replaced physical printed literature as the primary medium of information exchange.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 20 (pp. 186–188)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/science-and-technology/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // GRAMMAR: ARTICLES (A, AN, THE, ZERO ARTICLE)
-  // ===========================================================================
+  // --- SECTION 5: GRAMMAR ---
   {
     id: 'q-g11-eng-u20-l01-gram-01',
     chapterId: 'g11-eng-u20-l01',
@@ -340,88 +228,44 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT20: SolvedQuestion[] = [
     unitNumber: 20,
     unitTitle: 'Science and Technology',
     lessonNumber: 1,
-    lessonTitle: 'Articles',
+    lessonTitle: 'Taking my Son to College, Where Technology has Replaced Serendipity',
     sectionName: 'Grammar',
-    exerciseNumber: '5',
-    exerciseId: 'ex_g11_u20_gram_1',
-    topicTitle: 'Grammar Mastery: Determiners & Definite/Indefinite/Zero Articles in Context',
-    questionNumber: '5',
+    exerciseNumber: 'A & B',
+    exerciseId: 'ex_g11_u20_gram_ab',
+    topicTitle: 'Articles: Definite, Indefinite, and Zero Article in Context and Textual Profile',
+    questionNumber: '6',
     type: 'grammar',
-    questionText:
-      'Fill in the gaps with the suitable article (*a*, *an*, *the*, or *zero article [Ø]*) where necessary, providing grammatical justification for each choice:\n' +
-      'a. Is he currently working as …… university professor in Kathmandu?\n' +
-      'b. My younger sister enjoys watching …… television during holidays.\n' +
-      'c. A: What did you receive for your graduation?\n' +
-      '   B: I received …… lot of memorable presents from my mentors.\n' +
-      'd. We are planning an expedition to …… Dominican Republic for winter vacation.\n' +
-      'e. I must visit …… commercial bank today to deposit tuition fees.\n' +
-      'f. The injured cyclist was immediately rushed to …… nearest district hospital.\n' +
-      'g. Every concerned parent should visit …… school to consult the faculty.\n' +
-      'h. Who is …… distinguished lady in this historical photograph?\n' +
-      'i. There is …… antique grand piano placed in the corner of the music auditorium.\n' +
-      'j. A: Do you think the witness is concealing information?\n' +
-      '   B: No, he is …… kind of person who always speaks …… truth.\n' +
-      'k. Mount Everest is …… highest mountain peak in …… world.\n' +
-      'l. …… honesty is widely regarded as …… virtue in every culture.',
-    marks: 10,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 20: Science and Technology, Grammar: Articles',
-    givenData: ['12 contextual gap-fill sentences exploring indefinite (a/an), definite (the), and zero article rules'],
-    toCalculateOrProve: 'Apply standard English determiner syntax: phonetic initial vowel sound vs. consonant sound (university -> /juː/ -> a), unique geographical designations (the Dominican Republic), superlatives (the highest), idiomatic phrases, and zero article with uncountable abstract nouns',
-    intermediateSteps: [
-      'a. "university" begins with consonant glide /j/ -> "a university".',
-      'b. "watch television" idiomatic medium -> zero article [Ø].',
-      'c. Quantifier expression -> "a lot of".',
-      'd. Republic/Kingdom geographical plural/compound country name -> "the Dominican Republic".',
-      'e. Non-specific singular countable noun -> "a bank".',
-      'f. Superlative "nearest" -> "the nearest".',
-      'g. Specific institution visited as visitor rather than student -> "the school".',
-      'h. Specific unique person pointed out -> "the lady".',
-      'i. Singular countable object -> "an antique piano".',
-      'j. Idiom "the kind of person", fixed idiom "speaks the truth".',
-      'k. Superlative adjective -> "the highest", unique planet -> "the world".',
-      'l. Abstract uncountable nouns in general sense -> [Ø] Honesty, "a virtue".',
+    questionText: 'A. Fill in the gaps with suitable articles (a, an, the) where necessary (use [no article] if none is needed):\na. Is he working as …… university professor?\nb. My younger sister watches …… television a lot.\nc. A: What did you get for your birthday? B: I got …… lot of good presents.\nd. I\'m going to …… Dominican Republic for my winter vacation.\ne. I have to go to …… bank today to deposit some money.\nf. Durga was injured in the accident and was taken to …… nearest hospital.\ng. Every parent should visit …… school to meet the teachers.\nh. Who is …… woman in this photograph?\ni. There is …… piano in the corner of the room.\nj. A: Do you think he is lying? B: No, he\'s the kind of …… guy that always tells the truth.\n\nB. Put a/an or the in the spaces:\nBOB COLLINS: A PROFILE\nBob Collins has recently become …… minister in the new government, being appointed Minister for Industry. Mr. Collins has had a varied career. He was …… professional footballer in the 1960s, some people considering him to be …… most skillful player of his generation. After a serious injury, he became …… manager of …… oldest pub in Edinburgh. Five years later, he was offered the position of …… executive director of Arcon, one of …… biggest supermarket chains in the country. He became …… Member of Parliament in 1990.',
+    marks: 12,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 20: Science and Technology, Grammar (pp. 187–188)',
+    givenData: [
+      'Exercise A: 10 sentences requiring article insertion or zero article recognition',
+      'Exercise B: Biographical passage with 8 article blanks'
     ],
-    finalAnswer:
-      '### Article Completions with Grammatical Justifications\n' +
-      'a. Is he currently working as **a** university professor in Kathmandu?  \n' +
-      '   *(“University” begins with the consonant semi-vowel sound /juː/, requiring “a” rather than “an”)*\n\n' +
-      'b. My younger sister enjoys watching **[Ø]** television during holidays.  \n' +
-      '   *(Zero article is used when referring to television as a broadcasting medium)*\n\n' +
-      'c. B: I received **a** lot of memorable presents from my mentors.  \n' +
-      '   *(Fixed quantifying determiner idiom: “a lot of”)*\n\n' +
-      'd. We are planning an expedition to **the** Dominican Republic for winter vacation.  \n' +
-      '   *(Country names containing “Republic”, “Kingdom”, or “States” take the definite article “the”)*\n\n' +
-      'e. I must visit **a** commercial bank today to deposit tuition fees.  \n' +
-      '   *(Indefinite non-specific singular countable noun)*\n\n' +
-      'f. The injured cyclist was immediately rushed to **the** nearest district hospital.  \n' +
-      '   *(Superlative adjective “nearest” requires definite article “the”)*\n\n' +
-      'g. Every concerned parent should visit **the** school to consult the faculty.  \n' +
-      '   *(Refers to a specific institutional building being visited by parents)*\n\n' +
-      'h. Who is **the** distinguished lady in this historical photograph?  \n' +
-      '   *(Specific identified individual defined by the modifying prepositional phrase)*\n\n' +
-      'i. There is **an** antique grand piano placed in the corner of the music auditorium.  \n' +
-      '   *(“Antique” begins with a vowel sound /æ/, requiring “an”)*\n\n' +
-      'j. B: No, he is **the** kind of person who always speaks **the** truth.  \n' +
-      '   *(Fixed idiom: “the kind of person”; truth requires definite article in “speak the truth”)*\n\n' +
-      'k. Mount Everest is **the** highest mountain peak in **the** world.  \n' +
-      '   *(Superlatives and unique physical entities take “the”)*\n\n' +
-      'l. **[Ø]** Honesty is widely regarded as **a** virtue in every culture.  \n' +
-      '   *(Abstract uncountable nouns in general statements take zero article [Ø]; countable noun takes “a virtue”)*',
+    toCalculateOrProve: 'Apply standard grammatical rules for indefinite articles (a/an for consonant/vowel sounds), definite article (the for unique, superlative, specific entities), and zero article.',
+    intermediateSteps: [
+      'A.a: university begins with /j/ consonant sound -> a',
+      'A.b: television in general as entertainment medium -> [no article]',
+      'A.c: fixed quantifier phrase -> a lot of',
+      'A.d: country with "Republic" in official name -> the Dominican Republic',
+      'A.e: specific everyday service institution -> the bank',
+      'A.f: superlative adjective "nearest" -> the nearest',
+      'A.g: specific school attended by their children -> the school',
+      'A.h: specific person in a photo -> the woman',
+      'A.i: singular countable noun introduced first time -> a piano',
+      'A.j: fixed phrase "kind of" -> [no article] guy (or "a")',
+      'B blanks: a minister; a professional footballer; the most skillful; the manager; the oldest; the executive director; the biggest; a Member of Parliament'
+    ],
+    finalAnswer: '### Grammar Solutions:\n\n#### A. Sentences Completed with Articles:\na. Is he working as **a** university professor?\nb. My younger sister watches **[no article]** television a lot.\nc. A: What did you get for your birthday?  \n   B: I got **a** lot of good presents.\nd. I\'m going to **the** Dominican Republic for my winter vacation.\ne. I have to go to **the** bank today to deposit some money.\nf. Durga was injured in the accident and was taken to **the** nearest hospital.\ng. Every parent should visit **the** school to meet the teachers.\nh. Who is **the** woman in this photograph?\ni. There is **a** piano in the corner of the room.\nj. A: Do you think he is lying?  \n   B: No, he\'s the kind of **[no article]** *(or: a)* guy that always tells the truth.\n\n---\n\n#### B. Bob Collins Profile Text Completed with Articles:\nBob Collins has recently become **a** minister in the new government, being appointed Minister for Industry. Mr. Collins has had a varied career. He was **a** professional footballer in the 1960s, some people considering him to be **the** most skillful player of his generation. After a serious injury, he became **the** manager of **the** oldest pub in Edinburgh. Five years later, he was offered the position of **the** executive director of Arcon, one of **the** biggest supermarket chains in the country. He became **a** Member of Parliament in 1990.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 20 (pp. 187–188)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/science-and-technology/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
-  },
+        retrievedAt: '2026-10-25'
+      }
+    ]
+  }
 ];

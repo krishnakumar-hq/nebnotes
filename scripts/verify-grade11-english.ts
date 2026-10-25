@@ -45,12 +45,12 @@ const expectedG11Units = [
   { id: 'g11-eng-u12-l01', unit: 12, unitTitle: 'Fantasy', lessonTitle: 'Relative Clauses', grammar: 'Relative Clauses' },
   { id: 'g11-eng-u13-l01', unit: 13, unitTitle: 'Career and Entrepreneurship', lessonTitle: 'Verb Tenses', grammar: 'Verb Tenses' },
   { id: 'g11-eng-u14-l01', unit: 14, unitTitle: 'Power and Politics', lessonTitle: 'Order of Adjectives', grammar: 'Order of Adjectives' },
-  { id: 'g11-eng-u15-l01', unit: 15, unitTitle: 'War and Peace', lessonTitle: 'Past Tenses', grammar: 'Past Tenses' },
-  { id: 'g11-eng-u16-l01', unit: 16, unitTitle: 'Critical Thinking', lessonTitle: 'Question Tags', grammar: 'Question Tags' },
-  { id: 'g11-eng-u17-l01', unit: 17, unitTitle: 'Globalisation and Diaspora', lessonTitle: 'Question Words', grammar: 'Question Words' },
-  { id: 'g11-eng-u18-l01', unit: 18, unitTitle: 'Immigration and Identity', lessonTitle: 'Reported Speech', grammar: 'Reported Speech' },
-  { id: 'g11-eng-u19-l01', unit: 19, unitTitle: 'Travel and Tourism', lessonTitle: 'Passive Voice', grammar: 'Passive Voice' },
-  { id: 'g11-eng-u20-l01', unit: 20, unitTitle: 'Science and Technology', lessonTitle: 'Articles', grammar: 'Articles' },
+  { id: 'g11-eng-u15-l01', unit: 15, unitTitle: 'War and Peace', lessonTitle: 'Sentence Functions (Shall there Be Peace?)', grammar: 'Sentence Functions' },
+  { id: 'g11-eng-u16-l01', unit: 16, unitTitle: 'Critical Thinking', lessonTitle: 'Used to (What Is the Soul?)', grammar: 'Used to' },
+  { id: 'g11-eng-u17-l01', unit: 17, unitTitle: 'Globalisation and Diaspora', lessonTitle: 'Infinitive and Gerund (What Lost Identity?)', grammar: 'Infinitive and Gerund' },
+  { id: 'g11-eng-u18-l01', unit: 18, unitTitle: 'Immigration and Identity', lessonTitle: 'Reported Speech (Identity Crisis in Immigrants)', grammar: 'Reported Speech' },
+  { id: 'g11-eng-u19-l01', unit: 19, unitTitle: 'Travel and Tourism', lessonTitle: 'Voice (Discovering West Nepal)', grammar: 'Voice' },
+  { id: 'g11-eng-u20-l01', unit: 20, unitTitle: 'Science and Technology', lessonTitle: 'Articles (Taking my Son to College)', grammar: 'Articles' },
 ];
 
 const g11Chapters = dataStore.getChaptersBySubject('g11-eng');
@@ -262,11 +262,11 @@ if (g11Q1.length !== 17 || g11Q2.length !== 15) {
   process.exit(1);
 }
 const g11TotalQuestions = dataStore.getQuestions({ subjectId: 'g11-eng' });
-if (g11TotalQuestions.length !== 163) {
-  console.error(`FAIL: Grade 11 total question count mismatch: expected 163, got ${g11TotalQuestions.length}`);
+if (g11TotalQuestions.length !== 169) {
+  console.error(`FAIL: Grade 11 total question count mismatch: expected 169, got ${g11TotalQuestions.length}`);
   process.exit(1);
 }
-console.log(`PASS: Grade 11 Questions strictly isolated: exactly 163 verified questions across all 40 chapters.`);
+console.log(`PASS: Grade 11 Questions strictly isolated: exactly 169 verified questions across all 40 chapters.`);
 
 // Test Grade 12 Solved Questions (492 questions: Units 1-2 [14 qs] + Units 3-20 [209 qs] + 20 Literature [269 qs])
 const g12Questions = dataStore.getQuestions({ subjectId: 'g12-eng' });
@@ -279,12 +279,12 @@ console.log('PASS: Grade 12 Questions strictly isolated: exactly 492 questions a
 
 // Verify Total Questions Across Both Grades
 const totalEnglishQuestions = g11TotalQuestions.length + g12Questions.length;
-console.log(`Total English Questions across both grades: ${totalEnglishQuestions} (Expected 655)`);
-if (totalEnglishQuestions !== 655) {
-  console.error(`FAIL: Total question count mismatch: expected 655, got ${totalEnglishQuestions}`);
+console.log(`Total English Questions across both grades: ${totalEnglishQuestions} (Expected 661)`);
+if (totalEnglishQuestions !== 661) {
+  console.error(`FAIL: Total question count mismatch: expected 661, got ${totalEnglishQuestions}`);
   process.exit(1);
 }
-console.log('PASS: Zero question loss! 655 total verified questions (163 G11, 492 G12).');
+console.log('PASS: Zero question loss! 661 total verified questions (169 G11, 492 G12).');
 
 // Verify Notes Counts
 const g11Notes = CHAPTER_NOTES.filter(n => n.subjectId === 'g11-eng');

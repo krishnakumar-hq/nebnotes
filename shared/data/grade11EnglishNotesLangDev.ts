@@ -979,233 +979,290 @@ When two or more adjectives precede a noun, English follows a standardized seman
   // ---------------------------------------------------------------------------
   // UNIT 15: WAR AND PEACE (Grammar: Past Tenses & Narrative Sequencing)
   // ---------------------------------------------------------------------------
-  {
+    {
     id: 'note-g11-eng-u15-l01',
     chapterId: 'g11-eng-u15-l01',
     subjectId: 'g11-eng',
     grade: '11',
-    title: 'Unit 15: War and Peace — Narrative Past Tenses',
+    title: 'Unit 15: War and Peace — Sentence Functions (Shall there Be Peace?)',
     isPrescribedText: false,
     section: 'Section I: Language Development',
     unitNumber: 15,
     unitTitle: 'War and Peace',
     lessonNumber: 1,
-    lessonTitle: 'Narrative Past Tenses',
+    lessonTitle: 'Sentence Functions (Shall there Be Peace?)',
     mainThemes: [
-      'The catastrophic human toll of warfare and the imperative of international peacebuilding',
-      'The Geneva Conventions, refugee rights, and post-conflict reconciliation',
-      'Grammar Mastery: Narrative Sequencing (Simple Past, Past Continuous, Past Perfect, and Past Perfect Continuous)',
+      'Hermann Hesse’s anti-war philosophy in "Shall there Be Peace?" and the moral responsibility of individuals',
+      'The destructive hypocrisy of war, hatred of warmongering leaders, and brotherhood of mankind',
+      'Grammar Mastery: Sentence Functions (Subject, Verb, Object, Complement, Adverbial — SV, SVO, SVC, SVOO, SVOC, SVA, SVOA)',
     ],
     summary:
-      'Unit 15 examines the devastating impacts of military conflicts, post-war peace accords, and transitional justice. It analyzes war memoirs, peace pacts, and the human cost of violence. The grammar component concentrates on narrative sequencing using multiple past tense aspects to clearly establish chronology.',
+      'Unit 15 focuses on Hermann Hesse\'s post-World War I anti-war essay "Shall there Be Peace?", which proclaims that true peace cannot be achieved through political treaties alone, but through inner transformation, repentance, and overcoming tribal hatred. The grammar component concentrates on English Sentence Functions, dissecting basic clause structures into Subject (S), Verb (V), Object (O), Complement (C), and Adverbial (A).',
     introduction:
-      'Historical understanding of war requires rigorous chronological awareness and mastery of past tense narrative aspects.',
+      'Literature offers powerful moral resistance against armed conflict. Hermann Hesse urges humanity to reject chauvinistic hatred, while mastering sentence functions provides grammatical precision in analyzing persuasive prose.',
     sections: [
       {
-        heading: '1. Grammar in Depth: Narrative Tenses in War Accounts',
+        heading: '1. Reading Analysis: Hermann Hesse’s "Shall there Be Peace?"',
         content: `
-- **Simple Past:** Expresses sequential historical events in a narrative timeline (*The peace delegates arrived, signed the treaty, and shook hands*).
-- **Past Continuous:** Expresses ongoing backdrop activities interrupted by a sudden event (*While the civilian population was sleeping, the artillery commenced shelling*).
-- **Past Perfect (had + V3):** Clarifies that an event occurred prior to another past event (*By the time the peacekeeping force arrived, the rebels had already abandoned the outpost*).
-- **Past Perfect Continuous (had been + -ing):** Emphasizes duration of an action up to a moment in the past (*Citizens had been sheltering in bunkers for twelve days before humanitarian relief reached them*).
+- **Core Thesis:** Peace is not merely an external diplomatic accord; it requires an internal spiritual shift away from collective self-righteousness, hatred, and the glorification of war.
+- **The Tragedy of Post-War Europe:** Hesse describes Europe after the devastation of World War I, where millions perished, cities were ruined, and survivors were consumed by bitterness and a desire for revenge.
+- **Moral Responsibility:** Hesse calls on poets, thinkers, and ordinary citizens to resist warmongering politicians and cultivate love, mutual forgiveness, and shared humanity.
+        `,
+      },
+      {
+        heading: '2. Grammar in Depth: English Sentence Functions (S, V, O, C, A)',
+        content: `
+Every complete English clause consists of core functional elements:
+- **Subject (S):** The person, entity, or concept performing the action or being described (*The soldiers / Peace / Hermann Hesse*).
+- **Verb (V):** The predication indicating action, event, or state (*marching, proclaimed, is*).
+- **Object (O):**
+  - **Direct Object (Od):** Directly receives the action of a transitive verb (*Hesse wrote an essay*).
+  - **Indirect Object (Oi):** The recipient or beneficiary (*The government gave the veterans a pension*).
+- **Complement (C):** Completes the meaning of the subject (Subject Complement, Cs) or object (Object Complement, Co):
+  - *Subject Complement (Cs):* Follows linking verbs (*He became a pacifist; The ruins were desolate*).
+  - *Object Complement (Co):* Follows the direct object (*The committee declared him innocent*).
+- **Adverbial (A):** Adds circumstantial details answering when, where, why, or how (*yesterday, in Europe, with tremendous courage*).
+
+**Major Sentence Patterns:**
+1. **S + V:** *The war ended.*
+2. **S + V + O:** *We desire peace.*
+3. **S + V + C:** *Hesse became famous.*
+4. **S + V + A:** *The delegates met in Geneva.*
+5. **S + V + O + O:** *The general sent them an ultimatum.*
+6. **S + V + O + C:** *The treaty made peaceful coexistence possible.*
+7. **S + V + O + A:** *The refugees crossed the frontier at dawn.*
         `,
       },
     ],
     definitions: [
-      { term: 'Transitional Justice', definition: 'The full range of processes and mechanisms associated with a society\'s attempts to come to terms with a legacy of large-scale past abuses.' },
+      { term: 'Sentence Function', definition: 'The grammatical role that a word or phrase plays within a clause (Subject, Verb, Object, Complement, Adverbial).' },
+      { term: 'Pacifism', definition: 'The belief that war and violence are unjustifiable and that all disputes should be settled by peaceful means.' },
     ],
     formulas: [],
     stepByStepExamples: [],
     quickRevisionPoints: [
-      'Simple Past tells the main sequence of events.',
-      'Past Continuous provides the background setting.',
-      'Past Perfect steps backward in time to explain prior causes.',
+      'A linking verb (be, become, seem) takes a Complement (Cs), never a Direct Object.',
+      'Transitive verbs take Direct Objects (Od); ditransitive verbs take Indirect Object (Oi) + Direct Object (Od).',
+      'Adverbials (A) are often optional and can move position within the clause.',
     ],
     commonMistakesToAvoid: [
       {
-        mistake: 'Using Past Perfect for all events in a past story (*He had woken up, had brushed his teeth, and had left*).',
-        correction: 'Use Simple Past for chronological events: *He woke up, brushed his teeth, and left.*',
-        why: 'Past Perfect is reserved only to indicate an event earlier than another past reference point.',
+        mistake: 'Confusing a Subject Complement with a Direct Object (*He looks happy* analyzed as SVO).',
+        correction: '*He looks happy* is S + V + Cs.',
+        why: '"Happy" is an adjective describing the subject "He", not an entity receiving an action.',
       },
     ],
     keyGlossary: [
-      { term: 'Armistice', definition: 'An agreement made by opposing sides in a war to stop fighting for a certain time; a truce.' },
-      { term: 'Reconciliation', definition: 'The restoration of friendly relations after strife.' },
+      { term: 'Magnanimous', definition: 'Generous or forgiving, especially toward a rival or less powerful person.' },
+      { term: 'Impending', definition: 'About to happen; imminent.' },
     ],
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Compulsory English Grade 11 Textbook — Unit 15 (pp. 141–144)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
+        retrievedAt: '2026-10-25',
       },
     ],
     status: 'verified',
-    version: 1,
+    version: 2,
     author: 'NEB Notes Preparation Team',
-    lastUpdated: '2026-10-24',
+    lastUpdated: '2026-10-25',
     readTimeMinutes: 12,
   },
 
   // ---------------------------------------------------------------------------
-  // UNIT 16: CRITICAL THINKING (Grammar: Question Tags)
+  // UNIT 16: CRITICAL THINKING (Grammar: Used to)
   // ---------------------------------------------------------------------------
   {
     id: 'note-g11-eng-u16-l01',
     chapterId: 'g11-eng-u16-l01',
     subjectId: 'g11-eng',
     grade: '11',
-    title: 'Unit 16: Critical Thinking — Question Tags',
+    title: 'Unit 16: Critical Thinking — Used to (What Is the Soul?)',
     isPrescribedText: false,
     section: 'Section I: Language Development',
     unitNumber: 16,
     unitTitle: 'Critical Thinking',
     lessonNumber: 1,
-    lessonTitle: 'Question Tags',
+    lessonTitle: 'Used to (What Is the Soul?)',
     mainThemes: [
-      'Socratic dialogue, fact-checking online claims, and identifying logical fallacies',
-      'Distinguishing objective empirical evidence from sensational rumor',
-      'Grammar Mastery: Tag Questions (Positive/Negative polarity, modal tags, imperative tags, and irregular tags like "aren\'t I")',
+      'Bertrand Russell’s philosophical essay "What Is the Soul?" and the demystification of metaphysical dualism',
+      'Modern physics and psychology: matter as events and mind as neural organization',
+      'Grammar Mastery: Habitual Past with "Used to" (Affirmative, Negative, Interrogative)',
     ],
     summary:
-      'Unit 16 develops cognitive tools for analytical reasoning, media literacy, and detecting informal fallacies (*ad hominem*, slippery slope, straw man). In the grammar module, students master Question Tags—short inquiry additions used to verify assertions and invite communicative consensus in dialogue.',
+      'Unit 16 investigates Bertrand Russell\'s philosophical critique of the soul and mind. Russell argues that both "mind" and "matter" are convenient ways of organizing events rather than immortal entities. Memory depends on physical brain structure and ceases at death. In the grammar module, students master "Used to" to express discontinued past habits, states, and routines.',
     introduction:
-      'Critical thinking requires challenging assertions through probing questions. Question tags reflect conversational nuance and truth-testing.',
+      'Critical thinking requires examining unquestioned assumptions about human consciousness. Russell applies analytical philosophy to the soul, while "used to" provides the grammatical tool for contrasting past conditions with the present.',
     sections: [
       {
-        heading: '1. Grammar in Depth: Rules of Question Tags',
+        heading: '1. Reading Analysis: Bertrand Russell’s "What Is the Soul?"',
         content: `
-- **Polarity Inversion:**
-  - Affirmative statement $\\to$ Negative tag: *The evidence is conclusive, isn\'t it?*
-  - Negative statement $\\to$ Affirmative tag: *They haven\'t verified the source, have they?*
-- **Auxiliary and Pronoun Agreement:** The tag uses the auxiliary verb of the statement and a subject pronoun matching the subject (*The minister can explain this data, can\'t he?*).
-- **Special & Irregular Cases:**
-  - *I am:* *I am right, aren\'t I?*
-  - *Let\'s:* *Let\'s examine the methodology, shall we?*
-  - *Imperative (requests/orders):* *Pass me the research paper, will you / would you?*
-  - *Negative words (hardly, seldom, barely, never, nobody):* Statement is grammatically negative; tag is affirmative (*She seldom checks her sources, does she?*).
-  - *Indefinite pronouns (someone, everybody, nobody):* Tag takes *they* (*Everybody signed the petition, didn\'t they?*).
+- **The Traditional View:** Historically, common wisdom held that man consists of a body (in time and space) and an immortal soul (in time only).
+- **The Modern Scientific Revolution:**
+  - Modern physics shows that "matter" is not solid lumps of substance, but bundles of wave events and statistical probabilities.
+  - Psychology shows that "mind" is not an independent ghost in the machine, but neural activity of the physical body.
+- **Mind and Body as Events:** Russell concludes that mind and matter are heraldic inventions; reality consists of events. Organized one way causally, events make up the brain; organized another way (memory), they make up the mind.
+- **Mortality of Memory:** Because memory is tied to brain structure, and brain structure decays at death, personal memory cannot survive physical dissolution.
+        `,
+      },
+      {
+        heading: '2. Grammar in Depth: Habitual Past with "Used to"',
+        content: `
+"Used to" refers to past habits, routines, or states that were true in the past but are no longer true today.
+- **Affirmative Pattern:** *Subject + used to + V1 (base verb)*:
+  - *I used to live in a flat when I was a child.*
+  - *She used to love eating chocolate.*
+- **Negative Pattern:** *Subject + did not use to + V1*:
+  - *I did not use to hate school from the beginning.*
+  - *We didn\'t use to have smartphones in the 1990s.*
+- **Interrogative Pattern:** *Did + Subject + use to + V1?*:
+  - *Did he use to go fishing in the summer?*
+  - *Did you use to live in Kathmandu?*
+
+**Contrasting "Used to" with Related Structures:**
+- *Used to + V1:* Past discontinued habit (*I used to play Dandibiyo*).
+- *Be used to + V-ing / Noun:* Accustomed to something (*I am used to cold Himalayan winters*).
+- *Get used to + V-ing / Noun:* Becoming accustomed (*He is getting used to university life*).
         `,
       },
     ],
     definitions: [
-      { term: 'Question Tag', definition: 'A mini-question added to the end of a declarative statement to ask for confirmation or agreement.' },
-      { term: 'Confirmation Bias', definition: 'The tendency to process information by searching for, or interpreting, information that is consistent with one’s existing beliefs.' },
+      { term: 'Metaphysical Materialism', definition: 'The philosophical theory that nothing exists except matter and its movements and modifications.' },
+      { term: 'Used to', definition: 'A semi-modal auxiliary verb used to describe past habits, states, or repeated actions that no longer occur in the present.' },
     ],
     formulas: [],
     stepByStepExamples: [],
     quickRevisionPoints: [
-      'Positive statement = Negative tag; Negative statement = Positive tag.',
-      'Semi-negative words (seldom, barely, hardly) require positive tags.',
-      '"I am" takes "aren\'t I?" as its standard tag.',
-      'Pronouns ending in "-body" or "-one" take plural "they" in the tag.',
+      'In questions and negative sentences with "did", use "use to" without the "d" (*did you use to*, *didn\'t use to*).',
+      '"Used to" has no present tense form; use "usually" or simple present for current habits (*I usually wake up at 6 am*).',
+      '"Used to" indicates a permanent contrast with the present (*nowadays I don\'t*).',
     ],
     commonMistakesToAvoid: [
       {
-        mistake: 'Using "amn\'t I" (*I am invited, amn\'t I?*).',
-        correction: '*I am invited, aren\'t I?* is standard English.',
-        why: '"Amn\'t" is non-standard; "aren\'t I" is accepted in modern grammar.',
-      },
-      {
-        mistake: 'Using a negative tag with "nobody" (*Nobody attended, didn\'t they?*).',
-        correction: '*Nobody attended, did they?* is correct.',
-        why: '"Nobody" is inherently negative, demanding an affirmative tag.',
+        mistake: 'Writing *"Did you used to play?"* with a "d".',
+        correction: '*Did you use to play?*',
+        why: 'The auxiliary "did" already carries the past tense mark.',
       },
     ],
     keyGlossary: [
-      { term: 'Ad Hominem', definition: 'Attacking an opponent\'s character or personal traits rather than engaging with their argument.' },
-      { term: 'Polarity', definition: 'The state of having positive or negative charge/status in a grammatical sentence.' },
+      { term: 'Emanation', definition: 'An abstract but perceptible thing that issues or originates from a source.' },
+      { term: 'Insuperable', definition: 'Impossible to overcome or defeat.' },
+      { term: 'Indubitable', definition: 'Impossible to doubt; unquestionable.' },
     ],
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Compulsory English Grade 11 Textbook — Unit 16 (pp. 145–151)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
+        retrievedAt: '2026-10-25',
       },
     ],
     status: 'verified',
-    version: 1,
+    version: 2,
     author: 'NEB Notes Preparation Team',
-    lastUpdated: '2026-10-24',
+    lastUpdated: '2026-10-25',
     readTimeMinutes: 12,
   },
 
   // ---------------------------------------------------------------------------
-  // UNIT 17: GLOBALISATION AND DIASPORA (Grammar: Question Words)
+  // UNIT 17: GLOBALISATION AND DIASPORA (Grammar: Infinitive and Gerund)
   // ---------------------------------------------------------------------------
   {
     id: 'note-g11-eng-u17-l01',
     chapterId: 'g11-eng-u17-l01',
     subjectId: 'g11-eng',
     grade: '11',
-    title: 'Unit 17: Globalisation and Diaspora — Question Words',
+    title: 'Unit 17: Globalisation and Diaspora — Infinitive and Gerund (What Lost Identity?)',
     isPrescribedText: false,
     section: 'Section I: Language Development',
     unitNumber: 17,
     unitTitle: 'Globalisation and Diaspora',
     lessonNumber: 1,
-    lessonTitle: 'Wh-Questions and Subject/Object Questions',
+    lessonTitle: 'Infinitive and Gerund (What Lost Identity?)',
     mainThemes: [
-      'Transnational migration, the Nepali diaspora community, and remittance economics',
-      'Preserving Nepali language, festivals, and cultural roots overseas',
-      'Grammar Mastery: Wh-Questions (Subject vs. Object questions, prepositions at end, and embedded indirect questions)',
+      'Abdalhadi Alijla’s essay "What Lost Identity? The Diaspora and Globalisation"',
+      'Palestinian refugees, immigrant enclaves (Rosengard, Lavapies), and economic integration',
+      'Grammar Mastery: Infinitive and Gerund (Wh-infinitives and attitude verb paraphrasing)',
     ],
     summary:
-      'Unit 17 investigates the transnational movement of goods, ideas, and human beings, focusing on the worldwide Nepali diaspora in the Gulf, North America, and Europe. It analyzes remittance contributions alongside challenges of cultural assimilation. The grammar section analyzes Wh-question formation, contrasting subject questions (no auxiliary inversion) with object questions (requiring auxiliary verbs).',
+      'Unit 17 explores the economic and cultural challenges of global diaspora communities. Abdalhadi Alijla emphasizes that cultural identity is not lost through modern technological global culture; rather, integration into host labor markets fosters economic vitality. The grammar module focuses on Non-Finite Verbs: Infinitives and Gerunds, wh-infinitive structures (what/how/where/whether to do), and subject-raising paraphrases with attitude verbs (tend, appear, seem, claim, pretend).',
     introduction:
-      'Global diaspora networks connect Nepal with the global economy. Formulating incisive questions is vital for sociological field research.',
+      'Transnational diaspora migration defines the contemporary global order. Understanding integration and linguistic nuances of infinitives and gerunds enables sophisticated academic expression.',
     sections: [
       {
-        heading: '1. Grammar in Depth: Wh-Questions and Interrogative Syntax',
+        heading: '1. Reading Analysis: Abdalhadi Alijla’s "What Lost Identity?"',
         content: `
-- **Object Questions (Requires Auxiliary Inversion):**
-  - Pattern: *Wh-word + Auxiliary + Subject + Main Verb?*
-  - *Who did the community invite to the cultural convention?*
-- **Subject Questions (No Auxiliary Inversion):**
-  - Pattern: *Wh-word + Main Verb + Object?*
-  - *Who organized the Dashain celebration in London?* (Here "Who" is the subject; no "did" is used).
-- **Wh-Questions with Prepositions:**
-  - Modern informal/formal English keeps prepositions at the end: *What are migrant families worried about?* (Formal: *About what are migrant families worried?*).
-- **Indirect Questions (Embedded within sentences):**
-  - Use declarative word order without inversion: *Could you tell me where the remittance office is located?* (Not: *...where is the office located*).
+- **Diaspora and Refugee Reality:** Millions of Palestinians, Syrians, and North Africans left home to escape human rights abuses, war, and economic hardship.
+- **Global Culture vs. Cultural Identity:** Alijla argues we must not confuse technological global culture (smartphones, media, trade) with personal cultural identity (language, religion, heritage).
+- **The Danger of Enclaves:** Confining newcomers to isolated housing enclaves (e.g., Rosengard in Malmo, Lavapies in Madrid) fosters parallel societies and delays integration.
+- **Mutual Economic Catalyst:** Immigrants stimulate immense trade (e.g., 80 billion Saudi Riyals in Indian spice trade, 25 billion Euros in Turkish-German trade). Integration is an investment in the host country\'s future.
+        `,
+      },
+      {
+        heading: '2. Grammar in Depth: Infinitive and Gerund Structures',
+        content: `
+**A. Verbs Taking Gerund (-ing):**
+- *stop, finish, imagine, suggest, recommend, avoid, mind, miss, risk, enjoy*
+- *Example:* She stopped smoking three years ago.
+
+**B. Verbs Taking Infinitive (to + V1):**
+- *decide, hope, offer, fail, agree, forget, manage, learn, afford, arrange, plan, promise, want*
+- *Example:* She promised to take me there.
+
+**C. Wh-Word + Infinitive (what/how/where/whether + to + V1):**
+Used when expressing decisions, instructions, and cognitive states:
+- *Do you know how to get to Rama\'s house?*
+- *I don\'t know whether to apply for the job or not.*
+- *Have you decided where to go for your picnic?*
+- *Can you show me how to use this camera?*
+
+**D. Paraphrasing with Attitude Verbs (Subject-Raising):**
+- *Mahesh forgets closing windows.* $\\to$ *Mahesh tends to forget closing the windows.*
+- *Your car has broken down.* $\\to$ *Your car appears to have broken down.*
+- *Ashika is worried.* $\\to$ *Ashika seems to be worried about her exam.*
+- *They have developed the theory.* $\\to$ *They claim to have developed the theory.*
+- *He is enjoying his job.* $\\to$ *He pretends to be enjoying his new job.*
         `,
       },
     ],
     definitions: [
-      { term: 'Diaspora', definition: 'The dispersion or spread of any people from their original homeland.' },
-      { term: 'Remittance', definition: 'A sum of money sent in payment or as a gift, typically by a foreign worker to their home country.' },
+      { term: 'Gerund', definition: 'The -ing form of a verb that functions syntactically as a noun in a clause.' },
+      { term: 'Infinitive', definition: 'The base form of a verb preceded by "to" (to + V1) functioning as a noun, adjective, or adverb.' },
+      { term: 'Enclave', definition: 'A portion of territory surrounded by a larger territory whose inhabitants are culturally or ethnically distinct.' },
     ],
     formulas: [],
     stepByStepExamples: [],
     quickRevisionPoints: [
-      'Do not use "do/did/does" when the question word is the subject of the sentence.',
-      'Embedded questions revert to normal subject + verb statement order.',
-      'Whom is technically required for prepositional objects (*To whom did you send it?*).',
+      'Stop + -ing = quit an ongoing habit; Stop + to V1 = pause in order to perform an action.',
+      'Wh-infinitives (how to, what to, where to) never take a finite verb or auxiliary.',
+      'Attitude verbs (seem, appear, claim, pretend) take simple infinitive for present state and perfect infinitive (to have + V3) for completed action.',
     ],
     commonMistakesToAvoid: [
       {
-        mistake: 'Using inversion in indirect questions (*Can you tell me where did he go?*).',
-        correction: '*Can you tell me where he went?* is correct.',
-        why: 'Indirect embedded questions do not invert auxiliary and subject.',
+        mistake: 'Using finite clause after wh-infinitive (*I don\'t know how should I use this camera*).',
+        correction: '*I don\'t know how to use this camera.*',
+        why: 'The infinitive phrase replaces the modal clause concisely.',
       },
     ],
     keyGlossary: [
-      { term: 'Transnational', definition: 'Extending or operating across national boundaries.' },
-      { term: 'Assimilation', definition: 'The process whereby individuals or groups of differing ethnic heritage absorb into the dominant culture.' },
+      { term: 'Assimilation', definition: 'The process whereby individuals or groups absorb into the dominant social and cultural system.' },
+      { term: 'Usurp', definition: 'Take a position of power or importance illegally or by force.' },
+      { term: 'Ravage', definition: 'The severely damaging or destructive effects of something.' },
     ],
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Compulsory English Grade 11 Textbook — Unit 17 (pp. 152–161)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
+        retrievedAt: '2026-10-25',
       },
     ],
     status: 'verified',
-    version: 1,
+    version: 2,
     author: 'NEB Notes Preparation Team',
-    lastUpdated: '2026-10-24',
+    lastUpdated: '2026-10-25',
     readTimeMinutes: 12,
   },
 

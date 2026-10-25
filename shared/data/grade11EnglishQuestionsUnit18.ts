@@ -1,117 +1,105 @@
-/**
- * Grade 11 English - Unit 18: Immigration and Identity (Identity Crisis in Immigrants / Half a Life)
- *
- * Source-based educational questions and answers integrated from NEB Compulsory English curriculum.
- * Synthesized from CDC Curriculum, NEB Ko Guide, and NEB Plus2 Notes.
- */
-
 import { SolvedQuestion } from '../types';
 
+/**
+ * Grade 11 Compulsory English (CDC Code: Eng. 003)
+ * Unit 18: Immigration and Identity — Reading: Identity Crisis in Immigrants (Review of V.S. Naipaul's 'Half a Life')
+ * Grammar: Reported Speech (Direct to Indirect Speech Transformation)
+ *
+ * Fully verified textbook solutions conforming strictly to the Curriculum Development Centre (CDC)
+ * Grade 11 English Textbook (2077 BS / 2020 AD).
+ */
 export const GRADE11_ENGLISH_QUESTIONS_UNIT18: SolvedQuestion[] = [
-  // ===========================================================================
-  // WAYS WITH WORDS
-  // ===========================================================================
+  // --- SECTION 1: WAYS WITH WORDS (VOCABULARY) ---
   {
-    id: 'q-g11-eng-u18-l01-www-01',
+    id: 'q-g11-eng-u18-l01-voc-01',
     chapterId: 'g11-eng-u18-l01',
     subjectId: 'g11-eng',
     grade: '11',
     unitNumber: 18,
     unitTitle: 'Immigration and Identity',
     lessonNumber: 1,
-    lessonTitle: 'Reported Speech',
+    lessonTitle: 'Identity Crisis in Immigrants',
     sectionName: 'Ways with words',
-    exerciseNumber: '1',
-    exerciseId: 'ex_g11_u18_www_1',
-    topicTitle: 'Vocabulary & Semantics: Novelistic Lexicon, Literary Terms, and Homophones',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u18_voc_a',
+    topicTitle: 'Vocabulary Crossword Puzzle based on Literary Review of Half a Life',
     questionNumber: '1',
     type: 'vocabulary',
-    questionText:
-      '### A. Identify the vocabulary words from the text corresponding to these crossword definitions:\n' +
-      'a. As is certain to happen; unavoidably\n' +
-      'b. Famous, respected, and distinguished within a particular sphere\n' +
-      'c. A temporary stay at a place away from home\n' +
-      'd. Knowing everything; having infinite awareness or understanding\n' +
-      'e. The condition of being completely engrossed or absorbed in something\n' +
-      'f. Anxious or fearful that something bad or unpleasant will happen\n' +
-      'g. A person of mixed white European and black African ancestry\n\n' +
-      '### B. Provide concise dictionary definitions for these literary words as used in V.S. Naipaul\'s text:\n' +
-      'melancholy, elusive, motif, disdain, fabricate, intoxicate, resentment.\n\n' +
-      '### C. Choose the correct homophone from the brackets to complete each sentence correctly:\n' +
-      'a. Can you …… the time capsule in the backyard garden? (bury / berry)\n' +
-      'b. The stormy wind could not …… the sturdy oak branch. (break / brake)\n' +
-      'c. …… dictionary has been left unattended in the reading hall? (Who\'s / Whose)\n' +
-      'd. Fortunately, we have got very …… errors remaining in the manuscript. (phew / few)\n' +
-      'e. Falcons soar high in the sky before diving to seize their …… . (prey / pray)\n' +
-      'f. Engineers erected a massive concrete …… across the river gorge. (dam / damn)\n' +
-      'g. Our literature teacher presented an insightful …… on postcolonial identity. (lesson / lessen)',
-    marks: 10,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 18: Immigration and Identity, Ways with words',
+    questionText: 'Find the words from the text to solve the crossword puzzle below based on the meaning clues:\n\nAcross:\n2. as is certain to happen\n4. famous and respected\n6. a temporary stay\n7. knowing everything\n\nDown:\n1. the state of being preoccupied\n3. anxious or fearful that something bad will happen\n5. a person of mixed white and black ancestry',
+    marks: 7,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18: Immigration and Identity, Ways with words, Exercise A (pp. 165–166)',
     givenData: [
-      '7 definitions matching crossword clues',
-      '7 literary vocabulary words',
-      '7 homophone differentiation sentences',
+      'Seven contextual meaning clues from Jonathan Yardley’s review of V.S. Naipaul’s "Half a Life"'
     ],
-    toCalculateOrProve: 'Identify literary vocabulary from V.S. Naipaul\'s novel and accurately differentiate English homophones in context',
+    toCalculateOrProve: 'Identify the exact literary vocabulary words corresponding to each clue.',
     intermediateSteps: [
-      'A: Match definitions: inevitably, eminent, sojourn, omniscient, preoccupation, apprehensive, mulatto.',
-      'B: Define literary words: melancholy, elusive, motif, disdain, fabricate, intoxicate, resentment.',
-      'C: Select correct homophones: bury, break, whose, few, prey, dam, lesson.',
+      'Across 2: as is certain to happen -> inevitably',
+      'Across 4: famous and respected -> laureate',
+      'Across 6: a temporary stay -> sojourn',
+      'Across 7: knowing everything -> omniscient',
+      'Down 1: state of being preoccupied -> preoccupation',
+      'Down 3: anxious or fearful that something bad will happen -> apprehensive',
+      'Down 5: person of mixed white and black ancestry -> mulatto'
     ],
-    finalAnswer:
-      '### A. Vocabulary Crossword Clues\n' +
-      'a. As is certain to happen: **Inevitably**\n' +
-      'b. Famous and distinguished: **Eminent**\n' +
-      'c. A temporary stay: **Sojourn**\n' +
-      'd. Knowing everything: **Omniscient**\n' +
-      'e. State of being absorbed: **Preoccupation**\n' +
-      'f. Anxious or fearful of misfortune: **Apprehensive**\n' +
-      'g. Person of mixed European and African ancestry: **Mulatto**\n\n' +
-      '### B. Literary Word Definitions\n' +
-      '| Word | Part of Speech | Contextual Meaning |\n' +
-      '| :--- | :--- | :--- |\n' +
-      '| **melancholy** | Noun / Adj | A deep, pensive, and long-lasting sadness without an obvious immediate cause. |\n' +
-      '| **elusive** | Adjective | Difficult to capture, define, comprehend, or pin down. |\n' +
-      '| **motif** | Noun | A recurring thematic element, subject, or central idea developed in literature. |\n' +
-      '| **disdain** | Noun / Verb | The feeling that someone or something is unworthy of respect; haughty contempt. |\n' +
-      '| **fabricate** | Verb | To invent, concoct, or forge a fictional story to deceive or self-reinvent. |\n' +
-      '| **intoxicate** | Verb | To exhilarate, bewilder, or cause someone to lose rational emotional control. |\n' +
-      '| **resentment** | Noun | Bitter indignation or persistent anger at having been treated unfairly. |\n\n' +
-      '### C. Homophone Discrimination\n' +
-      'a. Can you **bury** the time capsule in the backyard garden? *(bury = inter in ground; berry = fruit)*\n' +
-      'b. The stormy wind could not **break** the sturdy oak branch. *(break = fracture; brake = stopping device)*\n' +
-      'c. **Whose** dictionary has been left unattended in the reading hall? *(whose = possessive pronoun; who\'s = who is)*\n' +
-      'd. Fortunately, we have got very **few** errors remaining in the manuscript. *(few = small number; phew = sigh of relief)*\n' +
-      'e. Falcons soar high in the sky before diving to seize their **prey**. *(prey = quarry hunted; pray = worship)*\n' +
-      'f. Engineers erected a massive concrete **dam** across the river gorge. *(dam = barrier holding water; damn = curse)*\n' +
-      'g. Our literature teacher presented an insightful **lesson** on postcolonial identity. *(lesson = instructional period; lessen = diminish)*',
+    finalAnswer: '### Crossword Puzzle Solutions:\n\n#### Across Clues:\n- **2. inevitably** — As is certain to happen; unavoidably.\n- **4. laureate** — A person who is honored with an award for outstanding creative or intellectual achievement (e.g., Nobel laureate).\n- **6. sojourn** — A temporary stay in a foreign place.\n- **7. omniscient** — Knowing everything; having infinite awareness or insight.\n\n#### Down Clues:\n- **1. preoccupation** — The state or condition of being engrossed with something; an obsessive focus.\n- **3. apprehensive** — Anxious or fearful that something bad or unpleasant will happen.\n- **5. mulatto** — A historical term denoting a person of mixed white and black parentage or ancestry.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 18 (pp. 165–166)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/immigration-and-identity/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Ko Guide - Grade 11 English Solutions',
-        url: 'https://nebkoguide.com/subjects/class-11-english/immigration-and-identity-identity-crisis-in-immigrants',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
+        retrievedAt: '2026-10-25'
+      }
+    ]
+  },
+  {
+    id: 'q-g11-eng-u18-l01-voc-02',
+    chapterId: 'g11-eng-u18-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 18,
+    unitTitle: 'Immigration and Identity',
+    lessonNumber: 1,
+    lessonTitle: 'Identity Crisis in Immigrants',
+    sectionName: 'Ways with words',
+    exerciseNumber: 'B & D',
+    exerciseId: 'ex_g11_u18_voc_bd',
+    topicTitle: 'Dictionary Meanings and Homophone Selection',
+    questionNumber: '2',
+    type: 'vocabulary',
+    questionText: 'B. Find the meanings of the following words in a dictionary as they are used in the text:\n[melancholy, elusive, motif, disdain, fabricate, intoxicate, resentment]\n\nD. Choose the right word to fill in the blanks:\na. Can you …… the box in the back garden? (bury/berry)\nb. Alex could not …… the branch off the tree. (break/brake)\nc. …… pencil is on the floor? (Who\'s/Whose)\nd. We have got very …… tasks left. (phew/few)\ne. Some tribes worship their gods before they …… . (prey/pray)\nf. …… it. Everything is messed up. (Dam/Damn)\ng. What a wonderful …… the professor presented. (lesson/lessen)',
+    marks: 14,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18: Immigration and Identity, Ways with words, Exercises B & D (pp. 165–166)',
+    givenData: [
+      'Part B: 7 literary words from the review',
+      'Part D: 7 sentences with homophonous word pairs in parentheses'
     ],
+    toCalculateOrProve: 'Provide contextual definitions for literary terms and choose correct homophones based on grammatical semantics.',
+    intermediateSteps: [
+      'Part B definitions contextualized to literary critique',
+      'Part D.a: bury (inter underground) vs berry (fruit) -> bury',
+      'Part D.b: break (snap/separate) vs brake (vehicle stopping device) -> break',
+      'Part D.c: Whose (possessive pronoun) vs Who\'s (contraction of who is) -> Whose',
+      'Part D.d: few (small quantity) vs phew (exclamation of relief) -> few',
+      'Part D.e: pray (spiritual worship) vs prey (animal hunted) -> pray',
+      'Part D.f: Damn (curse/exclamation) vs Dam (water barrier) -> Damn',
+      'Part D.g: lesson (instruction/lecture) vs lessen (reduce) -> lesson'
+    ],
+    finalAnswer: '### Vocabulary & Homophone Solutions:\n\n#### B. Dictionary Meanings (as used in the text):\n1. **melancholy** *(adj.)* — A deep, pensive, and long-lasting sadness or sorrowful mood.\n2. **elusive** *(adj.)* — Difficult to find, catch, grasp, or achieve; slippery or subtle.\n3. **motif** *(n.)* — A dominant or recurring thematic idea, subject, or central design in an artistic work.\n4. **disdain** *(n.)* — The feeling that someone or something is unworthy of one\'s consideration or respect; contempt.\n5. **fabricate** *(v.)* — To invent, construct, or concoct a story, identity, or false narrative.\n6. **intoxicate** *(v.)* — To exhilarate, excite, or overwhelm someone\'s senses emotionally.\n7. **resentment** *(n.)* — Bitter indignation or persistent anger at having been treated unfairly.\n\n---\n\n#### D. Homophone Gap-Fill Solutions:\na. Can you **bury** the box in the back garden?\nb. Alex could not **break** the branch off the tree.\nc. **Whose** pencil is on the floor?\nd. We have got very **few** tasks left.\ne. Some tribes worship their gods before they **pray**.\nf. **Damn** it. Everything is messed up.\ng. What a wonderful **lesson** the professor presented.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 18 (pp. 165–166)',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // COMPREHENSION
-  // ===========================================================================
+  // --- SECTION 2: COMPREHENSION ---
   {
     id: 'q-g11-eng-u18-l01-comp-01',
     chapterId: 'g11-eng-u18-l01',
@@ -120,70 +108,42 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT18: SolvedQuestion[] = [
     unitNumber: 18,
     unitTitle: 'Immigration and Identity',
     lessonNumber: 1,
-    lessonTitle: 'Reported Speech',
+    lessonTitle: 'Identity Crisis in Immigrants',
     sectionName: 'Comprehension',
-    exerciseNumber: '2',
-    exerciseId: 'ex_g11_u18_comp_1',
-    topicTitle: 'Textual Comprehension: V.S. Naipaul\'s Half a Life & Postcolonial Alienation',
-    questionNumber: '2',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u18_comp_a',
+    topicTitle: 'Textual Reading Comprehension: Half a Life and Willie Chandran’s Colonial Identity',
+    questionNumber: '3',
     type: 'comprehension',
-    questionText:
-      'Answer the following comprehension questions based on the review of V.S. Naipaul\'s novel *Half a Life*:\n' +
-      'a. How is the protagonist Willie Chandran alienated from his own family?\n' +
-      'b. How is Willie\'s lineage and his unusual English namesake described?\n' +
-      'c. What compelling reasons drive Willie to leave India for London?\n' +
-      'd. What liberating revelation does Willie experience upon arriving at college in London?\n' +
-      'e. Why does Willie choose to accompany Ana to Portuguese East Africa?\n' +
-      'f. What central existential issue of postcolonial migration does V.S. Naipaul explore throughout the novel?',
-    marks: 8,
+    questionText: 'Answer these questions based on the review of V.S. Naipaul’s novel "Half a Life":\na. How is Willie Chandran different from the rest of his family?\nb. Who is the main character of Half A Life? How is he described?\nc. Why does Willie leave India?\nd. What is the revelation that Willie begins to feel in college and in London?\ne. Why does Willie accompany Ana?\nf. What is the central issue Naipaul has raised in the novel?',
+    marks: 12,
     difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 18: Immigration and Identity, Comprehension',
-    givenData: ['6 analytical questions on character motivation, postcolonial displacement, and thematic structure in Half a Life'],
-    toCalculateOrProve: 'Provide structured, insightful, and chapter-grounded answers explaining postcolonial identity dynamics',
-    intermediateSteps: [
-      'Analyze Willie Chandran\'s conflicted inheritance from a rebellious Brahmin father and a low-caste mother.',
-      'Explain Willie\'s middle name (Somerset) derived from British author W. Somerset Maugham.',
-      'Examine Willie\'s migration to 1950s London and subsequent relocation to colonial Mozambique with Ana.',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18: Immigration and Identity, Comprehension (pp. 166–167)',
+    givenData: [
+      'Plot, characterization, and thematic critique of V.S. Naipaul’s novel "Half a Life" reviewed by Jonathan Yardley'
     ],
-    finalAnswer:
-      '**a. Willie Chandran\'s Family Alienation:**\n' +
-      'Willie feels deeply estranged from his family due to acute insecurity and identity dissonance. He harbors profound contempt for his father, whose superficial spiritual asceticism and mismatched inter-caste marriage left Willie feeling burdened by an inheritance of social embarrassment and shame.\n\n' +
-      '**b. Willie\'s Lineage and Somerset Namesake:**\n' +
-      'Willie Chandran was born in colonial India to a high-caste Brahmin father who deliberately married a poor, lower-caste woman in a botched gesture of Gandhian defiance. His father named him "Willie Somerset Chandran" in tribute to the celebrated British author W. Somerset Maugham, who had once visited their temple ashram—giving the boy an incongruous, hybrid colonial name that burdens him throughout his life.\n\n' +
-      '**c. Reasons for Leaving India:**\n' +
-      'Willie leaves India because he feels paralyzed by the country\'s rigid caste hierarchies, family hypocrisy, and lack of individual freedom. Desperately desiring to escape his father\'s shadow and forge an authentic identity, he secures a scholarship to attend an immigrant teacher-training college in London.\n\n' +
-      '**d. The London Revelation of Self-Reinvention:**\n' +
-      'In the bohemian atmosphere of 1950s London, Willie experiences the exhilarating realization that nobody knows his ancestral background. He discovers that he has the freedom to fabricate his history, fictionalize his family heritage, and reinvent himself as an exotic Indian writer, adopting colonial masks to gain social acceptance.\n\n' +
-      '**e. Accompanying Ana to Africa:**\n' +
-      'Willie accompanies Ana—a woman of mixed Portuguese and African lineage whom he meets in London—to her family\'s plantation in Portuguese East Africa (Mozambique). Disillusioned with his stalled literary career in London, he follows her hoping that living in her colonial world will grant him the unconditional security, status, and emotional belonging he has always lacked.\n\n' +
-      '**f. Central Issue of the Novel:**\n' +
-      'V.S. Naipaul\'s central theme is the profound *crisis of divided identity* and postcolonial dislocation. The novel illustrates that for individuals caught between cultures, migration does not automatically resolve existential confusion. By continuously mimicking foreign cultural expectations, one ends up living merely "half a life," perpetually detached from one\'s authentic self.',
+    toCalculateOrProve: 'Provide comprehensive, textually grounded answers to all six comprehension questions.',
+    intermediateSteps: [
+      'a. Willie is the product of an arranged cross-caste union; his father married an untouchable woman out of defiance, giving Willie an ambiguous, hybrid social status.',
+      'b. Willie Chandran; intelligent, alienated, passive, half-formed, prone to self-deception and reinvention.',
+      'c. Leaves India because of deep resentment toward his father\'s hypocritical lifestyle and to escape rigid caste identity.',
+      'd. In London, he realizes he can invent his own history and fabricate a fictional persona, but discovers the bohemian world is hollow and superficial.',
+      'e. Ana offers unconditional acceptance without demanding explanations; he feels safe in her presence and escapes London to Portuguese East Africa.',
+      'f. The pervasive crisis of hybrid, displaced postcolonial identity—individuals caught between cultures living an incomplete, "half" life.'
+    ],
+    finalAnswer: '### Comprehension Answers:\n\n**a. How is Willie Chandran different from the rest of his family?**\nWillie Chandran is born of an unnatural union arranged by his father—a high-caste Brahmin ascetic who deliberately married a low-caste, "untouchable" woman out of spiteful defiance. Consequently, Willie inherits a deeply divided, conflicted caste legacy that sets him apart from traditional Indian societal hierarchies and instils in him a persistent sense of illegitimacy and displacement.\n\n**b. Who is the main character of Half A Life? How is he described?**\nThe main character is Willie Somerset Chandran. He is portrayed as an intelligent yet emotionally insecure, passive, and deeply alienated individual. He is worldly yet profoundly self-deceiving, constantly seeking external validation while struggling with a fragmented personality that leaves him living an unfulfilled "half life."\n\n**c. Why does Willie leave India?**\nWillie leaves India because of his intense resentment toward his father\'s hollow asceticism and hypocritical life. Disillusioned with his family\'s social ambiguity and suffocated by caste stigmas, Willie secures a modest scholarship to an obscure teacher-training college in London to forge an autonomous existence.\n\n**d. What is the revelation that Willie begins to feel in college and in London?**\nIn London, Willie discovers that English society knows nothing of the complex caste and ancestral nuances of India. He realizes that he can completely rewrite and fabricate his personal past, constructing exotic narratives about his heritage. However, he gradually realizes that this bohemian immigrant life is hollow, decadent, and equally alienating.\n\n**e. Why does Willie accompany Ana?**\nWillie accompanies Ana to her Portuguese colonial African homeland because she is the first person in his life who accepts him completely and unconditionally, without misgivings, demands, or social distance. In her presence, his chronic anxieties dissolve, offering him refuge from the cold indifference of London.\n\n**f. What is the central issue Naipaul has raised in the novel?**\nThe central issue Naipaul raises is the postcolonial crisis of identity, cultural rootlessness, and existential displacement. Through Willie\'s peregrinations across India, England, and Africa, Naipaul explores how colonialism fractures human identity, leaving displaced immigrants stranded in a "half-and-half world" where they can neither belong to their native traditions nor fully integrate into their adoptive cultures.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 18 (pp. 162–167)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/immigration-and-identity/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Ko Guide - Grade 11 English Solutions',
-        url: 'https://nebkoguide.com/subjects/class-11-english/immigration-and-identity-identity-crisis-in-immigrants',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // CRITICAL THINKING
-  // ===========================================================================
+  // --- SECTION 3: CRITICAL THINKING ---
   {
     id: 'q-g11-eng-u18-l01-crit-01',
     chapterId: 'g11-eng-u18-l01',
@@ -192,67 +152,38 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT18: SolvedQuestion[] = [
     unitNumber: 18,
     unitTitle: 'Immigration and Identity',
     lessonNumber: 1,
-    lessonTitle: 'Reported Speech',
+    lessonTitle: 'Identity Crisis in Immigrants',
     sectionName: 'Critical thinking',
-    exerciseNumber: '3',
-    exerciseId: 'ex_g11_u18_crit_1',
-    topicTitle: 'Critical Analysis: Divided Identity, Postcolonial Mimicry, and Biographical Parallels',
-    questionNumber: '3',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u18_crit_a',
+    topicTitle: 'Postcolonial Hybridity, Fractured Selfhood, and Autobiographical Parallels',
+    questionNumber: '4',
     type: 'critical_thinking',
-    questionText:
-      'Engage critically with the following literary analysis prompts:\n' +
-      'a. Examine the depiction of divided identity and cultural mimicry in *Half a Life*. How do Willie, Ana, and colonial settlers attempt to manufacture synthetic identities for themselves?\n' +
-      'b. Discuss the striking autobiographical parallels between the life of Nobel Laureate V.S. Naipaul and his fictional protagonist Willie Chandran.',
-    marks: 8,
+    questionText: 'Critically analyze and answer the following questions:\na. What kind of divided identity is depicted in the novel "Half A Life"? How do characters in the novel try to create new identities for themselves? Explain.\nb. Discuss the similarities between the author (V.S. Naipaul) and the protagonist (Willie Chandran) in the novel.',
+    marks: 10,
     difficulty: 'hard',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 18: Immigration and Identity, Critical thinking',
-    givenData: ['2 literary theory questions evaluating postcolonial identity, mimicry (Homi Bhabha), and authorial autobiography'],
-    toCalculateOrProve: 'Analyze postcolonial psychology and detail biographical convergences between Naipaul and Willie Chandran',
-    intermediateSteps: [
-      'Examine the concept of colonial mimicry and perpetual outsider status across India, England, and Africa.',
-      'Compare V.S. Naipaul\'s Trinidadian-Indian background, Oxford education, and London writing career with Willie Chandran\'s trajectory.',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18: Immigration and Identity, Critical thinking (p. 166)',
+    givenData: [
+      'Themes of postcolonial displacement and biographical parallels between V.S. Naipaul and Willie Chandran'
     ],
-    finalAnswer:
-      '### a. Divided Identity and Cultural Mimicry in *Half a Life*\n' +
-      'In *Half a Life*, V.S. Naipaul offers a devastating critique of postcolonial mimicry. Characters afflicted by cultural displacement attempt to mask their inner void by adopting external personas:\n' +
-      '1. **Willie Chandran**: Paralyzed by the shame of his mixed-caste Indian origins, Willie treats identity not as an organic inheritance, but as a costume. In London, he fabricates romanticized oriental fables to seduce intellectuals, only to realize that pretending to be an artist does not create authentic art.\n' +
-      '2. **Ana**: Possessing mixed Portuguese and African lineage, Ana feels insecure in London and chooses to return to her colonial estate in Africa. There, she mimics the rituals of a second-tier Portuguese ruling class, clinging to European aristocratic pretensions despite the crumbling colonial regime.\n' +
-      '3. **The Colonial Settlers**: The Portuguese expatriates in Mozambique live in collective denial, pretending their decadent lifestyle is permanent while native liberation struggles simmer around them. Across all three settings, Naipaul demonstrates that adopting synthetic identities leads only to emotional hollowed-out lives.\n\n' +
-      '### b. Autobiographical Parallels: Naipaul and Willie Chandran\n' +
-      'The parallels between V.S. Naipaul\'s life and Willie Chandran are so profound that the novel reads as a candid psychological self-portrait:\n' +
-      '| Biographical Dimension | V.S. Naipaul | Willie Chandran |\n' +
-      '| :--- | :--- | :--- |\n' +
-      '| **Ancestry & Heritage** | Descendant of Indian indentured laborers in Trinidad; felt displaced from ancestral India. | Son of an Indian Brahmin father and lower-caste mother; alienated from Indian roots. |\n' +
-      '| **Flight to England** | Won a scholarship at age 18 in 1950 to leave the Caribbean and study at Oxford. | Won a scholarship at age 18 to leave India and study at an immigrant college in London. |\n' +
-      '| **Literary Career** | Struggled with acute writer\'s block and isolation in London before finding his voice. | Struggled with identity in London, fabricating stories before briefly publishing short fiction. |\n' +
-      '| **Displaced Cosmopolitan** | Lived permanently abroad in England, maintaining a famously detached, critical gaze. | Lived across India, Britain, and Africa, remaining a perpetual outsider everywhere. |\n\n' +
-      'By projecting his personal anxieties of exile, colonial vulnerability, and creative displacement onto Willie, Naipaul transformed his private emotional struggles into a universal allegory of the immigrant condition.',
+    toCalculateOrProve: 'Synthesize literary analysis on postcolonial identity construction and evaluate autobiographical resonance.',
+    intermediateSteps: [
+      'Part a: Analyze divided identity (caste hybridity, colonial mimicry in London, mixed-race society in colonial Africa); describe methods of identity construction (fabrication of stories, mimicry, assimilating into dominant or colonial circles).',
+      'Part b: Compare Naipaul\'s Trinidadian background, arrival in Oxford/London, BBC writing, alienation from both ancestral India and England with Willie\'s journey.'
+    ],
+    finalAnswer: '### Critical Thinking Answers:\n\n**a. What kind of divided identity is depicted in the novel Half A Life? How do characters in the novel try to create new identities for themselves? Explain:**\nThe novel depicts a multifaceted postcolonial divided identity rooted in caste ambiguity, racial hybridity, and colonial dispossession. Willie Chandran embodies this fracture: in India, he belongs neither to the pure Brahmin priesthood nor to the lower caste; in London, he is an exoticized colonial subject; in Africa, he is absorbed into a "half-and-half" Portuguese colonial enclave where even the ruling elite feel second-rate.\n\nCharacters attempt to craft new identities through deliberate fabrication, storytelling, and mimicry. Willie re-engineers his family biography for London acquaintances and borrows American cinema plots from Humphrey Bogart and James Cagney to write short fiction that mimics European tastes. Similarly, Ana and the colonial Portuguese mulattos cling desperately to European mannerisms and status markers to camouflage their illegitimacy and marginality, demonstrating how displaced individuals manufacture artificial personae to shield themselves from existential insecurity.\n\n**b. Discuss the similarities between the author and the protagonist in the novel:**\nV.S. Naipaul infuses substantial autobiographical material from his own life into Willie Chandran:\n1. **Postcolonial Heritage and Migration:** Naipaul was born into an Indian diaspora family in colonial Trinidad, just as Willie originates from an ambiguous Indian background. Both travelled to England on modest academic scholarships as young men in the 1950s.\n2. **Literary Struggles in London:** Both Naipaul and Willie began their writing careers in London writing freelance scripts for the BBC World Service (such as *Caribbean Voices* in Naipaul\'s case), grappling with the emotional difficulty of writing truthfully about their fractured origins.\n3. **Existential Estrangement:** Both author and protagonist share a persistent, melancholy skepticism toward romanticized multiculturalism. They view the immigrant condition not as an empowering liberation, but as a perpetual state of rootlessness, anxiety, and self-reinvention.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 18 (pp. 162–166)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/immigration-and-identity/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Ko Guide - Grade 11 English Solutions',
-        url: 'https://nebkoguide.com/subjects/class-11-english/immigration-and-identity-identity-crisis-in-immigrants',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // WRITING
-  // ===========================================================================
+  // --- SECTION 4: WRITING ---
   {
     id: 'q-g11-eng-u18-l01-writ-01',
     chapterId: 'g11-eng-u18-l01',
@@ -261,60 +192,41 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT18: SolvedQuestion[] = [
     unitNumber: 18,
     unitTitle: 'Immigration and Identity',
     lessonNumber: 1,
-    lessonTitle: 'Reported Speech',
+    lessonTitle: 'Identity Crisis in Immigrants',
     sectionName: 'Writing',
-    exerciseNumber: '4',
-    exerciseId: 'ex_g11_u18_writ_1',
-    topicTitle: 'Applied Writing: Comprehensive Literary Book Review',
-    questionNumber: '4',
+    exerciseNumber: 'B',
+    exerciseId: 'ex_g11_u18_writ_b',
+    topicTitle: 'Scholarly Book Review Composition: Structure and Critical Evaluation',
+    questionNumber: '5',
     type: 'writing',
-    questionText:
-      'Compose a structured, formal book review of a classic or contemporary novel you have read (such as H.G. Wells\'s *The Time Machine* or V.S. Naipaul\'s *Half a Life*), incorporating essential publication metadata, genre classification, plot overview, and critical thematic evaluation.',
-    marks: 8,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 18: Immigration and Identity, Writing',
-    givenData: ['Standard literary book review structure covering bibliographical details, plot synopsis, characterization, and critical appraisal'],
-    toCalculateOrProve: 'Format an academic book review demonstrating evaluative vocabulary, balanced analysis, and clear structural sections',
-    intermediateSteps: [
-      'Present bibliographical profile (Title, Author, Genre, Original Publication).',
-      'Summarize central narrative premise and key characters.',
-      'Provide an evaluative critical appraisal discussing philosophical and allegorical merits.',
+    questionText: 'Write a comprehensive scholarly review of a book you have recently read (e.g. V.S. Naipaul\'s Half a Life or another literary masterpiece) following the standard structure: Introduction, Author\'s background, Summary and plot, Themes and writing style, and Critical evaluation.',
+    marks: 10,
+    difficulty: 'hard',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18: Immigration and Identity, Writing (p. 167)',
+    givenData: [
+      'Standard book review framework: Introduction, Author background, Plot summary, Themes/style, and Evaluation'
     ],
-    finalAnswer:
-      '# Comprehensive Literary Book Review\n\n' +
-      '### Bibliographical Profile\n' +
-      '- **Title of the Book**: *The Time Machine*\n' +
-      '- **Author**: H.G. Wells (1866–1946)\n' +
-      '- **Genre**: Science Fiction / Social Allegory\n' +
-      '- **Original Publication**: William Heinemann, London (1895)\n' +
-      '- **Key Characters**: The Time Traveller, The Narrator (Hillyer), Weena, The Eloi, The Morlocks\n\n' +
-      '### Narrative Synopsis\n' +
-      'The novel opens in late Victorian London, where an eccentric scientist and inventor known simply as the Time Traveller explains to his skeptical dinner guests that time is merely a fourth spatial dimension through which human consciousness can travel. He reveals a miniature working prototype and claims to have constructed a full-scale machine capable of navigating through centuries.\n\n' +
-      'The following week, the host stumbles into his dining room disheveled, bruised, and exhausted, and recounts an astounding journey into the remote future. He tells his companions of landing in the year A.D. 802,701, where humanity has bifurcated into two distinct post-human species: the delicate, childlike **Eloi**, who live in utopian, carefree leisure in the sunshine above ground, and the predatory, subterranean **Morlocks**, who maintain industrial machinery in darkness and hunt the Eloi for food at night. After the Morlocks steal his time machine, the Traveller undertakes a desperate subterranean expedition, aided by an Eloi female named Weena, before barely managing to activate the machine and return to the Victorian era.\n\n' +
-      '### Critical Thematic Evaluation\n' +
-      'While celebrated as the pioneer of time-travel fiction, H.G. Wells\'s masterpiece is fundamentally a brilliant, stinging socio-political critique of the Industrial Revolution and Victorian class stratification. Wells, a dedicated Fabian socialist, extrapolates the growing chasm between the idle, aristocratic capitalist class and the brutalized industrial working class to its logical, evolutionary horror. The refined Eloi represent the final, decadent degeneration of the leisure class, while the subterranean Morlocks embody the monstrously exploited labor force.\n\n' +
-      '### Recommendation\n' +
-      '*The Time Machine* remains an exhilarating, profoundly thought-provoking classic. Despite its concise length (fewer than 100 pages), Wells\'s visionary prose explores entropy, solar mortality, and human vulnerability with enduring power. It is essential reading for all students of English literature and speculative fiction.',
+    toCalculateOrProve: 'Compose a formal, scholarly literary book review fulfilling all structural requirements.',
+    intermediateSteps: [
+      'Introduction: Title, author, publication date, genre.',
+      'Author\'s background: V.S. Naipaul\'s Nobel prize and themes of postcolonial dislocation.',
+      'Summary and plot: Willie\'s arc from India to London to Portuguese Africa.',
+      'Themes and writing style: Alienation, irony, sparse prose.',
+      'Critical evaluation: Strengths, universal relevance, and final recommendation.'
+    ],
+    finalAnswer: '### Formal Book Review:\n\n**BOOK REVIEW: *HALF A LIFE* BY V.S. NAIPAUL**\n\n**Title:** Half a Life  \n**Author:** V.S. Naipaul  \n**Publisher:** Alfred A. Knopf  \n**Year of Publication:** 2001  \n**Pages:** 211  \n**Genre:** Postcolonial Fiction / Bildungsroman  \n\n#### 1. Introduction\nPublished in 2001, the same year Sir Vidiadhar Surajprasad Naipaul was awarded the Nobel Prize in Literature, *Half a Life* is a provocative exploration of alienation, cultural dislocation, and the perpetual search for authentic selfhood in a postcolonial world. The novel charts the journey of Willie Somerset Chandran, a man who wanders across three continents without ever securing a stable identity.\n\n#### 2. Author’s Background\nBorn in Trinidad in 1932 to descendants of Indian indentured laborers, V.S. Naipaul is recognized as one of the 20th century\'s most incisive prose stylists. Educated at University College, Oxford, Naipaul explored themes of imperial decay, exile, and the anxieties of developing societies in landmark works such as *A House for Mr. Biswas*, *The Mimic Men*, and *A Bend in the River*.\n\n#### 3. Summary and Plot\nThe narrative divides into three distinct geographical movements. The novel begins in pre-independence India, where Willie grows up burdened by the bitter marriage of his ascetic Brahmin father and low-caste mother. Desperate to flee family shame, Willie travels to London in the late 1950s on a college scholarship. In London\'s bohemian milieu, he attempts to fabricate a literary career by rewriting Hollywood films for the BBC. His stories attract Ana, a wealthy woman of mixed Portuguese and African parentage. Willie abandons England to spend eighteen years on Ana\'s estate in Portuguese East Africa, living in an ambiguous colonial sanctuary until the impending revolution shatters his illusions, forcing him once more into flight.\n\n#### 4. Themes and Writing Style\nNaipaul\'s prose in *Half a Life* is famously austere, ironic, and emotionally reserved. The primary theme is the existential tragedy of the postcolonial subject—individuals who mimic colonial archetypes but find themselves trapped in an incomplete, "half" existence. Naipaul portrays identity not as an intrinsic biological reality, but as a fragile social construction easily disrupted by migration and political upheaval.\n\n#### 5. Evaluation and Critique\n*Half a Life* is a poignant, unflinching character study of psychological paralysis and modern homelessness. While some readers may find Willie Chandran excessively passive and unsympathetic, Naipaul\'s razor-sharp depiction of displacement and human vulnerability remains deeply compelling. It is an indispensable read for students of postcolonial literature and anyone examining the complex intersection of migration, race, and memory.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 18 (pp. 162–167)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/immigration-and-identity/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // GRAMMAR: REPORTED SPEECH
-  // ===========================================================================
+  // --- SECTION 5: GRAMMAR ---
   {
     id: 'q-g11-eng-u18-l01-gram-01',
     chapterId: 'g11-eng-u18-l01',
@@ -323,64 +235,44 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT18: SolvedQuestion[] = [
     unitNumber: 18,
     unitTitle: 'Immigration and Identity',
     lessonNumber: 1,
-    lessonTitle: 'Reported Speech',
+    lessonTitle: 'Identity Crisis in Immigrants',
     sectionName: 'Grammar',
-    exerciseNumber: '5',
-    exerciseId: 'ex_g11_u18_gram_1',
-    topicTitle: 'Grammar Mastery: Direct to Indirect Speech Transformations',
-    questionNumber: '5',
+    exerciseNumber: 'B',
+    exerciseId: 'ex_g11_u18_gram_b',
+    topicTitle: 'Reported Speech: Transformation of Statements, Questions, Commands, and Conditionals',
+    questionNumber: '6',
     type: 'grammar',
-    questionText:
-      'Transform the following direct speech sentences into indirect (reported) speech, observing all requisite tense backshifting, pronoun adjustments, and question order:\n' +
-      'a. She said, "While I was having dinner, the phone rang."\n' +
-      'b. My friend said to me, "Where are they staying in Kathmandu?"\n' +
-      'c. Jamila said, "I travel a lot in my diplomatic job."\n' +
-      'd. She said to me, "We lived in China for five years."\n' +
-      'e. He said to me, "Do you like chocolate ice-cream?"\n' +
-      'f. The teacher said to the students, "Don\'t write on both sides of the examination sheet."\n' +
-      'g. Ramesh said, "I had finished my project before the professor arrived."\n' +
-      'h. Sita said, "Will you help me carry these heavy parcels?"',
-    marks: 10,
+    questionText: 'Change the following direct speech sentences into indirect speech:\na. She said, "While I was having dinner, the phone rang."\nb. My friend said, "Where are they staying?"\nc. Jamila said, "I travel a lot in my job."\nd. She said to me, "We lived in China for five years."\ne. He said to me, "Do you like ice-cream?"\nf. They said, "Hurray! We\'ve won the match."\ng. He said, "I\'d tried everything without success, but this new medicine is great."\nh. Sony said, "I go to the gym next to your house."\ni. He said, "Be quiet after 10 o\'clock."\nj. He said, "I don\'t want to go to the party unless he invites me."\nk. He said to me, "I will see you tomorrow if you meet me."\nl. She said, "If I were you, I would give up the work."',
+    marks: 12,
     difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 18: Immigration and Identity, Grammar: Reported Speech',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 18: Immigration and Identity, Grammar (pp. 168–169)',
     givenData: [
-      '8 direct speech sentences representing assertions, interrupted time clauses, wh-questions, yes/no interrogatives, and negative imperatives',
+      '12 direct speech sentences encompassing statements, wh-questions, yes/no questions, exclamations, imperatives, and conditionals'
     ],
-    toCalculateOrProve: 'Apply systematic reported speech rules: reporting verb choice, that-clause insertion, backshifting of tenses, pronoun shifts, and interrogative word order inversion',
+    toCalculateOrProve: 'Apply standard backshift, pronoun shifts, time/place adverb shifts, and appropriate reporting verbs.',
     intermediateSteps: [
-      'a. Time clauses with past continuous/past simple usually remain unchanged or shift consistently.',
-      'b. Wh-questions: reporting verb \'asked\', question word retains subject-verb order (where they were staying).',
-      'c. Simple present -> Simple past (travel -> travelled).',
-      'd. Simple past -> Past perfect (lived -> had lived).',
-      'e. Yes/no questions: use if/whether + subject + verb (if I liked).',
-      'f. Negative imperative: told/ordered + not to-infinitive (not to write).',
-      'g. Past perfect remains unchanged (had finished).',
-      'h. Modal will -> would with request reporting verb.',
+      'a. Past continuous in time clause can remain or shift: She said that while she was having dinner, the phone rang.',
+      'b. Wh-question: My friend asked where they were staying.',
+      'c. Statement simple present -> past: Jamila said that she travelled a lot in her job.',
+      'd. Simple past -> past perfect: She told me that they had lived in China for five years.',
+      'e. Yes/No question: He asked me if/whether I liked ice-cream.',
+      'f. Exclamation: They exclaimed with joy that they had won the match.',
+      'g. Past perfect remains, simple present -> past: He said that he had tried everything without success, but that new medicine was great.',
+      'h. Present -> past, your -> my: Sony said that she went to the gym next to my house.',
+      'i. Imperative -> infinitive: He told/ordered me/them to be quiet after 10 o\'clock.',
+      'j. Present -> past: He said that he didn\'t want to go to the party unless he invited him.',
+      'k. First conditional -> second conditional: He told me that he would see me the following day if I met him.',
+      'l. Advice/Hypothetical conditional: She advised me to give up the work (or: She said that if she were me, she would give up the work).'
     ],
-    finalAnswer:
-      '### Indirect Speech Transformations\n' +
-      'a. She said that while she was having dinner, the phone rang. *(Time clauses introduced by "while" commonly retain simple/continuous past)*\n' +
-      'b. My friend asked me **where they were staying** in Kathmandu. *(Direct question order inverts to statement order)*\n' +
-      'c. Jamila said that she **travelled** a lot in her diplomatic job. *(Simple present "travel" shifts to simple past)*\n' +
-      'd. She told me that they **had lived** in China for five years. *(Simple past "lived" backshifts to past perfect)*\n' +
-      'e. He asked me **if I liked** chocolate ice-cream. *(Yes/no question takes "if" or "whether" without auxiliary "do")*\n' +
-      'f. The teacher told the students **not to write** on both sides of the examination sheet. *(Negative imperative takes "not to + base verb")*\n' +
-      'g. Ramesh said that he **had finished** his project before the professor arrived. *(Past perfect remains unchanged)*\n' +
-      'h. Sita asked me **if I would help** her carry those heavy parcels. *(Modal "will" shifts to "would", "these" shifts to "those")*',
+    finalAnswer: '### Indirect Speech Solutions:\n\na. **She said that while she was having dinner, the phone rang.** *(or: had rung)*\nb. **My friend asked where they were staying.**\nc. **Jamila said that she travelled a lot in her job.**\nd. **She told me that they had lived in China for five years.**\ne. **He asked me if (whether) I liked ice-cream.**\nf. **They exclaimed with joy that they had won the match.**\ng. **He said that he had tried everything without success, but that new medicine was great.**\nh. **Sony said that she went to the gym next to my house.**\ni. **He told (ordered) us to be quiet after 10 o\'clock.**\nj. **He said that he didn\'t want to go to the party unless he invited him.**\nk. **He told me that he would see me the following day if I met him.**\nl. **She advised me to give up the work.** *(or: She said that if she were me, she would give up the work.)*',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 18 (pp. 168–169)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/immigration-and-identity/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
-  },
+        retrievedAt: '2026-10-25'
+      }
+    ]
+  }
 ];

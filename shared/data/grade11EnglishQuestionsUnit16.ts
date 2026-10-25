@@ -1,89 +1,105 @@
-/**
- * Grade 11 English - Unit 16: Critical Thinking (What Is the Soul? / Mr. Browne's Precepts)
- *
- * Source-based educational questions and answers integrated from NEB Compulsory English curriculum.
- * Synthesized from CDC Curriculum, NEB Ko Guide, and NEB Plus2 Notes.
- */
-
 import { SolvedQuestion } from '../types';
 
+/**
+ * Grade 11 Compulsory English (CDC Code: Eng. 003)
+ * Unit 16: Critical Thinking — Reading: What Is the Soul? (Bertrand Russell)
+ * Grammar: 'Used to' (Habitual Past)
+ *
+ * Fully verified textbook solutions conforming strictly to the Curriculum Development Centre (CDC)
+ * Grade 11 English Textbook (2077 BS / 2020 AD).
+ */
 export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
-  // ===========================================================================
-  // WAYS WITH WORDS
-  // ===========================================================================
+  // --- SECTION 1: WAYS WITH WORDS (VOCABULARY) ---
   {
-    id: 'q-g11-eng-u16-l01-www-01',
+    id: 'q-g11-eng-u16-l01-voc-01',
     chapterId: 'g11-eng-u16-l01',
     subjectId: 'g11-eng',
     grade: '11',
     unitNumber: 16,
     unitTitle: 'Critical Thinking',
     lessonNumber: 1,
-    lessonTitle: 'Question Tags',
+    lessonTitle: 'What Is the Soul?',
     sectionName: 'Ways with words',
-    exerciseNumber: '1',
-    exerciseId: 'ex_g11_u16_www_1',
-    topicTitle: 'Vocabulary & Cognitive Thinking Skills: Definitions and Conceptual Distinctions',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u16_voc_a',
+    topicTitle: 'Textual Vocabulary Crossword Clues from Bertrand Russell’s Essay',
     questionNumber: '1',
     type: 'vocabulary',
-    questionText:
-      '### A. Find the words from the text that match with the following definitions:\n' +
-      'a. Walking by dragging one\'s feet along or without lifting them fully from the ground\n' +
-      'b. Drawing pictures or patterns absentmindedly while thinking about something else\n' +
-      'c. A flat commemorative metal or stone plate with writing on it\n' +
-      'd. A general rule or guiding principle intended to regulate behavior or thought\n' +
-      'e. Moving or acting in a furtive, quiet, or stealthy manner\n\n' +
-      '### B. Define and distinguish the following four core thinking skills with examples:\n' +
-      'a. Convergent thinking\n' +
-      'b. Divergent thinking\n' +
-      'c. Critical thinking\n' +
-      'd. Creative thinking',
-    marks: 8,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 16: Critical Thinking, Ways with words',
+    questionText: 'Find the words from the text to solve the crossword puzzle based on the meaning clues given below:\n\nAcross:\n3. emergence or origination\n5. impossible to achieve or overcome\n7. appropriate or suitable\n8. force back\n10. up to now\n\nDown:\n1. unquestionable, impossible to doubt\n2. never done or known before\n4. obviously or clearly\n6. moved with a violent, irregular action\n9. conservative',
+    marks: 10,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16: Critical Thinking, Ways with words, Exercise A (p. 148)',
     givenData: [
-      '5 text-derived vocabulary clues',
-      '4 fundamental cognitive thinking paradigms',
+      'Meaning clues from Bertrand Russell’s philosophical essay "What Is the Soul?"'
     ],
-    toCalculateOrProve: 'Identify accurate lexical items from the text and formulate rigorous educational definitions distinguishing cognitive thinking modes',
+    toCalculateOrProve: 'Identify the exact vocabulary words from the reading text matching each clue.',
     intermediateSteps: [
-      'A: Match definitions to text vocabulary: shuffle, doodle, plaque, precept, sneaky.',
-      'B: Define each thinking skill clearly highlighting purpose, methodology, and real-world application.',
+      'Across 3: emergence or origination -> emanation',
+      'Across 5: impossible to achieve or overcome -> insuperable',
+      'Across 7: appropriate or suitable -> adequate',
+      'Across 8: force back -> repel',
+      'Across 10: up to now -> hitherto',
+      'Down 1: unquestionable, impossible to doubt -> indubitable',
+      'Down 2: never done or known before -> unprecedented',
+      'Down 4: obviously or clearly -> evidently',
+      'Down 6: moved with a violent, irregular action -> agitated',
+      'Down 9: conservative -> orthodox'
     ],
-    finalAnswer:
-      '### A. Vocabulary Matching\n' +
-      'a. Walking by dragging one\'s feet: **Shuffle**\n' +
-      'b. Drawing pictures or patterns absentmindedly: **Doodle**\n' +
-      'c. A flat commemorative metal or stone plate: **Plaque**\n' +
-      'd. A general rule or guiding principle: **Precept**\n' +
-      'e. Moving or acting in a furtive, stealthy manner: **Sneaky**\n\n' +
-      '### B. Core Thinking Skills Defined\n' +
-      '| Thinking Skill | Educational Definition | Characteristic Feature & Example |\n' +
-      '| :--- | :--- | :--- |\n' +
-      '| **Convergent Thinking** | A cognitive process aimed at finding the single, well-established, correct answer to a clearly defined problem. | Emphasizes logic, speed, and accuracy (e.g., solving an algebra equation or answering a multiple-choice question). |\n' +
-      '| **Divergent Thinking** | A thought process used to generate multiple creative, open-ended possibilities by exploring diverse pathways. | Emphasizes spontaneous brainstorming and mental flexibility (e.g., imagining ten novel uses for a brick). |\n' +
-      '| **Critical Thinking** | Objective, skeptical, and rational analysis of factual evidence to evaluate arguments and form sound judgments. | Involves identifying cognitive biases, assessing source credibility, and testing logical consistency. |\n' +
-      '| **Creative Thinking** | The capacity to generate entirely original, unconventional, and valuable ideas or artistic solutions. | Connects disparate concepts in novel frameworks (e.g., inventing an innovative green technology). |',
+    finalAnswer: '### Crossword Puzzle Solutions:\n\n#### Across Clues:\n- **3. emanation** — Emergence, origination, or something that issues forth from a source.\n- **5. insuperable** — Impossible to overcome or surmount.\n- **7. adequate** — Satisfactory or acceptable in quality or quantity; appropriate or suitable.\n- **8. repel** — To drive or force back or away.\n- **10. hitherto** — Until now or until the point in time under discussion.\n\n#### Down Clues:\n- **1. indubitable** — That cannot be doubted; unquestionable and certain.\n- **2. unprecedented** — Never done or known before; without previous example.\n- **4. evidently** — Clearly; obviously; plainly seen or understood.\n- **6. agitated** — Moved with a violent, irregular action; feeling or appearing troubled or nervous.\n- **9. orthodox** — Following or conforming to traditional, accepted, or conservative beliefs.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 16 (p. 148)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/critical-thinking/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
+        retrievedAt: '2026-10-25'
+      }
+    ]
+  },
+  {
+    id: 'q-g11-eng-u16-l01-voc-02',
+    chapterId: 'g11-eng-u16-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 16,
+    unitTitle: 'Critical Thinking',
+    lessonNumber: 1,
+    lessonTitle: 'What Is the Soul?',
+    sectionName: 'Ways with words',
+    exerciseNumber: 'B',
+    exerciseId: 'ex_g11_u16_voc_b',
+    topicTitle: 'Word Formation and Contextual Definition with First Letter Prompts',
+    questionNumber: '2',
+    type: 'vocabulary',
+    questionText: 'Find the words from the text that mean the following. The first letter is given:\na. misleading or illusionary (d............)\nb. in a natural state; not yet processed or refined (c.............)\nc. a mystical horse-like animal with a single straight horn projecting from its forehead (u.........)\nd. never dying or decaying (i..........)\ne. come to an end; stop (c...........)\nf. to activate or put into motion (a............)',
+    marks: 6,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16: Critical Thinking, Ways with words, Exercise B (pp. 148–149)',
+    givenData: [
+      'Six contextual definitions with initial letter prompts from "What Is the Soul?"'
     ],
+    toCalculateOrProve: 'Identify and spell the exact vocabulary terms matching the definitions and initial letters.',
+    intermediateSteps: [
+      'a. misleading or illusionary (d...) -> deceptive',
+      'b. in a natural state; not yet processed or refined (c...) -> crude',
+      'c. a mystical horse-like animal with a single horn (u...) -> unicorn',
+      'd. never dying or decaying (i...) -> immortal',
+      'e. come to an end; stop (c...) -> cease',
+      'f. to activate or put into motion (a...) -> actuate'
+    ],
+    finalAnswer: '### Vocabulary Solutions:\n\n| Item | Definition | Text Word |\n| :--- | :--- | :--- |\n| **a.** | Misleading or illusionary | **deceptive** |\n| **b.** | In a natural state; not yet processed or refined | **crude** |\n| **c.** | A mystical horse-like animal with a single straight horn | **unicorn** |\n| **d.** | Never dying or decaying | **immortal** |\n| **e.** | Come to an end; stop | **cease** |\n| **f.** | To activate or put into motion | **actuate** |',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 16 (pp. 148–149)',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // COMPREHENSION
-  // ===========================================================================
+  // --- SECTION 2: COMPREHENSION ---
   {
     id: 'q-g11-eng-u16-l01-comp-01',
     chapterId: 'g11-eng-u16-l01',
@@ -92,67 +108,42 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
     unitNumber: 16,
     unitTitle: 'Critical Thinking',
     lessonNumber: 1,
-    lessonTitle: 'Question Tags',
+    lessonTitle: 'What Is the Soul?',
     sectionName: 'Comprehension',
-    exerciseNumber: '2',
-    exerciseId: 'ex_g11_u16_comp_1',
-    topicTitle: 'Textual Comprehension: Mr. Browne\'s Precepts & Self-Knowledge',
-    questionNumber: '2',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u16_comp_a',
+    topicTitle: 'Textual Reading Comprehension: Analytical Breakdown of Bertrand Russell’s Essay',
+    questionNumber: '3',
     type: 'comprehension',
-    questionText:
-      'Answer the following questions based on the classroom text:\n' +
-      'a. Who was Jack, and how did he make his classmates laugh?\n' +
-      'b. Why are "sharks" important to Reid?\n' +
-      'c. What does Mr. Browne consider to be the most important philosophical endeavor for students?\n' +
-      'd. What important motto had escaped the students\' notice at the school entrance?\n' +
-      'e. How did Jack humorously answer Mr. Browne\'s question, "Why are you here?"\n' +
-      'f. What assignment were the students tasked with completing at the end of each month?\n' +
-      'g. What enduring tradition carried out by former students surprised the narrator?',
-    marks: 8,
+    questionText: 'Answer the following questions based on Bertrand Russell’s essay "What Is the Soul?":\na. What’s the difference between the body and the soul according to traditional views?\nb. What do you understand by the psychologists’ saying that there is no such thing as mind?\nc. How can a mental activity be reduced to a physical activity?\nd. How are mind and body related according to modern physics and psychology?\ne. What is the relation between mind and memory? Does memory survive a person\'s death?\nf. How is our power on the earth\'s surface entirely dependent upon the sun?',
+    marks: 12,
     difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 16: Critical Thinking, Comprehension',
-    givenData: ['7 textual comprehension questions exploring pedagogy, classroom interactions, and self-discovery'],
-    toCalculateOrProve: 'Formulate accurate, well-articulated answers grounded directly in the text',
-    intermediateSteps: [
-      'Extract the pedagogical context of Mr. Browne\'s English precept class from R.J. Palacio\'s Wonder excerpt.',
-      'Trace student responses to the Socratic questions about self-knowledge and life values.',
-      'Highlight the enduring significance of personal precepts sent on postcards.',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16: Critical Thinking, Comprehension (p. 149)',
+    givenData: [
+      'Philosophical arguments presented by Bertrand Russell in "What Is the Soul?"'
     ],
-    finalAnswer:
-      '**a. Jack\'s Personality and Humor:**\n' +
-      'Jack Will was a friendly, popular student who was well-liked across the class. He made his classmates laugh with his quick wit, playful remarks, and comical impressions during casual classroom banter.\n\n' +
-      '**b. Importance of Sharks to Reid:**\n' +
-      'Sharks were important to Reid because of their vital ecological role as ocean apex predators that clean marine ecosystems by consuming sick and dead organisms, maintaining the biological balance of the seas.\n\n' +
-      '**c. The Most Important Thing According to Mr. Browne:**\n' +
-      'Mr. Browne believed that the most essential life endeavor is to "Know Thyself"—to critically understand one\'s own character, values, strengths, and moral convictions so that one can actively become the best version of oneself.\n\n' +
-      '**d. The Unnoticed Inscription:**\n' +
-      'The students had overlooked the ancient philosophical maxim carved onto a plaque above the entrance gate of the school building, which bore the timeless Delphic precept: *"Know Thyself."*\n\n' +
-      '**e. Jack\'s Humorous Classroom Remark:**\n' +
-      'When Mr. Browne asked the class the philosophical question, "Why are you here?", Jack humorously gave a purely literal and practical response, stating that they were there simply because their parents made them come or to attend English class, provoking collective laughter.\n\n' +
-      '**f. The Monthly Assignment:**\n' +
-      'At the end of each month, students were required to write a reflective essay based on Mr. Browne\'s monthly precept, exploring what the motto meant to them personally and how it applied to their daily lives.\n\n' +
-      '**g. The Enduring Postcard Tradition:**\n' +
-      'The girl student was deeply moved and surprised to learn that former students, years after graduating from middle school, continued to formulate their own personal life precepts each summer, writing them on postcards from all corners of the world to mail back to Mr. Browne.',
+    toCalculateOrProve: 'Provide comprehensive, textually grounded answers to all six comprehension questions.',
+    intermediateSteps: [
+      'Question a: Traditional distinction: body is in time and space, while soul is in time only.',
+      'Question b: Psychologists attempt to eliminate the concept of an immaterial mind, reducing thoughts to bodily reactions and brain events.',
+      'Question c: By showing that thoughts, perceptions, and emotions are biochemical disturbances transmitted via nerves to the brain.',
+      'Question d: Russell concludes that mind and body are merely two different causal ways of organizing the same fundamental events.',
+      'Question e: Memory requires brain structure. When brain structure decays at death, memory ceases; hence memory does not survive death.',
+      'Question f: All terrestrial life, energy, warmth, and sustenance rely completely on solar radiation; if the sun cooled, all human capacity would vanish.'
+    ],
+    finalAnswer: '### Comprehension Answers:\n\n**a. What’s the difference between the body and the soul?**\nAccording to traditional philosophy and common belief mentioned by Russell, the body exists in both time and space, occupying physical dimensions and being tangible to the senses. In contrast, the soul was believed to exist in time only, lacking spatial dimensions and physical substance, and was traditionally thought to be indubitable and capable of surviving bodily death.\n\n**b. What do you understand by the psychologists’ saying that there is no such thing as mind?**\nWhen psychologists assert that "there is no such thing as mind," they mean that there is no independent, non-physical metaphysical entity called "mind" or "soul." Instead, what we traditionally label as mental activities (thinking, feeling, remembering) are simply physiological behaviors, neural mechanisms, and physical reactions of the human body and nervous system.\n\n**c. How can a mental activity be reduced to a physical activity?**\nMental activity is reduced to physical activity by demonstrating that every sensation, idea, or thought corresponds directly to neural and physiological events. When external stimuli excite sensory organs, electrical and biochemical disturbances travel along nerve fibers to the brain. Because brain states govern and produce conscious experiences, mental phenomena can be interpreted as physical activities within the organism.\n\n**d. How are mind and body related?**\nRussell illustrates that mind and body are not two distinct metaphysical substances, but rather two convenient ways of organizing "events." If events inside the head are organized by one set of causal relations (physical laws), they constitute the brain (body). If the same events are organized by another set of causal relations (psychological connections like memory), they constitute the mind. Neither is an immortal, independent entity.\n\n**e. What is the relation between mind and memory? Does memory survive a person\'s death?**\nMemory is the most essential characteristic of the mind, preserving personal continuity and conscious identity. Russell argues that memory is inextricably linked to the physical structure of the brain and its neural pathways. When a person dies, this bodily structure decays completely; therefore, memory inevitably ceases and cannot survive death.\n\n**f. How is our power on the earth\'s surface entirely dependent upon the sun?**\nHuman power, civilization, agriculture, and life itself are sustained solely by solar radiation and energy. Russell observes that human control is strictly confined to the thin surface of the Earth. We cannot influence the sun, moon, or stars. If the sun were to grow cold, all human life would perish, and all human desires, wishes, and powers would instantly dissolve.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 16 (pp. 145–149)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/critical-thinking/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // CRITICAL THINKING
-  // ===========================================================================
+  // --- SECTION 3: CRITICAL THINKING ---
   {
     id: 'q-g11-eng-u16-l01-crit-01',
     chapterId: 'g11-eng-u16-l01',
@@ -161,59 +152,38 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
     unitNumber: 16,
     unitTitle: 'Critical Thinking',
     lessonNumber: 1,
-    lessonTitle: 'Question Tags',
+    lessonTitle: 'What Is the Soul?',
     sectionName: 'Critical thinking',
-    exerciseNumber: '3',
-    exerciseId: 'ex_g11_u16_crit_1',
-    topicTitle: 'Critical Thinking & Moral Philosophy: Precepts and Critical Objectivity',
-    questionNumber: '3',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u16_crit_a',
+    topicTitle: 'Philosophical Discourse on the Existence of the Soul and Mind-Body Interconnection',
+    questionNumber: '4',
     type: 'critical_thinking',
-    questionText:
-      'Analyze the following critical thinking prompts:\n' +
-      'a. Formulate three of your own personal precepts (guiding life mottos) and justify how each influences your daily ethical choices.\n' +
-      'b. Author Josh Lanyon asserted: "If there was one life skill everyone on the planet needed, it was the ability to think with critical objectivity." Justify this statement in the context of contemporary digital society.',
-    marks: 8,
+    questionText: 'Critically analyze and answer the following questions:\na. Do you believe that the soul really exists? Write your arguments in support of your answer.\nb. "If you want to change your body, you first have to change your mind." Discuss.',
+    marks: 10,
     difficulty: 'hard',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 16: Critical Thinking, Critical thinking',
-    givenData: ['2 deep philosophical and ethical inquiry prompts evaluating personal values and critical objectivity'],
-    toCalculateOrProve: 'Synthesize personal moral reasoning and epistemological defense of critical thinking in modern media environments',
-    intermediateSteps: [
-      'Articulate three distinct personal ethical precepts with behavioral justifications.',
-      'Deconstruct Josh Lanyon\'s statement regarding critical objectivity versus emotional bias in the information age.',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16: Critical Thinking, Critical thinking (p. 149)',
+    givenData: [
+      'Philosophical prompts on metaphysics, materialism, and cognitive psychology'
     ],
-    finalAnswer:
-      '### a. Personal Life Precepts and Ethical Justifications\n' +
-      '1. **"When given the choice between being right and being kind, choose kind."**\n' +
-      '   *Justification*: In human relationships, intellectual arrogance often fractures communities over trivial disagreements. Prioritizing empathy, compassion, and emotional validation preserves solidarity and de-escalates conflict without compromising truth.\n\n' +
-      '2. **"Measure your wealth not by what you possess, but by what you give back."**\n' +
-      '   *Justification*: Consumerist societies condition youth to chase material accumulation. Grounding one\'s self-worth in service, mentorship, and community contribution provides lasting purpose and combats narcissistic alienation.\n\n' +
-      '3. **"Never assume malice where lack of knowledge or fatigue is a sufficient explanation."**\n' +
-      '   *Justification*: Practicing charitable interpretation prevents unwarranted suspicion and defensive cynicism, fostering trusting, constructive collaboration with peers and family.\n\n' +
-      '### b. Critical Objectivity as an Indispensable Planetary Skill\n' +
-      'Josh Lanyon\'s assertion holds profound relevance in today\'s algorithmic information ecosystem. In an era dominated by social media echo chambers, sensationalized headlines, deepfakes, and hyper-partisan propaganda, the inability to evaluate information objectively poses existential dangers to democratic civil life.\n\n' +
-      '1. **Immunization Against Manipulation**: Critical objectivity allows individuals to detach their emotional impulses and confirmation biases from factual evidence, interrogating who published an assertion, what evidence supports it, and what underlying interests it serves.\n' +
-      '2. **Scientific and Social Progress**: Every major human advancement—from the eradication of diseases to the abolition of oppressive social hierarchies—originated because thinkers dared to critically question dogma and examine reality objectively.\n' +
-      '3. **Conflict Prevention**: Inter-ethnic and geopolitical enmities are consistently inflamed by subjective, one-sided narratives. Critical objectivity enables citizens to empathize with opposing viewpoints and pursue evidence-based compromises, proving itself to be the ultimate prerequisite for global peace.',
+    toCalculateOrProve: 'Provide well-reasoned philosophical and empirical arguments for both prompts.',
+    intermediateSteps: [
+      'Part a: Formulate arguments from both scientific/materialist perspectives (Russell) and cultural/spiritual perspectives.',
+      'Part b: Explain how cognitive reframing, willpower, emotional habits, and mindset precede sustained physical changes (health, fitness, habits).'
+    ],
+    finalAnswer: '### Critical Thinking Answers:\n\n**a. Do you believe that the soul really exists? Write your arguments in support of your answer:**\nFrom a scientific, empirical, and philosophical perspective aligned with Bertrand Russell, there is no verifiable evidence to substantiate the existence of an independent, immortal metaphysical entity known as the "soul." Modern neuroscience demonstrates that consciousness, self-awareness, moral reasoning, and memory are direct products of complex neurobiological processes within the brain. When brain structures suffer physical trauma, disease, or oxygen deprivation, personality and memory degrade accordingly; upon clinical death, brain activity ceases entirely. While spiritual traditions view the soul as a divine spark offering comfort against mortality, scientifically speaking, consciousness is an emergent biological phenomenon rather than an eternal, detachable substance.\n\n**b. "If you want to change your body, you first have to change your mind." Discuss:**\nThis statement emphasizes the psychological origin of all deliberate physical transformations. The human body does not change in isolation; its health, habits, and physical condition are governed by choices initiated in the mind. To alter dietary habits, maintain rigorous physical training, or overcome addictive behaviors, an individual must first cultivate discipline, cognitive resilience, and motivation. A person who desires weight loss, muscular strength, or bodily recovery will fail if their mental attitudes remain rooted in apathy or self-doubt. Mental determination initiates neurochemical motivation and sustained behavioral compliance, proving that bodily transformation is fundamentally a manifestation of mental resolve.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 16 (p. 149)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/critical-thinking/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // WRITING
-  // ===========================================================================
+  // --- SECTION 4: WRITING ---
   {
     id: 'q-g11-eng-u16-l01-writ-01',
     chapterId: 'g11-eng-u16-l01',
@@ -222,57 +192,38 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
     unitNumber: 16,
     unitTitle: 'Critical Thinking',
     lessonNumber: 1,
-    lessonTitle: 'Question Tags',
+    lessonTitle: 'What Is the Soul?',
     sectionName: 'Writing',
-    exerciseNumber: '4',
-    exerciseId: 'ex_g11_u16_writ_1',
-    topicTitle: 'Applied Writing: Email Reflection on an Inspiring Classroom Experience',
-    questionNumber: '4',
+    exerciseNumber: 'A',
+    exerciseId: 'ex_g11_u16_writ_a',
+    topicTitle: 'Critical Analytical Essays: Existence of God and Religion’s Influence on Ethics',
+    questionNumber: '5',
     type: 'writing',
-    questionText:
-      'Write a formal, well-structured email to a close friend explaining an exceptionally engaging and thought-provoking class session you recently experienced, detailing what made the teacher\'s pedagogy and the lesson content uniquely inspiring.',
-    marks: 8,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 16: Critical Thinking, Writing',
-    givenData: ['Communicative email prompt describing an intellectual classroom experience'],
-    toCalculateOrProve: 'Follow standard email formatting with clear subject line, polite salutation, narrative body paragraphs, and professional closing',
-    intermediateSteps: [
-      'Include sender/recipient email headers, informative subject line, and personal greeting.',
-      'Structure the body into the classroom context, specific interactive moments, teacher pedagogy, and personal takeaway.',
-      'Sign off warmly with appropriate closing tag.',
+    questionText: 'Write critically on the given topics:\na. The existence of God\nb. Religion influences ethics and morality',
+    marks: 10,
+    difficulty: 'hard',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16: Critical Thinking, Writing (p. 149)',
+    givenData: [
+      'Two philosophical topics requiring formal critical essay composition'
     ],
-    finalAnswer:
-      '**To:** shristi.kc2008@gmail.com  \n' +
-      '**From:** binod.kumar26@outlook.com  \n' +
-      '**Subject:** An unforgettable English class on Critical Thinking!  \n\n' +
-      'Dear Shristi,  \n\n' +
-      'I hope this email finds you in excellent health and good spirits. I am writing today because I simply had to share the extraordinary experience we had in our English class this morning with Mr. Sharma.  \n\n' +
-      'Instead of the usual routine of reading textbook comprehension passages and copying notes, our teacher walked into the room in complete silence, picked up a piece of chalk, and wrote a single provocative question in massive letters across the blackboard: *"If a machine could predict your entire future with 100% accuracy, would you want to read the script?"*  \n\n' +
-      'Within minutes, the entire classroom was ignited in a passionate philosophical debate. Rather than dictating answers, Mr. Sharma employed Socratic questioning, challenging each student\'s underlying assumptions about free will, destiny, and personal accountability. He introduced us to the concept of "precepts"—personal guiding maxims—and invited us to share the ethical principles that govern our decisions when nobody is watching. For the first time, our English classroom felt like a dynamic arena of intellectual discovery rather than a lecture hall.  \n\n' +
-      'What resonated most with me was how the lesson empowered us to think independently rather than merely memorize facts for examinations. It reminded me of the true purpose of education: learning how to examine our own lives critically and compassionately.  \n\n' +
-      'How are your classes going at your college? Let us catch up over tea this Saturday to exchange stories!  \n\n' +
-      'Warm regards,  \n' +
-      'Binod Kumar',
+    toCalculateOrProve: 'Write balanced, logically structured critical essays for both topics.',
+    intermediateSteps: [
+      'Essay a: Analyze the cosmological, teleological, and moral arguments vs. empirical skepticism and the problem of evil.',
+      'Essay b: Examine divine command theory, secular humanism, and how religious teachings shape societal norms, compassion, and legal codes.'
+    ],
+    finalAnswer: '### Critical Essays:\n\n#### a. The Existence of God\nThe question of the existence of God has stood as the ultimate metaphysical debate throughout human civilization. Theistic philosophers have offered compelling arguments: the *Cosmological Argument* contends that the universe cannot be an uncaused phenomenon and requires a Prime Mover; the *Teleological Argument* (design argument) points to the intricate mathematical harmony and physical constants of nature as evidence of a supreme architect; and the *Moral Argument* asserts that objective moral duties point to a divine lawgiver.\n\nConversely, secular philosophers and scientists argue that natural laws, quantum mechanics, and evolutionary biology provide self-contained explanations for cosmic origins and biological diversity without invoking supernatural intervention. Skeptics point to the *Problem of Evil*—the existence of immense, undeserved suffering in the natural world—as difficult to reconcile with an omnipotent, omniscient, and wholly benevolent deity. Ultimately, while empirical science cannot definitively verify or falsify the supernatural, the belief in God endures not as a physical hypothesis, but as a profound metaphysical conviction offering meaning, existential comfort, and spiritual orientation in an otherwise indifferent cosmos.\n\n---\n\n#### b. Religion Influences Ethics and Morality\nThroughout history, religion has served as the foundational bedrock for human ethics and moral codification. Across major world faiths—such as Hinduism\'s concept of *Dharma* and *Ahimsa*, Buddhism\'s *Noble Eightfold Path*, Christianity\'s *Sermon on the Mount*, and Islam\'s principles of *Zakat* and justice—religious frameworks have instilled compassion, honesty, familial duty, and charitable solidarity into human social orders. Sacralizing moral obligations provided social cohesion and restrained predatory human impulses before modern statutory legal systems were established.\n\nHowever, the relationship between religion and morality is complex. While religion frequently elevates ethical consciousness, dogma has also historically been invoked to justify sectarian hostility, gender subjugation, and rigid social hierarchies. Secular thinkers like Immanuel Kant argued that morality stems from universal rational duty rather than fear of divine retribution. Therefore, while modern ethics increasingly draws upon universal human rights and secular empathy, religion continues to exert an undeniable, formative influence on the moral conscience of billions across the globe.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 16 (p. 149)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/critical-thinking/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
+        retrievedAt: '2026-10-25'
+      }
+    ]
   },
 
-  // ===========================================================================
-  // GRAMMAR: QUESTION TAGS
-  // ===========================================================================
+  // --- SECTION 5: GRAMMAR ---
   {
     id: 'q-g11-eng-u16-l01-gram-01',
     chapterId: 'g11-eng-u16-l01',
@@ -281,85 +232,43 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT16: SolvedQuestion[] = [
     unitNumber: 16,
     unitTitle: 'Critical Thinking',
     lessonNumber: 1,
-    lessonTitle: 'Question Tags',
+    lessonTitle: 'What Is the Soul?',
     sectionName: 'Grammar',
-    exerciseNumber: '5',
-    exerciseId: 'ex_g11_u16_gram_1',
-    topicTitle: 'Grammar Mastery: Tag Questions & Situational Pragmatic Tags',
-    questionNumber: '5',
+    exerciseNumber: 'A & B',
+    exerciseId: 'ex_g11_u16_gram_ab',
+    topicTitle: 'Habitual Past with \'Used to\' (Affirmative, Negative, Interrogative) and Descriptive Paragraph',
+    questionNumber: '6',
     type: 'grammar',
-    questionText:
-      '### A. Rewrite the following sentences adding the correct question tag:\n' +
-      'a. Gill does not know Ann, ……?\n' +
-      'b. I\'m very patient, ……?\n' +
-      'c. They\'d never met me before, ……?\n' +
-      'd. Listen carefully, ……?\n' +
-      'e. Let\'s have a break, ……?\n' +
-      'f. Let us invite them, ……?\n' +
-      'g. Hari used to live in France as a boy, ……?\n' +
-      'h. You\'d better not take a hard drink, ……?\n' +
-      'i. Sheep eat grass, ……?\n' +
-      'j. Mr. Pande can speak nine languages, ……?\n' +
-      'k. She\'s finished her classes, ……?\n' +
-      'l. She barely managed to reach the goal, ……?\n' +
-      'm. Don\'t let him swim in that pond, ……?\n' +
-      'n. There are lots of people here, ……?\n\n' +
-      '### B. Formulate natural situational sentences using appropriate question tags for each context:\n' +
-      'a. The sky is covered in dark clouds, with visible lightning and rumbling thunder.\n' +
-      'b. You want to pay your taxi fare, but you find yourself short by 100 rupees.\n' +
-      'c. You meet an acquaintance at a gathering and want to initiate a friendly conversation.\n' +
-      'd. You step out of the cinema hall with a friend after thoroughly enjoying a movie.\n' +
-      'e. You and your companion were mesmerized by a stand-up comedian\'s stage performance.\n' +
-      'f. You suspect your friend\'s father has arrived from abroad, but you wish to confirm.',
-    marks: 10,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 11 Compulsory English, Unit 16: Critical Thinking, Grammar: Question Tags',
+    questionText: 'A. Rewrite the following sentences using \'used to\'. You can make an affirmative/negative statement or a question:\na. I/live in a flat when I was a child.\nb. She/love eating chocolate but now she hates it.\nc. He/go to fishing in the summer?\nd. My sister/play tennis when she was at school.\ne. He/play football every weekend?\nf. My grandfather/speak five languages.\ng. I/not hate school from the beginning.\nh. You/live in Kathmandu?\ni. He/play Dandibiyo when he was a small child.\nj. She/wear a frock when she was small but nowadays she wears jeans.\n\nB. Write a short paragraph describing your past habits.',
+    marks: 12,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 11 Compulsory English Textbook, Unit 16: Critical Thinking, Grammar (pp. 149–150)',
     givenData: [
-      '14 grammar transformation items covering standard, negative, modal, imperative, and irregular tag forms',
-      '6 communicative real-life situational scenarios requiring tag construction',
+      '10 sentence prompts requiring transformation into habitual past structures with "used to"',
+      'Creative composition prompt on personal past habits'
     ],
-    toCalculateOrProve: 'Apply standard tag question polarity rules (affirmative statement -> negative tag; negative statement -> affirmative tag), auxiliary selection, and semi-negative adverbs',
+    toCalculateOrProve: 'Apply standard grammatical rules for "used to" (affirmative: used to + V1; negative: did not use to + V1; interrogative: Did + S + use to + V1?) and write a coherent past habit paragraph.',
     intermediateSteps: [
-      'A: Match auxiliary verb and polarity: negative sentence -> positive tag (does he?); "I am" -> "aren\'t I?"; "They\'d never" -> "had they?" (semi-negative); imperative -> "will you?"; "let\'s" -> "shall we?"; "used to" -> "didn\'t he?"; "barely" -> "did she?" (negative polarity adverb).',
-      'B: Construct realistic conversational prompts ending with pragmatic confirmation tags.',
+      'a. Affirmative: I used to live in a flat when I was a child.',
+      'b. Affirmative: She used to love eating chocolate but now she hates it.',
+      'c. Interrogative: Did he use to go fishing in the summer?',
+      'd. Affirmative: My sister used to play tennis when she was at school.',
+      'e. Interrogative: Did he use to play football every weekend?',
+      'f. Affirmative: My grandfather used to speak five languages.',
+      'g. Negative: I did not use to hate school from the beginning.',
+      'h. Interrogative: Did you use to live in Kathmandu?',
+      'i. Affirmative: He used to play Dandibiyo when he was a small child.',
+      'j. Affirmative: She used to wear a frock when she was small but nowadays she wears jeans.'
     ],
-    finalAnswer:
-      '### A. Correct Question Tags\n' +
-      'a. Gill does not know Ann, **does he?**\n' +
-      'b. I\'m very patient, **aren\'t I?**\n' +
-      'c. They\'d never met me before, **had they?** *(Negative polarity due to "never")*\n' +
-      'd. Listen carefully, **will you?** *(Imperative command)*\n' +
-      'e. Let\'s have a break, **shall we?** *(Inclusive proposal with "let\'s")*\n' +
-      'f. Let us invite them, **will you?** *(Permission request with "let us")*\n' +
-      'g. Hari used to live in France as a boy, **didn\'t he?** *(Past habitual "used to" takes "did")*\n' +
-      'h. You\'d better not take a hard drink, **had you?** *(Contracted "had better" takes "had")*\n' +
-      'i. Sheep eat grass, **don\'t they?** *(Plural noun "sheep" with present simple takes "don\'t they")*\n' +
-      'j. Mr. Pande can speak nine languages, **can\'t he?**\n' +
-      'k. She\'s finished her classes, **hasn\'t she?** *(Contracted "she has finished")*\n' +
-      'l. She barely managed to reach the goal, **did she?** *(Semi-negative adverb "barely" requires affirmative tag)*\n' +
-      'm. Don\'t let him swim in that pond, **will you?** *(Negative imperative takes "will you")*\n' +
-      'n. There are lots of people here, **aren\'t there?** *(Existential "there" is retained in tag)*\n\n' +
-      '### B. Situational Communicative Tag Sentences\n' +
-      'a. *Storm Approaching*: "It\'s going to pour down with heavy rain soon, **isn\'t it?**"\n' +
-      'b. *Short on Fare*: "You can lend me a hundred rupees for the cab, **can\'t you?**"\n' +
-      'c. *Initiating Conversation*: "You are Subash\'s cousin from Pokhara, **aren\'t you?**"\n' +
-      'd. *Exiting Cinema*: "That film had a brilliant climax, **didn\'t it?**"\n' +
-      'e. *Praising Comedian*: "She delivered a completely hilarious performance, **didn\'t she?**"\n' +
-      'f. *Confirming Arrival*: "Your father has already arrived from the US, **hasn\'t he?**"',
+    finalAnswer: '### Grammar Solutions:\n\n#### A. Sentences Rewritten with \'Used to\':\na. **I used to live in a flat when I was a child.**\nb. **She used to love eating chocolate, but now she hates it.**\nc. **Did he use to go fishing in the summer?**\nd. **My sister used to play tennis when she was at school.**\ne. **Did he use to play football every weekend?**\nf. **My grandfather used to speak five languages.**\ng. **I did not use to hate school from the beginning.**\nh. **Did you use to live in Kathmandu?**\ni. **He used to play Dandibiyo when he was a small child.**\nj. **She used to wear a frock when she was small, but nowadays she wears jeans.**\n\n---\n\n#### B. Paragraph Describing Past Habits:\nWhen I was a primary school student living in my ancestral village, life was simpler and much closer to nature. I **used to wake up** before dawn to the melodious crowing of roosters and **used to walk** three kilometers across terrace fields with my cousins to reach our school. In the afternoons, my friends and I **used to swim** in the clean river and play traditional games like Dandibiyo and hide-and-seek until twilight. We **did not use to spend** any time staring at smartphones or television screens, as electricity was scarce. At night, we **used to sit** beside my grandmother near the clay hearth, listening eagerly to enchanting folk tales before falling asleep under the starlit sky.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Curriculum',
+        name: 'CDC Grade 11 Compulsory English Textbook — Unit 16 (pp. 149–150)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-25',
-      },
-      {
-        name: 'NEB Plus2 Notes - Class 11 English Solutions',
-        url: 'https://nebplus2notes.com/class-11/english/ld/critical-thinking/',
-        license: 'open_educational',
-        retrievedAt: '2026-10-25',
-      },
-    ],
-  },
+        retrievedAt: '2026-10-25'
+      }
+    ]
+  }
 ];
