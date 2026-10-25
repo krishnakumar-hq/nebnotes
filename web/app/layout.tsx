@@ -22,11 +22,12 @@ export const metadata: Metadata = {
   authors: [{ name: 'NEB Notes Nepal Editorial Committee' }],
   icons: {
     icon: [
+      { url: '/icon.png', type: 'image/png' },
       { url: '/logo.png', type: 'image/png' },
       { url: '/icon.svg', type: 'image/svg+xml' },
     ],
-    shortcut: '/logo.png',
-    apple: '/logo.png',
+    shortcut: '/icon.png',
+    apple: '/apple-icon.png',
   },
   openGraph: {
     title: 'NEB Notes Nepal — Learn Clearly. Practice Smartly. Achieve More.',
