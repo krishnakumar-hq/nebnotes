@@ -1,18 +1,39 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
+import { getAuth, Auth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: "YOUR_ACTUAL_API_KEY_FROM_FIREBASE",
-  authDomain: "nebnotes-nepal.firebaseapp.com",
-  projectId: "nebnotes-nepal",
-  storageBucket: "nebnotes-nepal.appspot.com",
-  messagingSenderId: "...",
-  appId: "...",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || '',
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || 'nebnotes-nepal.firebaseapp.com',
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'nebnotes-nepal',
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 'nebnotes-nepal.firebasestorage.app',
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '505598000315',
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '1:505598000315:web:2a97733d436307c1aabd9e',
 };
 
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const auth = getAuth(app);
-const db = getFirestore(app);
+// Check if actual configuration keys have been provided
+export const isFirebaseConfigured = (): boolean => {
+  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  return Boolean(
+    apiKey &&
+    apiKey.length >= 30 &&
+    !apiKey.includes('YOUR_ACTUAL') &&
+    !apiKey.includes('Placeholder')
+  );
+};
 
-export { auth, db };
+// Initialize Firebase safely for SSR & Edge client runtime
+let app: FirebaseApp;
+if (!getApps().length) {
+  // If no apiKey is set during build, pass a fallback build key so initializeApp doesn't crash SSR build
+  const configToUse = firebaseConfig.apiKey
+    ? firebaseConfig
+    : { ...firebaseConfig, apiKey: 'AIzaSyBuildPlaceholder0000000000000000' };
+  app = initializeApp(configToUse);
+} else {
+  app = getApp();
+}
+
+export const auth: Auth = getAuth(app);
+export const db: Firestore = getFirestore(app);
+export default app;
