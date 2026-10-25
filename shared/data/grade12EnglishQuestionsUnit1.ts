@@ -4,11 +4,11 @@ import { SolvedQuestion } from '../types';
  * Grade 12 Compulsory English (CDC Code: Eng. 004)
  * Unit 1: Critical Thinking — Lesson 1: Know Thyself
  *
- * Conforming strictly to the Curriculum Development Centre (CDC)
+ * Fully verified textbook solutions conforming strictly to the Curriculum Development Centre (CDC)
  * Textbook and Specification Grid.
  */
 export const GRADE12_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
-  // --- SECTION 1: WORKING WITH WORDS ---
+  // --- SECTION 1: WORKING WITH WORDS (WAYS WITH WORDS) ---
   {
     id: 'q-g12-eng-u01-l01-voc-01',
     chapterId: 'g12-eng-u01-l01',
@@ -21,46 +21,96 @@ export const GRADE12_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
     sectionName: 'Ways with words',
     exerciseNumber: '1',
     exerciseId: 'ex_g12_u01_voc_1',
-    topicTitle: 'Critical Thinking Vocabulary & Fallacy Terminology',
+    topicTitle: 'Contextual Word Meanings from the Prescribed Text',
     questionNumber: '1',
     type: 'vocabulary',
     questionText:
-      'Match the critical thinking terms in Column A with their appropriate definitions in Column B:\n' +
-      'Column A: a. Fallacy, b. Deductive reasoning, c. Bias, d. Premise, e. Skepticism, f. Heuristic.\n' +
-      'Column B:\n' +
-      'i. A proposition supporting or helping to support a conclusion\n' +
-      'ii. A mistaken belief, especially one based on unsound argument\n' +
-      'iii. A mental shortcut that allows people to solve problems and make judgments quickly\n' +
-      'iv. An attitude of doubting the truth of something until proven by evidence\n' +
-      'v. Reasoning from one or more general statements to reach a logically certain conclusion\n' +
-      'vi. An inclination of temperament or outlook, especially a personal and sometimes unreasoned judgment',
-    marks: 6,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 12 Compulsory English, Unit 1: Critical Thinking, Working with words',
-    givenData: ['6 foundational critical reasoning vocabulary terms'],
-    toCalculateOrProve: 'Match critical reasoning terms with accurate definitions',
+      'Find the words from the text "Know Thyself" that match with the following meanings:\n' +
+      'a. walking by dragging one\'s feet along or without lifting them fully from the ground\n' +
+      'b. drawing pictures or patterns while thinking about something else\n' +
+      'c. a piece of flat metal with writing on it\n' +
+      'd. a general rule intended to regulate behaviour or thought\n' +
+      'e. move or go in a furtive or stealthy way',
+    marks: 5,
+    difficulty: 'easy',
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 1: Critical Thinking, Working with words, Exercise 1',
+    givenData: ['5 definitions of key lexical items from the prescribed reading selection'],
+    toCalculateOrProve: 'Identify the exact contextual vocabulary words from the textbook selection',
     intermediateSteps: [
-      'a. Fallacy $\\to$ ii. A mistaken belief based on unsound argument.',
-      'b. Deductive reasoning $\\to$ v. Reasoning from general statements to a certain conclusion.',
-      'c. Bias $\\to$ vi. An inclination of temperament or personal unreasoned judgment.',
-      'd. Premise $\\to$ i. A proposition supporting a conclusion.',
-      'e. Skepticism $\\to$ iv. An attitude of doubting truth until proven by evidence.',
-      'f. Heuristic $\\to$ iii. A mental shortcut for fast problem-solving.',
+      'a. Dragging feet while walking $\\to$ shuffling.',
+      'b. Absent-minded drawing $\\to$ doodling.',
+      'c. Inscribed metal plate $\\to$ plaque.',
+      'd. Guiding behavioral rule or maxim $\\to$ precept.',
+      'e. Moving stealthily $\\to$ sneak.',
     ],
     finalAnswer:
-      'a. **Fallacy** $\\to$ **ii.** A mistaken belief, especially one based on unsound argument.\n' +
-      'b. **Deductive reasoning** $\\to$ **v.** Reasoning from one or more general statements to reach a logically certain conclusion.\n' +
-      'c. **Bias** $\\to$ **vi.** An inclination of temperament or outlook, especially a personal and sometimes unreasoned judgment.\n' +
-      'd. **Premise** $\\to$ **i.** A proposition supporting or helping to support a conclusion.\n' +
-      'e. **Skepticism** $\\to$ **iv.** An attitude of doubting the truth of something until proven by evidence.\n' +
-      'f. **Heuristic** $\\to$ **iii.** A mental shortcut that allows people to solve problems and make judgments quickly.',
+      '### Contextual Vocabulary Matches:\n\n' +
+      '| Meaning / Definition | Matching Word from Text |\n' +
+      '| :--- | :--- |\n' +
+      '| **a.** Walking by dragging one\'s feet along or without lifting them fully from the ground | **shuffling** |\n' +
+      '| **b.** Drawing pictures or patterns while thinking about something else | **doodling** |\n' +
+      '| **c.** A piece of flat metal with writing on it | **plaque** |\n' +
+      '| **d.** A general rule intended to regulate behaviour or thought | **precept** |\n' +
+      '| **e.** Move or go in a furtive or stealthy way | **sneak** |',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Grade 12 Compulsory English Curriculum',
+        name: 'CDC Grade 12 Compulsory English Textbook — Unit 1: Critical Thinking (Know Thyself)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
+        retrievedAt: '2026-10-25',
+      },
+    ],
+  },
+  {
+    id: 'q-g12-eng-u01-l01-voc-02',
+    chapterId: 'g12-eng-u01-l01',
+    subjectId: 'g12-eng',
+    grade: '12',
+    unitNumber: 1,
+    unitTitle: 'Critical Thinking',
+    lessonNumber: 1,
+    lessonTitle: 'Know Thyself',
+    sectionName: 'Ways with words',
+    exerciseNumber: '2',
+    exerciseId: 'ex_g12_u01_voc_2',
+    topicTitle: 'Thinking Skills Definitions: Analytical, Lateral, Reflective, and Innovative',
+    questionNumber: '2',
+    type: 'vocabulary',
+    questionText:
+      'Consult your teacher and define the following thinking skills:\n' +
+      'a. Convergent thinking\n' +
+      'b. Divergent thinking\n' +
+      'c. Critical thinking\n' +
+      'd. Creative thinking',
+    marks: 4,
+    difficulty: 'medium',
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 1: Critical Thinking, Working with words, Exercise 2',
+    givenData: ['Four foundational cognitive/thinking modalities'],
+    toCalculateOrProve: 'Provide accurate, clear definitions highlighting the distinctive cognitive nature of each skill',
+    intermediateSteps: [
+      'Convergent $\\to$ single logical solution (analytical).',
+      'Divergent $\\to$ multiple creative possibilities (lateral).',
+      'Critical $\\to$ evaluating arguments and evidence (reflective).',
+      'Creative $\\to$ innovative, novel synthesis (out of the box).',
+    ],
+    finalAnswer:
+      '### Definitions of Thinking Skills:\n\n' +
+      '**a. Convergent thinking:**\n' +
+      'Convergent thinking is a cognitive mode that involves narrowing down a range of possibilities to identify a single, optimal, and correct solution to a defined problem. It relies heavily on empirical facts, structured logic, and established knowledge; it is also known as *analytical thinking*.\n\n' +
+      '**b. Divergent thinking:**\n' +
+      'Divergent thinking is the ability to generate multiple unique ideas, avenues, or solutions in response to an open-ended question. It is a free-flowing, exploratory process that encourages brainstorming and unconventional perspectives; it is also known as *lateral thinking*.\n\n' +
+      '**c. Critical thinking:**\n' +
+      'Critical thinking is the disciplined capacity to evaluate information, claims, and underlying premises to form a balanced, reasoned judgment. It entails assessing credibility, detecting bias, and considering logical consequences; it is also known as *reflective thinking*.\n\n' +
+      '**d. Creative thinking:**\n' +
+      'Creative thinking is the cognitive ability to conceptualize original, novel, and imaginative ideas or solutions. It breaks conventional paradigms to view existing problems in unforeseen ways; it is also known as *innovative thinking*.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Grade 12 Compulsory English Textbook — Unit 1: Critical Thinking',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-25',
       },
     ],
   },
@@ -78,31 +128,55 @@ export const GRADE12_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
     sectionName: 'Comprehension',
     exerciseNumber: '1',
     exerciseId: 'ex_g12_u01_comp_1',
-    topicTitle: 'Textual Analysis: Know Thyself',
+    topicTitle: 'Textual Reading Comprehension: Mr. Browne’s Precepts (Know Thyself)',
     questionNumber: '1',
     type: 'comprehension',
     questionText:
-      'Answer the following questions based on the lesson "Know Thyself":\n' +
-      'a. What does the Delphic maxim "Know Thyself" signify in philosophical inquiry?\n' +
-      'b. Why is self-reflection considered the foundation of critical thinking?\n' +
-      'c. How does distinguishing between assumptions and verified facts protect people against manipulation?',
-    marks: 6,
+      'Answer the following questions based on the text "Know Thyself":\n' +
+      'a. Who was Jack? How did he make children laugh?\n' +
+      'b. Why are “Sharks” important to Reid?\n' +
+      'c. What does Mr. Browne think about the most important thing?\n' +
+      'd. What is that has not been noticed by the student?\n' +
+      'e. How did Jack make fun of the English class?\n' +
+      'f. What were the students going to do at the end of the month?\n' +
+      'g. What particular act of students surprised a girl student?',
+    marks: 7,
     difficulty: 'medium',
-    curriculumRef: 'Grade 12 Compulsory English, Unit 1: Critical Thinking, Comprehension',
-    givenData: ['3 analytical questions exploring metacognition and critical analysis'],
-    toCalculateOrProve: 'Provide structured, evidence-based answers',
-    intermediateSteps: [],
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 1: Critical Thinking, Comprehension, Questions a–g',
+    givenData: ['7 textual reading comprehension prompts from the classroom narrative'],
+    toCalculateOrProve: 'Formulate accurate, concise textual responses rooted in the prescribed story',
+    intermediateSteps: [
+      'a. Jack is a classmate who tells humorous jokes.',
+      'b. Reid values sharks for their ecological role in devouring dead ocean matter.',
+      'c. Mr. Browne emphasizes "Who we are" (self-knowledge).',
+      'd. The unnoticed entrance plaque inscribed with "Know Thyself".',
+      'e. Jack quipped that they were in school merely to attend English class.',
+      'f. Students write a monthly essay reflecting on the precept.',
+      'g. Summer postcards with personal precepts sent to Mr. Browne after graduation.',
+    ],
     finalAnswer:
-      '**a.** The Delphic maxim *"Know Thyself"* (ancient Greek: *gnothi seauton*) signifies that true wisdom begins with understanding one\'s own cognitive limitations, emotional biases, strengths, and moral boundaries before seeking to comprehend or judge the external world.\n\n' +
-      '**b.** Self-reflection is the foundation of critical thinking because it enables metacognition—the ability to examine one’s own thought patterns. Without introspection, individuals fall prey to confirmation bias and unexamined cultural dogma, mistaking personal feelings for objective truths.\n\n' +
-      '**c.** Distinguishing assumptions from verified facts protects people against manipulation by forcing them to ask for evidence before accepting claims. In modern media environments, sensational propaganda often masquerades as factual certainty; identifying implicit assumptions allows individuals to detect logical fallacies and deliberate distortion.',
+      '### Reading Comprehension Solutions:\n\n' +
+      '**a. Who was Jack? How did he make children laugh?**\n' +
+      'Jack was one of the students in the English class who sat beside the protagonist. He was popular among peers and made other children laugh by cracking lighthearted jokes and humorous remarks.\n\n' +
+      '**b. Why are “Sharks” important to Reid?**\n' +
+      'Sharks are important to Reid because he understands their ecological significance—he views them as indispensable scavengers that maintain oceanic health by consuming dead organic matter.\n\n' +
+      '**c. What does Mr. Browne think about the most important thing?**\n' +
+      'Mr. Browne believes that the single most important question of all is **"Who we are"**. He emphasizes that true education lies in exploring one\'s inner character, understanding one\'s core identity, and maintaining authentic integrity.\n\n' +
+      '**d. What is that has not been noticed by the student?**\n' +
+      'The student failed to notice the historic bronze plaque mounted directly above the school\'s entrance gate bearing the ancient philosophical dictum: **“Know Thyself”**.\n\n' +
+      '**e. How did Jack make fun of the English class?**\n' +
+      'When Mr. Browne dramatically inquired of the room, *"Why are you here?"*, Jack cheekily deflated the philosophical weight of the question by replying that they were simply there to attend English class.\n\n' +
+      '**f. What were the students going to do at the end of the month?**\n' +
+      'At the end of each month, all students in Mr. Browne’s class were assigned to compose a reflective essay centered on the precept discussed during that month.\n\n' +
+      '**g. What particular act of students surprised a girl student?**\n' +
+      'A girl student was astonished to learn that former students, even long after graduating from middle school, continued the tradition of creating their own personal precepts during summer vacation, inscribing them on postcards, and mailing them back to Mr. Browne.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Grade 12 Compulsory English Curriculum',
+        name: 'CDC Grade 12 Compulsory English Textbook — Unit 1: Critical Thinking (Know Thyself)',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
+        retrievedAt: '2026-10-25',
       },
     ],
   },
@@ -120,34 +194,98 @@ export const GRADE12_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
     sectionName: 'Critical thinking',
     exerciseNumber: '1',
     exerciseId: 'ex_g12_u01_crit_1',
-    topicTitle: 'Critical Thinking in the Digital Information Age',
+    topicTitle: 'Personal Precept Formulation & Ethical Reciprocity (The Golden Rule)',
     questionNumber: '1',
     type: 'critical_thinking',
     questionText:
-      '"In an era of information overload, the greatest danger is not ignorance, but the illusion of knowledge." Discuss this statement in relation to social media algorithms, confirmation bias, and the necessity of critical thinking in Nepal today.',
+      'Have you made your own precept after you read this lesson? What is it? Discuss its moral significance and universal relevance.',
     marks: 5,
     difficulty: 'hard',
-    curriculumRef: 'Grade 12 Compulsory English, Unit 1: Critical Thinking, Critical Thinking',
-    givenData: ['Epistemological challenge in modern digital media'],
-    toCalculateOrProve: 'Synthesize the impact of algorithm echo-chambers and confirmation bias',
-    intermediateSteps: [],
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 1: Critical Thinking, Critical thinking',
+    givenData: ['Lesson theme: Precepts as guiding rules for life and ethical decision-making'],
+    toCalculateOrProve: 'Formulate a personal precept and analyze its ethical foundations and practical benefits',
+    intermediateSteps: [
+      'Define personal precept: "Treat others as you wish to be treated".',
+      'Explain principle of reciprocity (Golden Rule).',
+      'Connect with global philosophical traditions (Confucianism, Buddhism, Western ethics).',
+      'Discuss practical applications: empathy, active listening, and self-reflection.',
+    ],
     finalAnswer:
-      'The assertion that **the greatest danger is the illusion of knowledge** highlights the fundamental intellectual challenge of the 21st-century digital landscape:\n\n' +
-      '1. **Social Media Echo Chambers:** Modern algorithms prioritize engagement over accuracy. Users are continuously fed content confirming their pre-existing beliefs, creating an echo-chamber that reinforces prejudices while giving the deceptive illusion of being well-informed.\n' +
-      '2. **Confirmation Bias:** Human beings naturally gravitate toward information that validates their convictions and dismiss contradictory evidence. When combined with viral online headlines, people develop superficial confidence in falsehoods.\n' +
-      '3. **Relevance to Nepal:** In Nepal’s rapidly expanding digital sphere, misinformation regarding public health, politics, and social issues spreads swiftly through messaging apps and social media. Developing rigorous critical thinking—evaluating primary sources, verifying authorship, and suspending judgment until evidence is tested—is indispensable for responsible civic participation.',
+      '### Formulating a Personal Precept:\n\n' +
+      'Having engaged deeply with the lesson "Know Thyself," I have formulated my own personal precept: **"Treat others as you wish to be treated."**\n\n' +
+      'This precept is rooted in the timeless principle of ethical reciprocity, commonly termed the **Golden Rule**. It demands that prior to acting or speaking, an individual must mentally step into the other person’s shoes and assess whether such conduct would be welcomed if directed back at oneself.\n\n' +
+      '#### 1. Universal Ethical Foundations\n' +
+      'This moral standard is uniquely universal across diverse historical and cultural traditions:\n' +
+      '- **Confucianism & Taoism:** Formulated in the negative as *shu* (*"Do not impose on others what you yourself do not desire"*).\n' +
+      '- **Buddhism & Eastern Philosophy:** Embedded in the principle of *Ahimsa* (non-violence) and *Karuna* (universal compassion), recognizing that all beings value their own dignity and well-being.\n' +
+      '- **Western Philosophy:** Parallel to Immanuel Kant’s Categorical Imperative—requiring individuals to act strictly on principles they would universalize for all mankind.\n\n' +
+      '#### 2. Self-Reflection and Empathic Growth\n' +
+      'Adhering to this precept fosters continuous self-examination. In daily school and social life, if we expect kindness, fairness, and mutual respect from our peers and teachers, we must actively embody those identical virtues toward everyone around us. It transforms abstract morality into a practical compass for personal growth and social harmony.',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Grade 12 Compulsory English Curriculum',
+        name: 'CDC Grade 12 Compulsory English Textbook — Unit 1: Critical Thinking',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
+        retrievedAt: '2026-10-25',
       },
     ],
   },
 
-  // --- SECTION 4: GRAMMAR ---
+  // --- SECTION 4: WRITING ---
+  {
+    id: 'q-g12-eng-u01-l01-writ-01',
+    chapterId: 'g12-eng-u01-l01',
+    subjectId: 'g12-eng',
+    grade: '12',
+    unitNumber: 1,
+    unitTitle: 'Critical Thinking',
+    lessonNumber: 1,
+    lessonTitle: 'Know Thyself',
+    sectionName: 'Writing',
+    exerciseNumber: '1',
+    exerciseId: 'ex_g12_u01_writ_1',
+    topicTitle: 'Informal Email Composition: Sharing an Engaging Science Lesson',
+    questionNumber: '1',
+    type: 'writing',
+    questionText:
+      'Write an email to your friend explaining an interesting class you had today.',
+    marks: 6,
+    difficulty: 'medium',
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 1: Critical Thinking, Writing',
+    givenData: ['Prompt to compose an informal yet informative email to a friend about an exciting academic lesson'],
+    toCalculateOrProve: 'Draft a well-structured email with standard headers, conversational tone, and vivid lesson details',
+    intermediateSteps: [
+      'Email headers: From, To, Subject.',
+      'Salutation and pleasant opening.',
+      'Detailed narrative of the lesson (Photosynthesis lab demonstration).',
+      'Significance of leaf pigments and ecological connection to renewable energy.',
+      'Friendly closing and inquiry about friend\'s day.',
+    ],
+    finalAnswer:
+      '### Informal Email Composition:\n\n' +
+      '**From:** student@nebnotes.edu.np  \n' +
+      '**To:** dibas.dauliya@gmail.com  \n' +
+      '**Subject:** An Unforgettable Science Class Today — Photosynthesis in Action!  \n\n' +
+      'Hello Dibas,\n\n' +
+      'I hope you\'re doing well and having a great week! I just wanted to tell you about the biology class I had today—it was genuinely one of the most interesting and hands-on lessons we\'ve had all year.\n\n' +
+      'We studied **Photosynthesis** and the biochemical mechanisms plants use to convert radiant solar energy into chemical energy. Rather than simply drawing diagrams on the board, our teacher conducted a live experiment demonstrating how chlorophyll in spinach leaves traps photons. We actually watched tiny streams of oxygen bubbles emerge from submerged leaves under a focused light source!\n\n' +
+      'We also performed paper chromatography to isolate various plant pigments—including chlorophyll a, chlorophyll b, and xanthophylls—and explored their unique absorption spectra. What really fascinated me was our discussion connecting photosynthesis to sustainable human technology, specifically artificial photosynthetic cells capable of generating clean hydrogen fuel.\n\n' +
+      'It was a fantastic reminder of how intricately interconnected our planet\'s carbon and oxygen cycles truly are. How was your day at school? Did you end up finalizing your English precept topic? Write back whenever you get a break.\n\n' +
+      'Warm regards,\n\n' +
+      'Krishna Kumar',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Grade 12 Compulsory English Textbook — Unit 1: Critical Thinking, Writing',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-25',
+      },
+    ],
+  },
+
+  // --- SECTION 5: GRAMMAR ---
   {
     id: 'q-g12-eng-u01-l01-gram-01',
     chapterId: 'g12-eng-u01-l01',
@@ -160,44 +298,71 @@ export const GRADE12_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
     sectionName: 'Grammar',
     exerciseNumber: '1',
     exerciseId: 'ex_g12_u01_gram_1',
-    topicTitle: 'Modal Verbs: Deduction, Certainty, and Probability',
+    topicTitle: 'Question Tags: Transformation and Form Verification (14 Sentences)',
     questionNumber: '1',
     type: 'grammar',
     questionText:
-      'Complete the following sentences using must, can’t, may, might, or could:\n' +
-      'a. Look at those dark clouds gathering over the valley. It …… rain before evening.\n' +
-      'b. He has lived in London for twenty-five years. He …… speak English fluently.\n' +
-      'c. That woman …… be his grandmother; she looks barely thirty years old!\n' +
-      'd. I can’t find my keys anywhere. I …… have left them in the library.\n' +
-      'e. Ramesh has won three gold medals in athletics. He …… train very hard every day.\n' +
-      'f. The laboratory door is locked and the lights are out. The researchers …… have gone home.',
-    marks: 6,
+      'Rewrite the following sentences adding appropriate question tags:\n' +
+      'a. Gill does not know Ann, ……?\n' +
+      'b. I’m very patient, ……?\n' +
+      'c. They’d never met me before, ……?\n' +
+      'd. Listen carefully, ……?\n' +
+      'e. Let’s have a break, ……?\n' +
+      'f. Let us invite them, ……?\n' +
+      'g. Hari used to live in France as a boy, ……?\n' +
+      'h. You’d better not take a hard drink, ……?\n' +
+      'i. Sheep eat grass, ……?\n' +
+      'j. Mr. Pande can speak nine languages, ……?\n' +
+      'k. She’s finished her classes, ……?\n' +
+      'l. She barely managed to reach the goal, ……?\n' +
+      'm. Don’t let him swim in that pond, ……?\n' +
+      'n. There are lots of people here, ……?',
+    marks: 7,
     difficulty: 'medium',
-    curriculumRef: 'Grade 12 Compulsory English, Unit 1: Critical Thinking, Grammar: Modals of Deduction',
-    givenData: ['6 contextual sentences testing degrees of logical certainty'],
-    toCalculateOrProve: 'Select the appropriate modal verb based on epistemic probability and logical certainty',
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 1: Critical Thinking, Grammar, Exercise 1',
+    givenData: ['14 diverse statements requiring tag questions with varying tense, polarity, imperatives, and modal contractions'],
+    toCalculateOrProve: 'Apply standard grammatical concord rules: positive statements take negative tags; negative statements/words take positive tags',
     intermediateSteps: [
-      'a. Strong future possibility based on evidence $\\to$ may / might / could.',
-      'b. Logical deduction of certainty $\\to$ must.',
-      'c. Logical deduction of impossibility $\\to$ can’t.',
-      'd. Past possibility $\\to$ might / could / may.',
-      'e. Positive logical deduction $\\to$ must.',
-      'f. Logical deduction from physical evidence $\\to$ must.',
+      'a. Negative verb "does not know" $\\to$ does she?',
+      'b. "I am" takes irregular negative tag $\\to$ aren\'t I?',
+      'c. "never" is negative with past perfect "had" $\\to$ had they?',
+      'd. Positive imperative $\\to$ will you? / won\'t you?',
+      'e. "Let\'s" proposal $\\to$ shall we?',
+      'f. "Let us" (allow us) $\\to$ will you? / shall we?',
+      'g. "used to" past habitual $\\to$ didn\'t he?',
+      'h. "had better not" negative $\\to$ had you?',
+      'i. "Sheep" plural with present simple $\\to$ don\'t they?',
+      'j. Modal "can" $\\to$ can\'t he?',
+      'k. Present perfect "has finished" $\\to$ hasn\'t she?',
+      'l. "barely" conveys negative polarity $\\to$ did she?',
+      'm. Negative imperative "Don\'t..." $\\to$ will you?',
+      'n. Expletive "there are" $\\to$ aren\'t there?',
     ],
     finalAnswer:
-      'a. Look at those dark clouds gathering over the valley. It **may** (or *might / could*) rain before evening.\n' +
-      'b. He has lived in London for twenty-five years. He **must** speak English fluently.\n' +
-      'c. That woman **can’t** be his grandmother; she looks barely thirty years old!\n' +
-      'd. I can’t find my keys anywhere. I **might** (or *could / may*) have left them in the library.\n' +
-      'e. Ramesh has won three gold medals in athletics. He **must** train very hard every day.\n' +
-      'f. The laboratory door is locked and the lights are out. The researchers **must** have gone home.',
+      '### Question Tag Transformations:\n\n' +
+      '| # | Original Statement | Correct Sentence with Question Tag | Polarity & Rule |\n' +
+      '| :-: | :--- | :--- | :--- |\n' +
+      '| **a.** | Gill does not know Ann | **Gill does not know Ann, does she?** | Negative auxiliary $\\to$ Positive tag |\n' +
+      '| **b.** | I’m very patient | **I’m very patient, aren\'t I?** | First person irregular tag (*I am* $\\to$ *aren\'t I?*) |\n' +
+      '| **c.** | They’d never met me before | **They’d never met me before, had they?** | Semi-negative *never* with past perfect $\\to$ Positive tag |\n' +
+      '| **d.** | Listen carefully | **Listen carefully, will you?** *(or won\'t you?)* | Imperative command/request |\n' +
+      '| **e.** | Let’s have a break | **Let’s have a break, shall we?** | Proposal with *Let\'s* $\\to$ *shall we?* |\n' +
+      '| **f.** | Let us invite them | **Let us invite them, will you?** *(or shall we?)* | Request for permission / invitation |\n' +
+      '| **g.** | Hari used to live in France as a boy | **Hari used to live in France as a boy, didn\'t he?** | Habitual past *used to* $\\to$ *didn\'t he?* |\n' +
+      '| **h.** | You’d better not take a hard drink | **You’d better not take a hard drink, had you?** | Negative idiom *had better not* $\\to$ *had you?* |\n' +
+      '| **i.** | Sheep eat grass | **Sheep eat grass, don\'t they?** | Plural subject (*sheep*) with present simple |\n' +
+      '| **j.** | Mr. Pande can speak nine languages | **Mr. Pande can speak nine languages, can\'t he?** | Modal auxiliary *can* $\\to$ *can\'t he?* |\n' +
+      '| **k.** | She’s finished her classes | **She’s finished her classes, hasn\'t she?** | Present perfect (*has finished*) $\\to$ *hasn\'t she?* |\n' +
+      '| **l.** | She barely managed to reach the goal | **She barely managed to reach the goal, did she?** | Negative adverb *barely* $\\to$ Positive tag |\n' +
+      '| **m.** | Don’t let him swim in that pond | **Don’t let him swim in that pond, will you?** | Negative imperative $\\to$ *will you?* |\n' +
+      '| **n.** | There are lots of people here | **There are lots of people here, aren\'t there?** | Expletive *there* subject concord |',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Grade 12 Compulsory English Curriculum',
+        name: 'CDC Grade 12 Compulsory English Textbook — Unit 1: Critical Thinking, Grammar',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
+        retrievedAt: '2026-10-25',
       },
     ],
   },
@@ -213,35 +378,67 @@ export const GRADE12_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
     sectionName: 'Grammar',
     exerciseNumber: '2',
     exerciseId: 'ex_g12_u01_gram_2',
-    topicTitle: 'Modal Auxiliaries: Past Speculation (Modal + have + V3)',
+    topicTitle: 'Situational Question Tag Formulation in Conversational Contexts',
     questionNumber: '2',
     type: 'grammar',
     questionText:
-      'Rewrite the following situations using modal perfect structures (must have / can’t have / might have + past participle):\n' +
-      'a. I am sure she didn’t see me because she walked right past without waving. (can’t have)\n' +
-      'b. It is almost certain that the ancient temple collapsed due to the earthquake. (must have)\n' +
-      'c. Perhaps the courier delivered the package to the wrong address. (might have)\n' +
-      'd. I am certain that he was joking when he said that. (must have)\n' +
-      'e. It is impossible that she forgot her own graduation day. (can’t have)',
+      'Read the following situations. What do you say in these situations? Use question tags:\n' +
+      'a. The sky is full of cloud. You can see lightning and hear thunder.\n' +
+      'b. You want to pay the taxi fare but you are short by 100 rupees.\n' +
+      'c. You have met a stranger at a party and you want to have a chat with him/her.\n' +
+      'd. You came out of the film hall with your friend. You enjoyed the film.\n' +
+      'e. You and your friend listened to a comedian on the stage and felt spellbound by his/her performance.\n' +
+      'f. You think your friend’s father has arrived from the US but you are not sure.\n' +
+      'g. You think Susan will join the new job tomorrow but you are not sure.\n' +
+      'h. Your friend’s hair looks too short.\n' +
+      'i. You want to go for a picnic with your friends in class.\n' +
+      'j. You want permission from your father to go for a walk.',
     marks: 5,
     difficulty: 'medium',
-    curriculumRef: 'Grade 12 Compulsory English, Unit 1: Critical Thinking, Grammar: Modals of Past Speculation',
-    givenData: ['5 sentence prompts requiring transformation into modal perfects'],
-    toCalculateOrProve: 'Transform sentences into modal + have + past participle forms',
-    intermediateSteps: [],
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 1: Critical Thinking, Grammar, Exercise 2',
+    givenData: ['10 real-world conversational prompts requiring contextually appropriate tag utterances'],
+    toCalculateOrProve: 'Formulate natural conversational utterances ending with accurate question tags matching tone and intent',
+    intermediateSteps: [
+      'a. Weather observation $\\to$ It\'s going to rain soon, isn\'t it?',
+      'b. Polite loan request $\\to$ You don\'t have 100 rupees, do you?',
+      'c. Polite conversation starter $\\to$ You don\'t mind if we have a chat, do you?',
+      'd. Movie impression $\\to$ The film was really good, wasn\'t it?',
+      'e. Comedian evaluation $\\to$ He gave an excellent performance, didn\'t he?',
+      'f. Inquiring about arrival $\\to$ Your father is back from the US, isn\'t he?',
+      'g. Starting a job $\\to$ Susan will start her new job tomorrow, won\'t she?',
+      'h. Haircut observation $\\to$ You have had a haircut, haven\'t you?',
+      'i. Group proposal $\\to$ Let\'s go for a picnic, shall we?',
+      'j. Seeking parental permission $\\to$ Let me go for a walk, will you?',
+    ],
     finalAnswer:
-      'a. She **can’t have seen** me because she walked right past without waving.\n' +
-      'b. The ancient temple **must have collapsed** due to the earthquake.\n' +
-      'c. The courier **might have delivered** the package to the wrong address.\n' +
-      'd. He **must have been joking** when he said that.\n' +
-      'e. She **can’t have forgotten** her own graduation day.',
+      '### Situational Question Tag Formulations:\n\n' +
+      '**a. The sky is full of cloud. You can see lightning and hear thunder.**\n' +
+      '$\\to$ *"It’s going to rain soon, isn\'t it?"*\n\n' +
+      '**b. You want to pay the taxi fare but you are short by 100 rupees.**\n' +
+      '$\\to$ *"You don’t have 100 rupees to spare, do you?"* *(or "You couldn’t lend me 100 rupees, could you?")*\n\n' +
+      '**c. You have met a stranger at a party and you want to have a chat with him/her.**\n' +
+      '$\\to$ *"Excuse me, you don’t mind if we have a chat, do you?"*\n\n' +
+      '**d. You came out of the film hall with your friend. You enjoyed the film.**\n' +
+      '$\\to$ *"The film was really fantastic, wasn\'t it?"*\n\n' +
+      '**e. You and your friend listened to a comedian on the stage and felt spellbound by his/her performance.**\n' +
+      '$\\to$ *"He gave an extraordinary performance, didn\'t he?"*\n\n' +
+      '**f. You think your friend’s father has arrived from the US but you are not sure.**\n' +
+      '$\\to$ *"Your father is back from the US, isn\'t he?"*\n\n' +
+      '**g. You think Susan will join the new job tomorrow but you are not sure.**\n' +
+      '$\\to$ *"Susan will join the new job tomorrow, won\'t she?"*\n\n' +
+      '**h. Your friend’s hair looks too short.**\n' +
+      '$\\to$ *"You’ve got a haircut, haven\'t you?"* *(or "You got your hair cut, didn\'t you?")*\n\n' +
+      '**i. You want to go for a picnic with your friends in class.**\n' +
+      '$\\to$ *"Let’s go for a class picnic this weekend, shall we?"*\n\n' +
+      '**j. You want permission from your father to go for a walk.**\n' +
+      '$\\to$ *"Let me go for an evening walk, will you?"* *(or "I can go for a walk, can\'t I?")*',
     status: 'verified',
     sourceReferences: [
       {
-        name: 'CDC Grade 12 Compulsory English Curriculum',
+        name: 'CDC Grade 12 Compulsory English Textbook — Unit 1: Critical Thinking, Grammar',
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
+        retrievedAt: '2026-10-25',
       },
     ],
   },

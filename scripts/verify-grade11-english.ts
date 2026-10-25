@@ -268,23 +268,23 @@ if (g11TotalQuestions.length !== 163) {
 }
 console.log(`PASS: Grade 11 Questions strictly isolated: exactly 163 verified questions across all 40 chapters.`);
 
-// Test Grade 12 Solved Questions (487 questions: Units 1-2 [9 qs] + Units 3-20 [209 qs] + 20 Literature [269 qs])
+// Test Grade 12 Solved Questions (492 questions: Units 1-2 [14 qs] + Units 3-20 [209 qs] + 20 Literature [269 qs])
 const g12Questions = dataStore.getQuestions({ subjectId: 'g12-eng' });
-console.log(`Grade 12 English total questions: ${g12Questions.length} (Expected 487)`);
-if (g12Questions.length !== 487) {
-  console.error(`FAIL: Grade 12 total questions count mismatch: expected 487, got ${g12Questions.length}`);
+console.log(`Grade 12 English total questions: ${g12Questions.length} (Expected 492)`);
+if (g12Questions.length !== 492) {
+  console.error(`FAIL: Grade 12 total questions count mismatch: expected 492, got ${g12Questions.length}`);
   process.exit(1);
 }
-console.log('PASS: Grade 12 Questions strictly isolated: exactly 487 questions across all 40 chapters.');
+console.log('PASS: Grade 12 Questions strictly isolated: exactly 492 questions across all 40 chapters.');
 
 // Verify Total Questions Across Both Grades
 const totalEnglishQuestions = g11TotalQuestions.length + g12Questions.length;
-console.log(`Total English Questions across both grades: ${totalEnglishQuestions} (Expected 650)`);
-if (totalEnglishQuestions !== 650) {
-  console.error(`FAIL: Total question count mismatch: expected 650, got ${totalEnglishQuestions}`);
+console.log(`Total English Questions across both grades: ${totalEnglishQuestions} (Expected 655)`);
+if (totalEnglishQuestions !== 655) {
+  console.error(`FAIL: Total question count mismatch: expected 655, got ${totalEnglishQuestions}`);
   process.exit(1);
 }
-console.log('PASS: Zero question loss! 650 total verified questions (163 G11, 487 G12).');
+console.log('PASS: Zero question loss! 655 total verified questions (163 G11, 492 G12).');
 
 // Verify Notes Counts
 const g11Notes = CHAPTER_NOTES.filter(n => n.subjectId === 'g11-eng');
