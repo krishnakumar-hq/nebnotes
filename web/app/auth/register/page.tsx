@@ -25,6 +25,7 @@ function RegisterContent() {
 
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const isGoogleSigningInRef = React.useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -95,26 +96,35 @@ function RegisterContent() {
   };
 
   const handleGoogleSignup = async () => {
+    if (isGoogleSigningInRef.current || googleLoading) return;
+    isGoogleSigningInRef.current = true;
     setError(null);
     setGoogleLoading(true);
 
     try {
-      const { needsPhone } = await signInWithGoogle();
-      if (needsPhone) {
-        router.push('/auth/complete-profile');
-      } else {
-        router.push('/profile');
-      }
+      await signInWithGoogle();
+      router.push('/profile');
     } catch (err: unknown) {
       console.error('Google registration error:', err);
       const e = err as { code?: string; message?: string };
       if (e.code === 'auth/popup-closed-by-user') {
-        setError('Google sign-in was cancelled.');
+        setError('Registration was cancelled. The Google popup window was closed before finishing.');
+      } else if (e.code === 'auth/popup-blocked') {
+        setError('Popup blocked by your browser. Please enable popups for this site in your browser settings and try again.');
+      } else if (e.code === 'auth/cancelled-popup-request') {
+        setError('Registration request was cancelled. Please click once and wait for the Google window.');
+      } else if (e.code === 'auth/unauthorized-domain') {
+        setError('Domain not authorized: Please ensure nebnotes.pages.dev is listed under Authorized Domains in the Firebase Console (Authentication > Settings).');
+      } else if (e.code === 'auth/account-exists-with-different-credential') {
+        setError('An account already exists with this email using a different sign-in method. Please sign in instead.');
+      } else if (e.code === 'auth/network-request-failed') {
+        setError('Network error during Google registration. Please verify your internet connection.');
       } else {
         setError(e.message || 'Google registration failed. Please try again.');
       }
     } finally {
       setGoogleLoading(false);
+      isGoogleSigningInRef.current = false;
     }
   };
 

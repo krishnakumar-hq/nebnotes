@@ -3,6 +3,7 @@
 export const runtime = 'edge';
 
 import React, { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../lib/authContext';
 import { PhoneInput } from '../../../components/PhoneInput';
@@ -32,6 +33,17 @@ function CompleteProfileContent() {
     }
   }, [user, profile, loading, router, returnUrl]);
 
+  const handleGradeChange = (newGrade: string) => {
+    setTargetGrade(newGrade);
+    if (newGrade === '11' || newGrade === '12') {
+      if (targetStream !== 'science' && targetStream !== 'management') {
+        setTargetStream('science');
+      }
+    } else {
+      setTargetStream('general');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -45,7 +57,10 @@ function CompleteProfileContent() {
     setSubmitting(true);
 
     try {
-      await completeProfile(phoneNumber.trim(), targetGrade, targetStream);
+      const streamToSave = (targetGrade === '11' || targetGrade === '12')
+        ? (targetStream === 'management' ? 'management' : 'science')
+        : 'general';
+      await completeProfile(phoneNumber.trim(), targetGrade, streamToSave);
       router.push(returnUrl);
     } catch (err: unknown) {
       console.error('Complete profile error:', err);
@@ -108,38 +123,47 @@ function CompleteProfileContent() {
             />
 
             {/* Academic Level Preference */}
-            <div className="grid grid-cols-2 gap-3 pt-1">
+            <div className="space-y-3 pt-1">
               <div>
                 <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
                   Grade Level
                 </label>
                 <select
                   value={targetGrade}
-                  onChange={(e) => setTargetGrade(e.target.value)}
+                  onChange={(e) => handleGradeChange(e.target.value)}
                   className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
                 >
-                  <option value="12">Class 12</option>
-                  <option value="11">Class 11</option>
-                  <option value="10">Class 10 (SEE)</option>
-                  <option value="9">Class 9</option>
-                  <option value="8">Class 8 (BLE)</option>
+                  <option value="12">Class 12 (NEB Higher Secondary)</option>
+                  <option value="11">Class 11 (NEB Higher Secondary)</option>
+                  <option value="10">Class 10 (SEE Preparation)</option>
+                  <option value="9">Class 9 (Secondary Level)</option>
+                  <option value="8">Class 8 (BLE Preparation)</option>
+                  <option value="7">Class 7 (Basic Level)</option>
+                  <option value="6">Class 6 (Basic Level)</option>
                 </select>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                  Study Stream
-                </label>
-                <select
-                  value={targetStream}
-                  onChange={(e) => setTargetStream(e.target.value)}
-                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-                >
-                  <option value="science">Science</option>
-                  <option value="management">Management</option>
-                  <option value="general">General / School</option>
-                </select>
-              </div>
+              {/* Stream is strictly for Grades 11 and 12 */}
+              {(targetGrade === '11' || targetGrade === '12') ? (
+                <div>
+                  <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                    Study Stream
+                  </label>
+                  <select
+                    value={targetStream}
+                    onChange={(e) => setTargetStream(e.target.value)}
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+                  >
+                    <option value="science">Science Stream</option>
+                    <option value="management">Management Stream</option>
+                  </select>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-[11px] text-[#6E6E73]">
+                  <span className="font-semibold text-[#1D1D1F] block mb-0.5">Single-Track Curriculum</span>
+                  <span>Stream specialization (Science / Management) applies exclusively to Grades 11 and 12. Class {targetGrade} follows a general track.</span>
+                </div>
+              )}
             </div>
 
             <button
@@ -159,6 +183,15 @@ function CompleteProfileContent() {
                 </>
               )}
             </button>
+
+            <div className="text-center pt-2">
+              <Link
+                href={returnUrl}
+                className="text-xs text-[#6E6E73] hover:text-[#0071E3] font-medium"
+              >
+                Skip for now & go to Profile →
+              </Link>
+            </div>
           </form>
         </div>
       </div>

@@ -42,6 +42,8 @@ interface AuthContextType {
   signInWithEmail: (email: string, pass: string) => Promise<void>;
   signInWithGoogle: () => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
   completeProfile: (phone: string, targetGrade?: string, targetStream?: string) => Promise<void>;
+  updatePhoneNumber: (phone: string) => Promise<void>;
+  updateAcademicPreferences: (targetGrade: string, targetStream?: string) => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -67,15 +69,25 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (docSnap.exists()) {
         const data = docSnap.data() as UserProfile;
         setProfile(data);
-        if (!data.phoneNumber) {
-          setNeedsProfileCompletion(true);
-        } else {
-          setNeedsProfileCompletion(false);
-        }
+        setNeedsProfileCompletion(false);
       } else {
         // Document does not exist yet (e.g. first-time Google sign-in)
-        setNeedsProfileCompletion(true);
-        setProfile(null);
+        const fallbackProfile: UserProfile = {
+          uid: firebaseUser.uid,
+          displayName: firebaseUser.displayName || 'Student',
+          email: firebaseUser.email || '',
+          phoneNumber: '',
+          phoneVerified: false,
+          role: 'student',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          preferences: {
+            targetGrade: '12',
+            targetStream: 'science',
+          },
+        };
+        setProfile(fallbackProfile);
+        setNeedsProfileCompletion(false);
       }
     } catch (err) {
       console.warn('Could not load profile from Firestore:', err);
@@ -128,9 +140,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       role: 'student',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      preferences: {
+        targetGrade: '12',
+        targetStream: 'science',
+      },
     };
 
-    await setDoc(doc(db, 'users', newUser.uid), newProfile);
+    await setDoc(doc(db, 'users', newUser.uid), newProfile, { merge: true });
     setProfile(newProfile);
     setNeedsProfileCompletion(false);
   };
@@ -149,34 +165,52 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const googleUser = cred.user;
 
     const userDocRef = doc(db, 'users', googleUser.uid);
-    const docSnap = await getDoc(userDocRef);
 
-    if (!docSnap.exists()) {
-      // First-time Google user - create baseline record and trigger profile completion
+    // Timeout race guard (3.5s) to prevent indefinite hanging on slow/blocked Firestore queries
+    let docSnap: any = null;
+    try {
+      const docPromise = getDoc(userDocRef);
+      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500));
+      docSnap = await Promise.race([docPromise, timeoutPromise]);
+    } catch (e) {
+      console.warn('Firestore doc read error during Google sign-in:', e);
+    }
+
+    if (docSnap && docSnap.exists()) {
+      const existing = docSnap.data() as UserProfile;
+      setProfile(existing);
+      setNeedsProfileCompletion(false);
+      return { isNewUser: false, needsPhone: false };
+    } else {
+      // First-time Google user or Firestore timeout fallback
       const newProfile: UserProfile = {
         uid: googleUser.uid,
         displayName: googleUser.displayName || 'Student',
         email: googleUser.email || '',
-        phoneNumber: '', // Awaiting completion
+        phoneNumber: '',
         phoneVerified: false,
         role: 'student',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        preferences: {
+          targetGrade: '12',
+          targetStream: 'science',
+        },
       };
-      await setDoc(userDocRef, newProfile);
+
       setProfile(newProfile);
-      setNeedsProfileCompletion(true);
-      return { isNewUser: true, needsPhone: true };
-    } else {
-      const existing = docSnap.data() as UserProfile;
-      setProfile(existing);
-      const needsPhone = !existing.phoneNumber;
-      setNeedsProfileCompletion(needsPhone);
-      return { isNewUser: false, needsPhone };
+      setNeedsProfileCompletion(false);
+
+      // Persist profile in Firestore in background without blocking login
+      setDoc(userDocRef, newProfile, { merge: true }).catch((err) => {
+        console.warn('Could not persist Google user profile in Firestore:', err);
+      });
+
+      return { isNewUser: true, needsPhone: false };
     }
   };
 
-  // 4. Complete Profile (Mandatory Phone Number for Google Users or updates)
+  // 4. Complete Profile (Phone Number or Grade/Stream)
   const completeProfile = async (
     phone: string,
     targetGrade?: string,
@@ -185,23 +219,127 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!user) throw new Error('You must be signed in to complete your profile.');
 
     const userDocRef = doc(db, 'users', user.uid);
-    const updateData: Partial<UserProfile> = {
-      phoneNumber: phone,
-      phoneVerified: false,
-      updatedAt: new Date().toISOString(),
-    };
+    const normalizedStream = (targetGrade === '11' || targetGrade === '12')
+      ? (targetStream === 'management' ? 'management' : 'science')
+      : 'general';
 
-    if (targetGrade || targetStream) {
-      updateData.preferences = {
-        targetGrade,
-        targetStream,
+    const cleanPhone = phone.trim();
+    const nowIso = new Date().toISOString();
+    const preferences = targetGrade
+      ? { targetGrade, targetStream: normalizedStream }
+      : undefined;
+
+    await setDoc(
+      userDocRef,
+      {
+        phoneNumber: cleanPhone,
+        phoneVerified: false,
+        updatedAt: nowIso,
+        ...(preferences ? { preferences } : {}),
+      },
+      { merge: true }
+    );
+
+    setProfile((prev): UserProfile => {
+      if (prev) {
+        return {
+          ...prev,
+          phoneNumber: cleanPhone,
+          phoneVerified: false,
+          updatedAt: nowIso,
+          ...(preferences ? { preferences } : {}),
+        };
+      }
+      return {
+        uid: user.uid,
+        displayName: user.displayName || 'Student',
+        email: user.email || '',
+        phoneNumber: cleanPhone,
+        phoneVerified: false,
+        role: 'student',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        preferences: preferences || { targetGrade: '12', targetStream: 'science' },
       };
-    }
-
-    await updateDoc(userDocRef, updateData);
-
-    setProfile((prev) => (prev ? { ...prev, ...updateData } : null));
+    });
     setNeedsProfileCompletion(false);
+  };
+
+  // 5. Update Phone Number in Profile
+  const updatePhoneNumber = async (phone: string) => {
+    if (!user) throw new Error('You must be signed in to update your phone number.');
+    const userDocRef = doc(db, 'users', user.uid);
+    const cleanPhone = phone.trim();
+    const nowIso = new Date().toISOString();
+
+    await setDoc(
+      userDocRef,
+      {
+        phoneNumber: cleanPhone,
+        updatedAt: nowIso,
+      },
+      { merge: true }
+    );
+
+    setProfile((prev): UserProfile => {
+      if (prev) {
+        return {
+          ...prev,
+          phoneNumber: cleanPhone,
+          updatedAt: nowIso,
+        };
+      }
+      return {
+        uid: user.uid,
+        displayName: user.displayName || 'Student',
+        email: user.email || '',
+        phoneNumber: cleanPhone,
+        phoneVerified: false,
+        role: 'student',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        preferences: { targetGrade: '12', targetStream: 'science' },
+      };
+    });
+  };
+
+  // 6. Update Academic Preferences (Grade & Stream)
+  const updateAcademicPreferences = async (targetGrade: string, targetStream?: string) => {
+    if (!user) throw new Error('You must be signed in to update your academic focus.');
+    const userDocRef = doc(db, 'users', user.uid);
+
+    // Single-track general curriculum for Grades 6-10; streams apply to Grades 11-12
+    const normalizedStream = (targetGrade === '11' || targetGrade === '12')
+      ? (targetStream === 'management' ? 'management' : 'science')
+      : 'general';
+
+    const preferences = {
+      targetGrade,
+      targetStream: normalizedStream,
+    };
+    const nowIso = new Date().toISOString();
+
+    await setDoc(userDocRef, { preferences, updatedAt: nowIso }, { merge: true });
+    setProfile((prev): UserProfile => {
+      if (prev) {
+        return {
+          ...prev,
+          preferences,
+          updatedAt: nowIso,
+        };
+      }
+      return {
+        uid: user.uid,
+        displayName: user.displayName || 'Student',
+        email: user.email || '',
+        phoneNumber: '',
+        phoneVerified: false,
+        role: 'student',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        preferences,
+      };
+    });
   };
 
   // 5. Resend Verification Email
@@ -263,6 +401,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         signInWithEmail,
         signInWithGoogle,
         completeProfile,
+        updatePhoneNumber,
+        updateAcademicPreferences,
         resendVerificationEmail,
         sendPasswordReset,
         signOutUser,

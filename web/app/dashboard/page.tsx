@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { useAuth } from '../../lib/authContext';
 import { dataStore } from '../../lib/dataStore';
 import { UserBookmark, UserStudyProgress } from '../../../shared';
 import {
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 
 export default function StudentDashboardPage() {
+  const { user, profile } = useAuth();
   const [bookmarks, setBookmarks] = useState<UserBookmark[]>([]);
   const [progress, setProgress] = useState<Record<string, UserStudyProgress>>({});
   const [streakDays, setStreakDays] = useState(4);
@@ -53,13 +55,18 @@ export default function StudentDashboardPage() {
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
               Student Workspace
             </span>
-            <span className="text-xs text-gray-400 font-medium">NEB 2081 Preparation</span>
+            <span className="text-xs text-gray-400 font-medium">
+              Class {profile?.preferences?.targetGrade || '12'}
+              {profile?.preferences?.targetStream && profile.preferences.targetStream !== 'general'
+                ? ` • ${profile.preferences.targetStream.charAt(0).toUpperCase() + profile.preferences.targetStream.slice(1)} Stream`
+                : ''}
+            </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
-            Welcome back, Student
+            Welcome back, {profile?.displayName || user?.displayName || 'Student'}
           </h1>
           <p className="text-xs sm:text-sm text-nepal-slate">
-            Track your chapter milestones, saved questions, and revision priorities in one place.
+            Track your chapter milestones, saved questions, and revision priorities for Class {profile?.preferences?.targetGrade || '12'}.
           </p>
         </div>
 
