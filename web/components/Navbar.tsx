@@ -309,27 +309,36 @@ export const Navbar: React.FC = () => {
               </Link>
 
               {/* Auth Button or User Menu */}
-              {!loading && (
-                <>
-                  {user ? (
-                    <div
-                      className="relative"
-                      onMouseEnter={() => setUserDropdownOpen(true)}
-                      onMouseLeave={() => setUserDropdownOpen(false)}
-                    >
-                      <button
-                        onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                        aria-expanded={userDropdownOpen}
-                        className="flex items-center space-x-2 pl-1.5 pr-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-[#E5E5EA] text-xs font-medium text-[#1D1D1F] transition-all"
-                      >
-                        <div className="w-6 h-6 rounded-full bg-[#0071E3] text-white flex items-center justify-center text-[11px] font-bold uppercase shrink-0">
-                          {user.displayName ? user.displayName.charAt(0) : (user.email ? user.email.charAt(0) : 'S')}
-                        </div>
-                        <span className="hidden sm:inline-block max-w-[90px] truncate text-[13px]">
-                          {user.displayName?.split(' ')[0] || 'Student'}
-                        </span>
-                        <ChevronDown className="w-3 h-3 text-[#86868B]" />
-                      </button>
+              {loading ? (
+                <div className="w-20 h-7 rounded-full bg-[#F5F5F7] animate-pulse border border-[#E5E5EA]" />
+              ) : user ? (
+                <div
+                  className="relative"
+                  onMouseEnter={() => setUserDropdownOpen(true)}
+                  onMouseLeave={() => setUserDropdownOpen(false)}
+                >
+                  <button
+                    onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                    aria-expanded={userDropdownOpen}
+                    className="flex items-center space-x-2 pl-1.5 pr-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-[#E5E5EA] text-xs font-medium text-[#1D1D1F] transition-all"
+                  >
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt={user.displayName || 'Student'}
+                        className="w-6 h-6 rounded-full object-cover shrink-0 border border-white"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <div className="w-6 h-6 rounded-full bg-[#0071E3] text-white flex items-center justify-center text-[11px] font-bold uppercase shrink-0">
+                        {user.displayName ? user.displayName.charAt(0) : (user.email ? user.email.charAt(0) : 'S')}
+                      </div>
+                    )}
+                    <span className="hidden sm:inline-block max-w-[90px] truncate text-[13px]">
+                      {user.displayName?.split(' ')[0] || 'Student'}
+                    </span>
+                    <ChevronDown className="w-3 h-3 text-[#86868B]" />
+                  </button>
 
                       {userDropdownOpen && (
                         <div className="absolute right-0 mt-1 w-56 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
@@ -390,8 +399,6 @@ export const Navbar: React.FC = () => {
                       </Link>
                     </div>
                   )}
-                </>
-              )}
 
               {/* Mobile Menu Button */}
               <button
@@ -472,12 +479,23 @@ export const Navbar: React.FC = () => {
 
             {/* Mobile Account Section */}
             <div className="border-t border-[#E5E5EA] pt-3">
-              {user ? (
+              {loading ? (
+                <div className="h-12 rounded-xl bg-[#F5F5F7] animate-pulse border border-[#E5E5EA]" />
+              ) : user ? (
                 <div className="space-y-2">
                   <div className="flex items-center space-x-3 px-3 py-2 rounded-xl bg-[#F5F5F7]">
-                    <div className="w-8 h-8 rounded-full bg-[#0071E3] text-white flex items-center justify-center text-xs font-bold uppercase shrink-0">
-                      {user.displayName ? user.displayName.charAt(0) : (user.email ? user.email.charAt(0) : 'S')}
-                    </div>
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt={user.displayName || 'Student'}
+                        className="w-8 h-8 rounded-full object-cover shrink-0 border border-white"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-[#0071E3] text-white flex items-center justify-center text-xs font-bold uppercase shrink-0">
+                        {user.displayName ? user.displayName.charAt(0) : (user.email ? user.email.charAt(0) : 'S')}
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-[#1D1D1F] truncate">
                         {user.displayName || 'NEB Student'}

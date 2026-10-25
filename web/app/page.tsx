@@ -66,7 +66,7 @@ export default function HomePage() {
                 transition={{ duration: 0.45, delay: 0.1, ease: 'easeOut' }}
                 className="text-[17px] sm:text-lg text-[#6E6E73] max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed"
               >
-                Your complete 3D digital learning companion for NEB examinations. Verified chapter notes, step-by-step textbook solutions, and board blueprint trends.
+                Your complete digital learning companion for NEB examinations. Verified chapter notes, step-by-step textbook solutions, and board blueprint trends.
               </motion.p>
 
               {/* Spotlight Search Field */}
@@ -139,8 +139,8 @@ export default function HomePage() {
 
               <div className="mt-2 text-center">
                 <span className="text-[11px] font-medium text-[#86868B] bg-white px-3 py-1 rounded-full border border-[#E5E5EA] shadow-apple-sm inline-flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0071E3] animate-pulse" />
-                  <span>3D Interactive Curriculum • Subtle Cursor Parallax</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#34C759]" />
+                  <span>Curriculum Aligned with CDC Nepal (2081/2082)</span>
                 </span>
               </div>
             </div>

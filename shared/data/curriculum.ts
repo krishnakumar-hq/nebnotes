@@ -20,7 +20,7 @@ export const GRADES: { id: GradeId; name: string; nepaliName: string; level: str
   { id: '6', name: 'Grade 6', nepaliName: 'कक्षा ६', level: 'Basic Level', description: 'Transition to structured secondary foundation with clear, visual guides' },
 ];
 
-export { GRADE12_SCIENCE_SUBJECTS, GRADE12_SCIENCE_CHAPTERS } from './grade12ScienceCurriculum';
+export { GRADE12_SCIENCE_SUBJECTS, GRADE12_SCIENCE_ELECTIVE_SUBJECTS, GRADE12_SCIENCE_CHAPTERS } from './grade12ScienceCurriculum';
 export { GRADE12_MANAGEMENT_SUBJECTS, GRADE12_MANAGEMENT_CHAPTERS } from './grade12ManagementCurriculum';
 export { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curriculum';
 export { GRADE11_SCIENCE_SUBJECTS, GRADE11_SCIENCE_CHAPTERS } from './grade11ScienceCurriculum';

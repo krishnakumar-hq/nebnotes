@@ -8,7 +8,6 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../components/MathRenderer';
-import { ProvenanceCard } from '../../../../../components/ProvenanceCard';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
@@ -372,7 +371,7 @@ function ChapterNotesReaderContent() {
                           Prescribed Lesson Text
                         </h2>
                         <span className="text-xs text-[#86868B] font-medium">
-                          Official Reading Material • ~{readingTimeMinutes} min read ({note.lessonText.split(/\s+/).length} words)
+                          Official Reading Material • ~{readingTimeMinutes} min read
                         </span>
                       </div>
                     </div>
@@ -409,11 +408,11 @@ function ChapterNotesReaderContent() {
 
                   {!isReadingTextCollapsed && (
                     <article
-                      className={`bg-[#F5F5F7] rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] text-[#1D1D1F] leading-[1.85] space-y-5 whitespace-pre-line ${
+                      className={`bg-[#F5F5F7] rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] text-[#1D1D1F] leading-[1.85] space-y-5 ${
                         readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
                       }`}
                     >
-                      {note.lessonText}
+                      <MathRenderer content={note.lessonText} />
                     </article>
                   )}
                 </div>
@@ -608,73 +607,74 @@ function ChapterNotesReaderContent() {
                     </button>
                   </div>
                 ) : (
-                  <div className="bg-white rounded-2xl p-6 sm:p-9 border border-[#E5E5EA] shadow-apple-sm divide-y divide-[#E5E5EA]">
+                  <div className="space-y-6">
                     {filteredQuestions.map((q, qIdx) => {
                       const hasAnswer = !!(q.finalAnswer || (q.intermediateSteps && q.intermediateSteps.length > 0));
                       return (
                         <article
                           key={q.id}
-                          className="pt-8 first:pt-0 pb-8 last:pb-0 space-y-4"
+                          className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-5"
                         >
-                          {/* Question metadata tags */}
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              {q.sectionName && (
-                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] uppercase tracking-wider">
-                                  {q.sectionName}
+                          {/* Distinct Question Card */}
+                          <div className="bg-[#F5F5F7] rounded-2xl p-5 sm:p-6 border-l-4 border-l-[#0071E3] border border-[#E5E5EA] space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                {q.sectionName && (
+                                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
+                                    {q.sectionName}
+                                  </span>
+                                )}
+                                {q.exerciseNumber && (
+                                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#1D1D1F] border border-[#E5E5EA]">
+                                    Ex {q.exerciseNumber}
+                                  </span>
+                                )}
+                                <span className="text-xs font-bold text-[#0071E3]">
+                                  Question {q.questionNumber || qIdx + 1}{q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}
                                 </span>
-                              )}
-                              {q.exerciseNumber && (
-                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
-                                  Ex {q.exerciseNumber}
-                                </span>
-                              )}
-                              <span className="text-xs font-semibold text-[#1D1D1F]">
-                                Question {q.questionNumber || qIdx + 1}{q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}
-                              </span>
-                              {q.marks && (
-                                <span className="text-xs font-medium text-[#86868B]">
-                                  • {q.marks} Marks
-                                </span>
-                              )}
+                                {q.marks && (
+                                  <span className="text-xs font-medium text-[#86868B]">
+                                    • {q.marks} Marks
+                                  </span>
+                                )}
+                              </div>
+
+                              <Link
+                                href={`/questions/${q.id}`}
+                                className="text-[11px] font-semibold text-[#0071E3] hover:underline transition-colors inline-flex items-center space-x-1"
+                                title="Focus view on this question"
+                              >
+                                <span>Focus View</span>
+                                <span>↗</span>
+                              </Link>
                             </div>
 
-                            <Link
-                              href={`/questions/${q.id}`}
-                              className="text-[11px] font-semibold text-[#6E6E73] hover:text-[#0071E3] transition-colors"
-                              title="Focus view on this question"
-                            >
-                              Focus View ↗
-                            </Link>
+                            {/* Question Statement */}
+                            <div className="text-[18px] sm:text-[19px] font-bold text-[#1D1D1F] leading-[1.6]">
+                              <MathRenderer content={q.questionText} />
+                            </div>
                           </div>
 
-                          {/* Question Statement */}
-                          <div className="text-[19px] sm:text-[20px] font-bold text-[#1D1D1F] leading-[1.6]">
-                            <MathRenderer content={q.questionText} />
-                          </div>
-
-                          {/* Answer — Always Visible Directly Below */}
+                          {/* Distinct Answer Card */}
                           {hasAnswer ? (
-                            <div className="pt-3 space-y-3">
+                            <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+                              <div className="flex items-center space-x-2 text-[#0071E3] border-b border-[#E5E5EA] pb-3">
+                                <CheckCircle2 className="w-4 h-4 text-[#34C759]" />
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+                                  {isLanguageSubject ? 'Model Answer' : 'Detailed Solution'}
+                                </span>
+                              </div>
+
                               {isLanguageSubject ? (
-                                /* LANGUAGE SUBJECT ANSWER FORMAT (Readable paragraphs, textbook style) */
-                                <div className="space-y-3">
-                                  <span className="text-xs font-bold text-[#0071E3] uppercase tracking-wider block">
-                                    Answer:
-                                  </span>
-                                  <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.85] font-normal space-y-3">
-                                    {q.finalAnswer && (
-                                      <MathRenderer content={q.finalAnswer} />
-                                    )}
-                                  </div>
+                                /* LANGUAGE SUBJECT ANSWER FORMAT (Readable textbook style) */
+                                <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.85] font-normal space-y-4">
+                                  {q.finalAnswer && (
+                                    <MathRenderer content={q.finalAnswer} />
+                                  )}
                                 </div>
                               ) : (
                                 /* SCIENCE / NUMERICAL SUBJECT ANSWER FORMAT */
                                 <div className="space-y-4">
-                                  <span className="text-xs font-bold text-[#0071E3] uppercase tracking-wider block">
-                                    Solution:
-                                  </span>
-
                                   {/* Given data & Objective */}
                                   {(q.givenData?.length || q.toCalculateOrProve) && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
@@ -741,7 +741,7 @@ function ChapterNotesReaderContent() {
 
                               {/* Conclusion note */}
                               {q.conclusionOrNote && (
-                                <p className="text-sm text-[#6E6E73] italic">
+                                <p className="text-sm text-[#6E6E73] italic pt-1">
                                   Note: {q.conclusionOrNote}
                                 </p>
                               )}
@@ -958,20 +958,6 @@ function ChapterNotesReaderContent() {
                 <div />
               )}
             </div>
-
-            {note && (
-              <ProvenanceCard
-                resourceId={note.id}
-                resourceType="notes"
-                title={note.title}
-                status={note.status}
-                version={note.version}
-                author={note.author}
-                verifiedBy={note.verifiedBy}
-                lastUpdated={note.lastUpdated}
-                sourceReferences={note.sourceReferences}
-              />
-            )}
           </main>
         </div>
       </div>

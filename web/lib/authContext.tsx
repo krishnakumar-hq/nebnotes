@@ -16,12 +16,24 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from './firebase';
+import { calculateStreakUpdate } from './studyStreak';
+
+export interface UserStudyStreak {
+  currentStreak: number;
+  longestStreak: number;
+  totalActiveDays: number;
+  lastStudyDate?: string; // YYYY-MM-DD in Asia/Kathmandu (UTC+5:45)
+  activeDates?: string[]; // Array of unique YYYY-MM-DD active dates
+}
 
 export interface UserEducation {
   currentSchool?: string;
   academicYear?: string;
+  studyStatus?: 'currently_studying' | 'completed' | 'gap_year' | 'on_break';
   previousGrade?: string;
   previousSchool?: string;
+  previousStream?: string;
+  previousBoard?: string;
   completionYear?: string;
 }
 
@@ -48,9 +60,11 @@ export interface UserProfile {
   createdAt: string;
   updatedAt: string;
   photoURL?: string;
+  dateOfBirth?: string; // Required for complete student record (YYYY-MM-DD)
   preferences?: UserPreferences;
   education?: UserEducation;
   location?: UserLocation;
+  streak?: UserStudyStreak;
 }
 
 /**
@@ -121,15 +135,17 @@ interface AuthContextType {
   user: User | null;
   profile: UserProfile | null;
   loading: boolean;
+  profileLoading: boolean;
   needsProfileCompletion: boolean;
   isConfigured: boolean;
-  signUpWithEmail: (email: string, pass: string, name: string, phone: string) => Promise<void>;
+  signUpWithEmail: (email: string, pass: string, name: string, phone: string, dateOfBirth?: string) => Promise<void>;
   signInWithEmail: (email: string, pass: string) => Promise<void>;
   signInWithGoogle: () => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
-  completeProfile: (phone: string, targetGrade?: string, targetStream?: string) => Promise<void>;
+  completeProfile: (phone: string, targetGrade?: string, targetStream?: string, dateOfBirth?: string) => Promise<void>;
   updatePhoneNumber: (phone: string) => Promise<void>;
   updateAcademicPreferences: (targetGrade: string, targetStream?: string) => Promise<void>;
   updateUserProfile: (updates: Partial<UserProfile>) => Promise<void>;
+  recordStudyActivity: () => Promise<UserStudyStreak | null>;
   resendVerificationEmail: () => Promise<{ alreadyVerified: boolean }>;
   sendPasswordReset: (email: string) => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -143,11 +159,30 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [profileLoading, setProfileLoading] = useState<boolean>(false);
   const [needsProfileCompletion, setNeedsProfileCompletion] = useState<boolean>(false);
   const configured = isFirebaseConfigured();
 
-  // Load user profile from Firestore
+  // Baseline profile constructor from Firebase Auth user (available immediately with zero network delay)
+  const createBaselineProfile = (firebaseUser: User): UserProfile => ({
+    uid: firebaseUser.uid,
+    displayName: firebaseUser.displayName || 'Student',
+    email: firebaseUser.email || '',
+    phoneNumber: firebaseUser.phoneNumber || '',
+    phoneVerified: false,
+    role: 'student',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    photoURL: firebaseUser.photoURL || undefined,
+    preferences: {
+      targetGrade: '12',
+      targetStream: 'science',
+    },
+  });
+
+  // Load and enrich user profile from Firestore asynchronously in the background
   const loadProfile = async (firebaseUser: User) => {
+    setProfileLoading(true);
     try {
       const userDocRef = doc(db, 'users', firebaseUser.uid);
       const docSnap = await getDoc(userDocRef);
@@ -155,44 +190,40 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (docSnap.exists()) {
         const data = docSnap.data() as UserProfile;
         setProfile(data);
-        setNeedsProfileCompletion(false);
+        // Prompt for profile completion if date of birth is missing
+        setNeedsProfileCompletion(!data.dateOfBirth);
       } else {
         // Document does not exist yet (e.g. first-time Google sign-in)
-        const fallbackProfile: UserProfile = {
-          uid: firebaseUser.uid,
-          displayName: firebaseUser.displayName || 'Student',
-          email: firebaseUser.email || '',
-          phoneNumber: '',
-          phoneVerified: false,
-          role: 'student',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          photoURL: firebaseUser.photoURL || undefined,
-          preferences: {
-            targetGrade: '12',
-            targetStream: 'science',
-          },
-        };
+        const fallbackProfile = createBaselineProfile(firebaseUser);
         setProfile(fallbackProfile);
-        setNeedsProfileCompletion(false);
+        setNeedsProfileCompletion(true);
       }
     } catch (err) {
       console.warn('Could not load profile from Firestore:', err);
+    } finally {
+      setProfileLoading(false);
     }
   };
 
   useEffect(() => {
     // onIdTokenChanged fires on sign-in, sign-out, token refresh, and after user.reload()
-    const unsubscribe = onIdTokenChanged(auth, async (currentUser) => {
-      const cloned = currentUser ? cloneFirebaseUser(currentUser) : null;
-      setUser(cloned);
+    const unsubscribe = onIdTokenChanged(auth, (currentUser) => {
       if (currentUser) {
-        await loadProfile(currentUser);
+        const cloned = cloneFirebaseUser(currentUser);
+        setUser(cloned);
+        // 1. Immediately provide baseline profile so user info is displayed without delay
+        setProfile((prev) => (prev && prev.uid === currentUser.uid ? prev : createBaselineProfile(currentUser)));
+        // 2. Immediately mark auth session initialization as complete!
+        setLoading(false);
+        // 3. Asynchronously load/enrich profile data from Firestore without blocking UI
+        loadProfile(currentUser);
       } else {
+        setUser(null);
         setProfile(null);
         setNeedsProfileCompletion(false);
+        setLoading(false);
+        setProfileLoading(false);
       }
-      setLoading(false);
     });
 
     return () => unsubscribe();
@@ -300,11 +331,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  // 4. Complete Profile (Phone Number or Grade/Stream)
+  // 4. Complete Profile (Phone Number, Date of Birth, or Grade/Stream)
   const completeProfile = async (
     phone: string,
     targetGrade?: string,
-    targetStream?: string
+    targetStream?: string,
+    dateOfBirth?: string
   ) => {
     if (!user) throw new Error('You must be signed in to complete your profile.');
 
@@ -314,6 +346,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       : 'general';
 
     const cleanPhone = phone.trim();
+    const cleanDob = dateOfBirth?.trim();
     const nowIso = new Date().toISOString();
     const preferences = targetGrade
       ? { targetGrade, targetStream: normalizedStream }
@@ -325,6 +358,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         phoneNumber: cleanPhone,
         phoneVerified: false,
         updatedAt: nowIso,
+        ...(cleanDob ? { dateOfBirth: cleanDob } : {}),
         ...(preferences ? { preferences } : {}),
       },
       { merge: true }
@@ -337,6 +371,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           phoneNumber: cleanPhone,
           phoneVerified: false,
           updatedAt: nowIso,
+          ...(cleanDob ? { dateOfBirth: cleanDob } : {}),
           ...(preferences ? { preferences } : {}),
         };
       }
@@ -349,10 +384,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         role: 'student',
         createdAt: nowIso,
         updatedAt: nowIso,
+        ...(cleanDob ? { dateOfBirth: cleanDob } : {}),
         preferences: preferences || { targetGrade: '12', targetStream: 'science' },
       };
     });
-    setNeedsProfileCompletion(false);
+    setNeedsProfileCompletion(!cleanDob);
   };
 
   // 5. Update Phone Number in Profile
@@ -470,6 +506,26 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       cleanPhone = trimmed === '+977' ? '' : trimmed.slice(0, 25);
     }
 
+    // Validate and sanitize required Date of Birth (YYYY-MM-DD, non-future calendar date)
+    let cleanDob: string | undefined = undefined;
+    if (typeof safeUpdates.dateOfBirth === 'string') {
+      const dobTrimmed = safeUpdates.dateOfBirth.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dobTrimmed)) {
+        const [y, m, d] = dobTrimmed.split('-').map(Number);
+        const parsed = new Date(Date.UTC(y, m - 1, d));
+        const todayStr = new Date().toISOString().split('T')[0];
+        if (
+          !isNaN(parsed.getTime()) &&
+          parsed.getUTCFullYear() === y &&
+          parsed.getUTCMonth() === m - 1 &&
+          parsed.getUTCDate() === d &&
+          dobTrimmed <= todayStr
+        ) {
+          cleanDob = dobTrimmed;
+        }
+      }
+    }
+
     // 3. Deep-merge preferences (preserve targetGrade, targetStream, preferredSubjects, learningGoals)
     let cleanPreferences: UserPreferences | undefined = undefined;
     if (safeUpdates.preferences !== undefined || profile?.preferences !== undefined) {
@@ -516,11 +572,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (typeof safeUpdates.education.academicYear === 'string') {
           mergedEdu.academicYear = safeUpdates.education.academicYear.trim().slice(0, 40);
         }
+        if (typeof safeUpdates.education.studyStatus === 'string') {
+          mergedEdu.studyStatus = ['currently_studying', 'completed', 'gap_year', 'on_break'].includes(safeUpdates.education.studyStatus)
+            ? safeUpdates.education.studyStatus as UserEducation['studyStatus']
+            : undefined;
+        }
         if (typeof safeUpdates.education.previousGrade === 'string') {
           mergedEdu.previousGrade = safeUpdates.education.previousGrade.trim().slice(0, 50);
         }
         if (typeof safeUpdates.education.previousSchool === 'string') {
           mergedEdu.previousSchool = safeUpdates.education.previousSchool.trim().slice(0, 100);
+        }
+        if (typeof safeUpdates.education.previousStream === 'string') {
+          mergedEdu.previousStream = safeUpdates.education.previousStream.trim().slice(0, 50);
+        }
+        if (typeof safeUpdates.education.previousBoard === 'string') {
+          mergedEdu.previousBoard = safeUpdates.education.previousBoard.trim().slice(0, 70);
         }
         if (typeof safeUpdates.education.completionYear === 'string') {
           mergedEdu.completionYear = safeUpdates.education.completionYear.trim().slice(0, 40);
@@ -556,6 +623,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
     if (cleanDisplayName !== undefined) payload.displayName = cleanDisplayName;
     if (cleanPhone !== undefined) payload.phoneNumber = cleanPhone;
+    if (cleanDob !== undefined) payload.dateOfBirth = cleanDob;
     if (currentUser.photoURL) payload.photoURL = currentUser.photoURL;
     if (cleanPreferences !== undefined) payload.preferences = cleanPreferences;
     if (cleanEducation !== undefined) payload.education = cleanEducation;
@@ -576,6 +644,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
     }
 
+    if (cleanDob || profile?.dateOfBirth) {
+      setNeedsProfileCompletion(false);
+    }
+
     // 8. Update local React state non-destructively
     setProfile((prev): UserProfile => {
       const base: UserProfile = prev || {
@@ -588,6 +660,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         createdAt: nowIso,
         updatedAt: nowIso,
         photoURL: currentUser.photoURL || undefined,
+        dateOfBirth: cleanDob || undefined,
         preferences: cleanPreferences || { targetGrade: '12', targetStream: 'science' },
       };
 
@@ -595,6 +668,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         ...base,
         ...(cleanDisplayName !== undefined ? { displayName: cleanDisplayName } : {}),
         ...(cleanPhone !== undefined ? { phoneNumber: cleanPhone } : {}),
+        ...(cleanDob !== undefined ? { dateOfBirth: cleanDob } : {}),
         photoURL: currentUser.photoURL || base.photoURL,
         preferences: cleanPreferences || base.preferences,
         education: cleanEducation || base.education,
@@ -602,6 +676,30 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updatedAt: nowIso,
       };
     });
+  };
+
+  // 8. Record Real Student Study Streak Activity (Nepal timezone native)
+  const recordStudyActivity = async (): Promise<UserStudyStreak | null> => {
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) return null;
+    const userDocRef = doc(db, 'users', currentUser.uid);
+
+    const updateRes = calculateStreakUpdate(profile?.streak);
+    if (!updateRes.updated) {
+      return profile?.streak || updateRes.streak;
+    }
+
+    const newStreak = updateRes.streak;
+    const nowIso = new Date().toISOString();
+
+    try {
+      await setDoc(userDocRef, { streak: newStreak, updatedAt: nowIso }, { merge: true });
+      setProfile((prev) => (prev ? { ...prev, streak: newStreak, updatedAt: nowIso } : null));
+      return newStreak;
+    } catch (err) {
+      console.warn('Could not record study streak in Firestore:', err);
+      return newStreak;
+    }
   };
 
   // 5. Resend Verification Email
@@ -715,6 +813,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         user,
         profile,
         loading,
+        profileLoading,
         needsProfileCompletion,
         isConfigured: configured,
         signUpWithEmail,
@@ -724,6 +823,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updatePhoneNumber,
         updateAcademicPreferences,
         updateUserProfile,
+        recordStudyActivity,
         resendVerificationEmail,
         sendPasswordReset,
         signOutUser,

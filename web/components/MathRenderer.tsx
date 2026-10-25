@@ -100,6 +100,18 @@ function renderMarkdownText(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
+  // Headings: #### down to # (parsed before bold/italic)
+  html = html.replace(/^####\s+(.*$)/gim, '<h4 class="text-sm sm:text-base font-bold text-[#1D1D1F] mt-3 mb-1">$1</h4>');
+  html = html.replace(/^###\s+(.*$)/gim, '<h3 class="text-base sm:text-lg font-bold text-[#1D1D1F] mt-3.5 mb-1.5">$1</h3>');
+  html = html.replace(/^##\s+(.*$)/gim, '<h2 class="text-lg sm:text-xl font-bold text-[#1D1D1F] mt-4 mb-2">$1</h2>');
+  html = html.replace(/^#\s+(.*$)/gim, '<h1 class="text-xl sm:text-2xl font-bold text-[#1D1D1F] mt-5 mb-2.5">$1</h1>');
+
+  // Blockquotes: > Quote (escaped to &gt;)
+  html = html.replace(/^&gt;\s+(.*$)/gim, '<blockquote class="border-l-4 border-[#0071E3] pl-4 py-1 my-2 bg-[#F5F5F7] rounded-r-xl text-[#424245] italic">$1</blockquote>');
+
+  // Horizontal rules: --- or ***
+  html = html.replace(/^(?:---|___|\*\*\*)\s*$/gim, '<hr class="my-4 border-[#E5E5EA]" />');
+
   // Bold: **text** or __text__
   html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
   html = html.replace(/__(.+?)__/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
@@ -111,18 +123,17 @@ function renderMarkdownText(text: string): string {
   // Inline code: `code`
   html = html.replace(/`([^`]+?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3] font-medium">$1</code>');
 
-  // Headings: ### Heading
-  html = html.replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-[#1D1D1F] mt-3 mb-1">$1</h3>');
-  html = html.replace(/^## (.*$)/gim, '<h2 class="text-lg font-bold text-[#1D1D1F] mt-4 mb-2">$1</h2>');
+  // Bullet points: lines starting with - or * or •
+  html = html.replace(/^\s*[-*•]\s+(.*$)/gim, '<li class="ml-4 list-disc text-[#1D1D1F]">$1</li>');
 
-  // Bullet points: lines starting with - or *
-  html = html.replace(/^\s*[-*]\s+(.*$)/gim, '<li class="ml-4 list-disc">$1</li>');
+  // Numbered lists: 1. 2. etc
+  html = html.replace(/^\s*(\d+)\.\s+(.*$)/gim, '<li class="ml-4 list-decimal text-[#1D1D1F]"><span class="font-semibold">$1.</span> $2</li>');
 
   // Parse Markdown Tables before replacing line breaks
   html = parseMarkdownTables(html);
 
   // Line breaks (ignore empty divs inside table html)
-  html = html.replace(/\n\n/g, '<div class="h-2"></div>');
+  html = html.replace(/\n\n/g, '<div class="h-2.5"></div>');
   html = html.replace(/\n/g, '<br/>');
 
   return html;

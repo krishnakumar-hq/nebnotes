@@ -6,6 +6,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { solveQuestionWithAi, StructuredSolution } from '../../lib/aiSolver';
 import { dataStore } from '../../lib/dataStore';
+import { useAuth } from '../../lib/authContext';
 import {
   Sparkles,
   Send,
@@ -17,6 +18,8 @@ import {
   ShieldCheck,
   FileText,
   RotateCcw,
+  ChevronDown,
+  BookOpen,
 } from 'lucide-react';
 
 export const runtime = 'edge';
@@ -24,13 +27,17 @@ export const runtime = 'edge';
 function AiSolverContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
+  const { user, recordStudyActivity } = useAuth();
 
   const [questionText, setQuestionText] = useState(initialQuery);
   const [grade, setGrade] = useState('12');
   const [subject, setSubject] = useState('Physics');
   const [stream, setStream] = useState('Science');
+  const [showOptionalContext, setShowOptionalContext] = useState(false);
   const [loading, setLoading] = useState(false);
   const [solution, setSolution] = useState<StructuredSolution | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isConfigError, setIsConfigError] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [reportNote, setReportNote] = useState('');
   const [reportSuccess, setReportSuccess] = useState(false);
@@ -47,17 +54,41 @@ function AiSolverContent() {
 
     setLoading(true);
     setSolution(null);
+    setErrorMessage(null);
+    setIsConfigError(false);
 
     try {
       const res = await solveQuestionWithAi({
-        question: questionText,
+        question: questionText.trim(),
         grade,
         subject,
         stream,
       });
       setSolution(res);
-    } catch (err) {
+
+      // Record study activity to increment streak in Nepal timezone
+      if (user) {
+        try {
+          await recordStudyActivity();
+        } catch (e) {
+          console.warn('Could not record study streak:', e);
+        }
+      }
+    } catch (err: unknown) {
       console.error('Solver error:', err);
+      const e = err as { message?: string; code?: string };
+      if (
+        e?.code === 'CONFIG_MISSING' ||
+        e?.message?.includes('CONFIG_MISSING') ||
+        e?.message?.includes('GEMINI_API_KEY')
+      ) {
+        setIsConfigError(true);
+        setErrorMessage(
+          'AI Solver configuration: GEMINI_API_KEY is not configured on this environment. To enable real-time AI solutions, add GEMINI_API_KEY to your environment variables or Cloudflare Pages settings.'
+        );
+      } else {
+        setErrorMessage(e?.message || 'Could not solve question. Please verify your query and try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -92,85 +123,111 @@ function AiSolverContent() {
           Step-by-Step AI Question Solver
         </h1>
         <p className="text-sm sm:text-base text-[#6E6E73] max-w-2xl leading-relaxed">
-          Type or paste your question, homework problem, or derivation below. The solver formats responses specifically for NEB and SEE grading requirements.
+          Type or paste any NEB or SEE question below. The solver constructs verified, step-by-step solutions specifically formatted for board examination marking schemes.
         </p>
       </div>
 
-      {/* Question Submission Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-subtle space-y-5">
-        <form onSubmit={handleSolve} className="space-y-5">
-          {/* Target Parameters */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
-            <div>
-              <label className="block text-[#6E6E73] font-medium mb-1.5">Grade Level</label>
-              <select
-                value={grade}
-                onChange={(e) => setGrade(e.target.value)}
-                className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-2xl px-3.5 py-2.5 font-medium text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition-all"
-              >
-                <option value="12">Class 12</option>
-                <option value="11">Class 11</option>
-                <option value="10">Class 10 (SEE)</option>
-                <option value="9">Class 9</option>
-                <option value="8">Class 8 (BLE)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-[#6E6E73] font-medium mb-1.5">Subject</label>
-              <select
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-2xl px-3.5 py-2.5 font-medium text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition-all"
-              >
-                <option value="Physics">Physics</option>
-                <option value="Chemistry">Chemistry</option>
-                <option value="Mathematics">Mathematics</option>
-                <option value="Biology">Biology</option>
-                <option value="Principles of Accounting">Principles of Accounting</option>
-                <option value="Economics">Economics</option>
-                <option value="Science & Technology">Science & Technology (SEE)</option>
-                <option value="English">Compulsory English</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-[#6E6E73] font-medium mb-1.5">Stream / Track</label>
-              <select
-                value={stream}
-                onChange={(e) => setStream(e.target.value)}
-                className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-2xl px-3.5 py-2.5 font-medium text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition-all"
-              >
-                <option value="Science">Science</option>
-                <option value="Management">Management</option>
-                <option value="General">General (SEE / Basic)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Text Area */}
+      {/* Primary Question Submission Card */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+        <form onSubmit={handleSolve} className="space-y-4">
+          {/* 1. Large, Prominent Question Input Box */}
           <div>
-            <label className="block text-[#6E6E73] font-medium text-xs mb-1.5">
-              Question Statement or Numerical Problem
+            <label className="block text-xs font-semibold text-[#1D1D1F] mb-2">
+              Ask any NEB question or paste a problem:
             </label>
             <textarea
-              rows={4}
+              rows={5}
               value={questionText}
               onChange={(e) => setQuestionText(e.target.value)}
-              placeholder="e.g. A solid cylinder of mass 4 kg and radius 10 cm rolls without slipping down a 30° incline. Calculate its linear acceleration."
-              className="w-full text-sm p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] text-[#1D1D1F] placeholder:text-[#86868B] transition-all leading-relaxed"
+              placeholder="e.g. State Kepler's laws of planetary motion and derive an expression for the orbital velocity of a satellite revolving around the earth in a circular orbit."
+              className="w-full text-sm sm:text-base p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] text-[#1D1D1F] placeholder:text-[#86868B] transition-all leading-relaxed"
               required
             />
           </div>
 
+          {/* 2. Collapsible Optional Context Accordion */}
+          <div className="border-t border-[#E5E5EA] pt-3">
+            <button
+              type="button"
+              onClick={() => setShowOptionalContext(!showOptionalContext)}
+              className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#0071E3] hover:underline transition-all"
+            >
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  showOptionalContext ? 'rotate-180' : ''
+                }`}
+              />
+              <span>
+                {showOptionalContext
+                  ? 'Hide optional context'
+                  : 'Add context: Grade, Subject, Stream (Optional)'}
+              </span>
+            </button>
+
+            {showOptionalContext && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs pt-3 animate-in fade-in slide-in-from-top-1 duration-150">
+                <div>
+                  <label className="block text-[#6E6E73] font-medium mb-1.5">Grade Level</label>
+                  <select
+                    value={grade}
+                    onChange={(e) => setGrade(e.target.value)}
+                    className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl px-3.5 py-2 font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+                  >
+                    <option value="12">Class 12 (NEB)</option>
+                    <option value="11">Class 11 (NEB)</option>
+                    <option value="10">Class 10 (SEE)</option>
+                    <option value="9">Class 9</option>
+                    <option value="8">Class 8 (BLE)</option>
+                    <option value="7">Class 7</option>
+                    <option value="6">Class 6</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[#6E6E73] font-medium mb-1.5">Subject</label>
+                  <select
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl px-3.5 py-2 font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+                  >
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Biology">Biology</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Principles of Accounting">Principles of Accounting</option>
+                    <option value="Economics">Economics</option>
+                    <option value="Business Studies">Business Studies</option>
+                    <option value="Science & Technology">Science & Technology (SEE)</option>
+                    <option value="Compulsory English">Compulsory English</option>
+                    <option value="Compulsory Nepali">Compulsory Nepali</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[#6E6E73] font-medium mb-1.5">Stream</label>
+                  <select
+                    value={stream}
+                    onChange={(e) => setStream(e.target.value)}
+                    className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl px-3.5 py-2 font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+                  >
+                    <option value="Science">Science Stream</option>
+                    <option value="Management">Management Stream</option>
+                    <option value="General">General / Compulsory</option>
+                  </select>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Quick Preset Questions */}
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-medium text-[#86868B] text-[11px]">Try example:</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
+            <span className="font-medium text-[#86868B] text-[11px]">Curated examples:</span>
             {[
-              'Rolling cylinder acceleration on incline',
+              'Explain Kepler\'s laws of planetary motion',
               'Forfeiture of shares and capital reserve',
-              'Acceleration due to gravity on Jupiter',
-              'Semi-annual compound interest',
+              'Calculate acceleration due to gravity on Jupiter',
+              'Derive kinetic gas equation PV = 1/3 m N c^2',
             ].map((preset) => (
               <button
                 type="button"
@@ -183,31 +240,16 @@ function AiSolverContent() {
             ))}
           </div>
 
-          {/* Actions */}
-          <div className="flex items-center justify-between pt-2">
-            <label className="flex items-center space-x-2 text-xs text-[#6E6E73] cursor-pointer hover:text-[#1D1D1F] transition-colors">
-              <Upload className="w-4 h-4 text-[#0071E3]" />
-              <span>Attach question photo/PDF (OCR preview)</span>
-              <input
-                type="file"
-                className="hidden"
-                accept="image/*,application/pdf"
-                onChange={(e) => {
-                  if (e.target.files?.[0]) {
-                    setQuestionText(
-                      (prev) =>
-                        prev ||
-                        `Extracted from ${e.target.files?.[0].name}: A flywheel of mass 50 kg rotating at 600 rpm...`
-                    );
-                  }
-                }}
-              />
-            </label>
+          {/* Actions Bar with Primary CTA Button */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E5E5EA]">
+            <span className="text-[11px] text-[#86868B]">
+              Formatted for NEB Specification Grid & Numerical Mark Schemes
+            </span>
 
             <button
               type="submit"
               disabled={loading || !questionText.trim()}
-              className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold shadow-sm transition-all disabled:opacity-40"
+              className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold shadow-apple-sm transition-all disabled:opacity-40"
             >
               {loading ? (
                 <>
@@ -225,9 +267,61 @@ function AiSolverContent() {
         </form>
       </div>
 
+      {/* Honest Configuration Missing Message Banner */}
+      {isConfigError && errorMessage && (
+        <div className="bg-amber-50/80 rounded-3xl p-6 sm:p-8 border border-amber-200 text-amber-900 space-y-4 shadow-apple-sm">
+          <div className="flex items-start space-x-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h3 className="font-bold text-sm sm:text-base text-amber-950">
+                AI Solver Configuration
+              </h3>
+              <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
+                {errorMessage}
+              </p>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-white/80 border border-amber-200/60 space-y-2">
+            <span className="text-xs font-bold text-amber-950 block">
+              Try questions from our verified syllabus database (solves instantly):
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {[
+                'Explain Kepler\'s laws of planetary motion',
+                'Calculate acceleration due to gravity on Jupiter',
+                'Derive kinetic gas equation PV = 1/3 m N c^2',
+                'Forfeiture of shares and capital reserve',
+              ].map((ex) => (
+                <button
+                  type="button"
+                  key={ex}
+                  onClick={() => {
+                    setQuestionText(ex);
+                    setIsConfigError(false);
+                    setErrorMessage(null);
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-amber-100/80 hover:bg-amber-200 text-amber-900 text-xs font-medium transition-colors"
+                >
+                  {ex}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* General Error Banner */}
+      {!isConfigError && errorMessage && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start space-x-2">
+          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
       {/* Structured Solution Output */}
       {solution && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-subtle space-y-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-6">
           {/* Header Badge */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-4">
             <div className="flex items-center space-x-2">

@@ -18,6 +18,7 @@ function CompleteProfileContent() {
   const { user, profile, completeProfile, loading } = useAuth();
 
   const [phoneNumber, setPhoneNumber] = useState('+977 ');
+  const [dateOfBirth, setDateOfBirth] = useState('');
   const [targetGrade, setTargetGrade] = useState('12');
   const [targetStream, setTargetStream] = useState('science');
   const [submitting, setSubmitting] = useState(false);
@@ -27,7 +28,7 @@ function CompleteProfileContent() {
   useEffect(() => {
     if (!loading && !user) {
       router.push(`/auth/login?returnUrl=${encodeURIComponent('/auth/complete-profile')}`);
-    } else if (!loading && profile?.phoneNumber) {
+    } else if (!loading && profile?.phoneNumber && profile?.dateOfBirth) {
       // User has already completed profile
       router.push(returnUrl);
     }
@@ -48,6 +49,33 @@ function CompleteProfileContent() {
     e.preventDefault();
     setError(null);
 
+    const dobTrimmed = dateOfBirth.trim();
+    if (!dobTrimmed) {
+      setError('Date of Birth is required to complete your student profile.');
+      return;
+    }
+    const dobRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dobRegex.test(dobTrimmed)) {
+      setError('Please enter a valid Date of Birth in YYYY-MM-DD format.');
+      return;
+    }
+    const [dobYear, dobMonth, dobDay] = dobTrimmed.split('-').map(Number);
+    const parsedDob = new Date(Date.UTC(dobYear, dobMonth - 1, dobDay));
+    if (
+      isNaN(parsedDob.getTime()) ||
+      parsedDob.getUTCFullYear() !== dobYear ||
+      parsedDob.getUTCMonth() !== dobMonth - 1 ||
+      parsedDob.getUTCDate() !== dobDay
+    ) {
+      setError('Please enter a valid calendar Date of Birth.');
+      return;
+    }
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (dobTrimmed > todayStr) {
+      setError('Date of Birth cannot be in the future.');
+      return;
+    }
+
     const digitsOnly = phoneNumber.replace(/\D/g, '');
     if (digitsOnly.length < 7) {
       setError('Please provide a complete and valid mobile phone number.');
@@ -60,7 +88,7 @@ function CompleteProfileContent() {
       const streamToSave = (targetGrade === '11' || targetGrade === '12')
         ? (targetStream === 'management' ? 'management' : 'science')
         : 'general';
-      await completeProfile(phoneNumber.trim(), targetGrade, streamToSave);
+      await completeProfile(phoneNumber.trim(), targetGrade, streamToSave, dobTrimmed);
       router.push(returnUrl);
     } catch (err: unknown) {
       console.error('Complete profile error:', err);
@@ -121,6 +149,24 @@ function CompleteProfileContent() {
               onChange={(val) => setPhoneNumber(val)}
               required
             />
+
+            {/* Mandatory Date of Birth */}
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Date of Birth <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="date"
+                required
+                value={dateOfBirth}
+                max={new Date().toISOString().split('T')[0]}
+                onChange={(e) => setDateOfBirth(e.target.value)}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3] transition-colors"
+              />
+              <span className="text-[11px] text-[#86868B] block mt-1">
+                Required for student identity verification and board exam alignment.
+              </span>
+            </div>
 
             {/* Academic Level Preference */}
             <div className="space-y-3 pt-1">

@@ -93,16 +93,20 @@ function ProfileContent() {
   // Form inputs
   const [displayName, setDisplayName] = useState('');
   const [phoneInput, setPhoneInput] = useState('+977 ');
+  const [dateOfBirth, setDateOfBirth] = useState('');
 
   // Current education
   const [selectedGrade, setSelectedGrade] = useState('12');
   const [selectedStream, setSelectedStream] = useState('science');
   const [currentSchool, setCurrentSchool] = useState('');
   const [academicYear, setAcademicYear] = useState('');
+  const [studyStatus, setStudyStatus] = useState<'currently_studying' | 'completed' | 'gap_year' | 'on_break'>('currently_studying');
 
   // Previous education
   const [previousGrade, setPreviousGrade] = useState('');
   const [previousSchool, setPreviousSchool] = useState('');
+  const [previousStream, setPreviousStream] = useState('');
+  const [previousBoard, setPreviousBoard] = useState('');
   const [completionYear, setCompletionYear] = useState('');
 
   // Learning preferences
@@ -119,12 +123,16 @@ function ProfileContent() {
     if (profile && !isDirty) {
       setDisplayName(profile.displayName || user?.displayName || '');
       setPhoneInput(profile.phoneNumber || '+977 ');
+      setDateOfBirth(profile.dateOfBirth || '');
       setSelectedGrade(profile.preferences?.targetGrade || '12');
       setSelectedStream(profile.preferences?.targetStream || 'science');
       setCurrentSchool(profile.education?.currentSchool || '');
       setAcademicYear(profile.education?.academicYear || '');
+      setStudyStatus(profile.education?.studyStatus || 'currently_studying');
       setPreviousGrade(profile.education?.previousGrade || '');
       setPreviousSchool(profile.education?.previousSchool || '');
+      setPreviousStream(profile.education?.previousStream || '');
+      setPreviousBoard(profile.education?.previousBoard || '');
       setCompletionYear(profile.education?.completionYear || '');
       setPreferredSubjects(profile.preferences?.preferredSubjects || []);
       setLearningGoals(profile.preferences?.learningGoals || '');
@@ -215,12 +223,16 @@ function ProfileContent() {
     if (profile) {
       setDisplayName(profile.displayName || user?.displayName || '');
       setPhoneInput(profile.phoneNumber || '+977 ');
+      setDateOfBirth(profile.dateOfBirth || '');
       setSelectedGrade(profile.preferences?.targetGrade || '12');
       setSelectedStream(profile.preferences?.targetStream || 'science');
       setCurrentSchool(profile.education?.currentSchool || '');
       setAcademicYear(profile.education?.academicYear || '');
+      setStudyStatus(profile.education?.studyStatus || 'currently_studying');
       setPreviousGrade(profile.education?.previousGrade || '');
       setPreviousSchool(profile.education?.previousSchool || '');
+      setPreviousStream(profile.education?.previousStream || '');
+      setPreviousBoard(profile.education?.previousBoard || '');
       setCompletionYear(profile.education?.completionYear || '');
       setPreferredSubjects(profile.preferences?.preferredSubjects || []);
       setLearningGoals(profile.preferences?.learningGoals || '');
@@ -235,6 +247,34 @@ function ProfileContent() {
     if (e) e.preventDefault();
     setSaveError(null);
     setSaveSuccess(false);
+
+    // Validate Date of Birth (mandatory required field for student profile completion)
+    const dobTrimmed = dateOfBirth.trim();
+    if (!dobTrimmed) {
+      setSaveError('Date of Birth is required to complete and save your student profile.');
+      return;
+    }
+    const dobRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dobRegex.test(dobTrimmed)) {
+      setSaveError('Please enter a valid Date of Birth in YYYY-MM-DD format.');
+      return;
+    }
+    const [dobYear, dobMonth, dobDay] = dobTrimmed.split('-').map(Number);
+    const parsedDob = new Date(Date.UTC(dobYear, dobMonth - 1, dobDay));
+    if (
+      isNaN(parsedDob.getTime()) ||
+      parsedDob.getUTCFullYear() !== dobYear ||
+      parsedDob.getUTCMonth() !== dobMonth - 1 ||
+      parsedDob.getUTCDate() !== dobDay
+    ) {
+      setSaveError('Please enter a valid calendar Date of Birth.');
+      return;
+    }
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (dobTrimmed > todayStr) {
+      setSaveError('Date of Birth cannot be in the future. Please select a valid birth date.');
+      return;
+    }
 
     // Validate phone number if entered
     const trimmedPhone = phoneInput.trim();
@@ -265,6 +305,7 @@ function ProfileContent() {
       await updateUserProfile({
         displayName: finalDisplayName,
         phoneNumber: finalPhone,
+        dateOfBirth: dobTrimmed,
         preferences: {
           targetGrade: selectedGrade,
           targetStream: normalizedStream,
@@ -274,8 +315,11 @@ function ProfileContent() {
         education: {
           currentSchool: currentSchool.trim(),
           academicYear: academicYear.trim(),
+          studyStatus,
           previousGrade: previousGrade.trim(),
           previousSchool: previousSchool.trim(),
+          previousStream: previousStream.trim(),
+          previousBoard: previousBoard.trim(),
           completionYear: completionYear.trim(),
         },
         location: {
@@ -288,6 +332,7 @@ function ProfileContent() {
       // Update state with cleaned up values
       setDisplayName(finalDisplayName);
       setPhoneInput(finalPhone || '+977 ');
+      setDateOfBirth(dobTrimmed);
       setPreferredSubjects(validPreferredSubjects);
       setSaveSuccess(true);
       setIsDirty(false);
@@ -503,6 +548,19 @@ function ProfileContent() {
         </div>
       )}
 
+      {/* Date of Birth Missing Warning Banner */}
+      {(!profile?.dateOfBirth || !dateOfBirth) && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start space-x-3">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            <p className="font-semibold text-amber-950">Date of Birth is required</p>
+            <p className="text-amber-800">
+              Please enter and save your Date of Birth below to complete your student profile and ensure correct academic curriculum alignment.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Main Profile Form */}
       <form onSubmit={handleSaveProfile} className="space-y-6">
         {/* Section 1: Basic Information */}
@@ -534,18 +592,33 @@ function ProfileContent() {
 
             <div>
               <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Mobile Phone Number
+                Date of Birth <span className="text-rose-500">*</span>
               </label>
+              <input
+                type="date"
+                required
+                value={dateOfBirth}
+                max={new Date().toISOString().split('T')[0]}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setDateOfBirth(e.target.value);
+                }}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+              <span className="text-[11px] text-[#86868B] block mt-1">
+                Required for student identity verification (YYYY-MM-DD).
+              </span>
+            </div>
+
+            <div className="md:col-span-2">
               <PhoneInput
                 value={phoneInput}
+                required={false}
                 onChange={(val) => {
                   setIsDirty(true);
                   setPhoneInput(val);
                 }}
               />
-              <span className="text-[11px] text-[#86868B] block mt-1">
-                Profile identity record. No SMS OTP required ($0 Free Tier).
-              </span>
             </div>
           </div>
 
@@ -655,19 +728,20 @@ function ProfileContent() {
 
             <div>
               <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Current School or College Name <span className="text-[#86868B] font-normal">(Optional)</span>
+                Study Status
               </label>
-              <input
-                type="text"
-                value={currentSchool}
+              <select
+                value={studyStatus}
                 onChange={(e) => {
                   setIsDirty(true);
-                  setCurrentSchool(e.target.value);
+                  setStudyStatus(e.target.value as 'currently_studying' | 'completed' | 'gap_year');
                 }}
-                placeholder="e.g. St. Xavier's, Prasadi, KMC, Budhanilkantha"
-                maxLength={100}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              >
+                <option value="currently_studying">Currently Enrolled & Studying</option>
+                <option value="completed">Completed / Graduated Grade</option>
+                <option value="gap_year">Gap Year / Exam Preparation / Self Study</option>
+              </select>
             </div>
 
             <div>
@@ -686,6 +760,23 @@ function ProfileContent() {
                 className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
               />
             </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Current School or College Name <span className="text-[#86868B] font-normal">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                value={currentSchool}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setCurrentSchool(e.target.value);
+                }}
+                placeholder="e.g. St. Xavier's, Prasadi, KMC, Budhanilkantha"
+                maxLength={100}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
           </div>
         </div>
 
@@ -698,7 +789,7 @@ function ProfileContent() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
             <div>
               <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
                 Previous Qualification
@@ -731,6 +822,40 @@ function ProfileContent() {
                 }}
                 placeholder="Previous School Name"
                 maxLength={100}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Examination Board
+              </label>
+              <input
+                type="text"
+                value={previousBoard}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setPreviousBoard(e.target.value);
+                }}
+                placeholder="e.g. SEE / SLC, NEB, CBSE"
+                maxLength={60}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Previous Stream / Field
+              </label>
+              <input
+                type="text"
+                value={previousStream}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setPreviousStream(e.target.value);
+                }}
+                placeholder="e.g. General, Science, Management"
+                maxLength={60}
                 className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
               />
             </div>

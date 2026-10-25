@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, Circle } from 'lucide-react';
 import { dataStore } from '../lib/dataStore';
+import { useAuth } from '../lib/authContext';
 
 interface ChapterProgressTrackerProps {
   chapterId: string;
@@ -13,6 +14,7 @@ export const ChapterProgressTracker: React.FC<ChapterProgressTrackerProps> = ({
   chapterId,
   subjectId,
 }) => {
+  const { user, recordStudyActivity } = useAuth();
   const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
@@ -23,6 +25,12 @@ export const ChapterProgressTracker: React.FC<ChapterProgressTrackerProps> = ({
   const handleToggle = () => {
     const newState = dataStore.toggleChapterCompleted(chapterId, subjectId);
     setCompleted(newState);
+
+    if (newState && user) {
+      recordStudyActivity().catch((err) => {
+        console.warn('Could not update study streak on chapter complete:', err);
+      });
+    }
   };
 
   return (

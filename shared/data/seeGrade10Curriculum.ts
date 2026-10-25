@@ -24,6 +24,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'amber',
     totalChapters: 18,
     availableResourcesCount: 38,
+    displayOrder: 1,
   },
 
   // 2. Compulsory Nepali
@@ -45,6 +46,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'coral',
     totalChapters: 17,
     availableResourcesCount: 36,
+    displayOrder: 2,
   },
 
   // 3. Compulsory Mathematics
@@ -66,6 +68,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'coral',
     totalChapters: 15,
     availableResourcesCount: 45,
+    displayOrder: 3,
   },
 
   // 4. Science and Technology
@@ -87,6 +90,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'teal',
     totalChapters: 19,
     availableResourcesCount: 52,
+    displayOrder: 4,
   },
 
   // 5. Social Studies
@@ -108,6 +112,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'emerald',
     totalChapters: 9,
     availableResourcesCount: 30,
+    displayOrder: 5,
   },
 
   // 6. Optional Mathematics
@@ -129,6 +134,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'teal',
     totalChapters: 8,
     availableResourcesCount: 28,
+    displayOrder: 6,
   },
 
   // 7. Optional Accountancy
@@ -150,6 +156,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'slate',
     totalChapters: 12,
     availableResourcesCount: 24,
+    displayOrder: 7,
   },
 
   // 8. Optional Computer Science
@@ -171,6 +178,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'teal',
     totalChapters: 11,
     availableResourcesCount: 26,
+    displayOrder: 8,
   },
 
   // 9. Optional Economics
@@ -192,6 +200,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'emerald',
     totalChapters: 10,
     availableResourcesCount: 22,
+    displayOrder: 9,
   },
 
   // 10. Technical Elective: Utilization of Electrical Energy
@@ -213,6 +222,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'amber',
     totalChapters: 3,
     availableResourcesCount: 12,
+    displayOrder: 10,
   },
 
   // 11. Technical Elective: Object Oriented Programming
@@ -234,6 +244,7 @@ export const SEE_GRADE10_SUBJECTS: Subject[] = [
     colorScheme: 'slate',
     totalChapters: 3,
     availableResourcesCount: 12,
+    displayOrder: 11,
   },
 ];
 

@@ -23,29 +23,32 @@ export interface StructuredSolution {
   disclaimer: string;
 }
 
-export async function solveQuestionWithAi(req: SolverRequest): Promise<StructuredSolution> {
-  const { question, grade, subject, stream } = req;
-  const qLower = question.toLowerCase();
+export const GEMINI_MODEL = 'gemini-3.8-flash';
 
-  // Try calling server-side API route first if available
-  try {
-    const res = await fetch('/api/solver', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.finalAnswer) {
-        return data;
-      }
-    }
-  } catch {
-    // Fall back to client deterministic curriculum solver
+export async function solveQuestionWithAi(req: SolverRequest): Promise<StructuredSolution> {
+  const res = await fetch('/api/solver', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  });
+
+  const data = await res.json();
+
+  if (data?.error === 'config_missing') {
+    const err = new Error(data.message || 'AI Solver configuration: GEMINI_API_KEY is not configured on this environment.');
+    (err as unknown as { code?: string }).code = 'CONFIG_MISSING';
+    throw err;
   }
 
-  // Client-side structured educational solver
-  return generateDeterministicSolution(question, grade, subject, stream);
+  if (!res.ok || data.error) {
+    throw new Error(data.message || data.error || 'Failed to solve question');
+  }
+
+  if (!data.finalAnswer) {
+    throw new Error('No structured answer could be generated for this question.');
+  }
+
+  return data;
 }
 
 export function generateDeterministicSolution(

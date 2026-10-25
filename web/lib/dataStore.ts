@@ -56,7 +56,7 @@ export const dataStore = {
         }
       }
       return true;
-    });
+    }).sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
   },
   getSubjectById: (id: string) => SUBJECTS.find((s) => s.id === id),
 

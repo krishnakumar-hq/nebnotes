@@ -6,6 +6,48 @@ import { Subject, Chapter } from '../types';
  */
 export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
   {
+    id: 'g12-eng',
+    code: 'Eng.004',
+    nebSubjectCode: '0041',
+    cdcCurriculumCode: 'Eng. 004',
+    name: 'Compulsory English',
+    nepaliName: 'अनिवार्य अंग्रेजी (कक्षा १२)',
+    grade: '12',
+    category: 'compulsory',
+    description:
+      'Language Development (20 units: Critical Thinking, Family, Sports, Nature, Humour) and Literature (20 units: Short Stories, Poems, Essays, One-Act Plays), Academic Writing, and Applied Communication.',
+    creditHours: 4,
+    workingHours: 128,
+    theoryMarks: 75,
+    practicalMarks: 25,
+    iconName: 'BookOpen',
+    colorScheme: 'amber',
+    totalChapters: 3,
+    availableResourcesCount: 32,
+    displayOrder: 1,
+  },
+  {
+    id: 'g12-nep',
+    code: 'Nep.002',
+    nebSubjectCode: '0021',
+    cdcCurriculumCode: 'Nep. 002',
+    name: 'Compulsory Nepali',
+    nepaliName: 'अनिवार्य नेपाली (कक्षा १२)',
+    grade: '12',
+    category: 'compulsory',
+    description:
+      'नेपाली साहित्य, समसामयिक पाठ तथा निबन्ध, व्याकरण (पदवर्ग, शब्द निर्माण, कारक र विभक्ति, वाक्य विश्लेषण), र व्यावहारिक तथा प्राविधिक लेखन ।',
+    creditHours: 3,
+    workingHours: 96,
+    theoryMarks: 75,
+    practicalMarks: 25,
+    iconName: 'Feather',
+    colorScheme: 'coral',
+    totalChapters: 3,
+    availableResourcesCount: 26,
+    displayOrder: 2,
+  },
+  {
     id: 'g12-sci-physics',
     code: 'Phy.102',
     nebSubjectCode: '1021',
@@ -25,6 +67,7 @@ export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
     colorScheme: 'teal',
     totalChapters: 22,
     availableResourcesCount: 48,
+    displayOrder: 3,
   },
   {
     id: 'g12-sci-chem',
@@ -46,6 +89,7 @@ export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
     colorScheme: 'emerald',
     totalChapters: 18,
     availableResourcesCount: 42,
+    displayOrder: 4,
   },
   {
     id: 'g12-sci-math',
@@ -67,6 +111,7 @@ export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
     colorScheme: 'coral',
     totalChapters: 16,
     availableResourcesCount: 40,
+    displayOrder: 5,
   },
   {
     id: 'g12-sci-bio',
@@ -77,7 +122,7 @@ export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
     nepaliName: 'जीवविज्ञान (कक्षा १२)',
     grade: '12',
     stream: 'science',
-    category: 'stream_core',
+    category: 'optional_1',
     description:
       'Section A Botany: Plant Anatomy, Water Relations, Photosynthesis, Respiration, Plant Hormones, Genetics, Embryology, and Biotechnology. Section B Zoology: Animal Tissues, Developmental Biology, Human Physiology & Health Systems, Diseases, and Applied Zoology.',
     creditHours: 5,
@@ -88,6 +133,7 @@ export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
     colorScheme: 'emerald',
     totalChapters: 18,
     availableResourcesCount: 38,
+    displayOrder: 6,
   },
   {
     id: 'g12-sci-cs',
@@ -98,7 +144,7 @@ export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
     nepaliName: 'कम्प्युटर विज्ञान (कक्षा १२)',
     grade: '12',
     stream: 'science',
-    category: 'stream_core',
+    category: 'optional_2',
     description:
       'Database Management Systems (DBMS & Normalization), Data Communication & Networking (OSI, TCP/IP, IP addressing), Web Technology II (JavaScript, PHP, MySQL), Advanced C Programming (Structures, Pointers, File Handling), OOP Concepts, Software Process Models (SDLC, Agile), and Contemporary Trends (AI, Cloud, IoT).',
     creditHours: 5,
@@ -109,7 +155,15 @@ export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
     colorScheme: 'teal',
     totalChapters: 7,
     availableResourcesCount: 26,
+    displayOrder: 7,
   },
+];
+
+/**
+ * Grade 12 Science Elective Subjects Definition
+ * Exported for elective reference; Grade 12 Environmental Science has no chapter/question content in repo.
+ */
+export const GRADE12_SCIENCE_ELECTIVE_SUBJECTS: Subject[] = [
   {
     id: 'g12-sci-env',
     code: 'Env.414',
@@ -121,55 +175,16 @@ export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
     stream: 'science',
     category: 'optional_2',
     description:
-      'Advanced Ecological Dynamics, Water & Air Pollution Control Technologies, Environmental Impact Assessment (EIA), Remote Sensing & GIS, Climate Change Mitigation, and Sustainable Resource Management in Nepal.',
+      'Natural Resource Management, Atmospheric and Climate Science, Biodiversity Conservation, Environmental Pollution Control, EIA, and Sustainable Development in Nepal.',
     creditHours: 5,
     workingHours: 160,
     theoryMarks: 75,
     practicalMarks: 25,
-    iconName: 'Sparkles',
+    iconName: 'Leaf',
     colorScheme: 'emerald',
-    totalChapters: 6,
-    availableResourcesCount: 18,
-  },
-  {
-    id: 'g12-eng',
-    code: 'Eng.004',
-    nebSubjectCode: '0041',
-    cdcCurriculumCode: 'Eng. 004',
-    name: 'Compulsory English',
-    nepaliName: 'अनिवार्य अंग्रेजी (कक्षा १२)',
-    grade: '12',
-    category: 'compulsory',
-    description:
-      'Language Development (20 units: Critical Thinking, Family, Sports, Nature, Humour) and Literature (20 units: Short Stories, Poems, Essays, One-Act Plays), Academic Writing, and Applied Communication.',
-    creditHours: 4,
-    workingHours: 128,
-    theoryMarks: 75,
-    practicalMarks: 25,
-    iconName: 'BookOpen',
-    colorScheme: 'amber',
-    totalChapters: 3,
-    availableResourcesCount: 32,
-  },
-  {
-    id: 'g12-nep',
-    code: 'Nep.002',
-    nebSubjectCode: '0021',
-    cdcCurriculumCode: 'Nep. 002',
-    name: 'Compulsory Nepali',
-    nepaliName: 'अनिवार्य नेपाली (कक्षा १२)',
-    grade: '12',
-    category: 'compulsory',
-    description:
-      'नेपाली साहित्य, समसामयिक पाठ तथा निबन्ध, व्याकरण (पदवर्ग, शब्द निर्माण, कारक र विभक्ति, वाक्य विश्लेषण), र व्यावहारिक तथा प्राविधिक लेखन ।',
-    creditHours: 3,
-    workingHours: 96,
-    theoryMarks: 75,
-    practicalMarks: 25,
-    iconName: 'Feather',
-    colorScheme: 'coral',
-    totalChapters: 3,
-    availableResourcesCount: 26,
+    totalChapters: 0,
+    availableResourcesCount: 0,
+    displayOrder: 8,
   },
 ];
 

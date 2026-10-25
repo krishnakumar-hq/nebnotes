@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { useAuth } from '../../lib/authContext';
+import { getActiveStreakCount } from '../../lib/studyStreak';
 import { dataStore } from '../../lib/dataStore';
 import { UserBookmark, UserStudyProgress } from '../../../shared';
 import {
@@ -23,8 +24,9 @@ export default function StudentDashboardPage() {
   const { user, profile } = useAuth();
   const [bookmarks, setBookmarks] = useState<UserBookmark[]>([]);
   const [progress, setProgress] = useState<Record<string, UserStudyProgress>>({});
-  const [streakDays, setStreakDays] = useState(4);
   const [dailyGoalMinutes, setDailyGoalMinutes] = useState(45);
+
+  const realStreak = getActiveStreakCount(profile?.streak);
 
   useEffect(() => {
     setBookmarks(dataStore.getBookmarks());
@@ -96,10 +98,10 @@ export default function StudentDashboardPage() {
           <div className="text-center">
             <div className="flex items-center justify-center space-x-1 text-amber-500 font-bold text-lg">
               <Flame className="w-5 h-5 fill-amber-500" />
-              <span>{streakDays}</span>
+              <span>{realStreak}</span>
             </div>
             <span className="text-[10px] text-gray-400 uppercase font-semibold">
-              Day Streak
+              {realStreak === 0 ? 'Start Streak' : `${realStreak}-Day Streak`}
             </span>
           </div>
           <div className="w-px h-8 bg-cream-300" />

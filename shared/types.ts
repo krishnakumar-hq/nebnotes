@@ -48,6 +48,7 @@ export interface Subject {
   colorScheme: 'teal' | 'emerald' | 'coral' | 'amber' | 'slate';
   totalChapters: number;
   availableResourcesCount: number;
+  displayOrder?: number;
 
   // NCF 2076 & NEB Specification Grid fields:
   gradeId?: GradeId;
