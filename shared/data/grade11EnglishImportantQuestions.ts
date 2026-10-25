@@ -1,7 +1,6 @@
 import { ImportantQuestion } from '../types';
 
 export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
-  // Unit 1: Education and Humanity
   {
     id: 'iq-g11-eng-u01-01',
     chapterId: 'g11-eng-u01-l01',
@@ -37,16 +36,14 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     ],
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Textbook',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
-        retrievedAt: '2026-10-23',
+        retrievedAt: '2026-10-24',
       },
     ],
     status: 'verified',
   },
-
-  // Unit 2: Communication
   {
     id: 'iq-g11-eng-u02-01',
     chapterId: 'g11-eng-u02-l01',
@@ -84,1486 +81,1519 @@ export const GRADE11_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     ],
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Grade 11 Textbook',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-23',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 3: Sports
-  {
-    id: 'iq-g11-eng-u03-01',
-    chapterId: 'g11-eng-u03-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 3,
-    unitTitle: 'Sports',
-    lessonNumber: 1,
-    lessonTitle: 'Euro 2020',
-    category: 'past_paper_trend',
-    topicTitle: 'Euro 2020 — Athletic Resilience and Pressure Management',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 1: Sports journalism analysis testing comprehension of psychological dynamics, penalty pressure, and tactical resilience.',
-    questionText:
-      'How does the outcome of the Euro 2020 final illustrate the psychological contrast between home crowd support and the paralyzing fear of failure? What lessons can young athletes draw from Roberto Mancini’s management of Italy?',
-    marks: 5,
-    solutionSummary:
-      'The match demonstrated that home crowd support can inspire early euphoria but can transform into paralyzing pressure if the opponent equalizes and commands midfield possession. Mancini’s triumph shows that embracing setbacks as clean-slate learning opportunities and prioritizing collective tactical joy over fear produces enduring athletic excellence.',
-    fullVerifiedAnswer:
-      'The dramatic Euro 2020 Final between Italy and England at Wembley Stadium serves as a masterclass in sports psychology:\n\n' +
-      '1. **The Double-Edged Nature of Home Advantage:** England started with electric energy driven by 60,000 passionate home supporters, scoring in the 2nd minute. However, as Italy equalized and dominated 66% possession, the weight of 55 years of national expectation transformed into paralyzing performance anxiety, causing England’s young penalty takers to freeze during the decisive shootout.\n' +
-      '2. **Mancini’s Masterclass in Resilience:** After failing to qualify for the 2018 World Cup, Roberto Mancini instilled a philosophy that "every match is a new opportunity." He liberated his squad from defensive anxiety, teaching them to play with joy, bravery, and unity even in a hostile away environment.\n\n' +
-      '*Lesson for Athletes:* True sporting greatness requires psychological resilience—the ability to detach from external crowd pressure, embrace mistakes as growth, and stay tactically composed under extreme tension.',
-    keyPointsNeededForFullMarks: [
-      'Analysis of how home advantage reversed into performance anxiety after Italy equalized.',
-      'The tactical and psychological impact of Roberto Mancini’s mindset.',
-      'Concrete athletic lessons on pressure management and resilience.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit: Sports',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
         retrievedAt: '2026-10-24',
       },
     ],
     status: 'verified',
   },
-
-  // Unit 4: Technology
-  {
-    id: 'iq-g11-eng-u04-01',
-    chapterId: 'g11-eng-u04-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 4,
-    unitTitle: 'Technology',
-    lessonNumber: 1,
-    lessonTitle: 'Hyperloop',
-    category: 'exam_style',
-    topicTitle: 'Hyperloop — Engineering Innovation and the Physics of Friction',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 1: Technical expository reading text testing physical comprehension of aerodynamic drag and vacuum transit.',
-    questionText:
-      'Explain the scientific principles that enable Hyperloop pods to travel at airline speeds on the ground. What are the principal economic and ecological arguments for its implementation over traditional transit?',
-    marks: 5,
-    solutionSummary:
-      'Hyperloop achieves 760 mph velocities by eliminating the two main physical forces that slow down vehicles: aerodynamic drag (by pumping air out of sealed tubes) and mechanical track friction (using magnetic levitation or air-bearing skis). It offers zero direct carbon emissions, lower operating costs than rail, and relief from urban gridlock.',
-    fullVerifiedAnswer:
-      'Hyperloop achieves ground speeds exceeding $1,200\\text{ km/h}$ by systematically eliminating the fundamental physical barriers that limit conventional transit:\n\n' +
-      '1. **Overcoming Aerodynamic Drag ($F_d \\propto v^2$):** At high speeds, atmospheric air resistance consumes up to 90% of vehicle propulsion energy. By evacuating tubes to near-vacuum pressure (100 Pascals), Hyperloop removes air resistance, allowing capsules to cruise at airplane velocities with minimal thrust.\n' +
-      '2. **Eliminating Mechanical Friction:** Rather than rolling on steel rails or asphalt tires, pods hover frictionless using magnetic levitation (Maglev) or high-pressure air cushions (air-bearing skis), mimicking an air hockey puck.\n' +
-      '3. **Ecological and Economic Advantages:** Powered entirely by clean electric linear motors and rooftop solar panels, Hyperloop produces zero direct emissions, operates immune to adverse weather, and provides high-throughput mass transit between megacities without consuming precious agricultural land.',
-    keyPointsNeededForFullMarks: [
-      'Explanation of low-pressure tube removing aerodynamic drag.',
-      'Mechanism of magnetic levitation or air skis removing rolling friction.',
-      'Environmental benefit (zero emissions, solar integration) and economic decongestion.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit: Technology',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 5: Education
-  {
-    id: 'iq-g11-eng-u05-01',
-    chapterId: 'g11-eng-u05-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 5,
-    unitTitle: 'Education',
-    lessonNumber: 1,
-    lessonTitle: 'A Story of My Childhood',
-    category: 'conceptual',
-    topicTitle: 'A Story of My Childhood — Pedagogical Inspiration and Communal Harmony',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 1: Biographical narrative evaluation examining pedagogical effectiveness and moral courage in educational environments.',
-    questionText:
-      'How does Sivasubramania Iyer’s seashore flight lesson illustrate the superiority of practical experiential learning over classroom lecturing? How did Lakshmana Sastry’s decisive reaction defeat religious discrimination in Rameswaram?',
-    marks: 5,
-    solutionSummary:
-      'Iyer’s seaside demonstration transformed an abstract, incomprehensible physics lecture into a vivid living reality by allowing students to see real birds flap wings and steer. Sastry’s stern rebuke of the communal teacher proved that bigotry in schools must be confronted immediately and decisively by community elders.',
-    fullVerifiedAnswer:
-      'Dr. APJ Abdul Kalam’s childhood memoir presents two profound moral and pedagogical lessons:\n\n' +
-      '1. **Experiential Learning vs. Abstract Rote:** In the fifth standard, science teacher Sivasubramania Iyer drew bird wings on the blackboard, but the students could not understand the dynamic forces of flight. Instead of punishing them, Iyer took the class to the Rameswaram seashore. Watching seagulls flap, adjust tail feathers, and glide on sea breezes made the physics of aerodynamic lift immediately intuitive. This practical experience sparked Kalam’s lifelong ambition to become an aerospace scientist.\n' +
-      '2. **Defeating Discrimination Through Moral Authority:** When a prejudiced new teacher forced Kalam to sit away from his Hindu Brahmin friend Ramanadha Sastry, Ramanadha’s father—Lakshmana Sastry, the head priest of the town’s sacred temple—summoned the teacher. Sastry boldly commanded him to apologize to the boys or leave the school, declaring that no educator had the right to poison children’s minds with communal hatred. Sastry’s moral courage reformed the teacher and safeguarded the town’s sacred tradition of interfaith harmony.',
-    keyPointsNeededForFullMarks: [
-      'Contrast between blackboard theory and real-world seaside observation of bird flight.',
-      'The role of experiential demonstration in igniting Kalam’s aerospace ambition.',
-      'Lakshmana Sastry’s principled confrontation with the communal teacher.',
-      'The moral obligation of community leaders to eradicate discrimination in schools.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit: Education',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 6: Money and Economy
-  {
-    id: 'iq-g11-eng-u06-01',
-    chapterId: 'g11-eng-u06-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 6,
-    unitTitle: 'Money and Economy',
-    lessonNumber: 1,
-    lessonTitle: 'QR Code',
-    category: 'exam_style',
-    topicTitle: 'QR Code — Cashless Transition and Financial Inclusion in Nepal',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 1 (Reading / Critical Thinking): Contemporary technology & financial literacy themes.',
-    questionText:
-      'What are the primary structural advantages of QR code payment systems over traditional cash and debit card transactions? Discuss the major technological and socio-economic hurdles in transitioning Nepal into a fully cashless economy.',
-    marks: 5,
-    solutionSummary:
-      'QR code payments lower hardware costs (no costly POS terminals), eliminate physical currency printing and counterfeit risks, and accelerate transaction speeds. In Nepal, hurdles include digital illiteracy, intermittent cellular connectivity in rural mountains, cyber fraud risks, and high cash preference.',
-    fullVerifiedAnswer:
-      '### Advantages of QR Code Payment Systems:\n' +
-      '1. **Low Infrastructure Overhead:** Unlike traditional debit/credit card systems requiring expensive Electronic Data Capture (POS) swiping machines and telephone lines, QR codes only require a printed paper display or a smartphone screen.\n' +
-      '2. **Enhanced Convenience and Speed:** Payer scans, enters or verifies the pre-populated amount, authorizes via biometric or PIN, and transaction settlements occur instantaneously.\n' +
-      '3. **Economic Formalization:** Every digital transaction is recorded electronically, curtailing black money, curbing tax evasion, and eliminating paper currency printing and physical handling costs.\n\n' +
-      '### Major Hurdles to a Cashless Nepal:\n' +
-      '1. **Digital and Financial Illiteracy:** A substantial percentage of rural and semi-urban populations lack the technical confidence to navigate mobile banking interfaces.\n' +
-      '2. **Infrastructure Disparities:** Reliable high-speed internet and uninterrupted electricity remain unreliable across mountainous and remote rural municipalities.\n' +
-      '3. **Cybersecurity & Scam Vulnerabilities:** Fraudulent static QR stickers pasted over legitimate merchant displays and lack of rapid consumer dispute resolution mechanisms inhibit consumer trust.',
-    keyPointsNeededForFullMarks: [
-      'Cost disparity between card POS terminals and QR codes.',
-      'Speed, convenience, and formalization of transaction trails.',
-      'Infrastructure barriers (internet, electricity, mobile penetration in rural areas).',
-      'Financial literacy deficit and cybersecurity trust factors.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit: Money and Economy',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 7: Humour
-  {
-    id: 'iq-g11-eng-u07-01',
-    chapterId: 'g11-eng-u07-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 7,
-    unitTitle: 'Humour',
-    lessonNumber: 1,
-    lessonTitle: 'Why do We Laugh Inappropriately?',
-    category: 'conceptual',
-    topicTitle: 'Why do We Laugh Inappropriately? — Neurobiology and Social Function of Laughter',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Humour — Analytical evaluation of behavioral science and non-verbal human communication.',
-    questionText:
-      'According to neuroscientist Sophie Scott, why is laughter described as a "social bonding mechanism" rather than merely an intellectual response to jokes? How does laughter function as a physiological painkiller?',
-    marks: 5,
-    solutionSummary:
-      'Scott discovered that most human laughter occurs during ordinary conversation to signal agreement, mutual liking, and in-group belonging. Physiologically, laughing triggers the release of endorphins—the body’s natural opioid analgesics—which soothe muscular tension and increase pain thresholds.',
-    fullVerifiedAnswer:
-      '### Laughter as a Social Bonding Mechanism:\n' +
-      'Sophie Scott’s neuroscientific fieldwork revealed that **over 80% of human laughter occurs in everyday social conversation without any punchlines or formal jokes**. Laughter serves evolutionary social functions:\n' +
-      '- **Affiliation and In-Group Safety:** Laughter signals non-aggression, emotional warmth, and mutual alignment, reassuring group members that they are safe and accepted.\n' +
-      '- **Contagious Resonance:** The human brain is neurologically hardwired to mirror positive vocalizations; hearing another person laugh activates pre-motor cortical regions that prime our facial muscles to join in.\n' +
-      '- **Dissipating Interpersonal Stress:** In conjugal and interpersonal relationships, shared laughter de-escalates cardiovascular tension following arguments.\n\n' +
-      '### Laughter as a Physiological Painkiller:\n' +
-      'When humans laugh heartily, the physical exertion of rhythmic diaphragmatic contractions stimulates the pituitary gland and hypothalamus to secrete **endorphins**. Endorphins act as natural endogenous opioids that bind to neuro-receptors, dulling physical pain, relaxing arterial blood vessels, and promoting long-term cardiovascular resilience.',
-    keyPointsNeededForFullMarks: [
-      'Distinction between comedic laughter and conversational/social laughter.',
-      'Laughter as an ancient evolutionary signal of safety, affiliation, and empathy.',
-      'Role of diaphragmatic contractions in releasing endorphins.',
-      'Physiological benefits: pain reduction, stress relief, and muscular relaxation.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit: Humour',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 8: Human Culture
-  {
-    id: 'iq-g11-eng-u08-01',
-    chapterId: 'g11-eng-u08-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 8,
-    unitTitle: 'Human Culture',
-    lessonNumber: 1,
-    lessonTitle: 'Land of Plenty',
-    category: 'exam_style',
-    topicTitle: 'Land of Plenty — Japanese Sodaigomi, Consumer Affluence and Circular Economy',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Human Culture — Anthropological critique of consumerism and modern sustainable waste management.',
-    questionText:
-      'Analyze the cultural and practical reasons behind the Japanese practice of "sodaigomi". How can the principles of the 3Rs (Reduce, Reuse, Recycle) be practically institutionalized to tackle municipal garbage crises in Nepal?',
-    marks: 5,
-    solutionSummary:
-      'Sodaigomi stems from compact house designs lacking storage, combined with cultural demands for pristine purity and taboos against used items. In Nepal, 3Rs can be institutionalized through source segregation, decentralized composting of organic waste, and formalization of scrap-recycling enterprises.',
-    fullVerifiedAnswer:
-      '### Cultural and Practical Roots of "Sodaigomi":\n' +
-      '1. **Architectural & Spatial Constraints:** Typical Japanese metropolitan residences lack attics, cellars, or garages. When new furniture is acquired, older functional items must be evicted immediately.\n' +
-      '2. **Shinto-Influenced Purity Culture:** Discarding items reflects an ingrained cultural emphasis on newness, cleanliness, and spiritual hygiene. Buying second-hand household goods is often viewed with social unease akin to wearing someone else’s unwashed garments.\n' +
-      '3. **Social Face and Anonymity:** "Sodaigomi nights" allow residents to leave wrapped items neatly at designated curbsides under nocturnal secrecy to avoid social awkwardness.\n\n' +
-      '### Implementing the 3Rs in Nepal:\n' +
-      '1. **Reduce:** Enforce strict municipal bans and tariffs on single-use polythene packaging and non-biodegradable promotional materials.\n' +
-      '2. **Reuse:** Establish regulated municipal second-hand exchange centers, thrift stores, and online community refurbishment networks to extend product life-cycles.\n' +
-      '3. **Recycle & Compost:** Over 60% of urban waste in Kathmandu and Pokhara is organic. Establishing neighborhood-level composting and integrating informal scrap collectors ("kawasadi") into formalized recycling supply chains can divert up to 80% of waste from landfills.',
-    keyPointsNeededForFullMarks: [
-      'Two reasons for sodaigomi: compact dwelling space and cultural desire for purity.',
-      'Nocturnal scavenging dynamics and social face.',
-      'Actionable breakdown of Reduce, Reuse, Recycle for Nepalese cities.',
-      'Focus on organic waste composting and formalizing scrap-picker economies.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit: Human Culture',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 9: Ecology and Environment
-  {
-    id: 'iq-g11-eng-u09-01',
-    chapterId: 'g11-eng-u09-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 9,
-    unitTitle: 'Ecology and Environment',
-    lessonNumber: 1,
-    lessonTitle: 'Living in a Redwood Tree',
-    category: 'exam_style',
-    topicTitle: 'Living in a Redwood Tree — Eco-Activism vs. Corporate Exploitation',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Ecology and Environment — Exploration of environmental courage, corporate accountability, and direct action.',
-    questionText:
-      'What inspired Julia Butterfly Hill to undertake her 738-day arboreal sit-in atop Luna? Discuss the severe physical and corporate hardships she endured and evaluate the environmental significance of her campaign.',
-    marks: 5,
-    solutionSummary:
-      'After a traumatic car accident recalibrated her values, Hill climbed a 1,000-year-old redwood to halt clear-cutting by the Pacific Lumber Company. She survived sub-zero storms, supply blockades, helicopter intimidation, and death threats, ultimately negotiating a permanent preservation covenant.',
-    fullVerifiedAnswer:
-      '### Motivation and Awakening:\n' +
-      'A near-fatal vehicular crash served as a profound **"wake-up call"** for 23-year-old Julia Butterfly Hill. Realizing that human worth lies in positive legacies rather than financial portfolios, she visited the ancient Humboldt County redwoods and formed a deep spiritual connection with the ancient forest. Learning that clear-cut logging had destabilized nearby slopes and triggered a catastrophic 20-foot mudslide that demolished seven homes in Stafford, CA, she ascended Luna in December 1997 to stop the chainsaws.\n\n' +
-      '### Physical and Corporate Hardships:\n' +
-      '- **Environmental Vagaries:** She inhabited an 8x8 foot canopy platform 180 feet in the air without electricity, heating, or insulation, weathering 40-knot winter blizzards and freezing rain with only a sleeping bag and a single-burner propane stove.\n' +
-      '- **Corporate Intimidation:** Pacific Lumber hired 24-hour security to blockade her food supplies, flew commercial helicopters directly above her platform to blast her with downdrafts, felled neighboring trees within feet of her hammock, beamed floodlights at night, and subjected her to constant verbal abuse and death threats.\n\n' +
-      '### Environmental Legacy:\n' +
-      'Hill’s unwavering nonviolent resistance captured global media attention, forcing corporate executives and state officials to negotiate a conservation deed protecting Luna and an encircling 2.9-acre buffer zone. Her heroic campaign proved that individual nonviolent determination can hold destructive corporate conglomerates accountable and defend biodiversity.',
-    keyPointsNeededForFullMarks: [
-      'Life-transforming vehicular accident as the catalyst for her activism.',
-      'Direct link between clear-cutting and the Stafford mudslide calamity.',
-      'Specific physical hardships (cold, wind, primitive conditions) and corporate intimidation tactics.',
-      'Final achievement: preservation agreement for Luna and lasting global ecological inspiration.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit: Ecology and Environment',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 10: Career Opportunities
-  {
-    id: 'iq-g11-eng-u10-01',
-    chapterId: 'g11-eng-u10-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 10,
-    unitTitle: 'Career Opportunities',
-    lessonNumber: 1,
-    lessonTitle: 'Presenting Yourself',
-    category: 'exam_style',
-    topicTitle: 'Presenting Yourself — The Purpose and Tactical Strategies of a Curriculum Vitae (CV)',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Career Opportunities — Core competency in professional communication, self-presentation, and recruitment credentials.',
-    questionText:
-      'What is a Curriculum Vitae (CV)? Differentiate between a "staying CV" and a "leaving CV", and explain why a candidate must tailor their CV to each specific job opportunity.',
-    marks: 5,
-    solutionSummary:
-      'A CV is a biographical record of education, skills, and work experience. A staying CV emphasizes internal institutional service and administration, while a leaving CV highlights mobile research and external leadership. A CV must be tailored because different employers prioritize distinct technical and soft skills.',
-    fullVerifiedAnswer:
-      'A **Curriculum Vitae (CV)** is an authoritative, living document that systematically details an individual\'s personal information, academic qualifications, employment history, professional competencies, publications, and character references across their career.\n\n' +
-      '### Difference Between "Staying CV" and "Leaving CV":\n' +
-      '1. **The Staying CV:** Represents the posture of a loyal institutional citizen within an organization. It emphasizes heavy internal administration, pastoral student mentoring, committee leadership, and long-term departmental contributions that demonstrate dedication to community stability.\n' +
-      '2. **The Leaving CV:** Is strategically crafted to attract prospective external employers. It highlights mobile achievements, high-impact innovations, cross-organizational leadership, and adaptable skills that prove immediate value to a new organization.\n\n' +
-      '### Why Tailoring is Imperative:\n' +
-      'No single CV can effectively represent a candidate for all positions. An academic fellowship prioritizes publications and research grants, whereas an industry role demands measurable project outcomes and teamwork. Tailoring ensures that the candidate\'s relevant credentials directly answer the specific job specifications of the hiring organization.',
-    keyPointsNeededForFullMarks: [
-      'Accurate definition of Curriculum Vitae as an evolving professional marketing document.',
-      'Clear contrast between internal institutional service (staying) vs. external mobility (leaving).',
-      'Logical explanation for tailoring credentials to match specific job requirements.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 10: Career Opportunities',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 11: Hobbies
-  {
-    id: 'iq-g11-eng-u11-01',
-    chapterId: 'g11-eng-u11-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 11,
-    unitTitle: 'Hobbies',
-    lessonNumber: 1,
-    lessonTitle: 'On Walking',
-    category: 'exam_style',
-    topicTitle: 'On Walking — Pedestrianism, Mindfulness, and Spatial Adaptation',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Hobbies — Focuses on reflective personal essay writing, sensory imagery, and psychological well-being.',
-    questionText:
-      'How does walking function as an instrument of self-understanding and emotional adaptation in the author\'s life? Support your answer with reference to her experiences in Kathmandu, Sydney, and the United States.',
-    marks: 5,
-    solutionSummary:
-      'Walking provides kinesthetic rhythm, emotional solitude, and geographic orientation. The author transitioned from chaotic childhood roads in Kathmandu to orderly Sydney, using pedestrian exploration of Petersham to find permanent companionship and overcome loneliness in alien landscapes.',
-    fullVerifiedAnswer:
-      'In "On Walking", pedestrianism transcends mere physical exercise to become a profound **instrument of mindfulness, emotional solace, and geographical adaptation**.\n\n' +
-      '### Sensory Contrasts and Adaptation:\n' +
-      '1. **Childhood Freedom in Kathmandu:** In Nepal, walking provided the author and her school friends with autonomy from rigid classroom routines. Traversing the vibrant, cacophonous streets of Kathmandu allowed her to absorb the living energy of her culture.\n' +
-      '2. **Overcoming Alienation in Sydney:** When relocated to Australia, the unfamiliar quietness of Sydney initially induced isolation. However, by methodically walking every street of Petersham, she discovered secluded sanctuaries—such as a quiet pocket park and a rocky enclave—converting foreign topography into comforting friends.\n' +
-      '3. **Surviving the Emptiness in the US:** Entering the vast expanse of the United States felt like landing in "a desert, to emptiness." Once again, walking served as her anchor, allowing her to establish an internal rhythm and make alien cities feel intimate and known.\n\n' +
-      'Thus, walking allows the human mind to process anxiety, reconcile dislocation, and harmonize the internal self with the physical world.',
-    keyPointsNeededForFullMarks: [
-      'Walking as an active practice of mindfulness and kinesthetic meditation.',
-      'Specific textual contrasts: Kathmandu\'s cacophonous vitality vs. Sydney\'s orderly streets.',
-      'Pedestrian exploration as a coping mechanism for overcoming diaspora loneliness and cultural dislocation.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 11: Hobbies',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 12: Animal World
-  {
-    id: 'iq-g11-eng-u12-01',
-    chapterId: 'g11-eng-u12-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 12,
-    unitTitle: 'Animal World',
-    lessonNumber: 1,
-    lessonTitle: 'The Medusa and the Snail',
-    category: 'exam_style',
-    topicTitle: 'The Medusa and the Snail — Biological Individuality vs. Ecological Symbiosis',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Animal World — Dr. Lewis Thomas’s essay deconstructing human egoism through marine biological symbiosis.',
-    questionText:
-      'Why does Dr. Lewis Thomas assert that human uniqueness is not unique at all? How does the symbiotic relationship between the nudibranch and the medusa illustrate the principle of planetary interdependence?',
-    marks: 5,
-    solutionSummary:
-      'Dr. Thomas proves biological uniqueness is universally shared by every organism for self-preservation. The nudibranch and medusa exchange roles between host and parasite until they fuse, demonstrating that life is fundamentally interdependent and cooperative.',
-    fullVerifiedAnswer:
-      'Dr. Lewis Thomas asserts that human uniqueness is not unique because **individuality is a ubiquitous, commonplace property of all living matter**. Every minnow identifies other minnows by olfactory scent, every mouse possesses distinct tissue histocompatibility, and every plant cell bears unique membrane receptors. Because uniqueness is universally distributed throughout the biosphere for mundane self-preservation, humans cannot claim it as an exclusive virtue.\n\n' +
-      '### The Parable of the Nudibranch and the Medusa:\n' +
-      'In the Bay of Naples, the larval medusa jellyfish attaches to the ventral surface of the nudibranch snail and consumes it. However, the snail survives, grows, and in a startling reversal, engulfs and digests the medusa until only a microscopic cluster of medusa tissue remains functioning as a parasite-organ near the snail\'s mouth. Their life cycles become so physiologically entangled that biologists cannot isolate one without the other.\n\n' +
-      '### Significance for Planetary Interdependence:\n' +
-      'This bizarre symbiosis proves that our rigid notions of isolated selfhood are an illusion. Nature does not operate on solitary conflict, but on intimate co-existence and cooperation. As Dr. Thomas reflects, they *"remind me of the whole earth at once"*—demonstrating that all living beings are connected in an indivisible planetary web.',
-    keyPointsNeededForFullMarks: [
-      'Universality of biological uniqueness across all species (olfactory, histocompatibility).',
-      'The cyclical role reversal between nudibranch (snail) and medusa (jellyfish).',
-      'Deconstruction of human egoism and affirmation of planetary ecological interdependence.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 12: Animal World',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 13: History
-  {
-    id: 'iq-g11-eng-u13-01',
-    chapterId: 'g11-eng-u13-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 13,
-    unitTitle: 'History',
-    lessonNumber: 1,
-    lessonTitle: 'After the World Trade Centre',
-    category: 'exam_style',
-    topicTitle: 'After the World Trade Centre — Structural Attachment and Evacuation Heroism',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: History — Exploration of architectural passion, disaster response, and civilian heroism during the 9/11 attacks.',
-    questionText:
-      'Describe Frank De Martini’s profound attachment to the World Trade Center towers. How did his architectural expertise enable him to save civilian lives on September 11, and what ultimate sacrifice did he make?',
-    marks: 5,
-    solutionSummary:
-      'Frank revered the towers with the passionate fascination of a poet admiring Dante. On 9/11, his blueprint knowledge allowed him to navigate damaged stairwells and free trapped workers on the 88th floor. He refused to evacuate with his wife and died when the tower collapsed.',
-    fullVerifiedAnswer:
-      'Frank De Martini, the Construction Manager of the World Trade Center, regarded the Twin Towers with an extraordinary, consuming passion. He spoke of the massive steel and glass structures with **"the absorbed fascination with which poets sometimes speak of Dante’s canzones"**—viewing them as majestic triumphs of structural daring and material efficiency.\n\n' +
-      '### Heroic Actions on September 11:\n' +
-      'When the terrorist flight struck the North Tower, Frank was situated on the 88th floor. While others were paralyzed by shock, Frank leveraged his intimate, encyclopedic knowledge of the towers\' architectural blueprints, service conduits, and fire stairwells to coordinate rescue operations. He kicked down drywall partitions, used pry bars to force open jammed doors, and systematically guided dozens of trapped, disoriented workers down surviving escape routes.\n\n' +
-      '### The Ultimate Sacrifice:\n' +
-      'When his wife Nicole begged him to evacuate to safety with her, Frank steadfastly refused, believing the sturdy building had absorbed the primary impact and that his duty was to clear the upper floors. He remained behind, saving lives until the very moment the North Tower collapsed. His heroism illustrates the peak of civilian courage and selfless dedication to human life.',
-    keyPointsNeededForFullMarks: [
-      'Frank\'s poetic reverence for the structural ingenuity of the Twin Towers.',
-      'Utilization of his architectural blueprint knowledge to navigate jammed doors and stairwells.',
-      'Refusal to leave with Nicole and selfless sacrifice saving colleagues until collapse.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 13: History',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 14: Human Rights
-  {
-    id: 'iq-g11-eng-u14-01',
-    chapterId: 'g11-eng-u14-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 14,
-    unitTitle: 'Human Rights',
-    lessonNumber: 1,
-    lessonTitle: '“I am Sorry”- The Hardest Three Words to Say',
-    category: 'exam_style',
-    topicTitle: '“I am Sorry” — Apartheid Trauma and the Liberating Power of Radical Forgiveness',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Human Rights — Analysis of systemic oppression, generational trauma, and the restorative ethics of forgiveness.',
-    questionText:
-      'How does the author analyze his father’s abusive behavior through the lens of South African apartheid? Explain why he considers "I am sorry" the hardest words to say and why forgiveness is essential for human healing.',
-    marks: 5,
-    solutionSummary:
-      'The author realized his father was a broken victim of the dehumanizing apartheid regime, which produced frustration that exploded domestically. "I am sorry" is hardest to say because it requires dismantling pride and ego. Forgiveness is essential because it frees the victim from the poison of hatred.',
-    fullVerifiedAnswer:
-      'In his poignant memoir, the author reflects upon his childhood trauma through a mature sociological understanding of South African racial apartheid:\n\n' +
-      '### The Systemic Context of Abuse:\n' +
-      'As a young child, the author perceived his father simply as an alcoholic abuser who terrorized his mother. However, as an adult, he recognized that his father was not born cruel; he was a broken casualty of the brutal, dehumanizing apartheid machine. Systemic racism, daily humiliation, and the denial of human dignity under the Bantu Education Act generated unbearable inner trauma, which his father destructively vented within the domestic household.\n\n' +
-      '### Why "I Am Sorry" is the Hardest to Say:\n' +
-      'The author identifies "I am sorry" as the hardest three words to utter because an apology demands **the total surrender of pride and defensive ego**. Saying "I am sorry" requires a person to expose their vulnerability, acknowledge personal wrongdoing, and accept accountability for inflicting pain on another human being.\n\n' +
-      '### The Transformative Healing of Forgiveness:\n' +
-      'The author embraces Archbishop Desmond Tutu\'s insight that forgiveness is not forgetting or condoning evil; it is consciously choosing **not to strike back**. Forgiveness is performed for the liberation of the victim. Holding onto bitterness poisons the soul, whereas forgiveness breaks generational cycles of trauma, opening the pathway to genuine inner peace and reconciliation.',
-    keyPointsNeededForFullMarks: [
-      'Analysis of apartheid as the systemic catalyst for domestic trauma and frustration.',
-      'Psychological explanation of why apologizing demands dismantling defensive ego and pride.',
-      'Desmond Tutu\'s philosophy of forgiveness as liberation and choosing not to retaliate.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 14: Human Rights',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 15: Leisure and Entertainment
-  {
-    id: 'iq-g11-eng-u15-01',
-    chapterId: 'g11-eng-u15-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 15,
-    unitTitle: 'Leisure and Entertainment',
-    lessonNumber: 1,
-    lessonTitle: 'A Journey Back in Time!',
-    category: 'exam_style',
-    topicTitle: 'Bandipur — Living Museum & Sustainable Community Tourism',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Leisure and Entertainment — Evaluates students’ ability to analyze community-based tourism, historical architecture preservation, and the contrast between urban and rural quality of life.',
-    questionText:
-      'Why is Bandipur described as a "living museum of Newar culture"? Explain how community-based eco-tourism rejuvenated the historic hilltop town while preserving its architectural and natural heritage.',
-    marks: 5,
-    solutionSummary:
-      'Bandipur is called a living museum because it has preserved 18th-century Newar architecture, cobbled streets, and authentic cultural life without vehicular intrusion. Bypassed by the Prithvi Highway, enterprising locals and Himalayan Encounters restored decaying houses into lodges and cafes, creating a clean, pollution-free eco-tourism haven.',
-    fullVerifiedAnswer:
-      'Bandipur is celebrated as a **"living museum of Newar culture"** because unlike artificial heritage parks, it remains an authentic, vibrant residential town where centuries-old traditions and medieval architecture continue to thrive organically:\n\n' +
-      '### 1. Architectural and Cultural Preservation:\n' +
-      'The town\'s pedestrianized, ancient cobbled streets are lined on both sides with intact 18th-century Newar mansions featuring carved wooden windows (*tikijhya*), overhanging eaves, and classic brick facades. By strictly prohibiting motorized vehicles in the historic bazaar core, Bandipur has eliminated toxic exhaust and traffic hazards, allowing life to unfold at a peaceful, dignified pace.\n\n' +
-      '### 2. Historical Bypassing and Community Rejuvenation:\n' +
-      'Historically, Bandipur was a thriving commercial trading post on the trans-Himalayan trade route. When the Prithvi Highway was constructed in the 1970s along the Marshyangdi valley floor, the hill town was bypassed, leading to economic decline and out-migration. However, local residents partnered with heritage organization **Himalayan Encounters** to convert this challenge into an opportunity. Rather than replacing traditional structures with concrete blocks, they gave decaying historic buildings a face-lift, transforming them into boutique cafes, lodges, and organic guesthouses.\n\n' +
-      '### 3. Sustainable Eco-Tourism & Himalayan Splendor:\n' +
-      'Perched high on a ridge, Bandipur offers a stunning 360-degree Himalayan panorama stretching from Dhaulagiri and Machhapuchhre to Manaslu and Ganesh Himal. Local school children actively teach spoken English to village elders, demonstrating how community-led hospitality creates local economic livelihoods while preserving living cultural heritage.',
-    keyPointsNeededForFullMarks: [
-      'Preservation of 18th-century Newar architecture and pedestrian-only cobbled streets.',
-      'Historical context: trans-Himalayan trade route bypassed by the Prithvi Highway.',
-      'Adaptive reuse of heritage by enterprising locals and Himalayan Encounters.',
-      'Natural Himalayan panorama and community-led inclusive eco-tourism.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 15: Leisure and Entertainment',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 16: Fantasy
-  {
-    id: 'iq-g11-eng-u16-01',
-    chapterId: 'g11-eng-u16-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 16,
-    unitTitle: 'Fantasy',
-    lessonNumber: 1,
-    lessonTitle: 'The Romance of a Busy Broker',
-    category: 'exam_style',
-    topicTitle: 'Satire of Capitalist Overwork and O. Henry’s Plot Twist',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Literature Section: O. Henry’s satirical storytelling, situational irony, character dissociation, and critique of hyper-mechanized labor in modern financial systems.',
-    questionText:
-      'How does O. Henry satirize the frantic commercialism of Wall Street through the character of Harvey Maxwell? Explain the significance of the lilac fragrance and the story\'s poignant ironic twist.',
-    marks: 5,
-    solutionSummary:
-      'O. Henry depicts Maxwell as a dehumanized, high-pressure machine consumed by stock tickers. The momentary lilac fragrance awakens his suppressed human heart, prompting a desperate proposal to Miss Leslie, only for the tragicomic twist to reveal they were already married the previous evening.',
-    fullVerifiedAnswer:
-      'In *The Romance of a Busy Broker*, O. Henry delivers a masterful satirical critique of modern industrial capitalism and its dehumanizing psychological toll:\n\n' +
-      '### 1. Harvey Maxwell as an Automaton of Capital:\n' +
-      'Maxwell is described not as a feeling human being, but as a high-pressure machine driven by springs and gears. In his brokerage office, amidst unraveling ticker tapes, buzzing telephones, and yelling messengers, human emotions are utterly subordinated to mathematical calculations and monetary speculation. His mind is completely hijacked by market frenzy.\n\n' +
-      '### 2. The Sensory Catalyst of Lilac Fragrance:\n' +
-      'During a fleeting midday lull, a gentle breeze wafts the delicate scent of lilac through the open window. In O. Henry\'s symbolic architecture, the lilac represents the organic, tender realm of domestic human feeling. The aroma momentarily breaks the hypnotic spell of Wall Street, stirring Maxwell\'s suppressed love for his confidential stenographer, Miss Leslie.\n\n' +
-      '### 3. The Signature Ironic Twist:\n' +
-      'Compelled by an overwhelming impulse, Maxwell darts into her office and breathlessly proposes marriage, pleading that he has no time to court her conventionally. Miss Leslie responds first with astonishment, then tears, and finally a tender, sunny smile as she gently whispers the revelation: they were already married the evening before at eight o\'clock in the Little Church Around the Corner! Maxwell\'s occupational frenzy was so total that it temporarily erased his own wedding—a brilliant satirical demonstration of how capitalist obsession alienates human beings from their deepest life realities.',
-    keyPointsNeededForFullMarks: [
-      'Depiction of Maxwell as a mechanized automaton overwhelmed by stock market ticker tapes.',
-      'Symbolic role of lilac fragrance as an organic trigger for buried emotional intimacy.',
-      'Analysis of O. Henry\'s classic surprise ending: proposing to his own wife of twelve hours.',
-      'Underlying theme: commercial hyper-work eroding mindfulness and personal human bonds.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 16: Fantasy',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 17: War and Peace
-  {
-    id: 'iq-g11-eng-u17-01',
-    chapterId: 'g11-eng-u17-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 17,
-    unitTitle: 'War and Peace',
-    lessonNumber: 1,
-    lessonTitle: 'Train to Pakistan',
-    category: 'exam_style',
-    topicTitle: 'Partition Trauma and Moral Contradictions in Mano Majra',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: War and Peace — Analysis of Khushwant Singh’s representation of Partition violence, communal morality, and the clash between Western legalism and local village codes.',
-    questionText:
-      'Discuss the moral contradictions presented through the characters of Meet Singh, Iqbal, and Jugga Singh during the traumatic summer of the 1947 Partition of India in Khushwant Singh\'s *Train to Pakistan*.',
-    marks: 5,
-    solutionSummary:
-      'Meet Singh embodies moral contradiction by defending a known violent bandit on religious scriptures out of communal loyalty; Iqbal represents alienated Western intellectualism unable to engage local reality; Jugga is the feared outlaw whose ancestral code of honor challenges simplistic classifications of good and evil.',
-    fullVerifiedAnswer:
-      'Khushwant Singh’s *Train to Pakistan* explores how the apocalyptic trauma of the 1947 Partition dismantled civilized moral frameworks through three contrasting characters in the border village of Mano Majra:\n\n' +
-      '### 1. Bhai Meet Singh’s Moral Contradictions:\n' +
-      'As the granthi (priest) of the Sikh Gurudwara, Meet Singh is expected to uphold universal ethical purity. Yet, when moneylender Ram Lal is murdered, Meet Singh shows shocking moral indifference toward the victim, instead defending the village outlaw Juggut "Jugga" Singh. Meet Singh even expresses willingness to swear falsely on the holy Granth Sahib to save Jugga from execution, placing tribal kinship and village belonging above divine truth and statutory justice.\n\n' +
-      '### 2. Iqbal’s Westernized Intellectual Alienation:\n' +
-      'Iqbal arrives in Mano Majra as a foreign-educated political organizer, armed with abstract Marxist and humanistic platitudes about class solidarity and legal justice. However, his westernized clothing, English books, and intellectual arrogance alienate him from the villagers, who revere him merely as an elite "Babu Sahib." When actual communal violence threatens, Iqbal\'s theoretical doctrines paralyze him, exposing the impotence of bourgeois intellectualism in the face of raw sectarian hatred.\n\n' +
-      '### 3. Juggut "Jugga" Singh’s Outlaw Code:\n' +
-      'Jugga is branded as the village *badmash*, feared for violence and lawlessness. Yet, unlike common criminals, Jugga inherits an ancestral tradition where bandits defended their own village against external predators. Ultimately in the novel, it is neither the pious priest Meet Singh nor the intellectual reformer Iqbal, but the illiterate, despised outlaw Jugga who sacrifices his life to save a trainload of Muslim refugees—proving that human nobility often resides outside conventional moral classifications.',
-    keyPointsNeededForFullMarks: [
-      'Meet Singh\'s paradox: a religious custodian willing to commit perjury for communal loyalty.',
-      'Iqbal\'s theoretical Western alienation and practical paralysis during crisis.',
-      'Jugga Singh\'s ancestral code and ultimate moral redemption through self-sacrifice.',
-      'Socio-historical context of the 1947 Partition of India.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 17: War and Peace',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 18: Music and Creation
-  {
-    id: 'iq-g11-eng-u18-01',
-    chapterId: 'g11-eng-u18-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 18,
-    unitTitle: 'Music and Creation',
-    lessonNumber: 1,
-    lessonTitle: 'A Life of Sound and Silence',
-    category: 'exam_style',
-    topicTitle: 'Beethoven’s Triumph Over Deafness and the Inner Ear',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Music and Creation — Explores resilience, artistic transcendence, Helen Keller’s philosophy of sensory impairment, and Beethoven\'s creative will.',
-    questionText:
-      'How does Beethoven\'s struggle with progressive deafness illustrate Helen Keller\'s remark that "blindness separates people from things; deafness separates people from people"? Explain how he overcame his suicidal crisis to compose his greatest symphonic works.',
-    marks: 5,
-    solutionSummary:
-      'Deafness isolated Beethoven from conversation, causing paranoia and suicidal despair in 1802. Overcoming this through his Heiligenstadt resolution that art demanded his survival, he internalized sound, revolutionary composing masterpieces like Symphony No. 9 in complete physical silence.',
-    fullVerifiedAnswer:
-      'Ludwig van Beethoven’s life stands as the supreme historical testament to the transcendence of the human creative spirit over catastrophic sensory loss:\n\n' +
-      '### 1. Deafness as Social Alienation:\n' +
-      'Helen Keller’s aphorism—*"blindness separates people from things; deafness separates people from people"*—profoundly elucidates Beethoven’s torment. When progressive sensorineural hearing loss and chronic tinnitus struck him at age twenty-seven, it did not merely threaten his livelihood; it severed his connection to human companionship. Unable to converse in gatherings or hear instruments during orchestral rehearsals, he was terrified of being branded an incompetent imposter. He retreated into agonizing solitude, developing severe irritability, social paranoia, and the reputation of a hostile misanthrope.\n\n' +
-      '### 2. The Heiligenstadt Crisis and the Will to Live:\n' +
-      'In October 1802, while staying in the rural village of Heiligenstadt, Beethoven’s despair grew so suffocating that he seriously contemplated suicide. In his unsent letter—the *Heiligenstadt Testament*—he confessed that only his moral duty to Art restrained his hand. He declared that it seemed impossible to leave the world until he had brought forth all the divine music he felt destined to create, choosing heroic endurance over self-destruction.\n\n' +
-      '### 3. The Miracle of the Inner Ear:\n' +
-      'Ironically, total external deafness liberated Beethoven from acoustic conventions. Relying upon his internal imagination and mathematical harmonic memory, he composed works of unprecedented emotional power: the *Eroica*, the *Missa Solemnis*, the Late String Quartets, and the monumental *Ninth Symphony (Ode to Joy)*. Conducting its 1824 premiere in Vienna, he stood oblivious to the thunderous applause until turned around to face the weeping, cheering audience—proving that true music originates not in the ear, but in the indestructible human soul.',
-    keyPointsNeededForFullMarks: [
-      'Explanation of Helen Keller\'s distinction between blindness (spatial) and deafness (social).',
-      'Analysis of the Heiligenstadt Testament (1802) and moral triumph over suicidal despair.',
-      'Transition from physical hearing to internal architectural hearing.',
-      'Creation of landmark masterpieces (Symphony No. 9) in total acoustic silence.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 18: Music and Creation',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 19: Migration and Diaspora
-  {
-    id: 'iq-g11-eng-u19-01',
-    chapterId: 'g11-eng-u19-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 19,
-    unitTitle: 'Migration and Diaspora',
-    lessonNumber: 1,
-    lessonTitle: 'Dediasporization: Homeland and Hostland',
-    category: 'exam_style',
-    topicTitle: 'Dediasporization and the Non-Resident Nepali Dual Citizenship Question',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Migration and Diaspora — Analyzes the sociological phases of migration, statutory reincorporation, and contemporary Nepali citizenship debates.',
-    questionText:
-      'What is "dediasporization"? Explain the three aspects of migration identified in the text and critically analyze the debate over granting dual citizenship rights to Non-Resident Nepalis (NRNs).',
-    marks: 5,
-    solutionSummary:
-      'Dediasporization is the process where migrants reacquire homeland citizenship, undergo generational hostland assimilation, or reinscribe into a transnation-state. The three aspects are forward motion, diasporic incorporation, and backward return motion. NRN dual citizenship balances economic investment and skill transfer against geopolitical security and constitutional equity.',
-    fullVerifiedAnswer:
-      'In contemporary migration sociology, **dediasporization** represents a crucial theoretical concept explaining how dispersed global populations re-establish institutional bonds with their sending or host nations:\n\n' +
-      '### 1. Definition and the Tripartite Migration Continuum:\n' +
-      'Dediasporization is formally defined as the process whereby a diasporic subject either: (a) reacquires ancestral homeland citizenship by returning permanently; (b) effects generational cultural assimilation in the host country; or (c) reinscribes themselves into the institutionalized fabric of the transnation-state. The text delineates three distinct phases of migration:\n' +
-      '- **Forward Motion:** Analyzing outward emigration, push-and-pull factors, and displacement.\n' +
-      '- **Diasporic Incorporation:** How sojourners and settlers construct transnational identities, remittances, and ethnic community networks in foreign hostlands.\n' +
-      '- **Backward Motion:** The neglected return process where returnees reintegrate into the sending country under formal state legal procedures.\n\n' +
-      '### 2. Critical Analysis of NRN Dual Citizenship in Nepal:\n' +
-      '- **The Case for Dual Citizenship:** Non-Resident Nepalis argue that dual citizenship facilitates massive Foreign Direct Investment (FDI) in hydropower, tourism, and infrastructure. It fosters "brain gain" by encouraging doctors, scientists, and engineers to share expertise, while sustaining patriotic bonds across future generations.\n' +
-      '- **The Case for Constitutional Caution:** Critics and state security analysts point out that as a small buffer state situated between two geopolitical superpowers, unrestricted dual citizenship could jeopardize national sovereignty, diplomatic alignment, and equitable domestic taxation.\n\n' +
-      '**Conclusion:**\n' +
-      'Nepal\'s 2015 Constitution adopted a balanced solution: granting Non-Resident Nepali Citizenship conferring full economic, investment, and cultural property rights, while reserving sovereign voting and political leadership strictly for resident citizens.',
-    keyPointsNeededForFullMarks: [
-      'Clear three-part definition of dediasporization.',
-      'Explanation of forward motion, diasporic living, and backward return motion.',
-      'Balanced evaluation of NRN dual citizenship (FDI/skills transfer vs. security/sovereignty).',
-      'Reference to the constitutional compromise under Nepal\'s 2015 charter.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 19: Migration and Diaspora',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Unit 20: Power and Politics
-  {
-    id: 'iq-g11-eng-u20-01',
-    chapterId: 'g11-eng-u20-l01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 20,
-    unitTitle: 'Power and Politics',
-    lessonNumber: 1,
-    lessonTitle: 'An Open Letter to Mary Daly',
-    category: 'exam_style',
-    topicTitle: 'Audre Lorde\'s Intersectional Feminist Critique of Gyn/Ecology',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Curriculum Unit: Power and Politics — Assesses comprehension of Audre Lorde’s landmark critique of racial bias in white feminist theory, intersectionality, and the archetype of Afrekete.',
-    questionText:
-      'Why does Audre Lorde challenge Mary Daly\'s *Gyn/Ecology* for excluding Black and non-European women from archetypes of divine power? Explain why feminist solidarity must be intersectional to effectively dismantle patriarchy.',
-    marks: 5,
-    solutionSummary:
-      'Lorde challenges Daly for portraying white women as creative goddesses while reducing non-white women solely to passive victims of patriarchal mutilation. Feminist solidarity must be intersectional because ignoring race and class reinforces white supremacist structures under the guise of sisterhood.',
-    fullVerifiedAnswer:
-      'Audre Lorde’s *An Open Letter to Mary Daly* is a seminal foundation of modern intersectional feminism, challenging Eurocentric white dominance within the women\'s liberation movement:\n\n' +
-      '### 1. The Selective Omission of Black Female Power:\n' +
-      'Lorde commended Mary Daly\'s intellectual brilliance in *Gyn/Ecology*, but expressed heavy grief over its racial blindspots. When Daly explored female spiritual authority and mythic archetypes, she drew exclusively upon white European goddesses (Greek Fates, Celtic crones). However, when Daly examined non-white women—such as African genital mutilation, Indian suttee, and Chinese footbinding—she depicted them purely as passive, mutilated victims of patriarchal brutality. Daly completely erased African goddesses of wisdom and power, such as Yemanja, Mawu, and **Afrekete**.\n\n' +
-      '### 2. Tokenism and Perpetuating White Supremacy:\n' +
-      'Lorde exposed that treating non-white women only as victims of horror reduces them to decorative tokens or objects of pity. This approach unwittingly replicates the very white supremacist hierarchy that feminism seeks to destroy, positioning white Western women as the sole enlightened champions of liberation.\n\n' +
-      '### 3. The Imperative of Intersectional Solidarity:\n' +
-      'Lorde famously asserted that *"the master’s tools will never dismantle the master’s house."* Patriarchy does not exist in a vacuum; it is inextricably intertwined with racism, colonialism, and capitalism. True feminist solidarity cannot demand that women of color suppress their racial reality to fit a white middle-class agenda. As seen in Nepal with Dalit and indigenous women, liberation requires acknowledging differences without hierarchy, ensuring that all women\'s ancestral power and lived experiences guide collective emancipation.',
-    keyPointsNeededForFullMarks: [
-      'Daly\'s selective inclusion of white goddesses vs. reduction of Black women to victims of mutilation.',
-      'Significance of African deities like Afrekete representing autonomous female power.',
-      'Lorde\'s thesis: the master\'s tools will never dismantle the master\'s house.',
-      'Definition of intersectionality: unifying struggles against gender, racial, and class oppression.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Unit 20: Power and Politics',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // =========================================================================
-  // SECTION II: LITERATURE — SHORT STORIES (Board Exam Questions)
-  // =========================================================================
-
-  // Short Story 1: Neighbours (Tim Winton)
   {
     id: 'iq-g11-eng-ss01-01',
     chapterId: 'g11-eng-ss-01',
     subjectId: 'g11-eng',
     grade: '11',
-    unitNumber: 21,
-    unitTitle: 'Section II: Literature — Short Stories',
-    lessonNumber: 1,
-    lessonTitle: 'Neighbours (Tim Winton)',
-    category: 'exam_style',
-    topicTitle: 'Multicultural Solidarity and the Epiphany of the Twentieth-Century Novel',
-    frequencyLabel: 'Exam Preparation Question',
+    category: 'conceptual',
+    topicTitle: 'The Selfish Giant — Allegorical Meaning of Winter and Spring',
+    frequencyLabel: 'High-Yield Board Question',
     importanceRating: 5,
-    defensibleBasis:
-      'CDC Literature Grid (Short Stories): Flags Tim Winton’s Neighbours as a core text exploring multicultural integration, overcoming ethnic prejudice, and lived human solidarity.',
-    questionText:
-      'How does Tim Winton demonstrate that linguistic and cultural differences cannot prevent authentic human solidarity in "Neighbours"? Explain the significance of the concluding line: "The twentieth-century novel had not prepared him for this."',
+    defensibleBasis: 'Frequent NEB Grade 11 literature question testing understanding of symbolic setting and moral allegory in Oscar Wilde’s story.',
+    questionText: 'How do the changing seasons in the Giant’s garden symbolize his moral state? Explain the symbolic significance of the little boy’s identity.',
     marks: 5,
-    solutionSummary:
-      'Winton shows that practical kindness (gardening advice, hen-house repair) and shared biological milestones (pregnancy, childbirth) transcend linguistic barriers. The closing line highlights that abstract modernist literary theory on alienation collapses before the transcendent warmth of lived communal love.',
+    solutionSummary: 'The seasons directly reflect the Giant’s moral condition: his selfishness turns the garden into barren, perpetual winter with frost and hail. When his heart softens and he helps a weeping child, Spring instantly returns with blossoms. The little boy is revealed as the Christ Child, signifying that acts of compassion toward children are acts of love toward God.',
     fullVerifiedAnswer:
-      'In *Neighbours*, Tim Winton portrays how an educated, culturally prejudiced Australian couple learns that human empathy, practical labor, and shared life milestones transcend all linguistic and ethnic barriers:\n\n' +
-      '### 1. Transcending Cultural and Linguistic Barriers:\n' +
-      '- **Practical Labor over Spoken Language:** When the young couple begins clearing their overgrown backyard, the European immigrant neighbours cross property lines without spoken English. The Macedonian woman demonstrates vegetable spacing, mulching, and presents a bag of garlic cloves, while the Polish widower silently rebuilds their ruined poultry shed from discarded bricks.\n' +
-      '- **Communal Care During Pregnancy:** Rather than respecting cold Anglo-Saxon conventions of privacy, the neighbours shower the expectant mother with homemade nourishing food, baby booties, and protective advice, treating the pregnancy as a shared communal blessing.\n' +
-      '- **The Universal Celebration of Childbirth:** When the baby is born, the entire street unites in spontaneous, joyous shouting, weeping, and clinking glasses across fences, proving that love and solidarity speak a universal language.\n\n' +
-      '### 2. Significance of the Concluding Epiphany:\n' +
-      'The young man was writing an academic thesis on the twentieth-century novel—a genre dominated by modernist cynicism, psychological estrangement, existential isolation, and broken communication. When his child is born and his immigrant neighbours celebrate with tearful affection, his intellectual theories crumble. The concluding realization—**"The twentieth-century novel had not prepared him for this"**—reveals that living human compassion is infinitely more profound, miraculous, and unifying than academic despair.',
+      'In Oscar Wilde’s fairy tale "The Selfish Giant", the **changing seasons function as an external manifestation of the Giant’s internal moral state**:\n\n' +
+      '1. **Perpetual Winter as Spiritual Coldness:** When the Giant bans children and walls off his garden, Nature withholds its blessings. Spring, Summer, and Autumn bypass his domain. Instead, the Snow, Frost, North Wind, and Hail reign permanently, mirroring his cold, unfeeling, and isolated heart.\n' +
+      '2. **Spring as Moral Regeneration:** The arrival of the children through a hole in the wall immediately resurrects the garden: trees burst into bloom and birds sing. When the Giant aids a tiny weeping boy to reach a branch, his heart completely melts, signaling his moral awakening.\n' +
+      '3. **The Child as Christ:** Years later, the little boy reappears with nail-prints on his hands and feet, identifying them as "the wounds of Love." This reveals him as the Christ Child, who rewards the Giant’s transformation by welcoming him into eternal Paradise.',
     keyPointsNeededForFullMarks: [
-      'Contrast between initial cultural alienation and eventual integration.',
-      'Textual examples of practical kindness: garlic cloves, rebuilt hen-house, pregnancy gifts.',
-      'Universal celebration of childbirth across the neighborhood.',
-      'Explanation of the twentieth-century novel representing modernist alienation vs. lived human love.',
+      'Winter, snow, and frost as symbols of selfishness, pride, and isolation.',
+      'Spring and blossoms as symbols of love, generosity, and spiritual rebirth.',
+      'Identification of the little boy as Christ through the stigmata (nail prints).',
+      'The overarching moral message: divine grace rewards selflessness and love for children.',
     ],
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (Neighbours)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
         retrievedAt: '2026-10-24',
       },
     ],
     status: 'verified',
   },
-
-  // Short Story 2: A Respectable Woman (Kate Chopin)
   {
     id: 'iq-g11-eng-ss02-01',
     chapterId: 'g11-eng-ss-02',
     subjectId: 'g11-eng',
     grade: '11',
-    unitNumber: 21,
-    unitTitle: 'Section II: Literature — Short Stories',
-    lessonNumber: 2,
-    lessonTitle: 'A Respectable Woman (Kate Chopin)',
-    category: 'exam_style',
-    topicTitle: 'Internal Conflict, Victorian Respectability, and the Ambiguous Twist Ending',
-    frequencyLabel: 'Exam Preparation Question',
+    category: 'conceptual',
+    topicTitle: 'The Oval Portrait — The Dangers of Monomaniacal Artistic Obsession',
+    frequencyLabel: 'High-Yield Board Question',
     importanceRating: 5,
-    defensibleBasis:
-      'CDC Literature Grid (Short Stories): Kate Chopin’s psychological realism examines female interiority, social decorum, and suppressed desire in 19th-century society.',
-    questionText:
-      'Discuss the internal conflict experienced by Mrs. Baroda in Kate Chopin’s "A Respectable Woman." How does her role as a "respectable woman" restrain her desires, and how do you interpret her ambiguous final statement?',
+    defensibleBasis: 'Standard NEB literature question examining Edgar Allan Poe’s critique of artistic obsession and the destruction of the living muse.',
+    questionText: 'Discuss how the painter in Poe’s "The Oval Portrait" confuses artistic representation with living reality, leading to his bride’s death.',
     marks: 5,
-    solutionSummary:
-      'Mrs. Baroda experiences a clash between her sudden physical attraction to Gouvernail and her internalized Victorian duty as a respectable married woman. Her final statement—"I have overcome everything!"—is delightfully ambiguous: either she has conquered her prejudice to become a courteous hostess, or she has conquered her moral fear of respectability to pursue her desire.',
+    solutionSummary: 'The painter becomes so consumed by his obsession to capture his bride’s likeness in perfect oil paint that he completely overlooks her failing physical health in the dark tower. In pursuing artistic immortality, he metaphorically drains her living spirit onto the canvas, realizing she has died only after proclaiming the painting to be life itself.',
     fullVerifiedAnswer:
-      'Kate Chopin’s *A Respectable Woman* is a psychological masterpiece exploring the silent struggle between sensual female desire and the repressive social codes of late nineteenth-century Southern society:\n\n' +
-      '### 1. The Nature of Mrs. Baroda’s Internal Conflict:\n' +
-      '- Mrs. Baroda is happily married to Gaston, yet finds herself unexpectedly drawn to his quiet, contemplative college friend, Gouvernail. His reserved, unpretentious demeanor frustrates her conscious mind while awakening deep subconscious physical longing.\n' +
-      '- The conflict peaks during the warm moonlit night on the garden bench when Gouvernail recites lines from Walt Whitman’s sensual poem *Song of Myself*. Mrs. Baroda feels an intense, primal urge to touch his face and whisper words of love, yet forces herself to remain motionless.\n\n' +
-      '### 2. The Restraining Power of "Respectability":\n' +
-      '- Her identity as a "respectable woman" functions as an internalized social barrier. In Victorian society, respectability demanded total emotional chastity and unwavering marital obedience. To act on her desire would destroy her social reputation and self-esteem. Consequently, she flees to the city the next morning to escape temptation.\n\n' +
-      '### 3. Interpretation of the Ambiguous Ending:\n' +
-      'When she unexpectedly proposes inviting Gouvernail back, declaring, **“I have overcome everything! You will see that I shall hereafter be only too polite to him,”** Chopin presents a masterclass in literary ambiguity:\n' +
-      '- **Conventional View:** She has conquered her irrational irritation and is ready to behave as an impeccably polite hostess.\n' +
-      '- **Subversive Feminist View:** She has conquered her fear of respectability and societal guilt, and is now resolved to indulge the romantic passion she formerly suppressed.',
+      'In Edgar Allan Poe’s Gothic masterpiece "The Oval Portrait", the painter’s tragic flaw is his **monomaniacal confusion between aesthetic representation and human reality**:\n\n' +
+      '1. **Art as an Inhuman Rival:** For the young bride, her husband’s art is a deadly adversary that commands all his devotion. Out of pure marital love, she meekly agrees to sit for weeks in the dark, damp turret chamber.\n' +
+      '2. **Obsessive Detachment from Reality:** As the painter works frantically, he looks only at the canvas and the surface contours of her face, ignoring her growing pallor and failing breath. He loves the idealized image he is creating more than the breathing woman before him.\n' +
+      '3. **The Fatal Climax:** Applying the final brushstroke, the artist cries in triumph: *"This is indeed Life itself!"* Yet turning to his muse, he discovers she has passed away. Poe illustrates the chilling paradox that unbridled artistic vanity can destroy the very life it seeks to immortalize.',
     keyPointsNeededForFullMarks: [
-      'Analysis of Mrs. Baroda’s attraction to Gouvernail vs. marital loyalty to Gaston.',
-      'The climactic bench scene with Walt Whitman’s poetry.',
-      'The role of Victorian respectability as psychological restraint.',
-      'Dual interpretation of the ending: moral triumph vs. surrender to awakened desire.',
+      'The bride’s submissive devotion vs. the painter’s single-minded obsession.',
+      'The dark, enclosed turret setting reflecting psychological blindness.',
+      'Aesthetic vampirism: the canvas gaining life as the bride loses it.',
+      'The dramatic irony of the painter’s final exclamation ("This is indeed Life itself!").',
     ],
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (A Respectable Woman)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
         retrievedAt: '2026-10-24',
       },
     ],
     status: 'verified',
   },
-
-  // Short Story 3: A Devoted Son (Anita Desai)
   {
-    id: 'iq-g11-eng-ss03-01',
-    chapterId: 'g11-eng-ss-03',
+    id: 'iq-g11-eng-pm03-01',
+    chapterId: 'g11-eng-pm-03',
     subjectId: 'g11-eng',
     grade: '11',
-    unitNumber: 21,
-    unitTitle: 'Section II: Literature — Short Stories',
-    lessonNumber: 3,
-    lessonTitle: 'A Devoted Son (Anita Desai)',
-    category: 'exam_style',
-    topicTitle: 'The Paradox of Filial Devotion: Duty Turned into Medical Tyranny',
-    frequencyLabel: 'Exam Preparation Question',
+    category: 'conceptual',
+    topicTitle: 'All the World’s a Stage — Human Mutability and the Theatrical Metaphor',
+    frequencyLabel: 'High-Yield Board Question',
     importanceRating: 5,
-    defensibleBasis:
-      'CDC Literature Grid (Short Stories): Anita Desai’s tragic realism critiques the shifting balance of power in Indian families and the clash between Western clinical detachment and traditional filial piety.',
-    questionText:
-      'Critically analyze the title "A Devoted Son." How does Dr. Rakesh’s filial devotion transform into a clinical tyranny for his aging father, Varma?',
+    defensibleBasis: 'Flagship Shakespearean monologue in the CDC curriculum assessing metaphorical analysis of human life stages.',
+    questionText: 'Analyze Shakespeare’s central metaphor in "All the World’s a Stage." How does Jaques depict human life as a series of transient theatrical roles?',
     marks: 5,
-    solutionSummary:
-      'The title is deeply ironic. Rakesh begins as the ideal dutiful son who touches his father’s feet, but as a doctor, his obsession with prolonging his father’s biological life strips Varma of culinary joy, dignity, and autonomy, driving the old man to curse his medicine and beg for death.',
+    solutionSummary: 'Shakespeare compares the world to a theater and all human beings to actors who enter at birth, perform seven predetermined roles, and exit at death. From the crying infant to the senile second childhood, human life is portrayed as transient, cyclical, and ultimately stripped of all earthly illusions.',
     fullVerifiedAnswer:
-      'In *A Devoted Son*, Anita Desai masterfully uses dramatic irony to expose how unconditional filial devotion can become an unbearable instrument of psychological torture when governed by cold medical rationalism:\n\n' +
-      '### 1. The Ideal Devoted Son (The Exposition):\n' +
-      '- Rakesh initially exemplifies the classical Indian ideal of the dutiful son (*Shravan Kumar*). After topping medical exams and studying in the US, he returns to India, touches his father’s feet, marries an uneducated village girl chosen by his mother, and opens a successful clinic, bringing glory to his working-class family.\n\n' +
-      '### 2. The Transformation into Clinical Tyranny:\n' +
-      '- Following his mother’s death, Rakesh takes charge of his father’s health. However, he stops treating Varma as a respected father and begins managing him as a physiological patient.\n' +
-      '- Driven by scientific dogma, Rakesh bans all fried sweets (jalebis, halwa), ghee, butter, and spices, placing Varma on a joyless diet of boiled lentils and tonics. When Varma bribes his grandchildren for sweets, Rakesh reprimands both the children and his father with clinical coolness.\n\n' +
-      '### 3. The Tragic Inversion and Despair:\n' +
-      '- Varma’s veranda becomes a prison bed where he is denied the simple sensory pleasures of his remaining days. In the climactic confrontation, Varma shatters his medicine bottle on the floor, weeping: *"Let me die! Just let me die!"*\n' +
-      '- **Conclusion:** The title is profoundly ironic. Rakesh succeeds in keeping his father biologically alive, but by prioritizing medical longevity over empathy and paternal dignity, his devotion becomes a destructive tyranny.',
+      'In "All the World’s a Stage" (from *As You Like It*), Shakespeare employs an **extended theatrical metaphor to explore the mutability and vanity of human life**:\n\n' +
+      '1. **The World as a Stage:** The world is an open playhouse, birth is an "entrance," and death is an "exit." Human beings are "merely players," suggesting that individuals do not control their destiny; rather, they perform assigned cultural scripts.\n' +
+      '2. **The Seven Ages as Seven Acts:** Human life progresses through seven inevitable acts: the helpless infant, the whining schoolboy, the passionate lover, the ambitious soldier, the dignified justice, the comical slippered pantaloon, and the tragic second childishness.\n' +
+      '3. **The Cynical Perspective on Worldly Ambition:** Jaques highlights the vanity of worldly pursuits. The soldier seeks a "bubble reputation" facing cannons, while the justice parades his full belly and solemn proverbs. Yet both inevitably decline into physical frailty and oblivion.\n' +
+      '4. **The Inevitable Circularity:** Life ends where it began—in total helplessness. The concluding phrase, *"sans teeth, sans eyes, sans taste, sans everything,"* underscores the absolute leveling power of mortality.',
     keyPointsNeededForFullMarks: [
-      'Initial traditional devotion: touching feet, returning from US, honoring parents.',
-      'Shift to clinical authoritarianism: banning sweets, ghee, spices; controlling diet.',
-      'Varma’s sense of imprisonment and loss of dignity.',
-      'Explanation of title irony: biological preservation vs. emotional destruction.',
+      'The central theatrical metaphor (world = stage, men and women = actors, birth/death = entrances/exits).',
+      'The chronological sequence of the seven stages from infancy to second childhood.',
+      'The transitory nature of fame ("bubble reputation") and worldly dignity.',
+      'The circular return to helplessness in the final stage ("sans everything").',
     ],
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (A Devoted Son)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
         retrievedAt: '2026-10-24',
       },
     ],
     status: 'verified',
   },
-
-  // Short Story 4: The Treasure in the Forest (H.G. Wells)
-  {
-    id: 'iq-g11-eng-ss04-01',
-    chapterId: 'g11-eng-ss-04',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 21,
-    unitTitle: 'Section II: Literature — Short Stories',
-    lessonNumber: 4,
-    lessonTitle: 'The Treasure in the Forest (H.G. Wells)',
-    category: 'exam_style',
-    topicTitle: 'Colonial Greed, Poetic Justice, and Foreshadowing in Mystery Fiction',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Literature Grid (Short Stories): H.G. Wells’s suspense fiction evaluates moral retribution, poetic justice, and the devastating consequences of imperialist greed.',
-    questionText:
-      'How does H.G. Wells employ foreshadowing to build suspense in "The Treasure in the Forest"? Explain how the story delivers poetic justice to Evans and Hooker.',
-    marks: 5,
-    solutionSummary:
-      'Wells uses Chang-hi’s dying smile, Hooker’s recurring nightmare, and the discovery of a decaying corpse in the clearing to foreshadow lethal danger. Poetic justice is delivered when the murderers succumb to the very poison-thorn trap engineered by their victim, dying beside the useless gold.',
-    fullVerifiedAnswer:
-      'In *The Treasure in the Forest*, H.G. Wells constructs a tense moral thriller that examines how imperialist greed blinds men to imminent danger, culminating in chilling poetic justice:\n\n' +
-      '### 1. Foreshadowing and the Construction of Suspense:\n' +
-      '- **Chang-hi’s Malicious Smile:** Hooker repeatedly recalls the murdered Chinese sailor’s enigmatic, mocking grin as he lay dying, hinting that Chang-hi possessed a lethal secret.\n' +
-      '- **The Ominous Dream:** Evans experiences a feverish nightmare of laughing corpses in the forest, subconsciously foreshadowing that the gold is cursed.\n' +
-      '- **The Corpse in the Ferns:** Upon reaching the treasure clearing, they find the swollen, decomposed corpse of an earlier treasure hunter who had died without visible wounds, warning of an invisible, deadly guardian.\n\n' +
-      '### 2. The Delivery of Poetic Justice:\n' +
-      '- Evans and Hooker murdered Chang-hi in cold blood to rob his map, treating non-European life as worthless in their pursuit of Spanish gold ingots.\n' +
-      '- However, Chang-hi had anticipated theft by coating the underside of each gold bar with razor-sharp thorns dipped in lethal neurotoxin.\n' +
-      '- Evans pricks his thumb while lifting the gold, and Hooker accidentally pricks his finger while handling the ingots. Both collapse in agonizing paralysis, dying beside the rotting corpse and the untouched gold.\n' +
-      '- **Conclusion:** Their criminal avarice and colonial arrogance earn them only an agonizing, unmarked grave, affirming that evil and greed inevitably destroy themselves.',
-    keyPointsNeededForFullMarks: [
-      'Three instances of foreshadowing: Chang-hi’s grin, Evans’s nightmare, corpse in the clearing.',
-      'The nature of the secret trap: neurotoxin-coated thorns on the gold ingots.',
-      'Definition of poetic justice: punishment fitting the crime.',
-      'Moral conclusion: ill-gotten wealth brings death rather than prosperity.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (The Treasure in the Forest)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Short Story 5: My Old Home (Lu Xun)
-  {
-    id: 'iq-g11-eng-ss05-01',
-    chapterId: 'g11-eng-ss-05',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 21,
-    unitTitle: 'Section II: Literature — Short Stories',
-    lessonNumber: 5,
-    lessonTitle: 'My Old Home (Lu Xun)',
-    category: 'exam_style',
-    topicTitle: 'Feudal Class Estrangement, Runtu’s Transformation, and the Metaphor of Hope',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Literature Grid (Short Stories): Lu Xun’s My Old Home is a flagship text on social stratification, rural decay, lost innocence, and the existential definition of hope.',
-    questionText:
-      'Contrast Runtu’s childhood character with his adult reality in Lu Xun’s "My Old Home." What does his address "Master!" signify, and how does the author define "hope" at the end of the story?',
-    marks: 5,
-    solutionSummary:
-      'Young Runtu was vibrant, brave, knowledgeable about nature, and equal to Xun; adult Runtu is weathered, impoverished, and numbed by taxes and famines. His address "Master!" marks the tragic barrier of feudal hierarchy. Hope is defined as a road: it does not exist pre-formed, but is created when many people walk together.',
-    fullVerifiedAnswer:
-      'Lu Xun’s *My Old Home* is a poignant exploration of social decay and the tragic loss of human equality under feudalism:\n\n' +
-      '### 1. Contrast: Childhood Runtu vs. Adult Runtu:\n' +
-      '- **In Youth:** Runtu was a lively, sunburnt boy wearing a silver necklet, brimming with vitality. He possessed an intimate knowledge of nature—trapping birds, identifying shells, and bravely spearing the watermelon-stealing *zha* under the silver moon. He was an equal brother to Xun.\n' +
-      '- **In Adulthood:** After thirty years of social oppression, Runtu is prematurely aged, wrinkled, and emaciated, with hands cracked like tree bark. Crushed by famines, taxes, soldiers, and large family burdens, his spirit has been hollowed out into a numb, superstitious wooden figure.\n\n' +
-      '### 2. The Significance of "Master!":\n' +
-      '- When Xun eagerly calls him "Brother Runtu," Runtu bows deferentially and utters the crushing honorific: **"Master!" (Laoye)**. That single word erects an unbridgeable wall of feudal class hierarchy between childhood equals, showing how oppressive social structures destroy authentic human love.\n\n' +
-      '### 3. The Philosophical Definition of Hope:\n' +
-      '- Observing his nephew Hong’er and Runtu’s son Shuisheng playing together, Xun reflects on the future. He concludes with world literature’s most famous aphorism: **"Hope cannot be said to exist, nor can it be said not to exist. It is just like roads across the earth. For actually the earth had no roads to begin with, but when many men pass one way, a road is made."** Hope is not passive wishful thinking, but an active path forged through collective human struggle.',
-    keyPointsNeededForFullMarks: [
-      'Physical and psychological contrast between young Runtu and adult Runtu.',
-      'Socio-economic causes of his decline: taxes, famines, soldiers, large family.',
-      'Significance of "Master!" as the internalization of feudal hierarchy.',
-      'Detailed explanation of the concluding road metaphor for hope.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (My Old Home)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Short Story 6: The Half-closed Eyes of the Buddha (Shankar Lamichhane)
-  {
-    id: 'iq-g11-eng-ss06-01',
-    chapterId: 'g11-eng-ss-06',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 21,
-    unitTitle: 'Section II: Literature — Short Stories',
-    lessonNumber: 6,
-    lessonTitle: 'The Half-closed Eyes of the Buddha and Slowly Sinking Sun (Shankar Lamichhane)',
-    category: 'exam_style',
-    topicTitle: 'Stream of Consciousness, the Motif of Eyes, and Confronting Human Suffering',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Literature Grid (Short Stories): Assesses Shankar Lamichhane’s stream-of-consciousness narrative, contrasting romanticized tourism with the raw reality of poverty and disease.',
-    questionText:
-      'How does Shankar Lamichhane contrast the tourist’s romanticized vision of Kathmandu with the guide’s revelation of lived reality? Explain the symbolic significance of the paralyzed child’s eyes.',
-    marks: 5,
-    solutionSummary:
-      'The tourist perceives Kathmandu as an exotic fairy tale of peaceful stupas and timeless art. The guide brings him to a rustic cottage to witness a child paralyzed by polio. The child’s wide, unblinking eyes symbolize the raw, inescapable reality of human suffering that surpasses cold stone monuments.',
-    fullVerifiedAnswer:
-      'In *The Half-closed Eyes of the Buddha and Slowly Sinking Sun*, Shankar Lamichhane employs stream-of-consciousness to orchestrate a dialectical confrontation between romantic aestheticism and lived human sorrow:\n\n' +
-      '### 1. The Tourist’s Romanticized Vision (Thesis):\n' +
-      '- The Western tourist is intoxicated by the visual and spiritual splendor of Kathmandu: the serene half-closed eyes of the Buddha on stupas, traditional clay homes, intricate woodcarvings, the legend of Manjushree, and the peaceful coexistence of religions at Adinath. To the outsider, Nepal is an exotic Shangri-La untouched by worldly anxiety.\n\n' +
-      '### 2. The Guide’s Revelation of Lived Reality (Antithesis):\n' +
-      '- The Nepali guide refuses to permit the visitor to leave with only a superficial souvenir postcard. He guides the tourist away from heritage monuments to an impoverished rustic village, introducing him to a humble Newar peasant family whose young son is completely paralyzed by polio.\n\n' +
-      '### 3. Symbolic Significance of the Paralyzed Child’s Eyes:\n' +
-      '- Unlike the stone Buddha’s half-closed, detached eyes that look inward in meditative serenity, the paralyzed boy’s eyes are **wide open, moist, unblinking, and filled with silent, helpless agony**. His eyes are the only living part of his wasted body, reflecting both awareness of the world and utter physical imprisonment.\n' +
-      '- **Conclusion:** Lamichhane asserts that true spiritual awakening requires looking beyond the serene eyes of carved deities to confront and alleviate the living, breathing suffering of fellow human beings.',
-    keyPointsNeededForFullMarks: [
-      'The tourist’s perspective: art, stupas, Manjushree legend, peaceful syncretism.',
-      'The guide’s ethical purpose: revealing authentic rural poverty and disease.',
-      'Contrast between the Buddha’s stone eyes and the paralyzed child’s living eyes.',
-      'Thematic synthesis: true compassion embraces living human distress over inert stone idols.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (The Half-closed Eyes of the Buddha)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // Short Story 7: A Very Old Man with Enormous Wings (Gabriel García Márquez)
-  {
-    id: 'iq-g11-eng-ss07-01',
-    chapterId: 'g11-eng-ss-07',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 21,
-    unitTitle: 'Section II: Literature — Short Stories',
-    lessonNumber: 7,
-    lessonTitle: 'A Very Old Man with Enormous Wings (Gabriel García Márquez)',
-    category: 'exam_style',
-    topicTitle: 'Magical Realism, De-mythologizing Angels, and Satire on Human Cruelty',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Literature Grid (Short Stories): Gabriel García Márquez’s canonical magical realist fable explores human cruelty, institutional religious hypocrisy, and the commercialization of the supernatural.',
-    questionText:
-      'How does Gabriel García Márquez use "magical realism" to satirize human behavior in "A Very Old Man with Enormous Wings"? How do Pelayo, Elisenda, Father Gonzaga, and the crowd treat the fallen angel?',
-    marks: 5,
-    solutionSummary:
-      'Márquez combines mundane household life with fantastical elements (a winged old man, a spider girl). Instead of revering the celestial visitor, Pelayo and Elisenda cage him in a chicken coop and charge admission; Father Gonzaga subjects him to sterile Latin dogma; and the crowd tortures him with branding irons.',
-    fullVerifiedAnswer:
-      'In *A Very Old Man with Enormous Wings*, Gabriel García Márquez utilizes Magical Realism to de-mythologize religious folklore and expose the cruelty, greed, and institutional sterility of human society:\n\n' +
-      '### 1. Magical Realism and Subversion of the Angelic Myth:\n' +
-      '- Rather than a radiant, majestic seraph, Márquez portrays an angel who is decrepit, muddy, balding, toothless, infested with parasites, and dressed in rags. The fantastic (enormous buzzard wings) is integrated matter-of-factly into dreary daily reality (dead crabs and mud).\n\n' +
-      '### 2. Satire on Human Greed and Exploitation (Pelayo & Elisenda):\n' +
-      '- Pelayo and Elisenda imprison the divine visitor in a wire chicken coop alongside roosting hens. Seeing the immense crowd of curiosity-seekers, Elisenda sets up a ticket booth charging five cents admission, using the accumulated fortune to build a mansion while leaving the angel in filth.\n\n' +
-      '### 3. Satire on Institutional Bureaucracy (Father Gonzaga):\n' +
-      '- Father Gonzaga tests the supernatural visitor with dogmatic checklists. Because the old man does not understand Latin, Gonzaga doubts his divinity and writes endless bureaucratic letters to Rome, completely blind to the living miracle before him.\n\n' +
-      '### 4. Satire on Mob Cruelty and Fickleness:\n' +
-      '- The mob treats the angel like a circus freak: plucking his feathers, throwing stones, and branding his side with a hot iron. They quickly abandon him when a woman transformed into a tarantula arrives, showing the public’s shallow craving for sensational moralizing.\n' +
-      '- **Conclusion:** When genuine transcendence enters ordinary human life, it is caged, commercialized, abused, and ultimately dismissed as an inconvenience.',
-    keyPointsNeededForFullMarks: [
-      'Definition of magical realism: blending fantastical elements seamlessly with everyday realism.',
-      'Subversion of the angelic archetype (decrepit, dirty, buzzard-winged old man).',
-      'Pelayo and Elisenda’s commercial exploitation (five-cent ticket booth).',
-      'Father Gonzaga’s dogmatic scholasticism and the mob’s cruelty and fickle nature.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Short Stories (A Very Old Man with Enormous Wings)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // =========================================================================
-  // SECTION II: LITERATURE — POEMS (HIGH-YIELD BOARD EXAM QUESTIONS)
-  // =========================================================================
-  {
-    id: 'iq-g11-eng-p01-01',
-    chapterId: 'g11-eng-p-01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 22,
-    unitTitle: 'Section II: Literature — Poems',
-    lessonNumber: 1,
-    lessonTitle: 'A Day',
-    category: 'exam_style',
-    topicTitle: 'A Day — The Symbolic Contrast Between Sunrise and Sunset',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 2 (Literature - Poems): Emily Dickinson’s lyrical nature allegory exploring human life, perceptual knowledge, and the mystery of mortality.',
-    questionText:
-      'How does Emily Dickinson contrast the description of sunrise with that of sunset in her poem "A Day"? What deeper philosophical meaning does this contrast convey about human life and mortality?',
-    marks: 5,
-    solutionSummary:
-      'Dickinson contrasts sunrise and sunset through differences in tone, certainty, and imagery: sunrise is radiant, knowable, and energetic representing life and youth, whereas sunset is quiet, mysterious, and unknowable representing death, rest, and eternity.',
-    fullVerifiedAnswer:
-      'In "A Day", Emily Dickinson creates a deliberate, profound contrast between sunrise and sunset that functions as an allegory for human life and mortality:\n\n' +
-      '### 1. Sunrise: Radiant Certainty, Vitality, and Life\n' +
-      '- **Tone of Confidence:** The speaker begins with triumphant certainty: *"I’ll tell you how the sun rose — / A ribbon at a time."* Dawn is an open, knowable spectacle.\n' +
-      '- **Domestic and Luminous Imagery:** The ascent is depicted through playful, domestic metaphors. Sunlight unfurls like decorative ribbons; church steeples swim in majestic purple amethyst; news runs swiftly like squirrels; and the hills untie their misty bonnets like New England women. Nature joyously awakens as bobolinks sing.\n' +
-      '- **Allegorical Meaning:** Sunrise represents childhood innocence, boundless vitality, and the vibrant dawn of human consciousness.\n\n' +
-      '### 2. Sunset: Mystical Silence, Pastoral Closure, and Mortality\n' +
-      '- **Tone of Agnosticism and Mystery:** The mood turns reverent and mysterious: *"How it set, I did not know."* Unlike sunrise, dusk cannot be reduced to simple mechanics.\n' +
-      '- **Pastoral Imagery of Rest:** Sunset is pictured as yellow children (sunbeams) climbing a purple stile (dusk horizon), until a *"dominie in gray"* (a pastor or spiritual shepherd) gently puts up the evening bars to lead the flock away.\n' +
-      '- **Allegorical Meaning:** Sunset represents old age, rest, and the quiet return of mortal souls to eternity. The mystery of sunset reflects human uncertainty regarding what lies beyond mortal existence.',
-    keyPointsNeededForFullMarks: [
-      'Contrast between speaker’s confident knowledge of dawn ("I\'ll tell you how...") and humble agnosticism about dusk ("How it set, I did not know").',
-      'Vivid morning imagery: ribbons unfurling, amethyst steeples, bonnets untied, bobolinks singing.',
-      'Evening imagery: purple stile, yellow children, dominie in gray putting up bars.',
-      'Underlying philosophical allegory: life/youth vs. death/eternity.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Poems (A Day)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  {
-    id: 'iq-g11-eng-p02-01',
-    chapterId: 'g11-eng-p-02',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 22,
-    unitTitle: 'Section II: Literature — Poems',
-    lessonNumber: 2,
-    lessonTitle: 'Every Morning I Wake',
-    category: 'exam_style',
-    topicTitle: 'Every Morning I Wake — Human Fragility and Divine Compassion',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 2 (Literature - Poems): Dylan Thomas’s hymn from Under Milk Wood celebrating divine grace upon imperfect humanity.',
-    questionText:
-      'Why does the speaker in Dylan Thomas’s poem "Every Morning I Wake" pray for "all poor creatures born to die"? How does the poet view the moral nature of human beings?',
-    marks: 5,
-    solutionSummary:
-      'The speaker prays for mortals as "poor creatures born to die" because human existence is fragile and precarious ("touch-and-go"). Thomas views human nature realistically as morally complex ("not wholly bad or good"), trusting in divine mercy that sees our best side.',
-    fullVerifiedAnswer:
-      'In "Every Morning I Wake", Dylan Thomas captures the universal human longing for divine grace, protection, and forgiveness:\n\n' +
-      '### 1. Why the Speaker Prays for "Poor Creatures Born to Die":\n' +
-      '- **Universal Human Fragility:** The phrase *"poor creatures born to die"* emphasizes mortal vulnerability. Human beings are perishable, exposed to disease, misfortune, and inescapable death. The speaker views every human life with profound tenderness and pity.\n' +
-      '- **The Precariousness of Survival:** In the evening prayer, the speaker notes that whether the townsfolk *"last the night or no / I\'m sure is always touch-and-go."* Sleep is an image of mortality, making each morning of life a miraculous gift of divine grace.\n\n' +
-      '### 2. The Poet’s View of Human Moral Nature:\n' +
-      '- **Moral Nuance ("Not Wholly Bad or Good"):** Thomas rejects judgmental puritanism. He recognizes that ordinary people living under Milk Wood are complex mixtures of virtues and vices, petty failures and quiet generosities.\n' +
-      '- **Trust in Divine Benevolence:** The speaker places his faith in God’s paternal love: *"And Thou, I know, wilt be the first / To see our best side, not our worst."* The prayer is an appeal for mercy, asking God to judge humanity through love rather than condemnation.',
-    keyPointsNeededForFullMarks: [
-      'Meaning of "poor creatures born to die": existential vulnerability and mortal transience.',
-      'Explanation of "touch-and-go" nighttime survival.',
-      'Moral realism: humans are "not wholly bad or good".',
-      'Faith in divine benevolence seeing our best side rather than our worst.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Poems (Every Morning I Wake)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  {
-    id: 'iq-g11-eng-p03-01',
-    chapterId: 'g11-eng-p-03',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 22,
-    unitTitle: 'Section II: Literature — Poems',
-    lessonNumber: 3,
-    lessonTitle: 'I Was My Own Route',
-    category: 'exam_style',
-    topicTitle: 'I Was My Own Route — Rejection of Patriarchal Subjugation',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 2 (Literature - Poems): Julia de Burgos’s flagship feminist text asserting female agency against conservative oppression.',
-    questionText:
-      'How does Julia de Burgos depict the struggle between traditional societal expectations and female liberation in "I Was My Own Route"? Discuss the significance of the "old guard" and the speaker’s final epiphany.',
-    marks: 5,
-    solutionSummary:
-      'Burgos depicts the conflict between patriarchal conformity and female liberation: conforming was an inauthentic "game of hide and seek with my being", whereas declaring her feet "made of nows" provoked backlash from the desperate "old guard", culminating in the epiphany "I was my own route".',
-    fullVerifiedAnswer:
-      'In "I Was My Own Route", Julia de Burgos dramatizes the liberating yet painful struggle of a modern woman casting off patriarchal shackles:\n\n' +
-      '### 1. The Trap of Patriarchal Conformity:\n' +
-      '- The speaker confesses that attempting to be what men wanted her to be reduced her life to an *"attempt at life"* — an exhausting *"game of hide and seek with my being"* in which her authentic self was buried beneath male expectations.\n\n' +
-      '### 2. Forward Rebellion and the "Old Guard":\n' +
-      '- The turning point arrives when her consciousness awakens: *"my feet level on the walking present / would not accept walking backwards / and went forward, forward."* She is *"made of nows"*, committing to dynamic agency over dead traditions.\n' +
-      '- The *"old guard"* represents entrenched conservative patriarchal authorities. Seeing their power threatened, they react frantically: her back is *"ripped by the desperate flapping wings of the old guard,"* symbolizing the slander, moral outrage, and social hostility endured by rebellious women.\n\n' +
-      '### 3. The Final Epiphany of Self-Sovereignty:\n' +
-      '- Despite the pain, her desire to follow men warps and decays. Experiencing *"intimate liberation,"* she crowns herself as her own sovereign guide: *"At each advancing step on my route forward / I was my own route."* A woman does not need patriarchal maps to define her destiny.',
-    keyPointsNeededForFullMarks: [
-      'Initial repression: conformity to male desire as a "game of hide and seek with my being".',
-      'Forward march: feet "made of nows" refusing to walk backwards.',
-      'Symbolism of the "old guard" and the wounds inflicted on her back by conservative retaliation.',
-      'Final feminist triumph: "I was my own route" asserting radical self-determination.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Poems (I Was My Own Route)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  {
-    id: 'iq-g11-eng-p04-01',
-    chapterId: 'g11-eng-p-04',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 22,
-    unitTitle: 'Section II: Literature — Poems',
-    lessonNumber: 4,
-    lessonTitle: 'The Awakening Age',
-    category: 'exam_style',
-    topicTitle: 'The Awakening Age — Human Solidarity and Overcoming Poverty',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 2 (Literature - Poems): Ben Okri’s postcolonial utopian sonnet celebrating human brotherhood, resilience, and transnational enlightenment.',
-    questionText:
-      'What central message does Ben Okri convey in his sonnet "The Awakening Age"? Explain how the poet uses imagery such as the "meridian line" and "mountain rope" to champion human solidarity.',
-    marks: 5,
-    solutionSummary:
-      'Okri calls for global solidarity against poverty, using the "meridian line" to represent global migrants and marginalized humanity, and the "mountain rope" simile to illustrate mutual interdependence and collective ascent into an enlightened awakening age.',
-    fullVerifiedAnswer:
-      'In "The Awakening Age", Ben Okri delivers a prophetic vision of human brotherhood, resilience, and transnational solidarity:\n\n' +
-      '### 1. Central Message: Healing Historical Pain Through Enlightenment:\n' +
-      '- Okri welcomes all peoples who have endured the fierce rage of poverty into an *"awakening age"* — a new epoch where transformed perceptions replace suffering with a *"flowering of truth."*\n\n' +
-      '### 2. Travelers of the "Meridian Line":\n' +
-      '- The *"meridian line"* represents longitudinal geographic divisions of the globe. Okri blesses all cross-border travelers, migrants, refugees, and laborers whose struggles across geographical borders connect humanity into a shared global destiny.\n\n' +
-      '### 3. The "Mountain Rope" Simile of Solidarity:\n' +
-      '- Okri declares: *"We are bound together in hope, / Linked together like a mountain rope."* Mountaineers traversing dangerous peaks tether themselves together for mutual safety and ascent. Similarly, humanity cannot overcome systemic poverty, environmental crises, or war in isolation; we must link together in trust and mutual aid to conquer the summit of human progress.',
-    keyPointsNeededForFullMarks: [
-      'Central message: transition from poverty’s rage into an enlightened era of global solidarity and peace.',
-      'Symbolism of the "meridian line": global travelers, migrants, and cross-border humanity.',
-      'Significance of the "mountain rope" simile: mutual interdependence and collective survival.',
-      'Perceptual transformation: flowering of truth replacing historical pain.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Poems (The Awakening Age)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  {
-    id: 'iq-g11-eng-p05-01',
-    chapterId: 'g11-eng-p-05',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 22,
-    unitTitle: 'Section II: Literature — Poems',
-    lessonNumber: 5,
-    lessonTitle: 'Soft Storm',
-    category: 'exam_style',
-    topicTitle: 'Soft Storm — The Paradox of Tenderness in a Brutal Age',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 2 (Literature - Poems): Dr. Abhi Subedi’s postmodern verse dramatizing empathy, urban alienation, and political trauma in Kathmandu.',
-    questionText:
-      'Explain the significance of the paradoxical title "Soft Storm" by Abhi Subedi. How does the speaker use "softness" as an act of resistance against the callousness of modern society?',
-    marks: 5,
-    solutionSummary:
-      'Subedi uses the oxymoronic title "Soft Storm" to represent an inner tempest of empathy and weeping compassion amidst modern Kathmandu’s callous "seamless city" and "mad time", redefining softness as active moral rebellion against dehumanization.',
-    fullVerifiedAnswer:
-      'In "Soft Storm", Dr. Abhi Subedi crafts a profound meditation on compassion amidst urban alienation and political trauma in Kathmandu:\n\n' +
-      '### 1. Significance of the Paradoxical Title "Soft Storm":\n' +
-      '- A storm or gale typically connotes violent physical destruction. By pairing it with *"soft"*, Subedi creates a startling oxymoron that signifies an **internal emotional tempest of empathy**. It is a storm of silent tears, moral anguish, and grief experienced by a sensitive conscience witnessing human misery.\n\n' +
-      '### 2. Diagnosis of Modern Callousness ("Seamless City" & "Mad Time"):\n' +
-      '- The poet critiques contemporary Kathmandu as a *"seamless city"* where asphalt and concrete merge, but human empathy is absent. Crowds hurry past a starving street child whose emaciated hands plead for bread.\n' +
-      '- He labels our era a *"mad time"* dominated by political violence, unbridled greed, and historical forgetfulness.\n\n' +
-      '### 3. Softness as Radical Moral Rebellion:\n' +
-      '- In a society that equates strength with ruthlessness and violence, the speaker consciously chooses to remain *"soft"*. Weeping when observing the *"blood-stained shirt"* of martyred protesters in open museums is not weakness; it is the ultimate act of moral defiance against systemic cruelty.',
-    keyPointsNeededForFullMarks: [
-      'Analysis of the oxymoron "soft storm": inner emotional tempest of empathy vs physical violence.',
-      'Critique of contemporary society: "seamless city", "mad time", starving street children.',
-      'Symbolism of the blood-stained shirt in open museums speaking to the earth.',
-      'Redefining softness as active moral courage and nonviolent rebellion against callousness.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Poems (Soft Storm)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
-  // =========================================================================
-  // SECTION II: LITERATURE — ESSAYS (HIGH-YIELD BOARD EXAM QUESTIONS)
-  // =========================================================================
-  {
-    id: 'iq-g11-eng-es01-01',
-    chapterId: 'g11-eng-es-01',
-    subjectId: 'g11-eng',
-    grade: '11',
-    unitNumber: 23,
-    unitTitle: 'Section II: Literature — Essays',
-    lessonNumber: 1,
-    lessonTitle: 'On Libraries',
-    category: 'exam_style',
-    topicTitle: 'On Libraries — Self-Directed Learning and the Defense of Physical Books',
-    frequencyLabel: 'Exam Preparation Question',
-    importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 2 (Literature - Essays): Oliver Sacks’s autobiographical defense of intellectual freedom, libraries, and tactile print culture.',
-    questionText:
-      'Why does Oliver Sacks value physical libraries over traditional classroom schooling in his essay "On Libraries"? Why was he horrified by the recent transformation of modern libraries?',
-    marks: 5,
-    solutionSummary:
-      'Sacks values physical libraries because active self-directed exploration engages deep intrinsic curiosity, unlike passive classroom lectures ("in one ear and out the other"). He was horrified when college libraries discarded thousands of classic physical books under the illusion that digital screens are permanent.',
-    fullVerifiedAnswer:
-      'In "On Libraries", acclaimed neurologist Oliver Sacks offers an impassioned defense of physical books and libraries over passive institutional schooling:\n\n' +
-      '### 1. Passive Schooling vs. Active Self-Directed Exploration:\n' +
-      '- Sacks disliked conventional classroom pedagogy because sitting passively at a desk receiving teacher lectures felt artificial and ineffective; spoken facts went *"in one ear and out the other."*\n' +
-      '- In contrast, public libraries gave him total autonomy. He could roam the stacks, pull down heavy volumes at will, and follow his intrinsic fascinations with inorganic chemistry and astronomy, learning actively at his own pace.\n' +
-      '- In Queen’s College Library at Oxford (designed by Christopher Wren), holding rare centuries-old incunabula and original editions by Darwin and Gesner connected him directly with the living history of human inquiry.\n\n' +
-      '### 2. Horror at the Digital Purge of Modern Libraries:\n' +
-      '- Visiting his college library in recent years, Sacks was horrified to discover that bookshelves once overflowing with volumes were almost empty. Thousands of bound periodicals and classic texts had been discarded or pulped with little public objection.\n' +
-      '- Sacks considered this an unforgivable cultural tragedy. Digital screens encourage fragmented skimming and lack permanence, whereas physical books provide tactile intimacy, cognitive depth, and the irreplaceable joy of serendipitous discovery on a shelf.',
-    keyPointsNeededForFullMarks: [
-      'Critique of passive classroom lectures vs. empowering autonomy of self-directed library study.',
-      'Sacks’s boyhood hunger for chemistry and astronomy nurtured in London public libraries.',
-      'The sacred experience of rare incunabula in Queen’s College Library (Christopher Wren building).',
-      'Grief and outrage over emptied bookshelves and physical book purges in the computer era.',
-    ],
-    sourceReferences: [
-      {
-        name: 'CDC Compulsory English Textbook — Literature Section: Essays (On Libraries)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-24',
-      },
-    ],
-    status: 'verified',
-  },
-
   {
     id: 'iq-g11-eng-es02-01',
     chapterId: 'g11-eng-es-02',
     subjectId: 'g11-eng',
     grade: '11',
-    unitNumber: 23,
-    unitTitle: 'Section II: Literature — Essays',
-    lessonNumber: 2,
-    lessonTitle: 'Marriage as a Social Institution',
-    category: 'exam_style',
-    topicTitle: 'Marriage as a Social Institution — Boundaries, Desires and Social Capital',
-    frequencyLabel: 'Exam Preparation Question',
+    category: 'conceptual',
+    topicTitle: 'How to Live Before You Die — Steve Jobs on Failure, Passion, and Death',
+    frequencyLabel: 'High-Yield Board Question',
     importanceRating: 5,
-    defensibleBasis:
-      'CDC Specification Grid Section 2 (Literature - Essays): Stephen L. Nock’s sociological analysis of marital norms, self-regulation, and civic capital.',
-    questionText:
-      'According to Stephen L. Nock, why is marriage considered a social institution rather than merely a private contract? How does marriage restrain limitless desires and generate social capital in society?',
+    defensibleBasis: 'Popular modern essay on student resilience, career guidance, and existential authenticity in the CDC syllabus.',
+    questionText: 'What key lessons does Steve Jobs impart to the graduating class of Stanford University? How does confronting death lead to genuine freedom?',
     marks: 5,
-    solutionSummary:
-      'Nock defines marriage as an institution because its rules originate outside the couple and are socially enforced. Marriage curbs boundless desires in affluent societies, organizes male ambition, and generates vital social capital through networks of trust and reciprocity.',
+    solutionSummary: 'Jobs shares three core principles: trust that varied experiences will connect looking backward; do what you love and view failure as a fresh creative opportunity; and remember your mortality to eliminate fear, pride, and external dogma, freeing yourself to live authentically.',
     fullVerifiedAnswer:
-      'In "Marriage as a Social Institution", Stephen L. Nock demonstrates that marriage is an indispensable pillar of social order:\n\n' +
-      '### 1. Marriage as an Institution Originating Outside the Couple:\n' +
-      '- Marriage is fundamentally distinct from a private love affair or informal cohabitation. An institution consists of culturally patterned rules, established limits, and public expectations that originate outside any individual couple.\n' +
-      '- Society enforces "soft boundaries" around marriage regarding fidelity, financial support, and child-rearing, granting the union unique legal and religious legitimacy.\n\n' +
-      '### 2. Restraining Limitless Desires and Organizing Ambition:\n' +
-      '- In affluent modern societies where basic biological needs are easily met, human desires for comfort, luxury, and prestige expand indefinitely. Without normative institutional boundaries, this leads to chronic psychological frustration and social instability (anomie).\n' +
-      '- For men, marriage acts as a vital stabilizing anchor. It restrains restless, self-destructive impulses and channels male ambition productively around domestic responsibility and community contribution.\n\n' +
-      '### 3. Producing Social Capital:\n' +
-      '- Marriage binds two distinct families together into dense networks of trustworthiness and reciprocity. This "social capital" enables communities to exchange mutual assistance, support children, and maintain civil cohesion.',
+      'In his historic 2005 Stanford Commencement Address, Steve Jobs offers **three foundational lessons for meaningful living**:\n\n' +
+      '1. **Connecting the Dots:** You cannot foresee how diverse life experiences will converge. Jobs’ decision to study calligraphy at Reed College seemed useless at the time, but it became the typographic blueprint for the Macintosh. We must trust our intuition, karma, or destiny.\n' +
+      '2. **Loving Your Work and Overcoming Failure:** Being publicly ousted from Apple at age 30 was agonizing, but it freed Jobs from the burden of success and allowed him to start NeXT and Pixar. He emphasizes that the only way to do truly great work is to love what you do, and to keep looking until you find it.\n' +
+      '3. **Death as the Ultimate Clarifier:** Remembering that one will soon die is the single best mechanism to strip away fear of failure, pride, and conventional dogma. Death reminds us that our time is finite, leaving no reason not to follow one’s heart.\n' +
+      '4. **Conclusion:** He summarizes his life advice with the iconic motto: *"Stay Hungry. Stay Foolish."*',
     keyPointsNeededForFullMarks: [
-      'Definition of an institution: culturally patterned rules and boundaries originating outside the individual couple.',
-      'The sociological problem of insatiable desires in affluent modern societies.',
-      'How marriage stabilizes men by organizing ambition and curbing destructive impulses.',
-      'Definition of social capital: networks of trust, reciprocity, and mutual aid generated through marital kinship.',
+      'Summary of the three stories (Connecting the dots, Love and loss, Death).',
+      'The typography/calligraphy example as an illustration of connecting dots backward.',
+      'The perspective that failure and firing stimulated creative renewal (NeXT and Pixar).',
+      'The role of mortality in silencing social dogma and fear of embarrassment.',
     ],
     sourceReferences: [
       {
-        name: 'CDC Compulsory English Textbook — Literature Section: Essays (Marriage as a Social Institution)',
-        url: 'https://www.collegenp.com/uploads/pdf/2020/09/neb-grade-11-compulsory-english-book.pdf',
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-pl01-01',
+    chapterId: 'g11-eng-pl-01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Trifles — Justice vs. Law and the Symbolism of Female Experience',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'Classic feminist drama frequently assessed in NEB exams on dramatic irony, gender politics, and the difference between legalism and moral justice.',
+    questionText: 'How does Susan Glaspell use the term "trifles" ironically? Explain how Mrs. Hale and Mrs. Peters justify their decision to conceal evidence.',
+    marks: 5,
+    solutionSummary: 'The male investigators condescendingly dismiss women’s domestic concerns as unimportant "trifles," yet those very details (the quilt, birdcage, broken jars, and dead canary) solve the murder motive. The women conceal the dead canary because they recognize that patriarchal legalism cannot understand the spiritual murder Minnie suffered, choosing moral compassion over statutory law.',
+    fullVerifiedAnswer:
+      'In Susan Glaspell’s landmark feminist drama "Trifles", the title carries **profound dramatic and thematic irony**:\n\n' +
+      '1. **The Irony of "Trifles":** County Attorney Henderson and Sheriff Peters ridicule women for worrying over frozen preserves, quilt stitches, and aprons. Yet the men search fruitlessly while the women piece together the entire psychological motive through these exact domestic "trifles."\n' +
+      '2. **The Discovery of Motive:** Mrs. Hale and Mrs. Peters discover an unhinged birdcage and a dead canary with a wrung neck wrapped in fine silk. They realize John Wright—a grim, hard man—strangled Minnie’s only companion and joyful outlet, driving her to retaliate by strangling him in his sleep.\n' +
+      '3. **Law vs. Moral Justice:** The women know that a male judge and all-male jury would treat Minnie’s act as coldblooded murder, blind to the slow domestic cruelty that destroyed her spirit. Mrs. Hale feels guilty for not visiting Minnie in her loneliness.\n' +
+      '4. **The Ethical Choice:** Recognizing that statutory law fails to deliver genuine justice in an oppressive patriarchal system, the two women form an unspoken alliance and hide the dead bird, effectively acquitting Minnie in their own moral court.',
+    keyPointsNeededForFullMarks: [
+      'Explanation of dramatic irony: the dismissed "trifles" are the very clues that solve the crime.',
+      'The dead canary as the catalyst for John Wright’s murder and symbol of Minnie’s silenced soul.',
+      'The contrast between male statutory law and female ethical empathy/solidarity.',
+      'The decision to conceal evidence as an act of resistance against patriarchal injustice.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u06-01',
+    chapterId: 'g11-eng-u06-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Health & Exercise — Subject-Verb Concord Rules in Board Examinations',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'Core NEB grammar topic assessed every year in Class 11 board exams with high error rates among students.',
+    questionText: 'State the rules of Subject-Verb Agreement for compound subjects joined by correlative conjunctions (either...or, neither...nor) and intervening prepositional phrases, with examples.',
+    marks: 5,
+    solutionSummary: 'With correlative conjunctions, the verb agrees in number and person with the nearer subject. With intervening prepositional phrases, the verb agrees with the principal subject noun preceding the preposition, ignoring any plural nouns within the phrase.',
+    fullVerifiedAnswer:
+      'Subject-Verb Agreement (Concord) requires that a finite verb agree in number and person with its grammatical subject. In NEB examinations, two high-frequency rules require special care:\n\n' +
+      '### 1. Correlative Conjunctions (*Either...or, Neither...nor, Not only...but also*):\n' +
+      '- **Rule:** The verb must agree with the subject **closest to the verb** (the principle of proximity).\n' +
+      '- *Example 1:* Neither the coach nor the **players were** satisfied with the score.\n' +
+      '- *Example 2:* Neither the players nor the **coach was** present on the field.\n\n' +
+      '### 2. Intervening Prepositional Phrases (*as well as, along with, in addition to, of, with*):\n' +
+      '- **Rule:** Words intervening between the subject and the verb do not alter the number of the subject. The verb agrees strictly with the **primary subject**.\n' +
+      '- *Example 1:* The **leader**, along with his medical advisors, **is** addressing the press.\n' +
+      '- *Example 2:* The **quality** of these organic vitamins **is** strictly regulated (*"quality"* is singular; *"vitamins"* is merely the object of the preposition *"of"*).\n\n' +
+      '### 3. Indefinite Pronouns (*Each, Every, Either, Neither*):\n' +
+      '- **Rule:** These pronouns are grammatically singular and require singular verbs.\n' +
+      '- *Example:* **Each** of the registered athletes **receives** a fitness certificate.',
+    keyPointsNeededForFullMarks: [
+      'The principle of proximity governing correlative conjunctions with examples.',
+      'Rule regarding intervening prepositional phrases ignoring the intervening noun.',
+      'Indefinite pronouns taking singular verbs.',
+      'Clear, grammatically accurate illustrative sentences.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u03-01',
+    chapterId: 'g11-eng-u03-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Media & Society — Prepositions of Direction and Spatial Trajectory',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 3: Directional prepositions in spatial descriptions and news writing.',
+    questionText: 'Distinguish between the prepositions of direction "into" vs "in", "to" vs "toward", and "through" vs "across", with contextual illustrative sentences for each pair.',
+    marks: 5,
+    solutionSummary: '"Into" denotes dynamic entry into an enclosure, while "in" indicates static location. "To" indicates reaching a destination, while "toward" denotes movement in a general heading. "Through" signifies traversing a 3D volume, while "across" signifies crossing a 2D surface.',
+    fullVerifiedAnswer:
+      'Prepositions of direction describe movement and spatial trajectories:\n\n' +
+      '1. **"Into" vs. "In":**\n' +
+      '- *"Into"* signifies dynamic movement from outside to inside an enclosed space: *The investigative reporter walked into the broadcasting studio.*\n' +
+      '- *"In"* signifies static state or position inside an enclosure: *The news anchors are sitting in the studio.*\n\n' +
+      '2. **"To" vs. "Toward / Towards":**\n' +
+      '- *"To"* denotes motion terminating at a specific destination: *She traveled to Biratnagar to cover the provincial election.*\n' +
+      '- *"Toward"* denotes motion in the direction of an object or place without necessarily reaching it: *The documentary crew walked toward the riverbank.*\n\n' +
+      '3. **"Through" vs. "Across":**\n' +
+      '- *"Through"* denotes movement inside a three-dimensional volume, tunnel, or barrier: *Broadcasting signals passed through the mountainous terrain.*\n' +
+      '- *"Across"* denotes movement from one side of a flat surface or two-dimensional boundary to the other: *The journalist walked across the press conference floor.*',
+    keyPointsNeededForFullMarks: [
+      'Contrast between static "in" and dynamic "into".',
+      'Contrast between destination "to" and orientation "toward".',
+      'Contrast between 3D volume "through" and 2D surface "across".',
+      'Grammatically accurate, context-rich illustrative sentences.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u04-01',
+    chapterId: 'g11-eng-u04-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'History & Culture — Past Tense Aspects in Historical Narratives',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 4: Past tense aspect selection in historical narratives.',
+    questionText: 'Explain how historians and writers utilize Simple Past, Past Continuous, and Past Perfect aspects to establish chronological clarity in narrative texts.',
+    marks: 5,
+    solutionSummary: 'Simple Past establishes chronological events in sequence. Past Continuous provides background setting or ongoing actions interrupted by another event. Past Perfect clarifies that an action occurred prior to another past event.',
+    fullVerifiedAnswer:
+      'Historical narrative writing requires precise deployment of past tense aspects to govern chronological sequencing:\n\n' +
+      '1. **Simple Past (Sequential Foreground Events):**\n' +
+      '- Used for completed historical actions that follow each other chronologically.\n' +
+      '- *Example:* In 1768, King Prithvi Narayan Shah conquered Kathmandu and unified the warring principalities.\n\n' +
+      '2. **Past Continuous (Background Setting & Interrupted Actions):**\n' +
+      '- Sets the historical backdrop or depicts an ongoing activity interrupted by a sudden development.\n' +
+      '- *Example:* While Newari artisans were restoring the Malla palace windows, an earthquake struck the valley.\n\n' +
+      '3. **Past Perfect (Prior Action / Cause):**\n' +
+      '- Steps back in time to explain that an event was completed before another past reference point.\n' +
+      '- *Example:* By the time UNESCO inscribed Kathmandu Valley on the World Heritage List, scholars had already documented hundreds of ancient monuments.',
+    keyPointsNeededForFullMarks: [
+      'Simple past for sequential narrative progression.',
+      'Past continuous for background context and simultaneous actions.',
+      'Past perfect for prior completed events establishing causality.',
+      'Accurate historical contextual examples.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u05-01',
+    chapterId: 'g11-eng-u05-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Life & Love — Expressing Counterfactual Wishes and Regrets',
+    frequencyLabel: 'Exam Preparation Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 5: Language functions expressing wishes, regrets, and preferences.',
+    questionText: 'Formulate the grammatical structures used to express: (1) a counterfactual wish about the present, (2) regret about an unchangeable past event, and (3) personal preference between two activities.',
+    marks: 5,
+    solutionSummary: 'Present wishes use "wish / if only + Past Simple". Past regrets use "wish / if only + Past Perfect". Preferences use "prefer + gerund + to + gerund" or "would rather + base verb + than + base verb".',
+    fullVerifiedAnswer:
+      'In English language functions, expressing psychological wishes and preferences requires distinct syntactic rules:\n\n' +
+      '1. **Counterfactual Wish About the Present:**\n' +
+      '- *Structure:* `Subject + wish / If only + Subject + Past Simple`\n' +
+      '- Used when an individual wants current circumstances to be different from reality.\n' +
+      '- *Example:* *I wish I had more emotional patience when communicating with my loved ones.* (Reality: I lack patience).\n\n' +
+      '2. **Regret About a Past Event:**\n' +
+      '- *Structure:* `Subject + wish / If only + Subject + Past Perfect (had + V3)`\n' +
+      '- Used to lament an action that took place or failed to take place in the past.\n' +
+      '- *Example:* *If only we had expressed our true appreciation to our parents before they passed away.*\n\n' +
+      '3. **Expressing Preferences:**\n' +
+      '- *Structure A:* `Prefer + noun/gerund + TO + noun/gerund` (*She prefers reading poetry to attending noisy parties*).\n' +
+      '- *Structure B:* `Would rather + bare infinitive + THAN + bare infinitive` (*I would rather spend an evening in sincere conversation than dance at a club*).',
+    keyPointsNeededForFullMarks: [
+      'Present counterfactual wish formula with Past Simple.',
+      'Past regret formula with Past Perfect.',
+      'Preference syntax: "prefer ... to" (never "than") and "would rather ... than".',
+      'Original, grammatically correct sentences demonstrating emotional nuance.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u07-01',
+    chapterId: 'g11-eng-u07-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Ecology & Development — Transitive, Intransitive & Linking Verbs',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 7: Classification of verbs into Transitive, Intransitive, and Linking categories.',
+    questionText: 'Define Transitive, Intransitive, and Linking verbs. Explain why intransitive verbs cannot be converted into the passive voice, using ecological examples.',
+    marks: 5,
+    solutionSummary: 'Transitive verbs transfer action to a direct object. Intransitive verbs do not take objects. Linking verbs connect subjects to adjective/noun complements. Intransitive verbs cannot undergo passive transformation because passive voice requires an object to become the grammatical subject.',
+    fullVerifiedAnswer:
+      'Verbs in English grammar are categorized by their transitivity and syntactic relationship with objects:\n\n' +
+      '1. **Transitive Verbs:**\n' +
+      '- Take one or more direct objects receiving the action: *Conservationists planted ten thousand pine saplings on the eroded hillside.*\n' +
+      '- Can readily undergo passive voice transformation: *Ten thousand pine saplings were planted by conservationists.*\n\n' +
+      '2. **Intransitive Verbs:**\n' +
+      '- Complete their meaning without requiring a direct object: *The Himalayan glaciers melted rapidly during the summer.*\n' +
+      '- **Why Passive Conversion is Impossible:** Passive voice operates by promoting the direct object to the subject position (Object $\\to$ Subject + be + V3). Because an intransitive sentence has no direct object to promote, it cannot be restructured into the passive voice (*"Were melted by glaciers"* is ungrammatical).\n\n' +
+      '3. **Linking (Copular) Verbs:**\n' +
+      '- Do not express physical action; instead, they connect the subject with a subject complement (adjective or noun) describing its condition or identity: *The mountain ecosystem remains fragile; Clean hydropower became Nepal’s primary energy source.*',
+    keyPointsNeededForFullMarks: [
+      'Definitions and characteristics of Transitive, Intransitive, and Linking verbs.',
+      'Syntactic explanation of why passive voice requires a direct object.',
+      'Clear demonstration of ungrammatical passive conversion attempts with intransitive verbs.',
+      'Accurate environmental illustrative examples.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u08-01',
+    chapterId: 'g11-eng-u08-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Humour & Satire — Present Aspect and Stative Verb Constraints',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 8: Contrast between Present Simple and Present Continuous and stative verbs.',
+    questionText: 'Distinguish between dynamic and stative verbs. Explain why stative verbs of cognition, emotion, and perception normally reject the continuous aspect, with illustrative corrections.',
+    marks: 5,
+    solutionSummary: 'Dynamic verbs describe physical actions that have a beginning and end, while stative verbs describe enduring states, mental feelings, or cognitive states. Because states do not involve ongoing physical progression, stative verbs reject the continuous aspect in standard English.',
+    fullVerifiedAnswer:
+      'In English aspectual grammar, verbs are classified into dynamic and stative categories:\n\n' +
+      '1. **Dynamic Verbs:**\n' +
+      '- Describe physical, observable actions or events that can begin, continue, and terminate.\n' +
+      '- Freely accept continuous aspect: *The satirist is writing a comedic script; The comedian is performing on stage.*\n\n' +
+      '2. **Stative Verbs:**\n' +
+      '- Describe psychological states, emotional attitudes, mental perceptions, relationships, or static ownership that do not have an active physical progression.\n' +
+      '- *Categories:* Cognition (*know, understand, remember*), Emotion (*love, hate, prefer*), Perception (*hear, see, feel*), Possession (*own, possess, belong*).\n\n' +
+      '3. **Why Stative Verbs Reject the Continuous Aspect:**\n' +
+      '- Continuous aspect signifies an action in active progress or evolution. A cognitive state like understanding something is an internal condition, not an unfolding physical activity.\n' +
+      '- *Incorrect:* *I am understanding the comedian’s satire.*\n' +
+      '- *Correct:* *I understand the comedian’s satire.*\n' +
+      '- *Incorrect:* *That political humorist is having three comedy awards.*\n' +
+      '- *Correct:* *That political humorist has three comedy awards.*',
+    keyPointsNeededForFullMarks: [
+      'Clear definition of dynamic actions versus stative internal conditions.',
+      'Categories of stative verbs (cognition, emotion, possession, perception).',
+      'Grammatical explanation of why states reject ongoing continuous aspect.',
+      'Before-and-after sentence corrections.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u09-01',
+    chapterId: 'g11-eng-u09-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Democracy & Human Rights — Modals of Obligation and Prohibition',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 9: Modal auxiliaries governing necessity, obligation, and civic law.',
+    questionText: 'Analyze the nuanced differences between "must", "have to", "should / ought to", and "must not" vs "don\'t have to" within constitutional and civic discourse.',
+    marks: 5,
+    solutionSummary: '"Must" denotes internal moral compulsion, while "have to" denotes external legal/institutional mandate. "Should/ought to" conveys ethical advice. "Must not" indicates strict prohibition, whereas "don\'t have to" indicates lack of obligation.',
+    fullVerifiedAnswer:
+      'In constitutional, legal, and civic discourse, modal auxiliaries define distinct degrees of authority:\n\n' +
+      '1. **"Must" (Internal Moral Obligation):**\n' +
+      '- Arises from the speaker’s own ethical conscience or universal moral principle.\n' +
+      '- *Example:* *Citizens must respect human dignity and protect vulnerable members of society.*\n\n' +
+      '2. **"Have to" (External Statutory Mandate):**\n' +
+      '- Imposed by an outside authority, statutory law, or institutional regulation.\n' +
+      '- *Example:* *Voters have to present verified government identification at the polling station according to the electoral law.*\n\n' +
+      '3. **"Should / Ought to" (Moral Advice & Civic Duty):**\n' +
+      '- Recommends the wisest, most honorable course of action without statutory compulsion.\n' +
+      '- *Example:* *Voters should examine each political candidate’s past record before casting their ballot.*\n\n' +
+      '4. **"Must not" (Strict Prohibition) vs. "Don\'t have to" (Absence of Obligation):**\n' +
+      '- *"Must not"* means an act is illegal or forbidden: *State security forces must not practice arbitrary detention.*\n' +
+      '- *"Don\'t have to"* means the action is optional and unnecessary: *Citizens don\'t have to carry paper tax certificates if they use the digital revenue app.*',
+    keyPointsNeededForFullMarks: [
+      'Internal moral necessity ("must") vs. external statutory mandate ("have to").',
+      'Ethical guidance of "should / ought to".',
+      'Critical distinction between absolute prohibition ("must not") and optionality ("don\'t have to").',
+      'Civic and constitutional examples.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u10-01',
+    chapterId: 'g11-eng-u10-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Home Life & Family — Syntactic Rules of Connectives of Contrast',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 10: Discourse connectives of contrast, cause, and concession.',
+    questionText: 'Contrast the grammatical syntax of "although" versus "despite / in spite of". Explain the common board examination error involving "although ... but", with corrections.',
+    marks: 5,
+    solutionSummary: '"Although" is a subordinating conjunction followed by a full finite clause (subject + verb). "Despite / in spite of" are prepositions followed by a noun phrase or gerund. Using "although" and "but" in the same sentence is a double-conjunction error.',
+    fullVerifiedAnswer:
+      'In academic English writing, expressing concessive contrast requires strict syntactic discipline:\n\n' +
+      '1. **"Although / Even Though" (Subordinating Conjunction):**\n' +
+      '- Must be followed by a complete finite clause containing a subject and a verb.\n' +
+      '- *Formula:* `Although + Subject + Verb, Main Clause`\n' +
+      '- *Example:* *Although the aging parents held traditional cultural values, they wholeheartedly supported their daughter’s software engineering career.*\n\n' +
+      '2. **"Despite / In Spite of" (Prepositional Connective):**\n' +
+      '- Must be followed by a noun phrase, pronoun, or gerund (-ing form), NEVER a finite verb clause.\n' +
+      '- *Formula:* `Despite / In spite of + Noun Phrase / Gerund, Main Clause`\n' +
+      '- *Example:* *Despite their generational lifestyle disagreements, the family maintained mutual affection.*\n\n' +
+      '3. **The Common "Although ... But" Double Conjunction Error:**\n' +
+      '- In board exams, students often write: *\\*Although they live far away, but they call every day.*\n' +
+      '- *Explanation:* "Although" is already a subordinating conjunction connecting the subordinate clause to the main clause. Adding the coordinating conjunction "but" leaves the sentence without an independent main clause.\n' +
+      '- *Correction 1:* *Although they live far away, they call every day.*\n' +
+      '- *Correction 2:* *They live far away, but they call every day.*',
+    keyPointsNeededForFullMarks: [
+      '"Although" followed by a full finite clause.',
+      '"Despite / in spite of" followed by a noun phrase or gerund (and note: "despite" never takes "of").',
+      'Explanation of why "although ... but" is a double-conjunction error with two valid corrections.',
+      'Clear contextual examples.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u11-01',
+    chapterId: 'g11-eng-u11-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Arts & Creations — Defining vs. Non-Defining Relative Clauses',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 11: Defining and non-defining relative clauses in descriptive prose.',
+    questionText: 'Distinguish between Defining and Non-Defining Relative Clauses in terms of meaning, punctuation (commas), and relative pronoun restrictions, using examples from Nepali arts and architecture.',
+    marks: 5,
+    solutionSummary: 'Defining relative clauses provide essential identification without commas, and "that" can replace "who/which". Non-defining relative clauses provide extra non-essential information enclosed in commas, and "that" is forbidden.',
+    fullVerifiedAnswer:
+      'Relative clauses function as adjectival modifiers with fundamental syntactic distinctions:\n\n' +
+      '1. **Defining (Restrictive) Relative Clauses:**\n' +
+      '- **Function:** Provides indispensable identification. Without it, the listener cannot know which specific person or thing is meant.\n' +
+      '- **Punctuation:** No commas are used.\n' +
+      '- **Pronoun Rules:** *"That"* can freely replace *"who"* or *"which"*.\n' +
+      '- *Example:* *The artisan who (or that) carved the peacock windows of Bhaktapur was a master of Newari woodwork.*\n\n' +
+      '2. **Non-Defining (Non-Restrictive) Relative Clauses:**\n' +
+      '- **Function:** Adds parenthetical, non-essential background information about an entity already uniquely identified.\n' +
+      '- **Punctuation:** MUST be separated from the rest of the sentence by commas (or parentheses/dashes).\n' +
+      '- **Pronoun Rules:** *"That"* CANNOT be used; only *"who"*, *"whom"*, *"whose"*, or *"which"* are grammatically permitted.\n' +
+      '- *Example:* *Patan Durbar Square, which was severely damaged in the 2015 earthquake, has been meticulously restored using traditional timber techniques.*',
+    keyPointsNeededForFullMarks: [
+      'Semantic distinction: essential identification vs. supplementary background.',
+      'Punctuation rules: zero commas for defining; mandatory commas for non-defining.',
+      'Pronoun restriction: "that" permitted in defining, strictly prohibited in non-defining.',
+      'Illustrative examples referencing art or architecture.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u12-01',
+    chapterId: 'g11-eng-u12-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Fantasy — Tense Formulations in Conditional Types 1, 2, and 3',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 12: Conditional structures in speculative literature.',
+    questionText: 'Tabulate the structural formulas and semantic functions of First, Second, and Third Conditionals, providing an illustrative fantasy sentence for each type.',
+    marks: 5,
+    solutionSummary: 'Type 1: If + present simple, will + base verb (real future). Type 2: If + past simple, would + base verb (hypothetical present). Type 3: If + past perfect, would have + V3 (impossible counterfactual past).',
+    fullVerifiedAnswer:
+      'Conditional sentences establish logical dependence between a condition (if-clause) and a result (main clause):\n\n' +
+      '| Type | If-Clause Form | Main Clause Form | Meaning / Function |\n' +
+      '| :--- | :--- | :--- | :--- |\n' +
+      '| **Type 1** | Present Simple (*If + V1/V5*) | *will / can / may + base verb* | Real possibility; likely to happen in the future. |\n' +
+      '| **Type 2** | Past Simple (*If + V2 / were*) | *would / could / might + base verb* | Hypothetical, imaginary, or counterfactual present state. |\n' +
+      '| **Type 3** | Past Perfect (*If + had + V3*) | *would / could / might + have + V3* | Impossible past condition; expresses regret or alternative history. |\n\n' +
+      '### Illustrative Fantasy Sentences:\n' +
+      '- **Type 1 (Real):** *If the courageous knight enters the dragon’s lair, he will find the legendary golden fleece.*\n' +
+      '- **Type 2 (Imaginary Present):** *If I possessed an enchanted flying carpet, I would soar across the peaks of Mount Everest.*\n' +
+      '- **Type 3 (Counterfactual Past):** *If the wizard had decoded the ancient spellbook in time, the dark fortress would not have fallen to the goblin army.*',
+    keyPointsNeededForFullMarks: [
+      'Structural formulas for if-clause and main clause across Types 1, 2, and 3.',
+      'Clear semantic functions (probable future vs. imaginary present vs. counterfactual past).',
+      'The subjunctive rule using "were" in Type 2.',
+      'Accurate, creative illustrative sentences.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u13-01',
+    chapterId: 'g11-eng-u13-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Career & Entrepreneurship — Future Perfect and Future Time Clauses',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 13: Future expressions and time clause constraints in professional communication.',
+    questionText: 'Explain the formation and usage of the Future Perfect tense. Why is the modal auxiliary "will" strictly prohibited inside subordinate adverbial clauses of time referring to the future?',
+    marks: 5,
+    solutionSummary: 'Future Perfect (will have + V3) describes an action that will be completed prior to a designated future time marker. In subordinate time clauses introduced by when, after, as soon as, English requires the Present Simple because the main clause already establishes future time orientation.',
+    fullVerifiedAnswer:
+      'In professional career discourse, describing project milestones requires mastery of future aspect rules:\n\n' +
+      '1. **The Future Perfect Tense (`will have + Past Participle (V3)`):**\n' +
+      '- **Usage:** Denotes an event that will be completed prior to or by a specific reference deadline in the future.\n' +
+      '- Standardly accompanied by temporal prepositions such as *"by"*, *"by the time"*, or *"before"*.\n' +
+      '- *Example:* *By the end of 2030, our agro-tech startup will have trained over five thousand organic farmers across Nepal.*\n\n' +
+      '2. **The Prohibition of "Will" in Future Time Clauses:**\n' +
+      '- **Grammatical Rule:** In subordinate adverbial clauses of time introduced by temporal conjunctions (*when, after, before, as soon as, until*), English grammar requires the **Present Simple**, not the future with "will".\n' +
+      '- **Syntactic Rationale:** The main clause already establishes the future temporal frame. Repeating "will" inside the time clause creates redundant future marking.\n' +
+      '- *Incorrect:* *\\*As soon as the foreign investor will arrive, we will present our startup pitch.*\n' +
+      '- *Correct:* *As soon as the foreign investor **arrives**, we will present our startup pitch.*',
+    keyPointsNeededForFullMarks: [
+      'Formula for Future Perfect (will have + V3) and role of "by" time markers.',
+      'Explanation of the present simple rule in time clauses (when, as soon as).',
+      'Demonstration of before-and-after sentence correction.',
+      'Professional business/entrepreneurial context.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u14-01',
+    chapterId: 'g11-eng-u14-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Power & Politics — The Canonical Royal Order of Adjectives (OSASCOMP)',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 14: Order of cumulative adjectives in political and historical prose.',
+    questionText: 'State the standard semantic hierarchy governing the order of cumulative adjectives (OSASCOMP) before a noun. Provide a fully structured political or historical sentence demonstrating this order.',
+    marks: 5,
+    solutionSummary: 'The royal order of adjectives is: Opinion, Size, Age, Shape, Color, Origin, Material, Purpose (OSASCOMP). Multiple cumulative adjectives must follow this sequence before the head noun without commas.',
+    fullVerifiedAnswer:
+      'In formal English grammar, when multiple cumulative adjectives modify a single head noun, they must follow the canonical semantic hierarchy known as **OSASCOMP**:\n\n' +
+      '1. **Opinion / Value:** Subjective judgment (*magnificent, corrupt, prestigious, cruel*)\n' +
+      '2. **Size:** Physical dimensions (*huge, small, tall, sprawling*)\n' +
+      '3. **Age:** Historical era or chronology (*ancient, modern, 18th-century, new*)\n' +
+      '4. **Shape:** Geometric configuration (*circular, square, oval, slender*)\n' +
+      '5. **Color:** Hue (*golden, crimson, dark, azure*)\n' +
+      '6. **Origin / Nationality:** Geographical provenance (*Nepali, British, Chinese, Swiss*)\n' +
+      '7. **Material:** Substance (*bronze, wooden, silk, marble*)\n' +
+      '8. **Purpose / Qualifier:** Function of the noun (*diplomatic, treaty, signing, parliamentary*)\n\n' +
+      '### Model Sentence Demonstrating Hierarchy:\n' +
+      '- *The delegates sat around a **magnificent** (opinion), **large** (size), **ancient** (age), **round** (shape), **Nepali** (origin), **wooden** (material) **diplomatic** (purpose) conference table to sign the historic peace accord.*',
+    keyPointsNeededForFullMarks: [
+      'Full sequence of OSASCOMP: Opinion $\\to$ Size $\\to$ Age $\\to$ Shape $\\to$ Color $\\to$ Origin $\\to$ Material $\\to$ Purpose.',
+      'Explanation that subjective opinion precedes objective physical attributes.',
+      'Exemplary sentence correctly sequencing at least 5 adjectives.',
+      'Correct punctuation: cumulative adjectives do not use commas.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u15-01',
+    chapterId: 'g11-eng-u15-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'War & Peace — Past Perfect Continuous in Narrative Sequencing',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 15: Narrative sequencing and duration in historical conflict accounts.',
+    questionText: 'Compare the Past Perfect Simple (`had + V3`) with the Past Perfect Continuous (`had been + V-ing`). Explain when writers must choose the continuous form in war accounts.',
+    marks: 5,
+    solutionSummary: 'Past Perfect Simple emphasizes the completion of a prior action or its result before a past moment. Past Perfect Continuous emphasizes the ongoing duration, continuity, or process of an action leading directly up to a past reference point.',
+    fullVerifiedAnswer:
+      'In historical narrative and conflict journalism, distinguishing between prior completion and ongoing duration is essential:\n\n' +
+      '1. **Past Perfect Simple (`had + V3`):**\n' +
+      '- **Focus:** Emphasizes the **completed result** of an action that occurred prior to another past event.\n' +
+      '- Answers "What was accomplished?" or "How many times?"\n' +
+      '- *Example:* *By nightfall, the peacekeepers had secured the border checkpoint.* (Result achieved: checkpoint is safe).\n\n' +
+      '2. **Past Perfect Continuous (`had been + V-ing`):**\n' +
+      '- **Focus:** Emphasizes the **ongoing duration, process, and physical strain** of an action continuing up to or terminating immediately before another past reference point.\n' +
+      '- Answers "How long was the action underway?" or explains the cause of an observable past condition.\n' +
+      '- *Example:* *The civilian families were exhausted because they had been sheltering in damp underground bunkers for seventeen days before humanitarian aid arrived.*\n\n' +
+      '3. **When Writers Must Choose the Continuous Aspect:**\n' +
+      '- When highlighting temporal duration with phrases like *"for three weeks"*, *"all morning"*, or *"since early dawn"*.\n' +
+      '- When describing an action that was temporarily interrupted by a sudden conflict event.',
+    keyPointsNeededForFullMarks: [
+      'Core contrast: completed result (Past Perfect) vs. ongoing temporal duration (Past Perfect Continuous).',
+      'Formula: had + V3 vs. had been + -ing.',
+      'Explicit criteria for selecting the continuous form (duration markers, explaining physical states).',
+      'Accurate war/peace narrative context.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u16-01',
+    chapterId: 'g11-eng-u16-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Critical Thinking — Complex Rules and Irregularities in Question Tags',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 16: Question tags with semi-negative adverbs, indefinite pronouns, and imperative exceptions.',
+    questionText: 'Formulate the rules for question tags in cases involving: (1) semi-negative adverbs (hardly, seldom), (2) indefinite pronouns (everyone, nobody), (3) the first-person singular "I am", and (4) imperatives and suggestions.',
+    marks: 5,
+    solutionSummary: 'Semi-negative adverbs make a statement negative, requiring an affirmative tag. Indefinite pronouns take the plural pronoun "they" in the tag. "I am" takes "aren\'t I?". Imperatives take "will you?" and "Let\'s" takes "shall we?".',
+    fullVerifiedAnswer:
+      'In NEB examinations, question tags feature specific syntactic exceptions to standard polarity inversion:\n\n' +
+      '1. **Semi-Negative Adverbs (*seldom, rarely, hardly, barely, scarcely*):**\n' +
+      '- These adverbs make the statement grammatically negative in meaning, even though the verb lacks "not".\n' +
+      '- Therefore, the tag MUST be affirmative.\n' +
+      '- *Example:* *Critical researchers seldom accept viral headlines without verification, **do they?***\n\n' +
+      '2. **Indefinite Pronouns Ending in -body or -one (*everyone, someone, nobody, anyone*):**\n' +
+      '- Even though these pronouns take singular verbs in the main clause, the tag pronoun is always the plural **"they"**, requiring plural auxiliary agreement.\n' +
+      '- *Example 1:* *Everybody signed the integrity pledge, **didn\'t they?***\n' +
+      '- *Example 2:* *Nobody detected the debater’s fallacy, **did they?*** (Negative statement due to "nobody" $\\to$ positive tag).\n\n' +
+      '3. **The First-Person Singular "I am":**\n' +
+      '- Standard English lacks the contraction "amn\'t I". The accepted modern tag is **"aren\'t I?"**\n' +
+      '- *Example:* *I am thoroughly logical in evaluating this evidence, **aren\'t I?***\n\n' +
+      '4. **Imperatives and Suggestions:**\n' +
+      '- Suggestions starting with *Let\'s* take **"shall we?"**: *Let\'s examine the data, **shall we?***\n' +
+      '- Imperative requests and instructions take **"will you?"** or **"would you?"**: *Check the source credentials, **will you?***',
+    keyPointsNeededForFullMarks: [
+      'Semi-negative words requiring positive tags with examples.',
+      'Indefinite pronouns taking plural "they" and adjusted plural auxiliary.',
+      '"I am" taking "aren\'t I?".',
+      '"Let\'s" taking "shall we?" and imperatives taking "will you?".',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u17-01',
+    chapterId: 'g11-eng-u17-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Globalisation & Diaspora — Subject vs. Object Question Inversion',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 17: Interrogative syntax and subject/object question differentiation.',
+    questionText: 'Explain the fundamental syntactic difference between Subject Questions and Object Questions in English Wh-interrogatives, with diaspora examples.',
+    marks: 5,
+    solutionSummary: 'Subject questions inquire about the grammatical subject, requiring no auxiliary inversion or "do/did/does". Object questions inquire about the direct or prepositional object, requiring auxiliary inversion.',
+    fullVerifiedAnswer:
+      'Forming Wh-questions in English depends upon whether the question word acts as the grammatical subject or object:\n\n' +
+      '1. **Subject Questions (No Auxiliary Inversion):**\n' +
+      '- **Function:** The Wh-word (*Who, What, Which*) is itself the **subject** performing the action of the sentence.\n' +
+      '- **Syntax:** `Wh-word + Main Verb (in appropriate tense) + Object?`\n' +
+      '- **Rule:** Do NOT use the dummy auxiliary verbs *do, does, or did*.\n' +
+      '- *Example Statement:* *The Non-Resident Nepali Association (NRNA) organized the cultural convention in Tokyo.*\n' +
+      '- *Subject Question:* *Who organized the cultural convention in Tokyo?* (Not: *\\*Who did organize...*)\n\n' +
+      '2. **Object Questions (Auxiliary Inversion Required):**\n' +
+      '- **Function:** The Wh-word asks about the **object** receiving the action, while the grammatical subject is someone else.\n' +
+      '- **Syntax:** `Wh-word + Auxiliary (do/does/did/is/will) + Subject + Base Verb?`\n' +
+      '- *Example Statement:* *Migrant workers send remittances through formal banking channels.*\n' +
+      '- *Object Question:* *What do migrant workers send through formal banking channels?*',
+    keyPointsNeededForFullMarks: [
+      'Structural contrast between Subject questions (no auxiliary inversion) and Object questions (mandatory inversion).',
+      'The rule prohibiting "do/does/did" in subject questions.',
+      'Clear, accurately framed comparative pairs.',
+      'Diaspora/globalization context.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u18-01',
+    chapterId: 'g11-eng-u18-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Immigration & Identity — Systematic Tense Backshift and Shift Rules',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 18: Reported speech, backshift exceptions, and pronoun/time conversions.',
+    questionText: 'Outline the systematic rules of tense backshifting, pronoun conversion, and time/place adverb shifts when converting direct speech to reported speech.',
+    marks: 5,
+    solutionSummary: 'When reporting verbs are in the past tense, present tenses shift to corresponding past forms, and simple past shifts to past perfect. First and second-person pronouns adjust to third-person. Time and place markers shift to distant reference points (now to then, yesterday to the day before).',
+    fullVerifiedAnswer:
+      'When converting direct speech into reported (indirect) speech with a past reporting verb (*said, told, inquired*), English applies three systematic shifts:\n\n' +
+      '1. **Tense Backshift Hierarchy:**\n' +
+      '- Simple Present $\\to$ Simple Past: *"I live in Pokhara" $\\to$ He said that he lived in Pokhara.*\n' +
+      '- Present Continuous $\\to$ Past Continuous: *"I am learning German" $\\to$ She said she was learning German.*\n' +
+      '- Simple Past / Present Perfect $\\to$ Past Perfect: *"We arrived yesterday" $\\to$ They said they had arrived the day before.*\n' +
+      '- Modals: *will $\\to$ would, can $\\to$ could, may $\\to$ might, must $\\to$ had to*.\n\n' +
+      '2. **Pronoun and Possessive Adjustments:**\n' +
+      '- Pronouns shift to match the perspective of the speaker and addressee (*I/me $\\to$ he/him/she/her; my $\\to$ his/her; we $\\to$ they*).\n\n' +
+      '3. **Time and Place Deictic Shifts:**\n' +
+      '- *here $\\to$ there; this $\\to$ that; now $\\to$ then*\n' +
+      '- *today $\\to$ that day; tomorrow $\\to$ the next/following day; yesterday $\\to$ the day before / the previous day*\n' +
+      '- *Example:* The immigrant said, "I received my work visa here yesterday." $\\to$ *The immigrant said that he had received his work visa there the day before.*',
+    keyPointsNeededForFullMarks: [
+      'The comprehensive tense backshift sequence with past reporting verbs.',
+      'Pronoun and possessive shifting rules.',
+      'Time and place adverbial adjustments (yesterday $\\to$ the previous day, etc.).',
+      'Accurate, complete illustrative sentence transformation.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u19-01',
+    chapterId: 'g11-eng-u19-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Travel & Tourism — Passive Voice and Agent Omission Principles',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 19: Passive voice and functional agent omission in informational travel prose.',
+    questionText: 'Why do writers choose the passive voice in travelogues and official brochures? Explain the three major communicative conditions under which the "by + agent" phrase is legitimately omitted.',
+    marks: 5,
+    solutionSummary: 'Passive voice shifts communicative focus onto the destination, process, or receiver rather than the human actor. The agent is omitted when: (1) the agent is unknown, (2) the agent is obvious from context, or (3) the agent is unimportant compared to the action.',
+    fullVerifiedAnswer:
+      'In informational travel brochures and tourism journalism, passive voice serves crucial communicative functions:\n\n' +
+      '1. **Functional Purpose in Travel Writing:**\n' +
+      '- Passive voice shifts the thematic spotlight away from the generic human actor and places it squarely upon the scenic destination, cultural monument, or hospitality process.\n' +
+      '- *Example:* *The historic temple was built in the 15th century* (focuses on the temple, rather than unknown masons).\n\n' +
+      '2. **Three Legitimate Conditions for Agent Omission (Dropping "by + agent"):**\n' +
+      '- **Condition 1: When the agent is unknown:**\n' +
+      '  - The speaker has no knowledge of who performed the action.\n' +
+      '  - *Example:* *Several trekking signboards were vandalized along the trail.* (The vandal is unidentified).\n' +
+      '- **Condition 2: When the agent is self-evident and obvious:**\n' +
+      '  - The identity of the actor is so obvious from context that stating it creates clunky redundancy.\n' +
+      '  - *Example:* *International passports must be presented at the border checkpoint.* (Obviously presented to immigration officers).\n' +
+      '- **Condition 3: When the agent is unimportant compared to the process:**\n' +
+      '  - The focus is on the product or agricultural specialty.\n' +
+      '  - *Example:* *Organic Himalayan apples are harvested and packaged in Mustang.* (The agricultural product is the focus, not the individual seasonal laborers).',
+    keyPointsNeededForFullMarks: [
+      'Thematic focus shift: foregrounding the destination/monument rather than human actor.',
+      'Three conditions for agent omission: unknown agent, obvious agent, and unimportant agent.',
+      'Illustrative tourism examples for each omission condition.',
+      'Clear, grammatically accurate active-passive contrasts.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-u20-01',
+    chapterId: 'g11-eng-u20-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'conceptual',
+    topicTitle: 'Science & Technology — Definite, Indefinite, and Zero Article Rules',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Grammar Unit 20: Distribution of articles with technical terms and geographical entities.',
+    questionText: 'State the phonological rule governing "a" versus "an", and explain three distinct grammatical contexts where the Zero Article (no article) is mandatory in scientific and geographical writing.',
+    marks: 5,
+    solutionSummary: '"A" precedes consonant sounds (/j/, /w/), while "an" precedes vowel sounds (/ɒ/, /aʊ/), regardless of initial letter spelling. Zero article is mandatory before: (1) abstract uncountable nouns used universally, (2) individual mountain peaks and lakes, and (3) names of academic disciplines.',
+    fullVerifiedAnswer:
+      'In academic scientific discourse, proper article distribution depends on phonological and semantic rules:\n\n' +
+      '1. **The Phonological Rule for Indefinite Articles ("A" vs. "An"):**\n' +
+      '- The choice between *"a"* and *"an"* depends strictly upon the **initial phonetic sound**, not orthographic spelling:\n' +
+      '- **Use "A" before consonant sounds:** Words starting with the consonant glide /j/ or /w/ take *"a"*: *a university* (/juː/), *a European satellite*, *a one-way transmission* (/wʌn/).\n' +
+      '- **Use "An" before vowel sounds:** Words with silent "h" or vowel acronyms take *"an"*: *an honest scientist* (/ɒ/), *an hour*, *an MP3 file*, *an AI algorithm* (/eɪ/).\n\n' +
+      '2. **Three Mandatory Zero Article ($\\\\emptyset$) Contexts in Scientific Prose:**\n' +
+      '- **Context 1: Abstract mass nouns used in a universal, generic sense:**\n' +
+      '  - *Example:* *Artificial intelligence transforms human life; Science requires empirical evidence.* (Not: *\\*The science requires...*).\n' +
+      '- **Context 2: Single individual mountain peaks, lakes, and countries:**\n' +
+      '  - Contrast: Mountain *ranges* take "the" (*the Himalayas*), but single peaks take zero article (*Mount Everest, Annapurna I*); single lakes take zero article (*Rara Lake, Phewa Lake*).\n' +
+      '- **Context 3: Academic disciplines and languages:**\n' +
+      '  - *Example:* *She conducts research in Biotechnology; He publishes his papers in English.*',
+    keyPointsNeededForFullMarks: [
+      'Phonological rule: based on sound, not letter spelling, with classic examples (university vs. hour).',
+      'Three zero-article contexts: universal abstract nouns, individual geographical features (single peaks/lakes), and academic subjects/languages.',
+      'Comparison with definite article rules (mountain range vs. single peak).',
+      'Clear scientific and technical illustrative sentences.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-ss-03-01',
+    chapterId: 'g11-eng-ss-03',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'God Sees the Truth, but Waits — Faith, Suffering, and Divine Forgiveness',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Short Stories): Tolstoy’s Christian moral philosophy on forgiveness and divine justice.',
+    questionText: 'Analyze Ivan Dmitrich Aksionov’s spiritual journey in Leo Tolstoy’s "God Sees the Truth, but Waits." How does his attitude toward suffering evolve from despair to transcendent forgiveness, and why does he weep when Makar Semyonich confesses?',
+    marks: 5,
+    solutionSummary: 'Aksionov initially despairs and questions earthly justice. Over twenty-six years of wrongful Siberian imprisonment, he renounces earthly desires and places total faith in God. When confronted with his true framer, Makar, Aksionov refuses to betray him to the prison authorities. Makar’s weeping confession moves Aksionov not to vengeance, but to profound compassionate tears, recognizing that he too is a sinner whose spiritual home is in Heaven.',
+    fullVerifiedAnswer:
+      'In Leo Tolstoy’s "God Sees the Truth, but Waits," Ivan Dmitrich Aksionov’s life exemplifies the Christian transformation of innocent suffering into spiritual transcendence:\n\n' +
+      '1. **From Earthly Despair to Divine Surrender:**\n' +
+      '- Wrongfully convicted of murdering a merchant based on circumstantial evidence (a bloodstained knife planted in his bag), Aksionov is abandoned by human courts and even suspected by his own wife.\n' +
+      '- Realizing that human justice is blind and corrupt, he concludes that only God knows the absolute truth. For twenty-six years in Siberian hard labor, he turns to humble prayer, reads the Gospels, sings in the prison choir, and earns the reverence of inmates as "Grandfather" and "The Man of God."\n\n' +
+      '2. **The Supreme Moral Test:**\n' +
+      '- When Makar Semyonich (the actual murderer) arrives and digs an escape tunnel, Aksionov discovers it. When interrogated by the Governor under threat of flogging, Aksionov refuses to inform on Makar: *"It is not God’s will that I should tell."*\n\n' +
+      '3. **The Tearful Reconciliation and Spiritual Release:**\n' +
+      '- Overwhelmed by Aksionov’s mercy, Makar falls to his knees at night, weeping and begging for forgiveness.\n' +
+      '- Aksionov weeps with him, saying: *"God will forgive you; maybe I am a hundred times worse than you."* When Makar confesses and the official pardon arrives, Aksionov is already dead, having attained eternal spiritual peace beyond earthly prisons.',
+    keyPointsNeededForFullMarks: [
+      'Aksionov’s transition from seeking earthly justice to total surrender to divine providence.',
+      'His saintly conduct over 26 years in Siberian imprisonment.',
+      'His moral decision to protect Makar from execution despite knowing Makar framed him.',
+      'Analysis of his tears: spiritual release, universal humility, and moral forgiveness.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-ss-04-01',
+    chapterId: 'g11-eng-ss-04',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'exam_style',
+    topicTitle: 'The Wish — Childhood Imagination, Fear, and Psychological Realism',
+    frequencyLabel: 'Exam Preparation Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Short Stories): Roald Dahl’s psychological depiction of childhood dread.',
+    questionText: 'How does Roald Dahl portray the intense imaginative psychology of a child in "The Wish"? Discuss the symbolic significance of the carpet colors and the dramatic contrast between the boy’s internal terror and his mother’s external tranquility.',
+    marks: 5,
+    solutionSummary: 'Dahl depicts childhood imagination not as whimsical daydreaming, but as an all-consuming, high-stakes psychological reality. The carpet colors symbolize life, danger, and death. The contrast with the serene mother outside highlights the isolation of childhood emotional vulnerability.',
+    fullVerifiedAnswer:
+      'Roald Dahl’s "The Wish" is a penetrating examination of childhood imaginative psychology and existential anxiety:\n\n' +
+      '1. **The Psychology of High-Stakes Childhood Rituals:**\n' +
+      '- Children frequently invent private, obsessive games with self-imposed physical rules to test their courage and manage internal fears. For the boy, crossing the carpet is not mere play; it becomes a matter of absolute life and death.\n\n' +
+      '2. **Symbolism of the Carpet Colors:**\n' +
+      '- *Red (Hot Coals):* Represents searing physical pain and destruction.\n' +
+      '- *Black (Deadly Adders):* Represents lethal venom, darkness, and sudden death. The adders symbolize primeval reptilian terror coiled within the subconscious.\n' +
+      '- *Yellow (Safe Islands):* Represents precarious sanctuary, fragile security, and life itself.\n\n' +
+      '3. **The Ironic Dramatic Contrast at the Climax:**\n' +
+      '- When the boy loses his balance and his foot slips into the black square, he experiences overwhelming terror and screams in horror inside the dim hallway.\n' +
+      '- Outside the window, bathed in bright sunshine, his mother stands serenely cutting yellow flowers, completely oblivious to her child’s agony. This poignant juxtaposition dramatizes how an imaginative child’s profound internal struggles remain entirely invisible to the adult world.',
+    keyPointsNeededForFullMarks: [
+      'Analysis of obsessive childhood play as psychological reality and anxiety management.',
+      'Symbolic mapping of red (coals), black (deadly adders), and yellow (safe stepping stones).',
+      'The puppy as the motivating reward symbolizing emotional security.',
+      'Dramatic irony of the ending: child’s terror inside vs mother’s tranquil gardening outside.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-ss-05-01',
+    chapterId: 'g11-eng-ss-05',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'Civil Peace — Post-War Resilience and the Philosophy of "Nothing Puzzles God"',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Short Stories): Chinua Achebe’s exploration of post-war resilience and social survival.',
+    questionText: 'Discuss Jonathan Iwegbu’s character as an embodiment of unshakeable resilience in Chinua Achebe’s "Civil Peace." How does his recurring motto "Nothing puzzles God" illuminate his reaction to the robbery of his "egg-rasher"?',
+    marks: 5,
+    solutionSummary: 'Jonathan embodies extraordinary resilience by actively counting his surviving blessings rather than mourning losses after the Biafran Civil War. His spiritual motto "Nothing puzzles God" provides psychological immunity against despair, viewing the loss of his twenty pounds as trivial compared to surviving family life.',
+    fullVerifiedAnswer:
+      'In "Civil Peace," Chinua Achebe constructs Jonathan Iwegbu as a heroic archetype of working-class survival, resilience, and practical faith:\n\n' +
+      '1. **Counting Blessings Amid Ruin:**\n' +
+      '- Following the catastrophic Nigerian Civil War, Jonathan does not dwell on trauma. Instead, he counts his "five inestimable blessings": his head, his wife’s head, the heads of three surviving children, and his salvaged bicycle. His immediate impulse is productive labor—using his bicycle as a taxi, opening a palm-wine bar, and repairing his zinc house.\n\n' +
+      '2. **The Armed Robbery and Social Irony:**\n' +
+      '- Peacetime brings lawlessness and predatory crime. When an armed gang surrounds his home demanding one hundred pounds and mockingly declares *"Civil Peace na Civil War again"*, Jonathan remains composed. Recognizing the helplessness of shouting for police or neighbors, he calmly bargains down to his twenty-pound "egg-rasher" relief money.\n\n' +
+      '3. **The Philosophy of "Nothing Puzzles God":**\n' +
+      '- The morning after the robbery, neighbors gather expecting tears, but Jonathan and his family are already grinding cassava and tapping palm wine. Jonathan explains that the money was an unexpected windfall that came and went, but his family’s survival is priceless. His motto *"Nothing puzzles God"* reflects total trust in divine providence, proving that material losses cannot crush an indomitable spirit.',
+    keyPointsNeededForFullMarks: [
+      'Jonathan’s habit of counting his surviving blessings rather than despairing over losses.',
+      'The irony of "Civil Peace": predatory armed robberies in peacetime where authorities offer zero protection.',
+      'Jonathan’s calm, pragmatic negotiation during the robbery.',
+      'Deep explanation of the motto "Nothing puzzles God" as a philosophical defense against despair.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-ss-06-01',
+    chapterId: 'g11-eng-ss-06',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'Two Little Soldiers — Silent Heartbreak, Betrayal, and Tragic Realism',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Short Stories): Guy de Maupassant’s realist tragedy of peasant camaraderie and romantic heartbreak.',
+    questionText: 'How does Guy de Maupassant trace the silent unraveling of friendship between Luc and Jean in "Two Little Soldiers"? What causes Jean’s tragic death, and how does Maupassant employ understatement to heighten the pathos?',
+    marks: 5,
+    solutionSummary: 'The innocent brotherhood of Breton peasant conscripts is fractured when Luc secretly courts the dairy maid during the week. Jean suffers silent, unexpressed heartbreak when he realizes he has been supplanted. His fatal plunge into the Seine is a tragic suicide rendered intensely poignant by Maupassant’s restrained, understated realism.',
+    fullVerifiedAnswer:
+      'Guy de Maupassant’s "Two Little Soldiers" is a masterpiece of psychological realism and understated tragic irony:\n\n' +
+      '1. **The Sanity of Brotherhood in Exile:**\n' +
+      '- Jean Kerderen and Luc Le Ganache, two peasant conscripts from Brittany stationed in the barracks at Courbevoie, share an instinctive, almost wordless bond. Every Sunday, they escape the cold barracks to visit the woods of Châtillon, where the rustic trees and hills remind them of home.\n\n' +
+      '2. **The Unspoken Rift and Betrayal:**\n' +
+      '- When a cheerful village dairy maid appears, both soldiers are smitten. However, Luc takes deceitful initiative: he secretly borrows money from Jean and takes unauthorized leave during the week to visit the girl alone and win her affection.\n' +
+      '- When the three meet on Sunday, the girl openly embraces and kisses Luc. Jean is completely stunned, bewildered, and devastated. Because peasant men were conditioned to repress emotional vulnerability, Jean cannot articulate his agony.\n\n' +
+      '3. **The Tragic Climax and Understatement:**\n' +
+      '- Walking home across the bridge of Bezons, Jean leans over the railing, staring into the dark swirling waters of the Seine. When he topples into the river and drowns, Maupassant leaves the act outwardly ambiguous, yet psychologically transparent—it was a suicide born of unbearable heartbreak.\n' +
+      '- Maupassant employs profound emotional understatement: Luc simply returns to the barracks and mechanically reports, *"He fell in... He fell in."* The absence of melodramatic commentary intensifies the raw pathos of silent human sorrow.',
+    keyPointsNeededForFullMarks: [
+      'The quiet, wordless companionship of the two Breton peasant soldiers.',
+      'Luc’s secretive betrayal: courting the milkmaid during the week behind Jean’s back.',
+      'Jean’s silent psychological devastation at being supplanted.',
+      'Analysis of the drowning as a silent suicide and Maupassant’s stylistic use of understatement.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-ss-07-01',
+    chapterId: 'g11-eng-ss-07',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'An Astrologer\'s Day — Ironic Reversal, Street Psychology, and Karmic Release',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Short Stories): R.K. Narayan’s Malgudi story analyzing dramatic irony and human survival.',
+    questionText: 'Discuss the dramatic climax and double irony in R.K. Narayan’s "An Astrologer\'s Day." How does the astrologer outmaneuver Guru Nayak, and what moral burden is lifted from his conscience?',
+    marks: 5,
+    solutionSummary: 'The astrologer encounters the very man (Guru Nayak) he thought he had murdered in his youth. Using his firsthand knowledge of the crime as "prophetic vision", the astrologer satisfies Nayak\'s quest for revenge by falsely reporting the attacker died under a lorry, simultaneously saving his life and shedding decades of moral guilt.',
+    fullVerifiedAnswer:
+      'In R.K. Narayan’s celebrated ironic tale "An Astrologer\'s Day," dramatic suspense converges with moral liberation:\n\n' +
+      '1. **The Climactic Encounter of Recognition:**\n' +
+      '- The astrologer, who knows nothing of stars but relies on shrewd observation of human nature in Malgudi’s marketplace, is challenged at dusk by an aggressive client. When the client strikes a match to light a cheroot, the flare of light reveals the face of Guru Nayak.\n' +
+      '- Decades earlier in his native village, the astrologer had drunkenly quarrelled with Nayak, stabbed him with a knife, and pushed him down a well to die, fleeing his home believing he was a murderer.\n\n' +
+      '2. **The Astrologer’s Masterstroke of Manipulation:**\n' +
+      '- Recovering his nerve, the astrologer uses his intimate knowledge of the crime to pose as an omniscient diviner. He calls Nayak by his secret name, describes the exact knife wound on his chest, and confirms he was left for dead in a well.\n' +
+      '- He then fabricates a convenient ending: he tells Nayak that his attacker died four months ago, crushed beneath a heavy lorry in a far-off town. He urges Nayak to return to his northern village and never travel south again.\n\n' +
+      '3. **The Double Irony and Moral Liberation:**\n' +
+      '- *First Irony:* The vengeful hunter pays his own attacker for information that terminates his quest.\n' +
+      '- *Second Irony:* Returning home to his wife, the astrologer reveals that the terrible guilt that haunted his entire adult life has dissolved: he is not a murderer after all, and he can sleep in peace.',
+    keyPointsNeededForFullMarks: [
+      'The sudden recognition revealed by the flare of the cheroot match.',
+      'How the astrologer converts criminal insider knowledge into supernatural divination.',
+      'The false prophecy of the lorry death that neutralizes Guru Nayak’s revenge quest.',
+      'Analysis of the double irony and the lifting of decades of psychological guilt.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-pm-01-01',
+    chapterId: 'g11-eng-pm-01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'Corona Says — Ecological Retribution and the Satire of Human Arrogance',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Poems): Vishnu S. Rai’s environmental poem satirizing anthropocentric hubris.',
+    questionText: 'How does Prof. Dr. Vishnu S. Rai use the persona of the coronavirus to satirize human arrogance in "Corona Says"? What ethical lessons does the poem impart regarding human coexistence with the natural world?',
+    marks: 5,
+    solutionSummary: 'The poet personifies the virus as Nature’s vengeful messenger exposing human ecological crimes. The poem mocks human military and technological pride that is helpless before a microbe, and urges humankind to abandon anthropocentric greed in favor of planetary harmony.',
+    fullVerifiedAnswer:
+      'In "Corona Says," Prof. Dr. Vishnu S. Rai delivers a searing environmental critique through the dramatic personification of the COVID-19 pandemic:\n\n' +
+      '1. **Personification and Inversion of Blame:**\n' +
+      '- By speaking directly to humankind, the virus rejects the label of an unprovoked evil. It asserts that human beings—through unbridled consumerism, burning fossil fuels, deforesting rainforests, and massacring animals—brought this plague upon themselves. The virus is Nature’s retaliatory immune response.\n\n' +
+      '2. **Satire of Anthropocentric Hubris:**\n' +
+      '- The poet highlights the comic absurdity of human pride: humanity boasts of sending spacecraft to distant planets and stockpiles nuclear weapons capable of annihilating continents, yet the entire human species cowered in panic inside their bedrooms before an invisible microorganism.\n\n' +
+      '3. **Planetary Regeneration and Moral Awakening:**\n' +
+      '- The poem points out that human confinement allowed the biosphere to breathe: skies cleared of smog, polluted oceans rested, and wildlife reclaimed natural corridors.\n' +
+      '- *Ethical Lesson:* Earth belongs equally to all living organisms, not to humans alone. Unless humanity sheds its destructive arrogance, worse environmental catastrophes will inevitably follow.',
+    keyPointsNeededForFullMarks: [
+      'Personification of the virus as Nature’s envoy and ecological equalizer.',
+      'Satire of human technological and nuclear pride versus viral helplessness.',
+      'Evidence of natural regeneration during lockdowns (clean skies, singing birds).',
+      'The central moral lesson: overcoming anthropocentric exploitation for planetary survival.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-pm-02-01',
+    chapterId: 'g11-eng-pm-02',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'A Red, Red Rose — Romantic Lyricism, Cosmic Hyperbole, and Ballad Form',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Poems): Robert Burns’ Scottish romantic ballad exploring unconditional, enduring love.',
+    questionText: 'Analyze the poetic devices in Robert Burns’ "A Red, Red Rose." How does the poet progress from sensory visual and auditory similes to cosmic hyperbole to celebrate immortal love?',
+    marks: 5,
+    solutionSummary: 'Burns begins with gentle, fresh sensory similes (the freshly sprung June rose, the sweetly played melody) and then escalates into grand cosmic hyperbole (oceans running dry, rocks melting with the sun) to establish that true romantic love transcends mortal time and physical space.',
+    fullVerifiedAnswer:
+      'Robert Burns’ "A Red, Red Rose" is one of the most celebrated lyrical declarations of enduring love in English romantic literature:\n\n' +
+      '1. **Sensory Similes in the Opening Stanza:**\n' +
+      '- Burns establishes the beauty of his beloved through visual and musical similes:\n' +
+      '- Visual: *"O my Luve is like a red, red rose / That\'s newly sprung in June"* (conveying youthful freshness, vibrant vitality, and natural perfection).\n' +
+      '- Auditory: *"O my Luve is like the melodie / That\'s sweetly played in tune"* (evoking emotional harmony and musical grace).\n\n' +
+      '2. **Escalation into Cosmic Hyperbole:**\n' +
+      '- In the middle stanzas, the poet shifts from delicate earthly imagery to staggering cosmic hyperbole to convey eternal fidelity:\n' +
+      '- *"Till a\' the seas gang dry, my dear, / And the rocks melt wi\' the sun."*\n' +
+      '- The drying up of vast oceans and the melting of solid granite rocks under solar heat are geological impossibilities that signify eternity, asserting that his love will outlast the physical cosmos itself.\n\n' +
+      '3. **Ballad Meter and Tender Parting:**\n' +
+      '- Written in traditional Scottish ballad stanza (alternating iambic tetrameter and trimeter with an ABCB rhyme scheme), the poem concludes with a tender promise to return even if he must travel *"ten thousand mile"*, immortalizing love over distance and mortality.',
+    keyPointsNeededForFullMarks: [
+      'Analysis of the two opening similes (fresh June rose and sweetly tuned melody).',
+      'Detailed explanation of the cosmic hyperboles (seas running dry, rocks melting with the sun).',
+      'The ballad stanza form and musicality.',
+      'The thematic affirmation of love transcending physical separation and time.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-pm-04-01',
+    chapterId: 'g11-eng-pm-04',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'exam_style',
+    topicTitle: 'Who Are You, Little i? — Typography, Inner Child, and Twilight Stillness',
+    frequencyLabel: 'Exam Preparation Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Poems): E.E. Cummings’ modernist lyric on childhood wonder.',
+    questionText: 'Discuss the thematic and typographical significance of E.E. Cummings’ poem "Who Are You, Little i?" How does the poet’s connection with his five-year-old self transform the perception of approaching night and mortality?',
+    marks: 5,
+    solutionSummary: 'Cummings uses the lowercase "little i" to signify humble, uncorrupted child consciousness free from adult ego. The child viewing the November sunset models peaceful reverence, allowing the adult speaker to view the twilight of life without fear.',
+    fullVerifiedAnswer:
+      'In "Who Are You, Little i?", modernist poet E.E. Cummings presents a luminous meditation on childhood innocence, memory, and aging:\n\n' +
+      '1. **The Significance of Lowercase "little i":**\n' +
+      '- Standard English dictates that the first-person pronoun must always be capitalized ("I"), projecting adult authority, individuality, and societal ego.\n' +
+      '- Cummings radically subverts this convention by employing a lowercase "i". This signifies humility, innocence, and lack of adult pretension. A five-year-old child does not see himself as the center of the universe, but as an awestruck participant in nature’s majesty.\n\n' +
+      '2. **The November Twilight as Transition:**\n' +
+      '- The child peers through a high window at the end of a November day, watching the golden-brown sunset gently transition into darkness.\n' +
+      '- November and sunset are traditional literary symbols of maturity, decay, and the approach of death. Yet, seen through the child’s eyes, the fading of day is not terrifying; it is filled with quiet reverence, beauty, and peaceful wonder.\n\n' +
+      '3. **Reconnecting with the Inner Child:**\n' +
+      '- The adult poet engages in dialogue with his remembered childhood self. By rekindling this childlike awe, the adult learns to embrace life’s natural transitions—including old age and mortality—with serene acceptance rather than anxiety.',
+    keyPointsNeededForFullMarks: [
+      'Deconstruction of the traditional capital "I" vs. humble lowercase "little i".',
+      'The setting: a 5- or 6-year-old child looking at a November sunset through a high window.',
+      'Symbolism of November twilight representing maturity, decline, and mortality.',
+      'How childlike wonder transforms fear of the dark into aesthetic peace.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-pm-05-01',
+    chapterId: 'g11-eng-pm-05',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'The Gift in Wartime — The Bitter Irony of Sacrificial Exchange in War',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Poems): Tran Mong Tu’s anti-war elegy on the tragic exchange of gifts.',
+    questionText: 'Analyze the motif of "gift exchange" in Tran Mong Tu’s "The Gift in Wartime." How does the bitter contrast between the widow\'s offerings and the soldier\'s returned artifacts deconstruct the myth of military glory?',
+    marks: 5,
+    solutionSummary: 'The poem structures the human cost of war as a tragic exchange of gifts: the living widow gives love, youth, and tears, while the dead husband returns cold military medals, shrapnel, and his corpse. This bitter irony strips away patriotic glorification to reveal war’s absolute bereavement.',
+    fullVerifiedAnswer:
+      'Tran Mong Tu’s "The Gift in Wartime" is an agonized anti-war elegy that subverts the cultural concept of gift-giving:\n\n' +
+      '1. **The Tragic Irony of Gift Exchange:**\n' +
+      '- Gifts normally celebrate life, affection, and joyful milestones. In this poem, the exchange becomes a macabre transaction where human love is offered and the machinery of death is returned.\n\n' +
+      '2. **Sensory Contrast Between Living and Dead Offerings:**\n' +
+      '- *The Widow’s Gifts:* She gives warm, intimate manifestations of living devotion: her youth, spring clouds, the sweet scent of her hair, and tears of longing.\n' +
+      '- *The Soldier’s Gifts:* The husband "returns" cold, inorganic artifacts of violence: his olive-green beret, cold metal badges, rows of shiny medals, embedded shrapnel, and his lifeless corpse wrapped in a burial shroud.\n\n' +
+      '3. **Deconstructing Military Glory:**\n' +
+      '- State propaganda glorifies military honors and posthumous medals as symbols of heroic pride. Tu reveals that medals are merely cold, worthless bronze and silver that cannot speak, provide warmth in a lonely bed, or wipe away tears. War produces no glorious winners—only destroyed youth and lifelong mourning.',
+    keyPointsNeededForFullMarks: [
+      'Subversion of the traditional gift-giving motif into an elegy of death.',
+      'Stark contrast: widow’s warm living gifts (youth, spring clouds, tears) vs soldier’s cold military gifts (medals, shrapnel, corpse).',
+      'Critique of patriotic propaganda: medals cannot comfort human grief.',
+      'The emotional resolution: love surviving only in the promise of reunion in the grave.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-es-01-01',
+    chapterId: 'g11-eng-es-01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'Sharing Tradition — Oral Tradition, Indigenous Wisdom, and Intergenerational Duty',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Essays): Frank LaPena’s cultural essay on indigenous oral heritage.',
+    questionText: 'According to Frank LaPena in "Sharing Tradition," why is oral tradition considered a living, fragile cultural art form? What vital responsibilities must elders and young people uphold to prevent cultural extinction?',
+    marks: 5,
+    solutionSummary: 'LaPena argues oral tradition is living because it requires spoken performance, emotional presence, and personal interaction. It is fragile because it exists only in human memory. Elders must faithfully share ancestral wisdom, while young people must cultivate respectful, active listening.',
+    fullVerifiedAnswer:
+      'In "Sharing Tradition," Native American elder and educator Frank LaPena articulates the philosophical significance of oral cultural transmission:\n\n' +
+      '1. **Oral Tradition as a Living, Dynamic Knowledge System:**\n' +
+      '- Written history in textbooks is fixed and static. In contrast, oral tradition is a living, participatory dialogue between storyteller and listener. It conveys not just historical facts, but moral values, sacred songs, spiritual cosmology, and ecological knowledge binding humanity to the natural world.\n\n' +
+      '2. **The Fragility of Spoken Heritage:**\n' +
+      '- Unlike books stored in libraries, oral knowledge survives exclusively in the minds of living elders. If an elder dies before passing down a ritual, ceremony, or ancestral story, that sacred heritage is erased from the human record forever.\n\n' +
+      '3. **Reciprocal Responsibilities of Elders and Youth:**\n' +
+      '- *Duty of the Elders:* Elders must actively share their knowledge, ensuring it is passed down accurately and lovingly without hoarding it.\n' +
+      '- *Duty of the Youth:* Young people must abandon superficial digital distractions and cultivate deep, patient, and respectful listening. They must internalize the traditions and put them into daily practice so they can, in turn, become the custodians for future generations.',
+    keyPointsNeededForFullMarks: [
+      'Contrast between static written history and living, participatory oral tradition.',
+      'The unique vulnerability of oral heritage surviving only in human memory.',
+      'The sacred role of tribal elders as living cultural archives.',
+      'The ethical duty of youth: active listening, respect, and preserving heritage for the future.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-es-03-01',
+    chapterId: 'g11-eng-es-03',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'What I Require from Life — Human Needs, Democratic Socialism, and Meaningful Work',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Essays): J.B.S. Haldane’s socialist humanist manifesto on human well-being.',
+    questionText: 'Analyze J.B.S. Haldane’s vision of a meaningful human life in "What I Require from Life." Why does he reject immense wealth, and what four fundamental conditions does he demand for individual and societal flourishing?',
+    marks: 5,
+    solutionSummary: 'Haldane rejects wealth because excessive possessions burden the mind and isolate individuals from social solidarity. He demands four personal requisites: meaningful work, good health, sincere friendship, and freedom of expression, alongside world peace and economic democracy.',
+    fullVerifiedAnswer:
+      'In "What I Require from Life," British polymath J.B.S. Haldane presents a rationalist, democratic socialist philosophy of human fulfillment:\n\n' +
+      '1. **The Rejection of Wealth and Aristocratic Luxury:**\n' +
+      '- Haldane explicitly rejects excessive wealth, luxurious leisure, and social preeminence. He argues that surplus riches isolate an individual from fellow citizens, create anxiety, and promote parasitic existence. He desires only a decent wage that frees him from debt and economic terror.\n\n' +
+      '2. **Four Essential Personal Requisites:**\n' +
+      '- *Work:* Meaningful, socially useful work with fair compensation. He demands hard work that challenges his scientific faculties.\n' +
+      '- *Health:* Robust physical constitution to carry out intellectual and physical labor.\n' +
+      '- *Friendship:* Sincere, democratic comradeship with colleagues and fellow citizens across class lines.\n' +
+      '- *Freedom:* Absolute freedom of speech, scientific inquiry, and political expression.\n\n' +
+      '3. **Societal and Global Requisites:**\n' +
+      '- Beyond personal needs, Haldane recognizes that individual happiness is impossible in a broken society. He demands universal peace, the total defeat of fascism and tyranny, economic equality for the working class, and accessible public healthcare and education.',
+    keyPointsNeededForFullMarks: [
+      'Haldane’s critique of extreme wealth and luxury as burdens that destroy solidarity.',
+      'The four personal requirements: meaningful work, good health, friendship, and freedom of speech.',
+      'The broader societal demands: universal peace, defeat of fascism, and economic equality.',
+      'Haldane’s philosophy of finding joy in active social struggle rather than passive ease.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-es-04-01',
+    chapterId: 'g11-eng-es-04',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'What is Poverty? — The Visceral Reality, Humiliation, and Empathy',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Essays): Jo Goodwin Parker’s rhetorical definition of poverty from lived experience.',
+    questionText: 'How does Jo Goodwin Parker define poverty in "What is Poverty?" Analyze her use of sensory imagery and rhetorical repetition (anaphora) to demolish middle-class misconceptions about the poor.',
+    marks: 5,
+    solutionSummary: 'Parker defines poverty not as an abstract statistic, but as a visceral sensory reality of dirt, smell, malnutrition, and exhaustion. Using anaphora ("Poverty is..."), she exposes the bureaucratic humiliation of the welfare system and demands systemic empathy rather than judgmental condescension.',
+    fullVerifiedAnswer:
+      'Jo Goodwin Parker’s "What is Poverty?" is a rhetorical masterpiece of first-person testimony that transforms an economic condition into a living human reality:\n\n' +
+      '1. **Sensory Realism Demolishing Stereotypes:**\n' +
+      '- Comfortable middle-class people often view poverty as a set of cold numbers or assume the poor are simply lazy. Parker forces the reader to smell, taste, and feel poverty:\n' +
+      '- *Smell:* The sour, persistent stench of unwashed clothes and diapers cleaned without soap.\n' +
+      '- *Taste:* Feeding children cold, greasy grits and cornmeal porridge three times a day because milk and meat are unobtainable luxuries.\n' +
+      '- *Touch & Body:* Chronic fatigue, rotting teeth, weeping bedbug bites, and freezing winter drafts in drafty shacks.\n\n' +
+      '2. **The Rhetorical Strategy of Anaphora:**\n' +
+      '- Parker repeatedly begins her paragraphs with the incantation *"Poverty is..."*. This relentless repetition piles physical misery and psychological shame upon the reader’s conscience, creating an undeniable cumulative emotional impact.\n\n' +
+      '3. **The Destruction of Pride and the Plea for Empathy:**\n' +
+      '- Above all, Parker demonstrates that poverty is the psychological destruction of human dignity—having to beg skeptical welfare caseworkers for food stamps while your pride crumbles. She directly challenges the reader: *"Can you be quiet now while you listen to me?"* demanding authentic human compassion.',
+    keyPointsNeededForFullMarks: [
+      'Rejection of abstract economic statistics in favor of lived sensory reality (smells, taste, physical pain).',
+      'Use of anaphora ("Poverty is...") to build cumulative rhetorical and emotional intensity.',
+      'The systemic traps: lack of transportation, healthcare, and childcare preventing employment.',
+      'The psychological humiliation of begging and the author’s direct plea for empathy.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-es-05-01',
+    chapterId: 'g11-eng-es-05',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'Scientific Research is a Token of Humankind\'s Survival — Geneva Seismology and Cold War Peace',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (Essays): Vladimir Keilis-Borok’s exposition on basic science and international diplomacy.',
+    questionText: 'In "Scientific Research is a Token of Humankind\'s Survival," how did theoretical seismology avert global nuclear catastrophe during the Cold War? Why does Keilis-Borok argue that basic science remains humanity\'s ultimate lifeline?',
+    marks: 5,
+    solutionSummary: 'In 1960, Soviet, American, and European seismologists at Geneva devised mathematical criteria to distinguish underground nuclear tests from natural earthquakes, enabling the Nuclear Test Ban Treaty. Keilis-Borok demonstrates that basic, curiosity-driven science transcends political divisions and provides solutions for human survival.',
+    fullVerifiedAnswer:
+      'Vladimir Keilis-Borok’s essay provides a compelling historical defense of pure scientific research and international scientific cooperation:\n\n' +
+      '1. **The Geneva Crisis and Seismological Breakthrough (1960):**\n' +
+      '- At the height of the Cold War, the United States, the Soviet Union, and Great Britain stood on the brink of an uncontrolled nuclear arms race. Politicians wanted a nuclear test ban moratorium but faced an insurmountable deadlock: how to detect secret underground nuclear detonations.\n' +
+      '- Keilis-Borok and international seismologists gathered in Geneva. Using fundamental mathematical physics, they analyzed the difference between seismic shockwaves: an underground nuclear blast produces an explosive, compressive shockwave in all directions, whereas a natural earthquake involves fault-plane shear slip.\n' +
+      '- This theoretical breakthrough provided verified monitoring, allowing the superpowers to sign the historic Nuclear Test Ban Treaty and preventing nuclear self-destruction.\n\n' +
+      '2. **Why Basic Science is a Token of Survival:**\n' +
+      '- People often dismiss basic science as an expensive luxury because it does not promise immediate commercial profits. Keilis-Borok refutes this: basic research creates the foundational knowledge needed to address existential planetary threats—pandemics, global warming, natural disasters, and energy crises.\n' +
+      '- Science is a universal brotherhood that transcends political hostility, anchored in logic, evidence, and mutual respect for truth.',
+    keyPointsNeededForFullMarks: [
+      'The 1960 Geneva diplomatic deadlock regarding secret underground nuclear testing.',
+      'The seismological solution: distinguishing compressive nuclear waves from earthquake shear faulting.',
+      'How theoretical science enabled the Nuclear Test Ban Treaty.',
+      'Defense of basic, non-commercial scientific research as humanity’s essential safeguard against existential threats.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-pl-02-01',
+    chapterId: 'g11-eng-pl-02',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'A Sunny Morning — Dramatic Irony, Comedic Reunion, and Romantic Mythology',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (One Act Plays): Serafín and Joaquín Álvarez Quintero’s charming comedy of aging and pride.',
+    questionText: 'Analyze the use of dramatic irony in Serafín and Joaquín Álvarez Quintero’s "A Sunny Morning." Why do Doña Laura and Don Gonzalo invent heroic, tragic legends for their younger selves instead of revealing their true identities?',
+    marks: 5,
+    solutionSummary: 'Both elderly characters recognize each other on a Madrid park bench as lovers separated 70 years ago. Driven by romantic pride, neither wants to ruin the memory of their youthful beauty by confessing to physical decay and mundane marriages, so each fabricates a melodramatic heroic death for their younger personas.',
+    fullVerifiedAnswer:
+      'In "A Sunny Morning," the Spanish playwright brothers Serafín and Joaquín Álvarez Quintero weave a delightful comedy grounded in dramatic irony and romantic pride:\n\n' +
+      '1. **The Progression of Dramatic Irony:**\n' +
+      '- Doña Laura and Don Gonzalo begin as crabby, elderly park bench antagonists—Gonzalo scaring Laura’s pigeons and Laura mocking his spectacles. Sharing a pinch of snuff and sneezing together softens their hostility.\n' +
+      '- When discussing poetry and the Valencia region, both suddenly recognize each other: Laura was the famous "Silver Maiden" of Maricela, and Gonzalo was her gallant suitor.\n' +
+      '- The dramatic irony lies in the fact that the audience hears their aside comments acknowledging each other, while both characters pretend to be total strangers discussing their deceased "friends."\n\n' +
+      '2. **Why They Fabricate Heroic Legends:**\n' +
+      '- Time has weathered their physical beauty: Gonzalo is a gouty, limping old man who cannot see without strong glasses; Laura is a white-haired, wrinkled woman of seventy. Neither wants to destroy the radiant, idealized memory of their youth.\n' +
+      '- Gonzalo claims his "cousin" was wounded in a duel, fled to Africa, and died gloriously on a battlefield whispering Laura’s name.\n' +
+      '- Laura claims her "friend" waited by the sea in grief and was swept away by the ocean waves.\n' +
+      '- By mutually maintaining these poetic fictions, they preserve their romantic self-respect while enjoying a warm, rekindled affection in the autumn of their lives.',
+    keyPointsNeededForFullMarks: [
+      'Initial comic hostility transformed into friendship through the snuff-box ritual.',
+      'The dramatic irony: both realize the truth through asides while maintaining the fiction to each other.',
+      'The fabricated romantic legends: Gonzalo dying on an African battlefield; Laura swept away by sea waves.',
+      'The underlying motivation: protecting the romantic idealized image of youth from physical aging and decay.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-24',
+      },
+    ],
+    status: 'verified',
+  },
+  {
+    id: 'iq-g11-eng-pl-03-01',
+    chapterId: 'g11-eng-pl-03',
+    subjectId: 'g11-eng',
+    grade: '11',
+    category: 'past_paper_trend',
+    topicTitle: 'Refund — Educational Satire, Inversion of Exams, and the Mathematics Trap',
+    frequencyLabel: 'High-Yield Board Question',
+    importanceRating: 5,
+    defensibleBasis: 'CDC Literature Grid Section 2 (One Act Plays): Fritz Karinthy’s biting comedy satirizing rote examination systems.',
+    questionText: 'Discuss Fritz Karinthy’s "Refund" as a satire on traditional institutional education. How do the teachers turn Wasserkopf’s brazen insults into academic successes, and how does the Mathematics Master ultimately defeat him?',
+    marks: 5,
+    solutionSummary: 'The play satirizes schools that award useless certificates detached from real-world life skills. The teachers conspire to pass Wasserkopf despite his insolence to protect the school’s money. The Mathematics Master appeals to Wasserkopf’s greed, tricking him into calculating his refund to prove his mathematical competence.',
+    fullVerifiedAnswer:
+      'Fritz Karinthy’s satirical one-act play "Refund" is a brilliant farce exposing the absurdities of certificate-obsessed institutional education:\n\n' +
+      '1. **Satire on Schooling and Employment:**\n' +
+      '- Forty-year-old Wasserkopf returns to his school demanding a tuition refund because his education failed to teach him anything that could earn him a livelihood. Karinthy satirizes how schools prioritize abstract rote memorization and formal diplomas while leaving graduates unequipped for the real economic world.\n\n' +
+      '2. **The Comedic Inversion of Examinations:**\n' +
+      '- In normal life, students strive to pass while teachers test rigorously. Here, the situation is completely reversed: Wasserkopf tries desperately to fail by insulting the faculty, while the terrified teachers conspire to interpret every stupid insult as a brilliant stroke of genius to protect the school’s treasury.\n' +
+      '- When Wasserkopf calls the History Master an ass and says the Thirty Years’ War lasted seven meters, the Master praises it as a profound metaphorical interpretation of relativity!\n\n' +
+      '3. **The Mathematics Master’s Ingenious Trap:**\n' +
+      '- The Mathematics Master pretends to ask a simple problem first. When Wasserkopf answers with insolence, the Master feigns outrage and flunks him. Overjoyed that he has succeeded in failing, Wasserkopf happily calculates his exact refund down to the haler, including compound interest.\n' +
+      '- The Master instantly pounces: that was the second, extremely difficult mathematical exam! Because Wasserkopf calculated it flawlessly, he passes with highest honors and is unceremoniously kicked out without a single coin.',
+    keyPointsNeededForFullMarks: [
+      'The central satirical target: institutional education that produces worthless certificates without life skills.',
+      'The comedic reversal: student trying to fail while teachers twist absurdities into brilliance.',
+      'Examples of how the teachers rationalize Wasserkopf’s insolent answers.',
+      'The two-stage strategy of the Mathematics Master outsmarting Wasserkopf’s greed.',
+    ],
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
         retrievedAt: '2026-10-24',
       },

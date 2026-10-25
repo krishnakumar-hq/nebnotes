@@ -2,7 +2,7 @@
 
 export const runtime = 'edge';
 
-import React, { useState, useMemo, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,6 +26,7 @@ import {
   BookCheck,
   Star,
   X,
+  AlertCircle,
 } from 'lucide-react';
 
 function ChapterNotesReaderContent() {
@@ -37,16 +38,29 @@ function ChapterNotesReaderContent() {
   const chapterId = params?.chapterId as string;
 
   const subject = dataStore.getSubjectById(subjectId);
-  const chapter = dataStore.getChapterById(chapterId);
-  const note = dataStore.getChapterNote(chapterId);
-  const allChapterQuestions = useMemo(() => dataStore.getQuestions({ chapterId }), [chapterId]);
-  const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId }), [chapterId]);
+  const chapter = dataStore.getChapterById(chapterId, subjectId);
+  const note = dataStore.getChapterNote(chapterId, subjectId);
+  const allChapterQuestions = useMemo(() => dataStore.getQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
+  const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
+  const questionSections = useMemo(() => dataStore.getQuestionSectionsByChapter(chapterId), [chapterId]);
   const exercises = useMemo(() => dataStore.getExercisesByChapter(chapterId), [chapterId]);
 
+  // Check if this chapter exists in another subject/grade (e.g. legacy cross-grade URL access)
+  const crossSubjectChapter = !chapter ? dataStore.getChapterById(chapterId) : null;
+  const crossSubject = crossSubjectChapter ? dataStore.getSubjectById(crossSubjectChapter.subjectId) : null;
+
+  useEffect(() => {
+    if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
+      router.replace(`/subjects/${crossSubjectChapter.subjectId}/chapters/${crossSubjectChapter.id}`);
+    }
+  }, [crossSubjectChapter, subjectId, router]);
+
   // Read initial filter params
+  const initialSection = searchParams.get('section') || 'all';
   const initialExercise = searchParams.get('exercise') || 'all';
   const initialType = searchParams.get('type') || 'all';
 
+  const [selectedSection, setSelectedSection] = useState<string>(initialSection);
   const [selectedExercise, setSelectedExercise] = useState<string>(initialExercise);
   const [selectedType, setSelectedType] = useState<string>(initialType);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -60,10 +74,10 @@ function ChapterNotesReaderContent() {
   const [readingTextFontSize, setReadingTextFontSize] = useState<'base' | 'lg'>('base');
   const [isReadingTextCollapsed, setIsReadingTextCollapsed] = useState<boolean>(false);
 
-  // Chapters of current subject grouped by unit for sidebar navigation
-  const chaptersByUnit = useMemo(() => {
+  // Chapters of current subject grouped by structure for sidebar navigation
+  const curriculumSections = useMemo(() => {
     if (!subject) return [];
-    return dataStore.getUnitsBySubject(subject.id);
+    return dataStore.getCurriculumStructureBySubject(subject.id);
   }, [subject]);
 
   const subjectChapters = useMemo(() => {
@@ -81,6 +95,7 @@ function ChapterNotesReaderContent() {
   // Filtered textbook questions
   const filteredQuestions = useMemo(() => {
     return allChapterQuestions.filter((q) => {
+      if (selectedSection !== 'all' && q.sectionName !== selectedSection) return false;
       if (selectedExercise !== 'all' && q.exerciseNumber !== selectedExercise) return false;
       if (selectedType !== 'all' && q.type !== selectedType) return false;
       if (searchQuery.trim()) {
@@ -92,7 +107,7 @@ function ChapterNotesReaderContent() {
       }
       return true;
     });
-  }, [allChapterQuestions, selectedExercise, selectedType, searchQuery]);
+  }, [allChapterQuestions, selectedSection, selectedExercise, selectedType, searchQuery]);
 
   // Check if subject is language (English or Nepali)
   const isLanguageSubject = useMemo(() => {
@@ -140,6 +155,31 @@ function ChapterNotesReaderContent() {
     }
   };
 
+  if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-5">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold border border-amber-200">
+          Cross-Grade Redirection
+        </div>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
+          Lesson Found in {crossSubject?.name || 'Correct Subject'} (Grade {crossSubject?.grade || '12'})
+        </h2>
+        <p className="text-[#6E6E73] text-sm max-w-md mx-auto">
+          This lesson belongs to Grade {crossSubject?.grade || '12'} Compulsory English. Redirecting you to the authentic grade page...
+        </p>
+        <div>
+          <Link
+            href={`/subjects/${crossSubjectChapter.subjectId}/chapters/${crossSubjectChapter.id}`}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0071E3] text-white font-medium text-sm transition-all shadow-apple-sm"
+          >
+            <span>Open Grade {crossSubject?.grade || '12'} Lesson</span>
+            <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (!chapter || !subject) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
@@ -170,7 +210,17 @@ function ChapterNotesReaderContent() {
             items={[
               { label: `Grade ${subject.grade}`, href: `/grades/${subject.grade}` },
               { label: subject.name, href: `/subjects/${subject.id}` },
-              ...(chapter.unitTitle
+              ...(chapter.section && chapter.categoryTitle
+                ? [
+                    {
+                      label: chapter.categoryTitle,
+                      href: `/subjects/${subject.id}`,
+                    },
+                    {
+                      label: `${chapter.categoryTitle} ${chapter.chapterNumberInCategory || chapter.number}: ${chapter.title.replace(/^[^:]+:\s*/, '')}`,
+                    },
+                  ]
+                : chapter.unitTitle
                 ? [
                     {
                       label: `Unit ${chapter.unitNumber}: ${chapter.unitTitle}`,
@@ -234,35 +284,47 @@ function ChapterNotesReaderContent() {
 
               {/* Sidebar Lesson List */}
               {!isSidebarCollapsed && (
-                <div className="overflow-y-auto p-3 space-y-3 text-sm divide-y divide-[#E5E5EA]">
-                  {chaptersByUnit.map((unitGroup) => (
-                    <div key={unitGroup.unitNumber} className="pt-3 first:pt-0 space-y-1.5">
-                      <span className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider px-2 block">
-                        Unit {unitGroup.unitNumber}: {unitGroup.unitTitle}
-                      </span>
-                      <div className="space-y-1">
-                        {unitGroup.chapters.map((ch) => {
-                          const isActive = ch.id === chapterId;
-                          return (
-                            <Link
-                              key={ch.id}
-                              href={`/subjects/${subject.id}/chapters/${ch.id}`}
-                              className={`block px-3 py-2 rounded-xl text-[13px] font-medium transition-all leading-snug ${
-                                isActive
-                                  ? 'bg-[#0071E3]/10 text-[#0071E3] font-semibold'
-                                  : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="line-clamp-2">
-                                  {ch.lessonTitle ? `L${ch.lessonNumber || ch.number}: ${ch.lessonTitle}` : ch.title}
-                                </span>
-                                {isActive && <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
-                              </div>
-                            </Link>
-                          );
-                        })}
-                      </div>
+                <div className="overflow-y-auto p-3 space-y-4 text-sm divide-y divide-[#E5E5EA]">
+                  {curriculumSections.map((sec, secIdx) => (
+                    <div key={sec.sectionTitle || secIdx} className="space-y-3 pt-3 first:pt-0">
+                      {curriculumSections.length > 1 && (
+                        <span className="text-[10px] font-bold text-[#0071E3] uppercase tracking-wider px-2 block">
+                          {sec.sectionTitle}
+                        </span>
+                      )}
+                      {sec.groups.map((group) => (
+                        <div key={group.groupKey} className="space-y-1">
+                          <span className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider px-2 block">
+                            {group.groupTitle}
+                          </span>
+                          <div className="space-y-0.5">
+                            {group.chapters.map((ch) => {
+                              const isActive = ch.id === chapterId;
+                              const label = group.isLiterature
+                                ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
+                                : ch.lessonTitle
+                                ? `L${ch.lessonNumber || ch.number}: ${ch.lessonTitle}`
+                                : ch.title;
+                              return (
+                                <Link
+                                  key={ch.id}
+                                  href={`/subjects/${subject.id}/chapters/${ch.id}`}
+                                  className={`block px-3 py-1.5 rounded-xl text-[13px] font-medium transition-all leading-snug ${
+                                    isActive
+                                      ? 'bg-[#0071E3]/10 text-[#0071E3] font-semibold'
+                                      : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="line-clamp-2">{label}</span>
+                                    {isActive && <ArrowRight className="w-3.5 h-3.5 shrink-0" />}
+                                  </div>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   ))}
                 </div>
@@ -289,6 +351,50 @@ function ChapterNotesReaderContent() {
                       Questions & Answers ({allChapterQuestions.length})
                     </a>
                   )}
+                  {isLanguageSubject && questionSections.length > 1 ? (
+                    <div className="pl-2 space-y-0.5 border-l border-[#E5E5EA] ml-2 my-1">
+                      {questionSections.map((sec) => (
+                        <button
+                          key={sec.sectionName}
+                          onClick={() => {
+                            setSelectedSection(sec.sectionName);
+                            setSelectedExercise('all');
+                            const el = document.getElementById('section-questions');
+                            el?.scrollIntoView({ behavior: 'smooth' });
+                          }}
+                          className={`block w-full text-left px-1.5 py-0.5 rounded text-[11px] transition-colors truncate ${
+                            selectedSection === sec.sectionName
+                              ? 'text-[#0071E3] font-semibold'
+                              : 'text-[#86868B] hover:text-[#1D1D1F]'
+                          }`}
+                          title={sec.sectionName}
+                        >
+                          • {sec.sectionName} ({sec.count})
+                        </button>
+                      ))}
+                    </div>
+                  ) : exercises.length > 1 ? (
+                    <div className="pl-2 space-y-0.5 border-l border-[#E5E5EA] ml-2 my-1">
+                      {exercises.map((ex) => (
+                        <button
+                          key={ex.exerciseNumber}
+                          onClick={() => {
+                            setSelectedExercise(ex.exerciseNumber);
+                            const el = document.getElementById('section-questions');
+                            el?.scrollIntoView({ behavior: 'smooth' });
+                          }}
+                          className={`block w-full text-left px-1.5 py-0.5 rounded text-[11px] transition-colors truncate ${
+                            selectedExercise === ex.exerciseNumber
+                              ? 'text-[#0071E3] font-semibold'
+                              : 'text-[#86868B] hover:text-[#1D1D1F]'
+                          }`}
+                          title={ex.label || `Ex ${ex.exerciseNumber}`}
+                        >
+                          • {ex.label || `Ex ${ex.exerciseNumber}`} ({ex.count})
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
                   {chapterImportantQuestions.length > 0 && (
                     <a href="#section-important" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
                       High-Yield Questions ({chapterImportantQuestions.length})
@@ -368,10 +474,12 @@ function ChapterNotesReaderContent() {
                       </div>
                       <div>
                         <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
-                          Prescribed Lesson Text
+                          {note.isPrescribedText
+                            ? 'Prescribed Lesson Text'
+                            : 'Supplementary Study Guide — Not the Verbatim Textbook Passage'}
                         </h2>
                         <span className="text-xs text-[#86868B] font-medium">
-                          Official Reading Material • ~{readingTimeMinutes} min read
+                          {note.isPrescribedText ? 'Official Prescribed Text' : 'Curriculum Study Guide'} • ~{readingTimeMinutes} min read
                         </span>
                       </div>
                     </div>
@@ -405,6 +513,15 @@ function ChapterNotesReaderContent() {
                       </button>
                     </div>
                   </div>
+
+                  {!note.isPrescribedText && (
+                    <div className="bg-[#FFF9EB] border border-[#FFE8A3] rounded-xl px-4 py-2.5 text-xs text-[#8A6100] flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 text-[#D97706]" />
+                      <span>
+                        <strong>Curriculum Study Guide:</strong> This section provides an analytical study guide and thematic overview aligned with CDC exam objectives. It is not a verbatim reproduction of the copyrighted textbook reading passage.
+                      </span>
+                    </div>
+                  )}
 
                   {!isReadingTextCollapsed && (
                     <article
@@ -516,36 +633,72 @@ function ChapterNotesReaderContent() {
                     </div>
                   </div>
 
-                  {/* Filter Pills for Exercises */}
-                  {exercises.length > 1 && (
+                  {/* Filter Pills for Sections / Exercises */}
+                  {(isLanguageSubject ? questionSections.length > 1 : exercises.length > 1) && (
                     <div className="space-y-2">
                       <span className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider block">
-                        Select Exercise:
+                        {isLanguageSubject ? 'Browse by Section:' : 'Select Exercise:'}
                       </span>
                       <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() => setSelectedExercise('all')}
-                          className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
-                            selectedExercise === 'all'
-                              ? 'bg-[#1D1D1F] text-white'
-                              : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
-                          }`}
-                        >
-                          All Exercises ({allChapterQuestions.length})
-                        </button>
-                        {exercises.map((ex) => (
-                          <button
-                            key={ex.exerciseNumber}
-                            onClick={() => setSelectedExercise(ex.exerciseNumber)}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
-                              selectedExercise === ex.exerciseNumber
-                                ? 'bg-[#0071E3] text-white'
-                                : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
-                            }`}
-                          >
-                            Ex {ex.exerciseNumber} ({ex.count})
-                          </button>
-                        ))}
+                        {isLanguageSubject ? (
+                          <>
+                            <button
+                              onClick={() => {
+                                setSelectedSection('all');
+                                setSelectedExercise('all');
+                              }}
+                              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                                selectedSection === 'all'
+                                  ? 'bg-[#1D1D1F] text-white'
+                                  : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
+                              }`}
+                            >
+                              All Sections ({allChapterQuestions.length})
+                            </button>
+                            {questionSections.map((sec) => (
+                              <button
+                                key={sec.sectionName}
+                                onClick={() => {
+                                  setSelectedSection(sec.sectionName);
+                                  setSelectedExercise('all');
+                                }}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                                  selectedSection === sec.sectionName
+                                    ? 'bg-[#0071E3] text-white'
+                                    : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
+                                }`}
+                              >
+                                {sec.sectionName} ({sec.count})
+                              </button>
+                            ))}
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => setSelectedExercise('all')}
+                              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                                selectedExercise === 'all'
+                                  ? 'bg-[#1D1D1F] text-white'
+                                  : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
+                              }`}
+                            >
+                              All Exercises ({allChapterQuestions.length})
+                            </button>
+                            {exercises.map((ex) => (
+                              <button
+                                key={ex.exerciseNumber}
+                                onClick={() => setSelectedExercise(ex.exerciseNumber)}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                                  selectedExercise === ex.exerciseNumber
+                                    ? 'bg-[#0071E3] text-white'
+                                    : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
+                                }`}
+                              >
+                                {ex.label || `Ex ${ex.exerciseNumber} (${ex.count})`}
+                              </button>
+                            ))}
+                          </>
+                        )}
                       </div>
                     </div>
                   )}
@@ -917,6 +1070,36 @@ function ChapterNotesReaderContent() {
             )}
 
             {/* ============================================================ */}
+            {/* SYLLABUS MAPPED EDITORIAL BANNER (For upcoming content)      */}
+            {/* ============================================================ */}
+            {!note && allChapterQuestions.length === 0 && chapterImportantQuestions.length === 0 && (
+              <div className="bg-[#F5F5F7] rounded-3xl p-8 sm:p-10 border border-[#E5E5EA] text-center space-y-4 my-8">
+                <div className="w-14 h-14 rounded-2xl bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center mx-auto">
+                  <BookOpen className="w-7 h-7" />
+                </div>
+                <div className="max-w-md mx-auto space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#0071E3] border border-[#E5E5EA]">
+                    Syllabus Mapped • Editorial Review
+                  </span>
+                  <h3 className="text-xl font-bold text-[#1D1D1F]">
+                    Content in Editorial Preparation
+                  </h3>
+                  <p className="text-sm text-[#6E6E73] leading-relaxed">
+                    This prescribed selection is officially mapped under the CDC curriculum. Verified lesson notes, comprehensive summaries, and step-by-step solved textbook exercises are currently being edited and finalized by our editorial board.
+                  </p>
+                </div>
+                <div className="pt-2 flex flex-wrap justify-center gap-3">
+                  <Link
+                    href={`/subjects/${subject.id}`}
+                    className="px-5 py-2 rounded-full bg-white text-[#1D1D1F] hover:bg-[#E5E5EA] text-xs font-semibold border border-[#E5E5EA] transition-all"
+                  >
+                    Browse All {subject.name} Chapters
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* ============================================================ */}
             {/* SECTION 6: PREVIOUS / NEXT LESSON NAVIGATION FOOTER          */}
             {/* ============================================================ */}
             <div className="pt-6 border-t border-[#E5E5EA] flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1000,35 +1183,47 @@ function ChapterNotesReaderContent() {
               </div>
 
               <div className="overflow-y-auto p-4 space-y-4">
-                {chaptersByUnit.map((unitGroup) => (
-                  <div key={unitGroup.unitNumber} className="space-y-2">
-                    <span className="text-xs font-semibold text-[#86868B] uppercase tracking-wider block px-1">
-                      Unit {unitGroup.unitNumber}: {unitGroup.unitTitle}
-                    </span>
-                    <div className="space-y-1.5">
-                      {unitGroup.chapters.map((ch) => {
-                        const isActive = ch.id === chapterId;
-                        return (
-                          <Link
-                            key={ch.id}
-                            href={`/subjects/${subject.id}/chapters/${ch.id}`}
-                            onClick={() => setIsMobileDrawerOpen(false)}
-                            className={`block p-3 rounded-xl font-medium text-sm transition-all ${
-                              isActive
-                                ? 'bg-[#0071E3] text-white font-semibold'
-                                : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span>
-                                {ch.lessonTitle ? `L${ch.lessonNumber || ch.number}: ${ch.lessonTitle}` : ch.title}
-                              </span>
-                              {isActive && <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />}
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
+                {curriculumSections.map((sec, secIdx) => (
+                  <div key={sec.sectionTitle || secIdx} className="space-y-3">
+                    {curriculumSections.length > 1 && (
+                      <span className="text-xs font-bold text-[#0071E3] uppercase tracking-wider block px-1">
+                        {sec.sectionTitle}
+                      </span>
+                    )}
+                    {sec.groups.map((group) => (
+                      <div key={group.groupKey} className="space-y-2">
+                        <span className="text-xs font-semibold text-[#86868B] uppercase tracking-wider block px-1">
+                          {group.groupTitle}
+                        </span>
+                        <div className="space-y-1.5">
+                          {group.chapters.map((ch) => {
+                            const isActive = ch.id === chapterId;
+                            const label = group.isLiterature
+                              ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
+                              : ch.lessonTitle
+                              ? `L${ch.lessonNumber || ch.number}: ${ch.lessonTitle}`
+                              : ch.title;
+                            return (
+                              <Link
+                                key={ch.id}
+                                href={`/subjects/${subject.id}/chapters/${ch.id}`}
+                                onClick={() => setIsMobileDrawerOpen(false)}
+                                className={`block p-3 rounded-xl font-medium text-sm transition-all ${
+                                  isActive
+                                    ? 'bg-[#0071E3] text-white font-semibold'
+                                    : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <span>{label}</span>
+                                  {isActive && <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />}
+                                </div>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ))}
               </div>

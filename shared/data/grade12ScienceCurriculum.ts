@@ -15,14 +15,14 @@ export const GRADE12_SCIENCE_SUBJECTS: Subject[] = [
     grade: '12',
     category: 'compulsory',
     description:
-      'Language Development (20 units: Critical Thinking, Family, Sports, Nature, Humour) and Literature (20 units: Short Stories, Poems, Essays, One-Act Plays), Academic Writing, and Applied Communication.',
+      'Language Development (20 units: Critical Thinking, Family, Sports, Ecology and Environment, Humour) and Literature (20 units: Short Stories, Poems, Essays, One-Act Plays), Academic Writing, and Applied Communication.',
     creditHours: 4,
     workingHours: 128,
     theoryMarks: 75,
     practicalMarks: 25,
     iconName: 'BookOpen',
     colorScheme: 'amber',
-    totalChapters: 3,
+    totalChapters: 40,
     availableResourcesCount: 32,
     displayOrder: 1,
   },
@@ -2102,69 +2102,5 @@ export const GRADE12_SCIENCE_CHAPTERS: Chapter[] = [
     verifiedNoteId: 'note-g12-cs-c07',
     estimatedStudyTimeMinutes: 50,
     examWeightageMarks: 6,
-  },
-
-  // =========================================================================
-  // 6. COMPULSORY ENGLISH (0041) & NEPALI (0021)
-  // =========================================================================
-  {
-    id: 'g12-eng-c01',
-    subjectId: 'g12-eng',
-    number: 1,
-    title: 'Language Development & Critical Thinking (Units 1–20)',
-    nepaliTitle: 'भाषा विकास तथा समालोचनात्मक सोच',
-    description:
-      'Curriculum Language Development units from official textbook: Critical Thinking, Family, Sports, Nature, Humour, Technology, Education, Society, Media, Grammar, and Composition writing.',
-    topics: [
-      'Unit 1: Critical Thinking (Text Analysis & Inferences)',
-      'Unit 2: Family & Society (Narrative & Descriptive Essays)',
-      'Language Functions: Expressing Certainty, Probability, Preference, Reporting',
-      'Advanced Grammar: Modal Auxiliaries, Inversion, Conditionals, Reported Speech',
-      'Technical & Formal Writing: Curriculum Vitae (CV), Application Letter, Formal Reports',
-    ],
-    verifiedNoteId: 'note-g12-eng-c01',
-    estimatedStudyTimeMinutes: 70,
-    examWeightageMarks: 35,
-  },
-  {
-    id: 'g12-eng-c02',
-    subjectId: 'g12-eng',
-    number: 2,
-    title: 'Literature: Short Stories & Poetry',
-    nepaliTitle: 'साहित्य: कथा तथा कविता',
-    description:
-      'Complete study of Grade 12 English prescribed short stories (The Treasure in the Forest, My Old Home, The Half-closed Eyes of the Buddha, A Very Old Man with Enormous Wings) and poems (A Day, Every Morning I Wake, I Was My Own Route, The Awakening Age).',
-    topics: [
-      'Short Story: "The Treasure in the Forest" by H.G. Wells (Greed, Suspense, Irony)',
-      'Short Story: "My Old Home" by Lu Xun (Class Division, Childhood Memories, Hope)',
-      'Short Story: "The Half-closed Eyes of the Buddha and the Slowly Sinking Sun" by Shankar Lamichhane',
-      'Short Story: "A Very Old Man with Enormous Wings" by Gabriel García Márquez (Magical Realism)',
-      'Poem: "A Day" by Emily Dickinson (Metaphor of Sunrise and Sunset)',
-      'Poem: "Every Morning I Wake" by Dylan Thomas (Gratitude, Community Life)',
-      'Poem: "I Was My Own Route" by Julia de Burgos (Gender Identity, Emancipation)',
-      'Poem: "The Awakening Age" by Ben Okri (Universal Harmony, Resilience)',
-    ],
-    verifiedNoteId: 'note-g12-eng-c02',
-    estimatedStudyTimeMinutes: 75,
-    examWeightageMarks: 20,
-  },
-  {
-    id: 'g12-eng-c03',
-    subjectId: 'g12-eng',
-    number: 3,
-    title: 'Literature: Essays & One-Act Plays',
-    nepaliTitle: 'साहित्य: निबन्ध तथा एकाङ्की नाटक',
-    description:
-      'Complete study of Grade 12 English prescribed essays (On Libraries, Marriage as a Social Institution, Knowledge and Wisdom) and one-act plays (A Matter of Husbands, Facing Death).',
-    topics: [
-      'Essay: "On Libraries" by Oliver Sacks (Personal Passion for Learning, Digital vs Physical)',
-      'Essay: "Marriage as a Social Institution" by Edward Westermarck (Anthropological Evolution)',
-      'Essay: "Knowledge and Wisdom" by Bertrand Russell (Distinction, Compassion, Nuclear Age)',
-      'One-Act Play: "A Matter of Husbands" by Ferenc Molnár (Deception, Theatrical Illusion)',
-      'One-Act Play: "Facing Death" by August Strindberg (Poverty, Parental Sacrifice, Tragedy)',
-    ],
-    verifiedNoteId: 'note-g12-eng-c03',
-    estimatedStudyTimeMinutes: 70,
-    examWeightageMarks: 20,
   },
 ];

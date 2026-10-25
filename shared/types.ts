@@ -227,6 +227,9 @@ export interface Chapter {
   unitTitle?: string;
   lessonNumber?: number;
   lessonTitle?: string;
+  section?: string;
+  categoryTitle?: string;
+  chapterNumberInCategory?: number;
   keyFormulas?: { name: string; latex: string; note?: string }[];
   verifiedNoteId?: string;
   estimatedStudyTimeMinutes: number;
@@ -243,12 +246,15 @@ export interface ChapterNote {
   summary: string;
   introduction: string;
   lessonText?: string; // The complete original lesson reading text / study material
+  isPrescribedText?: boolean; // True only if verbatim prescribed source text is verified & displayed; false for study guides
   mainThemes?: string[]; // Bulleted key themes and concepts of the lesson
   keyCharactersOrFigures?: { name: string; role: string; significance: string }[];
   unitNumber?: number;
   unitTitle?: string;
   lessonNumber?: number;
   lessonTitle?: string;
+  section?: string;
+  categoryTitle?: string;
   sections: {
     heading: string;
     content: string; // Markdown with KaTeX support

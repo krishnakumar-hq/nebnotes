@@ -6,6 +6,7 @@ import { GRADE11_SCIENCE_SUBJECTS, GRADE11_SCIENCE_CHAPTERS } from './grade11Sci
 import { GRADE11_MANAGEMENT_SUBJECTS, GRADE11_MANAGEMENT_CHAPTERS } from './grade11ManagementCurriculum';
 import { BASIC_SECONDARY_SUBJECTS, BASIC_SECONDARY_CHAPTERS } from './basicSecondaryCurriculum';
 import { GRADE11_ENGLISH_CHAPTERS } from './grade11EnglishCurriculum';
+import { GRADE12_ENGLISH_CHAPTERS } from './grade12EnglishCurriculum';
 import { GRADE11_NEPALI_CHAPTERS } from './grade11NepaliCurriculum';
 import { GRADE12_NEPALI_CHAPTERS } from './grade12NepaliCurriculum';
 import { SEE_RESOURCE_DOCUMENTS } from './resourceDocuments';
@@ -26,6 +27,7 @@ export { SEE_GRADE10_SUBJECTS, SEE_GRADE10_CHAPTERS } from './seeGrade10Curricul
 export { GRADE11_SCIENCE_SUBJECTS, GRADE11_SCIENCE_CHAPTERS } from './grade11ScienceCurriculum';
 export { GRADE11_MANAGEMENT_SUBJECTS, GRADE11_MANAGEMENT_CHAPTERS } from './grade11ManagementCurriculum';
 export { GRADE11_ENGLISH_CHAPTERS } from './grade11EnglishCurriculum';
+export { GRADE12_ENGLISH_CHAPTERS } from './grade12EnglishCurriculum';
 export { GRADE11_NEPALI_CHAPTERS } from './grade11NepaliCurriculum';
 export { GRADE12_NEPALI_CHAPTERS } from './grade12NepaliCurriculum';
 export { BASIC_SECONDARY_SUBJECTS, BASIC_SECONDARY_CHAPTERS } from './basicSecondaryCurriculum';
@@ -69,6 +71,9 @@ export const CHAPTERS: Chapter[] = [
 
   // Grade 11 Compulsory English Chapters
   ...GRADE11_ENGLISH_CHAPTERS,
+
+  // Grade 12 Compulsory English Chapters
+  ...GRADE12_ENGLISH_CHAPTERS,
 
   // Grade 11 Compulsory Nepali Chapters
   ...GRADE11_NEPALI_CHAPTERS,

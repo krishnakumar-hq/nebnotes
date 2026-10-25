@@ -4,6 +4,7 @@ import { GRADE12_MANAGEMENT_NOTES } from './grade12ManagementNotes';
 import { SEE_GRADE10_NOTES } from './seeGrade10Notes';
 import { GRADE11_SCIENCE_NOTES } from './grade11ScienceNotes';
 import { GRADE11_ENGLISH_NOTES } from './grade11EnglishNotes';
+import { GRADE12_ENGLISH_NOTES } from './grade12EnglishNotes';
 import { GRADE11_MANAGEMENT_NOTES } from './grade11ManagementNotes';
 import { BASIC_SECONDARY_NOTES } from './basicSecondaryNotes';
 
@@ -12,6 +13,7 @@ export { GRADE12_MANAGEMENT_NOTES } from './grade12ManagementNotes';
 export { SEE_GRADE10_NOTES } from './seeGrade10Notes';
 export { GRADE11_SCIENCE_NOTES } from './grade11ScienceNotes';
 export { GRADE11_ENGLISH_NOTES } from './grade11EnglishNotes';
+export { GRADE12_ENGLISH_NOTES } from './grade12EnglishNotes';
 export { GRADE11_MANAGEMENT_NOTES } from './grade11ManagementNotes';
 export { BASIC_SECONDARY_NOTES } from './basicSecondaryNotes';
 
@@ -21,6 +23,7 @@ export const CHAPTER_NOTES: ChapterNote[] = [
   ...SEE_GRADE10_NOTES,
   ...GRADE11_SCIENCE_NOTES,
   ...GRADE11_ENGLISH_NOTES,
+  ...GRADE12_ENGLISH_NOTES,
   ...GRADE11_MANAGEMENT_NOTES,
   ...BASIC_SECONDARY_NOTES,
   {

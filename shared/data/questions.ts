@@ -4,6 +4,7 @@ import { GRADE12_MANAGEMENT_QUESTIONS } from './grade12ManagementQuestions';
 import { SEE_GRADE10_QUESTIONS } from './seeGrade10Questions';
 import { GRADE11_SCIENCE_QUESTIONS } from './grade11ScienceQuestions';
 import { GRADE11_ENGLISH_QUESTIONS } from './grade11EnglishQuestions';
+import { GRADE12_ENGLISH_QUESTIONS } from './grade12EnglishQuestions';
 import { GRADE11_MANAGEMENT_QUESTIONS } from './grade11ManagementQuestions';
 import { BASIC_SECONDARY_QUESTIONS } from './basicSecondaryQuestions';
 
@@ -12,6 +13,7 @@ export { GRADE12_MANAGEMENT_QUESTIONS } from './grade12ManagementQuestions';
 export { SEE_GRADE10_QUESTIONS } from './seeGrade10Questions';
 export { GRADE11_SCIENCE_QUESTIONS } from './grade11ScienceQuestions';
 export { GRADE11_ENGLISH_QUESTIONS } from './grade11EnglishQuestions';
+export { GRADE12_ENGLISH_QUESTIONS } from './grade12EnglishQuestions';
 export { GRADE11_MANAGEMENT_QUESTIONS } from './grade11ManagementQuestions';
 export { BASIC_SECONDARY_QUESTIONS } from './basicSecondaryQuestions';
 
@@ -21,6 +23,7 @@ export const SOLVED_QUESTIONS: SolvedQuestion[] = [
   ...SEE_GRADE10_QUESTIONS,
   ...GRADE11_SCIENCE_QUESTIONS,
   ...GRADE11_ENGLISH_QUESTIONS,
+  ...GRADE12_ENGLISH_QUESTIONS,
   ...GRADE11_MANAGEMENT_QUESTIONS,
   ...BASIC_SECONDARY_QUESTIONS,
   // Grade 12 Physics (Rotational Dynamics)

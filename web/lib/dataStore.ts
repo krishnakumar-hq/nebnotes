@@ -34,6 +34,40 @@ const QUIZ_HISTORY_KEY = 'neb_notes_quiz_history';
 const ERROR_REPORTS_KEY = 'neb_notes_error_reports';
 const REVIEWS_STORAGE_KEY = 'neb_notes_admin_reviews';
 
+export interface CurriculumGroup {
+  groupKey: string;
+  groupTitle: string;
+  badgeLabel: string;
+  isLiterature: boolean;
+  unitNumber?: number;
+  categoryTitle?: string;
+  chapters: Chapter[];
+}
+
+export interface CurriculumSection {
+  sectionTitle: string;
+  groups: CurriculumGroup[];
+}
+
+// Legacy ID remap to guarantee backward compatibility for bookmarked/cached URLs
+const LEGACY_CHAPTER_ID_MAP: Record<string, string> = {
+  // Legacy Grade 12 placeholder chapters
+  'g12-eng-c01': 'g12-eng-u01-l01',
+  'g12-eng-c02': 'g12-eng-u02-l01',
+  'g12-eng-c03': 'g12-eng-u03-l01',
+  // Shorthand poem aliases (p -> pm)
+  'g12-eng-p-01': 'g12-eng-pm-01',
+  'g12-eng-p-02': 'g12-eng-pm-02',
+  'g12-eng-p-03': 'g12-eng-pm-03',
+  'g12-eng-p-04': 'g12-eng-pm-04',
+  'g12-eng-p-05': 'g12-eng-pm-05',
+  'g11-eng-p-01': 'g11-eng-pm-01',
+  'g11-eng-p-02': 'g11-eng-pm-02',
+  'g11-eng-p-03': 'g11-eng-pm-03',
+  'g11-eng-p-04': 'g11-eng-pm-04',
+  'g11-eng-p-05': 'g11-eng-pm-05',
+};
+
 export const dataStore = {
   // Grades & Streams
   getGrades: () => GRADES,
@@ -71,22 +105,134 @@ export const dataStore = {
   },
   getUnitsBySubject: (subjectId: string) => {
     const chaps = CHAPTERS.filter((c) => c.subjectId === subjectId);
-    const unitMap = new Map<number, { unitNumber: number; unitTitle: string; chapters: Chapter[] }>();
+    const unitMap = new Map<number | string, { unitNumber: number; unitTitle: string; section?: string; categoryTitle?: string; chapters: Chapter[] }>();
     chaps.forEach((c) => {
+      // For language subjects with literature, group by categoryTitle if not a unit
+      const uKey = c.unitNumber ? c.unitNumber : (c.categoryTitle || c.number);
       const uNum = c.unitNumber || c.number;
-      const uTitle = c.unitTitle || c.title;
-      if (!unitMap.has(uNum)) {
-        unitMap.set(uNum, { unitNumber: uNum, unitTitle: uTitle, chapters: [] });
+      const uTitle = c.categoryTitle || c.unitTitle || c.title;
+      if (!unitMap.has(uKey)) {
+        unitMap.set(uKey, {
+          unitNumber: uNum,
+          unitTitle: uTitle,
+          section: c.section,
+          categoryTitle: c.categoryTitle,
+          chapters: [],
+        });
       }
-      unitMap.get(uNum)!.chapters.push(c);
+      unitMap.get(uKey)!.chapters.push(c);
     });
-    return Array.from(unitMap.values()).sort((a, b) => a.unitNumber - b.unitNumber);
+    return Array.from(unitMap.values());
   },
-  getChapterById: (id: string) => CHAPTERS.find((c) => c.id === id),
+  getCurriculumStructureBySubject: (subjectId: string): CurriculumSection[] => {
+    const chaps = CHAPTERS.filter((c) => c.subjectId === subjectId);
+    const hasSections = chaps.some((c) => Boolean(c.section));
+
+    if (!hasSections) {
+      // Default single section structure
+      const units = dataStore.getUnitsBySubject(subjectId);
+      return [
+        {
+          sectionTitle: 'Curriculum Units & Lessons',
+          groups: units.map((u) => ({
+            groupKey: `unit-${u.unitNumber}`,
+            groupTitle: `Unit ${u.unitNumber}: ${u.unitTitle}`,
+            badgeLabel: `Unit ${u.unitNumber}`,
+            isLiterature: false,
+            unitNumber: u.unitNumber,
+            chapters: u.chapters,
+          })),
+        },
+      ];
+    }
+
+    // Section-based structure (e.g. English)
+    const sectionNames = Array.from(new Set(chaps.map((c) => c.section || 'General Curriculum')));
+    return sectionNames.map((secName) => {
+      const sectionChaps = chaps.filter((c) => (c.section || 'General Curriculum') === secName);
+      const isLitSection = secName.toLowerCase().includes('literature');
+
+      if (!isLitSection) {
+        // Group by unitNumber (Units 1 to 20)
+        const unitMap = new Map<number, { unitNumber: number; unitTitle: string; chapters: Chapter[] }>();
+        sectionChaps.forEach((c) => {
+          const uNum = c.unitNumber || c.number;
+          const uTitle = c.unitTitle || c.title;
+          if (!unitMap.has(uNum)) {
+            unitMap.set(uNum, { unitNumber: uNum, unitTitle: uTitle, chapters: [] });
+          }
+          unitMap.get(uNum)!.chapters.push(c);
+        });
+        const sortedUnits = Array.from(unitMap.values()).sort((a, b) => a.unitNumber - b.unitNumber);
+
+        return {
+          sectionTitle: secName,
+          groups: sortedUnits.map((u) => ({
+            groupKey: `unit-${u.unitNumber}`,
+            groupTitle: `Unit ${u.unitNumber}: ${u.unitTitle}`,
+            badgeLabel: `Unit ${u.unitNumber}`,
+            isLiterature: false,
+            unitNumber: u.unitNumber,
+            chapters: u.chapters,
+          })),
+        };
+      }
+
+      // Literature Section: Group by categoryTitle in prescribed order
+      const prescribedCategories = ['Short Stories', 'Poems', 'Essays', 'One Act Plays'];
+      const groups: CurriculumGroup[] = [];
+
+      prescribedCategories.forEach((cat) => {
+        const catChaps = sectionChaps
+          .filter((c) => (c.categoryTitle || '').toLowerCase() === cat.toLowerCase())
+          .sort((a, b) => (a.chapterNumberInCategory || a.number) - (b.chapterNumberInCategory || b.number));
+        if (catChaps.length > 0) {
+          groups.push({
+            groupKey: `cat-${cat.toLowerCase().replace(/\s+/g, '-')}`,
+            groupTitle: cat,
+            badgeLabel: cat,
+            isLiterature: true,
+            categoryTitle: cat,
+            chapters: catChaps,
+          });
+        }
+      });
+
+      return {
+        sectionTitle: secName,
+        groups,
+      };
+    });
+  },
+  getChapterById: (id: string, subjectId?: string) => {
+    if (subjectId) {
+      const found = CHAPTERS.find((c) => c.id === id && c.subjectId === subjectId);
+      if (found) return found;
+      const mapped = LEGACY_CHAPTER_ID_MAP[id];
+      if (mapped) return CHAPTERS.find((c) => c.id === mapped && c.subjectId === subjectId);
+      return undefined;
+    }
+    const found = CHAPTERS.find((c) => c.id === id);
+    if (found) return found;
+    const mapped = LEGACY_CHAPTER_ID_MAP[id];
+    if (mapped) return CHAPTERS.find((c) => c.id === mapped);
+    return undefined;
+  },
 
   // Chapter Notes
-  getChapterNote: (chapterId: string) => {
-    return CHAPTER_NOTES.find((n) => n.chapterId === chapterId);
+  getChapterNote: (chapterId: string, subjectId?: string) => {
+    if (subjectId) {
+      const found = CHAPTER_NOTES.find((n) => n.chapterId === chapterId && n.subjectId === subjectId);
+      if (found) return found;
+      const mapped = LEGACY_CHAPTER_ID_MAP[chapterId];
+      if (mapped) return CHAPTER_NOTES.find((n) => n.chapterId === mapped && n.subjectId === subjectId);
+      return undefined;
+    }
+    const found = CHAPTER_NOTES.find((n) => n.chapterId === chapterId);
+    if (found) return found;
+    const mapped = LEGACY_CHAPTER_ID_MAP[chapterId];
+    if (mapped) return CHAPTER_NOTES.find((n) => n.chapterId === mapped);
+    return undefined;
   },
   getAllNotes: () => CHAPTER_NOTES,
 
@@ -108,7 +254,10 @@ export const dataStore = {
       if (filter?.grade && q.grade !== filter.grade) return false;
       if (filter?.stream && q.stream && q.stream !== filter.stream) return false;
       if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
-      if (filter?.chapterId && q.chapterId !== filter.chapterId) return false;
+      if (filter?.chapterId) {
+        const mapped = LEGACY_CHAPTER_ID_MAP[filter.chapterId];
+        if (q.chapterId !== filter.chapterId && q.chapterId !== mapped) return false;
+      }
       if (filter?.unitNumber !== undefined && q.unitNumber !== filter.unitNumber) return false;
       if (filter?.lessonNumber !== undefined && q.lessonNumber !== filter.lessonNumber) return false;
       if (filter?.type && q.type !== filter.type) return false;
@@ -136,17 +285,42 @@ export const dataStore = {
   getQuestionById: (id: string) => SOLVED_QUESTIONS.find((q) => q.id === id),
 
   // Exercises helper
-  getExercisesByChapter: (chapterId: string) => {
+  getQuestionSectionsByChapter: (chapterId: string) => {
     const questions = SOLVED_QUESTIONS.filter((q) => q.chapterId === chapterId);
-    const exercisesMap = new Map<string, { exerciseNumber: string; count: number; topicTitle?: string }>();
+    const sectionsMap = new Map<string, { sectionName: string; count: number }>();
     questions.forEach((q) => {
-      const exNum = q.exerciseNumber || (q.curriculumRef?.match(/Exercise\s+([\d\.]+)/i)?.[1]);
-      if (exNum) {
-        const existing = exercisesMap.get(exNum);
+      if (q.sectionName) {
+        const existing = sectionsMap.get(q.sectionName);
         if (existing) {
           existing.count += 1;
         } else {
-          exercisesMap.set(exNum, { exerciseNumber: exNum, count: 1, topicTitle: q.topicTitle });
+          sectionsMap.set(q.sectionName, { sectionName: q.sectionName, count: 1 });
+        }
+      }
+    });
+    return Array.from(sectionsMap.values());
+  },
+
+  getExercisesByChapter: (chapterId: string) => {
+    const questions = SOLVED_QUESTIONS.filter((q) => q.chapterId === chapterId);
+    const exercisesMap = new Map<string, { exerciseNumber: string; count: number; topicTitle?: string; sectionName?: string; label?: string }>();
+    questions.forEach((q) => {
+      const exNum = q.exerciseNumber || (q.curriculumRef?.match(/Exercise\s+([\d\.]+)/i)?.[1]);
+      if (exNum) {
+        // Use composite key if sectionName exists to prevent cross-section collisions (e.g. Ways with words Ex 1 vs Comprehension Ex 1)
+        const key = q.sectionName ? `${q.sectionName}:::${exNum}` : exNum;
+        const existing = exercisesMap.get(key);
+        if (existing) {
+          existing.count += 1;
+          if (!existing.sectionName && q.sectionName) existing.sectionName = q.sectionName;
+        } else {
+          exercisesMap.set(key, {
+            exerciseNumber: exNum,
+            count: 1,
+            topicTitle: q.topicTitle,
+            sectionName: q.sectionName,
+            label: q.sectionName ? `${q.sectionName} — Ex ${exNum}` : `Exercise ${exNum}`,
+          });
         }
       }
     });
@@ -187,7 +361,10 @@ export const dataStore = {
       if (filter?.grade && iq.grade !== filter.grade) return false;
       if (filter?.stream && iq.stream && iq.stream !== filter.stream) return false;
       if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
-      if (filter?.chapterId && iq.chapterId !== filter.chapterId) return false;
+      if (filter?.chapterId) {
+        const mapped = LEGACY_CHAPTER_ID_MAP[filter.chapterId];
+        if (iq.chapterId !== filter.chapterId && iq.chapterId !== mapped) return false;
+      }
       if (filter?.unitNumber !== undefined && iq.unitNumber !== filter.unitNumber) return false;
       if (filter?.lessonNumber !== undefined && iq.lessonNumber !== filter.lessonNumber) return false;
       if (filter?.category && iq.category !== filter.category) return false;
