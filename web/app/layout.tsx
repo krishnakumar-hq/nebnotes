@@ -5,6 +5,7 @@ import { Footer } from '../components/Footer';
 import { AuthProvider } from '../lib/authContext';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://nebnotes.pages.dev'),
   title: 'NEB Notes Nepal | Complete Study Companion for Nepal Curriculum (Grades 6-12)',
   description:
     'Comprehensive study platform for Nepal school curriculum. Chapter-wise notes, step-by-step solved questions, assignment solutions, important questions, and model sets for Grade 6 to 12 Science & Management.',
@@ -20,17 +21,28 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'NEB Notes Nepal Editorial Committee' }],
   icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
-    apple: '/icon.svg',
+    icon: [
+      { url: '/logo.png', type: 'image/png' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    shortcut: '/logo.png',
+    apple: '/logo.png',
   },
   openGraph: {
     title: 'NEB Notes Nepal — Learn Clearly. Practice Smartly. Achieve More.',
     description: 'Original chapter notes, step-by-step solved numericals, assignments, and study tools for Grades 6–12.',
-    url: 'https://nebnotesnepal.org',
+    url: 'https://nebnotes.pages.dev',
     siteName: 'NEB Notes Nepal',
     locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: '/logo.png',
+        width: 1024,
+        height: 1024,
+        alt: 'NEB Notes Nepal Official Logo',
+      },
+    ],
   },
 };
 

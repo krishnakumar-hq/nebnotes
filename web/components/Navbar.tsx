@@ -20,6 +20,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { SearchModal } from './SearchModal';
+import { SocialLinks } from './SocialLinks';
 import { useAuth } from '../lib/authContext';
 
 export const Navbar: React.FC = () => {
@@ -65,15 +66,24 @@ export const Navbar: React.FC = () => {
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-[#E5E5EA]/80 transition-all shadow-apple-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16">
-            {/* Brand Logo - Minimalist & Confident */}
+            {/* Brand Logo - Minimalist & Confident with Official Emblem */}
             <div className="flex items-center space-x-6">
-              <Link href="/" className="flex items-center space-x-2 group">
-                <span className="text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
-                  NEB Notes
-                </span>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20">
-                  Nepal
-                </span>
+              <Link href="/" className="flex items-center space-x-2.5 group">
+                <img
+                  src="/logo.png"
+                  alt="NEB Notes Nepal Logo"
+                  className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-full shrink-0 group-hover:scale-105 transition-transform"
+                  width={36}
+                  height={36}
+                />
+                <div className="flex items-center space-x-1.5">
+                  <span className="text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
+                    NEB Notes
+                  </span>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20">
+                    Nepal
+                  </span>
+                </div>
               </Link>
 
               {/* Desktop Primary Navigation */}
@@ -272,6 +282,18 @@ export const Navbar: React.FC = () => {
                     </div>
                   )}
                 </div>
+
+                {/* 4. Contact Us */}
+                <Link
+                  href="/contact"
+                  className={`px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                    pathname === '/contact'
+                      ? 'text-[#0071E3] bg-[#0071E3]/10 font-semibold'
+                      : 'text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7]'
+                  }`}
+                >
+                  Contact
+                </Link>
               </nav>
             </div>
 
@@ -475,6 +497,12 @@ export const Navbar: React.FC = () => {
               >
                 AI Question Solver
               </Link>
+              <Link
+                href="/contact"
+                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
+              >
+                Contact & Feedback
+              </Link>
             </div>
 
             {/* Mobile Account Section */}
@@ -536,6 +564,14 @@ export const Navbar: React.FC = () => {
                   </Link>
                 </div>
               )}
+            </div>
+
+            {/* Official Social Channels in Mobile Drawer */}
+            <div className="border-t border-[#E5E5EA] pt-3 flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider">
+                Official Channels
+              </span>
+              <SocialLinks variant="compact" />
             </div>
           </div>
         )}
