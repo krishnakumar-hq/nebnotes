@@ -167,13 +167,18 @@ function ProfileContent() {
   };
 
   const handleResendVerification = async () => {
+    if (resending) return;
     setActionError(null);
     setResending(true);
     setResendSuccess(false);
 
     try {
-      await resendVerificationEmail();
-      setResendSuccess(true);
+      const res = await resendVerificationEmail();
+      if (res?.alreadyVerified) {
+        await reloadUser();
+      } else {
+        setResendSuccess(true);
+      }
     } catch (e: unknown) {
       const err = e as { message?: string };
       setActionError(err.message || 'Could not send verification email.');
@@ -183,10 +188,16 @@ function ProfileContent() {
   };
 
   const handleReloadVerification = async () => {
+    if (checkingEmail) return;
     setActionError(null);
     setCheckingEmail(true);
     try {
-      await reloadUser();
+      const freshUser = await reloadUser();
+      if (freshUser?.emailVerified) {
+        setResendSuccess(false);
+      } else {
+        setActionError('Email is still unverified. If you verified on another device or just clicked the link, please wait a moment and try again.');
+      }
     } catch (e: unknown) {
       const err = e as { message?: string };
       setActionError(err.message || 'Could not refresh verification status.');
@@ -344,20 +355,23 @@ function ProfileContent() {
                   </span>
 
                   <button
-                    onClick={handleResendVerification}
-                    disabled={resending}
-                    className="text-xs text-[#0071E3] hover:underline font-medium"
-                  >
-                    {resending ? 'Sending...' : 'Resend Link'}
-                  </button>
-
-                  <button
+                    type="button"
                     onClick={handleReloadVerification}
                     disabled={checkingEmail}
-                    className="p-1 rounded text-[#6E6E73] hover:text-[#1D1D1F]"
+                    className="inline-flex items-center space-x-1 text-xs text-[#0071E3] hover:underline font-medium disabled:opacity-50"
                     title="Check verification status"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${checkingEmail ? 'animate-spin' : ''}`} />
+                    <span>{checkingEmail ? 'Checking...' : "I've verified — Check again"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleResendVerification}
+                    disabled={resending}
+                    className="text-xs text-[#6E6E73] hover:text-[#1D1D1F] underline disabled:opacity-50"
+                  >
+                    {resending ? 'Sending...' : 'Resend link'}
                   </button>
                 </>
               )}

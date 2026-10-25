@@ -12,7 +12,7 @@ import {
   sendPasswordResetEmail,
   deleteUser,
   updateProfile,
-  onAuthStateChanged,
+  onIdTokenChanged,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from './firebase';
@@ -32,6 +32,47 @@ export interface UserProfile {
   };
 }
 
+/**
+ * Safely clones a Firebase User instance for React state.
+ * Preserves the full UserImpl prototype chain (methods like getIdToken, reload, delete, etc.)
+ * while providing a new object reference so React triggers re-renders when user properties (e.g. emailVerified) change.
+ */
+export const cloneFirebaseUser = (u: User | null): User | null => {
+  if (!u) return null;
+  return Object.assign(Object.create(Object.getPrototypeOf(u)), u);
+};
+
+/**
+ * Sends a verification email to the user with a continue URL pointing back to
+ * the production website (https://nebnotes.pages.dev/auth/verify-email?verified=true).
+ * If the continue URL domain is not yet authorized in Firebase Console (auth/unauthorized-continue-uri),
+ * it falls back cleanly to Firebase's default template URL so the email is never blocked.
+ */
+export const dispatchEmailVerification = async (targetUser: User): Promise<void> => {
+  const origin = typeof window !== 'undefined' && window.location.origin.includes('nebnotes.pages.dev')
+    ? 'https://nebnotes.pages.dev'
+    : typeof window !== 'undefined'
+    ? window.location.origin
+    : 'https://nebnotes.pages.dev';
+
+  const actionCodeSettings = {
+    url: `${origin}/auth/verify-email?verified=true`,
+    handleCodeInApp: false,
+  };
+
+  try {
+    await sendEmailVerification(targetUser, actionCodeSettings);
+  } catch (err: unknown) {
+    const e = err as { code?: string; message?: string };
+    if (e?.code === 'auth/unauthorized-continue-uri') {
+      console.warn('Action continue URL not authorized in Firebase Console. Falling back to default URL:', err);
+      await sendEmailVerification(targetUser);
+    } else {
+      throw err;
+    }
+  }
+};
+
 interface AuthContextType {
   user: User | null;
   profile: UserProfile | null;
@@ -44,11 +85,11 @@ interface AuthContextType {
   completeProfile: (phone: string, targetGrade?: string, targetStream?: string) => Promise<void>;
   updatePhoneNumber: (phone: string) => Promise<void>;
   updateAcademicPreferences: (targetGrade: string, targetStream?: string) => Promise<void>;
-  resendVerificationEmail: () => Promise<void>;
+  resendVerificationEmail: () => Promise<{ alreadyVerified: boolean }>;
   sendPasswordReset: (email: string) => Promise<void>;
   signOutUser: () => Promise<void>;
   deleteAccount: () => Promise<void>;
-  reloadUser: () => Promise<void>;
+  reloadUser: () => Promise<User | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -95,8 +136,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
+    // onIdTokenChanged fires on sign-in, sign-out, token refresh, and after user.reload()
+    const unsubscribe = onIdTokenChanged(auth, async (currentUser) => {
+      const cloned = currentUser ? cloneFirebaseUser(currentUser) : null;
+      setUser(cloned);
       if (currentUser) {
         await loadProfile(currentUser);
       } else {
@@ -123,11 +166,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // 2. Update display name in Firebase Auth
     await updateProfile(newUser, { displayName: name });
 
-    // 3. Send email verification
+    // 3. Send email verification safely
     try {
-      await sendEmailVerification(newUser);
+      await dispatchEmailVerification(newUser);
     } catch (e) {
-      console.warn('Email verification send warning:', e);
+      console.warn('Initial email verification send warning:', e);
     }
 
     // 4. Save mandatory student profile in Firestore
@@ -343,9 +386,51 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // 5. Resend Verification Email
-  const resendVerificationEmail = async () => {
-    if (!user) throw new Error('No active student session.');
-    await sendEmailVerification(user);
+  const resendVerificationEmail = async (): Promise<{ alreadyVerified: boolean }> => {
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) {
+      throw new Error('No active student session found. Please sign in to verify your email.');
+    }
+
+    // 1. Reload the user first to catch recent external verification (e.g. from laptop)
+    try {
+      await currentUser.reload();
+      setUser(cloneFirebaseUser(currentUser));
+    } catch (reloadErr) {
+      console.warn('Could not reload user before checking verification status:', reloadErr);
+    }
+
+    // 2. If already verified, do not send another verification email
+    if (currentUser.emailVerified) {
+      return { alreadyVerified: true };
+    }
+
+    // 3. Check Google Provider state
+    const isGoogleAccount = currentUser.providerData.some((p) => p.providerId === 'google.com');
+    if (isGoogleAccount && currentUser.emailVerified) {
+      return { alreadyVerified: true };
+    }
+
+    // 4. Send email verification with fallback
+    try {
+      await dispatchEmailVerification(currentUser);
+      return { alreadyVerified: false };
+    } catch (err: unknown) {
+      const e = err as { code?: string; message?: string };
+      console.error('Firebase sendEmailVerification error:', e.code, e.message, err);
+
+      if (e.code === 'auth/too-many-requests') {
+        throw new Error('Too many requests sent. Firebase has temporarily throttled emails for this account. Please wait 2-3 minutes before trying again.');
+      } else if (e.code === 'auth/user-token-expired') {
+        throw new Error('Your sign-in session has expired. Please sign in again.');
+      } else if (e.code === 'auth/operation-not-allowed') {
+        throw new Error('Email verification is not enabled in Firebase Authentication console settings.');
+      } else if (e.code === 'auth/network-request-failed') {
+        throw new Error('Network error. Please check your internet connection and try again.');
+      } else {
+        throw new Error(e.message || `Failed to send verification email (Code: ${e.code || 'unknown'}).`);
+      }
+    }
   };
 
   // 6. Send Password Reset Email
@@ -363,8 +448,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // 8. Delete Account (Auth + Firestore Data)
   const deleteAccount = async () => {
-    if (!user) throw new Error('No user is currently signed in.');
-    const uid = user.uid;
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) throw new Error('No user is currently signed in.');
+    const uid = currentUser.uid;
 
     // 1. Delete Firestore user profile document
     try {
@@ -374,18 +460,33 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     // 2. Delete Firebase Auth user
-    await deleteUser(user);
+    await deleteUser(currentUser);
     setUser(null);
     setProfile(null);
     setNeedsProfileCompletion(false);
   };
 
   // 9. Reload User State (useful after email verification click)
-  const reloadUser = async () => {
-    if (user) {
-      await user.reload();
-      setUser({ ...user });
-      await loadProfile(user);
+  const reloadUser = async (): Promise<User | null> => {
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) {
+      setUser(null);
+      return null;
+    }
+
+    try {
+      await currentUser.reload();
+      const updatedUser = cloneFirebaseUser(currentUser);
+      setUser(updatedUser);
+      await loadProfile(currentUser);
+      return updatedUser;
+    } catch (err: unknown) {
+      const e = err as { code?: string; message?: string };
+      console.error('Firebase reloadUser error:', e.code, e.message, err);
+      if (e.code === 'auth/user-token-expired' || e.code === 'auth/user-not-found') {
+        await signOutUser();
+      }
+      throw err;
     }
   };
 

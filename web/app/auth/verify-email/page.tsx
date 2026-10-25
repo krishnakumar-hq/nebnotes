@@ -13,23 +13,71 @@ function VerifyEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const emailParam = searchParams.get('email');
+  const verifiedParam = searchParams.get('verified');
 
   const { user, resendVerificationEmail, reloadUser } = useAuth();
 
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [resending, setResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
-  const [isVerified, setIsVerified] = useState(false);
+  const [isVerified, setIsVerified] = useState(Boolean(user?.emailVerified));
   const [error, setError] = useState<string | null>(null);
 
   const displayEmail = user?.email || emailParam || 'your registered email';
 
-  // Check initial verification state
+  // Check initial verification state from React user state
   useEffect(() => {
     if (user?.emailVerified) {
       setIsVerified(true);
     }
-  }, [user]);
+  }, [user?.emailVerified]);
+
+  // Background check on page load (handles redirect back from verification link or login)
+  useEffect(() => {
+    let isMounted = true;
+    if (user?.emailVerified) {
+      setIsVerified(true);
+      return;
+    }
+
+    reloadUser()
+      .then((refreshed) => {
+        if (isMounted && refreshed?.emailVerified) {
+          setIsVerified(true);
+        }
+      })
+      .catch((err) => {
+        console.warn('Initial verification status check notice:', err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [verifiedParam, reloadUser, user?.emailVerified]);
+
+  // Cross-device and tab return listener: auto-refresh verification when student returns to tab
+  useEffect(() => {
+    const onVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible' && !isVerified) {
+        reloadUser()
+          .then((refreshed) => {
+            if (refreshed?.emailVerified) {
+              setIsVerified(true);
+            }
+          })
+          .catch(() => {});
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityOrFocus);
+    window.addEventListener('focus', onVisibilityOrFocus);
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityOrFocus);
+      window.removeEventListener('focus', onVisibilityOrFocus);
+    };
+  }, [isVerified, reloadUser]);
 
   // Resend cooldown timer
   useEffect(() => {
@@ -41,21 +89,26 @@ function VerifyEmailContent() {
   }, [resendCooldown]);
 
   const handleResend = async () => {
+    if (resending || resendCooldown > 0) return;
     setError(null);
     setResendSuccess(false);
+    setResending(true);
 
     try {
-      await resendVerificationEmail();
-      setResendSuccess(true);
-      setResendCooldown(60); // 60s cooldown to stay safely within Firebase Spark limits
+      const result = await resendVerificationEmail();
+      if (result?.alreadyVerified) {
+        setIsVerified(true);
+        setResendSuccess(false);
+      } else {
+        setResendSuccess(true);
+        setResendCooldown(60); // 60s cooldown to stay safely within Firebase limits
+      }
     } catch (err: unknown) {
       console.error('Resend error:', err);
-      const e = err as { code?: string; message?: string };
-      if (e.code === 'auth/too-many-requests') {
-        setError('Too many email requests sent recently. Please wait a few minutes before trying again.');
-      } else {
-        setError(e.message || 'Could not send verification email. Please try again.');
-      }
+      const e = err as { message?: string };
+      setError(e.message || 'Could not send verification email. Please try again.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -64,15 +117,16 @@ function VerifyEmailContent() {
     setCheckingStatus(true);
 
     try {
-      await reloadUser();
-      if (user?.emailVerified) {
+      const freshUser = await reloadUser();
+      if (freshUser?.emailVerified) {
         setIsVerified(true);
       } else {
-        setError('Your email has not been verified yet. Please check your inbox and click the verification link.');
+        setError('Your email is still unverified. If you just clicked the verification link, please wait a moment and check again.');
       }
     } catch (err: unknown) {
+      console.error('Check status error:', err);
       const e = err as { message?: string };
-      setError(e.message || 'Could not verify status. Please refresh.');
+      setError(e.message || 'Could not refresh verification status. Please try again.');
     } finally {
       setCheckingStatus(false);
     }
@@ -148,7 +202,7 @@ function VerifyEmailContent() {
                 ) : (
                   <>
                     <RefreshCw className="w-4 h-4" />
-                    <span>I&apos;ve Verified My Email</span>
+                    <span>I&apos;ve verified my email — Check again</span>
                   </>
                 )}
               </button>
@@ -156,12 +210,19 @@ function VerifyEmailContent() {
               <button
                 type="button"
                 onClick={handleResend}
-                disabled={resendCooldown > 0}
-                className="w-full py-2.5 px-4 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] transition-all disabled:opacity-50"
+                disabled={resendCooldown > 0 || resending}
+                className="w-full py-2.5 px-4 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] transition-all disabled:opacity-50 flex items-center justify-center space-x-2"
               >
-                {resendCooldown > 0
-                  ? `Resend available in ${resendCooldown}s`
-                  : 'Resend Verification Email'}
+                {resending ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Sending email...</span>
+                  </>
+                ) : resendCooldown > 0 ? (
+                  <span>Resend available in {resendCooldown}s</span>
+                ) : (
+                  <span>Resend Verification Email</span>
+                )}
               </button>
             </div>
           )}

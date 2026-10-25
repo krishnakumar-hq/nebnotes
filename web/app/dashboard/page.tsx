@@ -16,6 +16,7 @@ import {
   ArrowRight,
   Trash2,
   Sparkles,
+  AlertTriangle,
 } from 'lucide-react';
 
 export default function StudentDashboardPage() {
@@ -47,6 +48,26 @@ export default function StudentDashboardPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <Breadcrumb items={[{ label: 'Personal Study Dashboard' }]} />
+
+      {/* Unverified Email Warning Banner */}
+      {user && !user.emailVerified && (
+        <div className="bg-amber-50 border border-amber-200 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900 shadow-soft">
+          <div className="flex items-start sm:items-center space-x-3">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0" />
+            <div>
+              <span className="font-bold">Email Unverified: </span>
+              <span>Your student account email ({user.email}) has not been verified yet.</span>
+            </div>
+          </div>
+          <Link
+            href="/auth/verify-email"
+            className="inline-flex items-center space-x-1.5 font-bold text-[#0071E3] hover:underline shrink-0"
+          >
+            <span>Verify or Check Status</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
 
       {/* Profile & Streak Overview */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
