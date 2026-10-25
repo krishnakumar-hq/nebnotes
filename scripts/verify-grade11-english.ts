@@ -254,7 +254,7 @@ for (const g11t of g11LiteratureTitles) {
 console.log('PASS: Zero Grade 11 Literature titles present in Grade 12.');
 
 // 4. Verify Content Isolation & Subject-Scoped Lookups
-// Test Grade 11 Solved Questions (138 verified questions: Units 1-14 source replacements [110 Qs], Lang Dev Units 15-20 [6 Qs], Literature [22 Qs])
+// Test Grade 11 Solved Questions (139 verified questions: Units 1-14 source replacements [111 Qs], Lang Dev Units 15-20 [6 Qs], Literature [22 Qs])
 const g11Q1 = dataStore.getQuestions({ chapterId: 'g11-eng-u01-l01', subjectId: 'g11-eng' });
 const g11Q2 = dataStore.getQuestions({ chapterId: 'g11-eng-u02-l01', subjectId: 'g11-eng' });
 if (g11Q1.length !== 17 || g11Q2.length !== 15) {
@@ -262,11 +262,11 @@ if (g11Q1.length !== 17 || g11Q2.length !== 15) {
   process.exit(1);
 }
 const g11TotalQuestions = dataStore.getQuestions({ subjectId: 'g11-eng' });
-if (g11TotalQuestions.length !== 138) {
-  console.error(`FAIL: Grade 11 total question count mismatch: expected 138, got ${g11TotalQuestions.length}`);
+if (g11TotalQuestions.length !== 139) {
+  console.error(`FAIL: Grade 11 total question count mismatch: expected 139, got ${g11TotalQuestions.length}`);
   process.exit(1);
 }
-console.log(`PASS: Grade 11 Questions strictly isolated: exactly 138 verified questions across all 40 chapters.`);
+console.log(`PASS: Grade 11 Questions strictly isolated: exactly 139 verified questions across all 40 chapters.`);
 
 // Test Grade 12 Solved Questions (487 questions: Units 1-2 [9 qs] + Units 3-20 [209 qs] + 20 Literature [269 qs])
 const g12Questions = dataStore.getQuestions({ subjectId: 'g12-eng' });
@@ -279,12 +279,12 @@ console.log('PASS: Grade 12 Questions strictly isolated: exactly 487 questions a
 
 // Verify Total Questions Across Both Grades
 const totalEnglishQuestions = g11TotalQuestions.length + g12Questions.length;
-console.log(`Total English Questions across both grades: ${totalEnglishQuestions} (Expected 625)`);
-if (totalEnglishQuestions !== 625) {
-  console.error(`FAIL: Total question count mismatch: expected 625, got ${totalEnglishQuestions}`);
+console.log(`Total English Questions across both grades: ${totalEnglishQuestions} (Expected 626)`);
+if (totalEnglishQuestions !== 626) {
+  console.error(`FAIL: Total question count mismatch: expected 626, got ${totalEnglishQuestions}`);
   process.exit(1);
 }
-console.log('PASS: Zero question loss! 625 total verified questions (138 G11, 487 G12).');
+console.log('PASS: Zero question loss! 626 total verified questions (139 G11, 487 G12).');
 
 // Verify Notes Counts
 const g11Notes = CHAPTER_NOTES.filter(n => n.subjectId === 'g11-eng');

@@ -2,8 +2,8 @@
  * Grade 11 English - Unit 14: Power and Politics (Napoleon Bonaparte)
  *
  * Source-based educational questions and answers integrated from NEB Compulsory English curriculum.
- * Note: Ways with words is fully provided from the source material; Comprehension was partially truncated in source;
- * Grammar is preserved from existing verified curriculum data.
+ * Fully integrates Ways with words (A, B, C), Comprehension (a-h), Critical Thinking (a-b),
+ * and preserved verified Grammar (Order of Adjectives).
  */
 
 import { SolvedQuestion } from '../types';
@@ -30,19 +30,19 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT14: SolvedQuestion[] = [
     questionText:
       '### A. Choose the correct meaning of the underlined word:\n' +
       '1. Many portraits of Napoleon show him with his right hand placed inside his coat.\n' +
-      '   a. shape   b. hairstyle   c. sketch   d. movement\n' +
+      '   a. shape   b. hairstyle   c. sketch (✓)   d. movement\n' +
       '2. Napoleon won one victory after another, defeating the Austrians in eighteen battles.\n' +
-      '   a. beating   b. joining   c. fighting   d. directing\n' +
+      '   a. beating (✓)   b. joining   c. fighting   d. directing\n' +
       '3. Portrait painters thought this pose made men look more dignified.\n' +
-      '   a. good-looking   b. young   c. intelligent   d. energetic\n' +
+      '   a. good-looking (✓)   b. young   c. intelligent   d. energetic\n' +
       '4. They announced France a republic.\n' +
-      '   a. officially declared   b. informally decided   c. put into practice   d. voted into law\n' +
+      '   a. officially declared (✓)   b. informally decided   c. put into practice   d. voted into law\n' +
       '5. Napoleon conquered Austria in 1805.\n' +
-      '   a. lost   b. tried to control   c. triumphed over   d. attacked\n' +
+      '   a. lost   b. tried to control   c. triumphed over (✓)   d. attacked\n' +
       '6. There was no place to house his soldiers in the bitter Russian winter.\n' +
-      '   a. difficult   b. cold   c. dark   d. empty\n' +
+      '   a. difficult   b. cold (✓)   c. dark   d. empty\n' +
       '7. Napoleon was humiliated when he was defeated.\n' +
-      '   a. tortured   b. punished   c. confused   d. shamed\n\n' +
+      '   a. tortured   b. punished   c. confused   d. shamed (✓)\n\n' +
       '### B. Guess the meanings of these words from the text. Check in your dictionary and make sentences of your own:\n' +
       'violent, execute, ancient, alliance, brilliant, genius, consul, invading\n\n' +
       '### C. Find the meanings of the following noun phrases and use them in sentences:\n' +
@@ -124,7 +124,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT14: SolvedQuestion[] = [
   },
 
   // ===========================================================================
-  // COMPREHENSION (Source truncated at Question a)
+  // COMPREHENSION
   // ===========================================================================
   {
     id: 'q-g11-eng-u14-l01-comp-01',
@@ -142,22 +142,106 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT14: SolvedQuestion[] = [
     questionNumber: '1',
     type: 'comprehension',
     questionText:
-      'Read the text about Napoleon Bonaparte and answer the questions:\n' +
-      'a. Where was Napoleon from?\n\n' +
-      '*(Note: Subsequent comprehension questions were truncated in the provided source material input.)*',
-    marks: 4,
-    difficulty: 'easy',
+      'Read the text and answer the questions:\n' +
+      'a. Where was Napoleon from?\n' +
+      'b. Why did poor and middle-class people declare France a republic?\n' +
+      'c. When did Napoleon declare himself emperor of France?\n' +
+      'd. What did he do when he ruled France?\n' +
+      'e. Which countries did he rule when he was the emperor?\n' +
+      'f. What was the main cause of his destruction?\n' +
+      'g. How did his rule as emperor end in Europe?\n' +
+      'h. How could Napoleon have been an even greater ruler?',
+    marks: 8,
+    difficulty: 'medium',
     curriculumRef: 'Grade 11 Compulsory English, Unit 14: Power and Politics, Comprehension',
-    givenData: ['Reading text about the life and military campaigns of Napoleon Bonaparte'],
-    toCalculateOrProve: 'Identify Napoleon Bonaparte\'s birthplace and origins from the biographical text',
+    givenData: ['8 textual comprehension questions covering the rise, reforms, expansion, and fall of Napoleon Bonaparte'],
+    toCalculateOrProve: 'Provide exact, faithful answers according to the prescribed reading passage',
     intermediateSteps: [
-      'Locate biographical information regarding Napoleon\'s origin in the text.',
-      'Napoleon Bonaparte was born on the island of Corsica (France).',
+      'a. Origin -> Corsica (French island).',
+      'b. Motive for republic -> Heavy taxes for king/nobles\' luxury.',
+      'c. Emperor coronation year -> 1804.',
+      'd. Internal administrative reforms -> improved laws, reorganized government/Bank of France, infrastructure.',
+      'e. Dominated realms -> Austria, Prussia, Spain, Holland, and Russia.',
+      'f. Fatal blunder -> Overextension of military resources, especially 1812 Russian invasion and Waterloo 1815 defeat.',
+      'g. Conclusion of reign -> Defeat at Battle of Waterloo in 1815.',
+      'h. Strategic reflection -> Consolidating France and diplomacy instead of overreaching military conquests.',
     ],
     finalAnswer:
       '**a. Where was Napoleon from?**\n' +
-      'Napoleon was from the island of Corsica in the Mediterranean Sea (annexed by France shortly before his birth).\n\n' +
-      '*(Note: In the provided source material submission, Comprehension questions and answers for Unit 14 truncated at question a. Additional questions will be integrated upon receipt of supplementary textbook text.)*',
+      'Napoleon was from the French island of Corsica.\n\n' +
+      '**b. Why did poor and middle-class people declare France a republic?**\n' +
+      'Poor and middle-class people declared France a republic because they were tired of paying heavy taxes so the king and his nobles could live in luxury.\n\n' +
+      '**c. When did Napoleon declare himself emperor of France?**\n' +
+      'Napoleon declared himself emperor of France in 1804.\n\n' +
+      '**d. What did he do when he ruled France?**\n' +
+      'When he ruled France, Napoleon improved the laws, reorganized the government and the Bank of France, built roads, and turned Paris into a beautiful city with wide streets, fine bridges, and beautiful buildings and monuments.\n\n' +
+      '**e. Which countries did he rule when he was the emperor?**\n' +
+      'Napoleon ruled Austria, Prussia, Spain, Holland, and Russia when he was the emperor.\n\n' +
+      '**f. What was the main cause of his destruction?**\n' +
+      'The main cause of Napoleon\'s destruction was his overextension of his army and resources in trying to conquer too many countries, which ultimately led to his defeat in the Battle of Waterloo in 1815. One of the key factors in this overextension was Napoleon\'s invasion of Russia in 1812, which was a major military campaign that ultimately ended in failure.\n\n' +
+      '**g. How did his rule as emperor end in Europe?**\n' +
+      'Napoleon\'s rule as emperor in Europe ended when he was defeated in the Battle of Waterloo in 1815.\n\n' +
+      '**h. How could Napoleon have been an even greater ruler?**\n' +
+      'Napoleon could have been an even greater ruler if he had not tried to conquer too many countries and overextended his army. He could have focused on improving and modernizing France and establishing strong diplomatic relationships with other countries instead.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Compulsory English Grade 11 Curriculum',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-25',
+      },
+    ],
+  },
+
+  // ===========================================================================
+  // CRITICAL THINKING
+  // ===========================================================================
+  {
+    id: 'q-g11-eng-u14-l01-crit-01',
+    chapterId: 'g11-eng-u14-l01',
+    subjectId: 'g11-eng',
+    grade: '11',
+    unitNumber: 14,
+    unitTitle: 'Power and Politics',
+    lessonNumber: 1,
+    lessonTitle: 'Napoleon Bonaparte',
+    sectionName: 'Critical thinking',
+    exerciseNumber: '1',
+    exerciseId: 'ex_g11_u14_crit_1',
+    topicTitle: 'Critical Analysis: Qualities of Leadership and Democratic Principles in Nepal',
+    questionNumber: '1',
+    type: 'critical_thinking',
+    questionText:
+      'a. What can be the qualities of a great leader? Can a great leader remain in power for long in a country? Discuss.\n\n' +
+      'b. The 16th president of the USA, Abraham Lincoln said democracy is government of the people for the people and by the people. Do you think it is perfectly applicable in the present context of Nepal? Explain.',
+    marks: 10,
+    difficulty: 'hard',
+    curriculumRef: 'Grade 11 Compulsory English, Unit 14: Power and Politics, Critical thinking',
+    givenData: ['2 essay-style reflective prompts on political philosophy, leadership tenure, and democratic governance in Nepal'],
+    toCalculateOrProve: 'Provide comprehensive, structured analytical perspectives preserving the supplied discussion text',
+    intermediateSteps: [
+      'Evaluate leadership qualities: Vision, Decision-making skills, Emotional intelligence, Communication skills, Integrity, Adaptability, Empathy.',
+      'Analyze tenure risks: Entrenchment vs continued democratic responsiveness.',
+      'Examine Abraham Lincoln\'s democratic maxim in the modern Nepali framework, highlighting historical progress since 1990 alongside enduring hurdles of inequality and systemic corruption.',
+    ],
+    finalAnswer:
+      '### a. Qualities of a Great Leader and Longevity in Power\n' +
+      'There are many qualities that are important for a great leader to possess. Some of these include:\n' +
+      '- **Vision:** A great leader should have a clear vision for the future and be able to inspire and motivate others to work towards that vision.\n' +
+      '- **Decision-making skills:** A great leader should be able to make sound decisions, even in difficult or uncertain situations.\n' +
+      '- **Emotional intelligence:** A great leader should be able to manage their own emotions and be aware of the emotions of others, which can help them to be effective in communication and conflict resolution.\n' +
+      '- **Communication skills:** A great leader should be able to effectively communicate their vision, goals, and expectations to others.\n' +
+      '- **Integrity:** A great leader should be honest, transparent, and consistent in their actions and words.\n' +
+      '- **Adaptability:** A great leader should be able to adapt to changing circumstances and be open to new ideas and approaches.\n' +
+      '- **Empathy:** A great leader should be able to understand and relate to the needs and concerns of others.\n\n' +
+      'It is possible for a great leader to remain in power for a long time in a country, as long as they continue to exhibit these qualities and address the needs and concerns of their constituents. However, it is also important for a leader to be mindful of the potential dangers of staying in power for too long, such as the risk of becoming too entrenched and resistant to change. Ultimately, the length of a leader\'s tenure in power will depend on a variety of factors, including their own abilities and the circumstances of the country.\n\n' +
+      '### b. Abraham Lincoln\'s Definition of Democracy and the Present Context of Nepal\n' +
+      'The concept of democracy as "government of the people for the people and by the people" as stated by Abraham Lincoln is a fundamental principle that is at the heart of democratic systems of government around the world. This concept suggests that the people should have a say in how they are governed and that their voices should be heard and respected by those in power.\n\n' +
+      'In the present context of Nepal, it is important to recognize that democracy is a relatively new concept and is still in the process of development. Nepal transitioned to a democratic system of government in 1990, after centuries of monarchy and a decade of armed conflict. Since then, Nepal has made significant progress in establishing democratic institutions and practices and has held several free and fair elections.\n\n' +
+      'However, like any democratic system, Nepal still faces challenges and limitations in fully realizing the ideal of "government of the people for the people and by the people." Some of these challenges include:\n' +
+      '- **Inequality:** Despite progress in increasing access to education and opportunities, Nepal still faces significant disparities in wealth, education, and access to resources among different groups. This can make it difficult for all voices to be heard and for all people to have an equal say in the decisions that affect them.\n' +
+      '- **Corruption:** Corruption remains a significant problem in Nepal, with high levels of perceived corruption in the government, police, and business sectors. This can undermine the integrity of democratic processes and erode public confidence in institutions.',
     status: 'verified',
     sourceReferences: [
       {
