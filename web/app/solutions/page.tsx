@@ -595,6 +595,13 @@ function SolutionsContent() {
                   </div>
 
                   <div className="flex items-center space-x-2">
+                    <Link
+                      href={`/questions/${q.id}`}
+                      className="px-3 py-1 rounded-full text-xs font-semibold text-[#0071E3] bg-[#0071E3]/10 hover:bg-[#0071E3]/20 transition-colors"
+                      title="Open dedicated examination question view"
+                    >
+                      Focus View →
+                    </Link>
                     <BookmarkButton
                       resourceId={q.id}
                       resourceType="solutions"

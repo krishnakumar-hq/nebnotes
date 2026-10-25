@@ -497,14 +497,22 @@ function ImportantQuestionsContent() {
                       <strong className="text-[#1D1D1F]">Approach Summary:</strong> {iq.solutionSummary}
                     </div>
                   )}
-                  {chapter && (
+                  <div className="flex items-center space-x-3">
                     <Link
-                      href={`/subjects/${iq.subjectId}/chapters/${iq.chapterId}`}
-                      className="text-[#0071E3] font-medium hover:underline"
+                      href={`/questions/${iq.id}`}
+                      className="text-[#0071E3] font-semibold hover:underline"
                     >
-                      Open Chapter Unit {chapter.number} Notes →
+                      Focus View →
                     </Link>
-                  )}
+                    {chapter && (
+                      <Link
+                        href={`/subjects/${iq.subjectId}/chapters/${iq.chapterId}`}
+                        className="text-[#6E6E73] hover:text-[#1D1D1F] font-medium hover:underline"
+                      >
+                        Chapter Notes →
+                      </Link>
+                    )}
+                  </div>
                 </div>
 
                 {/* Answer — Always Visible by Default */}

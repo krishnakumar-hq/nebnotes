@@ -62,7 +62,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] transition-all">
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-[#E5E5EA]/80 transition-all shadow-apple-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16">
             {/* Brand Logo - Minimalist & Confident */}
@@ -71,7 +71,7 @@ export const Navbar: React.FC = () => {
                 <span className="text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
                   NEB Notes
                 </span>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] border border-[#E5E5EA]">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20">
                   Nepal
                 </span>
               </Link>
@@ -98,7 +98,7 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   {gradesDropdownOpen && (
-                    <div className="absolute left-0 mt-1 w-64 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                    <div className="absolute left-0 mt-2 w-64 bg-white/95 backdrop-blur-xl rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
                       <div className="px-3 py-1.5 text-[11px] font-semibold text-[#86868B] uppercase tracking-wider">
                         Higher Secondary & SEE
                       </div>
@@ -184,7 +184,7 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   {resourcesDropdownOpen && (
-                    <div className="absolute left-0 mt-1 w-72 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150 space-y-1">
+                    <div className="absolute left-0 mt-2 w-72 bg-white/95 backdrop-blur-xl rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150 space-y-1">
                       <Link
                         href="/solutions"
                         className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"

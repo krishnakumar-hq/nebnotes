@@ -6,6 +6,7 @@ import React, { useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
+import { SubjectHeader3D } from '../../../components/3d/SubjectHeader3D';
 import { dataStore } from '../../../lib/dataStore';
 import {
   BookOpen,
@@ -63,41 +64,48 @@ export default function SubjectDetailPage() {
         ]}
       />
 
-      {/* Subject Header Card */}
-      <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
-              {subject.code} • Class {subject.grade}
-            </span>
-            {subject.stream && (
-              <span className="text-xs font-medium px-3 py-1 rounded-full bg-[#F5F5F7] text-[#6E6E73] capitalize border border-[#E5E5EA]">
-                {subject.stream} Stream
+      {/* Subject Header Card with 3D Discipline Environment */}
+      <div className="bg-white rounded-3xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-card space-y-5 relative overflow-hidden">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div className="space-y-4 max-w-3xl flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20 uppercase tracking-wider">
+                {subject.code} • Class {subject.grade}
               </span>
-            )}
-            <span className="text-xs font-medium px-3 py-1 rounded-full bg-[#F5F5F7] text-[#6E6E73]">
-              {chapters.length} {chapters.length === 1 ? 'Lesson' : 'Lessons'}
-            </span>
-          </div>
-          <span className="text-xs text-[#86868B] font-medium">
-            Credit Hours: {subject.creditHours}
-          </span>
-        </div>
+              {subject.stream && (
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] capitalize border border-[#E5E5EA]">
+                  {subject.stream} Stream
+                </span>
+              )}
+              <span className="text-xs font-medium px-3 py-1 rounded-full bg-[#F5F5F7] text-[#6E6E73]">
+                {chapters.length} {chapters.length === 1 ? 'Lesson' : 'Lessons'}
+              </span>
+              <span className="text-xs text-[#86868B] font-medium ml-1">
+                Credit Hours: {subject.creditHours}
+              </span>
+            </div>
 
-        <div>
-          <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#1D1D1F] tracking-tight leading-tight">
-            {subject.name}
-          </h1>
-          {subject.nepaliName && (
-            <p className="text-lg sm:text-xl font-medium text-[#6E6E73] mt-1 font-nepali">
-              {subject.nepaliName}
+            <div>
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#1D1D1F] tracking-tight leading-tight">
+                {subject.name}
+              </h1>
+              {subject.nepaliName && (
+                <p className="text-lg sm:text-xl font-medium text-[#6E6E73] mt-1 font-nepali">
+                  {subject.nepaliName}
+                </p>
+              )}
+            </div>
+
+            <p className="text-[17px] sm:text-[18px] text-[#6E6E73] leading-relaxed">
+              {subject.description}
             </p>
-          )}
-        </div>
+          </div>
 
-        <p className="text-[17px] sm:text-[18px] text-[#6E6E73] leading-relaxed max-w-3xl">
-          {subject.description}
-        </p>
+          {/* Interactive 3D Discipline Object */}
+          <div className="hidden lg:flex items-center justify-center shrink-0">
+            <SubjectHeader3D subjectName={subject.name} grade={String(subject.grade)} />
+          </div>
+        </div>
 
         {/* Quick Resource Links (Only shown if resources exist) */}
         <div className="pt-2 flex flex-wrap gap-2.5 text-sm">

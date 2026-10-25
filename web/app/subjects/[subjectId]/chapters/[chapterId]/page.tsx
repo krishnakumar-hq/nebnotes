@@ -617,25 +617,35 @@ function ChapterNotesReaderContent() {
                           className="pt-8 first:pt-0 pb-8 last:pb-0 space-y-4"
                         >
                           {/* Question metadata tags */}
-                          <div className="flex flex-wrap items-center gap-2">
-                            {q.sectionName && (
-                              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] uppercase tracking-wider">
-                                {q.sectionName}
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {q.sectionName && (
+                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] uppercase tracking-wider">
+                                  {q.sectionName}
+                                </span>
+                              )}
+                              {q.exerciseNumber && (
+                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
+                                  Ex {q.exerciseNumber}
+                                </span>
+                              )}
+                              <span className="text-xs font-semibold text-[#1D1D1F]">
+                                Question {q.questionNumber || qIdx + 1}{q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}
                               </span>
-                            )}
-                            {q.exerciseNumber && (
-                              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
-                                Ex {q.exerciseNumber}
-                              </span>
-                            )}
-                            <span className="text-xs font-semibold text-[#1D1D1F]">
-                              Question {q.questionNumber || qIdx + 1}{q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}
-                            </span>
-                            {q.marks && (
-                              <span className="text-xs font-medium text-[#86868B]">
-                                • {q.marks} Marks
-                              </span>
-                            )}
+                              {q.marks && (
+                                <span className="text-xs font-medium text-[#86868B]">
+                                  • {q.marks} Marks
+                                </span>
+                              )}
+                            </div>
+
+                            <Link
+                              href={`/questions/${q.id}`}
+                              className="text-[11px] font-semibold text-[#6E6E73] hover:text-[#0071E3] transition-colors"
+                              title="Focus view on this question"
+                            >
+                              Focus View ↗
+                            </Link>
                           </div>
 
                           {/* Question Statement */}
