@@ -98,7 +98,6 @@ const config: Config = {
           "sans-serif",
         ],
         nepali: [
-          'var(--font-noto-sans-devanagari)',
           '"Noto Sans Devanagari"',
           '"Mukta"',
           '"Kalimati"',
@@ -106,8 +105,10 @@ const config: Config = {
           "sans-serif",
         ],
         'nepali-serif': [
-          'var(--font-noto-serif-devanagari)',
           '"Noto Serif Devanagari"',
+          '"Noto Sans Devanagari"',
+          '"Mukta"',
+          '"Kalimati"',
           "serif",
         ],
         mono: [
