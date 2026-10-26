@@ -112,6 +112,7 @@ function QuestionDetailContent() {
         {/* Navigation Breadcrumb */}
         <Breadcrumb
           items={[
+            ...(subject ? [{ label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` }] : []),
             ...(subject ? [{ label: subject.name, href: `/subjects/${subject.id}` }] : []),
             ...(chapter && subject
               ? [{ label: chapter.title, href: `/subjects/${subject.id}/chapters/${chapter.id}` }]

@@ -11,6 +11,7 @@ import { dataStore } from '../../../lib/dataStore';
 import {
   BookOpen,
   ArrowRight,
+  ArrowLeft,
   HelpCircle,
   FileText,
   Sparkles,
@@ -96,10 +97,20 @@ export default function SubjectDetailPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
+      {/* Prominent Back Link to Grade Subjects */}
+      <div className="flex items-center justify-between">
+        <Link
+          href={`/grades/${subject.grade}`}
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0071E3] hover:underline transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Grade {subject.grade} Subjects</span>
+        </Link>
+      </div>
+
       <Breadcrumb
         items={[
-          { label: `Grade ${subject.grade}`, href: `/grades/${subject.grade}` },
-          { label: 'Subjects', href: '/subjects' },
+          { label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` },
           { label: subject.name },
         ]}
       />

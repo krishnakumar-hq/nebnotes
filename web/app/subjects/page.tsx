@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { dataStore } from '../../lib/dataStore';
 import { GradeId, StreamId } from '../../../shared';
-import { Search, ChevronRight } from 'lucide-react';
+import { Search, ChevronRight, ArrowLeft } from 'lucide-react';
 
 export default function SubjectsCatalogPage() {
   const [selectedGrade, setSelectedGrade] = useState<string>('all');
@@ -34,6 +34,16 @@ export default function SubjectsCatalogPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
+      <div className="flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0071E3] hover:underline transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Home</span>
+        </Link>
+      </div>
+
       <Breadcrumb items={[{ label: 'All Subjects' }]} />
 
       <div className="border-b border-[#E5E5EA] pb-5 space-y-2">

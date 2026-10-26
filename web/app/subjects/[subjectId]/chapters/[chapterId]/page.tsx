@@ -234,37 +234,51 @@ function ChapterNotesReaderContent() {
       {/* Top Breadcrumb & Mobile Lesson Switcher Bar */}
       <div className="bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
-          <Breadcrumb
-            items={[
-              { label: `Grade ${subject.grade}`, href: `/grades/${subject.grade}` },
-              { label: subject.name, href: `/subjects/${subject.id}` },
-              ...(chapter.section && chapter.categoryTitle
-                ? [
-                    {
-                      label: chapter.categoryTitle,
-                      href: `/subjects/${subject.id}`,
-                    },
-                    {
-                      label: `${chapter.categoryTitle} ${chapter.chapterNumberInCategory || chapter.number}: ${chapter.title.replace(/^[^:]+:\s*/, '')}`,
-                    },
-                  ]
-                : chapter.unitTitle
-                ? [
-                    {
-                      label: `Unit ${chapter.unitNumber}: ${chapter.unitTitle}`,
-                      href: `/subjects/${subject.id}?unit=${chapter.unitNumber}`,
-                    },
-                    {
-                      label: `Lesson ${chapter.lessonNumber || chapter.number}: ${chapter.lessonTitle || chapter.title}`,
-                    },
-                  ]
-                : [
-                    {
-                      label: `Ch ${chapter.number}: ${chapter.title}`,
-                    },
-                  ]),
-            ]}
-          />
+          <div className="flex items-center gap-3 overflow-x-auto min-w-0">
+            <Link
+              href={`/subjects/${subject.id}`}
+              className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
+              title={`Back to ${subject.name}`}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Back to {subject.name}</span>
+              <span className="sm:hidden">Back</span>
+            </Link>
+
+            <span className="text-[#C7C7CC] shrink-0 hidden sm:inline">•</span>
+
+            <Breadcrumb
+              items={[
+                { label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` },
+                { label: subject.name, href: `/subjects/${subject.id}` },
+                ...(chapter.section && chapter.categoryTitle
+                  ? [
+                      {
+                        label: chapter.categoryTitle,
+                        href: `/subjects/${subject.id}`,
+                      },
+                      {
+                        label: `${chapter.categoryTitle} ${chapter.chapterNumberInCategory || chapter.number}: ${chapter.title.replace(/^[^:]+:\s*/, '')}`,
+                      },
+                    ]
+                  : chapter.unitTitle
+                  ? [
+                      {
+                        label: `Unit ${chapter.unitNumber}: ${chapter.unitTitle}`,
+                        href: `/subjects/${subject.id}?unit=${chapter.unitNumber}`,
+                      },
+                      {
+                        label: `Lesson ${chapter.lessonNumber || chapter.number}: ${chapter.lessonTitle || chapter.title}`,
+                      },
+                    ]
+                  : [
+                      {
+                        label: `Ch ${chapter.number}: ${chapter.title}`,
+                      },
+                    ]),
+              ]}
+            />
+          </div>
 
           {/* Mobile Lesson Drawer Trigger Button */}
           <button
@@ -1226,6 +1240,17 @@ function ChapterNotesReaderContent() {
               ) : (
                 <div />
               )}
+            </div>
+
+            {/* Subject Level Navigation Link */}
+            <div className="pt-2 text-center sm:text-left">
+              <Link
+                href={`/subjects/${subject.id}`}
+                className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0071E3] hover:underline"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to {subject.name} (All Lessons)</span>
+              </Link>
             </div>
           </main>
         </div>

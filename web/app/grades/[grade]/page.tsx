@@ -11,6 +11,7 @@ import { GradeId, StreamId } from '../../../../shared';
 import {
   BookOpen,
   ArrowRight,
+  ArrowLeft,
   Atom,
   TrendingUp,
   Layers,
@@ -64,10 +65,21 @@ function GradeDetailContent() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
+      {/* Back to Home Navigation Link */}
+      <div className="flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0071E3] hover:underline transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Home</span>
+        </Link>
+      </div>
+
       <Breadcrumb
         items={[
-          { label: 'Grades', href: '/grades' },
-          { label: `${grade.name} (${grade.nepaliName})` },
+          { label: 'All Grades', href: '/grades' },
+          { label: `${grade.name} Subjects` },
         ]}
       />
 
@@ -75,13 +87,13 @@ function GradeDetailContent() {
       <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="flex items-center space-x-2.5">
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20 uppercase tracking-wider">
               {grade.level}
             </span>
             <span className="text-xs text-[#86868B] font-medium">• CDC Nepal Curriculum</span>
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#1D1D1F] tracking-tight leading-tight">
-            {grade.name} Study Hub
+            {grade.name} Subjects
           </h1>
           <p className="text-[17px] sm:text-[18px] text-[#6E6E73] max-w-2xl leading-relaxed">
             {grade.description}
@@ -177,52 +189,69 @@ function GradeDetailContent() {
       </div>
 
       {/* Grid of Subjects */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {subjects.map((sub) => (
-          <Link
-            key={sub.id}
-            href={`/subjects/${sub.id}`}
-            className="bg-white rounded-2xl p-6 border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all flex flex-col justify-between group"
+      {subjects.length === 0 ? (
+        <div className="p-12 text-center rounded-2xl border border-dashed border-[#E5E5EA] bg-[#F5F5F7]/50 space-y-3">
+          <p className="text-sm font-semibold text-[#1D1D1F]">
+            No subjects match the selected filters for {grade.name}.
+          </p>
+          <button
+            onClick={() => {
+              setSelectedStream('all');
+              setSelectedCategory('all');
+            }}
+            className="px-4 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition-colors"
           >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
-                  {sub.code}
-                </span>
-                {sub.stream && (
-                  <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">
-                    {sub.stream}
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {subjects.map((sub) => (
+            <Link
+              key={sub.id}
+              href={`/subjects/${sub.id}`}
+              className="bg-white rounded-2xl p-6 border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all flex flex-col justify-between group"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
+                    {sub.code}
                   </span>
-                )}
-              </div>
+                  {sub.stream && (
+                    <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">
+                      {sub.stream}
+                    </span>
+                  )}
+                </div>
 
-              <div>
-                <h3 className="text-lg font-bold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors leading-snug">
-                  {sub.name}
-                </h3>
-                <p className="text-xs text-[#86868B] font-medium font-nepali mt-0.5">
-                  {sub.nepaliName}
+                <div>
+                  <h3 className="text-lg font-bold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors leading-snug">
+                    {sub.name}
+                  </h3>
+                  <p className="text-xs text-[#86868B] font-medium font-nepali mt-0.5">
+                    {sub.nepaliName}
+                  </p>
+                </div>
+
+                <p className="text-[14px] text-[#6E6E73] line-clamp-2 leading-relaxed">
+                  {sub.description}
                 </p>
+
+                <div className="flex items-center space-x-2 text-xs text-[#86868B] font-medium pt-1">
+                  <span>{sub.totalChapters} Units</span>
+                  <span>•</span>
+                  <span>{sub.creditHours} Credit Hours</span>
+                </div>
               </div>
 
-              <p className="text-[14px] text-[#6E6E73] line-clamp-2 leading-relaxed">
-                {sub.description}
-              </p>
-
-              <div className="flex items-center space-x-2 text-xs text-[#86868B] font-medium pt-1">
-                <span>{sub.totalChapters} Units</span>
-                <span>•</span>
-                <span>{sub.creditHours} Credit Hours</span>
+              <div className="mt-5 pt-3 border-t border-[#E5E5EA] flex items-center justify-between text-xs font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
+                <span>View Chapters & Notes</span>
+                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
-            </div>
-
-            <div className="mt-5 pt-3 border-t border-[#E5E5EA] flex items-center justify-between text-xs font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
-              <span>View Chapters & Notes</span>
-              <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </Link>
-        ))}
-      </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

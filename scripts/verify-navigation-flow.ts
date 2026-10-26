@@ -1,0 +1,114 @@
+import { dataStore } from '../web/lib/dataStore';
+import * as fs from 'fs';
+import * as path from 'path';
+
+function runVerification() {
+  console.log('====================================================');
+  console.log('🧭 NEB NOTES NEPAL - NAVIGATION FLOW VERIFICATION');
+  console.log('====================================================');
+
+  let passed = 0;
+  let failed = 0;
+
+  function assert(condition: boolean, msg: string) {
+    if (condition) {
+      console.log(`✅ PASS: ${msg}`);
+      passed++;
+    } else {
+      console.error(`❌ FAIL: ${msg}`);
+      failed++;
+    }
+  }
+
+  // 1. Check GradeExplorer3D.tsx
+  const gradeExplorerPath = path.join(__dirname, '../web/components/3d/GradeExplorer3D.tsx');
+  const gradeExplorerCode = fs.readFileSync(gradeExplorerPath, 'utf8');
+
+  assert(!gradeExplorerCode.includes("useState<GradeId>('12')"), 'Homepage GradeExplorer has no hardcoded activeGradeId state');
+  assert(!gradeExplorerCode.includes('gradeSubjects = dataStore.getSubjects'), 'Homepage GradeExplorer does not render inline subject accordion');
+  assert(gradeExplorerCode.includes('href={`/grades/${grade.id}`}'), 'Homepage Grade cards link directly to /grades/${grade.id}');
+
+  // 2. Check GradeDetailPage (web/app/grades/[grade]/page.tsx)
+  const gradePagePath = path.join(__dirname, '../web/app/grades/[grade]/page.tsx');
+  const gradePageCode = fs.readFileSync(gradePagePath, 'utf8');
+
+  assert(gradePageCode.includes('{grade.name} Subjects'), 'Grade page heading shows "{grade.name} Subjects" prominently');
+  assert(gradePageCode.includes('href="/"') && gradePageCode.includes('Back to Home'), 'Grade page has prominent Back to Home button');
+  assert(gradePageCode.includes('{ label: `${grade.name} Subjects` }'), 'Grade page breadcrumb includes "${grade.name} Subjects"');
+  assert(gradePageCode.includes('dataStore.getSubjects('), 'Grade page filters subjects strictly by gradeId');
+
+  // Verify Grade 11 and Grade 12 subjects in dataStore
+  const g11Subjects = dataStore.getSubjects('11');
+  const g12Subjects = dataStore.getSubjects('12');
+  assert(g11Subjects.every(s => String(s.grade) === '11'), 'All Grade 11 subjects belong strictly to Grade 11');
+  assert(g12Subjects.every(s => String(s.grade) === '12'), 'All Grade 12 subjects belong strictly to Grade 12');
+  assert(!g11Subjects.some(s => s.id === 'g12-mat'), 'Grade 12 Math is not in Grade 11 subjects');
+  assert(!g12Subjects.some(s => s.id === 'g11-eng'), 'Grade 11 English is not in Grade 12 subjects');
+
+  // 3. Check SubjectDetailPage (web/app/subjects/[subjectId]/page.tsx)
+  const subjectPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/page.tsx');
+  const subjectPageCode = fs.readFileSync(subjectPagePath, 'utf8');
+
+  assert(subjectPageCode.includes('href={`/grades/${subject.grade}`}'), 'Subject page links back to /grades/${subject.grade}');
+  assert(subjectPageCode.includes('Back to Grade {subject.grade} Subjects'), 'Subject page has "Back to Grade {subject.grade} Subjects" button');
+  assert(!subjectPageCode.includes("{ label: 'Subjects', href: '/subjects' }"), 'Subject page removed confusing unfiltered /subjects breadcrumb');
+  assert(subjectPageCode.includes('{ label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` }'), 'Subject page breadcrumb points directly to Grade Subjects');
+
+  // 4. Check ChapterDetailPage (web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx)
+  const chapterPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx');
+  const chapterPageCode = fs.readFileSync(chapterPagePath, 'utf8');
+
+  assert(chapterPageCode.includes('{ label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` }'), 'Chapter page breadcrumb points to Grade Subjects');
+  assert(chapterPageCode.includes('{ label: subject.name, href: `/subjects/${subject.id}` }'), 'Chapter page breadcrumb points to parent subject');
+  assert(chapterPageCode.includes('Back to {subject.name}'), 'Chapter page has in-site Back to {subject.name} button');
+
+  // 5. Check Exercises (1.1, 1.2, 1.3, 2.1)
+  const ex11Path = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/exercises/1-1/page.tsx');
+  const ex11Code = fs.readFileSync(ex11Path, 'utf8');
+  assert(ex11Code.includes("{ label: 'Grade 11 Subjects', href: '/grades/11' }"), 'Exercise 1.1 breadcrumb points to Grade 11 Subjects');
+
+  const ex12Path = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/exercises/1-2/page.tsx');
+  const ex12Code = fs.readFileSync(ex12Path, 'utf8');
+  assert(ex12Code.includes("{ label: 'Grade 11 Subjects', href: '/grades/11' }"), 'Exercise 1.2 breadcrumb points to Grade 11 Subjects');
+
+  const ex13Path = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/exercises/1-3/page.tsx');
+  const ex13Code = fs.readFileSync(ex13Path, 'utf8');
+  assert(ex13Code.includes("{ label: 'Grade 11 Subjects', href: '/grades/11' }"), 'Exercise 1.3 breadcrumb points to Grade 11 Subjects');
+
+  const ex21Path = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/exercises/2-1/page.tsx');
+  const ex21Code = fs.readFileSync(ex21Path, 'utf8');
+  assert(ex21Code.includes("{ label: 'Grade 11 Subjects', href: '/grades/11' }"), 'Exercise 2.1 breadcrumb points to Grade 11 Subjects');
+
+  // 6. Check Single Question page (web/app/questions/[questionId]/page.tsx)
+  const questionPagePath = path.join(__dirname, '../web/app/questions/[questionId]/page.tsx');
+  const questionPageCode = fs.readFileSync(questionPagePath, 'utf8');
+  assert(questionPageCode.includes('{ label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` }'), 'Question page breadcrumb points to Grade Subjects');
+
+  // 7. Verify Content Integrity
+  const nepaliSubject = dataStore.getSubjectById('g11-nep');
+  assert(Boolean(nepaliSubject), 'Grade 11 Nepali subject exists');
+  const nepaliChapters = dataStore.getChaptersBySubject('g11-nep');
+  assert(nepaliChapters.length === 12, `Grade 11 Nepali has 12 chapters (found: ${nepaliChapters.length})`);
+
+  for (let i = 1; i <= 7; i++) {
+    const pad = String(i).padStart(2, '0');
+    const chId = `g11-nep-p${pad}`;
+    const ch = dataStore.getChapterById(chId, 'g11-nep');
+    const note = dataStore.getChapterNote(chId, 'g11-nep');
+    const qs = dataStore.getQuestions({ chapterId: chId, subjectId: 'g11-nep' });
+    assert(Boolean(ch && note && qs.length > 0), `Nepali Lesson ${i} intact (Chapter: ${Boolean(ch)}, Note: ${Boolean(note)}, Qs: ${qs.length})`);
+  }
+
+  const engSubject = dataStore.getSubjectById('g11-eng');
+  assert(Boolean(engSubject), 'Grade 11 English subject exists');
+  const engChapters = dataStore.getChaptersBySubject('g11-eng');
+  assert(engChapters.length === 40, `Grade 11 English has 40 chapters (found: ${engChapters.length})`);
+
+  console.log('====================================================');
+  console.log(`TOTAL SCENARIOS CHECKED: ${passed + failed} (${passed} PASSED, ${failed} FAILED)`);
+  console.log('====================================================');
+
+  if (failed > 0) process.exit(1);
+}
+
+runVerification();

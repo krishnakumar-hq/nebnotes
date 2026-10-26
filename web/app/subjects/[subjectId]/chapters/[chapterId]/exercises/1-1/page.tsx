@@ -595,7 +595,7 @@ export default function Grade11MathExercise11Page() {
     <div className="min-h-screen bg-[#FAF8F5] px-4 py-7 sm:px-6">
       <div className="mx-auto max-w-5xl space-y-6">
         <Breadcrumb items={[
-          { label: 'Grade 11', href: '/grades/11' },
+          { label: 'Grade 11 Subjects', href: '/grades/11' },
           { label: 'Mathematics', href: '/subjects/g11-sci-math' },
           { label: 'Logic and Sets', href: chapterUrl },
           { label: 'Exercise 1.1' },
