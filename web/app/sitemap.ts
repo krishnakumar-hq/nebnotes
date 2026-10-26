@@ -62,5 +62,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...gradeRoutes, ...subjectRoutes, ...chapterRoutes, ...exerciseRoutes];
+  const chapter3ExerciseRoutes: MetadataRoute.Sitemap = [{
+    url: `${baseUrl}/subjects/g11-sci-math/chapters/g11-mat-c03/exercises/2-1`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }];
+
+  return [...staticRoutes, ...gradeRoutes, ...subjectRoutes, ...chapterRoutes, ...exerciseRoutes, ...chapter3ExerciseRoutes];
 }

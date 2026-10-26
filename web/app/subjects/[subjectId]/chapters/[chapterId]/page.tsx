@@ -41,6 +41,7 @@ function ChapterNotesReaderContent() {
   const chapter = dataStore.getChapterById(chapterId, subjectId);
   const note = dataStore.getChapterNote(chapterId, subjectId);
   const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === 'g11-mat-c01';
+  const isGrade11MathFunctionsChapter = subjectId === 'g11-sci-math' && chapterId === 'g11-mat-c03';
   const allChapterQuestions = useMemo(
     () => isGrade11MathChapter1 ? [] : dataStore.getQuestions({ chapterId, subjectId }),
     [chapterId, subjectId, isGrade11MathChapter1],
@@ -512,6 +513,23 @@ function ChapterNotesReaderContent() {
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
                   >
                     Open Exercise 1.3 <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </section>
+            )}
+
+            {isGrade11MathFunctionsChapter && (
+              <section className="rounded-2xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm">
+                <h2 className="text-xl font-bold text-[#1D1D1F]">Chapter exercises</h2>
+                <p className="mt-2 text-sm leading-6 text-[#6E6E73]">
+                  Exercise 2.1 covers relations, functions, domain and range, and one-to-one and onto functions.
+                </p>
+                <div className="mt-4">
+                  <Link
+                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/2-1`}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
+                  >
+                    Open Exercise 2.1 <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </section>
