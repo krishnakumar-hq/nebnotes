@@ -55,7 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.75,
   }));
 
-  const exerciseRoutes: MetadataRoute.Sitemap = ['1-1', '1-2'].map((exercise) => ({
+  const exerciseRoutes: MetadataRoute.Sitemap = ['1-1', '1-2', '1-3'].map((exercise) => ({
     url: `${baseUrl}/subjects/g11-sci-math/chapters/g11-mat-c01/exercises/${exercise}`,
     lastModified: new Date(),
     changeFrequency: 'monthly',

@@ -492,7 +492,7 @@ function ChapterNotesReaderContent() {
               <section className="rounded-2xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm">
                 <h2 className="text-xl font-bold text-[#1D1D1F]">Chapter exercises</h2>
                 <p className="mt-2 text-sm leading-6 text-[#6E6E73]">
-                  Exercises 1.1 and 1.2 are organized from their supplied source text. Exercise 1.3 appears in older project records, but its complete question text has not been verified.
+                  Exercises 1.1, 1.2 and 1.3 are organized from their supplied source text.
                 </p>
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                   <Link
@@ -507,9 +507,12 @@ function ChapterNotesReaderContent() {
                   >
                     Open Exercise 1.2 <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <span className="inline-flex items-center rounded-xl bg-[#F5F5F7] px-4 py-3 text-sm text-[#6E6E73]">
-                    Exercise 1.3: source text needed for verification
-                  </span>
+                  <Link
+                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/1-3`}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
+                  >
+                    Open Exercise 1.3 <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </div>
               </section>
             )}

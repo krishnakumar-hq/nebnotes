@@ -676,7 +676,7 @@ export default function Grade11MathExercise11Page() {
         </section>
 
         <footer className="rounded-2xl border border-[#E5E5EA] bg-white p-5 text-sm leading-6 text-[#6E6E73]">
-          <p><strong className="text-[#1D1D1F]">Next exercise:</strong> <Link href={`${chapterUrl}/exercises/1-2`} className="font-semibold text-[#0071E3] hover:underline">Open Exercise 1.2 — Sets</Link>. Exercise 1.3 remains unverified because its complete source text is not available.</p>
+          <p><strong className="text-[#1D1D1F]">Next exercises:</strong> <Link href={`${chapterUrl}/exercises/1-2`} className="font-semibold text-[#0071E3] hover:underline">Exercise 1.2 — Sets</Link> · <Link href={`${chapterUrl}/exercises/1-3`} className="font-semibold text-[#0071E3] hover:underline">Exercise 1.3 — Real Number System</Link>.</p>
           <Link href={chapterUrl} className="mt-3 inline-block font-semibold text-[#0071E3] hover:underline">Return to Chapter 1 overview</Link>
         </footer>
       </div>
