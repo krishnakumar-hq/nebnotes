@@ -30,6 +30,7 @@ export * from './data/grade11NepaliCurriculum';
 export * from './data/grade11NepaliNotes';
 export * from './data/grade11NepaliQuestions';
 export * from './data/grade11NepaliQuestionsLesson1';
+export * from './data/grade11NepaliQuestionsLesson2';
 export * from './data/grade11NepaliImportantQuestions';
 export * from './data/grade12NepaliCurriculum';
 export * from './data/grade11ManagementCurriculum';
