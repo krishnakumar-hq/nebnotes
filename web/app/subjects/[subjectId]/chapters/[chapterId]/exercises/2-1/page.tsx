@@ -5,7 +5,6 @@ export const runtime = 'edge';
 import { useId } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Breadcrumb } from '../../../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../../../components/MathRenderer';
 
 interface MappingArrow {
@@ -516,7 +515,7 @@ export default function Grade11MathExercise21Page() {
         <div className="mx-auto max-w-xl rounded-2xl border border-[#E5E5EA] bg-white p-8 text-center">
           <h1 className="text-2xl font-bold text-[#1D1D1F]">Exercise not found</h1>
           <p className="mt-3 text-sm text-[#6E6E73]">This exercise page is for Grade 11 Science Mathematics functions only.</p>
-          <Link href={chapterUrl} className="mt-5 inline-block font-semibold text-[#0071E3]">Go to the Functions and Curve Sketching chapter</Link>
+          <Link href={chapterUrl} className="mt-5 inline-block font-semibold text-[#0071E3]">All Exercises</Link>
         </div>
       </div>
     );
@@ -525,23 +524,18 @@ export default function Grade11MathExercise21Page() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] px-4 py-7 sm:px-6">
       <div className="mx-auto max-w-5xl space-y-6">
-        <Breadcrumb items={[
-          { label: 'Grade 11 Subjects', href: '/grades/11' },
-          { label: 'Mathematics', href: '/subjects/g11-sci-math' },
-          { label: 'Functions and Curve Sketching', href: chapterUrl },
-          { label: 'Exercise 2.1' },
-        ]} />
-
         <header className="rounded-3xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm sm:p-9">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#0071E3]">Grade 11 • Science Mathematics • Functions and Curve Sketching</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Exercise 2.1 — Function</h1>
-          <p className="mt-2 text-base font-semibold text-[#424245]">Textbook Chapter 2: Relations, Functions and Graphs · Page 54</p>
-          <div className="mt-5">
-            <Link href={chapterUrl} className="inline-flex items-center rounded-full bg-[#0071E3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0062C4]">
-              Back to Functions and Curve Sketching
-            </Link>
-          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Exercise 2.1</h1>
         </header>
+
+        <nav aria-label="Exercise navigation" className="flex flex-wrap gap-3">
+          <Link href={chapterUrl} className="inline-flex min-h-11 items-center rounded-xl border border-[#D1D1D6] bg-white px-5 py-2.5 text-sm font-semibold text-[#424245] hover:bg-[#F5F5F7]">
+            All Exercises
+          </Link>
+          <Link href={`${chapterUrl}/exercises/2-2`} className="inline-flex min-h-11 items-center rounded-xl bg-[#0071E3] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0062C4]">
+            Next Exercise
+          </Link>
+        </nav>
 
         <nav aria-label="Exercise questions" className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
           <h2 className="font-bold text-[#1D1D1F]">In this exercise</h2>
@@ -572,7 +566,6 @@ export default function Grade11MathExercise21Page() {
 
         <footer className="rounded-2xl border border-[#E5E5EA] bg-white p-5 text-sm leading-6 text-[#6E6E73]">
           <p>The supplied excerpt ends with seven MCQ answer hints but does not include their question statements or options. They are not presented here as a verified answer key.</p>
-          <Link href={chapterUrl} className="mt-3 inline-block font-semibold text-[#0071E3] hover:underline">Return to the Functions and Curve Sketching chapter</Link>
         </footer>
       </div>
     </div>

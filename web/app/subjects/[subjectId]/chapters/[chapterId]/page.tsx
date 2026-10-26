@@ -538,12 +538,18 @@ function ChapterNotesReaderContent() {
                 <p className="mt-2 text-sm leading-6 text-[#6E6E73]">
                   Exercise 2.1 covers relations, functions, domain and range, and one-to-one and onto functions.
                 </p>
-                <div className="mt-4">
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                   <Link
                     href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/2-1`}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
                   >
                     Open Exercise 2.1 <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/2-2`}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
+                  >
+                    Open Exercise 2.2 <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </section>

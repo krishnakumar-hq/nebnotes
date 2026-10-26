@@ -77,7 +77,7 @@ function runVerification() {
 
   const ex21Path = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/exercises/2-1/page.tsx');
   const ex21Code = fs.readFileSync(ex21Path, 'utf8');
-  assert(ex21Code.includes("{ label: 'Grade 11 Subjects', href: '/grades/11' }"), 'Exercise 2.1 breadcrumb points to Grade 11 Subjects');
+  assert(ex21Code.includes('>Exercise 2.1</h1>'), 'Exercise 2.1 has a concise primary heading');
 
   // 6. Check Single Question page (web/app/questions/[questionId]/page.tsx)
   const questionPagePath = path.join(__dirname, '../web/app/questions/[questionId]/page.tsx');
