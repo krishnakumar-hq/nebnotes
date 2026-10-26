@@ -439,11 +439,13 @@ export const dataStore = {
       const titleMatch = matchesQuery(note.title);
       const summaryMatch = matchesQuery(note.summary);
       const introMatch = matchesQuery(note.introduction);
+      const lessonTextMatch = note.lessonText ? matchesQuery(note.lessonText) : false;
+      const themeMatch = note.mainThemes ? note.mainThemes.some((th) => matchesQuery(th)) : false;
       const sectionMatch = note.sections.some(
         (sec) => matchesQuery(sec.heading) || matchesQuery(sec.content)
       );
 
-      if (titleMatch || summaryMatch || introMatch || sectionMatch) {
+      if (titleMatch || summaryMatch || introMatch || lessonTextMatch || themeMatch || sectionMatch) {
         results.push({
           id: note.id,
           title: note.title,

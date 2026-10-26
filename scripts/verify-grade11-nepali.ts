@@ -7,6 +7,7 @@ import {
   GRADE11_NEPALI_CHAPTERS,
   GRADE11_NEPALI_QUESTIONS_LESSON1,
   GRADE11_NEPALI_QUESTIONS_LESSON2,
+  GRADE11_NEPALI_QUESTIONS_LESSON3,
   GRADE11_NEPALI_NOTES,
   GRADE11_NEPALI_IMPORTANT_QUESTIONS,
   GRADE11_ENGLISH_CHAPTERS,
@@ -97,27 +98,65 @@ assert(allHaveValidContent2, 'All 23 Lesson 2 questions have valid questionText,
 const iqList2 = dataStore.getImportantQuestions({ chapterId: 'g11-nep-p02', subjectId: 'g11-nep' });
 assert(iqList2.length === 3, `Lesson 2 has exactly 3 important questions (actual: ${iqList2.length})`);
 
-// 4. Aggregate Nepali Totals Verification
+// 4. Lesson 3 ("संस्कृतिको नयाँ यात्रा") Verification
+const lesson3 = nepChapters.find((c) => c.id === 'g11-nep-p03');
+assert(Boolean(lesson3), 'Lesson 3 ("g11-nep-p03") exists in curriculum');
+assert(lesson3?.lessonTitle === 'संस्कृतिको नयाँ यात्रा', `Lesson 3 lessonTitle is "संस्कृतिको नयाँ यात्रा" (actual: "${lesson3?.lessonTitle}")`);
+assert(lesson3?.title.includes('सुधा त्रिपाठी'), `Lesson 3 title correctly attributes author Sudha Tripathi (actual: "${lesson3?.title}")`);
+assert(lesson3?.verifiedNoteId === 'note-g11-nep-p03', `Lesson 3 verifiedNoteId is "note-g11-nep-p03" (actual: "${lesson3?.verifiedNoteId}")`);
+
+// Chapter Note 3 Verification
+const note3 = dataStore.getChapterNote('g11-nep-p03', 'g11-nep');
+assert(Boolean(note3), 'Chapter note for "g11-nep-p03" is retrievable via dataStore');
+assert(note3?.id === 'note-g11-nep-p03', `Note 3 ID matches "note-g11-nep-p03" (actual: "${note3?.id}")`);
+assert(note3?.sections.length === 5, `Note 3 has exactly 5 sections (actual: ${note3?.sections.length})`);
+assert(note3?.mainThemes.length === 5, `Note 3 has exactly 5 main themes (actual: ${note3?.mainThemes.length})`);
+assert(note3?.status === 'verified', 'Note 3 status is verified');
+assert(Boolean(note3?.summary && note3.summary.includes('सुधा त्रिपाठी')), 'Note 3 summary mentions author Sudha Tripathi');
+
+// Solved Questions 3 Verification
+const questions3 = dataStore.getQuestions({ chapterId: 'g11-nep-p03', subjectId: 'g11-nep' });
+assert(questions3.length === 33, `Lesson 3 has exactly 33 solved questions (actual: ${questions3.length})`);
+
+const sections3 = dataStore.getQuestionSectionsByChapter('g11-nep-p03');
+const sectionMap3 = new Map(sections3.map((s) => [s.sectionName, s.count]));
+assert(sectionMap3.get('शब्दभण्डार') === 5, `Lesson 3 Section "शब्दभण्डार" has 5 questions (actual: ${sectionMap3.get('शब्दभण्डार')})`);
+assert(sectionMap3.get('बोध र अभिव्यक्ति') === 11, `Lesson 3 Section "बोध र अभिव्यक्ति" has 11 questions (actual: ${sectionMap3.get('बोध र अभिव्यक्ति')})`);
+assert(sectionMap3.get('व्याकरण (पदवर्ग: नाम)') === 4, `Lesson 3 Section "व्याकरण (पदवर्ग: नाम)" has 4 questions (actual: ${sectionMap3.get('व्याकरण (पदवर्ग: नाम)')})`);
+assert(sectionMap3.get('व्याकरण (पदवर्ग: सर्वनाम)') === 4, `Lesson 3 Section "व्याकरण (पदवर्ग: सर्वनाम)" has 4 questions (actual: ${sectionMap3.get('व्याकरण (पदवर्ग: सर्वनाम)')})`);
+assert(sectionMap3.get('व्याकरण (पदवर्ग: विशेषण)') === 4, `Lesson 3 Section "व्याकरण (पदवर्ग: विशेषण)" has 4 questions (actual: ${sectionMap3.get('व्याकरण (पदवर्ग: विशेषण)')})`);
+assert(sectionMap3.get('व्याकरण (पदवर्ग: क्रियापद)') === 5, `Lesson 3 Section "व्याकरण (पदवर्ग: क्रियापद)" has 5 questions (actual: ${sectionMap3.get('व्याकरण (पदवर्ग: क्रियापद)')})`);
+
+const allHaveValidContent3 = questions3.every(
+  (q) => q.questionText.length > 5 && q.intermediateSteps.length > 0 && q.finalAnswer.length > 5 && q.status === 'verified'
+);
+assert(allHaveValidContent3, 'All 33 Lesson 3 questions have valid questionText, intermediateSteps, finalAnswer, and verified status');
+
+// Important Questions 3 Verification
+const iqList3 = dataStore.getImportantQuestions({ chapterId: 'g11-nep-p03', subjectId: 'g11-nep' });
+assert(iqList3.length === 3, `Lesson 3 has exactly 3 important questions (actual: ${iqList3.length})`);
+
+// 5. Aggregate Nepali Totals Verification
 const allG11NepQuestions = dataStore.getQuestions({ subjectId: 'g11-nep' });
-assert(allG11NepQuestions.length === 46, `Grade 11 Nepali has total 46 solved questions across lessons 1 & 2 (actual: ${allG11NepQuestions.length})`);
+assert(allG11NepQuestions.length === 79, `Grade 11 Nepali has total 79 solved questions across lessons 1, 2 & 3 (actual: ${allG11NepQuestions.length})`);
 
 const allG11NepNotes = CHAPTER_NOTES.filter((n) => n.subjectId === 'g11-nep');
-assert(allG11NepNotes.length === 2, `Grade 11 Nepali has 2 verified chapter notes (actual: ${allG11NepNotes.length})`);
+assert(allG11NepNotes.length === 3, `Grade 11 Nepali has 3 verified chapter notes (actual: ${allG11NepNotes.length})`);
 
 const allG11NepIqs = IMPORTANT_QUESTIONS.filter((iq) => iq.subjectId === 'g11-nep');
-assert(allG11NepIqs.length === 6, `Grade 11 Nepali has 6 verified important questions (actual: ${allG11NepIqs.length})`);
+assert(allG11NepIqs.length === 9, `Grade 11 Nepali has 9 verified important questions (actual: ${allG11NepIqs.length})`);
 
-// 5. Search Verification for Lesson 2
-const searchStory = dataStore.search('गाउँको माया');
-assert(searchStory.some((r) => r.id === 'note-g11-nep-p02'), 'Search for "गाउँको माया" returns Lesson 2 note');
+// 6. Search Verification for Lesson 3
+const searchEssay = dataStore.search('संस्कृतिको नयाँ यात्रा');
+assert(searchEssay.some((r) => r.id === 'note-g11-nep-p03'), 'Search for "संस्कृतिको नयाँ यात्रा" returns Lesson 3 note');
 
-const searchParichhan = dataStore.search('परिछन');
-assert(searchParichhan.some((r) => r.id === 'note-g11-nep-p02'), 'Search for "परिछन" returns Lesson 2 note');
+const searchSudha = dataStore.search('सुधा त्रिपाठी');
+assert(searchSudha.some((r) => r.id === 'note-g11-nep-p03'), 'Search for "सुधा त्रिपाठी" returns Lesson 3 note');
 
-const searchIsmali = dataStore.search('इस्माली');
-assert(searchIsmali.some((r) => r.id === 'note-g11-nep-p02'), 'Search for "इस्माली" returns Lesson 2 note');
+const searchMadhuras = dataStore.search('मधुरस');
+assert(searchMadhuras.some((r) => r.id === 'note-g11-nep-p03'), 'Search for "मधुरस" returns Lesson 3 note');
 
-// 6. Regression Safety (English & other subjects intact)
+// 7. Regression Safety (English & other subjects intact)
 const g11EngChapters = CHAPTERS.filter((c) => c.subjectId === 'g11-eng');
 assert(g11EngChapters.length === 40, `Grade 11 English still has exactly 40 chapters (actual: ${g11EngChapters.length})`);
 
