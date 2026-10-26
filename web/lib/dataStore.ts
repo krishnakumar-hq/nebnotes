@@ -412,7 +412,8 @@ export const dataStore = {
 
     // Also support search with Preeti-normalized candidate
     const unicodeCandidate = preetiToUnicode(query.trim()).toLowerCase();
-    const matchesQuery = (str: string) => {
+    const matchesQuery = (str?: string) => {
+      if (!str) return false;
       const lower = str.toLowerCase();
       return lower.includes(q) || (unicodeCandidate !== q && lower.includes(unicodeCandidate));
     };
