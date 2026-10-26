@@ -7,6 +7,7 @@ import { GRADE11_ENGLISH_IMPORTANT_QUESTIONS } from './grade11EnglishImportantQu
 import { GRADE12_ENGLISH_IMPORTANT_QUESTIONS } from './grade12EnglishImportantQuestions';
 import { GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade11ManagementImportantQuestions';
 import { BASIC_SECONDARY_IMPORTANT_QUESTIONS } from './basicSecondaryImportantQuestions';
+import { GRADE11_NEPALI_IMPORTANT_QUESTIONS } from './grade11NepaliImportantQuestions';
 
 export { GRADE12_SCIENCE_IMPORTANT_QUESTIONS } from './grade12ScienceImportantQuestions';
 export { GRADE12_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade12ManagementImportantQuestions';
@@ -16,6 +17,7 @@ export { GRADE11_ENGLISH_IMPORTANT_QUESTIONS } from './grade11EnglishImportantQu
 export { GRADE12_ENGLISH_IMPORTANT_QUESTIONS } from './grade12EnglishImportantQuestions';
 export { GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade11ManagementImportantQuestions';
 export { BASIC_SECONDARY_IMPORTANT_QUESTIONS } from './basicSecondaryImportantQuestions';
+export { GRADE11_NEPALI_IMPORTANT_QUESTIONS } from './grade11NepaliImportantQuestions';
 
 export const IMPORTANT_QUESTIONS: ImportantQuestion[] = [
   ...GRADE12_SCIENCE_IMPORTANT_QUESTIONS,
@@ -24,6 +26,7 @@ export const IMPORTANT_QUESTIONS: ImportantQuestion[] = [
   ...GRADE11_SCIENCE_IMPORTANT_QUESTIONS,
   ...GRADE11_ENGLISH_IMPORTANT_QUESTIONS,
   ...GRADE12_ENGLISH_IMPORTANT_QUESTIONS,
+  ...GRADE11_NEPALI_IMPORTANT_QUESTIONS,
   ...GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS,
   ...BASIC_SECONDARY_IMPORTANT_QUESTIONS,
   {

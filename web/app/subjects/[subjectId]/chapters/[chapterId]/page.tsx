@@ -117,6 +117,13 @@ function ChapterNotesReaderContent() {
     return nameLower.includes('english') || nameLower.includes('nepali') || idLower.includes('eng') || idLower.includes('nep');
   }, [subject]);
 
+  const isNepaliSubject = useMemo(() => {
+    if (!subject) return false;
+    const nameLower = subject.name.toLowerCase();
+    const idLower = subject.id.toLowerCase();
+    return nameLower.includes('nepali') || idLower.includes('nep');
+  }, [subject]);
+
   // Available question types in current chapter
   const availableTypes = useMemo(() => {
     const types = new Set<string>();
@@ -125,6 +132,22 @@ function ChapterNotesReaderContent() {
   }, [allChapterQuestions]);
 
   const getQuestionTypeLabel = (type: string) => {
+    if (isNepaliSubject) {
+      switch (type) {
+        case 'vocabulary':
+          return 'शब्दभण्डार';
+        case 'comprehension':
+          return 'बोध र अभिव्यक्ति';
+        case 'critical_thinking':
+          return 'समीक्षात्मक तथा भावविश्लेषण';
+        case 'grammar':
+          return 'व्याकरण';
+        case 'writing':
+          return 'सिर्जनात्मक लेखन';
+        default:
+          return type;
+      }
+    }
     switch (type) {
       case 'vocabulary':
         return 'Ways with Words (Vocabulary)';
@@ -474,12 +497,16 @@ function ChapterNotesReaderContent() {
                       </div>
                       <div>
                         <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
-                          {note.isPrescribedText
-                            ? 'Prescribed Lesson Text'
-                            : 'Supplementary Study Guide — Not the Verbatim Textbook Passage'}
+                          {isNepaliSubject
+                            ? (note.isPrescribedText ? 'पाठको मूल पाठ (Prescribed Lesson Text)' : 'पाठको अध्ययन सामग्री')
+                            : (note.isPrescribedText
+                              ? 'Prescribed Lesson Text'
+                              : 'Supplementary Study Guide — Not the Verbatim Textbook Passage')}
                         </h2>
                         <span className="text-xs text-[#86868B] font-medium">
-                          {note.isPrescribedText ? 'Official Prescribed Text' : 'Curriculum Study Guide'} • ~{readingTimeMinutes} min read
+                          {isNepaliSubject
+                            ? (note.isPrescribedText ? 'पाठ्यक्रम विकास केन्द्र (CDC) आधिकारिक पाठ' : 'पाठ्यक्रम अध्ययन सामग्री')
+                            : (note.isPrescribedText ? 'Official Prescribed Text' : 'Curriculum Study Guide')} • ~{readingTimeMinutes} min read
                         </span>
                       </div>
                     </div>
@@ -526,6 +553,8 @@ function ChapterNotesReaderContent() {
                   {!isReadingTextCollapsed && (
                     <article
                       className={`bg-[#F5F5F7] rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] text-[#1D1D1F] leading-[1.85] space-y-5 ${
+                        isNepaliSubject ? 'font-nepali font-normal nepali-reading-content' : ''
+                      } ${
                         readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
                       }`}
                     >
@@ -779,15 +808,17 @@ function ChapterNotesReaderContent() {
                                 )}
                                 {q.exerciseNumber && (
                                   <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#1D1D1F] border border-[#E5E5EA]">
-                                    Ex {q.exerciseNumber}
+                                    {isNepaliSubject ? `अभ्यास ${q.exerciseNumber}` : `Ex ${q.exerciseNumber}`}
                                   </span>
                                 )}
                                 <span className="text-xs font-bold text-[#0071E3]">
-                                  Question {q.questionNumber || qIdx + 1}{q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}
+                                  {isNepaliSubject
+                                    ? `प्रश्न ${q.questionNumber || qIdx + 1}${q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}`
+                                    : `Question ${q.questionNumber || qIdx + 1}${q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}`}
                                 </span>
                                 {q.marks && (
                                   <span className="text-xs font-medium text-[#86868B]">
-                                    • {q.marks} Marks
+                                    • {q.marks} {isNepaliSubject ? 'अङ्क' : 'Marks'}
                                   </span>
                                 )}
                               </div>
@@ -797,13 +828,13 @@ function ChapterNotesReaderContent() {
                                 className="text-[11px] font-semibold text-[#0071E3] hover:underline transition-colors inline-flex items-center space-x-1"
                                 title="Focus view on this question"
                               >
-                                <span>Focus View</span>
+                                <span>{isNepaliSubject ? 'विस्तृत पृष्ठ' : 'Focus View'}</span>
                                 <span>↗</span>
                               </Link>
                             </div>
 
                             {/* Question Statement */}
-                            <div className="text-[18px] sm:text-[19px] font-bold text-[#1D1D1F] leading-[1.6]">
+                            <div className={`text-[18px] sm:text-[19px] font-bold text-[#1D1D1F] leading-[1.6] ${isNepaliSubject ? 'font-nepali' : ''}`}>
                               <MathRenderer content={q.questionText} />
                             </div>
                           </div>
@@ -814,13 +845,13 @@ function ChapterNotesReaderContent() {
                               <div className="flex items-center space-x-2 text-[#0071E3] border-b border-[#E5E5EA] pb-3">
                                 <CheckCircle2 className="w-4 h-4 text-[#34C759]" />
                                 <span className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
-                                  {isLanguageSubject ? 'Model Answer' : 'Detailed Solution'}
+                                  {isNepaliSubject ? 'उत्तर तथा समाधान' : isLanguageSubject ? 'Model Answer' : 'Detailed Solution'}
                                 </span>
                               </div>
 
                               {isLanguageSubject ? (
                                 /* LANGUAGE SUBJECT ANSWER FORMAT (Readable textbook style) */
-                                <div className="text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.85] font-normal space-y-4">
+                                <div className={`text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.85] font-normal space-y-4 ${isNepaliSubject ? 'font-nepali nepali-reading-content' : ''}`}>
                                   {q.finalAnswer && (
                                     <MathRenderer content={q.finalAnswer} />
                                   )}
@@ -931,16 +962,20 @@ function ChapterNotesReaderContent() {
                     <div className="flex items-center space-x-2">
                       <Star className="w-4 h-4 text-[#1D1D1F]" />
                       <h2 className="text-xl font-bold text-[#1D1D1F]">
-                        High-Yield Exam Focus Questions ({chapterImportantQuestions.length})
+                        {isNepaliSubject
+                          ? `परीक्षा उपयोगी महत्त्वपूर्ण प्रश्नोत्तर (${chapterImportantQuestions.length})`
+                          : `High-Yield Exam Focus Questions (${chapterImportantQuestions.length})`}
                       </h2>
                     </div>
                     <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#6E6E73] border border-[#E5E5EA]">
-                      Exam Preparation
+                      {isNepaliSubject ? 'बोर्ड परीक्षा तयारी' : 'Exam Preparation'}
                     </span>
                   </div>
 
                   <p className="text-sm text-[#6E6E73] leading-relaxed">
-                    Practice questions curated specifically for {chapter.lessonTitle || chapter.title}.
+                    {isNepaliSubject
+                      ? `${chapter.lessonTitle || chapter.title} बाट बोर्ड परीक्षाका लागि अति महत्त्वपूर्ण सम्भावित प्रश्नहरू ।`
+                      : `Practice questions curated specifically for ${chapter.lessonTitle || chapter.title}.`}
                   </p>
 
                   <div className="space-y-4">
@@ -954,7 +989,7 @@ function ChapterNotesReaderContent() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#1D1D1F] text-white">
-                                Exam Focus
+                                {isNepaliSubject ? 'महत्त्वपूर्ण प्रश्न' : 'Exam Focus'}
                               </span>
                               {(iq.frequencyLabel || iq.examFrequency) && (
                                 <span className="text-xs font-medium px-2 py-0.5 rounded bg-[#F5F5F7] text-[#6E6E73]">
@@ -963,19 +998,19 @@ function ChapterNotesReaderContent() {
                               )}
                               {iq.marks && (
                                 <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#F5F5F7] text-[#1D1D1F]">
-                                  {iq.marks} Marks
+                                  {iq.marks} {isNepaliSubject ? 'अङ्क' : 'Marks'}
                                 </span>
                               )}
                             </div>
                           </div>
 
-                          <h3 className="text-[18px] sm:text-[19px] font-bold text-[#1D1D1F] leading-[1.6]">
+                          <h3 className={`text-[18px] sm:text-[19px] font-bold text-[#1D1D1F] leading-[1.6] ${isNepaliSubject ? 'font-nepali' : ''}`}>
                             <MathRenderer content={iq.questionText} />
                           </h3>
 
                           {iq.defensibleBasis && (
                             <p className="text-xs text-[#6E6E73] italic bg-[#F5F5F7] p-2.5 rounded-lg border border-[#E5E5EA]">
-                              Exam Rationale: {iq.defensibleBasis}
+                              {isNepaliSubject ? 'परीक्षा आधार :' : 'Exam Rationale:'} {iq.defensibleBasis}
                             </p>
                           )}
 
@@ -983,13 +1018,13 @@ function ChapterNotesReaderContent() {
                           {hasAnswer ? (
                             <div className="pt-4 border-t border-[#E5E5EA] space-y-3">
                               <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
-                                Model Answer & Key Marking Points:
+                                {isNepaliSubject ? 'मानक उत्तर तथा मुख्य अङ्क मापदण्ड :' : 'Model Answer & Key Marking Points:'}
                               </span>
 
                               {iq.keyPointsNeededForFullMarks && iq.keyPointsNeededForFullMarks.length > 0 && (
                                 <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA] text-xs">
                                   <span className="font-semibold text-[#1D1D1F] uppercase text-[11px] block mb-1.5">
-                                    Key Criteria Needed for Full Marks:
+                                    {isNepaliSubject ? 'पूर्ण अङ्कका लागि आवश्यक मुख्य बुँदाहरू :' : 'Key Criteria Needed for Full Marks:'}
                                   </span>
                                   <ul className="space-y-1 text-[#6E6E73]">
                                     {iq.keyPointsNeededForFullMarks.map((pt, pIdx) => (
@@ -999,7 +1034,7 @@ function ChapterNotesReaderContent() {
                                 </div>
                               )}
 
-                              <div className="bg-[#F5F5F7] p-4 sm:p-5 rounded-xl border border-[#E5E5EA] text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] whitespace-pre-line">
+                              <div className={`bg-[#F5F5F7] p-4 sm:p-5 rounded-xl border border-[#E5E5EA] text-[17px] sm:text-[18px] text-[#1D1D1F] leading-[1.8] whitespace-pre-line ${isNepaliSubject ? 'font-nepali nepali-reading-content' : ''}`}>
                                 <MathRenderer content={iq.fullVerifiedAnswer || iq.solutionSummary} />
                               </div>
                             </div>

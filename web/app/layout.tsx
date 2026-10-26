@@ -1,8 +1,23 @@
 import type { Metadata } from 'next';
+import { Noto_Sans_Devanagari, Noto_Serif_Devanagari } from 'next/font/google';
 import './globals.css';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { AuthProvider } from '../lib/authContext';
+
+const notoSansDevanagari = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-noto-sans-devanagari',
+  display: 'swap',
+});
+
+const notoSerifDevanagari = Noto_Serif_Devanagari({
+  subsets: ['devanagari'],
+  weight: ['400', '600', '700'],
+  variable: '--font-noto-serif-devanagari',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nebnotes.pages.dev'),
@@ -53,7 +68,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${notoSansDevanagari.variable} ${notoSerifDevanagari.variable}`}>
       <body className="bg-cream-50 text-nepal-navy">
         <AuthProvider>
           <Navbar />
