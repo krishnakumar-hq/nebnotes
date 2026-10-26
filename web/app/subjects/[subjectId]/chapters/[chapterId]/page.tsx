@@ -40,7 +40,11 @@ function ChapterNotesReaderContent() {
   const subject = dataStore.getSubjectById(subjectId);
   const chapter = dataStore.getChapterById(chapterId, subjectId);
   const note = dataStore.getChapterNote(chapterId, subjectId);
-  const allChapterQuestions = useMemo(() => dataStore.getQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
+  const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === 'g11-mat-c01';
+  const allChapterQuestions = useMemo(
+    () => isGrade11MathChapter1 ? [] : dataStore.getQuestions({ chapterId, subjectId }),
+    [chapterId, subjectId, isGrade11MathChapter1],
+  );
   const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
   const questionSections = useMemo(() => dataStore.getQuestionSectionsByChapter(chapterId), [chapterId]);
   const exercises = useMemo(() => dataStore.getExercisesByChapter(chapterId), [chapterId]);
@@ -483,6 +487,32 @@ function ChapterNotesReaderContent() {
                 </p>
               )}
             </div>
+
+            {isGrade11MathChapter1 && (
+              <section className="rounded-2xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm">
+                <h2 className="text-xl font-bold text-[#1D1D1F]">Chapter exercises</h2>
+                <p className="mt-2 text-sm leading-6 text-[#6E6E73]">
+                  Exercises 1.1 and 1.2 are organized from their supplied source text. Exercise 1.3 appears in older project records, but its complete question text has not been verified.
+                </p>
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                  <Link
+                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/1-1`}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
+                  >
+                    Open Exercise 1.1 <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/1-2`}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
+                  >
+                    Open Exercise 1.2 <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <span className="inline-flex items-center rounded-xl bg-[#F5F5F7] px-4 py-3 text-sm text-[#6E6E73]">
+                    Exercise 1.3: source text needed for verification
+                  </span>
+                </div>
+              </section>
+            )}
 
             {/* ============================================================ */}
             {/* SECTION 1: OFFICIAL PRESCRIBED LESSON READING TEXT           */}
