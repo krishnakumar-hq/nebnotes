@@ -2,10 +2,15 @@
 
 export const runtime = 'edge';
 
-import { useId } from 'react';
-import { useParams } from 'next/navigation';
+import { useEffect, useId } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { MathRenderer } from '../../../../../../../components/MathRenderer';
+import {
+  getGrade11MathExerciseHref,
+  getGrade11MathTextbookChapterIdForExerciseId,
+  isGrade11MathLegacyExerciseRoute,
+} from '../../../../../../../../shared/data/grade11MathTextbookStructure';
 
 interface ExercisePart {
   label: string;
@@ -337,10 +342,18 @@ function ExercisePartView({ part }: { part: ExercisePart }) {
 
 export default function Grade11MathExercise22Page() {
   const params = useParams<{ subjectId: string; chapterId: string }>();
-  const chapterUrl = '/subjects/g11-sci-math/chapters/g11-mat-c03';
+  const router = useRouter();
+  const canonicalChapterId = getGrade11MathTextbookChapterIdForExerciseId('2-2');
+  const chapterUrl = canonicalChapterId ? `/subjects/g11-sci-math/chapters/${canonicalChapterId}` : '/subjects/g11-sci-math';
+  const canonicalExerciseUrl = getGrade11MathExerciseHref('2-2');
+  const isLegacyRoute = isGrade11MathLegacyExerciseRoute('2-2', params.chapterId);
   const previousExerciseUrl = `${chapterUrl}/exercises/2-1`;
 
-  if (params.subjectId !== 'g11-sci-math' || params.chapterId !== 'g11-mat-c03') {
+  useEffect(() => {
+    if (isLegacyRoute && canonicalExerciseUrl) router.replace(canonicalExerciseUrl);
+  }, [canonicalExerciseUrl, isLegacyRoute, router]);
+
+  if (params.subjectId !== 'g11-sci-math' || !canonicalChapterId || (params.chapterId !== canonicalChapterId && !isLegacyRoute)) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] px-4 py-20">
         <div className="mx-auto max-w-xl rounded-2xl border border-[#E5E5EA] bg-white p-8 text-center">

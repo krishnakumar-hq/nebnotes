@@ -2,10 +2,16 @@
 
 export const runtime = 'edge';
 
-import { useParams } from 'next/navigation';
+import { useEffect } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../../../components/MathRenderer';
+import {
+  getGrade11MathExerciseHref,
+  getGrade11MathTextbookChapterIdForExerciseId,
+  isGrade11MathLegacyExerciseRoute,
+} from '../../../../../../../../shared/data/grade11MathTextbookStructure';
 
 interface SignChart {
   caption: string;
@@ -527,11 +533,19 @@ function ExercisePartView({ part }: { part: ExercisePart }) {
 
 export default function Grade11MathExercise13Page() {
   const params = useParams<{ subjectId: string; chapterId: string }>();
-  const chapterUrl = '/subjects/g11-sci-math/chapters/g11-mat-c01';
+  const router = useRouter();
+  const canonicalChapterId = getGrade11MathTextbookChapterIdForExerciseId('1-3');
+  const chapterUrl = canonicalChapterId ? `/subjects/g11-sci-math/chapters/${canonicalChapterId}` : '/subjects/g11-sci-math';
+  const canonicalExerciseUrl = getGrade11MathExerciseHref('1-3');
+  const isLegacyRoute = isGrade11MathLegacyExerciseRoute('1-3', params.chapterId);
   const exercise11Url = `${chapterUrl}/exercises/1-1`;
   const exercise12Url = `${chapterUrl}/exercises/1-2`;
 
-  if (params.subjectId !== 'g11-sci-math' || params.chapterId !== 'g11-mat-c01') {
+  useEffect(() => {
+    if (isLegacyRoute && canonicalExerciseUrl) router.replace(canonicalExerciseUrl);
+  }, [canonicalExerciseUrl, isLegacyRoute, router]);
+
+  if (params.subjectId !== 'g11-sci-math' || !canonicalChapterId || (params.chapterId !== canonicalChapterId && !isLegacyRoute)) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] px-4 py-20">
         <div className="mx-auto max-w-xl rounded-2xl border border-[#E5E5EA] bg-white p-8 text-center">
@@ -556,8 +570,7 @@ export default function Grade11MathExercise13Page() {
         <header className="rounded-3xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm sm:p-9">
           <p className="text-xs font-bold uppercase tracking-wider text-[#0071E3]">Grade 11 • Science Mathematics • Unit 1: Algebra</p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Chapter 1: Logic, Sets and Real Number System</h1>
-          <h2 className="mt-2 text-xl font-semibold text-[#424245]">Exercise 1.3 — Real Number System</h2>
-          <p className="mt-1 text-sm text-[#6E6E73]">Textbook page 42</p>
+          <h2 className="mt-2 text-xl font-semibold text-[#424245]">Exercise 1.3</h2>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href={chapterUrl} className="inline-flex items-center rounded-full bg-[#0071E3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0062C4]">
               Back to Chapter 1 overview

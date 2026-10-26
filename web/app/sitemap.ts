@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { dataStore } from '../lib/dataStore';
+import { GRADE11_MATH_TEXTBOOK_EXERCISES } from '../../shared/data/grade11MathTextbookStructure';
 
 export const runtime = 'edge';
 
@@ -55,19 +56,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.75,
   }));
 
-  const exerciseRoutes: MetadataRoute.Sitemap = ['1-1', '1-2', '1-3'].map((exercise) => ({
-    url: `${baseUrl}/subjects/g11-sci-math/chapters/g11-mat-c01/exercises/${exercise}`,
+  const exerciseRoutes: MetadataRoute.Sitemap = GRADE11_MATH_TEXTBOOK_EXERCISES
+    .filter((exercise) => exercise.dedicatedPage)
+    .map((exercise) => ({
+    url: `${baseUrl}/subjects/g11-sci-math/chapters/g11-mat-text-c${String(exercise.chapterNumber).padStart(2, '0')}/exercises/${exercise.exerciseId}`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.7,
-  }));
+    }));
 
-  const chapter3ExerciseRoutes: MetadataRoute.Sitemap = ['2-1', '2-2'].map((exercise) => ({
-    url: `${baseUrl}/subjects/g11-sci-math/chapters/g11-mat-c03/exercises/${exercise}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  }));
-
-  return [...staticRoutes, ...gradeRoutes, ...subjectRoutes, ...chapterRoutes, ...exerciseRoutes, ...chapter3ExerciseRoutes];
+  return [...staticRoutes, ...gradeRoutes, ...subjectRoutes, ...chapterRoutes, ...exerciseRoutes];
 }

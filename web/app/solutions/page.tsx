@@ -557,7 +557,7 @@ function SolutionsContent() {
         <div className="space-y-4">
           {filteredQuestions.map((q) => {
             const subject = dataStore.getSubjectById(q.subjectId);
-            const chapter = dataStore.getChapterById(q.chapterId);
+            const chapter = dataStore.getChapterForQuestion(q);
             const isLanguageSubject = subject
               ? ['english', 'nepali'].some(
                   (l) =>
@@ -607,7 +607,7 @@ function SolutionsContent() {
                       resourceType="solutions"
                       title={q.questionText.slice(0, 50)}
                       subjectId={q.subjectId}
-                      chapterId={q.chapterId}
+                      chapterId={chapter?.id || q.chapterId}
                     />
                   </div>
                 </div>
@@ -622,7 +622,7 @@ function SolutionsContent() {
                   {q.curriculumRef && <span>Ref: {q.curriculumRef}</span>}
                   {chapter && (
                     <Link
-                      href={`/subjects/${q.subjectId}/chapters/${q.chapterId}${
+                      href={`/subjects/${q.subjectId}/chapters/${chapter.id}${
                         q.exerciseNumber ? `?exercise=${q.exerciseNumber}` : ''
                       }`}
                       className="text-[#0071E3] not-italic hover:underline font-medium"

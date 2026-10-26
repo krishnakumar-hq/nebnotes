@@ -8,6 +8,7 @@ export * from './data/seeGrade10ImportantQuestions';
 export * from './data/seeGrade10Assignments';
 export * from './data/seeGrade10ModelPapers';
 export * from './data/grade11ScienceCurriculum';
+export * from './data/grade11MathTextbookStructure';
 export * from './data/grade11ScienceResourceDocuments';
 export * from './data/grade11ScienceNotes';
 export * from './data/grade11ScienceQuestions';
@@ -76,4 +77,3 @@ export * from './data/flashcards';
 export * from './data/coverage';
 export * from './data/aiSolver';
 export * from './utils/preetiToUnicode';
-

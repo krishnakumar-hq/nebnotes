@@ -13,6 +13,12 @@ import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
+  GRADE11_MATH_LEGACY_CHAPTERS,
+  GRADE11_MATH_TEXTBOOK_CHAPTERS,
+  GRADE11_MATH_TEXTBOOK_EXERCISES,
+  getGrade11MathTextbookChapterId,
+} from '../../../../../../shared/data/grade11MathTextbookStructure';
+import {
   BookOpen,
   Lightbulb,
   CheckCircle2,
@@ -40,8 +46,8 @@ function ChapterNotesReaderContent() {
   const subject = dataStore.getSubjectById(subjectId);
   const chapter = dataStore.getChapterById(chapterId, subjectId);
   const note = dataStore.getChapterNote(chapterId, subjectId);
-  const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === 'g11-mat-c01';
-  const isGrade11MathFunctionsChapter = subjectId === 'g11-sci-math' && chapterId === 'g11-mat-c03';
+  const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(1);
+  const legacyMathChapter = subjectId === 'g11-sci-math' ? GRADE11_MATH_LEGACY_CHAPTERS[chapterId] : undefined;
   const allChapterQuestions = useMemo(
     () => isGrade11MathChapter1 ? [] : dataStore.getQuestions({ chapterId, subjectId }),
     [chapterId, subjectId, isGrade11MathChapter1],
@@ -49,16 +55,23 @@ function ChapterNotesReaderContent() {
   const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
   const questionSections = useMemo(() => dataStore.getQuestionSectionsByChapter(chapterId), [chapterId]);
   const exercises = useMemo(() => dataStore.getExercisesByChapter(chapterId), [chapterId]);
+  const dedicatedExercises = subjectId === 'g11-sci-math'
+    ? GRADE11_MATH_TEXTBOOK_EXERCISES.filter((exercise) => exercise.chapterNumber === chapter?.number && exercise.dedicatedPage)
+    : [];
 
   // Check if this chapter exists in another subject/grade (e.g. legacy cross-grade URL access)
   const crossSubjectChapter = !chapter ? dataStore.getChapterById(chapterId) : null;
   const crossSubject = crossSubjectChapter ? dataStore.getSubjectById(crossSubjectChapter.subjectId) : null;
 
   useEffect(() => {
+    if (legacyMathChapter?.compatibility === 'redirect') {
+      router.replace(`/subjects/${subjectId}/chapters/${getGrade11MathTextbookChapterId(legacyMathChapter.canonicalChapterNumbers[0])}`);
+      return;
+    }
     if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
       router.replace(`/subjects/${crossSubjectChapter.subjectId}/chapters/${crossSubjectChapter.id}`);
     }
-  }, [crossSubjectChapter, subjectId, router]);
+  }, [crossSubjectChapter, legacyMathChapter, subjectId, router]);
 
   // Read initial filter params
   const initialSection = searchParams.get('section') || 'all';
@@ -209,6 +222,35 @@ function ChapterNotesReaderContent() {
   }
 
   if (!chapter || !subject) {
+    if (subject && legacyMathChapter?.compatibility === 'landing') {
+      const destinations = legacyMathChapter.canonicalChapterNumbers.map((number) =>
+        GRADE11_MATH_TEXTBOOK_CHAPTERS.find((entry) => entry.number === number)
+      ).filter((entry) => entry !== undefined);
+      return (
+        <div className="mx-auto max-w-4xl space-y-6 px-4 py-12">
+          <Link href={`/subjects/${subject.id}`} className="text-sm font-semibold text-[#0071E3] hover:underline">
+            ← Back to {subject.name}
+          </Link>
+          <div>
+            <p className="text-sm font-semibold text-[#86868B]">Legacy chapter link</p>
+            <h1 className="mt-2 text-2xl font-bold text-[#1D1D1F]">This chapter now has separate textbook chapters</h1>
+            <p className="mt-2 text-sm text-[#6E6E73]">Choose the matching canonical chapter. Existing bookmarks to this address remain useful.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {destinations.map((destination) => destination && (
+              <Link
+                key={destination.id}
+                href={`/subjects/${subject.id}/chapters/${destination.id}`}
+                className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm hover:border-[#0071E3]"
+              >
+                <span className="text-xs font-semibold text-[#86868B]">Chapter {destination.number}</span>
+                <span className="mt-1 block text-lg font-bold text-[#1D1D1F]">{destination.title}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
         <h2 className="text-2xl font-bold text-[#1D1D1F]">Lesson or Chapter Not Found</h2>
@@ -503,54 +545,22 @@ function ChapterNotesReaderContent() {
               )}
             </div>
 
-            {isGrade11MathChapter1 && (
+            {dedicatedExercises.length > 0 && (
               <section className="rounded-2xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm">
                 <h2 className="text-xl font-bold text-[#1D1D1F]">Chapter exercises</h2>
                 <p className="mt-2 text-sm leading-6 text-[#6E6E73]">
-                  Exercises 1.1, 1.2 and 1.3 are organized from their supplied source text.
+                  Open an available exercise solution.
                 </p>
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-                  <Link
-                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/1-1`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
-                  >
-                    Open Exercise 1.1 <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/1-2`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
-                  >
-                    Open Exercise 1.2 <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/1-3`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
-                  >
-                    Open Exercise 1.3 <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </section>
-            )}
-
-            {isGrade11MathFunctionsChapter && (
-              <section className="rounded-2xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm">
-                <h2 className="text-xl font-bold text-[#1D1D1F]">Chapter exercises</h2>
-                <p className="mt-2 text-sm leading-6 text-[#6E6E73]">
-                  Exercise 2.1 covers relations, functions, domain and range, and one-to-one and onto functions.
-                </p>
-                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-                  <Link
-                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/2-1`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
-                  >
-                    Open Exercise 2.1 <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/2-2`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
-                  >
-                    Open Exercise 2.2 <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  {dedicatedExercises.map((exercise) => (
+                    <Link
+                      key={exercise.exerciseId}
+                      href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/${exercise.exerciseId}`}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
+                    >
+                      {exercise.title} <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  ))}
                 </div>
               </section>
             )}

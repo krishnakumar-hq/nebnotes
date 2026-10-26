@@ -25,6 +25,8 @@ import {
   ResourceCategory,
   ResourceStatus,
   preetiToUnicode,
+  getGrade11MathTextbookChapterForRecord,
+  getGrade11MathTextbookChapterId,
 } from '../../shared';
 import { supabase, isSupabaseConfigured } from './supabase';
 
@@ -33,6 +35,30 @@ const PROGRESS_STORAGE_KEY = 'neb_notes_user_progress';
 const QUIZ_HISTORY_KEY = 'neb_notes_quiz_history';
 const ERROR_REPORTS_KEY = 'neb_notes_error_reports';
 const REVIEWS_STORAGE_KEY = 'neb_notes_admin_reviews';
+
+const matchesChapterFilter = (
+  record: { chapterId?: string; id?: string; exerciseNumber?: string; sectionName?: string; curriculumRef?: string },
+  chapterId: string,
+  subjectId?: string,
+) => {
+  if (record.chapterId === chapterId) return true;
+  if (subjectId !== 'g11-sci-math' || !chapterId.startsWith('g11-mat-text-c')) return false;
+  return getGrade11MathChapterForRecord(record) === chapterId;
+};
+
+const getGrade11MathChapterForRecord = (record: {
+  chapterId?: string;
+  id?: string;
+  exerciseNumber?: string;
+  sectionName?: string;
+  curriculumRef?: string;
+}) => {
+  if (record.id === 'note-g11-mat-c14' || record.id === 'asg-g11-mat-calc-01') {
+    return getGrade11MathTextbookChapterId(16);
+  }
+  if (record.id === 'iq-g11-mat-num-01') return getGrade11MathTextbookChapterId(19);
+  return getGrade11MathTextbookChapterForRecord(record);
+};
 
 export interface CurriculumGroup {
   groupKey: string;
@@ -218,11 +244,35 @@ export const dataStore = {
     if (mapped) return CHAPTERS.find((c) => c.id === mapped);
     return undefined;
   },
+  getChapterForQuestion: (question: SolvedQuestion) => {
+    const chapterId = question.subjectId === 'g11-sci-math'
+      ? getGrade11MathChapterForRecord(question)
+      : question.chapterId;
+    return chapterId ? CHAPTERS.find((chapter) => chapter.id === chapterId) : undefined;
+  },
+  getChapterForImportantQuestion: (question: ImportantQuestion) => {
+    const chapterId = question.subjectId === 'g11-sci-math'
+      ? getGrade11MathChapterForRecord(question)
+      : question.chapterId;
+    return chapterId ? CHAPTERS.find((chapter) => chapter.id === chapterId) : undefined;
+  },
+  getChapterForAssignment: (assignment: AssignmentItem) => {
+    const chapterId = assignment.subjectId === 'g11-sci-math'
+      ? getGrade11MathChapterForRecord(assignment)
+      : assignment.chapterId;
+    return chapterId ? CHAPTERS.find((chapter) => chapter.id === chapterId) : undefined;
+  },
 
   // Chapter Notes
   getChapterNote: (chapterId: string, subjectId?: string) => {
     if (subjectId) {
-      const found = CHAPTER_NOTES.find((n) => n.chapterId === chapterId && n.subjectId === subjectId);
+      const found = CHAPTER_NOTES.find((n) => (
+        n.subjectId === subjectId
+        && (n.chapterId === chapterId || (
+          subjectId === 'g11-sci-math'
+          && getGrade11MathChapterForRecord(n) === chapterId
+        ))
+      ));
       if (found) return found;
       const mapped = LEGACY_CHAPTER_ID_MAP[chapterId];
       if (mapped) return CHAPTER_NOTES.find((n) => n.chapterId === mapped && n.subjectId === subjectId);
@@ -254,7 +304,9 @@ export const dataStore = {
       if (filter?.grade && q.grade !== filter.grade) return false;
       if (filter?.stream && q.stream && q.stream !== filter.stream) return false;
       if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
-      if (filter?.chapterId) {
+      if (filter?.chapterId && filter.subjectId === 'g11-sci-math' && filter.chapterId.startsWith('g11-mat-text-c')) {
+        if (getGrade11MathChapterForRecord(q) !== filter.chapterId) return false;
+      } else if (filter?.chapterId) {
         const mapped = LEGACY_CHAPTER_ID_MAP[filter.chapterId];
         if (q.chapterId !== filter.chapterId && q.chapterId !== mapped) return false;
       }
@@ -286,7 +338,10 @@ export const dataStore = {
 
   // Exercises helper
   getQuestionSectionsByChapter: (chapterId: string) => {
-    const questions = SOLVED_QUESTIONS.filter((q) => q.chapterId === chapterId);
+    const questions = SOLVED_QUESTIONS.filter((q) => (
+      q.chapterId === chapterId
+      || (q.subjectId === 'g11-sci-math' && getGrade11MathChapterForRecord(q) === chapterId)
+    ));
     const sectionsMap = new Map<string, { sectionName: string; count: number }>();
     questions.forEach((q) => {
       if (q.sectionName) {
@@ -302,7 +357,10 @@ export const dataStore = {
   },
 
   getExercisesByChapter: (chapterId: string) => {
-    const questions = SOLVED_QUESTIONS.filter((q) => q.chapterId === chapterId);
+    const questions = SOLVED_QUESTIONS.filter((q) => (
+      q.chapterId === chapterId
+      || (q.subjectId === 'g11-sci-math' && getGrade11MathChapterForRecord(q) === chapterId)
+    ));
     const exercisesMap = new Map<string, { exerciseNumber: string; count: number; topicTitle?: string; sectionName?: string; label?: string }>();
     questions.forEach((q) => {
       const exNum = q.exerciseNumber || (q.curriculumRef?.match(/Exercise\s+([\d\.]+)/i)?.[1]);
@@ -339,7 +397,7 @@ export const dataStore = {
     return ASSIGNMENTS.filter((a) => {
       if (filter?.grade && a.grade !== filter.grade) return false;
       if (filter?.subjectId && a.subjectId !== filter.subjectId) return false;
-      if (filter?.chapterId && a.chapterId !== filter.chapterId) return false;
+      if (filter?.chapterId && !matchesChapterFilter(a, filter.chapterId, filter.subjectId)) return false;
       return true;
     });
   },
@@ -361,7 +419,9 @@ export const dataStore = {
       if (filter?.grade && iq.grade !== filter.grade) return false;
       if (filter?.stream && iq.stream && iq.stream !== filter.stream) return false;
       if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
-      if (filter?.chapterId) {
+      if (filter?.chapterId && filter.subjectId === 'g11-sci-math' && filter.chapterId.startsWith('g11-mat-text-c')) {
+        if (getGrade11MathChapterForRecord(iq) !== filter.chapterId) return false;
+      } else if (filter?.chapterId) {
         const mapped = LEGACY_CHAPTER_ID_MAP[filter.chapterId];
         if (iq.chapterId !== filter.chapterId && iq.chapterId !== mapped) return false;
       }
@@ -434,7 +494,7 @@ export const dataStore = {
       const subject = SUBJECTS.find((s) => s.id === note.subjectId);
       if (filters?.grade && note.grade !== filters.grade) return;
       if (filters?.subjectId && note.subjectId !== filters.subjectId) return;
-      if (filters?.chapterId && note.chapterId !== filters.chapterId) return;
+      if (filters?.chapterId && !matchesChapterFilter(note, filters.chapterId, filters.subjectId)) return;
       if (filters?.category && filters.category !== 'notes') return;
 
       const titleMatch = matchesQuery(note.title);
@@ -465,7 +525,7 @@ export const dataStore = {
       const subject = SUBJECTS.find((s) => s.id === quest.subjectId);
       if (filters?.grade && quest.grade !== filters.grade) return;
       if (filters?.subjectId && quest.subjectId !== filters.subjectId) return;
-      if (filters?.chapterId && quest.chapterId !== filters.chapterId) return;
+      if (filters?.chapterId && !matchesChapterFilter(quest, filters.chapterId, filters.subjectId)) return;
       if (filters?.category && filters.category !== 'solutions') return;
 
       const qMatch = matchesQuery(quest.questionText);
@@ -491,7 +551,7 @@ export const dataStore = {
       const subject = SUBJECTS.find((s) => s.id === asg.subjectId);
       if (filters?.grade && asg.grade !== filters.grade) return;
       if (filters?.subjectId && asg.subjectId !== filters.subjectId) return;
-      if (filters?.chapterId && asg.chapterId !== filters.chapterId) return;
+      if (filters?.chapterId && !matchesChapterFilter(asg, filters.chapterId, filters.subjectId)) return;
       if (filters?.category && filters.category !== 'assignments') return;
 
       const titleMatch = matchesQuery(asg.title);

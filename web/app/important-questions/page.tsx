@@ -439,7 +439,7 @@ function ImportantQuestionsContent() {
         <div className="space-y-4">
           {importantList.map((iq) => {
             const subject = dataStore.getSubjectById(iq.subjectId);
-            const chapter = dataStore.getChapterById(iq.chapterId);
+            const chapter = dataStore.getChapterForImportantQuestion(iq);
             const hasAnswer = !!(iq.fullVerifiedAnswer || iq.solutionSummary);
 
             return (
@@ -506,7 +506,7 @@ function ImportantQuestionsContent() {
                     </Link>
                     {chapter && (
                       <Link
-                        href={`/subjects/${iq.subjectId}/chapters/${iq.chapterId}`}
+                        href={`/subjects/${iq.subjectId}/chapters/${chapter.id}`}
                         className="text-[#6E6E73] hover:text-[#1D1D1F] font-medium hover:underline"
                       >
                         Chapter Notes →

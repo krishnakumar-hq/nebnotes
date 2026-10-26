@@ -34,7 +34,8 @@ function QuestionDetailContent() {
     if (solved) {
       return {
         id: solved.id,
-        chapterId: solved.chapterId,
+        chapterId: dataStore.getChapterForQuestion(solved)?.id || solved.chapterId,
+        subjectId: solved.subjectId,
         exerciseNumber: solved.exerciseNumber,
         questionNumber: solved.questionNumber,
         type: solved.type,
@@ -51,7 +52,8 @@ function QuestionDetailContent() {
     if (important) {
       return {
         id: important.id,
-        chapterId: important.chapterId,
+        chapterId: dataStore.getChapterForImportantQuestion(important)?.id || important.chapterId,
+        subjectId: important.subjectId,
         exerciseNumber: 'Past Exam',
         questionNumber: '1',
         type: important.category || 'Examination Question',
@@ -68,7 +70,7 @@ function QuestionDetailContent() {
 
   const chapter = useMemo(() => {
     if (!question?.chapterId) return null;
-    return dataStore.getChapterById(question.chapterId);
+    return dataStore.getChapterById(question.chapterId, question.subjectId);
   }, [question]);
 
   const subject = useMemo(() => {
@@ -80,7 +82,7 @@ function QuestionDetailContent() {
   const relatedQuestions = useMemo(() => {
     if (!question?.chapterId) return [];
     return dataStore
-      .getQuestions({ chapterId: question.chapterId })
+      .getQuestions({ chapterId: question.chapterId, subjectId: question.subjectId })
       .filter((q) => q.id !== questionId)
       .slice(0, 4);
   }, [question, questionId]);

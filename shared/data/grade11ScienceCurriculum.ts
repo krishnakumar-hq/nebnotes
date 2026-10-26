@@ -1,4 +1,5 @@
 import { Subject, Chapter } from '../types';
+import { GRADE11_MATH_TEXTBOOK_CHAPTERS } from './grade11MathTextbookStructure';
 
 /**
  * Grade 11 Science Stream Verified Subjects
@@ -177,7 +178,7 @@ export const GRADE11_SCIENCE_SUBJECTS: Subject[] = [
 /**
  * Grade 11 Science Stream Verified Chapters
  */
-export const GRADE11_SCIENCE_CHAPTERS: Chapter[] = [
+const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
   // ==========================================
   // PHYSICS (All 20 Chapters)
   // ==========================================
@@ -888,4 +889,11 @@ export const GRADE11_SCIENCE_CHAPTERS: Chapter[] = [
     estimatedStudyTimeMinutes: 60,
     examWeightageMarks: 14,
   },
+];
+
+export const GRADE11_SCIENCE_CHAPTERS: Chapter[] = [
+  ...GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH.filter(
+    (chapter) => chapter.subjectId !== 'g11-sci-math',
+  ),
+  ...GRADE11_MATH_TEXTBOOK_CHAPTERS,
 ];

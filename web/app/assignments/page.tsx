@@ -79,7 +79,7 @@ function AssignmentsContent() {
       <div className="space-y-6">
         {assignments.map((asg) => {
           const subject = dataStore.getSubjectById(asg.subjectId);
-          const chapter = dataStore.getChapterById(asg.chapterId);
+          const chapter = dataStore.getChapterForAssignment(asg);
 
           return (
             <div
@@ -103,7 +103,7 @@ function AssignmentsContent() {
                     resourceType="assignments"
                     title={asg.title}
                     subjectId={asg.subjectId}
-                    chapterId={asg.chapterId}
+                    chapterId={chapter?.id || asg.chapterId}
                   />
                   <PdfDownloadButton
                     type="assignment"
