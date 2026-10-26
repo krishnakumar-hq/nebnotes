@@ -4,12 +4,14 @@ import { GRADE11_NEPALI_QUESTIONS_LESSON2 } from './grade11NepaliQuestionsLesson
 import { GRADE11_NEPALI_QUESTIONS_LESSON3 } from './grade11NepaliQuestionsLesson3';
 import { GRADE11_NEPALI_QUESTIONS_LESSON4 } from './grade11NepaliQuestionsLesson4';
 import { GRADE11_NEPALI_QUESTIONS_LESSON5 } from './grade11NepaliQuestionsLesson5';
+import { GRADE11_NEPALI_QUESTIONS_LESSON6 } from './grade11NepaliQuestionsLesson6';
 
 export { GRADE11_NEPALI_QUESTIONS_LESSON1 } from './grade11NepaliQuestionsLesson1';
 export { GRADE11_NEPALI_QUESTIONS_LESSON2 } from './grade11NepaliQuestionsLesson2';
 export { GRADE11_NEPALI_QUESTIONS_LESSON3 } from './grade11NepaliQuestionsLesson3';
 export { GRADE11_NEPALI_QUESTIONS_LESSON4 } from './grade11NepaliQuestionsLesson4';
 export { GRADE11_NEPALI_QUESTIONS_LESSON5 } from './grade11NepaliQuestionsLesson5';
+export { GRADE11_NEPALI_QUESTIONS_LESSON6 } from './grade11NepaliQuestionsLesson6';
 
 /**
  * Grade 11 Compulsory Nepali — Prescribed CDC Solved Questions
@@ -18,6 +20,7 @@ export { GRADE11_NEPALI_QUESTIONS_LESSON5 } from './grade11NepaliQuestionsLesson
  * Lesson 3: संस्कृतिको नयाँ यात्रा (आत्मपरक निबन्ध — प्रा. डा. सुधा त्रिपाठी) [33 questions]
  * Lesson 4: योगमाया (राष्ट्रिय जीवनी) [35 questions]
  * Lesson 5: साथीलाई चिठी (व्यावहारिक लेखन / पत्र लेखन) [18 questions]
+ * Lesson 6: त्यो फेरि फर्कला ? (मनोवैज्ञानिक कथा — भवानी भिक्षु) [19 questions]
  */
 export const GRADE11_NEPALI_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_NEPALI_QUESTIONS_LESSON1,
@@ -25,4 +28,5 @@ export const GRADE11_NEPALI_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_NEPALI_QUESTIONS_LESSON3,
   ...GRADE11_NEPALI_QUESTIONS_LESSON4,
   ...GRADE11_NEPALI_QUESTIONS_LESSON5,
+  ...GRADE11_NEPALI_QUESTIONS_LESSON6,
 ];
