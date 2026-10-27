@@ -77,7 +77,14 @@ function runVerification() {
 
   const ex21Path = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/exercises/2-1/page.tsx');
   const ex21Code = fs.readFileSync(ex21Path, 'utf8');
-  assert(ex21Code.includes('>Exercise 2.1</h1>'), 'Exercise 2.1 has a concise primary heading');
+  assert(ex21Code.includes('exerciseId="2-1"'), 'Exercise 2.1 route selects its own verified exercise records');
+  const functionsExercisePagePath = path.join(__dirname, '../web/components/Grade11MathTextbookExercisePage.tsx');
+  const functionsExercisePageCode = fs.readFileSync(functionsExercisePagePath, 'utf8');
+  assert(functionsExercisePageCode.includes("'2-1': { number: '2.1', title: 'Exercise 2.1' }"), 'Exercise 2.1 heading matches its canonical exercise ID');
+  assert(functionsExercisePageCode.includes("'2-2': { number: '2.2', title: 'Exercise 2.2' }"), 'Exercise 2.2 heading matches its canonical exercise ID');
+  assert(functionsExercisePageCode.includes('question.exerciseNumber === exercise.number'), 'Functions exercise pages filter records to the selected exercise only');
+  assert(functionsExercisePageCode.includes('<MathRenderer content={question.questionText} />'), 'Functions exercise pages show each source-mapped question');
+  assert(functionsExercisePageCode.includes('<MathRenderer content={question.finalAnswer} />'), 'Functions exercise pages show the solution attached to that exact record');
 
   // 6. Check Single Question page (web/app/questions/[questionId]/page.tsx)
   const questionPagePath = path.join(__dirname, '../web/app/questions/[questionId]/page.tsx');

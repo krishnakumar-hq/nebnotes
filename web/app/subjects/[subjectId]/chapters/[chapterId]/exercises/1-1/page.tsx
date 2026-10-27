@@ -7,6 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../../../components/MathRenderer';
+import { Grade11MathExerciseNavigation } from '../../../../../../../components/Grade11MathExerciseNavigation';
 import {
   getGrade11MathExerciseHref,
   getGrade11MathTextbookChapterIdForExerciseId,
@@ -585,6 +586,7 @@ export default function Grade11MathExercise11Page() {
   const router = useRouter();
   const canonicalChapterId = getGrade11MathTextbookChapterIdForExerciseId('1-1');
   const chapterUrl = canonicalChapterId ? `/subjects/g11-sci-math/chapters/${canonicalChapterId}` : '/subjects/g11-sci-math';
+  const chapterOverviewUrl = canonicalChapterId ? `${chapterUrl}?overview=1` : chapterUrl;
   const canonicalExerciseUrl = getGrade11MathExerciseHref('1-1');
   const isLegacyRoute = isGrade11MathLegacyExerciseRoute('1-1', params.chapterId);
 
@@ -610,7 +612,7 @@ export default function Grade11MathExercise11Page() {
         <Breadcrumb items={[
           { label: 'Grade 11 Subjects', href: '/grades/11' },
           { label: 'Mathematics', href: '/subjects/g11-sci-math' },
-          { label: 'Logic, Sets and Real Number System', href: chapterUrl },
+          { label: 'Logic, Sets and Real Number System', href: chapterOverviewUrl },
           { label: 'Exercise 1.1' },
         ]} />
 
@@ -621,10 +623,12 @@ export default function Grade11MathExercise11Page() {
           <p className="mt-4 max-w-3xl text-sm leading-6 text-[#6E6E73]">
             Questions and answers below follow the supplied chapter text. Mathematical expressions use the site’s KaTeX renderer and all truth tables are real, horizontally scrollable HTML tables.
           </p>
-          <Link href={chapterUrl} className="mt-5 inline-flex items-center rounded-full bg-[#0071E3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0062C4]">
+          <Link href={chapterOverviewUrl} className="mt-5 inline-flex items-center rounded-full bg-[#0071E3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0062C4]">
             Back to Chapter 1 overview
           </Link>
         </header>
+
+        <Grade11MathExerciseNavigation chapterNumber={1} currentExerciseId="1-1" />
 
         <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
           <h2 className="font-bold">Source verification notes</h2>

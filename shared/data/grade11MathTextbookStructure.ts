@@ -75,8 +75,6 @@ export const GRADE11_MATH_TEXTBOOK_EXERCISES = [
   { chapterNumber: 1, exerciseId: '1-3', title: 'Exercise 1.3', dedicatedPage: true },
   { chapterNumber: 2, exerciseId: '2-1', title: 'Exercise 2.1', dedicatedPage: true },
   { chapterNumber: 2, exerciseId: '2-2', title: 'Exercise 2.2', dedicatedPage: true },
-  { chapterNumber: 2, exerciseId: '2-3', title: 'Exercise 2.3', dedicatedPage: false },
-  { chapterNumber: 3, exerciseId: '3-1', title: 'Exercise 3.1', dedicatedPage: false },
 ] as const;
 
 const LEGACY_DEDICATED_EXERCISE_CHAPTER_IDS: Record<string, string[]> = {
@@ -127,10 +125,11 @@ export const GRADE11_MATH_LEGACY_CHAPTERS: Record<string, {
   'g11-mat-c18': { canonicalChapterNumbers: [22], compatibility: 'redirect' },
 };
 
-const EXERCISE_CHAPTER_NUMBER_BY_LEGACY_CHAPTER: Record<string, (exerciseNumber: string) => number> = {
+const EXERCISE_CHAPTER_NUMBER_BY_LEGACY_CHAPTER: Record<string, (exerciseNumber: string) => number | undefined> = {
   'g11-mat-c01': () => 1,
   'g11-mat-c02': () => 1,
-  'g11-mat-c03': (exercise) => exercise.startsWith('3.') ? 3 : 2,
+  // The legacy chapter mixed Functions and Curve Sketching records; only 2.1 and 2.2 are verified here.
+  'g11-mat-c03': (exercise) => exercise === '2.1' || exercise === '2.2' ? 2 : undefined,
   'g11-mat-c04': () => 4,
   'g11-mat-c05': () => 5,
   'g11-mat-c06': (exercise) => exercise.startsWith('7.') ? 7 : 6,
@@ -154,7 +153,8 @@ export function getGrade11MathTextbookChapterForExercise(
 ): string | undefined {
   const resolveChapterNumber = EXERCISE_CHAPTER_NUMBER_BY_LEGACY_CHAPTER[legacyChapterId];
   if (!resolveChapterNumber || !exerciseNumber) return undefined;
-  return getGrade11MathTextbookChapterId(resolveChapterNumber(exerciseNumber));
+  const chapterNumber = resolveChapterNumber(exerciseNumber);
+  return chapterNumber ? getGrade11MathTextbookChapterId(chapterNumber) : undefined;
 }
 
 export function getGrade11MathTextbookChapterForRecord(record: {

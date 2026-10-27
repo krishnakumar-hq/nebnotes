@@ -16,6 +16,7 @@ import {
   GRADE11_MATH_LEGACY_CHAPTERS,
   GRADE11_MATH_TEXTBOOK_CHAPTERS,
   GRADE11_MATH_TEXTBOOK_EXERCISES,
+  getGrade11MathExerciseHref,
   getGrade11MathTextbookChapterId,
 } from '../../../../../../shared/data/grade11MathTextbookStructure';
 import {
@@ -47,10 +48,23 @@ function ChapterNotesReaderContent() {
   const chapter = dataStore.getChapterById(chapterId, subjectId);
   const note = dataStore.getChapterNote(chapterId, subjectId);
   const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(1);
+  const isGrade11MathCurveSketching = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(3);
+  const isChapterOverview = searchParams.get('overview') === '1';
+  const defaultMathExerciseHref = getGrade11MathExerciseHref('1-1');
   const legacyMathChapter = subjectId === 'g11-sci-math' ? GRADE11_MATH_LEGACY_CHAPTERS[chapterId] : undefined;
   const allChapterQuestions = useMemo(
-    () => isGrade11MathChapter1 ? [] : dataStore.getQuestions({ chapterId, subjectId }),
-    [chapterId, subjectId, isGrade11MathChapter1],
+    () => {
+      if (isGrade11MathChapter1) return [];
+      const questions = dataStore.getQuestions({ chapterId, subjectId });
+      if (subjectId === 'g11-sci-math' && chapter?.number === 2) {
+        return questions.sort((left, right) => (
+          Number(left.exerciseNumber) - Number(right.exerciseNumber)
+          || Number(left.questionNumber) - Number(right.questionNumber)
+        ));
+      }
+      return questions;
+    },
+    [chapter?.number, chapterId, subjectId, isGrade11MathChapter1],
   );
   const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
   const questionSections = useMemo(() => dataStore.getQuestionSectionsByChapter(chapterId), [chapterId]);
@@ -64,6 +78,10 @@ function ChapterNotesReaderContent() {
   const crossSubject = crossSubjectChapter ? dataStore.getSubjectById(crossSubjectChapter.subjectId) : null;
 
   useEffect(() => {
+    if (isGrade11MathChapter1 && !isChapterOverview && defaultMathExerciseHref) {
+      router.replace(defaultMathExerciseHref);
+      return;
+    }
     if (legacyMathChapter?.compatibility === 'redirect') {
       router.replace(`/subjects/${subjectId}/chapters/${getGrade11MathTextbookChapterId(legacyMathChapter.canonicalChapterNumbers[0])}`);
       return;
@@ -71,7 +89,7 @@ function ChapterNotesReaderContent() {
     if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
       router.replace(`/subjects/${crossSubjectChapter.subjectId}/chapters/${crossSubjectChapter.id}`);
     }
-  }, [crossSubjectChapter, legacyMathChapter, subjectId, router]);
+  }, [crossSubjectChapter, defaultMathExerciseHref, isChapterOverview, isGrade11MathChapter1, legacyMathChapter, subjectId, router]);
 
   // Read initial filter params
   const initialSection = searchParams.get('section') || 'all';
@@ -270,6 +288,14 @@ function ChapterNotesReaderContent() {
   const readingTimeMinutes = note?.lessonText
     ? Math.max(1, Math.ceil(note.lessonText.split(/\s+/).length / 180))
     : 0;
+
+  if (isGrade11MathChapter1 && !isChapterOverview) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] px-4 py-20 text-center text-sm text-[#6E6E73]">
+        Opening Exercise 1.1…
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white pb-24">
@@ -556,7 +582,12 @@ function ChapterNotesReaderContent() {
                     <Link
                       key={exercise.exerciseId}
                       href={`/subjects/${subjectId}/chapters/${chapterId}/exercises/${exercise.exerciseId}`}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071E3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0062C4]"
+                      aria-current={isGrade11MathChapter1 && exercise.exerciseId === '1-1' ? 'page' : undefined}
+                      className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold ${
+                        isGrade11MathChapter1 && exercise.exerciseId === '1-1'
+                          ? 'bg-[#0071E3] text-white hover:bg-[#0062C4]'
+                          : 'border border-[#E5E5EA] bg-white text-[#0071E3] hover:bg-[#F5F5F7]'
+                      }`}
                     >
                       {exercise.title} <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -1188,7 +1219,7 @@ function ChapterNotesReaderContent() {
             {/* ============================================================ */}
             {/* SYLLABUS MAPPED EDITORIAL BANNER (For upcoming content)      */}
             {/* ============================================================ */}
-            {!note && allChapterQuestions.length === 0 && chapterImportantQuestions.length === 0 && (
+            {!note && allChapterQuestions.length === 0 && chapterImportantQuestions.length === 0 && !isGrade11MathChapter1 && (
               <div className="bg-[#F5F5F7] rounded-3xl p-8 sm:p-10 border border-[#E5E5EA] text-center space-y-4 my-8">
                 <div className="w-14 h-14 rounded-2xl bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center mx-auto">
                   <BookOpen className="w-7 h-7" />
@@ -1198,10 +1229,12 @@ function ChapterNotesReaderContent() {
                     Syllabus Mapped • Editorial Review
                   </span>
                   <h3 className="text-xl font-bold text-[#1D1D1F]">
-                    Content in Editorial Preparation
+                    {isGrade11MathCurveSketching ? 'Curve Sketching content in editorial preparation' : 'Content in Editorial Preparation'}
                   </h3>
                   <p className="text-sm text-[#6E6E73] leading-relaxed">
-                    This prescribed selection is officially mapped under the CDC curriculum. Verified lesson notes, comprehensive summaries, and step-by-step solved textbook exercises are currently being edited and finalized by our editorial board.
+                    {isGrade11MathCurveSketching
+                      ? 'The textbook lesson and exercise content for this chapter has not yet been verified. No questions or solutions are presented until the source material is confirmed.'
+                      : 'This prescribed selection is officially mapped under the CDC curriculum. Verified lesson notes, comprehensive summaries, and step-by-step solved textbook exercises are currently being edited and finalized by our editorial board.'}
                   </p>
                 </div>
                 <div className="pt-2 flex flex-wrap justify-center gap-3">

@@ -1,11 +1,12 @@
 import { SolvedQuestion } from '../types';
 
 /**
- * Grade 11 Mathematics Solution Manual — Unit 1: Algebra (COMPLETE CURRICULUM IMPORT)
- * Covers Chapters 1 to 7:
+ * Grade 11 Mathematics Solution Manual — Unit 1: Algebra (source records)
+ * Legacy imports include records labeled for:
  * - Chapter 1: Logic, Sets and Real Number System (Exercises 1.1, 1.2, 1.3)
- * - Chapter 2: Functions (Exercises 2.1, 2.2, 2.3)
- * - Chapter 3: Curve Sketching (Exercise 3.1)
+ * - Functions (Exercises 2.1, 2.2; Exercise 2.3 mapping unverified)
+ * - Curve Sketching (Exercise 3.1 mapping unverified)
+ * Unverified records remain stored but are excluded from canonical chapter listings.
  * - Chapter 4: Sequence and Series (Exercises 4.1, 4.2)
  * - Chapter 5: Matrices and Determinants (Exercises 5.1, 5.2, 5.3)
  * - Chapter 6: Quadratic Equations (Exercises 6.1, 6.2, 6.3)
@@ -213,7 +214,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
   },
 
   // =========================================================================
-  // CHAPTER 3: FUNCTIONS AND CURVE SKETCHING
+  // LEGACY SOURCE GROUP: FUNCTIONS AND CURVE SKETCHING
   // =========================================================================
   {
     id: 'q-g11-mat-ex2_1-q03',

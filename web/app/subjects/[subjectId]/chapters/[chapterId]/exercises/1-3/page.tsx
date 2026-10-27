@@ -7,6 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../../../components/MathRenderer';
+import { Grade11MathExerciseNavigation } from '../../../../../../../components/Grade11MathExerciseNavigation';
 import {
   getGrade11MathExerciseHref,
   getGrade11MathTextbookChapterIdForExerciseId,
@@ -536,6 +537,7 @@ export default function Grade11MathExercise13Page() {
   const router = useRouter();
   const canonicalChapterId = getGrade11MathTextbookChapterIdForExerciseId('1-3');
   const chapterUrl = canonicalChapterId ? `/subjects/g11-sci-math/chapters/${canonicalChapterId}` : '/subjects/g11-sci-math';
+  const chapterOverviewUrl = canonicalChapterId ? `${chapterUrl}?overview=1` : chapterUrl;
   const canonicalExerciseUrl = getGrade11MathExerciseHref('1-3');
   const isLegacyRoute = isGrade11MathLegacyExerciseRoute('1-3', params.chapterId);
   const exercise11Url = `${chapterUrl}/exercises/1-1`;
@@ -563,7 +565,7 @@ export default function Grade11MathExercise13Page() {
         <Breadcrumb items={[
           { label: 'Grade 11 Subjects', href: '/grades/11' },
           { label: 'Mathematics', href: '/subjects/g11-sci-math' },
-          { label: 'Logic, Sets and Real Number System', href: chapterUrl },
+          { label: 'Logic, Sets and Real Number System', href: chapterOverviewUrl },
           { label: 'Exercise 1.3' },
         ]} />
 
@@ -572,7 +574,7 @@ export default function Grade11MathExercise13Page() {
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Chapter 1: Logic, Sets and Real Number System</h1>
           <h2 className="mt-2 text-xl font-semibold text-[#424245]">Exercise 1.3</h2>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href={chapterUrl} className="inline-flex items-center rounded-full bg-[#0071E3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0062C4]">
+            <Link href={chapterOverviewUrl} className="inline-flex items-center rounded-full bg-[#0071E3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0062C4]">
               Back to Chapter 1 overview
             </Link>
             <Link href={exercise11Url} className="inline-flex items-center rounded-full border border-[#E5E5EA] bg-white px-4 py-2 text-sm font-semibold text-[#0071E3] hover:bg-[#F5F5F7]">
@@ -583,6 +585,8 @@ export default function Grade11MathExercise13Page() {
             </Link>
           </div>
         </header>
+
+        <Grade11MathExerciseNavigation chapterNumber={1} currentExerciseId="1-3" />
 
         <nav aria-label="Exercise questions" className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
           <h2 className="font-bold text-[#1D1D1F]">In this exercise</h2>
