@@ -414,7 +414,7 @@ const exerciseQuestions: ExerciseQuestion[] = [
       {
         label: 'a',
         prompt: '$p\\lor(\\neg p\\land q)$ is a tautology.',
-        answer: 'Every value in the final column is T; therefore it is a tautology.',
+        answer: 'For rows TT, TF, FT, FF, the final values are T, T, T, F. Therefore, the expression is not a tautology. This conflicts with the classification printed in the question; the expression is kept unchanged and evaluated as written.',
         tables: [{
           caption: 'Truth table for p ∨ (¬p ∧ q)',
           headers: ['p', 'q', '¬p', '¬p ∧ q', 'p ∨ (¬p ∧ q)'],
@@ -631,12 +631,9 @@ export default function Grade11MathExercise11Page() {
         <Grade11MathExerciseNavigation chapterNumber={1} currentExerciseId="1-1" />
 
         <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
-          <h2 className="font-bold">Source verification notes</h2>
+          <h2 className="font-bold">Source limitation</h2>
           <p className="mt-1">
-            The supplied file contains Exercise 1.1 only. Its ending shows 19 numbered MCQ slots, but no MCQ question statements or options; only 17 answer/hint fragments are discernible, and their numbering cannot be verified. They are not treated as a verified answer key.
-          </p>
-          <p className="mt-2">
-            Several solution typos and truth-table mismatches are identified beside the affected answers. Where the intended expression is clear, tables are recalculated from the printed question. Ambiguous source wording is left flagged instead of guessed.
+            The supplied source does not include the 19 MCQ question statements or answer choices, so no missing questions or answer key are inferred. Specific mathematical discrepancies are identified beside the affected answers.
           </p>
         </section>
 
@@ -676,11 +673,11 @@ export default function Grade11MathExercise11Page() {
             <div>
               <h2 className="text-lg font-bold text-[#1D1D1F]">MCQ material at the end of the source</h2>
               <p className="mt-1 text-sm leading-6 text-[#6E6E73]">
-                The source shows nineteen numbered MCQ slots but no question statements or options. It contains fewer discernible answer/hint fragments, and their mapping to the numbered slots is unclear. The fragments are preserved here as incomplete source material only.
+                The source contains no MCQ statements or answer choices. Incomplete fragments are not presented as questions or an answer key.
               </p>
             </div>
             <button type="button" onClick={() => setShowHints((shown) => !shown)} className="shrink-0 rounded-full border border-[#E5E5EA] px-4 py-2 text-sm font-semibold text-[#0071E3] hover:bg-[#F5F5F7]">
-              {showHints ? 'Hide source fragments' : `Show ${sourceMcqHints.length} source fragments`}
+              {showHints ? 'Hide incomplete fragments' : 'Show incomplete source fragments'}
             </button>
           </div>
           {showHints && (

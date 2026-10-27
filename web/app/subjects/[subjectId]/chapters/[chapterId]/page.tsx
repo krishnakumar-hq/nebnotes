@@ -48,6 +48,7 @@ function ChapterNotesReaderContent() {
   const chapter = dataStore.getChapterById(chapterId, subjectId);
   const note = dataStore.getChapterNote(chapterId, subjectId);
   const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(1);
+  const isGrade11MathFunctions = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(2);
   const isGrade11MathCurveSketching = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(3);
   const isChapterOverview = searchParams.get('overview') === '1';
   const defaultMathExerciseHref = getGrade11MathExerciseHref('1-1');
@@ -56,6 +57,7 @@ function ChapterNotesReaderContent() {
     () => {
       if (isGrade11MathChapter1) return [];
       const questions = dataStore.getQuestions({ chapterId, subjectId });
+      if (isGrade11MathFunctions) return questions.filter((question) => question.status === 'verified');
       if (subjectId === 'g11-sci-math' && chapter?.number === 2) {
         return questions.sort((left, right) => (
           Number(left.exerciseNumber) - Number(right.exerciseNumber)
@@ -64,7 +66,7 @@ function ChapterNotesReaderContent() {
       }
       return questions;
     },
-    [chapter?.number, chapterId, subjectId, isGrade11MathChapter1],
+    [chapter?.number, chapterId, subjectId, isGrade11MathChapter1, isGrade11MathFunctions],
   );
   const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
   const questionSections = useMemo(() => dataStore.getQuestionSectionsByChapter(chapterId), [chapterId]);
@@ -593,6 +595,15 @@ function ChapterNotesReaderContent() {
                     </Link>
                   ))}
                 </div>
+              </section>
+            )}
+
+            {isGrade11MathFunctions && (
+              <section role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
+                <h2 className="font-bold">Functions source verification pending</h2>
+                <p className="mt-1">
+                  Six stored records are labeled for Exercises 2.1 and 2.2, but the project has no textbook pages to confirm their exercise numbers, question wording, chapter assignment, or solutions. The records cite a CDC solution-manual PDF that could not be retrieved during this audit, so they are retained for review and withheld from verified listings. Exercise 2.3 is not listed as verified content.
+                </p>
               </section>
             )}
 

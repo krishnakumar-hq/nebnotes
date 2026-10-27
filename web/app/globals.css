@@ -23,8 +23,18 @@
 
 /* Textbook-Quality Math & Formula Rendering */
 .math-content {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   line-height: 1.8;
   font-size: 1em;
+}
+
+.math-content .inline-katex {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
 }
 
 .math-content .katex {

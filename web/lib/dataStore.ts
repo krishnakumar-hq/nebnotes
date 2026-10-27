@@ -299,6 +299,7 @@ export const dataStore = {
     exercise?: string;
     topic?: string;
     searchQuery?: string;
+    status?: ResourceStatus;
   }) => {
     return SOLVED_QUESTIONS.filter((q) => {
       if (filter?.grade && q.grade !== filter.grade) return false;
@@ -314,6 +315,7 @@ export const dataStore = {
       if (filter?.lessonNumber !== undefined && q.lessonNumber !== filter.lessonNumber) return false;
       if (filter?.type && q.type !== filter.type) return false;
       if (filter?.isModelQuestion !== undefined && q.isModelQuestion !== filter.isModelQuestion) return false;
+      if (filter?.status && q.status !== filter.status) return false;
       if (filter?.exercise) {
         const ex = q.exerciseNumber || (q.curriculumRef?.match(/Exercise\s+([\d\.]+)/i)?.[1]);
         if (ex !== filter.exercise) return false;

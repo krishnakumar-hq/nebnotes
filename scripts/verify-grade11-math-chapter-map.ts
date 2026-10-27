@@ -57,6 +57,12 @@ const mathQuestions = SOLVED_QUESTIONS.filter((question) => question.subjectId =
 assert(mathQuestions.length === 112, `Expected all 112 Mathematics question records present in source; found ${mathQuestions.length}.`);
 assert(new Set(mathQuestions.map((question) => question.id)).size === mathQuestions.length, 'Mathematics question IDs must remain unique.');
 const unverifiedMathRecordIds = new Set([
+  'q-g11-mat-ex2_1-q01',
+  'q-g11-mat-ex2_1-q03',
+  'q-g11-mat-ex2_1-q04',
+  'q-g11-mat-ex2_2-q01',
+  'q-g11-mat-ex2_2-q03',
+  'q-g11-mat-ex2_2-q04',
   'q-g11-mat-ex2_3-q02',
   'q-g11-mat-ex3_1-q01',
   'q-g11-mat-ex3_1-q02',
@@ -82,10 +88,19 @@ const expectedExerciseChapters: Record<string, number> = {
 for (const [exerciseNumber, chapterNumber] of Object.entries(expectedExerciseChapters)) {
   const records = mathQuestions.filter((question) => question.exerciseNumber === exerciseNumber);
   assert(records.length > 0, `Expected existing source records for Exercise ${exerciseNumber}.`);
-  assert(
-    records.every((record) => getGrade11MathTextbookChapterForRecord(record) === getGrade11MathTextbookChapterId(chapterNumber)),
-    `Exercise ${exerciseNumber} must map to canonical Chapter ${chapterNumber}.`,
-  );
+  if (chapterNumber === 1) {
+    assert(
+      records.every((record) => record.status === 'verified'
+        && getGrade11MathTextbookChapterForRecord(record) === getGrade11MathTextbookChapterId(chapterNumber)),
+      `Verified Exercise ${exerciseNumber} records must map to canonical Chapter ${chapterNumber}.`,
+    );
+  } else {
+    assert(
+      records.every((record) => record.status === 'needs_review'
+        && getGrade11MathTextbookChapterForRecord(record) === undefined),
+      `Unconfirmed Exercise ${exerciseNumber} records must remain stored but unmapped until source review.`,
+    );
+  }
 }
 
 for (const exerciseNumber of ['1.1', '1.2', '1.3']) {
@@ -132,47 +147,64 @@ for (const legacyId of ['g11-mat-c01', 'g11-mat-c02', 'g11-mat-c04', 'g11-mat-c0
 const chapter1Id = getGrade11MathTextbookChapterId(1);
 const chapter2Id = getGrade11MathTextbookChapterId(2);
 const chapter3Id = getGrade11MathTextbookChapterId(3);
-const expectedFunctionsRecordIds = [
+const expectedFunctionsRecordIds = new Set([
   'q-g11-mat-ex2_1-q01',
   'q-g11-mat-ex2_1-q03',
   'q-g11-mat-ex2_1-q04',
   'q-g11-mat-ex2_2-q01',
   'q-g11-mat-ex2_2-q03',
   'q-g11-mat-ex2_2-q04',
-].sort();
+]);
+const functionsSourceRecords = mathQuestions.filter((question) => expectedFunctionsRecordIds.has(question.id));
+assert(
+  functionsSourceRecords.map((question) => question.id).sort().join(',') === [...expectedFunctionsRecordIds].sort().join(','),
+  'All six existing Functions records must remain stored for source review.',
+);
+assert(
+  functionsSourceRecords.every((question) => question.status === 'needs_review'
+    && question.chapterId === 'g11-mat-c03'
+    && Boolean(question.questionText)
+    && Boolean(question.finalAnswer)
+    && question.intermediateSteps.length > 0),
+  'Functions records retain their original legacy chapter assignment and question/solution data while marked for review.',
+);
+assert(
+  functionsSourceRecords.every((question) => (
+    question.exerciseNumber === question.exerciseId?.replace('ex', '').replace('_', '.')
+      && question.curriculumRef?.includes(`Exercise ${question.exerciseNumber}, Question ${question.questionNumber}`)
+      && getGrade11MathTextbookChapterForRecord(question) === undefined
+  )),
+  'Functions exercise labels remain recorded but are not treated as source-confirmed chapter mappings.',
+);
+for (const exerciseNumber of ['2.1', '2.2']) {
+  const pendingRecords = dataStore.getQuestions({ subjectId: 'g11-sci-math', exercise: exerciseNumber })
+    .filter((question) => question.status === 'needs_review');
+  assert(
+    pendingRecords.length === 3,
+    `Exercise ${exerciseNumber} retains its three source-unverified records outside verified chapter listings.`,
+  );
+}
 const functionsQuestions = dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter2Id });
 assert(
-  functionsQuestions.map((question) => question.id).sort().join(',') === expectedFunctionsRecordIds.join(','),
-  'Functions must list only the six records explicitly labeled for Exercises 2.1 and 2.2.',
-);
-assert(
-  functionsQuestions.every((question) => question.exerciseNumber === question.exerciseId.replace('ex', '').replace('_', '.')),
-  'Functions exercise IDs and displayed exercise numbers must match.',
-);
-assert(
-  functionsQuestions.every((question) => (
-    question.curriculumRef?.includes(`Exercise ${question.exerciseNumber}, Question ${question.questionNumber}`)
-      && Boolean(question.questionText)
-      && Boolean(question.finalAnswer)
-      && question.intermediateSteps.length > 0
-  )),
-  'Each displayed Functions question must include matching source exercise/question labels and its own solution.',
-);
-assert(
-  functionsQuestions.every((question) => getGrade11MathTextbookChapterForRecord(question) === chapter2Id),
-  'Every displayed Functions record must resolve to the canonical Functions chapter.',
+  functionsQuestions.length === 0,
+  'Unverified Functions records must not appear in the canonical verified chapter listing.',
 );
 assert(
   !dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter2Id }).some((question) => question.exerciseNumber === '2.3'),
   'Unverified Exercise 2.3 must not appear in the Functions chapter listing.',
 );
 assert(
-  dataStore.getQuestionById('q-g11-mat-ex2_3-q02')?.exerciseNumber === '2.3',
+  dataStore.getQuestionById('q-g11-mat-ex2_3-q02')?.status === 'needs_review'
+    && dataStore.getQuestionById('q-g11-mat-ex2_3-q02')?.exerciseNumber === '2.3',
   'The excluded Exercise 2.3 source record must remain intact and retrievable by its original ID.',
 );
 assert(
   dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter3Id }).length === 0,
   'Curve Sketching must not display unverified Exercise 3.1 records.',
+);
+assert(
+  mathQuestions.filter((question) => question.exerciseNumber === '3.1').every((question) => question.status === 'needs_review'),
+  'Curve Sketching Exercise 3.1 records remain stored but explicitly require source review.',
 );
 assert(
   dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter1Id }).every((question) => ['1.1', '1.2', '1.3'].includes(question.exerciseNumber || '')),
@@ -186,10 +218,18 @@ assert(chapterPage.includes('router.replace(defaultMathExerciseHref)'), 'Canonic
 assert(chapterPage.includes("searchParams.get('overview') === '1'"), 'The Chapter 1 overview remains directly accessible for back navigation.');
 assert(chapterPage.includes('!isGrade11MathChapter1 && ('), 'Chapter 1 does not display the editorial-preparation banner.');
 assert(chapterPage.includes('Curve Sketching content in editorial preparation'), 'Unverified Curve Sketching content shows a dedicated preparation notice.');
+assert(chapterPage.includes('Functions source verification pending'), 'Functions chapter explains why unverified question records are withheld.');
 
 const exerciseNavigation = fs.readFileSync(path.join(__dirname, '../web/components/Grade11MathExerciseNavigation.tsx'), 'utf8');
 assert(exerciseNavigation.includes('aria-label="Chapter exercises"'), 'Chapter 1 exercise navigation has an accessible label.');
 assert(exerciseNavigation.includes('aria-current={isCurrentExercise ? \'page\' : undefined}'), 'The active Chapter 1 exercise is visually and accessibly selected.');
+const exercise11Page = fs.readFileSync(path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/exercises/1-1/page.tsx'), 'utf8');
+assert(
+  exercise11Page.includes('For rows TT, TF, FT, FF, the final values are T, T, T, F. Therefore, the expression is not a tautology.'),
+  'Exercise 1.1 Question 10(a) must disclose the correct truth values and reject the false tautology claim.',
+);
+assert(exercise11Page.includes('<h2 className="font-bold">Source limitation</h2>'), 'Exercise 1.1 keeps the missing-MCQ limitation concise.');
+assert(!exercise11Page.includes('<h2 className="font-bold">Source verification notes</h2>'), 'Detailed source-audit notes are not shown as a student-facing banner.');
 for (const exerciseId of ['1-1', '1-2', '1-3']) {
   const exercisePagePath = path.join(__dirname, `../web/app/subjects/[subjectId]/chapters/[chapterId]/exercises/${exerciseId}/page.tsx`);
   const exercisePage = fs.readFileSync(exercisePagePath, 'utf8');
@@ -202,6 +242,8 @@ const functionsExercisePage = fs.readFileSync(path.join(__dirname, '../web/compo
 assert(functionsExercisePage.includes("dataStore.getQuestions({"), 'Functions exercise routes load the existing question-and-solution records.');
 assert(functionsExercisePage.includes("exercise: exercise.number"), 'Functions exercise routes query the exact exercise number.');
 assert(functionsExercisePage.includes('question.exerciseNumber === exercise.number'), 'Functions exercise routes exclude records from other exercises.');
+assert(functionsExercisePage.includes("question.status === 'verified'"), 'Functions exercise routes show only source-verified questions.');
+assert(functionsExercisePage.includes('Source verification pending'), 'Functions exercise routes explain when records are withheld for source review.');
 assert(functionsExercisePage.includes('question.intermediateSteps.map'), 'Functions exercise solutions render from each matching question record.');
 for (const exerciseId of ['2-1', '2-2']) {
   const exercisePagePath = path.join(__dirname, `../web/app/subjects/[subjectId]/chapters/[chapterId]/exercises/${exerciseId}/page.tsx`);

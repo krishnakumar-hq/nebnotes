@@ -1,4 +1,4 @@
-import { Chapter } from '../types';
+import { Chapter, ResourceStatus } from '../types';
 
 export const GRADE11_MATH_TEXTBOOK_CHAPTER_PREFIX = 'g11-mat-text-c';
 
@@ -163,7 +163,9 @@ export function getGrade11MathTextbookChapterForRecord(record: {
   exerciseNumber?: string;
   sectionName?: string;
   curriculumRef?: string;
+  status?: ResourceStatus;
 }): string | undefined {
+  if (record.status === 'needs_review') return undefined;
   const chapterId = record.chapterId;
   if (!chapterId) return undefined;
   if (chapterId.startsWith(GRADE11_MATH_TEXTBOOK_CHAPTER_PREFIX)) return chapterId;

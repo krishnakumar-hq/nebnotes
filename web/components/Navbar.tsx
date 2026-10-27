@@ -64,11 +64,11 @@ export const Navbar: React.FC = () => {
   return (
     <>
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-[#E5E5EA]/80 transition-all shadow-apple-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 sm:h-16">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center justify-between h-14 sm:h-16">
             {/* Brand Logo - Minimalist & Confident with Official Emblem */}
-            <div className="flex items-center space-x-6">
-              <Link href="/" className="flex items-center space-x-2.5 group">
+            <div className="flex min-w-0 items-center space-x-2 sm:space-x-6">
+              <Link href="/" className="flex min-w-0 items-center space-x-2.5 group">
                 <img
                   src="/logo.png"
                   alt="NEB Notes Nepal Logo"
@@ -76,11 +76,11 @@ export const Navbar: React.FC = () => {
                   width={36}
                   height={36}
                 />
-                <div className="flex items-center space-x-1.5">
-                  <span className="text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
+                <div className="flex min-w-0 items-center space-x-1.5">
+                  <span className="whitespace-nowrap text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
                     NEB Notes
                   </span>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20">
+                  <span className="hidden sm:inline text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20">
                     Nepal
                   </span>
                 </div>
@@ -298,11 +298,11 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* Right Side: Search, AI Solver, Bookmarks, Account, Mobile Toggle */}
-            <div className="flex items-center space-x-2 sm:space-x-3">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-3">
               {/* Apple-style Spotlight Search Button */}
               <button
                 onClick={() => setSearchModalOpen(true)}
-                className="flex items-center space-x-2 bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#6E6E73] hover:text-[#1D1D1F] px-3.5 py-1.5 rounded-full border border-[#E5E5EA] text-xs font-medium transition-all"
+                className="flex shrink-0 items-center space-x-2 bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#6E6E73] hover:text-[#1D1D1F] px-2.5 sm:px-3.5 py-1.5 rounded-full border border-[#E5E5EA] text-xs font-medium transition-all"
                 title="Search curriculum (Ctrl + K)"
               >
                 <Search className="w-3.5 h-3.5 text-[#86868B]" />
@@ -324,7 +324,7 @@ export const Navbar: React.FC = () => {
               {/* Dashboard / Saved Items */}
               <Link
                 href="/dashboard"
-                className="p-2 text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-full transition-colors"
+                className="hidden sm:inline-flex p-2 text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-full transition-colors"
                 title="Saved Notes & Bookmarks"
               >
                 <Bookmark className="w-4 h-4" />
@@ -409,7 +409,7 @@ export const Navbar: React.FC = () => {
                     <div className="flex items-center space-x-1.5">
                       <Link
                         href="/auth/login"
-                        className="px-3 py-1.5 text-xs font-semibold rounded-full text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7] transition-colors"
+                        className="whitespace-nowrap px-2 sm:px-3 py-1.5 text-xs font-semibold rounded-full text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7] transition-colors"
                       >
                         Sign In
                       </Link>
@@ -425,7 +425,7 @@ export const Navbar: React.FC = () => {
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-full text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors"
+                className="md:hidden shrink-0 p-1.5 sm:p-2 rounded-full text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors"
                 aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

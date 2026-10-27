@@ -36,6 +36,11 @@ export function Grade11MathTextbookExercisePage({
     ? `/subjects/g11-sci-math/chapters/${canonicalChapterId}`
     : '/subjects/g11-sci-math';
   const isLegacyRoute = isGrade11MathLegacyExerciseRoute(exerciseId, params.chapterId);
+  const unverifiedQuestionCount = useMemo(
+    () => dataStore.getQuestions({ subjectId: 'g11-sci-math', exercise: exercise.number })
+      .filter((question) => question.status === 'needs_review').length,
+    [exercise.number],
+  );
   const questions = useMemo(
     () => dataStore.getQuestions({
       subjectId: 'g11-sci-math',
@@ -43,6 +48,7 @@ export function Grade11MathTextbookExercisePage({
       exercise: exercise.number,
     })
       .filter((question) => question.exerciseNumber === exercise.number)
+      .filter((question) => question.status === 'verified')
       .sort((left, right) => Number(left.questionNumber) - Number(right.questionNumber)),
     [canonicalChapterId, exercise.number],
   );
@@ -81,7 +87,7 @@ export function Grade11MathTextbookExercisePage({
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Functions</h1>
           <h2 className="mt-2 text-xl font-semibold text-[#424245]">{exercise.title}</h2>
           <p className="mt-4 max-w-3xl text-sm leading-6 text-[#6E6E73]">
-            Questions and worked solutions below are shown only when their source record identifies this exact exercise.
+            Only textbook questions with independently confirmed source mappings are shown as verified.
           </p>
           <Link href={chapterUrl} className="mt-5 inline-flex items-center rounded-full border border-[#E5E5EA] bg-white px-4 py-2 text-sm font-semibold text-[#0071E3] hover:bg-[#F5F5F7]">
             Back to Functions
@@ -107,7 +113,12 @@ export function Grade11MathTextbookExercisePage({
           </nav>
         ) : (
           <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
-            Verified source questions for {exercise.title} are not available.
+            <h2 className="font-bold">Source verification pending</h2>
+            <p className="mt-1">
+              No independently verified textbook questions are available for {exercise.title}. {unverifiedQuestionCount > 0
+                ? `${unverifiedQuestionCount} stored record${unverifiedQuestionCount === 1 ? '' : 's'} labeled for this exercise remain hidden pending source review. `
+                : ''}The project has no textbook pages to confirm question numbers, wording, chapter assignment, or solutions; its cited CDC solution-manual PDF could not be retrieved during this audit.
+            </p>
           </section>
         )}
 

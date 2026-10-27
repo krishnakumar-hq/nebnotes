@@ -4,16 +4,16 @@ import { SolvedQuestion } from '../types';
  * Grade 11 Mathematics Solution Manual — Unit 1: Algebra (source records)
  * Legacy imports include records labeled for:
  * - Chapter 1: Logic, Sets and Real Number System (Exercises 1.1, 1.2, 1.3)
- * - Functions (Exercises 2.1, 2.2; Exercise 2.3 mapping unverified)
- * - Curve Sketching (Exercise 3.1 mapping unverified)
+ * - Functions (six records labeled for Exercises 2.1 and 2.2; mappings need source review)
+ * - Curve Sketching (Exercise 3.1 records need source review)
  * Unverified records remain stored but are excluded from canonical chapter listings.
  * - Chapter 4: Sequence and Series (Exercises 4.1, 4.2)
  * - Chapter 5: Matrices and Determinants (Exercises 5.1, 5.2, 5.3)
  * - Chapter 6: Quadratic Equations (Exercises 6.1, 6.2, 6.3)
  * - Chapter 7: Complex Numbers (Exercises 7.1, 7.2)
  *
- * All questions are strictly extracted from "A Complete Manual to BASIC MATHEMATICS GRADE XI",
- * with AI-verified, step-by-step intermediate calculations and textbook-quality KaTeX.
+ * Records cite "A Complete Manual to BASIC MATHEMATICS GRADE XI"; source verification varies
+ * by record. Unverified mappings remain stored for editorial review, not canonical listings.
  */
 export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
 // =========================================================================
@@ -244,7 +244,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
       'Step 5: Intersect with the condition $y \\ge 0$ (from step 2):\n$$0 \\le y \\le 4$$\nTherefore, the range is $R(f) = [0, 4]$.'
     ],
     finalAnswer: 'Domain: $[-4, 4]$; Range: $[0, 4]$.',
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
@@ -280,7 +280,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
       'Step 4: Verification of $(f \\circ f^{-1})(x)$:\n$$(f \\circ f^{-1})(x) = f\\left(f^{-1}(x)\\right) = f\\left(\\frac{4x + 1}{3x - 2}\\right)$$\n$$= \\frac{2\\left(\\frac{4x + 1}{3x - 2}\\right) + 1}{3\\left(\\frac{4x + 1}{3x - 2}\\right) - 4}$$\n$$= \\frac{\\frac{8x + 2 + (3x - 2)}{3x - 2}}{\\frac{12x + 3 - 4(3x - 2)}{3x - 2}} = \\frac{11x}{12x + 3 - 12x + 8} = \\frac{11x}{11} = x$$\nThis confirms the inverse function is exact.'
     ],
     finalAnswer: '$f^{-1}(x) = \\frac{4x + 1}{3x - 2}$ for $x \\ne \\frac{2}{3}$, and $(f \\circ f^{-1})(x) = x$ is verified.',
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
@@ -317,7 +317,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
       'Step 5: Monotonicity and Sign Analysis:\nDerivative: $y\' = \\frac{(x^2 - 1)(1) - x(2x)}{(x^2 - 1)^2} = \\frac{-x^2 - 1}{(x^2 - 1)^2} = -\\frac{x^2 + 1}{(x^2 - 1)^2} < 0$ for all $x \\ne \\pm 1$.\nSince $y\' < 0$ everywhere on its domain, the function is strictly decreasing in $(-\\infty, -1)$, $(-1, 1)$, and $(1, \\infty)$.'
     ],
     finalAnswer: 'Symmetry: origin; Intercept: $(0,0)$; Vertical Asymptotes: $x = \\pm 1$; Horizontal Asymptote: $y = 0$; the function is strictly decreasing on all domain intervals.',
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
@@ -979,7 +979,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     relevantFormula: "f(x_1) = f(x_2) \\implies x_1 = x_2 \\;\\text{(injective)}; \\; \\forall y \\in \\text{codomain}, \\exists x \\text{ such that } f(x) = y \\;\\text{(surjective)}",
     intermediateSteps: ["Step 1: Test $f(x) = 2x - 3$ for Injectivity:\nLet $f(x_1) = f(x_2) \\implies 2x_1 - 3 = 2x_2 - 3 \\implies 2x_1 = 2x_2 \\implies x_1 = x_2$.\nThus, $f$ is injective.", "Step 2: Test $f(x)$ for Surjectivity:\nLet $y \\in \\mathbb{R}$. Set $y = 2x - 3 \\implies x = \\frac{y + 3}{2}$.\nSince $\\frac{y+3}{2} \\in \\mathbb{R}$ for every $y \\in \\mathbb{R}$, $f(x) = 2\\left(\\frac{y+3}{2}\\right) - 3 = y$.\nThus, $f$ is surjective.", "Step 3: Bijectivity of $f$:\nSince $f$ is both injective and surjective, $f$ is **bijective**.", "Step 4: Test $g(x) = x^2$ for Injectivity:\n$g(1) = 1^2 = 1$ and $g(-1) = (-1)^2 = 1$.\nSince $g(1) = g(-1)$ but $1 \\ne -1$, $g$ is **not injective**.", "Step 5: Test $g(x)$ for Surjectivity:\nFor $y = -4 \\in \\mathbb{R}$ (codomain), $x^2 = -4$ has no solution in $\\mathbb{R}$.\nThus, the range of $g$ is $[0, \\infty) \\ne \\mathbb{R}$. So $g$ is **not surjective**."],
     finalAnswer: "$f(x) = 2x - 3$ is **bijective**; $g(x) = x^2$ is **neither injective nor surjective**.",
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
@@ -1010,7 +1010,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     relevantFormula: "y = f(x) \\iff x = f^{-1}(y)",
     intermediateSteps: ["Step 1: Set $y = \\frac{2x + 1}{x - 3}$. Solve for $x$ in terms of $y$:\n$$y(x - 3) = 2x + 1$$\n$$yx - 3y = 2x + 1$$\n$$yx - 2x = 3y + 1$$\n$$x(y - 2) = 3y + 1 \\implies x = \\frac{3y + 1}{y - 2}$$", "Step 2: Replace $y$ with $x$ to get $f^{-1}(x)$:\n$$f^{-1}(x) = \\frac{3x + 1}{x - 2}$$", "Step 3: Domain and Range of $f^{-1}$:\nDenominator cannot be zero $\\implies x \\ne 2$. Thus $\\text{Domain}(f^{-1}) = \\mathbb{R} \\setminus \\{2\\}$.\nSince $\\text{Range}(f^{-1}) = \\text{Domain}(f) = \\mathbb{R} \\setminus \\{3\\}$.", "Step 4: Verify composition $(f \\circ f^{-1})(x)$:\n$$(f \\circ f^{-1})(x) = f\\left(\\frac{3x + 1}{x - 2}\\right) = \\frac{2\\left(\\frac{3x + 1}{x - 2}\\right) + 1}{\\left(\\frac{3x + 1}{x - 2}\\right) - 3}$$\nMultiply numerator and denominator by $(x - 2)$:\n$$= \\frac{2(3x + 1) + 1(x - 2)}{(3x + 1) - 3(x - 2)} = \\frac{6x + 2 + x - 2}{3x + 1 - 3x + 6} = \\frac{7x}{7} = x$$"],
     finalAnswer: "$f^{-1}(x) = \\frac{3x + 1}{x - 2}$; $\\text{Domain} = \\mathbb{R} \\setminus \\{2\\}$; $\\text{Range} = \\mathbb{R} \\setminus \\{3\\}$; verified $(f \\circ f^{-1})(x) = x$.",
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
@@ -1042,7 +1042,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     relevantFormula: "\\text{Radicand } \\ge 0; \\quad \\text{Denominator } \\ne 0",
     intermediateSteps: ["Step 1: For $f(x) = \\sqrt{9 - x^2}$:\nDomain: $9 - x^2 \\ge 0 \\implies x^2 \\le 9 \\implies -3 \\le x \\le 3$. $\\text{Domain} = [-3, 3]$.\nRange: When $x = \\pm 3, f(x) = 0$; when $x = 0, f(x) = 3$. Principal square root $\\ge 0$. $\\text{Range} = [0, 3]$.", "Step 2: For $g(x) = \\frac{1}{x^2 - 4}$:\nDomain: $x^2 - 4 \\ne 0 \\implies x \\ne \\pm 2$. $\\text{Domain} = \\mathbb{R} \\setminus \\{-2, 2\\}$.\nRange: Let $y = \\frac{1}{x^2 - 4} \\implies x^2 - 4 = \\frac{1}{y} \\implies x^2 = 4 + \\frac{1}{y} \\ge 0$.\nSince $x^2 \\ge 0$, $\\frac{4y + 1}{y} \\ge 0 \\implies y \\le -1/4$ or $y > 0$. $\\text{Range} = (-\\infty, -1/4] \\cup (0, \\infty)$.", "Step 3: For $h(x) = \\frac{x}{1 + x^2}$:\nDomain: $1 + x^2 \\ge 1 > 0$ for all $x \\in \\mathbb{R}$. $\\text{Domain} = \\mathbb{R}$.\nRange: $y(1 + x^2) = x \\implies yx^2 - x + y = 0$. For real $x$, $\\Delta = (-1)^2 - 4(y)(y) \\ge 0 \\implies 1 - 4y^2 \\ge 0 \\implies y^2 \\le 1/4 \\implies -1/2 \\le y \\le 1/2$. $\\text{Range} = [-1/2, 1/2]$."],
     finalAnswer: "Domains & Ranges: (a) $D = [-3, 3], R = [0, 3]$; (b) $D = \\mathbb{R}\\setminus\\{\\pm 2\\}, R = (-\\infty, -1/4] \\cup (0, \\infty)$; (c) $D = \\mathbb{R}, R = [-1/2, 1/2]$.",
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
@@ -1074,7 +1074,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     relevantFormula: "f(-x) = f(x) \\implies \\text{Even (symmetric across y-axis)}; \\; f(-x) = -f(x) \\implies \\text{Odd (symmetric about origin)}",
     intermediateSteps: ["Step 1: For (a) $f(x) = x^3 - 4x$:\n$f(-x) = (-x)^3 - 4(-x) = -x^3 + 4x = -(x^3 - 4x) = -f(x)$. Hence, $f(x)$ is **odd**.", "Step 2: For (b) $g(x) = x^4 + 3x^2 + 5$:\n$g(-x) = (-x)^4 + 3(-x)^2 + 5 = x^4 + 3x^2 + 5 = g(x)$. Hence, $g(x)$ is **even**.", "Step 3: For (c) $h(x) = 2x + 1$:\n$h(-x) = 2(-x) + 1 = -2x + 1$. Compare with $-h(x) = -2x - 1$. Since $h(-x) \\ne h(x)$ and $h(-x) \\ne -h(x)$, $h(x)$ is **neither even nor odd**.", "Step 4: For (d) $k(x) = \\frac{\\sin x}{x}$ ($x \\ne 0$):\n$k(-x) = \\frac{\\sin(-x)}{-x} = \\frac{-\\sin x}{-x} = \\frac{\\sin x}{x} = k(x)$. Hence, $k(x)$ is **even**."],
     finalAnswer: "Classification: (a) Odd, (b) Even, (c) Neither even nor odd, (d) Even.",
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
@@ -1105,7 +1105,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     relevantFormula: "2^{2x+3} = 2^3 \\cdot (2^x)^2 = 8(2^x)^2; \\quad \\text{Substitute } u = 2^x > 0",
     intermediateSteps: ["Step 1: Rewrite the equation using exponent rules:\n$$8(2^x)^2 - 9(2^x) + 1 = 0$$", "Step 2: Substitute $u = 2^x$ (with $u > 0$):\n$$8u^2 - 9u + 1 = 0$$", "Step 3: Factor the quadratic:\n$$8u^2 - 8u - u + 1 = 0$$\n$$8u(u - 1) - 1(u - 1) = 0$$\n$$(8u - 1)(u - 1) = 0$$", "Step 4: Solve for $u$:\n$$u = 1 \\quad \\text{or} \\quad u = \\frac{1}{8}$$", "Step 5: Substitute back $u = 2^x$:\n- If $2^x = 1 = 2^0 \\implies x = 0$.\n- If $2^x = \\frac{1}{8} = 2^{-3} \\implies x = -3$.", "Step 6: Both solutions satisfy the original equation:\nFor $x = 0$: $2^3 - 9(1) + 1 = 8 - 9 + 1 = 0$. (Valid)\nFor $x = -3$: $2^{-3} - 9(2^{-3}) + 1 = \\frac{1}{8} - \\frac{9}{8} + 1 = -1 + 1 = 0$. (Valid)"],
     finalAnswer: "The real solutions are $x = 0$ and $x = -3$.",
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
@@ -1136,7 +1136,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     relevantFormula: "\\text{Intercept form: } \\frac{x}{a} + \\frac{y}{b} = 1; \\quad d = \\frac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}",
     intermediateSteps: ["Step 1: Find intercepts:\n- $x$-intercept: Set $y = 0 \\implies 3x + 12 = 0 \\implies x = -4$. Point is $(-4, 0)$.\n- $y$-intercept: Set $x = 0 \\implies -4y + 12 = 0 \\implies y = 3$. Point is $(0, 3)$.", "Step 2: Rewrite in intercept form:\n$$3x - 4y = -12 \\implies \\frac{x}{-4} + \\frac{y}{3} = 1$$", "Step 3: Determine slope $m$:\n$$4y = 3x + 12 \\implies y = \\frac{3}{4}x + 3 \\implies m = \\frac{3}{4}$$", "Step 4: Calculate perpendicular distance from $(0, 0)$:\n$$d = \\frac{|3(0) - 4(0) + 12|}{\\sqrt{3^2 + (-4)^2}} = \\frac{12}{\\sqrt{9 + 16}} = \\frac{12}{5} = 2.4\\text{ units}$$"],
     finalAnswer: "$x$-intercept $= -4$, $y$-intercept $= 3$, slope $= \\frac{3}{4}$, perpendicular distance from origin $= \\frac{12}{5} = 2.4$.",
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
@@ -1167,7 +1167,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     relevantFormula: "y = a(x - h)^2 + k; \\quad h = -\\frac{b}{2a}, \\quad k = f(h)",
     intermediateSteps: ["Step 1: Identify coefficients: $a = -1, b = 4, c = -3$.\nSince $a = -1 < 0$, the parabola opens downwards (concave downward).", "Step 2: Find vertex $(h, k)$ by completing the square:\n$$y = -(x^2 - 4x) - 3 = -(x^2 - 4x + 4 - 4) - 3 = -(x - 2)^2 + 4 - 3 = -(x - 2)^2 + 1$$\nVertex is $(h, k) = (2, 1)$. Axis of symmetry is $x = 2$.", "Step 3: Intercepts:\n- $y$-intercept: At $x = 0$, $y = -3$. Point is $(0, -3)$.\n- $x$-intercepts: Set $y = 0 \\implies -(x - 2)^2 + 1 = 0 \\implies (x - 2)^2 = 1 \\implies x - 2 = \\pm 1$.\nThus $x = 3$ or $x = 1$. Points are $(1, 0)$ and $(3, 0)$.", "Step 4: Extrema and Range:\nSince the parabola opens downwards, the maximum value is $y_{max} = 1$ at $x = 2$.\nRange is $(-\\infty, 1]$."],
     finalAnswer: "Parabola opens downward with vertex $(2, 1)$, axis of symmetry $x = 2$, intercepts $(1, 0), (3, 0), (0, -3)$, maximum value $1$, and range $(-\\infty, 1]$.",
-    status: 'verified',
+    status: 'needs_review',
     sourceReferences: [
       {
         name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
