@@ -918,4 +918,115 @@ export const GRADE11_NEPALI_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
       },
     ],
   },
+  {
+    id: 'iq-g11-nep-p08-01',
+    chapterId: 'g11-nep-p08',
+    subjectId: 'g11-nep',
+    grade: '11',
+    lessonNumber: 8,
+    lessonTitle: 'लौ आयो ताजा खबर',
+    category: 'exam_style',
+    topicTitle: 'लघुनाटकको विषयवस्तु र सन्देश',
+    frequencyLabel: 'High-Yield Long-Answer / Literature Question',
+    importanceRating: 5,
+    defensibleBasis:
+      'CDC Nepali literature assessment expects a short play to be analyzed on theme, message, character, and social relevance.',
+    questionText: '“लौ आयो ताजा खबर” लघुनाटकको मुख्य विषयवस्तु र सन्देशलाई स्पष्ट पार्नुहोस् ।',
+    marks: 4,
+    solutionSummary:
+      'लघुनाटकले युवापुस्तामा बढ्दै गएको नशा, अभिभावकको बेवास्ता र सामाजिक जिम्मेवारीको कमीलाई उजागर गर्दै जनचेतना, परिवारको भूमिका र सामूहिक अभियानको आवश्यकतालाई व्याख्या गर्छ ।',
+    fullVerifiedAnswer:
+      '“लौ आयो ताजा खबर” लघुनाटकको मुख्य विषयवस्तु युवापुस्तामा बढ्दै गएको लागुपदार्थ दुर्व्यसन, सामाजिक असंवेदनशीलता, अभिभावकको बेवास्ता र जनचेतनाको अभाव हो । यसले नशालाई एउटा व्यक्तिगत समस्या मात्र नभई समाजको भित्री विकृति र परिवारको जिम्मेवारीको अभाव पनि बताउँछ ।\n\n' +
+      'लघुनाटकको मुख्य सन्देश भनेको **उच्च शिक्षा, सामाजिक जागरूकता, परिवारको सहयोग र सामूहिक अभियानको माध्यमबाट नशाबाट मुक्ति पाउन सकिन्छ** भन्ने हो । नारी, परिवार, शिक्षक, समुदाय र सरकारको संयुक्त प्रयासले नै युवाहरूलाई सही मार्गमा लैजान सक्छ ।\n\n' +
+      'यस अर्थमा यो लघुनाटक केवल मनोरञ्जनात्मक नाटक होइन; यो समाजप्रतिको सचेतक, संवेदनशीलता जगाउने र युवाको भविष्य सुरक्षित गर्न सहयोग गर्ने सामाजिक नाटक हो ।',
+    keyPointsNeededForFullMarks: [
+      'नशाको सामाजिक र पारिवारिक हानिको विवेचना',
+      'अभिभावक, समाज र युवाको जिम्मेवारी',
+      'लघुनाटकको सन्देश र जनचेतना',
+    ],
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'Candidate source material supplied for Grade 11 Nepali Lesson 8: लौ आयो ताजा खबर (लघुनाटक)',
+        url: 'internal_candidate_material',
+        publisher: 'Supplied source set (cross-checked against the official lesson framing)',
+        retrievedAt: '2026-10-28',
+        license: 'citation_only',
+      },
+    ],
+  },
+  {
+    id: 'iq-g11-nep-p08-02',
+    chapterId: 'g11-nep-p08',
+    subjectId: 'g11-nep',
+    grade: '11',
+    lessonNumber: 8,
+    lessonTitle: 'लौ आयो ताजा खबर',
+    category: 'conceptual',
+    topicTitle: 'पात्रचित्रण र परिवेश',
+    frequencyLabel: 'Common NEB Conceptual Question',
+    importanceRating: 4,
+    defensibleBasis:
+      'Lesser plays require analysis of characters and setting as part of theme, mood, and message.',
+    questionText: 'यस लघुनाटकका प्रमुख पात्रहरू र परिवेशको चित्रण कसरी भएको छ ?',
+    marks: 4,
+    solutionSummary:
+      'पात्रहरू सामान्य परिवार, युवा, समुदाय र सामाजिक कार्यकर्ता जस्ता भूमिकाहरूमा चित्रित भएर घर, सड़क, चौपाल र दैनिक जीवनको परिवेशले नशा र सामाजिक जागरूकताका यथार्थलाई उजागर गर्दछ ।',
+    fullVerifiedAnswer:
+      'यस लघुनाटकका प्रमुख पात्रहरू परिवार, युवा, सामाजिक कार्यकर्ता, विद्यालय/समुदायका जन र स्थानीय वातावरणसँग जोडिएका छन् । पात्रहरूको व्यवहारले सामाजिक समस्याहरू, भावनात्मक पीडा, हताशा र सचेतनाको भाव व्यक्त गर्छ ।\n\n' +
+      'परिवेश दैनिक जीवनलाई नजिकबाट चित्रित गरेको छ—घर, चौपाल, सड़क, स्कूल र समुदायको वातावरण । यस्तो परिवेशले नशाकै नकारात्मक प्रभावलाई सामान्य जीवनका घटनाहरूपमा प्रस्तुत गर्छ, जसले पाठकलाई समस्या सान्दर्भिक र वास्तविक अनुभवमय बनाउँछ ।\n\n' +
+      'अतः पात्र र परिवेशले सामाजिक यथार्थलाई गहिरो रूपमा उद्घाटित गर्दछ र लघुनाटकको कथ्यलाई प्रभावकारी बनाउँछ ।',
+    keyPointsNeededForFullMarks: [
+      'पात्रहरूको सामाजिक भूमिका',
+      'दैनिक परिवेशको उपयोग',
+      'व्यक्तिगत र सामाजिक यथार्थको प्रस्तुति',
+    ],
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'Candidate source material supplied for Grade 11 Nepali Lesson 8: लौ आयो ताजा खबर (लघुनाटक)',
+        url: 'internal_candidate_material',
+        publisher: 'Supplied source set (cross-checked against the official lesson framing)',
+        retrievedAt: '2026-10-28',
+        license: 'citation_only',
+      },
+    ],
+  },
+  {
+    id: 'iq-g11-nep-p08-03',
+    chapterId: 'g11-nep-p08',
+    subjectId: 'g11-nep',
+    grade: '11',
+    lessonNumber: 8,
+    lessonTitle: 'लौ आयो ताजा खबर',
+    category: 'high_priority',
+    topicTitle: 'समाजमा जागरूकता र समर्पित अभियान',
+    frequencyLabel: 'Exam-High Priority',
+    importanceRating: 5,
+    defensibleBasis:
+      'Plays addressing youth addiction and social responsibility commonly form long-form analytical questions.',
+    questionText: 'नशाविरुद्ध समाजमा जनचेतना जगाउन आवश्यक के-कस्ता उपायहरू हुनुपर्छ ?',
+    marks: 4,
+    solutionSummary:
+      'परिवार, विद्यालय, समुदाय र राज्यको संयुक्त प्रयास, सचेतन कार्यक्रम, शिक्षा, व्यवहारिक सहयोग, तथा सामूहिक अभियानमार्फत नशाविरुद्ध प्रभावकारी जागरूकता र पुनर्स्थापनाका उपाय अपनाउनुपर्छ ।',
+    fullVerifiedAnswer:
+      'नशाविरुद्ध जनचेतना जगाउन परिवार र समाजको साझा जिम्मेवारी आवश्यक छ । अभिभावकले आफ्ना बच्चाहरूलाई समय, प्रेम, शिक्षा र सही मार्गदर्शन दिनुपर्छ । विद्यालयले संवाद, सेमिनार र वेबिनारद्वारा युवाहरूलाई सचेत बनाउनुपर्छ ।\n\n' +
+      'समुदायले सामाजिक अभियान, सूचना अभियान र सहयोगका कार्यक्रम सञ्चालन गर्नुपर्छ । साथसाथै, पुलिस, स्वास्थ्य संस्था, सामाजिक संस्था र विद्यालयको तालमेलले नशा नियन्त्रण, पुनर्वास र उपचार कार्यक्रमलाई प्रभावकारी बनाउनुपर्छ ।\n\n' +
+      'अतः नशाबिरुद्ध केवल दण्ड नहुने—समस्याको जाँच, उपचार, शिक्षण र जागरूकता संयोजनले नै समाधान दिन्छ ।',
+    keyPointsNeededForFullMarks: [
+      'परिवार, स्कूल र समुदायको भूमिका',
+      'सामूहिक अभियान र स्वास्थ्य सहयोग',
+      'शिक्षा, चेतना र उपचारको संयोजन',
+    ],
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'Candidate source material supplied for Grade 11 Nepali Lesson 8: लौ आयो ताजा खबर (लघुनाटक)',
+        url: 'internal_candidate_material',
+        publisher: 'Supplied source set (cross-checked against the official lesson framing)',
+        retrievedAt: '2026-10-28',
+        license: 'citation_only',
+      },
+    ],
+  },
 ];
