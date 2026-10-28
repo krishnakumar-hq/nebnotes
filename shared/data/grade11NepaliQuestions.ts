@@ -26,7 +26,7 @@ export { GRADE11_NEPALI_QUESTIONS_LESSON8 } from './grade11NepaliQuestionsLesson
  * Lesson 5: साथीलाई चिठी (व्यावहारिक लेखन / पत्र लेखन) [18 questions]
  * Lesson 6: त्यो फेरि फर्कला ? (मनोवैज्ञानिक कथा — भवानी भिक्षु) [19 questions]
  * Lesson 7: पर्यापर्यटनका सम्भावना र आयाम (वस्तुपरक निबन्ध — डा. तीर्थबहादुर श्रेष्ठ) [23 questions]
- * Lesson 8: लौ आयो ताजा खबर (लघुनाटक) [16 candidate-verified questions]
+ * Lesson 8: लौ आयो ताजा खबर (लघुनाटक) [15 solved questions; 1 held pending source material]
  */
 export const GRADE11_NEPALI_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_NEPALI_QUESTIONS_LESSON1,

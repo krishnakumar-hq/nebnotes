@@ -11,6 +11,30 @@ const SOURCE_CANDIDATE_G11 = [
   },
 ];
 
+export const GRADE11_NEPALI_QUESTIONS_LESSON8_REQUIRING_SOURCE: SolvedQuestion[] = [
+  {
+    id: 'q-g11-nep-p08-comp-06',
+    chapterId: 'g11-nep-p08',
+    subjectId: 'g11-nep',
+    grade: '11',
+    lessonNumber: 8,
+    lessonTitle: 'लौ आयो ताजा खबर',
+    sectionName: 'बोध र अभिव्यक्ति',
+    exerciseNumber: '३',
+    questionNumber: '१',
+    topicTitle: 'वक्ता पहिचान — स्रोत संवाद आवश्यक',
+    type: 'comprehension',
+    difficulty: 'medium',
+    marks: 4,
+    curriculumRef: 'कक्षा ११ अनिवार्य नेपाली पाठ ८ बोध र अभिव्यक्ति',
+    questionText: 'स्रोत सामग्री आवश्यक: मूल संवाद अंश उपलब्ध भएपछि मात्रै दिइएको संवाद कसले भनेको हो भनी वक्ता पहिल्याउनुहोस् :\nक) दाह्री बाबा\nख) नरहरि\nग) दीनदयाल\nघ) दोर्जे\nङ) तुयुमै\nच) कुमारका बुबा\nछ) सलिम\nज) पत्रिका बेच्ने केटो',
+    intermediateSteps: [],
+    finalAnswer: 'मूल संवाद अंश उपलब्ध नभएकाले वक्ताहरूको पहिचान गर्न सकिँदैन। उत्तर दिन पाठको मूल संवाद आवश्यक छ।',
+    status: 'needs_review',
+    sourceReferences: SOURCE_CANDIDATE_G11,
+  },
+];
+
 export const GRADE11_NEPALI_QUESTIONS_LESSON8: SolvedQuestion[] = [
   {
     id: 'q-g11-nep-p08-voc-01',
@@ -302,30 +326,6 @@ export const GRADE11_NEPALI_QUESTIONS_LESSON8: SolvedQuestion[] = [
       'पत्रिका बेच्ने केटा',
     ],
     finalAnswer: 'क) सामाजिक\nख) सहरिया\nग) बहुभाषिक समाज\nघ) दाह्री बाबा\nङ) एक (एकाङ्की/लघुनाटक)\nच) पत्रिका बेच्ने केटा',
-    status: 'verified',
-    sourceReferences: SOURCE_CANDIDATE_G11,
-  },
-  {
-    id: 'q-g11-nep-p08-comp-06',
-    chapterId: 'g11-nep-p08',
-    subjectId: 'g11-nep',
-    grade: '11',
-    lessonNumber: 8,
-    lessonTitle: 'लौ आयो ताजा खबर',
-    sectionName: 'बोध र अभिव्यक्ति',
-    exerciseNumber: '३',
-    questionNumber: '१',
-    topicTitle: 'वक्ता पहिचान',
-    type: 'comprehension',
-    difficulty: 'medium',
-    marks: 4,
-    curriculumRef: 'कक्षा ११ अनिवार्य नेपाली पाठ ८ बोध र अभिव्यक्ति',
-    questionText: 'दिइएको संवाद कसले भनेको हो, वक्ता पहिल्याउनुहोस् :\nक) दाह्री बाबा\nख) नरहरि\nग) दीनदयाल\nघ) दोर्जे\nङ) तुयुमै\nच) कुमारका बुबा\nछ) सलिम\nज) पत्रिका बेच्ने केटो',
-    intermediateSteps: [
-      'उपयुक्त पहिचान गरिए अनुसार दाह्री बाबा, नरहरि, दीनदयाल, दोर्जे, तुयुमै, कुमारका बुबा, सलिम र पत्रिका बेच्ने केटोले अलग-अलग संवाद बोल्नुभएको समुदायको परिप्रेक्ष्यमा ज्ञात हुन्छ',
-      'नाटकको कथानकमा प्रमुख वक्ता : दाह्री बाबा',
-    ],
-    finalAnswer: 'उपयुक्त वाक्यसङ्गति अनुसार यिनीहरूले बोल्नुभएको हुन्छ :\nक) दाह्री बाबा\nख) नरहरि\nग) दीनदयाल\nघ) दोर्जे\nङ) तुयुमै\nच) कुमारका बुबा\nछ) सलिम\nज) पत्रिका बेच्ने केटो',
     status: 'verified',
     sourceReferences: SOURCE_CANDIDATE_G11,
   },

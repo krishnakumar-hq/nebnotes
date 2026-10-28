@@ -12,6 +12,7 @@ import {
   GRADE11_NEPALI_QUESTIONS_LESSON5,
   GRADE11_NEPALI_QUESTIONS_LESSON6,
   GRADE11_NEPALI_QUESTIONS_LESSON7,
+  GRADE11_NEPALI_QUESTIONS_LESSON8_REQUIRING_SOURCE,
   GRADE11_NEPALI_NOTES,
   GRADE11_NEPALI_IMPORTANT_QUESTIONS,
   GRADE11_ENGLISH_CHAPTERS,
@@ -303,25 +304,35 @@ assert(note8?.status === 'verified', 'Note 8 status is verified');
 assert(Boolean(note8?.summary && note8.summary.includes('जनचेतना')), 'Note 8 summary mentions public awareness');
 
 const questions8 = dataStore.getQuestions({ chapterId: 'g11-nep-p08', subjectId: 'g11-nep' });
-assert(questions8.length === 16, `Lesson 8 has exactly 16 solved questions (actual: ${questions8.length})`);
+assert(questions8.length === 15, `Lesson 8 has exactly 15 complete solved questions (actual: ${questions8.length})`);
+const question8RequiringSource = GRADE11_NEPALI_QUESTIONS_LESSON8_REQUIRING_SOURCE;
+assert(question8RequiringSource.length === 1, 'Lesson 8 has one question held pending source material');
+assert(
+  question8RequiringSource[0]?.id === 'q-g11-nep-p08-comp-06' &&
+    question8RequiringSource[0]?.chapterId === 'g11-nep-p08' &&
+    question8RequiringSource[0]?.status === 'needs_review' &&
+    question8RequiringSource[0]?.finalAnswer.includes('मूल संवाद अंश उपलब्ध नभएकाले') &&
+    !questions8.some((q) => q.id === 'q-g11-nep-p08-comp-06'),
+  'Speaker-identification question is excluded from solved questions pending the original dialogue'
+);
 
 const sections8 = dataStore.getQuestionSectionsByChapter('g11-nep-p08');
 const sectionMap8 = new Map(sections8.map((s) => [s.sectionName, s.count]));
 assert(sectionMap8.get('शब्दभण्डार') === 6, `Lesson 8 Section "शब्दभण्डार" has 6 questions (actual: ${sectionMap8.get('शब्दभण्डार')})`);
-assert(sectionMap8.get('बोध र अभिव्यक्ति') === 9, `Lesson 8 Section "बोध र अभिव्यक्ति" has 9 questions (actual: ${sectionMap8.get('बोध र अभिव्यक्ति')})`);
+assert(sectionMap8.get('बोध र अभिव्यक्ति') === 8, `Lesson 8 Section "बोध र अभिव्यक्ति" has 8 questions (actual: ${sectionMap8.get('बोध र अभिव्यक्ति')})`);
 assert(sectionMap8.get('व्याख्या') === 1, `Lesson 8 Section "व्याख्या" has 1 question (actual: ${sectionMap8.get('व्याख्या')})`);
 
 const allHaveValidContent8 = questions8.every(
   (q) => q.questionText.length > 5 && q.intermediateSteps.length > 0 && q.finalAnswer.length > 5 && q.status === 'verified'
 );
-assert(allHaveValidContent8, 'All 16 Lesson 8 questions have valid questionText, intermediateSteps, finalAnswer, and verified status');
+assert(allHaveValidContent8, 'All 15 complete Lesson 8 questions have valid questions, answers, and verified status');
 
 const iqList8 = dataStore.getImportantQuestions({ chapterId: 'g11-nep-p08', subjectId: 'g11-nep' });
 assert(iqList8.length === 3, `Lesson 8 has exactly 3 important questions (actual: ${iqList8.length})`);
 
 // 9. Aggregate Nepali Totals Verification
 const allG11NepQuestions = dataStore.getQuestions({ subjectId: 'g11-nep' });
-assert(allG11NepQuestions.length === 190, `Grade 11 Nepali has total 190 solved questions across lessons 1 to 8 (actual: ${allG11NepQuestions.length})`);
+assert(allG11NepQuestions.length === 189, `Grade 11 Nepali has total 189 complete solved questions across lessons 1 to 8 (actual: ${allG11NepQuestions.length})`);
 
 const allG11NepNotes = CHAPTER_NOTES.filter((n) => n.subjectId === 'g11-nep');
 assert(allG11NepNotes.length === 8, `Grade 11 Nepali has 8 verified chapter notes (actual: ${allG11NepNotes.length})`);
