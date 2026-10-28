@@ -6,7 +6,6 @@ import { GRADE11_NEPALI_QUESTIONS_LESSON4 } from './grade11NepaliQuestionsLesson
 import { GRADE11_NEPALI_QUESTIONS_LESSON5 } from './grade11NepaliQuestionsLesson5';
 import { GRADE11_NEPALI_QUESTIONS_LESSON6 } from './grade11NepaliQuestionsLesson6';
 import { GRADE11_NEPALI_QUESTIONS_LESSON7 } from './grade11NepaliQuestionsLesson7';
-import { GRADE11_NEPALI_QUESTIONS_LESSON8 } from './grade11NepaliQuestionsLesson8';
 
 export { GRADE11_NEPALI_QUESTIONS_LESSON1 } from './grade11NepaliQuestionsLesson1';
 export { GRADE11_NEPALI_QUESTIONS_LESSON2 } from './grade11NepaliQuestionsLesson2';
@@ -15,7 +14,6 @@ export { GRADE11_NEPALI_QUESTIONS_LESSON4 } from './grade11NepaliQuestionsLesson
 export { GRADE11_NEPALI_QUESTIONS_LESSON5 } from './grade11NepaliQuestionsLesson5';
 export { GRADE11_NEPALI_QUESTIONS_LESSON6 } from './grade11NepaliQuestionsLesson6';
 export { GRADE11_NEPALI_QUESTIONS_LESSON7 } from './grade11NepaliQuestionsLesson7';
-export { GRADE11_NEPALI_QUESTIONS_LESSON8 } from './grade11NepaliQuestionsLesson8';
 
 /**
  * Grade 11 Compulsory Nepali — Prescribed CDC Solved Questions
@@ -26,7 +24,6 @@ export { GRADE11_NEPALI_QUESTIONS_LESSON8 } from './grade11NepaliQuestionsLesson
  * Lesson 5: साथीलाई चिठी (व्यावहारिक लेखन / पत्र लेखन) [18 questions]
  * Lesson 6: त्यो फेरि फर्कला ? (मनोवैज्ञानिक कथा — भवानी भिक्षु) [19 questions]
  * Lesson 7: पर्यापर्यटनका सम्भावना र आयाम (वस्तुपरक निबन्ध — डा. तीर्थबहादुर श्रेष्ठ) [23 questions]
- * Lesson 8: लौ आयो ताजा खबर (लघुनाटक) [16 candidate-verified questions]
  */
 export const GRADE11_NEPALI_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_NEPALI_QUESTIONS_LESSON1,
@@ -36,5 +33,4 @@ export const GRADE11_NEPALI_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_NEPALI_QUESTIONS_LESSON5,
   ...GRADE11_NEPALI_QUESTIONS_LESSON6,
   ...GRADE11_NEPALI_QUESTIONS_LESSON7,
-  ...GRADE11_NEPALI_QUESTIONS_LESSON8,
 ];
