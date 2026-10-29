@@ -293,7 +293,7 @@ export interface SolvedQuestion {
   stream?: StreamId;
   type: QuestionType;
   questionText: string;
-  marks: number;
+  marks?: number;
   difficulty: 'easy' | 'medium' | 'hard';
   curriculumRef?: string;
   isModelQuestion?: boolean;

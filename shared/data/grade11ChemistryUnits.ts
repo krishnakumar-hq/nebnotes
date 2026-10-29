@@ -1,0 +1,40 @@
+export type ChemistryUnitContentStatus = 'complete' | 'practice' | 'coming-soon';
+
+export interface Grade11ChemistryUnit {
+  number: number;
+  title: string;
+  summary: string;
+  area: 'general' | 'inorganic' | 'organic' | 'applied';
+  status: ChemistryUnitContentStatus;
+  route?: string;
+  statusLabel: string;
+  resourceDescription: string;
+}
+
+/** Titles and order transcribed from the supplied 2024 CDC Grade 11 textbook contents. */
+export const GRADE11_CHEMISTRY_UNITS: Grade11ChemistryUnit[] = [
+  { number: 1, title: 'Fundamentals of Chemistry', summary: 'Matter, atoms and molecules, relative masses, ions, formulae and percentage composition.', area: 'general', status: 'complete', route: '/subjects/g11-sci-chem/chapters/g11-chem-c01', statusLabel: 'Four learning modules', resourceDescription: 'Notes, worked numericals, textbook exercises and curriculum-based high-yield review.' },
+  { number: 2, title: 'Stoichiometry', summary: 'Dalton’s theory, laws of chemical combination, mole concept and quantitative chemical calculations.', area: 'general', status: 'practice', route: '/questions/q-g11-chem-stoich-01', statusLabel: 'Practice question available', resourceDescription: 'One supplementary limiting-reactant problem with a worked solution; not a verified past-paper question.' },
+  { number: 3, title: 'Atomic Structure', summary: 'Atomic models, quantum ideas, electron arrangement and related principles.', area: 'general', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'Syllabus mapping is present; a student lesson is not yet published.' },
+  { number: 4, title: 'Classification of Elements', summary: 'Periodic classification and the trends that explain elemental behaviour.', area: 'general', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 5, title: 'Chemical Bonding and Shapes of Molecules', summary: 'Chemical bonds, molecular geometry and bonding models.', area: 'general', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'Syllabus mapping is present; a student lesson is not yet published.' },
+  { number: 6, title: 'Oxidation and Reduction', summary: 'Oxidation states, electron transfer and redox reactions.', area: 'general', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 7, title: 'States of Matter', summary: 'Gas laws and the behaviour of matter in different physical states.', area: 'general', status: 'complete', route: '/subjects/g11-sci-chem/chapters/g11-chem-unit-7-gaseous-state', statusLabel: 'Lesson available', resourceDescription: 'Published gas-laws notes with Boyle’s and Charles’s laws and graphs.' },
+  { number: 8, title: 'Chemical Equilibrium', summary: 'Dynamic equilibrium and the factors that affect chemical systems.', area: 'general', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 9, title: 'Chemistry of Non-Metals', summary: 'Preparation, properties and uses of selected non-metals and their compounds.', area: 'inorganic', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 10, title: 'Chemistry of Metals', summary: 'Metals, their extraction, properties and important compounds.', area: 'inorganic', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 11, title: 'Bioinorganic Chemistry', summary: 'Selected inorganic substances and their roles in living systems.', area: 'inorganic', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 12, title: 'Basic Concept of Organic Chemistry', summary: 'Foundational ideas, classification and naming used in organic chemistry.', area: 'organic', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 13, title: 'Fundamental Principle of Organic Chemistry', summary: 'Structure, bonding and reaction principles of organic compounds.', area: 'organic', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 14, title: 'Hydrocarbons', summary: 'Aliphatic hydrocarbons: alkanes, alkenes and alkynes.', area: 'organic', status: 'complete', route: '/subjects/g11-sci-chem/chapters/g11-chem-c12', statusLabel: 'Lesson available', resourceDescription: 'Published notes on aliphatic hydrocarbons, reactions and preparation.' },
+  { number: 15, title: 'Aromatic Hydrocarbons', summary: 'Benzene, aromaticity and characteristic reactions.', area: 'organic', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 16, title: 'Fundamentals of Applied Chemistry', summary: 'Chemistry concepts applied to useful materials, processes and everyday contexts.', area: 'applied', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+  { number: 17, title: 'Modern Chemical Manufactures', summary: 'Selected industrial chemical processes and their applications.', area: 'applied', status: 'coming-soon', statusLabel: 'Notes coming soon', resourceDescription: 'No lesson is registered yet.' },
+];
+
+export const GRADE11_CHEMISTRY_AREAS = [
+  { key: 'general', label: 'General & Physical Chemistry', range: 'Units 1–8' },
+  { key: 'inorganic', label: 'Inorganic Chemistry', range: 'Units 9–11' },
+  { key: 'organic', label: 'Organic Chemistry', range: 'Units 12–15' },
+  { key: 'applied', label: 'Applied Chemistry', range: 'Units 16–17' },
+] as const;

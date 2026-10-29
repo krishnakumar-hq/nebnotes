@@ -13,6 +13,7 @@ import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 import { GasLawGraphs } from '../../../../../components/GasLawGraphs';
 import { ChemistryUnit1Diagram } from '../../../../../components/ChemistryUnit1Diagram';
+import { ChemistryUnit1Hub } from '../../../../../components/ChemistryUnit1Hub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -286,6 +287,10 @@ function ChapterNotesReaderContent() {
         </Link>
       </div>
     );
+  }
+
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01') {
+    return <ChemistryUnit1Hub />;
   }
 
   // Reading time estimate
