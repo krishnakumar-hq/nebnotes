@@ -11,6 +11,7 @@
     "test:verify": "npx tsx scripts/verify-grade11-english.ts",
     "test:chemistry-content": "node scripts/verify-chemistry-content.mjs",
     "test:math-chapter-map": "npx tsx scripts/verify-grade11-math-chapter-map.ts",
+    "test:chemistry-unit5": "node scripts/verify-chemistry-unit5.mjs",
     "typecheck:mobile": "npm --prefix mobile run typecheck"
   },
   "keywords": [
