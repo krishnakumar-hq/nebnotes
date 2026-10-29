@@ -5,6 +5,254 @@ import { ChapterNote } from '../types';
  * Conforming to NCF 2076 & NEB Specification Grids
  */
 export const GRADE11_SCIENCE_NOTES: ChapterNote[] = [
+  {
+    id: 'note-g11-chem-unit-7-gaseous-state',
+    chapterId: 'g11-chem-unit-7-gaseous-state',
+    subjectId: 'g11-sci-chem',
+    grade: '11',
+    stream: 'science',
+    unitNumber: 7,
+    unitTitle: 'States of Matter',
+    title: 'Gaseous State: Boyle’s and Charles’s Laws',
+    summary:
+      'Use Boyle’s law to relate pressure and volume at constant temperature, Charles’s law to relate volume and absolute temperature at constant pressure, and the combined gas law to solve changes between gas states.',
+    introduction:
+      'Gas particles move freely and spread to fill their container. Two useful experimental laws describe how the volume of a fixed amount of gas changes when pressure or temperature changes. The controlled conditions matter: Boyle’s law keeps temperature constant, while Charles’s law keeps pressure constant.',
+    lessonText: `## Learning goals
+By the end of this lesson, you should be able to:
+- state the conditions and equations for Boyle’s and Charles’s laws;
+- convert Celsius temperatures to kelvin before substituting into gas-law equations;
+- read and sketch the characteristic graphs;
+- solve gas-law problems with consistent units and explain what the results mean.
+
+## 1. Gas state and useful quantities
+A gas has no fixed shape or volume; it expands to fill its container. Its particles are widely separated, move continuously and randomly, and are readily compressed compared with particles in a liquid or solid. Gases usually have low density and diffuse to form mixtures.
+
+For a gas sample, the main state variables are pressure $P$, volume $V$, temperature $T$, and amount $n$. Pressure is force per area. Common pressure conversions are:
+$$1\\,\\mathrm{atm}=760\\,\\mathrm{mmHg}=760\\,\\mathrm{Torr}=101325\\,\\mathrm{Pa}=1.01325\\,\\mathrm{bar}$$
+The amount of gas in moles is $n=m/M$, where $m$ is the sample mass and $M$ is its molar mass. Always use temperature on the absolute scale:
+$$T(\\mathrm{K})=t(^{\\circ}\\mathrm{C})+273.15$$
+In many school calculations, $273$ is used as a rounded conversion. Use $273.15$ when the question expects greater precision.
+
+At $273.15\\,\\mathrm{K}$ and $1\\,\\mathrm{atm}$, one mole of an ideal gas occupies about $22.4\\,\\mathrm{L}$. This is the conventional textbook STP value; at $1\\,\\mathrm{bar}$ the ideal molar volume is about $22.7\\,\\mathrm{L}$. State the reference pressure when using a quoted molar volume.
+
+## 2. Boyle’s law: pressure and volume
+**Statement.** For a fixed amount of gas at constant temperature, volume is inversely proportional to pressure:
+$$V\\propto\\frac{1}{P}$$
+Therefore,
+$$PV=k$$
+where $k$ is constant for that sample at that temperature. Between two states of the same sample:
+$$P_1V_1=P_2V_2$$
+If pressure increases, volume decreases in the same proportion, provided temperature and amount of gas do not change. A plot of $V$ against $P$ is a decreasing curve; a plot of $V$ against $1/P$ is a straight line through the origin. The product $PV$ remains constant on an isotherm.
+
+**Why it matters.** When a flexible gas volume is exposed to lower external pressure, it can expand if temperature is approximately unchanged. At high altitude, the atmospheric pressure and oxygen partial pressure are lower; this makes oxygen uptake more difficult. Mountaineers may carry supplemental oxygen for that reason. A gas sample does not simply contain a smaller oxygen fraction at altitude: the important change is the lower partial pressure.
+
+## 3. Charles’s law: volume and temperature
+**Statement.** For a fixed amount of gas at constant pressure, volume is directly proportional to its absolute temperature:
+$$V\\propto T \\qquad\\text{or}\\qquad \\frac{V}{T}=k$$
+Thus, for two states at the same pressure:
+$$\\frac{V_1}{T_1}=\\frac{V_2}{T_2}$$
+Temperatures in this equation must be in kelvin. Using Celsius directly can give a wrong or even nonsensical result because Celsius zero is not the zero of the absolute temperature scale.
+
+The familiar school derivation starts with a gas volume $V_0$ at $0^{\\circ}\\mathrm{C}$. Near this reference temperature, the volume change is approximately $V_0/273.15$ per Celsius degree at constant pressure. Therefore, at $t^{\\circ}\\mathrm{C}$:
+$$V_t=V_0\\left(1+\\frac{t}{273.15}\\right)=V_0\\frac{t+273.15}{273.15}$$
+Since $T=t+273.15$, this gives $V/T=V_0/273.15$ for the same sample and pressure. Extrapolating an ideal-gas line on a Celsius graph reaches zero volume at $-273.15^{\\circ}\\mathrm{C}$ (zero kelvin). This is a theoretical limit: real gases liquefy or solidify before a zero-volume state can be reached.
+
+**Applications.** Air in a flexible balloon expands when warmed at approximately constant external pressure. A hot-air balloon rises because heating makes the air inside less dense than the surrounding cooler air at roughly similar pressure; buoyancy, rather than volume increase alone, explains the lift.
+
+## 4. Combining the laws
+For a fixed amount of gas, Boyle’s law gives $V\\propto 1/P$, while Charles’s law gives $V\\propto T$. Combining them:
+$$V\\propto\\frac{T}{P} \\qquad\\Longrightarrow\\qquad \\frac{PV}{T}=k$$
+Hence the combined gas equation is:
+$$\\frac{P_1V_1}{T_1}=\\frac{P_2V_2}{T_2}$$
+It applies when the amount of gas is unchanged. If the amount changes, use the ideal gas equation:
+$$PV=nR_\\mathrm{u}T$$
+Here $n$ is amount in moles and $R_\\mathrm{u}$ is the universal gas constant. For a sample of mass $m$, one may instead write $PV=mR_\\mathrm{s}T$, where $R_\\mathrm{s}$ is the gas-specific constant. Do not confuse $R_\\mathrm{s}$ with the universal constant.
+
+Useful values of the universal gas constant are:
+| Value | Units |
+|---|---|
+| 8.314 J mol⁻¹ K⁻¹ | SI units |
+| 0.08206 L atm mol⁻¹ K⁻¹ | litre–atmosphere units |
+| 1.987 cal mol⁻¹ K⁻¹ | calorie units |
+| 8.314 × 10⁷ erg mol⁻¹ K⁻¹ | cgs energy units |
+The unit is energy per mole per kelvin. $R_\\mathrm{u}$ is a proportionality constant in the ideal-gas equation; it is not itself a molar heat capacity.
+
+## 5. Worked examples
+
+### Example 1: Cooling chlorine at constant pressure
+**Problem.** A $600\\,\\mathrm{mL}$ sample of chlorine at $27^{\\circ}\\mathrm{C}$ is cooled to $-23^{\\circ}\\mathrm{C}$ at the same pressure. Find the contraction in volume.
+
+**Given:** $V_1=600\\,\\mathrm{mL}$, $T_1=300.15\\,\\mathrm{K}$, $T_2=250.15\\,\\mathrm{K}$.
+
+Using Charles’s law:
+$$V_2=V_1\\frac{T_2}{T_1}=600\\times\\frac{250.15}{300.15}=499.9\\,\\mathrm{mL}$$
+Contraction $=V_1-V_2=100.1\\,\\mathrm{mL}$, or about $100\\,\\mathrm{mL}$ to three significant figures.
+
+### Example 2: Boyle’s law with pressure in mmHg
+**Problem.** A gas occupies $50\\,\\mathrm{cm^3}$ at $730\\,\\mathrm{mmHg}$ and $20^{\\circ}\\mathrm{C}$. Find its volume at $650\\,\\mathrm{mmHg}$ if temperature is unchanged.
+
+$$V_2=\\frac{P_1V_1}{P_2}=\\frac{730\\times50}{650}=56.2\\,\\mathrm{cm^3}$$
+
+### Example 3: Transferring gas to a larger vessel
+**Problem.** Gas in a $1500\\,\\mathrm{cm^3}$ vessel at $1\\,\\mathrm{atm}$ is transferred at the same temperature into a $2500\\,\\mathrm{cm^3}$ vessel. Find the final pressure.
+
+$$P_2=\\frac{P_1V_1}{V_2}=1\\times\\frac{1500}{2500}=0.600\\,\\mathrm{atm}$$
+In mmHg, $P_2=0.600\\times760=456\\,\\mathrm{mmHg}$.
+
+### Example 4: A one-degree temperature change near zero Celsius
+**Problem.** A gas occupies $273\\,\\mathrm{mL}$ at $0^{\\circ}\\mathrm{C}$. Find the volume at $1^{\\circ}\\mathrm{C}$ and at $-1^{\\circ}\\mathrm{C}$, at constant pressure.
+
+Using the rounded school conversion $T=273+t$:
+$$V_{1^{\\circ}C}=273\\times\\frac{274}{273}=274\\,\\mathrm{mL}$$
+$$V_{-1^{\\circ}C}=273\\times\\frac{272}{273}=272\\,\\mathrm{mL}$$
+
+### Example 5: Heating at constant pressure
+**Problem.** A $2.00\\,\\mathrm{L}$ sample is heated from $10^{\\circ}\\mathrm{C}$ to $50^{\\circ}\\mathrm{C}$ at constant pressure.
+
+$$V_2=2.00\\times\\frac{323.15}{283.15}=2.28\\,\\mathrm{L}$$
+
+### Example 6: Cooling nitrogen at constant pressure
+**Problem.** A $150\\,\\mathrm{mL}$ nitrogen sample at $25^{\\circ}\\mathrm{C}$ is cooled to $10^{\\circ}\\mathrm{C}$ at constant pressure.
+
+$$V_2=150\\times\\frac{283.15}{298.15}=142.5\\,\\mathrm{mL}$$
+The source gives a result near $142.44$ but labels it litres. The numerical value is in millilitres because the starting volume is in millilitres; the litre label is an error.
+
+## 6. Practice questions with answers
+These are practice questions adapted from the supplied lesson; they are not claimed to be official NEB examination questions.
+
+1. **Why do gases spread through a container instead of settling at its bottom?** Gas particles are in continuous random motion and diffuse through the available space. Gravity has only a small effect on ordinary small gas samples.
+2. **Why may a flexible balloon expand as external pressure falls?** If temperature and gas amount remain nearly fixed, Boyle’s law predicts a larger volume at lower pressure. A real balloon’s elasticity also affects its final volume.
+3. **What temperature does a Charles’s-law volume–temperature line approach at zero volume?** Its ideal-gas extrapolation reaches $0\\,\\mathrm{K}$, equal to $-273.15^{\\circ}\\mathrm{C}$.
+4. **A gas at $2.0\\,\\mathrm{L}$ is warmed from $10^{\\circ}\\mathrm{C}$ to $50^{\\circ}\\mathrm{C}$ at constant pressure. What is its new volume?** About $2.28\\,\\mathrm{L}$.
+5. **A gas occupies $100\\,\\mathrm{mL}$ at $800\\,\\mathrm{mmHg}$. What volume will it occupy at $1000\\,\\mathrm{mmHg}$ at the same temperature?** $V_2=(800\\times100)/1000=80\\,\\mathrm{mL}$.
+
+### Quick review from the wider Gaseous State unit
+The supplied source also lists questions on topics beyond Boyle’s and Charles’s laws. These belong to other parts of the CDC Gaseous State unit:
+- **Dalton’s law:** for a mixture of non-reacting ideal gases, total pressure equals the sum of their partial pressures, $P_\\mathrm{total}=\\sum_i P_i$.
+- **Diffusion:** Graham’s law gives $r_1/r_2=\\sqrt{M_2/M_1}$ under the same conditions; hydrogen therefore diffuses about four times as fast as oxygen ($\\sqrt{32/2}=4$).
+- **Gas collected over water:** the dry-gas pressure is $P_\\mathrm{dry}=P_\\mathrm{total}-P_\\mathrm{H_2O}$.
+- **Density from the ideal-gas equation:** $d=PM/(R_\\mathrm{u}T)$ for molar mass $M$; at the same pressure and temperature, density is proportional to molar mass.
+- **Ideal-gas behavior:** the model assumes negligible particle volume and negligible intermolecular attraction; real gases approach it most closely at low pressure and high temperature.
+- **Kinetic model:** gas particles move randomly; their collisions are elastic; particle volume and attractions are neglected in the ideal model; average translational kinetic energy is proportional to kelvin temperature.
+
+## 7. Common mistakes
+- **Using Celsius in a gas-law ratio:** convert every temperature to kelvin first.
+- **Changing more than one condition without using the combined equation:** identify which variables are fixed before choosing a law.
+- **Mixing units:** pressure units may be any consistent set in a ratio, but report the requested unit; use SI or compatible units with $R_\\mathrm{u}$.
+- **Calling $-273.15^{\\circ}\\mathrm{C}$ an attainable zero-volume state:** it is the ideal-gas extrapolation to absolute zero.
+- **Losing the volume unit in a numerical answer:** carry the unit through each line and check that it matches the initial and requested quantities.
+
+## Revision summary
+$$\\begin{aligned}
+\\text{Boyle (fixed }n,T):&\\quad PV=k,\\quad P_1V_1=P_2V_2\\\\
+\\text{Charles (fixed }n,P):&\\quad V/T=k,\\quad V_1/T_1=V_2/T_2\\\\
+\\text{Combined law (fixed }n):&\\quad P_1V_1/T_1=P_2V_2/T_2\\\\
+\\text{Ideal gas:}&\\quad PV=nR_\\mathrm{u}T
+\\end{aligned}$$
+Always use kelvin in temperature ratios and check the final unit.
+
+**Source note.** This original study guide is based on the user-supplied lesson PDF (Gaseous State: Boyle’s and Charles’s Laws, dated 6 May 2021) and aligned to CDC Chemistry curriculum item 7.1.2.1. The CDC Grade 11 Chemistry page identifies the 2081 feedback edition, but its textbook contents were not accessible for page-by-page comparison in this session. The supplied text has been reorganized and corrected, not reproduced verbatim.`,
+    isPrescribedText: false,
+    mainThemes: [
+      'Boyle’s law connects pressure and volume for a fixed amount of gas at constant temperature.',
+      'Charles’s law connects volume and absolute temperature for a fixed amount of gas at constant pressure.',
+      'The combined gas equation applies when the amount of gas stays fixed; all temperature ratios use kelvin.',
+      'Graphs and units help check whether a calculation and its physical meaning are reasonable.',
+    ],
+    sections: [
+      {
+        heading: 'Boyle’s and Charles’s laws',
+        content: 'For a fixed amount of gas, Boyle’s law applies at constant temperature and Charles’s law applies at constant pressure. The full explanation, diagrams, examples, and practice answers are in the lesson reading above.',
+      },
+    ],
+    definitions: [
+      { term: 'Boyle’s law', definition: 'For a fixed amount of gas at constant temperature, pressure multiplied by volume is constant: PV = k.' },
+      { term: 'Charles’s law', definition: 'For a fixed amount of gas at constant pressure, volume is directly proportional to absolute temperature: V/T = k.' },
+      { term: 'Absolute temperature', definition: 'Temperature measured from absolute zero on the kelvin scale; T(K) = t(°C) + 273.15.' },
+      { term: 'Universal gas constant', definition: 'The proportionality constant Rᵤ in PV = nRᵤT; its SI value is about 8.314 J mol⁻¹ K⁻¹.' },
+    ],
+    formulas: [
+      { name: 'Boyle’s law', latex: 'P_1V_1=P_2V_2', explanation: 'Fixed amount of gas at constant temperature.' },
+      { name: 'Charles’s law', latex: '\\frac{V_1}{T_1}=\\frac{V_2}{T_2}', explanation: 'Fixed amount of gas at constant pressure; T is in kelvin.' },
+      { name: 'Combined gas equation', latex: '\\frac{P_1V_1}{T_1}=\\frac{P_2V_2}{T_2}', explanation: 'Fixed amount of gas; T is in kelvin.' },
+      { name: 'Ideal gas equation', latex: 'PV=nR_\\mathrm{u}T', explanation: 'Relates pressure, volume, amount, and absolute temperature.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'A 600 mL chlorine sample at 27 °C is cooled to −23 °C at constant pressure. Find its contraction.',
+        given: ['V₁ = 600 mL', 'T₁ = 300.15 K', 'T₂ = 250.15 K'],
+        toFind: 'Contraction in volume',
+        formulaUsed: 'V₁/T₁ = V₂/T₂',
+        solutionSteps: ['V₂ = 600 × 250.15/300.15 = 499.9 mL.', 'Contraction = 600 − 499.9 = 100.1 mL.'],
+        finalAnswer: 'The contraction is about 100 mL (100.1 mL using 273.15 K conversion).',
+      },
+      {
+        problemStatement: 'A sample occupies 50 cm³ at 730 mmHg. Find its volume at 650 mmHg and constant temperature.',
+        given: ['P₁ = 730 mmHg', 'V₁ = 50 cm³', 'P₂ = 650 mmHg'],
+        toFind: 'V₂',
+        formulaUsed: 'P₁V₁ = P₂V₂',
+        solutionSteps: ['V₂ = P₁V₁/P₂.', 'V₂ = (730 × 50)/650 = 56.15 cm³.'],
+        finalAnswer: 'V₂ ≈ 56.2 cm³.',
+      },
+      {
+        problemStatement: 'A 150 mL nitrogen sample at 25 °C is cooled to 10 °C at constant pressure.',
+        given: ['V₁ = 150 mL', 'T₁ = 298.15 K', 'T₂ = 283.15 K'],
+        toFind: 'V₂',
+        formulaUsed: 'V₁/T₁ = V₂/T₂',
+        solutionSteps: ['V₂ = 150 × 283.15/298.15.', 'V₂ = 142.45 mL.'],
+        finalAnswer: 'V₂ ≈ 142.5 mL; the source’s “lit” unit is incorrect.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Boyle: P₁V₁ = P₂V₂ when amount and temperature are fixed.',
+      'Charles: V₁/T₁ = V₂/T₂ when amount and pressure are fixed; T must be in kelvin.',
+      'For a fixed amount of gas, P₁V₁/T₁ = P₂V₂/T₂.',
+      'The ideal-gas line extrapolates to zero volume at 0 K, not at an attainable gas state.',
+    ],
+    commonMistakesToAvoid: [
+      { mistake: 'Substituting Celsius temperatures directly into V₁/T₁ = V₂/T₂.', correction: 'Convert each Celsius value to kelvin before calculation.', why: 'Charles’s law uses absolute temperature; Celsius ratios do not preserve proportionality.' },
+      { mistake: 'Reporting 142.44 L when the initial nitrogen volume is 150 mL.', correction: 'Keep the result in millilitres: approximately 142.5 mL.', why: 'The volume ratio gives a result in the same unit as the initial volume.' },
+      { mistake: 'Applying Boyle’s law while temperature changes.', correction: 'Use the combined gas equation when both pressure and temperature change.', why: 'Boyle’s law requires constant temperature.' },
+    ],
+    keyGlossary: [
+      { term: 'Isotherm', definition: 'A curve or process at constant temperature.' },
+      { term: 'STP', definition: 'A stated standard reference condition; always check which pressure convention is being used.' },
+      { term: 'Partial pressure', definition: 'The pressure contributed by one gas in a mixture.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'User-supplied PDF: “Gaseous State—Boyle’s and Charless Laws” (NEB Grade 11 Physical Chemistry, 6 May 2021)',
+        url: 'https://sajhanotes.com/gaseous-state',
+        publisher: 'Sajha Notes (PDF supplied by the user)',
+        retrievedAt: '2026-10-29',
+        license: 'citation_only',
+        notes: 'Used only as the user-provided source file; the website was not accessed. Content has been transformed and corrected in original wording.',
+      },
+      {
+        name: 'Optional Chemistry, Grade 11 (feedback edition 2081)',
+        url: 'https://moecdc.gov.np/content/602/chemistry-grade---11/',
+        publisher: 'Curriculum Development Center Nepal',
+        retrievedAt: '2026-10-29',
+        license: 'public_curriculum',
+        notes: 'The official page exposes the textbook title and edition, but not readable textbook pages in this session.',
+      },
+      {
+        name: 'Secondary Level Curriculum, Chemistry, Unit 7: States of Matter',
+        url: 'https://moecdc.gov.np/storage/gallery/1674713056.pdf',
+        publisher: 'Curriculum Development Center Nepal',
+        retrievedAt: '2026-10-29',
+        license: 'public_curriculum',
+        notes: 'The indexed official curriculum lists Gaseous State topic 7.1.2.1 as Boyle’s law and Charles’s law. Direct PDF retrieval returned 404, so the full PDF could not be inspected here.',
+      },
+    ],
+    status: 'needs_review',
+    version: 1,
+    author: 'NEB Notes Nepal Editorial Team',
+    lastUpdated: '2026-10-29',
+    readTimeMinutes: 16,
+  },
+
   // =========================================================================
   // 1. PHYSICS - Vectors (g11-phy-c02)
   // =========================================================================

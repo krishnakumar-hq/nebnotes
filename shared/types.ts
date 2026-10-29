@@ -227,6 +227,7 @@ export interface Chapter {
   unitTitle?: string;
   lessonNumber?: number;
   lessonTitle?: string;
+  curriculumRef?: string;
   section?: string;
   categoryTitle?: string;
   chapterNumberInCategory?: number;
