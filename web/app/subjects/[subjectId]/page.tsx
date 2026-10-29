@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { SubjectHeader3D } from '../../../components/3d/SubjectHeader3D';
+import { ChemistrySubjectIndex } from '../../../components/ChemistrySubjectIndex';
 import { dataStore } from '../../../lib/dataStore';
 import {
   BookOpen,
@@ -93,6 +94,10 @@ export default function SubjectDetailPage() {
         </Link>
       </div>
     );
+  }
+
+  if (subjectId === 'g11-sci-chem') {
+    return <ChemistrySubjectIndex />;
   }
 
   return (

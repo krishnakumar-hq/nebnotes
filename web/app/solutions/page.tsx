@@ -586,7 +586,7 @@ function SolutionsContent() {
                       </span>
                     )}
                     <span className="text-xs font-medium text-[#86868B]">
-                      • {q.type.toUpperCase()} • {q.marks} Marks
+                      • {q.type.toUpperCase()}{q.marks ? ` • ${q.marks} Marks` : ''}
                     </span>
                     <span className="text-xs text-[#86868B]">
                       • Class {q.grade} {subject ? `• ${subject.name}` : ''}

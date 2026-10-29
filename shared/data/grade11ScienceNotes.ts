@@ -1,4 +1,13 @@
 import { ChapterNote } from '../types';
+import {
+  CHEMISTRY_UNIT1_ACTIVITY_ANSWERS,
+  CHEMISTRY_UNIT1_HIGH_YIELD,
+  CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS,
+  CHEMISTRY_UNIT1_MCQS,
+  CHEMISTRY_UNIT1_NOTES,
+  CHEMISTRY_UNIT1_SHORT_ANSWERS,
+  CHEMISTRY_UNIT1_WORKED_EXAMPLES,
+} from './chemistryUnit1Learning';
 
 /**
  * Grade 11 Science Stream Comprehensive Chapter Notes
@@ -14,289 +23,64 @@ export const GRADE11_SCIENCE_NOTES: ChapterNote[] = [
     unitNumber: 1,
     unitTitle: 'Fundamentals of Chemistry',
     title: 'Fundamentals of Chemistry',
-    summary: 'A complete guide to chemistry, matter, atoms and molecules, relative masses, ions and formula writing, empirical formulae, and percentage composition, with worked answers to the Unit 1 questions.',
-    introduction: 'Unit 1 builds the language used throughout chemistry: what substances are made of, how their particles are represented, and how composition is calculated. The worked answers follow the 2024 CDC Grade 11 Chemistry textbook exercise and retain its question numbering.',
-    lessonText: `## Contents
-1. [Chemistry and matter](#lesson-chemistry-and-matter)
-2. [Importance, scope, and branches](#lesson-importance-scope-and-branches)
-3. [Atoms, molecules, elements, and compounds](#lesson-atoms-molecules-elements-and-compounds)
-4. [Relative masses and the atomic mass unit](#lesson-relative-masses-and-the-atomic-mass-unit)
-5. [Ions, radicals, valency, and formula writing](#lesson-ions-valency-and-formula-writing)
-6. [Molecular and empirical formulae](#lesson-molecular-and-empirical-formulae)
-7. [Percentage composition](#lesson-percentage-composition)
-8. [Activities and “Test yourself” answers](#lesson-activities-and-test-yourself-answers)
-9. [Textbook exercise: multiple-choice answers](#lesson-exercise-mcq)
-10. [Textbook exercise: short-answer solutions](#lesson-exercise-short-answer)
-11. [Project work](#lesson-project-work)
-12. [Revision checklist](#lesson-revision-checklist)
-
-## Chemistry and matter
-Chemistry studies the composition, structure, properties, and transformations of matter. **Matter** has mass and occupies space. A chemical change produces one or more substances with a different composition; burning carbon, for example, forms carbon dioxide: $\\mathrm{C + O_2 \\rightarrow CO_2}$.
-
-Matter may be a **pure substance** or a **mixture**. A pure substance has a fixed composition and characteristic properties. An element contains one kind of atom; a compound contains two or more elements chemically combined in a definite ratio. A mixture contains substances physically combined in variable proportions and can often be separated by physical methods. Elements and compounds are pure substances; air and salt water are mixtures.
-
-## Importance, scope, and branches
-Chemistry connects the microscopic particles in materials to their observable properties and to the reactions used to make useful products. It supports biology and medicine (molecules and medicines), agriculture (soil nutrients and fertilizers), physics and materials science (semiconductors, alloys, and batteries), geology (minerals), and environmental science (pollutants and their treatment).
-
-| Branch | Main focus | Example |
-|---|---|---|
-| Inorganic chemistry | Elements and most compounds not classified as organic | Minerals, salts, metals |
-| Organic chemistry | Carbon compounds, especially their structures and reactions | Fuels, polymers, medicines |
-| Physical chemistry | Energy, rates, and physical principles of chemical systems | Reaction energy and kinetics |
-| Analytical chemistry | Identifying substances and measuring their amounts | Testing drinking water for arsenic |
-| Biochemistry | Chemical processes in living organisms | DNA, enzymes, metabolism |
-| Nuclear chemistry | Changes in atomic nuclei and radioactivity | Radioisotopes in diagnosis |
-| Environmental chemistry | Chemical processes in air, water, and soil | Tracking and reducing pollution |
-| Forensic chemistry | Chemical analysis of evidence | Identifying unknown seized substances |
-
-Other applied areas include food, agricultural, medicinal, petroleum, polymer, and geochemistry. Chemistry contributes to society through medicines and diagnostics, safer water, crop nutrients, useful materials, energy storage, and methods for monitoring and reducing pollution. Chemical products also require responsible risk assessment, safe handling, and waste management.
-
-## Atoms, molecules, elements, and compounds
-An **atom** is the smallest unit of an element that retains its chemical identity. It has a small, dense nucleus containing protons and neutrons, with electrons around it. Nearly all atomic mass is in the nucleus; an atom is electrically neutral when its proton and electron numbers are equal.
-
-A **molecule** is a discrete, electrically neutral group of two or more atoms joined by chemical bonds. Oxygen gas is made of $\\mathrm{O_2}$ molecules; water is made of $\\mathrm{H_2O}$ molecules. The number of atoms in one molecule is its atomicity: $\\mathrm{O_2}$ is diatomic, $\\mathrm{O_3}$ triatomic, and $\\mathrm{NH_3}$ tetra-atomic. Some elements, such as iron and diamond, are extended structures of atoms rather than separate molecules.
-
-An **element** is a pure substance made from one kind of atom. A **compound** is a pure substance whose different elements are chemically combined in a fixed ratio. Water is a molecular compound; sodium chloride is an ionic compound made of an extended lattice of ions. For ionic solids, use **formula unit** and **formula mass**, not a discrete molecule or molecular mass. A compound has properties different from those of its constituent elements.
-
-Dalton’s historical atomic theory introduced atoms and simple whole-number combining ratios. Modern evidence refines it: atoms of an element can have different masses (isotopes), atoms are divisible into subatomic particles, and chemical reactions rearrange nuclei-preserving atoms rather than creating or destroying them.
-
-## Relative masses and the atomic mass unit
-Atoms and molecules are far too small to weigh conveniently in grams one at a time, so their masses are compared with a standard. The unified atomic mass unit is $u$ (also called dalton, Da):
-$$1\\,u = \\frac{1}{12}m(^{12}\\mathrm C) \\approx 1.66054\\times10^{-24}\\,\\mathrm g.$$
-The carbon-12 reference atom has mass exactly $12\\,u$ by definition.
-
-| Quantity | Meaning | Example and unit |
-|---|---|---|
-| Atomic mass of an isotope | Mass of one specified atom | A carbon-12 atom is exactly $12\\,u$ |
-| Relative atomic mass, $A_r$ | Weighted mean atom mass of an element relative to $m(^{12}\\mathrm C)/12$ | Dimensionless; chlorine is about $35.45$ |
-| Relative molecular mass, $M_r$ | Mass of a specified molecule divided by $u$; sum the constituent atomic relative masses | Dimensionless; $M_r(\\mathrm{H_2O})=18.0$ using H=1, O=16 |
-| Relative formula mass | Relative mass of a formula unit, commonly an ionic solid | Dimensionless; $M_r(\\mathrm{NaCl})=58.5$ using Na=23, Cl=35.5 |
-| Molar mass, $M$ | Mass per mole of specified entities | Has units such as $\\mathrm{g\\,mol^{-1}}$; water is about $18.0\\,\\mathrm{g\\,mol^{-1}}$ |
-
-Relative masses are ratios and therefore have **no units**. Molar mass has units. Their numerical values in $\\mathrm{g\\,mol^{-1}}$ are approximately the same at this level, but they are different quantities. An element’s relative atomic mass may be fractional because it is an abundance-weighted average of naturally occurring isotopes; it does not mean every atom has that fractional mass.
-
-**Example: chloroform.** $M_r(\\mathrm{CHCl_3})=(1\\times12)+(1\\times1)+(3\\times35.5)=119.5$. Thus its relative molecular mass is 119.5 (dimensionless), and its approximate molar mass is $119.5\\,\\mathrm{g\\,mol^{-1}}$.
-
-## Ions, valency, and formula writing
-An **ion** is an atom or group of atoms with a net electric charge, formed by loss or gain of electrons. A positive ion is a **cation**; a negative ion is an **anion**. A polyatomic ion carries a charge as a group: nitrate is $\\mathrm{NO_3^-}$ and ammonium is $\\mathrm{NH_4^+}$. A neutral molecule has no net charge. In this school unit, “radical” is used in the older sense of an ion or group of atoms acting as one unit; in modern chemistry, **free radical** specifically means a species with an unpaired electron, so the terms are not interchangeable.
-
-**Valency** is combining capacity, often represented by the magnitude of an ion’s charge in simple formula-writing exercises. A Roman numeral gives a transition-metal ion’s charge in Stock nomenclature: iron(II) is $\\mathrm{Fe^{2+}}$ and iron(III) is $\\mathrm{Fe^{3+}}$. Prefer Stock names to the older ferrous/ferric “-ous/-ic” names.
-
-Common ions: $\\mathrm{Na^+, K^+, Zn^{2+}, Al^{3+}, Fe^{2+}, Fe^{3+}, Cu^+, Cu^{2+}, NH_4^+, H^+, Cl^-, O^{2-}, N^{3-}, OH^-, CN^-, NO_3^-, NO_2^-, SO_4^{2-}, CO_3^{2-}, PO_4^{3-}, C_2O_4^{2-}, MnO_4^-, Cr_2O_7^{2-}}$.
-
-To write an ionic formula, choose subscripts so total positive and negative charge cancel; reduce to the smallest whole-number ratio and use parentheses around a polyatomic ion when more than one is needed. For example, $\\mathrm{Al^{3+}}$ and $\\mathrm{SO_4^{2-}}$ give $\\mathrm{Al_2(SO_4)_3}$ because $2(+3)+3(-2)=0$. Subscripts count atoms inside one species; coefficients count separate species: $\\mathrm{H_2}$ is one hydrogen molecule, $2\\mathrm H$ means two hydrogen atoms, and $2\\mathrm{H_2}$ means two hydrogen molecules.
-
-## Molecular and empirical formulae
-A **molecular formula** gives the actual number of each kind of atom in one molecule, e.g. glucose $\\mathrm{C_6H_{12}O_6}$. An **empirical formula** gives the simplest whole-number ratio, e.g. glucose $\\mathrm{CH_2O}$. A **structural formula** shows how atoms are connected, e.g. ethanol $\\mathrm{CH_3CH_2OH}$; different structural formulae can share a molecular formula.
-
-To obtain an empirical formula from a molecular formula, divide all subscripts by their greatest common divisor. To obtain a molecular formula from an empirical formula and molecular mass:
-$$n=\\frac{M_r(\\text{compound})}{M_r(\\text{empirical formula})},\\qquad \\text{molecular formula}=n\\times\\text{empirical formula}.$$
-The value of $n$ must be a positive whole number. If it is not, check the supplied data, units, and rounding.
-
-**Example: glucose.** Its empirical formula is $\\mathrm{CH_2O}$, whose formula mass is $12+2(1)+16=30$. Given molecular mass $180$, $n=180/30=6$, so its molecular formula is $\\mathrm{C_6H_{12}O_6}$.
-
-## Percentage composition
-The mass percentage of element $E$ in a pure compound is:
-$$\\%E=\\frac{(\\text{number of E atoms per formula})\\times A_r(E)}{M_r(\\text{formula})}\\times100\\%.$$
-Steps: (1) list each element and subscript, (2) multiply each subscript by its relative atomic mass, (3) add the contributions to find formula mass, (4) divide each contribution by the total and multiply by 100. Percentages should sum to approximately 100% (small differences can come from rounding).
-
-**Example: urea, $\\mathrm{CO(NH_2)_2}$.** With C=12, O=16, N=14, H=1, formula mass $=12+16+28+4=60$. Contributions are C=12, O=16, N=28, H=4. Therefore C=$12/60\\times100=20.00\\%$; O=$16/60\\times100=26.67\\%$; N=$28/60\\times100=46.67\\%$; H=$4/60\\times100=6.67\\%$. Sum $=100.01\\%$ from rounding.
-
-**Example: carbon dioxide, $\\mathrm{CO_2}$.** Formula mass $=12+2(16)=44$. Carbon contributes $12/44\\times100=27.27\\%$; oxygen contributes $32/44\\times100=72.73\\%$.
-
-### Activities and “Test yourself” answers
-**Activity 1 (Stone Age to Carbon Age).** The phrase describes how control of materials and energy changed society: stone tools gave way to charcoal and coal, iron and steel, cement, fuels, polymers, semiconductors, and engineered carbon materials. Chemistry explains how resources are transformed and helps assess the benefits and environmental costs. “Carbon Age” is a metaphor for modern carbon-based fuels and materials, not a formal geological age.
-
-**Activity 2 (cooking picture).** The picture shows food being cooked over a fire. Cooking produces a mixture of cooked foods, not one uniquely identifiable pure chemical from the image. Heating causes physical changes and chemical reactions such as protein denaturation and browning; cooked food is used for nutrition, flavour, and preservation in some processes. The source picture does not show enough detail to name a single product.
-
-**Test yourself — arsenic in Kathmandu Valley drinking water.** This is analytical chemistry: analysts identify arsenic and measure its concentration. The result supports public-health decisions, source tracing, treatment, and compliance monitoring.
-
-**Test yourself — chemistry in agriculture.** Soil and plant analysis guides fertilizer and lime use; chemistry develops fertilizers, micronutrients, crop-protection products, and safer storage; and chemical testing can detect residues and contaminants. Efficient, evidence-based use reduces waste and environmental harm.
-
-**Activity 3 (gold and water figures).** Gold is an element whose solid is a metallic lattice of gold atoms; water is a compound whose discrete particles are $\\mathrm{H_2O}$ molecules. Their properties differ because gold is a metallic element, whereas water is a molecular compound made from hydrogen and oxygen in a fixed 2:1 atom ratio.
-
-**Test yourself — $\\mathrm{H_2}$ and $\\mathrm{HCl}$.** Both are diatomic molecules. $\\mathrm{H_2}$ is a homonuclear molecule containing two atoms of one element; $\\mathrm{HCl}$ is a heteronuclear molecule and compound containing one hydrogen and one chlorine atom.
-
-**Test yourself — classify $\\mathrm{H, H^+, Cl^-, H_2}$.** H is a neutral atom; $\\mathrm{H^+}$ and $\\mathrm{Cl^-}$ are ions (a cation and an anion, respectively); $\\mathrm{H_2}$ is a neutral diatomic molecule. They are classified by whether each is a single neutral atom, a charged species, or a group of bonded atoms.
-
-**Activity (ethane model).** The ball-and-stick and structural models each show two carbon atoms and six hydrogen atoms: molecular formula $\\mathrm{C_2H_6}$. Dividing subscripts by 2 gives empirical formula $\\mathrm{CH_3}$.
-
-**Activity 4 (balance).** In both drawings, A is the standard/reference and B is the unknown being compared. In the atomic-mass drawing, the carbon-12 atom on pan A is the standard; the cluster of atoms on pan B is the unknown mass to compare against it.
-
-**Activity 6 (pictured products).** (a) Baking soda is used in baking and cleaning; washing soda is used for laundry and water softening; detergent is used to wash clothes; vinegar is used as a food ingredient and preservative. (b–c) Baking soda is sodium hydrogen carbonate, $\\mathrm{NaHCO_3}$ (Na, H, C, O); washing soda is commonly sodium carbonate decahydrate, $\\mathrm{Na_2CO_3\\cdot10H_2O}$ (Na, C, O, H); vinegar’s main acid is acetic acid, $\\mathrm{CH_3COOH}$ (C, H, O). Laundry detergent is a mixture of surfactants and additives, so the packet does not have one molecular formula; its ingredients vary by product.
-
-**Try yourself — iron(III) oxide.** Formula $\\mathrm{Fe_2O_3}$; using Fe=56 and O=16, formula mass $=2(56)+3(16)=160$. The common relative atomic mass of iron is fractional because natural iron is a mixture of isotopes; using 55.85 gives $M_r=159.7$.
-
-**Test yourself — lactic acid.** Empirical formula $\\mathrm{CH_2O}$ has formula mass 30. The source says molecular weight 9, which is impossible because $9/30$ is not a positive integer and is below the empirical formula mass. With the evidently intended value $90$, $n=90/30=3$ and molecular formula is $\\mathrm{C_3H_6O_3}$. The source’s value is corrected transparently here.
-
-**Activity — composition labels.** Different percentage values mean different mass fractions of the listed ingredients; OPC and PPC are distinct cement formulations. For water, $M_r(\\mathrm{H_2O})=18$ and the hydrogen and oxygen contributions are 2 and 16. In 18 g of water: hydrogen mass $=18(2/18)=2$ g; oxygen mass $=18(16/18)=16$ g.
-
-**Test yourself — formula and composition.** Using C=12, H=1, N=14, O=16, S=32:
-
-| Compound | Formula | Formula mass | Mass percentage by element |
-|---|---|---:|---|
-| Citric acid | $\\mathrm{C_6H_8O_7}$ | 192 | C 37.50%, H 4.17%, O 58.33% |
-| Sulfuric acid | $\\mathrm{H_2SO_4}$ | 98 | H 2.04%, S 32.65%, O 65.31% |
-| Paracetamol | $\\mathrm{C_8H_9NO_2}$ | 151 | C 63.58%, H 5.96%, N 9.27%, O 21.19% |
-| Ammonia | $\\mathrm{NH_3}$ | 17 | N 82.35%, H 17.65% |
-
-**Test yourself — write formulae.** Sodium thiosulfate $\\mathrm{Na_2S_2O_3}$; calcium oxalate $\\mathrm{CaC_2O_4}$; ferric ferrocyanide $\\mathrm{Fe_4[Fe(CN)_6]_3}$; sodium nitroprusside (common dihydrate) $\\mathrm{Na_2[Fe(CN)_5NO]\\cdot2H_2O}$; ammonium acetate $\\mathrm{CH_3COONH_4}$.
-
-### Project work
-The following seven government institutions are documented examples of work that uses chemical analysis. This is a representative list, not a claim that it covers every employer or that every listed task is done only by a chemist. The textbook’s “refining” description of Nepal Oil Corporation is imprecise: its documented chemistry role is quality testing for petroleum products it distributes.
-
-| Organization | Chemistry-related work |
-|---|---|
-| Nepal Oil Corporation | Quality assurance and laboratory testing of petroleum products for distribution. |
-| Department of Food Technology and Quality Control | Laboratory analysis of food and feed for quality standards, contaminants, additives, and microbiological quality. |
-| National Medicine Laboratory, Department of Drug Administration | Chemical and instrumental testing of medicines; evaluates drug-testing laboratories and reference standards. |
-| Nepal Bureau of Standards and Metrology | Chemical and microbiology laboratory testing for product quality standards and certification. |
-| Nepal Agricultural Research Council, National Soil Science Research Centre | Soil analysis including pH, texture, nitrogen, phosphorus, potassium, micronutrients, and organic matter to support soil-fertility research. |
-| Department of Environment | Air-quality monitoring and environmental monitoring/testing to assess pollution and support environmental standards. |
-| National Public Health Laboratory | Clinical chemistry testing, diagnostic laboratory quality assurance, and public-health surveillance. |
-
-These examples are supported by the official organizations’ published functions and services. For a truly comprehensive local directory, students should check current organization structures and contact offices directly. For the pictorial chart, group chemistry applications into health, agriculture, materials, energy, household products, and environment; caption each example with the substance or process involved.
-
-### Textbook exercise: multiple-choice answers
-1. **a — neutrons and protons.** They make up nearly all an atom’s mass; electrons contribute very little.
-2. **d — the number of protons (the exact defining property).** Isotopes of one element have the same atomic number but different neutron numbers. Their chemical reactivity is also broadly similar because they have the same electron arrangement, so the wording could make **b** seem correct too; “same number of protons” is the unambiguous answer.
-3. **a.** A compound is a pure substance of elements chemically combined in fixed proportions. It can be decomposed chemically; it is not a mixture.
-4. **b — 17 protons, 17 electrons, 18 neutrons.** For neutral $^{35}_{17}\\mathrm{Cl}$, neutrons $=35-17=18$.
-5. **d — $\\mathrm{KClO_4}$.** It contains six atoms per formula unit, more than the other choices.
-6. **d — sulfate.** $\\mathrm{SO_4^{2-}}$ has valency 2; nitrate, nitrite, and cyanide each have charge magnitude 1.
-7. **c is the closest offered estimate, but the question is imprecise.** One $u$ is exactly one-twelfth the mass of a carbon-12 atom, about $1.66\\times10^{-24}$ g; a hydrogen atom is close to $1u$, but is not its definition.
-8. **d — ammonia, $\\mathrm{NH_3}$.** One N plus three H atoms makes four atoms. Ozone is triatomic; ammonium chloride is an ionic formula unit, not a molecule.
-9. **d — plaster of Paris, $\\mathrm{CaSO_4\\cdot\\tfrac12H_2O}$.** This hemihydrate hardens after mixing with water and is used in fracture casts. Gypsum, $\\mathrm{CaSO_4\\cdot2H_2O}$, is the mineral from which it is prepared by controlled heating.
-10. **d — carbon tetrachloride, $\\mathrm{CCl_4}$.** Its subscripts have no common divisor greater than one, so empirical and molecular formulae match. The source options also give ethanol, whose $\\mathrm{C_2H_6O}$ subscripts likewise reduce by no common divisor; **both c and d are correct**, so this is a multiple-answer item as printed.
-11. **d — 36.07%.** Hydrate water mass $=5(18)=90$; total $=63.5+32+4(16)+90=249.5$; percent water $=90/249.5\\times100=36.07\\%$.
-12. **c — 20 formula units of calcium carbonate.** Compare relative totals: N atoms $100(14)=1400$; NH$_3$ molecules $30(17)=510$; CaCO$_3$ formula units $20(100)=2000$; O$_2$ molecules $10(32)=320$. The calcium carbonate sample is heaviest.
-
-### Textbook exercise: short-answer solutions
-**1. Define chemistry; give four contributions to society.** Chemistry is the study of matter’s composition, structure, properties, and changes. It helps society by: (i) developing medicines, diagnostics, and medical materials; (ii) improving agriculture through soil testing and carefully formulated fertilizers; (iii) producing useful materials, fuels, and energy-storage systems; and (iv) identifying and reducing pollutants while enabling safer water and waste treatment.
-
-**2. Central science; agriculture and medicine.** Chemistry is called the central science because it connects the composition and transformations of matter to biology, physics, geology, medicine, and materials science. Agriculture: (i) tests soil nutrients and pH to guide amendments; (ii) formulates fertilizers and crop-protection products and measures residues. Medicine: (i) designs and manufactures drugs and evaluates their purity; (ii) supports clinical diagnosis with chemical analysis of blood and other samples.
-
-**3. Gypsum, $\\mathrm{CaSO_4\\cdot2H_2O}$.** (a) One formula unit contains $1+1+4+2(2+1)=11$ atoms. It is an ionic crystal, so “formula unit” is more accurate than “molecule.” (b) Formula mass $=40+32+4(16)+2[2(1)+16]=172$. (c) Controlled heating removes part of its water of crystallization to form plaster of Paris, which sets after water is added. (d) Sulfate-group mass $=32+4(16)=96$; percentage sulfate $=96/172\\times100=55.81\\%$. This is the mass percent of the $\\mathrm{SO_4}$ group, distinct from sulfur’s elemental percentage.
-
-**4. Ammonia and ammonium nitrate.** (a) Ammonia $\\mathrm{NH_3}$; ammonium nitrate $\\mathrm{NH_4NO_3}$. (b) Ammonia: N contribution 14, formula mass 17, so N=$14/17\\times100=82.35\\%$. Ammonium nitrate: N contribution $2(14)=28$, formula mass $2(14)+4(1)+3(16)=80$, so N=$28/80\\times100=35.00\\%$. (c) By nitrogen mass fraction, ammonia is higher. Calling it “best” overall needs qualification: anhydrous ammonia requires specialized pressurized handling, while ammonium nitrate is a solid; crop, soil, storage, safety, and local practice determine the appropriate fertilizer.
-
-**5. Complete the cation–anion formula table.** Columns are K$^+$, Zn$^{2+}$, Fe$^{3+}$, Cu$^+$; rows are the printed ions. Balance charges and reduce subscripts:
-
-| Anion | K$^+$ | Zn$^{2+}$ | Fe$^{3+}$ | Cu$^+$ |
-|---|---|---|---|---|
-| Permanganate, $\\mathrm{MnO_4^-}$ | $\\mathrm{KMnO_4}$ | $\\mathrm{Zn(MnO_4)_2}$ | $\\mathrm{Fe(MnO_4)_3}$ | $\\mathrm{CuMnO_4}$ |
-| Manganate, $\\mathrm{MnO_4^{2-}}$ | $\\mathrm{K_2MnO_4}$ | $\\mathrm{ZnMnO_4}$ | $\\mathrm{Fe_2(MnO_4)_3}$ | $\\mathrm{Cu_2MnO_4}$ |
-| Dichromate, $\\mathrm{Cr_2O_7^{2-}}$ | $\\mathrm{K_2Cr_2O_7}$ | $\\mathrm{ZnCr_2O_7}$ | $\\mathrm{Fe_2(Cr_2O_7)_3}$ | $\\mathrm{Cu_2Cr_2O_7}$ |
-| Oxide, $\\mathrm{O^{2-}}$ | $\\mathrm{K_2O}$ | $\\mathrm{ZnO}$ | $\\mathrm{Fe_2O_3}$ | $\\mathrm{Cu_2O}$ |
-| Nitride, $\\mathrm{N^{3-}}$ | $\\mathrm{K_3N}$ | $\\mathrm{Zn_3N_2}$ | $\\mathrm{FeN}$ | $\\mathrm{Cu_3N}$ |
-| Phosphate, $\\mathrm{PO_4^{3-}}$ | $\\mathrm{K_3PO_4}$ | $\\mathrm{Zn_3(PO_4)_2}$ | $\\mathrm{FePO_4}$ | $\\mathrm{Cu_3PO_4}$ |
-
-**6. Give two differences.**
-
-| Pair | Difference 1 | Difference 2 |
-|---|---|---|
-| Atom / molecule | An atom is one atom; a molecule contains two or more bonded atoms. | An atom may be part of an extended solid; a molecule is a discrete species with its own formula. |
-| Atomic / molecular mass | Atomic mass refers to an atom; molecular mass to a molecule. | The latter is found by summing atomic masses in the molecular formula; an individual isotopic mass is for a specified isotope. |
-| Molecular / empirical formula | Molecular formula gives actual atom counts per molecule. | Empirical formula gives the simplest ratio and may differ (glucose $\\mathrm{C_6H_{12}O_6}$ vs $\\mathrm{CH_2O}$). |
-| Atom / ion (“radical” in older school usage) | An atom is neutral; an ion has net charge. | An ion may be one atom or a polyatomic group; an atom is a single nucleus with electrons. |
-| Acid / basic radicals (older terminology) | “Acid radical” means an anion, e.g. $\\mathrm{SO_4^{2-}}$. | “Basic radical” means a cation, e.g. $\\mathrm{Ca^{2+}}$; the modern terms anion and cation are clearer. |
-
-**7. Tiny-particle masses and $u$.** (a) An atom or molecule has an extremely small mass, so its mass in grams is inconveniently tiny and difficult to measure directly with an ordinary balance. (b) $1u=\\frac1{12}m(^{12}\\mathrm C)$. With carbon-12 atom mass $1.99265\\times10^{-23}$ g, $1u=(1.99265\\times10^{-23})/12=1.66054\\times10^{-24}$ g, approximately $1.66\\times10^{-24}$ g.
-
-**8. Classify each ion.**
-
-| Name | Formula | Monatomic / polyatomic | Cation / anion |
-|---|---|---|---|
-| Phosphate | $\\mathrm{PO_4^{3-}}$ | Polyatomic | Anion |
-| Iodide | $\\mathrm{I^-}$ | Monatomic | Anion |
-| Fluoride | $\\mathrm{F^-}$ | Monatomic | Anion |
-| Cyanide | $\\mathrm{CN^-}$ | Polyatomic | Anion |
-| Carbonate | $\\mathrm{CO_3^{2-}}$ | Polyatomic | Anion |
-| Nitride | $\\mathrm{N^{3-}}$ | Monatomic | Anion |
-| Oxalate | $\\mathrm{C_2O_4^{2-}}$ | Polyatomic | Anion |
-| Nitrate | $\\mathrm{NO_3^-}$ | Polyatomic | Anion |
-| Sodium | $\\mathrm{Na^+}$ | Monatomic | Cation |
-| Aluminium | $\\mathrm{Al^{3+}}$ | Monatomic | Cation |
-| Ammonium | $\\mathrm{NH_4^+}$ | Polyatomic | Cation |
-
-**9. Ball-and-stick figure.** The two pictured molecules are hydrogen peroxide, each $\\mathrm{H_2O_2}$. Total: 4 oxygen atoms and 4 hydrogen atoms; molecular formula of each molecule $\\mathrm{H_2O_2}$.
-
-**10. Chemistry across science, environment, and electronics.** (a) Chemistry identifies composition and structure, then tests how controlled changes in composition or reaction conditions create materials and products with desired properties; examples include medicines, batteries, and semiconductors. (b) Chemical monitoring identifies contaminants and their concentrations; treatment uses processes such as precipitation, adsorption, and oxidation, while green chemistry seeks to reduce hazardous inputs, waste, and energy use. (c) Chemistry selects and processes semiconductor materials, conductive metals, glass, polymers, battery compounds, and protective coatings; composition and purity strongly affect device performance and lifetime.
-
-**11. Penicillin.** (a) It is a compound because it contains different elements chemically combined in a fixed ratio. (b) For the formula printed in the exercise, $\\mathrm{C_{14}H_{20}N_2SO_4}$, atoms per molecule $=14+20+2+1+4=41$. (c–d) Using C=12, H=1, N=14, S=32, O=16, the printed formula mass is $14(12)+20(1)+2(14)+32+4(16)=312$; C=53.85%, H=6.41%, N=8.97%, S=10.26%, O=20.51%. **Correction:** the printed formula is not the formula of penicillin G (benzylpenicillin). PubChem gives penicillin G as $\\mathrm{C_{16}H_{18}N_2O_4S}$, relative molecular mass about 334.4. Using the rounded school masses, that formula gives 41 atoms and $M_r=334$; C=57.49%, H=5.39%, N=8.38%, S=9.58%, O=19.16%. The exercise calculations above preserve its stated data while making the error explicit.
-
-**12. Structural formula in the figure.** Counting the displayed chain gives molecular formula $\\mathrm{C_6H_{12}O_6}$ (six C, twelve H, six O). Dividing subscripts by 6 gives empirical formula $\\mathrm{CH_2O}$. With C=12, H=1, O=16, molecular mass $=6(12)+12(1)+6(16)=180$; empirical formula mass $=12+2(1)+16=30$. Carbon percentage $=72/180\\times100=40.00\\%$; hydrogen percentage $=12/180\\times100=6.67\\%$.
-
-**13. Nicotine formula from composition.** Assume 100 g: C $=74.02/12=6.168$ mol; N $=17.27/14=1.234$ mol; H $=8.710/1=8.710$ mol. Divide by the smallest: C:N:H $=5.00:1.00:7.06\approx5:1:7$, giving empirical formula $\\mathrm{C_5H_7N}$, empirical formula mass $=81$. Given molecular mass 162, $n=162/81=2$; molecular formula $\\boxed{\\mathrm{C_{10}H_{14}N_2}}$. The rounded percentages are consistent with the stated molecular mass.
-
-### Revision checklist
-- Distinguish an element, compound, mixture, atom, molecule, and ion.
-- State that $A_r$, $M_r$, and relative formula mass are dimensionless; molar mass has units.
-- Use $1u=m(^{12}\\mathrm C)/12$ and explain fractional elemental $A_r$ through isotopes.
-- Balance ionic charges and distinguish coefficients from subscripts.
-- Reduce molecular formula subscripts to get an empirical formula; use the whole-number factor to reverse the process.
-- Show every element’s mass contribution before calculating percentage composition; check that the percentages total about 100%.
-- Keep mole conversions, Avogadro’s constant, limiting reactants, and reaction stoichiometry in Unit 2, not Unit 1.
-
-**Scope note.** The CDC Grade 11 Chemistry curriculum calls this area “Foundation and Fundamentals” and specifies general introduction, importance and scope, basic concepts (atoms, molecules, relative masses, amu, radicals, molecular and empirical formulae), and percentage composition. The supplied 2024 feedback-edition textbook titles Unit 1 “Fundamentals of Chemistry.” Mole calculations and stoichiometry begin in Unit 2; atomic structure begins in Unit 3. This lesson follows the textbook’s Unit 1 boundary.
-
-**References consulted.** User-supplied CDC, *Chemistry, Grade 11*, first edition 2024, Unit 1, textbook pages 1–30 (PDF pages 5–34); CDC, *Secondary Level Curriculum 2078*, Chemistry grades 11–12, Scope and Sequence, official PDF https://moecdc.gov.np/storage/gallery/1674713459.pdf; CDC Grade 11 Chemistry page, feedback edition 2081 https://moecdc.gov.np/content/602/chemistry-grade---11/; IUPAC Gold Book, relative molecular mass https://goldbook.iupac.org/terms/view/R05271; NIST, *Guide for the Use of the International System of Units*, SP 811 section 8.4 https://physics.nist.gov/cuu/pdf/sp811.pdf; CIAAW, Abridged Standard Atomic Weights 2024 https://ciaaw.org/abridged-atomic-weights.htm. The CDC curriculum PDF timed out when opened for direct page rendering, but its official indexed full text was searchable and the Unit 1 scope and sequence was verified. The CDC page loads; its download attachment was not exposed by the page viewer. The supplied textbook’s CDC publisher and first-edition statements were read from its cover and publisher pages. The optional college copy was not needed.
-`,
+    summary: 'Chemistry studies matter and its changes. Unit 1 introduces particles, relative masses, ions, formulae and percentage composition through four focused learning modules.',
+    introduction: 'This original study guide follows the supplied 2024 CDC Grade 11 Chemistry textbook Unit 1 and the official Grade 11 curriculum boundary. Stoichiometry and atomic structure remain separate units.',
+    lessonText: [
+      ...CHEMISTRY_UNIT1_NOTES.map((section) => `${section.title}\n${section.body}`),
+      ...CHEMISTRY_UNIT1_WORKED_EXAMPLES.map((example) => `${example.title}\n${example.question}\n${example.given.join(' ')}\n${example.working.join(' ')}\n${example.answer}`),
+      ...CHEMISTRY_UNIT1_MCQS.map((question) => `${question.question}\n${question.choices.join(' ')}\n${question.explanation}`),
+      ...CHEMISTRY_UNIT1_SHORT_ANSWERS.map((question) => `${question.question}\n${question.answer}`),
+      ...CHEMISTRY_UNIT1_ACTIVITY_ANSWERS.map((question) => `${question.question}\n${question.answer}`),
+      ...CHEMISTRY_UNIT1_HIGH_YIELD.map((question) => `${question.question}\n${question.answer}`),
+      ...CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS.map((question) => `${question.question}\n${question.answer}`),
+    ].join('\n\n'),
     sections: [],
     definitions: [
       { term: 'Atom', definition: 'The smallest unit of an element that retains its chemical identity.' },
       { term: 'Molecule', definition: 'A discrete neutral group of two or more chemically bonded atoms.' },
-      { term: 'Relative atomic mass (Ar)', definition: 'The weighted mean mass of an element’s atoms relative to one-twelfth of a carbon-12 atom; dimensionless.' },
-      { term: 'Empirical formula', definition: 'The simplest whole-number ratio of atoms in a compound.' },
       { term: 'Ion', definition: 'An atom or group of atoms with a net electric charge.' },
+      { term: 'Relative atomic mass', definition: 'The abundance-weighted mean atom mass relative to one-twelfth of a carbon-12 atom; dimensionless.' },
+      { term: 'Empirical formula', definition: 'The simplest whole-number ratio of atoms in a compound.' },
     ],
     formulas: [
-      { name: 'Atomic mass unit', latex: '1u=m(^{12}\\mathrm{C})/12', explanation: 'Unified atomic mass unit defined from carbon-12.', units: 'g per atom when converted to grams' },
-      { name: 'Molecular formula factor', latex: 'n=M_r/\\text{empirical formula mass}', explanation: 'Multiply all empirical subscripts by the whole-number factor n.' },
-      { name: 'Mass percentage', latex: '\\%E=\\frac{n_EA_r(E)}{M_r}\\times100\\%', explanation: 'nE is the number of atoms of E in the formula.' },
+      { name: 'Unified atomic mass unit', latex: '1\\,\\mathrm{u}=m(^{12}\\mathrm{C})/12', explanation: 'One-twelfth of a neutral carbon-12 atom mass.', units: 'u or Da; dimensionless in relative-mass ratios' },
+      { name: 'Molecular-formula factor', latex: 'n=M_r(\\text{molecule})/M_r(\\text{empirical formula})', explanation: 'Multiply each empirical subscript by the positive whole-number factor n.' },
+      { name: 'Percentage composition', latex: '\\%E=[n_EA_r(E)/M_r(\\text{formula})]\\times100\\%', explanation: 'nE is the number of E atoms represented by the formula.' },
     ],
     stepByStepExamples: [],
     quickRevisionPoints: [
-      'Relative masses are dimensionless; molar mass carries units such as g mol⁻¹.',
-      'Use formula units and relative formula mass for ionic solids such as sodium chloride.',
-      'Total ionic formula charge must be zero.',
-      'Empirical formulae show the simplest ratio; molecular formulae give actual molecule atom counts.',
-      'Percent composition is each element’s mass contribution divided by total formula mass, times 100.',
+      'A molecule is a discrete neutral particle; an ionic solid is described by formula units.',
+      'Relative atomic, molecular and formula masses are dimensionless; molar mass has units.',
+      'Ionic formula subscripts must balance total charge to zero.',
+      'Molecular formulae give actual atom counts; empirical formulae give simplest ratios.',
+      'Calculate every element mass contribution before finding its percentage.',
     ],
     commonMistakesToAvoid: [
-      { mistake: 'Calling the formula mass of an ionic solid its molecular mass.', correction: 'Use formula unit and relative formula mass.', why: 'Ionic solids form extended lattices rather than discrete molecules.' },
-      { mistake: 'Giving units to relative atomic or molecular mass.', correction: 'These relative quantities are dimensionless; molar mass has units.', why: 'They describe ratios to the atomic mass unit.' },
-      { mistake: 'Using only the mass of one atom when finding an element percentage.', correction: 'Multiply atomic mass by the element subscript first.', why: 'The formula may contain several atoms of that element.' },
+      { mistake: 'Calling every formula a molecule.', correction: 'Use formula unit for ionic solids such as sodium chloride.', why: 'Ionic solids form extended lattices rather than discrete molecules.' },
+      { mistake: 'Giving units to relative mass quantities.', correction: 'Ar, Mr and relative formula mass are dimensionless; molar mass carries units.', why: 'Relative masses are ratios to a reference mass.' },
+      { mistake: 'Using one atom mass instead of the total element contribution.', correction: 'Multiply the atomic mass by its formula subscript.', why: 'A formula may contain several atoms of that element.' },
     ],
     keyGlossary: [
       { term: 'Cation', definition: 'A positively charged ion.' },
       { term: 'Anion', definition: 'A negatively charged ion.' },
-      { term: 'Valency', definition: 'Combining capacity; in simple ionic formula writing, often the magnitude of an ion charge.' },
+      { term: 'Polyatomic ion', definition: 'A charged group of atoms that behaves as a unit.' },
       { term: 'Formula unit', definition: 'The simplest electrically neutral ratio of ions in an ionic solid.' },
-      { term: 'Molar mass', definition: 'Mass of one mole of specified entities, usually in g mol⁻¹.' },
+      { term: 'Molar mass', definition: 'Mass per mole of specified entities, commonly in g mol−1.' },
     ],
     sourceReferences: [
-      { name: 'CDC, Chemistry Grade 11 (first edition, 2024), Unit 1, user-supplied copy', url: 'https://moecdc.gov.np/content/602/chemistry-grade---11/', publisher: 'Curriculum Development Centre, Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'Textbook cover and publisher statement identify CDC and first edition 2024; PDF supplied by user. Original explanations and independently written solutions.' },
-      { name: 'CDC Secondary Level Curriculum 2078, Chemistry grades 11–12', url: 'https://moecdc.gov.np/storage/gallery/1674713459.pdf', publisher: 'Curriculum Development Centre, Government of Nepal', retrievedAt: '2026-10-29', license: 'public_curriculum', notes: 'Official PDF endpoint timed out in page rendering; official indexed text verified the Unit 1 scope and sequence.' },
-      { name: 'PubChem: Penicillin G (benzylpenicillin)', url: 'https://pubchem.ncbi.nlm.nih.gov/compound/benzylpenicillin', publisher: 'National Center for Biotechnology Information', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'Formula C16H18N2O4S, molecular weight 334.4 g mol−1; used to identify the exercise formula error.' },
-      { name: 'Department of Food Technology and Quality Control, Nepal: Food Regulation', url: 'https://www.dftqc.gov.np/rules/download-%2813%29-1742819788.pdf', publisher: 'Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'Confirms food-analysis laboratory functions; examples in the project list are suggested leads, not a comprehensive directory.' },
-      { name: 'Department of Food Technology and Quality Control: Major Activities', url: 'https://dftqc.gov.np/en/pages/73/13402445/', publisher: 'Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only' },
-      { name: 'National Medicine Laboratory, Department of Drug Administration', url: 'https://www.dda.gov.np/pages/nml/', publisher: 'Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only' },
-      { name: 'Nepal Bureau of Standards and Metrology: Chemical and Microbiology Laboratory', url: 'https://www.nbsm.gov.np/pages/111/45859326/', publisher: 'Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only' },
-      { name: 'Nepal Oil Corporation: Quality Assurance Laboratory Modernization', url: 'https://noc.org.np/publicView/fileData/1116', publisher: 'Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only' },
-      { name: 'Nepal Agricultural Research Council: Soil Data', url: 'https://soil.narc.gov.np/data', publisher: 'Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only' },
-      { name: 'Department of Environment: Status of Air Quality in Nepal, Annual Report 2024', url: 'https://doenv.gov.np/progressfiles/AQMS-Report-2024-1767241449.pdf', publisher: 'Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only' },
-      { name: 'National Public Health Laboratory: Quality Control and Training Department', url: 'https://nphl.gov.np/page?-Training-Department=&id=58&title=Quality-Control-%28QC%29-', publisher: 'Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only' },
-      { name: 'IUPAC Gold Book: relative molecular mass', url: 'https://goldbook.iupac.org/terms/view/R05271', publisher: 'International Union of Pure and Applied Chemistry', retrievedAt: '2026-10-29', license: 'citation_only' },
-      { name: 'NIST SP 811: Guide for the Use of the International System of Units, section 8.4', url: 'https://physics.nist.gov/cuu/pdf/sp811.pdf', publisher: 'National Institute of Standards and Technology', retrievedAt: '2026-10-29', license: 'citation_only' },
+      { name: 'CDC, Chemistry Grade 11, first edition 2024, Unit 1 (user-supplied PDF)', url: 'https://moecdc.gov.np/content/602/chemistry-grade---11/', publisher: 'Curriculum Development Centre, Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'Supplied PDF cover and publisher pages identify CDC and first edition 2024; explanations and solutions are original.' },
+      { name: 'CDC Secondary Level Curriculum 2078, Chemistry grades 11–12', url: 'https://moecdc.gov.np/storage/gallery/1674713459.pdf', publisher: 'Curriculum Development Centre, Government of Nepal', retrievedAt: '2026-10-29', license: 'public_curriculum', notes: 'Official indexed scope and sequence used to verify Unit 1 boundaries; direct PDF rendering timed out.' },
+      { name: 'Language of Chemistry notes, dated 18 December 2021 (user-supplied PDF)', url: 'https://nepalenotes.com/2021/12/class-11-chemistry-language-of/', publisher: 'Nepal Enotes; user-supplied secondary notes', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'Compared as user-provided material; not visited or treated as an official textbook or exam paper.' },
+      { name: 'IUPAC Gold Book: Relative molecular mass', url: 'https://goldbook.iupac.org/terms/view/R05271', publisher: 'International Union of Pure and Applied Chemistry', retrievedAt: '2026-10-29', license: 'citation_only' },
+      { name: 'NIST SP 811, Guide for the Use of the International System of Units, section 8.4', url: 'https://physics.nist.gov/cuu/pdf/sp811.pdf', publisher: 'National Institute of Standards and Technology', retrievedAt: '2026-10-29', license: 'citation_only' },
       { name: 'CIAAW Abridged Standard Atomic Weights 2024', url: 'https://ciaaw.org/abridged-atomic-weights.htm', publisher: 'Commission on Isotopic Abundances and Atomic Weights', retrievedAt: '2026-10-29', license: 'citation_only' },
     ],
     status: 'verified',
-    version: 1,
+    version: 2,
     author: 'NEB Notes Nepal Chemistry Editorial Team',
     verifiedBy: 'Curriculum and calculation review',
     lastUpdated: '2026-10-29',
-    readTimeMinutes: 45,
+    readTimeMinutes: 35,
   },
   {
     id: 'note-g11-chem-unit-7-gaseous-state',
@@ -1026,6 +810,8 @@ Always use kelvin in temperature ratios and check the final unit.
     subjectId: 'g11-sci-chem',
     grade: '11',
     stream: 'science',
+    unitNumber: 14,
+    unitTitle: 'Hydrocarbons',
     title: 'Hydrocarbons: Markovnikov Rule, Peroxide Effect & Ozonolysis',
     summary:
       'Detailed mechanisms of electrophilic additions to alkenes, Markovnikov addition, Kharasch peroxide effect (anti-Markovnikov), and ozonolysis for locating double bonds.',

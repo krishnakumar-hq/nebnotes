@@ -234,17 +234,17 @@ export const GRADE11_SCIENCE_QUESTIONS: SolvedQuestion[] = [
   // =========================================================================
   {
     id: 'q-g11-chem-stoich-01',
-    chapterId: 'g11-chem-c01',
+    chapterId: 'g11-chem-stoich-practice',
     subjectId: 'g11-sci-chem',
     grade: '11',
     stream: 'science',
+    unitNumber: 2,
+    unitTitle: 'Stoichiometry',
     type: 'numerical',
     questionText:
       '$50.0\\text{ g}$ of Nitrogen gas ($\\text{N}_2$) and $10.0\\text{ g}$ of Hydrogen gas ($\\text{H}_2$) are mixed and reacted to produce Ammonia ($\\text{NH}_3$) under Haber process conditions:\n$$\\text{N}_2(g) + 3\\text{H}_2(g) \\rightarrow 2\\text{NH}_3(g)$$\n(a) Identify the limiting reactant.\n(b) Calculate the maximum mass of ammonia formed in grams.\n(c) Calculate the mass of the excess reactant remaining unreacted.',
-    marks: 5,
     difficulty: 'medium',
-    curriculumRef: 'NEB Grade 11 Chemistry Specification Grid (Stoichiometry - 5 Marks)',
-    isModelQuestion: true,
+    curriculumRef: 'Supplementary site practice problem; not verified as a past examination question.',
     givenData: [
       'Mass of N₂ = 50.0 g, Molar mass of N₂ = 28.02 g/mol',
       'Mass of H₂ = 10.0 g, Molar mass of H₂ = 2.016 g/mol',
@@ -271,14 +271,7 @@ export const GRADE11_SCIENCE_QUESTIONS: SolvedQuestion[] = [
     finalAnswer:
       '(a) Hydrogen gas (H₂) is the limiting reactant; (b) Maximum mass of NH₃ formed = 56.32 g; (c) Unreacted Nitrogen gas remaining = 3.67 g.',
     status: 'verified',
-    sourceReferences: [
-      {
-        name: 'CDC Grade 11 Chemistry Curriculum',
-        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=9701&ext=pdf&k=',
-        retrievedAt: '2026-10-23',
-        license: 'public_curriculum',
-      },
-    ],
+    sourceReferences: [],
   },
 
   // =========================================================================
