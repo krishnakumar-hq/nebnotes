@@ -41,6 +41,14 @@ function renderTableFormulaMath(content: string): string {
   }).join('\n');
 }
 
+/** Separate calculation statements into readable working lines without breaking Markdown tables. */
+function readableAnswer(content: string): string {
+  if (content.includes('|---')) return renderTableFormulaMath(content);
+  return renderTableFormulaMath(content)
+    .replace(/;\s+(?=\S)/g, ';\n')
+    .replace(/([.!?])\s+(?=(?:\*\*|[A-Z]))/g, '$1\n\n');
+}
+
 const modules: {
   id: ChemistryUnit1Module;
   label: string;
@@ -277,7 +285,7 @@ export function ChemistryUnit1Hub() {
                     {CHEMISTRY_UNIT1_SHORT_ANSWERS.map((question) => (
                       <article key={question.number} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
                         <h4 className="font-bold leading-6 text-slate-950">{question.number}. <MathRenderer content={question.question} /></h4>
-                        <div className="mt-3 rounded-xl bg-[#f5faf6] p-3.5 text-sm leading-7 text-slate-700 sm:p-4"><MathRenderer content={renderTableFormulaMath(question.answer)} /></div>
+                        <div className="mt-3 rounded-xl bg-[#f5faf6] p-3.5 text-sm leading-7 text-slate-700 sm:p-4"><MathRenderer content={readableAnswer(question.answer)} /></div>
                       </article>
                     ))}
                   </div>
@@ -289,7 +297,7 @@ export function ChemistryUnit1Hub() {
                     {CHEMISTRY_UNIT1_ACTIVITY_ANSWERS.map((item) => (
                       <article key={item.number} className="min-w-0 rounded-2xl border border-sky-100 bg-sky-50/55 p-4 sm:p-5">
                         <h4 className="font-bold leading-6 text-slate-950">{item.question}</h4>
-                        <div className="mt-2 text-sm leading-7 text-slate-700"><MathRenderer content={renderTableFormulaMath(item.answer)} /></div>
+                        <div className="mt-2 text-sm leading-7 text-slate-700"><MathRenderer content={readableAnswer(item.answer)} /></div>
                       </article>
                     ))}
                   </div>
@@ -307,7 +315,7 @@ export function ChemistryUnit1Hub() {
                     <article key={question.number} className="rounded-2xl border border-violet-100 bg-white p-4 sm:p-5">
                       <span className="inline-flex rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.12em] text-violet-900">High-yield · concept</span>
                       <h3 className="mt-3 font-bold leading-6 text-slate-950">{question.number}. <MathRenderer content={question.question} /></h3>
-                      <div className="mt-3 border-l-2 border-violet-300 pl-3 text-sm leading-7 text-slate-700"><MathRenderer content={renderTableFormulaMath(question.answer)} /></div>
+                      <div className="mt-3 border-l-2 border-violet-300 pl-3 text-sm leading-7 text-slate-700"><MathRenderer content={readableAnswer(question.answer)} /></div>
                     </article>
                   ))}
                 </div>
@@ -316,7 +324,7 @@ export function ChemistryUnit1Hub() {
                   {CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS.map((question) => (
                     <article key={question.number} className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 sm:p-5">
                       <h4 className="font-bold leading-6 text-slate-950">{question.number}. <MathRenderer content={question.question} /></h4>
-                      <div className="mt-3 text-sm leading-7 text-slate-700"><MathRenderer content={renderTableFormulaMath(question.answer)} /></div>
+                      <div className="mt-3 text-sm leading-7 text-slate-700"><MathRenderer content={readableAnswer(question.answer)} /></div>
                     </article>
                   ))}
                 </div>
