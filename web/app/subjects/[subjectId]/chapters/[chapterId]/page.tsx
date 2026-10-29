@@ -11,6 +11,7 @@ import { MathRenderer } from '../../../../../components/MathRenderer';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
+import { GasLawGraphs } from '../../../../../components/GasLawGraphs';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -338,7 +339,7 @@ function ChapterNotesReaderContent() {
                         href: `/subjects/${subject.id}?unit=${chapter.unitNumber}`,
                       },
                       {
-                        label: `Lesson ${chapter.lessonNumber || chapter.number}: ${chapter.lessonTitle || chapter.title}`,
+                        label: `${chapter.curriculumRef ? `CDC ${chapter.curriculumRef}` : `Lesson ${chapter.lessonNumber || chapter.number}`}: ${chapter.lessonTitle || chapter.title}`,
                       },
                     ]
                   : [
@@ -415,7 +416,7 @@ function ChapterNotesReaderContent() {
                               const label = group.isLiterature
                                 ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
                                 : ch.lessonTitle
-                                ? `L${ch.lessonNumber || ch.number}: ${ch.lessonTitle}`
+                                ? `${ch.curriculumRef ? `CDC ${ch.curriculumRef}` : `L${ch.lessonNumber || ch.number}`}: ${ch.lessonTitle || ch.title}`
                                 : ch.title;
                               return (
                                 <Link
@@ -527,7 +528,7 @@ function ChapterNotesReaderContent() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
                     {chapter.unitTitle
-                      ? `Unit ${chapter.unitNumber} • Lesson ${chapter.lessonNumber || chapter.number}`
+                      ? `Unit ${chapter.unitNumber} • ${chapter.curriculumRef ? `CDC ${chapter.curriculumRef}` : `Lesson ${chapter.lessonNumber || chapter.number}`}`
                       : `Unit ${chapter.number}`} • Class {subject.grade}
                   </span>
                   <span className="text-xs text-[#86868B] font-medium">
@@ -683,6 +684,9 @@ function ChapterNotesReaderContent() {
                     >
                       <MathRenderer content={note.lessonText} />
                     </article>
+                  )}
+                  {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-unit-7-gaseous-state' && (
+                    <GasLawGraphs />
                   )}
                 </div>
               </section>
@@ -1372,7 +1376,7 @@ function ChapterNotesReaderContent() {
                             const label = group.isLiterature
                               ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
                               : ch.lessonTitle
-                              ? `L${ch.lessonNumber || ch.number}: ${ch.lessonTitle}`
+                              ? `${ch.curriculumRef ? `CDC ${ch.curriculumRef}` : `L${ch.lessonNumber || ch.number}`}: ${ch.lessonTitle || ch.title}`
                               : ch.title;
                             return (
                               <Link

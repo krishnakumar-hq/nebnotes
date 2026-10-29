@@ -380,6 +380,8 @@ export default function SubjectDetailPage() {
                       // Format specific badge for Literature vs Language Development
                       const lessonBadgeLabel = group.isLiterature
                         ? `${group.categoryTitle || 'Selection'} ${chap.chapterNumberInCategory || chap.number}`
+                        : chap.curriculumRef
+                        ? `CDC ${chap.curriculumRef}`
                         : `Lesson ${chap.lessonNumber || chap.number}`;
 
                       return (
