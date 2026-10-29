@@ -1,6 +1,6 @@
 # NEB Notes Nepal content authoring standard
 
-Apply these rules to all lesson content, including Chemistry Units 1–4 and future subjects. Preserve unrelated subject content and the approved design system.
+Apply these rules to all lesson content, including existing and future Chemistry units. Preserve unrelated subject content and the approved design system.
 
 ## Question content and presentation
 
@@ -14,3 +14,8 @@ Apply these rules to all lesson content, including Chemistry Units 1–4 and fut
 - Check equations and formulas in the actual lesson renderer. Do not publish raw/broken LaTeX, source-site footer or navigation contamination, or unrelated content copied into lesson data.
 - Verify curriculum alignment and source material. If an item is genuinely missing or unreadable, disclose the limitation precisely; do not fabricate a question or solution.
 - Preserve stable routes, functional navigation, responsive layouts, accessibility and existing features. Report production publication as complete only after the live page is verified.
+- Use stable root-relative paths for internal lesson links so the same lesson works on a preview and production host. Never persist a deployment-specific `*.pages.dev` preview hostname as an internal link.
+- Keep public canonical metadata and sitemap entries on the configured production origin; do not let a preview deployment origin leak into canonical or search-index URLs. Verify route IDs against the curriculum registry before adding links.
+- Keep source-page inventories, missing-figure diagnostics, extraction notes and editorial troubleshooting in authoring metadata or development reports, not in the normal student lesson view. Keep a concise, accurate source citation where useful.
+- Audit all existing calculations in an affected subject when changing numerical presentation. Correct source arithmetic transparently, show the complete problem and meaningful working, and identify missing conditions instead of inventing them.
+- For each lesson, derive displayed section, question and model totals from the actual data. Preserve every source subpart and keep ambiguous or damaged source items explicitly unresolved.

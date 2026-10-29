@@ -800,7 +800,7 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
   {
     id: 'g11-chem-c04',
     subjectId: 'g11-sci-chem',
-    number: 4,
+    number: 5,
     unitNumber: 5,
     unitTitle: 'Chemical Bonding and the Shape of Molecules',
     curriculumRef: '5',
@@ -809,6 +809,19 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
     description: 'Ionic and covalent bonds, Lewis structures, VSEPR theory, hybridization (sp, sp2, sp3), shapes of molecules (BeCl2, BF3, CH4, NH3, H2O), hydrogen bonding.',
     topics: ['Ionic vs Covalent Bonding and Octet Rule', 'Valence Shell Electron Pair Repulsion (VSEPR) Theory', 'Hybridization: sp (linear), sp² (trigonal planar), sp³ (tetrahedral)', 'Shapes and Bond Angles of CH4 (109.5°), NH3 (107°), H2O (104.5°)', 'Intermolecular Forces: Hydrogen Bonding (Inter vs Intramolecular)'],
     estimatedStudyTimeMinutes: 70,
+  },
+  {
+    id: 'g11-chem-c05',
+    subjectId: 'g11-sci-chem',
+    number: 6,
+    unitNumber: 6,
+    unitTitle: 'Oxidation and Reduction',
+    curriculumRef: '6',
+    title: 'Oxidation and Reduction',
+    nepaliTitle: 'अक्सिकरण र अपचयन',
+    description: 'Classical and electronic redox concepts, oxidation numbers, redox agents, balancing redox equations, electrolysis and Faraday’s laws.',
+    topics: ['Classical and electronic concepts of oxidation and reduction', 'Oxidation numbers and redox agents', 'Balancing redox equations by oxidation-number and ion-electron methods', 'Electrolysis and products at electrodes', 'Faraday’s first and second laws of electrolysis'],
+    estimatedStudyTimeMinutes: 150,
   },
   {
     id: 'g11-chem-unit-7-gaseous-state',
