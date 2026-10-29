@@ -12,6 +12,7 @@ import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 import { GasLawGraphs } from '../../../../../components/GasLawGraphs';
+import { ChemistryUnit1Diagram } from '../../../../../components/ChemistryUnit1Diagram';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -682,6 +683,7 @@ function ChapterNotesReaderContent() {
                         readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
                       }`}
                     >
+                      {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01' && <ChemistryUnit1Diagram />}
                       <MathRenderer content={note.lessonText} />
                     </article>
                   )}

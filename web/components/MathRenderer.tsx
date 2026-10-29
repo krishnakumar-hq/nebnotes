@@ -22,10 +22,17 @@ function parseMarkdownTables(text: string): string {
   const flushTable = () => {
     if (!inTable) return;
     let tableHtml = '<div class="overflow-x-auto my-3 rounded-xl border border-[#E5E5EA] shadow-apple-sm"><table class="w-full text-sm text-left border-collapse min-w-[340px]">';
+    const renderCell = (cell: string) => cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
+      try {
+        return katex.renderToString(formula, { throwOnError: false, output: 'html' });
+      } catch {
+        return formula;
+      }
+    });
     if (tableHeader.length > 0) {
       tableHtml += '<thead class="bg-[#F5F5F7] text-[#1D1D1F] text-xs font-semibold border-b border-[#E5E5EA]"><tr>';
       tableHeader.forEach((h) => {
-        tableHtml += `<th class="px-4 py-2.5 font-bold">${h}</th>`;
+        tableHtml += `<th class="px-4 py-2.5 font-bold">${renderCell(h)}</th>`;
       });
       tableHtml += '</tr></thead>';
     }
@@ -33,7 +40,7 @@ function parseMarkdownTables(text: string): string {
     tableRows.forEach((row) => {
       tableHtml += '<tr class="hover:bg-[#F5F5F7]/50 transition-colors">';
       row.forEach((cell) => {
-        tableHtml += `<td class="px-4 py-2.5 text-xs sm:text-sm">${cell}</td>`;
+        tableHtml += `<td class="px-4 py-2.5 text-xs sm:text-sm">${renderCell(cell)}</td>`;
       });
       tableHtml += '</tr>';
     });
@@ -101,9 +108,10 @@ function renderMarkdownText(text: string): string {
     .replace(/>/g, '&gt;');
 
   // Headings: #### down to # (parsed before bold/italic)
-  html = html.replace(/^####\s+(.*$)/gim, '<h4 class="text-sm sm:text-base font-bold text-[#1D1D1F] mt-3 mb-1">$1</h4>');
-  html = html.replace(/^###\s+(.*$)/gim, '<h3 class="text-base sm:text-lg font-bold text-[#1D1D1F] mt-3.5 mb-1.5">$1</h3>');
-  html = html.replace(/^##\s+(.*$)/gim, '<h2 class="text-lg sm:text-xl font-bold text-[#1D1D1F] mt-4 mb-2">$1</h2>');
+  const headingId = (title: string) => `lesson-${title.toLowerCase().replace(/&amp;/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+  html = html.replace(/^####\s+(.*$)/gim, (_match, title: string) => `<h4 id="${headingId(title)}" class="text-sm sm:text-base font-bold text-[#1D1D1F] mt-3 mb-1">${title}</h4>`);
+  html = html.replace(/^###\s+(.*$)/gim, (_match, title: string) => `<h3 id="${headingId(title)}" class="text-base sm:text-lg font-bold text-[#1D1D1F] mt-3.5 mb-1.5">${title}</h3>`);
+  html = html.replace(/^##\s+(.*$)/gim, (_match, title: string) => `<h2 id="${headingId(title)}" class="text-lg sm:text-xl font-bold text-[#1D1D1F] mt-4 mb-2 scroll-mt-24">${title}</h2>`);
   html = html.replace(/^#\s+(.*$)/gim, '<h1 class="text-xl sm:text-2xl font-bold text-[#1D1D1F] mt-5 mb-2.5">$1</h1>');
 
   // Blockquotes: > Quote (escaped to &gt;)
@@ -122,6 +130,9 @@ function renderMarkdownText(text: string): string {
 
   // Inline code: `code`
   html = html.replace(/`([^`]+?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3] font-medium">$1</code>');
+
+  // Same-page links provide working lesson table-of-contents navigation.
+  html = html.replace(/\[([^\]]+)\]\(#([a-z0-9-]+)\)/gi, '<a href="#$2" class="text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950">$1</a>');
 
   // Bullet points: lines starting with - or * or •
   html = html.replace(/^\s*[-*•]\s+(.*$)/gim, '<li class="ml-4 list-disc text-[#1D1D1F]">$1</li>');
@@ -155,9 +166,12 @@ function parseMathSegments(rawText: string): Segment[] {
   while (remaining.length > 0) {
     type Candidate = { type: 'block' | 'inline'; startIdx: number; endIdx: number; math: string; leadText: string };
     const candidates: Candidate[] = [];
+    const lineAt = (index: number) => remaining.slice(0, index).split('\n').pop()?.trim() ?? '';
+    const isTableMath = (index: number) => lineAt(index).startsWith('|') && lineAt(index).endsWith('|');
 
     // Find $$
-    const dblDollarIdx = remaining.indexOf('$$');
+    const rawDblDollarIdx = remaining.indexOf('$$');
+    const dblDollarIdx = rawDblDollarIdx !== -1 && !isTableMath(rawDblDollarIdx) ? rawDblDollarIdx : -1;
     if (dblDollarIdx !== -1) {
       const closingIdx = remaining.indexOf('$$', dblDollarIdx + 2);
       if (closingIdx !== -1) {
@@ -172,7 +186,8 @@ function parseMathSegments(rawText: string): Segment[] {
     }
 
     // Find \[
-    const bracketIdx = remaining.indexOf('\\[');
+    const rawBracketIdx = remaining.indexOf('\\[');
+    const bracketIdx = rawBracketIdx !== -1 && !isTableMath(rawBracketIdx) ? rawBracketIdx : -1;
     if (bracketIdx !== -1) {
       const closingBracket = remaining.indexOf('\\]', bracketIdx + 2);
       if (closingBracket !== -1) {
@@ -191,6 +206,11 @@ function parseMathSegments(rawText: string): Segment[] {
     while (sIdx < remaining.length) {
       const dollar = remaining.indexOf('$', sIdx);
       if (dollar === -1) break;
+      if (isTableMath(dollar)) {
+        const lineEnd = remaining.indexOf('\n', dollar);
+        sIdx = lineEnd === -1 ? remaining.length : lineEnd + 1;
+        continue;
+      }
       if (remaining[dollar + 1] === '$') {
         sIdx = dollar + 2;
         continue;
