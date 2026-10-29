@@ -287,7 +287,7 @@ export function ChemistryUnit1Hub() {
                   <div className="mb-5"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-sky-800">Activities · test yourself</p><h3 className="mt-1 text-xl font-bold text-slate-950 sm:text-2xl">Source activities and self-checks</h3></div>
                   <div className="grid gap-3 lg:grid-cols-2">
                     {CHEMISTRY_UNIT1_ACTIVITY_ANSWERS.map((item) => (
-                      <article key={item.number} className="rounded-2xl border border-sky-100 bg-sky-50/55 p-4 sm:p-5">
+                      <article key={item.number} className="min-w-0 rounded-2xl border border-sky-100 bg-sky-50/55 p-4 sm:p-5">
                         <h4 className="font-bold leading-6 text-slate-950">{item.question}</h4>
                         <div className="mt-2 text-sm leading-7 text-slate-700"><MathRenderer content={renderTableFormulaMath(item.answer)} /></div>
                       </article>
