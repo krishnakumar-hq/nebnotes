@@ -1,0 +1,16 @@
+# NEB Notes Nepal content authoring standard
+
+Apply these rules to all lesson content, including Chemistry Units 1–4 and future subjects. Preserve unrelated subject content and the approved design system.
+
+## Question content and presentation
+
+- Write each source question in complete, faithful wording, including all given values, conditions, tables and figures needed to answer it. Keep source provenance in internal metadata; do not expose PDF, section, page, extraction, or legacy labels as public question titles.
+- Number displayed questions sequentially from `Question 1` within each question category. Use `Worked example N` for worked examples and descriptive labels for activities where useful. Do not invent official textbook or examination numbers, past-paper origins, or question counts.
+- For every source subpart (a)–(e), show the complete sub-question and its answer in a separately labelled, visually distinct block under the parent question. Never combine unrelated answers or omit a part.
+- Give complete, understandable answers. Show meaningful steps, units, formula selection, substitutions, intermediate values, final result and a reasonableness check for numerical work.
+- Include an accurate, accessible, responsive diagram or recreated data table whenever a question depends on one. Verify scientific labels, values, equations, units and relationships against the source.
+- Use interactive MCQ controls with complete prompts/options, accessible selection, check/feedback and retry behavior. Do not reveal the answer before an attempt. Derive displayed totals from the actual rendered MCQ data.
+- Keep full lesson hubs organized as Notes, Numericals, Exercises & Practice, and Important Questions. Exclude Project Work unless explicitly requested.
+- Check equations and formulas in the actual lesson renderer. Do not publish raw/broken LaTeX, source-site footer or navigation contamination, or unrelated content copied into lesson data.
+- Verify curriculum alignment and source material. If an item is genuinely missing or unreadable, disclose the limitation precisely; do not fabricate a question or solution.
+- Preserve stable routes, functional navigation, responsive layouts, accessibility and existing features. Report production publication as complete only after the live page is verified.
