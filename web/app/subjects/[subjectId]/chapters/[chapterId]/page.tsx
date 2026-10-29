@@ -15,6 +15,7 @@ import { GasLawGraphs } from '../../../../../components/GasLawGraphs';
 import { ChemistryUnit1Diagram } from '../../../../../components/ChemistryUnit1Diagram';
 import { ChemistryUnit1Hub } from '../../../../../components/ChemistryUnit1Hub';
 import { ChemistryUnit2Hub } from '../../../../../components/ChemistryUnit2Hub';
+import { ChemistryUnit3Hub } from '../../../../../components/ChemistryUnit3Hub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -295,6 +296,9 @@ function ChapterNotesReaderContent() {
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-stoich-practice') {
     return <ChemistryUnit2Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c02') {
+    return <ChemistryUnit3Hub />;
   }
 
   // Reading time estimate
