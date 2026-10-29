@@ -739,14 +739,19 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
     id: 'g11-chem-c01',
     subjectId: 'g11-sci-chem',
     number: 1,
-    title: 'Foundation of Chemistry & Stoichiometry',
-    nepaliTitle: 'रसायनशास्त्रको आधार तथा स्टोइचियोमेट्री',
-    description: 'Atomic mass, molecular mass, mole concept, Avogadro number, empirical and molecular formula, chemical stoichiometry, limiting reactant.',
-    topics: ['Mole Concept and Avogadro Constant (6.022 × 10²³)', 'Gram Atomic Mass and Gram Molecular Mass', 'Percentage Composition of Elements', 'Empirical and Molecular Formula Calculations', 'Stoichiometric Calculations Based on Balanced Equations', 'Limiting Reactant and Theoretical Yield'],
+    unitNumber: 1,
+    unitTitle: 'Fundamentals of Chemistry',
+    curriculumRef: '1.1–1.4',
+    title: 'Fundamentals of Chemistry',
+    nepaliTitle: 'रसायनशास्त्रका आधारभूत कुराहरू',
+    description: 'Introduction and scope of chemistry; atoms, molecules, ions, relative masses, formulae, and percentage composition.',
+    topics: ['General introduction, importance, branches, and applications of chemistry', 'Atoms, molecules, elements, compounds, and ions', 'Relative atomic, molecular, and formula masses; atomic mass unit', 'Ions, charges, valency, and writing ionic formulae', 'Molecular and empirical formulae', 'Percentage composition from a chemical formula'],
     keyFormulas: [
-      { name: 'Mole Conversions', latex: 'n = \\frac{w}{M} = \\frac{N}{N_A} = \\frac{V_{\\text{STP}}}{22.4\\text{ L}}', note: 'Fundamental mole conversion identities' }
+      { name: 'Relative mass', latex: 'A_r = \\frac{\\text{average atom mass}}{m(^{12}\\mathrm{C})/12}', note: 'Dimensionless ratio' },
+      { name: 'Molecular formula', latex: 'n = \\frac{M_r}{\\text{empirical formula mass}}', note: 'Molecular formula = empirical formula × n' },
+      { name: 'Percentage composition', latex: '\\%E = \\frac{\\text{mass contribution of E}}{\\text{formula mass}}\\times100', note: 'Mass percent of element E in a compound' }
     ],
-    estimatedStudyTimeMinutes: 65,
+    estimatedStudyTimeMinutes: 90,
     examWeightageMarks: 6,
   },
   {
