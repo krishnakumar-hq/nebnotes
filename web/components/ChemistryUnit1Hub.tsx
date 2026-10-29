@@ -4,6 +4,7 @@ import React, { KeyboardEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, BookOpen, Calculator, CircleHelp, RotateCcw, Sparkles } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
+import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import { ChemistryUnit1Diagram } from './ChemistryUnit1Diagram';
 import {
   CHEMISTRY_UNIT1_ACTIVITY_ANSWERS,
@@ -59,7 +60,7 @@ const modules: {
 }[] = [
   { id: 'notes', label: 'Notes', eyebrow: '01 · Learn', description: 'Build the language of chemistry with clear, syllabus-aligned explanations.', count: '7 topics', classes: 'border-emerald-200 bg-emerald-50 text-emerald-900' },
   { id: 'numericals', label: 'Numericals', eyebrow: '02 · Work through', description: 'Follow calculations from given values to a checked result.', count: '9 examples', classes: 'border-sky-200 bg-sky-50 text-sky-900' },
-  { id: 'exercises', label: 'Exercises & Practice', eyebrow: '03 · Practise', description: 'Try interactive MCQs, then review full textbook solutions.', count: '12 MCQs · 13 short answers', classes: 'border-orange-200 bg-orange-50 text-orange-950' },
+  { id: 'exercises', label: 'Exercises & Practice', eyebrow: '03 · Practise', description: 'Try interactive MCQs, then review full textbook solutions.', count: `${CHEMISTRY_UNIT1_MCQS.length} MCQs · ${CHEMISTRY_UNIT1_SHORT_ANSWERS.length} short answers`, classes: 'border-orange-200 bg-orange-50 text-orange-950' },
   { id: 'important', label: 'Important Questions', eyebrow: '04 · Revise', description: 'Focus on foundational concepts and numerical skills.', count: 'Curriculum-based', classes: 'border-violet-200 bg-violet-50 text-violet-950' },
 ];
 
@@ -225,7 +226,7 @@ export function ChemistryUnit1Hub() {
                 <div className="grid gap-4 xl:grid-cols-2">
                   {CHEMISTRY_UNIT1_WORKED_EXAMPLES.map((example, index) => (
                     <article key={example.title} className={`rounded-2xl border p-5 sm:p-6 ${index === 5 ? 'border-amber-200 bg-amber-50/65 xl:col-span-2' : 'border-slate-200 bg-white'}`}>
-                      <div className="mb-4 flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-100 text-sm font-extrabold text-sky-900">{String(index + 1).padStart(2, '0')}</span><div><h3 className="text-lg font-bold text-slate-950">{example.title}</h3><div className="mt-1 text-sm leading-6 text-slate-700"><MathRenderer content={example.question} /></div></div></div>
+                      <div className="mb-4 flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-100 text-sm font-extrabold text-sky-900">{String(index + 1).padStart(2, '0')}</span><div><h3 className="text-lg font-bold text-slate-950">Worked example {index + 1}: {example.title}</h3><div className="mt-1 text-sm leading-6 text-slate-700"><MathRenderer content={example.question} /></div></div></div>
                       {example.title.toLowerCase().includes('urea') && <UreaStructureDiagram />}
                       <div className="space-y-3">
                         <div className="rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-slate-500">Given</p><ul className="mt-1 list-inside list-disc space-y-1 text-sm leading-6 text-slate-700">{example.given.map((item) => <li key={item}><MathRenderer content={item} /></li>)}</ul></div>
@@ -282,24 +283,14 @@ export function ChemistryUnit1Hub() {
                 <div className="mt-10 border-t border-slate-200 pt-8">
                   <div className="mb-5"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-emerald-800">Textbook · answered in order</p><h3 className="mt-1 text-xl font-bold text-slate-950 sm:text-2xl">Short-answer questions</h3></div>
                   <div className="space-y-4">
-                    {CHEMISTRY_UNIT1_SHORT_ANSWERS.map((question) => (
-                      <article key={question.number} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                        <h4 className="font-bold leading-6 text-slate-950">{question.number}. <MathRenderer content={question.question} /></h4>
-                        <div className="mt-3 rounded-xl bg-[#f5faf6] p-3.5 text-sm leading-7 text-slate-700 sm:p-4"><MathRenderer content={readableAnswer(question.answer)} /></div>
-                      </article>
-                    ))}
+                    {CHEMISTRY_UNIT1_SHORT_ANSWERS.map((question, index) => <ChemistryQuestionCard key={question.number} label={`Question ${index + 1}`} question={question.question} answer={readableAnswer(question.answer)} />)}
                   </div>
                 </div>
 
                 <div className="mt-10 border-t border-slate-200 pt-8">
                   <div className="mb-5"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-sky-800">Activities · test yourself</p><h3 className="mt-1 text-xl font-bold text-slate-950 sm:text-2xl">Source activities and self-checks</h3></div>
                   <div className="grid gap-3 lg:grid-cols-2">
-                    {CHEMISTRY_UNIT1_ACTIVITY_ANSWERS.map((item) => (
-                      <article key={item.number} className="min-w-0 rounded-2xl border border-sky-100 bg-sky-50/55 p-4 sm:p-5">
-                        <h4 className="font-bold leading-6 text-slate-950">{item.question}</h4>
-                        <div className="mt-2 text-sm leading-7 text-slate-700"><MathRenderer content={readableAnswer(item.answer)} /></div>
-                      </article>
-                    ))}
+                    {CHEMISTRY_UNIT1_ACTIVITY_ANSWERS.map((item, index) => <ChemistryQuestionCard key={item.number} label={`Practice question ${index + 1}`} question={item.question} answer={readableAnswer(item.answer)} className="rounded-xl border-x border-t border-sky-100 bg-sky-50/55 px-4" />)}
                   </div>
                 </div>
               </section>
@@ -311,19 +302,19 @@ export function ChemistryUnit1Hub() {
                   <div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-900"><Sparkles className="h-4.5 w-4.5" aria-hidden="true" /></span><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-violet-900">Revision · evidence label</p><h2 id="unit1-important-heading" className="mt-1 text-2xl font-bold text-slate-950 sm:text-3xl">Important questions</h2><p className="mt-2 text-sm leading-6 text-slate-700">These are curriculum-based high-yield prompts drawn from the supplied companion notes and core learning outcomes. The NEB model-question portal had no matching Grade 11 Chemistry papers available during this review, so past-paper repetition and exam-year origins are not verified.</p></div></div>
                 </div>
                 <div className="mb-8 grid gap-3 lg:grid-cols-2">
-                  {CHEMISTRY_UNIT1_HIGH_YIELD.map((question) => (
+                  {CHEMISTRY_UNIT1_HIGH_YIELD.map((question, index) => (
                     <article key={question.number} className="rounded-2xl border border-violet-100 bg-white p-4 sm:p-5">
                       <span className="inline-flex rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.12em] text-violet-900">High-yield · concept</span>
-                      <h3 className="mt-3 font-bold leading-6 text-slate-950">{question.number}. <MathRenderer content={question.question} /></h3>
+                      <h3 className="mt-3 font-bold leading-6 text-slate-950">Important question {index + 1}. <MathRenderer content={question.question} /></h3>
                       <div className="mt-3 border-l-2 border-violet-300 pl-3 text-sm leading-7 text-slate-700"><MathRenderer content={readableAnswer(question.answer)} /></div>
                     </article>
                   ))}
                 </div>
                 <div className="mb-4"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-sky-800">Calculation practice · answers shown</p><h3 className="mt-1 text-xl font-bold text-slate-950 sm:text-2xl">Numerical revision</h3></div>
                 <div className="grid gap-3 lg:grid-cols-2">
-                  {CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS.map((question) => (
+                  {CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS.map((question, index) => (
                     <article key={question.number} className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 sm:p-5">
-                      <h4 className="font-bold leading-6 text-slate-950">{question.number}. <MathRenderer content={question.question} /></h4>
+                      <h4 className="font-bold leading-6 text-slate-950">Numerical question {index + 1}. <MathRenderer content={question.question} /></h4>
                       <div className="mt-3 text-sm leading-7 text-slate-700"><MathRenderer content={readableAnswer(question.answer)} /></div>
                     </article>
                   ))}
