@@ -5,7 +5,8 @@ import { GRADE11_MATH_TEXTBOOK_EXERCISES } from '../../shared/data/grade11MathTe
 export const runtime = 'edge';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://nebnotesnepal.org';
+  // Search-index URLs always describe production; preview builds must not leak their hostnames.
+  const baseUrl = 'https://nebnotes.pages.dev';
 
   // Core Static Routes
   const staticPaths = [

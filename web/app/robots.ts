@@ -3,7 +3,8 @@ import { MetadataRoute } from 'next';
 export const runtime = 'edge';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://nebnotesnepal.org';
+  // Keep the sitemap pointer stable on both production and preview deployments.
+  const baseUrl = 'https://nebnotes.pages.dev';
   return {
     rules: {
       userAgent: '*',
