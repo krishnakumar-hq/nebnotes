@@ -20,6 +20,7 @@ import { ChemistryUnit4Hub } from '../../../../../components/ChemistryUnit4Hub';
 import { ChemistryUnit5Hub } from '../../../../../components/ChemistryUnit5Hub';
 import { ChemistryUnit6Hub } from '../../../../../components/ChemistryUnit6Hub';
 import { ChemistryUnit7Hub } from '../../../../../components/ChemistryUnit7Hub';
+import { ChemistryUnit8Hub } from '../../../../../components/ChemistryUnit8Hub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -315,6 +316,9 @@ function ChapterNotesReaderContent() {
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-unit-7-gaseous-state') {
     return <ChemistryUnit7Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c06') {
+    return <ChemistryUnit8Hub />;
   }
 
   // Reading time estimate
