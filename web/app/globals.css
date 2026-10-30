@@ -192,6 +192,113 @@
   color: #1e293b;
 }
 
+.lesson-content-visual {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #dbeafe;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, rgba(236, 253, 245, 0.82), rgba(255, 255, 255, 0.78));
+}
+
+.lesson-content-visual-vocabulary,
+.lesson-content-visual-grammar {
+  border-color: #fde68a;
+  background: linear-gradient(90deg, rgba(255, 251, 235, 0.9), rgba(255, 255, 255, 0.78));
+}
+
+.lesson-content-visual-critical-thinking,
+.lesson-content-visual-writing {
+  border-color: #ddd6fe;
+  background: linear-gradient(90deg, rgba(245, 243, 255, 0.9), rgba(255, 255, 255, 0.78));
+}
+
+.lesson-content-visual-mark {
+  width: 7rem;
+  height: 3.5rem;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.lesson-content-visual-stroke {
+  fill: none;
+  stroke: #059669;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 150;
+  animation: lesson-content-visual-draw 5s ease-in-out infinite;
+}
+
+.lesson-content-visual-stroke-alt {
+  stroke: #0ea5e9;
+}
+
+.lesson-content-visual-node {
+  fill: #f59e0b;
+  animation: lesson-content-visual-pulse 3s ease-in-out infinite;
+}
+
+.lesson-content-visual-node-alt {
+  fill: #38bdf8;
+  animation-delay: -1s;
+}
+
+.lesson-content-visual-kicker {
+  display: block;
+  color: #047857;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lesson-content-visual strong {
+  display: block;
+  margin-top: 0.2rem;
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+.lesson-question-vocabulary {
+  border-top: 4px solid #f59e0b !important;
+}
+
+.lesson-question-comprehension {
+  border-top: 4px solid #0ea5e9 !important;
+}
+
+.lesson-question-critical-thinking,
+.lesson-question-writing {
+  border-top: 4px solid #8b5cf6 !important;
+}
+
+.lesson-question-grammar {
+  border-top: 4px solid #059669 !important;
+}
+
+@keyframes lesson-content-visual-draw {
+  0%, 100% {
+    stroke-dashoffset: 150;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lesson-content-visual-pulse {
+  0%, 100% {
+    transform: scale(0.92);
+    transform-origin: center;
+  }
+  50% {
+    transform: scale(1.08);
+    transform-origin: center;
+  }
+}
+
 .chemistry-reference-index > div,
 .chemistry-reference-index > section,
 .chemistry-reference-index .bg-white,
@@ -750,6 +857,16 @@
 }
 
 @media (max-width: 430px) {
+  .lesson-content-visual {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .lesson-content-visual-mark {
+    width: 100%;
+    height: 3rem;
+  }
+
   .chemistry-reference-learning-blocks {
     grid-template-columns: 1fr;
   }
@@ -759,6 +876,7 @@
   .chemistry-reference-node,
   .chemistry-reference-family-mark *,
   .chemistry-reference-block-visual *,
+  .lesson-content-visual *,
   .chemistry-reference-visual *,
   .chemistry-reference-visual *::before,
   .chemistry-reference-visual *::after {
