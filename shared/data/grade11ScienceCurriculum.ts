@@ -1008,6 +1008,60 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
     ],
     estimatedStudyTimeMinutes: 80,
   },
+  {
+    id: 'g11-chem-c14',
+    subjectId: 'g11-sci-chem',
+    number: 14,
+    unitNumber: 16,
+    unitTitle: 'Fundamentals of Applied Chemistry',
+    curriculumRef: '16',
+    title: 'Fundamentals of Applied Chemistry',
+    nepaliTitle: 'व्यावहारिक रसायनशास्त्रका आधारभूत सिद्धान्तहरू',
+    description: 'Pure vs applied chemistry, economic significance of chemical industries, 8 stages of new product development, economics of production (productivity, fixed/variable factors), cash flow lifecycle dynamics, running and designing chemical plants, batch vs continuous processing, and green chemistry principles.',
+    topics: [
+      'Pure vs. Applied Chemistry: Theoretical Research vs Real-World Commercial Problem Solving',
+      'Chemical Industry: National Economic Importance, GDP Contribution, and Nepali Industries',
+      'The 8 Sequential Stages of New Product Development (Idea Generation to Commercial Launch)',
+      'Economics of Production: Single-factor and Multifactor Productivity, Fixed vs Variable Factors',
+      'Cash Flow Lifecycle Dynamics Across 5 Stages (Development, Introduction, Growth, Maturity, Decline)',
+      'Running a Chemical Plant: Operations, Automation (DCS/SCADA), and Industrial Safety (HAZOP, PPE)',
+      'Designing a Chemical Plant: The 8 Engineering Stages, Site Selection Criteria, and Key Challenges',
+      'Continuous vs. Batch Processing: Operational, Economic, and Flexibility Comparison',
+      'Environmental Impact: Industrial Emissions, Effluents, Green Chemistry 12 Principles, and Conventions'
+    ],
+    keyFormulas: [
+      { name: 'Productivity Ratio', latex: '\\text{Productivity} = \\frac{\\text{Total Output}}{\\text{Total Input}}', note: 'Single-factor and multifactor economic efficiency index' },
+      { name: 'Break-Even Point (BEP)', latex: '\\text{BEP (units)} = \\frac{\\text{Total Fixed Costs}}{\\text{Selling Price} - \\text{Variable Cost per unit}}', note: 'Production volume where net operating profit equals zero' },
+      { name: 'Cash Conversion Cycle (CCC)', latex: '\\text{CCC} = \\text{Operating Cycle} - \\text{Accounts Payable Days}', note: 'Net working capital timeline to realize cash from inventories' }
+    ],
+    estimatedStudyTimeMinutes: 75,
+  },
+  {
+    id: 'g11-chem-c15',
+    subjectId: 'g11-sci-chem',
+    number: 15,
+    unitNumber: 17,
+    unitTitle: 'Modern Chemical Manufactures',
+    curriculumRef: '17',
+    title: 'Modern Chemical Manufactures',
+    nepaliTitle: 'आधुनिक रासायनिक उत्पादनहरू',
+    description: 'Heavy chemical industrial manufacturing processes: Haber ammonia synthesis, Ostwald nitric acid process, Contact sulphuric acid process, Chlor-Alkali diaphragm cell for caustic soda, Solvay sodium carbonate process, and chemical fertilizers (NPK & urea).',
+    topics: [
+      'Manufacture of Ammonia by Haber Process: Principle, Le Chatelier Conditions (450-500°C, 200 atm, Fe/Al2O3), Plant Units and Recycle Loop',
+      'Manufacture of Nitric Acid by Ostwald Process: 3-Stage Catalytic Oxidation (Pt-Rh gauze, 800°C, contact time 0.001 s) and Quartz Absorption Tower',
+      'Manufacture of Sulphuric Acid by Contact Process: Purification Train (Dust, Scrubber, Dryer, Arsenic Purifier, Testing Box), V2O5 Oxidation, and Oleum Dilution',
+      'Manufacture of Sodium Hydroxide by Diaphragm Cell: Brine Electrolysis, Titanium DSA Anode, Porous Diaphragm, and Product Separation',
+      'Manufacture of Sodium Carbonate by Solvay Process: Sequential Steps, Carbonation Tower Precipitation, Ammonia Recovery Still, and K2CO3 Limitation',
+      'Chemical Fertilizers: Primary (NPK), Secondary, and Micronutrients; Nitrogenous, Phosphatic (SSP, TSP), and Potassic Fertilizers; Environmental Hazards',
+      'Manufacture of Urea (Carbamide): Liquid NH3 + CO2 Carbamate Synthesis, Autoclave, Prilling Tower, 46.67% Nitrogen, and Biuret Toxicity Hazard'
+    ],
+    keyFormulas: [
+      { name: 'Haber Ammonia Synthesis', latex: '\\mathrm{N_2(g) + 3H_2(g) \\rightleftharpoons 2NH_3(g)} \\quad \\Delta H = -92.4\\ \\text{kJ/mol}', note: 'Exothermic equilibrium with volume contraction' },
+      { name: 'Contact SO2 Oxidation', latex: '2\\mathrm{SO_2(g) + O_2(g) \\rightleftharpoons 2SO_3(g)} \\quad \\Delta H = -196.6\\ \\text{kJ/mol}', note: 'Catalytic conversion over V2O5 at 450 °C' },
+      { name: 'Theoretical Nitrogen in Urea', latex: '\\%\\ \\text{N} = \\frac{2 \\times 14.01}{60.06} \\times 100\\% = 46.67\\%', note: 'Highest nitrogen concentration among solid fertilizers' }
+    ],
+    estimatedStudyTimeMinutes: 90,
+  },
 
   // ==========================================
   // BIOLOGY (Botany & Zoology)
