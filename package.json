@@ -14,6 +14,7 @@
     "test:chemistry-unit5": "node scripts/verify-chemistry-unit5.mjs",
     "test:chemistry-unit6": "node scripts/verify-chemistry-unit6.mjs",
     "test:chemistry-unit7": "node scripts/verify-chemistry-unit7.mjs",
+    "test:chemistry-unit8": "node scripts/verify-chemistry-unit8.mjs",
     "test:chemistry-math-rendering": "node scripts/verify-chemistry-math-rendering.mjs",
     "test:chemistry-mcq-feedback": "node scripts/verify-chemistry-mcq-feedback.mjs",
     "test:chemistry-routing": "node scripts/verify-chemistry-routing.mjs",

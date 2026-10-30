@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 const requireWeb = createRequire(new URL('../web/package.json', import.meta.url));
 const ts = requireWeb('typescript');
 const katex = requireWeb('katex');
-const units = Array.from({ length: 7 }, (_, index) => `../shared/data/chemistryUnit${index + 1}Learning.ts`);
+const units = [...Array.from({ length: 7 }, (_, index) => `../shared/data/chemistryUnit${index + 1}Learning.ts`), '../shared/data/chemistryUnit8Learning.ts'];
 const compileData = (relativePath) => {
   const source = readFileSync(new URL(relativePath, import.meta.url), 'utf8');
   const javascript = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 });
@@ -65,4 +65,4 @@ for (const [unitIndex, modulePath] of units.entries()) {
 }
 assert.deepEqual(errors, [], errors.join('\n'));
 assert.ok(expressionCount > 100, `expected a broad Chemistry expression audit, saw ${expressionCount}`);
-console.log(`Chemistry math rendering verification passed: ${examples.length} renderer fixtures and ${expressionCount} expressions from Units 1–7 rendered without malformed commands or lost JavaScript escapes.`);
+console.log(`Chemistry math rendering verification passed: ${examples.length} renderer fixtures and ${expressionCount} expressions from Units 1–8 rendered without malformed commands or lost JavaScript escapes.`);

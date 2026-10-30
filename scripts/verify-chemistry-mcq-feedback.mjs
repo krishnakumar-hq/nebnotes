@@ -18,10 +18,10 @@ for (const [name, result] of [
 assert.equal(feedback.getChemistryMcqOptionTone(true, true, false), 'incorrect', 'a selected wrong answer is never styled as correct');
 assert.equal(feedback.getChemistryMcqOptionTone(true, false, true), 'correct', 'the correct option is identified after checking');
 assert.equal(feedback.getChemistryMcqOptionTone(true, true, false, false), 'neutral', 'ambiguous source items are not falsely graded');
-for (let unit = 1; unit <= 7; unit += 1) {
+for (let unit = 1; unit <= 8; unit += 1) {
   const path = new URL(`../web/components/ChemistryUnit${unit}Hub.tsx`, import.meta.url);
   const hub = readFileSync(path, 'utf8');
   assert.match(hub, /ChemistryMcqFeedback/, `Unit ${unit} uses shared result feedback`);
   assert.match(hub, /ChemistryMcqOption/, `Unit ${unit} uses shared option styling`);
 }
-console.log('Chemistry MCQ feedback verification passed: unanswered, correct, incorrect, ambiguous, red wrong-answer state, accessible shared feedback, and Units 1–7 integration.');
+console.log('Chemistry MCQ feedback verification passed: unanswered, correct, incorrect, ambiguous, red wrong-answer state, accessible shared feedback, and Units 1–8 integration.');

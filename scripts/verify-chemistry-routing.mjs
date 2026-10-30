@@ -11,12 +11,13 @@ const sitemap = read('../web/app/sitemap.ts');
 const robots = read('../web/app/robots.ts');
 const lessonContent = read('../web/components/ChemistryUnit5Hub.tsx') + read('../web/components/ChemistryUnit6Hub.tsx');
 
-for (const [unit, routeId] of [[1,'g11-chem-c01'],[2,'g11-chem-stoich-practice'],[3,'g11-chem-c02'],[4,'g11-chem-c03'],[5,'g11-chem-c04'],[6,'g11-chem-c05'],[7,'g11-chem-unit-7-gaseous-state']]) {
+for (const [unit, routeId] of [[1,'g11-chem-c01'],[2,'g11-chem-stoich-practice'],[3,'g11-chem-c02'],[4,'g11-chem-c03'],[5,'g11-chem-c04'],[6,'g11-chem-c05'],[7,'g11-chem-unit-7-gaseous-state'],[8,'g11-chem-c06']]) {
   assert.match(units, new RegExp(`number: ${unit},[\\s\\S]{0,300}${routeId}`), `Unit ${unit} registry link missing or incorrect`);
   assert.match(registry, new RegExp(`id: '${routeId}'[\\s\\S]{0,350}unitNumber: ${unit}`), `Unit ${unit} canonical chapter entry missing`);
 }
 assert.match(route, /chapterId === 'g11-chem-c04'[\s\S]*?ChemistryUnit5Hub/);
 assert.match(route, /chapterId === 'g11-chem-c05'[\s\S]*?ChemistryUnit6Hub/);
+assert.match(route, /chapterId === 'g11-chem-c06'[\s\S]*?ChemistryUnit8Hub/);
 assert.match(chapterLayout, /canonical: `\/subjects\//);
 assert.match(rootLayout, /metadataBase: new URL\('https:\/\/nebnotes\.pages\.dev'\)/);
 for (const [name, file] of [['sitemap',sitemap],['robots',robots]]) {
