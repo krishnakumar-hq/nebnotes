@@ -1,5 +1,6 @@
 import { Subject, Chapter } from '../types';
 import { GRADE11_MATH_TEXTBOOK_CHAPTERS } from './grade11MathTextbookStructure';
+import { GRADE11_PHYSICS_CURRICULUM_CHAPTERS } from './grade11PhysicsChapters';
 
 /**
  * Grade 11 Science Stream Verified Subjects
@@ -56,14 +57,14 @@ export const GRADE11_SCIENCE_SUBJECTS: Subject[] = [
     grade: '11',
     stream: 'science',
     category: 'stream_core',
-    description: 'Mechanics (Vectors, Kinematics, Dynamics, Work-Energy, Circular Motion, Gravitation, Elasticity), Heat and Thermodynamics, Waves and Optics, Electrostatics and DC Circuits.',
+    description: 'Mechanics (Vectors, Kinematics, Dynamics, Work-Energy, Circular Motion, Gravitation, Elasticity), Heat and Thermodynamics, Wave and Optics, Electricity and Magnetism, Modern Physics.',
     creditHours: 5,
     workingHours: 160,
     theoryMarks: 75,
     practicalMarks: 25,
     iconName: 'Atom',
     colorScheme: 'teal',
-    totalChapters: 20,
+    totalChapters: 26,
     availableResourcesCount: 45,
     displayOrder: 3,
   },
@@ -1170,7 +1171,8 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
 
 export const GRADE11_SCIENCE_CHAPTERS: Chapter[] = [
   ...GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH.filter(
-    (chapter) => chapter.subjectId !== 'g11-sci-math',
+    (chapter) => chapter.subjectId !== 'g11-sci-math' && chapter.subjectId !== 'g11-sci-physics',
   ),
+  ...GRADE11_PHYSICS_CURRICULUM_CHAPTERS,
   ...GRADE11_MATH_TEXTBOOK_CHAPTERS,
 ];

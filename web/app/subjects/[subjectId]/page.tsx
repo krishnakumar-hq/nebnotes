@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { SubjectHeader3D } from '../../../components/3d/SubjectHeader3D';
 import { ChemistrySubjectIndex } from '../../../components/ChemistrySubjectIndex';
+import { PhysicsSubjectIndex } from '../../../components/PhysicsSubjectIndex';
 import { dataStore } from '../../../lib/dataStore';
 import {
   BookOpen,
@@ -102,6 +103,10 @@ export default function SubjectDetailPage() {
 
   if (subjectId === 'g11-sci-chem') {
     return <ChemistrySubjectIndex />;
+  }
+
+  if (subjectId === 'g11-sci-physics') {
+    return <PhysicsSubjectIndex />;
   }
 
   return (
