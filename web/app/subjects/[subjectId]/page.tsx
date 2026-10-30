@@ -36,7 +36,8 @@ export default function SubjectDetailPage() {
   const hasUnits = chapters.some((c) => Boolean(c.unitTitle || c.unitNumber));
   const isChemistryReferenceLanguage = subjectId === 'g11-eng'
     || subjectId === 'g12-eng'
-    || subjectId === 'g11-nep';
+    || subjectId === 'g11-nep'
+    || subjectId === 'g12-nep';
 
   // Filter states
   const [selectedFilter, setSelectedFilter] = useState<string>('all');

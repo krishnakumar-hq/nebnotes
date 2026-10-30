@@ -12,6 +12,7 @@ import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 import { ChemistryReferenceLessonVisual } from '../../../../../components/ChemistryReferenceLessonVisual';
+import { LessonContentVisual } from '../../../../../components/LessonContentVisual';
 import { GasLawGraphs } from '../../../../../components/GasLawGraphs';
 import { ChemistryUnit1Diagram } from '../../../../../components/ChemistryUnit1Diagram';
 import { ChemistryUnit1Hub } from '../../../../../components/ChemistryUnit1Hub';
@@ -180,8 +181,7 @@ function ChapterNotesReaderContent() {
   }, [subject]);
 
   const isEnglishReferenceChapter = subjectId === 'g11-eng' || subjectId === 'g12-eng';
-  const isNepaliReferenceChapter = subjectId === 'g11-nep'
-    && /^g11-nep-p0[1-8]$/.test(chapterId);
+  const isNepaliReferenceChapter = subjectId === 'g11-nep' || subjectId === 'g12-nep';
   const chemistryReferenceVariant = isEnglishReferenceChapter
     ? 'english'
     : isNepaliReferenceChapter
@@ -581,6 +581,11 @@ function ChapterNotesReaderContent() {
                       High-Yield Questions ({chapterImportantQuestions.length})
                     </a>
                   )}
+                  {note && (note.quickRevisionPoints?.length > 0 || note.commonMistakesToAvoid?.length > 0) && (
+                    <a href="#section-revision" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
+                      Quick Revision
+                    </a>
+                  )}
                 </div>
               )}
             </div>
@@ -766,6 +771,13 @@ function ChapterNotesReaderContent() {
                         readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
                       }`}
                     >
+                      {chemistryReferenceVariant && (
+                        <LessonContentVisual
+                          kind="reading"
+                          nepali={isNepaliSubject}
+                          label={isNepaliSubject ? 'पाठको मूल पाठ' : 'Reading experience'}
+                        />
+                      )}
                       {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01' && <ChemistryUnit1Diagram />}
                       <MathRenderer content={note.lessonText} />
                     </article>
@@ -784,6 +796,9 @@ function ChapterNotesReaderContent() {
               <section id="section-summary" className="scroll-mt-32 space-y-6">
                 {note.summary && (
                   <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-2">
+                    {chemistryReferenceVariant && (
+                      <LessonContentVisual kind="summary" nepali={isNepaliSubject} label={isNepaliSubject ? 'सारांश' : 'Summary and key concepts'} />
+                    )}
                     <div className="flex items-center space-x-2 text-[#0071E3]">
                       <Lightbulb className="w-4 h-4" />
                       <span className="text-xs font-semibold uppercase tracking-wider">
@@ -1004,11 +1019,29 @@ function ChapterNotesReaderContent() {
                   <div className="space-y-6">
                     {filteredQuestions.map((q, qIdx) => {
                       const hasAnswer = !!(q.finalAnswer || (q.intermediateSteps && q.intermediateSteps.length > 0));
+                      const questionKind: 'vocabulary' | 'comprehension' | 'critical-thinking' | 'grammar' | 'writing' = q.sectionName?.toLowerCase().includes('vocab')
+                        ? 'vocabulary'
+                        : q.sectionName?.toLowerCase().includes('comprehension')
+                          ? 'comprehension'
+                          : q.sectionName?.toLowerCase().includes('critical')
+                            ? 'critical-thinking'
+                            : q.sectionName?.toLowerCase().includes('grammar')
+                              ? 'grammar'
+                              : q.sectionName?.toLowerCase().includes('writing')
+                                ? 'writing'
+                                : 'comprehension';
                       return (
                         <article
                           key={q.id}
-                          className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-5"
+                          className={`lesson-question-card lesson-question-${questionKind} bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-5`}
                         >
+                          {chemistryReferenceVariant && (
+                            <LessonContentVisual
+                              kind={questionKind}
+                              nepali={isNepaliSubject}
+                              label={q.sectionName || (isNepaliSubject ? 'अभ्यास' : 'Exercise')}
+                            />
+                          )}
                           {/* Distinct Question Card */}
                           <div className="bg-[#F5F5F7] rounded-2xl p-5 sm:p-6 border-l-4 border-l-[#0071E3] border border-[#E5E5EA] space-y-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1170,6 +1203,9 @@ function ChapterNotesReaderContent() {
             {chapterImportantQuestions.length > 0 && (
               <section id="section-important" className="scroll-mt-32 space-y-4">
                 <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-4">
+                  {chemistryReferenceVariant && (
+                    <LessonContentVisual kind="revision" nepali={isNepaliSubject} label={isNepaliSubject ? 'परीक्षा तयारी' : 'Revision and exam focus'} />
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3.5">
                     <div className="flex items-center space-x-2">
                       <Star className="w-4 h-4 text-[#1D1D1F]" />
@@ -1269,7 +1305,7 @@ function ChapterNotesReaderContent() {
             {/* SECTION 5: QUICK REVISION & COMMON PITFALLS                  */}
             {/* ============================================================ */}
             {note && (note.quickRevisionPoints?.length > 0 || note.commonMistakesToAvoid?.length > 0) && (
-              <section className="space-y-6">
+              <section id="section-revision" className="scroll-mt-32 space-y-6">
                 {note.quickRevisionPoints?.length > 0 && (
                   <div className="bg-white rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
