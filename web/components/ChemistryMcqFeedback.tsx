@@ -2,7 +2,9 @@
 
 import { CircleHelp, CheckCircle2, XCircle } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
-import { getChemistryMcqOptionTone, type ChemistryMcqOutcome } from '../lib/chemistryMcqFeedback';
+import { getChemistryMcqOptionTone, getChemistryMcqOutcome, type ChemistryMcqOutcome } from '../lib/chemistryMcqFeedback';
+
+export { getChemistryMcqOutcome };
 
 const toneClasses = {
   neutral: 'border-slate-200 bg-white hover:bg-slate-50',

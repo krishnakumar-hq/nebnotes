@@ -882,6 +882,28 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
     estimatedStudyTimeMinutes: 240,
   },
   {
+    id: 'g11-chem-c08',
+    subjectId: 'g11-sci-chem',
+    number: 10,
+    unitNumber: 10,
+    unitTitle: 'Chemistry of Metals',
+    curriculumRef: '10.1–10.3',
+    title: 'Chemistry of Metals',
+    nepaliTitle: 'धातुहरूको रसायन',
+    description: 'Comprehensive study of metallurgical extraction processes, occurrence of metals, alkali metals (Group 1), alkaline earth metals (Group 2), Down’s process, important compounds, and solubility/thermal stability trends.',
+    topics: [
+      'Metallurgy types: pyrometallurgy, electrometallurgy, and hydrometallurgy',
+      'Minerals, ores, gangue/matrix, acidic/basic fluxes, and fusible slag formation',
+      'Concentration of ores: gravity separation, froth floatation, magnetic separation, and leaching',
+      'Preliminary thermal treatment: calcination vs. roasting in reverberatory furnace',
+      'Reduction methods: carbon smelting, Goldschmidt thermite, auto-reduction, and electrolysis',
+      'Refining techniques: liquation, distillation, poling (for copper), and electrolytic refining',
+      'Alkali metals: periodic trends, flame tests, reactions with air, water, hydrogen, ammonia, Down’s process for sodium, NaOH, and Na2CO3',
+      'Alkaline earth metals: periodic trends, flame tests, CaO, CaOCl2, MgO, Plaster of Paris, Epsom salt, solubility trends of hydroxides/sulphates, and thermal stability trends of carbonates/nitrates'
+    ],
+    estimatedStudyTimeMinutes: 240,
+  },
+  {
     id: 'g11-chem-c12',
     subjectId: 'g11-sci-chem',
     number: 12,

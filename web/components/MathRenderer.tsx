@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useMemo } from 'react';
 import katex from 'katex';
 
 interface MathRendererProps {
@@ -107,6 +107,10 @@ function renderMarkdownText(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
+  // Format chemical reaction arrows outside math blocks
+  html = html.replace(/\s+-&gt;\s+/g, ' &rarr; ');
+  html = html.replace(/\s+&lt;=&gt;\s+|\s+⇌\s+/g, ' &#8652; ');
+
   // Headings: #### down to # (parsed before bold/italic)
   const headingId = (title: string) => `lesson-${title.toLowerCase().replace(/&amp;/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
   html = html.replace(/^####\s+(.*$)/gim, (_match, title: string) => `<h4 id="${headingId(title)}" class="text-sm sm:text-base font-bold text-[#1D1D1F] mt-3 mb-1">${title}</h4>`);
@@ -158,6 +162,7 @@ interface Segment {
 /**
  * Tokenizes content containing mixed Markdown and LaTeX delimiters:
  * $$...$$, \[...\], $...$, \(...\)
+ * Also catches unescaped LaTeX commands (\mathrm{...}, \beta^-, etc.)
  */
 function parseMathSegments(rawText: string): Segment[] {
   const segments: Segment[] = [];
@@ -257,6 +262,19 @@ function parseMathSegments(rawText: string): Segment[] {
       }
     }
 
+    // Find unescaped standalone LaTeX patterns in chemistry/physics (e.g. \beta^-, \mathrm{...}, {}_1^3\mathrm{H})
+    const unescapedRegex = /(?:\\mathrm\{[^{}]+\}|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?|\\Delta\s*[A-Za-z]+|\\rightarrow|\\rightleftharpoons)/;
+    const unescapedMatch = remaining.match(unescapedRegex);
+    if (unescapedMatch && unescapedMatch.index !== undefined) {
+      candidates.push({
+        type: 'inline',
+        startIdx: unescapedMatch.index,
+        endIdx: unescapedMatch.index + unescapedMatch[0].length,
+        math: unescapedMatch[0],
+        leadText: remaining.substring(0, unescapedMatch.index),
+      });
+    }
+
     if (candidates.length === 0) {
       segments.push({ type: 'text', content: remaining });
       break;
@@ -280,79 +298,66 @@ function parseMathSegments(rawText: string): Segment[] {
   return segments;
 }
 
+function renderMathToString(content: string, block: boolean = false): string {
+  if (!content) return '';
+
+  if (block) {
+    try {
+      return `<div class="katex-display math-display-wrapper">${katex.renderToString(content.trim(), {
+        displayMode: true,
+        throwOnError: false,
+        output: 'htmlAndMathml',
+        strict: false,
+      })}</div>`;
+    } catch {
+      return `<div class="katex-display math-display-wrapper">${content}</div>`;
+    }
+  }
+
+  const segments = parseMathSegments(content);
+  return segments
+    .map((seg) => {
+      if (seg.type === 'text') {
+        return `<span>${renderMarkdownText(seg.content)}</span>`;
+      } else if (seg.type === 'block-math') {
+        try {
+          return `<div class="katex-display math-display-wrapper my-3">${katex.renderToString(seg.content, {
+            displayMode: true,
+            throwOnError: false,
+            output: 'htmlAndMathml',
+            strict: false,
+          })}</div>`;
+        } catch {
+          return `<div class="katex-display math-display-wrapper my-3">${seg.content}</div>`;
+        }
+      } else if (seg.type === 'inline-math') {
+        try {
+          return `<span class="inline-katex inline-block px-0.5">${katex.renderToString(seg.content, {
+            displayMode: false,
+            throwOnError: false,
+            output: 'htmlAndMathml',
+            strict: false,
+          })}</span>`;
+        } catch {
+          return `<span class="inline-katex inline-block px-0.5">${seg.content}</span>`;
+        }
+      }
+      return '';
+    })
+    .join('');
+}
+
 export const MathRenderer: React.FC<MathRendererProps> = ({
   content,
   className = '',
   block = false,
 }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    containerRef.current.innerHTML = '';
-
-    if (!content) return;
-
-    if (block) {
-      const blockDiv = document.createElement('div');
-      blockDiv.className = 'katex-display math-display-wrapper';
-      try {
-        katex.render(content.trim(), blockDiv, {
-          displayMode: true,
-          throwOnError: false,
-          output: 'htmlAndMathml',
-          strict: false,
-        });
-      } catch {
-        blockDiv.textContent = content;
-      }
-      containerRef.current.appendChild(blockDiv);
-      return;
-    }
-
-    const segments = parseMathSegments(content);
-
-    segments.forEach((seg) => {
-      if (seg.type === 'text') {
-        const textSpan = document.createElement('span');
-        textSpan.innerHTML = renderMarkdownText(seg.content);
-        containerRef.current?.appendChild(textSpan);
-      } else if (seg.type === 'block-math') {
-        const blockDiv = document.createElement('div');
-        blockDiv.className = 'katex-display math-display-wrapper my-3';
-        try {
-          katex.render(seg.content, blockDiv, {
-            displayMode: true,
-            throwOnError: false,
-            output: 'htmlAndMathml',
-            strict: false,
-          });
-        } catch {
-          blockDiv.textContent = seg.content;
-        }
-        containerRef.current?.appendChild(blockDiv);
-      } else if (seg.type === 'inline-math') {
-        const inlineSpan = document.createElement('span');
-        inlineSpan.className = 'inline-katex inline-block px-0.5';
-        try {
-          katex.render(seg.content, inlineSpan, {
-            displayMode: false,
-            throwOnError: false,
-            output: 'htmlAndMathml',
-            strict: false,
-          });
-        } catch {
-          inlineSpan.textContent = seg.content;
-        }
-        containerRef.current?.appendChild(inlineSpan);
-      }
-    });
-  }, [content, block]);
+  const renderedHtml = useMemo(() => renderMathToString(content || '', block), [content, block]);
 
   return (
     <div
-      ref={containerRef}
       className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}
+      dangerouslySetInnerHTML={{ __html: renderedHtml }}
     />
   );
 };

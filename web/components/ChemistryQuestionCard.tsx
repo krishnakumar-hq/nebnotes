@@ -10,9 +10,31 @@ export interface ChemistryQuestionPart {
 }
 
 function splitLetteredParts(content: string) {
-  const marker = /\*\*\(([a-z])\)\*\*|\(([a-z])\)(?=\s)/gi;
-  const matches = Array.from(content.matchAll(marker));
+  if (!content) return { lead: '', parts: [] as { label: string; content: string }[] };
+  // Prevent matching chemical state symbols like (g), (s), (l), (aq) or expressions inside LaTeX blocks
+  const strippedOfMath = content.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, (m) => ' '.repeat(m.length));
+  const marker = /(?:^|\s)(?:\*\*\(([a-z])\)\*\*|\(([a-z])\))(?=\s)/gi;
+  const matches = Array.from(strippedOfMath.matchAll(marker));
   if (matches.length < 2) return { lead: content, parts: [] as { label: string; content: string }[] };
+
+  const labels = matches.map((m) => (m[1] ?? m[2]).toLowerCase());
+  // Genuine subparts in textbook questions always start with 'a'
+  if (labels[0] !== 'a') {
+    return { lead: content, parts: [] as { label: string; content: string }[] };
+  }
+
+  // Ensure sequence progresses without random repeats or unnatural jumps
+  let isValidSeq = true;
+  for (let i = 1; i < labels.length; i++) {
+    const prevChar = labels[i - 1].charCodeAt(0);
+    const currChar = labels[i].charCodeAt(0);
+    if (currChar <= prevChar || currChar > prevChar + 2) {
+      isValidSeq = false;
+      break;
+    }
+  }
+  if (!isValidSeq) return { lead: content, parts: [] as { label: string; content: string }[] };
+
   const first = matches[0];
   const parts: { label: string; content: string }[] = [];
   for (let i = 0; i < matches.length; i += 1) {
@@ -20,7 +42,7 @@ function splitLetteredParts(content: string) {
     const start = (current.index ?? 0) + current[0].length;
     const end = i + 1 < matches.length ? matches[i + 1].index ?? content.length : content.length;
     const value = content.slice(start, end).trim();
-    if (value) parts.push({ label: (current[1] ?? current[2]).toLowerCase(), content: value });
+    if (value) parts.push({ label: labels[i], content: value });
   }
   return { lead: content.slice(0, first.index ?? 0).trim(), parts };
 }
