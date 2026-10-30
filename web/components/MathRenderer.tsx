@@ -21,7 +21,7 @@ function parseMarkdownTables(text: string): string {
 
   const flushTable = () => {
     if (!inTable) return;
-    let tableHtml = '<div class="overflow-x-auto my-4 rounded-xl border border-slate-300 bg-white shadow-xs"><table class="w-full text-sm text-left border-collapse border border-slate-300 min-w-[500px]">';
+    let tableHtml = '<div class="overflow-x-auto my-4 rounded-xl border border-[#9aaeb5] bg-white shadow-xs"><table class="w-full text-sm text-left border-collapse border border-[#9aaeb5] chemistry-grid-table min-w-[500px]">';
     const renderCell = (cell: string) => {
       let rendered = cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
         try {
@@ -39,7 +39,7 @@ function parseMarkdownTables(text: string): string {
     if (tableHeader.length > 0) {
       tableHtml += '<thead class="bg-slate-100/90 text-slate-900 text-xs sm:text-sm font-bold"><tr>';
       tableHeader.forEach((h) => {
-        tableHtml += `<th scope="col" class="px-4 py-2.5 font-bold text-slate-900 border border-slate-300 bg-slate-100/90">${renderCell(h)}</th>`;
+        tableHtml += `<th scope="col" class="px-4 py-2.5 font-bold text-slate-900 border border-[#9aaeb5] bg-slate-100/90">${renderCell(h)}</th>`;
       });
       tableHtml += '</tr></thead>';
     }
@@ -47,7 +47,7 @@ function parseMarkdownTables(text: string): string {
     tableRows.forEach((row) => {
       tableHtml += '<tr class="hover:bg-slate-50/70 transition-colors">';
       row.forEach((cell) => {
-        tableHtml += `<td class="px-4 py-2.5 text-xs sm:text-sm border border-slate-300">${renderCell(cell)}</td>`;
+        tableHtml += `<td class="px-4 py-2.5 text-xs sm:text-sm border border-[#9aaeb5]">${renderCell(cell)}</td>`;
       });
       tableHtml += '</tr>';
     });

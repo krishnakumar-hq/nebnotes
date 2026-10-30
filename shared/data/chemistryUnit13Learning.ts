@@ -184,7 +184,35 @@ $$\\mathbf{-COOH > -SO_3H > -(CO)_2O > -COOR > -COX > -CONH_2 > -CN > -CHO > >C=
 | **Alcohol** | –OH | Hydroxy- |
 | **Amine** | –NH₂ | Amino- |
 
-* **Example:** In $\\mathrm{CH_3-CH(OH)-CH(NH_2)-COOH}$, the $-\\mathrm{COOH}$ group has highest priority and determines the suffix (\`-oic acid\`). Numbering starts at $-\\mathrm{COOH}$ ($C1$). The $-\\mathrm{NH_2}$ ($C2$) and $-\\mathrm{OH}$ ($C3$) groups become prefixes arranged alphabetically: **2-amino-3-hydroxybutanoic acid**.`
+* **Example:** In $\\mathrm{CH_3-CH(OH)-CH(NH_2)-COOH}$, the $-\\mathrm{COOH}$ group has highest priority and determines the suffix (\`-oic acid\`). Numbering starts at $-\\mathrm{COOH}$ ($C1$). The $-\\mathrm{NH_2}$ ($C2$) and $-\\mathrm{OH}$ ($C3$) groups become prefixes arranged alphabetically: **2-amino-3-hydroxybutanoic acid**.
+
+### 13.1.4 Comprehensive Structural Analysis of Fifteen Representative Organic Compounds
+
+To master the relationship between the four structural components (**Prefix + Word Root + Primary Suffix + Secondary Suffix**), examine the following verified 15 representative organic compounds:
+
+* **Prefix:** Substituents or auxiliary groups placed before the parent root.
+* **Word Root:** Number of carbon atoms in the longest continuous parent carbon chain.
+* **Primary Suffix:** Nature of carbon-carbon linkages and saturation (–ane, –ene, –yne).
+* **Secondary Suffix:** Principal characteristic functional group attached to the skeleton (–ol, –al, –one, –oic acid, –amide, –amine, –nitrile, etc.).
+* **Terminal Vowel Elision:** When a secondary suffix begins with a vowel (a, e, i, o, u), the terminal 'e' of the primary suffix is dropped (e.g., methan-1-ol, propanal). When it begins with a consonant (e.g., -nitrile, -dioic acid), the terminal 'e' is preserved (e.g., propanenitrile, ethanedioic acid).
+
+| S.N. | Compound Formula | Prefix | Word Root | Primary Suffix | Secondary Suffix | Complete IUPAC Name |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Cl–CH₂–CH₂–OH | 2-chloro– | eth | –ane | –1–ol | 2-chloroethan-1-ol |
+| 2 | CH₃–CH₂–CHO | — | prop | –ane | –al | Propanal |
+| 3 | CH₃–CO–CH₃ | — | prop | –ane | –2–one | Propan-2-one |
+| 4 | CH₃–CH₂–COOH | — | prop | –ane | –oic acid | Propanoic acid |
+| 5 | CH₂=CH–CH₂–OH | — | prop | –2–en | –1–ol | Prop-2-en-1-ol |
+| 6 | CH₃–CH(CH₃)–CH₂–Cl | 1-chloro-2-methyl– | prop | –ane | — | 1-chloro-2-methylpropane |
+| 7 | CH₃–CH₂–COO–CH₃ | Methyl– (ester alkyl part) | prop | –ane | –oate | Methyl propanoate |
+| 8 | CH₃–CONH₂ | — | eth | –ane | –amide | Ethanamide |
+| 9 | CH₃–CH₂–NH₂ | — | eth | –ane | –amine | Ethanamine |
+| 10 | CH₃–CH₂–C≡N | — | prop | –ane | –nitrile | Propanenitrile |
+| 11 | HOOC–COOH | — | eth | –ane | –dioic acid | Ethanedioic acid |
+| 12 | CH₂=CH–CH=CH₂ | — | buta | –1,3–diene | — | Buta-1,3-diene |
+| 13 | CH₃–C≡C–CH₃ | — | but | –2–yne | — | But-2-yne |
+| 14 | CH₃–O–CH₂–CH₃ | Methoxy– | eth | –ane | — | Methoxyethane |
+| 15 | CH₃–CO–Cl | — | eth | –ane | –oyl chloride | Ethanoyl chloride |`
   },
   {
     id: 'lassaigne-qualitative-analysis',
@@ -1457,23 +1485,37 @@ export const CHEMISTRY_UNIT13_ACTIVITIES: ChemistryUnit13Activity[] = [
     question: 'Make a chart of prefix, word root, primary suffix, and secondary suffix for 15 representative organic compounds as prescribed in the official textbook format.',
     answer: `**Comprehensive Structural Analysis of Fifteen Representative Organic Compounds:**
 
+Four-Column Nomenclature Architecture:
+* **Prefix:** Substituents or side chains placed before the parent root.
+* **Word Root:** Number of carbon atoms in the longest continuous parent chain.
+* **Primary Suffix:** Nature of carbon-carbon linkages and saturation (–ane, –ene, –yne).
+* **Secondary Suffix:** Principal characteristic functional group attached to the skeleton (–ol, –al, –one, –oic acid, etc.).
+
 | S.N. | Compound Formula | Prefix | Word Root | Primary Suffix | Secondary Suffix | Complete IUPAC Name |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | $\\mathrm{Cl-CH_2-CH_2-OH}$ | 2-Chloro- | eth | -ane | -1-ol | 2-Chloroethanol |
-| 2 | $\\mathrm{CH_3-CH_2-CHO}$ | — | prop | -ane | -1-al | Propanal |
-| 3 | $\\mathrm{CH_3-CO-CH_3}$ | — | prop | -ane | -2-one | Propan-2-one |
-| 4 | $\\mathrm{CH_3-CH_2-COOH}$ | — | prop | -ane | -1-oic acid | Propanoic acid |
-| 5 | $\\mathrm{CH_2=CH-CH_2-OH}$ | — | prop | -2-en | -1-ol | Prop-2-en-1-ol |
-| 6 | $\\mathrm{CH_3-CH(CH_3)-CH_2-Cl}$ | 1-Chloro-2-methyl- | prop | -ane | — | 1-Chloro-2-methylpropane |
-| 7 | $\\mathrm{CH_3-CH_2-COOCH_3}$ | Methyl (ester alkyl) | prop | -ane | -oate | Methyl propanoate |
-| 8 | $\\mathrm{CH_3-CONH_2}$ | — | eth | -ane | -1-amide | Ethanamide |
-| 9 | $\\mathrm{CH_3-CH_2-NH_2}$ | — | eth | -ane | -1-amine | Ethanamine |
-| 10 | $\\mathrm{CH_3-CH_2-CN}$ | — | prop | -ane | -1-nitrile | Propanenitrile |
-| 11 | $\\mathrm{HOOC-COOH}$ | — | eth | -ane | -1,2-dioic acid | Ethan-1,2-dioic acid |
-| 12 | $\\mathrm{CH_2=CH-CH=CH_2}$ | — | buta | -1,3-diene | — | Buta-1,3-diene |
-| 13 | $\\mathrm{CH_3-C\\equiv C-CH_3}$ | — | but | -2-yne | — | But-2-yne |
-| 14 | $\\mathrm{CH_3-O-CH_2-CH_3}$ | 1-Methoxy- | eth | -ane | — | Methoxyethane |
-| 15 | $\\mathrm{CH_3-CO-Cl}$ | — | eth | -ane | -1-oyl chloride | Ethanoyl chloride |`
+| 1 | Cl–CH₂–CH₂–OH | 2-chloro– | eth | –ane | –1–ol | 2-chloroethan-1-ol |
+| 2 | CH₃–CH₂–CHO | — | prop | –ane | –al | Propanal |
+| 3 | CH₃–CO–CH₃ | — | prop | –ane | –2–one | Propan-2-one |
+| 4 | CH₃–CH₂–COOH | — | prop | –ane | –oic acid | Propanoic acid |
+| 5 | CH₂=CH–CH₂–OH | — | prop | –2–en | –1–ol | Prop-2-en-1-ol |
+| 6 | CH₃–CH(CH₃)–CH₂–Cl | 1-chloro-2-methyl– | prop | –ane | — | 1-chloro-2-methylpropane |
+| 7 | CH₃–CH₂–COO–CH₃ | Methyl– (ester alkyl part) | prop | –ane | –oate | Methyl propanoate |
+| 8 | CH₃–CONH₂ | — | eth | –ane | –amide | Ethanamide |
+| 9 | CH₃–CH₂–NH₂ | — | eth | –ane | –amine | Ethanamine |
+| 10 | CH₃–CH₂–C≡N | — | prop | –ane | –nitrile | Propanenitrile |
+| 11 | HOOC–COOH | — | eth | –ane | –dioic acid | Ethanedioic acid |
+| 12 | CH₂=CH–CH=CH₂ | — | buta | –1,3–diene | — | Buta-1,3-diene |
+| 13 | CH₃–C≡C–CH₃ | — | but | –2–yne | — | But-2-yne |
+| 14 | CH₃–O–CH₂–CH₃ | Methoxy– | eth | –ane | — | Methoxyethane |
+| 15 | CH₃–CO–Cl | — | eth | –ane | –oyl chloride | Ethanoyl chloride |
+
+**Key Nomenclature Verifications:**
+1. **Row 1 (2-chloroethan-1-ol):** Numbering begins at the carbon carrying the principal hydroxyl group (-OH, C1), giving the chlorine substituent locant 2.
+2. **Row 2 (Propanal) & Row 4 (Propanoic acid):** In terminal functional groups (-CHO, -COOH), the functional carbon is included in the parent chain as C1; redundant locant '1-' is standardly omitted in acyclic mono-functional systems.
+3. **Row 5 (Prop-2-en-1-ol):** Numbering prioritizes the principal functional suffix (-ol) over the double bond (-en-), yielding prop-2-en-1-ol.
+4. **Row 7 (Methyl propanoate):** The alcohol-derived alkyl group (methyl) forms the separate first word, followed by the carboxylate-derived chain (propanoate).
+5. **Row 11 (Ethanedioic acid):** Because the suffix begins with a consonant ('d'), the terminal 'e' of the primary suffix is retained.
+6. **Row 12 (Buta-1,3-diene):** Euphonic 'a' is appended to the root 'but' because the suffix starts with consonant 'd'.`
   },
   {
     number: 2,
@@ -1482,14 +1524,14 @@ export const CHEMISTRY_UNIT13_ACTIVITIES: ChemistryUnit13Activity[] = [
     question: 'Prepare an educational chart mapping all major types of isomerism in organic compounds, providing a clear structural example of each.',
     answer: `**Classroom Wall Chart Outline: Taxonomy of Organic Isomerism**
 
-$$\\boxed{\\textbf{ORGANIC ISOMERISM}}$$
+$$\boxed{\textbf{ORGANIC ISOMERISM}}$$
 
 1. **STRUCTURAL ISOMERISM (Different connectivity of atoms):**
-   * **Chain Isomerism:** Pentane ($\\mathrm{CH_3(CH_2)_3CH_3}$) vs 2-Methylbutane [$\\mathrm{CH_3CH(CH_3)CH_2CH_3}$]
-   * **Position Isomerism:** But-1-ene ($\\mathrm{CH_2=CHCH_2CH_3}$) vs But-2-ene ($\\mathrm{CH_3CH=CHCH_3}$)
-   * **Functional Isomerism:** Ethanol ($\\mathrm{CH_3CH_2OH}$) vs Dimethyl ether ($\\mathrm{CH_3OCH_3}$)
-   * **Metamerism:** Diethyl ether ($\\mathrm{C_2H_5-O-C_2H_5}$) vs Methyl propyl ether ($\\mathrm{CH_3-O-C_3H_7}$)
-   * **Tautomerism:** Acetone ($\\mathrm{CH_3COCH_3}$) $\\rightleftharpoons$ Prop-1-en-2-ol [$\\mathrm{CH_3C(OH)=CH_2}$]
+   * **Chain Isomerism:** Pentane ($\mathrm{CH_3(CH_2)_3CH_3}$) vs 2-Methylbutane [$\mathrm{CH_3CH(CH_3)CH_2CH_3}$]
+   * **Position Isomerism:** But-1-ene ($\mathrm{CH_2=CHCH_2CH_3}$) vs But-2-ene ($\mathrm{CH_3CH=CHCH_3}$)
+   * **Functional Isomerism:** Ethanol ($\mathrm{CH_3CH_2OH}$) vs Dimethyl ether ($\mathrm{CH_3OCH_3}$)
+   * **Metamerism:** Diethyl ether ($\mathrm{C_2H_5-O-C_2H_5}$) vs Methyl propyl ether ($\mathrm{CH_3-O-C_3H_7}$)
+   * **Tautomerism:** Acetone ($\mathrm{CH_3COCH_3}$) $\rightleftharpoons$ Prop-1-en-2-ol [$\mathrm{CH_3C(OH)=CH_2}$]
 
 2. **STEREOISOMERISM (Same connectivity, different 3D spatial arrangement):**
    * **Geometrical Isomerism (Restricted rotation around C=C):**
