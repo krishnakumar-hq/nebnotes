@@ -860,6 +860,28 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
     estimatedStudyTimeMinutes: 120,
   },
   {
+    id: 'g11-chem-c07',
+    subjectId: 'g11-sci-chem',
+    number: 9,
+    unitNumber: 9,
+    unitTitle: 'Chemistry of Non-Metals',
+    curriculumRef: '9.1–9.8',
+    title: 'Chemistry of Non-Metals',
+    nepaliTitle: 'अधातुहरूको रसायन',
+    description: 'Comprehensive study of Hydrogen, Oxygen, Ozone, Nitrogen, Halogens, Carbon, Phosphorus, and Sulphur with chemical properties, industrial manufactures, and laboratory tests.',
+    topics: [
+      'Hydrogen: isotopes, nascent hydrogen, heavy water, and fuel cells',
+      'Oxygen and Oxides: classification and hydrogen peroxide',
+      'Ozone: Siemens ozonizer, resonance hybrid, mercury tailing, and CFC depletion',
+      'Nitrogen: ammonia lab preparation, fountain experiment, Ostwald process, and brown ring test',
+      'Halogens: trends, bleaching powder, hydrohalic acids, and halide precipitation',
+      'Carbon: allotropes (diamond, graphite, fullerene C60), CO toxicity and reducing action',
+      'Phosphorus: white vs red allotropes, phosphine lab prep, and Holmes signals',
+      'Sulphur: rhombic vs monoclinic allotropes, Kipps apparatus, H2S analytical group separation, and Contact process'
+    ],
+    estimatedStudyTimeMinutes: 240,
+  },
+  {
     id: 'g11-chem-c12',
     subjectId: 'g11-sci-chem',
     number: 12,
