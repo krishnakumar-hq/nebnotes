@@ -30,5 +30,8 @@
     "grade12"
   ],
   "author": "NEB Notes Nepal Editorial Team",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "workspaces": [
+    "web"
+  ]
 }
