@@ -232,12 +232,10 @@ In organic compounds, hetero-elements (**Nitrogen, Sulphur, and Halogens: Cl, Br
 
 To detect them, the organic compound is fused with metallic sodium in an ignition tube. Metallic sodium strongly reduces the covalent bonds, converting the hetero-elements into water-soluble, highly ionizable **sodium salts**:
 
-$$\\begin{aligned}
-\\mathrm{Na + C + N} &\\xrightarrow{\\Delta} \\mathrm{NaCN} \\quad \\text{(Sodium cyanide, for Nitrogen)} \\\\
-\\mathrm{2Na + S} &\\xrightarrow{\\Delta} \\mathrm{Na_2S} \\quad \\text{(Sodium sulphide, for Sulphur)} \\\\
-\\mathrm{Na + X} &\\xrightarrow{\\Delta} \\mathrm{NaX} \\quad \\text{(Sodium halide, where X = Cl, Br, I)} \\\\
-\\mathrm{Na + C + N + S} &\\xrightarrow{\\Delta} \\mathrm{NaSCN} \\quad \\text{(Sodium thiocyanate, when both N and S are present)}
-\\end{aligned}$$
+$$\\\mathrm{Na + C + N} \\xrightarrow{\\Delta} \\mathrm{NaCN} \\quad \\text{(Sodium cyanide, for Nitrogen)}
+\\mathrm{2Na + S} \\xrightarrow{\\Delta} \\mathrm{Na_2S} \\quad \\text{(Sodium sulphide, for Sulphur)}
+\\mathrm{Na + X} \\xrightarrow{\\Delta} \\mathrm{NaX} \\quad \\text{(Sodium halide, where X = Cl, Br, I)}
+\\mathrm{Na + C + N + S} \\xrightarrow{\\Delta} \\mathrm{NaSCN} \\quad \\text{(Sodium thiocyanate, when both N and S are present)}$$
 
 ### 13.2.2 Preparation of Sodium Fusion Extract (Lassaigne's Filtrate)
 
@@ -367,12 +365,12 @@ Structural isomerism arises from variations in the arrangement of the carbon ske
 #### 1. Chain (Nuclear / Skeletal) Isomerism:
 Arises from differences in the order and connectivity of the parent carbon chain (straight vs. branched skeletons):
 * **Example 1: Butane ($\\mathrm{C_4H_{10}}$):**
-  1. $\\mathrm{CH_3-CH_2-CH_2-CH_3}$ (n-Butane, straight chain, b.p. $-0.5^\\circ\\mathrm{C}$)
-  2. $\\mathrm{CH_3-CH(CH_3)-CH_3}$ (2-Methylpropane / Isobutane, branched, b.p. $-11.7^\\circ\\mathrm{C}$)
+  1. $\\mathrm{CH_3-CH_2-CH_2-CH_3}$ (n-Butane, straight chain, b.p. $-0.5^{\\circ}\\mathrm{C}$)
+  2. $\\mathrm{CH_3-CH(CH_3)-CH_3}$ (2-Methylpropane / Isobutane, branched, b.p. $-11.7^{\\circ}\\mathrm{C}$)
 * **Example 2: Pentane ($\\mathrm{C_5H_{12}}$) — 3 Isomers:**
-  1. $\\mathrm{CH_3-CH_2-CH_2-CH_2-CH_3}$ (n-Pentane, b.p. $36^\\circ\\mathrm{C}$)
-  2. $\\mathrm{CH_3-CH(CH_3)-CH_2-CH_3}$ (2-Methylbutane / Isopentane, b.p. $28^\\circ\\mathrm{C}$)
-  3. $\\mathrm{(CH_3)_4C}$ (2,2-Dimethylpropane / Neopentane, b.p. $9.5^\\circ\\mathrm{C}$)
+  1. $\\mathrm{CH_3-CH_2-CH_2-CH_2-CH_3}$ (n-Pentane, b.p. $36^{\\circ}\\mathrm{C}$)
+  2. $\\mathrm{CH_3-CH(CH_3)-CH_2-CH_3}$ (2-Methylbutane / Isopentane, b.p. $28^{\\circ}\\mathrm{C}$)
+  3. $\\mathrm{(CH_3)_4C}$ (2,2-Dimethylpropane / Neopentane, b.p. $9.5^{\\circ}\\mathrm{C}$)
 
 #### 2. Position Isomerism:
 Compounds share the identical carbon framework and the same functional group or substituent, but differ in the position locant of the functional group, substituent, or multiple bond:
@@ -389,7 +387,7 @@ Compounds share the identical carbon framework and the same functional group or 
 #### 3. Functional Group Isomerism:
 Compounds have the identical molecular formula but possess entirely different functional groups, exhibiting radically distinct chemical properties:
 * **Pair A: Alcohols and Ethers (General Formula $\\mathrm{C_nH_{2n+2}O}$):**
-  * $\\mathrm{C_2H_6O}$: Ethanol ($\\mathrm{CH_3CH_2OH}$, b.p. $78^\\circ\\mathrm{C}$, liquid, reacts with Na) vs. Dimethyl ether ($\\mathrm{CH_3OCH_3}$, b.p. $-24^\\circ\\mathrm{C}$, gas, unreactive to Na).
+  * $\\mathrm{C_2H_6O}$: Ethanol ($\\mathrm{CH_3CH_2OH}$, b.p. $78^{\\circ}\\mathrm{C}$, liquid, reacts with Na) vs. Dimethyl ether ($\\mathrm{CH_3OCH_3}$, b.p. $-24^{\\circ}\\mathrm{C}$, gas, unreactive to Na).
 * **Pair B: Aldehydes and Ketones (General Formula $\\mathrm{C_nH_{2n}O}$):**
   * $\\mathrm{C_3H_6O}$: Propanal ($\\mathrm{CH_3CH_2CHO}$, reduces Tollens' reagent) vs. Propanone ($\\mathrm{CH_3COCH_3}$, does not reduce Tollens' reagent).
 * **Pair C: Carboxylic Acids and Esters (General Formula $\\mathrm{C_nH_{2n}O_2}$):**
@@ -457,8 +455,8 @@ Geometrical isomerism is a form of configurational stereoisomerism resulting fro
 
 #### 4. Verified Textbook Examples:
 1. **But-2-ene ($\\mathrm{CH_3-CH=CH-CH_3}$):**
-   * *cis-But-2-ene:* Both $-\\mathrm{CH_3}$ groups lie on the same side. Dipole moment $\\mu = 0.33\\text{ D}$, b.p. $3.7^\\circ\\mathrm{C}$, m.p. $-139^\\circ\\mathrm{C}$.
-   * *trans-But-2-ene:* $-\\mathrm{CH_3}$ groups lie across from each other. Individual bond dipoles cancel ($\\mu = 0\\text{ D}$), b.p. $0.9^\\circ\\mathrm{C}$, m.p. $-106^\\circ\\mathrm{C}$ (higher melting point due to superior crystal packing symmetry).
+   * *cis-But-2-ene:* Both $-\\mathrm{CH_3}$ groups lie on the same side. Dipole moment $\\mu = 0.33\\text{ D}$, b.p. $3.7^{\\circ}\\mathrm{C}$, m.p. $-139^{\\circ}\\mathrm{C}$.
+   * *trans-But-2-ene:* $-\\mathrm{CH_3}$ groups lie across from each other. Individual bond dipoles cancel ($\\mu = 0\\text{ D}$), b.p. $0.9^{\\circ}\\mathrm{C}$, m.p. $-106^{\\circ}\\mathrm{C}$ (higher melting point due to superior crystal packing symmetry).
 2. **1,2-Dichloroethene ($\\mathrm{CHCl=CHCl}$):**
    * *cis-1,2-dichloroethene:* Polar ($\\mu = 1.90\\text{ D}$).
    * *trans-1,2-dichloroethene:* Non-polar ($\\mu = 0\\text{ D}$).
@@ -527,12 +525,12 @@ $$\\mathbf{Substrate + Attacking\\ Reagent \\xrightarrow{Conditions} [Reactive\\
 * **Principle:** The covalent bond between two atoms breaks symmetrically such that **each departing atom retains exactly one electron** of the shared pair.
 * **Notation:** Represented by **single-barbed fishhook arrows** ($\\rightharpoonup$), denoting the movement of a single electron.
 * **Reaction:**
-  $$\\mathrm{A-B \\xrightarrow{h\\nu \\text{ or } \\Delta} A^\\bullet + B^\\bullet}$$
-  $$\\mathrm{Cl-Cl \\xrightarrow{h\\nu} Cl^\\bullet + Cl^\\bullet \\quad \\text{(Chlorine free radicals)}}$$
-  $$\\mathrm{CH_3-CH_3 \\xrightarrow{\\Delta} CH_3^\\bullet + CH_3^\\bullet \\quad \\text{(Methyl free radicals)}}$$
+  $$\\mathrm{A-B \\xrightarrow{h\\nu \\text{ or } \\Delta} A^{\\bullet} + B^{\\bullet}}$$
+  $$\\mathrm{Cl-Cl \\xrightarrow{h\\nu} Cl^{\\bullet} + Cl^{\\bullet} \\quad \\text{(Chlorine free radicals)}}$$
+  $$\\mathrm{CH_3-CH_3 \\xrightarrow{\\Delta} CH_3^{\\bullet} + CH_3^{\\bullet} \\quad \\text{(Methyl free radicals)}}$$
 * **Favorable Conditions:** Non-polar covalent bonds, vapor/gas phase, initiated by ultraviolet light ($h\\nu$), high temperatures, or organic peroxides ($\\mathrm{R-O-O-R}$).
 * **Products — Free Radicals:** Highly reactive, neutral chemical species bearing an unpaired (odd) electron:
-  * **Geometry:** The carbon atom in an alkyl free radical ($\\mathrm{CH_3^\\bullet}$) is **$\\mathrm{sp^2}$ hybridized**, with planar triangular geometry ($120^\\circ$ bond angles) and the odd unpaired electron residing in an unhybridized perpendicular $2p$-orbital.
+  * **Geometry:** The carbon atom in an alkyl free radical ($\\mathrm{CH_3^{\\bullet}}$) is **$\\mathrm{sp^2}$ hybridized**, with planar triangular geometry ($120^{\\circ}$ bond angles) and the odd unpaired electron residing in an unhybridized perpendicular $2p$-orbital.
 
 #### 2. Heterolytic Fission (Unsymmetrical Cleavage):
 * **Principle:** The covalent bond breaks unsymmetrically such that **one atom carries away both electrons** of the shared pair, leaving the other atom with an empty valence orbital.
@@ -544,8 +542,8 @@ $$\\mathbf{Substrate + Attacking\\ Reagent \\xrightarrow{Conditions} [Reactive\\
     $$\\mathrm{CH_3-CH_2-Cl \\xrightarrow{\\text{polar solvent}} CH_3-CH_2^+ \\, (\\text{Ethyl carbocation}) + :Cl^-}$$
 * **Favorable Conditions:** Polar covalent bonds, presence of polar protic solvents ($\\mathrm{H_2O, ROH}$), low temperatures.
 * **Products — Charged Ions:**
-  * **Carbocation (Carbonium Ion):** Carbon atom bears a positive charge and 6 valence electrons (electron-deficient sextet). The carbon is **$\\mathrm{sp^2}$ hybridized** and planar. Stability: $3^\\circ > 2^\\circ > 1^\\circ > \\mathrm{CH_3^+}$.
-  * **Carbanion:** Carbon atom carries a negative charge and an unshared lone pair (8 valence electrons). The carbon is **$\\mathrm{sp^3}$ hybridized** with pyramidal geometry. Stability: $\\mathrm{CH_3^-} > 1^\\circ > 2^\\circ > 3^\\circ$.
+  * **Carbocation (Carbonium Ion):** Carbon atom bears a positive charge and 6 valence electrons (electron-deficient sextet). The carbon is **$\\mathrm{sp^2}$ hybridized** and planar. Stability: $3^{\\circ} > 2^{\\circ} > 1^{\\circ} > \\mathrm{CH_3^+}$.
+  * **Carbanion:** Carbon atom carries a negative charge and an unshared lone pair (8 valence electrons). The carbon is **$\\mathrm{sp^3}$ hybridized** with pyramidal geometry. Stability: $\\mathrm{CH_3^-} > 1^{\\circ} > 2^{\\circ} > 3^{\\circ}$.
 
 ### 13.6.3 Comparative Master Table: Homolytic vs. Heterolytic Fission
 
@@ -1134,15 +1132,15 @@ Thiourea contains both **Nitrogen (N)** and **Sulphur (S)** as hetero-elements:
 
 1. **Pentane (n-Pentane):**
    $$\\mathrm{CH_3-CH_2-CH_2-CH_2-CH_3}$$
-   *Continuous unbranched 5-carbon straight chain (b.p. $36^\\circ\\mathrm{C}$).*
+   *Continuous unbranched 5-carbon straight chain (b.p. $36^{\\circ}\\mathrm{C}$).*
 
 2. **2-Methylbutane (Isopentane):**
    $$\\mathrm{CH_3-\\overset{\\overset{\\text{CH}_3}{\\mid}}{\\text{C}}H-CH_2-CH_3}$$
-   *4-carbon parent chain with a single methyl branch at C2 (b.p. $28^\\circ\\mathrm{C}$).*
+   *4-carbon parent chain with a single methyl branch at C2 (b.p. $28^{\\circ}\\mathrm{C}$).*
 
 3. **2,2-Dimethylpropane (Neopentane):**
    $$\\mathrm{CH_3-\\underset{\\underset{\\text{CH}_3}{\\mid}}{\\overset{\\overset{\\text{CH}_3}{\\mid}}{\\text{C}}}-CH_3}$$
-   *3-carbon parent chain with two methyl branches at C2 (b.p. $9.5^\\circ\\mathrm{C}$).*`
+   *3-carbon parent chain with two methyl branches at C2 (b.p. $9.5^{\\circ}\\mathrm{C}$).*`
   },
   {
     sourceId: 'Textbook Page 606, Q8',

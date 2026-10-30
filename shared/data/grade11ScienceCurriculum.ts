@@ -982,6 +982,32 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
     ],
     estimatedStudyTimeMinutes: 75,
   },
+  {
+    id: 'g11-chem-c13',
+    subjectId: 'g11-sci-chem',
+    number: 13,
+    unitNumber: 15,
+    unitTitle: 'Aromatic Hydrocarbons',
+    curriculumRef: '15',
+    title: 'Aromatic Hydrocarbons (Arenes)',
+    nepaliTitle: 'सुगन्धित हाइड्रोकार्बनहरू (एरोमेटिक यौगिकहरू)',
+    description: 'Benzene structure, Kekulé proposal, resonance energy, Hückel (4n+2)π rule, preparation, SEAr electrophilic substitution mechanisms, directive influence, addition/oxidation reactions.',
+    topics: [
+      'Structure of Benzene: Kekulé Formula, Resonance Hybrid, Delocalized π-Cloud and Resonance Energy (150.6 kJ/mol)',
+      'Hückel (4n+2)π Rule of Aromaticity: Aromatic, Anti-aromatic, and Non-aromatic Systems',
+      'Laboratory and Industrial Preparations of Benzene (Decarboxylation of Sodium Benzoate, Reduction of Phenol, Polymerization of Ethyne)',
+      'Electrophilic Aromatic Substitution (SEAr) 3-Step Mechanism and Arenium Ion (σ-complex)',
+      'Reactions of Benzene: Halogenation, Nitration, Sulphonation, Friedel–Crafts Alkylation & Acylation',
+      'Directive Influence of Functional Groups: Activating Ortho/Para Directing, Deactivating Meta Directing, and Halogen Directing Anomaly',
+      'Addition & Oxidation Reactions: Catalytic Hydrogenation, Photochemical Chlorination to BHC (Gammaxene), Catalytic Oxidation to Maleic Anhydride',
+      'Petrochemical Applications, Solvent Uses, and Toxicological/Carcinogenic Hazards of Benzene'
+    ],
+    keyFormulas: [
+      { name: "Hückel's Rule", latex: '\\text{Number of } \\pi\\text{-electrons} = 4n + 2 \\quad (n = 0, 1, 2, \\dots)', note: 'Condition for aromaticity in planar cyclic conjugated rings' },
+      { name: 'Resonance Energy of Benzene', latex: '\\text{Resonance Energy} = |-358.5 - (-207.9)| = 150.6\\ \\text{kJ/mol}', note: 'Stabilization energy relative to localized cyclohexatriene' }
+    ],
+    estimatedStudyTimeMinutes: 80,
+  },
 
   // ==========================================
   // BIOLOGY (Botany & Zoology)

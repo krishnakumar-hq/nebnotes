@@ -27,6 +27,7 @@ import { ChemistryUnit11Hub } from '../../../../../components/ChemistryUnit11Hub
 import { ChemistryUnit12Hub } from '../../../../../components/ChemistryUnit12Hub';
 import { ChemistryUnit13Hub } from '../../../../../components/ChemistryUnit13Hub';
 import { ChemistryUnit14Hub } from '../../../../../components/ChemistryUnit14Hub';
+import { ChemistryUnit15Hub } from '../../../../../components/ChemistryUnit15Hub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -343,6 +344,9 @@ function ChapterNotesReaderContent() {
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c12') {
     return <ChemistryUnit14Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c13') {
+    return <ChemistryUnit15Hub />;
   }
 
   // Reading time estimate

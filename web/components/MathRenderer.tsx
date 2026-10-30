@@ -305,20 +305,54 @@ function parseMathSegments(rawText: string): Segment[] {
   return segments;
 }
 
+function cleanMath(str: string): string {
+  let s = str.trim();
+  // Restore accidental JS escape control characters
+  s = s.replace(/[\u0008]egin/g, '\\begin');
+  s = s.replace(/[\u0008]ullet/g, '\\bullet');
+  s = s.replace(/[\u0008]eta/g, '\\beta');
+  s = s.replace(/[\u000c]rac/g, '\\frac');
+  s = s.replace(/[\u0009]ext/g, '\\text');
+  // Fix unescaped percentage signs in math (e.g. 1% HgSO4 -> 1\% HgSO4)
+  s = s.replace(/(?<!\\)%/g, '\\%');
+  // Fix double escaped superscript circles or bullets
+  s = s.replace(/\^\\\\circ/g, '^{\\circ}');
+  s = s.replace(/\^\\circ/g, '^{\\circ}');
+  s = s.replace(/\^\\\\bullet/g, '^{\\bullet}');
+  s = s.replace(/\^\\bullet/g, '^{\\bullet}');
+  // If \begin{aligned} was used, ensure it is safely unpacked
+  s = s.replace(/\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}/g, (_m, inner) => inner.trim());
+  return s;
+}
+
+function safeKatexRender(math: string, displayMode: boolean): string {
+  const cleaned = cleanMath(math);
+  try {
+    return katex.renderToString(cleaned, {
+      displayMode,
+      throwOnError: false,
+      output: 'htmlAndMathml',
+      strict: false,
+    });
+  } catch {
+    const fallbackText = cleaned
+      .replace(/\\mathrm\{([^{}]+)\}/g, '$1')
+      .replace(/\\text\{([^{}]+)\}/g, '$1')
+      .replace(/\\[a-zA-Z]+/g, ' ')
+      .replace(/[{}\\]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return displayMode
+      ? `<div class="katex-display math-display-wrapper my-3 font-medium">${fallbackText}</div>`
+      : `<span class="inline-katex inline-block px-0.5 font-medium">${fallbackText}</span>`;
+  }
+}
+
 function renderMathToString(content: string, block: boolean = false): string {
   if (!content) return '';
 
   if (block) {
-    try {
-      return `<div class="katex-display math-display-wrapper">${katex.renderToString(content.trim(), {
-        displayMode: true,
-        throwOnError: false,
-        output: 'htmlAndMathml',
-        strict: false,
-      })}</div>`;
-    } catch {
-      return `<div class="katex-display math-display-wrapper">${content}</div>`;
-    }
+    return `<div class="katex-display math-display-wrapper">${safeKatexRender(content, true)}</div>`;
   }
 
   const segments = parseMathSegments(content);
@@ -327,27 +361,9 @@ function renderMathToString(content: string, block: boolean = false): string {
       if (seg.type === 'text') {
         return `<span>${renderMarkdownText(seg.content)}</span>`;
       } else if (seg.type === 'block-math') {
-        try {
-          return `<div class="katex-display math-display-wrapper my-3">${katex.renderToString(seg.content, {
-            displayMode: true,
-            throwOnError: false,
-            output: 'htmlAndMathml',
-            strict: false,
-          })}</div>`;
-        } catch {
-          return `<div class="katex-display math-display-wrapper my-3">${seg.content}</div>`;
-        }
+        return `<div class="katex-display math-display-wrapper my-3">${safeKatexRender(seg.content, true)}</div>`;
       } else if (seg.type === 'inline-math') {
-        try {
-          return `<span class="inline-katex inline-block px-0.5">${katex.renderToString(seg.content, {
-            displayMode: false,
-            throwOnError: false,
-            output: 'htmlAndMathml',
-            strict: false,
-          })}</span>`;
-        } catch {
-          return `<span class="inline-katex inline-block px-0.5">${seg.content}</span>`;
-        }
+        return `<span class="inline-katex inline-block px-0.5">${safeKatexRender(seg.content, false)}</span>`;
       }
       return '';
     })

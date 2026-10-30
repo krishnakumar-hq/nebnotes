@@ -38,7 +38,7 @@ const modules: { id: ChemistryUnit13Module; label: string; description: string; 
     id: 'numericals',
     label: 'Solved Examples & Analysis',
     description: 'Step-by-step structural IUPAC derivations, hetero-element deductions, and isomerism calculations.',
-    className: 'border-indigo-200 bg-indigo-50 text-indigo-950'
+    className: 'border-emerald-200 bg-emerald-50 text-emerald-950'
   },
   {
     id: 'exercises',
@@ -125,14 +125,14 @@ export function ChemistryUnit13Hub() {
           Back to Chemistry units
         </Link>
 
-        {/* Hero Section */}
-        <header className="mt-5 rounded-3xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-orange-50/40 p-6 sm:p-9 shadow-sm">
+        {/* Hero Header */}
+        <header className="mt-5 rounded-[2rem] border border-sky-100 bg-[linear-gradient(118deg,#f0f9ff_0%,#f8fafc_58%,#fefce8_100%)] p-6 shadow-sm sm:p-9">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 uppercase tracking-wider">
-              Grade 11 Chemistry • Unit 13
+            <span className="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-sky-900 shadow-xs">
+              Grade 11 Chemistry · Unit 13
             </span>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-              Organic Chemistry
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+              <Sparkles className="h-3 w-3" /> Complete Master Lesson
             </span>
           </div>
 
@@ -180,7 +180,7 @@ export function ChemistryUnit13Hub() {
                 onClick={() => setActive(m.id)}
                 className={`flex flex-col rounded-2xl border p-4 text-left transition-all ${
                   isActive
-                    ? `${m.className} ring-2 ring-amber-400 shadow-sm font-semibold`
+                    ? `${m.className} ring-2 ring-sky-500/30 shadow-md font-semibold`
                     : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50/80'
                 }`}
               >
