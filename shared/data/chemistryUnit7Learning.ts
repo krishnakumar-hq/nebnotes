@@ -9,17 +9,17 @@ export const CHEMISTRY_UNIT7_SOURCE_AUDIT = {
  unresolved: ['The CDC 2081 feedback-edition page was verified, but its complete Unit 7 textbook file was not accessible for page-by-page comparison; the lesson content and source-question inventory follow the official CDC first edition (2024).'],
 } as const;
 export const CHEMISTRY_UNIT7_NOTES: Unit7Section[] = [
- {id:'u7-gases',title:'7.1 Gaseous state and gas laws',body:`Gas particles are far apart, move continuously and randomly, and collide elastically with one another and the container walls. Wall collisions create pressure. The ideal model neglects particle volume and attractions; real gases approach it at low pressure and high temperature. Diffusion is net mixing; effusion is escape through a tiny hole. Graham’s law: $r_1/r_2=\sqrt{M_2/M_1}$, so lighter gases move faster at the same conditions.
+ {id:'u7-gases',title:'7.1 Gaseous state and gas laws',body:String.raw`Gas particles are far apart, move continuously and randomly, and collide elastically with one another and the container walls. Wall collisions create pressure. The ideal model neglects particle volume and attractions; real gases approach it at low pressure and high temperature. Diffusion is net mixing; effusion is escape through a tiny hole. Graham’s law: $r_1/r_2=\sqrt{M_2/M_1}$, so lighter gases move faster at the same conditions.
 
 Boyle’s law at fixed amount and temperature: $P_1V_1=P_2V_2$. A $P$–$V$ plot is a hyperbola; a $P$–$1/V$ plot is linear. Charles’s law at fixed amount and pressure: $V_1/T_1=V_2/T_2$. Use kelvin, $T=t+273.15$. The line extrapolates to zero volume at 0 K, an idealized limit. At fixed volume, $P/T$ is constant. Avogadro’s law states $V\propto n$ at fixed $T,P$. Together, $PV=nRT$, where $R=8.314\,J\,mol^{-1}K^{-1}$ or $0.082057\,L\,atm\,mol^{-1}K^{-1}$. For one mole, van der Waals' correction is $(P+a/V_m^2)(V_m-b)=RT$: $a$ adjusts for attractions and $b$ for finite molecular volume. Use the ideal equation when those effects are negligible.
 
 Dalton’s law: $P_T=\sum_iP_i$ and $P_i=x_iP_T$. For gas collected over water, $P_{dry}=P_T-P_{H2O}$. Use the stated temperature’s water-vapour pressure. At fixed final volume and temperature, calculate each partial pressure from its mole amount.`},
- {id:'u7-liquids',title:'7.2 Liquid state and physical properties',body:`Liquid particles remain close but move past one another: liquids flow, take a container’s shape, and retain nearly fixed volume. Evaporation is escape from the surface below boiling; it occurs at all temperatures and cools the remaining liquid. Higher temperature and larger surface area increase evaporation; stronger intermolecular attractions reduce it. Condensation converts vapour to liquid and releases heat. In a closed container, equilibrium vapour pressure is reached when evaporation and condensation rates match. Vapour pressure rises with temperature and is lower for liquids with stronger attractions. The molar enthalpy of vaporisation, $\Delta H_{vap}$, is the energy needed to convert one mole of liquid into vapour at the stated conditions.
+ {id:'u7-liquids',title:'7.2 Liquid state and physical properties',body:String.raw`Liquid particles remain close but move past one another: liquids flow, take a container’s shape, and retain nearly fixed volume. Evaporation is escape from the surface below boiling; it occurs at all temperatures and cools the remaining liquid. Higher temperature and larger surface area increase evaporation; stronger intermolecular attractions reduce it. Condensation converts vapour to liquid and releases heat. In a closed container, equilibrium vapour pressure is reached when evaporation and condensation rates match. Vapour pressure rises with temperature and is lower for liquids with stronger attractions. The molar enthalpy of vaporisation, $\Delta H_{vap}$, is the energy needed to convert one mole of liquid into vapour at the stated conditions.
 
 Boiling occurs throughout the liquid when vapour pressure equals external pressure. Lower external pressure lowers boiling temperature; a pressure cooker raises it. Surface tension is energy per area (or force per length), SI N m⁻¹ = J m⁻². Cohesion minimises surface area, making small drops nearly spherical. Viscosity is resistance to flow; it usually decreases with temperature. Capillary action reflects surface tension plus adhesion/cohesion and gravity; water wets clean glass and forms a concave meniscus.
 
 Liquid crystals flow but retain some molecular order. Nematic molecules align directionally; smectic molecules also form layers; cholesteric orientation twists between layers. Temperature or an electric field changes their optical properties, which enables LCDs.`},
- {id:'u7-solids',title:'7.3 Solid state, crystals and moisture',body:`Crystalline solids have long-range periodic order, sharp melting points, and may be anisotropic. Amorphous solids lack long-range order, soften over a range, and are often isotropic. A crystal lattice is periodic; a unit cell is its repeating building block described by edge lengths and angles. Simple cubic points occupy corners; BCC adds a body-centre point; FCC adds face-centre points. Solids can also be grouped by bonding: ionic solids contain ions; molecular solids contain molecules; covalent-network solids have extended covalent bonds; and metallic solids contain metal atoms/ions with delocalised electrons. These bonding types help explain melting points, hardness and conductivity. The seven crystal systems are classified by edge lengths and interaxial angles: triclinic (none equal or 90 degrees); monoclinic (two 90 degrees); orthorhombic (all 90 degrees, unequal edges); tetragonal (a=b, all 90 degrees); trigonal/rhombohedral (equal edges, equal non-90-degree angles); hexagonal (a=b, gamma=120 degrees, alpha=beta=90 degrees); and cubic (equal edges, all 90 degrees).
+ {id:'u7-solids',title:'7.3 Solid state, crystals and moisture',body:String.raw`Crystalline solids have long-range periodic order, sharp melting points, and may be anisotropic. Amorphous solids lack long-range order, soften over a range, and are often isotropic. A crystal lattice is periodic; a unit cell is its repeating building block described by edge lengths and angles. Simple cubic points occupy corners; BCC adds a body-centre point; FCC adds face-centre points. Solids can also be grouped by bonding: ionic solids contain ions; molecular solids contain molecules; covalent-network solids have extended covalent bonds; and metallic solids contain metal atoms/ions with delocalised electrons. These bonding types help explain melting points, hardness and conductivity. The seven crystal systems are classified by edge lengths and interaxial angles: triclinic (none equal or 90 degrees); monoclinic (two 90 degrees); orthorhombic (all 90 degrees, unequal edges); tetragonal (a=b, all 90 degrees); trigonal/rhombohedral (equal edges, equal non-90-degree angles); hexagonal (a=b, gamma=120 degrees, alpha=beta=90 degrees); and cubic (equal edges, all 90 degrees).
 
 Crystallisation forms ordered crystals, commonly by nucleation then growth, and can purify a soluble solid. Hydrates contain water in a definite ratio. Heating blue copper sulfate pentahydrate gives white anhydrous copper sulfate: $\mathrm{CuSO_4\cdot5H_2O(s)\rightleftharpoons CuSO_4(s)+5H_2O(g)}$; water restores the blue hydrate. Hygroscopic solids absorb moisture without necessarily dissolving; deliquescent solids absorb enough to dissolve; efflorescent hydrates lose crystallisation water to air. These behaviours affect mass, purity, flow, storage, and weighing. Calcium chloride absorbs moisture as a desiccant; sodium hydroxide pellets are deliquescent.`},
 ];
@@ -33,7 +33,7 @@ export const CHEMISTRY_UNIT7_MCQS: Unit7Mcq[] = [
  {number:7,category:'Gases',question:'Which gas diffuses fastest at the same temperature?',choices:['He','O₃','O₂','N₂'],correct:0,answer:'Graham’s law: rate is inversely proportional to square root of molar mass; helium is lightest.'},
  {number:8,category:'Gases',question:'Near 0 °C, volume increase per degree at constant pressure is approximately:',choices:['273 times original volume','1/273 of its 0 °C volume','1 L','100 L'],correct:1,answer:'Charles’s law gives a fractional increase of about 1/273 per °C near 0 °C.'},
  {number:9,category:'Gases',question:'Which released vapour diffuses fastest: H₂S, C₈H₈O₃, or C₇H₆O?',choices:['H₂S','C₈H₈O₃','C₇H₆O','All same'],correct:0,answer:'H₂S has the smallest molar mass and diffuses fastest, assuming equal conditions.'},
- {number:10,category:'Gases',question:'CO₂ takes 1.25 times as long to effuse as an unknown gas. Which choice is closest?',choices:['Cl₂','CO','HCl','H₂'],correct:1,answer:'$t_{CO2}/t_X=\sqrt{44/M_X}=1.25$, giving $M_X=28.2$ g mol⁻¹, closest to CO.'},
+ {number:10,category:'Gases',question:'CO₂ takes 1.25 times as long to effuse as an unknown gas. Which choice is closest?',choices:['Cl₂','CO','HCl','H₂'],correct:1,answer:String.raw`For equal amounts, effusion time is proportional to the square root of molar mass: $t_{\mathrm{CO_2}}/t_X=\sqrt{M_{\mathrm{CO_2}}/M_X}=1.25$. Using $M_{\mathrm{CO_2}}=44.01\ \mathrm{g\,mol^{-1}}$, rearrange to $M_X=44.01/(1.25)^2=28.2\ \mathrm{g\,mol^{-1}}$. Carbon monoxide ($M\approx28.01\ \mathrm{g\,mol^{-1}}$) is the closest choice.`},
  {number:11,category:'Gases',question:'At total pressure 928 mmHg, a mixture has 0.838 mol CH₄, 0.184 mol C₂H₆ and 0.755 mol Ne. Neon partial pressure?',choices:['234','394','400','294 mmHg'],correct:1,answer:'$P_{Ne}=928[0.755/(0.838+0.184+0.755)]=395$ mmHg; nearest option is 394 mmHg.'},
  {number:12,category:'Gases',question:'A real gas is closest to ideal at:',choices:['high T, high P','high T, low P','low T, high P','low T, low P'],correct:1,answer:'High temperature reduces relative attraction effects; low pressure keeps particles far apart.'},
  {number:13,category:'Gases',question:'Ideal-gas volume extrapolates to zero at:',choices:['−45 °F','−273 K','−363 K','−273 °C'],correct:3,answer:'Absolute zero is 0 K = −273.15 °C; the option is rounded.'},
@@ -59,12 +59,142 @@ export const CHEMISTRY_UNIT7_MCQS: Unit7Mcq[] = [
  {number:33,category:'Solids',question:'Which listed factor is not usually a control variable for crystal size and quality during growth?',choices:['pressure','solution concentration','temperature','nature of crystal'],correct:0,answer:'Pressure is not the usual control named here; supersaturation/concentration, temperature and the material’s structure affect nucleation and growth.'},
 ];
 export const CHEMISTRY_UNIT7_NUMERICALS: Unit7Question[] = [
- {category:'Boyle’s law',question:'A 4.0 L gas at 2.0 atm is compressed to 2.0 L at constant temperature. Find its pressure.',answer:'Given $P_1=2.0$ atm, $V_1=4.0$ L, $V_2=2.0$ L. $P_1V_1=P_2V_2$, so $P_2=2.0\times4.0/2.0=4.0$ atm. Halving volume doubles pressure.'},
- {category:'Charles’s law',question:'A gas occupies 2.0 L at STP. Find its volume at 100 °C and constant pressure.',answer:'$T_1=273.15$ K; $T_2=373.15$ K. $V_2=V_1T_2/T_1=2.0(373.15/273.15)=2.73$ L. The increase is consistent with the higher kelvin temperature.'},
- {category:'Ideal gas equation',question:'A 3.20 g gas occupies 2.00 L at 17 °C and 380 mmHg. Calculate its molar mass.',answer:'$T=290.15$ K; $P=380/760=0.500$ atm. $n=PV/RT=(0.500\times2.00)/(0.082057\times290.15)=0.0420$ mol. $M=m/n=3.20/0.0420=76.2$ g mol⁻¹.'},
- {category:'Dalton’s law',question:'A mixture contains 11.0 g CO₂ and 48.0 g O₂ in 222.4 L at 273 °C. Find total and partial pressures.',answer:'$n_{CO2}=0.250$ mol; $n_{O2}=1.50$ mol; $n_T=1.75$ mol. At 546.15 K, $P_T=nRT/V=0.353$ atm. $x_{CO2}=0.143$, $x_{O2}=0.857$. Therefore $P_{CO2}=0.0504$ atm and $P_{O2}=0.303$ atm; they sum to the total.'},
- {category:'Gas collected over water',question:'Wet oxygen is 15.0 mL at 25 °C and 645 mmHg. At 25 °C water vapour pressure is 23.76 mmHg. Find dry pressure and STP volume.',answer:'$P_{O2}=645-23.76=621.24$ mmHg. $V_{STP}=P_1V_1T_2/(P_2T_1)=621.24(15.0)(273.15)/[760(298.15)]=11.2$ mL.'},
- {category:'Graham’s law',question:'Gas A (16 g mol⁻¹) diffuses at 2.0 m s⁻¹. Find the rate of gas B (64 g mol⁻¹).',answer:'$r_A/r_B=\sqrt{M_B/M_A}=\sqrt{64/16}=2$. Thus $r_B=2.0/2=1.0$ m s⁻¹.'},
+ {category:'Boyle’s law',question:'A 4.0 L gas at 2.0 atm is compressed to 2.0 L at constant temperature. Find its pressure.',answer:String.raw`
+**Given**
+$$P_1=2.0\ \mathrm{atm},\qquad V_1=4.0\ \mathrm{L},\qquad V_2=2.0\ \mathrm{L}$$
+The temperature and amount of gas are constant.
+
+**Required**
+Final pressure, $P_2$.
+
+**Principle and why it applies**
+Boyle’s law states that pressure varies inversely with volume for a fixed amount of gas at constant temperature. This is the stated condition, so $P_1V_1=P_2V_2$.
+
+**Rearrangement and substitution**
+$$P_2=\frac{P_1V_1}{V_2}=\frac{(2.0\ \mathrm{atm})(4.0\ \mathrm{L})}{2.0\ \mathrm{L}}$$
+
+**Calculation**
+$$P_2=\frac{8.0\ \mathrm{L\,atm}}{2.0\ \mathrm{L}}=4.0\ \mathrm{atm}$$
+
+**Final answer and check**
+$$\boxed{P_2=4.0\ \mathrm{atm}}$$
+The pressure doubles when the volume is halved. The units reduce to atm, as required.`},
+ {category:'Charles’s law',question:'A gas occupies 2.0 L at STP. Find its volume at 100 °C and constant pressure.',answer:String.raw`
+**Given**
+$$V_1=2.0\ \mathrm{L},\qquad T_1=273.15\ \mathrm{K},\qquad T_2=100+273.15=373.15\ \mathrm{K}$$
+Pressure and amount of gas remain constant.
+
+**Required**
+Final volume, $V_2$.
+
+**Principle and why it applies**
+Charles’s law states that gas volume is directly proportional to absolute temperature at constant pressure and fixed amount. Temperatures must therefore be in kelvin.
+
+**Formula and substitution**
+$$\frac{V_1}{T_1}=\frac{V_2}{T_2}\qquad\Longrightarrow\qquad V_2=\frac{V_1T_2}{T_1}=\frac{(2.0\ \mathrm{L})(373.15\ \mathrm{K})}{273.15\ \mathrm{K}}$$
+
+**Calculation**
+$$V_2=2.0\ \mathrm{L}\times\frac{373.15}{273.15}=2.73\ \mathrm{L}$$
+
+**Final answer and check**
+$$\boxed{V_2\approx2.73\ \mathrm{L}}$$
+Because the absolute temperature increases, the volume increases by the same ratio (about 1.37), consistent with Charles’s law.`},
+ {category:'Ideal gas equation',question:'A 3.20 g gas occupies 2.00 L at 17 °C and 380 mmHg. Calculate its molar mass.',answer:String.raw`
+**Given**
+$$m=3.20\ \mathrm{g},\quad V=2.00\ \mathrm{L},\quad t=17\ ^\circ\mathrm{C},\quad P=380\ \mathrm{mmHg}$$
+
+**Required**
+Molar mass, $M$.
+
+**Step 1: Convert pressure and temperature**
+There are 760 mmHg in 1 atm, and gas-law temperatures are absolute:
+$$P=\frac{380\ \mathrm{mmHg}}{760\ \mathrm{mmHg\,atm^{-1}}}=0.500\ \mathrm{atm},\qquad T=17+273.15=290.15\ \mathrm{K}$$
+
+**Step 2: Find the amount using the ideal-gas equation**
+The pressure, volume and temperature determine the gas amount. Use $R=0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}}$ so its units match L, atm and K:
+$$PV=nRT\qquad\Longrightarrow\qquad n=\frac{PV}{RT}$$
+
+**Step 3: Substitute and calculate**
+$$n=\frac{(0.500\ \mathrm{atm})(2.00\ \mathrm{L})}{(0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}})(290.15\ \mathrm{K})}$$
+$$n=\frac{1.000}{23.81}=0.0420\ \mathrm{mol}$$
+
+**Step 4: Calculate molar mass**
+Molar mass is sample mass per amount:
+$$M=\frac{m}{n}=\frac{3.20\ \mathrm{g}}{0.0420\ \mathrm{mol}}=76.2\ \mathrm{g\,mol^{-1}}$$
+
+**Final answer and check**
+$$\boxed{M\approx76.2\ \mathrm{g\,mol^{-1}}}$$
+The given state gives about 0.0420 mol in 2.00 L; dividing the 3.20 g sample by this amount yields the stated mass per mole.`},
+ {category:'Dalton’s law',question:'A mixture contains 11.0 g CO₂ and 48.0 g O₂ in 222.4 L at 273 °C. Find total and partial pressures.',answer:String.raw`
+**Given**
+$$m_{\mathrm{CO_2}}=11.0\ \mathrm{g},\quad m_{\mathrm{O_2}}=48.0\ \mathrm{g},\quad V=222.4\ \mathrm{L},\quad T=273+273.15=546.15\ \mathrm{K}$$
+The stated temperature is 273 °C, not 273 K. Use $M(\mathrm{CO_2})=44.01\ \mathrm{g\,mol^{-1}}$, $M(\mathrm{O_2})=32.00\ \mathrm{g\,mol^{-1}}$, and $R=0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}}$.
+
+**Required**
+Total pressure $P_T$ and each partial pressure.
+
+**Step 1: Find the amount of each gas**
+$$n_{\mathrm{CO_2}}=\frac{11.0\ \mathrm{g}}{44.01\ \mathrm{g\,mol^{-1}}}=0.250\ \mathrm{mol},\qquad n_{\mathrm{O_2}}=\frac{48.0\ \mathrm{g}}{32.00\ \mathrm{g\,mol^{-1}}}=1.50\ \mathrm{mol}$$
+$$n_T=0.250+1.50=1.75\ \mathrm{mol}$$
+
+**Step 2: Calculate total pressure**
+The ideal-gas equation applies to the mixture at its common $V$ and $T$:
+$$P_T=\frac{n_TRT}{V}=\frac{(1.75\ \mathrm{mol})(0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}})(546.15\ \mathrm{K})}{222.4\ \mathrm{L}}=0.3527\ \mathrm{atm}$$
+
+**Step 3: Find mole fractions**
+A mole fraction is the fraction of total gas amount contributed by one species:
+$$x_{\mathrm{CO_2}}=\frac{0.250}{1.75}=0.1429,\qquad x_{\mathrm{O_2}}=\frac{1.50}{1.75}=0.8571$$
+
+**Step 4: Calculate partial pressures**
+Dalton’s law gives $P_i=x_iP_T$:
+$$P_{\mathrm{CO_2}}=(0.1429)(0.3527\ \mathrm{atm})=0.0504\ \mathrm{atm}$$
+$$P_{\mathrm{O_2}}=(0.8571)(0.3527\ \mathrm{atm})=0.3023\ \mathrm{atm}$$
+
+**Final answer and check**
+$$\boxed{P_T\approx0.353\ \mathrm{atm},\quad P_{\mathrm{CO_2}}\approx0.0504\ \mathrm{atm},\quad P_{\mathrm{O_2}}\approx0.302\ \mathrm{atm}}$$
+The partial pressures add to $0.3527\ \mathrm{atm}$, matching the total within rounding. Each gas contributes pressure in proportion to its mole fraction.`},
+ {category:'Gas collected over water',question:'Wet oxygen is 15.0 mL at 25 °C and 645 mmHg. At 25 °C water vapour pressure is 23.76 mmHg. Find dry pressure and STP volume.',answer:String.raw`
+**Given**
+$$V_1=15.0\ \mathrm{mL},\quad P_T=645\ \mathrm{mmHg},\quad P_{\mathrm{H_2O}}=23.76\ \mathrm{mmHg},\quad T_1=298.15\ \mathrm{K}$$
+At STP, $P_2=760\ \mathrm{mmHg}$ and $T_2=273.15\ \mathrm{K}$.
+
+**Required**
+Dry oxygen pressure and its volume at STP.
+
+**Step 1: Remove the water-vapour contribution**
+The collected gas contains oxygen and water vapour, so the measured pressure is their sum. By Dalton’s law:
+$$P_{\mathrm{O_2}}=P_T-P_{\mathrm{H_2O}}=645-23.76=621.24\ \mathrm{mmHg}$$
+
+**Step 2: Apply the combined gas law to dry oxygen**
+The same oxygen sample is taken from state 1 to STP; its amount is fixed. Rearranging $P_1V_1/T_1=P_2V_2/T_2$ gives:
+$$V_2=\frac{P_1V_1T_2}{P_2T_1}$$
+
+**Step 3: Substitute and calculate**
+$$V_2=\frac{(621.24\ \mathrm{mmHg})(15.0\ \mathrm{mL})(273.15\ \mathrm{K})}{(760\ \mathrm{mmHg})(298.15\ \mathrm{K})}=11.25\ \mathrm{mL}$$
+
+**Final answer and check**
+$$\boxed{P_{\mathrm{O_2}}=621.24\ \mathrm{mmHg},\quad V_{\mathrm{STP}}\approx11.2\ \mathrm{mL}}$$
+At lower pressure and temperature, the sample contracts from 15.0 mL. Subtracting water vapour first ensures the gas law is applied to dry oxygen alone.`},
+ {category:'Graham’s law',question:'Gas A (16 g mol⁻¹) diffuses at 2.0 m s⁻¹. Find the rate of gas B (64 g mol⁻¹).',answer:String.raw`
+**Given**
+$$M_A=16\ \mathrm{g\,mol^{-1}},\qquad M_B=64\ \mathrm{g\,mol^{-1}},\qquad r_A=2.0\ \mathrm{m\,s^{-1}}$$
+
+**Required**
+Rate of diffusion $r_B$.
+
+**Principle and formula**
+At the same temperature and comparable conditions, Graham’s law states that diffusion rate is inversely proportional to the square root of molar mass. Thus the heavier gas is slower, and the masses appear in the order $M_B/M_A$ when comparing $r_A/r_B$:
+$$\frac{r_A}{r_B}=\sqrt{\frac{M_B}{M_A}}$$
+
+**Step 1: Substitute and simplify the mass ratio**
+$$\frac{r_A}{r_B}=\sqrt{\frac{64}{16}}=\sqrt{4}=2$$
+
+**Step 2: Substitute the known rate and solve**
+$$\frac{2.0\ \mathrm{m\,s^{-1}}}{r_B}=2\qquad\Longrightarrow\qquad r_B=\frac{2.0\ \mathrm{m\,s^{-1}}}{2}=1.0\ \mathrm{m\,s^{-1}}$$
+
+**Final answer and check**
+$$\boxed{r_B=1.0\ \mathrm{m\,s^{-1}}}$$
+Gas B has four times the molar mass of A, so it diffuses at half A’s rate under the stated conditions.`},
 ];
 export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
   {
@@ -129,7 +259,17 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
       "c"
     ],
     "question": "For $PV=nRT$: **(a)** define an ideal gas and every symbol; **(b)** state the SI value and units of $R$ and its significance; **(c)** a 3.20 g gas occupies 2.00 L at 17 °C and 380 mmHg; calculate its molar mass.",
-    "answer": "**(a)** An ideal gas follows the model of negligible molecular volume and negligible attractions; $P$ is pressure, $V$ volume, $n$ amount, $R$ universal gas constant and $T$ kelvin temperature. **(b)** $R=8.314,J,mol^{-1}K^{-1}$; it links the macroscopic state variables and amount. **(c)** $P=0.500$ atm, $T=290.15$ K. $n=PV/RT=(0.500\times2.00)/(0.082057\times290.15)=0.0420$ mol; $M=3.20/0.0420=76.2$ g mol⁻¹."
+    "answer": String.raw`**(a)** An ideal gas is a model whose particles have negligible volume and negligible intermolecular attraction. In $PV=nRT$, $P$ is pressure, $V$ volume, $n$ amount in moles, $R$ the gas constant and $T$ absolute temperature.
+
+**(b)** In SI units, $R=8.314\ \mathrm{J\,mol^{-1}\,K^{-1}}$. It is the proportionality constant that connects a gas’s macroscopic state variables and amount. For the calculation below, use the compatible value $R=0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}}$.
+
+**(c) Given and required:** $m=3.20\ \mathrm{g}$, $V=2.00\ \mathrm{L}$, $t=17\ ^\circ\mathrm{C}$, $P=380\ \mathrm{mmHg}$; find molar mass $M$.
+
+Convert to compatible units: $P=380/760=0.500\ \mathrm{atm}$ and $T=17+273.15=290.15\ \mathrm{K}$. First determine moles from the gas state:
+$$n=\frac{PV}{RT}=\frac{(0.500\ \mathrm{atm})(2.00\ \mathrm{L})}{(0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}})(290.15\ \mathrm{K})}=0.0420\ \mathrm{mol}$$
+Then calculate mass per mole:
+$$M=\frac{m}{n}=\frac{3.20\ \mathrm{g}}{0.0420\ \mathrm{mol}}=76.2\ \mathrm{g\,mol^{-1}}$$
+The positive molar mass and matching units are consistent with a gas sample of this mass and state.`
   },
   {
     "category": "Gases · short answer",
@@ -186,7 +326,16 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
     ],
     "sourceFigureId": "gas-partial-pressure-gauge",
     "question": "0.5 mol of A and 1.5 mol of B are mixed in the container shown; the pressure gauge reads 1.0 atm. **(a)** Explain the cause of gas pressure. **(b)** Define partial pressure. **(c)** Calculate the partial pressure of A and B.",
-    "answer": "**(a)** Gas pressure is caused by random molecular collisions with container walls, exerting force per unit area. **(b)** Partial pressure is the pressure a gas would exert if it alone occupied the mixture’s volume at the same temperature. **(c)** $n_T=0.5+1.5=2.0$ mol; $x_A=0.5/2.0=0.25$ and $x_B=1.5/2.0=0.75$. Therefore $P_A=x_AP_T=0.25(1.0)=0.25$ atm and $P_B=x_BP_T=0.75(1.0)=0.75$ atm. Their sum, 1.00 atm, matches the gauge reading."
+    "answer": String.raw`**(a)** Gas pressure results from random particles colliding with the container walls and transferring momentum. Pressure is force per unit area.
+
+**(b)** The partial pressure of one gas is the pressure it would exert if it alone occupied the mixture’s volume at the same temperature. For an ideal mixture, $P_i=x_iP_T$.
+
+**(c) Given:** $n_A=0.5\ \mathrm{mol}$, $n_B=1.5\ \mathrm{mol}$, and $P_T=1.0\ \mathrm{atm}$. **Required:** $P_A$ and $P_B$.
+$$n_T=0.5+1.5=2.0\ \mathrm{mol}$$
+$$x_A=\frac{0.5}{2.0}=0.25,\qquad x_B=\frac{1.5}{2.0}=0.75$$
+$$P_A=x_AP_T=(0.25)(1.0\ \mathrm{atm})=0.25\ \mathrm{atm}$$
+$$P_B=x_BP_T=(0.75)(1.0\ \mathrm{atm})=0.75\ \mathrm{atm}$$
+**Check:** $P_A+P_B=0.25+0.75=1.00\ \mathrm{atm}$, equal to the gauge reading.`
   },
   {
     "category": "Gases · long answer",
@@ -200,7 +349,15 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
     ],
     "sourceFigureId": "gas-temperature-isotherms",
     "question": "A graph compares pressure–volume curves at different temperatures. **(a)** Name and state the gas law shown. **(b)** Describe a real-gas graph. **(c)** Explain why the plotted curve rises with temperature. **(d)** A 0.2 L He balloon at 1.0 atm rises to 0.40 atm at constant temperature; find final volume.",
-    "answer": "**(a)** Boyle’s law: at fixed amount and temperature, $PV$ is constant. **(b)** Real gases deviate from the ideal hyperbola as attractions and molecular volume become important, especially at high pressure. **(c)** At a fixed volume, higher $T$ means greater average kinetic energy and greater pressure. **(d)** $P_1V_1=P_2V_2$; $V_2=1.0(0.2)/0.40=0.50$ L. The balloon expands at lower pressure."
+    "answer": String.raw`**(a)** The horizontal axis is volume $V$ and the vertical axis is pressure $P$. Each curve is an isotherm for a fixed amount of gas: as volume increases, pressure decreases, illustrating Boyle’s law, $PV=\text{constant}$ at fixed temperature. At a given volume, the higher-temperature isotherm has the higher pressure.
+
+**(b)** An ideal gas follows a smooth inverse $P$–$V$ hyperbola. A real gas departs from that curve where intermolecular attractions and finite molecular volume matter, especially at high pressure and low temperature.
+
+**(c)** At the same volume, a higher temperature means greater average kinetic energy and more forceful wall collisions, so pressure is greater. The graph’s higher-temperature curve therefore lies above the lower-temperature curves at equal volume.
+
+**(d) Given:** $P_1=1.0\ \mathrm{atm}$, $V_1=0.20\ \mathrm{L}$, and $P_2=0.40\ \mathrm{atm}$; temperature and amount remain constant. Use Boyle’s law and rearrange for $V_2$:
+$$P_1V_1=P_2V_2\qquad\Longrightarrow\qquad V_2=\frac{P_1V_1}{P_2}=\frac{(1.0\ \mathrm{atm})(0.20\ \mathrm{L})}{0.40\ \mathrm{atm}}=0.50\ \mathrm{L}$$
+The volume increases as pressure falls, as expected for Boyle’s law.`
   },
   {
     "category": "Gases · long answer",
@@ -214,7 +371,16 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
     ],
     "sourceFigureId": "gas-volume-temperature-graph",
     "question": "**(a)** State how gas volume depends on temperature at constant pressure. **(b)** Explain the cause. **(c)** Name 0 K and explain why it is theoretical. **(d)** Find the volume at 100 °C of 2.0 L at STP, at constant pressure.",
-    "answer": "**(a)** Charles’s law: $V\\propto T$ in kelvin. **(b)** Raising temperature increases molecular kinetic energy; at fixed pressure the gas expands until wall-collision pressure balance is restored. **(c)** 0 K is absolute zero; the zero-volume gas-line intercept is an extrapolation because real gases condense first. **(d)** $T_1=273.15$ K, $T_2=373.15$ K; $V_2=2.0(373.15/273.15)=2.73$ L."
+    "answer": String.raw`**(a)** At fixed pressure and amount, volume is directly proportional to absolute temperature: $V\propto T$ (Charles’s law).
+
+**(b)** Heating increases average molecular kinetic energy. At constant external pressure, the gas expands until its wall-collision pressure again balances the surroundings.
+
+**(c)** Absolute zero is $0\ \mathrm{K}$, or $-273.15\ ^\circ\mathrm{C}$. It is a theoretical intercept for an extrapolated ideal-gas line because real gases condense before reaching zero volume.
+
+**(d) Given:** $V_1=2.0\ \mathrm{L}$ at STP, $T_1=273.15\ \mathrm{K}$, and $T_2=100+273.15=373.15\ \mathrm{K}$. Pressure and amount are constant. **Required:** $V_2$.
+$$\frac{V_1}{T_1}=\frac{V_2}{T_2}\quad\Longrightarrow\quad V_2=\frac{V_1T_2}{T_1}$$
+$$V_2=\frac{(2.0\ \mathrm{L})(373.15\ \mathrm{K})}{273.15\ \mathrm{K}}=2.73\ \mathrm{L}$$
+**Check:** The kelvin temperature rises by a factor of $373.15/273.15\approx1.37$, so the volume also rises by that factor.`
   },
   {
     "category": "Gases · long answer",
@@ -226,7 +392,15 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
     ],
     "sourceFigureId": "gas-stopcock-vessels",
     "question": "Neon (2.0 L, 1.5 atm) and helium (1.5 L, 0.5 atm) are connected by a tube and stopcock. **(a)** Explain why each pressure changes when the stopcock opens. **(b)** Calculate the final partial pressure of each gas and their total pressure at constant temperature.",
-    "answer": "**(a)** Each gas expands to occupy the combined 3.5 L volume. **(b) Given:** $V_T=2.0+1.5=3.5$ L. For neon, $P_{Ne,f}=P_iV_i/V_T=(1.5)(2.0)/3.5=0.857$ atm. For helium, $P_{He,f}=(0.5)(1.5)/3.5=0.214$ atm. Thus $P_T=0.857+0.214=1.071$ atm (about 1.07 atm). The total pressure is less than the initial neon pressure because the gases expand into a larger volume."
+    "answer": String.raw`**(a)** When the stopcock opens, each gas expands into the combined vessel volume. At constant temperature, each gas’s amount is fixed and its pressure falls as its accessible volume increases.
+
+**(b) Given:** Neon: $P_i=1.5\ \mathrm{atm}$, $V_i=2.0\ \mathrm{L}$. Helium: $P_i=0.5\ \mathrm{atm}$, $V_i=1.5\ \mathrm{L}$. **Required:** final partial pressures and total pressure.
+$$V_T=2.0+1.5=3.5\ \mathrm{L}$$
+For each gas, use Boyle’s law between its initial state and the final shared volume:
+$$P_{\mathrm{Ne}}=\frac{P_iV_i}{V_T}=\frac{(1.5\ \mathrm{atm})(2.0\ \mathrm{L})}{3.5\ \mathrm{L}}=0.857\ \mathrm{atm}$$
+$$P_{\mathrm{He}}=\frac{(0.5\ \mathrm{atm})(1.5\ \mathrm{L})}{3.5\ \mathrm{L}}=0.214\ \mathrm{atm}$$
+$$P_T=P_{\mathrm{Ne}}+P_{\mathrm{He}}=0.857+0.214=1.071\ \mathrm{atm}\approx1.07\ \mathrm{atm}$$
+**Check:** The total is below neon’s initial 1.5 atm because neon expands into 3.5 L; the partial pressures add according to Dalton’s law.`
   },
   {
     "category": "Gases · long answer",
@@ -237,7 +411,17 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
       "b"
     ],
     "question": "Nitrogen is collected over water at 25 °C, total pressure 645 mmHg and volume 100 mL. Water vapour pressure is 23.8 mmHg. **(a)** Find dry nitrogen pressure. **(b)** Calculate its mass.",
-    "answer": "**(a)** $P_{N2}=645-23.8=621.2$ mmHg = 0.8174 atm. **(b)** $T=298.15$ K, $V=0.100$ L. $n=PV/RT=(0.8174\times0.100)/(0.082057\times298.15)=0.00334$ mol. $m=nM=(0.00334)(28.02)=0.0936$ g N₂. The result is a small collected sample, consistent with 100 mL."
+    "answer": String.raw`**(a) Dry pressure**
+The measured pressure includes nitrogen and water vapour. By Dalton’s law:
+$$P_{\mathrm{N_2}}=P_T-P_{\mathrm{H_2O}}=645-23.8=621.2\ \mathrm{mmHg}$$
+Convert pressure for use with $R=0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}}$:
+$$P_{\mathrm{N_2}}=\frac{621.2}{760}=0.8174\ \mathrm{atm}$$
+
+**(b) Mass of nitrogen**
+Given $T=25+273.15=298.15\ \mathrm{K}$ and $V=100\ \mathrm{mL}=0.100\ \mathrm{L}$. Use the ideal-gas equation to find the amount, then multiply by $M(\mathrm{N_2})=28.02\ \mathrm{g\,mol^{-1}}$:
+$$n=\frac{PV}{RT}=\frac{(0.8174\ \mathrm{atm})(0.100\ \mathrm{L})}{(0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}})(298.15\ \mathrm{K})}=0.00334\ \mathrm{mol}$$
+$$m=nM=(0.00334\ \mathrm{mol})(28.02\ \mathrm{g\,mol^{-1}})=0.0936\ \mathrm{g\ N_2}$$
+The small mass is reasonable for only 100 mL of gas.`
   },
   {
     "category": "Gases · long answer",
@@ -245,7 +429,12 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
     "sourceType": "textbook",
     "sourceSubparts": [],
     "question": "Gas A (16 g mol⁻¹) diffuses at 2 m s⁻¹ while gas B has molar mass 64 g mol⁻¹. State Graham’s law and find B’s rate.",
-    "answer": "Graham’s law gives $r_A/r_B=\\sqrt{M_B/M_A}=\\sqrt{64/16}=2$. **Given:** $r_A=2$ m s⁻¹, $M_A=16$ g mol⁻¹, $M_B=64$ g mol⁻¹. **Required:** $r_B$. **Substitute:** $2/r_B=2$, so $r_B=1.0$ m s⁻¹. The heavier gas diffuses more slowly."
+    "answer": String.raw`**Graham’s law:** At the same temperature and pressure, diffusion rate varies inversely with the square root of molar mass: $r\propto1/\sqrt M$.
+
+**Given:** $r_A=2.0\ \mathrm{m\,s^{-1}}$, $M_A=16\ \mathrm{g\,mol^{-1}}$, and $M_B=64\ \mathrm{g\,mol^{-1}}$. **Required:** $r_B$.
+$$\frac{r_A}{r_B}=\sqrt{\frac{M_B}{M_A}}=\sqrt{\frac{64}{16}}=2$$
+$$r_B=\frac{r_A}{2}=\frac{2.0\ \mathrm{m\,s^{-1}}}{2}=1.0\ \mathrm{m\,s^{-1}}$$
+**Check:** B has four times A’s molar mass and therefore half its rate, as the inverse-square-root relation predicts.`
   },
   {
     "category": "Gases · long answer",
@@ -256,7 +445,12 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
       "b"
     ],
     "question": "You have three gases X, Y, and Z with molar masses 20, 30, and 40 g mol⁻¹. The initial diffusion rate of X is 3 m s⁻¹. **(a)** Identify which gas travels fastest and explain why their rates differ. **(b)** Calculate the diffusion rates of Y and Z relative to X.",
-    "answer": "**(a)** X travels fastest because it has the smallest molar mass. Graham’s law states $r\\propto1/\\sqrt{M}$ at the same temperature and pressure. **(b)** $r_Y=3\\sqrt{20/30}=2.45$ m s⁻¹; $r_Z=3\\sqrt{20/40}=2.12$ m s⁻¹. Both are slower than X, consistent with their larger molar masses."
+    "answer": String.raw`**(a)** X travels fastest. At the same temperature and pressure, Graham’s law gives $r\propto1/\sqrt M$, so the smallest molar mass corresponds to the greatest rate.
+
+**(b) Given:** $r_X=3.0\ \mathrm{m\,s^{-1}}$, $M_X=20$, $M_Y=30$, and $M_Z=40\ \mathrm{g\,mol^{-1}}$. **Required:** $r_Y$ and $r_Z$ relative to X.
+$$\frac{r_Y}{r_X}=\sqrt{\frac{M_X}{M_Y}}\quad\Longrightarrow\quad r_Y=(3.0)\sqrt{\frac{20}{30}}=2.45\ \mathrm{m\,s^{-1}}$$
+$$\frac{r_Z}{r_X}=\sqrt{\frac{M_X}{M_Z}}\quad\Longrightarrow\quad r_Z=(3.0)\sqrt{\frac{20}{40}}=2.12\ \mathrm{m\,s^{-1}}$$
+**Check:** Both rates are below X’s 3.0 m s⁻¹ because Y and Z are heavier.`
   },
   {
     "category": "Gases · long answer",
@@ -269,7 +463,14 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
     ],
     "sourceFigureId": "gas-ammonia-hcl-diffusion-tube",
     "question": "NH₃ and HCl are released simultaneously from opposite ends A and B of a 24 cm glass tube. **(a)** Which gas travels faster and why? **(b)** Find the distance from A where the gases meet. **(c)** Give the formula of the compound formed.",
-    "answer": "**(a)** NH₃ diffuses faster because its molar mass (17.03 g mol⁻¹) is lower than HCl’s (36.46 g mol⁻¹). **(b) Given:** $d_{NH3}+d_{HCl}=24$ cm and $d_{NH3}/d_{HCl}=\\sqrt{36.46/17.03}=1.463$. Therefore $d_{NH3}=24(1.463)/(1+1.463)=14.3$ cm from end A. **(c)** The product is ammonium chloride, $NH_3+HCl\\rightarrow NH_4Cl$, forming a white ring closer to end B."
+    "answer": String.raw`**(a)** NH₃ diffuses faster because its molar mass ($17.03\ \mathrm{g\,mol^{-1}}$) is less than HCl’s ($36.46\ \mathrm{g\,mol^{-1}}$).
+
+**(b) Given:** Tube length $=24\ \mathrm{cm}$; $M_{\mathrm{NH_3}}=17.03$ and $M_{\mathrm{HCl}}=36.46\ \mathrm{g\,mol^{-1}}$. **Required:** distance from A where they meet.
+Graham’s law gives the distance ratio for equal diffusion times:
+$$\frac{d_{\mathrm{NH_3}}}{d_{\mathrm{HCl}}}=\sqrt{\frac{M_{\mathrm{HCl}}}{M_{\mathrm{NH_3}}}}=\sqrt{\frac{36.46}{17.03}}=1.463$$
+Let $d_{\mathrm{HCl}}=x$; then $d_{\mathrm{NH_3}}=1.463x$ and $x+1.463x=24\ \mathrm{cm}$. Thus $x=9.7\ \mathrm{cm}$ and $d_{\mathrm{NH_3}}=14.3\ \mathrm{cm}$ from A.
+
+**(c)** They react as $\mathrm{NH_3+HCl\rightarrow NH_4Cl}$. The white ammonium chloride ring forms closer to B, the HCl end, consistent with NH₃ travelling farther.`
   },
   {
     "category": "Gases · long answer",
@@ -283,7 +484,19 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
     ],
     "sourceFigureId": "gas-nitrogen-carbon-dioxide-masses",
     "question": "Certain amounts of nitrogen and carbon dioxide are kept separately in the figure; the labelled masses are 28.02 g N₂ and 44.01 g CO₂. **(a)** Calculate moles of each. **(b)** Calculate molecules of each. **(c)** Find each volume at STP. **(d)** Find total pressure after mixing in a 1.5 L vessel at 15 °C.",
-    "answer": "**Given:** $m_{N2}=28.02$ g, $M_{N2}=28.02$ g mol⁻¹; $m_{CO2}=44.01$ g, $M_{CO2}=44.01$ g mol⁻¹. **(a)** $n_{N2}=1.00$ mol and $n_{CO2}=1.00$ mol. **(b)** Each contains $nN_A=(1.00)(6.022×10^{23})=6.022×10^{23}$ molecules. **(c)** At textbook STP (273.15 K, 1 atm), each occupies about $22.4$ L; state STP because molar volume depends on the reference conditions. **(d)** $n_T=2.00$ mol, $T=288.15$ K, $V=1.50$ L. From $P=nRT/V$, $P=(2.00)(0.082057)(288.15)/1.50=31.5$ atm. Check: both one-mole samples contribute equally, and the high pressure is expected for two moles confined to 1.5 L."
+    "answer": String.raw`**Given:** $m_{\mathrm{N_2}}=28.02\ \mathrm{g}$ and $M_{\mathrm{N_2}}=28.02\ \mathrm{g\,mol^{-1}}$; $m_{\mathrm{CO_2}}=44.01\ \mathrm{g}$ and $M_{\mathrm{CO_2}}=44.01\ \mathrm{g\,mol^{-1}}$.
+
+**(a) Moles**
+$$n_{\mathrm{N_2}}=\frac{28.02\ \mathrm{g}}{28.02\ \mathrm{g\,mol^{-1}}}=1.00\ \mathrm{mol},\quad n_{\mathrm{CO_2}}=\frac{44.01\ \mathrm{g}}{44.01\ \mathrm{g\,mol^{-1}}}=1.00\ \mathrm{mol}$$
+
+**(b) Molecules** Using $N_A=6.022\times10^{23}\ \mathrm{mol^{-1}}$:
+$$N=nN_A=(1.00\ \mathrm{mol})(6.022\times10^{23}\ \mathrm{mol^{-1}})=6.022\times10^{23}\ \mathrm{molecules\ of\ each\ gas}$$
+
+**(c) Volume at STP** At textbook STP (273.15 K and 1 atm), the molar volume is approximately $22.4\ \mathrm{L\,mol^{-1}}$. Each 1.00 mol sample therefore occupies about $22.4\ \mathrm{L}$.
+
+**(d) Pressure after mixing** $n_T=2.00\ \mathrm{mol}$, $T=15+273.15=288.15\ \mathrm{K}$, and $V=1.50\ \mathrm{L}$. Use $R=0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}}$:
+$$P=\frac{nRT}{V}=\frac{(2.00\ \mathrm{mol})(0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}})(288.15\ \mathrm{K})}{1.50\ \mathrm{L}}=31.5\ \mathrm{atm}$$
+**Check:** Two moles confined to only 1.50 L produce a high pressure; dimensions reduce to atm.`
   },
   {
     "category": "Gases · long answer",
@@ -365,7 +578,7 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
     "sourceType": "textbook",
     "sourceSubparts": [],
     "question": "State Dalton’s law and give two applications.",
-    "answer": "For non-reacting gases, $P_T=sum P_i$ and $P_i=x_iP_T$. Applications: calculate dry-gas pressure for gas collected over water; find one gas’s partial pressure in a mixture."
+    "answer": "For non-reacting gases, $P_T=\\sum_i P_i$ and $P_i=x_iP_T$. Applications: calculate dry-gas pressure for gas collected over water; find one gas’s partial pressure in a mixture."
   },
   {
     "category": "Gases · short answer",
@@ -625,7 +838,26 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
       "e"
     ],
     "question": "A gaseous mixture contains 11.0 g of carbon dioxide and 48.0 g of oxygen in a 222.4 L container at 273 °C. **(a)** Calculate the moles of each gas. **(b)** Find the total moles. **(c)** Find each mole fraction. **(d)** Calculate each partial pressure. **(e)** Find the total pressure.",
-    "answer": "**Given:** $m_{CO2}=11.0$ g, $m_{O2}=48.0$ g, $V=222.4$ L, $T=273+273.15=546.15$ K. **(a)** $n_{CO2}=11.0/44.01=0.250$ mol; $n_{O2}=48.0/32.00=1.50$ mol. **(b)** $n_T=0.250+1.50=1.75$ mol. **(c)** $x_{CO2}=0.250/1.75=0.1429$ and $x_{O2}=1.50/1.75=0.8571$. **(d)** $P_T=nRT/V=(1.75)(0.082057)(546.15)/222.4=0.3526$ atm; $P_{CO2}=x_{CO2}P_T=0.0504$ atm and $P_{O2}=x_{O2}P_T=0.3023$ atm. **(e)** $P_T=P_{CO2}+P_{O2}=0.3527approx0.353$ atm (rounding)."
+    "answer": String.raw`**Given:** $m_{\mathrm{CO_2}}=11.0\ \mathrm{g}$, $m_{\mathrm{O_2}}=48.0\ \mathrm{g}$, $V=222.4\ \mathrm{L}$, and the stated temperature is $273\ ^\circ\mathrm{C}$, so $T=546.15\ \mathrm{K}$. Use $M(\mathrm{CO_2})=44.01\ \mathrm{g\,mol^{-1}}$, $M(\mathrm{O_2})=32.00\ \mathrm{g\,mol^{-1}}$, and $R=0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}}$.
+
+**(a) Moles of each gas**
+$$n_{\mathrm{CO_2}}=\frac{11.0\ \mathrm{g}}{44.01\ \mathrm{g\,mol^{-1}}}=0.250\ \mathrm{mol},\qquad n_{\mathrm{O_2}}=\frac{48.0\ \mathrm{g}}{32.00\ \mathrm{g\,mol^{-1}}}=1.50\ \mathrm{mol}$$
+
+**(b) Total moles**
+$$n_T=0.250+1.50=1.75\ \mathrm{mol}$$
+
+**(c) Mole fractions**
+$$x_{\mathrm{CO_2}}=\frac{0.250}{1.75}=0.1429,\qquad x_{\mathrm{O_2}}=\frac{1.50}{1.75}=0.8571$$
+
+**(d) Partial pressures**
+First find the total pressure from the ideal-gas equation:
+$$P_T=\frac{n_TRT}{V}=\frac{(1.75\ \mathrm{mol})(0.082057\ \mathrm{L\,atm\,mol^{-1}\,K^{-1}})(546.15\ \mathrm{K})}{222.4\ \mathrm{L}}=0.3526\ \mathrm{atm}$$
+Then apply Dalton’s law, $P_i=x_iP_T$:
+$$P_{\mathrm{CO_2}}=(0.1429)(0.3526\ \mathrm{atm})=0.0504\ \mathrm{atm},\qquad P_{\mathrm{O_2}}=(0.8571)(0.3526\ \mathrm{atm})=0.3022\ \mathrm{atm}$$
+
+**(e) Total pressure and check**
+$$P_T=P_{\mathrm{CO_2}}+P_{\mathrm{O_2}}\approx0.0504+0.3022=0.3526\ \mathrm{atm}\approx0.353\ \mathrm{atm}$$
+This agrees with the ideal-gas result within rounding.`
   },
   {
     "category": "Gases · short answer",
@@ -637,7 +869,17 @@ export const CHEMISTRY_UNIT7_QUESTIONS: Unit7Question[] = [
     ],
     "sourceFigureId": "gas-wet-oxygen-collection",
     "question": "Moist oxygen has a volume of 15 mL at 25 °C and total pressure 645 mmHg. The water-vapour pressure at 25 °C is 23.76 mmHg. **(a)** Find the oxygen volume at STP (0 °C and 760 mmHg). **(b)** Calculate the dry oxygen pressure.",
-    "answer": "**(a)** Use the combined gas law for dry oxygen: $V_2=P_1V_1T_2/(P_2T_1)=(621.24)(15.0)(273.15)/[(760)(298.15)]=11.2$ mL at STP. **(b)** Dalton’s law: $P_{O2}=645-23.76=621.24$ mmHg. The dry pressure is lower than total pressure because water vapour contributes to the measured total."
+    "answer": String.raw`**Given:** $V_1=15.0\ \mathrm{mL}$, $P_T=645\ \mathrm{mmHg}$, $P_{\mathrm{H_2O}}=23.76\ \mathrm{mmHg}$, and $T_1=25+273.15=298.15\ \mathrm{K}$. At STP, $T_2=273.15\ \mathrm{K}$ and $P_2=760\ \mathrm{mmHg}$.
+
+**(a) Volume at STP**
+The collected sample is wet, so first remove the water-vapour contribution using Dalton’s law:
+$$P_{\mathrm{O_2}}=P_T-P_{\mathrm{H_2O}}=645-23.76=621.24\ \mathrm{mmHg}$$
+The amount of dry oxygen is fixed during the change of state. Rearranging the combined gas law gives:
+$$V_2=\frac{P_1V_1T_2}{P_2T_1}=\frac{(621.24\ \mathrm{mmHg})(15.0\ \mathrm{mL})(273.15\ \mathrm{K})}{(760\ \mathrm{mmHg})(298.15\ \mathrm{K})}=11.23\ \mathrm{mL}\approx11.2\ \mathrm{mL}$$
+
+**(b) Dry pressure and check**
+$$P_{\mathrm{O_2}}=621.24\ \mathrm{mmHg}$$
+It is less than the measured total because water vapour also contributes pressure. The lower STP temperature and pressure-adjusted sample state give a smaller volume than 15.0 mL.`
   },
   {
     "category": "Solids · short answer",

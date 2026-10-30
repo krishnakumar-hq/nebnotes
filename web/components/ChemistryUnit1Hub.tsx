@@ -281,7 +281,7 @@ export function ChemistryUnit1Hub() {
                 <div className="mt-10 border-t border-slate-200 pt-8">
                   <div className="mb-5"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-sky-800">Activities · test yourself</p><h3 className="mt-1 text-xl font-bold text-slate-950 sm:text-2xl">Source activities and self-checks</h3></div>
                   <div className="grid gap-3 lg:grid-cols-2">
-                    {CHEMISTRY_UNIT1_ACTIVITY_ANSWERS.map((item, index) => <ChemistryQuestionCard key={item.number} label={`Practice question ${index + 1}`} question={item.question} answer={readableAnswer(item.answer)} className="rounded-xl border-x border-t border-sky-100 bg-sky-50/55 px-4" />)}
+                    {CHEMISTRY_UNIT1_ACTIVITY_ANSWERS.map((item, index) => <ChemistryQuestionCard key={item.number} label={`Question ${index + 1}`} question={item.question} answer={readableAnswer(item.answer)} className="rounded-xl border-x border-t border-sky-100 bg-sky-50/55 px-4" />)}
                   </div>
                 </div>
               </section>
@@ -296,7 +296,7 @@ export function ChemistryUnit1Hub() {
                   {CHEMISTRY_UNIT1_HIGH_YIELD.map((question, index) => (
                     <article key={question.number} className="rounded-2xl border border-violet-100 bg-white p-4 sm:p-5">
                       <span className="inline-flex rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.12em] text-violet-900">High-yield · concept</span>
-                      <h3 className="mt-3 font-bold leading-6 text-slate-950">Important question {index + 1}. <MathRenderer content={question.question} /></h3>
+                      <h3 className="mt-3 font-bold leading-6 text-slate-950">Question {index + 1}. <MathRenderer content={question.question} /></h3>
                       <div className="mt-3 border-l-2 border-violet-300 pl-3 text-sm leading-7 text-slate-700"><MathRenderer content={readableAnswer(question.answer)} /></div>
                     </article>
                   ))}
