@@ -11,6 +11,7 @@ import { MathRenderer } from '../../../../../components/MathRenderer';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
+import { ChemistryReferenceLessonVisual } from '../../../../../components/ChemistryReferenceLessonVisual';
 import { GasLawGraphs } from '../../../../../components/GasLawGraphs';
 import { ChemistryUnit1Diagram } from '../../../../../components/ChemistryUnit1Diagram';
 import { ChemistryUnit1Hub } from '../../../../../components/ChemistryUnit1Hub';
@@ -178,6 +179,15 @@ function ChapterNotesReaderContent() {
     const idLower = subject.id.toLowerCase();
     return nameLower.includes('nepali') || idLower.includes('nep');
   }, [subject]);
+
+  const isEnglishReferenceChapter = subjectId === 'g11-eng' || subjectId === 'g12-eng';
+  const isNepaliReferenceChapter = subjectId === 'g11-nep'
+    && /^g11-nep-p0[1-8]$/.test(chapterId);
+  const chemistryReferenceVariant = isEnglishReferenceChapter
+    ? 'english'
+    : isNepaliReferenceChapter
+      ? 'nepali'
+      : null;
 
   // Available question types in current chapter
   const availableTypes = useMemo(() => {
@@ -363,7 +373,7 @@ function ChapterNotesReaderContent() {
   }
 
   return (
-    <div className="min-h-screen bg-white pb-24">
+    <div className={`min-h-screen bg-white pb-24 ${chemistryReferenceVariant ? `chemistry-reference-pilot chemistry-reference-pilot-${chemistryReferenceVariant}` : ''}`}>
       {/* Top Breadcrumb & Mobile Lesson Switcher Bar */}
       <div className="bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
@@ -583,7 +593,7 @@ function ChapterNotesReaderContent() {
           {/* ============================================================ */}
           {/* MAIN LESSON STUDY COLUMN (Width ~760-820px for optimal reading) */}
           {/* ============================================================ */}
-          <main className="flex-1 max-w-[820px] mx-auto space-y-8 w-full">
+          <main className="flex-1 max-w-[820px] mx-auto space-y-8 w-full editorial-main">
             {/* Lesson Master Header Card */}
             <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -635,6 +645,17 @@ function ChapterNotesReaderContent() {
                 </p>
               )}
             </div>
+
+            {chemistryReferenceVariant && (
+              <ChemistryReferenceLessonVisual
+                variant={chemistryReferenceVariant}
+                grade={String(subject.grade)}
+                chapterId={chapter.id}
+                lessonTitle={chapter.lessonTitle || chapter.title}
+                sectionLabel={chapter.section || (chemistryReferenceVariant === 'nepali' ? 'अनिवार्य नेपाली' : 'English')}
+                topics={chapter.topics}
+              />
+            )}
 
             {dedicatedExercises.length > 0 && (
               <section className="rounded-2xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm">

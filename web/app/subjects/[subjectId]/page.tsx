@@ -34,6 +34,9 @@ export default function SubjectDetailPage() {
 
   const hasSections = chapters.some((c) => Boolean(c.section));
   const hasUnits = chapters.some((c) => Boolean(c.unitTitle || c.unitNumber));
+  const isChemistryReferenceLanguage = subjectId === 'g11-eng'
+    || subjectId === 'g12-eng'
+    || subjectId === 'g11-nep';
 
   // Filter states
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
@@ -101,7 +104,9 @@ export default function SubjectDetailPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
+    <div className={`max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen ${
+      isChemistryReferenceLanguage ? 'chemistry-reference-index' : ''
+    }`}>
       {/* Prominent Back Link to Grade Subjects */}
       <div className="flex items-center justify-between">
         <Link
