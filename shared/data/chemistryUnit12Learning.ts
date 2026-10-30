@@ -274,36 +274,41 @@ A **functional group** is an atom or specific collection of bonded atoms within 
 
 #### Official Seventeen-Class Functional Groups Table:
 
-| S.N. | Class of Compound | Functional Group Structure | Name of Group | General Formula | Representative Example |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Haloalkanes** | $-\\mathrm{X}$ ($\\mathrm{-F, -Cl, -Br, -I}$) | Halogeno (Halo) | $\\mathrm{R-X}$ | Chloroethane ($\\mathrm{CH_3CH_2Cl}$) |
-| 2 | **Alcohols / Phenols** | $-\\mathrm{OH}$ | Hydroxyl | $\\mathrm{R-OH}$ | Ethanol ($\\mathrm{C_2H_5OH}$) |
-| 3 | **Ethers** | $-\\mathrm{O}-$ | Alkoxy (Ether) | $\\mathrm{R-O-R'}$ | Dimethyl ether ($\\mathrm{CH_3-O-CH_3}$) |
-| 4 | **Aldehydes** | $-\\mathrm{CHO}$ | Formyl / Aldo | $\\mathrm{R-CHO}$ | Ethanal (Acetaldehyde, $\\mathrm{CH_3CHO}$) |
-| 5 | **Ketones** | $>\\mathrm{C=O}$ | Carbonyl / Keto / Oxo | $\\mathrm{R-CO-R'}$ | Propan-2-one (Acetone, $\\mathrm{CH_3COCH_3}$) |
-| 6 | **Carboxylic Acids** | $-\\mathrm{COOH}$ | Carboxyl | $\\mathrm{R-COOH}$ | Ethanoic acid (Acetic acid, $\\mathrm{CH_3COOH}$) |
-| 7 | **Acyl Halides** | $-\\mathrm{COX}$ | Acyl halide | $\\mathrm{R-COX}$ | Ethanoyl chloride ($\\mathrm{CH_3COCl}$) |
-| 8 | **Amides** | $-\\mathrm{CONH_2}$ | Amide | $\\mathrm{R-CONH_2}$ | Ethanamide (Acetamide, $\\mathrm{CH_3CONH_2}$) |
-| 9 | **Acid Anhydrides** | $-\\mathrm{CO-O-CO}-$ | Acid anhydride | $\\mathrm{(RCO)_2O}$ | Ethanoic anhydride ($\\mathrm{(CH_3CO)_2O}$) |
-| 10 | **Esters** | $-\\mathrm{COOR}$ | Ester (Carboalkoxy) | $\\mathrm{R-COOR'}$ | Methyl ethanoate ($\\mathrm{CH_3COOCH_3}$) |
-| 11 | **Azo Compounds** | $-\\mathrm{N=N}-$ | Azo / Diazo | $\\mathrm{R-N=N-R'}$ | Azobenzene ($\\mathrm{C_6H_5-N=N-C_6H_5}$) |
-| 12 | **Nitro Compounds** | $-\\mathrm{NO_2}$ | Nitro | $\\mathrm{R-NO_2}$ | Nitroethane ($\\mathrm{CH_3CH_2NO_2}$) |
-| 13 | **Amines** | $-\\mathrm{NH_2}$ | Amino | $\\mathrm{R-NH_2}$ | Ethanamine (Ethylamine, $\\mathrm{C_2H_5NH_2}$) |
-| 14 | **Nitroso Compounds**| $-\\mathrm{NO}$ | Nitroso | $\\mathrm{R-NO}$ | Nitrosobenzene ($\\mathrm{C_6H_5NO}$) |
-| 15 | **Sulphonic Acids** | $-\\mathrm{SO_3H}$ | Sulphonic acid | $\\mathrm{R-SO_3H}$ | Benzenesulphonic acid ($\\mathrm{C_6H_5SO_3H}$) |
-| 16 | **Nitriles (Cyanides)**| $-\\mathrm{C\\equiv N}$ | Cyano / Nitrile | $\\mathrm{R-CN}$ | Ethanenitrile (Acetonitrile, $\\mathrm{CH_3CN}$) |
-| 17 | **Thiocyanates** | $-\\mathrm{SCN}$ | Thiocyano | $\\mathrm{R-SCN}$ | Ethyl thiocyanate ($\\mathrm{C_2H_5SCN}$) |
+| S.N. | Class of compound | Functional-group structure | Name of group | General formula | Representative example |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| 1 | **Haloalkanes** | –X (X = F, Cl, Br, I) | Halogeno (halo) | R–X | Chloroethane, CH₃CH₂Cl |
+| 2 | **Alcohols / Phenols** | –OH | Hydroxyl | R–OH / Ar–OH | Ethanol, C₂H₅OH |
+| 3 | **Ethers** | –O– | Ether / alkoxy | R–O–R′ | Dimethyl ether, CH₃OCH₃ |
+| 4 | **Aldehydes** | –CHO | Formyl / aldehyde | R–CHO | Ethanal, CH₃CHO |
+| 5 | **Ketones** | &gt;C=O | Carbonyl / keto | R–CO–R′ | Propanone, CH₃COCH₃ |
+| 6 | **Carboxylic acids** | –COOH | Carboxyl | R–COOH | Ethanoic acid, CH₃COOH |
+| 7 | **Acyl halides** | –COX | Acyl halide | R–COX | Ethanoyl chloride, CH₃COCl |
+| 8 | **Amides** | –CONH₂ | Amide | R–CONH₂ | Ethanamide, CH₃CONH₂ |
+| 9 | **Acid anhydrides** | –CO–O–CO– | Acid anhydride | (RCO)₂O | Ethanoic anhydride, (CH₃CO)₂O |
+| 10 | **Esters** | –COO– | Ester | R–COO–R′ | Methyl ethanoate, CH₃COOCH₃ |
+| 11 | **Azo compounds** | –N=N– | Azo | R–N=N–R′ | Azobenzene, C₆H₅–N=N–C₆H₅ |
+| 12 | **Nitro compounds** | –NO₂ | Nitro | R–NO₂ | Nitroethane, CH₃CH₂NO₂ |
+| 13 | **Amines** | –NH₂ / –NHR / –NR₂ | Amino | R–NH₂ / R₂NH / R₃N | Ethanamine, C₂H₅NH₂ |
+| 14 | **Nitroso compounds** | –N=O | Nitroso | R–N=O | Nitrosobenzene, C₆H₅NO |
+| 15 | **Sulphonic acids** | –SO₃H | Sulphonic acid | R–SO₃H | Benzenesulphonic acid, C₆H₅SO₃H |
+| 16 | **Nitriles (cyanides)** | –C≡N | Cyano / nitrile | R–C≡N | Ethanenitrile, CH₃CN |
+| 17 | **Thiocyanates** | –S–C≡N | Thiocyanato | R–SCN | Ethyl thiocyanate, C₂H₅SCN |
 
 ### 12.5.3 Homologous Series
 
-A **homologous series** is a family of structurally related organic compounds containing the same functional group, where members can be represented by a common general molecular formula:
+A **homologous series** is a family of structurally related organic compounds containing the same functional group, where members can be represented by a common general molecular formula.
 
-**Core Characteristics:**
-1. **Common General Formula:** All members share an identical general algebraic formula (e.g., Alkanes: $\\mathrm{C_nH_{2n+2}}$; Alcohols: $\\mathrm{C_nH_{2n+1}OH}$).
-2. **Successive Methylene Difference:** Any two adjacent consecutive homologues differ structurally by exactly one methylene unit ($-\\mathrm{CH_2}-$).
-3. **Constant Mass Increment:** Adjacent homologues differ in molecular mass by exactly **$14\\text{ amu}$** ($\\mathrm{C = 12} + 2 \\times \\mathrm{H = 1} = 14$).
-4. **Similar Chemical Reactivity:** Because they share the identical functional group, homologues undergo identical chemical reactions.
-5. **Gradation in Physical Properties:** As molecular weight increases, intermolecular van der Waals dispersion forces strengthen, producing smooth increases in boiling point, melting point, density, and viscosity, with a corresponding decrease in water solubility.`
+#### Core Characteristics of a Homologous Series:
+
+| S.N. | Characteristic | Explanation | Example or clarification |
+| :---: | :--- | :--- | :--- |
+| 1 | **Common general formula** | Members of a homologous series follow the same general molecular formula for that family. | Alkanes: CₙH₂ₙ₊₂; saturated acyclic monohydric alcohols: CₙH₂ₙ₊₁OH |
+| 2 | **Same functional group** | Members of the same series have the same characteristic functional group, where applicable. | Alcohols contain the hydroxyl group (–OH); carboxylic acids contain the carboxyl group (–COOH). |
+| 3 | **Successive difference** | Two consecutive members differ by one methylene unit, –CH₂–. | CH₄, C₂H₆, C₃H₈ for alkanes; CH₃OH, C₂H₅OH, C₃H₇OH for alcohols. |
+| 4 | **Relative molecular mass difference** | The relative molecular mass of consecutive members differs by 14 u; the corresponding molar mass difference is 14 g mol⁻¹. | One –CH₂– unit contributes 12 + 2(1) = 14. |
+| 5 | **Similar chemical properties** | Members usually show similar characteristic chemical behaviour because they share a functional group or structural family, although reactivity can vary with structure. | Members of an alcohol homologous series undergo characteristic esterification, oxidation, and dehydration reactions. |
+| 6 | **Gradation in physical properties** | Physical properties change progressively with increasing molecular size. | Boiling point commonly increases with chain length; other trends depend on the family and should not be described as universally smooth. |
+`
   },
   {
     id: 'chemical-formulae-types',
@@ -399,6 +404,15 @@ For example, **Octane Number 85** signifies that the fuel has the identical anti
 * **Cyclic compounds and alkenes** have higher octane numbers than corresponding straight alkanes.
 * **Aromatic hydrocarbons** possess exceptionally high octane values (benzene = 106, toluene = 120).
 
+#### Comparative Summary: Cracking vs. Reforming
+
+| Parameter | Cracking (Pyrolysis) | Reforming (Platforming / Aromatization) |
+| :--- | :--- | :--- |
+| **Primary Objective** | Cleaves higher-molecular-weight long chains into lower volatile hydrocarbons. | Rearranges straight-chain alkanes into branched or aromatic hydrocarbons without loss of carbon atoms. |
+| **Molecular Size Change** | Carbon chain length decreases (e.g., C₁₀ → C₅ + C₅). | Carbon number remains unchanged (e.g., C₆H₁₄ → C₆H₆ + 4H₂). |
+| **Typical Conditions** | Thermal (450–750°C, 1–70 atm) or Catalytic (400–500°C, SiO₂/Al₂O₃ zeolite). | 670 K (400–500°C), 10–20 atm over Pt/Al₂O₃ catalyst. |
+| **Primary Products** | Light alkanes (petrol) and lower alkenes (ethene, propene). | Branched alkanes, cycloalkanes, and high-octane aromatics (benzene, toluene). |
+
 ### 12.7.4 Cetane Number (Diesel Fuel Rating)
 
 While gasoline engines require fuels that resist spontaneous ignition, **diesel engines** rely on compression ignition without a spark plug:
@@ -407,6 +421,16 @@ While gasoline engines require fuels that resist spontaneous ignition, **diesel 
   * **Cetane (n-hexadecane, $\\mathrm{C_{16}H_{34}}$):** Ignites very rapidly; assigned **Cetane Number = 100**.
   * **$\\alpha$-Methylnaphthalene ($\\mathrm{C_{11}H_{10}}$):** Ignites very slowly; assigned **Cetane Number = 0**.
 * High-cetane diesel fuels ignite promptly upon injection, ensuring smooth engine operation.
+
+#### Comparative Summary: Octane Number vs. Cetane Number
+
+| Comparison Feature | Octane Number | Cetane Number |
+| :--- | :--- | :--- |
+| **Fuel Type Evaluated** | Gasoline / Petrol (spark-ignition internal combustion engines). | Diesel fuel (compression-ignition engines). |
+| **Desired Fuel Quality** | High resistance to auto-ignition / pre-ignition knocking. | Short ignition delay and rapid spontaneous ignition under compression. |
+| **Zero Reference (0)** | n-Heptane (CH₃(CH₂)₅CH₃, knocks severely). | α-Methylnaphthalene (C₁₁H₁₀, slow ignition). |
+| **Hundred Reference (100)** | Iso-octane (2,2,4-trimethylpentane, burns smoothly). | Cetane (n-hexadecane, C₁₆H₃₄, ignites immediately). |
+| **Structural Relationship** | Higher for branched, cyclic, and aromatic hydrocarbons. | Higher for unbranched, long straight-chain hydrocarbons. |
 
 ### 12.7.5 Gasoline Additives and Environmental Lead Ban
 

@@ -946,6 +946,27 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
     estimatedStudyTimeMinutes: 240,
   },
   {
+    id: 'g11-chem-c11',
+    subjectId: 'g11-sci-chem',
+    number: 13,
+    unitNumber: 13,
+    unitTitle: 'Fundamental Principle of Organic Chemistry',
+    curriculumRef: '13.1–13.7',
+    title: 'Fundamental Principle of Organic Chemistry',
+    nepaliTitle: 'कार्बनिक रसायनको आधारभूत सिद्धान्तहरू',
+    description: 'IUPAC nomenclature of open-chain and functional organic compounds up to six carbon atoms, qualitative elemental detection by Lassaigne’s test, structural and stereoisomerism, bond fission, reaction intermediates, and electronic displacement effects (inductive, resonance, electromeric, and hyperconjugation).',
+    topics: [
+      'Apply systematic IUPAC nomenclature rules to branched alkanes, alkenes, alkynes, and compounds containing principal functional groups up to six carbon atoms',
+      'Explain the preparation of Lassaigne’s sodium fusion extract (LFE) and qualitative tests for nitrogen, sulphur, and halogens with balanced chemical equations',
+      'Classify and explain structural isomerism: chain, position, functional, metamerism, and tautomerism with relevant examples',
+      'Describe stereoisomerism including geometrical (cis/trans) and optical isomerism (chirality, enantiomers, diastereomers, and optical activity)',
+      'Differentiate between homolytic and heterolytic bond fission and compare the structures, stabilities, and geometries of carbocations, carbanions, and free radicals',
+      'Differentiate between electrophiles and nucleophiles with typical neutral and ionic examples',
+      'Explain electronic displacement effects: inductive effect (+I and -I), electromeric effect (+E and -E), resonance/mesomeric effect (+R and -R), and hyperconjugation with applications to molecular stability'
+    ],
+    estimatedStudyTimeMinutes: 300,
+  },
+  {
     id: 'g11-chem-c12',
     subjectId: 'g11-sci-chem',
     number: 12,

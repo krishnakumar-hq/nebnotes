@@ -975,20 +975,20 @@ export const CHEMISTRY_UNIT11_ACTIVITIES: ChemistryUnit11Activity[] = [
     number: 11,
     title: 'Project Work: Weekly Family Meal Nutrient Tracking Log',
     sourceRef: 'Textbook Page 540, Project Work',
-    question: 'Maintain a 7-day nutritional diary recording all breakfast, lunch, and dinner foods consumed in your household from Sunday to Saturday. Classify each day\'s menu into macronutrients and micronutrients in the official textbook format.',
-    answer: `**Official Seven-Day Household Meal Classification:**
+    question: 'Maintain a 7-day nutritional diary recording all breakfast, lunch, and dinner foods consumed in your household from Sunday to Saturday. Classify each day\'s menu into macronutrients and micronutrients.',
+    answer: `**Seven-Day Household Meal Nutrient Classification:**
 
-| Day | Meal Description | Identified Macronutrients | Identified Micronutrients |
+| Day | Foods recorded for the day | Identified macronutrients | Identified micronutrients |
 | :--- | :--- | :--- | :--- |
-| **Sunday** | Steamed Rice, Yellow Lentil Soup (Dal), Fried Spinach (Saag), Curd | Carbohydrates (starch), Plant Protein, Fats (cooking oil), Water | $\\mathrm{Fe}$ (spinach, lentils), $\\mathrm{Ca}$ (curd), $\\mathrm{Mg}$, Vitamin A, Folate |
-| **Monday** | Roti (Wheat Flatbread), Chickpea Curry (Chana), Cucumber Salad | Complex Carbohydrates (wheat bran), Legume Protein, Unsaturated Lipids | $\\mathrm{K}$ (cucumber), $\\mathrm{Zn}$ (chickpeas), $\\mathrm{Fe}$, B-complex vitamins |
-| **Tuesday** | Beaten Rice (Chiura), Boiled Eggs, Potato-Cauliflower Curry (Aloo-Gobi) | Carbohydrates, High-Biological-Value Animal Protein, Fats | $\\mathrm{Ca}$, $\\mathrm{P}$ (eggs), Vitamin C (cauliflower), $\\mathrm{Fe}$, Choline |
-| **Wednesday** | Cornmeal Porridge (Dhindo), Mustard Greens, Buttermilk (Mahi) | Complex Starch, Protein, Phospholipids, Water | $\\mathrm{Ca}$ (buttermilk), $\\mathrm{Fe}$, $\\mathrm{Mg}$ (cornmeal), Vitamin K (mustard greens) |
-| **Thursday** | Steamed Rice, Black Eyed Peas (Bodi), Tomato Chutney, Fish Curry | Carbohydrates, Animal Protein, Omega-3 Polyunsaturated Fats | $\\mathrm{I}$ (fish), $\\mathrm{P}$, Vitamin C (tomatoes, antioxidant lycopene), $\\mathrm{Cu}$ |
-| **Friday** | Buckwheat Pancakes (Fapar Roti), Mixed Vegetable Soup, Paneer Curry | Starch, Dairy Protein (casein), Vegetable Oils | $\\mathrm{Mg}$, $\\mathrm{Zn}$ (buckwheat), $\\mathrm{Ca}$ (paneer), Riboflavin, Carotenoids |
-| **Saturday** | Sprouted Mixed Beans (Kwati Soup), Steamed Rice, Apple slices | High-Fiber Carbohydrates, Germinated Protein, Essential Lipids | $\\mathrm{Fe}$, $\\mathrm{Zn}$, $\\mathrm{Mn}$, Vitamin C (sprouts), Potassium (apples, antioxidants) |
+| **Sunday** | Steamed rice, yellow lentil soup (dal), fried spinach (saag), curd | Carbohydrates (starch), plant protein, fats from cooking oil, water | Minerals: Iron (Fe), Calcium (Ca), Magnesium (Mg)<br/>Vitamins: Vitamin A, Folate |
+| **Monday** | Roti (wheat flatbread), chickpea curry (chana), cucumber salad | Complex carbohydrates, legume protein, unsaturated fats | Minerals: Potassium (K), Zinc (Zn), Iron (Fe)<br/>Vitamins: B-complex vitamins |
+| **Tuesday** | Beaten rice (chiura), boiled eggs, potato-cauliflower curry (aloo-gobi) | Carbohydrates, high-quality animal protein, fats | Minerals: Calcium (Ca), Phosphorus (P), Iron (Fe)<br/>Vitamins & Nutrients: Vitamin C, Choline |
+| **Wednesday** | Cornmeal porridge (dhindo), mustard greens, buttermilk (mahi) | Complex starch, protein, fats, water | Minerals: Calcium (Ca), Iron (Fe), Magnesium (Mg)<br/>Vitamins: Vitamin K |
+| **Thursday** | Steamed rice, black-eyed peas (bodi), tomato chutney, fish curry | Carbohydrates, animal protein, omega-3 polyunsaturated fats where present | Minerals: Iodine (I), Phosphorus (P), Copper (Cu)<br/>Vitamins & Bioactives: Vitamin C, Lycopene |
+| **Friday** | Buckwheat pancakes (fapar roti), mixed vegetable soup, paneer curry | Starch, dairy protein (casein), fats | Minerals: Magnesium (Mg), Zinc (Zn), Calcium (Ca)<br/>Vitamins & Bioactives: Riboflavin (B2), Carotenoids |
+| **Saturday** | Sprouted mixed beans (kwati soup), steamed rice, apple slices | High-fibre carbohydrates, protein from germinated beans, fats | Minerals: Iron (Fe), Zinc (Zn), Potassium (K), Manganese (Mn)<br/>Vitamins: Vitamin C |
 
-**Evaluation:** The tracked diet exhibits exceptional diversity, balancing cereal staples (45–65% carbs), diverse legumes/dairy (20–35% protein), and mustard oils (10–35% fats), while supplying abundant trace minerals ($\\mathrm{Fe, Ca, Mg, Zn}$) and protective antioxidants.`
+**Qualitative Menu Summary:** This illustrative weekly household diary reflects a diverse range of dietary staples consumed across Nepalese communities, including whole cereals (rice, wheat, cornmeal, buckwheat), protein-rich legumes (lentils, chickpeas, black-eyed peas, sprouted mixed beans), dairy products (curd, buttermilk, paneer), animal sources (eggs, fish), and green leafy vegetables (spinach, mustard greens). While this qualitative log demonstrates how everyday family menus supply essential macronutrient classes alongside vital mineral elements (Fe, Ca, Mg, K, Zn, I, P) and vitamins, it serves as an educational classification exercise rather than a laboratory-measured clinical nutrition assessment.`
   }
 ];
 

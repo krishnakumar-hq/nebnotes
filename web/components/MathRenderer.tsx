@@ -21,7 +21,7 @@ function parseMarkdownTables(text: string): string {
 
   const flushTable = () => {
     if (!inTable) return;
-    let tableHtml = '<div class="overflow-x-auto my-4 rounded-xl border border-slate-200 bg-white shadow-xs"><table class="w-full text-sm text-left border-collapse min-w-[500px]">';
+    let tableHtml = '<div class="overflow-x-auto my-4 rounded-xl border border-slate-300 bg-white shadow-xs"><table class="w-full text-sm text-left border-collapse border border-slate-300 min-w-[500px]">';
     const renderCell = (cell: string) => {
       let rendered = cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
         try {
@@ -31,21 +31,23 @@ function parseMarkdownTables(text: string): string {
         }
       });
       rendered = rendered.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      rendered = rendered.replace(/&lt;br\s*\/?&gt;/gi, '<br/>');
+      rendered = rendered.replace(/&lt;sub&gt;(.*?)&lt;\/sub&gt;/gi, '<sub>$1</sub>');
+      rendered = rendered.replace(/&lt;sup&gt;(.*?)&lt;\/sup&gt;/gi, '<sup>$1</sup>');
       return rendered;
     };
     if (tableHeader.length > 0) {
-      tableHtml += '<thead class="bg-slate-100/80 text-slate-900 text-xs sm:text-sm font-bold border-b border-slate-200"><tr>';
+      tableHtml += '<thead class="bg-slate-100/90 text-slate-900 text-xs sm:text-sm font-bold"><tr>';
       tableHeader.forEach((h) => {
-        tableHtml += `<th scope="col" class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${renderCell(h)}</th>`;
+        tableHtml += `<th scope="col" class="px-4 py-2.5 font-bold text-slate-900 border border-slate-300 bg-slate-100/90">${renderCell(h)}</th>`;
       });
       tableHtml += '</tr></thead>';
     }
-    tableHtml += '<tbody class="divide-y divide-slate-100 bg-white text-slate-800">';
+    tableHtml += '<tbody class="bg-white text-slate-800">';
     tableRows.forEach((row) => {
       tableHtml += '<tr class="hover:bg-slate-50/70 transition-colors">';
-      row.forEach((cell, cellIdx) => {
-        const isFormulaOrMetal = cellIdx === 0 || cellIdx === 2;
-        tableHtml += `<td class="px-4 py-3 text-xs sm:text-sm ${isFormulaOrMetal ? 'whitespace-nowrap font-medium' : ''}">${renderCell(cell)}</td>`;
+      row.forEach((cell) => {
+        tableHtml += `<td class="px-4 py-2.5 text-xs sm:text-sm border border-slate-300">${renderCell(cell)}</td>`;
       });
       tableHtml += '</tr>';
     });
