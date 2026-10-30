@@ -1,10 +1,413 @@
 import { ChapterNote } from '../types';
+import {
+  CHEMISTRY_UNIT1_ACTIVITY_ANSWERS,
+  CHEMISTRY_UNIT1_HIGH_YIELD,
+  CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS,
+  CHEMISTRY_UNIT1_MCQS,
+  CHEMISTRY_UNIT1_NOTES,
+  CHEMISTRY_UNIT1_SHORT_ANSWERS,
+  CHEMISTRY_UNIT1_WORKED_EXAMPLES,
+} from './chemistryUnit1Learning';
+import {
+  CHEMISTRY_UNIT2_EXERCISES,
+  CHEMISTRY_UNIT2_HIGH_YIELD,
+  CHEMISTRY_UNIT2_MCQS,
+  CHEMISTRY_UNIT2_NOTES,
+  CHEMISTRY_UNIT2_NUMERICALS,
+  CHEMISTRY_UNIT2_PDF_QUESTIONS,
+  CHEMISTRY_UNIT2_TEXTBOOK_ANSWERS,
+} from './chemistryUnit2Learning';
 
 /**
  * Grade 11 Science Stream Comprehensive Chapter Notes
  * Conforming to NCF 2076 & NEB Specification Grids
  */
 export const GRADE11_SCIENCE_NOTES: ChapterNote[] = [
+  {
+    id: 'note-g11-chem-c01-fundamentals',
+    chapterId: 'g11-chem-c01',
+    subjectId: 'g11-sci-chem',
+    grade: '11',
+    stream: 'science',
+    unitNumber: 1,
+    unitTitle: 'Fundamentals of Chemistry',
+    title: 'Fundamentals of Chemistry',
+    summary: 'Chemistry studies matter and its changes. Unit 1 introduces particles, relative masses, ions, formulae and percentage composition through four focused learning modules.',
+    introduction: 'This original study guide follows the supplied 2024 CDC Grade 11 Chemistry textbook Unit 1 and the official Grade 11 curriculum boundary. Stoichiometry and atomic structure remain separate units.',
+    lessonText: [
+      ...CHEMISTRY_UNIT1_NOTES.map((section) => `${section.title}\n${section.body}`),
+      ...CHEMISTRY_UNIT1_WORKED_EXAMPLES.map((example) => `${example.title}\n${example.question}\n${example.given.join(' ')}\n${example.working.join(' ')}\n${example.answer}`),
+      ...CHEMISTRY_UNIT1_MCQS.map((question) => `${question.question}\n${question.choices.join(' ')}\n${question.explanation}`),
+      ...CHEMISTRY_UNIT1_SHORT_ANSWERS.map((question) => `${question.question}\n${question.answer}`),
+      ...CHEMISTRY_UNIT1_ACTIVITY_ANSWERS.map((question) => `${question.question}\n${question.answer}`),
+      ...CHEMISTRY_UNIT1_HIGH_YIELD.map((question) => `${question.question}\n${question.answer}`),
+      ...CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS.map((question) => `${question.question}\n${question.answer}`),
+    ].join('\n\n'),
+    sections: [],
+    definitions: [
+      { term: 'Atom', definition: 'The smallest unit of an element that retains its chemical identity.' },
+      { term: 'Molecule', definition: 'A discrete neutral group of two or more chemically bonded atoms.' },
+      { term: 'Ion', definition: 'An atom or group of atoms with a net electric charge.' },
+      { term: 'Relative atomic mass', definition: 'The abundance-weighted mean atom mass relative to one-twelfth of a carbon-12 atom; dimensionless.' },
+      { term: 'Empirical formula', definition: 'The simplest whole-number ratio of atoms in a compound.' },
+    ],
+    formulas: [
+      { name: 'Unified atomic mass unit', latex: '1\\,\\mathrm{u}=m(^{12}\\mathrm{C})/12', explanation: 'One-twelfth of a neutral carbon-12 atom mass.', units: 'u or Da; dimensionless in relative-mass ratios' },
+      { name: 'Molecular-formula factor', latex: 'n=M_r(\\text{molecule})/M_r(\\text{empirical formula})', explanation: 'Multiply each empirical subscript by the positive whole-number factor n.' },
+      { name: 'Percentage composition', latex: '\\%E=[n_EA_r(E)/M_r(\\text{formula})]\\times100\\%', explanation: 'nE is the number of E atoms represented by the formula.' },
+    ],
+    stepByStepExamples: [],
+    quickRevisionPoints: [
+      'A molecule is a discrete neutral particle; an ionic solid is described by formula units.',
+      'Relative atomic, molecular and formula masses are dimensionless; molar mass has units.',
+      'Ionic formula subscripts must balance total charge to zero.',
+      'Molecular formulae give actual atom counts; empirical formulae give simplest ratios.',
+      'Calculate every element mass contribution before finding its percentage.',
+    ],
+    commonMistakesToAvoid: [
+      { mistake: 'Calling every formula a molecule.', correction: 'Use formula unit for ionic solids such as sodium chloride.', why: 'Ionic solids form extended lattices rather than discrete molecules.' },
+      { mistake: 'Giving units to relative mass quantities.', correction: 'Ar, Mr and relative formula mass are dimensionless; molar mass carries units.', why: 'Relative masses are ratios to a reference mass.' },
+      { mistake: 'Using one atom mass instead of the total element contribution.', correction: 'Multiply the atomic mass by its formula subscript.', why: 'A formula may contain several atoms of that element.' },
+    ],
+    keyGlossary: [
+      { term: 'Cation', definition: 'A positively charged ion.' },
+      { term: 'Anion', definition: 'A negatively charged ion.' },
+      { term: 'Polyatomic ion', definition: 'A charged group of atoms that behaves as a unit.' },
+      { term: 'Formula unit', definition: 'The simplest electrically neutral ratio of ions in an ionic solid.' },
+      { term: 'Molar mass', definition: 'Mass per mole of specified entities, commonly in g mol−1.' },
+    ],
+    sourceReferences: [
+      { name: 'CDC, Chemistry Grade 11, first edition 2024, Unit 1 (user-supplied PDF)', url: 'https://moecdc.gov.np/content/602/chemistry-grade---11/', publisher: 'Curriculum Development Centre, Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'Supplied PDF cover and publisher pages identify CDC and first edition 2024; explanations and solutions are original.' },
+      { name: 'CDC Secondary Level Curriculum 2078, Chemistry grades 11–12', url: 'https://moecdc.gov.np/storage/gallery/1674713459.pdf', publisher: 'Curriculum Development Centre, Government of Nepal', retrievedAt: '2026-10-29', license: 'public_curriculum', notes: 'Official indexed scope and sequence used to verify Unit 1 boundaries; direct PDF rendering timed out.' },
+      { name: 'Language of Chemistry notes, dated 18 December 2021 (user-supplied PDF)', url: 'https://nepalenotes.com/2021/12/class-11-chemistry-language-of/', publisher: 'Nepal Enotes; user-supplied secondary notes', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'Compared as user-provided material; not visited or treated as an official textbook or exam paper.' },
+      { name: 'IUPAC Gold Book: Relative molecular mass', url: 'https://goldbook.iupac.org/terms/view/R05271', publisher: 'International Union of Pure and Applied Chemistry', retrievedAt: '2026-10-29', license: 'citation_only' },
+      { name: 'NIST SP 811, Guide for the Use of the International System of Units, section 8.4', url: 'https://physics.nist.gov/cuu/pdf/sp811.pdf', publisher: 'National Institute of Standards and Technology', retrievedAt: '2026-10-29', license: 'citation_only' },
+      { name: 'CIAAW Abridged Standard Atomic Weights 2024', url: 'https://ciaaw.org/abridged-atomic-weights.htm', publisher: 'Commission on Isotopic Abundances and Atomic Weights', retrievedAt: '2026-10-29', license: 'citation_only' },
+    ],
+    status: 'verified',
+    version: 2,
+    author: 'NEB Notes Nepal Chemistry Editorial Team',
+    verifiedBy: 'Curriculum and calculation review',
+    lastUpdated: '2026-10-29',
+    readTimeMinutes: 35,
+  },
+  {
+    id: 'note-g11-chem-unit-2-stoichiometry',
+    chapterId: 'g11-chem-stoich-practice',
+    subjectId: 'g11-sci-chem',
+    grade: '11',
+    stream: 'science',
+    unitNumber: 2,
+    unitTitle: 'Stoichiometry',
+    title: 'Stoichiometry',
+    summary: 'Dalton’s theory, laws of chemical combination, gas-volume relationships, mole concept, reacting quantities, limiting reactants, yield and formula calculations.',
+    introduction: 'This four-module study guide follows the Stoichiometry scope in the supplied Grade XI textbook excerpt and cross-checks its learning outcomes against the CDC secondary chemistry curriculum. Source inconsistencies are explained beside the affected answers.',
+    lessonText: [
+      ...CHEMISTRY_UNIT2_NOTES.map((section) => `${section.title}\n${section.body}`),
+      ...CHEMISTRY_UNIT2_NUMERICALS.map((item) => `${item.number}\n${item.question}\n${item.solution}`),
+      ...CHEMISTRY_UNIT2_MCQS.map((item) => `${item.question}\n${item.choices.join(' ')}\n${item.explanation}`),
+      ...CHEMISTRY_UNIT2_TEXTBOOK_ANSWERS.map((item) => `${item.number}\n${item.question}\n${item.solution}`),
+      ...CHEMISTRY_UNIT2_EXERCISES.map((item) => `${item.number}\n${item.question}\n${item.solution}`),
+      ...CHEMISTRY_UNIT2_PDF_QUESTIONS.map((item) => `${item.number}\n${item.question}\n${item.solution}`),
+      ...CHEMISTRY_UNIT2_HIGH_YIELD.map((item) => `${item.number}\n${item.question}\n${item.answer}`),
+    ].join('\n\n'),
+    sections: [],
+    definitions: [
+      { term: 'Stoichiometry', definition: 'Quantitative relationships among reactants and products in chemical reactions.' },
+      { term: 'Mole', definition: 'Amount containing exactly 6.02214076 × 10²³ specified entities.' },
+      { term: 'Limiting reactant', definition: 'Reactant consumed first, which determines the theoretical maximum product.' },
+      { term: 'Theoretical yield', definition: 'Maximum product amount calculated from the limiting reactant.' },
+      { term: 'Empirical formula', definition: 'Simplest whole-number ratio of atoms in a compound.' },
+    ],
+    formulas: [
+      { name: 'Amount from mass', latex: 'n=m/M', explanation: 'm is sample mass and M is molar mass.', units: 'mol' },
+      { name: 'Number of entities', latex: 'N=nN_A', explanation: 'Name the entities counted.', units: 'entities' },
+      { name: 'School STP molar volume', latex: 'V=n(22.4\\,\\mathrm{L\\,mol^{-1}})', explanation: 'Use only for the textbook convention 0 °C and 1 atm.', units: 'L' },
+      { name: 'Percentage yield', latex: '\\%yield=(actual/theoretical)\\times100\\%', explanation: 'Actual and theoretical quantities must use the same unit.', units: '%' },
+    ],
+    stepByStepExamples: [],
+    quickRevisionPoints: [
+      'Balance the equation before using its coefficient ratios.',
+      'Convert to moles before comparing reactants or relating products.',
+      'Equal gas volumes imply equal molecule counts only at the same temperature and pressure.',
+      'Distinguish actual yield from theoretical yield.',
+      'Percentage composition alone gives an empirical formula; molecular mass is needed for a molecular formula.',
+    ],
+    commonMistakesToAvoid: [
+      { mistake: 'Treating equation coefficients as mass ratios.', correction: 'Use coefficients as mole or particle ratios, then convert with molar mass.', why: 'Different substances have different molar masses.' },
+      { mistake: 'Calling 22.4 L mol⁻¹ universal.', correction: 'State the textbook reference conditions (0 °C, 1 atm).', why: 'Molar gas volume varies with temperature and pressure.' },
+      { mistake: 'Assuming the smallest mass is limiting.', correction: 'Compare available moles divided by balanced coefficients.', why: 'Limiting status depends on stoichiometric proportions.' },
+    ],
+    keyGlossary: [
+      { term: 'Avogadro constant', definition: 'Exactly 6.02214076 × 10²³ entities per mole.' },
+      { term: 'Excess reactant', definition: 'Reactant remaining after the limiting reactant is consumed.' },
+      { term: 'Actual yield', definition: 'Product amount obtained experimentally.' },
+      { term: 'Molar mass', definition: 'Mass per mole of specified entities, commonly in g mol⁻¹.' },
+    ],
+    sourceReferences: [
+      { name: 'CDC, Chemistry Grade 11, feedback edition 2081 landing page', url: 'https://moecdc.gov.np/content/602/chemistry-grade---11/', publisher: 'Curriculum Development Centre, Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'Official landing page accessible; downloadable textbook was not exposed by page extraction in this run.' },
+      { name: 'CDC Secondary Level Curriculum 2078, Chemistry grades 11–12', url: 'https://moecdc.gov.np/storage/gallery/1674713459.pdf', publisher: 'Curriculum Development Centre, Government of Nepal', retrievedAt: '2026-10-29', license: 'public_curriculum', notes: 'Official indexed learning outcomes 2.1–2.8 cross-checked; direct PDF rendering was inaccessible.' },
+      { name: 'Grade XI Chemistry textbook, Stoichiometry, supplied excerpt (book pp. 31–67)', url: 'https://moecdc.gov.np/content/602/chemistry-grade---11/', publisher: 'Curriculum Development Centre, Government of Nepal', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'User-supplied PDF excerpt; not represented as downloaded from CDC in this task.' },
+      { name: 'Stoichiometry Definition and Laws, supplied secondary notes PDF', url: 'https://nepalenotes.com/', publisher: 'User-provided study notes', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'Compared as user-supplied material; no external site was visited.' },
+      { name: 'IUPAC Gold Book: Stoichiometry', url: 'https://goldbook.iupac.org/terms/view/S06026', publisher: 'International Union of Pure and Applied Chemistry', retrievedAt: '2026-10-29', license: 'citation_only' },
+      { name: 'NIST: SI units, amount of substance', url: 'https://www.nist.gov/pml/owm/si-units-amount-substance', publisher: 'National Institute of Standards and Technology', retrievedAt: '2026-10-29', license: 'citation_only' },
+      { name: 'CIAAW Abridged Standard Atomic Weights 2024', url: 'https://ciaaw.org/abridged-atomic-weights.htm', publisher: 'Commission on Isotopic Abundances and Atomic Weights', retrievedAt: '2026-10-29', license: 'citation_only', notes: 'School rounded atomic masses are stated in lesson; standard weights used only to flag convention/rounding differences.' },
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Notes Nepal Chemistry Editorial Team',
+    verifiedBy: 'Curriculum and calculation review',
+    lastUpdated: '2026-10-29',
+    readTimeMinutes: 70,
+  },
+  {
+    id: 'note-g11-chem-unit-7-gaseous-state',
+    chapterId: 'g11-chem-unit-7-gaseous-state',
+    subjectId: 'g11-sci-chem',
+    grade: '11',
+    stream: 'science',
+    unitNumber: 7,
+    unitTitle: 'States of Matter',
+    title: 'States of Matter',
+    summary:
+      'Study particle behaviour in gases, liquids and solids, including gas laws, liquid properties, liquid crystals and crystal structure.',
+    introduction:
+      'This unit connects particle models in gases, liquids and solids to measurable properties. Gas laws describe how pressure, volume and temperature vary under controlled conditions; liquid properties reflect cohesion and mobility; solid structure depends on particle order.',
+    lessonText: `## Learning goals
+By the end of this lesson, you should be able to:
+- state the conditions and equations for Boyle’s and Charles’s laws;
+- convert Celsius temperatures to kelvin before substituting into gas-law equations;
+- read and sketch the characteristic graphs;
+- solve gas-law problems with consistent units and explain what the results mean.
+
+## 1. Gas state and useful quantities
+A gas has no fixed shape or volume; it expands to fill its container. Its particles are widely separated, move continuously and randomly, and are readily compressed compared with particles in a liquid or solid. Gases usually have low density and diffuse to form mixtures.
+
+For a gas sample, the main state variables are pressure $P$, volume $V$, temperature $T$, and amount $n$. Pressure is force per area. Common pressure conversions are:
+$$1\\,\\mathrm{atm}=760\\,\\mathrm{mmHg}=760\\,\\mathrm{Torr}=101325\\,\\mathrm{Pa}=1.01325\\,\\mathrm{bar}$$
+The amount of gas in moles is $n=m/M$, where $m$ is the sample mass and $M$ is its molar mass. Always use temperature on the absolute scale:
+$$T(\\mathrm{K})=t(^{\\circ}\\mathrm{C})+273.15$$
+In many school calculations, $273$ is used as a rounded conversion. Use $273.15$ when the question expects greater precision.
+
+At $273.15\\,\\mathrm{K}$ and $1\\,\\mathrm{atm}$, one mole of an ideal gas occupies about $22.4\\,\\mathrm{L}$. This is the conventional textbook STP value; at $1\\,\\mathrm{bar}$ the ideal molar volume is about $22.7\\,\\mathrm{L}$. State the reference pressure when using a quoted molar volume.
+
+## 2. Boyle’s law: pressure and volume
+**Statement.** For a fixed amount of gas at constant temperature, volume is inversely proportional to pressure:
+$$V\\propto\\frac{1}{P}$$
+Therefore,
+$$PV=k$$
+where $k$ is constant for that sample at that temperature. Between two states of the same sample:
+$$P_1V_1=P_2V_2$$
+If pressure increases, volume decreases in the same proportion, provided temperature and amount of gas do not change. A plot of $V$ against $P$ is a decreasing curve; a plot of $V$ against $1/P$ is a straight line through the origin. The product $PV$ remains constant on an isotherm.
+
+**Why it matters.** When a flexible gas volume is exposed to lower external pressure, it can expand if temperature is approximately unchanged. At high altitude, the atmospheric pressure and oxygen partial pressure are lower; this makes oxygen uptake more difficult. Mountaineers may carry supplemental oxygen for that reason. A gas sample does not simply contain a smaller oxygen fraction at altitude: the important change is the lower partial pressure.
+
+## 3. Charles’s law: volume and temperature
+**Statement.** For a fixed amount of gas at constant pressure, volume is directly proportional to its absolute temperature:
+$$V\\propto T \\qquad\\text{or}\\qquad \\frac{V}{T}=k$$
+Thus, for two states at the same pressure:
+$$\\frac{V_1}{T_1}=\\frac{V_2}{T_2}$$
+Temperatures in this equation must be in kelvin. Using Celsius directly can give a wrong or even nonsensical result because Celsius zero is not the zero of the absolute temperature scale.
+
+The familiar school derivation starts with a gas volume $V_0$ at $0^{\\circ}\\mathrm{C}$. Near this reference temperature, the volume change is approximately $V_0/273.15$ per Celsius degree at constant pressure. Therefore, at $t^{\\circ}\\mathrm{C}$:
+$$V_t=V_0\\left(1+\\frac{t}{273.15}\\right)=V_0\\frac{t+273.15}{273.15}$$
+Since $T=t+273.15$, this gives $V/T=V_0/273.15$ for the same sample and pressure. Extrapolating an ideal-gas line on a Celsius graph reaches zero volume at $-273.15^{\\circ}\\mathrm{C}$ (zero kelvin). This is a theoretical limit: real gases liquefy or solidify before a zero-volume state can be reached.
+
+**Applications.** Air in a flexible balloon expands when warmed at approximately constant external pressure. A hot-air balloon rises because heating makes the air inside less dense than the surrounding cooler air at roughly similar pressure; buoyancy, rather than volume increase alone, explains the lift.
+
+## 4. Combining the laws
+For a fixed amount of gas, Boyle’s law gives $V\\propto 1/P$, while Charles’s law gives $V\\propto T$. Combining them:
+$$V\\propto\\frac{T}{P} \\qquad\\Longrightarrow\\qquad \\frac{PV}{T}=k$$
+Hence the combined gas equation is:
+$$\\frac{P_1V_1}{T_1}=\\frac{P_2V_2}{T_2}$$
+It applies when the amount of gas is unchanged. If the amount changes, use the ideal gas equation:
+$$PV=nR_\\mathrm{u}T$$
+Here $n$ is amount in moles and $R_\\mathrm{u}$ is the universal gas constant. For a sample of mass $m$, one may instead write $PV=mR_\\mathrm{s}T$, where $R_\\mathrm{s}$ is the gas-specific constant. Do not confuse $R_\\mathrm{s}$ with the universal constant.
+
+Useful values of the universal gas constant are:
+| Value | Units |
+|---|---|
+| 8.314 J mol⁻¹ K⁻¹ | SI units |
+| 0.08206 L atm mol⁻¹ K⁻¹ | litre–atmosphere units |
+| 1.987 cal mol⁻¹ K⁻¹ | calorie units |
+| 8.314 × 10⁷ erg mol⁻¹ K⁻¹ | cgs energy units |
+The unit is energy per mole per kelvin. $R_\\mathrm{u}$ is a proportionality constant in the ideal-gas equation; it is not itself a molar heat capacity.
+
+## 5. Worked examples
+
+### Example 1: Cooling chlorine at constant pressure
+**Problem.** A $600\\,\\mathrm{mL}$ sample of chlorine at $27^{\\circ}\\mathrm{C}$ is cooled to $-23^{\\circ}\\mathrm{C}$ at the same pressure. Find the contraction in volume.
+
+**Given:** $V_1=600\\,\\mathrm{mL}$, $T_1=300.15\\,\\mathrm{K}$, $T_2=250.15\\,\\mathrm{K}$.
+
+Using Charles’s law:
+$$V_2=V_1\\frac{T_2}{T_1}=600\\times\\frac{250.15}{300.15}=499.9\\,\\mathrm{mL}$$
+Contraction $=V_1-V_2=100.1\\,\\mathrm{mL}$, or about $100\\,\\mathrm{mL}$ to three significant figures.
+
+### Example 2: Boyle’s law with pressure in mmHg
+**Problem.** A gas occupies $50\\,\\mathrm{cm^3}$ at $730\\,\\mathrm{mmHg}$ and $20^{\\circ}\\mathrm{C}$. Find its volume at $650\\,\\mathrm{mmHg}$ if temperature is unchanged.
+
+$$V_2=\\frac{P_1V_1}{P_2}=\\frac{730\\times50}{650}=56.2\\,\\mathrm{cm^3}$$
+
+### Example 3: Transferring gas to a larger vessel
+**Problem.** Gas in a $1500\\,\\mathrm{cm^3}$ vessel at $1\\,\\mathrm{atm}$ is transferred at the same temperature into a $2500\\,\\mathrm{cm^3}$ vessel. Find the final pressure.
+
+$$P_2=\\frac{P_1V_1}{V_2}=1\\times\\frac{1500}{2500}=0.600\\,\\mathrm{atm}$$
+In mmHg, $P_2=0.600\\times760=456\\,\\mathrm{mmHg}$.
+
+### Example 4: A one-degree temperature change near zero Celsius
+**Problem.** A gas occupies $273\\,\\mathrm{mL}$ at $0^{\\circ}\\mathrm{C}$. Find the volume at $1^{\\circ}\\mathrm{C}$ and at $-1^{\\circ}\\mathrm{C}$, at constant pressure.
+
+Using the rounded school conversion $T=273+t$:
+$$V_{1^{\\circ}C}=273\\times\\frac{274}{273}=274\\,\\mathrm{mL}$$
+$$V_{-1^{\\circ}C}=273\\times\\frac{272}{273}=272\\,\\mathrm{mL}$$
+
+### Example 5: Heating at constant pressure
+**Problem.** A $2.00\\,\\mathrm{L}$ sample is heated from $10^{\\circ}\\mathrm{C}$ to $50^{\\circ}\\mathrm{C}$ at constant pressure.
+
+$$V_2=2.00\\times\\frac{323.15}{283.15}=2.28\\,\\mathrm{L}$$
+
+### Example 6: Cooling nitrogen at constant pressure
+**Problem.** A $150\\,\\mathrm{mL}$ nitrogen sample at $25^{\\circ}\\mathrm{C}$ is cooled to $10^{\\circ}\\mathrm{C}$ at constant pressure.
+
+$$V_2=150\\times\\frac{283.15}{298.15}=142.5\\,\\mathrm{mL}$$
+The source gives a result near $142.44$ but labels it litres. The numerical value is in millilitres because the starting volume is in millilitres; the litre label is an error.
+
+## 6. Practice questions with answers
+These are practice questions adapted from the supplied lesson; they are not claimed to be official NEB examination questions.
+
+1. **Why do gases spread through a container instead of settling at its bottom?** Gas particles are in continuous random motion and diffuse through the available space. Gravity has only a small effect on ordinary small gas samples.
+2. **Why may a flexible balloon expand as external pressure falls?** If temperature and gas amount remain nearly fixed, Boyle’s law predicts a larger volume at lower pressure. A real balloon’s elasticity also affects its final volume.
+3. **What temperature does a Charles’s-law volume–temperature line approach at zero volume?** Its ideal-gas extrapolation reaches $0\\,\\mathrm{K}$, equal to $-273.15^{\\circ}\\mathrm{C}$.
+4. **A gas at $2.0\\,\\mathrm{L}$ is warmed from $10^{\\circ}\\mathrm{C}$ to $50^{\\circ}\\mathrm{C}$ at constant pressure. What is its new volume?** About $2.28\\,\\mathrm{L}$.
+5. **A gas occupies $100\\,\\mathrm{mL}$ at $800\\,\\mathrm{mmHg}$. What volume will it occupy at $1000\\,\\mathrm{mmHg}$ at the same temperature?** $V_2=(800\\times100)/1000=80\\,\\mathrm{mL}$.
+
+### Quick review from the wider Gaseous State unit
+The supplied source also lists questions on topics beyond Boyle’s and Charles’s laws. These belong to other parts of the CDC Gaseous State unit:
+- **Dalton’s law:** for a mixture of non-reacting ideal gases, total pressure equals the sum of their partial pressures, $P_\\mathrm{total}=\\sum_i P_i$.
+- **Diffusion:** Graham’s law gives $r_1/r_2=\\sqrt{M_2/M_1}$ under the same conditions; hydrogen therefore diffuses about four times as fast as oxygen ($\\sqrt{32/2}=4$).
+- **Gas collected over water:** the dry-gas pressure is $P_\\mathrm{dry}=P_\\mathrm{total}-P_\\mathrm{H_2O}$.
+- **Density from the ideal-gas equation:** $d=PM/(R_\\mathrm{u}T)$ for molar mass $M$; at the same pressure and temperature, density is proportional to molar mass.
+- **Ideal-gas behavior:** the model assumes negligible particle volume and negligible intermolecular attraction; real gases approach it most closely at low pressure and high temperature.
+- **Kinetic model:** gas particles move randomly; their collisions are elastic; particle volume and attractions are neglected in the ideal model; average translational kinetic energy is proportional to kelvin temperature.
+
+## 7. Common mistakes
+- **Using Celsius in a gas-law ratio:** convert every temperature to kelvin first.
+- **Changing more than one condition without using the combined equation:** identify which variables are fixed before choosing a law.
+- **Mixing units:** pressure units may be any consistent set in a ratio, but report the requested unit; use SI or compatible units with $R_\\mathrm{u}$.
+- **Calling $-273.15^{\\circ}\\mathrm{C}$ an attainable zero-volume state:** it is the ideal-gas extrapolation to absolute zero.
+- **Losing the volume unit in a numerical answer:** carry the unit through each line and check that it matches the initial and requested quantities.
+
+## Revision summary
+$$\\begin{aligned}
+\\text{Boyle (fixed }n,T):&\\quad PV=k,\\quad P_1V_1=P_2V_2\\\\
+\\text{Charles (fixed }n,P):&\\quad V/T=k,\\quad V_1/T_1=V_2/T_2\\\\
+\\text{Combined law (fixed }n):&\\quad P_1V_1/T_1=P_2V_2/T_2\\\\
+\\text{Ideal gas:}&\\quad PV=nR_\\mathrm{u}T
+\\end{aligned}$$
+Always use kelvin in temperature ratios and check the final unit.
+
+**Source note.** This original study guide is based on the user-supplied lesson PDF (Gaseous State: Boyle’s and Charles’s Laws, dated 6 May 2021) and aligned to CDC Chemistry curriculum item 7.1.2.1. The CDC Grade 11 Chemistry page identifies the 2081 feedback edition, but its textbook contents were not accessible for page-by-page comparison in this session. The supplied text has been reorganized and corrected, not reproduced verbatim.`,
+    isPrescribedText: false,
+    mainThemes: [
+      'Boyle’s law connects pressure and volume for a fixed amount of gas at constant temperature.',
+      'Charles’s law connects volume and absolute temperature for a fixed amount of gas at constant pressure.',
+      'The combined gas equation applies when the amount of gas stays fixed; all temperature ratios use kelvin.',
+      'Graphs and units help check whether a calculation and its physical meaning are reasonable.',
+    ],
+    sections: [
+      {
+        heading: 'Boyle’s and Charles’s laws',
+        content: 'For a fixed amount of gas, Boyle’s law applies at constant temperature and Charles’s law applies at constant pressure. The full explanation, diagrams, examples, and practice answers are in the lesson reading above.',
+      },
+    ],
+    definitions: [
+      { term: 'Boyle’s law', definition: 'For a fixed amount of gas at constant temperature, pressure multiplied by volume is constant: PV = k.' },
+      { term: 'Charles’s law', definition: 'For a fixed amount of gas at constant pressure, volume is directly proportional to absolute temperature: V/T = k.' },
+      { term: 'Absolute temperature', definition: 'Temperature measured from absolute zero on the kelvin scale; T(K) = t(°C) + 273.15.' },
+      { term: 'Universal gas constant', definition: 'The proportionality constant Rᵤ in PV = nRᵤT; its SI value is about 8.314 J mol⁻¹ K⁻¹.' },
+    ],
+    formulas: [
+      { name: 'Boyle’s law', latex: 'P_1V_1=P_2V_2', explanation: 'Fixed amount of gas at constant temperature.' },
+      { name: 'Charles’s law', latex: '\\frac{V_1}{T_1}=\\frac{V_2}{T_2}', explanation: 'Fixed amount of gas at constant pressure; T is in kelvin.' },
+      { name: 'Combined gas equation', latex: '\\frac{P_1V_1}{T_1}=\\frac{P_2V_2}{T_2}', explanation: 'Fixed amount of gas; T is in kelvin.' },
+      { name: 'Ideal gas equation', latex: 'PV=nR_\\mathrm{u}T', explanation: 'Relates pressure, volume, amount, and absolute temperature.' },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'A 600 mL chlorine sample at 27 °C is cooled to −23 °C at constant pressure. Find its contraction.',
+        given: ['V₁ = 600 mL', 'T₁ = 300.15 K', 'T₂ = 250.15 K'],
+        toFind: 'Contraction in volume',
+        formulaUsed: 'V₁/T₁ = V₂/T₂',
+        solutionSteps: ['V₂ = 600 × 250.15/300.15 = 499.9 mL.', 'Contraction = 600 − 499.9 = 100.1 mL.'],
+        finalAnswer: 'The contraction is about 100 mL (100.1 mL using 273.15 K conversion).',
+      },
+      {
+        problemStatement: 'A sample occupies 50 cm³ at 730 mmHg. Find its volume at 650 mmHg and constant temperature.',
+        given: ['P₁ = 730 mmHg', 'V₁ = 50 cm³', 'P₂ = 650 mmHg'],
+        toFind: 'V₂',
+        formulaUsed: 'P₁V₁ = P₂V₂',
+        solutionSteps: ['V₂ = P₁V₁/P₂.', 'V₂ = (730 × 50)/650 = 56.15 cm³.'],
+        finalAnswer: 'V₂ ≈ 56.2 cm³.',
+      },
+      {
+        problemStatement: 'A 150 mL nitrogen sample at 25 °C is cooled to 10 °C at constant pressure.',
+        given: ['V₁ = 150 mL', 'T₁ = 298.15 K', 'T₂ = 283.15 K'],
+        toFind: 'V₂',
+        formulaUsed: 'V₁/T₁ = V₂/T₂',
+        solutionSteps: ['V₂ = 150 × 283.15/298.15.', 'V₂ = 142.45 mL.'],
+        finalAnswer: 'V₂ ≈ 142.5 mL; the source’s “lit” unit is incorrect.',
+      },
+    ],
+    quickRevisionPoints: [
+      'Boyle: P₁V₁ = P₂V₂ when amount and temperature are fixed.',
+      'Charles: V₁/T₁ = V₂/T₂ when amount and pressure are fixed; T must be in kelvin.',
+      'For a fixed amount of gas, P₁V₁/T₁ = P₂V₂/T₂.',
+      'The ideal-gas line extrapolates to zero volume at 0 K, not at an attainable gas state.',
+    ],
+    commonMistakesToAvoid: [
+      { mistake: 'Substituting Celsius temperatures directly into V₁/T₁ = V₂/T₂.', correction: 'Convert each Celsius value to kelvin before calculation.', why: 'Charles’s law uses absolute temperature; Celsius ratios do not preserve proportionality.' },
+      { mistake: 'Reporting 142.44 L when the initial nitrogen volume is 150 mL.', correction: 'Keep the result in millilitres: approximately 142.5 mL.', why: 'The volume ratio gives a result in the same unit as the initial volume.' },
+      { mistake: 'Applying Boyle’s law while temperature changes.', correction: 'Use the combined gas equation when both pressure and temperature change.', why: 'Boyle’s law requires constant temperature.' },
+    ],
+    keyGlossary: [
+      { term: 'Isotherm', definition: 'A curve or process at constant temperature.' },
+      { term: 'STP', definition: 'A stated standard reference condition; always check which pressure convention is being used.' },
+      { term: 'Partial pressure', definition: 'The pressure contributed by one gas in a mixture.' },
+    ],
+    sourceReferences: [
+      {
+        name: 'User-supplied PDF: “Gaseous State—Boyle’s and Charless Laws” (NEB Grade 11 Physical Chemistry, 6 May 2021)',
+        url: 'https://sajhanotes.com/gaseous-state',
+        publisher: 'Sajha Notes (PDF supplied by the user)',
+        retrievedAt: '2026-10-29',
+        license: 'citation_only',
+        notes: 'Used only as the user-provided source file; the website was not accessed. Content has been transformed and corrected in original wording.',
+      },
+      {
+        name: 'Optional Chemistry, Grade 11 (feedback edition 2081)',
+        url: 'https://moecdc.gov.np/content/602/chemistry-grade---11/',
+        publisher: 'Curriculum Development Center Nepal',
+        retrievedAt: '2026-10-29',
+        license: 'public_curriculum',
+        notes: 'The official page exposes the textbook title and edition, but not readable textbook pages in this session.',
+      },
+      {
+        name: 'Secondary Level Curriculum, Chemistry, Unit 7: States of Matter',
+        url: 'https://moecdc.gov.np/storage/gallery/1674713056.pdf',
+        publisher: 'Curriculum Development Center Nepal',
+        retrievedAt: '2026-10-29',
+        license: 'public_curriculum',
+        notes: 'The indexed official curriculum lists Gaseous State topic 7.1.2.1 as Boyle’s law and Charles’s law. Direct PDF retrieval returned 404, so the full PDF could not be inspected here.',
+      },
+    ],
+    status: 'needs_review',
+    version: 1,
+    author: 'NEB Notes Nepal Editorial Team',
+    lastUpdated: '2026-10-29',
+    readTimeMinutes: 16,
+  },
+
   // =========================================================================
   // 1. PHYSICS - Vectors (g11-phy-c02)
   // =========================================================================
@@ -485,6 +888,8 @@ export const GRADE11_SCIENCE_NOTES: ChapterNote[] = [
     subjectId: 'g11-sci-chem',
     grade: '11',
     stream: 'science',
+    unitNumber: 14,
+    unitTitle: 'Hydrocarbons',
     title: 'Hydrocarbons: Markovnikov Rule, Peroxide Effect & Ozonolysis',
     summary:
       'Detailed mechanisms of electrophilic additions to alkenes, Markovnikov addition, Kharasch peroxide effect (anti-Markovnikov), and ozonolysis for locating double bonds.',

@@ -12,6 +12,21 @@ import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 import { ChemistryReferenceLessonVisual } from '../../../../../components/ChemistryReferenceLessonVisual';
+import { GasLawGraphs } from '../../../../../components/GasLawGraphs';
+import { ChemistryUnit1Diagram } from '../../../../../components/ChemistryUnit1Diagram';
+import { ChemistryUnit1Hub } from '../../../../../components/ChemistryUnit1Hub';
+import { ChemistryUnit2Hub } from '../../../../../components/ChemistryUnit2Hub';
+import { ChemistryUnit3Hub } from '../../../../../components/ChemistryUnit3Hub';
+import { ChemistryUnit4Hub } from '../../../../../components/ChemistryUnit4Hub';
+import { ChemistryUnit5Hub } from '../../../../../components/ChemistryUnit5Hub';
+import { ChemistryUnit6Hub } from '../../../../../components/ChemistryUnit6Hub';
+import { ChemistryUnit7Hub } from '../../../../../components/ChemistryUnit7Hub';
+import { ChemistryUnit8Hub } from '../../../../../components/ChemistryUnit8Hub';
+import { ChemistryUnit9Hub } from '../../../../../components/ChemistryUnit9Hub';
+import { ChemistryUnit10Hub } from '../../../../../components/ChemistryUnit10Hub';
+import { ChemistryUnit11Hub } from '../../../../../components/ChemistryUnit11Hub';
+import { ChemistryUnit12Hub } from '../../../../../components/ChemistryUnit12Hub';
+import { ChemistryUnit13Hub } from '../../../../../components/ChemistryUnit13Hub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -293,6 +308,46 @@ function ChapterNotesReaderContent() {
     );
   }
 
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01') {
+    return <ChemistryUnit1Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-stoich-practice') {
+    return <ChemistryUnit2Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c02') {
+    return <ChemistryUnit3Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c03') {
+    return <ChemistryUnit4Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c04') {
+    return <ChemistryUnit5Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c05') {
+    return <ChemistryUnit6Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-unit-7-gaseous-state') {
+    return <ChemistryUnit7Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c06') {
+    return <ChemistryUnit8Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c07') {
+    return <ChemistryUnit9Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c08') {
+    return <ChemistryUnit10Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c09') {
+    return <ChemistryUnit11Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c10') {
+    return <ChemistryUnit12Hub />;
+  }
+  if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c11') {
+    return <ChemistryUnit13Hub />;
+  }
+
   // Reading time estimate
   const readingTimeMinutes = note?.lessonText
     ? Math.max(1, Math.ceil(note.lessonText.split(/\s+/).length / 180))
@@ -345,7 +400,7 @@ function ChapterNotesReaderContent() {
                         href: `/subjects/${subject.id}?unit=${chapter.unitNumber}`,
                       },
                       {
-                        label: `Lesson ${chapter.lessonNumber || chapter.number}: ${chapter.lessonTitle || chapter.title}`,
+                        label: `${chapter.curriculumRef ? `CDC ${chapter.curriculumRef}` : `Lesson ${chapter.lessonNumber || chapter.number}`}: ${chapter.lessonTitle || chapter.title}`,
                       },
                     ]
                   : [
@@ -422,7 +477,7 @@ function ChapterNotesReaderContent() {
                               const label = group.isLiterature
                                 ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
                                 : ch.lessonTitle
-                                ? `L${ch.lessonNumber || ch.number}: ${ch.lessonTitle}`
+                                ? `${ch.curriculumRef ? `CDC ${ch.curriculumRef}` : `L${ch.lessonNumber || ch.number}`}: ${ch.lessonTitle || ch.title}`
                                 : ch.title;
                               return (
                                 <Link
@@ -534,7 +589,7 @@ function ChapterNotesReaderContent() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
                     {chapter.unitTitle
-                      ? `Unit ${chapter.unitNumber} • Lesson ${chapter.lessonNumber || chapter.number}`
+                      ? `Unit ${chapter.unitNumber} • ${chapter.curriculumRef ? `CDC ${chapter.curriculumRef}` : `Lesson ${chapter.lessonNumber || chapter.number}`}`
                       : `Unit ${chapter.number}`} • Class {subject.grade}
                   </span>
                   <span className="text-xs text-[#86868B] font-medium">
@@ -696,8 +751,12 @@ function ChapterNotesReaderContent() {
                         readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
                       }`}
                     >
+                      {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01' && <ChemistryUnit1Diagram />}
                       <MathRenderer content={note.lessonText} />
                     </article>
+                  )}
+                  {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-unit-7-gaseous-state' && (
+                    <GasLawGraphs />
                   )}
                 </div>
               </section>
@@ -1387,7 +1446,7 @@ function ChapterNotesReaderContent() {
                             const label = group.isLiterature
                               ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
                               : ch.lessonTitle
-                              ? `L${ch.lessonNumber || ch.number}: ${ch.lessonTitle}`
+                              ? `${ch.curriculumRef ? `CDC ${ch.curriculumRef}` : `L${ch.lessonNumber || ch.number}`}: ${ch.lessonTitle || ch.title}`
                               : ch.title;
                             return (
                               <Link

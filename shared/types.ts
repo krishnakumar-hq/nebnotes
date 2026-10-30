@@ -227,6 +227,7 @@ export interface Chapter {
   unitTitle?: string;
   lessonNumber?: number;
   lessonTitle?: string;
+  curriculumRef?: string;
   section?: string;
   categoryTitle?: string;
   chapterNumberInCategory?: number;
@@ -292,7 +293,7 @@ export interface SolvedQuestion {
   stream?: StreamId;
   type: QuestionType;
   questionText: string;
-  marks: number;
+  marks?: number;
   difficulty: 'easy' | 'medium' | 'hard';
   curriculumRef?: string;
   isModelQuestion?: boolean;

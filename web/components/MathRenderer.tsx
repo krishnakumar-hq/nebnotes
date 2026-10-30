@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useMemo } from 'react';
 import katex from 'katex';
 
 interface MathRendererProps {
@@ -21,19 +21,33 @@ function parseMarkdownTables(text: string): string {
 
   const flushTable = () => {
     if (!inTable) return;
-    let tableHtml = '<div class="overflow-x-auto my-3 rounded-xl border border-[#E5E5EA] shadow-apple-sm"><table class="w-full text-sm text-left border-collapse min-w-[340px]">';
+    let tableHtml = '<div class="overflow-x-auto my-4 rounded-xl border border-slate-300 bg-white shadow-xs"><table class="w-full text-sm text-left border-collapse border border-slate-300 min-w-[500px]">';
+    const renderCell = (cell: string) => {
+      let rendered = cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
+        try {
+          return `<span class="inline-katex inline-block whitespace-nowrap">${katex.renderToString(formula, { throwOnError: false, output: 'html' })}</span>`;
+        } catch {
+          return formula;
+        }
+      });
+      rendered = rendered.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      rendered = rendered.replace(/&lt;br\s*\/?&gt;/gi, '<br/>');
+      rendered = rendered.replace(/&lt;sub&gt;(.*?)&lt;\/sub&gt;/gi, '<sub>$1</sub>');
+      rendered = rendered.replace(/&lt;sup&gt;(.*?)&lt;\/sup&gt;/gi, '<sup>$1</sup>');
+      return rendered;
+    };
     if (tableHeader.length > 0) {
-      tableHtml += '<thead class="bg-[#F5F5F7] text-[#1D1D1F] text-xs font-semibold border-b border-[#E5E5EA]"><tr>';
+      tableHtml += '<thead class="bg-slate-100/90 text-slate-900 text-xs sm:text-sm font-bold"><tr>';
       tableHeader.forEach((h) => {
-        tableHtml += `<th class="px-4 py-2.5 font-bold">${h}</th>`;
+        tableHtml += `<th scope="col" class="px-4 py-2.5 font-bold text-slate-900 border border-slate-300 bg-slate-100/90">${renderCell(h)}</th>`;
       });
       tableHtml += '</tr></thead>';
     }
-    tableHtml += '<tbody class="divide-y divide-[#E5E5EA] bg-white text-[#1D1D1F]">';
+    tableHtml += '<tbody class="bg-white text-slate-800">';
     tableRows.forEach((row) => {
-      tableHtml += '<tr class="hover:bg-[#F5F5F7]/50 transition-colors">';
+      tableHtml += '<tr class="hover:bg-slate-50/70 transition-colors">';
       row.forEach((cell) => {
-        tableHtml += `<td class="px-4 py-2.5 text-xs sm:text-sm">${cell}</td>`;
+        tableHtml += `<td class="px-4 py-2.5 text-xs sm:text-sm border border-slate-300">${renderCell(cell)}</td>`;
       });
       tableHtml += '</tr>';
     });
@@ -100,10 +114,15 @@ function renderMarkdownText(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
+  // Format chemical reaction arrows outside math blocks
+  html = html.replace(/\s+-&gt;\s+/g, ' &rarr; ');
+  html = html.replace(/\s+&lt;=&gt;\s+|\s+⇌\s+/g, ' &#8652; ');
+
   // Headings: #### down to # (parsed before bold/italic)
-  html = html.replace(/^####\s+(.*$)/gim, '<h4 class="text-sm sm:text-base font-bold text-[#1D1D1F] mt-3 mb-1">$1</h4>');
-  html = html.replace(/^###\s+(.*$)/gim, '<h3 class="text-base sm:text-lg font-bold text-[#1D1D1F] mt-3.5 mb-1.5">$1</h3>');
-  html = html.replace(/^##\s+(.*$)/gim, '<h2 class="text-lg sm:text-xl font-bold text-[#1D1D1F] mt-4 mb-2">$1</h2>');
+  const headingId = (title: string) => `lesson-${title.toLowerCase().replace(/&amp;/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+  html = html.replace(/^####\s+(.*$)/gim, (_match, title: string) => `<h4 id="${headingId(title)}" class="text-sm sm:text-base font-bold text-[#1D1D1F] mt-3 mb-1">${title}</h4>`);
+  html = html.replace(/^###\s+(.*$)/gim, (_match, title: string) => `<h3 id="${headingId(title)}" class="text-base sm:text-lg font-bold text-[#1D1D1F] mt-3.5 mb-1.5">${title}</h3>`);
+  html = html.replace(/^##\s+(.*$)/gim, (_match, title: string) => `<h2 id="${headingId(title)}" class="text-lg sm:text-xl font-bold text-[#1D1D1F] mt-4 mb-2 scroll-mt-24">${title}</h2>`);
   html = html.replace(/^#\s+(.*$)/gim, '<h1 class="text-xl sm:text-2xl font-bold text-[#1D1D1F] mt-5 mb-2.5">$1</h1>');
 
   // Blockquotes: > Quote (escaped to &gt;)
@@ -122,6 +141,9 @@ function renderMarkdownText(text: string): string {
 
   // Inline code: `code`
   html = html.replace(/`([^`]+?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3] font-medium">$1</code>');
+
+  // Same-page links provide working lesson table-of-contents navigation.
+  html = html.replace(/\[([^\]]+)\]\(#([a-z0-9-]+)\)/gi, '<a href="#$2" class="text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950">$1</a>');
 
   // Bullet points: lines starting with - or * or •
   html = html.replace(/^\s*[-*•]\s+(.*$)/gim, '<li class="ml-4 list-disc text-[#1D1D1F]">$1</li>');
@@ -147,6 +169,7 @@ interface Segment {
 /**
  * Tokenizes content containing mixed Markdown and LaTeX delimiters:
  * $$...$$, \[...\], $...$, \(...\)
+ * Also catches unescaped LaTeX commands (\mathrm{...}, \beta^-, etc.)
  */
 function parseMathSegments(rawText: string): Segment[] {
   const segments: Segment[] = [];
@@ -155,9 +178,12 @@ function parseMathSegments(rawText: string): Segment[] {
   while (remaining.length > 0) {
     type Candidate = { type: 'block' | 'inline'; startIdx: number; endIdx: number; math: string; leadText: string };
     const candidates: Candidate[] = [];
+    const lineAt = (index: number) => remaining.slice(0, index).split('\n').pop()?.trim() ?? '';
+    const isTableMath = (index: number) => lineAt(index).startsWith('|') && lineAt(index).endsWith('|');
 
     // Find $$
-    const dblDollarIdx = remaining.indexOf('$$');
+    const rawDblDollarIdx = remaining.indexOf('$$');
+    const dblDollarIdx = rawDblDollarIdx !== -1 && !isTableMath(rawDblDollarIdx) ? rawDblDollarIdx : -1;
     if (dblDollarIdx !== -1) {
       const closingIdx = remaining.indexOf('$$', dblDollarIdx + 2);
       if (closingIdx !== -1) {
@@ -172,7 +198,8 @@ function parseMathSegments(rawText: string): Segment[] {
     }
 
     // Find \[
-    const bracketIdx = remaining.indexOf('\\[');
+    const rawBracketIdx = remaining.indexOf('\\[');
+    const bracketIdx = rawBracketIdx !== -1 && !isTableMath(rawBracketIdx) ? rawBracketIdx : -1;
     if (bracketIdx !== -1) {
       const closingBracket = remaining.indexOf('\\]', bracketIdx + 2);
       if (closingBracket !== -1) {
@@ -191,6 +218,11 @@ function parseMathSegments(rawText: string): Segment[] {
     while (sIdx < remaining.length) {
       const dollar = remaining.indexOf('$', sIdx);
       if (dollar === -1) break;
+      if (isTableMath(dollar)) {
+        const lineEnd = remaining.indexOf('\n', dollar);
+        sIdx = lineEnd === -1 ? remaining.length : lineEnd + 1;
+        continue;
+      }
       if (remaining[dollar + 1] === '$') {
         sIdx = dollar + 2;
         continue;
@@ -237,6 +269,19 @@ function parseMathSegments(rawText: string): Segment[] {
       }
     }
 
+    // Find unescaped standalone LaTeX patterns in chemistry/physics (e.g. \beta^-, \mathrm{...}, {}_1^3\mathrm{H})
+    const unescapedRegex = /(?:\\mathrm\{[^{}]+\}|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?|\\Delta\s*[A-Za-z]+|\\rightarrow|\\rightleftharpoons)/;
+    const unescapedMatch = remaining.match(unescapedRegex);
+    if (unescapedMatch && unescapedMatch.index !== undefined) {
+      candidates.push({
+        type: 'inline',
+        startIdx: unescapedMatch.index,
+        endIdx: unescapedMatch.index + unescapedMatch[0].length,
+        math: unescapedMatch[0],
+        leadText: remaining.substring(0, unescapedMatch.index),
+      });
+    }
+
     if (candidates.length === 0) {
       segments.push({ type: 'text', content: remaining });
       break;
@@ -260,79 +305,66 @@ function parseMathSegments(rawText: string): Segment[] {
   return segments;
 }
 
+function renderMathToString(content: string, block: boolean = false): string {
+  if (!content) return '';
+
+  if (block) {
+    try {
+      return `<div class="katex-display math-display-wrapper">${katex.renderToString(content.trim(), {
+        displayMode: true,
+        throwOnError: false,
+        output: 'htmlAndMathml',
+        strict: false,
+      })}</div>`;
+    } catch {
+      return `<div class="katex-display math-display-wrapper">${content}</div>`;
+    }
+  }
+
+  const segments = parseMathSegments(content);
+  return segments
+    .map((seg) => {
+      if (seg.type === 'text') {
+        return `<span>${renderMarkdownText(seg.content)}</span>`;
+      } else if (seg.type === 'block-math') {
+        try {
+          return `<div class="katex-display math-display-wrapper my-3">${katex.renderToString(seg.content, {
+            displayMode: true,
+            throwOnError: false,
+            output: 'htmlAndMathml',
+            strict: false,
+          })}</div>`;
+        } catch {
+          return `<div class="katex-display math-display-wrapper my-3">${seg.content}</div>`;
+        }
+      } else if (seg.type === 'inline-math') {
+        try {
+          return `<span class="inline-katex inline-block px-0.5">${katex.renderToString(seg.content, {
+            displayMode: false,
+            throwOnError: false,
+            output: 'htmlAndMathml',
+            strict: false,
+          })}</span>`;
+        } catch {
+          return `<span class="inline-katex inline-block px-0.5">${seg.content}</span>`;
+        }
+      }
+      return '';
+    })
+    .join('');
+}
+
 export const MathRenderer: React.FC<MathRendererProps> = ({
   content,
   className = '',
   block = false,
 }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    containerRef.current.innerHTML = '';
-
-    if (!content) return;
-
-    if (block) {
-      const blockDiv = document.createElement('div');
-      blockDiv.className = 'katex-display math-display-wrapper';
-      try {
-        katex.render(content.trim(), blockDiv, {
-          displayMode: true,
-          throwOnError: false,
-          output: 'htmlAndMathml',
-          strict: false,
-        });
-      } catch {
-        blockDiv.textContent = content;
-      }
-      containerRef.current.appendChild(blockDiv);
-      return;
-    }
-
-    const segments = parseMathSegments(content);
-
-    segments.forEach((seg) => {
-      if (seg.type === 'text') {
-        const textSpan = document.createElement('span');
-        textSpan.innerHTML = renderMarkdownText(seg.content);
-        containerRef.current?.appendChild(textSpan);
-      } else if (seg.type === 'block-math') {
-        const blockDiv = document.createElement('div');
-        blockDiv.className = 'katex-display math-display-wrapper my-3';
-        try {
-          katex.render(seg.content, blockDiv, {
-            displayMode: true,
-            throwOnError: false,
-            output: 'htmlAndMathml',
-            strict: false,
-          });
-        } catch {
-          blockDiv.textContent = seg.content;
-        }
-        containerRef.current?.appendChild(blockDiv);
-      } else if (seg.type === 'inline-math') {
-        const inlineSpan = document.createElement('span');
-        inlineSpan.className = 'inline-katex inline-block px-0.5';
-        try {
-          katex.render(seg.content, inlineSpan, {
-            displayMode: false,
-            throwOnError: false,
-            output: 'htmlAndMathml',
-            strict: false,
-          });
-        } catch {
-          inlineSpan.textContent = seg.content;
-        }
-        containerRef.current?.appendChild(inlineSpan);
-      }
-    });
-  }, [content, block]);
+  const renderedHtml = useMemo(() => renderMathToString(content || '', block), [content, block]);
 
   return (
     <div
-      ref={containerRef}
       className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}
+      dangerouslySetInnerHTML={{ __html: renderedHtml }}
     />
   );
 };

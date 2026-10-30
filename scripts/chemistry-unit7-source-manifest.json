@@ -1,0 +1,683 @@
+{
+  "edition": "Chemistry Grade 11, CDC, first edition (2024)",
+  "writtenParentCount": 44,
+  "inventoryPages": {
+    "gases": [282, 286],
+    "liquids": [305, 306],
+    "solids": [322, 324]
+  },
+  "countReconciliation": {
+    "reportedEstimate": 48,
+    "verifiedExerciseHeadings": 44,
+    "reportedOriginalCardCount": 53,
+    "originalSupplementaryCardCount": 13,
+    "originalSourceParentCount": 40,
+    "restoredSourceQuestionIds": ["gas-short-12", "gas-short-14", "solid-short-04", "solid-short-05"],
+    "correctedRenderedCardCount": 57,
+    "method": "Counted printed written-question headings inside the three Unit 7 exercise sections; gas 1–27 (27 parents), liquid 11–18 (8 parents), and solid 1–9 (9 parents). The earlier 53 cards comprised 40 source parents and 13 supplementary cards; four missing source parents have since been restored, yielding 44 source parents plus 13 supplementary cards (57 cards). Subparts remain within their parent. MCQs and Project Work are excluded from the written-parent total. The prior 48 estimate is not supported by the PDF's printed headings."
+  },
+  "categoryCounts": {
+    "Gases · short answer": 17,
+    "Gases · long answer": 10,
+    "Liquids · short answer": 6,
+    "Liquids · long answer": 2,
+    "Solids · short answer": 9
+  },
+  "questions": [
+    {
+      "id": "gas-short-01",
+      "page": 282,
+      "category": "Gases · short answer",
+      "subparts": [],
+      "anchors": [
+        "postulates",
+        "pressure"
+      ]
+    },
+    {
+      "id": "gas-short-02",
+      "page": 282,
+      "category": "Gases · short answer",
+      "subparts": [],
+      "anchors": [
+        "Boyle"
+      ]
+    },
+    {
+      "id": "gas-short-03",
+      "page": 282,
+      "category": "Gases · short answer",
+      "subparts": [],
+      "anchors": [
+        "Charles"
+      ]
+    },
+    {
+      "id": "gas-short-04",
+      "page": 282,
+      "category": "Gases · short answer",
+      "subparts": [],
+      "anchors": [
+        "Dalton"
+      ]
+    },
+    {
+      "id": "gas-short-05",
+      "page": 282,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "pressure",
+        "volume",
+        "highest temperature"
+      ],
+      "figureId": "gas-isotherm-pressure-volume"
+    },
+    {
+      "id": "gas-short-06",
+      "page": 282,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b"
+      ],
+      "anchors": [
+        "diffusion",
+        "effusion",
+        "real gas"
+      ]
+    },
+    {
+      "id": "gas-short-07",
+      "page": 282,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "anchors": [
+        "balloon",
+        "ammonia",
+        "summer"
+      ]
+    },
+    {
+      "id": "gas-short-08",
+      "page": 282,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "volume",
+        "pressure",
+        "zero"
+      ]
+    },
+    {
+      "id": "gas-short-09",
+      "page": 283,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "pressure",
+        "reciprocal volume",
+        "application"
+      ],
+      "figureId": "gas-pressure-reciprocal-volume"
+    },
+    {
+      "id": "gas-short-10",
+      "page": 283,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "ideal gas",
+        "molar mass"
+      ],
+      "numerical": true
+    },
+    {
+      "id": "gas-short-11",
+      "page": 283,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "PV",
+        "pressure"
+      ],
+      "figureId": "gas-pv-pressure-real-deviation"
+    },
+    {
+      "id": "gas-short-12",
+      "page": 283,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "anchors": [
+        "carbon dioxide",
+        "oxygen",
+        "partial pressure"
+      ],
+      "numerical": true
+    },
+    {
+      "id": "gas-short-13",
+      "page": 283,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "hydrogen",
+        "helium",
+        "same volume"
+      ]
+    },
+    {
+      "id": "gas-short-14",
+      "page": 283,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b"
+      ],
+      "anchors": [
+        "moist oxygen",
+        "STP"
+      ],
+      "figureId": "gas-wet-oxygen-collection",
+      "numerical": true
+    },
+    {
+      "id": "gas-short-15",
+      "page": 283,
+      "category": "Gases · short answer",
+      "subparts": [],
+      "anchors": [
+        "Graham",
+        "molar mass"
+      ]
+    },
+    {
+      "id": "gas-short-16",
+      "page": 284,
+      "category": "Gases · short answer",
+      "subparts": [],
+      "anchors": [
+        "Boyle",
+        "Charles",
+        "Avogadro"
+      ]
+    },
+    {
+      "id": "gas-short-17",
+      "page": 284,
+      "category": "Gases · short answer",
+      "subparts": [
+        "a",
+        "b"
+      ],
+      "anchors": [
+        "absolute zero",
+        "theoretical"
+      ]
+    },
+    {
+      "id": "gas-long-18",
+      "page": 284,
+      "category": "Gases · long answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "pressure gauge",
+        "partial pressure",
+        "A and B"
+      ],
+      "figureId": "gas-partial-pressure-gauge"
+    },
+    {
+      "id": "gas-long-19",
+      "page": 284,
+      "category": "Gases · long answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "anchors": [
+        "graph",
+        "real gas",
+        "pressure"
+      ],
+      "figureId": "gas-temperature-isotherms"
+    },
+    {
+      "id": "gas-long-20",
+      "page": 285,
+      "category": "Gases · long answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "anchors": [
+        "volume",
+        "temperature",
+        "100 °C"
+      ],
+      "figureId": "gas-volume-temperature-graph"
+    },
+    {
+      "id": "gas-long-21",
+      "page": 285,
+      "category": "Gases · long answer",
+      "subparts": [
+        "a",
+        "b"
+      ],
+      "anchors": [
+        "Neon",
+        "helium",
+        "stopcock"
+      ],
+      "figureId": "gas-stopcock-vessels"
+    },
+    {
+      "id": "gas-long-22",
+      "page": 285,
+      "category": "Gases · long answer",
+      "subparts": [
+        "a",
+        "b"
+      ],
+      "anchors": [
+        "nitrogen",
+        "645 mmHg",
+        "mass"
+      ],
+      "numerical": true
+    },
+    {
+      "id": "gas-long-23",
+      "page": 285,
+      "category": "Gases · long answer",
+      "subparts": [],
+      "anchors": [
+        "16 g",
+        "64 g",
+        "2 m"
+      ],
+      "numerical": true
+    },
+    {
+      "id": "gas-long-24",
+      "page": 285,
+      "category": "Gases · long answer",
+      "subparts": [
+        "a",
+        "b"
+      ],
+      "anchors": [
+        "20",
+        "30",
+        "40",
+        "m s"
+      ],
+      "numerical": true
+    },
+    {
+      "id": "gas-long-25",
+      "page": 285,
+      "category": "Gases · long answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "NH3",
+        "HCl",
+        "24 cm"
+      ],
+      "figureId": "gas-ammonia-hcl-diffusion-tube",
+      "numerical": true
+    },
+    {
+      "id": "gas-long-26",
+      "page": 286,
+      "category": "Gases · long answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "anchors": [
+        "28.02 g",
+        "44.01 g",
+        "1.5 L"
+      ],
+      "figureId": "gas-nitrogen-carbon-dioxide-masses",
+      "numerical": true
+    },
+    {
+      "id": "gas-long-27",
+      "page": 286,
+      "category": "Gases · long answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "compressibility",
+        "fourfold",
+        "ideal"
+      ],
+      "figureId": "gas-compressibility-vessels",
+      "numerical": true
+    },
+    {
+      "id": "liquid-short-11",
+      "page": 305,
+      "category": "Liquids · short answer",
+      "subparts": [],
+      "anchors": [
+        "evaporation",
+        "vapour pressure",
+        "temperature"
+      ]
+    },
+    {
+      "id": "liquid-short-12",
+      "page": 305,
+      "category": "Liquids · short answer",
+      "subparts": [
+        "a",
+        "b"
+      ],
+      "anchors": [
+        "boiling point",
+        "intermolecular attraction",
+        "atmospheric pressure"
+      ]
+    },
+    {
+      "id": "liquid-short-13",
+      "page": 305,
+      "category": "Liquids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "surface tension",
+        "intermolecular attraction",
+        "applications"
+      ]
+    },
+    {
+      "id": "liquid-short-14",
+      "page": 305,
+      "category": "Liquids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "evaporation",
+        "viscosity",
+        "vapour pressure"
+      ]
+    },
+    {
+      "id": "liquid-short-15",
+      "page": 305,
+      "category": "Liquids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g"
+      ],
+      "anchors": [
+        "Archaizer",
+        "glycerine",
+        "liquid-crystal"
+      ]
+    },
+    {
+      "id": "liquid-short-16",
+      "page": 306,
+      "category": "Liquids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "alignment",
+        "temperature",
+        "viscous"
+      ],
+      "figureId": "liquid-crystal-phases"
+    },
+    {
+      "id": "liquid-long-17",
+      "page": 306,
+      "category": "Liquids · long answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "anchors": [
+        "LCD",
+        "CRT",
+        "phases"
+      ]
+    },
+    {
+      "id": "liquid-long-18",
+      "page": 306,
+      "category": "Liquids · long answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "vapour pressure",
+        "300 mmHg",
+        "graph"
+      ],
+      "figureId": "liquid-vapour-pressure-graph"
+    },
+    {
+      "id": "solid-short-01",
+      "page": 322,
+      "category": "Solids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "copper sulfate",
+        "calcium chloride",
+        "caustic soda"
+      ]
+    },
+    {
+      "id": "solid-short-02",
+      "page": 322,
+      "category": "Solids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "anchors": [
+        "crystal",
+        "hygroscopic",
+        "unit cell"
+      ]
+    },
+    {
+      "id": "solid-short-03",
+      "page": 322,
+      "category": "Solids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "crystalline",
+        "amorphous",
+        "electronic device"
+      ]
+    },
+    {
+      "id": "solid-short-04",
+      "page": 322,
+      "category": "Solids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "anchors": [
+        "copper sulfate",
+        "hygroscopic",
+        "efflorescent"
+      ],
+      "figureId": "solid-copper-sulfate-hydration"
+    },
+    {
+      "id": "solid-short-05",
+      "page": 323,
+      "category": "Solids · short answer",
+      "subparts": [],
+      "anchors": [
+        "environmental",
+        "efflorescent",
+        "storage"
+      ]
+    },
+    {
+      "id": "solid-short-06",
+      "page": 323,
+      "category": "Solids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "crystal",
+        "crystallisation",
+        "two main stages",
+        "purifies"
+      ]
+    },
+    {
+      "id": "solid-short-07",
+      "page": 323,
+      "category": "Solids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "anchors": [
+        "250 g",
+        "160 g",
+        "percentage"
+      ],
+      "numerical": true
+    },
+    {
+      "id": "solid-short-08",
+      "page": 323,
+      "category": "Solids · short answer",
+      "subparts": [
+        "a",
+        "b"
+      ],
+      "anchors": [
+        "crystal lattice",
+        "pictured lattice",
+        "properties"
+      ],
+      "figureId": "solid-crystal-lattice"
+    },
+    {
+      "id": "solid-short-09",
+      "page": 324,
+      "category": "Solids · short answer",
+      "subparts": [
+        "a",
+        "b",
+        "c"
+      ],
+      "anchors": [
+        "unit cell",
+        "figure",
+        "new materials"
+      ],
+      "figureId": "solid-unit-cells"
+    }
+  ],
+  "mcqCount": 33,
+  "mcqCategoryCounts": {
+    "Gases": 14,
+    "Liquids": 10,
+    "Solids": 9
+  },
+  "writtenCardConvention": "One displayed parent card per source-written question; lettered subparts remain within that parent. Supplementary cards are separately marked."
+}
