@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, BookOpen, Calculator, CircleHelp, RotateCcw, Spa
 import { MathRenderer } from './MathRenderer';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import { ChemistryUnit1Diagram } from './ChemistryUnit1Diagram';
+import { ChemistryMcqFeedback, ChemistryMcqOption } from './ChemistryMcqFeedback';
+import { getChemistryMcqOutcome } from '../lib/chemistryMcqFeedback';
 import {
   CHEMISTRY_UNIT1_ACTIVITY_ANSWERS,
   CHEMISTRY_UNIT1_HIGH_YIELD,
@@ -251,30 +253,19 @@ export function ChemistryUnit1Hub() {
                   {CHEMISTRY_UNIT1_MCQS.map((question) => {
                     const isChecked = Boolean(checkedQuestions[question.number]);
                     const selected = selectedAnswers[question.number];
-                    const isCorrect = question.acceptedAnswers.includes(selected);
+                    const outcome = getChemistryMcqOutcome(isChecked, selected, question.acceptedAnswers);
+                    const correctAnswer = question.acceptedAnswers.map((answerIndex) => `${String.fromCharCode(65 + answerIndex)}. ${question.choices[answerIndex]}`).join('; ');
                     return (
                       <fieldset key={question.number} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
                         <legend className="max-w-full px-1 text-sm font-bold leading-6 text-slate-950 sm:text-base">{question.number}. <MathRenderer content={question.question} /></legend>
                         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                          {question.choices.map((choice, choiceIndex) => {
-                            const choiceId = `unit1-mcq-${question.number}-${choiceIndex}`;
-                            return (
-                              <label key={choiceId} htmlFor={choiceId} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm leading-6 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-emerald-700 ${selected === choiceIndex ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'} ${isChecked && question.acceptedAnswers.includes(choiceIndex) ? 'border-emerald-400 bg-emerald-50' : ''}`}>
-                                <input id={choiceId} type="radio" name={`unit1-mcq-${question.number}`} value={choiceIndex} checked={selected === choiceIndex} onChange={() => { setSelectedAnswers((previous) => ({ ...previous, [question.number]: choiceIndex })); setCheckedQuestions((previous) => ({ ...previous, [question.number]: false })); }} className="mt-1 h-4 w-4 shrink-0 accent-emerald-700" />
-                                <span className="font-semibold text-slate-500">{String.fromCharCode(65 + choiceIndex)}.</span><span className="min-w-0 text-slate-700"><MathRenderer content={choice} /></span>
-                              </label>
-                            );
-                          })}
+                          {question.choices.map((choice, choiceIndex) => <ChemistryMcqOption key={`${question.number}-${choiceIndex}`} name={`unit1-mcq-${question.number}`} value={`${choiceIndex}`} checked={isChecked} selected={selected === choiceIndex} isCorrect={question.acceptedAnswers.includes(choiceIndex)} letter={String.fromCharCode(65 + choiceIndex)} onChange={() => { setSelectedAnswers((previous) => ({ ...previous, [question.number]: choiceIndex })); setCheckedQuestions((previous) => ({ ...previous, [question.number]: false })); }}><MathRenderer content={choice} /></ChemistryMcqOption>)}
                         </div>
                         <div className="mt-3 flex flex-wrap items-center gap-3">
                           <button type="button" disabled={selected === undefined} onClick={() => checkMcq(question.number)} className="rounded-lg bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900 disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Check answer</button>
                           {isChecked && <button type="button" onClick={() => retryMcq(question.number)} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"><RotateCcw className="h-3 w-3" aria-hidden="true" /> Try again</button>}
                         </div>
-                        {isChecked && (
-                          <div role="status" aria-live="polite" className={`mt-3 rounded-xl p-3 text-sm leading-6 ${isCorrect ? 'bg-emerald-50 text-emerald-950' : 'bg-rose-50 text-rose-950'}`}>
-                            <p className="font-bold">{isCorrect ? 'Correct.' : 'Not quite.'}</p><p className="mt-1">{question.explanation}</p>
-                          </div>
-                        )}
+                        <ChemistryMcqFeedback outcome={outcome} explanation={question.explanation} correctAnswer={correctAnswer} />
                       </fieldset>
                     );
                   })}

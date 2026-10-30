@@ -10,7 +10,7 @@ export interface ChemistryQuestionPart {
 }
 
 function splitLetteredParts(content: string) {
-  const marker = /\*\*\(([a-h])\)\*\*|\(([a-h])\)(?=\s)/gi;
+  const marker = /\*\*\(([a-z])\)\*\*|\(([a-z])\)(?=\s)/gi;
   const matches = Array.from(content.matchAll(marker));
   if (matches.length < 2) return { lead: content, parts: [] as { label: string; content: string }[] };
   const first = matches[0];

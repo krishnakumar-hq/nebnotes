@@ -1,0 +1,58 @@
+'use client';
+
+import { CircleHelp, CheckCircle2, XCircle } from 'lucide-react';
+import { MathRenderer } from './MathRenderer';
+import { getChemistryMcqOptionTone, type ChemistryMcqOutcome } from '../lib/chemistryMcqFeedback';
+
+const toneClasses = {
+  neutral: 'border-slate-200 bg-white hover:bg-slate-50',
+  selected: 'border-sky-400 bg-sky-50',
+  correct: 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-300',
+  incorrect: 'border-rose-500 bg-rose-50 ring-1 ring-rose-300',
+} as const;
+
+export function ChemistryMcqOption({
+  name, value, checked, selected, isCorrect, hasUniqueAnswer = true, letter, children, onChange,
+}: {
+  name: string;
+  value: string;
+  checked: boolean;
+  selected: boolean;
+  isCorrect: boolean;
+  hasUniqueAnswer?: boolean;
+  letter: string;
+  children: React.ReactNode;
+  onChange: () => void;
+}) {
+  const tone = getChemistryMcqOptionTone(checked, selected, isCorrect, hasUniqueAnswer);
+  return <label className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm leading-6 transition-colors ${toneClasses[tone]}`}>
+    <input type="radio" name={name} value={value} checked={selected} onChange={onChange} className="mt-1 h-4 w-4 shrink-0 accent-emerald-700" />
+    <span className="shrink-0 font-bold text-slate-500">{letter}.</span>
+    <span className="min-w-0 flex-1">{children}</span>
+    {checked && hasUniqueAnswer && isCorrect && <span className="sr-only">Correct answer</span>}
+    {checked && hasUniqueAnswer && selected && !isCorrect && <span className="sr-only">Selected answer, incorrect</span>}
+  </label>;
+}
+
+export function ChemistryMcqFeedback({
+  outcome, explanation, correctAnswer,
+}: {
+  outcome: ChemistryMcqOutcome;
+  explanation: string;
+  correctAnswer?: string;
+}) {
+  if (outcome === 'unanswered') return null;
+  const presentation = outcome === 'correct'
+    ? { Icon: CheckCircle2, classes: 'border-emerald-200 bg-emerald-50 text-emerald-950', title: 'Congratulations! Correct answer.' }
+    : outcome === 'incorrect'
+      ? { Icon: XCircle, classes: 'border-rose-200 bg-rose-50 text-rose-950', title: 'Not quite — review the explanation and try again.' }
+      : { Icon: CircleHelp, classes: 'border-amber-200 bg-amber-50 text-amber-950', title: 'This source item has no unique correct option.' };
+  const { Icon } = presentation;
+  return <div role="status" aria-live="polite" className={`mt-3 flex gap-2.5 rounded-xl border p-3 text-sm leading-6 ${presentation.classes}`}>
+    <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+    <div className="min-w-0"><p className="font-bold">{presentation.title}</p>
+      {outcome === 'incorrect' && correctAnswer && <p className="mt-1"><strong>Correct answer:</strong> <MathRenderer content={correctAnswer} /></p>}
+      <div className="mt-1"><MathRenderer content={explanation} /></div>
+    </div>
+  </div>;
+}
