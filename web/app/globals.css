@@ -180,3 +180,25 @@
 .nepali-reading-content p {
   margin-bottom: 1.25rem;
 }
+
+/* Chemistry Grid Table with Guaranteed 4-Sided Cell Borders */
+.chemistry-grid-table {
+  width: 100%;
+  border-collapse: collapse !important;
+  border: 1px solid #9aaeb5 !important;
+  background-color: #ffffff;
+}
+
+.chemistry-grid-table th,
+.chemistry-grid-table td {
+  border: 1px solid #9aaeb5 !important;
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.chemistry-grid-table th {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+}
+
