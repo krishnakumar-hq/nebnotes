@@ -18,7 +18,8 @@
     "test:chemistry-math-rendering": "node scripts/verify-chemistry-math-rendering.mjs",
     "test:chemistry-mcq-feedback": "node scripts/verify-chemistry-mcq-feedback.mjs",
     "test:chemistry-routing": "node scripts/verify-chemistry-routing.mjs",
-    "typecheck:mobile": "npm --prefix mobile run typecheck"
+    "typecheck:mobile": "npm --prefix mobile run typecheck",
+    "pages:build": "npm --prefix web run pages:build"
   },
   "keywords": [
     "neb",
