@@ -179,9 +179,12 @@ function ChapterNotesReaderContent() {
     return nameLower.includes('nepali') || idLower.includes('nep');
   }, [subject]);
 
-  const chemistryReferenceVariant = chapterId === 'g11-eng-pm-01'
+  const isEnglishReferenceChapter = subjectId === 'g11-eng' || subjectId === 'g12-eng';
+  const isNepaliReferenceChapter = subjectId === 'g11-nep'
+    && /^g11-nep-p0[1-8]$/.test(chapterId);
+  const chemistryReferenceVariant = isEnglishReferenceChapter
     ? 'english'
-    : chapterId === 'g11-nep-p01'
+    : isNepaliReferenceChapter
       ? 'nepali'
       : null;
 
@@ -642,8 +645,11 @@ function ChapterNotesReaderContent() {
             {chemistryReferenceVariant && (
               <ChemistryReferenceLessonVisual
                 variant={chemistryReferenceVariant}
+                grade={String(subject.grade)}
+                chapterId={chapter.id}
                 lessonTitle={chapter.lessonTitle || chapter.title}
-                sectionLabel={chemistryReferenceVariant === 'nepali' ? 'पाठ १ · कविता' : 'Section II · Poems'}
+                sectionLabel={chapter.section || (chemistryReferenceVariant === 'nepali' ? 'अनिवार्य नेपाली' : 'English')}
+                topics={chapter.topics}
               />
             )}
 
