@@ -924,6 +924,28 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
     estimatedStudyTimeMinutes: 180,
   },
   {
+    id: 'g11-chem-c10',
+    subjectId: 'g11-sci-chem',
+    number: 12,
+    unitNumber: 12,
+    unitTitle: 'Basic Concept of Organic Chemistry',
+    curriculumRef: '12.1–12.7',
+    title: 'Basic Concept of Organic Chemistry',
+    nepaliTitle: 'कार्बनिक रसायनको आधारभूत अवधारणा',
+    description: 'Introduction to organic chemistry, Vital Force Theory and its dismissal, tetracovalency and catenation of carbon, classification of organic compounds, alkyl and functional groups, homologous series, chemical formulae, cracking and reforming, knocking, octane and cetane numbers, and anti-knocking additives.',
+    topics: [
+      'Explain Vital Force Theory and Friedrich Wöhler\'s historic synthesis of urea',
+      'Describe the electronic origin of carbon\'s tetracovalency and catenation power',
+      'Classify organic compounds into aliphatic and cyclic (homocyclic vs heterocyclic, alicyclic vs aromatic) systems',
+      'Identify seventeen major functional groups and explain the characteristics of homologous series',
+      'Represent organic molecules using empirical, molecular, structural, condensed, and bond-line formulae',
+      'Differentiate between thermal/catalytic cracking and platforming reforming with balanced equations',
+      'Explain engine knocking, anti-knocking property, octane number scale, and diesel cetane number',
+      'Explain the role of tetraethyl lead (TEL), ethylene dibromide scavenger, and reasons for phasing out leaded petrol'
+    ],
+    estimatedStudyTimeMinutes: 240,
+  },
+  {
     id: 'g11-chem-c12',
     subjectId: 'g11-sci-chem',
     number: 12,

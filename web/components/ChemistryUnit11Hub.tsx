@@ -430,11 +430,25 @@ export function ChemistryUnit11Hub() {
                           <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-900">
                             Activity {act.number} · {act.title}
                           </span>
-                          <span className="text-[11px] text-slate-500">{act.sourceRef}</span>
+                          <span className="text-[11px] font-medium text-slate-500">CDC Grade 11 Practical Unit</span>
                         </div>
                         <h4 className="mt-2 text-sm font-bold text-slate-950 sm:text-base">
                           <MathRenderer content={act.question} />
                         </h4>
+                        {act.image && (
+                          <figure className="my-4 overflow-hidden rounded-xl border border-sky-100 bg-white p-3 shadow-xs">
+                            <img
+                              src={act.image}
+                              alt={act.imageAlt || act.title}
+                              className="max-h-72 w-auto mx-auto rounded-lg object-contain"
+                            />
+                            {act.imageCaption && (
+                              <figcaption className="mt-2.5 text-center text-xs font-medium text-slate-600">
+                                {act.imageCaption}
+                              </figcaption>
+                            )}
+                          </figure>
+                        )}
                         <div className="mt-3 rounded-xl bg-sky-50/60 p-4 text-sm leading-relaxed text-slate-800">
                           <MathRenderer content={act.answer} />
                         </div>

@@ -1030,6 +1030,8 @@ export interface ChemistryUnit10Question {
   question: string;
   subparts?: ChemistryUnit10QuestionPart[];
   answer?: string;
+  visual?: 'downs-cell' | 'blast-furnace' | 'reverberatory-furnace' | 'froth-floatation' | 'poling-process' | 'cation-polarization' | 'metallurgy-flowchart';
+  important?: boolean;
 }
 
 export const CHEMISTRY_UNIT10_SHORT: ChemistryUnit10Question[] = [
@@ -1149,8 +1151,18 @@ export const CHEMISTRY_UNIT10_SHORT: ChemistryUnit10Question[] = [
   },
   {
     sourceId: '10.1-SA-8',
+    visual: 'metallurgy-flowchart',
+    important: true,
     question: 'Draw a flow sheet diagram showing different steps involved in the extraction of metal from its ore.',
-    answer: '**Metallurgical Extraction Flow Sheet:**\n\n$$\\boxed{\\text{Mined Crude Ore}} \\longrightarrow \\boxed{\\text{Jaw Crusher & Ball Mill}} \\longrightarrow \\boxed{\\text{Pulverized Ore}}$$\n$$\\downarrow$$\n$$\\boxed{\\text{Concentration / Beneficiation}}$$\n$$\\text{[Gravity Separation | Froth Floatation | Magnetic Separation | Leaching]}$$\n$$\\downarrow$$\n$$\\boxed{\\text{Enriched Concentrated Ore}}$$\n$$\\downarrow$$\n$$\\boxed{\\text{Calcination (Carbonates/Hydrates) \\quad | \\quad Roasting (Sulphides)}}$$\n$$\\downarrow$$\n$$\\boxed{\\text{Porous Metal Oxide}}$$\n$$\\downarrow$$\n$$\\boxed{\\text{Reduction / Smelting (Carbon Smelting | Thermite | Auto-reduction | Electrolysis)}}$$\n$$\\downarrow$$\n$$\\boxed{\\text{Crude Impure Metal}}$$\n$$\\downarrow$$\n$$\\boxed{\\text{Refining (Liquation | Distillation | Poling | Electrolytic Refining)}}$$\n$$\\downarrow$$\n$$\\boxed{\\text{Pure Commercial Metal (>99.99%)}} $$'
+    answer: `**Comprehensive Metallurgical Extraction Flow Sheet & Stepwise Operations:**
+
+| Extraction Stage | Technical Operation | Principle & Industrial Methods | Example Chemical Transformation |
+| :--- | :--- | :--- | :--- |
+| **1. Crushing & Pulverization** | Mechanical comminution | Jaw crushers break giant mined boulders into pebble sizes; ball/stamp mills pulverize into fine powder to expose mineral particles. | $\\mathrm{Solid\\ Ore\\ Boulders \\xrightarrow{Crush/Grind} Fine\\ Powder}$ |
+| **2. Concentration (Beneficiation)** | Removal of rocky/earthy gangue ($\\mathrm{SiO_2}$, silicates) | • **Gravity Separation:** Heavy oxide ores sink in running water stream ($Fe_2O_3, SnO_2$).<br/>• **Froth Floatation:** Sulphides preferentially wetted by pine oil float in froth ($ZnS, CuFeS_2$).<br/>• **Magnetic Separation:** Separates magnetic tinstone from non-magnetic wolframite.<br/>• **Leaching:** Chemical dissolution (Bayer's NaOH for bauxite; NaCN for gold/silver). | $\\mathrm{Ore + Gangue \\xrightarrow{Beneficiation} Enriched\\ Ore + Tailings}$ |
+| **3. Conversion to Oxide** | Thermal treatment below melting point | • **Calcination:** Heating in absence/restricted air to decompose carbonates and expel hydrates in reverberatory furnace.<br/>• **Roasting:** Heating in excess air below melting point to oxidize sulphides and expel volatile oxides ($SO_2, As_2O_3$). | $\\mathrm{CaCO_3 \\xrightarrow{\\Delta} CaO + CO_2\\uparrow}$<br/>$\\mathrm{2ZnS + 3O_2 \\xrightarrow{\\Delta} 2ZnO + 2SO_2\\uparrow}$ |
+| **4. Reduction (Smelting)** | Chemical/electrochemical conversion of oxide to free metal | • **Carbon Reduction (Smelting):** Roasted ore + coke + flux heated in Blast Furnace.<br/>• **Auto-reduction:** Unroasted sulphide reduces roasted oxide without external reducer.<br/>• **Thermite (Goldschmidt):** Al powder reduces refractory oxides ($Cr_2O_3, Mn_3O_4$).<br/>• **Electrolytic Reduction:** Molten salt electrolysis for highly electropositive metals ($Na, Mg, Al$). | $\\mathrm{Fe_2O_3 + 3CO \\xrightarrow{\\Delta} 2Fe + 3CO_2}$<br/>$\\mathrm{2Cu_2O + Cu_2S \\xrightarrow{\\Delta} 6Cu + SO_2\\uparrow}$ |
+| **5. Refining (Purification)** | Elimination of residual trace impurities | • **Liquation:** Sloping hearth for low-melting metals ($Bi, Sn, Pb$).<br/>• **Distillation:** Volatile metals distilled off ($Zn, Cd, Hg$).<br/>• **Poling:** Green wood poles liberate reducing gases to reduce dissolved $Cu_2O$.<br/>• **Electrolytic Refining:** Impure anode dissolves; ultra-pure metal ($>99.99\\%$) deposits on cathode. | $\\mathrm{Cu_{(impure\\ anode)} \\longrightarrow Cu^{2+} + 2e^- \\longrightarrow Cu_{(pure\\ cathode)}}$ |`
   },
   {
     sourceId: '10.1-SA-9',
@@ -1456,6 +1468,8 @@ export const CHEMISTRY_UNIT10_SHORT: ChemistryUnit10Question[] = [
   },
   {
     sourceId: '10.2-SA-7',
+    visual: 'downs-cell',
+    important: true,
     question: "The given figure is Down's cell used for extraction of sodium.",
     subparts: [
       {
@@ -1592,6 +1606,8 @@ export const CHEMISTRY_UNIT10_SHORT: ChemistryUnit10Question[] = [
 export const CHEMISTRY_UNIT10_LONG: ChemistryUnit10Question[] = [
   {
     sourceId: '10.3-LA-14',
+    visual: 'reverberatory-furnace',
+    important: true,
     question: 'Calcination is one of the processes to convert an ore into its oxides, usually performed in the reverberatory furnace.',
     subparts: [
       {
@@ -1690,7 +1706,7 @@ export const CHEMISTRY_UNIT10_LONG: ChemistryUnit10Question[] = [
   },
   {
     sourceId: '10.3-LA-22',
-    question: 'Use the calcium compound reaction flow sheet to answer the questions.',
+    question: 'Use the calcium compound reaction flow sheet to answer the questions:\n\n$$\\mathrm{\\underset{(X)}{CaCO_3} \\xrightarrow{\\Delta} \\underset{(Z)}{CaO} + CO_2\\uparrow}$$\n$$\\mathrm{\\underset{(Z)}{CaO} + H_2O \\longrightarrow \\underset{(Y)}{Ca(OH)_2}}$$\n$$\\mathrm{\\underset{(Z)}{CaO} + 2HCl \\longrightarrow CaCl_2 + H_2O}$$\n$$\\mathrm{Ca + 2H_2O \\longrightarrow \\underset{(Y)}{Ca(OH)_2} + H_2\\uparrow}$$',
     subparts: [
       {
         label: 'a',
@@ -1716,6 +1732,8 @@ export const CHEMISTRY_UNIT10_LONG: ChemistryUnit10Question[] = [
   },
   {
     sourceId: '10.3-LA-23',
+    visual: 'blast-furnace',
+    important: true,
     question: 'A blast furnace for the smelting of iron ore is given.',
     subparts: [
       {
@@ -1841,6 +1859,8 @@ export const CHEMISTRY_UNIT10_IMPORTANT: ChemistryUnit10Question[] = [
   },
   {
     sourceId: '10-IMP-3',
+    visual: 'poling-process',
+    important: true,
     question: 'How is blister copper refined by poling and electrolytic refining?',
     answer: '1. **Poling:** Molten blister copper containing cuprous oxide ($\\mathrm{Cu_2O}$) is stirred with poles of green, unseasoned wood in a reverberatory furnace. Pyrolysis of wood releases methane ($\\mathrm{CH_4}$) and reducing hydrocarbon gases that reduce cuprous oxide:$$3\\mathrm{Cu_2O} + \\mathrm{CH_4} \\rightarrow 6\\mathrm{Cu} + \\mathrm{CO} + 2\\mathrm{H_2O\\uparrow}$$\n2. **Electrolytic Refining:** Thick impure copper slabs serve as anodes, thin sheets of pure copper serve as cathodes, and acidified aqueous $\\mathrm{CuSO_4}$ serves as electrolyte. Copper dissolves from the anode and deposits at the cathode with $>99.99\\%$ purity, while noble metals ($\\mathrm{Ag, Au}$) settle as valuable anode mud.'
   },

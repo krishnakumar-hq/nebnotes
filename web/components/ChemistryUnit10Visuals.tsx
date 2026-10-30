@@ -8,7 +8,8 @@ export type Unit10VisualType =
   | 'reverberatory-furnace'
   | 'froth-floatation'
   | 'poling-process'
-  | 'cation-polarization';
+  | 'cation-polarization'
+  | 'metallurgy-flowchart';
 
 interface CaptionInfo {
   title: string;
@@ -17,6 +18,11 @@ interface CaptionInfo {
 }
 
 const captions: Record<Unit10VisualType, CaptionInfo> = {
+  'metallurgy-flowchart': {
+    title: 'General Metallurgical Extraction Flow Sheet',
+    description: 'Systematic sequential stages: Mining → Crushing & Pulverization → Ore Concentration → Calcination/Roasting → Smelting/Reduction → Refining.',
+    caption: 'Every commercial metal extraction follows these rigorous stages to progressively eliminate rocky gangue, convert minerals into easily reducible oxides, isolate crude metal, and electro-refine to >99.99% purity.'
+  },
   'downs-cell': {
     title: "Down's Cell: Industrial Extraction of Sodium & Chlorine",
     description: "Electrolysis of fused NaCl + CaCl2 (580–600 °C) with central graphite anode, circular iron cathode, and wire gauze partition.",
@@ -56,6 +62,7 @@ export function ChemistryUnit10Visual({ type }: { type: Unit10VisualType }) {
   // Interactive state
   const [activeThermalZone, setActiveThermalZone] = useState<'combustion' | 'slag' | 'reduction'>('reduction');
   const [activeFajanCation, setActiveFajanCation] = useState<'Be' | 'Mg' | 'Ca' | 'Ba'>('Be');
+  const [activeFlowStage, setActiveFlowStage] = useState<number>(1);
 
   const info = captions[type];
 
@@ -188,6 +195,155 @@ export function ChemistryUnit10Visual({ type }: { type: Unit10VisualType }) {
               <text x="85" y="17" fill="#ffffff" fontSize="10" fontWeight="bold" textAnchor="middle">Anode: 2Cl⁻ → Cl₂ + 2e⁻</text>
             </g>
           </svg>
+        )}
+
+        {type === 'metallurgy-flowchart' && (
+          <div className="w-full flex flex-col items-center py-2">
+            {/* Stage Selector Pills */}
+            <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mb-4 w-full">
+              {[
+                { id: 1, label: '1. Crushing', short: 'Jaw / Ball Mill' },
+                { id: 2, label: '2. Concentration', short: 'Gravity/Floatation' },
+                { id: 3, label: '3. Calcination/Roasting', short: 'Oxide Conversion' },
+                { id: 4, label: '4. Smelting/Reduction', short: 'Blast Furnace / Red' },
+                { id: 5, label: '5. Refining', short: 'Electrolytic >99.9%' }
+              ].map((stg) => (
+                <button
+                  key={stg.id}
+                  type="button"
+                  onClick={() => setActiveFlowStage(stg.id)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
+                    activeFlowStage === stg.id
+                      ? 'bg-amber-400 text-slate-950 shadow-md ring-2 ring-amber-300'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  {stg.label}
+                </button>
+              ))}
+            </div>
+
+            {/* SVG Flowchart representation */}
+            <svg
+              key={replay}
+              viewBox="0 0 760 260"
+              className="w-full max-w-4xl h-auto select-none"
+              role="img"
+              aria-label="Comprehensive Metallurgical Extraction Flowchart"
+            >
+              <defs>
+                <linearGradient id="flowGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#0284c7" />
+                  <stop offset="100%" stopColor="#059669" />
+                </linearGradient>
+                <marker id="fArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                  <path d="M 0 0 L 6 3 L 0 6 z" fill="#38bdf8" />
+                </marker>
+              </defs>
+
+              {/* Connecting Flow Pipe */}
+              <line x1="70" y1="80" x2="690" y2="80" stroke="#334155" strokeWidth="8" strokeLinecap="round" />
+              <line x1="70" y1="80" x2="690" y2="80" stroke="#38bdf8" strokeWidth="2" strokeDasharray="6 6" />
+
+              {/* 5 Stages Nodes */}
+              {[
+                { num: 1, title: 'Raw Ore Comminution', sub: 'Jaw Crusher → Ball Mill', x: 80 },
+                { num: 2, title: 'Beneficiation / Dressing', sub: 'Froth Floatation / Gravity', x: 230 },
+                { num: 3, title: 'Conversion to Oxide', sub: 'Calcination vs Roasting', x: 380 },
+                { num: 4, title: 'Pyrometallurgical Smelting', sub: 'Blast Furnace Reduction', x: 530 },
+                { num: 5, title: 'Electrolytic Refining', sub: 'Pure Metal (>99.99%)', x: 680 }
+              ].map((node) => {
+                const isActive = activeFlowStage === node.num;
+                return (
+                  <g
+                    key={node.num}
+                    transform={`translate(${node.x}, 80)`}
+                    className="cursor-pointer transition-transform duration-200"
+                    onClick={() => setActiveFlowStage(node.num)}
+                  >
+                    <circle
+                      cx="0"
+                      cy="0"
+                      r={isActive ? "32" : "26"}
+                      fill={isActive ? "#f59e0b" : "#1e293b"}
+                      stroke={isActive ? "#fef3c7" : "#475569"}
+                      strokeWidth={isActive ? "4" : "2"}
+                      className="transition-all"
+                    />
+                    <text
+                      x="0"
+                      y="5"
+                      fill={isActive ? "#0f172a" : "#f8fafc"}
+                      fontSize={isActive ? "16" : "14"}
+                      fontWeight="bold"
+                      textAnchor="middle"
+                    >
+                      {node.num}
+                    </text>
+                    <text
+                      x="0"
+                      y={node.num % 2 === 0 ? "55" : "-42"}
+                      fill={isActive ? "#fef08a" : "#cbd5e1"}
+                      fontSize="11"
+                      fontWeight="bold"
+                      textAnchor="middle"
+                    >
+                      {node.title}
+                    </text>
+                    <text
+                      x="0"
+                      y={node.num % 2 === 0 ? "70" : "-28"}
+                      fill="#94a3b8"
+                      fontSize="9"
+                      textAnchor="middle"
+                    >
+                      {node.sub}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Bottom Details Box */}
+              <g transform="translate(60, 175)">
+                <rect width="640" height="70" rx="10" fill="#0b1329" stroke="#1e293b" strokeWidth="1.5" />
+                {activeFlowStage === 1 && (
+                  <>
+                    <text x="20" y="26" fill="#f59e0b" fontSize="12" fontWeight="bold">Stage 1: Comminution & Pulverization</text>
+                    <text x="20" y="46" fill="#cbd5e1" fontSize="11">Jaw crushers crush giant mined rock boulders into walnut sizes; pulverizers or stamp mills grind them into fine powder.</text>
+                    <text x="20" y="62" fill="#38bdf8" fontSize="10">Objective: Enormously maximize surface area to expose mineral particles for efficient separation.</text>
+                  </>
+                )}
+                {activeFlowStage === 2 && (
+                  <>
+                    <text x="20" y="26" fill="#f59e0b" fontSize="12" fontWeight="bold">Stage 2: Dressing / Concentration (Beneficiation)</text>
+                    <text x="20" y="46" fill="#cbd5e1" fontSize="11">Gravity Separation (washing dense oxides like Fe₂O₃, SnO₂) | Froth Floatation (pine oil for sulphide minerals like ZnS, CuFeS₂)</text>
+                    <text x="20" y="62" fill="#38bdf8" fontSize="10">Magnetic separation for magnetic tinstone impurities; Chemical leaching (Bayer's NaOH for bauxite, NaCN for gold/silver).</text>
+                  </>
+                )}
+                {activeFlowStage === 3 && (
+                  <>
+                    <text x="20" y="26" fill="#f59e0b" fontSize="12" fontWeight="bold">Stage 3: Thermal Conversion to Metal Oxide</text>
+                    <text x="20" y="46" fill="#cbd5e1" fontSize="11">Calcination (heating in absence/limited air to expel CO₂ and H₂O from carbonates/hydrates: CaCO₃ → CaO + CO₂↑)</text>
+                    <text x="20" y="62" fill="#38bdf8" fontSize="10">Roasting (heating in excess air below melting point in reverberatory furnace: 2ZnS + 3O₂ → 2ZnO + 2SO₂↑).</text>
+                  </>
+                )}
+                {activeFlowStage === 4 && (
+                  <>
+                    <text x="20" y="26" fill="#f59e0b" fontSize="12" fontWeight="bold">Stage 4: Reduction / Smelting of Oxide to Free Metal</text>
+                    <text x="20" y="46" fill="#cbd5e1" fontSize="11">Smelting in Blast Furnace: Ore + Coke (reducing agent) + Flux (CaO basic flux fuses with SiO₂ acidic gangue → CaSiO₃ slag).</text>
+                    <text x="20" y="62" fill="#38bdf8" fontSize="10">Auto-reduction (2Cu₂O + Cu₂S → 6Cu + SO₂); Thermite (Cr₂O₃ + 2Al → 2Cr + Al₂O₃); Fused salt electrolysis for reactive Na/Mg/Al.</text>
+                  </>
+                )}
+                {activeFlowStage === 5 && (
+                  <>
+                    <text x="20" y="26" fill="#f59e0b" fontSize="12" fontWeight="bold">Stage 5: Metal Refining / Purification</text>
+                    <text x="20" y="46" fill="#cbd5e1" fontSize="11">Electrolytic Refining: Impure blister copper as anode, pure copper foil as cathode in CuSO₄ + H₂SO₄ bath (&gt;99.99% pure).</text>
+                    <text x="20" y="62" fill="#38bdf8" fontSize="10">Liquation for low-melting Bi/Sn; Distillation for volatile Zn/Cd/Hg; Poling with green wood poles to reduce Cu₂O in blister copper.</text>
+                  </>
+                )}
+              </g>
+            </svg>
+          </div>
         )}
 
         {type === 'blast-furnace' && (

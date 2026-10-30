@@ -1,14 +1,41 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw, ChevronRight, ChevronLeft, Info, CheckCircle2, AlertTriangle, ShieldAlert } from 'lucide-react';
+
+function useViewportAutoplay(ref: React.RefObject<HTMLDivElement | null>, onTrigger: () => void) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    let triggered = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !triggered) {
+            triggered = true;
+            onTrigger();
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, onTrigger]);
+}
 
 // ==========================================
 // 1. ANIMATED NA+/K+-ATPASE PUMP VISUAL
 // ==========================================
 export function NaKATPasePumpVisual() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+
+  useViewportAutoplay(containerRef, () => setIsPlaying(true));
 
   const steps = [
     {
@@ -74,7 +101,7 @@ export function NaKATPasePumpVisual() {
   const current = steps[step];
 
   return (
-    <div className="my-6 rounded-2xl border border-sky-200 bg-white p-5 shadow-xs sm:p-7">
+    <div ref={containerRef} className="my-6 rounded-2xl border border-sky-200 bg-white p-5 shadow-xs sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <span className="rounded-md bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-900 uppercase tracking-wide">
@@ -353,10 +380,26 @@ export function NaKATPasePumpVisual() {
 // 2. SODIUM-GLUCOSE COTRANSPORTER (SGLT)
 // ==========================================
 export function SodiumGlucoseCotransportVisual() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [activeHighlight, setActiveHighlight] = useState<'all' | 'apical' | 'basolateral' | 'circuit'>('all');
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useViewportAutoplay(containerRef, () => setIsPlaying(true));
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    const stages: ('all' | 'apical' | 'basolateral' | 'circuit')[] = ['all', 'apical', 'basolateral', 'circuit'];
+    const timer = setInterval(() => {
+      setActiveHighlight((curr) => {
+        const nextIdx = (stages.indexOf(curr) + 1) % stages.length;
+        return stages[nextIdx];
+      });
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [isPlaying]);
 
   return (
-    <div className="my-6 rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs sm:p-7">
+    <div ref={containerRef} className="my-6 rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <span className="rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-900 uppercase tracking-wide">
@@ -366,7 +409,16 @@ export function SodiumGlucoseCotransportVisual() {
             Transepithelial Sodium-Glucose Cotransport (SGLT & GLUT2)
           </h4>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsPlaying(!isPlaying)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-900 transition-colors"
+          >
+            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            {isPlaying ? 'Pause' : 'Auto Flow'}
+          </button>
+          <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setActiveHighlight('all')}
@@ -396,6 +448,7 @@ export function SodiumGlucoseCotransportVisual() {
           </button>
         </div>
       </div>
+    </div>
 
       <div className="mt-6 flex justify-center">
         <svg
@@ -664,7 +717,23 @@ export function NutrientDistributionVisual() {
 // 4. ESSENTIAL METAL IONS EXPLORER
 // ==========================================
 export function MetalIonRolesVisual() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [selectedMetal, setSelectedMetal] = useState<string>('Fe');
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useViewportAutoplay(containerRef, () => setIsPlaying(true));
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    const ionKeys = ['Na', 'K', 'Mg', 'Ca', 'Fe', 'Cu', 'Zn', 'Ni', 'Co', 'Cr'];
+    const timer = setInterval(() => {
+      setSelectedMetal((curr) => {
+        const nextIdx = (ionKeys.indexOf(curr) + 1) % ionKeys.length;
+        return ionKeys[nextIdx];
+      });
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [isPlaying]);
 
   const metals: Record<
     string,
@@ -784,7 +853,7 @@ export function MetalIonRolesVisual() {
   const curr = metals[selectedMetal];
 
   return (
-    <div className="my-6 rounded-2xl border border-indigo-200 bg-white p-5 shadow-xs sm:p-7">
+    <div ref={containerRef} className="my-6 rounded-2xl border border-indigo-200 bg-white p-5 shadow-xs sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <span className="rounded-md bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-900 uppercase tracking-wide">
@@ -794,9 +863,19 @@ export function MetalIonRolesVisual() {
             Ten Essential Metal Ions in Biological Systems
           </h4>
         </div>
-        <span className="text-xs font-semibold text-slate-500">
-          Click an element symbol to inspect biological roles
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsPlaying(!isPlaying)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-800 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-900 transition-colors"
+          >
+            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            {isPlaying ? 'Pause' : 'Auto Cycle'}
+          </button>
+          <span className="hidden sm:inline text-xs font-semibold text-slate-500">
+            Click an element symbol to inspect biological roles
+          </span>
+        </div>
       </div>
 
       {/* Element Selector Pills */}
@@ -858,7 +937,23 @@ export function MetalIonRolesVisual() {
 // 5. HEAVY METAL TOXICITY MECHANISMS
 // ==========================================
 export function HeavyMetalToxicityVisual() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [selectedToxicMetal, setSelectedToxicMetal] = useState<'As' | 'Hg' | 'Pb' | 'Cd' | 'Fe'>('Hg');
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useViewportAutoplay(containerRef, () => setIsPlaying(true));
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    const metals: ('As' | 'Hg' | 'Pb' | 'Cd' | 'Fe')[] = ['Hg', 'Pb', 'Cd', 'As', 'Fe'];
+    const timer = setInterval(() => {
+      setSelectedToxicMetal((curr) => {
+        const nextIdx = (metals.indexOf(curr) + 1) % metals.length;
+        return metals[nextIdx];
+      });
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [isPlaying]);
 
   const toxicMetals = {
     Hg: {
@@ -906,7 +1001,7 @@ export function HeavyMetalToxicityVisual() {
   const current = toxicMetals[selectedToxicMetal];
 
   return (
-    <div className="my-6 rounded-2xl border border-rose-200 bg-white p-5 shadow-xs sm:p-7">
+    <div ref={containerRef} className="my-6 rounded-2xl border border-rose-200 bg-white p-5 shadow-xs sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <span className="rounded-md bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-900 uppercase tracking-wide">
@@ -916,9 +1011,19 @@ export function HeavyMetalToxicityVisual() {
             Mechanisms of Heavy Metal Poisoning
           </h4>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-rose-800 font-bold">
-          <ShieldAlert className="h-4 w-4" />
-          High-Yield NEB Toxicology
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsPlaying(!isPlaying)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-800 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-rose-900 transition-colors"
+          >
+            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            {isPlaying ? 'Pause' : 'Auto Cycle'}
+          </button>
+          <div className="hidden sm:flex items-center gap-1.5 text-xs text-rose-800 font-bold">
+            <ShieldAlert className="h-4 w-4" />
+            High-Yield NEB Toxicology
+          </div>
         </div>
       </div>
 

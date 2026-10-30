@@ -72,7 +72,21 @@ function WrittenQuestion({
           answer: part.answer
         }))
       }
-    />
+    >
+      <div className="flex flex-col gap-3">
+        {item.important && (
+          <div className="flex items-center gap-1.5 self-start rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800 shadow-2xs">
+            <Sparkles className="h-3 w-3 text-rose-500" />
+            <span>NEB Board Exam Focus</span>
+          </div>
+        )}
+        {item.visual && (
+          <div className="mt-1">
+            <ChemistryUnit10Visual type={item.visual} />
+          </div>
+        )}
+      </div>
+    </ChemistryQuestionCard>
   );
 }
 
@@ -474,6 +488,11 @@ export function ChemistryUnit10Hub() {
                   <h3 className="text-base font-bold text-slate-950 sm:text-lg mb-3">
                     <MathRenderer content={item.question} />
                   </h3>
+                  {item.visual && (
+                    <div className="mb-4">
+                      <ChemistryUnit10Visual type={item.visual} />
+                    </div>
+                  )}
                   <div className="rounded-xl border border-purple-200 bg-white p-4 sm:p-5 text-sm leading-relaxed text-slate-800">
                     <MathRenderer content={item.answer || ''} />
                   </div>

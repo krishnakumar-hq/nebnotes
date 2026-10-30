@@ -61,6 +61,9 @@ export interface ChemistryUnit11Activity {
   number: number;
   title: string;
   sourceRef: string;
+  image?: string;
+  imageAlt?: string;
+  imageCaption?: string;
   question: string;
   answer: string;
 }
@@ -80,15 +83,10 @@ export const CHEMISTRY_UNIT11_NOTES: ChemistryUnit11Section[] = [
 
 **Bio-inorganic chemistry** is the specialized discipline that explores the role, behavior, and chemical transformations of inorganic elements—particularly metallic cations, non-metallic anions, and coordination complexes—within biological systems. It bridges classical **coordination chemistry** and **molecular biochemistry**, examining how nature exploits the unique oxidation states, coordination geometries, Lewis acidities, and redox potentials of inorganic elements to sustain cellular life.
 
-\`\`\`
-   Inorganic Chemistry (Metals, Ligands, Redox)
-                     ▲
-                     │
-      [ BIO-INORGANIC CHEMISTRY ]
-                     │
-                     ▼
-   Biological Systems (Metalloenzymes, Ion Pumps, DNA)
-\`\`\`
+* **Convergence of Disciplines:** Bio-inorganic chemistry bridges coordination chemistry, mineral structure, and cellular biochemistry. While classical biochemistry focuses on organic polymers ($\\mathrm{C, H, O, N, P, S}$), over 30% of all enzymes require metal ions as essential structural stabilizers or catalytic cofactors.
+* **Redox Potential Tuning in Biological Systems:** Transition metals exhibit variable oxidation states ($\\mathrm{Fe^{3+}/Fe^{2+}}$, $\\mathrm{Cu^{2+}/Cu^+}$). The surrounding protein microenvironment and donor ligands ($\\mathrm{N, O, S}$) systematically tune their reduction potentials ($E^\\circ$):
+  $$\\mathrm{M}^{(n+1)+} + \\mathrm{e}^- \\rightleftharpoons \\mathrm{M}^{n+} \\quad (E^\\circ)$$
+  In free aqueous solution, the couple $\\mathrm{Fe^{3+}_{(aq)} / Fe^{2+}_{(aq)}}$ has a high potential of $+0.77\\text{ V}$. In rubredoxin (coordinated by four cysteine thiolates), $E^\\circ$ drops to $-0.05\\text{ V}$; in cytochrome c, it tunes to $+0.26\\text{ V}$; and in cytochrome oxidase, it reaches $+0.38\\text{ V}$. This biological coordination tuning establishes a controlled thermodynamic cascade ($\\Delta G^\\circ = -nFE^\\circ$) for cellular respiration without violent single-step energy dissipation.
 
 ### 11.1.2 Metal Ions in Living Systems
 
@@ -256,14 +254,12 @@ Biological membranes consist of hydrophobic phospholipid bilayers virtually impe
 2. **Primary Active Transport:** Solutes are transported **against** their electrochemical gradient ($\\Delta G > 0$) directly coupled to an exergonic chemical reaction, predominantly the enzymatic hydrolysis of adenosine triphosphate ($\\mathrm{ATP}$) (e.g., $\\mathrm{Na^+/K^+-ATPase}$, $\\mathrm{Ca^{2+}-ATPase}$, $\\mathrm{H^+/K^+-ATPase}$).
 3. **Secondary Active Transport (Cotransport):** Solutes are moved uphill against their concentration gradient powered by the downhill movement of a second driving ion (commonly $\\mathrm{Na^+}$) down its electrochemical gradient previously established by primary active transport (e.g., $\\mathrm{Na^+}$-glucose symport, $\\mathrm{Na^+}$-amino acid symport).
 
-\`\`\`
-   [ PRIMARY ACTIVE TRANSPORT ]
-   ATP ──► ADP + Pi  ──► Pumps 3 Na+ OUT, 2 K+ IN
-                              │
-                              ▼ Creates steep [Na+] gradient
-   [ SECONDARY ACTIVE TRANSPORT ]
-   Na+ flows DOWN gradient (IN) ──► Drags Glucose UPHILL (IN) via SGLT
-\`\`\`
+**Energetic Coupling Between Primary and Secondary Active Transport:**
+
+$$\\mathrm{ATP + H_2O \\xrightarrow{\\mathrm{Na^+/K^+-ATPase}} ADP + P_i + \\text{energy}\\quad (\\Delta G^\\circ = -30.5\\text{ kJ/mol})}$$
+
+* **Primary Active Driver:** Direct enzymatic hydrolysis of $\\mathrm{ATP}$ drives the uphill pumping of $3\\mathrm{Na^+}$ outward and $2\\mathrm{K^+}$ inward across the basolateral membrane, establishing a steep electrochemical sodium gradient ($\\Delta \\mu_{\\mathrm{Na^+}} \\approx -14\\text{ kJ/mol}$).
+* **Secondary Active Transduction:** The apical sodium-glucose symporter (SGLT1/SGLT2) harnesses this downhill entry of $\\mathrm{Na^+}$ to cotransport glucose uphill into the enterocyte against its chemical concentration gradient without direct ATP hydrolysis.
 
 ### 11.4.2 The Sodium-Potassium Pump ($\\mathrm{Na^+/K^+-ATPase}$)
 
@@ -610,27 +606,27 @@ export const CHEMISTRY_UNIT11_SHORT: ChemistryUnit11Question[] = [
     question: 'Differentiate between the sodium-potassium pump and the sodium-glucose pump (any five distinct points).',
     subparts: [
       {
-        label: '(a) Mechanism and Transport Type',
+        label: 'a',
         prompt: 'Compare the transport classifications of both pumps.',
         answer: 'The sodium-potassium pump is a **primary active transport** system that directly hydrolyzes ATP to move ions against gradients. The sodium-glucose pump (SGLT) is a **secondary active symporter** that does not directly use ATP, but is energized by the pre-existing inward electrochemical sodium gradient.'
       },
       {
-        label: '(b) Solutes Transported',
+        label: 'b',
         prompt: 'Specify the ions and molecules transported by each.',
         answer: 'The sodium-potassium pump exclusively transports cations ($3\\mathrm{Na^+}$ and $2\\mathrm{K^+}$). The sodium-glucose pump transports both a mineral cation ($\\mathrm{Na^+}$) and an organic neutral sugar (D-glucose).'
       },
       {
-        label: '(c) Stoichiometry and Coupling Ratio',
+        label: 'c',
         prompt: 'State the stoichiometric transport ratios for each pump.',
         answer: 'The $\\mathrm{Na^+/K^+-ATPase}$ operates with a fixed stoichiometry of **$3\\mathrm{Na^+} : 2\\mathrm{K^+} : 1\\text{ ATP}$**. The sodium-glucose pump operates with a stoichiometry of **$2\\mathrm{Na^+} : 1\\text{ glucose}$** (in SGLT1) or **$1\\mathrm{Na^+} : 1\\text{ glucose}$** (in SGLT2).'
       },
       {
-        label: '(d) Direction of Transport across Membrane',
+        label: 'd',
         prompt: 'Compare the directional movement of solutes relative to each other (antiport vs. symport).',
         answer: 'The sodium-potassium pump is an **antiporter** (counter-transporter), moving $\\mathrm{Na^+}$ outward and $\\mathrm{K^+}$ inward in opposite directions. The sodium-glucose pump is a **symporter** (co-transporter), moving both $\\mathrm{Na^+}$ and glucose simultaneously in the same inward direction into the cell.'
       },
       {
-        label: '(e) Anatomical and Membrane Location',
+        label: 'e',
         prompt: 'State the physiological location in epithelial cells.',
         answer: 'In polarized epithelial cells (intestinal and renal tubules), the $\\mathrm{Na^+/K^+-ATPase}$ is located strictly on the **basolateral membrane**, whereas the sodium-glucose pump (SGLT) is anchored on the **apical brush-border membrane**.'
       }
@@ -652,31 +648,11 @@ export const CHEMISTRY_UNIT11_SHORT: ChemistryUnit11Question[] = [
     sourceId: 'CDC Textbook Page 539, Q3',
     question: 'Draw a mechanistic diagram of the sodium-glucose pump and explain its procedure.',
     answer: `**Mechanistic Flowchart of Sodium-Glucose Cotransport:**
-\`\`\`
-   INTESTINAL LUMEN / RENAL TUBULE
-       [High Na+]          [Low Glucose]
-           │                     │
-           ▼                     ▼
-     ┌─────────────────────────────────┐
-     │  APICAL SGLT SYMPORTER (SGLT1)  │  ◄── (Driven by inward Na+ gradient)
-     └─────────────────────────────────┘
-           │                     │
-           ▼ (2 Na+ In)          ▼ (1 Glucose In)
-     ┌────────────────────────────────────────────────────────┐
-     │                   ENTEROCYTE CYTOPLASM                 │
-     │                 [Low Na+]    [High Glucose]            │
-     └────────────────────────────────────────────────────────┘
-           │                                 │
-           ▼ (Basolateral exit)              ▼ (Basolateral exit)
-     ┌────────────────────────┐      ┌────────────────────────┐
-     │   Na+/K+-ATPase PUMP   │      │     GLUT2 UNIPORTER    │
-     │ (Expels 3 Na+, 2 K+ In)│      │  (Facilitated Diffusion│
-     │ Uses ATP ──► ADP + Pi  │      │   of Glucose into blood│
-     └────────────────────────┘      └────────────────────────┘
-                 │                                │
-                 ▼                                ▼
-       INTERSTITIAL FLUID               CAPILLARY BLOODSTREAM
-\`\`\`
+| Membrane Domain | Transporter Protein | Transport Type & Stoichiometry | Driving Force & Energetics |
+| :--- | :--- | :--- | :--- |
+| **Apical Brush Border (Lumen Facing)** | $\\mathrm{SGLT1}$ Symporter | Secondary active transport: $2\\mathrm{Na^+} \\text{ inward} + 1\\text{ Glucose inward}$ | Driven downhill by steep inward electrochemical $\\mathrm{Na^+}$ gradient established by basolateral pump |
+| **Basolateral Membrane (Serosal Facing)** | $\\mathrm{Na^+/K^+-ATPase}$ | Primary active transport: $3\\mathrm{Na^+} \\text{ outward} / 2\\mathrm{K^+} \\text{ inward}$ | Direct enzymatic hydrolysis: $\\mathrm{ATP + H_2O \\longrightarrow ADP + P_i + \\text{energy}}$ |
+| **Basolateral Membrane (Blood Capillary)** | $\\mathrm{GLUT2}$ Uniporter | Facilitated passive diffusion: Downhill glucose exit into bloodstream | Chemical concentration gradient ($\\Delta G < 0$) down to venous circulation |
 
 **Detailed Procedure:**
 1. **Binding:** Extracellular $\\mathrm{Na^+}$ binds first to the apical SGLT transporter down its steep electrochemical gradient. This allosterically reshapes the binding pocket, allowing luminal D-glucose to bind with high affinity.
@@ -689,27 +665,27 @@ export const CHEMISTRY_UNIT11_SHORT: ChemistryUnit11Question[] = [
     question: 'Make a comprehensive list of macronutrients and write at least two main biological functions of each.',
     subparts: [
       {
-        label: '(a) Carbohydrates',
+        label: 'a',
         prompt: 'List functions of dietary carbohydrates.',
         answer: '1. Primary respiratory fuel yielding $4\\text{ kcal/g}$ through cellular glycolysis and the Krebs cycle to produce ATP.\n2. Provide structural ribose and deoxyribose backbones for nucleic acids (RNA, DNA) and cell-surface glycoproteins.'
       },
       {
-        label: '(b) Proteins',
+        label: 'b',
         prompt: 'List functions of dietary proteins.',
         answer: '1. Serve as enzymes (biocatalysts) and peptide hormones (e.g., insulin, glucagon) regulating cellular biochemical pathways.\n2. Provide structural and contractile machinery in muscle fibers (actin, myosin) and connective tissue (collagen, keratin).'
       },
       {
-        label: '(c) Fats / Lipids',
+        label: 'c',
         prompt: 'List functions of dietary fats.',
         answer: '1. Concentrated long-term energy storage yielding $9\\text{ kcal/g}$ of metabolic energy.\n2. Form phospholipid bilayers of all cellular membranes and serve as vehicles for fat-soluble vitamins (A, D, E, K).'
       },
       {
-        label: '(d) Calcium and Phosphorus (Macrominerals)',
+        label: 'd',
         prompt: 'List functions of macrominerals Calcium and Phosphorus.',
         answer: '1. Combine as crystalline hydroxyapatite $\\mathrm{Ca_{10}(PO_4)_6(OH)_2}$ providing rigid skeletal strength to bones and teeth.\n2. $\\mathrm{Ca^{2+}}$ mediates muscle contraction and blood clotting, while phosphate forms the phosphodiester bonds of DNA/RNA and high-energy phosphoanhydride bonds of ATP.'
       },
       {
-        label: '(e) Water',
+        label: 'e',
         prompt: 'List functions of water as a macronutrient.',
         answer: '1. Acts as universal biological solvent and transport medium for nutrients, gases, enzymes, and metabolic waste products.\n2. Regulates body temperature via high heat capacity and evaporative cooling (perspiration).'
       }
@@ -735,27 +711,27 @@ Metal ion poisoning is a pathological condition resulting from toxic exposure to
     question: 'On the basis of the following clinical symptoms and biochemical functions, identify the corresponding mineral nutrient:\n(i) Retarded growth, skin damage, retarded sexual maturation\n(ii) Anemia and immune disorder\n(iii) Causes osteopenia, retarded skeletal growth, decreased bone mineral density\n(iv) Shows the symptoms of diabetes mellitus (impaired glucose tolerance)\n(v) Helps in the structural synthesis and integrity of ribosomes.',
     subparts: [
       {
-        label: '(i) Retarded growth, skin damage, delayed maturation',
+        label: 'a',
         prompt: 'Identify the mineral responsible.',
         answer: '**Zinc ($\\mathrm{Zn^{2+}}$)**: Essential for DNA polymerases, protein synthesis, cell division, sexual maturation, and epithelial maintenance (acrodermatitis enteropathica).'
       },
       {
-        label: '(ii) Anemia and immune disorder',
+        label: 'b',
         prompt: 'Identify the mineral responsible.',
         answer: '**Iron ($\\mathrm{Fe^{2+}/Fe^{3+}}$)** (also aided by **Copper, $\\mathrm{Cu^{2+}}$** via ceruloplasmin): Iron is required for haemoglobin synthesis, preventing microcytic hypochromic anemia and supporting lymphocyte immunocompetence.'
       },
       {
-        label: '(iii) Causes osteopenia and decreased bone mineral density',
+        label: 'c',
         prompt: 'Identify the mineral responsible.',
         answer: '**Calcium ($\\mathrm{Ca^{2+}}$)**: Chief mineral constituent of bone hydroxyapatite; deficiency directly causes osteopenia, osteoporosis, and rickets.'
       },
       {
-        label: '(iv) Shows symptoms of diabetes (glucose intolerance)',
+        label: 'd',
         prompt: 'Identify the mineral responsible.',
         answer: '**Chromium ($\\mathrm{Cr^{3+}}$)**: Active component of the Glucose Tolerance Factor (GTF) that potentiates insulin receptor binding and intracellular signaling.'
       },
       {
-        label: '(v) Helps in the synthesis and stability of ribosomes',
+        label: 'e',
         prompt: 'Identify the mineral responsible.',
         answer: '**Magnesium ($\\mathrm{Mg^{2+}}$)**: Divalent magnesium bridges negative phosphate charges of rRNA, keeping the $30\\mathrm{S}$ and $50\\mathrm{S}$ ribosomal subunits bound together in functional $70\\mathrm{S}/80\\mathrm{S}$ translation complexes.'
       }
@@ -806,14 +782,26 @@ Enzymes are specialized, highly efficient biological catalysts—almost exclusiv
     question: 'What are the biological importances of Calcium and Magnesium? Write any five distinct points of each.',
     subparts: [
       {
-        label: '(a) Five Biological Importances of Calcium (Ca2+)',
-        prompt: 'Detail five essential roles of calcium.',
-        answer: '1. **Bone and Dental Structure:** Forms hydroxyapatite $\\mathrm{Ca_{10}(PO_4)_6(OH)_2}$ crystals providing mechanical strength to the skeleton.\n2. **Muscle Contraction:** Binds troponin C on actin filaments, exposing myosin binding sites to trigger muscle shortening.\n3. **Blood Coagulation Cascade:** Acts as essential Factor IV, mediating prothrombinase formation and thrombin activation.\n4. **Intracellular Second Messenger:** Regulates neurotransmitter exocytosis at synaptic junctions and activates calmodulin-dependent enzymes.\n5. **Plant Cell Architecture:** Forms calcium pectate in the middle lamella, cementing adjacent plant cell walls together.'
+        label: 'a',
+        prompt: 'Five distinct biological importances of Calcium ($\\mathrm{Ca^{2+}}$)',
+        answer: `| S.N. | Physiological Function | Biochemical Mechanism |
+| :--- | :--- | :--- |
+| 1 | **Skeletal Mineralization** | Forms insoluble hydroxyapatite crystals ($\\mathrm{Ca_{10}(PO_4)_6(OH)_2}$) embedded in collagen matrix, conferring rigidity to bones and teeth. |
+| 2 | **Excitation-Contraction Coupling** | Binds troponin C in sarcomeres, producing a conformational shift that exposes actin-myosin cross-bridge binding sites. |
+| 3 | **Blood Coagulation Cascade** | Acts as obligatory Coagulation Factor IV, facilitating prothrombin activator complex assembly and fibrin clot stabilization. |
+| 4 | **Second Messenger Signaling** | Influx via voltage-gated channels triggers vesicular exocytosis of neurotransmitters (acetylcholine) and activates calmodulin. |
+| 5 | **Plant Cell Wall Cement** | Forms calcium pectate in the middle lamella, structurally cementing adjacent plant cell walls together.`
       },
       {
-        label: '(b) Five Biological Importances of Magnesium (Mg2+)',
-        prompt: 'Detail five essential roles of magnesium.',
-        answer: '1. **ATP Bio-Coordination:** Forms the bioactive $\\mathrm{Mg}\\text{-}\\mathrm{ATP^{2-}}$ chelate required by all kinases, ATPases, and phosphorylation reactions.\n2. **Chlorophyll Core:** Serves as the central coordinated metal ion in chlorophyll for solar light harvesting in photosynthesis.\n3. **Nucleic Acid Stabilization:** Neutralizes negative phosphate repulsion to stabilize the DNA double helix and RNA secondary structures.\n4. **Ribosome Assembly:** Maintains the structural binding between $30\\mathrm{S}$ and $50\\mathrm{S}$ (or $40\\mathrm{S}$ and $60\\mathrm{S}$) ribosomal subunits for translation.\n5. **Neuromuscular Regulation:** Acts as a physiological $\\mathrm{Ca^{2+}}$ channel blocker, preventing muscular tetany and stabilizing membrane excitability.'
+        label: 'b',
+        prompt: 'Five distinct biological importances of Magnesium ($\\mathrm{Mg^{2+}}$)',
+        answer: `| S.N. | Physiological Function | Biochemical Mechanism |
+| :--- | :--- | :--- |
+| 1 | **ATP Bio-Coordination** | Chelates oxygen atoms of ATP ($\\mathrm{Mg}\\text{-}\\mathrm{ATP^{2-}}$), polarizing phosphorus for nucleophilic attack by kinases and ATPases. |
+| 2 | **Photosynthetic Reaction Core** | Sits as the central coordinated metal ion in the chlorin ring of chlorophyll, absorbing photon energy for photosynthetic charge separation. |
+| 3 | **Ribosomal Subunit Integrity** | Maintains electrostatic bridge between 50S and 30S (or 60S and 40S) ribosomal subunits; low $\\mathrm{Mg^{2+}}$ causes ribosomal dissociation. |
+| 4 | **DNA/RNA Polymerase Activation** | Neutralizes polyanionic phosphate charges on nucleic acid backbones and positions incoming deoxynucleotide triphosphates. |
+| 5 | **Enzyme Cofactor** | Catalytic activator for >300 metabolic enzymes, including hexokinase, phosphofructokinase, and creatine kinase.`
       }
     ]
   },
@@ -822,27 +810,27 @@ Enzymes are specialized, highly efficient biological catalysts—almost exclusiv
     question: 'What are the major pathological diseases caused by toxic exposure to each of the following five metals?\n(a) Cadmium, (b) Mercury, (c) Arsenic, (d) Lead, (e) Iron.',
     subparts: [
       {
-        label: '(a) Cadmium (Cd)',
+        label: 'a',
         prompt: 'Diseases caused by Cadmium.',
         answer: '**Itai-Itai disease** (severe osteomalacia and multiple bone fractures), Fanconi-type renal proximal tubular dysfunction with hypercalciuria, and Acute Respiratory Distress Syndrome (ARDS) from industrial fume inhalation.'
       },
       {
-        label: '(b) Mercury (Hg)',
+        label: 'b',
         prompt: 'Diseases caused by Mercury.',
         answer: '**Minamata disease** (severe neurological syndrome with sensory ataxia, constriction of visual fields, and dysarthria), acrodynia (pink disease in children), and acute chemical pneumonitis.'
       },
       {
-        label: '(c) Arsenic (As)',
+        label: 'c',
         prompt: 'Diseases caused by Arsenic.',
         answer: '**Arsenicosis**, palmoplantar hyperkeratosis (cracking of palms/soles), raindrop melanosis (skin hyperpigmentation), peripheral gangrene (**Blackfoot disease**), and visceral carcinomas.'
       },
       {
-        label: '(d) Lead (Pb)',
+        label: 'd',
         prompt: 'Diseases caused by Lead.',
         answer: '**Saturnism** (chronic lead poisoning), microcytic sideroblastic anemia (ALAD inhibition), peripheral radial neuropathy (**wrist drop**), saturnine encephalopathy, and permanent pediatric cognitive/IQ deficits.'
       },
       {
-        label: '(e) Iron (Fe)',
+        label: 'e',
         prompt: 'Diseases caused by Iron.',
         answer: '**Hemochromatosis** (bronze diabetes, hepatic cirrhosis, heart failure due to iron parenchymal deposition) and acute necrotizing hemorrhagic gastroenteritis from pediatric iron tablet overdose.'
       }
@@ -939,15 +927,18 @@ export const CHEMISTRY_UNIT11_ACTIVITIES: ChemistryUnit11Activity[] = [
   {
     number: 7,
     title: 'Stepwise Paper-Model Reconstruction of the Na+/K+-ATPase Catalytic Cycle',
-    sourceRef: 'Textbook Page 532, Figure 11.6',
+    sourceRef: 'Figure 11.6 Catalytic Cycle',
+    image: '/assets/chemistry/unit11-figure-11-6-na-k-pump.png',
+    imageAlt: 'Figure 11.6: Conformational Cycle of the Sodium-Potassium Pump (Na+/K+-ATPase)',
+    imageCaption: 'Textbook Figure 11.6: Sequential conformational states (E1 and E2) of the Na+/K+-ATPase pump transporting 3 Na+ ions out and 2 K+ ions in per ATP hydrolyzed.',
     question: 'Construct a cardboard or paper flip-model illustrating the six distinct conformational and chemical steps of the Na+/K+-ATPase cycle.',
-    answer: `**Reconstruction Stages:**
-* **State 1:** Cytosolic-open $E_1$ state with 3 high-affinity $\\mathrm{Na^+}$ sites and ATP bound.
-* **State 2:** Phosphorylation of Asp-369 to form high-energy $E_1\\text{-P} \\cdot (3\\mathrm{Na^+})$ and release of $\\mathrm{ADP}$.
-* **State 3:** Conformational opening to the extracellular side ($E_2\\text{-P}$) with release of $3\\mathrm{Na^+}$.
-* **State 4:** Binding of $2\\text{ extracellular } \\mathrm{K^+}$ ions to high-affinity $E_2\\text{-P}$ sites.
-* **State 5:** Hydrolytic dephosphorylation releasing $\\mathrm{P_i}$.
-* **State 6:** Return to the cytoplasm-facing $E_1$ state, releasing $2\\mathrm{K^+}$ into the cell and resetting the pump.`
+    answer: `**Reconstruction Stages & Molecular Mechanisms:**
+* **State 1 (E₁ State - Inward Open):** Cytosolic-facing conformation possesses three high-affinity binding pockets for $\\mathrm{Na^+}$ and one for ATP. Three intracellular $\\mathrm{Na^+}$ and one ATP bind.
+* **State 2 (Phosphorylation - E₁-P):** Terminal $\\gamma$-phosphate of ATP is transferred to the conserved aspartate (Asp-369) active-site residue, forming a high-energy acyl-phosphate intermediate ($E_1\\text{-P}$) and releasing $\\mathrm{ADP}$.
+* **State 3 (Conformational Transition - E₂-P):** Phosphorylation triggers a major outward rotation, opening the transporter pore to the extracellular matrix. $\\mathrm{Na^+}$ affinity decreases dramatically, causing release of all $3\\mathrm{Na^+}$.
+* **State 4 (Potassium Binding - E₂-P):** The open extracellular conformation creates two high-affinity binding pockets for potassium ions; $2\\text{ extracellular } \\mathrm{K^+}$ ions bind tightly.
+* **State 5 (Dephosphorylation):** Binding of $\\mathrm{K^+}$ catalyzes hydrolytic cleavage of the aspartyl-phosphate bond, releasing inorganic phosphate ($\\mathrm{P_i}$) into the cytoplasm.
+* **State 6 (Reset to E₁ & K⁺ Release):** The pump snaps back into the cytoplasm-facing $E_1$ conformation. Potassium affinity collapses, releasing $2\\mathrm{K^+}$ into the cytosol and resetting the catalytic pump for the next cycle.`
   },
   {
     number: 8,
