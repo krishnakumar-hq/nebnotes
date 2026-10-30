@@ -5,6 +5,11 @@ type ChemistryReferenceLessonVisualProps = {
   lessonTitle: string;
   sectionLabel: string;
   topics?: string[];
+  hasReadingText?: boolean;
+  hasSummary?: boolean;
+  questionCount?: number;
+  importantQuestionCount?: number;
+  exerciseCount?: number;
 };
 
 type VisualFamily = 'language' | 'poem' | 'story' | 'essay' | 'drama' | 'nepali';
@@ -131,6 +136,67 @@ const LessonVisual = ({
   </div>
 );
 
+const BLOCK_COPY: Record<VisualFamily, {
+  english: [string, string, string, string, string];
+  nepali: [string, string, string, string, string];
+}> = {
+  language: {
+    english: ['Lesson hero', 'Core language', 'Grammar patterns', 'Practice and answers', 'Revision recap'],
+    nepali: ['पाठ परिचय', 'मुख्य भाषा', 'व्याकरण संरचना', 'अभ्यास र उत्तर', 'पुनरावृत्ति'],
+  },
+  poem: {
+    english: ['Poem hero', 'Poetic core', 'Image and structure', 'Practice and answers', 'Revision recap'],
+    nepali: ['कविता परिचय', 'काव्यकोर', 'बिम्ब र संरचना', 'अभ्यास र उत्तर', 'पुनरावृत्ति'],
+  },
+  story: {
+    english: ['Story hero', 'Story core', 'Characters and plot', 'Practice and answers', 'Revision recap'],
+    nepali: ['कथा परिचय', 'कथाको मूल', 'पात्र र घटनाक्रम', 'अभ्यास र उत्तर', 'पुनरावृत्ति'],
+  },
+  essay: {
+    english: ['Essay hero', 'Central argument', 'Ideas and structure', 'Practice and answers', 'Revision recap'],
+    nepali: ['निबन्ध परिचय', 'मुख्य विचार', 'विचार र संरचना', 'अभ्यास र उत्तर', 'पुनरावृत्ति'],
+  },
+  drama: {
+    english: ['Drama hero', 'Drama core', 'Stage and conflict', 'Practice and answers', 'Revision recap'],
+    nepali: ['नाटक परिचय', 'नाटकको मूल', 'मञ्च र द्वन्द्व', 'अभ्यास र उत्तर', 'पुनरावृत्ति'],
+  },
+  nepali: {
+    english: ['Lesson hero', 'Core lesson', 'Language and meaning', 'Practice and answers', 'Revision recap'],
+    nepali: ['पाठ परिचय', 'मुख्य पाठ', 'भाषा र भाव', 'अभ्यास र उत्तर', 'पुनरावृत्ति'],
+  },
+};
+
+function BlockVisual({ index, family }: { index: number; family: VisualFamily }) {
+  const accent = index % 2 === 0 ? 'chemistry-reference-block-accent' : 'chemistry-reference-block-accent-alt';
+  return (
+    <svg className={`chemistry-reference-block-visual ${accent}`} viewBox="0 0 96 48" aria-hidden="true">
+      {index === 0 && <path className="chemistry-reference-block-stroke" d="M8 36 C22 8 38 8 48 27 S74 40 88 12" />}
+      {index === 1 && <path className="chemistry-reference-block-stroke" d="M8 36 H28 V20 H48 V30 H68 V12 H88" />}
+      {index === 2 && (
+        <>
+          <circle className="chemistry-reference-block-ring" cx="48" cy="24" r="13" />
+          <path className="chemistry-reference-block-stroke" d="M48 5 V43 M29 24 H67" />
+        </>
+      )}
+      {index === 3 && (
+        <>
+          <rect className="chemistry-reference-block-shape" x="12" y="12" width="22" height="24" rx="5" />
+          <rect className="chemistry-reference-block-shape" x="62" y="12" width="22" height="24" rx="5" />
+          <path className="chemistry-reference-block-stroke" d="M38 24 H58" />
+        </>
+      )}
+      {index === 4 && (
+        <>
+          <path className="chemistry-reference-block-stroke" d="M10 34 L30 14 L49 30 L68 10 L86 24" />
+          <circle className="chemistry-reference-block-dot" cx="30" cy="14" r="4" />
+          <circle className="chemistry-reference-block-dot" cx="68" cy="10" r="4" />
+        </>
+      )}
+      <title>{family} learning block {index + 1}</title>
+    </svg>
+  );
+}
+
 export function ChemistryReferenceLessonVisual({
   variant,
   grade,
@@ -138,6 +204,11 @@ export function ChemistryReferenceLessonVisual({
   lessonTitle,
   sectionLabel,
   topics = [],
+  hasReadingText = false,
+  hasSummary = false,
+  questionCount = 0,
+  importantQuestionCount = 0,
+  exerciseCount = 0,
 }: ChemistryReferenceLessonVisualProps) {
   const isNepali = variant === 'nepali';
   const family = getVisualFamily(chapterId, sectionLabel, variant);
@@ -170,6 +241,38 @@ export function ChemistryReferenceLessonVisual({
         </div>
       </div>
       <LessonVisual family={family} variant={variant} />
+      <div className="chemistry-reference-learning-blocks" aria-label={isNepali ? 'पाँच अध्ययन खण्ड' : 'Five learning blocks'}>
+        {BLOCK_COPY[family][variant].map((title, index) => {
+          const blockAnchors = ['learning-block-1', 'learning-block-2', 'learning-block-3', 'learning-block-4', 'learning-block-5'];
+          const availability = [
+            hasReadingText,
+            hasSummary,
+            topics.length > 0,
+            questionCount > 0 || importantQuestionCount > 0,
+            topics.length > 0 || questionCount > 0,
+          ][index];
+          const detail = [
+            hasReadingText ? (isNepali ? 'मूल पाठ उपलब्ध' : 'Reading text available') : (isNepali ? 'पाठ परिचय' : 'Lesson introduction'),
+            hasSummary ? (isNepali ? 'सारांश र मुख्य विचार' : 'Summary and key ideas') : (isNepali ? 'मुख्य पाठ सामग्री' : 'Core lesson material'),
+            topics.length > 0 ? topics.slice(0, 2).join(' · ') : (isNepali ? 'पाठका मुख्य बुँदाहरू' : 'Lesson key points'),
+            `${questionCount + importantQuestionCount} ${isNepali ? 'प्रश्न' : 'questions'} · ${exerciseCount} ${isNepali ? 'अभ्यास' : 'exercises'}`,
+            isNepali ? 'परीक्षा तयारीका लागि पुनरावृत्ति' : 'Review the lesson before practice',
+          ][index];
+          return (
+            <section key={title} id={blockAnchors[index]} className={`chemistry-reference-learning-block chemistry-reference-learning-block-${index + 1}`}>
+              <BlockVisual index={index} family={family} />
+              <div>
+                <span className="chemistry-reference-learning-block-number">{String(index + 1).padStart(2, '0')}</span>
+                <h3>{title}</h3>
+                <p>{detail}</p>
+              </div>
+              <span className={`chemistry-reference-learning-block-status ${availability ? 'is-available' : ''}`}>
+                {availability ? (isNepali ? 'उपलब्ध' : 'Available') : (isNepali ? 'पाठसँग जोडिएको' : 'Lesson-linked')}
+              </span>
+            </section>
+          );
+        })}
+      </div>
     </section>
   );
 }

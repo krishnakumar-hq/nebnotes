@@ -650,6 +650,11 @@ function ChapterNotesReaderContent() {
                 lessonTitle={chapter.lessonTitle || chapter.title}
                 sectionLabel={chapter.section || (chemistryReferenceVariant === 'nepali' ? 'अनिवार्य नेपाली' : 'English')}
                 topics={chapter.topics}
+                hasReadingText={Boolean(note?.lessonText)}
+                hasSummary={Boolean(note?.summary || (note?.mainThemes && note.mainThemes.length > 0))}
+                questionCount={allChapterQuestions.length}
+                importantQuestionCount={chapterImportantQuestions.length}
+                exerciseCount={exercises.length + dedicatedExercises.length}
               />
             )}
 

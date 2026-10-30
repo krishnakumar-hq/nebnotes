@@ -568,6 +568,171 @@
   text-align: center;
 }
 
+.chemistry-reference-learning-blocks {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  grid-column: 1 / -1;
+  margin-top: 0.25rem;
+}
+
+.chemistry-reference-learning-block {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 12rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  overflow: hidden;
+  border: 1px solid #dbeafe;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 12px 24px -24px rgba(15, 23, 42, 0.7);
+}
+
+.chemistry-reference-learning-block::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0 0 0 100%;
+  background: rgba(167, 243, 208, 0.42);
+  content: '';
+}
+
+.chemistry-reference-learning-block:nth-child(2)::after {
+  background: rgba(253, 230, 138, 0.42);
+}
+
+.chemistry-reference-learning-block:nth-child(3)::after {
+  background: rgba(186, 230, 253, 0.46);
+}
+
+.chemistry-reference-learning-block:nth-child(4)::after {
+  background: rgba(221, 214, 254, 0.48);
+}
+
+.chemistry-reference-learning-block:nth-child(5)::after {
+  background: rgba(254, 215, 170, 0.48);
+}
+
+.chemistry-reference-block-visual {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 3.25rem;
+  overflow: visible;
+}
+
+.chemistry-reference-block-stroke {
+  fill: none;
+  stroke: #059669;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 140;
+  animation: chemistry-reference-block-draw 5s ease-in-out infinite;
+}
+
+.chemistry-reference-block-accent-alt .chemistry-reference-block-stroke {
+  stroke: #0ea5e9;
+}
+
+.chemistry-reference-block-ring {
+  fill: rgba(167, 243, 208, 0.35);
+  stroke: #f59e0b;
+  stroke-width: 2.5;
+  stroke-dasharray: 8 5;
+  animation: chemistry-reference-block-spin 8s linear infinite;
+  transform-origin: center;
+}
+
+.chemistry-reference-block-shape {
+  fill: rgba(255, 255, 255, 0.65);
+  stroke: #8b5cf6;
+  stroke-width: 2.5;
+  animation: chemistry-reference-block-pulse 4s ease-in-out infinite;
+}
+
+.chemistry-reference-block-dot {
+  fill: #f59e0b;
+  animation: chemistry-reference-block-pulse 3s ease-in-out infinite;
+}
+
+.chemistry-reference-learning-block-number {
+  color: #047857;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.chemistry-reference-learning-block h3 {
+  position: relative;
+  z-index: 1;
+  margin: 0.2rem 0 0;
+  color: #0f172a;
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.chemistry-reference-learning-block p {
+  position: relative;
+  z-index: 1;
+  margin: 0.35rem 0 0;
+  color: #475569;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.chemistry-reference-learning-block-status {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  color: #64748b;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.chemistry-reference-learning-block-status.is-available {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+@keyframes chemistry-reference-block-draw {
+  0%, 100% {
+    stroke-dashoffset: 140;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes chemistry-reference-block-pulse {
+  0%, 100% {
+    transform: scale(0.94);
+    transform-origin: center;
+  }
+  50% {
+    transform: scale(1.06);
+    transform-origin: center;
+  }
+}
+
+@keyframes chemistry-reference-block-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (min-width: 640px) {
   .chemistry-reference-hero {
     padding: 2rem;
@@ -578,11 +743,22 @@
   .chemistry-reference-hero {
     grid-template-columns: 1fr;
   }
+
+  .chemistry-reference-learning-blocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 430px) {
+  .chemistry-reference-learning-blocks {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .chemistry-reference-node,
   .chemistry-reference-family-mark *,
+  .chemistry-reference-block-visual *,
   .chemistry-reference-visual *,
   .chemistry-reference-visual *::before,
   .chemistry-reference-visual *::after {
