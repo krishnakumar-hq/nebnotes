@@ -168,11 +168,11 @@ export const GRADE11_SCIENCE_NOTES: ChapterNote[] = [
     stream: 'science',
     unitNumber: 7,
     unitTitle: 'States of Matter',
-    title: 'Gaseous State: Boyle’s and Charles’s Laws',
+    title: 'States of Matter',
     summary:
-      'Use Boyle’s law to relate pressure and volume at constant temperature, Charles’s law to relate volume and absolute temperature at constant pressure, and the combined gas law to solve changes between gas states.',
+      'Study particle behaviour in gases, liquids and solids, including gas laws, liquid properties, liquid crystals and crystal structure.',
     introduction:
-      'Gas particles move freely and spread to fill their container. Two useful experimental laws describe how the volume of a fixed amount of gas changes when pressure or temperature changes. The controlled conditions matter: Boyle’s law keeps temperature constant, while Charles’s law keeps pressure constant.',
+      'This unit connects particle models in gases, liquids and solids to measurable properties. Gas laws describe how pressure, volume and temperature vary under controlled conditions; liquid properties reflect cohesion and mobility; solid structure depends on particle order.',
     lessonText: `## Learning goals
 By the end of this lesson, you should be able to:
 - state the conditions and equations for Boyle’s and Charles’s laws;

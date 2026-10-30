@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../shared/data/chemistryUnit6Learning.ts', import.meta.url), 'utf8');
 const hub = readFileSync(new URL('../web/components/ChemistryUnit6Hub.tsx', import.meta.url), 'utf8');
+const questionCard = readFileSync(new URL('../web/components/ChemistryQuestionCard.tsx', import.meta.url), 'utf8');
 const units = readFileSync(new URL('../shared/data/grade11ChemistryUnits.ts', import.meta.url), 'utf8');
 const registry = readFileSync(new URL('../shared/data/grade11ScienceCurriculum.ts', import.meta.url), 'utf8');
 const route = readFileSync(new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx', import.meta.url), 'utf8');
@@ -16,6 +17,9 @@ assert.match(source, /none of the four printed choices is correct/i);
 assert.match(source, /1\.184… g ≈1\.18 g/);
 assert.match(source, /0\.3175 g/);
 assert.match(hub, /current required for its one-hour molten/);
+assert.match(hub, /Short-answer questions[\s\S]*Redox and electrolysis problems[\s\S]*Long-answer questions/);
+assert.doesNotMatch(hub, /Concept check \$\{/);
+assert.match(questionCard, /\[a-z\]/, 'all lettered subparts, including (i) through (s), can be split into answer blocks');
 assert.match(units, /number: 6, title: 'Oxidation and Reduction'.*status: 'complete'.*g11-chem-c05/);
 assert.match(registry, /id: 'g11-chem-c05'[\s\S]{0,350}unitNumber: 6/);
 assert.match(route, /chapterId === 'g11-chem-c05'[\s\S]{0,100}ChemistryUnit6Hub/);
