@@ -327,7 +327,7 @@ export function ChemistryUnit16Hub() {
                     <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800">Section A</span>
                     <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Multiple Choice Questions</h2>
                     <p className="text-xs text-slate-500 mt-1">
-                      {CHEMISTRY_UNIT16_MCQS.length} Questions transcribed word-for-word from CDC textbook pp. 680–681.
+                      {CHEMISTRY_UNIT16_MCQS.length} Questions transcribed word-for-word from CDC curriculum textbook.
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -436,7 +436,7 @@ export function ChemistryUnit16Hub() {
                   <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800">Section B</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Short Answer Questions</h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Complete multi-part answers for all 8 textbook Short Answer Questions (p. 682).
+                    Complete multi-part answers for all 8 textbook Short Answer Questions.
                   </p>
                 </div>
                 <div className="space-y-4">
@@ -452,7 +452,7 @@ export function ChemistryUnit16Hub() {
                   <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800">Section C</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Long Answer Questions</h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Comprehensive technical answers for all 6 Long Answer Questions (pp. 682–684).
+                    Comprehensive technical answers for all 6 Long Answer Questions .
                   </p>
                 </div>
 
@@ -479,7 +479,7 @@ export function ChemistryUnit16Hub() {
                     Project Work &amp; Industrial Survey Activities
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Curriculum field activities and comprehensive survey of chemical manufacturing industries in Nepal (p. 684).
+                    Curriculum field activities and comprehensive survey of chemical manufacturing industries in Nepal.
                   </p>
                 </div>
                 {CHEMISTRY_UNIT16_ACTIVITIES.map((act) => (
@@ -487,7 +487,7 @@ export function ChemistryUnit16Hub() {
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                       <span className="text-xs font-bold uppercase tracking-wider text-sky-800">{act.type}</span>
                       <span className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
-                        Textbook p. 684
+                        Curriculum Project
                       </span>
                     </div>
                     <h3 className="mt-3 text-lg font-bold text-slate-900">{act.title}</h3>

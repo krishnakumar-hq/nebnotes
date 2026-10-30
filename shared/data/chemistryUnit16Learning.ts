@@ -162,32 +162,33 @@ Although Nepal relies heavily on imported bulk chemicals, key domestic chemical-
     ],
     visual: 'product_lifecycle',
     content: `
-### The 8 Sequential Stages of New Product Development (NPD)
+### Transforming a Laboratory Curiosity into a Marketable Chemical Product
 
-Transforming a laboratory curiosity into a marketable chemical product requires systematic progression through eight rigorous stages:
+Transforming a laboratory curiosity into a marketable chemical product requires systematic progression through eight rigorous, chronological stages:
 
-\`\`\`
-[1. Idea Generation] ➔ [2. Idea Screening] ➔ [3. Concept Testing] ➔ [4. Marketing Strategy]
-                                                                            │
-[8. Commercial Launch] 🠔 [7. Test Marketing] 🠔 [6. Product Development] 🠔 [5. Business Analysis]
-\`\`\`
+1. **Stage 1: Idea Generation**
+   - Systematic search for new product ideas originating from internal sources (R&D research scientists, sales team feedback, patent literature databases) or external sources (customer demands, competitor gaps, new government safety regulations, and bans on older chemicals).
 
-1. **Stage 1: Idea Generation:**
-   - Systematic search for new product ideas originating from internal sources (R&D scientists, sales feedback, patent databases) or external sources (customer demands, competitive gaps, regulatory bans on older chemicals).
-2. **Stage 2: Idea Screening:**
-   - Filtering all generated ideas to drop unfeasible, unprofitable, or hazardous concepts early. Ideas are evaluated against technical feasibility, raw material availability, corporate capabilities, and environmental compliance.
-3. **Stage 3: Concept Development and Testing:**
-   - Translating the surviving idea into a detailed product concept described in consumer-meaningful terms. A representative customer panel tests the concept to assess whether the proposed chemical offers genuine value over existing alternatives.
-4. **Stage 4: Marketing Strategy Development:**
-   - Designing an initial marketing strategy outlining target market demographics, planned product positioning, projected sales volume, pricing strategy, distribution channels, and marketing budget.
-5. **Stage 5: Business Analysis:**
-   - Rigorous quantitative review of sales projections, estimated capital expenditures (CAPEX), operating costs (OPEX), gross margins, break-even timeline, and return on investment (ROI). If financial metrics satisfy hurdle rates, the project moves to physical development.
-6. **Stage 6: Product Development & Pilot Plant Scale-up:**
-   - Physical conversion of the paper concept into laboratory prototypes and small-scale pilot plant production. Engineers establish reaction stoichiometry, heat dissipation rates, mass transfer limits, and safety margins before full-scale deployment.
-7. **Stage 7: Test Marketing:**
-   - Launching the finished chemical product in a limited, realistic geographical market test to gauge consumer acceptance, shelf stability, packaging durability, and distributor responsiveness.
-8. **Stage 8: Commercialization (Full-Scale Launch):**
-   - Full commercial production rollout involving mass procurement of raw materials, continuous plant operation, global marketing campaigns, and nationwide retail/wholesale distribution.
+2. **Stage 2: Idea Screening**
+   - Filtering and evaluating all generated ideas to eliminate unfeasible, unprofitable, excessively toxic, or hazardous concepts at the earliest opportunity. Ideas are systematically appraised against technical synthesis feasibility, feedstock availability, corporate core competencies, and statutory environmental regulations.
+
+3. **Stage 3: Concept Development and Testing**
+   - Translating the surviving idea into an explicit, detailed product concept expressed in consumer-meaningful terminology. Prospective commercial customers and user panels evaluate the formulation proposal to determine whether the chemical offers genuine utility and value over existing alternatives.
+
+4. **Stage 4: Marketing Strategy Development**
+   - Formulating an initial commercialization roadmap outlining the target market profile, value proposition, planned product positioning, sales forecasts, target market share, pricing model, distribution channels, and marketing budget.
+
+5. **Stage 5: Business Analysis**
+   - Conducting a comprehensive financial and economic evaluation of expected sales revenues, capital expenditures (CAPEX), operating expenses (OPEX), gross profit margins, break-even timeline, and projected return on investment (ROI). Only concepts exceeding hurdle rates proceed to physical engineering.
+
+6. **Stage 6: Product Development & Pilot Plant Scale-up**
+   - Transforming the validated paper concept into tangible chemical samples and testing them in a small-scale pilot plant. Chemical engineers optimize reaction stoichiometry, heat-exchange kinetics, mass-transfer parameters, catalyst longevity, and process safety envelopes prior to commercial scaling.
+
+7. **Stage 7: Test Marketing**
+   - Introducing the finished product into a controlled, representative geographical test market. This validates customer demand, packaging integrity under transport, shelf stability under varying climatic conditions, and distributor handling before committing to full commercialization.
+
+8. **Stage 8: Commercialization (Full-Scale Launch)**
+   - Full-scale industrial manufacturing rollout, including long-term raw material contracts, 24/7 continuous plant operations, nationwide distribution network activation, sales pipeline management, and public launch marketing.
 `
   },
   {
@@ -254,44 +255,32 @@ $$\\text{Net Cash Flow} = \\text{Total Cash Inflow} - \\text{Total Cash Outflow}
 
 ### 2. Cash Flow Dynamics Across the 5 Lifecycle Stages
 
-The relationship between sales revenue and net cash flow changes dramatically across the product lifecycle:
+The relationship between sales revenue and net cash flow changes dramatically across the five sequential product lifecycle stages:
 
-\`\`\`
-Sales / Cash Flow
-  ^
-  |                           /---\\ (Sales Peak)
-  |                          /     \\
-  |            Growth       /       \\  Decline
-  |           Stage        /         \\
-+ |             /---------+-----------+---- Sales Curve
-  |            /          |           |
-  |           /    /------+-----\\     |
-  |          /    /       |      \\    |
-  |         /    /        |       \\   |
---+--------+----+---------+--------+--+--------> Time
-  |       / \\  /          |         \\ |
-  |      /   \\/           |          \\+-- Cash Flow Curve
-- |     /                 |
-  |    /                  Maturity
-  |   / (Negative Cash Flow)
-  v  /  Development / Introduction
-\`\`\`
+1. **Stage 1: Development Stage (R&D)**
+   - **Sales Revenue:** Zero ($0) as the product has not yet been commercialized.
+   - **Cash Flow:** Deeply **negative** due to heavy initial capital expenditure on laboratory research, chemical reagents, pilot testing, regulatory clearances, patent filings, and engineering fabrication.
+   - **Financial Characteristics:** Heavy cash burn with no incoming commercial receipts.
 
-1. **Development Stage (R&D):**
-   - *Sales:* $0$ (product not yet commercialized).
-   - *Cash Flow:* Deeply **negative** due to heavy capital investment in laboratory research, pilot testing, regulatory licensing, and equipment fabrication.
-2. **Introduction (Launch) Stage:**
-   - *Sales:* Low but **positive** and gradually rising.
-   - *Cash Flow:* Still **negative**. Initial sales revenues are heavily outweighed by aggressive promotional marketing, distribution setup costs, and initial inventory stocking.
-3. **Growth Stage:**
-   - *Sales:* Rapid exponential expansion.
-   - *Cash Flow:* Crosses the break-even zero line into **positive territory** and increases sharply as plant utilization nears optimal capacity and economies of scale take effect.
-4. **Maturity Stage:**
-   - *Sales:* Reaches its absolute peak and plateaus.
-   - *Cash Flow:* Reaches its **maximum positive peak**. Capital expenditures are fully amortized, production efficiencies are perfected, and unit production costs reach their lowest point.
-5. **Decline Stage:**
-   - *Sales:* Steadily drops as superior chemical alternatives or newer technologies capture market share.
-   - *Cash Flow:* **Decreases** markedly due to discounted selling prices, reduced production volumes, rising per-unit fixed overhead, and unsold inventory write-downs.
+2. **Stage 2: Introduction (Launch) Stage**
+   - **Sales Revenue:** Low but **positive** and gradually rising as early adopters place initial orders.
+   - **Cash Flow:** Remains **negative**. Substantial expenditures on nationwide promotional campaigns, distributor trade discounts, working capital build-up, and initial batch production heavily exceed initial sales income.
+   - **Financial Characteristics:** Critical lifecycle paradox where sales are positive but net cash flow remains negative.
+
+3. **Stage 3: Growth Stage**
+   - **Sales Revenue:** Rapid exponential expansion driven by market acceptance and repeat orders.
+   - **Cash Flow:** Crosses the break-even zero line into **positive territory** and increases sharply.
+   - **Financial Characteristics:** Plant capacity utilization nears optimal levels, fixed costs are amortized over larger volumes, and economies of scale drive strong net cash generation.
+
+4. **Stage 4: Maturity Stage**
+   - **Sales Revenue:** Reaches its absolute peak and plateaus.
+   - **Cash Flow:** Achieves its **maximum positive peak**.
+   - **Financial Characteristics:** Initial capital investments are fully depreciated, unit manufacturing costs are minimized through operational efficiency, and the product operates as a primary cash-generating asset ("cash cow").
+
+5. **Stage 5: Decline Stage**
+   - **Sales Revenue:** Steadily contracts as newer technologies, superior chemical substitutes, or regulatory phase-outs diminish demand.
+   - **Cash Flow:** **Decreases markedly**, though it may remain marginally positive initially.
+   - **Financial Characteristics:** Price discounting compresses profit margins, reduced production scales elevate per-unit fixed overhead, and unsold inventory write-downs deplete cash margins.
 `
   },
   {
@@ -789,43 +778,79 @@ export const CHEMISTRY_UNIT16_SHORT: ChemistryUnit16Question[] = [
         label: '(a)',
         prompt: 'Pure chemistry and applied chemistry',
         answer:
-          '**Pure chemistry** focuses on theoretical understanding, fundamental laws, and mechanisms of matter driven by academic curiosity without immediate practical goals, whereas **applied chemistry** adapts these theoretical discoveries into commercial manufacturing processes to produce tangible, profitable consumer goods and solve societal problems.'
+          '| Comparison Parameter | Pure Chemistry | Applied Chemistry |\n' +
+          '| :--- | :--- | :--- |\n' +
+          '| **Primary Objective** | Advancing theoretical knowledge, discovering fundamental natural laws, and understanding atomic/molecular behavior. | Utilizing established chemical theories to solve real-world practical problems and develop commercial consumer goods. |\n' +
+          '| **Guiding Motivation** | Driven by academic curiosity and scientific inquiry without immediate requirement for commercial output. | Driven by market demand, economic viability, societal necessity, and corporate profitability. |\n' +
+          '| **Operating Environment** | Academic institutions, university research laboratories, and fundamental science institutes. | Industrial research and development (R&D) facilities, pilot plants, and large-scale manufacturing chemical factories. |\n' +
+          '| **Economic Outcome** | Indirect and long-term through scientific publications and foundational discoveries. | Direct, immediate, and measurable via marketable products, patents, jobs, and national Gross Domestic Product (GDP). |'
       },
       {
         label: '(b)',
         prompt: 'Idea generation and idea screening',
         answer:
-          '**Idea generation** is the open, creative brainstorming and collection of new product ideas from internal R&D and external market feedback, whereas **idea screening** is the evaluative filtering process that critically scrutinizes these ideas to reject technically unfeasible or unprofitable concepts early.'
+          '| Comparison Parameter | Idea Generation | Idea Screening |\n' +
+          '| :--- | :--- | :--- |\n' +
+          '| **Primary Focus** | Divergent brainstorming and accumulating a large, unconstrained pool of potential product concepts. | Convergent evaluation and rigorous filtering to systematically eliminate impractical, unfeasible, or unprofitable ideas. |\n' +
+          '| **Stage in NPD** | The first stage (Stage 1) in the product development lifecycle. | The second stage (Stage 2), directly evaluating the raw output of Stage 1. |\n' +
+          '| **Analytical Approach** | Open-ended, creative, non-judgmental thinking prioritizing the quantity of ideas. | Critical, analytical, risk-assessing scrutiny prioritizing feasibility and quality. |\n' +
+          '| **Evaluation Criteria** | Broad suggestions from internal chemists, sales reps, customer feedback, and patent searches. | Strict quantitative criteria: technical synthesis feasibility, raw material security, plant fit, safety, and regulations. |'
       },
       {
         label: '(c)',
         prompt: 'Batch process and continuous process',
         answer:
-          'In a **batch process**, materials are loaded, reacted over a fixed cycle time, and completely discharged with substantial turnaround downtime between batches; in a **continuous process**, raw materials continuously enter while finished products continuously exit without interruption, achieving massive output and identical consistency.'
+          '| Comparison Parameter | Batch Process | Continuous Process |\n' +
+          '| :--- | :--- | :--- |\n' +
+          '| **Material Flow** | Reactants are charged discretely into a closed vessel, reacted for a set duration, and discharged all at once. | Feedstocks continuously enter one end while products and by-products continuously exit the other 24/7 without stopping. |\n' +
+          '| **Operational Flexibility** | Extremely high; the same multi-purpose equipment can produce different recipes and grades on different days. | Low flexibility; specialized reactors and dedicated piping are engineered strictly for one continuous chemical reaction. |\n' +
+          '| **Turnaround Downtime** | Significant downtime required between batches for draining, solvent cleaning, sterilization, and recharging. | Negligible downtime; operates uninterrupted for months, with shutdowns limited to scheduled annual turnarounds. |\n' +
+          '| **Capital Investment** | Lower initial capital outlay (CAPEX); uses standard stirred-tank reactors and flexible multipurpose piping. | Substantial capital investment (CAPEX) required for automated Distributed Control Systems (DCS) and dedicated piping. |\n' +
+          '| **Product Uniformity** | Potential batch-to-batch variation due to slight charging discrepancies and cycling temperature gradients. | Superior, invariant product quality and uniformity maintained under constant steady-state conditions. |'
       },
       {
         label: '(d)',
         prompt: 'Fixed factor of production and variable factors of production',
         answer:
-          '**Fixed factors** (e.g., land, plant buildings, heavy reactors, manager salaries) do not change with short-term variations in output volume, while **variable factors** (e.g., chemical feedstocks, catalyst replenishment, electricity, hourly factory wages) vary directly and proportionally with the volume of goods produced.'
+          '| Comparison Parameter | Fixed Factors of Production | Variable Factors of Production |\n' +
+          '| :--- | :--- | :--- |\n' +
+          '| **Economic Definition** | Productive resources that cannot be easily adjusted or scaled in the short term, regardless of output volume. | Productive inputs whose quantities change directly and proportionally with fluctuations in manufacturing volume. |\n' +
+          '| **Response to Output** | Cost remains invariant whether the chemical plant runs at 0% idle capacity or 100% full capacity. | Cost scales directly with production: rises when output increases and drops to zero if the plant shuts down. |\n' +
+          '| **Typical Plant Examples** | Land, factory buildings, heavy reactors, distillation columns, storage silos, managerial salaries, depreciation. | Chemical feedstocks ($N_2, H_2$, sulphur), process steam, electricity, packaging bags, catalyst replenishment, hourly labor. |\n' +
+          '| **Time Horizon** | Fixed in the short run; can only be modified in the long run through capital expansion or decommissioning. | Fully flexible and variable in the short run based on immediate weekly or monthly customer demand. |'
       },
       {
         label: '(e)',
         prompt: 'Cash inflow and cash outflow',
         answer:
-          '**Cash inflow** represents liquid funds entering the company primarily from product sales, loans, or subsidies, whereas **cash outflow** represents money leaving the company to pay for feedstocks, utilities, worker wages, maintenance, taxes, and debt interest.'
+          '| Comparison Parameter | Cash Inflow | Cash Outflow |\n' +
+          '| :--- | :--- | :--- |\n' +
+          '| **Direction of Funds** | Monetary liquid funds flowing into the chemical company\'s bank accounts. | Monetary liquid funds flowing out of the company to settle operational and capital obligations. |\n' +
+          '| **Primary Sources / Uses** | Product sales revenues, customer receivables, government research grants/subsidies, and bank loan disbursements. | Feedstock purchasing, utility electricity/fuel bills, employee payroll, reactor maintenance, taxes, and debt interest. |\n' +
+          '| **Lifecycle Dynamic** | Begins at zero during development, becomes positive at introduction, and peaks at the maturity stage. | Incurred heavily during early R&D and pilot plant construction; stabilizes into regular operating expenses during production. |\n' +
+          '| **Impact on Net Cash** | Increases net liquidity ($\\text{Net Cash Flow} = \\text{Cash Inflows} - \\text{Cash Outflows}$). | Decreases net liquidity; must be maintained below inflows during commercial production to ensure financial solvency. |'
       },
       {
         label: '(f)',
         prompt: 'Concept development and product development',
         answer:
-          '**Concept development** translates an idea into a detailed, verbal/visual proposal to gauge consumer reactions without physical fabrication, whereas **product development** transforms the approved concept into physical engineering prototypes and pilot plant trial batches.'
+          '| Comparison Parameter | Concept Development | Product Development |\n' +
+          '| :--- | :--- | :--- |\n' +
+          '| **Nature of Output** | Detailed verbal descriptions, molecular drawings, user benefit statements, and mock packaging specifications. | Tangible physical chemical samples, pilot-scale test batches, and validated industrial production prototypes. |\n' +
+          '| **Stage in NPD** | Stage 3 in the lifecycle, occurring prior to technical engineering commitment. | Stage 6 in the lifecycle, occurring after business and financial feasibility clearance. |\n' +
+          '| **Primary Focus** | Validating market acceptance, customer willingness to purchase, and perceived value over competing products. | Resolving technical synthesis kinetics, heat-transfer dissipation, mass balance, catalyst life, and scale-up safety. |\n' +
+          '| **Resource Investment** | Incurs minimal financial expense; relies primarily on surveys, consumer focus groups, and patent research. | Requires extensive capital expenditure (CAPEX) for laboratory reagents, pilot plant reactors, and analytical testing. |'
       },
       {
         label: '(g)',
         prompt: 'Designing a chemical plant and running a chemical plant',
         answer:
-          '**Designing a chemical plant** involves engineering site selection, sizing reactors, drawing P&IDs, selecting metallurgy, and conducting safety/economic assessments prior to construction, whereas **running a chemical plant** involves daily operations, automated DCS monitoring, maintenance, shift management, and adherence to safety protocols during active manufacturing.'
+          '| Comparison Parameter | Designing a Chemical Plant | Running a Chemical Plant |\n' +
+          '| :--- | :--- | :--- |\n' +
+          '| **Project Phase** | Pre-construction engineering phase focusing on architectural planning, sizing, and process optimization. | Post-commissioning operational phase focusing on active 24/7 manufacturing and production management. |\n' +
+          '| **Core Responsibilities** | Site selection, piping & instrumentation diagrams (P&IDs), mass/energy balances, reactor sizing, HAZOP reviews. | Feedstock rate control, DCS monitoring, shift scheduling, preventive maintenance, quality testing, and pollution control. |\n' +
+          '| **Primary Personnel** | Chemical process engineers, structural architects, environmental consultants, and project capital managers. | Plant operators, control room technicians, shift supervisors, maintenance millwrights, and QC laboratory analysts. |\n' +
+          '| **Key Metric of Success** | Delivering a safe, energy-efficient, code-compliant plant design within budgeted capital expenditure limits. | Achieving maximum production throughput, high chemical yield, zero safety accidents, and minimal downtime. |'
       }
     ]
   },
@@ -1095,7 +1120,7 @@ export const CHEMISTRY_UNIT16_ACTIVITIES: ChemistryUnit16Activity[] = [
   },
   {
     id: 'u16-act-2',
-    title: 'Textbook Project Work (p. 684): Survey of Industries in Nepal',
+    title: 'Industrial Field Survey: Manufacturing Industries in Nepal',
     type: 'Field Research & Industry Survey',
     aim: 'Compile a comprehensive survey table of manufacturing industries in Nepal, documenting raw materials utilized and finished products produced.',
     procedure: [
@@ -1116,7 +1141,12 @@ export const CHEMISTRY_UNIT16_IMPORTANT: ChemistryUnit16Question[] = [
     question:
       'Differentiate between Batch Processing and Continuous Processing with respect to: (a) Capital investment, (b) Flexibility, (c) Downtime, and (d) Product uniformity.',
     answer:
-      '1. **Capital Investment (CAPEX):** Batch processing requires lower initial capital as multi-purpose vessels are used; continuous processing demands massive capital outlays for specialized piping, complex instrumentation, and dedicated reactors.\n2. **Flexibility:** Batch processing offers extreme flexibility to manufacture different products or grades weekly; continuous processing is highly inflexible and designed solely for one steady chemical reaction.\n3. **Downtime:** Batch processing has high downtime for charging, discharging, and cleaning between batches; continuous processing runs non-stop 24/7 with downtime limited to scheduled annual overhauls.\n4. **Product Uniformity:** Batch processing suffers from slight batch-to-batch variations; continuous processing yields perfectly identical and uniform product quality due to invariant steady-state conditions.',
+      '| Parameter | Batch Processing | Continuous Processing |\n' +
+      '| :--- | :--- | :--- |\n' +
+      '| **(a) Capital Investment (CAPEX)** | Lower initial capital outlay; utilizes flexible, multi-purpose reaction vessels and standard stirred tanks. | Substantial initial capital investment; requires dedicated custom reactors, specialized high-pressure piping, and complex DCS automation. |\n' +
+      '| **(b) Operational Flexibility** | High flexibility; easily adapted to different chemical formulations, recipe modifications, and seasonal product grades. | Inflexible; designed and optimized specifically for a single reaction system; changing chemistries requires costly re-engineering. |\n' +
+      '| **(c) Operational Downtime** | High operational downtime between batches for draining, solvent cleaning, sterilization, and reactant recharging. | Extremely low downtime; operates continuously 24/7 with shutdowns limited to scheduled annual maintenance overhauls. |\n' +
+      '| **(d) Product Uniformity** | Susceptible to batch-to-batch variations due to charging discrepancies, manual steps, and non-steady-state cycling. | Exceptional uniformity and consistent quality due to time-invariant steady-state temperatures, pressures, and concentrations. |',
     important: true
   },
   {

@@ -326,7 +326,7 @@ export function ChemistryUnit17Hub() {
                     <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800">Section A</span>
                     <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Multiple Choice Questions</h2>
                     <p className="text-xs text-slate-500 mt-1">
-                      {CHEMISTRY_UNIT17_MCQS.length} Questions transcribed word-for-word from CDC textbook pp. 704–706.
+                      {CHEMISTRY_UNIT17_MCQS.length} Questions transcribed word-for-word from CDC curriculum textbook.
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -443,7 +443,7 @@ export function ChemistryUnit17Hub() {
                   <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800">Section B</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Short Answer Questions</h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Complete multi-part answers for all 11 textbook Short Answer Questions (pp. 706–707).
+                    Complete multi-part answers for all 11 textbook Short Answer Questions .
                   </p>
                 </div>
 
@@ -468,7 +468,7 @@ export function ChemistryUnit17Hub() {
                   <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800">Section C</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Long Answer Questions</h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Comprehensive technical answers for all 5 Long Answer Questions (p. 707).
+                    Comprehensive technical answers for all 5 Long Answer Questions.
                   </p>
                 </div>
                 <div className="space-y-4">
@@ -486,7 +486,7 @@ export function ChemistryUnit17Hub() {
                     Project Work &amp; Industrial Synthesis Matrices
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Field investigations, comparative technical charts, and the 5-compound master industrial chemistry synthesis matrix (p. 708).
+                    Field investigations, comparative technical charts, and the 5-compound master industrial chemistry synthesis matrix.
                   </p>
                 </div>
                 {CHEMISTRY_UNIT17_ACTIVITIES.map((act) => (
@@ -494,7 +494,7 @@ export function ChemistryUnit17Hub() {
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                       <span className="text-xs font-bold uppercase tracking-wider text-sky-800">{act.type}</span>
                       <span className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
-                        Textbook p. 708
+                        Curriculum Project
                       </span>
                     </div>
                     <h3 className="mt-3 text-lg font-bold text-slate-900">{act.title}</h3>

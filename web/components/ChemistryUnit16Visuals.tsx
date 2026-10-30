@@ -12,238 +12,274 @@ import {
   Rocket,
   CheckCircle2,
   DollarSign,
-  Factory,
-  RefreshCw,
-  ShieldCheck,
-  AlertTriangle,
-  Leaf,
+  Cpu,
   Layers,
-  ArrowRight
+  ArrowRight,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 
-/** 1. Product Development Lifecycle Stepper (8 Stages) */
+/** 1. Product Development Lifecycle (8 Stages in Strict Vertical Sequential Timeline) */
 export function ProductDevelopmentLifecycleVisual() {
-  const [activeStep, setActiveStep] = useState(0);
+  const [activeStage, setActiveStage] = useState<number | null>(null);
 
-  const steps = [
+  const stages = [
     {
       num: 1,
       title: 'Idea Generation',
+      subtitle: 'Systematic Discovery & Brainstorming',
       icon: Lightbulb,
-      color: 'sky',
-      summary: 'Systematic search for new product ideas from R&D, market gaps, and customer feedback.',
-      details: 'Ideas are sourced internally (chemists, sales data, patent disclosures) or externally (customer pain points, regulatory bans on older chemicals). Quantity of ideas matters most.'
+      color: 'border-sky-300 bg-sky-50 text-sky-800',
+      badgeColor: 'bg-sky-600 text-white',
+      summary: 'Systematic search for new chemical product ideas from R&D chemists, patent databases, and customer pain points.',
+      details: 'Ideas are sourced internally (scientists, sales reports, lab curiosity discoveries) or externally (customer demands, competitor gaps, regulatory bans on obsolete toxic chemicals). Focus is on generating maximum idea volume.'
     },
     {
       num: 2,
       title: 'Idea Screening',
+      subtitle: 'Critical Filtering & Feasibility Evaluation',
       icon: Filter,
-      color: 'indigo',
-      summary: 'Filtering and dropping unfeasible, hazardous, or unprofitable concepts early.',
-      details: 'Evaluates ideas against chemical feasibility, raw material supply security, existing plant capabilities, environmental regulations, and corporate mission.'
+      color: 'border-indigo-300 bg-indigo-50 text-indigo-800',
+      badgeColor: 'bg-indigo-600 text-white',
+      summary: 'Filtering out unfeasible, unprofitable, hazardous, or non-compliant chemical concepts at the earliest stage.',
+      details: 'Evaluates ideas against technical chemical feasibility, raw material availability, compatibility with existing manufacturing plants, and strict environmental safety regulations.'
     },
     {
       num: 3,
-      title: 'Concept Testing',
+      title: 'Concept Development and Testing',
+      subtitle: 'Consumer Perception & Value Validation',
       icon: Users,
-      color: 'blue',
-      summary: 'Presenting the product concept to target customers to measure commercial appeal.',
-      details: 'Prospective buyers evaluate descriptions, symbolic formulations, or mock-up packaging to test willingness to buy before expensive physical synthesis begins.'
+      color: 'border-blue-300 bg-blue-50 text-blue-800',
+      badgeColor: 'bg-blue-600 text-white',
+      summary: 'Translating the surviving idea into a detailed product concept and testing commercial appeal with target consumers.',
+      details: 'Prospective industrial or retail buyers evaluate detailed technical descriptions, formulations, and benefit propositions to gauge genuine willingness to buy before costly physical synthesis.'
     },
     {
       num: 4,
-      title: 'Marketing Strategy',
+      title: 'Marketing Strategy Development',
+      subtitle: 'Commercial Strategy & Market Positioning',
       icon: TrendingUp,
-      color: 'emerald',
-      summary: 'Formulating pricing, distribution channels, branding, and advertising budgets.',
-      details: 'Outlines the target market profile, planned product positioning, wholesale distributor margins, packaging sizes, and multi-year revenue goals.'
+      color: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+      badgeColor: 'bg-emerald-600 text-white',
+      summary: 'Formulating pricing structures, distribution channels, branding, and multi-year promotional budgets.',
+      details: 'Defines target market segments, competitive value proposition, planned product positioning, wholesale distributor margins, and sales volume targets.'
     },
     {
       num: 5,
       title: 'Business Analysis',
+      subtitle: 'Quantitative Financial & Margin Evaluation',
       icon: BarChart3,
-      color: 'amber',
-      summary: 'Financial evaluation of sales forecasts, CAPEX, OPEX, margins, and payback period.',
-      details: 'Rigorous calculation of Break-Even Point (BEP), Return on Investment (ROI), and Net Present Value (NPV). If metrics meet the corporate hurdle rate, funding is unlocked.'
+      color: 'border-amber-300 bg-amber-50 text-amber-800',
+      badgeColor: 'bg-amber-600 text-white',
+      summary: 'Rigorous financial review of sales forecasts, CAPEX, OPEX, margins, break-even timeline, and ROI.',
+      details: 'Calculates Break-Even Point (BEP), Return on Investment (ROI), and Net Present Value (NPV). Only projects exceeding the corporate financial hurdle rate receive capital expenditure clearance.'
     },
     {
       num: 6,
-      title: 'Product Development',
+      title: 'Product Development & Pilot Plant Scale-up',
+      subtitle: 'Physical Prototype Synthesis & Reaction Engineering',
       icon: FlaskConical,
-      color: 'violet',
-      summary: 'Physical prototype synthesis and pilot plant scale-up trials.',
-      details: 'Chemists and chemical engineers convert the paper concept into physical test batches, optimizing reaction kinetics, heat dissipation, and safety tolerances.'
+      color: 'border-violet-300 bg-violet-50 text-violet-800',
+      badgeColor: 'bg-violet-600 text-white',
+      summary: 'Physical conversion of paper concepts into laboratory prototypes and small-scale pilot plant production.',
+      details: 'Chemical engineers determine mass balances, reaction stoichiometry, heat-transfer dissipation, catalytic lifetimes, and process safety envelopes prior to commercial facility fabrication.'
     },
     {
       num: 7,
       title: 'Test Marketing',
+      subtitle: 'Controlled Regional Market Rollout',
       icon: Store,
-      color: 'rose',
-      summary: 'Limited geographical launch in real-world retail channels to evaluate performance.',
-      details: 'Gauges customer repurchase rates, distributor responsiveness, shelf life, and packaging durability under real climatic conditions before full national rollout.'
+      color: 'border-rose-300 bg-rose-50 text-rose-800',
+      badgeColor: 'bg-rose-600 text-white',
+      summary: 'Launching the finished chemical product in a limited, realistic geographical test market.',
+      details: 'Validates customer repurchase rates, packaging integrity under transport, product shelf stability across varied climates, and distributor responsiveness before committing to full nationwide launch.'
     },
     {
       num: 8,
-      title: 'Commercial Launch',
+      title: 'Commercialization (Full-Scale Launch)',
+      subtitle: 'Continuous Mass Manufacturing & Nationwide Distribution',
       icon: Rocket,
-      color: 'teal',
-      summary: 'Full-scale mass manufacturing, global supply chain activation, and marketing.',
-      details: 'Commits massive capital to 24/7 commercial plant operation, bulk raw material contracts, nationwide logistics distribution, and intensive promotional campaigns.'
+      color: 'border-teal-300 bg-teal-50 text-teal-800',
+      badgeColor: 'bg-teal-600 text-white',
+      summary: 'Committing full capital to 24/7 commercial plant operations, bulk supply contracts, and nationwide rollout.',
+      details: 'Executes mass raw material procurement, continuous plant production scheduling, nationwide supply chain logistics, and aggressive multi-channel marketing campaigns.'
     }
   ];
 
-  const current = steps[activeStep];
-  const Icon = current.icon;
-
   return (
     <div className="rounded-2xl border border-sky-200 bg-white p-5 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">
-            Interactive Roadmap · Section 16.3
+      {/* Header */}
+      <div className="border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">
+              Ordered Sequential Timeline · Section 16.3
+            </span>
+            <h4 className="text-base font-bold text-slate-900">
+              The 8 Stages of Industrial New Product Development (NPD)
+            </h4>
+          </div>
+          <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800">
+            Strict Sequence: 1 ➔ 8
           </span>
-          <h4 className="text-base font-bold text-slate-900">
-            The 8 Stages of New Product Development (NPD)
-          </h4>
         </div>
-        <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800">
-          Stage {activeStep + 1} of 8
-        </span>
+        <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+          <strong>Context:</strong> Transforming a laboratory curiosity into a marketable chemical product requires systematic progression through eight rigorous, chronological stages:
+        </p>
       </div>
 
-      {/* Stepper Dots */}
-      <div className="mt-4 flex items-center justify-between gap-1 overflow-x-auto py-2">
-        {steps.map((s, idx) => {
-          const StepIcon = s.icon;
-          const isActive = idx === activeStep;
-          const isPassed = idx < activeStep;
+      {/* Vertical Sequential Timeline Container */}
+      <div className="mt-5 space-y-3">
+        {stages.map((stage, idx) => {
+          const StageIcon = stage.icon;
+          const isSelected = activeStage === idx;
+          const isLast = idx === stages.length - 1;
+
           return (
-            <button
-              key={s.num}
-              type="button"
-              onClick={() => setActiveStep(idx)}
-              className={`flex flex-col items-center gap-1 min-w-[58px] p-1.5 rounded-xl transition-all ${
-                isActive
-                  ? 'bg-sky-500 text-white font-bold shadow-xs scale-105'
-                  : isPassed
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
-                <StepIcon className="h-4 w-4" />
+            <div key={stage.num} className="relative flex items-start gap-3">
+              {/* Vertical connector line */}
+              {!isLast && (
+                <div className="absolute left-4 top-9 bottom-[-14px] w-0.5 bg-slate-200" />
+              )}
+
+              {/* Numbered Badge */}
+              <div
+                className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-black shadow-xs ${
+                  isSelected ? 'bg-sky-600 text-white ring-4 ring-sky-100' : stage.badgeColor
+                }`}
+              >
+                {stage.num}
               </div>
-              <span className="text-[10px] truncate max-w-[54px]">{s.num}. {s.title.split(' ')[0]}</span>
-            </button>
+
+              {/* Stage Card */}
+              <div
+                onClick={() => setActiveStage(isSelected ? null : idx)}
+                className={`flex-1 cursor-pointer rounded-xl border p-3 transition-all ${
+                  isSelected
+                    ? 'border-sky-400 bg-sky-50/70 shadow-xs'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <StageIcon className="h-4 w-4 text-sky-700 shrink-0" />
+                    <div>
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">
+                        Stage {stage.num}
+                      </span>
+                      <h5 className="text-sm font-bold text-slate-900 leading-snug">
+                        {stage.title}
+                      </h5>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="text-slate-400 hover:text-slate-600 p-1"
+                    aria-label={isSelected ? 'Collapse details' : 'Expand details'}
+                  >
+                    {isSelected ? (
+                      <ChevronUp className="h-4 w-4 text-sky-700" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-slate-400" />
+                    )}
+                  </button>
+                </div>
+
+                <p className="mt-1.5 text-xs text-slate-700 font-medium">
+                  {stage.summary}
+                </p>
+
+                {/* Expanded Details */}
+                {isSelected && (
+                  <div className="mt-2.5 rounded-lg border border-sky-200 bg-white p-2.5 text-xs text-slate-600 leading-relaxed animate-in fade-in duration-150">
+                    <strong className="text-slate-800">Operational Focus: </strong>
+                    {stage.details}
+                  </div>
+                )}
+              </div>
+            </div>
           );
         })}
       </div>
 
-      {/* Active Stage Card */}
-      <div className="mt-4 rounded-xl border border-sky-100 bg-sky-50/50 p-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-xs">
-            <Icon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-700">Stage {current.num}</span>
-              <h5 className="text-base font-bold text-slate-900">{current.title}</h5>
-            </div>
-            <p className="mt-1 text-sm font-semibold text-slate-800">{current.summary}</p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">{current.details}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation Buttons */}
-      <div className="mt-4 flex justify-between gap-2">
-        <button
-          type="button"
-          disabled={activeStep === 0}
-          onClick={() => setActiveStep((prev) => Math.max(0, prev - 1))}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-40 hover:bg-slate-50"
-        >
-          Previous Stage
-        </button>
-        <button
-          type="button"
-          disabled={activeStep === steps.length - 1}
-          onClick={() => setActiveStep((prev) => Math.min(steps.length - 1, prev + 1))}
-          className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40 hover:bg-sky-700 shadow-2xs"
-        >
-          Next Stage <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+      {/* Helpful Hint Footer */}
+      <div className="mt-4 rounded-xl border border-sky-100 bg-sky-50/40 p-2.5 text-[11px] text-sky-900 text-center font-medium">
+        💡 <em>Note: Click on any stage card above to inspect in-depth engineering and commercialization protocols.</em>
       </div>
     </div>
   );
 }
 
-/** 2. Cash Flow Cycle Graph Visual (Textbook Figure Interpretation) */
+/** 2. Cash Flow Cycle Graph Visual (Strictly Ordered 5 Lifecycle Stages) */
 export function CashFlowCycleGraphVisual() {
   const [selectedPhase, setSelectedPhase] = useState<string>('introduction');
 
-  const phases: Record<
-    string,
+  const phasesList = [
     {
-      name: string;
-      sales: string;
-      cashFlow: string;
-      color: string;
-      why: string;
-      takeaway: string;
-    }
-  > = {
-    development: {
-      name: '1. Development (R&D)',
+      id: 'development',
+      num: 1,
+      name: 'Development Stage (R&D)',
       sales: 'Zero ($0)',
       cashFlow: 'Deeply Negative (-ve)',
       color: 'stroke-rose-500 fill-rose-50',
+      badge: 'bg-rose-100 text-rose-800 border-rose-200',
       why: 'Product is still in laboratory formulation and engineering design; zero sales revenue while substantial capital is spent on equipment, patents, and pilot trials.',
       takeaway: 'Max negative cash burn before any revenue is generated.'
     },
-    introduction: {
-      name: '2. Introduction (Launch)',
+    {
+      id: 'introduction',
+      num: 2,
+      name: 'Introduction (Launch) Stage',
       sales: 'Positive and Rising (+ve)',
       cashFlow: 'Negative (-ve)',
       color: 'stroke-amber-500 fill-amber-50',
+      badge: 'bg-amber-100 text-amber-800 border-amber-200',
       why: 'Initial sales have commenced, but heavy outlays on national advertising, distributor discounts, and working capital inventory outpace revenue.',
-      takeaway: 'Critical answer to Textbook Question 14(b): Cash flow is negative while sales are positive!'
+      takeaway: 'Critical answer to Question 14(b): Cash flow is negative while sales are positive!'
     },
-    growth: {
-      name: '3. Growth Stage',
+    {
+      id: 'growth',
+      num: 3,
+      name: 'Growth Stage',
       sales: 'Rapidly Rising (+ve)',
       cashFlow: 'Crosses to Positive (+ve)',
       color: 'stroke-emerald-500 fill-emerald-50',
+      badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
       why: 'Market acceptance expands; sales volume grows exponentially, covering fixed costs and driving strong positive cash inflow.',
       takeaway: 'Break-even point is achieved; cash flow curve shows steep upward slope.'
     },
-    maturity: {
-      name: '4. Maturity Stage',
+    {
+      id: 'maturity',
+      num: 4,
+      name: 'Maturity Stage',
       sales: 'Peaks and Plateaus (+ve)',
       cashFlow: 'Maximum Positive Peak (+ve)',
       color: 'stroke-blue-500 fill-blue-50',
+      badge: 'bg-blue-100 text-blue-800 border-blue-200',
       why: 'Manufacturing achieves peak efficiency and economies of scale. Initial R&D investments are fully amortized, generating the highest operational cash flow.',
       takeaway: 'Cash flow is maximum at maturity compared to all other stages.'
     },
-    decline: {
-      name: '5. Decline Stage',
+    {
+      id: 'decline',
+      num: 5,
+      name: 'Decline Stage',
       sales: 'Falling (-ve trend)',
       cashFlow: 'Decreasing (+ve but drops)',
       color: 'stroke-slate-500 fill-slate-50',
+      badge: 'bg-slate-100 text-slate-800 border-slate-200',
       why: 'Market saturation, emergence of superior substitutes, and price discounting compress margins and decrease cash inflow.',
       takeaway: 'Cash flow starts to decline after maturity as sales volumes contract.'
     }
-  };
+  ];
 
-  const curr = phases[selectedPhase];
+  const curr = phasesList.find((p) => p.id === selectedPhase) || phasesList[1];
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">
-            Textbook p. 684 Figure Interpreter · Section 16.5
+            Figure Interpreter · Section 16.5
           </span>
           <h4 className="text-base font-bold text-slate-900">
             Product Life Cycle: Sales vs. Cash Flow Curves
@@ -271,84 +307,101 @@ export function CashFlowCycleGraphVisual() {
           <line x1="510" y1="20" x2="510" y2="260" stroke="#cbd5e1" strokeDasharray="4 4" strokeWidth="1.5" />
 
           {/* Phase Column Labels */}
-          <text x="125" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">Development</text>
-          <text x="215" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">Introduction</text>
-          <text x="320" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">Growth</text>
-          <text x="445" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">Maturity</text>
-          <text x="565" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">Decline</text>
+          <text x="125" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">1. Development</text>
+          <text x="215" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">2. Introduction</text>
+          <text x="320" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">3. Growth</text>
+          <text x="445" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">4. Maturity</text>
+          <text x="565" y="35" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">5. Decline</text>
 
-          {/* Sales Curve (Orange) */}
+          {/* Sales Curve (Orange/Amber) */}
           <path
-            d="M 170 180 C 200 175, 230 160, 260 140 C 310 100, 350 50, 440 50 C 490 50, 540 80, 600 120"
+            d="M 170 180 Q 215 170 260 140 T 380 60 T 510 50 Q 565 70 610 130"
             fill="none"
-            stroke="#f97316"
+            stroke="#f59e0b"
             strokeWidth="3.5"
-            strokeLinecap="round"
           />
-          <text x="605" y="125" fill="#f97316" fontSize="13" fontWeight="bold">Sales Curve</text>
 
-          {/* Cash Flow Curve (Blue) */}
+          {/* Cash Flow Curve (Emerald/Teal) */}
           <path
-            d="M 80 180 C 110 215, 140 240, 170 245 C 210 250, 250 230, 290 180 C 330 135, 380 110, 460 105 C 510 105, 550 120, 600 150"
+            d="M 80 180 Q 125 250 170 240 Q 215 220 260 180 Q 320 120 380 90 T 510 80 Q 565 110 610 150"
             fill="none"
-            stroke="#2563eb"
+            stroke="#059669"
             strokeWidth="3.5"
-            strokeLinecap="round"
           />
-          <text x="605" y="155" fill="#2563eb" fontSize="13" fontWeight="bold">Cash Flow</text>
 
-          {/* Break Even Point Dot */}
-          <circle cx="290" cy="180" r="5" fill="#10b981" />
-          <text x="295" y="195" fill="#10b981" fontSize="10" fontWeight="bold">Break-Even (CF = 0)</text>
+          {/* Critical Highlight Marker for Introduction Stage (Question 14b) */}
+          <circle cx="215" cy="155" r="5" fill="#f59e0b" />
+          <circle cx="215" cy="225" r="5" fill="#059669" />
+          <line x1="215" y1="155" x2="215" y2="225" stroke="#e11d48" strokeDasharray="2 2" strokeWidth="1.5" />
 
-          {/* Question 14 Highlight Point (Introduction phase: Sales > 0, CF < 0) */}
-          <rect x="175" y="145" width="80" height="95" fill="#fef08a" opacity="0.35" rx="6" />
-          <text x="215" y="215" textAnchor="middle" fill="#854d0e" fontSize="9" fontWeight="bold">Sales &gt; 0, CF &lt; 0</text>
+          {/* Legend */}
+          <g transform="translate(100, 275)">
+            <line x1="0" y1="0" x2="30" y2="0" stroke="#f59e0b" strokeWidth="3" />
+            <text x="35" y="4" fill="#78350f" fontSize="11" fontWeight="bold">Sales Curve (Positive throughout commercialization)</text>
+
+            <line x1="330" y1="0" x2="360" y2="0" stroke="#059669" strokeWidth="3" />
+            <text x="365" y="4" fill="#065f46" fontSize="11" fontWeight="bold">Cash Flow Curve (Negative in Development &amp; Introduction)</text>
+          </g>
         </svg>
       </div>
 
-      {/* Phase Inspector Selector */}
-      <div className="mt-4 flex flex-wrap gap-2">
-        {Object.keys(phases).map((key) => {
-          const isSelected = selectedPhase === key;
-          return (
+      {/* Strictly Ordered 5 Lifecycle Stage Selector */}
+      <div className="mt-4">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Select Lifecycle Stage (Sequential 1 to 5):
+        </span>
+        <div className="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+          {phasesList.map((phase) => (
             <button
-              key={key}
+              key={phase.id}
               type="button"
-              onClick={() => setSelectedPhase(key)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-                isSelected
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              onClick={() => setSelectedPhase(phase.id)}
+              className={`rounded-xl border p-2 text-center transition-all ${
+                selectedPhase === phase.id
+                  ? 'border-sky-500 bg-sky-500 text-white font-bold shadow-xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
-              {phases[key].name.split(' ')[1]}
+              <div className="text-[10px] uppercase font-bold opacity-80">Stage {phase.num}</div>
+              <div className="text-xs truncate font-semibold">{phase.name.split(' ')[0]}</div>
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
-      {/* Selected Phase Inspector Box */}
-      <div className="mt-4 rounded-xl border border-sky-100 bg-sky-50/60 p-4">
-        <h5 className="text-sm font-bold text-slate-900">{curr.name}</h5>
-        <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          <div className="rounded-lg bg-white p-2.5 border border-slate-100">
-            <span className="font-bold text-orange-600">Sales Level: </span>
-            <span className="text-slate-700">{curr.sales}</span>
-          </div>
-          <div className="rounded-lg bg-white p-2.5 border border-slate-100">
-            <span className="font-bold text-blue-600">Net Cash Flow: </span>
-            <span className="text-slate-700">{curr.cashFlow}</span>
+      {/* Active Phase Explanation Card */}
+      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
+          <h5 className="text-sm font-bold text-slate-900">{curr.name}</h5>
+          <div className="flex gap-2">
+            <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">
+              Sales: {curr.sales}
+            </span>
+            <span
+              className={`rounded-md px-2 py-0.5 text-xs font-bold ${
+                curr.cashFlow.includes('Negative')
+                  ? 'bg-rose-100 text-rose-900'
+                  : 'bg-emerald-100 text-emerald-900'
+              }`}
+            >
+              Cash Flow: {curr.cashFlow}
+            </span>
           </div>
         </div>
-        <p className="mt-2 text-xs text-slate-700 leading-relaxed"><strong className="text-slate-900">Economic Drivers:</strong> {curr.why}</p>
-        <p className="mt-1 text-xs text-sky-800 font-semibold"><strong className="text-sky-950">NEB Exam Key:</strong> {curr.takeaway}</p>
+
+        <p className="mt-2 text-xs text-slate-700 leading-relaxed">
+          <strong>Economic Explanation:</strong> {curr.why}
+        </p>
+
+        <div className="mt-2 text-xs text-sky-900 font-semibold bg-sky-100/60 p-2 rounded-lg border border-sky-200">
+          📌 {curr.takeaway}
+        </div>
       </div>
     </div>
   );
 }
 
-/** 3. Batch vs Continuous Processing Visual */
+/** 3. Batch vs. Continuous Processing Comparator Visual */
 export function BatchVsContinuousVisual() {
   const [activeMode, setActiveMode] = useState<'batch' | 'continuous'>('batch');
 
@@ -357,104 +410,113 @@ export function BatchVsContinuousVisual() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">
-            Operational Engineering · Section 16.8
+            Industrial Engineering Comparator · Section 16.7
           </span>
           <h4 className="text-base font-bold text-slate-900">
-            Batch Processing (Plant A) vs. Continuous Processing (Plant B)
+            Batch Processing vs. Continuous Processing
           </h4>
         </div>
-        <div className="flex rounded-xl bg-slate-100 p-1">
+        <div className="flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
           <button
             type="button"
             onClick={() => setActiveMode('batch')}
-            className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+            className={`rounded-md px-3 py-1 text-xs font-bold transition-all ${
               activeMode === 'batch'
-                ? 'bg-amber-500 text-white shadow-2xs'
+                ? 'bg-sky-600 text-white shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Plant A (Batch)
+            Batch Mode
           </button>
           <button
             type="button"
             onClick={() => setActiveMode('continuous')}
-            className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+            className={`rounded-md px-3 py-1 text-xs font-bold transition-all ${
               activeMode === 'continuous'
                 ? 'bg-sky-600 text-white shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Plant B (Continuous)
+            Continuous Mode
           </button>
         </div>
       </div>
 
-      {/* Visual Simulation Display */}
       <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Plant Flow Diagram */}
-        <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 flex flex-col justify-between">
-          <div className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-            {activeMode === 'batch' ? 'Plant A: Cyclic Batch Vessel' : 'Plant B: Steady-State Tubular Train'}
-          </div>
+        {/* Schematic Card */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            {activeMode === 'batch' ? 'Batch Reactor Cycle' : 'Continuous Steady-State Stream'}
+          </h5>
 
-          <div className="my-6 flex items-center justify-center">
-            {activeMode === 'batch' ? (
-              <div className="relative flex flex-col items-center">
-                <div className="h-28 w-28 rounded-2xl border-4 border-amber-400 bg-amber-100/60 flex flex-col items-center justify-center shadow-inner text-center p-2">
-                  <RefreshCw className="h-7 w-7 text-amber-600 animate-spin" style={{ animationDuration: '6s' }} />
-                  <span className="mt-1 text-[11px] font-bold text-amber-900">Charge ➔ React ➔ Discharge</span>
-                </div>
-                <div className="mt-2 text-[10px] text-amber-700 font-semibold">Turnaround & Sanitization Downtime</div>
+          {activeMode === 'batch' ? (
+            <div className="mt-3 space-y-2 text-xs">
+              <div className="rounded-lg bg-white p-2.5 border border-slate-200 flex items-center justify-between">
+                <span className="font-bold text-slate-800">1. Charging:</span>
+                <span className="text-slate-600">Load fixed reactants into reactor</span>
               </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <div className="rounded-lg bg-sky-200 px-2 py-1 text-[10px] font-bold text-sky-800">Raw Feed In</div>
-                <ArrowRight className="h-4 w-4 text-sky-600" />
-                <div className="h-16 w-36 rounded-xl border-2 border-sky-500 bg-sky-100 flex items-center justify-center text-center p-1 text-[11px] font-bold text-sky-950">
-                  Continuous Tubular Reactor
-                </div>
-                <ArrowRight className="h-4 w-4 text-sky-600" />
-                <div className="rounded-lg bg-emerald-200 px-2 py-1 text-[10px] font-bold text-emerald-800">Product Out</div>
+              <div className="rounded-lg bg-sky-50 p-2.5 border border-sky-200 flex items-center justify-between">
+                <span className="font-bold text-sky-900">2. Reaction Cycle:</span>
+                <span className="text-sky-800 font-mono font-semibold">Agitate &amp; Heat for t hours</span>
               </div>
-            )}
-          </div>
-
-          <div className="text-[11px] text-slate-500 text-center">
-            {activeMode === 'batch'
-              ? 'Intermittent flow · High turnaround overhead · Multipurpose recipe changes'
-              : 'Unbroken steady flow · Zero cleaning downtime · Inflexible dedicated chemistry'}
-          </div>
+              <div className="rounded-lg bg-white p-2.5 border border-slate-200 flex items-center justify-between">
+                <span className="font-bold text-slate-800">3. Discharging:</span>
+                <span className="text-slate-600">Drain entire product batch</span>
+              </div>
+              <div className="rounded-lg bg-amber-50 p-2.5 border border-amber-200 flex items-center justify-between">
+                <span className="font-bold text-amber-900">4. Turnaround Downtime:</span>
+                <span className="text-amber-800">Cleaning, sanitizing, inspection</span>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-3 space-y-2 text-xs">
+              <div className="rounded-lg bg-emerald-50 p-2.5 border border-emerald-200 flex items-center justify-between">
+                <span className="font-bold text-emerald-900">Inlet Feed:</span>
+                <span className="text-emerald-800 font-mono font-semibold">Constant flow (kg/hr) ➔</span>
+              </div>
+              <div className="rounded-lg bg-blue-50 p-2.5 border border-blue-200 flex items-center justify-between">
+                <span className="font-bold text-blue-900">Steady-State Reaction:</span>
+                <span className="text-blue-800 font-semibold">DCS automated 24/7 invariant run</span>
+              </div>
+              <div className="rounded-lg bg-emerald-50 p-2.5 border border-emerald-200 flex items-center justify-between">
+                <span className="font-bold text-emerald-900">Outlet Stream:</span>
+                <span className="text-emerald-800 font-mono font-semibold">➔ Uninterrupted product harvest</span>
+              </div>
+              <div className="rounded-lg bg-white p-2.5 border border-slate-200 flex items-center justify-between">
+                <span className="font-bold text-slate-800">Downtime:</span>
+                <span className="text-slate-600">Zero routine downtime; annual overhaul only</span>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Technical Attributes Table */}
-        <div className="rounded-xl border border-slate-100 bg-white p-4">
-          <h5 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Operational Attributes</h5>
-          <ul className="space-y-2 text-xs">
-            <li className="flex justify-between border-b border-slate-100 pb-1.5">
-              <span className="text-slate-500">Volume:</span>
-              <span className="font-semibold text-slate-900">{activeMode === 'batch' ? 'Low to moderate' : 'Massive bulk tonnage'}</span>
-            </li>
-            <li className="flex justify-between border-b border-slate-100 pb-1.5">
-              <span className="text-slate-500">CAPEX Investment:</span>
-              <span className="font-semibold text-slate-900">{activeMode === 'batch' ? 'Lower initial cost' : 'Very high initial investment'}</span>
-            </li>
-            <li className="flex justify-between border-b border-slate-100 pb-1.5">
-              <span className="text-slate-500">Recipe Flexibility:</span>
-              <span className="font-semibold text-slate-900">{activeMode === 'batch' ? 'High (different products daily)' : 'Zero (single product only)'}</span>
-            </li>
-            <li className="flex justify-between border-b border-slate-100 pb-1.5">
-              <span className="text-slate-500">Product Uniformity:</span>
-              <span className="font-semibold text-slate-900">{activeMode === 'batch' ? 'Batch-to-batch variation' : 'Identical standard quality'}</span>
-            </li>
-            <li className="flex justify-between border-b border-slate-100 pb-1.5">
-              <span className="text-slate-500">Contamination Risk:</span>
-              <span className="font-semibold text-slate-900">{activeMode === 'batch' ? 'Higher between batches' : 'Minimal (closed loop)'}</span>
-            </li>
-            <li className="flex justify-between">
-              <span className="text-slate-500">Typical Industries:</span>
-              <span className="font-semibold text-slate-900">{activeMode === 'batch' ? 'Pharma, Chocolate, Dyes' : 'Ammonia, H2SO4, Refinery'}</span>
-            </li>
-          </ul>
+        {/* Feature Highlights */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 text-xs space-y-2.5">
+          <h5 className="font-bold text-slate-900 uppercase tracking-wide text-xs">Key Trade-offs</h5>
+          <div className="flex justify-between border-b border-slate-100 pb-1.5">
+            <span className="text-slate-500 font-medium">Capital Investment (CAPEX):</span>
+            <span className="font-bold text-slate-800">
+              {activeMode === 'batch' ? 'Lower (Standard Vessels)' : 'Massive (Piping & Automation)'}
+            </span>
+          </div>
+          <div className="flex justify-between border-b border-slate-100 pb-1.5">
+            <span className="text-slate-500 font-medium">Operational Flexibility:</span>
+            <span className="font-bold text-slate-800">
+              {activeMode === 'batch' ? 'Extremely High (Multiple recipes)' : 'Inflexible (Single reaction)'}
+            </span>
+          </div>
+          <div className="flex justify-between border-b border-slate-100 pb-1.5">
+            <span className="text-slate-500 font-medium">Product Consistency:</span>
+            <span className="font-bold text-slate-800">
+              {activeMode === 'batch' ? 'Minor batch-to-batch variation' : 'Uniform & Perfectly Identical'}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-slate-500 font-medium">Representative Industries:</span>
+            <span className="font-bold text-sky-800">
+              {activeMode === 'batch' ? 'Pharma, Chocolates, Specialty Dyes' : 'Ammonia, Urea, Sulphuric Acid'}
+            </span>
+          </div>
         </div>
       </div>
     </div>

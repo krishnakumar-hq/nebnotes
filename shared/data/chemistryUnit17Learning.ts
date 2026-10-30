@@ -109,20 +109,28 @@ According to Le Chatelier’s principle, the equilibrium yield and rate of ammon
 
 ### 3. Industrial Flowsheet Units
 
-\`\`\`
-[N2 + 3H2 Feed] ➔ [Compressor (200-900 atm)] ➔ [Purifier & Guard] ➔ [Catalytic Chamber (450-500°C, Fe)]
-                                                                               │
-[Liquid NH3 Storage Tank] 🠔 [Condenser (-33°C / Cold water)] 🠔 [Gas Mixture (15-20% NH3)]
-                                       │
-                         [Recirculation Pump (Recycle Loop)] ➔ (Returns unreacted N2 & H2)
-\`\`\`
+The commercial Haber-Bosch ammonia synthesis loop operates across six integrated unit operations:
 
-1. **Compressor:** Compresses the purified $1:3$ gas mixture to $200 - 900\\ \\text{atm}$.
-2. **Purifier & Catalyst Guard:** Traps traces of moisture, oil, and carbon monoxide.
-3. **Catalytic Converter:** Heavy steel pressure vessel containing heated catalyst tubes surrounded by incoming cool gases to preheat the feed and remove reaction heat.
-4. **Condenser / Refrigeration Coil:** Cools the effluent gas mixture ($15 - 20\\%\\ \\mathrm{NH_3}$) to liquefy ammonia (b.p. $-33.34\\ ^\\circ\\text{C}$) while $\\mathrm{N_2}$ and $\\mathrm{H_2}$ remain gaseous.
-5. **Receiver:** Collects anhydrous liquid ammonia under pressure.
-6. **Recirculation Pump:** Recycles the unreacted $80 - 85\\%$ of $\\mathrm{N_2}$ and $\\mathrm{H_2}$ back to the converter, achieving an overall conversion efficiency of $>98\\%$.
+1. **Feed Compression (Compressor):**
+   - Compresses the stoichiometric $1:3$ mixture of dry nitrogen and hydrogen gases to high operating pressures of $200 - 900\ \text{atm}$ ($20 - 90\ \text{MPa}$).
+
+2. **Purification and Catalyst Guard Chamber:**
+   - Traps residual traces of moisture, compressor oil mists, and catalyst poisons (especially $\mathrm{CO}$ and $\mathrm{CO_2}$, which react with iron catalyst to form iron carbonyls and carbonates).
+
+3. **Catalytic Converter (Reactor):**
+   - Heavy-walled forged steel pressure vessel packed with porous promoted iron catalyst ($\\mathrm{Fe/Al_2O_3/K_2O}$) maintained at $450 - 500\ ^\circ\text{C}$.
+   - Incoming cold gas mixture passes through annular jackets surrounding the catalyst tubes, pre-heating the feed while moderating reactor temperatures. Single-pass conversion reaches approximately $15 - 20\%$.
+
+4. **Cooling Condenser and Ammonia Refrigeration Coil:**
+   - Rapidly cools the effluent gas mixture to $-33.3\ ^\circ\text{C}$.
+   - Ammonia gas condenses into a clear liquid due to its relatively high boiling point ($-33.34\ ^\circ\text{C}$), while unreacted nitrogen (b.p. $-195.8\ ^\circ\text{C}$) and hydrogen (b.p. $-252.9\ ^\circ\text{C}$) remain completely in the gas phase.
+
+5. **High-Pressure Ammonia Receiver:**
+   - Pressure vessel collecting anhydrous liquid ammonia from the bottom of the condenser for storage and direct transfer to fertilizer or nitric acid units.
+
+6. **Gas Recirculation Pump and Recycle Loop:**
+   - Continuously draws the unreacted $80 - 85\%$ gaseous $\mathrm{N_2}$ and $\mathrm{H_2}$ from the upper vapor space of the condenser/separator.
+   - Re-compresses and blends the recycled stream with fresh incoming feedstock, achieving a cumulative plant conversion efficiency exceeding $98\%$.
 `
   },
   {
@@ -324,10 +332,28 @@ The liberated hot $\\mathrm{CO_2}$ gas is cooled and recycled back to the carbon
    $$2\\mathrm{NH_4Cl(aq)} + \\mathrm{Ca(OH)_2(aq)} \\xrightarrow{\\text{steam}} \\mathrm{CaCl_2(aq)} + 2\\mathrm{NH_3(g)} \\uparrow + 2\\mathrm{H_2O(l)}$$
    The regenerated $\\mathrm{NH_3}$ is returned to the ammonia absorber tower. The only net waste byproduct of the entire Solvay process is calcium chloride ($\\mathrm{CaCl_2}$).
 
-> **Why Can Potassium Carbonate ($\mathrm{K_2CO_3}$) NOT be Prepared by Solvay Process?**
-> When $\\mathrm{CO_2}$ is passed through an ammoniacal solution of $\\mathrm{KCl}$, potassium bicarbonate ($\\mathrm{KHCO_3}$) is formed:
-> $$\\mathrm{KCl + NH_4HCO_3 \\rightleftharpoons KHCO_3 + NH_4Cl}$$
-> However, $\\mathrm{KHCO_3}$ is **extremely soluble in water** even at low temperatures and does not precipitate out. Consequently, it cannot be filtered out from the $\\mathrm{NH_4Cl}$ solution, making the Solvay method unviable for potassium carbonate.
+### 3. Critical Technical Inquiry: Preparation of Potassium Carbonate ($\\mathrm{K_2CO_3}$)
+
+**Question: Can potassium carbonate ($\\mathrm{K_2CO_3}$) be manufactured by the Solvay process? Explain with scientific reasons and chemical reactions.**
+
+**Answer:**
+**No**, potassium carbonate ($\\mathrm{K_2CO_3}$) **cannot** be manufactured by the Solvay (ammonia-soda) process.
+
+**Scientific Reason:**
+1. **High Aqueous Solubility of Potassium Bicarbonate:** In the Solvay process for sodium carbonate, sodium bicarbonate ($\\mathrm{NaHCO_3}$) is only moderately soluble and precipitates out of solution in the presence of excess $\\mathrm{Na^+}$ and $\\mathrm{NH_4^+}$ ions (common-ion effect):
+   $$\\mathrm{NaCl + NH_4HCO_3 \\rightleftharpoons NaHCO_3(s) \\downarrow + NH_4Cl(aq)}$$
+2. **Failure of Precipitation with $\\mathrm{KCl}$:** If potassium chloride ($\\mathrm{KCl}$) is substituted for sodium chloride:
+   $$\\mathrm{KCl + NH_4HCO_3 \\rightleftharpoons KHCO_3(aq) + NH_4Cl(aq)}$$
+   Unlike $\\mathrm{NaHCO_3}$, **potassium bicarbonate ($\\mathrm{KHCO_3}$) is extremely soluble in water** (solubility of $\\mathrm{KHCO_3} \\approx 22.4\\ \\text{g}/100\\ \\text{g}\\ \\mathrm{H_2O}$ at $0\\ ^\\circ\\text{C}$ compared to only $\\approx 6.9\\ \\text{g}$ for $\\mathrm{NaHCO_3}$).
+3. **Impossibility of Separation by Filtration:** Because $\\mathrm{KHCO_3}$ remains completely dissolved alongside ammonium chloride ($\\mathrm{NH_4Cl}$), it cannot be filtered out as a solid precipitate from the carbonated brine liquor.
+4. **Thermal Calcination Impasse:** Because solid $\\mathrm{KHCO_3}$ cannot be isolated, it cannot be calcined into anhydrous potassium carbonate ($\\mathrm{K_2CO_3}$).
+
+**Alternative Industrial Method:**
+Potassium carbonate is instead manufactured industrially by:
+1. Electrolysis of aqueous potassium chloride to produce potassium hydroxide:
+   $$2\\mathrm{KCl + 2H_2O \\xrightarrow{\\text{electrolysis}} 2KOH + Cl_2 \\uparrow + H_2 \\uparrow}$$
+2. Carbonation of aqueous $\\mathrm{KOH}$ with carbon dioxide:
+   $$2\\mathrm{KOH + CO_2 \\rightarrow K_2CO_3 + H_2O}$$
 `
   },
   {
@@ -420,16 +446,31 @@ $$\\mathrm{NH_2COONH_4(l)} \\rightleftharpoons \\mathrm{NH_2CONH_2(l)} + \\mathr
 
 Overall conversion is approximately $60 - 70\\%$ per pass. The reaction mixture is depressurized and stripped to vaporize unreacted $\\mathrm{NH_3}$ and $\\mathrm{CO_2}$ for total recycling.
 
-### 3. Concentration and Prilling Tower Operation
+### 3. Concentration and Prilling Operations (5-Step Sequential Process)
 
-\`\`\`
-[Autoclave Reactor (180°C, 200 atm)] ➔ [Distillation Stripper] ➔ [Flash Drum]
-                                                                        │
-[Finished Urea Prills] 🠔 [Prilling Tower (Air cooling)] 🠔 [Vacuum Evaporator (99.7% melt)]
-\`\`\`
+The dilute urea aqueous solution ($\\sim 70-75\\%$) emerging from the decomposition and stripping stage is converted into dry, free-flowing spherical beads through five sequential steps:
 
-1. **Vacuum Evaporator:** Concentrates the $75\\%$ urea solution under vacuum to a $99.7\\%$ molten liquid urea melt at $135 - 140\\ ^\\circ\\text{C}$.
-2. **Prilling Tower:** Molten urea is pumped to the top of a tall concrete tower ($50 - 80\\ \\text{meters}$) and sprayed downward through rotating acoustic shower nozzles. As droplets fall against an ascending draft of cool ambient air, they freeze into uniform, free-flowing spherical beads called **prills**.
+1. **Step 1: Vacuum Evaporation and Concentration:**
+   - The aqueous urea solution is routed through a series of vacuum evaporators at $130-135\ ^\circ\text{C}$ under reduced pressure.
+   - Water vapor is drawn off under vacuum, concentrating the urea stream from $75\%$ to a molten liquid urea melt of **$99.7\%$ concentration**.
+   - Operating under vacuum keeps the boiling point low and exposure time minimal, strictly avoiding biuret formation.
+
+2. **Step 2: Molten Urea Transport and Header Handling:**
+   - The molten urea melt ($99.7\%$ at $138-140\ ^\circ\text{C}$) is pumped through steam-jacketed insulated pipes to the top of the prilling tower.
+   - Steam-traced lines ensure temperature stability above urea's melting point ($132.7\ ^\circ\text{C}$) to prevent premature line solidification.
+
+3. **Step 3: Prilling Tower Feeding and Spray Distribution:**
+   - At the summit of the tall prilling tower ($50-80\ \text{meters}$ high), the molten urea enters rotating acoustic showerheads (prilling buckets) or high-pressure spray atomizers.
+   - The rotating nozzles disperse the liquid melt uniformly into millions of microscopic liquid droplets across the tower cross-section.
+
+4. **Step 4: Droplet Freefall, Counter-Current Cooling, and Solidification:**
+   - As the molten droplets freefall down the height of the tower, large suction blowers force a continuous draft of cool, dry ambient air upward counter-currently from the base.
+   - The upward air stream removes latent heat of fusion from the falling droplets.
+   - The liquid droplets freeze and crystallize into hard, uniform spherical beads (**prills**) of $1-2\ \text{mm}$ diameter before reaching the tower floor.
+
+5. **Step 5: Bottom Prill Collection, Screening, and Packaging:**
+   - Solidified urea prills collect on the conical bottom scraper or hopper conveyor.
+   - Prills pass through rotary screening drums to separate fines and oversized agglomerates (which are remelted), and are lightly coated with anti-caking conditioners before automated bagging into airtight $50\ \text{kg}$ bags.
 
 ### 4. The Biuret Hazard
 
@@ -1041,7 +1082,15 @@ export const CHEMISTRY_UNIT17_LONG: ChemistryUnit17Question[] = [
         label: '(a)',
         prompt: 'Compare the principles of the Contact Process and Ostwald’s Process.',
         answer:
-          '**Contact Process Principle:** Catalytic oxidation of $\\mathrm{SO_2}$ to $\\mathrm{SO_3}$ over $\\mathrm{V_2O_5}$ catalyst at $450\\ ^\\circ\\text{C}$ ($2\\mathrm{SO_2 + O_2 \\rightleftharpoons 2SO_3}$), followed by absorption of $\\mathrm{SO_3}$ in $98\\%\\ \\mathrm{H_2SO_4}$ to form Oleum ($\\mathrm{H_2S_2O_7}$), and subsequent controlled dilution with water.\n\n**Ostwald Process Principle:** High-temperature catalytic oxidation of ammonia over Pt-Rh gauze at $800\\ ^\\circ\\text{C}$ to form $\\mathrm{NO}$ ($4\\mathrm{NH_3 + 5O_2 \\rightarrow 4NO + 6H_2O}$), cooling to oxidize $\\mathrm{NO}$ into $\\mathrm{NO_2}$ ($2\\mathrm{NO + O_2 \\rightarrow 2NO_2}$), and absorbing $\\mathrm{NO_2}$ in water under air to form $\\mathrm{HNO_3}$ ($4\\mathrm{NO_2 + 2H_2O + O_2 \\rightarrow 4HNO_3}$).'
+          '| Comparison Parameter | Contact Process (Sulphuric Acid) | Ostwald Process (Nitric Acid) |\n' +
+          '| :--- | :--- | :--- |\n' +
+          '| **Target Product** | Sulphuric Acid ($\\mathrm{H_2SO_4}$) | Nitric Acid ($\\mathrm{HNO_3}$) |\n' +
+          '| **Primary Raw Materials** | Sulphur or Iron Pyrites ($\\mathrm{FeS_2}$), Air, Water, and $98\\%\\ \\mathrm{H_2SO_4}$ | Synthetic Ammonia ($\\mathrm{NH_3}$), Atmospheric Air, and Water |\n' +
+          '| **Key Catalytic Reaction** | $2\\mathrm{SO_2(g) + O_2(g) \\xrightleftharpoons{\\mathrm{V_2O_5}} 2SO_3(g)} \\quad (\\Delta H = -196\\ \\text{kJ})$ | $4\\mathrm{NH_3(g) + 5O_2(g) \\xrightarrow{\\mathrm{Pt-Rh}} 4NO(g) + 6H_2O(g)} \\quad (\\Delta H = -906\\ \\text{kJ})$ |\n' +
+          '| **Catalyst & Temperature** | Vanadium Pentoxide ($\\mathrm{V_2O_5}$) at $450\\ ^\\circ\\text{C}$ | Platinum-Rhodium gauze ($90\\%\\ \\mathrm{Pt}, 10\\%\\ \\mathrm{Rh}$) at $800 - 850\\ ^\\circ\\text{C}$ |\n' +
+          '| **Intermediate Species** | Sulphur Trioxide ($\\mathrm{SO_3}$) and Oleum ($\\mathrm{H_2S_2O_7}$) | Nitric Oxide ($\\mathrm{NO}$) and Nitrogen Dioxide ($\\mathrm{NO_2}$) |\n' +
+          '| **Absorption Mechanism** | $\\mathrm{SO_3}$ is absorbed in $98\\%\\ \\mathrm{H_2SO_4}$ to form Oleum; never directly in water to prevent acid mist | $\\mathrm{NO_2}$ gas is absorbed directly in water in the presence of air: $4\\mathrm{NO_2 + 2H_2O + O_2 \\rightarrow 4HNO_3}$ |\n' +
+          '| **Reversibility of Catalytic Step** | Reversible equilibrium reaction governed by Le Chatelier\'s principle | Irreversible fast oxidation reaction ($<0.001\\ \\text{second}$ contact time) |'
       },
       {
         label: '(b)',
@@ -1061,9 +1110,18 @@ export const CHEMISTRY_UNIT17_LONG: ChemistryUnit17Question[] = [
         label: '(a)',
         prompt: 'Flowsheet sequence of the Contact Process for sulphuric acid.',
         answer:
-          '$$\\text{[Sulphur/Pyrite Burner]} \\rightarrow \\text{[Dust Catcher]} \\rightarrow \\text{[Water Scrubber]} \\rightarrow \\text{[H2SO4 Drying Tower]}$$' +
-          '$$\\rightarrow \\text{[Arsenic Purifier]} \\rightarrow \\text{[Testing Box]} \\rightarrow \\text{[Contact Chamber (V2O5, 450°C)]}$$' +
-          '$$\\rightarrow \\text{[Oleum Absorption Tower]} \\rightarrow \\text{[Dilution Tank]} \\rightarrow \\text{[98% H2SO4 Storage]}$$'
+          'The Contact Process flowsheet sequence consists of the following operational stages:\n\n' +
+          '| Stage Number | Unit Operation | Chemical / Physical Function | Operating Conditions |\n' +
+          '| :--- | :--- | :--- | :--- |\n' +
+          '| **1. Burner** | Sulphur / Pyrite Burner | Combustion of sulphur or iron pyrite to generate $\\mathrm{SO_2}$ gas | $\\mathrm{S + O_2 \\rightarrow SO_2}$ |\n' +
+          '| **2. Dust Catcher** | Steam Dust Precipitator | Removes fly ash and coarse dust particles using steam jets | Gravity settling & steam |\n' +
+          '| **3. Scrubber** | Water Washing Tower | Cools the gases and dissolves soluble gaseous impurities | Counter-current water spray |\n' +
+          '| **4. Drying Tower** | Acid Dehydrator | Absorbs residual moisture from the gas stream using concentrated $\\mathrm{H_2SO_4}$ | Counter-current $98\\%\\ \\mathrm{H_2SO_4}$ |\n' +
+          '| **5. Purifier** | Arsenic Purifier | Traps traces of arsenic oxide ($\\mathrm{As_2O_3}$) over ferric hydroxide to prevent catalyst poisoning | Freshly prepared $\\mathrm{Fe(OH)_3}$ |\n' +
+          '| **6. Testing Box** | Optical Testing Chamber | Verifies optical clarity of gas using a focused light beam; absence of Tyndall scatter confirms purity | Focused beam of light |\n' +
+          '| **7. Contact Chamber** | Catalytic Converter | Catalytic oxidation of $\\mathrm{SO_2}$ to $\\mathrm{SO_3}$ over vanadium pentoxide | $\\mathrm{V_2O_5}$ catalyst, $450\\ ^\\circ\\text{C}$, $1-2\\ \\text{atm}$ |\n' +
+          '| **8. Absorption Tower** | Oleum Tower | Absorbs $\\mathrm{SO_3}$ gas into $98\\%\\ \\mathrm{H_2SO_4}$ to synthesize Oleum ($\\mathrm{H_2S_2O_7}$) | Counter-current $98\\%\\ \\mathrm{H_2SO_4}$ |\n' +
+          '| **9. Dilution Tank** | Acid Dilution Vessel | Dilutes Oleum with stoichiometric water to produce commercial $98\\%\\ \\mathrm{H_2SO_4}$ | $\\mathrm{H_2S_2O_7 + H_2O \\rightarrow 2H_2SO_4}$ |'
       },
       {
         label: '(b)',
@@ -1078,7 +1136,7 @@ export const CHEMISTRY_UNIT17_LONG: ChemistryUnit17Question[] = [
 export const CHEMISTRY_UNIT17_ACTIVITIES: ChemistryUnit17Activity[] = [
   {
     id: 'u17-act-1',
-    title: 'Textbook Project Work 1 (p. 708): Sulphuric Acid Industry Societal Impact Chart',
+    title: 'Industrial Investigation: Sulphuric Acid Industry Societal Impact',
     type: 'Industrial Investigation & Classroom Presentation',
     aim: 'Investigate a sulphuric acid manufacturing plant (physical or virtual case study) and prepare an analytical chart of societal, economic, health, and environmental impacts.',
     procedure: [
@@ -1092,7 +1150,7 @@ export const CHEMISTRY_UNIT17_ACTIVITIES: ChemistryUnit17Activity[] = [
   },
   {
     id: 'u17-act-2',
-    title: 'Textbook Project Work 2 (p. 708): Haber Ammonia & Diaphragm Cell Comparison Chart',
+    title: 'Technical Observation and Comparison: Haber Ammonia & Diaphragm Cell',
     type: 'Comparative Technical Chart',
     aim: 'Construct a side-by-side technical chart comparing Haber ammonia synthesis and Chlor-Alkali diaphragm cell electrolysis.',
     procedure: [
@@ -1101,11 +1159,21 @@ export const CHEMISTRY_UNIT17_ACTIVITIES: ChemistryUnit17Activity[] = [
       'Present the chart for classroom technical review.'
     ],
     observations:
-      '| Feature | Haber Ammonia Process | Diaphragm Chlor-Alkali Cell |\n| :--- | :--- | :--- |\n| **Feedstock** | Atmospheric $\\mathrm{N_2}$ and reformed $\\mathrm{H_2}$ | Saturated Brine ($\\mathrm{NaCl}$ solution) |\n| **Energy Driver** | Thermal-catalytic high pressure ($200 - 900\\ \\text{atm}$) | Direct current electrochemical electrolysis |\n| **Key Reactor** | Steel pressure converter with $\\mathrm{Fe/Al_2O_3}$ | Diaphragm cell with DSA titanium anode & steel cathode |\n| **Main Product** | Liquid Ammonia ($\\mathrm{NH_3}$) | Caustic Soda ($\\mathrm{NaOH}$), $\\mathrm{Cl_2}$, and $\\mathrm{H_2}$ |'
+      '| Feature / Parameter | Haber Ammonia Process | Chlor-Alkali Diaphragm Cell |\n' +
+      '| :--- | :--- | :--- |\n' +
+      '| **Target Chemical Product** | Pure anhydrous liquid ammonia ($\\mathrm{NH_3}$) | Caustic soda ($\\mathrm{NaOH}$), Chlorine gas ($\\mathrm{Cl_2}$), Hydrogen gas ($\\mathrm{H_2}$) |\n' +
+      '| **Primary Feedstocks** | Atmospheric nitrogen ($\\mathrm{N_2}$) and reformed hydrogen ($\\mathrm{H_2}$) ($1:3$ volume ratio) | Purified saturated brine solution ($25 - 28\\%\\ \\mathrm{NaCl}$) and softened water |\n' +
+      '| **Process Classification** | High-pressure heterogeneous catalytic gas synthesis | Aqueous electrochemical electrolysis |\n' +
+      '| **Key Operating Conditions** | $200 - 900\\ \\text{atm}$ pressure, $450 - 500\\ ^\\circ\\text{C}$ temperature | $3.0 - 3.5\\ \\text{V}$ cell voltage, $80 - 90\\ ^\\circ\\text{C}$ operating temperature |\n' +
+      '| **Catalyst / Electrodes** | Granular porous iron promoted with $\\mathrm{Al_2O_3}$ and $\\mathrm{K_2O}$ | Dimensionally stable $\\mathrm{RuO_2/TiO_2}$ titanium anode and perforated steel mesh cathode |\n' +
+      '| **Separation Mechanism** | Refrigerated condensation (liquefaction at $-33.3\\ ^\\circ\\text{C}$) and gas recycle loop | Porous asbestos/fluoropolymer diaphragm separating anode and cathode compartments |\n' +
+      '| **Product Handling & State** | Liquefied under pressure in insulated cryogenic tanks | $10 - 12\\%\\ \\mathrm{NaOH}$ cell liquor concentrated via multi-effect evaporators to $50\\%$ |\n' +
+      '| **Energy Source** | High-pressure gas compression electricity and thermochemical reaction heat | High-amperage direct electrical current (electrochemical driving force) |\n' +
+      '| **Safety & Environmental Hazards** | Toxic, suffocating ammonia vapor; risk of high-pressure explosion; aquatic eutrophication | Highly toxic $\\mathrm{Cl_2}$ gas inhalation; explosive $\\mathrm{H_2/Cl_2}$ mixtures; corrosive chemical burns |'
   },
   {
     id: 'u17-act-3',
-    title: 'Textbook Project Work 3 (p. 708): Master Industrial Chemistry Synthesis Matrix',
+    title: 'Industrial Chemical Manufacture — Comparative Synthesis Matrix',
     type: 'Comprehensive Classroom Discussion Table',
     aim: 'Create a comprehensive reference matrix comparing the 5 major commercial chemicals across principles, procedures, and health/environmental hazards.',
     procedure: [
@@ -1114,7 +1182,13 @@ export const CHEMISTRY_UNIT17_ACTIVITIES: ChemistryUnit17Activity[] = [
       'Summarize occupational toxicity and ecological hazards.'
     ],
     observations:
-      '| Compound | Chemical Principle & Equation | Operating Procedure | Health & Environmental Hazards |\n| :--- | :--- | :--- | :--- |\n| **Ammonia** | $\\mathrm{N_2 + 3H_2 \\rightleftharpoons 2NH_3}$ ($\\Delta H = -92.4\\ \\text{kJ}$) | Compression ($200\\ \\text{atm}$), converter ($450^\\circ\\text{C},\\ \\mathrm{Fe}$), condenser, recycle loop | Severe respiratory irritant, pulmonary edema; water eutrophication |\n| **Nitric Acid** | $4\\mathrm{NH_3} + 5\\mathrm{O_2} \\xrightarrow{\\mathrm{Pt}} 4\\mathrm{NO}$; $2\\mathrm{NO} + \\mathrm{O_2} \\rightarrow 2\\mathrm{NO_2}$; $3\\mathrm{NO_2} + \\mathrm{H_2O} \\rightarrow 2\\mathrm{HNO_3} + \\mathrm{NO}$ | Pt-Rh oxidation gauze, cooler, quartz-packed absorption tower | Corrosive skin burns; $\\mathrm{NO_x}$ emissions cause acid rain & photochemical smog |\n| **Sulphuric Acid** | $2\\mathrm{SO_2} + \\mathrm{O_2} \\xrightleftharpoons{\\mathrm{V_2O_5}} 2\\mathrm{SO_3}$; $\\mathrm{SO_3} + \\mathrm{H_2SO_4} \\rightarrow \\mathrm{H_2S_2O_7}$; dilution | Purification train (dust, scrubber, dryer, arsenic purifier), converter, oleum absorption | Severe chemical skin destruction; fugitive $\\mathrm{SO_2}$ drives acid rain |\n| **Sodium Carbonate** | $\\mathrm{NaCl + NH_3 + CO_2 + H_2O \\rightarrow NaHCO_3 \\downarrow + NH_4Cl}$; $2\\mathrm{NaHCO_3 \\xrightarrow{\\Delta} Na_2CO_3 + CO_2 + H_2O}$ | Ammoniated brine, carbonation tower, filter, calciner, lime kiln, ammonia still | Irritant dust; $\\mathrm{CaCl_2}$ effluent salinization of freshwater streams |\n| **Sodium Hydroxide** | $2\\mathrm{NaCl + 2H_2O \\xrightarrow{\\text{electrolysis}} 2NaOH + Cl_2 \\uparrow + H_2 \\uparrow}$ | Saturated brine feed, porous diaphragm cell, multi-effect vacuum evaporation | Extremely caustic to eyes and skin; toxic $\\mathrm{Cl_2}$ gas inhalation risk |'
+      '| Product | Process Name | Raw Materials | Principle & Balanced Equation | Operating Conditions & Catalyst | By-products & Waste Management |\n' +
+      '| :--- | :--- | :--- | :--- | :--- | :--- |\n' +
+      '| **Ammonia ($\\mathrm{NH_3}$)** | Haber-Bosch Process | Atmospheric $\\mathrm{N_2}$, Steam-reformed $\\mathrm{H_2}$ | $\\mathrm{N_2(g) + 3H_2(g) \\rightleftharpoons 2NH_3(g)} \\quad (\\Delta H = -92.4\\ \\text{kJ/mol})$ | $450 - 500\\ ^\\circ\\text{C}$, $200 - 900\\ \\text{atm}$, porous $\\mathrm{Fe}$ catalyst promoted with $\\mathrm{Al_2O_3/K_2O}$ | Zero net chemical byproduct; unreacted $\\mathrm{N_2/H_2}$ recycled (>98% yield) |\n' +
+      '| **Nitric Acid ($\\mathrm{HNO_3}$)** | Ostwald\'s Dilution Process | Anhydrous $\\mathrm{NH_3}$, Compressed atmospheric air, Water | $4\\mathrm{NH_3 + 5O_2 \\rightarrow 4NO + 6H_2O}$; $2\\mathrm{NO + O_2 \\rightarrow 2NO_2}$; $4\\mathrm{NO_2 + 2H_2O + O_2 \\rightarrow 4HNO_3}$ | $800 - 850\\ ^\\circ\\text{C}$, $5 - 10\\ \\text{atm}$, $\\mathrm{Pt-Rh}$ wire gauze catalyst | Toxic $\\mathrm{NO_x}$ tail gases neutralized via selective catalytic reduction (SCR) |\n' +
+      '| **Sulphuric Acid ($\\mathrm{H_2SO_4}$)** | Contact Process (DCDA) | Elemental $\\mathrm{S}$ or Iron pyrites ($\\mathrm{FeS_2}$), Air, $98\\%\\ \\mathrm{H_2SO_4}$ | $2\\mathrm{SO_2 + O_2 \\rightleftharpoons 2SO_3}$; $\\mathrm{SO_3 + H_2SO_4 \\rightarrow H_2S_2O_7}$; $\\mathrm{H_2S_2O_7 + H_2O \\rightarrow 2H_2SO_4}$ | $450\\ ^\\circ\\text{C}$, $1 - 2\\ \\text{atm}$, Vanadium pentoxide ($\\mathrm{V_2O_5}$) catalyst | Fugitive $\\mathrm{SO_2}$ scrubbed with lime slurry to produce gypsum ($\\mathrm{CaSO_4}$) |\n' +
+      '| **Sodium Carbonate ($\\mathrm{Na_2CO_3}$)** | Solvay (Ammonia-Soda) Process | Saturated brine ($\\mathrm{NaCl}$), Limestone ($\\mathrm{CaCO_3}$), Ammonia ($\\mathrm{NH_3}$) | $\\mathrm{NaCl + NH_3 + CO_2 + H_2O \\rightarrow NaHCO_3 \\downarrow + NH_4Cl}$; $2\\mathrm{NaHCO_3 \\xrightarrow{\\Delta} Na_2CO_3 + CO_2 + H_2O}$ | $30 - 35\\ ^\\circ\\text{C}$ carbonation, $180 - 200\\ ^\\circ\\text{C}$ calcination, lime kiln $900 - 1000\\ ^\\circ\\text{C}$ | Waste calcium chloride ($\\mathrm{CaCl_2}$) solution purified for road de-icing/dust suppression |\n' +
+      '| **Sodium Hydroxide ($\\mathrm{NaOH}$)** | Chlor-Alkali Diaphragm Cell | Saturated sodium chloride brine ($\\mathrm{NaCl}$), Softened water | $2\\mathrm{NaCl + 2H_2O \\xrightarrow{\\text{electrolysis}} 2NaOH + Cl_2 \\uparrow + H_2 \\uparrow}$ | $3.0 - 3.5\\ \\text{V}$ DC voltage, $80 - 90\\ ^\\circ\\text{C}$, DSA $\\mathrm{RuO_2/TiO_2}$ anode | Valuable co-products: pure $\\mathrm{Cl_2}$ and $\\mathrm{H_2}$ compressed for market sales |'
   }
 ];
 
