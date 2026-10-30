@@ -24,3 +24,12 @@ Apply these rules to all lesson content, including existing and future Chemistry
 - Keep Chemistry modules visually consistent with the established bright Chemistry hub: typography, background, spacing, cards, tab navigation, question cards and feedback should use existing shared patterns rather than a separate theme.
 - For each source-derived question, preserve every prompt condition and separately answer every subpart. Do not create unsupported numerical question banks; show complete derivations and calculations when the source requires them.
 - Keep source-derived content distinct from supplementary revision prompts, and derive all visible totals from rendered data.
+
+## Unit 10 Chemistry of Metals authoring standard
+
+Apply these rules when authoring Grade 11 Chemistry Unit 10 (Chemistry of Metals) and future inorganic modules:
+- Organize into four standardized modules: Notes, Solved Examples and Numericals, Exercises and Practice, and Important Questions.
+- Exclude laboratory activities from the theoretical Notes tab; place them strictly into an independent "Activities & Interactive Learning" subsection within the Exercises module.
+- Present all metallurgical extraction stages (concentration, calcination/roasting, smelting in blast/reverberatory furnace, bessemerization, and electrolytic refining) with complete balanced equations, slag formations, and temperature zones.
+- Maintain separate, faithful treatment of each source subpart without merging, ensuring full sequential numbering from `Question 1` in public view.
+
