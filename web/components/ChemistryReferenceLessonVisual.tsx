@@ -43,7 +43,7 @@ function getVisualFamily(chapterId: string, sectionLabel: string, variant: 'engl
   if (variant === 'nepali') return 'nepali';
   if (chapterId.includes('-ss-')) return 'story';
   if (chapterId.includes('-es-')) return 'essay';
-  if (chapterId.includes('-oap-')) return 'drama';
+  if (chapterId.includes('-pl-')) return 'drama';
   if (chapterId.includes('-pm-')) return 'poem';
   if (sectionLabel.toLowerCase().includes('poem')) return 'poem';
   if (sectionLabel.toLowerCase().includes('short stor')) return 'story';
