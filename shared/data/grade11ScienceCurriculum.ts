@@ -904,6 +904,26 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
     estimatedStudyTimeMinutes: 240,
   },
   {
+    id: 'g11-chem-c09',
+    subjectId: 'g11-sci-chem',
+    number: 11,
+    unitNumber: 11,
+    unitTitle: 'Bio-inorganic Chemistry',
+    curriculumRef: '11.1–11.5',
+    title: 'Bio-inorganic Chemistry',
+    nepaliTitle: 'जैविक अकार्बनिक रसायन',
+    description: 'Introduction to bio-inorganic chemistry, macronutrients and micronutrients, biological roles of essential metal ions, primary active transport via sodium-potassium pump, secondary active symport via sodium-glucose cotransporter, and heavy metal toxicity (Arsenic, Mercury, Lead, Cadmium, Iron).',
+    topics: [
+      'Scope of bio-inorganic chemistry and coordination complexes in living systems (haemoglobin, chlorophyll)',
+      'Macronutrients vs. micronutrients: daily caloric energy (carbohydrates 45–65%, proteins 20–35%, fats 10–35%), vitamins, and dietary antioxidants',
+      'Biological importance and metalloenzymes of Na+, K+, Mg2+, Ca2+, Fe2+/Fe3+, Cu+/Cu2+, Zn2+, Ni2+, Co2+, and Cr3+',
+      'Sodium-potassium pump (Na+/K+-ATPase): stoichiometry (3 Na+ out, 2 K+ in), E1-E2 cycle, ATP coupling, resting potential (-70 mV), and osmotic volume regulation',
+      'Sodium-glucose cotransporter (SGLT1/SGLT2) symport, GLUT2 basolateral exit, and oral rehydration therapy (ORS) biochemical basis',
+      'Heavy metal toxicity: enzyme sulfhydryl (-SH) inactivation, Fenton reaction, Minamata disease (Hg), Itai-Itai disease (Cd), Saturnism (Pb), and Arsenicosis (As)'
+    ],
+    estimatedStudyTimeMinutes: 180,
+  },
+  {
     id: 'g11-chem-c12',
     subjectId: 'g11-sci-chem',
     number: 12,

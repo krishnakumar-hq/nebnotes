@@ -21,26 +21,31 @@ function parseMarkdownTables(text: string): string {
 
   const flushTable = () => {
     if (!inTable) return;
-    let tableHtml = '<div class="overflow-x-auto my-3 rounded-xl border border-[#E5E5EA] shadow-apple-sm"><table class="w-full text-sm text-left border-collapse min-w-[340px]">';
-    const renderCell = (cell: string) => cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
-      try {
-        return katex.renderToString(formula, { throwOnError: false, output: 'html' });
-      } catch {
-        return formula;
-      }
-    });
+    let tableHtml = '<div class="overflow-x-auto my-4 rounded-xl border border-slate-200 bg-white shadow-xs"><table class="w-full text-sm text-left border-collapse min-w-[500px]">';
+    const renderCell = (cell: string) => {
+      let rendered = cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
+        try {
+          return `<span class="inline-katex inline-block whitespace-nowrap">${katex.renderToString(formula, { throwOnError: false, output: 'html' })}</span>`;
+        } catch {
+          return formula;
+        }
+      });
+      rendered = rendered.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      return rendered;
+    };
     if (tableHeader.length > 0) {
-      tableHtml += '<thead class="bg-[#F5F5F7] text-[#1D1D1F] text-xs font-semibold border-b border-[#E5E5EA]"><tr>';
+      tableHtml += '<thead class="bg-slate-100/80 text-slate-900 text-xs sm:text-sm font-bold border-b border-slate-200"><tr>';
       tableHeader.forEach((h) => {
-        tableHtml += `<th class="px-4 py-2.5 font-bold">${renderCell(h)}</th>`;
+        tableHtml += `<th scope="col" class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${renderCell(h)}</th>`;
       });
       tableHtml += '</tr></thead>';
     }
-    tableHtml += '<tbody class="divide-y divide-[#E5E5EA] bg-white text-[#1D1D1F]">';
+    tableHtml += '<tbody class="divide-y divide-slate-100 bg-white text-slate-800">';
     tableRows.forEach((row) => {
-      tableHtml += '<tr class="hover:bg-[#F5F5F7]/50 transition-colors">';
-      row.forEach((cell) => {
-        tableHtml += `<td class="px-4 py-2.5 text-xs sm:text-sm">${renderCell(cell)}</td>`;
+      tableHtml += '<tr class="hover:bg-slate-50/70 transition-colors">';
+      row.forEach((cell, cellIdx) => {
+        const isFormulaOrMetal = cellIdx === 0 || cellIdx === 2;
+        tableHtml += `<td class="px-4 py-3 text-xs sm:text-sm ${isFormulaOrMetal ? 'whitespace-nowrap font-medium' : ''}">${renderCell(cell)}</td>`;
       });
       tableHtml += '</tr>';
     });

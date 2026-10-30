@@ -78,23 +78,24 @@ Based on the principle and driving energy utilized for reduction, metallurgy is 
     * Haematite ($\\mathrm{Fe_2O_3}$) is an ore of iron; iron pyrites ($\\mathrm{FeS_2}$), despite containing high iron content, is not an ore of iron because high sulphur contamination makes the extracted iron brittle and unworkable.
 
 * **Important Ores of Commercial Metals:**
-  | Metal | Ore Name | Chemical Formula | Type |
-  | :--- | :--- | :--- | :--- |
-  | **Iron ($\\mathrm{Fe}$)** | Haematite (Red) | $\\mathrm{Fe_2O_3}$ | Oxide |
-  | | Magnetite (Magnetic) | $\\mathrm{Fe_3O_4}$ | Mixed Oxide |
-  | | Limonite (Brown) | $\\mathrm{Fe_2O_3 \\cdot 3H_2O}$ | Hydrated Oxide |
-  | | Siderite | $\\mathrm{FeCO_3}$ | Carbonate |
-  | **Copper ($\\mathrm{Cu}$)** | Copper Pyrites (Chalcopyrite) | $\\mathrm{CuFeS_2}$ | Double Sulphide |
-  | | Chalcocite (Copper glance) | $\\mathrm{Cu_2S}$ | Sulphide |
-  | | Cuprite (Ruby copper) | $\\mathrm{Cu_2O}$ | Oxide |
-  | | Malachite (Green) | $\\mathrm{CuCO_3 \\cdot Cu(OH)_2}$ | Basic Carbonate |
-  | **Zinc ($\\mathrm{Zn}$)** | Zinc Blende (Sphalerite) | $\\mathrm{ZnS}$ | Sulphide |
-  | | Calamine | $\\mathrm{ZnCO_3}$ | Carbonate |
-  | | Zincite | $\\mathrm{ZnO}$ | Oxide |
-  | **Lead ($\\mathrm{Pb}$)** | Galena | $\\mathrm{PbS}$ | Sulphide |
-  | | Cerussite | $\\mathrm{PbCO_3}$ | Carbonate |
-  | **Silver ($\\mathrm{Ag}$)** | Argentite (Silver glance) | $\\mathrm{Ag_2S}$ | Sulphide |
-  | | Horn Silver | $\\mathrm{AgCl}$ | Halide |
+
+| Metal | Ore Name | Chemical Formula | Type |
+| :--- | :--- | :--- | :--- |
+| Iron (Fe) | Haematite (Red) | $\\mathrm{Fe_2O_3}$ | Oxide |
+| Iron (Fe) | Magnetite (Magnetic) | $\\mathrm{Fe_3O_4}$ | Mixed Oxide |
+| Iron (Fe) | Limonite (Brown) | $\\mathrm{Fe_2O_3 \\cdot 3H_2O}$ | Hydrated Oxide |
+| Iron (Fe) | Siderite | $\\mathrm{FeCO_3}$ | Carbonate |
+| Copper (Cu) | Copper Pyrites (Chalcopyrite) | $\\mathrm{CuFeS_2}$ | Double Sulphide |
+| Copper (Cu) | Chalcocite (Copper glance) | $\\mathrm{Cu_2S}$ | Sulphide |
+| Copper (Cu) | Cuprite (Ruby copper) | $\\mathrm{Cu_2O}$ | Oxide |
+| Copper (Cu) | Malachite (Green) | $\\mathrm{CuCO_3 \\cdot Cu(OH)_2}$ | Basic Carbonate |
+| Zinc (Zn) | Zinc Blende (Sphalerite) | $\\mathrm{ZnS}$ | Sulphide |
+| Zinc (Zn) | Calamine | $\\mathrm{ZnCO_3}$ | Carbonate |
+| Zinc (Zn) | Zincite | $\\mathrm{ZnO}$ | Oxide |
+| Lead (Pb) | Galena | $\\mathrm{PbS}$ | Sulphide |
+| Lead (Pb) | Cerussite | $\\mathrm{PbCO_3}$ | Carbonate |
+| Silver (Ag) | Argentite (Silver glance) | $\\mathrm{Ag_2S}$ | Sulphide |
+| Silver (Ag) | Horn Silver | $\\mathrm{AgCl}$ | Halide |
 
 * **Metalloids:**
   Elements that exhibit intermediate chemical and physical characteristics between typical electropositive metals and electronegative non-metals. They behave as semi-conductors with amphoteric oxides.

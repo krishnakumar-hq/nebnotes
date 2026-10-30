@@ -26,27 +26,27 @@ import { ChemistryUnit10Visual } from './ChemistryUnit10Visuals';
 const modules: { id: ChemistryUnit10Module; label: string; description: string; className: string }[] = [
   {
     id: 'notes',
-    label: 'Notes',
-    description: 'Comprehensive theoretical notes covering metallurgy, alkali metals, and alkaline earth metals.',
-    className: 'border-emerald-200 bg-emerald-50 text-emerald-950'
+    label: 'Notes & Theory',
+    description: 'Metallurgy, Alkali metals, and Alkaline earth metals with balanced equations and extraction.',
+    className: 'bg-sky-50/70 border-sky-200 text-sky-950'
   },
   {
     id: 'numericals',
     label: 'Solved Examples & Numericals',
     description: "Step-by-step calculations: Down's cell Faraday law, cyanide leaching, slag stoichiometry, and solubility thermodynamics.",
-    className: 'border-blue-200 bg-blue-50 text-blue-950'
+    className: 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
   },
   {
     id: 'exercises',
     label: 'Exercises & Practice',
-    description: '41 interactive MCQs, 31 short questions, 10 long questions, and 10 practical activities.',
-    className: 'border-amber-200 bg-amber-50 text-amber-950'
+    description: '41 interactive textbook MCQs, 31 short questions, 10 long questions, and 10 practical activities.',
+    className: 'bg-amber-50/70 border-amber-200 text-amber-950'
   },
   {
     id: 'important',
     label: 'Important Questions',
     description: 'NEB exam-focused questions, distinction tables, and reaction mechanisms.',
-    className: 'border-purple-200 bg-purple-50 text-purple-950'
+    className: 'bg-rose-50/70 border-rose-200 text-rose-950'
   }
 ];
 
@@ -104,70 +104,87 @@ export function ChemistryUnit10Hub() {
       <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
         <Link
           href="/subjects/g11-sci-chem"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-900 transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-sky-800 hover:text-sky-900 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to Chemistry units
         </Link>
 
         {/* Hero Header */}
-        <header className="mt-5 rounded-3xl border border-emerald-200/80 bg-white/95 p-6 shadow-sm backdrop-blur-xs sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-              <Award className="h-3.5 w-3.5" aria-hidden="true" />
-              Unit 10 · Inorganic Chemistry
+        <header className="mt-5 rounded-[2rem] border border-sky-100 bg-[linear-gradient(118deg,#f0f9ff_0%,#f8fafc_58%,#fefce8_100%)] p-6 shadow-sm sm:p-9">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-sky-900 shadow-xs">
+              Grade 11 Chemistry · Unit 10
             </span>
-            <span className="text-xs font-semibold text-slate-500">
-              Grade 11 Chemistry · CDC Approved (Pages 463–523)
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+              <Sparkles className="h-3 w-3" /> Complete Master Lesson
             </span>
           </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl">
             Chemistry of Metals
           </h1>
-          <p className="mt-3 max-w-4xl text-sm leading-relaxed text-slate-700 sm:text-base">
+          <p className="mt-4 max-w-3xl text-base leading-7 text-slate-700 sm:text-lg">
             Comprehensive study of metallurgical processes, occurrence of metals, alkali metals (Group 1),
             alkaline earth metals (Group 2), industrial extraction of sodium via Down&apos;s cell, important commercial
             compounds, solubility thermodynamics, and thermal stability trends.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold text-slate-700">
-            <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">3 Theoretical Sections</span>
-            <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">6 Worked Numericals</span>
-            <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">41 Textbook MCQs</span>
-            <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">31 Short Questions</span>
-            <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">10 Long Questions</span>
-            <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">10 Practical Activities</span>
+          <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-600">
+            <span className="inline-flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-sky-700" aria-hidden="true" />
+              {CHEMISTRY_UNIT10_NOTES.length} Theoretical Sections
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Calculator className="h-4 w-4 text-indigo-700" aria-hidden="true" />
+              {CHEMISTRY_UNIT10_WORKED.length} Worked Numericals
+            </span>
+            <span className="inline-flex items-center gap-2 font-medium text-slate-700">
+              {CHEMISTRY_UNIT10_MCQS.length} MCQs · {CHEMISTRY_UNIT10_SHORT.length} Short · {CHEMISTRY_UNIT10_LONG.length} Long · {CHEMISTRY_UNIT10_ACTIVITIES.length} Activities
+            </span>
           </div>
         </header>
 
-        {/* Module Navigation Tabs */}
-        <nav
-          className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3"
-          aria-label="Unit 10 learning modules"
-        >
-          {modules.map((tab) => {
-            const isCurrent = active === tab.id;
-            return (
+        {/* Learning Module Cards Navigation */}
+        <nav aria-label="Unit 10 learning modules" className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {modules.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setActive(m.id)}
+              aria-pressed={active === m.id}
+              className={`min-h-28 min-w-0 rounded-2xl border p-4 text-left shadow-xs transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
+                m.className
+              } ${active === m.id ? 'ring-2 ring-sky-700 ring-offset-2 shadow-sm' : 'hover:opacity-95'}`}
+            >
+              <span className="text-[10px] font-extrabold uppercase tracking-[.18em] opacity-70">UNIT 10</span>
+              <span className="mt-2 block text-base font-bold">{m.label}</span>
+              <span className="mt-1 block text-xs leading-5 opacity-90">{m.description}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Tab Panel Content */}
+        <section className="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-live="polite">
+          <div role="tablist" aria-label="Unit 10 modules" className="flex gap-1 overflow-x-auto border-b border-slate-200 p-2 bg-slate-50/50">
+            {modules.map((m) => (
               <button
-                key={tab.id}
+                key={m.id}
+                role="tab"
+                aria-selected={active === m.id}
+                aria-controls="u10-panel"
                 type="button"
-                onClick={() => setActive(tab.id)}
-                aria-pressed={isCurrent}
-                className={`rounded-2xl border p-3.5 text-left transition-all ${
-                  isCurrent
-                    ? `${tab.className} shadow-sm ring-2 ring-emerald-600/30`
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                onClick={() => setActive(m.id)}
+                className={`shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold sm:text-sm transition-colors ${
+                  active === m.id ? 'bg-sky-800 text-white shadow-xs' : 'text-slate-600 hover:bg-sky-50'
                 }`}
               >
-                <p className="text-xs font-bold sm:text-sm">{tab.label}</p>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-slate-500">
-                  {tab.description}
-                </p>
+                {m.label}
               </button>
-            );
-          })}
-        </nav>
+            ))}
+          </div>
+
+          <div id="u10-panel" role="tabpanel" className="min-w-0 p-4 sm:p-6 lg:p-8">
 
         {/* MODULE 1: NOTES */}
         {active === 'notes' && (
@@ -465,6 +482,8 @@ export function ChemistryUnit10Hub() {
             </div>
           </section>
         )}
+          </div>
+        </section>
       </div>
     </main>
   );
