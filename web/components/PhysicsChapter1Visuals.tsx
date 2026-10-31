@@ -476,7 +476,7 @@ export function PrincipleOfHomogeneityVisual() {
 
 /**
  * 5. MEASUREMENT DISTRIBUTION CURVES (RECREATION OF TEXTBOOK QUESTION 11)
- * Faithful SVG recreation of Curves A, B, C, D from page 25 of the textbook.
+ * Faithful SVG recreation of Curves A, B, C, D from Question 11 of the textbook.
  */
 export function MeasurementDistributionVisual() {
   const [selectedCurve, setSelectedCurve] = useState<'A' | 'B' | 'C' | 'D'>('A');
@@ -516,7 +516,7 @@ export function MeasurementDistributionVisual() {
           <h4 className="text-base font-bold text-slate-900">Measurement Data Distribution Curves</h4>
         </div>
         <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900">
-          Source: Page 25
+          Textbook Exercise Q11
         </span>
       </div>
 

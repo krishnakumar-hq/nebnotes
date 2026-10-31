@@ -491,7 +491,7 @@ export function PhysicsChapter1Hub() {
                       Worked Example {idx + 1}
                     </span>
                     <span className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[11px] font-bold text-sky-900">
-                      Textbook Page Reference
+                      Step-by-Step Solution
                     </span>
                   </div>
 

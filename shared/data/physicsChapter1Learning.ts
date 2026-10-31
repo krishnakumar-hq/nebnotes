@@ -149,7 +149,7 @@ Think of different phenomena occurring in nature: the formation and disappearanc
 
 A clear understanding of such phenomena requires laws of physics, and these laws are expressed quantitatively in terms of **physical quantities** such as length, time, mass, velocity, force, momentum, and temperature. The study of physics begins with the measurement of these physical quantities.
 
-> **Historical Context: Joseph Fourier (1768–1830)**  
+> **Historical Context: Joseph Fourier (1768–1830)**
 > Joseph Fourier was an illustrious French mathematician and physicist born at Auxerre. He lost both parents at the age of 9 and went on to study at the Convent of St Mark. In 1822, Fourier introduced the groundbreaking concept of **physical dimension** and **dimensional analysis**. The modern concept of dimension was later formalized in 1863 by James Clerk Maxwell, synthesizing Fourier's foundational formulations.
 
 ### Etymology and Definition
@@ -158,7 +158,7 @@ A clear understanding of such phenomena requires laws of physics, and these laws
 
 If a student looks around, they will see desks, tables, benches, writing boards, buildings, trees, and vehicles. All of these possess **mass**. If organic substances are burned or transformed in nuclear processes, **energy** is released ($E = mc^2$). Apart from mass and energy, nothing exists in the observable cosmos. Hence, the entire physical universe is composed of two entities: **mass** and **energy**.
 
-**Definition:**  
+**Definition:**
 $$\\text{Physics is the branch of science that deals with the properties of matter and energy along with their mutual interactions.}$$
 
 Physics is fundamentally a **quantitative science** because it is founded on numerical measurements. Mathematics serves as the language of physics, allowing us to construct models that predict natural phenomena, test hypotheses, and verify theories experimentally.
@@ -263,38 +263,38 @@ The fixed, internationally accepted reference standard is called a **unit**.
 ### Standard Conventions in Writing Units
 The International System of Units specifies strict typographic conventions to avoid ambiguity:
 
-1. **Units Named After Scientists:**  
-   When written in full, the unit name always starts with a lowercase letter, even if named after an individual.  
-   *Correct:* newton, joule, watt, pascal, kelvin, ampere.  
+1. **Units Named After Scientists:**
+   When written in full, the unit name always starts with a lowercase letter, even if named after an individual.
+   *Correct:* newton, joule, watt, pascal, kelvin, ampere.
    *Incorrect:* Newton, Joule, Watt, Pascal.
 
-2. **Unit Symbols:**  
-   If the unit is named after a person, its symbol is written with a **capital letter**. If not named after a person, the symbol is **lowercase**.  
-   *Named after persons:* $\\text{N}$ (newton), $\\text{J}$ (joule), $\\text{W}$ (watt), $\\text{Pa}$ (pascal), $\\text{K}$ (kelvin), $\\text{A}$ (ampere).  
+2. **Unit Symbols:**
+   If the unit is named after a person, its symbol is written with a **capital letter**. If not named after a person, the symbol is **lowercase**.
+   *Named after persons:* $\\text{N}$ (newton), $\\text{J}$ (joule), $\\text{W}$ (watt), $\\text{Pa}$ (pascal), $\\text{K}$ (kelvin), $\\text{A}$ (ampere).
    *Not named after persons:* $\\text{m}$ (metre), $\\text{kg}$ (kilogram), $\\text{s}$ (second), $\\text{cd}$ (candela), $\\text{mol}$ (mole).
 
-3. **Plural Form:**  
-   Symbols of units are mathematical entities and are **never pluralized**.  
-   *Correct:* $5\\text{ kg}$, $10\\text{ m}$, $5\\text{ erg}$.  
-   *Incorrect:* $5\\text{ kgs}$, $10\\text{ ms}$ (note: $\\text{ms}$ means millisecond!), $5\\text{ ergs}$.  
+3. **Plural Form:**
+   Symbols of units are mathematical entities and are **never pluralized**.
+   *Correct:* $5\\text{ kg}$, $10\\text{ m}$, $5\\text{ erg}$.
+   *Incorrect:* $5\\text{ kgs}$, $10\\text{ ms}$ (note: $\\text{ms}$ means millisecond!), $5\\text{ ergs}$.
    Full unit names can take normal plural suffixes (e.g., 5 kilograms, 10 metres, henries; however, lux, hertz, and siemens remain unchanged).
 
-4. **Multiplication of Unit Symbols:**  
-   When symbols of derived units are formed by multiplication, they are joined with a raised centre dot ($\\cdot$) or a non-breaking space.  
+4. **Multiplication of Unit Symbols:**
+   When symbols of derived units are formed by multiplication, they are joined with a raised centre dot ($\\cdot$) or a non-breaking space.
    *Correct:* $\\text{N}\\cdot\\text{m}$ or $\\text{N m}$.
 
-5. **Division of Unit Symbols:**  
-   Symbols obtained by division are joined using a solidus ($/$) or written with negative exponents.  
-   *Correct:* $\\text{m/s}$ or $\\text{m s}^{-1}$; $\\text{kg m}^{-1}\\text{s}^{-2}$ or $\\text{kg}/(\\text{m s}^2)$.  
+5. **Division of Unit Symbols:**
+   Symbols obtained by division are joined using a solidus ($/$) or written with negative exponents.
+   *Correct:* $\\text{m/s}$ or $\\text{m s}^{-1}$; $\\text{kg m}^{-1}\\text{s}^{-2}$ or $\\text{kg}/(\\text{m s}^2)$.
    *Important rule:* A solidus must never be used more than once in an expression without parentheses (e.g., write $\\text{m s}^{-2}$ or $\\text{m}/\\text{s}^2$, but never $\\text{m}/\\text{s}/\\text{s}$).
 
-6. **Mathematical Entities, Not Abbreviations:**  
-   Unit symbols are mathematical operators. Full stops (periods) are **never** appended unless appearing at the very end of a grammatical sentence.  
-   *Correct:* $50\\text{ mL}$, $50\\text{ cm}^3$.  
+6. **Mathematical Entities, Not Abbreviations:**
+   Unit symbols are mathematical operators. Full stops (periods) are **never** appended unless appearing at the very end of a grammatical sentence.
+   *Correct:* $50\\text{ mL}$, $50\\text{ cm}^3$.
    *Incorrect:* $50\\text{ m.l.}$, $50\\text{ c.c.}$, $10\\text{ m.}$
 
-7. **Prefix Placement:**  
-   SI prefixes are prepended directly to the unit symbol without any intervening space or hyphen.  
+7. **Prefix Placement:**
+   SI prefixes are prepended directly to the unit symbol without any intervening space or hyphen.
    *Examples:* $\\text{GHz}$ (gigahertz), $\\text{MPa}$ (megapascal), $\\text{km}$ (kilometre).
 
 8. **Concept to Know: Distinction between $\\text{mN}$, $\\text{nm}$, and $\\text{Nm}$:**
@@ -343,10 +343,10 @@ In experimental physics, the terms **accuracy** and **precision** describe two c
 * **Accuracy:** Refers to how close a measured value is to the **true or accepted value** of the physical quantity.
 * **Precision:** Refers to the degree of **agreement or consistency** among multiple independent measurements obtained under identical conditions, regardless of whether they are near the true value.
 
-> **Activity 1.1: Dartboard Analogy**  
-> 1. **Low Accuracy, Low Precision:** Darts are widely scattered across the board, far away from the bullseye (neither consistent nor accurate).  
-> 2. **Low Accuracy, High Precision:** Darts hit tightly grouped in a cluster, but the cluster is far away from the bullseye (consistent systematic error, not accurate).  
-> 3. **High Accuracy, Low Precision:** Darts are scattered loosely around the bullseye; their average is near the centre, but individual shots have poor repeatability.  
+> **Activity 1.1: Dartboard Analogy**
+> 1. **Low Accuracy, Low Precision:** Darts are widely scattered across the board, far away from the bullseye (neither consistent nor accurate).
+> 2. **Low Accuracy, High Precision:** Darts hit tightly grouped in a cluster, but the cluster is far away from the bullseye (consistent systematic error, not accurate).
+> 3. **High Accuracy, Low Precision:** Darts are scattered loosely around the bullseye; their average is near the centre, but individual shots have poor repeatability.
 > 4. **High Accuracy, High Precision:** All darts are tightly clustered right in the centre of the bullseye.
 
 #### Real-Life Example: 10 kg Backpack Measurement
@@ -363,39 +363,39 @@ Significant figures are the digits in a measured quantity that are known reliabl
 * For example, measuring a steel rod:
   * Using a metre scale: $L = 3.5\\text{ cm}$ (2 significant figures: 3 is certain, 5 is uncertain).
   * Using vernier callipers: $L = 3.56\\text{ cm}$ (3 significant figures: 3 and 5 are certain, 6 is uncertain).
-  * Using a micrometer screw gauge: $L = 3.567\\text{ cm}$ (4 significant figures: 3, 5, 6 are certain, 7 is uncertain).  
+  * Using a micrometer screw gauge: $L = 3.567\\text{ cm}$ (4 significant figures: 3, 5, 6 are certain, 7 is uncertain).
   The micrometer measurement is the most precise.
 
 ### Rules for Determining Significant Figures
-1. **All non-zero digits are significant:**  
-   $21.48$ has **4** significant figures.  
+1. **All non-zero digits are significant:**
+   $21.48$ has **4** significant figures.
    $123.4$ has **4** significant figures.
-2. **Zeros between two non-zero digits are always significant:**  
-   $15.0041$ has **6** significant figures.  
+2. **Zeros between two non-zero digits are always significant:**
+   $15.0041$ has **6** significant figures.
    $2001$ has **4** significant figures.
-3. **Leading zeros (to the left of the first non-zero digit) are never significant:**  
-   They serve only to locate the decimal point.  
-   $0.006$ has **1** significant figure.  
-   $0.00025$ has **2** significant figures.  
+3. **Leading zeros (to the left of the first non-zero digit) are never significant:**
+   They serve only to locate the decimal point.
+   $0.006$ has **1** significant figure.
+   $0.00025$ has **2** significant figures.
    $0.0080038$ has **5** significant figures.
-4. **Trailing zeros in a whole number without a decimal point are NOT significant:**  
-   $9800$ has **2** significant figures.  
+4. **Trailing zeros in a whole number without a decimal point are NOT significant:**
+   $9800$ has **2** significant figures.
    $050600$ has **3** significant figures (5, 0, 6).
-5. **Trailing zeros to the right of a decimal point are significant:**  
-   $5.00$ has **3** significant figures.  
-   $5.0$ has **2** significant figures.  
+5. **Trailing zeros to the right of a decimal point are significant:**
+   $5.00$ has **3** significant figures.
+   $5.0$ has **2** significant figures.
    $0.200$ has **3** significant figures (2, 0, 0).
-6. **Exponential terms in scientific notation ($N \\times 10^A$) do not affect significant figures:**  
-   Only the mantissa $N$ determines the significant figures.  
-   $1.6 \\times 10^{-19}\\text{ C}$ has **2** significant figures.  
+6. **Exponential terms in scientific notation ($N \\times 10^A$) do not affect significant figures:**
+   Only the mantissa $N$ determines the significant figures.
+   $1.6 \\times 10^{-19}\\text{ C}$ has **2** significant figures.
    $6.62 \\times 10^{-34}\\text{ J s}$ has **3** significant figures.
 
 ---
 
 ### Rules for Rounding Off
-1. If the digit to be dropped is **less than 5**, the preceding digit remains unchanged:  
+1. If the digit to be dropped is **less than 5**, the preceding digit remains unchanged:
    $123.42 \\approx 123.4$ (for 4 sig figs).
-2. If the digit to be dropped is **greater than 5**, the preceding digit is increased by 1:  
+2. If the digit to be dropped is **greater than 5**, the preceding digit is increased by 1:
    $123.167 \\approx 123.17$ (for 5 sig figs) or $123.2$ (for 4 sig figs).
 3. If the digit to be dropped is **exactly 5**:
    * If the preceding digit is **odd**, increase it by 1: $12.35 \\approx 12.4$ (to 3 sig figs).
@@ -404,31 +404,100 @@ Significant figures are the digits in a measured quantity that are known reliabl
 ---
 
 ### Significant Figures in Arithmetic Operations
-* **Addition and Subtraction:**  
-  The final calculated result must contain no more decimal places than the input measurement with the **least number of decimal places**.  
-  $$\\begin{aligned}
-  3.240\\text{ m} + 7.14\\text{ m} &= 10.380\\text{ m} \\quad \\text{(Unrounded)} \\\\
-  &= 10.38\\text{ m} \\quad \\text{(Correct to 2 decimal places)}
-  \\end{aligned}$$
-  $$\\begin{aligned}
-  3.266\\text{ m} - 2.1\\text{ m} &= 1.166\\text{ m} \\quad \\text{(Unrounded)} \\\\
-  &= 1.2\\text{ m} \\quad \\text{(Correct to 1 decimal place)}
-  \\end{aligned}$$
 
-* **Multiplication and Division:**  
-  The final calculated result must retain no more significant figures than the input value with the **least number of significant figures**.  
-  $$\\begin{aligned}
-  118.6 \\times 16.2 &= 1921.32 \\quad \\text{(Unrounded)} \\\\
-  &= 1920 \\text{ or } 1.92 \\times 10^3 \\quad \\text{(Correct to 3 sig figs)}
-  \\end{aligned}$$
-  $$\\begin{aligned}
-  118.6 \\div 16.2 &= 7.320987... \\\\
-  &= 7.32 \\quad \\text{(Correct to 3 sig figs)}
-  \\end{aligned}$$
-  $$\\begin{aligned}
-  125 \\div 3 &= 41.6666... \\\\
-  &= 40 \\quad \\text{(Correct to 1 sig fig, because 3 has 1 sig fig)}
-  \\end{aligned}$$
+In scientific measurement and experimental calculations, a computed result can never be more reliable or precise than the least precise input measurement. Different governing rules apply depending on whether the arithmetic involves addition/subtraction or multiplication/division.
+
+---
+
+#### Rule 1: Addition and Subtraction (Governed by Least Decimal Places)
+
+> **The Fundamental Rule:**
+> The final sum or difference must contain **no more decimal places** than the input measurement having the **fewest decimal places**.
+
+* **Educational Procedure:**
+  1. Identify the number of decimal places in each input quantity.
+  2. Perform the arithmetic calculation retaining all guard digits.
+  3. Identify the input measurement with the fewest decimal places (the limiting precision).
+  4. Round the unrounded result to that governing number of decimal places.
+
+##### Worked Example 1 (Addition):
+$$\\text{Evaluate: } 3.240\\text{ m} + 7.14\\text{ m}$$
+* **Step 1 (Input decimal places):** $3.240\\text{ m}$ has 3 decimal places (uncertainty in thousandths place); $7.14\\text{ m}$ has 2 decimal places (uncertainty in hundredths place).
+* **Step 2 (Unrounded calculation):**
+  $$3.240\\text{ m} + 7.14\\text{ m} = 10.380\\text{ m} \\quad \\text{(Unrounded)}$$
+* **Step 3 (Limiting precision):** The input with the fewest decimal places is $7.14\\text{ m}$ (2 decimal places).
+* **Step 4 (Final rounded result):**
+  $$\\mathbf{10.38\\text{ m}}$$
+  The digit to be dropped is 0. The final result correctly retains **2 decimal places** (4 significant figures).
+
+##### Worked Example 2 (Subtraction):
+$$\\text{Evaluate: } 3.266\\text{ m} - 2.1\\text{ m}$$
+* **Step 1 (Input decimal places):** $3.266\\text{ m}$ has 3 decimal places; $2.1\\text{ m}$ has 1 decimal place.
+* **Step 2 (Unrounded calculation):**
+  $$3.266\\text{ m} - 2.1\\text{ m} = 1.166\\text{ m} \\quad \\text{(Unrounded)}$$
+* **Step 3 (Limiting precision):** The input with the fewest decimal places is $2.1\\text{ m}$ (1 decimal place).
+* **Step 4 (Final rounded result):**
+  $$\\mathbf{1.2\\text{ m}}$$
+  The dropped digit is 6 ($> 5$), so the preceding digit 1 is rounded up to 2. The final result correctly retains **1 decimal place** (2 significant figures).
+
+##### Supplementary Example ($3.240\\text{ m} + 7.9\\text{ m}$):
+* $3.240\\text{ m}$ (3 decimal places) $+ 7.9\\text{ m}$ (1 decimal place).
+* Unrounded calculation: $3.240\\text{ m} + 7.9\\text{ m} = 11.140\\text{ m}$.
+* Limited by $7.9\\text{ m}$ to 1 decimal place.
+* Final rounded result: $\\mathbf{11.1\\text{ m}}$.
+
+---
+
+#### Rule 2: Multiplication and Division (Governed by Least Significant Figures)
+
+> **The Fundamental Rule:**
+> The final product or quotient must retain **no more significant figures** than the input measurement having the **fewest significant figures**.
+
+* **Educational Procedure:**
+  1. Count the number of significant figures in each input quantity.
+  2. Perform the arithmetic operation retaining unrounded guard digits.
+  3. Identify the input measurement with the fewest significant figures.
+  4. Round the raw result to that governing number of significant figures, using scientific notation if necessary to eliminate ambiguity.
+
+##### Worked Example 1 (Multiplication & Resolving Ambiguity):
+$$\\text{Evaluate: } 118.6 \\times 16.2$$
+* **Step 1 (Count significant figures):**
+  * $118.6$ contains **4 significant figures** ($1, 1, 8, 6$).
+  * $16.2$ contains **3 significant figures** ($1, 6, 2$).
+* **Step 2 (Unrounded calculation):**
+  $$118.6 \\times 16.2 = 1921.32 \\quad \\text{(Unrounded)}$$
+* **Step 3 (Limiting significant figures):** The least number of significant figures in the inputs is **3** (from $16.2$).
+* **Step 4 (Final rounded result & Scientific Notation):**
+  * Rounding $1921.32$ to 3 significant figures: the fourth digit is 1 ($< 5$), so we round down.
+  * Writing the result as $1920$ is **ambiguous** because trailing zeros in whole numbers without an explicit decimal point can be misread as 3 or 4 significant figures.
+  * To resolve all ambiguity, the final answer MUST be expressed in **scientific notation**:
+    $$\\mathbf{1.92 \\times 10^3}$$
+    This unequivocally specifies exactly **3 significant figures**.
+
+##### Worked Example 2 (Division of Measured Values):
+$$\\text{Evaluate: } 118.6 \\div 16.2$$
+* **Step 1 (Count significant figures):** $118.6$ has 4 significant figures; $16.2$ has 3 significant figures.
+* **Step 2 (Unrounded calculation):**
+  $$118.6 \\div 16.2 = 7.320987654\\ldots$$
+* **Step 3 (Limiting significant figures):** Governed by $16.2$ to **3 significant figures**.
+* **Step 4 (Final rounded result):**
+  $$\\mathbf{7.32}$$
+  The dropped digit is 0 ($< 5$), yielding exactly **3 significant figures**.
+
+##### Worked Example 3 (Division by a Measured Divisor vs Exact Count):
+$$\\text{Evaluate: } 125 \\div 3$$
+* **Case A: When 3 is a MEASURED physical quantity (e.g., time measured to the nearest second):**
+  * $125$ has 3 significant figures.
+  * The measured divisor $3$ has **1 significant figure**.
+  * Unrounded calculation: $125 \\div 3 = 41.6666\\ldots$
+  * The result is strictly limited by the least precise measurement to **1 significant figure**:
+    $$\\mathbf{4 \\times 10^1}$$
+  * *Physical reason:* If a time measurement is reported as $3\\text{ s}$, the actual elapsed time could lie anywhere between $2.5\\text{ s}$ and $3.5\\text{ s}$. For $t = 2.5\\text{ s}$, $v = 125/2.5 = 50\\text{ m/s}$; for $t = 3.4\\text{ s}$, $v = 125/3.4 \\approx 36.8\\text{ m/s}$. Quoting $41.7\\text{ m/s}$ would falsely claim precision that does not exist in the experiment. The notation $\\mathbf{4 \\times 10^1}$ accurately reflects the experimental uncertainty.
+* **Case B: When 3 is an EXACT COUNT or geometric definition:**
+  * Exact counts (e.g., dividing $125\\text{ g}$ equally among 3 test tubes) and defined constants (such as 2 in $d = 2r$ or $1/2$ in $\\frac{1}{2}mv^2$) have **infinite significant figures** ($3.00000\\ldots$).
+  * Exact numbers do **NOT** limit the precision of calculated results.
+  * In that case, the result is governed solely by the 3 significant figures of 125:
+    $$125 \\div 3 = \\mathbf{41.7} \\quad \\text{(to 3 significant figures)}$$
     `,
   },
   {
@@ -468,20 +537,20 @@ where $a, b, c$ are the dimensions of $X$ in mass, length, and time respectively
 ### Classification Based on Dimension
 Based on their dimensional properties and numerical variability, physical quantities are categorized into four types:
 
-1. **Dimensional Variables:**  
-   Physical quantities that do not have a fixed numerical value but possess dimensions.  
+1. **Dimensional Variables:**
+   Physical quantities that do not have a fixed numerical value but possess dimensions.
    *Examples:* Area $[L^2]$, Velocity $[LT^{-1}]$, Acceleration $[LT^{-2}]$, Force $[MLT^{-2}]$, Work $[ML^2T^{-2}]$, Pressure $[ML^{-1}T^{-2}]$.
 
-2. **Dimensionless Variables:**  
-   Physical quantities that have variable numerical values but no dimensions. They are pure numbers and have no units.  
+2. **Dimensionless Variables:**
+   Physical quantities that have variable numerical values but no dimensions. They are pure numbers and have no units.
    *Examples:* Strain ($\\Delta L / L$), Specific Gravity ($\\rho_s / \\rho_w$), Refractive Index ($c/v$), Angle (arc/radius).
 
-3. **Dimensional Constants:**  
-   Physical quantities that have fixed, constant numerical values and also possess physical dimensions.  
+3. **Dimensional Constants:**
+   Physical quantities that have fixed, constant numerical values and also possess physical dimensions.
    *Examples:* Universal Gravitational Constant $G = [M^{-1} L^3 T^{-2}]$, Planck's constant $h = [ML^2 T^{-1}]$, Speed of light in vacuum $c = [LT^{-1}]$.
 
-4. **Dimensionless Constants:**  
-   Quantities that have fixed numerical values and possess neither dimensions nor units.  
+4. **Dimensionless Constants:**
+   Quantities that have fixed numerical values and possess neither dimensions nor units.
    *Examples:* Pure numbers ($1, 2, \\pi, e$), Coefficient of friction $\\mu$, Poisson's ratio $\\sigma$.
 
 ---
@@ -505,10 +574,10 @@ Consider the kinematic equation of motion:
 $$s = ut + \\frac{1}{2}at^2$$
 * LHS: $[s] = [\\text{L}]$
 * RHS Term 1: $[ut] = [\\text{L T}^{-1}] [\\text{T}] = [\\text{L}]$
-* RHS Term 2: $\\left[\\frac{1}{2}at^2\\right] = [1] [\\text{L T}^{-2}] [\\text{T}^2] = [\\text{L}]$  
+* RHS Term 2: $\\left[\\frac{1}{2}at^2\\right] = [1] [\\text{L T}^{-2}] [\\text{T}^2] = [\\text{L}]$
 Since every term on both sides has dimension $[\\text{L}]$, the equation is **dimensionally correct**.
 
-> **Important Conclusion:**  
+> **Important Conclusion:**
 > A dimensionally correct equation is not necessarily physically correct (for instance, $s = ut + at^2$ is dimensionally consistent, but physically incorrect because the factor $\\frac{1}{2}$ is missing). However, **a dimensionally incorrect equation is ALWAYS physically wrong**.
 
 #### 2. Deriving Relations Between Physical Quantities
@@ -522,7 +591,7 @@ $$n_2 = n_1 \\left[\\frac{M_1}{M_2}\\right]^a \\left[\\frac{L_1}{L_2}\\right]^b 
 
 #### 4. Determining the Dimensions of Unknown Constants
 When an empirical relation contains undetermined constants, the Principle of Homogeneity reveals their dimensions:
-* In $v = A + Bt + Ct^2$:  
+* In $v = A + Bt + Ct^2$:
   $[A] = [v] = [\\text{L T}^{-1}]$, $[B] = [\\text{L T}^{-2}]$, $[C] = [\\text{L T}^{-3}]$.
 
 ---
@@ -602,7 +671,7 @@ export const PHYSICS_CHAPTER1_WORKED_EXAMPLES: PhysicsWorkedExample[] = [
   {
     id: 'ex-4',
     title: 'Worked Example 4: Testing Escape Velocity Correctness',
-    problem: 'A student writes the escape velocity formula as v = \\sqrt{\\frac{2GM}{R}}. Test the correctness of the equation using dimensional analysis.',
+    problem: 'A student writes the escape velocity formula as $v = \\sqrt{\\frac{2GM}{R}}$. Test the correctness of the equation using dimensional analysis.',
     given: {
       'Velocity [v]': '[M^0 L T^{-1}]',
       'Gravitational constant [G]': '[M^{-1} L^3 T^{-2}]',
@@ -652,7 +721,7 @@ export const PHYSICS_CHAPTER1_WORKED_EXAMPLES: PhysicsWorkedExample[] = [
       'Gravity [g]': '[L T^{-2}]',
       'Time period [T]': '[T]',
     },
-    required: 'Derive relation T = k \\sqrt{\\frac{l}{g}} and evaluate exponents a, b, c.',
+    required: 'Derive relation $T = k \\sqrt{\\frac{l}{g}}$ and evaluate exponents $a, b, c$.',
     formula: 'T = k m^a l^b g^c',
     steps: [
       'Write the dimensional equation: $[M^0 L^0 T^1] = [M]^a [L]^b [L T^{-2}]^c$',
@@ -672,7 +741,7 @@ export const PHYSICS_CHAPTER1_WORKED_EXAMPLES: PhysicsWorkedExample[] = [
   {
     id: 'ex-7',
     title: 'Worked Example 7: Dimensions of Unknowns in Particle Velocity',
-    problem: 'The velocity of a particle is given by v = A + B t + C t^2, where t is time. Find the dimensional formulas of constants A, B, and C.',
+    problem: 'The velocity of a particle is given by $v = A + B t + C t^2$, where $t$ is time. Find the dimensional formulas of constants $A, B$, and $C$.',
     given: {
       Equation: 'v = A + B t + C t^2',
       Velocity: '[v] = [L T^{-1}]',
@@ -692,7 +761,7 @@ export const PHYSICS_CHAPTER1_WORKED_EXAMPLES: PhysicsWorkedExample[] = [
   {
     id: 'ex-8',
     title: 'Worked Example 8: Wave Equation Propagation Constant',
-    problem: 'In the traveling wave relation y = a \\cos(\\omega t - k x), find the dimensional formula for k, where t is time and x is position.',
+    problem: 'In the traveling wave relation $y = a \\cos(\\omega t - k x)$, find the dimensional formula for $k$, where $t$ is time and $x$ is position.',
     given: {
       Relation: 'y = a \\cos(\\omega t - k x)',
       Position: '[x] = [L]',
@@ -722,13 +791,13 @@ export const PHYSICS_CHAPTER1_MCQS: PhysicsMcq[] = [
     questionNumber: 1,
     question: 'Which of the following is dimensionally incorrect?',
     choices: [
-      's = ut + at^2',
-      's = ut - \\frac{1}{2}at^2',
-      's = ut + 5at^2',
-      's = ut + \\frac{1}{2}at',
+      '$s = ut + at^2$',
+      '$s = ut - \\frac{1}{2}at^2$',
+      '$s = ut + 5at^2$',
+      '$s = ut + \\frac{1}{2}at$',
     ],
     correctIndex: 3,
-    explanation: 'In option (d), the dimension of the term (1/2)at is [L T^{-2}][T] = [L T^{-1}] (velocity), whereas the LHS is displacement [L]. This violates the Principle of Homogeneity. Options (a), (b), and (c) all have each term with dimension [L].',
+    explanation: 'In option (d), the dimension of the term $\\frac{1}{2}at$ is $[\\text{L} \\text{T}^{-2}][\\text{T}] = [\\text{L} \\text{T}^{-1}]$ (velocity), whereas the LHS is displacement $[\\text{L}]$. This violates the Principle of Homogeneity. Options (a), (b), and (c) all have each term with dimension $[\\text{L}]$.',
     ruleCitation: 'Principle of Homogeneity of Dimensions',
   },
   {
@@ -736,13 +805,13 @@ export const PHYSICS_CHAPTER1_MCQS: PhysicsMcq[] = [
     questionNumber: 2,
     question: 'Which of the following is physically correct?',
     choices: [
-      'v = u + 2at',
-      'v = u - \\frac{1}{2}at',
-      'v = u + \\frac{1}{2}at',
-      'v = at + u',
+      '$v = u + 2at$',
+      '$v = u - \\frac{1}{2}at$',
+      '$v = u + \\frac{1}{2}at$',
+      '$v = at + u$',
     ],
     correctIndex: 3,
-    explanation: 'The first equation of motion under constant acceleration is v = u + at, which by commutative addition is identical to v = at + u. The other choices have incorrect numerical coefficients (2 or 1/2) that do not satisfy Newtonian kinematics.',
+    explanation: 'The first equation of motion under constant acceleration is $v = u + at$, which by commutative addition is identical to $v = at + u$. The other choices have incorrect numerical coefficients ($2$ or $\\frac{1}{2}$) that do not satisfy Newtonian kinematics.',
     ruleCitation: 'Equations of Motion',
   },
   {
@@ -756,7 +825,7 @@ export const PHYSICS_CHAPTER1_MCQS: PhysicsMcq[] = [
       'They have different units and dimensions.',
     ],
     correctIndex: 1,
-    explanation: 'The physical nature (dimensions) of a quantity is invariant regardless of the measurement system used. For example, force always has dimension [M L T^{-2}], but its unit is newton (N) in SI and dyne in CGS.',
+    explanation: 'The physical nature (dimensions) of a quantity is invariant regardless of the measurement system used. For example, force always has dimension $[\\text{M} \\text{L} \\text{T}^{-2}]$, but its unit is newton ($\\text{N}$) in SI and dyne in CGS.',
     ruleCitation: 'Invariance of Dimensions Across Systems of Units',
   },
   {
@@ -770,48 +839,48 @@ export const PHYSICS_CHAPTER1_MCQS: PhysicsMcq[] = [
       'Stefan’s constant',
     ],
     correctIndex: 1,
-    explanation: 'Strain is the ratio of change in dimension to original dimension (ΔL/L). Because it is a ratio of two like quantities, it has no units and dimension [M^0 L^0 T^0]. G, R, and σ all possess physical dimensions.',
+    explanation: 'Strain is the ratio of change in dimension to original dimension ($\\Delta L/L$). Because it is a ratio of two like quantities, it has no units and dimension $[\\text{M}^0 \\text{L}^0 \\text{T}^0]$. $G$, $R$, and $\\sigma$ all possess physical dimensions.',
     ruleCitation: 'Dimensionless Variables',
   },
   {
     id: 'mcq-5',
     questionNumber: 5,
-    question: 'The velocity of a particle is given in the equation v = \\frac{b}{t} + c t^2. What is the dimensional formula for b in the above equation?',
-    choices: ['[L]', '[M L]', '[T]', '[M L T^{-1}]'],
+    question: 'The velocity of a particle is given in the equation $v = \\frac{b}{t} + c t^2$. What is the dimensional formula for $b$ in the above equation?',
+    choices: ['$[\\text{L}]$', '$[\\text{M} \\text{L}]$', '$[\\text{T}]$', '$[\\text{M} \\text{L} \\text{T}^{-1}]$'],
     correctIndex: 0,
-    explanation: 'By the Principle of Homogeneity, [b/t] = [v] = [L T^{-1}]. Therefore, [b] = [L T^{-1}] × [t] = [L T^{-1}][T] = [L].',
+    explanation: 'By the Principle of Homogeneity, $[b/t] = [v] = [\\text{L} \\text{T}^{-1}]$. Therefore, $[b] = [\\text{L} \\text{T}^{-1}] \\times [t] = [\\text{L} \\text{T}^{-1}][\\text{T}] = [\\text{L}]$.',
     ruleCitation: 'Principle of Homogeneity of Dimensions',
   },
   {
     id: 'mcq-6',
     questionNumber: 6,
-    question: 'If force [F], length [L], and time [T] are considered as fundamental units, what is the dimensional formula for momentum?',
-    choices: ['[F T^{-1}]', '[F T^2]', '[F T]', '[F T^{-2}]'],
+    question: 'If force $[\\text{F}]$, length $[\\text{L}]$, and time $[\\text{T}]$ are considered as fundamental units, what is the dimensional formula for momentum?',
+    choices: ['$[\\text{F} \\text{T}^{-1}]$', '$[\\text{F} \\text{T}^2]$', '$[\\text{F} \\text{T}]$', '$[\\text{F} \\text{T}^{-2}]$'],
     correctIndex: 2,
-    explanation: 'Impulse equals change in momentum: Impulse = Force × Time. Therefore, [Momentum] = [Force] × [Time] = [F T].',
+    explanation: 'Impulse equals change in momentum: $\\text{Impulse} = \\text{Force} \\times \\text{Time}$. Therefore, $[\\text{Momentum}] = [\\text{Force}] \\times [\\text{Time}] = [\\text{F} \\text{T}]$.',
     ruleCitation: 'Derived Dimensions with Alternate Base Sets',
   },
   {
     id: 'mcq-7',
     questionNumber: 7,
     question: 'What are the dimensions of a light year?',
-    choices: ['[T]', '[L T^{-1}]', '[L]', '[T^{-1}]'],
+    choices: ['$[\\text{T}]$', '$[\\text{L} \\text{T}^{-1}]$', '$[\\text{L}]$', '$[\\text{T}^{-1}]$'],
     correctIndex: 2,
-    explanation: 'A light year is the distance that light travels in vacuum in one Julian year (approx. 9.46 × 10^{15} m). Despite having "year" in its name, it is a measure of length, so its dimension is [L].',
+    explanation: 'A light year is the distance that light travels in vacuum in one Julian year (approx. $9.46 \\times 10^{15}\\text{ m}$). Despite having "year" in its name, it is a measure of length, so its dimension is $[\\text{L}]$.',
     ruleCitation: 'Astronomical Units of Length',
   },
   {
     id: 'mcq-8',
     questionNumber: 8,
-    question: 'The sides of a rectangle are (0.5 \\pm 0.01) m and (0.2 \\pm 0.01) m. Find its perimeter with its uncertainty.',
+    question: 'The sides of a rectangle are $(0.5 \\pm 0.01)\\text{ m}$ and $(0.2 \\pm 0.01)\\text{ m}$. Find its perimeter with its uncertainty.',
     choices: [
-      '(1.4 \\pm 0.02) m',
-      '(1.4 \\pm 0.01) m',
-      '(0.1 \\pm 0.01) m',
-      '(0.1 \\pm 0.02) m',
+      '$(1.4 \\pm 0.02)\\text{ m}$',
+      '$(1.4 \\pm 0.01)\\text{ m}$',
+      '$(0.1 \\pm 0.01)\\text{ m}$',
+      '$(0.1 \\pm 0.02)\\text{ m}$',
     ],
     correctIndex: 0,
-    explanation: 'Perimeter P = 2(l + b) = 2(0.5 + 0.2) = 1.4 m. In the textbook MCQ key, uncertainty is tabulated as (0.01 + 0.01) = 0.02 m giving (1.4 ± 0.02) m (choice a). Note: In standard mathematical error propagation, ΔP = 2(Δl + Δb) = 2(0.02) = 0.04 m, but choice (a) is the textbook-designated option.',
+    explanation: 'Perimeter $P = 2(l + b) = 2(0.5 + 0.2) = 1.4\\text{ m}$. In the textbook MCQ key, uncertainty is tabulated as $(0.01 + 0.01) = 0.02\\text{ m}$ giving $(1.4 \\pm 0.02)\\text{ m}$ (choice a). Note: In standard mathematical error propagation, $\\Delta P = 2(\\Delta l + \\Delta b) = 2(0.02) = 0.04\\text{ m}$, but choice (a) is the textbook-designated option.',
     ruleCitation: 'Propagation of Errors in Addition',
   },
   {
@@ -820,16 +889,16 @@ export const PHYSICS_CHAPTER1_MCQS: PhysicsMcq[] = [
     question: 'Which of the following numbers has the least number of significant figures?',
     choices: ['0.70860', '0.50300', '0.07086', '60.5370'],
     correctIndex: 2,
-    explanation: 'Counting significant figures: (a) 0.70860 has 5 (7, 0, 8, 6, 0); (b) 0.50300 has 5 (5, 0, 3, 0, 0); (c) 0.07086 has 4 (7, 0, 8, 6; leading zeros are not significant); (d) 60.5370 has 6. Thus 0.07086 has the least (4).',
+    explanation: 'Counting significant figures: (a) $0.70860$ has 5 ($7, 0, 8, 6, 0$); (b) $0.50300$ has 5 ($5, 0, 3, 0, 0$); (c) $0.07086$ has 4 ($7, 0, 8, 6$; leading zeros are not significant); (d) $60.5370$ has 6. Thus $0.07086$ has the least (4).',
     ruleCitation: 'Rules for Counting Significant Figures',
   },
   {
     id: 'mcq-10',
     questionNumber: 10,
-    question: 'What is the number of significant figures in the measurement 0.0050 \\times 10^{-12}?',
+    question: 'What is the number of significant figures in the measurement $0.0050 \\times 10^{-12}$?',
     choices: ['1', '2', '4', '5'],
     correctIndex: 1,
-    explanation: 'In scientific notation N × 10^A, only the mantissa determines significant figures. In 0.0050, the leading zeros (0.00) are not significant, but the non-zero digit (5) and the trailing zero after the decimal (0) are significant. Hence there are exactly 2 significant figures.',
+    explanation: 'In scientific notation $N \\times 10^A$, only the mantissa determines significant figures. In $0.0050$, the leading zeros ($0.00$) are not significant, but the non-zero digit ($5$) and the trailing zero after the decimal ($0$) are significant. Hence there are exactly 2 significant figures.',
     ruleCitation: 'Significant Figures in Scientific Notation',
   },
 ];
@@ -879,7 +948,7 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
       },
       {
         label: '(c)',
-        prompt: 'The rate of flow of liquid through a horizontal pipe of length l is given by \\frac{k P a^x}{\\eta l}, where k is a dimensionless constant, P is the pressure, a is the radius of the pipe and \\eta is the coefficient of viscosity ([M L^{-1} T^{-1}]). Using the dimensional method, find the value of x. (Ans: 4)',
+        prompt: 'The rate of flow of liquid through a horizontal pipe of length $l$ is given by $\\frac{k P a^x}{\\eta l}$, where $k$ is a dimensionless constant, $P$ is the pressure, $a$ is the radius of the pipe and $\\eta$ is the coefficient of viscosity ($[\\text{M} \\text{L}^{-1} \\text{T}^{-1}]$). Using the dimensional method, find the value of $x$. (Ans: $4$)',
         steps: [
           'Given formula for rate of flow (volume per unit time): $Q = \\frac{V}{t} = \\frac{k P a^x}{\\eta l}$',
           'Write dimensions of all participating physical quantities:',
@@ -909,7 +978,7 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
     subparts: [
       {
         label: '(a)',
-        prompt: 'The frequency f of vibration of a string depends on the length of the string L, tension produced on it T, and mass per unit length of the string m. Deduce the relation f = \\frac{1}{2l}\\sqrt{\\frac{T}{m}}.',
+        prompt: 'The frequency $f$ of vibration of a string depends on the length of the string $L$, tension produced on it $T$, and mass per unit length of the string $m$. Deduce the relation $f = \\frac{1}{2l}\\sqrt{\\frac{T}{m}}$.',
         steps: [
           'Let $f = k L^a T^b m^c$, where $k$ is a dimensionless constant.',
           'Dimensions of variables:',
@@ -934,7 +1003,7 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
       },
       {
         label: '(b)',
-        prompt: 'A 5N force is expressed as 5N = a + bt + ct^2 + dt^3. Find the dimensional formula for a, b, c and d. (Ans: a -> [M L T^{-2}], b -> [M L T^{-3}], c -> [M L T^{-4}], d -> [M L T^{-5}])',
+        prompt: 'A $5\\text{ N}$ force is expressed as $5\\text{ N} = a + bt + ct^2 + dt^3$. Find the dimensional formula for $a, b, c$ and $d$. (Ans: $a \\rightarrow [\\text{M} \\text{L} \\text{T}^{-2}]$, $b \\rightarrow [\\text{M} \\text{L} \\text{T}^{-3}]$, $c \\rightarrow [\\text{M} \\text{L} \\text{T}^{-4}]$, $d \\rightarrow [\\text{M} \\text{L} \\text{T}^{-5}]$)',
         steps: [
           'By the Principle of Homogeneity, each term added must have the dimension of force ($[5\\text{ N}] = [M L T^{-2}]$):',
           '$[a] = [\\text{Force}] = [M L T^{-2}]$',
@@ -978,7 +1047,7 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
         label: '(b)',
         prompt: 'Which of the following measurements represents the most accurate and why? i. 2 cm, ii. 2.00 cm, iii. 2.000 cm, iv. 2.0000 cm (Ans: iv)',
         answer: `
-**Answer: iv. 2.0000 cm**  
+**Answer: iv. 2.0000 cm**
 * **Reason:** In physical measurement terminology, $2.0000\\text{ cm}$ has 5 significant figures and indicates a least count of $0.0001\\text{ cm}$ ($0.1\\text{ mm}$ or $1\\text{ µm}$). It possesses the highest resolution and smallest interval of uncertainty compared to $2\\text{ cm}$ (least count $1\\text{ cm}$), $2.00\\text{ cm}$ (least count $0.01\\text{ cm}$), and $2.000\\text{ cm}$ (least count $0.001\\text{ cm}$). Therefore, it represents the most precise and accurate measurement.
         `,
       },
@@ -989,7 +1058,7 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
     questionNumber: 15,
     category: 'structured',
     title: 'Question 15: Dimensions in Polynomial Velocity Equation',
-    prompt: 'The velocity of a particle is given as v = a + b t + c t^2, where t is time. Find the dimension of a, b and c if v is in ms^{-1} and t is in s. (Ans: [L T^{-1}], [L T^{-2}], [L T^{-3}])',
+    prompt: 'The velocity of a particle is given as $v = a + b t + c t^2$, where $t$ is time. Find the dimension of $a, b$ and $c$ if $v$ is in $\\text{m s}^{-1}$ and $t$ is in $\\text{s}$. (Ans: $[\\text{L} \\text{T}^{-1}]$, $[\\text{L} \\text{T}^{-2}]$, $[\\text{L} \\text{T}^{-3}]$)',
     given: {
       Equation: 'v = a + b t + c t^2',
       'Unit of v': 'm s^{-1} -> [v] = [L T^{-1}]',
@@ -1010,7 +1079,7 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
     questionNumber: 16,
     category: 'derivation',
     title: 'Question 16: Retarding Force Exponent in High-Speed Aerodynamic Drag',
-    prompt: 'A body moving in air at a high speed v experiences a retarding force F given by F = k A \\rho v^x, where A is the surface area of the body, \\rho is the density of the medium, and k is a dimensionless constant. Deduce the value of x. (Ans: x = 2)',
+    prompt: 'A body moving in air at a high speed $v$ experiences a retarding force $F$ given by $F = k A \\rho v^x$, where $A$ is the surface area of the body, $\\rho$ is the density of the medium, and $k$ is a dimensionless constant. Deduce the value of $x$. (Ans: $x = 2$)',
     given: {
       Formula: 'F = k A \\rho v^x',
       Force: '[F] = [M L T^{-2}]',
@@ -1039,9 +1108,9 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
     questionNumber: 17,
     category: 'structured',
     title: 'Question 17: Dimensions of Constants in Rational Velocity Expression',
-    prompt: 'The velocity of a particle v = a + b t + \\frac{c}{d + t}. Find the dimensions of a, b, c and d. (Ans: [L T^{-1}], [L T^{-2}], [L] and [T])',
+    prompt: 'The velocity of a particle $v = a + b t + \\frac{c}{d + t}$. Find the dimensions of $a, b, c$ and $d$. (Ans: $[\\text{L} \\text{T}^{-1}]$, $[\\text{L} \\text{T}^{-2}]$, $[\\text{L}]$ and $[\\text{T}]$)',
     given: {
-      Relation: 'v = a + b t + \\frac{c}{d + t}',
+      Relation: '$v = a + b t + \\frac{c}{d + t}$',
       Velocity: '[v] = [L T^{-1}]',
       Time: '[t] = [T]',
     },
@@ -1064,7 +1133,7 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
     questionNumber: 18,
     category: 'numerical',
     title: 'Question 18: Conversion of Joule into a Custom Unit System',
-    prompt: 'Find the value of 10 joule on a system which has 10 cm, 100 g and 30 s as the fundamental units. (Ans: 9 × 10^6 new units)',
+    prompt: 'Find the value of $10\\text{ joule}$ on a system which has $10\\text{ cm}$, $100\\text{ g}$ and $30\\text{ s}$ as the fundamental units. (Ans: $9 \\times 10^6\\text{ new units}$)',
     given: {
       'SI System (System 1)': 'M_1 = 1\\text{ kg} = 1000\\text{ g}, \\ L_1 = 1\\text{ m} = 100\\text{ cm}, \\ T_1 = 1\\text{ s}',
       'Magnitude in SI': 'n_1 = 10\\text{ J}',
@@ -1091,7 +1160,7 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
     questionNumber: 19,
     category: 'numerical',
     title: 'Question 19: Area of a Rectangular Field with Uncertainty Propagation',
-    prompt: 'The length and the breadth of a field measure l = (110 \\pm 2) m and b = (100 \\pm 4) m respectively. What is the area of the field? (Ans: (1.1 \\pm 0.06) × 10^4 m^2)',
+    prompt: 'The length and the breadth of a field measure $l = (110 \\pm 2)\\text{ m}$ and $b = (100 \\pm 4)\\text{ m}$ respectively. What is the area of the field? (Ans: $(1.1 \\pm 0.06) \\times 10^4\\text{ m}^2$)',
     given: {
       'Length (l)': '(110 \\pm 2)\\text{ m}',
       'Breadth (b)': '(100 \\pm 4)\\text{ m}',
@@ -1121,7 +1190,7 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
     questionNumber: 20,
     category: 'conversion',
     title: 'Question 20: Unit Conversions (Speed and Density)',
-    prompt: 'Convert (i) 72 km/h into ms^{-1} and (ii) 20 g/cm^3 into kg/m^3. (Ans: 20 ms^{-1} and 2.0 × 10^4 kg m^{-3})',
+    prompt: 'Convert (i) $72\\text{ km/h}$ into $\\text{m s}^{-1}$ and (ii) $20\\text{ g/cm}^3$ into $\\text{kg/m}^3$. (Ans: $20\\text{ m s}^{-1}$ and $2.0 \\times 10^4\\text{ kg/m}^3$)',
     subparts: [
       {
         label: '(i)',
@@ -1154,15 +1223,15 @@ Hence, **Curve A** uniquely represents both accurate and precise measurement.
     questionNumber: 21,
     category: 'derivation',
     title: 'Question 21: Proving Frequency Proportionality of a Stretched String',
-    prompt: 'The frequency of vibration of a stretched string is a function of its tension T, the length L, and the mass per unit length m. From the knowledge of dimension, prove that f \\propto \\frac{1}{L}\\sqrt{\\frac{T}{m}}.',
+    prompt: 'The frequency of vibration of a stretched string is a function of its tension $T$, the length $L$, and the mass per unit length $m$. From the knowledge of dimension, prove that $f \\propto \\frac{1}{L}\\sqrt{\\frac{T}{m}}$.',
     given: {
-      Dependence: 'f \\propto T^a L^b m^c',
+      Dependence: '$f \\propto T^a L^b m^c$',
       Frequency: '[f] = [T^{-1}] = [M^0 L^0 T^{-1}]',
       Tension: '[T] = [M L T^{-2}]',
       Length: '[L] = [L]',
       'Linear density': '[m] = [M L^{-1}]',
     },
-    required: 'Prove f \\propto \\frac{1}{L}\\sqrt{\\frac{T}{m}} by finding powers a, b, and c.',
+    required: 'Prove $f \\propto \\frac{1}{L}\\sqrt{\\frac{T}{m}}$ by finding powers $a, b$, and $c$.',
     steps: [
       'Assume $f = k T^a L^b m^c$, where $k$ is a dimensionless proportionality constant.',
       'Substitute the dimensional formula for each participating physical quantity:',

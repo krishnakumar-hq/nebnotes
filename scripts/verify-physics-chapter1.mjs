@@ -147,7 +147,110 @@ assert.equal(ch1.PHYSICS_CHAPTER1_REVISION_CONCEPTS.length, 5, 'Revision concept
 console.log('✓ Chapter 1 structural inventory completely verified.');
 
 console.log('\n====================================================');
-console.log('3. MATHEMATICAL & NUMERICAL ACCURACY VERIFICATION');
+console.log('3. AUDITING SIGNIFICANT FIGURES IN ARITHMETIC');
+console.log('====================================================');
+
+const sec15 = ch1.PHYSICS_CHAPTER1_NOTES.find((s) => s.sectionNumber === '1.5');
+assert.ok(sec15, 'Section 1.5 must exist');
+const sec15Content = sec15.content;
+
+// Addition / Subtraction
+assert.ok(sec15Content.includes('3.240\\text{ m} + 7.14\\text{ m}'), 'Must include 3.240 m + 7.14 m');
+assert.ok(sec15Content.includes('10.380\\text{ m}'), 'Must include unrounded 10.380 m');
+assert.ok(sec15Content.includes('10.38\\text{ m}'), 'Must include rounded 10.38 m');
+
+assert.ok(sec15Content.includes('3.266\\text{ m} - 2.1\\text{ m}'), 'Must include 3.266 m - 2.1 m');
+assert.ok(sec15Content.includes('1.166\\text{ m}'), 'Must include unrounded 1.166 m');
+assert.ok(sec15Content.includes('1.2\\text{ m}'), 'Must include rounded 1.2 m');
+
+assert.ok(sec15Content.includes('3.240\\text{ m} + 7.9\\text{ m}'), 'Must include supplementary 3.240 m + 7.9 m');
+assert.ok(sec15Content.includes('11.140\\text{ m}'), 'Must include unrounded 11.140 m');
+assert.ok(sec15Content.includes('11.1\\text{ m}'), 'Must include rounded 11.1 m');
+
+// Multiplication / Division
+assert.ok(sec15Content.includes('118.6 \\times 16.2'), 'Must include 118.6 * 16.2');
+assert.ok(sec15Content.includes('1921.32'), 'Must include unrounded 1921.32');
+assert.ok(sec15Content.includes('1.92 \\times 10^3'), 'Must include unambiguous 1.92 * 10^3 in scientific notation');
+assert.ok(sec15Content.includes('ambiguous'), 'Must explain ambiguity of trailing zeros without decimal (1920)');
+
+assert.ok(sec15Content.includes('118.6 \\div 16.2'), 'Must include 118.6 / 16.2');
+assert.ok(sec15Content.includes('7.320987'), 'Must include unrounded 7.320987...');
+assert.ok(sec15Content.includes('7.32'), 'Must include rounded 7.32 (3 sig figs)');
+
+assert.ok(sec15Content.includes('125 \\div 3'), 'Must include 125 / 3');
+assert.ok(sec15Content.includes('4 \\times 10^1'), 'Must include 4 * 10^1 for measured divisor');
+assert.ok(sec15Content.includes('EXACT COUNT'), 'Must contrast measured divisor against exact count');
+assert.ok(sec15Content.includes('41.7'), 'Must show 41.7 for exact count divisor');
+
+console.log('✓ All Significant Figures arithmetic rules, calculations, and explanations verified.');
+
+console.log('\n====================================================');
+console.log('4. AUDITING FORMULA DELIMITERS & BROKEN LATEX TOKENS');
+console.log('====================================================');
+
+// Helper to check whether any LaTeX commands appear outside math delimiters $...$ or $$...$$
+function checkUnwrappedLatex(str, label) {
+  // Strip out all $...$ and $$...$$
+  const stripped = str.replace(/\$\$[\s\S]*?\$\$/g, '').replace(/\$[^$]*?\$/g, '');
+  const forbiddenCommands = [
+    '\\frac',
+    '\\dfrac',
+    '\\sqrt',
+    '\\times',
+    '\\div',
+    '\\pm',
+    '\\cdot',
+    '\\propto',
+  ];
+  for (const cmd of forbiddenCommands) {
+    if (stripped.includes(cmd)) {
+      throw new Error(`Forbidden unwrapped LaTeX command "${cmd}" detected in ${label}: "${str}"`);
+    }
+  }
+}
+
+// Audit all 10 MCQs
+ch1.PHYSICS_CHAPTER1_MCQS.forEach((mcq) => {
+  checkUnwrappedLatex(mcq.question, `MCQ ${mcq.questionNumber} question`);
+  mcq.choices.forEach((choice, idx) => {
+    checkUnwrappedLatex(choice, `MCQ ${mcq.questionNumber} choice ${idx}`);
+  });
+  checkUnwrappedLatex(mcq.explanation, `MCQ ${mcq.questionNumber} explanation`);
+});
+console.log('✓ All 10 MCQs (questions, choices, explanations) contain properly wrapped LaTeX formulas.');
+
+// Audit all 8 Worked Examples
+ch1.PHYSICS_CHAPTER1_WORKED_EXAMPLES.forEach((ex, idx) => {
+  checkUnwrappedLatex(ex.problem, `Worked Example ${idx + 1} problem`);
+  if (ex.required) checkUnwrappedLatex(ex.required, `Worked Example ${idx + 1} required`);
+});
+console.log('✓ All 8 Worked Examples problem statements and fields contain properly wrapped LaTeX.');
+
+// Audit all Written Exercises
+ch1.PHYSICS_CHAPTER1_EXERCISES_WRITTEN.forEach((q) => {
+  checkUnwrappedLatex(q.prompt, `Written Question ${q.questionNumber} prompt`);
+  if (q.subparts) {
+    q.subparts.forEach((sub, sIdx) => {
+      checkUnwrappedLatex(sub.prompt, `Written Question ${q.questionNumber} subpart ${sub.label} prompt`);
+    });
+  }
+});
+console.log('✓ All Written Exercises (Q11–Q21 prompts and subparts) contain properly wrapped LaTeX.');
+
+console.log('\n====================================================');
+console.log('5. AUDITING ABSENCE OF PUBLIC TEXTBOOK PAGE REFERENCES');
+console.log('====================================================');
+
+const hubSource = fs.readFileSync(path.join(root, 'web/components/PhysicsChapter1Hub.tsx'), 'utf8');
+assert.ok(!hubSource.includes('Textbook Page Reference'), 'Textbook Page Reference badge must be removed from Hub');
+
+const visualsSource = fs.readFileSync(path.join(root, 'web/components/PhysicsChapter1Visuals.tsx'), 'utf8');
+assert.ok(!visualsSource.includes('Source: Page 25'), 'Source: Page 25 badge must be removed from Visuals');
+
+console.log('✓ Public textbook page labels completely eliminated from UI.');
+
+console.log('\n====================================================');
+console.log('6. MATHEMATICAL & NUMERICAL ACCURACY VERIFICATION');
 console.log('====================================================');
 
 // Verify Question 11 is the diagram distribution question
@@ -193,7 +296,7 @@ assert.ok(q21.result.includes('\\frac{1}{L}\\sqrt{\\frac{T}{m}}'), 'Q21 must pro
 console.log('✓ All 21 exercise questions, derivations, and numerical solutions passed regression checks.');
 
 console.log('\n====================================================');
-console.log('4. VERIFYING ROUTING & COMPONENT INTEGRATION');
+console.log('7. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
 const subjectPageSource = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/page.tsx'), 'utf8');

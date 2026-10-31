@@ -270,7 +270,7 @@ function parseMathSegments(rawText: string): Segment[] {
     }
 
     // Find unescaped standalone LaTeX patterns in chemistry/physics (e.g. \beta^-, \mathrm{...}, {}_1^3\mathrm{H})
-    const unescapedRegex = /(?:\\mathrm\{[^{}]+\}|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?|\\Delta\s*[A-Za-z]+|\\rightarrow|\\rightleftharpoons)/;
+    const unescapedRegex = /(?:\\(?:d?frac)\s*\{[^{}]*\}\s*\{[^{}]*\}|\\sqrt(?:\[[^\]]*\])?\{[^{}]*\}|\\mathrm\{[^{}]+\}|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?|\\Delta\s*[A-Za-z]+|\\rightarrow|\\rightleftharpoons)/;
     const unescapedMatch = remaining.match(unescapedRegex);
     if (unescapedMatch && unescapedMatch.index !== undefined) {
       candidates.push({
