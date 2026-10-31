@@ -145,7 +145,7 @@ export function ChemistryUnit9Visual({ type }: { type: Unit9VisualType }) {
             {/* Protium */}
             <g transform="translate(40, 30)">
               <rect x="0" y="0" width="160" height="210" rx="12" fill="#f0f9ff" stroke="#bae6fd" strokeWidth="2" />
-              <text x="80" y="28" textAnchor="middle" fill="#0369a1" fontSize="14" fontWeight="bold">Protium (¹H)</text>
+              <text x="80" y="28" textAnchor="middle" fill="#0369a1" fontSize="14" fontWeight="bold">Protium (¹₁H)</text>
               <circle cx="80" cy="95" r="50" fill="none" stroke="#94a3b8" strokeDasharray="3,3" />
               <circle cx="80" cy="95" r="16" fill="#ef4444" />
               <text x="80" y="100" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="bold">1p</text>
@@ -158,7 +158,7 @@ export function ChemistryUnit9Visual({ type }: { type: Unit9VisualType }) {
             {/* Deuterium */}
             <g transform="translate(220, 30)">
               <rect x="0" y="0" width="160" height="210" rx="12" fill="#eff6ff" stroke="#bfdbfe" strokeWidth="2" />
-              <text x="80" y="28" textAnchor="middle" fill="#1d4ed8" fontSize="14" fontWeight="bold">Deuterium (²H / D)</text>
+              <text x="80" y="28" textAnchor="middle" fill="#1d4ed8" fontSize="14" fontWeight="bold">Deuterium (²₁H / D)</text>
               <circle cx="80" cy="95" r="50" fill="none" stroke="#94a3b8" strokeDasharray="3,3" />
               <circle cx="73" cy="95" r="15" fill="#ef4444" />
               <text x="73" y="100" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold">1p</text>
@@ -173,7 +173,7 @@ export function ChemistryUnit9Visual({ type }: { type: Unit9VisualType }) {
             {/* Tritium */}
             <g transform="translate(400, 30)">
               <rect x="0" y="0" width="160" height="210" rx="12" fill="#fef2f2" stroke="#fecaca" strokeWidth="2" />
-              <text x="80" y="28" textAnchor="middle" fill="#b91c1c" fontSize="14" fontWeight="bold">Tritium (³H / T)</text>
+              <text x="80" y="28" textAnchor="middle" fill="#b91c1c" fontSize="14" fontWeight="bold">Tritium (³₁H / T)</text>
               <circle cx="80" cy="95" r="50" fill="none" stroke="#94a3b8" strokeDasharray="3,3" />
               <circle cx="70" cy="88" r="14" fill="#ef4444" />
               <text x="70" y="93" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold">1p</text>
@@ -356,22 +356,40 @@ export function ChemistryUnit9Visual({ type }: { type: Unit9VisualType }) {
         {/* 5. Halogen Chemistry & AgNO3 tests */}
         {type === 'halogen-chemistry' && (
           <g>
-            {/* Periodic Trends */}
+            {/* Periodic Trends with Visual Indicator Arrows */}
             <g transform="translate(30, 25)">
-              <rect x="0" y="0" width="290" height="225" rx="12" fill="#fff" stroke="#94a3b8" strokeWidth="2" />
-              <text x="145" y="22" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="bold">Group 17 Halogen Trends</text>
+              <rect x="0" y="0" width="295" height="225" rx="12" fill="#fff" stroke="#94a3b8" strokeWidth="2" />
+              <text x="147" y="22" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="bold">Group 17 Halogen Periodic Trends</text>
 
+              {/* Halogen cards */}
               {['F₂ (Pale Yellow Gas)', 'Cl₂ (Greenish-Yellow Gas)', 'Br₂ (Red-Brown Liquid)', 'I₂ (Violet-Black Solid)'].map((h, i) => (
-                <g key={h} transform={`translate(20, ${42 + i * 42})`}>
-                  <rect x="0" y="0" width="250" height="34" rx="6" fill={['#fef9c3', '#ecfdf5', '#ffedd5', '#f3e8ff'][i]} stroke="#cbd5e1" />
-                  <text x="15" y="21" fill="#1e293b" fontSize="11" fontWeight="bold">{h}</text>
-                  <text x="235" y="21" textAnchor="end" fill="#64748b" fontSize="10">
-                    {['Max E° (+2.87V)', 'Max EGE (−349 kJ)', 'Volatile liquid', 'Sublimes readily'][i]}
+                <g key={h} transform={`translate(38, ${38 + i * 38})`}>
+                  <rect x="0" y="0" width="218" height="32" rx="6" fill={['#fef9c3', '#ecfdf5', '#ffedd5', '#f3e8ff'][i]} stroke="#cbd5e1" />
+                  <text x="10" y="20" fill="#1e293b" fontSize="10.5" fontWeight="bold">{h}</text>
+                  <text x="208" y="20" textAnchor="end" fill="#64748b" fontSize="9.5">
+                    {['E° = +2.87V', 'ΔH_eg = −349 kJ', 'Volatile liquid', 'Sublimes readily'][i]}
                   </text>
                 </g>
               ))}
-              <text x="145" y="215" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="bold">
-                Oxidizing Power: F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂
+
+              {/* Left Upward Arrow: Electronegativity & Oxidizing Power */}
+              <line x1="20" y1="185" x2="20" y2="45" stroke="#059669" strokeWidth="2.5" />
+              <polygon points="20,38 16,48 24,48" fill="#059669" />
+              <text x="12" y="115" textAnchor="middle" fill="#065f46" fontSize="8" fontWeight="bold" transform="rotate(-90 12 115)">
+                ↑ Oxidizing Power &amp; Electronegativity (F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂)
+              </text>
+
+              {/* Right Downward Arrow: Atomic Radius & Density */}
+              <line x1="275" y1="45" x2="275" y2="185" stroke="#0284c7" strokeWidth="2.5" />
+              <polygon points="275,192 271,182 279,182" fill="#0284c7" />
+              <text x="283" y="115" textAnchor="middle" fill="#0369a1" fontSize="8" fontWeight="bold" transform="rotate(90 283 115)">
+                ↓ Atomic Radius &amp; Boiling Point (I₂ &gt; Br₂ &gt; Cl₂ &gt; F₂)
+              </text>
+
+              {/* Bottom Summary Bar */}
+              <rect x="15" y="194" width="265" height="24" rx="5" fill="#f0fdf4" stroke="#86efac" strokeWidth="1" />
+              <text x="147" y="210" textAnchor="middle" fill="#166534" fontSize="9.5" fontWeight="bold">
+                EA Anomaly: Cl₂ (−349 kJ) &gt; F₂ (−333 kJ) due to 2p repulsion
               </text>
             </g>
 
@@ -450,7 +468,7 @@ export function ChemistryUnit9Visual({ type }: { type: Unit9VisualType }) {
               <text x="97" y="208" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="bold">Hardest Natural Mineral</text>
             </g>
 
-            {/* Graphite */}
+            {/* Graphite (Properly Sized & Layered) */}
             <g transform="translate(242, 25)">
               <rect
                 x="0"
@@ -465,19 +483,42 @@ export function ChemistryUnit9Visual({ type }: { type: Unit9VisualType }) {
                 onClick={() => setSelectedAllotrope('graphite')}
               />
               <text x="97" y="25" textAnchor="middle" fill="#0369a1" fontSize="14" fontWeight="bold">Graphite (sp²)</text>
-              <g transform="translate(25, 45)">
-                {/* Layer 1 */}
-                <polygon points="40,20 70,20 85,45 70,70 40,70 25,45" fill="none" stroke="#0284c7" strokeWidth="2" />
-                <polygon points="85,45 115,45 130,70 115,95 85,95 70,70" fill="none" stroke="#0284c7" strokeWidth="2" />
-                {/* van der Waals dotted */}
-                <line x1="40" y1="70" x2="40" y2="105" stroke="#94a3b8" strokeDasharray="3,3" />
-                <line x1="70" y1="70" x2="70" y2="105" stroke="#94a3b8" strokeDasharray="3,3" />
-                {/* Layer 2 */}
-                <polygon points="40,105 70,105 85,130 70,155 40,155 25,130" fill="none" stroke="#0369a1" strokeWidth="2" />
+              <g transform="translate(18, 42)">
+                {/* Top Graphene Sheet (Layer 1) */}
+                <polygon points="30,22 60,12 90,22 90,48 60,58 30,48" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
+                <polygon points="90,22 120,12 150,22 150,48 120,58 90,48" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
+                {/* Carbon atoms on Layer 1 */}
+                <circle cx="30" cy="22" r="3.5" fill="#0369a1" />
+                <circle cx="60" cy="12" r="3.5" fill="#0369a1" />
+                <circle cx="90" cy="22" r="3.5" fill="#0369a1" />
+                <circle cx="120" cy="12" r="3.5" fill="#0369a1" />
+                <circle cx="150" cy="22" r="3.5" fill="#0369a1" />
+                <circle cx="60" cy="58" r="3.5" fill="#0369a1" />
+                <circle cx="120" cy="58" r="3.5" fill="#0369a1" />
+
+                {/* Van der Waals Interlayer Bonds (Dashed lines, 340 pm spacing) */}
+                <line x1="30" y1="48" x2="30" y2="88" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 3" />
+                <line x1="60" y1="58" x2="60" y2="98" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 3" />
+                <line x1="90" y1="48" x2="90" y2="88" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 3" />
+                <line x1="120" y1="58" x2="120" y2="98" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 3" />
+                <line x1="150" y1="48" x2="150" y2="88" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 3" />
+
+                {/* Bottom Graphene Sheet (Layer 2) */}
+                <polygon points="30,68 60,58 90,68 90,94 60,104 30,94" fill="#bae6fd" stroke="#0369a1" strokeWidth="2" opacity="0.9" />
+                <polygon points="90,68 120,58 150,68 150,94 120,104 90,94" fill="#bae6fd" stroke="#0369a1" strokeWidth="2" opacity="0.9" />
+                {/* Carbon atoms on Layer 2 */}
+                <circle cx="30" cy="94" r="3.5" fill="#0284c7" />
+                <circle cx="60" cy="104" r="3.5" fill="#0284c7" />
+                <circle cx="90" cy="94" r="3.5" fill="#0284c7" />
+                <circle cx="120" cy="104" r="3.5" fill="#0284c7" />
+                <circle cx="150" cy="94" r="3.5" fill="#0284c7" />
+
+                {/* Delocalized pi electron label */}
+                <text x="90" y="60" textAnchor="middle" fill="#0284c7" fontSize="8" fontWeight="bold">π-electron cloud</text>
               </g>
-              <text x="97" y="170" textAnchor="middle" fill="#1e293b" fontSize="11" fontWeight="bold">2D Sliding Layers</text>
-              <text x="97" y="190" textAnchor="middle" fill="#475569" fontSize="10">Gap = 340 pm | π-electrons</text>
-              <text x="97" y="208" textAnchor="middle" fill="#0284c7" fontSize="10" fontWeight="bold">Lubricant &amp; Conductor</text>
+              <text x="97" y="168" textAnchor="middle" fill="#1e293b" fontSize="11" fontWeight="bold">Hexagonal Planar Sheets</text>
+              <text x="97" y="186" textAnchor="middle" fill="#475569" fontSize="9.5">C-C = 141.5 pm | Interlayer = 340 pm</text>
+              <text x="97" y="206" textAnchor="middle" fill="#0284c7" fontSize="10" fontWeight="bold">Sliding Lubricant &amp; Conductor</text>
             </g>
 
             {/* Fullerene C60 */}

@@ -46,7 +46,7 @@ function useViewportAutoplay(ref: React.RefObject<HTMLDivElement | null>, onTrig
 export function TetracovalencyVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'ground' | 'excited' | 'sp3' | 'sp2' | 'sp'>('ground');
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
 
   useViewportAutoplay(containerRef, () => setIsPlaying(true));
 
@@ -524,7 +524,7 @@ export function FunctionalGroupMatrixVisual() {
 export function CrackingReformingVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [process, setProcess] = useState<'cracking' | 'reforming'>('cracking');
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
 
   useViewportAutoplay(containerRef, () => setIsPlaying(true));
 

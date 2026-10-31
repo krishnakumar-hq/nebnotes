@@ -161,29 +161,23 @@ function renderMarkdownText(text: string): string {
   return html;
 }
 
-interface Segment {
-  type: 'text' | 'inline-math' | 'block-math';
-  content: string;
+interface MathItem {
+  id: string;
+  type: 'inline' | 'block';
+  math: string;
 }
 
-/**
- * Tokenizes content containing mixed Markdown and LaTeX delimiters:
- * $$...$$, \[...\], $...$, \(...\)
- * Also catches unescaped LaTeX commands (\mathrm{...}, \beta^-, etc.)
- */
-function parseMathSegments(rawText: string): Segment[] {
-  const segments: Segment[] = [];
+function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: MathItem[] } {
+  const mathItems: MathItem[] = [];
+  let tokenizedText = '';
   let remaining = rawText;
 
   while (remaining.length > 0) {
     type Candidate = { type: 'block' | 'inline'; startIdx: number; endIdx: number; math: string; leadText: string };
     const candidates: Candidate[] = [];
-    const lineAt = (index: number) => remaining.slice(0, index).split('\n').pop()?.trim() ?? '';
-    const isTableMath = (index: number) => lineAt(index).startsWith('|') && lineAt(index).endsWith('|');
 
     // Find $$
-    const rawDblDollarIdx = remaining.indexOf('$$');
-    const dblDollarIdx = rawDblDollarIdx !== -1 && !isTableMath(rawDblDollarIdx) ? rawDblDollarIdx : -1;
+    const dblDollarIdx = remaining.indexOf('$$');
     if (dblDollarIdx !== -1) {
       const closingIdx = remaining.indexOf('$$', dblDollarIdx + 2);
       if (closingIdx !== -1) {
@@ -198,8 +192,7 @@ function parseMathSegments(rawText: string): Segment[] {
     }
 
     // Find \[
-    const rawBracketIdx = remaining.indexOf('\\[');
-    const bracketIdx = rawBracketIdx !== -1 && !isTableMath(rawBracketIdx) ? rawBracketIdx : -1;
+    const bracketIdx = remaining.indexOf('\\[');
     if (bracketIdx !== -1) {
       const closingBracket = remaining.indexOf('\\]', bracketIdx + 2);
       if (closingBracket !== -1) {
@@ -218,16 +211,11 @@ function parseMathSegments(rawText: string): Segment[] {
     while (sIdx < remaining.length) {
       const dollar = remaining.indexOf('$', sIdx);
       if (dollar === -1) break;
-      if (isTableMath(dollar)) {
-        const lineEnd = remaining.indexOf('\n', dollar);
-        sIdx = lineEnd === -1 ? remaining.length : lineEnd + 1;
-        continue;
-      }
       if (remaining[dollar + 1] === '$') {
         sIdx = dollar + 2;
         continue;
       }
-      // Look for closing single dollar
+      // Look for closing single dollar on same line
       let closeD = dollar + 1;
       let foundClose = -1;
       while (closeD < remaining.length) {
@@ -283,26 +271,26 @@ function parseMathSegments(rawText: string): Segment[] {
     }
 
     if (candidates.length === 0) {
-      segments.push({ type: 'text', content: remaining });
+      tokenizedText += remaining;
       break;
     }
 
     candidates.sort((a, b) => a.startIdx - b.startIdx);
     const earliest = candidates[0];
 
-    if (earliest.leadText.length > 0) {
-      segments.push({ type: 'text', content: earliest.leadText });
-    }
-
-    segments.push({
-      type: earliest.type === 'block' ? 'block-math' : 'inline-math',
-      content: earliest.math.trim(),
+    tokenizedText += earliest.leadText;
+    const tokenId = `KATEXPHMATH${mathItems.length}END`;
+    mathItems.push({
+      id: tokenId,
+      type: earliest.type,
+      math: earliest.math.trim(),
     });
+    tokenizedText += tokenId;
 
     remaining = remaining.substring(earliest.endIdx);
   }
 
-  return segments;
+  return { tokenizedText, mathItems };
 }
 
 function cleanMath(str: string): string {
@@ -355,19 +343,24 @@ function renderMathToString(content: string, block: boolean = false): string {
     return `<div class="katex-display math-display-wrapper">${safeKatexRender(content, true)}</div>`;
   }
 
-  const segments = parseMathSegments(content);
-  return segments
-    .map((seg) => {
-      if (seg.type === 'text') {
-        return `<span>${renderMarkdownText(seg.content)}</span>`;
-      } else if (seg.type === 'block-math') {
-        return `<div class="katex-display math-display-wrapper my-3">${safeKatexRender(seg.content, true)}</div>`;
-      } else if (seg.type === 'inline-math') {
-        return `<span class="inline-katex inline-block px-0.5">${safeKatexRender(seg.content, false)}</span>`;
-      }
-      return '';
-    })
-    .join('');
+  const { tokenizedText, mathItems } = tokenizeMath(content);
+  let html = renderMarkdownText(tokenizedText);
+
+  for (const item of mathItems) {
+    if (item.type === 'block') {
+      const rendered = `<div class="katex-display math-display-wrapper my-3">${safeKatexRender(item.math, true)}</div>`;
+      html = html.replace(item.id, rendered);
+    } else {
+      const rendered = `<span class="inline-katex inline-block px-0.5">${safeKatexRender(item.math, false)}</span>`;
+      html = html.replace(item.id, rendered);
+    }
+  }
+
+  // Clean redundant <br/> adjacent to display math wrappers
+  html = html.replace(/<br\s*\/?>\s*(<div class="katex-display)/g, '$1');
+  html = html.replace(/(<\/div>)\s*<br\s*\/?>/g, '$1');
+
+  return html;
 }
 
 export const MathRenderer: React.FC<MathRendererProps> = ({

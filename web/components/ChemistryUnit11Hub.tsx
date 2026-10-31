@@ -419,7 +419,7 @@ export function ChemistryUnit11Hub() {
                       Activities & Interactive Learning
                     </h3>
                     <p className="mt-2 text-sm text-slate-600">
-                      All 10 classroom activities and the weekly family nutrition project work from textbook pages 524–540, complete with procedures, observations, and conclusions.
+                      All 10 classroom activities and the weekly family nutrition project work from curriculum guidelines, complete with procedures, observations, and conclusions.
                     </p>
                   </header>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { MathRenderer } from './MathRenderer';
 import {
   RotateCcw,
   Layers,
@@ -33,7 +34,7 @@ export function HaberProcessFlowsheetVisual() {
           </h4>
         </div>
         <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-          N2(g) + 3H2(g) ⇌ 2NH3(g) (ΔH = -92.4 kJ)
+          N₂(g) + 3H₂(g) ⇌ 2NH₃(g) (ΔH = -92.4 kJ)
         </span>
       </div>
 
@@ -60,14 +61,14 @@ export function HaberProcessFlowsheetVisual() {
           />
           <rect x="360" y="30" width="220" height="30" rx="6" fill="#ecfdf5" stroke="#059669" strokeWidth="1.5" />
           <text x="470" y="50" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="bold">
-            Recycle Loop: Unreacted N2 &amp; H2 (80–85%)
+            Recycle Loop: Unreacted N₂ &amp; H₂ (80–85%)
           </text>
 
           {/* 1. Reactant Inflow Box (Feed X) */}
           <g transform="translate(30, 140)">
             <rect width="110" height="75" rx="10" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
             <text x="55" y="24" textAnchor="middle" fill="#0369a1" fontSize="10" fontWeight="bold">INLET FEED (X)</text>
-            <text x="55" y="44" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="900">N2 + 3H2</text>
+            <text x="55" y="44" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="900">N₂ + 3H₂</text>
             <text x="55" y="62" textAnchor="middle" fill="#64748b" fontSize="9">1:3 Volume Ratio</text>
           </g>
 
@@ -91,7 +92,7 @@ export function HaberProcessFlowsheetVisual() {
             <rect width="95" height="75" rx="10" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
             <text x="47" y="24" textAnchor="middle" fill="#475569" fontSize="9" fontWeight="bold">PURIFIER</text>
             <text x="47" y="44" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">Gas Guard</text>
-            <text x="47" y="60" textAnchor="middle" fill="#64748b" fontSize="8">Removes CO, H2O</text>
+            <text x="47" y="60" textAnchor="middle" fill="#64748b" fontSize="8">Removes CO, H₂O</text>
           </g>
 
           {/* Arrow: Purifier to Catalyst Converter */}
@@ -101,10 +102,10 @@ export function HaberProcessFlowsheetVisual() {
           <g transform="translate(420, 120)">
             <rect width="140" height="115" rx="12" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
             <text x="70" y="24" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="bold">CATALYST CHAMBER</text>
-            <text x="70" y="46" textAnchor="middle" fill="#78350f" fontSize="12" fontWeight="900">Fe + Al2O3 / K2O</text>
+            <text x="70" y="46" textAnchor="middle" fill="#78350f" fontSize="12" fontWeight="900">Fe + Al₂O₃ / K₂O</text>
             <text x="70" y="66" textAnchor="middle" fill="#b45309" fontSize="11" fontWeight="bold">450–500 °C</text>
             <text x="70" y="86" textAnchor="middle" fill="#92400e" fontSize="9">Exothermic Synthesis</text>
-            <text x="70" y="102" textAnchor="middle" fill="#475569" fontSize="8">Single pass: ~15-20% NH3</text>
+            <text x="70" y="102" textAnchor="middle" fill="#475569" fontSize="8">Single pass: ~15–20% NH₃</text>
           </g>
 
           {/* Arrow: Converter to Condenser */}
@@ -126,7 +127,7 @@ export function HaberProcessFlowsheetVisual() {
           <g transform="translate(600, 270)">
             <rect width="130" height="75" rx="10" fill="#ecfdf5" stroke="#059669" strokeWidth="2" />
             <text x="65" y="24" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="bold">RECEIVER (Z)</text>
-            <text x="65" y="44" textAnchor="middle" fill="#064e3b" fontSize="12" fontWeight="900">Liquid NH3</text>
+            <text x="65" y="44" textAnchor="middle" fill="#064e3b" fontSize="12" fontWeight="900">Liquid NH₃</text>
             <text x="65" y="62" textAnchor="middle" fill="#065f46" fontSize="9">Anhydrous Commercial Product</text>
           </g>
         </svg>
@@ -139,7 +140,7 @@ export function HaberProcessFlowsheetVisual() {
         <span className="font-mono text-blue-800 font-bold">Y = Condenser (cooling &amp; liquefaction unit)</span>,{' '}
         <span className="font-mono text-emerald-800 font-bold">Z = Liquid ammonia receiver tank</span>.
         <div className="mt-1 text-[11px] text-slate-600">
-          <em>Recycle Principle:</em> Unreacted $N_2$ and $H_2$ vapors exit from the top of the condenser separator (not the liquid receiver) and are pumped back to the compressor, pushing cumulative plant yield beyond $98\%$.
+          <MathRenderer content="*Recycle Principle:* Unreacted $\\mathrm{N_2}$ and $\\mathrm{H_2}$ vapors exit from the top of the condenser separator (not the liquid receiver) and are pumped back to the compressor, pushing cumulative plant yield beyond $98\\%$." />
         </div>
       </div>
     </div>
@@ -179,7 +180,7 @@ export function OstwaldProcessFlowsheetVisual() {
             <text x="85" y="26" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="bold">STAGE 1: CONVERTER</text>
             <text x="85" y="50" textAnchor="middle" fill="#78350f" fontSize="12" fontWeight="bold">Pt-Rh Gauze (850 °C)</text>
             <line x1="30" y1="70" x2="140" y2="70" stroke="#f59e0b" strokeWidth="4" strokeDasharray="3 3" />
-            <text x="85" y="90" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">4NH3 + 5O2 ➔ 4NO + 6H2O</text>
+            <text x="85" y="90" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">4NH₃ + 5O₂ → 4NO + 6H₂O</text>
             <text x="85" y="112" textAnchor="middle" fill="#b45309" fontSize="9">ΔH = -906 kJ (Exothermic)</text>
             <text x="85" y="132" textAnchor="middle" fill="#475569" fontSize="9">Contact time: &lt;0.001 sec</text>
             <text x="85" y="152" textAnchor="middle" fill="#0284c7" fontSize="9" fontWeight="bold">Yield: 95–98% NO</text>
@@ -203,11 +204,11 @@ export function OstwaldProcessFlowsheetVisual() {
           <g transform="translate(395, 40)">
             <rect width="165" height="190" rx="12" fill="#fff1f2" stroke="#e11d48" strokeWidth="2" />
             <text x="82" y="26" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="bold">STAGE 2: OXIDATION TOWER</text>
-            <text x="82" y="52" textAnchor="middle" fill="#881337" fontSize="11" fontWeight="bold">NO Oxidation to NO2</text>
-            <text x="82" y="80" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">2NO + O2 ⇌ 2NO2</text>
+            <text x="82" y="52" textAnchor="middle" fill="#881337" fontSize="11" fontWeight="bold">NO Oxidation to NO₂</text>
+            <text x="82" y="80" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">2NO + O₂ ⇌ 2NO₂</text>
             <text x="82" y="104" textAnchor="middle" fill="#be123c" fontSize="9">Dense Brown Toxic Gas</text>
             <text x="82" y="128" textAnchor="middle" fill="#475569" fontSize="9">Exothermic reaction</text>
-            <text x="82" y="150" textAnchor="middle" fill="#64748b" fontSize="9">Low temp (&lt;50 °C) favors NO2</text>
+            <text x="82" y="150" textAnchor="middle" fill="#64748b" fontSize="9">Low temp (&lt;50 °C) favors NO₂</text>
           </g>
 
           <line x1="560" y1="135" x2="595" y2="135" stroke="#0284c7" strokeWidth="2.5" markerEnd="url(#ostwald-arr)" />
@@ -220,9 +221,9 @@ export function OstwaldProcessFlowsheetVisual() {
             <rect x="25" y="55" width="130" height="65" rx="6" fill="#e0f2fe" stroke="#38bdf8" strokeWidth="1" />
             <text x="90" y="78" textAnchor="middle" fill="#0369a1" fontSize="9" fontWeight="bold">Acid-Proof Quartz Packing</text>
             <text x="90" y="94" textAnchor="middle" fill="#0f172a" fontSize="9">Counter-current absorption</text>
-            <text x="90" y="110" textAnchor="middle" fill="#0369a1" fontSize="9 font-mono">3NO2 + H2O ➔ 2HNO3 + NO</text>
+            <text x="90" y="110" textAnchor="middle" fill="#0369a1" fontSize="9 font-mono">3NO₂ + H₂O → 2HNO₃ + NO</text>
             <rect x="25" y="130" width="130" height="50" rx="6" fill="#ecfdf5" stroke="#059669" strokeWidth="1" />
-            <text x="90" y="150" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="bold">68% Commercial HNO3</text>
+            <text x="90" y="150" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="bold">68% Commercial HNO₃</text>
             <text x="90" y="168" textAnchor="middle" fill="#047857" fontSize="9">Azeotropic Bottom Runoff</text>
             <text x="90" y="200" textAnchor="middle" fill="#64748b" fontSize="8">NO gas recycled to oxidation</text>
           </g>
@@ -258,7 +259,7 @@ export function ContactProcessFlowsheetVisual() {
           </h4>
         </div>
         <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
-          V2O5 Catalyst at 450 °C · 98% H2SO4
+          V₂O₅ Catalyst at 450 °C · 98% H₂SO₄
         </span>
       </div>
 
@@ -275,9 +276,9 @@ export function ContactProcessFlowsheetVisual() {
           <g transform="translate(20, 60)">
             <rect width="95" height="150" rx="10" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
             <text x="47" y="24" textAnchor="middle" fill="#b45309" fontSize="9" fontWeight="bold">1. BURNER</text>
-            <text x="47" y="48" textAnchor="middle" fill="#78350f" fontSize="10" fontWeight="bold">S / FeS2</text>
+            <text x="47" y="48" textAnchor="middle" fill="#78350f" fontSize="10" fontWeight="bold">S / FeS₂</text>
             <Flame className="h-6 w-6 text-amber-500 mx-auto" x="35" y="60" />
-            <text x="47" y="105" textAnchor="middle" fill="#0f172a" fontSize="9" fontWeight="bold">S + O2 ➔ SO2</text>
+            <text x="47" y="105" textAnchor="middle" fill="#0f172a" fontSize="9" fontWeight="bold">S + O₂ → SO₂</text>
             <text x="47" y="125" textAnchor="middle" fill="#64748b" fontSize="8">Air combustion</text>
           </g>
 
@@ -300,7 +301,7 @@ export function ContactProcessFlowsheetVisual() {
             <text x="45" y="20" textAnchor="middle" fill="#0369a1" fontSize="8" fontWeight="bold">3. SCRUBBER</text>
             <text x="45" y="36" textAnchor="middle" fill="#0f172a" fontSize="9" fontWeight="bold">&amp; DRYER</text>
             <text x="45" y="65" textAnchor="middle" fill="#0284c7" fontSize="8">Water wash</text>
-            <text x="45" y="85" textAnchor="middle" fill="#0f172a" fontSize="8 font-bold">+ Conc H2SO4</text>
+            <text x="45" y="85" textAnchor="middle" fill="#0f172a" fontSize="8 font-bold">+ Conc. H₂SO₄</text>
             <text x="45" y="105" textAnchor="middle" fill="#64748b" fontSize="8">Dehydrates gas</text>
           </g>
 
@@ -310,8 +311,8 @@ export function ContactProcessFlowsheetVisual() {
           <g transform="translate(350, 75)">
             <rect width="90" height="120" rx="8" fill="#fdf2f8" stroke="#db2777" strokeWidth="1.5" />
             <text x="45" y="20" textAnchor="middle" fill="#be185d" fontSize="8" fontWeight="bold">4. PURIFIER</text>
-            <text x="45" y="38" textAnchor="middle" fill="#831843" fontSize="8" fontWeight="bold">Fe(OH)3 Gel</text>
-            <text x="45" y="65" textAnchor="middle" fill="#be185d" fontSize="8">Traps As2O3</text>
+            <text x="45" y="38" textAnchor="middle" fill="#831843" fontSize="8" fontWeight="bold">Fe(OH)₃ Gel</text>
+            <text x="45" y="65" textAnchor="middle" fill="#be185d" fontSize="8">Traps As₂O₃</text>
             <text x="45" y="85" textAnchor="middle" fill="#0f172a" fontSize="8 font-bold">Testing Box</text>
             <text x="45" y="102" textAnchor="middle" fill="#64748b" fontSize="7">Tyndall check</text>
           </g>
@@ -322,9 +323,9 @@ export function ContactProcessFlowsheetVisual() {
           <g transform="translate(465, 45)">
             <rect width="150" height="180" rx="12" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
             <text x="75" y="24" textAnchor="middle" fill="#b45309" fontSize="9" fontWeight="bold">5. CONTACT CHAMBER</text>
-            <text x="75" y="46" textAnchor="middle" fill="#78350f" fontSize="11" fontWeight="bold">V2O5 Catalyst (450 °C)</text>
+            <text x="75" y="46" textAnchor="middle" fill="#78350f" fontSize="11" fontWeight="bold">V₂O₅ Catalyst (450 °C)</text>
             <line x1="25" y1="65" x2="125" y2="65" stroke="#f59e0b" strokeWidth="3" strokeDasharray="3 3" />
-            <text x="75" y="85" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">2SO2 + O2 ⇌ 2SO3</text>
+            <text x="75" y="85" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">2SO₂ + O₂ ⇌ 2SO₃</text>
             <text x="75" y="105" textAnchor="middle" fill="#b45309" fontSize="9">ΔH = -196.6 kJ</text>
             <text x="75" y="125" textAnchor="middle" fill="#475569" fontSize="9">1.5–2 atm pressure</text>
             <text x="75" y="145" textAnchor="middle" fill="#0284c7" fontSize="9 font-bold">Conversion &gt;98%</text>
@@ -337,13 +338,13 @@ export function ContactProcessFlowsheetVisual() {
             <rect width="175" height="180" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2" />
             <text x="87" y="24" textAnchor="middle" fill="#047857" fontSize="9" fontWeight="bold">6. ABSORPTION &amp; DILUTION</text>
             <text x="87" y="46" textAnchor="middle" fill="#064e3b" fontSize="10" fontWeight="bold">Oleum Absorption Tower</text>
-            <text x="87" y="70" textAnchor="middle" fill="#0f172a" fontSize="9 font-bold">SO3 + H2SO4 ➔ H2S2O7</text>
-            <text x="87" y="90" textAnchor="middle" fill="#065f46" fontSize="8 font-semibold">Oleum (Pyrosulphuric acid)</text>
+            <text x="87" y="70" textAnchor="middle" fill="#0f172a" fontSize="9 font-bold">SO₃ + H₂SO₄ → H₂S₂O₇</text>
+            <text x="87" y="90" textAnchor="middle" fill="#065f46" fontSize="8 font-semibold">Oleum (H₂S₂O₇)</text>
             <line x1="25" y1="105" x2="150" y2="105" stroke="#10b981" strokeWidth="1" />
-            <text x="87" y="122" textAnchor="middle" fill="#064e3b" fontSize="9 font-bold">Dilution Tank (+ H2O):</text>
-            <text x="87" y="138" textAnchor="middle" fill="#0f172a" fontSize="8 font-bold">H2S2O7 + H2O ➔ 2H2SO4</text>
+            <text x="87" y="122" textAnchor="middle" fill="#064e3b" fontSize="9 font-bold">Dilution Tank (+ H₂O):</text>
+            <text x="87" y="138" textAnchor="middle" fill="#0f172a" fontSize="8 font-bold">H₂S₂O₇ + H₂O → 2H₂SO₄</text>
             <rect x="25" y="148" width="125" height="24" rx="5" fill="#10b981" />
-            <text x="87" y="164" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold">98% Pure H2SO4 Product</text>
+            <text x="87" y="164" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold">98% Pure H₂SO₄ Product</text>
           </g>
         </svg>
       </div>
@@ -458,7 +459,7 @@ export function SolvayProcessFlowsheetVisual() {
   const components = {
     A: { name: 'Brine Inlet (NaCl)', desc: 'Saturated 28% NaCl brine fed into top of ammonia absorber tower.' },
     B: { name: 'Brine Pump', desc: 'Forces ammoniated brine under pressure to top of the carbonation tower.' },
-    C: { name: 'Lime Kiln', desc: 'Calcines limestone (CaCO3 ➔ CaO + CO2 at 1000 °C). CO2 feeds carbonation tower; CaO goes to slaker.' },
+    C: { name: 'Lime Kiln', desc: 'Calcines limestone (CaCO₃ → CaO + CO₂ at 1000 °C). CO2 feeds carbonation tower; CaO goes to slaker.' },
     D: { name: 'Ammonia Recovery Tower (Still)', desc: 'Treats NH4Cl filtrate with slaked lime [Ca(OH)2] under steam to regenerate NH3 for recycling; yields CaCl2 byproduct.' },
     E: { name: 'Rotary Vacuum Filter', desc: 'Separates solid precipitated NaHCO3 crystals from dissolved NH4Cl mother liquor.' }
   };
@@ -516,9 +517,9 @@ export function SolvayProcessFlowsheetVisual() {
             <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-bold text-emerald-900">E</span>
           </div>
           <div className="mt-2 font-bold text-slate-900">Carbonation Tower (30 °C)</div>
-          <div className="text-slate-600 mt-1">NaCl + NH4HCO3 ➔ NaHCO3 ↓ + NH4Cl</div>
+          <div className="text-slate-600 mt-1">NaCl + NH₄HCO₃ → NaHCO₃↓ + NH₄Cl</div>
           <div className="mt-2 font-bold text-slate-900">Unit E: Rotary Vacuum Filter</div>
-          <div className="text-slate-600 mt-1">Filters out solid NaHCO3 for calcination to Na2CO3.</div>
+          <div className="text-slate-600 mt-1">Filters out solid NaHCO₃ for calcination to Na₂CO₃.</div>
         </div>
 
         {/* Lime Kiln & Recovery Tower */}
@@ -528,9 +529,9 @@ export function SolvayProcessFlowsheetVisual() {
             <span className="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-900">C &amp; D</span>
           </div>
           <div className="mt-2 font-bold text-slate-900">Unit C: Lime Kiln</div>
-          <div className="text-slate-600 mt-1">CaCO3 ➔ CaO + CO2 (CO2 recycled to tower).</div>
+          <div className="text-slate-600 mt-1">CaCO₃ → CaO + CO₂ (CO2 recycled to tower).</div>
           <div className="mt-2 font-bold text-slate-900">Unit D: Ammonia Recovery Tower</div>
-          <div className="text-slate-600 mt-1">2NH4Cl + Ca(OH)2 ➔ CaCl2 + 2NH3 ↑ + 2H2O.</div>
+          <div className="text-slate-600 mt-1">2NH₄Cl + Ca(OH)₂ → CaCl₂ + 2NH₃↑ + 2H₂O.</div>
         </div>
       </div>
     </div>
@@ -545,7 +546,7 @@ export function FertilizerClassificationVisual() {
     {
       category: 'N',
       name: 'Urea (Carbamide)',
-      formula: 'NH2CONH2',
+      formula: 'NH₂CONH₂',
       grade: '46.7% N',
       role: 'Vegetative vigor, rapid tillering, green leaf chlorophyll synthesis.',
       badge: 'bg-emerald-100 text-emerald-800'
@@ -553,7 +554,7 @@ export function FertilizerClassificationVisual() {
     {
       category: 'N',
       name: 'Ammonium Sulphate',
-      formula: '(NH4)2SO4',
+      formula: '(NH₄)₂SO₄',
       grade: '21% N + 24% S',
       role: 'Nitrogen nutrition with sulphur for oilseed crops.',
       badge: 'bg-emerald-100 text-emerald-800'
@@ -561,7 +562,7 @@ export function FertilizerClassificationVisual() {
     {
       category: 'N',
       name: 'Ammonium Nitrate',
-      formula: 'NH4NO3',
+      formula: 'NH₄NO₃',
       grade: '35% N',
       role: 'Rapid direct nitrate absorption + sustained ammonium uptake.',
       badge: 'bg-emerald-100 text-emerald-800'
@@ -569,16 +570,16 @@ export function FertilizerClassificationVisual() {
     {
       category: 'P',
       name: 'Single Superphosphate (SSP)',
-      formula: 'Ca(H2PO4)2 + 2CaSO4',
-      grade: '16–18% P2O5',
+      formula: 'Ca(H₂PO₄)₂ + 2CaSO₄',
+      grade: '16–18% P₂O₅',
       role: 'Root establishment, early seedling vigor, flowering.',
       badge: 'bg-amber-100 text-amber-800'
     },
     {
       category: 'P',
       name: 'Triple Superphosphate (TSP)',
-      formula: '3Ca(H2PO4)2',
-      grade: '46–48% P2O5',
+      formula: '3Ca(H₂PO₄)₂',
+      grade: '46–48% P₂O₅',
       role: 'High-potency concentrated phosphate without gypsum diluent.',
       badge: 'bg-amber-100 text-amber-800'
     },
@@ -586,23 +587,23 @@ export function FertilizerClassificationVisual() {
       category: 'K',
       name: 'Muriate of Potash (MOP)',
       formula: 'KCl',
-      grade: '60% K2O',
+      grade: '60% K₂O',
       role: 'Stomatal water regulation, drought tolerance, disease resistance.',
       badge: 'bg-rose-100 text-rose-800'
     },
     {
       category: 'K',
       name: 'Potassium Sulphate (SOP)',
-      formula: 'K2SO4',
-      grade: '50% K2O + 18% S',
+      formula: 'K₂SO₄',
+      grade: '50% K₂O + 18% S',
       role: 'Chloride-sensitive crops (tobacco, potato, fruits).',
       badge: 'bg-rose-100 text-rose-800'
     },
     {
       category: 'NPK',
       name: 'Diammonium Phosphate (DAP)',
-      formula: '(NH4)2HPO4',
-      grade: '18% N : 46% P2O5',
+      formula: '(NH₄)₂HPO₄',
+      grade: '18% N : 46% P₂O₅',
       role: 'Universal basal dressing providing dual nitrogen and phosphorus.',
       badge: 'bg-indigo-100 text-indigo-800'
     }
@@ -693,15 +694,15 @@ export function UreaPlantFlowsheetVisual() {
 
             <rect x="15" y="55" width="140" height="40" rx="6" fill="#ffffff" stroke="#f59e0b" strokeWidth="1" />
             <text x="85" y="72" textAnchor="middle" fill="#92400e" fontSize="8" fontWeight="bold">Step 1: Exothermic</text>
-            <text x="85" y="86" textAnchor="middle" fill="#0f172a" fontSize="8 font-mono">2NH3 + CO2 ⇌ NH2COONH4</text>
+            <text x="85" y="86" textAnchor="middle" fill="#0f172a" fontSize="8 font-mono">2NH₃ + CO₂ ⇌ NH₂COONH₄</text>
 
             <rect x="15" y="105" width="140" height="40" rx="6" fill="#ffffff" stroke="#f59e0b" strokeWidth="1" />
             <text x="85" y="122" textAnchor="middle" fill="#92400e" fontSize="8" fontWeight="bold">Step 2: Endothermic</text>
-            <text x="85" y="136" textAnchor="middle" fill="#0f172a" fontSize="8 font-mono">Carbamate ➔ Urea + H2O</text>
+            <text x="85" y="136" textAnchor="middle" fill="#0f172a" fontSize="8 font-mono">NH₂COONH₄ ⇌ NH₂CONH₂ + H₂O</text>
 
             <text x="85" y="165" textAnchor="middle" fill="#475569" fontSize="9">Single-pass: ~60–70%</text>
             <text x="85" y="185" textAnchor="middle" fill="#0284c7" fontSize="9" fontWeight="bold">Liquid Effluent Stream</text>
-            <text x="85" y="205" textAnchor="middle" fill="#64748b" fontSize="8">NH3 &amp; CO2 recycle loop</text>
+            <text x="85" y="205" textAnchor="middle" fill="#64748b" fontSize="8">NH₃ &amp; CO₂ recycle loop</text>
           </g>
 
           <line x1="195" y1="160" x2="230" y2="160" stroke="#0284c7" strokeWidth="2.5" markerEnd="url(#urea-arr)" />
@@ -712,7 +713,7 @@ export function UreaPlantFlowsheetVisual() {
             <text x="67" y="24" textAnchor="middle" fill="#475569" fontSize="9" fontWeight="bold">DECOMPOSER</text>
             <text x="67" y="44" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="bold">Stripper &amp; Flash</text>
             <text x="67" y="70" textAnchor="middle" fill="#64748b" fontSize="9">Depressurizes mixture</text>
-            <text x="67" y="90" textAnchor="middle" fill="#059669" fontSize="9 font-semibold">Vaporizes NH3 &amp; CO2</text>
+            <text x="67" y="90" textAnchor="middle" fill="#059669" fontSize="9 font-semibold">Vaporizes NH₃ &amp; CO₂</text>
             <text x="67" y="110" textAnchor="middle" fill="#64748b" fontSize="8">(Recycled to autoclave)</text>
             <text x="67" y="140" textAnchor="middle" fill="#0284c7" fontSize="9 font-bold">75% Aqueous Urea</text>
           </g>

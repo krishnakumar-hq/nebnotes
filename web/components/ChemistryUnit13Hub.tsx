@@ -325,7 +325,7 @@ export function ChemistryUnit13Hub() {
                   Textbook Multiple Choice Questions
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
-                  All 15 complete textbook multiple choice questions (pp. 603–606) with immediate interactive feedback, detailed scientific rationales, and option explanations.
+                  All 15 complete textbook multiple choice questions with immediate interactive feedback, detailed scientific rationales, and option explanations.
                 </p>
 
                 {/* Score & Reset Controls */}
@@ -435,7 +435,7 @@ export function ChemistryUnit13Hub() {
                   Short Answer Questions
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
-                  All 15 complete textbook short-answer questions (pp. 606–607), covering IUPAC definitions, urea detection chemistry, electrophiles/nucleophiles, and structural isomerism.
+                  All 15 complete textbook short-answer questions, covering IUPAC definitions, urea detection chemistry, electrophiles/nucleophiles, and structural isomerism.
                 </p>
               </header>
 
@@ -456,7 +456,7 @@ export function ChemistryUnit13Hub() {
                   Long Answer Questions
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
-                  All 7 textbook long-answer questions (pp. 607–608), featuring eight systematic IUPAC naming derivations, Lassaigne\'s laboratory report, and resonance structures.
+                  All 7 textbook long-answer questions, featuring eight systematic IUPAC naming derivations, Lassaigne\'s laboratory report, and resonance structures.
                 </p>
               </header>
 
@@ -477,7 +477,7 @@ export function ChemistryUnit13Hub() {
                   Project Work & Chart Assignments
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
-                  Both prescribed laboratory projects transcribed from textbook page 609 with complete, high-precision solution charts.
+                  Both prescribed laboratory projects transcribed from curriculum guidelines with complete, high-precision solution charts.
                 </p>
               </header>
 

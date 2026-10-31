@@ -33,7 +33,7 @@ function useViewportAutoplay(ref: React.RefObject<HTMLDivElement | null>, onTrig
 export function NaKATPasePumpVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
 
   useViewportAutoplay(containerRef, () => setIsPlaying(true));
 
@@ -382,7 +382,7 @@ export function NaKATPasePumpVisual() {
 export function SodiumGlucoseCotransportVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeHighlight, setActiveHighlight] = useState<'all' | 'apical' | 'basolateral' | 'circuit'>('all');
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
 
   useViewportAutoplay(containerRef, () => setIsPlaying(true));
 
@@ -719,7 +719,7 @@ export function NutrientDistributionVisual() {
 export function MetalIonRolesVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedMetal, setSelectedMetal] = useState<string>('Fe');
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
 
   useViewportAutoplay(containerRef, () => setIsPlaying(true));
 
@@ -939,7 +939,7 @@ export function MetalIonRolesVisual() {
 export function HeavyMetalToxicityVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedToxicMetal, setSelectedToxicMetal] = useState<'As' | 'Hg' | 'Pb' | 'Cd' | 'Fe'>('Hg');
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
 
   useViewportAutoplay(containerRef, () => setIsPlaying(true));
 

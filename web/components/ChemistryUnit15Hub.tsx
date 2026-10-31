@@ -334,7 +334,7 @@ export function ChemistryUnit15Hub() {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Section A • Objective Assessment</span>
-                    <h3 className="text-xl font-extrabold text-slate-900">Textbook Multiple Choice Questions (10 MCQs, pp. 659–660)</h3>
+                    <h3 className="text-xl font-extrabold text-slate-900">Textbook Multiple Choice Questions (10 MCQs)</h3>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="rounded-full bg-amber-50 px-3.5 py-1 text-xs font-bold text-amber-900 border border-amber-200">
@@ -438,7 +438,7 @@ export function ChemistryUnit15Hub() {
               <section className="space-y-4">
                 <div className="rounded-2xl border border-slate-200 bg-white p-4">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Section B • Conceptual Reasoning</span>
-                  <h3 className="text-xl font-bold text-slate-900">Textbook Short Answer Questions (5 Questions, p. 661)</h3>
+                  <h3 className="text-xl font-bold text-slate-900">Textbook Short Answer Questions (5 Questions)</h3>
                 </div>
                 <div className="space-y-4">
                   {CHEMISTRY_UNIT15_SHORT.map((item, idx) => (
@@ -451,7 +451,7 @@ export function ChemistryUnit15Hub() {
               <section className="space-y-4">
                 <div className="rounded-2xl border border-slate-200 bg-white p-4">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Section C • Comprehensive Derivations</span>
-                  <h3 className="text-xl font-bold text-slate-900">Textbook Long Answer Questions (6 Questions, pp. 661–663)</h3>
+                  <h3 className="text-xl font-bold text-slate-900">Textbook Long Answer Questions (6 Questions)</h3>
                 </div>
                 {/* Visual Explorer for Long Question 1 */}
                 <div className="mb-4">
@@ -468,7 +468,7 @@ export function ChemistryUnit15Hub() {
               <section className="space-y-6">
                 <div className="rounded-2xl border border-slate-200 bg-white p-4">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Section D • Experimental Investigations</span>
-                  <h3 className="text-xl font-bold text-slate-900">Textbook Curriculum Project Works (2 Projects, p. 663)</h3>
+                  <h3 className="text-xl font-bold text-slate-900">Textbook Curriculum Project Works (2 Projects)</h3>
                 </div>
 
                 {CHEMISTRY_UNIT15_ACTIVITIES.map((act, aIdx) => (

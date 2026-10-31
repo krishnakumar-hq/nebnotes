@@ -25,13 +25,13 @@ const captions: Record<Unit10VisualType, CaptionInfo> = {
   },
   'downs-cell': {
     title: "Down's Cell: Industrial Extraction of Sodium & Chlorine",
-    description: "Electrolysis of fused NaCl + CaCl2 (580–600 °C) with central graphite anode, circular iron cathode, and wire gauze partition.",
-    caption: "The wire gauze diaphragm prevents liberated molten sodium from diffusing back to the anode to recombine with chlorine. CaCl2 lowers the operating melting point from 801 °C to 580 °C, preventing sodium vaporization."
+    description: "Electrolysis of fused NaCl + CaCl₂ (580–600 °C) with central graphite anode, circular iron cathode, and wire gauze partition.",
+    caption: "The wire gauze diaphragm prevents liberated molten sodium from diffusing back to the anode to recombine with chlorine. CaCl₂ lowers the operating melting point from 801 °C to 580 °C, preventing sodium vaporization."
   },
   'blast-furnace': {
     title: 'Blast Furnace: Continuous Smelting of Iron Ore',
     description: 'High-temperature counter-current reactor with combustion, reduction, and slag-forming thermal zones (400 °C to 1900 °C).',
-    caption: 'Rising CO gas reduces descending iron oxide to molten pig iron, while basic lime flux (CaO) fuses with acidic silica gangue (SiO2) to form buoyant calcium silicate slag (CaSiO3) tapped separately.'
+    caption: 'Rising CO gas reduces descending iron oxide to molten pig iron, while basic lime flux (CaO) fuses with acidic silica gangue (SiO₂) to form buoyant calcium silicate slag (CaSiO₃) tapped separately.'
   },
   'reverberatory-furnace': {
     title: 'Reverberatory Furnace: Calcination and Roasting',
@@ -45,13 +45,13 @@ const captions: Record<Unit10VisualType, CaptionInfo> = {
   },
   'poling-process': {
     title: 'Poling Refining of Blister Copper',
-    description: 'Stirring molten blister copper with green wooden poles to reduce dissolved cuprous oxide (Cu2O) back to pure copper.',
-    caption: 'Green wood undergoes pyrolysis in molten copper, liberating methane and reducing hydrocarbons: 3Cu2O + CH4 -> 6Cu + CO + 2H2O.'
+    description: 'Stirring molten blister copper with green wooden poles to reduce dissolved cuprous oxide (Cu₂O) back to pure copper.',
+    caption: 'Green wood undergoes pyrolysis in molten copper, liberating methane and reducing hydrocarbons: 3Cu₂O + CH₄ → 6Cu + CO + 2H₂O.'
   },
   'cation-polarization': {
     title: "Cation Polarizing Power & Carbonate Thermal Stability (Fajan's Rule)",
-    description: 'Comparison of small, high-charge Be²⁺/Mg²⁺ polarizing large CO3²⁻ clouds vs large Ba²⁺ with minimal deformation.',
-    caption: "Small cations have intense charge density (z/r+), pulling electron density from carbonate C-O bonds and triggering low-temperature decomposition (BeCO3 at 25 °C vs BaCO3 at 1360 °C)."
+    description: 'Comparison of small, high-charge Be²⁺/Mg²⁺ polarizing large CO₃²⁻ clouds vs large Ba²⁺ with minimal deformation.',
+    caption: "Small cations have intense charge density (z/r+), pulling electron density from carbonate C-O bonds and triggering low-temperature decomposition (BeCO₃ at 25 °C vs BaCO₃ at 1360 °C)."
   }
 };
 
@@ -129,7 +129,7 @@ export function ChemistryUnit10Visual({ type }: { type: Unit10VisualType }) {
             <rect x="80" y="60" width="440" height="280" rx="12" fill="#1e293b" stroke="#475569" strokeWidth="4" />
             <rect x="100" y="80" width="400" height="240" rx="6" fill="#0f172a" />
 
-            {/* Molten Electrolyte Bath (NaCl + CaCl2 at 580°C) */}
+            {/* Molten Electrolyte Bath (NaCl + CaCl₂ at 580°C) */}
             <rect x="100" y="120" width="400" height="200" fill="url(#dcMelt)" />
             <text x="110" y="140" fill="#fef3c7" fontSize="11" fontWeight="bold">Molten NaCl + CaCl₂ (580°C)</text>
 

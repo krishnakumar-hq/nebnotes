@@ -410,7 +410,7 @@ export function BenzeneOrbitalResonanceVisual() {
 export function ElectrophilicSubstitutionMechanismVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isPlaying, setIsPlaying] = useState<boolean>(true);
 
   useViewportAutoplay(containerRef, () => setIsPlaying(true));
 
@@ -723,7 +723,7 @@ export function HistogramMoleculeExplorer() {
             Alkylbenzene Homologous Series (Molar Masses: 78, 92, 106, 120)
           </h3>
         </div>
-        <span className="text-xs font-bold text-slate-500">Textbook pp. 661–662 Long Q1</span>
+        <span className="text-xs font-bold text-slate-500">Curriculum Long Q1</span>
       </div>
 
       {/* SVG Bar Chart */}

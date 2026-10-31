@@ -55,7 +55,7 @@ function AlkaneMassesBarChart() {
         <span className="text-xs font-bold text-sky-900 uppercase tracking-wider">
           Molecular Mass Comparison of Adjacent Homologues
         </span>
-        <span className="text-[11px] font-semibold text-slate-500">Textbook p. 638 MCQ 2 Chart</span>
+        <span className="text-[11px] font-semibold text-slate-500">Curriculum Hydrocarbon Classification Chart</span>
       </div>
       <div className="flex justify-center">
         <svg
