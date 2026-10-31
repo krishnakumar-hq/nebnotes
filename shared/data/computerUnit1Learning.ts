@@ -798,7 +798,7 @@ export const COMPUTER_UNIT1_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u01-sq-01',
     questionNumber: 2,
     category: 'short',
-    title: 'Short Answer Questions — Part 1 (Questions a to h)',
+    title: 'Short Answer Questions — Part 1',
     prompt: 'Provide complete, structured answers with distinctions and examples:',
     subparts: [
       {
@@ -882,7 +882,7 @@ export const COMPUTER_UNIT1_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u01-sq-02',
     questionNumber: 3,
     category: 'short',
-    title: 'Short Answer Questions — Part 2 (Questions i to p)',
+    title: 'Short Answer Questions — Part 2',
     prompt: 'Provide complete, structured answers with distinctions and examples:',
     subparts: [
       {
@@ -967,7 +967,7 @@ export const COMPUTER_UNIT1_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u01-lq-01',
     questionNumber: 4,
     category: 'long',
-    title: 'Long Answer Questions (Complete Set a to f)',
+    title: 'Long Answer Questions',
     prompt: 'Provide comprehensive, illustrated, and academically thorough responses:',
     subparts: [
       {
@@ -1057,7 +1057,7 @@ export const COMPUTER_UNIT1_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u01-sn-01',
     questionNumber: 5,
     category: 'short-notes',
-    title: 'Short Notes on Core Computer Hardware Terms (All 16 Items a to p)',
+    title: 'Short Notes on Core Computer Hardware Terms',
     prompt: 'Write precise technical summary notes for each of the following 16 items:',
     subparts: [
       {

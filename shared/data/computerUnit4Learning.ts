@@ -384,7 +384,7 @@ export const COMPUTER_UNIT4_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u04-vsq-01',
     questionNumber: 1,
     category: 'very-short',
-    title: 'Very Short Answer Questions — Part 1 (Questions a to o)',
+    title: 'Very Short Answer Questions — Part 1',
     prompt: 'Provide concise, technically precise answers to the textbook questions:',
     subparts: [
       {
@@ -483,7 +483,7 @@ export const COMPUTER_UNIT4_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u04-vsq-02',
     questionNumber: 2,
     category: 'very-short',
-    title: 'Very Short Answer Questions — Part 2 (Questions p to ac)',
+    title: 'Very Short Answer Questions — Part 2',
     prompt: 'Provide concise, technically precise answers to the textbook questions:',
     subparts: [
       {
@@ -578,7 +578,7 @@ export const COMPUTER_UNIT4_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u04-sq-01',
     questionNumber: 3,
     category: 'short',
-    title: 'Short Answer Questions on Word Processing (Questions a to m)',
+    title: 'Short Answer Questions on Word Processing',
     prompt: 'Provide complete, structured answers with explanations:',
     subparts: [
       {
@@ -674,7 +674,7 @@ export const COMPUTER_UNIT4_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u04-sq-02',
     questionNumber: 4,
     category: 'short',
-    title: 'Short Answer Questions on Spreadsheets, PowerPoint, and Domain Tools (Questions n to ag)',
+    title: 'Short Answer Questions on Spreadsheets, PowerPoint, and Domain Tools',
     prompt: 'Provide complete, structured answers with explanations:',
     subparts: [
       {

@@ -593,7 +593,7 @@ export const COMPUTER_UNIT2_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u02-sq-01',
     questionNumber: 2,
     category: 'short',
-    title: 'Short Answer Questions on Number Systems (Section 2.1 Complete)',
+    title: 'Short Answer Questions on Number Systems',
     prompt: 'Provide complete, structured answers with calculations:',
     subparts: [
       {
@@ -692,7 +692,7 @@ export const COMPUTER_UNIT2_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u02-sq-02',
     questionNumber: 3,
     category: 'short',
-    title: 'Short Answer Questions on Boolean Algebra and Logic Gates (Section 2.2 Complete a to o)',
+    title: 'Short Answer Questions on Boolean Algebra and Logic Gates',
     prompt: 'Provide complete, structured answers with truth tables and derivations:',
     subparts: [
       {
@@ -845,7 +845,7 @@ export const COMPUTER_UNIT2_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u02-lq-01',
     questionNumber: 4,
     category: 'long',
-    title: 'Long Answer Questions (Complete Set a and b)',
+    title: 'Long Answer Questions',
     prompt: 'Provide comprehensive, illustrated, and academically thorough responses:',
     subparts: [
       {

@@ -447,9 +447,249 @@ char name[20] = "Kathmandu"; // Automatically appends '\\0' at index 9
 export const COMPUTER_UNIT5_WORKED_EXAMPLES: ComputerWorkedExample[] = [
   {
     id: 'u05-ex-01',
-    title: 'Complete C Program: Matrix Addition with 2D Arrays',
-    problem:
-      'Write a complete, portable C program to read two 3x3 matrices from the user, compute their matrix sum, and display the resultant matrix in a clean tabular grid.',
+    title: 'Basic I/O & Simple Interest Calculation',
+    problem: 'Write an algorithm, draw a flowchart, and create a standard C program to calculate Simple Interest (SI) given Principal (P), Time (T in years), and Rate (R percent per year).',
+    given: {
+      'Formula': 'SI = (P * T * R) / 100',
+      'Inputs': 'Principal P (float), Time T (float), Rate R (float)',
+      'Outputs': 'Simple Interest SI and Total Amount (A = P + SI)',
+    },
+    required: 'Portable ANSI C source code with user input and formatted float output.',
+    formula: '\\text{SI} = \\frac{P \\times T \\times R}{100}',
+    steps: [
+      'Step 1: Declare float variables `principal`, `time`, `rate`, `simple_interest`, `total_amount`.',
+      'Step 2: Read P, T, R from user using `scanf("%f %f %f", &principal, &time, &rate)`.',
+      'Step 3: Compute Simple Interest using formula `(principal * time * rate) / 100.0`.',
+      'Step 4: Compute Total Amount = `principal + simple_interest`.',
+      'Step 5: Display results formatted to 2 decimal places using `printf("%.2f")`.',
+    ],
+    result: `\`\`\`c
+#include <stdio.h>
+
+int main(void) {
+    float principal, time, rate, simple_interest, total_amount;
+
+    printf("Enter Principal amount (NPR): ");
+    scanf("%f", &principal);
+
+    printf("Enter Time duration in years: ");
+    scanf("%f", &time);
+
+    printf("Enter Annual Interest Rate (%%): ");
+    scanf("%f", &rate);
+
+    // Calculate Simple Interest & Total Payable Amount
+    simple_interest = (principal * time * rate) / 100.0f;
+    total_amount = principal + simple_interest;
+
+    printf("\n--- Simple Interest Calculation Summary ---\n");
+    printf("Principal:        NPR %.2f\n", principal);
+    printf("Time:             %.1f years\n", time);
+    printf("Rate of Interest: %.2f%% per annum\n", rate);
+    printf("Simple Interest:  NPR %.2f\n", simple_interest);
+    printf("Total Amount:     NPR %.2f\n", total_amount);
+
+    return 0;
+}
+\`\`\``,
+    explanation: 'Uses standard floating point arithmetic. Division by `100.0f` ensures float division rather than integer truncation.',
+  },
+  {
+    id: 'u05-ex-02',
+    title: 'Selection: Finding the Largest of Three Numbers',
+    problem: 'Write a C program using nested `if-else` or logical operators to find the largest of three distinct integers entered by the user.',
+    given: {
+      'Inputs': 'Three integer values a, b, and c',
+      'Logic': 'If a >= b and a >= c, max is a; else if b >= c, max is b; else max is c',
+    },
+    required: 'Standard C decision-making implementation.',
+    formula: '\\text{Max}(a, b, c) = \\max(a, \\max(b, c))',
+    steps: [
+      'Step 1: Declare three integer variables `a`, `b`, `c`.',
+      'Step 2: Read values from console using `scanf("%d %d %d", &a, &b, &c)`.',
+      'Step 3: Test condition `(a >= b && a >= c)` using logical AND operator.',
+      'Step 4: If true, `a` is greatest; else check `(b >= c)`; if true `b` is greatest; otherwise `c` is greatest.',
+      'Step 5: Output the largest integer.',
+    ],
+    result: `\`\`\`c
+#include <stdio.h>
+
+int main(void) {
+    int a, b, c, largest;
+
+    printf("Enter three integers separated by space: ");
+    scanf("%d %d %d", &a, &b, &c);
+
+    if (a >= b && a >= c) {
+        largest = a;
+    } else if (b >= c) {
+        largest = b;
+    } else {
+        largest = c;
+    }
+
+    printf("Among %d, %d, and %d, the largest number is %d.\n", a, b, c, largest);
+    return 0;
+}
+\`\`\``,
+    explanation: 'Demonstrates multi-way selection using `if-else if-else` chain and short-circuit logical `&&` evaluation.',
+  },
+  {
+    id: 'u05-ex-03',
+    title: 'Loops: Prime Number Check using while / for Loop',
+    problem: 'Write a C program to check whether a given positive integer N (N > 1) is a Prime number or Composite number.',
+    given: {
+      'Prime Definition': 'A number greater than 1 with exactly two distinct divisors: 1 and itself.',
+      'Optimization': 'Check divisors up to sqrt(N) or N/2.',
+    },
+    required: 'Efficient looping and boolean flag check.',
+    formula: 'N \\text{ is prime } \\iff \\forall d \\in [2, \\lfloor\\sqrt{N}\\rfloor], N \\pmod d \\neq 0',
+    steps: [
+      'Step 1: Read integer `n`. If `n <= 1`, it is neither prime nor composite.',
+      'Step 2: Initialize `isPrime = 1`.',
+      'Step 3: Run loop from `i = 2` to `i <= n / 2`.',
+      'Step 4: If `n % i == 0`, set `isPrime = 0` and break immediately.',
+      'Step 5: Check `isPrime` flag and print verdict.',
+    ],
+    result: `\`\`\`c
+#include <stdio.h>
+
+int main(void) {
+    int n, isPrime = 1;
+
+    printf("Enter a positive integer: ");
+    scanf("%d", &n);
+
+    if (n <= 1) {
+        printf("%d is neither prime nor composite.\n", n);
+        return 0;
+    }
+
+    for (int i = 2; i <= n / 2; i++) {
+        if (n % i == 0) {
+            isPrime = 0;
+            break; // Divisor found; terminate loop early
+        }
+    }
+
+    if (isPrime) {
+        printf("%d is a PRIME number.\n", n);
+    } else {
+        printf("%d is a COMPOSITE number.\n", n);
+    }
+
+    return 0;
+}
+\`\`\``,
+    explanation: 'Early exit using `break` prevents unnecessary iterations once a single non-trivial factor is identified.',
+  },
+  {
+    id: 'u05-ex-04',
+    title: 'Loops: Fibonacci Series Generation',
+    problem: 'Write an algorithm and C program to generate the first N terms of the Fibonacci sequence (0, 1, 1, 2, 3, 5, 8, ...).',
+    given: {
+      'First two terms': 't1 = 0, t2 = 1',
+      'Recurrence Relation': 'nextTerm = t1 + t2',
+    },
+    required: 'Step-by-step algorithm and C program',
+    formula: 'F_n = F_{n-1} + F_{n-2}, \\quad F_0 = 0, F_1 = 1',
+    steps: [
+      'Step 1: Read the desired number of terms `n` from the user.',
+      'Step 2: Initialize `t1 = 0`, `t2 = 1`.',
+      'Step 3: In a for loop running from `1` to `n`:',
+      '  - Print `t1`.',
+      '  - Compute `nextTerm = t1 + t2`.',
+      '  - Update `t1 = t2` and `t2 = nextTerm`.',
+    ],
+    result: `\`\`\`c
+#include <stdio.h>
+
+int main(void) {
+    int n, t1 = 0, t2 = 1, nextTerm;
+
+    printf("Enter the number of Fibonacci terms: ");
+    scanf("%d", &n);
+
+    printf("Fibonacci Series (%d terms): ", n);
+    for (int i = 1; i <= n; i++) {
+        printf("%d ", t1);
+        nextTerm = t1 + t2;
+        t1 = t2;
+        t2 = nextTerm;
+    }
+    printf("\n");
+
+    return 0;
+}
+\`\`\``,
+    explanation: 'Each new Fibonacci number is generated by adding the preceding two terms. Updating `t1` and `t2` at each step advances the generation window through the sequence.',
+  },
+  {
+    id: 'u05-ex-05',
+    title: '1D Arrays: Linear Search & Maximum Element',
+    problem: 'Write a C program to store N numbers in a one-dimensional array, find the maximum element, and perform a Linear Search for a key entered by the user.',
+    given: {
+      'Array Bounds': 'Maximum 50 elements',
+      'Linear Search': 'Compare target with array[i] sequentially',
+    },
+    required: 'Single-dimensional array traversal with comparison logic.',
+    formula: '\\text{Search}(A, k) = \\min \\{ i \\mid A[i] = k \\}',
+    steps: [
+      'Step 1: Read array size `n` and `n` integer elements.',
+      'Step 2: Initialize `max = arr[0]`. Loop through array updating `max` if `arr[i] > max`.',
+      'Step 3: Read search key `target` from user.',
+      'Step 4: Traverse array to locate `arr[i] == target`; record position.',
+      'Step 5: Output maximum value and search result index.',
+    ],
+    result: `\`\`\`c
+#include <stdio.h>
+
+int main(void) {
+    int arr[50], n, max, target, foundIndex = -1;
+
+    printf("Enter number of elements (up to 50): ");
+    scanf("%d", &n);
+
+    printf("Enter %d integers:\n", n);
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    // Find maximum element
+    max = arr[0];
+    for (int i = 1; i < n; i++) {
+        if (arr[i] > max) {
+            max = arr[i];
+        }
+    }
+    printf("Maximum element in array = %d\n", max);
+
+    // Linear Search
+    printf("Enter value to search: ");
+    scanf("%d", &target);
+
+    for (int i = 0; i < n; i++) {
+        if (arr[i] == target) {
+            foundIndex = i;
+            break;
+        }
+    }
+
+    if (foundIndex != -1) {
+        printf("Value %d found at index %d (position %d).\n", target, foundIndex, foundIndex + 1);
+    } else {
+        printf("Value %d not found in the array.\n", target);
+    }
+
+    return 0;
+}
+\`\`\``,
+    explanation: 'Linear search scans each index sequentially in O(N) time complexity, suitable for unsorted 1D lists.',
+  },
+  {
+    id: 'u05-ex-06',
+    title: '2D Arrays: Matrix Addition and Tabular Display',
+    problem: 'Write a complete, portable C program to read two 3x3 matrices from the user, compute their matrix sum, and display the resultant matrix in a clean tabular grid.',
     given: {
       'Matrix Dimensions': '3 rows x 3 columns',
       'Operation': 'C[i][j] = A[i][j] + B[i][j]',
@@ -461,7 +701,7 @@ export const COMPUTER_UNIT5_WORKED_EXAMPLES: ComputerWorkedExample[] = [
       'Step 2: Read elements of Matrix A using nested for-loops (`i` for rows, `j` for columns).',
       'Step 3: Read elements of Matrix B using nested for-loops.',
       'Step 4: Compute `Sum[i][j] = A[i][j] + B[i][j]`.',
-      'Step 5: Output the resultant matrix with formatted row linebreaks (`\\n`).',
+      'Step 5: Output the resultant matrix with formatted row linebreaks (`\n`).',
     ],
     result: `\`\`\`c
 #include <stdio.h>
@@ -469,14 +709,14 @@ export const COMPUTER_UNIT5_WORKED_EXAMPLES: ComputerWorkedExample[] = [
 int main(void) {
     int A[3][3], B[3][3], Sum[3][3];
 
-    printf("Enter elements of Matrix A (3x3):\\n");
+    printf("Enter elements of Matrix A (3x3):\n");
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
             scanf("%d", &A[i][j]);
         }
     }
 
-    printf("Enter elements of Matrix B (3x3):\\n");
+    printf("Enter elements of Matrix B (3x3):\n");
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
             scanf("%d", &B[i][j]);
@@ -490,25 +730,84 @@ int main(void) {
         }
     }
 
-    printf("\\nResultant Sum Matrix (3x3):\\n");
+    printf("\nResultant Sum Matrix (3x3):\n");
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
             printf("%4d", Sum[i][j]);
         }
-        printf("\\n");
+        printf("\n");
     }
 
     return 0;
 }
 \`\`\``,
-    explanation:
-      'Matrix addition evaluates corresponding elements at each coordinate `(i, j)`. Two levels of nested `for` loops traverse the 3 rows and 3 columns, computing the component sum.',
+    explanation: 'Matrix addition evaluates corresponding elements at each coordinate `(i, j)`. Two levels of nested `for` loops traverse the 3 rows and 3 columns, computing the component sum.',
   },
   {
-    id: 'u05-ex-02',
-    title: 'Complete C Program: Palindrome String Checker',
-    problem:
-      'Write a standard C program to read a word from the user and determine whether it is a Palindrome (reads identical forwards and backwards, e.g., "madam") without using non-standard library functions.',
+    id: 'u05-ex-07',
+    title: 'Strings: Comprehensive String Library Operations',
+    problem: 'Write a C program demonstrating the core standard string handling library functions: `strlen()`, `strcpy()`, `strcat()`, `strcmp()`, and manual string reversal/case conversion.',
+    given: {
+      'Header': '<string.h>',
+      'Target Functions': 'strlen, strcpy, strcat, strcmp, case conversion',
+    },
+    required: 'Portable standard C implementation with detailed terminal output.',
+    formula: '\\text{Length} = \\text{strlen}(s), \\quad \\text{Compare} = \\text{strcmp}(s_1, s_2)',
+    steps: [
+      'Step 1: Include `<stdio.h>`, `<string.h>`, and `<ctype.h>`.',
+      'Step 2: Read two strings `s1` and `s2`.',
+      'Step 3: Measure lengths using `strlen()`.',
+      'Step 4: Copy `s1` into `copy` using `strcpy()`.',
+      'Step 5: Concatenate `s2` onto `s1` using `strcat()`.',
+      'Step 6: Compare strings using `strcmp()`.',
+      'Step 7: Convert string characters to uppercase using `toupper()` loop.',
+    ],
+    result: `\`\`\`c
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main(void) {
+    char s1[100] = "Hello ";
+    char s2[50] = "Nepal";
+    char copy[100];
+
+    // 1. String Length (strlen)
+    printf("Length of s1: %zu characters\n", strlen(s1));
+    printf("Length of s2: %zu characters\n", strlen(s2));
+
+    // 2. String Copy (strcpy)
+    strcpy(copy, s1);
+    printf("Copied string: \"%s\"\n", copy);
+
+    // 3. String Concatenation (strcat)
+    strcat(s1, s2);
+    printf("Concatenated s1 + s2: \"%s\"\n", s1);
+
+    // 4. String Comparison (strcmp)
+    int cmp = strcmp(s2, "Nepal");
+    if (cmp == 0) {
+        printf("s2 matches \"Nepal\" exactly.\n");
+    } else {
+        printf("s2 does not match \"Nepal\".\n");
+    }
+
+    // 5. Uppercase Conversion (strupr alternative using toupper)
+    printf("Uppercase version: ");
+    for (int i = 0; s1[i] != '\0'; i++) {
+        putchar(toupper((unsigned char)s1[i]));
+    }
+    printf("\n");
+
+    return 0;
+}
+\`\`\``,
+    explanation: 'Uses standard ANSI C functions from `<string.h>` and `<ctype.h>` to manipulate null-terminated character sequences.',
+  },
+  {
+    id: 'u05-ex-08',
+    title: 'Strings: Palindrome String Verification',
+    problem: 'Write a standard C program to read a word from the user and determine whether it is a Palindrome (reads identical forwards and backwards, e.g., "madam") without using non-standard library functions.',
     given: {
       'Input': 'A single word string',
       'Definition': 'Palindrome if str[i] == str[len - 1 - i] for all i',
@@ -533,7 +832,7 @@ int main(void) {
     printf("Enter a word: ");
     scanf("%99s", str);
 
-    int len = strlen(str);
+    int len = (int)strlen(str);
     for (int i = 0; i < len / 2; i++) {
         if (str[i] != str[len - 1 - i]) {
             isPalindrome = 0;
@@ -542,59 +841,15 @@ int main(void) {
     }
 
     if (isPalindrome) {
-        printf("'%s' is a PALINDROME.\\n", str);
+        printf("'%s' is a PALINDROME.\n", str);
     } else {
-        printf("'%s' is NOT a palindrome.\\n", str);
+        printf("'%s' is NOT a palindrome.\n", str);
     }
 
     return 0;
 }
 \`\`\``,
-    explanation:
-      'The loop compares symmetrically opposite characters from the ends toward the middle (`len/2`). If every pair matches, the string is confirmed as a palindrome.',
-  },
-  {
-    id: 'u05-ex-03',
-    title: 'Complete C Program: Fibonacci Series Generation',
-    problem:
-      'Write an algorithm and C program to generate the first N terms of the Fibonacci sequence (0, 1, 1, 2, 3, 5, 8, ...).',
-    given: {
-      'First two terms': 't1 = 0, t2 = 1',
-      'Recurrence Relation': 'nextTerm = t1 + t2',
-    },
-    required: 'Step-by-step algorithm and C program',
-    formula: 'F_n = F_{n-1} + F_{n-2}, \\quad F_0 = 0, F_1 = 1',
-    steps: [
-      'Step 1: Read the desired number of terms `n` from the user.',
-      'Step 2: Initialize `t1 = 0`, `t2 = 1`.',
-      'Step 3: In a for loop running from `1` to `n`:',
-      '  - Print `t1`.',
-      '  - Compute `nextTerm = t1 + t2`.',
-      '  - Update `t1 = t2` and `t2 = nextTerm`.',
-    ],
-    result: `\`\`\`c
-#include <stdio.h>
-
-int main(void) {
-    int n, t1 = 0, t2 = 1, nextTerm;
-
-    printf("Enter the number of Fibonacci terms: ");
-    scanf("%d", &n);
-
-    printf("Fibonacci Series: ");
-    for (int i = 1; i <= n; i++) {
-        printf("%d ", t1);
-        nextTerm = t1 + t2;
-        t1 = t2;
-        t2 = nextTerm;
-    }
-    printf("\\n");
-
-    return 0;
-}
-\`\`\``,
-    explanation:
-      'Each new Fibonacci number is generated by adding the preceding two terms. Updating `t1` and `t2` at each step advances the generation window through the sequence.',
+    explanation: 'The loop compares symmetrically opposite characters from the ends toward the middle (`len/2`). If every pair matches, the string is confirmed as a palindrome.',
   },
 ];
 
@@ -697,7 +952,7 @@ export const COMPUTER_UNIT5_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u05-sec51-vsq',
     questionNumber: 1,
     category: 'very-short',
-    title: 'Very Short Answer Questions — Programming Concepts (Section 5.1)',
+    title: 'Very Short Answer Questions — Programming Concepts',
     prompt: 'Provide concise, technically precise answers to the textbook questions:',
     subparts: [
       {
@@ -744,7 +999,7 @@ export const COMPUTER_UNIT5_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u05-sec51-sq',
     questionNumber: 2,
     category: 'short',
-    title: 'Short Answer Questions — Programming Concepts (Section 5.1)',
+    title: 'Short Answer Questions — Programming Concepts',
     prompt: 'Provide complete, structured answers with explanations:',
     subparts: [
       {
@@ -811,7 +1066,7 @@ export const COMPUTER_UNIT5_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u05-sec52-vsq',
     questionNumber: 3,
     category: 'very-short',
-    title: 'Very Short Answer Questions — C Programming (Section 5.2)',
+    title: 'Very Short Answer Questions — C Programming',
     prompt: 'Provide concise technical answers to the textbook questions:',
     subparts: [
       {
@@ -936,7 +1191,7 @@ export const COMPUTER_UNIT5_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u05-sec52-sq',
     questionNumber: 4,
     category: 'short',
-    title: 'Short Answer Questions — C Programming Concepts (Section 5.2)',
+    title: 'Short Answer Questions — C Programming Concepts',
     prompt: 'Provide complete, structured answers with explanations:',
     subparts: [
       {

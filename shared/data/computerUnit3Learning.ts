@@ -498,7 +498,7 @@ export const COMPUTER_UNIT3_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u03-sec31-vsq',
     questionNumber: 1,
     category: 'very-short',
-    title: 'Very Short Answer Questions — Concept of Software (Section 3.1)',
+    title: 'Very Short Answer Questions — Concept of Software',
     prompt: 'Answer the following questions concisely:',
     subparts: [
       {
@@ -543,7 +543,7 @@ export const COMPUTER_UNIT3_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u03-sec31-sq',
     questionNumber: 2,
     category: 'short',
-    title: 'Short Answer Questions — Concept of Software (Section 3.1)',
+    title: 'Short Answer Questions — Concept of Software',
     prompt: 'Provide complete, structured answers with comparisons:',
     subparts: [
       {
@@ -592,7 +592,7 @@ export const COMPUTER_UNIT3_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u03-sec32-vsq',
     questionNumber: 3,
     category: 'very-short',
-    title: 'Very Short Answer Questions — Concept of Operating System (Section 3.2)',
+    title: 'Very Short Answer Questions — Concept of Operating System',
     prompt: 'Answer the following questions concisely:',
     subparts: [
       {
@@ -625,7 +625,7 @@ export const COMPUTER_UNIT3_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u03-sec32-sq',
     questionNumber: 4,
     category: 'short',
-    title: 'Short Answer Questions — Concept of Operating System (Section 3.2)',
+    title: 'Short Answer Questions — Concept of Operating System',
     prompt: 'Provide complete, structured answers with explanations:',
     subparts: [
       {
@@ -661,7 +661,7 @@ export const COMPUTER_UNIT3_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u03-sec33-sq',
     questionNumber: 5,
     category: 'short',
-    title: 'Questions on Windows Operating System (Section 3.3)',
+    title: 'Questions on Windows Operating System',
     prompt: 'Answer the following questions on Windows 10 environment and tools:',
     subparts: [
       {
@@ -706,7 +706,7 @@ export const COMPUTER_UNIT3_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u03-sec34-sq',
     questionNumber: 6,
     category: 'short',
-    title: 'Questions on Open Source and Mobile Operating Systems (Section 3.4)',
+    title: 'Questions on Open Source and Mobile Operating Systems',
     prompt: 'Provide complete answers on Linux, UNIX, and mobile platforms:',
     subparts: [
       {

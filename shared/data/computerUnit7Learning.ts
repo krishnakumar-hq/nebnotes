@@ -426,21 +426,27 @@ export const COMPUTER_UNIT7_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
 
 export const COMPUTER_UNIT7_REVISION_CONCEPTS = [
   {
-    title: 'Raster vs Vector Graphics',
+    title: 'Raster vs Vector Graphics Foundations',
     summary:
-      'Raster images (JPEG, PNG) are grids of colored pixels that lose quality and pixelate when enlarged. Vector images (SVG) are stored as mathematical equations that scale infinitely with perfect sharpness.',
-    keyTakeaway: 'Photographs require raster formats; logos and diagrams require vector formats.',
+      'Raster images (JPEG, PNG, GIF, BMP) are fixed grids of individual pixels (bitmaps) that suffer pixelation when scaled up. Vector graphics (SVG, AI, EPS) define geometric shapes through mathematical paths (lines, curves, coordinate nodes) and scale infinitely without quality degradation.',
+    keyTakeaway: 'Use vector formats for typography, icons, and diagrams; use raster formats for photographic imagery.',
   },
   {
-    title: 'Persistence of Vision in Animation',
+    title: 'Audio Digitization: Sampling Rate & Bit Depth',
     summary:
-      'Human retinas retain images for ~1/16th of a second. Displaying sequential frames at 24 to 60 FPS tricks the brain into perceiving smooth, continuous motion.',
-    keyTakeaway: 'Animation depends on the persistence of vision threshold (>16 frames per second).',
+      'Continuous sound waves are converted to digital audio via analog-to-digital conversion (ADC). Nyquist-Shannon Theorem dictates sampling frequency must be at least twice highest frequency (CD audio = 44.1 kHz, 16-bit stereo). Bit depth defines dynamic amplitude resolution.',
+    keyTakeaway: 'Sampling Rate determines frequency range; Bit Depth determines dynamic range and signal-to-noise ratio.',
   },
   {
-    title: 'Linear vs Interactive Multimedia',
+    title: 'Persistence of Vision & Video Standards',
     summary:
-      'Linear multimedia plays passively without user navigation (movies); non-linear multimedia empowers users to navigate and interact with content (e-learning, games, hypermedia).',
-    keyTakeaway: 'Hypermedia links non-linear audio, video, and animation through clickable hyperlinks.',
+      'Visual animation exploits retinal persistence where human vision retains an optical impression for ~1/16th of a second. Standard film runs at 24 fps, PAL television at 25 fps, and NTSC at 29.97/30 fps. Digital displays utilize progressive scan (1080p, 4K) to avoid interlaced flickering.',
+    keyTakeaway: 'Frame rates >= 24 fps provide smooth perceived continuous motion without strobing or flickering.',
+  },
+  {
+    title: 'Linear vs Interactive Multimedia Taxonomy',
+    summary:
+      'Linear multimedia progresses sequentially without user intervention (e.g., recorded cinema, broadcast TV, automated slideshows). Non-linear (interactive) multimedia empowers users to navigate, select pathways, and interact with content (e.g., hypermedia, educational simulations, games).',
+    keyTakeaway: 'Hypermedia combines hypertext links with multimedia components to enable user-driven exploratory learning.',
   },
 ];

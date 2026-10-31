@@ -73,8 +73,8 @@ export function ComputerSubjectIndex() {
                 <p className="text-xs text-indigo-200">CDC Alignment</p>
               </div>
               <div className="rounded-xl bg-white/10 p-3 backdrop-blur-xs border border-white/15">
-                <p className="text-2xl font-black text-white">75</p>
-                <p className="text-xs text-indigo-200">Marks Weightage</p>
+                <p className="text-2xl font-black text-white">50 + 50</p>
+                <p className="text-xs text-indigo-200">50 Th + 50 Pr (100 Total)</p>
               </div>
               <div className="rounded-xl bg-white/10 p-3 backdrop-blur-xs border border-white/15">
                 <p className="text-2xl font-black text-white">Dual</p>

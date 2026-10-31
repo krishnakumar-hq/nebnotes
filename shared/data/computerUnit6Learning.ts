@@ -683,7 +683,7 @@ export const COMPUTER_UNIT6_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u06-sq-01',
     questionNumber: 1,
     category: 'short',
-    title: 'Short Answer Questions on Web Technology & HTML (Questions m to w)',
+    title: 'Short Answer Questions on Web Technology and HTML',
     prompt: 'Provide complete, structured answers with markup examples:',
     subparts: [
       {
@@ -745,7 +745,7 @@ export const COMPUTER_UNIT6_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u06-sq-02',
     questionNumber: 2,
     category: 'short',
-    title: 'Short Answer Questions on Web Elements & Forms (Questions x to aj)',
+    title: 'Short Answer Questions on Web Elements and Forms',
     prompt: 'Provide complete, structured answers with markup examples:',
     subparts: [
       {
@@ -826,7 +826,7 @@ export const COMPUTER_UNIT6_EXERCISES_WRITTEN: ComputerWrittenQuestion[] = [
     id: 'u06-lab-01',
     questionNumber: 4,
     category: 'activity',
-    title: 'Textbook Lab Assignments (Questions 1 to 8)',
+    title: 'Textbook Practical Lab Assignments',
     prompt: 'Complete implementations of the practical lab exercises:',
     subparts: [
       {

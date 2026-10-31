@@ -1,3 +1,5 @@
+import type { ComputerWorkedExample } from './computerUnit1Learning';
+
 // Unit 8: Information Security and Cyber Law learning data
 // Complete textbook alignment: Ocean Compute Book XI, Unit 8, approved by CDC Nepal.
 
@@ -676,7 +678,7 @@ To oversee implementation, the policy established high-level steering mechanisms
       id: 'u8-wq-01',
       category: 'very-short',
       questionNumber: 1,
-      title: 'Very Short Questions (Source Exercise 1, Parts a–k)',
+      title: 'Very Short Answer Questions',
       prompt: 'Answer the following fundamental questions on computer ethics, information security, malware, and cyber law in concise, precise terms.',
       parts: [
         {
@@ -740,7 +742,7 @@ To oversee implementation, the policy established high-level steering mechanisms
       id: 'u8-wq-02',
       category: 'short',
       questionNumber: 2,
-      title: 'Short Questions (Source Exercise 2, Parts a–q)',
+      title: 'Short Answer Questions',
       prompt: 'Provide comprehensive, structured answers to the following short questions on cybersecurity, malware prevention, spam, and cyber law.',
       parts: [
         {
@@ -834,7 +836,7 @@ To oversee implementation, the policy established high-level steering mechanisms
       id: 'u8-wq-03',
       category: 'long',
       questionNumber: 3,
-      title: 'Long Questions (Source Exercise 3, Parts a–g)',
+      title: 'Long Answer Questions',
       prompt: 'Provide in-depth, structured academic essays addressing fundamental theoretical and legal concepts in information security.',
       parts: [
         {
@@ -878,7 +880,7 @@ To oversee implementation, the policy established high-level steering mechanisms
       id: 'u8-wq-04',
       category: 'short-notes',
       questionNumber: 4,
-      title: 'Short Notes (Source Exercise 4, Parts a–e)',
+      title: 'Comprehensive Short Notes',
       prompt: 'Write detailed academic short notes on the following core cybersecurity and networking topics.',
       parts: [
         {
@@ -911,30 +913,48 @@ To oversee implementation, the policy established high-level steering mechanisms
   ],
   revisionConcepts: [
     {
-      title: 'CIA Triad Fundamentals',
+      title: 'CIA Triad & Information Security Pillars',
       keyPoints: [
-        'Confidentiality protects data from unauthorized viewing through encryption and access controls.',
-        'Integrity guarantees that data has not been modified or deleted illicitly, verified using SHA-256 hash digests.',
-        'Availability ensures reliable, uninterrupted access for authorized users using redundant power and backups.'
+        'Confidentiality ensures assets are accessible exclusively to authorized entities via encryption (AES-256) and RBAC.',
+        'Integrity guarantees messages and records are unaltered during storage or transit, mathematically proven using cryptographic hashing (SHA-256).',
+        'Availability guarantees authorized entities have uninterrupted access to critical systems, supported by redundant hardware and cloud failovers.'
       ]
     },
     {
-      title: 'Malware Taxonomy Summary',
+      title: 'Malware Taxonomy & Attack Vectors',
       keyPoints: [
-        'Virus: Parasitic program needing human action to execute and a host file to propagate.',
-        'Worm: Standalone self-propagating program spreading across networks via software vulnerabilities.',
-        'Trojan: Disguised as legitimate utility software, opening unauthorized backdoors.',
-        'Ransomware: Encrypts user files with strong ciphers and extorts ransom for the decryption key.'
+        'Virus: Parasitic executable needing human action to run and a host file to propagate.',
+        'Worm: Standalone self-propagating program spreading automatically across computer networks via open port vulnerabilities.',
+        'Trojan Horse: Disguised as legitimate utility software while secretly executing illicit backdoors.',
+        'Ransomware: Strong symmetric/asymmetric cryptovirology extortion holding user master files hostage.'
       ]
     },
     {
-      title: 'Nepal Cyber Law Highlights (ETA 2063)',
+      title: 'Nepal Cyber Law Highlights (Electronic Transaction Act 2063)',
       keyPoints: [
-        'Section 44 (Source code alteration): Up to 3 years imprisonment or up to Rs. 200,000 fine, or both.',
-        'Section 45 (Unauthorized access/hacking): Up to 3 years imprisonment or up to Rs. 200,000 fine, or both.',
-        'Section 46 (System damage): Up to 3 years imprisonment or up to Rs. 200,000 fine, or both.',
-        'Section 47 (Electronic publication of illegal matter): Up to 5 years imprisonment or up to Rs. 100,000 fine, or both.',
-        'Section 60: Establishment of specialized 3-member Cyber Tribunal.'
+        'Section 44 (Source code alteration/theft): Imprisonment up to 3 years or fine up to Rs. 200,000, or both.',
+        'Section 45 (Unauthorized access / Hacking): Imprisonment up to 3 years or fine up to Rs. 200,000, or both.',
+        'Section 46 (Damage to computer and communication systems): Imprisonment up to 3 years or fine up to Rs. 200,000, or both.',
+        'Section 47 (Publication of illegal / obscene electronic matter): Imprisonment up to 5 years or fine up to Rs. 100,000, or both.',
+        'Section 60: Establishment of the specialized 3-member Cyber Tribunal with exclusive trial jurisdiction.'
+      ]
+    },
+    {
+      title: 'Public Key Infrastructure (PKI) & Digital Signatures',
+      keyPoints: [
+        'Asymmetric Key Pair: Mathematically coupled Public Key (freely distributed) and Private Key (strictly guarded by owner).',
+        'Signing Process: Sender generates SHA-256 hash of document and encrypts hash using their own Private Key.',
+        'Verification Process: Receiver decrypts digital signature using sender Public Key and independently checks hash equality.',
+        'Legal Enforceability: Valid digital signatures provide full non-repudiation and evidential weight equivalent to physical handwritten signatures.'
+      ]
+    },
+    {
+      title: 'Intellectual Property Rights & Digital Ethics',
+      keyPoints: [
+        'Copyright: Protects original authorial expression (software source code, documentation, web designs) against unauthorized duplication.',
+        'Patents: Protect novel, non-obvious technological inventions and computational industrial processes.',
+        'Trademarks: Protect corporate brand identities, logos, and product nomenclature.',
+        'Ten Commandments of Computer Ethics (CEI): Fundamental ethical directives forbidding harmful malware authoring, intellectual piracy, and unauthorized digital surveillance.'
       ]
     }
   ]
@@ -962,7 +982,7 @@ export const COMPUTER_UNIT8_NOTES = COMPUTER_UNIT_8_LEARNING.notes.map((n) => ({
   content: n.content,
 }));
 
-export const COMPUTER_UNIT8_WORKED_EXAMPLES = COMPUTER_UNIT_8_LEARNING.workedExamples.map((we) => ({
+export const COMPUTER_UNIT8_WORKED_EXAMPLES: ComputerWorkedExample[] = COMPUTER_UNIT_8_LEARNING.workedExamples.map((we) => ({
   id: we.id,
   title: we.title,
   problem: we.problemStatement,
