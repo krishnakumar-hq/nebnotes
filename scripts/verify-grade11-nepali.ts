@@ -1,3 +1,4 @@
+import fs from 'fs';
 import {
   SUBJECTS,
   CHAPTERS,
@@ -358,15 +359,59 @@ assert(questions10.length === 13, `Lesson 10 has exactly 13 solved questions (ac
 const iqList10 = dataStore.getImportantQuestions({ chapterId: 'g11-nep-p10', subjectId: 'g11-nep' });
 assert(iqList10.length === 3, `Lesson 10 has exactly 3 important questions (actual: ${iqList10.length})`);
 
-// 11. Aggregate Nepali Totals Verification (Lessons 1 to 10)
+// 11. Lesson 11 ("g11-nep-p11") Verification: रारा भ्रमण (दैनिकी)
+const lesson11 = GRADE11_NEPALI_CHAPTERS.find((c) => c.id === 'g11-nep-p11');
+assert(Boolean(lesson11), 'Lesson 11 ("g11-nep-p11") exists in curriculum');
+assert(lesson11?.lessonTitle === 'रारा भ्रमण', `Lesson 11 lessonTitle is "रारा भ्रमण" (actual: "${lesson11?.lessonTitle}")`);
+assert(lesson11?.verifiedNoteId === 'note-g11-nep-p11', `Lesson 11 verifiedNoteId is "note-g11-nep-p11" (actual: "${lesson11?.verifiedNoteId}")`);
+
+const note11 = dataStore.getChapterNote('g11-nep-p11', 'g11-nep');
+assert(Boolean(note11), 'Chapter note for "g11-nep-p11" is retrievable via dataStore');
+assert(note11?.id === 'note-g11-nep-p11', `Note 11 ID matches "note-g11-nep-p11" (actual: "${note11?.id}")`);
+assert(note11?.sections.length === 5, `Note 11 has exactly 5 sections (actual: ${note11?.sections.length})`);
+assert(note11?.mainThemes.length === 6, `Note 11 has exactly 6 main themes (actual: ${note11?.mainThemes.length})`);
+assert(note11?.status === 'verified', 'Note 11 status is verified');
+
+const questions11 = dataStore.getQuestions({ chapterId: 'g11-nep-p11', subjectId: 'g11-nep' });
+assert(questions11.length === 13, `Lesson 11 has exactly 13 solved questions (actual: ${questions11.length})`);
+
+const iqList11 = dataStore.getImportantQuestions({ chapterId: 'g11-nep-p11', subjectId: 'g11-nep' });
+assert(iqList11.length === 3, `Lesson 11 has exactly 3 important questions (actual: ${iqList11.length})`);
+
+// 12. Arrow & Math Rendering Defect Verification: ZERO \to or $\to$ in Nepali data files
+const nepaliDataFiles = [
+  'shared/data/grade11NepaliQuestionsLesson1.ts',
+  'shared/data/grade11NepaliQuestionsLesson2.ts',
+  'shared/data/grade11NepaliQuestionsLesson3.ts',
+  'shared/data/grade11NepaliQuestionsLesson4.ts',
+  'shared/data/grade11NepaliQuestionsLesson5.ts',
+  'shared/data/grade11NepaliQuestionsLesson6.ts',
+  'shared/data/grade11NepaliQuestionsLesson7.ts',
+  'shared/data/grade11NepaliQuestionsLesson8.ts',
+  'shared/data/grade11NepaliQuestionsLesson9.ts',
+  'shared/data/grade11NepaliQuestionsLesson10.ts',
+  'shared/data/grade11NepaliQuestionsLesson11.ts',
+  'shared/data/grade11NepaliNotes.ts',
+  'shared/data/grade11NepaliImportantQuestions.ts',
+];
+
+let rawToMatches = 0;
+nepaliDataFiles.forEach((file) => {
+  const content = fs.readFileSync(file, 'utf-8');
+  const matches = content.match(/\\to|\$\s*\\to\s*\$/g);
+  if (matches) rawToMatches += matches.length;
+});
+assert(rawToMatches === 0, `Zero raw LaTeX arrows (\\to or $\\to$) across all Nepali data files (actual: ${rawToMatches})`);
+
+// 13. Aggregate Nepali Totals Verification (Lessons 1 to 11)
 const allG11NepQuestions = dataStore.getQuestions({ subjectId: 'g11-nep' });
-assert(allG11NepQuestions.length === 219, `Grade 11 Nepali has total 219 solved questions across lessons 1 to 10 (actual: ${allG11NepQuestions.length})`);
+assert(allG11NepQuestions.length === 232, `Grade 11 Nepali has total 232 solved questions across lessons 1 to 11 (actual: ${allG11NepQuestions.length})`);
 
 const allG11NepNotes = CHAPTER_NOTES.filter((n) => n.subjectId === 'g11-nep');
-assert(allG11NepNotes.length === 10, `Grade 11 Nepali has 10 verified chapter notes (actual: ${allG11NepNotes.length})`);
+assert(allG11NepNotes.length === 11, `Grade 11 Nepali has 11 verified chapter notes (actual: ${allG11NepNotes.length})`);
 
 const allG11NepIqs = IMPORTANT_QUESTIONS.filter((iq) => iq.subjectId === 'g11-nep');
-assert(allG11NepIqs.length === 30, `Grade 11 Nepali has 30 verified important questions (actual: ${allG11NepIqs.length})`);
+assert(allG11NepIqs.length === 33, `Grade 11 Nepali has 33 verified important questions (actual: ${allG11NepIqs.length})`);
 
 
 // 10. Search Verification for Lesson 8

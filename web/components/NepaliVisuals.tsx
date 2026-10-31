@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Play,
+  MapPin,
   Pause,
   RotateCcw,
   ChevronRight,
@@ -1316,6 +1317,329 @@ export function KrishishalaVisual() {
     </div>
   );
 }
+
+// =============================================================================
+// LESSON 11: रारा भ्रमण (विधा: दैनिकी) — यात्राक्रम तथा रारा ताल दृश्यावलोकन
+// =============================================================================
+export function RaraBhramanVisual() {
+  const [activeDay, setActiveDay] = useState(0);
+  const [timeOfDay, setTimeOfDay] = useState<'morning' | 'noon' | 'evening'>('morning');
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const itinerary = [
+    {
+      dayNum: 'पहिलो दिन',
+      date: '२०६६ जेठ २३ गते (शुक्रबार)',
+      routeTitle: 'गुल्मी (तल्लाफाँट) → सुर्खेत उपत्यका',
+      fullRoute: 'गुल्मी (तल्लाफाँट) → रिडी → पाल्पा (तानसेन) → बुटवल → कोहलपुर → सुर्खेत',
+      distance: 'करिब ३२० कि.मी. सडक यात्रा',
+      altitude: '१,२०० मि. (गुल्मी) बाट १५० मि. (बुटवल) हुँदै ७०० मि. (सुर्खेत)',
+      highlights: 'बिहानै जीप चढेर यात्राको शुभारम्भ । पहाडबाट तराईको पूर्व-पश्चिम राजमार्ग हुँदै मध्यपश्चिमको राजधानी सुर्खेतमा पहिलो रात विश्राम ।',
+      diaryTheme: 'यात्राको कौतूहल, नयाँ ठाउँको जिज्ञासा र साथीहरूसँगको रमाइलो यात्रा ।',
+      stops: ['गुल्मी (सुरुवात)', 'पाल्पा', 'बुटवल', 'कोहलपुर', 'सुर्खेत (बास)'],
+      color: '#D97706',
+    },
+    {
+      dayNum: 'दोस्रो दिन',
+      date: '२०६६ जेठ २४ गते (शनिबार)',
+      routeTitle: 'सुर्खेत → सिँजा उपत्यका → रारा ताल',
+      fullRoute: 'सुर्खेत → दैलेख → कालिकोट (जितेगाढ, मान्म) → जुम्ला (सिँजा) → घुच्ची लेक → मुगु (सल्लेरी) → रारा',
+      distance: 'करिब २५० कि.मी. कडा चट्टानी तथा पहाडी मार्ग',
+      altitude: '७०० मि. बाट २,४०० मि. (सिँजा) हुँदै ३,२०० मि. (घुच्ची लेक) र २,८७२ मि. (रारा)',
+      highlights: 'कर्णाली राजमार्गको भीर र चट्टानी बाटो । नेपाली भाषा र खस सभ्यताको उद्गमस्थल ऐतिहासिक सिँजा उपत्यका अवलोकन । घुच्ची लेकको सघन सल्लाघारी छिचोल्दै साँझ रारा आगमन ।',
+      diaryTheme: 'कठिन यात्रा, इतिहास र भाषाप्रतिको गौरव, र साँझ पहिलो पटक रारा तालको सम्मुख पुग्दाको हर्ष ।',
+      stops: ['सुर्खेत', 'कालिकोट (मान्म)', 'सिँजा उपत्यका', 'घुच्ची लेक', 'रारा ताल (गन्तव्य)'],
+      color: '#059669',
+    },
+    {
+      dayNum: 'तेस्रो दिन',
+      date: '२०६६ जेठ २५ गते (आइतबार)',
+      routeTitle: 'रारा ताल वरिपरि, मुर्माटप र मिलिचौर',
+      fullRoute: 'रारा ताल किनार → ५ कि.मी. पदयात्रा → मुर्माटप (३,६३० मि.) → मिलिचौर → बिदाइ',
+      distance: 'ताल वरिपरि करिब ५ कि.मी. पैदल दृश्यावलोकन',
+      altitude: '२,८७२ मि. (ताल सतह) बाट ३,६३० मि. (मुर्माटप डाँडा)',
+      highlights: 'बिहानीपख तालको नीलो कञ्चन जल र रङ्ग परिवर्तन । सल्ला, देवदार र धुपीका वनहरूको बास्ना । मुर्माटपबाट सिङ्गो ताल र हिमालको विहङ्गम दृश्य । स्थानीय जनजीवनसँग साक्षात्कार ।',
+      diaryTheme: 'धर्तीमा झरेको स्वर्गको आभास, आत्मिक शान्ति र जीवनमा फेरि भेट्न आउने वाचासहितको बिदाइ ।',
+      stops: ['रारा किनार', 'सल्लेरी वन', 'मुर्माटप', 'मिलिचौर', 'बिदाइको सङ्कल्प'],
+      color: '#2563EB',
+    },
+  ];
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isPlaying) {
+      timer = setInterval(() => {
+        setActiveDay((prev) => (prev + 1) % itinerary.length);
+      }, 4000);
+    }
+    return () => clearInterval(timer);
+  }, [isPlaying, itinerary.length]);
+
+  const current = itinerary[activeDay];
+
+  const lakeShades = {
+    morning: {
+      label: 'बिहानी किरण (हल्का बैजनी र निर्मल)',
+      desc: 'बिहान सूर्योदयसँगै तालको सतह हल्का बैजनी र स्निग्ध देखिन्छ, उत्तरका हिउँचुलीहरूको प्रतिविम्ब ऐनाजस्तै कञ्चन पानीमा पर्दछ ।',
+      badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+      waterClass: 'from-indigo-600 via-sky-500 to-teal-400',
+    },
+    noon: {
+      label: 'मध्याह्न (गाढा कञ्चन नीलो)',
+      desc: 'मध्याह्नको तीव्र घाम र चल्ने मन्द बतासका कारण तालमा लहरहरू उठ्छन् र पानीको रङ्ग गाढा नीलो (Deep Azure) मा रूपान्तरण हुन्छ ।',
+      badgeColor: 'bg-blue-100 text-blue-800 border-blue-200',
+      waterClass: 'from-blue-700 via-blue-600 to-indigo-900',
+    },
+    evening: {
+      label: 'साँझपख (सुनौलो आभा र शान्त छटा)',
+      desc: 'सूर्यास्तको समयमा पश्चिमी आकाशको सुनौलो किरण तालको पानीमा पोखिन्छ, सल्लाको सुगन्ध फैलिन्छ र ताल शान्त मौनतामा डुब्छ ।',
+      badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
+      waterClass: 'from-amber-600 via-purple-700 to-slate-900',
+    },
+  };
+
+  return (
+    <div className="rounded-3xl border border-[#E9DDDF] bg-[#FFFCF8] p-5 sm:p-8 shadow-xs space-y-7">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E9DDDF] pb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-[#FFF0F1] grid place-items-center text-[#B42332]">
+            <Compass className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-[#29252A]">
+              रारा भ्रमण (दैनिकी) : तीनदिने यात्राक्रम, ऐतिहासिक मार्ग र तालको सौन्दर्य
+            </h3>
+            <p className="text-xs sm:text-sm text-[#625A5D]">
+              वि.सं. २०६६ जेठ २३ देखि २५ सम्मको कालक्रमिक यात्रा, सिँजा उपत्यका र रारा तालको भौगोलिक वैशिष्ट्य
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsPlaying(!isPlaying)}
+          className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#E9DDDF] bg-white text-xs font-bold text-[#29252A] hover:border-[#B42332] hover:text-[#B42332] transition-colors shadow-2xs"
+        >
+          {isPlaying ? <Pause className="w-3.5 h-3.5 text-amber-600" /> : <Play className="w-3.5 h-3.5 text-emerald-600" />}
+          <span>{isPlaying ? 'यात्रा रोक्नुहोस्' : 'यात्रा एनिमेसन सुरु गर्नुहोस्'}</span>
+        </button>
+      </div>
+
+      {/* 1. Day Selector Tabs */}
+      <div className="space-y-3">
+        <div className="text-xs font-extrabold uppercase tracking-wider text-[#891C2B]">
+          भ्रमण तालिका (मिति अनुसार चयन गर्नुहोस्) :
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {itinerary.map((item, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                setActiveDay(idx);
+                setIsPlaying(false);
+              }}
+              className={`text-left p-3.5 rounded-2xl border transition-all ${
+                activeDay === idx
+                  ? 'border-[#B42332] bg-[#FFF0F1] shadow-xs'
+                  : 'border-[#E9DDDF] bg-white hover:border-[#D69A35] hover:bg-[#FFFDFB]'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className={`text-xs font-black uppercase ${activeDay === idx ? 'text-[#B42332]' : 'text-[#625A5D]'}`}>
+                  {item.dayNum}
+                </span>
+                <span className="text-[10px] px-2 py-0.5 rounded-md bg-white border border-[#E9DDDF] text-[#29252A] font-semibold">
+                  दिन {idx + 1}
+                </span>
+              </div>
+              <div className="text-sm font-bold text-[#29252A] mt-1 line-clamp-1">
+                {item.date.split(' ')[0]} {item.date.split(' ')[1]} {item.date.split(' ')[2]}
+              </div>
+              <div className="text-xs text-[#625A5D] mt-0.5 line-clamp-1">
+                {item.routeTitle}
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Active Day Journey Card */}
+      <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 sm:p-6 space-y-5 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E9DDDF] pb-3">
+          <div>
+            <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#FFF0F1] text-[#B42332] text-xs font-extrabold mb-1">
+              {current.dayNum} — {current.date}
+            </span>
+            <h4 className="text-base sm:text-lg font-bold text-[#29252A]">
+              {current.routeTitle}
+            </h4>
+          </div>
+          <div className="text-xs text-[#625A5D] sm:text-right">
+            <div><strong className="text-[#29252A]">दूरी:</strong> {current.distance}</div>
+            <div><strong className="text-[#29252A]">उचाइ:</strong> {current.altitude}</div>
+          </div>
+        </div>
+
+        {/* Route progression visual */}
+        <div className="space-y-2">
+          <div className="text-xs font-bold text-[#891C2B]">
+            मार्गक्रम (यात्राका मुख्य बिसौनीहरू) :
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-1">
+            {current.stops.map((stop, sIdx) => (
+              <React.Fragment key={sIdx}>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E9DDDF] bg-[#FFFCF8] text-xs font-bold text-[#29252A] shadow-2xs">
+                  <span className="w-4 h-4 rounded-full bg-[#B42332] text-white text-[10px] grid place-items-center">
+                    {sIdx + 1}
+                  </span>
+                  {stop}
+                </span>
+                {sIdx < current.stops.length - 1 && (
+                  <span className="text-[#D69A35] font-black text-sm px-0.5">→</span>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div className="rounded-xl border border-[#E9DDDF] bg-[#FFFBF5] p-3.5 space-y-1">
+            <span className="text-xs font-extrabold text-[#891C2B] block">
+              मुख्य अवलोकन तथा घटनाक्रम :
+            </span>
+            <p className="text-xs sm:text-sm text-[#29252A] leading-relaxed">
+              {current.highlights}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#E9DDDF] bg-[#FFFBF5] p-3.5 space-y-1">
+            <span className="text-xs font-extrabold text-[#D69A35] block">
+              दैनिकीको आन्तरिक भाव तथा संवेग :
+            </span>
+            <p className="text-xs sm:text-sm text-[#29252A] leading-relaxed">
+              {current.diaryTheme}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Interactive Rara Lake Wonder & Water Color Change */}
+      <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 sm:p-6 space-y-4 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E9DDDF] pb-3">
+          <div className="flex items-center gap-2">
+            <Sun className="w-5 h-5 text-amber-500" />
+            <h4 className="text-sm sm:text-base font-bold text-[#29252A]">
+              रारा तालको पानीको जादुमयी रङ्ग परिवर्तन (समय अनुसार छटा हेर्नुहोस्)
+            </h4>
+          </div>
+          <div className="inline-flex rounded-xl border border-[#E9DDDF] bg-[#FFFCF8] p-1 gap-1">
+            {(['morning', 'noon', 'evening'] as const).map((shade) => (
+              <button
+                key={shade}
+                type="button"
+                onClick={() => setTimeOfDay(shade)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  timeOfDay === shade
+                    ? 'bg-[#B42332] text-white shadow-xs'
+                    : 'text-[#625A5D] hover:text-[#29252A]'
+                }`}
+              >
+                {shade === 'morning' ? 'बिहान' : shade === 'noon' ? 'मध्याह्न' : 'साँझ'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Dynamic Water Container */}
+        <div className={`h-36 sm:h-44 rounded-2xl bg-gradient-to-r ${lakeShades[timeOfDay].waterClass} p-4 sm:p-6 flex flex-col justify-between text-white shadow-inner relative overflow-hidden transition-all duration-700`}>
+          {/* Decorative mountain silhouettes and wave lines */}
+          <div className="absolute inset-0 opacity-15 pointer-events-none">
+            <svg className="w-full h-full" viewBox="0 0 400 100" preserveAspectRatio="none">
+              <path d="M0,80 C50,60 100,90 150,70 C200,50 250,85 300,65 C350,45 400,75 400,80 L400,100 L0,100 Z" fill="#FFFFFF" />
+              <path d="M0,50 L40,30 L80,50 L120,25 L170,55 L220,20 L270,50 L320,15 L370,45 L400,30 L400,100 L0,100 Z" fill="#FFFFFF" opacity="0.3" />
+            </svg>
+          </div>
+
+          <div className="relative z-10 flex items-center justify-between">
+            <span className="px-3 py-1 rounded-full bg-black/30 backdrop-blur-xs text-xs font-bold border border-white/20">
+              {lakeShades[timeOfDay].label}
+            </span>
+            <span className="text-xs font-medium tracking-wide bg-white/20 px-2.5 py-0.5 rounded-md backdrop-blur-xs">
+              उचाइ: २,८७२ मिटर (९,४२२ फिट)
+            </span>
+          </div>
+
+          <div className="relative z-10 space-y-1">
+            <div className="text-xs sm:text-sm font-semibold max-w-2xl text-white/95 drop-shadow-xs">
+              {lakeShades[timeOfDay].desc}
+            </div>
+          </div>
+        </div>
+
+        {/* Rara Lake Facts Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          <div className="rounded-xl border border-[#E9DDDF] bg-[#FFFBF5] p-3 text-center">
+            <div className="text-[11px] font-bold text-[#625A5D]">कुल क्षेत्रफल</div>
+            <div className="text-base sm:text-lg font-black text-[#891C2B] mt-0.5">१०.८ वर्ग कि.मी.</div>
+          </div>
+          <div className="rounded-xl border border-[#E9DDDF] bg-[#FFFBF5] p-3 text-center">
+            <div className="text-[11px] font-bold text-[#625A5D]">तालको लम्बाइ</div>
+            <div className="text-base sm:text-lg font-black text-[#891C2B] mt-0.5">५ किलोमिटर</div>
+          </div>
+          <div className="rounded-xl border border-[#E9DDDF] bg-[#FFFBF5] p-3 text-center">
+            <div className="text-[11px] font-bold text-[#625A5D]">अधिकतम चौडाइ</div>
+            <div className="text-base sm:text-lg font-black text-[#891C2B] mt-0.5">३.२ किलोमिटर</div>
+          </div>
+          <div className="rounded-xl border border-[#E9DDDF] bg-[#FFFBF5] p-3 text-center">
+            <div className="text-[11px] font-bold text-[#625A5D]">अधिकतम गहिराइ</div>
+            <div className="text-base sm:text-lg font-black text-[#891C2B] mt-0.5">१६७ मिटर</div>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Diary Writing Structure Infographic */}
+      <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 sm:p-6 space-y-4 shadow-2xs">
+        <div className="flex items-center gap-2 border-b border-[#E9DDDF] pb-3 text-[#891C2B]">
+          <FileText className="w-5 h-5 text-[#B42332]" />
+          <h4 className="text-sm sm:text-base font-bold text-[#29252A]">
+            दैनिकी लेखनका ५ अनिवार्य स्तम्भहरू (Grade 11 विधागत संरचना)
+          </h4>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+          <div className="p-3.5 rounded-xl border border-[#E9DDDF] bg-[#FFFCF8] space-y-1">
+            <div className="w-6 h-6 rounded-md bg-[#FFF0F1] text-[#B42332] grid place-items-center text-xs font-bold">१</div>
+            <div className="text-xs font-bold text-[#29252A]">मिति र बार</div>
+            <p className="text-[11px] text-[#625A5D]">कुनै पनि दैनिकीको सुरुआत स्पष्ट मिति र बारबाट हुनुपर्छ ।</p>
+          </div>
+          <div className="p-3.5 rounded-xl border border-[#E9DDDF] bg-[#FFFCF8] space-y-1">
+            <div className="w-6 h-6 rounded-md bg-[#FFF6EA] text-[#D69A35] grid place-items-center text-xs font-bold">२</div>
+            <div className="text-xs font-bold text-[#29252A]">समय र स्थान</div>
+            <p className="text-[11px] text-[#625A5D]">घटना घटेको वा डायरी लेखिएको निश्चित समय र ठाउँ खुलाउने ।</p>
+          </div>
+          <div className="p-3.5 rounded-xl border border-[#E9DDDF] bg-[#FFFCF8] space-y-1">
+            <div className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-800 grid place-items-center text-xs font-bold">३</div>
+            <div className="text-xs font-bold text-[#29252A]">घटनाको क्रम</div>
+            <p className="text-[11px] text-[#625A5D]">बिहानदेखि साँझसम्मका मुख्य क्रियाकलाप कालक्रमिक लेख्ने ।</p>
+          </div>
+          <div className="p-3.5 rounded-xl border border-[#E9DDDF] bg-[#FFFCF8] space-y-1">
+            <div className="w-6 h-6 rounded-md bg-sky-50 text-sky-800 grid place-items-center text-xs font-bold">४</div>
+            <div className="text-xs font-bold text-[#29252A]">प्रत्यक्ष अवलोकन</div>
+            <p className="text-[11px] text-[#625A5D]">देखेका दृश्य, भूगोल, परिवेश र पात्रहरूको स्वाभाविक वर्णन ।</p>
+          </div>
+          <div className="p-3.5 rounded-xl border border-[#E9DDDF] bg-[#FFFCF8] space-y-1">
+            <div className="w-6 h-6 rounded-md bg-purple-50 text-purple-800 grid place-items-center text-xs font-bold">५</div>
+            <div className="text-xs font-bold text-[#29252A]">आत्मिक अनुभूति</div>
+            <p className="text-[11px] text-[#625A5D]">देखेका कुराबाट मनमा उब्जिएको व्यक्तिगत हर्ष, सन्तोष वा भाव ।</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function NepaliLessonVisual({ lessonNumber }: { lessonNumber: number }) {
   switch (lessonNumber) {
     case 1:
@@ -1337,7 +1661,10 @@ export function NepaliLessonVisual({ lessonNumber }: { lessonNumber: number }) {
     case 9:
       return <SafaltaKoKathaVisual />;
     case 10:
-    default:
       return <KrishishalaVisual />;
+    case 11:
+      return <RaraBhramanVisual />;
+    default:
+      return <RaraBhramanVisual />;
   }
 }

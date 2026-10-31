@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -32,6 +32,23 @@ interface NepaliLessonHubProps {
 
 export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
   const [fontSize, setFontSize] = useState<'normal' | 'large'>('normal');
+  const [activeSection, setActiveSection] = useState<string>('sec-intro');
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const sectionIds = ['sec-intro', 'sec-reading', 'sec-visual', 'sec-exercises', 'sec-important', 'sec-revision'];
+      const scrollPos = window.scrollY + 160;
+      for (let i = sectionIds.length - 1; i >= 0; i--) {
+        const el = document.getElementById(sectionIds[i]);
+        if (el && el.offsetTop <= scrollPos) {
+          setActiveSection(sectionIds[i]);
+          break;
+        }
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Lookup chapter metadata
   const chapter: Chapter | undefined = useMemo(() => {
@@ -109,6 +126,7 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
 
   // Smooth scroll handler for in-page anchors
   const scrollToAnchor = (id: string) => {
+    setActiveSection(id);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -235,84 +253,63 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
         {/* ========================================================================= */}
         <section
           aria-label="पाठको विषयसूची"
-          className="rounded-2xl border border-[#E9DDDF] bg-white p-5 sm:p-6 shadow-xs space-y-3"
+          className="rounded-3xl border-2 border-[#E9DDDF] bg-[#FFFCF8] p-5 sm:p-7 shadow-xs space-y-4"
         >
-          <div className="flex items-center gap-2 border-b border-[#E9DDDF] pb-3 text-[#891C2B]">
-            <ListOrdered className="w-5 h-5 text-[#B42332]" />
-            <h2 className="text-lg sm:text-xl font-bold text-[#29252A]">
-              पाठ विषयसूची (द्रुत अवलोकन तथा सिधा पहुँच)
-            </h2>
+          <div className="flex items-center justify-between border-b border-[#E9DDDF] pb-3.5">
+            <div className="flex items-center gap-2.5 text-[#891C2B]">
+              <div className="w-8 h-8 rounded-xl bg-[#FFF0F1] grid place-items-center text-[#B42332]">
+                <ListOrdered className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-[#29252A]">
+                  पाठ विषयसूची (द्रुत अवलोकन तथा सिधा पहुँच)
+                </h2>
+                <span className="text-[11px] font-semibold text-[#D69A35]">
+                  एकै निरन्तर पृष्ठमा सम्पूर्ण सामग्री उपलब्ध
+                </span>
+              </div>
+            </div>
+            <span className="text-xs font-bold text-[#891C2B] hidden sm:inline-block px-3 py-1 rounded-full bg-[#FFF0F1] border border-[#E9DDDF]">
+              ६ मुख्य खण्डहरू
+            </span>
           </div>
+
           <p className="text-xs sm:text-sm text-[#625A5D]">
             यो सम्पूर्ण पाठ एउटै निरन्तर पृष्ठमा उपलब्ध छ । तल दिइएका शीर्षकहरूमा क्लिक गरी सोझै सम्बन्धित खण्डमा पुग्न सक्नुहुन्छ :
           </p>
 
           <nav className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={() => scrollToAnchor('sec-intro')}
-              className="flex items-center gap-2 text-left rounded-xl border border-[#E9DDDF] bg-[#FFFDFC] p-2.5 text-xs sm:text-sm font-bold text-[#29252A] hover:border-[#B42332] hover:bg-[#FFF0F1] hover:text-[#B42332] transition-all"
-            >
-              <span className="w-6 h-6 rounded-md bg-[#FFF0F1] text-[#B42332] grid place-items-center text-xs shrink-0">
-                १
-              </span>
-              <span className="line-clamp-1">पाठ परिचय तथा पृष्ठभूमि</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToAnchor('sec-reading')}
-              className="flex items-center gap-2 text-left rounded-xl border border-[#E9DDDF] bg-[#FFFDFC] p-2.5 text-xs sm:text-sm font-bold text-[#29252A] hover:border-[#B42332] hover:bg-[#FFF0F1] hover:text-[#B42332] transition-all"
-            >
-              <span className="w-6 h-6 rounded-md bg-[#FFF6EA] text-[#D69A35] grid place-items-center text-xs shrink-0">
-                २
-              </span>
-              <span className="line-clamp-1">मूल पाठ तथा विस्तृत व्याख्या</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToAnchor('sec-visual')}
-              className="flex items-center gap-2 text-left rounded-xl border border-[#E9DDDF] bg-[#FFFDFC] p-2.5 text-xs sm:text-sm font-bold text-[#29252A] hover:border-[#B42332] hover:bg-[#FFF0F1] hover:text-[#B42332] transition-all"
-            >
-              <span className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-800 grid place-items-center text-xs shrink-0">
-                ३
-              </span>
-              <span className="line-clamp-1">शैक्षिक दृश्य तथा एनिमेसन</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToAnchor('sec-exercises')}
-              className="flex items-center gap-2 text-left rounded-xl border border-[#E9DDDF] bg-[#FFFDFC] p-2.5 text-xs sm:text-sm font-bold text-[#29252A] hover:border-[#B42332] hover:bg-[#FFF0F1] hover:text-[#B42332] transition-all"
-            >
-              <span className="w-6 h-6 rounded-md bg-[#FFF0F1] text-[#B42332] grid place-items-center text-xs shrink-0">
-                ४
-              </span>
-              <span className="line-clamp-1">पाठ्यपुस्तकका सम्पूर्ण अभ्यास ({questions.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToAnchor('sec-important')}
-              className="flex items-center gap-2 text-left rounded-xl border border-[#E9DDDF] bg-[#FFFDFC] p-2.5 text-xs sm:text-sm font-bold text-[#29252A] hover:border-[#B42332] hover:bg-[#FFF0F1] hover:text-[#B42332] transition-all"
-            >
-              <span className="w-6 h-6 rounded-md bg-amber-50 text-amber-800 grid place-items-center text-xs shrink-0">
-                ५
-              </span>
-              <span className="line-clamp-1">महत्वपूर्ण बोर्ड प्रश्नोत्तर ({importantQuestions.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToAnchor('sec-revision')}
-              className="flex items-center gap-2 text-left rounded-xl border border-[#E9DDDF] bg-[#FFFDFC] p-2.5 text-xs sm:text-sm font-bold text-[#29252A] hover:border-[#B42332] hover:bg-[#FFF0F1] hover:text-[#B42332] transition-all"
-            >
-              <span className="w-6 h-6 rounded-md bg-sky-50 text-sky-800 grid place-items-center text-xs shrink-0">
-                ६
-              </span>
-              <span className="line-clamp-1">द्रुत पुनरावृत्ति र सचेतना</span>
-            </button>
+            {[
+              { id: 'sec-intro', num: '१', title: 'पाठ परिचय तथा पृष्ठभूमि', badge: 'bg-[#FFF0F1] text-[#B42332]' },
+              { id: 'sec-reading', num: '२', title: 'मूल पाठ तथा विस्तृत व्याख्या', badge: 'bg-[#FFF6EA] text-[#D69A35]' },
+              { id: 'sec-visual', num: '३', title: 'शैक्षिक दृश्य तथा एनिमेसन', badge: 'bg-[#FFF0F1] text-[#B42332]' },
+              { id: 'sec-exercises', num: '४', title: `पाठ्यपुस्तकका सम्पूर्ण अभ्यास (${questions.length})`, badge: 'bg-[#FFF6EA] text-[#D69A35]' },
+              { id: 'sec-important', num: '५', title: `महत्वपूर्ण बोर्ड प्रश्नोत्तर (${importantQuestions.length})`, badge: 'bg-[#FFF0F1] text-[#B42332]' },
+              { id: 'sec-revision', num: '६', title: 'द्रुत पुनरावृत्ति र सचेतना', badge: 'bg-[#FFF6EA] text-[#D69A35]' },
+            ].map((sec) => {
+              const isActive = activeSection === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => scrollToAnchor(sec.id)}
+                  className={`flex items-center gap-2.5 text-left rounded-xl border p-2.5 text-xs sm:text-sm font-bold transition-all shadow-2xs ${
+                    isActive
+                      ? 'border-[#B42332] bg-[#B42332] text-white shadow-xs'
+                      : 'border-[#E9DDDF] bg-white text-[#29252A] hover:border-[#B42332] hover:bg-[#FFF0F1] hover:text-[#B42332]'
+                  }`}
+                >
+                  <span
+                    className={`w-6 h-6 rounded-md grid place-items-center text-xs shrink-0 font-black ${
+                      isActive ? 'bg-white text-[#B42332]' : sec.badge
+                    }`}
+                  >
+                    {sec.num}
+                  </span>
+                  <span className="line-clamp-1">{sec.title}</span>
+                </button>
+              );
+            })}
           </nav>
         </section>
 
@@ -564,7 +561,14 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
                           </span>
                           <ul className="list-disc list-inside space-y-1">
                             {q.intermediateSteps.map((step, sIdx) => (
-                              <li key={sIdx}>{step}</li>
+                              <li key={sIdx} className="leading-relaxed">
+                                <MathRenderer
+                                  content={step
+                                    .replace(/\$\s*\\(?:to|rightarrow)\s*\$/g, '→')
+                                    .replace(/\\to/g, '→')}
+                                  inline
+                                />
+                              </li>
                             ))}
                           </ul>
                         </div>
