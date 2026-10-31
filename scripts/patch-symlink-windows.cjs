@@ -62,4 +62,20 @@ if (process.platform === 'win32') {
   fs.promises.symlink = async function (target, linkPath, type) {
     return handleSymlinkSync(target, linkPath, type);
   };
+
+  const child_process = require('child_process');
+  const origSpawn = child_process.spawn;
+  const origSpawnSync = child_process.spawnSync;
+
+  child_process.spawn = function (cmd, args, options) {
+    if (cmd === 'npx') cmd = 'npx.cmd';
+    if (cmd === 'npm') cmd = 'npm.cmd';
+    return origSpawn.call(this, cmd, args, options);
+  };
+
+  child_process.spawnSync = function (cmd, args, options) {
+    if (cmd === 'npx') cmd = 'npx.cmd';
+    if (cmd === 'npm') cmd = 'npm.cmd';
+    return origSpawnSync.call(this, cmd, args, options);
+  };
 }
