@@ -39,6 +39,25 @@ import { PhysicsChapter4Hub } from '../../../../../components/PhysicsChapter4Hub
 import { PhysicsChapter5Hub } from '../../../../../components/PhysicsChapter5Hub';
 import { PhysicsChapter6Hub } from '../../../../../components/PhysicsChapter6Hub';
 import { PhysicsChapter7Hub } from '../../../../../components/PhysicsChapter7Hub';
+import { PhysicsChapter8Hub } from '../../../../../components/PhysicsChapter8Hub';
+import { PhysicsChapter9Hub } from '../../../../../components/PhysicsChapter9Hub';
+import { PhysicsChapter10Hub } from '../../../../../components/PhysicsChapter10Hub';
+import { PhysicsChapter11Hub } from '../../../../../components/PhysicsChapter11Hub';
+import { PhysicsChapter12Hub } from '../../../../../components/PhysicsChapter12Hub';
+import { PhysicsChapter13Hub } from '../../../../../components/PhysicsChapter13Hub';
+import { PhysicsChapter14Hub } from '../../../../../components/PhysicsChapter14Hub';
+import { PhysicsChapter15Hub } from '../../../../../components/PhysicsChapter15Hub';
+import { PhysicsChapter16Hub } from '../../../../../components/PhysicsChapter16Hub';
+import { PhysicsChapter17Hub } from '../../../../../components/PhysicsChapter17Hub';
+import { PhysicsChapter18Hub } from '../../../../../components/PhysicsChapter18Hub';
+import { PhysicsChapter19Hub } from '../../../../../components/PhysicsChapter19Hub';
+import { PhysicsChapter20Hub } from '../../../../../components/PhysicsChapter20Hub';
+import { PhysicsChapter21Hub } from '../../../../../components/PhysicsChapter21Hub';
+import { PhysicsChapter22Hub } from '../../../../../components/PhysicsChapter22Hub';
+import { PhysicsChapter23Hub } from '../../../../../components/PhysicsChapter23Hub';
+import { PhysicsChapter24Hub } from '../../../../../components/PhysicsChapter24Hub';
+import { PhysicsChapter25Hub } from '../../../../../components/PhysicsChapter25Hub';
+import { PhysicsChapter26Hub } from '../../../../../components/PhysicsChapter26Hub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -393,6 +412,63 @@ function ChapterNotesReaderContent() {
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c07' || chapterId === 'chapter-7')) {
     return <PhysicsChapter7Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c08' || chapterId === 'chapter-8')) {
+    return <PhysicsChapter8Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c09' || chapterId === 'chapter-9')) {
+    return <PhysicsChapter9Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c10' || chapterId === 'chapter-10')) {
+    return <PhysicsChapter10Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c11' || chapterId === 'chapter-11')) {
+    return <PhysicsChapter11Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c12' || chapterId === 'chapter-12')) {
+    return <PhysicsChapter12Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c13' || chapterId === 'chapter-13')) {
+    return <PhysicsChapter13Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c14' || chapterId === 'chapter-14')) {
+    return <PhysicsChapter14Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c15' || chapterId === 'chapter-15')) {
+    return <PhysicsChapter15Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c16' || chapterId === 'chapter-16')) {
+    return <PhysicsChapter16Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c17' || chapterId === 'chapter-17')) {
+    return <PhysicsChapter17Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c18' || chapterId === 'chapter-18')) {
+    return <PhysicsChapter18Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c19' || chapterId === 'chapter-19')) {
+    return <PhysicsChapter19Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c20' || chapterId === 'chapter-20')) {
+    return <PhysicsChapter20Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c21' || chapterId === 'chapter-21')) {
+    return <PhysicsChapter21Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c22' || chapterId === 'chapter-22')) {
+    return <PhysicsChapter22Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c23' || chapterId === 'chapter-23')) {
+    return <PhysicsChapter23Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c24' || chapterId === 'chapter-24')) {
+    return <PhysicsChapter24Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c25' || chapterId === 'chapter-25')) {
+    return <PhysicsChapter25Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c26' || chapterId === 'chapter-26')) {
+    return <PhysicsChapter26Hub />;
   }
 
   // Reading time estimate

@@ -1,0 +1,197 @@
+Exercise  
+1. What will be the density of liquid with an increase in the temperature? 
+a. increase   b. decrease  c. remain the same            d. cannot be predicted 
+2.  A metal piece is being weighted in a liquid whose temperature is being raised 
+continuously. What happens to the apparent weight of the metal piece? 
+a. decreases   b.  increases   c. remains unchanged  d. changes 
+erratically 
+3. In which of the following cases, 5l of benzene weighs more? 
+a. in winter                                     b.   in summer  
+c. equal in summer and in winter d.  cannot be predicted 
+4. Two rods of different materials have the same expansion over the same rise in 
+temperature. What is the required condition? 
+a. l11= l22  b.l12= l21       c. l12 1= l222   d.  l22 1= l122 
+5. Two spheres of the same size are made of the same material, but one is solid and the 
+other is hollow. If both spheres are heated through the same range of temperature how 
+do they expand? 
+a. Both spheres expand equally. 
+b. Solid sphere expands more. 
+c. Hollow sphere expands more. 
+d. Cannot be predicted . 
+
+=== PAGE 242 ===
+Physics, Grade 11  |  242 
+ 
+6. A bimetallic thermostat is made of two strips A and B having the coefficients of linear 
+expansion A and B (A is less than B) .Which of the following may be the result of 
+heating the bimetallic strip? 
+a. It bends with A on the outer side. 
+b. It bends with B on the outer side. 
+c. It does not bend at all . 
+d. It twist s itself. 
+7. A clock keeps the correct time at 20C. It has a metallic pendulum with the coefficient 
+of linear expansion 2 10-5K-1. The temperature falls to 10 C. What is the number of 
+seconds lost or gained by the clock per day? 
+a. Loss of 8.64 sec b. Gain of  8.64 sec  c. Loss of 19.28ec  d. Gain of 
+19.28sec 
+8. A thin copper wire of length L increases in length by 1% when heated from temperature 
+T1 to T2. What is the percentage change in area when a thin copper plate of dimension 
+2LL is heated from T1 to T2? 
+a. 1%   b.  2%   c. 3%   d.  4% 
+9. A disk (=1.910-5K-1) has a hole of diameter 1.5cm at 20 C. What of the following 
+effects will be in the diameter of the disk when it is heated to 150 C? 
+a. Increases by 0.002cm 
+b. Decreases  by 0.002cm 
+c. Increases by 0.004cm 
+d. Decreases by 0.004cm 
+10. The coefficient of apparent expansion of mercury in a glass vessel is 153 10-6K-1 and 
+in a steel vessel is 11410-6K-1. If the coefficient of linear expansion for steel is 1210-
+6C-1, what is the value of the coefficient of linear expansion of glass? 
+a. 610-6C-1  b.910-6C-1   c. 2710-6C-1 d.  3610-6C-1 
+11. A glass flask of volume 1 l is fully filled with mercury at 0 C. The flask and mercury 
+are now heated up to 100 C. How much mercury will be spilt out if the coefficient of 
+volume expansion of mercury is 1.8210-4C-1 and linear expansion of glass is 0.110-
+4C-1 respectively? 
+a.   1.52cc   b.   2.12cc  c.  15.2cc  d.     21.2cc    
+12. What will be the level of the liquid in the container, on heating a liquid with the 
+coefficient of cubical expansion  in a container having the coefficient of linear 
+expansion /3? 
+a. rise b. fall  c. will remain almost stationary d. it is difficult to say  
+13.  The coefficient of linear expansion is 18 10-5C-1. What will be the value of the 
+coefficient of linear expansion in Fahrenheit scale? 
+
+=== PAGE 243 ===
+Physics, Grade 11  |  243 
+ 
+a.  3210-5F-1 b.  1810-5F-1    c.  910-5F-1 d.  110-4F-1 
+14. An iron rod (Y= 21012dyne cm-2, =1.210-5C-1) of radius 2.4cm is heated from 0C 
+to 50 C. What is the value of force which will be exerted if it is prevented from 
+expanding? 
+a. 4.34105N  b. 2.17105N c. 3.12105N d.  2.17104N 
+15. The length of a cube increases by 0.50% when heated to change its temperature by 
+100C. What will be the increment in its volume? 
+a. 0.05%   b.  1.0%  c. 1.5%  d.  2% 
+ 
+Q. N 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 
+Ans b b a a a b b b c b c c d b c 
+16.        (a) A bimetallic strip bends to a side when heated, why?  
+(b) A solid sphere is heated from temperature 1 to 2. Establish a relationship 
+between the final and the initial diameter of the sphere.    
+(c) A hole of 2 cm diameter is drilled through a piece of steel at 30°C. What 
+happens to the diameter of the hole as the steel is heated to 80 °C?   
+17. (a) Define the coefficient of linear and cubical expansion of a material.    
+(b) A solid cube of metal is heated. Derive a relationship between its coefficient of 
+linear expansion and the coefficient of cubical expansion.  2 
+(c) Will the coefficient of cubical expansion change if the same solid 
+cube is converted into a hollow cube? 1 
+18. (a) A liquid is heated in a conical flask as shown in the figure. Identify 
+the real and apparent expansion of the liquid from the figure.           
+(b) Establish the relation  r =  a +  g, where the symbols carry their usual 
+meaning.                                                                                     
+(c)A glass flask of volume 200 cm3 is just filled up to 180 cm3 with mercury at 0C. 
+Calculate how much space remains above the mercury when the temperature of the 
+system is raised to 60C? The coefficient of cubical expansion of glass is 2.7×10–5C–
+1and that of mercury is 18 × 10 –5C–1.  [18 cm 3]    
+   (a)From the study of the given figure, respond to the questions given below. 
+(i)Compare which one, brass or steel, expands more for the same rise in temperature.  
+(ii)Explain why brass bends towards steel.   
+(iii)Suppose you are provided with two rods of length 1m and cross-section 1m2, one is brass 
+and the other is steel. Compare which one needs to raise its temperature by more value for the 
+same value of final length .  
+
+
+=== PAGE 244 ===
+Physics, Grade 11  |  244 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(b) A glass tube of length 133 cm and of uniform cross - section is to be filled with mercury 
+so that the volume of tube occupied by mercury remains the same at all temperatures. If 
+cubical expansivity for glass and mercury are respectively 0.000026 C and 0.000182 C–1, 
+calculate the length of mercury column.                                  [19 cm]   
+   
+19. (a) A student is tasked with measuring the real 
+expansivity of mercury by a physics teacher. What 
+experiment should the student conduct to measure the 
+real expansivity without considering the expansion of 
+the vessel?          1 
+(b) Using the information given in figure, show that; 
+                              
+Δθh
+h hγ
+1
+1 2−=  
+ 
+ 
+(c) In the given figure the height of the liquid column is 65cm at 0oC and 66.18cm at 100oC. 
+Calculate the real expansivity of the given liquid.                                             [2.810-4K-1] 
+20. (a) The length of a brass rod is found to be smaller on a hot summer day than on a cold 
+winter day by the same aluminum scale, why?    
+  (b)  A disc has a hole at its centre. When the disc is heated it expands. What will be the size 
+of the diameter of the hole?    
+(c) A rupee coin has a diameter of 2.0 cm at 20°C. The coin is made of metal alloy (mostly 
+copper) for which the coefficient of linear expansion is 1.76 × 10 –5 K–1. What would its 
+diameter be (i) on a hot day in Nepalgunj (48 C)? (ii) on a cold night in the mountains of 
+the Annapurna range (–23C)?                 
+[2.0009856cm, 1.9984864cm] 
+21. (a) Imagine you have two identical metal rods, one made of steel and the other of 
+aluminum. When these rods are subjected to the same temperature increase, you observe 
+that the aluminum rod expands more than the steel rod. Why does this happen?   
+T
+P
+Brass
+Steel
+T
+P
+Brass
+Steel
+[Fig. 16.10, (a) Brass-steel thermostat at normal temperature,
+(b) Brass-steel thermostat at higher temperature]
+(a) (b)
+
+
+=== PAGE 245 ===
+Physics, Grade 11  |  245 
+ 
+(b) Suppose the rods are joined along their length so that the system might bend when 
+heated uniformly. Provide a detailed explanation and draw the necessary diagram.   
+(c) Explain how the concept of differential thermal expansion can be observed and 
+utilized in everyday life providing examples and discussing its implications.   
+(d) A steel rod and an aluminum rod, each initially 1 meter long are heated uniformly to 
+the same temperature increase. The coefficient of linear expansion for steel is 
+1.2×10−5 K−1 and for aluminum is 2.3×10−5 K−1. Now, the rods are allowed to cool back to 
+their original temperature and are connected end-to-end. Calculate the final length of the 
+combined rod.           [2m]     
+22. The distance between the two points A and B is 625 km, find the total space that must be 
+left between the rails to allow for a change of temperature from 36F in winter to 117°F in 
+summer. Given linear expansivity of iron = 12 × 10–6C–1.   [337.5 m] 
+23. A brass rod of length 0.40 m and a steel rod of length 0.60 m, both initially at 0°C are 
+heated to 85°C. If the increase in length is the same for both rods, calculate the linear 
+expansivity of brass. The linear expansivity of steel is 12×10-6 °C-1.        [18 × 10–6 °C–1] 
+24. Determine the temperature at which wood will just sink in benzene if the density of benzene 
+at 0C and cubical expansivity of benzene are 9 × 102 kgm–3 and 1.2 × 10–3K–1 respectively. 
+The density of wood at 0C and cubical expansivity of wood are 8.8 × 102 kgm–3 and 1.5 × 
+10–4 K–1 respectively.                                  [294.72K or 21.72°C] 
+25. The markings on an aluminum ruler and a brass ruler are perfectly aligned at 0C. How far 
+apart will the 20.0 cm marks be on the two rulers at 100 C, if the precise alignment of the 
+left hand ends of the rulers is maintained?                                                        [0.008cm]  
+26. An underground tank with a capacity of 1700 l (1.70 m3) is filled with ethanol that has an 
+initial temperature of 19C. After the ethanol has cooled off to the temperature of the tank 
+and ground, which is 10C how much air space, will there be above the ethanol in the tank? 
+[Assume that the volume of the tank does not change and  for ethanol is 75 × 10 –5K–1]                                                                                                       
+[0.0115 m3] 
+27. A wire that is 1.5 m long at 20C is found to increase in length by 1.9 cm when warmed to 
+420C (a) compute its average coefficient of linear expansion for this temperature range. 
+(b) The wire is stretched just taut (zero tension) at 420C. Find the stress in the wire if it is 
+cooled to 20 C without being allowed to contract. (Young's modulus for the wire is 2 × 
+1011 Pa).                                             [3.17 × 10–5 k–1, 2.54 × 109 Nm-2] 
+28. The measurement of a steel tape is accurate at 20 C. It is used at 10 C to measure a 
+kilometer of distance. What reading will the tape show? [  for steel = 12 × 10 –6K–1]      
+[1.00012 km] 
+ 
+

@@ -1,0 +1,310 @@
+=== PAGE 487 ===
+Physics, Grade 11  |  487 
+ 
+Chapter 25 
+Energy Levels 
+ 
+According to the nuclear model of an atom, the orbiting electrons cannot occupy any possible 
+orbit around the nucleus. Different orbits correspond to different amounts of energy, or energy 
+levels, and the electrons are restricted to orbits with specific energies. Electrons change energy 
+so that they can jump from one energy level to another, but they can only occupy allowed 
+energy levels. Although you may ask what makes an allowed orbit or allowed energy level , it 
+takes an understanding of the wave nature o f electrons and quantum mechanics to attempt to 
+explain this consistently, but for now it is better to accept that this is how nature operates.  
+The levels can be represented by horizontal lines, arranged one above the other to form an energy 
+level diagram (or a ladder, of unequally spaced rungs), each line indicating by its position a 
+particular energy value. Every atom has a characteristic set of energy levels. While an electron 
+is permitted to pass from one level to another by gaining or losing energy, it is not allowed to 
+have an amount of energy that would put it between two levels. An atom can thus only accept 
+'parcels' of energy of certain definite sizes, i.e., its energy is quantized. 
+Hydrogen is the simplest of all elements, with the hydrogen atom normally consisting of a 
+proton bound to a single electron by the electromagnetic force (an attractive force between 
+oppositely charged particles). If a hydrogen atom completely loses the ele ctron it becomes a 
+positively-charged hydrogen ion. A common visualization of the atom is the “planetary model” 
+in which the electron orbits the proton mimicking the Earth orbiting the Sun. Despite 
+weaknesses in this model, it still gives a good introduction to energy levels in the atom.  
+The energy levels for the hydrogen atom are shown in the table below: 
+Energy level(n) Energy/eV 
+1 -13.58 
+2 -3.39 
+3 =1.51 
+4 =0.85 
+5 -0.54 
+ 
+The energy levels are usually shown diagrammatically as in figure.  
+=== PAGE 488 ===
+Physics, Grade 11  |  488 
+ 
+                         
+Energy Level diagram for hydrogen 
+This diagram shows the energy level and the energy of an electron that occupies this level. An 
+electron in the ground state of the hydrogen atom must have exactly −13.58 eV of energy; one 
+in the second energy level must have −3.39 eV , etc. An atom with an electron occupying an 
+energy level higher than the ground state is said to be excited; so , an electron in level 2 is in 
+the first excited state, one in level 3 is in the second excited state, etc. The energy levels in 
+atoms are said to be quantized – which means they must have discrete finite values. An electron 
+in a hydrogen atom cannot have −5.92 eV or −10.21 eV or any other value between −13.58 and 
+−3.39 eV; it must have one of the values in the table. 
+ 
+Band Theory 
+A fundamental result from basic modern physics is that atoms are characterized by discrete 
+energy levels. What happens to this energy level model when we assemble many atoms together 
+into a solid? 
+As the atoms are brought together, as in solid, electron waves from different atoms overlap and 
+each single energy level broadens into a band of allowed energy levels which is shared by all 
+the atoms. Energy bands are separated by gaps or forbidden regions where there are no allowed 
+energy levels. 
+The crucial aspect of a good conductor is that the highest energy band (containing  
+electrons is only partially filled. When a potential difference is applied across the metal, 
+electrons can respond by accelerating and increasing their energy, since there are plenty 
+of unoccupied states of slightly higher energy available. The characteristic of all good 
+conductors is that the highest energy band is only partially filled, or two bands overlap 
+so that unoccupied states are available.  
+ In a material that is a good insulator, on the other hand, the highest band containing  
+electrons, called the valence band, is completely filled. The next highest energy hand, 
+called the conduction band, is separated from the valence hand by a "forbidden" energy 
+gap (or band gap), Eg of typically 5 to 10 eV . So , at room temperature (300 K), where 
+thermal energies (that is, average kinetic energy) are on the order of  
+3
+2 𝑘𝑇 ≈ 0.04𝑒𝑉 , 
+almost no electrons can acquire the 5eV needed to reach the conduction band. When a 
+
+=== PAGE 489 ===
+Physics, Grade 11  |  489 
+ 
+potential difference is applied across the material, no available states are accessible to the 
+electrons, and no current flows. Hence, the material is a good insulator.  
+The figure below compares the relevant energy bands (a) for conductors, (b) semiconductors, 
+and (c) for the insulators.  
+ 
+The bands for a pure (or intrinsic) semiconductor, such as silicon or germanium, are like those for 
+an insulator, except that the unfilled conduction band is separated from the filled valence band 
+by a much smaller energy gap, Eg , typically on the order of 1 eV . At room temperature, a few 
+electrons can acquire enough thermal energy to reach the conduction band, and so a very small 
+current may flow when a voltage is applied. At higher temperatures, more electrons have enough 
+energy to jump the gap. So, the resistivity of semiconductors can decrease with increasing temperature. 
+But, this is not the whole story of semiconductor conduction. When a potential difference is applied to 
+a semiconductor, the few electrons in the conduction band move toward the positive electrode. Electrons 
+in the valence band try to do the same thing, and a few can because there are a small number of 
+unoccupied states which were left empty by the electrons reaching the conduction band. Such unfilled 
+electron states are called holes. Each electron in the valence band that fills a hole in this way as it moves 
+toward the positive electrode leaves behind its own hole, so the holes migrate toward the negative 
+electrode. As the electrons tend to accumulate at one side of the material, the holes tend to accumulate on 
+the opposite side.  
+Points to be remembered 
+In an intrinsic semiconductor at zero kelvin (0K),  
+• the valence band is fully occupied; 
+•  the conduction band is empty; and  
+• the forbidden band has a width of about 1 eV.  
+For an intrinsic semiconductor above zero kelvin (0K), 
+•  some electrons are able to jump the forbidden band to enter the conduction band ; 
+•  electrons in the conduction band act as negative charge carriers;  
+• the vacancies left behind in the valence band by the electrons entering the conduction 
+band are known as holes; 
+
+=== PAGE 490 ===
+Physics, Grade 11  |  490 
+ 
+• holes behave as positive charge carriers in the valence band;  
+• lattice vibrations increase as the temperature rises;  
+• any effect due to increase in the number of charge carriers outweighs any effect due to 
+increase in lattice vibrations overall, resistance decreases as temperature rises; and  
+• the number density, the number per unit volume for electrons in the conduction band, 
+is equal to the number density of holes in the valence band.  
+In a metal; 
+•  the valence band overlaps the conduction band ,  
+• the number of charge carriers does not increase as the forbidden band does not exist , 
+and 
+• lattice vibrations increase as the temperature rises and hence resistivity increases as 
+temperature increases. 
+In an insulato;r  
+• the valence band is fully occupied, 
+•  the conduction band is empty,  
+• the forbidden band is very wide , and 
+• the insulator does not conduct as free electrons (electrons in conduction band) are not 
+available. 
+Light-dependent Resistors  
+Thermal energy is not the only form of energy that can cause electrons in the valence band to 
+move to the conduction band. Semiconductor materials can be produced with a forbidden band 
+such that photons of light promote electrons from the valence band to t he conduction band. 
+Increase in light intensity gives a rise to an increase in the number of photons per unit time and 
+an increase in the number of electrons promoted to the conduction band. Thus, the resistance 
+of these materials will decrease as the intensity of light increases - the light-dependent resistor 
+(LDR). 
+Semiconductors 
+ The best conductors (silver, copper, and gold) have one valence electron, whereas the best 
+insulators have eight valence electrons. A semiconductor is an element with electrical 
+properties between those of a conductor and those of an insulator. As you mig ht expect, the 
+best semiconductors have four valence electrons. Examples: Germanium, Silicon 
+The Hole  
+The ambient temperature is the temperature of the surrounding air. When the ambient 
+temperature is above absolute zero ( -273°C), the heat energy in this air causes the atoms in a 
+silicon crystal to vibrate. The higher the ambient temperature, the stronger the mechanical 
+vibrations become. When you pick up a warm object, the warmth you feel is the effect of the 
+vibrating atoms.  
+In a silicon crystal, the vibrations of the atoms can occasionally dislodge an electron from the 
+valence orbit. When this happens, the released electron gains enough energy to go into a larger 
+orbit, as shown in the figure below.  In this larger orbit, the electron is free.  
+=== PAGE 491 ===
+Physics, Grade 11  |  491 
+ 
+ 
+But, that is not all. The departure of the electron creates a vacancy in the valence orbit called a 
+hole (See the figure above.). This hole behaves like a positive charge because the loss of the 
+electron produces a positive ion. The hole will attract and capture any electron in the immediate 
+vicinity. The existence of holes is the critical difference between conductors and 
+semiconductors. Holes enable semiconductors to do all kinds of things that are impossible to 
+do with the conductors.  
+At a room temperature, thermal energy produces only a few holes and free electrons. To 
+increase the number of holes and free electrons, it is necessary to dope the crystal.  
+Points to remember 
+ A hole and an electron each possess a charge of 1.6 ×10 -19 C, but of opposite polarity. 
+Main Ideas  
+At any instant, the following is taking place inside a silicon crystal:  
+1. some free electrons and holes are being created by thermal energy, 
+2. other free electrons and holes are recombining,  
+3. some free electrons and holes exist temporarily, awaiting recombination. 
+Intrinsic Semiconductors:  
+An intrinsic semiconductor is a pure semiconductor. A silicon crystal is an intrinsic 
+semiconductor if every atom in the crystal is a silicon atom. At room temperature, a silicon 
+crystal acts like an insulator because it has only a few free electrons and h oles produced by 
+thermal energy. 
+Doping a Semiconductor  
+One way to increase the conductivity of a semiconductor is by doping. This means adding 
+impurity atoms to an intrinsic crystal to alter its electrical conductivity. A doped semiconductor 
+is called an extrinsic semiconductor.  
+Increasing the Free Electrons 
+ How does a manufacturer dope a silicon crystal? The first step is to melt a pure silicon crystal. 
+This breaks the covalent bonds and changes the silicon from a solid to a liquid. To increase the 
+number of free electrons, pentavalent atoms are added to the molten silicon. Pentavalent atoms 
+
+=== PAGE 492 ===
+Physics, Grade 11  |  492 
+ 
+have five electrons in the valence orbit. Examples of pentavalent atoms include arsenic, 
+antimony, and phosphorus. Because these materials will donate an extra electron to the silicon 
+crystal, they are often referred to as donor impurities.  
+ 
+The figures above show how the doped silicon crystal appears after it cools down and re-forms 
+its solid crystal structure. A pentavalent atom is in the center, surrounded by four silicon atoms. 
+As before, the neighboring atoms share an electron with the central atom. But t his time, there 
+is an extra electron left over. Remember that each pentavalent atom has five valence electrons. 
+Since only eight electrons can fit into the valence orbit, the extra electron remains in a larger 
+orbit. In other words, it is a free electron.  
+Each pentavalent or donor atom in a silicon crystal produces one free electron. This is how a 
+manufacturer controls the conductivity of a doped semiconductor. The more impurity that is 
+added, the greater the conductivity. In this way, a semiconductor may b e lightly or heavily 
+doped. A lightly doped semiconductor has a high resistance, whereas a heavily doped 
+semiconductor has a low resistance.  
+Increasing the Number of Holes 
+ How can we dope a pure silicon crystal to get an excess of holes? By using a trivalent impurity, 
+one whose atoms have only three valence electrons. Examples include aluminum, boron, and 
+gallium. 
+Figure b shows a trivalent atom in the center. It is surrounded by four silicon atoms, each 
+sharing one of its valence electrons. Since the trivalent atom originally had only three valence 
+electrons and each neighbor shares one electron, only seven electrons are in the valence orbit. 
+This means that a hole exists in the valence orbit of each trivalent atom. A trivalent atom is also 
+called an acceptor atom because each hole it contributes can accept a free electron during 
+recombination. 
+Two Types of Extrinsic Semiconductors  
+A semiconductor can be doped to have an excess of free electrons or an excess of holes. 
+Because of this, there are two types of doped semiconductors.  
+N-Type Semiconductor  
+Silicon that has been doped with a pentavalent impurity is called an n -type semiconductor, 
+where the n stands for negative. The figure below shows an n -type semiconductor. Since the 
+free electrons outnumber the holes in an n-type semiconductor, the free electrons are called the 
+majority carriers and the holes are called the minority carriers. 
+
+=== PAGE 493 ===
+Physics, Grade 11  |  493 
+ 
+ 
+ Because of the applied voltage, the free electrons move to the left and the holes move to the 
+right. When a hole arrives at the right end of the crystal, one of the free electrons from the 
+external circuit enters the semiconductor and recombines with the hole. 
+The free electrons shown in the figure above flow to the left end of the crystal, where they enter 
+the wire and flow on to the positive terminal of the battery. 
+P-Type Semiconductor  
+Silicon that has been doped with a trivalent impurity is called a p -type semiconductor, where 
+the p stands for positive. The f igure below shows a p -type semiconductor. Since holes 
+outnumber free electrons, the holes are referred to as the majority carriers and the free electrons 
+are known as the minority carriers.  
+ 
+Because of the applied voltage, the free electrons move to the left and the holes move to the 
+right. In the figure  above, the holes arriving at the right end of the crystal will recombine with 
+free electrons from the external circuit. There is also a flow of minority carriers in the figure. 
+The free electrons inside the semiconductor flow from right to left. Because there are so few 
+minority carriers, they have almost no effect in this circuit. 
+  
+
+=== PAGE 494 ===
+Physics, Grade 11  |  494 
+ 
+Exercise 
+1. Barrier potential difference is the potential difference across:  
+ a. Terminals of a cell b. Depletion layer 
+ c. Capacitor plates d. Ends of a conductor  
+2. Transformer is a device to:  
+ a. Convert mechanical energy to electrical energy.  b. Convert AC to DC 
+ c. Convert DC to AC          d. Transform AC voltage  
+3. AC is converted to DC by:  
+ a. Transformer b. Rectifier c. Diode  d. Triode  
+4. When pure germaniu m is doped with trivalent impurity like aluminum; the conduction 
+is due to:  
+ a. electrons b.   Holes    c.     Protons   d.   Positrons  
+5. If germaniu m is doped with donor impurity, then donor atoms should be  
+ a. tetravalent b. pentavalent 
+ c. trivalent d. none of these 
+6. A sample on n -type silicon;  
+ a. contains an excess of free electrons and therefore it is negatively charged  
+ b. contains an excess of free electrons and it is electrically neutral  
+ c. predominantly contains trivalent impurities  
+ d. contains only tetravalent impurities.  
+7. When arsenic is added as an impurity to silicon, the resulting material is  
+ a. n-type conductor b. n-type semiconductor  
+ c. p-type conductor d. p-type semiconductor  
+8. Three semi -condu ctors are arranged in the increasing order of their energy gap as 
+follows. The correct arrangement is:  
+ a. Tellurium, Germanium, Silicon   b. Tellurium, Silicon, Germanium  
+ c. Silicon, Germanium, Tellurium   d. Silicon, Tellurium, Germanium  
+9. A p -type semicondu ctor is  
+a. a silicon crystal doped with arsenic impurity  
+ b. a silicon crystal doped with antimony impurity.  
+ c. a germanium crystal doped with boron impurity  
+ d. a germanium crystal doped with phosphorus impurity  
+10. The current through a p -n junction is negligible when the junction is  
+ a. forward biased  b. reverse biased  
+ c. positive biased  d. negative biased  
+11. Silicon is a semi -condu ctor. On adding a small quantity of arsenic in it, its conductivi ty  
+ a. increases b. decreases  
+ c. remains the same d. becomes zero  
+12. Indium impurity is mixed in a silicon specimen. If on the average, one indium atom 
+per 10 8 silicon atoms is doped and the number density of atom in the silicon specimen 
+is 5  1028 atoms/m3 then the number and nature of atoms in silicon per cubic meter 
+will be  
+ a.  5  1020 acceptor b. 5  1020 donor 
+ c. 5  1036 acceptor d. 5  1036 donor  
+=== PAGE 495 ===
+Physics, Grade 11  |  495 
+ 
+Answers 
+1. b 2. d 3. b 4. b 5. b 6. b 7. b 8. a 9. c 
+10. b 11. a 12. a 
+ 
+13. Base on the band theory of solids how which yours distinguish between 
+conductor and semiconductor?   
+14. How is p– type semiconductor formed? Explain.  
+15. When p and N type materials are interface there exists a depletion layer at the 
+interface. Why?  
+16. How does conductivity of semiconductor vary with temperature? Explain.  
+17. The conductivity of an intrinsic semiconductor is low, why? (University 
+physics) 
+18. Why is a semi conductor virtually an insulator at room, temperature? 
+(University physics) 
+19. What do you meant by doping?  
+20. What do you meant by forbidden energy gap?  
+21. What is extrinsic semiconductor? Explain the formation of potential barrier 
+and depletion layer in p -n junction.  
+ 
+ 
+  

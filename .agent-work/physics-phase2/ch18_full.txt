@@ -1,0 +1,712 @@
+=== PAGE 364 ===
+Physics, Grade 11  |  364 
+ 
+Chapter 18 
+Dispersion 
+           
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Can you answer? 
+3. How and in which situation does a rainbow appear in the sky? 
+4. Why white light splits into different colours?  
+ 
+ 
+ 
+ 
+ 
+ 
+18.1 Introduction 
+The dispersion of light is an important phenomenon in the field of optics , which provides the 
+spectrum of colors that forms the essence of our visual world. When white light encounters a 
+medium like a prism or a droplet of water, its composite wavelengths undergo a mesmerizing 
+transformation, and give an array of colors ranging from violet to red, each representing a 
+unique wavelength of light. This phenomenon is known as dispersion , and it was famously 
+demonstrated by Isaac Newton in the 17th century. The study of dispersion explores the secrets 
+behind rainbows, colour spectrum from prisms, and a number of natural phenomena. 
+  
+Augustin-Jean Fresnel was a French civil engineer and physicist. 
+Fresnel pioneered in optics  and did much to establish 
+the wave theory of light advanced by English physicist Thomas 
+young.  
+Fresnel presented his work on diffractionin 1819. A 
+mathematician Simeon-Denis Poisson (a prominent advocate  of 
+Newton’s corpuscular model of light) pointed out that Fresnel’s 
+model predicted a different result: when a parallel beam of light 
+falls on a small spherical obstacle, there will be a bright spot at 
+the centre of the circular shadow . The spot was nearly as bright 
+as if the obstacle was not there at all. An experiment performed 
+by the French physicist  Aragoand validated that spot 
+(subsequently called Poisson’s spot). 
+ 
+Augustin-Jean Fresnel 
+(10 May 1788 – 14 July 1827)  
+=== PAGE 365 ===
+Physics, Grade 11  |  365 
+ 
+18.2 Dispersion of light 
+ 
+[Fig.18.1, Dispersion of light through a glass prism]  
+ 
+When a beam of white light falls on the refracting face of a prism, it splits into seven colours  
+as shown in figure 18.1. Those seven colours are violet, indigo, blue, green, yellow, orange , 
+and red. The band of seven colours obtained on the screen is called the spectrum of white light. 
+The phenomenon is called the dispersion of light. Therefore, dispersion of light is defined as 
+the phenomenon of splitting white light into its constituent colors.  The formation of a 
+rainbow is an example of the dispersion of light. 
+ 
+18.3 Cause of Dispersion 
+The refractive index of a medium is highly colour dependent. It is inversely proportional to the 
+wave length of the light (from Cauchy’s empirical relation = A+
+......λcλB 4 2+ + ). Since, the 
+wave length of orange light is smaller than that of red light, the refractive index of red colour 
+r is less than that of orange colour o. Similarly, the refractive index of yellow light is less 
+than that of orange light and so on. Therefore from the relation  = A (  – 1),   
+v>i>b>g>y>o>r. That is different colour of light deviate along different direction s with 
+different values of angle of deviation. Therefore , when white light is incident on a refracting 
+face of a prism, different colour s are refracted through different angles. As a result, a white 
+light splits and dispersion takes place. 
+ 
+Results of dispersion of light 
+a. Rainbow 
+The natural phenomenon of dispersion of light is the 
+dispersion of sunlight in the sky which gives a rainbow 
+formation. Rainbow is a natural spectrum which is seen 
+in the sky. During rainfall , a  rain drop behaves as a 
+dispersive medium like a prism, and the sky acts as 
+screen so that at a particular and suitable angle  of 
+incidence, a white ray of light incident on rain drop 
+splits into its seven constituent colours, and a rainbow is 
+seen in the sky.                                                                      
+                 [Fig. 18.2 Rainbow formation] 
+B 
+C 
+P 
+A 
+=== PAGE 366 ===
+Physics, Grade 11  |  366 
+ 
+b. Blue colour of sky 
+The sky looks blue due to the dispersion of light 
+followed by scattering. When sunlight passes through 
+the atmosphere it suffers dispersion. Also ,it suffers 
+scattering from dust particles and air molecules. 
+According to Rayleigh empirical formula of scatterin is 
+g (scattering intensity 
+4λ
+1 ). Red light scatters least , 
+and blue light scatters most. The blue colour, which 
+scatters most, covers the sky. Due to this the sky seems blue.     [Fig.18.3 
+Blue sky due to dispersion] 
+ 
+c. Sun appears red during Sunrise and Sun-set 
+The Sun light suffer s dispersion during its long 
+travel through the atmosphere. During sunrise or 
+sunset, when the Sun is close to the horizon, the 
+light must travel  a longer distance  through the 
+atmosphere than it does when the Sun is overhead. 
+This results in comparatively more scattering of 
+light. Red colour scatters the least, and becomes 
+capable to reach our eyes , but other colours scatter 
+away. Hence , during sunset and sunrise the sun 
+appears red. 
+[Fig.18.4 Red appearance of the sky due to dispersion of light] 
+ 
+Sample Questions: 
+1. Why does white light disperse w passing through a prism? 
+2. A rainbow is never observed on the surface of the moon, why? 
+3. Why is there no dispersion of monochromatic light? 
+4. Which light; blue or red will be deviated more by a prism? Give a reason for your answer. 
+ 
+18.4 Spectrum of Light 
+The band of seven colors obtained, when a white light splits into its constituent colors on 
+striking the surface of a glass prism is called a spectrum. " In other words, a spectrum is a 
+collection of dispersed light that gives wavelength composition. When white light is incident 
+on a prism, it is splitted into different constituent colours which are deviated through different 
+angles. Such dispersed light , when received on the screen or photographic plate , forms a 
+spectrum. There are two types of spectrum; pure spectrum and impure spectrum.  
+Pure Spectrum  
+When the white light is dispersed through a glass prism , and split colours do not overlap to 
+each other (all colors can be seen distinctly) on the screen  as shown in figure 18.2 , then the 
+corresponding spectrum is pure spectrum of light. A better method of obtaining a pure spectrum 
+is to use a  parallel beam of light as in an instrument called a spectrometer.  For this an 
+illuminated slit is placed at the principal focus of a converging lens so that a  parallel beam of 
+light emerges from it, and falls on a prism. Refraction through the prism splits up the light into 
+
+=== PAGE 367 ===
+Physics, Grade 11  |  367 
+ 
+separate parallel beams of different colours, each of  which is brought to its own focus in the 
+focal plane of a second lens.  The resulted pure spectrum may be formed on a white screen, or 
+can be viewed through a  magnifying eyepiece. Therefore , for obtaining pure spectrum 
+following conditions should be satisfied. 
+1. Slit should be narrow. 
+2.  Rays coming out from convex lens should have parallel incidence. 
+3.  Prism should be in condition of minimum deviation. 
+4. Emerging light rays should be focused by achromatic lens. 
+ 
+ 
+[Fig.18.5, Pure spectrum] 
+ 
+Impure Spectrum  
+When the white light is dispersed through a glass prism and the spi ltt colours overlap on the 
+screen so that all colours cannot be seen distinctly as in figure 18.6 , then the corresponding 
+spectrum is called an impure spectrum of light.  
+ 
+[Fig. 18.6, Impure spectrum] 
+Sample Questions: 
+1. How does a pure spectrum differ from an impure one? 
+2. Is a rainbow a pure spectrum? 
+ 
+18.5  Angular Dispersion 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+X 
+Y Z 
+X 
+Y Z 
+[Fig.18.7, Angular dispersion produced by a prism] 
+
+=== PAGE 368 ===
+Physics, Grade 11  |  368 
+ 
+ 
+Angular dispersion is defined as  the difference in the angles of deviation of two extreme 
+colours (violet and red) of the spectrum of white light . That is  
+Angular dispersion, a = v – r  . . . (1) 
+Consider a beam of white light passing  through a glass prism so that different colours are 
+deviated by different angles. Deviation of yellow colour is nearly average of deviation of all 
+other colours. Therefore, yellow colour is taken as mean colour, and mean deviation of light is 
+measured by the deviation of yellow light.  The angle of deviation produced by violet light is 
+more than that produced by red light as shown in figure 18.7.  That means  r<y<v   and                 
+a = A(v – r).  
+This expression gives the angular dispersion of light through a glass prism. 
+ 
+18.6 Dispersive Power 
+Awhite light passing through a prism suffers both deviation and dispersion. The dispersive 
+power of the material of prism is its ability to disperse the constituent colours of incident light, 
+and it is measured in terms of  the ratio of angular dispersion between two extreme colours to 
+the deviation produced  by mean colour. Dispersive power has no unit and dimension. It is 
+denoted by  and given by 
+ 
+δ
+δ δω r v−=  . . . (1) 
+or, 
+1)(μ
+)μ(μω r v
+−
+−=   . . . (2) 
+This is an expression for dispersive power of the material of a prism. 
+Sample Questions: 
+1. How is dispersive power related to refractive index of the material? 
+2. On what factors does angular dispersion and dispersive power depend?  
+ 
+18.7  Aberration of Light in Lenses 
+The deviation in the shape, size and position of the actual image from the image predicted by 
+lens formula is called aberration.  It is defined as a property of optical systems such as lenses 
+that causes light to be spread out over some region of space rather than being focused to a point.  
+An optical system with aberration will produce a blurred image that is not sharp, and cannot be 
+seen with clarity. There are different types of aberration; Chromatic aberration, Spherical 
+aberration, etc. 
+a.  Chromatic Aberration  
+A lens may be considered as the combination of prisms so it exhibits 
+prismatic behavior. If rays of light parallel with the principal axis incident 
+on the surface of the lens then they split up into different constituent colours 
+after refraction. "An inability of a lens to focus all colours  of light at a 
+single point on the principal axis is called chromatic aberration. It is also 
+known as axial or longitudinal aberration . The chromatic aberration is 
+measured in terms of the difference in focal lengths of  red colour (f r) and 
+violet colour (fv). 
+
+=== PAGE 369 ===
+Physics, Grade 11  |  369 
+ 
+ i.e., chromatic aberration = fr – fv . . . (1).            
+Consider a parallel beam of white light along the principal axis incident on the refracting 
+surface of the lens. Light rays suffer dispersion after refraction through the lens and come to 
+focus or appear to focus at different points on the principle axis as shown in figure 18.8.  Fr and 
+Fv be the focus points for red and violet colour.   
+ 
+ 
+ 
+  [Fig.18.8, (i) Chromatic aberration in a convex lens (ii) Chromatic aberration in a concave lens] 
+Let, f r, f, f v and r, , v represent the focal lengths and refractive indices of red, mean and 
+violet colours of light respectively then, using lens maker's formula for a lens of the radius of 
+curvature R1 and R2 we get,. 
+For mean light, 
+ 1f  = ( – 1)  1R1 + 1R2   
+or,  1R1 + 1R2  = 
+1)f(μ
+1
+−  . . . (1) 
+For red light, 
+ 1fr = (r – 1)  1R1 + 1R2   . . . (2) 
+From equation (1) and (2), 
+ 
+1)f(μ
+1)(μ
+f
+1 r
+r −
+−=  . . . (3) 
+Similarly, for violet light, 
+ 
+1)f(μ
+1)(μ
+f
+1 v
+v −
+−=  . . . (4) 
+Subtracting equation (3) from equation (4) we get, 
+ 
+1)f(μ
+1)(μ
+1)f(μ
+1)(μ
+f
+1
+f
+1 rv
+r v −
+−−−−= −  
+or, 
+1)f(μ
+1)μ- 1 (μ
+f f
+f f rv
+v r
+v r
+−
++ −=−  
+or,  
+v r
+r v
+v r f f1)f(μ )μ-  (μf f −= −   
+or, 
+2r v
+v r f1)f(μ )μ-  (μf f −= − [Focal length of seven colours are in geometric progression, f = fr.fv ] 
+
+=== PAGE 370 ===
+Physics, Grade 11  |  370 
+ 
+or,
+f1)(μ )μ-  (μf f r vv r −= −  
+ fr – fv = f   . . . (5)        [ since,
+1)(μ
+)μ-  (μω r v
+−= ] 
+ 
+This is the condition of chromatic aberration in the lens. Hence, chromatic aberration is the 
+product of focal length of mean colour of light and dispersive power.  
+ 
+b. Spherical Aberration in a Lens  
+Spherical aberration is an inability of a lens to focus the paraxial rays and marginal rays at the 
+same point on the principal axis.  The spherical aberration of the lens is due to its spherical 
+shape. The rays passing through the lens close to its centre (paraxial rays) are focused farther 
+away than rays passing through a circular zone near its rim (marginal rays). Images formed by 
+the lens having large apertures are therefore not sharp but get sharper at s maller apertures. 
+Spherical aberration is found in case of near objects and it is positive for the convex lens and 
+negative for the concave lens. 
+ 
+ 
+[Fig.18.9, spherical aberration in a convex lens]  
+ 
+Consider a point ed object (O) has been placed on the principal axis of convex lens L so that 
+paraxial rays from O are focused at point Ip(longer distance) whereas marginal rays are focused 
+at point I m(shorter distance) on the other side of the lens. The image is not sharp at any point 
+on the axis. If the screen is placed perpendicular to the axis,  then the image appears as a circular 
+patch of diameter AB as shown in figure 18.9. The spherical aberration in the convex lens is 
+shown in figure 18.10. 
+To remove spherical aberration in a lens, essentially its focal length for each zone must be 
+made equal so that refracted rays meet at the same point. Practically it is impossible. Therefore, 
+the spherical aberration in a lens can only be reduced but cannot be removed completely. 
+ 
+Workout Example: 
+For the light of red colour, the focal length of the convex lens is found to be 26cm. 
+However, using the violet colour, the focal length becomes 25 cm. What is the dispersive 
+power of the lens?  
+[Fig.18.10, Spherical aberration in a concave lens]  
+=== PAGE 371 ===
+Physics, Grade 11  |  371 
+ 
+Solution: Here, 
+ fr = 26cm and fv = 25cm  
+Where, f = fr + fv
+2   = 26 + 252    
+ f = 25.5cm 
+ 
+Dispersive power () = ? 
+Chromatic aberration = ? 
+We have, f = fr – fv 
+or,  = fr – fv
+25.5  = 26 – 25 25.5  = 0.039 
+Hence, dispersive power = 0.039. 
+ 
+Project Work:1 
+Use any available source , and complete the following table. Discuss the result among your 
+friends and interact with your teacher about conclusions. 
+S
+N 
+Device Combinations 
+of lenses 
+results Conclusions  
+1.  Microscope    
+2.  Camera lenses    
+3.  Telescope    
+4.  Astronomical instruments    
+5.  Optical instruments    
+6.  Laser    
+7.  Biomedical imaging    
+8.  Fiber optics    
+9.  Projector system    
+frf fv
+=== PAGE 372 ===
+Physics, Grade 11  |  372 
+ 
+ 
+18.8  Achromatic Combination [Removal of chromatic aberration] of Lenses  
+ 
+All the colours of the white light can be focused at a single point on the principal axis by 
+making a suitable combination of lenses. " The combination of two thin lenses such that it is 
+free from chromatic aberration is called the achromatic combination of lenses or simply 
+achromatism." 
+ Suppose two lenses L and L' having corresponding dispersive power  and ' are combined 
+together as shown in figure 18.11.  Let, v, , r and fv, f, fr be the refractive indices and focal 
+lengths of lens L for violet, mean and red colour of light respectively, and v', ' r' and fv', f', 
+fr' be the corresponding parts for lens L' 
+For lens L, 
+Focal length for mean colour  
+ 1f = ( – 1)  1R1  + 1R2   
+or,  1R1 + 1R2  = 
+1)f(μ
+1
+− . . . (1)               [R1 and R2 are radii of curvature of two surfaces] 
+Focal length for red colour  
+ 1fr  = (r – 1)  1R1 + 1R2   . . . (2) 
+From equation (1) and (2), 
+ 
+1)f(μ
+1)(μ
+f
+1 r
+r −
+−=  . . . (3)  
+[Fig.18.11, Achromatic combination  of 
+lenses ] 
+=== PAGE 373 ===
+Physics, Grade 11  |  373 
+ 
+Similarly, for lens L' 
+Focal length for red colour 
+ 
+1)(μ f
+1)(μ
+f
+1
+' '
+r
+'
+r
+' −
+−=  . . . (4) 
+Let, Fr be the combined focal length of two lenses for red colour then’ 
+ 
+r
+'
+r r f
+1
+f
+1
+F
+1 + =  . . . (5) 
+From equation (3), (4) and (5) 
+ 
+1)(μf
+1μ
+1)f(μ
+1μ
+F
+1
+' '
+r
+'
+r
+r −
+−+−−=  . . . (6) 
+Similarly, for violet colour, 
+ 
+1)(μf
+1μ
+1)f(μ
+1μ
+F
+1
+' '
+v
+'
+v
+v −
+−+−−=  . . . (7) 
+For achromatic combination of lenses, 
+ Fr = Fv 
+or, 1Fr = 1Fv  . . . (8) 
+From equation (6), (7) and  (8), 
+ 
+1)(μf
+1μ
+1)f(μ
+1μ
+' '
+r
+'
+r
+−
+−+−− = 
+1)(μf
+1μ
+1)f(μ
+1μ
+' '
+v
+'
+v
+−
+−+−−  
+or, 
+1)(μf
+1μ
+1)(μf
+1μ
+1)f(μ
+1μ
+1)f(μ
+1μ
+' '
+r
+'
+' '
+v
+'
+vr
+−
+−−−−=−−−−−  
+or, 
+1)(μf
+μ μ
+1)f(μ
+μ μ
+' '
+r
+'
+v
+'
+v r
+−
+−=−−  
+or,   
+1)(μf
+μ μ
+1)f(μ
+)μ(μ
+' '
+r
+'
+v
+'
+r v
+−
+−=−−−  
+or,     
+'f
+ω'
+f
+ω = −  [Since 
+1)(μ
+μ μωand1)(μ )μ(μω ' r'v''r v −−=−−= ] 
+or,          
+0fωfω '' = +  . . . (9) 
+Hence, equation (9) is the condition for the achromatic combination of two lenses. 
+Applications of Achromatism in Lens  
+Achromatism refers to the ability of the lens system to minimize or eliminate chromatic 
+aberration. Achromatic lenses are designed for the correction of chromatic aberration, and 
+so that it ensures different colors of light to converge at a single focal point. 
+Achromaticlenses are essential in a wide range of applications such as photography to 
+astronomy for accurate color correction and high -quality imaging. By minimizing 
+chromatic aberration, achromatic lenses can improve image clarity, color accuracy, an d 
+precision and reliability of optical performance. Some applications of achromatism in 
+lenses are explained below. 
+=== PAGE 374 ===
+Physics, Grade 11  |  374 
+ 
+i) Camera Lenses in photography: Achromatic lenses are widely used in camera to produce 
+high-quality images with minimal chromatic aberration. The combination helps  to 
+converge all colours of light at the same focal point so that sharp and clear images are 
+obtained. 
+ii) Optical Systems:  Achromatic lenses are in many optical systems such as binoculars, 
+spotting scopes, range finders, surveying instruments, spectrometers to obtain accurate and 
+color-corrected images.  As a result, we achieve precise optical performance. 
+iii)Optical Fiber Systems: Achromatic lenses are used in optical fiber systems to improve the 
+transmission of signals by maintaining the integrity of the optical signal travelling through 
+optical fiber. This makes improvement in performance and reliability of the communication 
+system. 
+iv) Projector Systems: Achromatic lenses are used in projector systems such as overhead 
+projectors, digital projectors , etc. to ensure the accurate focus and color reproduction to 
+obtain sharp images.  
+Workout Example: 
+An achromatic lens of focal length +30cm is to be constructed by combining a crown glass 
+lens and a flint glass lens. What must be the focal lengths of the component lenses if the 
+dispersive powers of the crown glass and the flint glass are 0.018 and 0.027 respectively?
+  
+Solution: Here, 
+Meanfocal length (F)  = 30cm 
+Dispersive power of crown glass (1) = 0.018 
+Dispersive power of flint glass (2) = 0.027 
+Focal length of crown glass (f1)  = ? 
+Focal length of flint glass (f2)  = ? 
+For achromatic combination of lenses, 
+0.027
+0.018
+ω
+ω
+f
+f
+2
+1
+2
+1 − = − =
+ 
+or, f1
+f2
+  = – 23  
+or, f1 = – 23f2 . . . (1) 
+Again, we have the relation of combined focal length. 
+1
+F = 1f1 + 1f2  
+or, 1F = – 32f2 + 1f2  
+or, 130 = – 32f2 + 1f2  
+or, 130 = –3 + 22f2   
+ f2 = –15cm. 
+Using the value of f2 , equation (1) will be, 
+or, f1 = -23 × (–15) = 10cm . 
+Hence, the focal lengths of the component lenses are 10 cm and – 15 cm respectively. 
+=== PAGE 375 ===
+Physics, Grade 11  |  375 
+ 
+Exercise 
+1. Which of the followings characterizes the colour of light? 
+a. frequency  b.  wave length        c. velocity d. amplitude 
+2. A chromatic aberration of a lens forms the image of a white object. Which of the followings 
+is true about the image?  
+a.   colored b.  black               c. white  d. yellow 
+3. Which of the followings must be valid for the combination of lenses to remove a chromatic 
+aberration? 
+a.  fr + fv = 0  b. fr>fv                                c.  fr<fv             d. f r – fv = 0 
+4. What information can you draw from the given figure? 
+ 
+a.   refraction of light 
+b.   dispersion of white light into seven colours 
+c.   deviation produced for white light  
+d.   chromatic aberration of light by prism 
+ 
+5. Dispersive power 0.03 and refractive index 1.53 of a prism which forms an achromatic 
+combination with another prism of angle 5 , dispersive power 0.045 and refractive index 
+1.66. What is the value of angle of prism? 
+a.  8.34 b.   9.34                   c.   10.23                                 d.   
+11.54 
+6. In the given figure, f v and f r of convex lens are 25cm and  26cm respectively. What is the 
+value of the dispersive power?  
+ 
+a.  -0.39 b.  0.039                              c.  0. 049                                d.  0.39 
+ 
+7. An achromatic converging lens of the mean focal length 40 cm is made by combining two 
+lenses of different materials, if the dispersive powers of the two lenses are in the ratio 1: 
+3. What is the focal length of each lens? 
+ a. 24cm,   –80 cm   b.   26cm,   –80 cm 
+frf fv
+=== PAGE 376 ===
+Physics, Grade 11  |  376 
+ 
+ c.   26 23  cm,  –80 cm    d.   26 23  cm,   –90 cm 
+8. The dispersive powers of crown and flint glasses are 0.015 and 0.03 respectively. What is 
+the focal length of the lenses which form an achromatic doublet of focal length 100cm 
+placed in contact? 
+ a.  50 cm      b.  90 cm 
+ c. 100 cm      d.  200 cm 
+QN 1 2 3 4 5 6 7 8 
+Ans b c d b b b c c 
+ 
+9. (a) What are the causes of dispersion? 
+(b)  Why is there no dispersion of monochromatic light? 
+ (c)  Explain why a mirror cannot give rise to chromatic aberration.  
+10.   (a) Does the refractive index depend on the wavelength of light? 
+   (b) What do you know about angular dispersion and dispersive power? 
+ (c) The dispersive power of the material of a lens is 0.026 , and it produces a chromatic 
+aberration of 0.351 cm. Calculate the focal length of the mean colour.            [13.5 cm] 
+11.   (a) When a white light passes through a rectangular glass slab, no colour is seen, why? 
+         (b) Which one; blue or red light will be deviated more by a prism?                                
+     (c) For red colour of light, the focal length of convex lens is found to be 26cm. However, 
+using the violet colour, focal length becomes 25 cm. Calculate the dispersive power of the 
+lens? Also, find the chromatic aberration produced by the lens.                  [0.039 , 1 cm] 
+12.   (a)  How is dispersive power related to the refractive index of a material? 
+(b) Why does the red light appear at the top of the spectrum whereas the violet at the bottom 
+during the dispersion of white light through a prism? 
+     (c) The dispersive powers of crown and flint are 0.015 and 0.03 respectively. Calculate the 
+focal lengths of the lenses which form an achromatic doublet of focal length 100cm placed in 
+contact.                   [50cm, 100cm] 
+13. (a)   What do you mean by chromatic aberration? 
+(b)  Explain the meaning of achromatism in a lens. 
+(c) Find the angle of prism for a prism for which dispersive power is 0.03 and the refractive 
+index is 1.53 to form an achromatic combination with another prism of angle 5 , 
+dispersive power 0.045 and refractive index 1.66.         [9.34] 
+14.  (a) Explain , how  is it possible to produce dispersion without deviation and deviation 
+without dispersion with two prisms. 
+  (b) On what factors do the angular dispersion and the dispersive power depend? 
+(c) When white light is dispersed by a prism, the red light appears at the top of the spectrum 
+whereas violet is at the bottom, why? 
+  
+=== PAGE 377 ===
+Physics, Grade 11  |  377 
+ 
+(d) The dispersive power of a crown glass is 0.013  and that of a flint glass is 0.026. 
+Calculate the focal length of the lenses which form an achromatic doublet of focal length 
+100cm placed in contact. [40cm, -80cm]  
+15. (a) How will you combine two lenses of different materials so that there is no chromatic 
+aberration? 
+ (b)  An achromatic converging lens of focal length 30 cm is to be constructed by combining 
+a crown glass lens and a flint glass lens. What must be the focal lengths of the component 
+lenses, if the dispersive power of the crown glass is 0.018  and that of the flint glass is  
+0.027?  [-15cm, 10cm] 
+     16. A concave lens made of crown glass has radii of curvature 25cm and 30 cm respectively. 
+Compute the longitudinal chromatic aberration, given that v = 1.523 and v = 1.5204.     
+ [0.13 cm] 
+17.  An achromatic combination of a convex lens of crown glass and a concave lens of flint 
+glass is formed. If its power is +5 dioptre, calculate the focal length of two lenses. The 
+dispersive power of crown glass is 0.115 and that of flint glass is 0.030. [10 cm, –20 
+cm] 
+18. The dispersive power of crown glass is  0.015 and that of flint glass is 0.030. Calculate, 
+the focal lengths of lenses (made of crown and flint glass), which form an achromatic 
+doublet of focal length 80 cm when placed in contact.  [40 cm, -80 cm] 
+19. An achromatic lens combination of focal length 50 cm consists of a crown glass convex 
+lens and a flint glass concave lens. Find the focal length of each lens from the data given 
+below: For crown glass, v = 1.523,r  =1.517,  for flint glass,  v = 1.664, r = 1.650. 
+ [22.97 cm, -42.5 cm] 
+20. Calculate the angular dispersion between violet and red colours produced by a small 
+angled prism with vertex angle A = 5°, v = 1.66 and  r = 1.54.                            [0.6°] 
+21. The refractive indices of crown glass and flint glass for violet and red light are 1.523, 
+1.513, 1.773 and 1.743 respectively. Calculate their dispersive power.  [0.0193, 0.0396] 
+ 
+ 
+  

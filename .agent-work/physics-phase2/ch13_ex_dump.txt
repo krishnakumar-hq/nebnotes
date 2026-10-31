@@ -1,0 +1,134 @@
+Exercise 
+1. To which of the following is the rms speed of gas molecules proportional? 
+a. T   b.  T2   c.  
+T   d.  
+M  
+2. To which of the following, the pressure exerted by a gas on the wall of the container, is 
+proportional? 
+a. 𝐶𝑟𝑚𝑠 b.   (𝐶𝑟𝑚𝑠)−1  c.  (𝐶𝑟𝑚𝑠)
+1
+2                  d.  (𝐶𝑟𝑚𝑠)2 
+3. What is the ratio of root mean square velocity of oxygen to hydrogen at NTP?  
+a. 1:16   b.  4:1   c.  1:4   d.  16:1 
+4. Which of the following is the kinetic energy per unit volume of a gas?  
+a. P   b.  
+P23    c.  
+P32  d.  
+P34   
+5. The kinetic energy of a molecule of an ideal gas at 0C is E. If the temperature is raised 
+to 273C, what will be the kinetic energy?  
+a. E   b.  
+E 2    c. 2E  d.  
+2
+E  
+6. What is the ratio of the kinetic energy of oxygen to hydrogen molecule at NTP?  
+a. 1:16  b.  4:1    c.  1:4    d.  
+1:1 
+7. Which of the following quantities remains the same for all gases at a given temperature?  
+a. rms speed  b.  density c.  potential energy d.     kinetic energy                                                                                                                                                                                                                                         
+ 
+8. At what temperature, will the root mean square velocity of a gas molecule be double to 
+that of 0 C?  
+a. 546C  b. 1096C  c.  819C   d. 546K 
+
+=== PAGE 305 ===
+Physics, Grade 11  |  305 
+ 
+9. Boltzmann’s constant (kB) is 1.3610-23JK-1. What is the KE of a molecule of hydrogen 
+gas at 527C? 
+a. 1.08810-20J b.  1.63210-20J c. 1.07510-20J d. 0.72510-20J 
+10. What is the temperature at which the nitrogen molecule will have the same rms speed 
+as the oxygen molecule has at 127C? 
+a. 77C  b. 127C  c. 273C  d.  350C 
+11. At 273K temperature and 1.01 105 Nm-2 pressure, 2.701025 molecules are present per 
+cubic meter. What will be the number of molecules per cubic meter at 223K temperature 
+and 1.3310-4 Nm-2 pressure? 
+a. 4.301012  b.  4.351016  c.  4.351020  d.  4.351022 
+12. A cylinder contains 150cc of ideal gas at 27 C and 650mm pressure. What is the 
+volume of the gas at 0C if the pressure is constant? 
+a. 130cc  b. 136.5cc  c. 140cc  d.  150cc 
+13. Which of the following is a universal constant? 
+a. 
+v
+p
+C
+C   b.   Cp+Cv   c.  Cp-Cv         d.  
+p
+v
+C
+C  
+14. A gas at pressure 1 105 Nm-2 and temperature 27 C has density =0.09 kgm-3. What 
+will be the density of the gas if the pressure and the temperature change to 4.0105 Nm-
+2 and 127C respectively? 
+a. 0.94   b.  0.27 c.  0.36   d.  0.15 
+15. A box contains N molecules of a gas. The number of molecules is increased to 2N. 
+What will be the pressure of the gas? 
+a. become half                             b. ecome 4 times   
+c.    remain unchanged                  d.  become twice  
+QN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 
+Ans c d c b c d d c b a b b c b d 
+ 
+16. (a) A gas enclosed in a vessel exerts pressure on its walls, why?                                               
+(b) (b) A gas is kept in a rigid cubical container. If a load of 10 kg is put on the top of 
+the container, does the pressure exerted by the gas increase?  
+          (c) If one wished to keep a mole of an ideal gas at STP, how much big container does he 
+need?  
+  [STP pressure = 760mm of Hg, STP temperature = 273K, R = 8.3 Jmol-1 K-1]     
+                                                                                                                [22.4 × 10–3 m3] 
+17. (a) Why is carbon dioxide gas less likely to escape from the earth's atmosphere?   
+(b) Practically, there is no atmosphere on the moon, why? 
+     (c) The correct inflation of a tyre at 20 C is 2 kg cm-2. After driving for several hours, 
+the driver checks the tyres. If the temperature of tyres is 50 C, what should be the pressure 
+readings?   [2.2  105 Nm-2   ] 
+18. (a) Imagine you have two containers, A and B, each holding an ideal gas at the same 
+temperature and pressure. Container A has twice the volume of container B. Compare 
+
+=== PAGE 306 ===
+Physics, Grade 11  |  306 
+ 
+the number of gas molecules in container A to the number of gas molecules in container 
+B. Justify your answer using the principles of ideal gases.    
+ (b) A cylindrical tank has a tight -fitting piston that allows the volume of the tank to be 
+changed. The tank originally contains 0.110 m3 of air at a pressure of 3.4 atm. The piston 
+is slowly pulled out until the volume of the gas increases to 0.390 m3. If the temperature 
+remains constant, what will be the final value of the pressure? [0.96 atm.] 
+19. (a) Would you expect that all gas molecules in a given volume to have the same speed? 
+Explain. 
+(b) Consider a sealed container filled with an ideal gas. Discuss the implications of 
+increasing the temperature of the gas according to the kinetic molecular model. How 
+does this affect the average kinetic energy, the speed distribution of gas molecules, and 
+the pressure exerted by the gas? Justify your answer with relevant concepts from the 
+kinetic molecular model.   
+(c) Calculate the number of molecules in 1 cm3 of a perfect gas at 27C and a pressure 
+of 65 cm of mercury. The g iven density of mercury = 13.6 gm cm –3. (Boltzmann 
+constant = 1.38 × 10–23 J k–1)       [2.091029] 
+20. (a) Explain how the kinetic molecular model of an ideal gas accounts for the 
+relationship between temperature and the average kinetic energy of gas molecules. 
+    (b)  A gas is kept in an enclosure. The pressure of gas is reduced by pumping out some 
+gas. Will the temperature of the gas decrease?   
+            (c)  Assuming the density of helium at STP = 0.1785kgm–3. Calculate the value for the 
+root mean square speed of thermal agitation of the molecules of helium in a vessel at 
+30C.      [1372.59 ms-1] 
+21. The volume of a given mass of a gas at 47°C temperature and pressure 75 cm of mercury 
+is 640 cc. At what temperature , will the pressure of the gas be doubled if the gas is 
+heated keeping the volume constant? (R = 8.314 Jmol-1K-1) [367°C] 
+22. Find the number of molecules and the number of moles in one cubic meter of air at 
+STP.    [2.68 × 1025 molecules, 44.5 moles] 
+23. Helium gas with a volume of 2.60l, under a pressure of 1.30 atm. and at a temperature 
+of 41.0°C, is warmed until both pressure and volume are doubled. (a) What is the final 
+temperature?  
+(b) How many grams of helium are there? The molar mass of helium is 4.00 g mol-1.  
+( R = 8.314 Jmol-1 K-1)   [ 983°C, 5.23 × 10-4 kg] 
+24. A balloon, which is partially filled with helium, contains 500 m3 of helium gas at 27°C, 
+and 1 atmospheric pressure. Its volume goes on increasing and becomes 900 m 3 at a 
+certain height where the temperature is –3°C. What is the pressure of the gas?          
+[0.5 atm.] 
+25. Determine the density of methane gas at 20°C and 5 atmospher ic pressures. (Given: 1 
+mol of methane = 16 gm, R = 8.314 Jmol-1 K-1, 1 atm. = 1.013 × 105 Nm–2)   
+    [3.33 kg m–3] 
+26. A chamber of volume 1 × 10 –3m3 contains 11025 of molecules of oxygen. Calculate 
+the pressure of the gas if the molecular mass of oxygen is 2.7 × 10 –28 kg, and its rms 
+speed is 400 ms-1.                                         [14.4 × 104 Nm–2] 
+    
+  
+

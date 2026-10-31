@@ -1,0 +1,60 @@
+           [Fig.10.1Girders of suspension bridge]               [Fig. 20.2 Iron rim on wooden wheel] 
+10.1 Introduction 
+       [Fig;10.3. Gravesend’s ball and ring 
+[Fig. 16.1, Showing the thermal expansion ]
+[Fig;10.4  Therma l expansion of liquid]  
+10.2 Thermal expansion 
+10.3 Linear Expansion 
+that its length becomes l2 due to thermal expansion as shown in figure 10.5.  
+[Fig.16.2 Linear expansion.]
+[Fig.10.5;  Linear expansion] 
+Sample Questions: 
+10.4 Superficial Expansion 
+becomes A2 due to thermal expansion as shown in figure 10.6. It is observed that the change in 
+[Fig.16.3 Superficial expansion.]
+[Fig10.6; Superficial  Expansion]  
+10.5 Cubical Expansion 
+volume increases to V 2 due to thermal expansion as shown in figure  10.7. It is observed that 
+Sample Questions: 
+[Fig.16.4 Cubical expansion of metallic cube.]
+[Fig10.7; Cubical expansion  
+10.6 Relation among ,  and  
+(= l22) as in figure 10.8(a). From the definition of linear 
+in figure  10.8 (b). From the definition of 
+[Fig10.8(a):Superficial expansion] 
+[Fig.16.5 Superficial expansion]
+[Fig10.8(b): Cubical expansion] 
+[Fig.16.6, Cubical expansion]
+Sample Questions: 
+10.7 Determination of Linear Expansivity of a Solid [Pullinger's Apparatus] 
+Activity: 3 
+spherometer as in figure  10.9. 
+10. Take spherometer reading S 2. 
+[Fig. 16.7, Pullinger's Apparatus]
+Fig; 10.9 Pullinger’s Apparatus 
+10.8 Force Set -Up Due to Expansion or Contraction and Thermal Stress  
+10.9 Differential Expansion 
+[Fig;10.10 Force set up due to expansion] 
+contact breaks as in figure 10.11(b). This special design can be used as safety measure to 
+[Fig; 10.11 (a) Thermostat at normal temperature ] [Fig; 10.11(b) Thermostat at higher temperature ] 
+[Fig. 16.10, (a) Brass-steel thermostat at normal temperature,
+Fig; 10.11 (c) Differential expansion] 
+Sample Questions: 
+10.10 Thermal Expansion of Liquid 
+Activity: 4   
+[Fig; 10.12 Thermal expansion of liquid]  
+and Bunsen’s burner as in figure 10.12 
+From figure 10.9, 
+Sample Questions: 
+10.11Variation of Density with Temperature 
+as shown in figure 10.13. 
+[Fig;10.13  V ariation of density of matter 
+[Fig.16.13, Variation of density of matter
+Sample Question: 
+10.12 Dulong and Petit's Experiment [Balanced Column Method] 
+[Fig. 16.14, Dulong and Petit's apparatus for absolute expansivity of liquid]
+          [Fig.10.14  Dulong and Petit's Experiment 
+filled in a U-shaped glass tube ABCD as shown in figure 10.14.  
+Exercise  
+10. The coefficient of apparent expansion of mercury in a glass vessel is 153 10-6K-1 and 
+[Fig. 16.10, (a) Brass-steel thermostat at normal temperature,

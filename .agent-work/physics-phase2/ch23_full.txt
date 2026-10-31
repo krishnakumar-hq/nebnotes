@@ -1,0 +1,971 @@
+=== PAGE 431 ===
+Physics, Grade 11  |  431 
+ 
+Chapter 23 
+D.C. Circuits 
+ 
+ 
+Georg Simon Ohm (1787–1854) 
+His father was a locksmith, and his mother was the daughter of a tailor. Neither had formal 
+education. Ohm’s self-educated father gave his sons an excellent home education, and his 
+brother Martin became a well-known mathematician. A high school teacher in Cologne and 
+later a professor at Munich, Ohm formulated the concept of resistance and developed a 
+relationship between the potential difference and current through a conductor popularly called 
+Ohm’s law. 
+23.1 Electric Current  
+Electric current is defined as the rate of flow of charge – that is, the quantity of charge 
+flowing past a given point in one second. Mathematically, we can express this as: 
+𝐼 = ∆𝑄∆𝑡  
+  where 𝐼 is the current and ∆𝑄 is the amount of charge flowing in time ∆𝑡.  
+Current is measured in amperes (symbol A). The ampere is the base unit of electric current, 
+and is defined in terms of the force between two parallel wires each carrying a current of 1 A. 
+In laboratory practice, an ampere is quite a large current, so we often use mA (milliampere = 
+10–3 A) and μA (microampere = 10–6 A).  
+We can arrange,  
+𝐼 = ∆𝑄∆𝑡  
+ to give:  
+𝛥𝑄 = 𝐼 𝛥𝑡  
+This tells us that the amount of charge flowing in a certain time is given by multiplying the 
+current by the time. If 1 A current flows for 1 s, the quantity of charge flowing is said to be 1 
+
+=== PAGE 432 ===
+Physics, Grade 11  |  432 
+ 
+coulomb (symbol C). The coulomb is a relatively large amount of charge, so we often use μC 
+or even nC (‘nano’ = 10–9); indeed, the charge on a single electron is only 1.6 × 10–19 C. 
+ 
+Workedout  Example: 
+1. How much charge flows through the filament of an electric lamp in 1 hour when the 
+current in it is 250 mA?  
+2. The electron charge is 1.6 × 10 –19 C. How many electrons flow through the filament 
+during this time?  
+Solution 
+1. 𝛥𝑄 = 𝐼 𝛥𝑡 = 250 × 10−3𝐴 × (60 × 60)𝑠 = 900 𝐶  
+2. 𝑛𝑢𝑚𝑏𝑒𝑟 𝑜𝑓 𝑒𝑙𝑒𝑐𝑡𝑟𝑜𝑛𝑠 =
+𝑡𝑜𝑡𝑎𝑙 𝑐ℎ𝑎𝑟𝑔𝑒
+𝑐ℎ𝑎𝑟𝑔𝑒 𝑜𝑓 𝑎𝑛 𝑒𝑙𝑒𝑐𝑡𝑟𝑜𝑛 =
+900𝐶
+1.6×10−19 𝐶 = 5.6 ×
+1021𝑒𝑙𝑒𝑐𝑡𝑟𝑜𝑛𝑠 
+ 
+23.2 Conventional Current - Drift Velocity  
+People often think that conventional current means the normal , or usual current, but the word 
+'convention' refers here to an agreement. The scientists who discovered and worked on 
+electricity agreed to define the direction of current as from the positive terminal of a power 
+supply to the negative terminal before the electron was discovered in 1897. Unfortunately, this 
+means that conventional current is in the opposite direction to electron flow. However, not all 
+currents are due to a flow of electrons. In a solution, or an ionised gas, positive ions flow in the 
+direction of conventional current.  
+Imagine a battery connected in series with a switch and a lamp. When we close the switch, we 
+complete the circuit and the lamp lights up instantaneously, so far as our senses can tell us. 
+How fast do you think electrons flow through the wires?  
+The outer electrons in metal atoms are not attracted as strongly to the nucleus as those in atoms 
+of non-metals. These electrons are free to move between all the atoms (or rather ions, because 
+they have lost their outermost electrons) in the metal. The met al ions sit like islands in a 'sea' 
+of free electrons, also called delocalised or conduction electrons. 
+ 
+The free electrons in a metal move around randomly due to their thermal energy with no overall 
+direction to their movement. However, if a cell or battery is connected across a metal wire, the 
+free electrons will also be pushed away from its negative termin al and pulled towards its 
+positive terminal. The average speed at which they move in this direction is called their mean 
+drift velocity. Mean drift velocity is small compared to the electrons' thermal velocities, but as 
+the thermal velocities are random, they produce no overall motion of the electrons. 
+
+=== PAGE 433 ===
+Physics, Grade 11  |  433 
+ 
+In a metallic conductor, the charge carriers are loosely bound to outer electrons – so-called 
+‘free’ or ‘delocalised’ electrons. On average, there is approximately one ‘free’ electron per 
+atom. These ‘free’ electrons move randomly to and fro within the crystal lattice of the metal at 
+speeds approaching one-thousandth the speed of light and are also mainly responsible for 
+metals being good conductors of heat. When a potential difference is applied to a circuit, an 
+electric field is created and exerts a force  on the ‘free’ electrons, which causes them to ‘drift’ 
+in the direction of the force.  
+Consider a wire of length d and cross-sectional area A. This wire contains n free electrons per 
+unit volume, where n is called the number density of charge carriers (here, free electrons), or 
+the number of charge carriers per cubic metre.  
+ 
+The total number of free electrons in this volume, V, of the wire is simply 𝑛 ×  𝑉, 
+or 𝑛 × 𝐴 ×  𝑑.  The size of the charge on an electron is e, so the total amount of charge that is 
+free to move is given by,            𝑄 = 𝑒 × 𝑛 ×  𝐴 ×  𝑑.  
+Now  
+𝐼 = 𝑄𝑡 = 𝑒 × 𝑛 ×  𝐴 ×  𝑑𝑡  
+ 
+But the mean drift velocity of an electron, v, is equal to the distance it travels along the wire 
+divided by the time taken, i.e.,  
+𝑣 = 𝑑𝑡  
+So,  
+ 𝐼 = 𝑒𝑛𝐴𝑣  
+ 
+Note that n also applies to other charge carriers such as ions in a solution or a plasma (ionised 
+gas). In this case, the charge on each charge carrier would be q, as an ion can have several 
+times the electronic charge. This gives us:  
+𝐼 = 𝑛𝐴𝑣𝑞  
+ 
+  
+
+=== PAGE 434 ===
+Physics, Grade 11  |  434 
+ 
+Workedout Example  
+Consider the circuit in Figure. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+The diameter of the tungsten filament is 0.025 mm and the diameter of the copper connecting 
+leads is 0.72 mm.  
+Calculate the drift velocity of the electrons in: 
+(a) the filament  
+(b) the connecting leads  
+when the circuit current is 160 mA. 
+You may take the number of charge carriers per cubic metre to be 4.0 × 1028 m–3 for tungsten 
+and 8.0 × 1028 m–3 for copper. 
+Solution:  
+(a) For the filament: 𝐼 = 𝑛𝐴𝑣𝑞  
+Rearranging:𝑣 =
+𝐼
+𝑛𝐴𝑞 
+= 160 × 10−3𝐴4.0 × 1028𝑚−3 × 𝜋 × (0.5 × 0.025 × 10−3𝑚)2 × 1.60 × 10−19𝐶 
+= 0.051𝑚𝑠−1 = 51𝑚𝑚𝑠−1 
+(b) For the leads: 
+𝑣 = 𝐼𝑛𝐴𝑞 
+= 160 × 10−3𝐴8.0 × 1028𝑚−3 × 𝜋 × (0.5 × 0.72 × 10−3𝑚) 2 × 1.60 × 10−19𝐶 
+= 3.1 × 10−5𝑚𝑠 −1 = 0.031𝑚𝑚𝑠−1 
+ 
+23.3 Potential difference 
+To understand how electrons can be made to flow around a circuit and thereby create an 
+electric current, a comparison with the flow of water in a pipe is often helpful. Such an 
+analogy is shown in the figure. 
+
+=== PAGE 435 ===
+Physics, Grade 11  |  435 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+In figure a, there is a pressure difference between the water level in the reservoir and that in the 
+horizontal pipe. When the tap is opened, this pressure difference causes the water to flow 
+through the pipe and turn the paddle wheel. The gravitational potent ial energy stored in the 
+reservoir is converted into kinetic energy of rotation of the paddle wheel. 
+ In figure b, a chemical reaction in the cell creates an electrical potential difference (symbol 
+V), which exerts a force on the electrons in the wires. When the switch is closed, this force 
+causes the electrons to move around the circuit and through the lamp. Here, the chemical 
+potential energy stored in the cell is converted into vibrational kinetic energy of the atoms in 
+the filament of the lamp, thereby causing its temperature to rise.  
+In an electric circuit, electrical energy is converted into other forms of energy – for example in 
+the circuit of figure b, the lamp converts electrical energy into thermal energy and light. 
+Conversely, an electric motor converts electrical energy into mechanical energy. In our analogy, 
+if the paddle wheel in figure a were to be connected to an electric motor, the water could be 
+pumped up again from the sink to the reservoir. 
+These energy conversions in electrical circuits form the basis of the definition of potential 
+difference (often abbreviated to p.d.). The potential difference between two points in a circuit 
+is the amount of electrical energy converted into other forms of energy (thermal, light, 
+mechanical, etc) when a unit charge passes from one point to the other. This can be expressed 
+as: 
+ 𝑝𝑜𝑡𝑒𝑛𝑡𝑖𝑎𝑙 𝑑𝑖𝑓𝑓𝑒𝑟𝑒𝑛𝑐𝑒 =
+electrical  energy  converted  into other forms
+𝑐ℎ𝑎𝑟𝑔𝑒 𝑝𝑎𝑠𝑠𝑖𝑛𝑔   
+or, as energy is the result of doing work, W:  
+𝑝𝑜𝑡𝑒𝑛𝑡𝑖𝑎𝑙 𝑑𝑖𝑓𝑓𝑒𝑟𝑒𝑛𝑐𝑒 =  𝑤𝑜𝑟𝑘 𝑑𝑜𝑛𝑒𝑐ℎ𝑎𝑟𝑔𝑒 𝑝𝑎𝑠𝑠𝑖𝑛𝑔 
+
+=== PAGE 436 ===
+Physics, Grade 11  |  436 
+ 
+From 𝑉 =
+𝑊
+𝑄   it follows that the unit of p.d. is joules per coulomb (J C–1).  
+This unit is called the volt. Thus, a p.d. of 1 V exists between two points in a circuit if 1 J of 
+energy is converted when 1 C of charge passes between the points. Because the potential 
+difference is measured in volts, the potential difference is often called the voltage between two 
+points in a circuit.  
+Workedout Example  
+The element of an electric kettle that takes a current of 12.5 A produces 540 kJ of thermal 
+energy in three minutes.  
+1.  How much charge passes through the element in these three minutes? 
+2. What is the potential difference across the ends of the element?  
+ 
+Solution: 
+1.  𝛥𝑄 = 𝐼 𝛥𝑡 =  12.5 𝐴 × (3.0 ×  60) 𝑠 =  2250 𝐶 
+2. 𝑉 =
+𝑊
+𝑄 =
+540×103 𝐽
+2250  𝐶 = 240 𝑉 
+ 
+23.4 Potential Difference and Electromotive Force  
+Electric current only measures the rate at which the charged particles (usually electrons) flow 
+around a circuit. It tells us nothing about the electrical energy involved with circuits. The 
+quantity used to describe the electrical energy in circuits is potential difference (p.d.), symbol 
+V , measured in volts, V .  
+A potential difference across an electrical component is measured by putting a voltmeter 
+across the component, in parallel with it. 
+ Electrical energy in circuits is defined in terms of the electrical work done by the electric 
+charge flowing through the circuit. Potential difference (p.d.) is defined as the electrical work 
+done per unit (coulomb) of charge flowing through components such as bulbs, motors, 
+resistors, etc. This electrical energy is transferred into heat, light and other more useful forms 
+of energy by the components. 
+potential difference,V (V) = electrical work done by the charge,W (J)charge flow, Q (C)  
+𝑉 = 𝑊𝑄  
+1𝑉 = 1𝐽𝐶 −1 
+The potential difference, however, cannot be used to describe the energy changes involved with 
+power supplies such as cells, generators and mains power supply units. These devices transfer 
+other forms of energy, such as chemical energy into electrical energy. T o make a distinction 
+between these different energy transfers, we define another quantity, electromotive force (emf), 
+symbol E. Both emf and p.d. are measured in volts, symbol V, using a voltmeter.  
+=== PAGE 437 ===
+Physics, Grade 11  |  437 
+ 
+Electromotive force (emf) is defined as the electrical work done per unit (coulomb) of charge 
+as it flows through a source of electrical energy such as a cell, generator or power supply unit 
+(psu). The sources of electrical energy transfer other forms of e nergy such as kinetic or light 
+energy into electrical energy.  
+electromotive force, E (V) = electrical work done on the charge,W (J) charge flow, Q (C)  
+𝐸 = 𝑊𝑄  
+The law of conservation of energy can now be written in terms of emf and p.d. In a series 
+circuit, where the components are connected one after another in a complete loop, the total 
+electrical energy per coulomb transferring into the circuit (the sum of the emfs in the circuit) 
+must equal the energy per coulomb transferring into other forms of energy (the sum of the 
+p.ds).  
+ 
+23.5 Resistance 
+When current flows through the material of a circuit, such as the metal of the connecting 
+wires, the material of the circuit gets in the way of the flow of the charge. On a microscopic 
+level, as the electrons flow through the metal they collide with the vibrating positive ion cores 
+of the metal structure. The collisions between the electrons and the positive ion cores transfer 
+electrical energy from the electrons to the structure of the metal, causing the metal ion cores 
+to vibrate more, thus heating up the wire.  
+The opposition of a component to the flow of electric current through it is called resistance, 
+the symbol is R, and the unit is ohms, Ω.  
+                                
+ 
+ 
+ 
+ 
+ 
+ 
+The model of a metal shown above explains what happens to the resistance of the metal when 
+it is heated. The resistance increases as the temperature increases. While vibrating the  
+positively charged ion cores move around more as the temperature increases, thus getting in 
+the way of electron flow. This opposes the flow of the gas of electrons moving through the 
+structure. Components with very high resistance let very little current through them, and are 
+considered to be electrical insulators. Some materials , at very low temperatures, have zero 
+resistance. These materials are called superconductors. 
+ 
+
+=== PAGE 438 ===
+Physics, Grade 11  |  438 
+ 
+23.6 Current/Potential Difference Characteristics and Ohm’s Law  
+Most of the properties of an electrical component can be determined by plotting the current – 
+potential difference graph of the component. This is called an electrical characteristic. 
+ Electrical characteristics are graphs that show how the potential difference and current vary 
+when the component is connected in both forward and reverse bias (when the current passes 
+one way and then in the other direction). The most straightforward elec trical characteristic is 
+that of a fixed resistor.  
+You can see that the graph can be drawn with each variable on either axis. 
+ 
+ 
+ 
+ 
+ 
+ 
+23.6.1 Ohm’s Law  
+In 1827, the German physicist Georg Ohm performed potential difference–current experiments 
+on metal wires at constant temperature. Ohm discovered that the current, I, flowing through the 
+wire was proportional to the potential difference, V , across the wire , provided that the 
+temperature (and other physical variables) remained constant. If this is shown on an electrical 
+characteristic graph, then the graph will be linear. The relationship between the current and the 
+potential difference became known as Ohm’s law, which can be written mathematically by: 
+𝑐𝑢𝑟𝑟𝑒𝑛𝑡 𝐼 ∝ 𝑝𝑜𝑡𝑒𝑛𝑡𝑖𝑎𝑙 𝑑𝑖𝑓𝑓𝑒𝑟𝑒𝑛𝑐𝑒, 𝑉 
+Ohm’s law applies to some conductors under some circumstances. It is generally a special case 
+applied to metal wires at constant temperature. But, using the concept of resistance, a 
+convenient, familiar mathematical equation can be written that uses the relationship between I 
+and V to define the unit of resistance, the ohm (Ω): 
+𝑅 = 𝑉𝐼  
+In other words, if a potential difference of 1V produces a current of 1A flowing through a 
+component, then its resistance must be 1 Ω. This defines resistance in ohms. This equation 
+applies in all cases, and also makes it clear that for a fixed p.d., V , a small measured current, I, 
+implies that the component has a large resistance, R, and vice versa. Similarly, for a fixed 
+current, I, we need a large p.d., V , to drive the current through a large resistance, R.  
+One use of the electrical characteristic graph is that if the current is plotted on the x -axis, for 
+components following Ohm’s law then the gradient of the line is the same value as the 
+resistance of the component. As fixed resistors and metal wires at constant temperature have a 
+fixed resistance, then the electrical characteristic graph will be a straight line.  
+
+=== PAGE 439 ===
+Physics, Grade 11  |  439 
+ 
+ 
+In this type of graph, high -resistance components have large, steep gradients, and low -
+resistance components have small, shallow gradients. Remember though, the electrical 
+characteristics can be drawn with either variable on either axis. Fixed resistors and metal wires 
+at constant temperature s obey Ohm’s law across their current range and their electrical 
+characteristics are linear. Components like this are said to be ohmic conductors, i.e., they obey 
+Ohm’s law. 
+ 
+23.6.2 Other Electrical Characteristics 
+ A standard tungsten filament lamp transfers electrical energy into light and heat as the current 
+flows through it. As the current increases, the frequency of electron collisions with the positive 
+ion cores of the tungsten lattice increases, transferring m ore kinetic energy. The positive ion 
+cores vibrate with greater amplitude and so the resistance increases. A higher current leads to 
+a higher temperature, which in turn leads to a higher resistance. The electrical characteristic of 
+a filament lamp is shown in the figure below.  
+: 
+The electrical characteristic shows the ratio 
+𝑉
+𝐼  increasing and therefore the resistance increasing. 
+Components like this, whose electrical characteristics are non-linear, are said to be non-ohmic 
+conductors.  
+Components such as fixed resistors and filament lamps have the same characteristics 
+independent of the direction of the current flowing through them. Their V –I graphs produce 
+the same shapes in forward and reverse bias. Components such as semiconductor diodes do not 
+behave in this way. Diodes are generally found in electronic circuits where they act as one-way 
+gates, preventing the current from flowing back through the circuit. They are particularly useful 
+in mains power supplies where they can be used in c ircuits to convert alternating current (ac) 
+into direct current (dc).  
+
+=== PAGE 440 ===
+Physics, Grade 11  |  440 
+ 
+Diodes only conduct in forward bias (in the direction of the arrow on the symbol); their circuit 
+symbol shows this direction using the arrow, and the component itself normally has a different 
+coloured ring at the forward bias end.  
+ 
+Diodes do not conduct in reverse bias; this means that the resistance of the diode in reverse 
+bias is infinite. Diodes have very low resistance in forward bias. The electrical characteristics 
+of diodes are usually drawn in current (y-axis)–potential difference (x-axis) format: 
+ 
+ 
+23.6.3 Thermistors 
+ Thermistors are a type of resistor that change their resistance with temperature. Thermistors 
+have the following circuit symbol: 
+ 
+ 
+Most thermistors are negative temperature coefficient (ntc) components. This means that their 
+resistance decreases with increasing temperature. The vast majority of ntc thermistors also have 
+a non-linear response to changing temperature; in other words, a graph of resistance against 
+temperature is a curve. 
+ Thermistors are widely used in circuits to sense temperature changes, and then to control 
+devices; the change in the resistance of the thermistor affects a current, which can be used to 
+switch devices on or off. They can be found in thermal cut-out circuits to prevent devices from 
+overheating (such as a hairdryer), central heating circuits, digital thermometers and engine -
+management circuits. 
+
+=== PAGE 441 ===
+Physics, Grade 11  |  441 
+ 
+23.6.4 Strain Gauge 
+A strain gauge is made by sealing a length of very fine wire in a small rectangle of thin 
+plastic, as shown in the figure below. 
+  
+When the plastic is stretched (the plastic experiences a strain), the wire will also be stretched. 
+This causes the wire’s length to increase and its cross-sectional area to decrease slightly. Both 
+these changes cause the resistance of the wire to increase. Strain gauges are usually glued 
+very securely to the material that is under test. 
+The resistance R of a wire of length L and of uniform cross-sectional area A is given by the 
+expression 
+R = ρL /A, 
+where ρ is the resistivity of the material of the wire. 
+Assuming that, when the wire extends by a small amount ∆L, the change in the cross-
+sectional area is negligible, the new resistance will be given by, 
+(R + ∆R) = ρ(L +∆L) /A, 
+where ∆R is the change in the resistance. Subtracting these two expressions, 
+∆R = ρ∆L /A 
+or, 
+∆R ∝ ∆L. 
+Thus, the strain which is proportional to the extension ∆L is also proportional to the change in 
+resistance 
+∆R. Note that the cross-sectional area A is assumed to be constant. 
+ 
+23.6.5 The Change in Resistance with Light Intensity of a Light-dependent Resistor 
+(LDR) 
+A light-dependent resistor (LDR) may be made by sandwiching a film of cadmium sulphide 
+between two metal electrodes. Typically, in moonlight, its resistance is about 1 MΩ and in 
+sunlight, 100 Ω. The symbol for an LDR is shown in the figure below. 
+
+=== PAGE 442 ===
+Physics, Grade 11  |  442 
+ 
+ 
+The resistance of an LDR is constant at constant light intensity. 
+An LDR is sensitive to changes in light intensity. Note that the change in resistance with 
+change in light intensity is not linear. 
+ 
+23.5.6 The Temperature Characteristic of a Negative Temperature Coefficient 
+Thermistor 
+The resistance of most substances does change slightly with a change in temperature. 
+However, a thermistor is a device that is manufactured in various shapes and sizes using the 
+oxides of different metals so that there is a significant change in resistance with temperature. 
+The symbol for a thermistor is shown in the figure below. 
+ 
+Negative temperature coefficient thermistors have a resistance that becomes less as the 
+temperature of the thermistor rises. The change in resistance R with temperature θ for a 
+typical thermistor is illustrated in the figure below. 
+ 
+ 
+ 
+It can be seen that there is a comparatively largeer change in resistance with temperature but 
+this change is non-linear. 
+
+=== PAGE 443 ===
+Physics, Grade 11  |  443 
+ 
+ 
+23.7 Resistivity  
+How is the intrinsic ‘resistance’ of different materials compared? How do you decide which 
+material would be best for the internal connections of a mains plug, or for using as an insulator 
+on a high-voltage line? The resistance of a metal wire, for example, depends on the length and 
+area of the wire, as well as the material that the wire is made from. Consider figure 13.28, 
+showing a metal conductor. 
+ 
+The resistance of the conductor, R, increases with increasing length, l (There are more positive 
+ion cores in the way of the gas of electrons moving through the conductor .). In fact, if the 
+length, l, doubles, then the resistance, R, doubles. This means that 𝑅 ∝  𝑙.  
+The resistance of the conductor decreases with increasing cross -sectional area, A. (There are 
+more conducting pathways through the conductor for the electrons to move through.) In this 
+case, if the cross-sectional area, A, doubles, then the resistance, R, halves. This means that 𝑅 ∝
+ 
+1
+𝐴. Combining both of these proportionality statements together: 
+𝑅 ∝  1𝐴 
+and replacing the proportionality sign and adding a constant of proportionality, ρ, we have: 
+𝑅 = 𝜌 × 𝑙𝐴  
+where ρ (‘rho’) is called the electrical resistivity of the material. Resistivity is the property that 
+gives the intrinsic resistance of the material independent of its physical dimensions, such as 
+length and cross-sectional area. Resistivity has the units of ohm metres, Ωm, and is defined by 
+the rearranged form of the equation: 
+𝜌 = 𝑅𝐴𝑙  
+where R is the resistance (measured in ohms, Ω), A is the cross -sectional area (measured in 
+metres squared, m2) and l is the length (measured in metres, m).  
+The resistivity of a material depends on some intrinsic properties of the material. In particular, 
+it relates directly to the number of free, conducting electrons that can flow through the structure 
+and the mobility of these electrons to flow through the structure. The arrangement of the atoms 
+in the conductor and any distribution of impurities affects this mobility, as does the temperature 
+of the material.  
+
+=== PAGE 444 ===
+Physics, Grade 11  |  444 
+ 
+At room temperature (20°C), good insulating materials, such as ABS plastic (the material that 
+most mains plugs are now made from), have extremely high resistivity (ABS has an electrical 
+resistivity of        1 × 1015Ωm at 20°C). 
+Good metallic conductors have very low resistivity; the resistivity of copper, for example, is 
+1.68 × 10−8Ωm at 20°C. Superconductors have zero resistivity below their critical temperature.  
+We can use a water analogy to help understand resistivity. A hose pipe full of sand is like a high 
+resistivity conductor, as water trickles through slowly when pressure is applied. However, that 
+same pressure pushes water quickly through an empty hose pipe, which is like a low resistivity 
+conductor. Remember though that the ability of the water to pass through the hose  pipe also 
+depends on the length of the hose pipe and its cross-sectional area. 
+ Resistivity is also dependent on temperature. The resistivity of metals increases with 
+increasing temperature, and the resistivity of many semiconductors, such as silicon and 
+germanium, decreases with increasing temperature. The resistivity of a supercond ucting 
+material decreases with decreasing temperature above its critical temperature (like a metal), 
+but its resistivity drops to zero below the critical temperature. 
+ 
+Workedout Example: 
+A carbon chip of resistivity 3.0 × 10–5 Ω m has the dimensions shown in Figure.  
+ 
+ 
+ 
+ 
+What resistance does the chip have for a current in the direction shown?  
+Solution: 
+Using the formula:  
+𝑅 = 𝜌 × 𝑙𝐴  
+ where l= 10 mm = 10 × 10–3m and A = 5 mm × 1 mm = 5 × 10–3m × 1 × 10–3m = 5 × 10–6m2   
+       
+𝑅 =
+𝜌×𝑙
+𝐴 =
+3.0 × 10−5 Ω m×10×10−3 m
+5 ×10−6𝑚2 = 0.060 Ω                 
+   
+23.8 Resistors in Series  
+The figure shows the part of a simple circuit, but now there are two resistors connected in 
+series. Connecting resistors in series means that there are no junctions in the wire connecting 
+any two resistors, and so the current through all of them is the same. Let I be the common 
+current in the two resistors.  
+
+=== PAGE 445 ===
+Physics, Grade 11  |  445 
+ 
+ 
+Applying the law of conservation of energy, the p.d. across R1 plus the p.d. across R2 must be 
+equal to the p.d. across the combination. 
+𝑉 = 𝑉1 + 𝑉2 
+The potential difference across each of the resistors is: 
+𝑉1 = 𝐼𝑅1𝑎𝑛𝑑𝑉2 =  𝐼𝑅2 
+The combination could be replaced by one resistor. 
+ 
+𝐼𝑅 = 𝐼𝑅1 + 𝐼𝑅2 
+∴ 𝑅 = 𝑅1 + 𝑅2 
+If more than two were present, we would simply add all of them. Adding resistors in series 
+increases the total resistance. 
+ 
+23.9 Resistors in Parallel 
+ In a parallel circuit the current splits in two. 
+ 
+The combination could be replaced by one resistor. 
+ 
+Applying the law of conservation of charge, we know that the current going into a junction 
+must be  equal to the current coming out. 
+𝐼 = 𝐼1 + 𝐼2 
+Applying Ohm’s law to each resistor gives; 
+𝑉
+𝑅 = 𝑉𝑅1 + 𝑉𝑅2 
+∴ 1𝑅 = 1𝑅1 + 1𝑅2 
+
+=== PAGE 446 ===
+Physics, Grade 11  |  446 
+ 
+The formula shows that the total resistance is smaller than any of the individual resistances 
+being added.  
+We have thus learned how to replace resistors that are connected in series or parallel by a 
+single resistor in each case, thus greatly simplifying the circuit. 
+Workedout Example: 
+Four resistors each of resistance 1.5 Ω are connected as shown. Calculate the combined 
+resistance of these resistors. 
+ 
+ 
+ 
+ 
+Solution:  
+Two 1.5 Ω resistors in parallel have a resistance given by, 
+1
+𝑅 = 11.5 + 11.5 = 21.5  ∴ 𝑅 = 0.75Ω 
+Two 0.75 Ω resistors in series have a combined resistance of 0.75 +  0.75 = 1.5 Ω 
+ 
+23.10 Potential Dividers 
+The potential divider is a device that uses two resistances to divide an input potential difference 
+into smaller values. It can provide a set or varying p.d. output, which becomes the input for a 
+further circuit, or it can be used in making measurements of p.d. or resistance. 
+ 
+23.10.1 The Potential Divider Circuit  
+The circuit in Figure contains two resistors, R 1 and R2. The voltmeter has an extremely high 
+resistance, so we can ignore the tiny current that flows through it. R 1 and R2 are in series. This 
+tells us that we can use the relationship 𝑅 = 𝑅1 + 𝑅2. It also tells us that the same current passes 
+through both R1 and R2. Finally, the p.d.s across R1 and R2 add up to give the total p.d. across 
+the circuit, i.e., 𝑉 = 𝑉1 + 𝑉2. 
+ 
+
+=== PAGE 447 ===
+Physics, Grade 11  |  447 
+ 
+𝑉 = 𝐼𝑅 tells that: 
+𝑉1 = 𝐼𝑅1 and 𝑉2 = 𝐼𝑅2 
+Dividing 𝑉1by 𝑉2 gives: 
+𝑉1
+ 𝑉2
+= 𝐼𝑅1
+𝐼𝑅2
+ 
+∴ 𝑉1
+ 𝑉2
+= 𝑅1
+𝑅2
+ 
+The potential difference has been divided in the ratio of the resistances. 
+ 
+Workedout Example 
+A potential divider consists of two resistors in series with a battery of 18 V . The resistors have 
+resistances 3.0 Ω and 6.0 Ω. Calculate, for each resistor:  
+(a) the pd across it 
+(b)  the current in it.  
+Solution: 
+(a) The two resistors have the same current in them, and the sum of the pds across the 
+resistors is equal to the source emf. So, 
+The current I in both resistors is: 
+𝐼 = total pd across both resistorstotal resistance = 𝑉𝑅 
+As usual notation 𝑉1 = 𝐼𝑅1 and 𝑉2 = 𝐼𝑅2 
+The resistors are in series, 𝑅 = 𝑅1 + 𝑅2 
+This leads to equations for the pd across each resistor; 
+𝑉1 =
+𝑅1
+𝑅1+𝑅2
+𝑉𝑖𝑛 and 𝑉2 =
+𝑅2
+𝑅1+𝑅2
+𝑉𝑖𝑛 
+The pd across the 3.0 Ω  
+3.0 Ω 
+9.0 Ω × 18V = 6V 
+The pd across the 6.0 Ω 
+ 
+6.0 Ω 
+9.0 Ω × 18V = 12V 
+(b) The current is the same in both resistors because they are in series. The total 
+resistance is 9.0 Ω and the emf of the battery is 18 V.  
+𝐼 = 𝑉𝑅 = 189 = 2.0 𝐴 
+ 
+23.10.2 Potential Dividers as Sensors  
+The use of the potential divider is in sensor circuits. If the variable resistor, R2, in the potential 
+divider circuit shown in the figure is replaced with a component whose resistance varies with 
+an external physical variable such as temperature or light intensity, then the potential difference 
+across the fixed resistor, R1, will also vary with the external physical variable.  
+=== PAGE 448 ===
+Physics, Grade 11  |  448 
+ 
+ 
+The voltmeter connected across R 1 can then be calibrated in terms of the value of the external 
+physical variable. The circuit can then be made to act as an electronic thermometer or an 
+electronic light sensor.  
+With an electronic thermometer, a thermistor is connected in place of R2. Most thermistors are 
+NTC (negative temperature coefficient) thermistors. This means that as the temperature 
+increases, their resistance decreases, as shown in figure, which also shows a circuit diagram 
+showing how the components are connected:  
+ 
+The effect on the potential difference across the fixed resistor R 1 is that as the temperature 
+increases, so the resistance of the thermistor, R 2, drops and V 1 rises. Thus , increasing 
+temperature produces increasing p.d. If the voltmeter is connected across the  thermistor, the 
+opposite will happen: increasing the temperature will produce a decrease in p.d. In most cases, 
+applications require the p.d. to increase with temperature, so the voltmeter is usually connected 
+across the fixed resistor. 
+A similar effect involves the use of a light -dependent resistor (LDR). These are components 
+that change their resistance with light intensity, which makes them incredibly useful as light 
+sensors. LDRs are made of semi -conducting materials; as the light shi nes on the material, 
+electrons are freed from the structure and can flow through it, reducing the resistance of the 
+LDR.  
+In the dark, LDRs can have very high resistance, of the order of megaohms, and yet in the light, 
+their resistance can drop as low as a few hundred ohms. If an LDR is connected to a potential 
+divider in place of R 2 in the potential divider circuit then, as the light intensity increases, then 
+so will the output p.d. V1 across the fixed resistor. 
+ 
+  
+
+=== PAGE 449 ===
+Physics, Grade 11  |  449 
+ 
+Workedout Example 
+A light sensor consists of a 6.0 V battery, an 1800 Ω resistor, and a light-dependent resistor in 
+series. When the LDR is in darkness the pd across the resistor is 1.2 V .  
+(a)  Calculate the resistance of the LDR when it is in darkness. 
+(b) When the sensor is in the light, its resistance falls to 2400 Ω. Calculate the pd across 
+the LDR. 
+Solution: 
+(a) As the pd across the resistor is 1.2 V, the pd across the LDR must be 6 – 1.2 = 4.8 V.  
+The current in the circuit is, 
+𝐼 = 𝑉𝑅 = 1.2𝑉1800Ω = 0.67 𝑚𝐴 
+ 
+The resistance of the LDR is,  
+4.8𝑉
+0.67 × 10−3𝐴 = 7200Ω 
+(b) 𝑇ℎ𝑒 𝑟𝑎𝑡𝑖𝑜 𝑜𝑓 
+resistance  across LDR 
+resistance  across 1800 Ω =
+2400Ω
+1800Ω = 1.33 
+This ithe same value as 
+pd  across LDR 
+pd across 1800 Ω  for the ratio of pds to be 1.33, the pds must be 
+2.6 V and 3.4 V with the 3.4 V across the LDR.  
+ 
+23.11 Internal Resistance and Electromotive Force 
+The potential difference across the terminals of a cell (the terminal potential difference) 
+depends on the size of the current being drawn from the cell. If no current is being drawn (i.e., 
+if the cell is on an open circuit), the terminal potential difference has its maximum value - 
+known as the electromotive force (EMF) of the cell. 
+The chemicals within a cell offer a resistance to the flow of the current, known as the internal 
+resistance of the cell. When a cell is connected across an external circuit (a load) some of the 
+EMF is used to drive current through the load and the rest of the EMF drives the same current 
+through the internal resistance. 
+The internal resistance behaves as if it is in series with the cell and the external circuit.  
+The chemical action inside a battery produces a surplus of electrons at one of its terminals (the 
+negative), and creates a shortage at the other (the positive). It is then able to maintain a flow of 
+electrons, i.e., an electric current, in any circuit connected across its terminals for as long as the 
+chemical action lasts. A work is done by the battery in moving charge around the circuit. 
+Electromotive force (e.m.f.), symbol E, is defined as the electrical work, W, done by a source 
+in moving a unit charge around a complete circuit: 
+𝑒. 𝑚. 𝑓. = 𝑤𝑜𝑟𝑘 𝑑𝑜𝑛𝑒 (𝑏𝑦 𝑎 𝑠𝑜𝑢𝑟𝑐𝑒)𝑐ℎ𝑎𝑟𝑔𝑒  
+𝐸 = 𝑊𝑄  
+=== PAGE 450 ===
+Physics, Grade 11  |  450 
+ 
+Point to remember: 
+Electromotive force e.m.f. is the electrical work done by a source in moving unit charge around 
+a complete circuit. 
+Potential difference p.d. is the work done by a unit charge passing through a component. 
+In an electric circuit, an electric current transfers energy from an energy store, such as a battery, 
+to components in the circuit which then transfer energy into the surroundings. In the case of a 
+lamp, energy is transferred to the surroundings by light and by heating. 
+Real power supplies, such as batteries and laboratory power packs, always have an internal 
+resistance, r. As the current flows through the power supply, the internal resistance creates a 
+potential difference that leads to electrical energy being transferred to thermal energy inside 
+the power supply. This is one of the reasons why hand -held devices such as ta blets warm up 
+when they are in use for a long period of time. 
+The internal resistance of most batteries and power supplies is very low: a typical AA battery 
+has an internal resistance of about 0.2 Ω and, as such, can effectively be ignored when 
+measuring the electrical properties of most circuits. 
+The internal resistance of a power supply cannot be measured directly as it is ‘inside’ the power 
+supply. The only way to measure it is to use its electrical characteristics. A circuit that can be 
+used to do this is shown in the figure below.  
+  
+Circuit calculations can be used to determine the internal resistance and the electromotive 
+force.  
+The electromotive force, E, must be the same as the sum of the potential differences in the 
+circuit (Conservation of energy). There are two potential differences in this circuit: one is across 
+the external variable resistor, V, and the other is the p.d. across the internal resistor. This 
+cannot be measured directly, but the p.d. across this resistor is equal to Ir. This means that: 
+𝐸 = 𝑉 + 𝐼𝑟 
+The current, I, can be measured directly using an ammeter; E and r are both constants, so the 
+equation can be rewritten as: 
+𝑉 = 𝐸 − 𝐼𝑟 or 𝑉 = −𝐼𝑟 + 𝐸, 
+
+=== PAGE 451 ===
+Physics, Grade 11  |  451 
+ 
+which is the equation of a straight line of the form, y = mx + c, where the gradient is negative. 
+If an electrical characteristic is drawn using values of V and I from various values of R (the 
+external load resistance) then the y-intercept of the graph is the electromotive force, E, and the 
+gradient is negative and equal to –r, the internal resistance. 
+ 
+An alternative rearrangement of the energy equation that enables us to find the current is: 
+𝐸 = 𝐼𝑅 + 𝐼𝑟 ∴ 𝐼 = 𝐸𝑅 + 𝑟 
+ 
+Workedout Example 
+A torch battery of e.m.f. 4.5 V and internal resistance 0.4 Ω is connected across a lamp of 
+resistance 6.4 Ω.  
+What is the current in the lamp? 
+𝐼 = 𝐸𝑅 + 𝑟 = . 4.5 V 4.5 V + 0.4 Ω = 0.66 𝐴 
+ 
+23.12 Energy and Power in Electrical Circuits Fig needed 
+ 
+Consider a simple circuit in which a steady current, I, is flowing through a load. The load may 
+be an electric motor for example, or simply a resistor. As the current flows through the load, it 
+dissipates energy in it. The energy dissipated is equal to the potential energy lost by the charge 
+as it moves through the potential difference that exist between the input and output terminals 
+of the device.  
+
+=== PAGE 452 ===
+Physics, Grade 11  |  452 
+ 
+It follows from the definition of potential difference that the energy dissipated is given by; 
+ 𝑊 =  𝑄𝑉  
+Where,  
+𝑊 =  𝑡ℎ𝑒 𝑒𝑛𝑒𝑟𝑔𝑦 𝑑𝑖𝑠𝑠𝑖𝑝𝑎𝑡𝑒𝑑 𝑖𝑛 𝑠𝑜𝑚𝑒 𝑡𝑖𝑚𝑒 𝑡  
+𝑄 = 𝑡ℎ𝑒 𝑐ℎ𝑎𝑟𝑔𝑒 𝑤ℎ𝑖𝑐ℎ 𝑓𝑙𝑜𝑤𝑠 𝑖𝑛 𝑡𝑖𝑚𝑒 𝑡 
+ 
+𝑉 𝑡ℎ𝑒 𝑝𝑜𝑡𝑒𝑛𝑡𝑖𝑎𝑙 𝑑𝑖𝑓𝑓𝑒𝑟𝑒𝑛𝑐𝑒 𝑎𝑐𝑟𝑜𝑠𝑠 𝑡ℎ𝑒 𝑙𝑜𝑎𝑑 
+The current is steady, and therefore, 
+ 𝑄 =  𝐼𝑡  
+Therefore,  
+𝑊 = 𝑉𝐼𝑡 
+The rate of dissipation of energy, 
+𝑊
+𝑡 , is known as the power, P, and therefore since I and V are 
+constant; 
+𝑃 = 𝑊𝑡 = 𝑉𝐼𝑡𝑡 = 𝐼2𝑅 
+ 
+ The unit of power is the watt (W). 1𝑊 = 1𝐽𝑠−1 . Note that in the equations above W and P 
+are in joules, and watts respectively when V, I and, tare expressed in volts, amperes and 
+seconds respectively. 
+Workedout Example: 
+1. A manufacturer indicates that the maximum safe power for a particular range of 
+resistors is 250 mW. What is the maximum safe current for a 47 kΩ resistor from this 
+range? 
+Solution 
+𝑃 = 𝐼2𝑅 
+ 
+Rearranging, 𝐼2 = 𝑃𝑅 = 250×10−3𝑊47000Ω = 5.32 × 10−6𝐴2 
+∴ 𝐼 = 2.3 𝑚𝐴 
+ 
+  
+=== PAGE 453 ===
+Physics, Grade 11  |  453 
+ 
+Exercise 
+1. Four resistors of resistances 1.0 Ω,2.0 Ω, 3.0 Ω, and 4.0 Ω are connected together as 
+shown in the figure below.. A battery is connected across the 1.0 Ω resistor. 
+ 
+If 𝐼0 is the battery current and 𝐼1 is the current in the 4.0 Ω resistor, which one of the 
+following gives the ratio 
+𝐼0
+𝐼1
+? 
+A. 0.1 
+B. 0.5 
+C. 1.5 
+D. 10 
+ 
+2. Four different types of lamps produce the same brightness.  
+The power consumption and the current are marked on the packaging for each lamp 
+and shown in the table. 
+Type of lamp Power/W Current/A 
+filament 60 0.25 
+fluorescent 12 0.05 
+halogen 48 4 
+LED 6 0.5 
+Which type of lamp has the greatest efficiency? 
+A. filament 
+B. fluorescent 
+C. halogen 
+D. LED 
+ 
+3. In the circuit below, the battery converts an amount E of chemical energy to electrical 
+energy when charge Q passes through the resistor in time t. 
+ 
+Which expressions give the e.m.f. of the battery and the current in the resistor?  
+
+=== PAGE 454 ===
+Physics, Grade 11  |  454 
+ 
+ 
+4. A lightning strike takes a time t. During the lightning strike, the electrons are 
+discharged to the Earth creating a current I. 
+An expression for the total number of the electrons that are discharged to the Earth 
+during the lightning strike is; 
+A. 
+𝐼𝑡
+𝑒  
+B. 
+𝐼
+𝑡𝑒 
+C. 
+𝑒
+𝐼𝑡 
+D. 
+𝑡𝑒
+𝐼  
+ 
+5. The combined resistance R of two resistors of resistances R1 and R2 connected in 
+parallel is given by the formula; 
+1
+𝑅 = 1𝑅1 + 1𝑅2 
+Which statement is used in the derivation of this formula? 
+A. The currents through the two resistors are equal.  
+B. The potential difference across each resistor is the same.  
+C. The supply current is split between the two resistors in the same ratio as the ratio 
+of their resistances.  
+D. The total power dissipated is the sum of the powers dissipated in the two resistors 
+separately. 
+6. The circuit shows a cell of emf ε with an internal resistance of r connected to a 
+resistor of resistance R. The current in the circuit is I. 
+ 
+Which of the following is an expression for the terminal potential difference V across 
+the cell? 
+A. 𝑉 = 𝜀 − 𝐼𝑅 
+B. 𝑉 = 𝜀 + 𝐼𝑅 
+C. 𝑉 = 𝜀 + 𝐼𝑟 
+D. 𝑉 = 𝜀 − 𝐼𝑟 
+
+=== PAGE 455 ===
+Physics, Grade 11  |  455 
+ 
+ 
+7. A motor is used to lift a mass m through a height h in a time t. When a current I is 
+drawn from the power supply, the potential difference across the motor is V.  
+Which of the following is a correct expression for the efficiency of the system? 
+A. 
+𝑉𝐼
+𝑚𝑔ℎ 
+B. 
+𝑚𝑔ℎ
+𝑉𝐼  
+C. 
+𝑉𝐼𝑡
+𝑚𝑔ℎ 
+D. 
+𝑚𝑔ℎ
+𝑉𝐼𝑡  
+8. A student investigates to determine the e.m.f. ɛ and internal resistance r of a cell. The 
+potential difference V across the cell and the current I in the cell are measured as the 
+load resistance is increased. The results are plotted on a graph. 
+ 
+Select the row of the table that correctly identifies how ɛ and r are determined from 
+the graph. 
+ 
+Ans: D 
+9. A battery with internal resistance is connected to a fixed resistor, an ammeter and a 
+voltmeter, as shown. 
+
+=== PAGE 456 ===
+Physics, Grade 11  |  456 
+ 
+ 
+The battery is replaced by a different battery that has the same electromotive force 
+(e.m.f.) but a greater internal resistance.  
+What happens to the readings on the ammeter and voltmeter? 
+ 
+10. When four identical lamps P, Q, R and S are connected as shown in diagram 1, they 
+have normal brightness. 
+ 
+When the four lamps are connected as shown in diagram 2, which statement is 
+correct?  
+A. The lamps do not light.  
+B. The lamps are less bright than normal.  
+C. The lamps have normal brightness.  
+D. The lamps are brighter than normal. 
+11. A nichrome wire is 1 m long and 1 × 10−6 m2 in cross-sectional area. When connected 
+to a potential difference of 2 V, a current of 4 A exists in the wire. The resistivity of 
+this nichrome is: 
+A. 2 × 10−7 Ω · m 
+B. 4 × 10−7 Ω · m 
+C. 5 × 10−7 Ω · m 
+D. 8 × 10−7 Ω · m 
+
+=== PAGE 457 ===
+Physics, Grade 11  |  457 
+ 
+ 
+12.  
+(a) The copper wire supplying the sockets in your house has a cross-sectional area 2.5 
+mm2. A hairdryer can draw a current of 8.2 A. What is the mean drift velocity of 
+the electrons in this situation?  
+Assume that the electron number density of copper is 8.49 x 1023 m-3. 
+(b)  (b) A 1 molar solution of copper sulphate contains 6.02 x 1023 Cu2+ ions per cubic 
+metre. A beaker of this solution has two electrodes placed in it, through which a 
+current of 30 mA is passed. What is the mean drift velocity of the copper ions? 
+Take the cross-sectional area of the solution to be 100 cm2. 
+13. A tungsten lamp filament of diameter 0.046 mm carries a current of 0.50 A. What is 
+the mean drift velocity of electrons in the filament? Assume that the electron number 
+density of tungsten is 1.26 x 10 29 m-3. 
+14. A copper wire of diameter 0.65 mm carries a current of 0.25 A. There are 8.5 × 1028 
+charge carriers in each cubic metre of copper; the charge on each charge carrier 
+(electron) is 1.6 × 10–19 C. Calculate the drift speed of the charge carriers. 
+15.  
+(a) State what physical quantity is represented by each term in the equation: 𝐼 =
+𝑛𝐴𝑣𝑞 . 
+(b) A semiconducting strip 6.0 mm wide and 0.50 mm thick carries a current of 10 
+mA, as shown in Figure. 
+ 
+ 
+ 
+ 
+ 
+ 
+ If the value of n for the semiconducting material is 7.0 × 1022 m–3, show that the 
+drift speed of the charge carriers, which carry a charge of 1.6 × 10–19 C, is about 
+0.3 m s–1. 
+(c)  
+16. The relationship of the resistance of a light-dependent resistor (LDR) as a function of 
+light intensity is shown in the  figure below. 
+ 
+(a) A manufacturer of light-sensitive switches wants to use this LDR to turn a set of 
+garden lights on when the outdoor light intensity drops below 200lux. Draw a 
+
+=== PAGE 458 ===
+Physics, Grade 11  |  458 
+ 
+potential divider that would allow the circuit in the garden lights to turn the lights 
+on when the output potential difference reaches 2.5V or below.  
+17. The figure below shows a circuit diagram. The current measured by the ammeter is 
+220mA. 
+ 
+(a) Calculate the value of the resistance of R. 
+(b) Describe how the total current in the circuit would change if resistor R were 
+disconnected from the circuit. Explain why the current would change in the way 
+you suggested. 
+ 
+  

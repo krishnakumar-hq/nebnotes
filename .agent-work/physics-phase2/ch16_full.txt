@@ -1,0 +1,413 @@
+=== PAGE 336 ===
+Physics, Grade 11  |  336 
+ 
+Chapter 16 
+Refraction through Prisms 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Think? 
+1. Can a ray of light pass straight through a glass prism?  
+2. Is there a condition that a ray of light passing through a glass prism suffers minimum 
+deviation? 
+16.1 Introduction 
+A prism is a seemingly simple but versatile optical tool. Study of prism provides a gateway to 
+a world of optical phenomena and applications of light. A prism is a simple triangular slab of 
+glass but it has a pivotal role in taking out the mysteries of dispersion of light, spectrum of the 
+rainbow, fundamental properties of light itself and many more. A prism has applications from 
+spectroscopy and photography to telecommunications and beyond. In this chapter we study 
+about the refraction of light through prism in detail. 
+Augustin- Louis Cauchy 
+(21 August 1789 – 23 May 1857) 
+Augustin-Louis Cauchy  was a F rench mathematician and 
+physicist. He was born on August 21, 1789  in Paris, France, 
+and died on May 23, 1857 in Sceaux. Cauchy was one of the 
+greatest of modern mathematicians.  In mathematics, Cauchy  
+pioneered in analysis and the theory of  substitution groups. 
+In optics, Cauchy defined an empirical relationship between 
+the refractive index and the wavelength of light for a particular 
+transparent material in 1837.  This relation is called Cauchy's 
+transmission equation. 
+In 1816, Cauchy won the grand prix of the Institute of France 
+for a paper on  wave propagation which is  now accepted as a 
+classic in hydrodynamics. In 1822 he laid the foundations of 
+the mathematical theory of elasticity. 
+Cauchy made substantial contributions to the theory of 
+numbers and wrote three important papers on error theory. His 
+work on optics provided a mathematical basis for the workable 
+but somewhat unsatisfactory theory of the properties of the  
+ether, a hypothetical, omnipresent medium once thought to be 
+the conductor of light. His collected works,  Oeuvres 
+complètesd’Augustin Cauchy (1882–1970), were published in 
+27 volumes. 
+
+=== PAGE 337 ===
+Physics, Grade 11  |  337 
+ 
+A homogenous transparent refracting medium enclosed by two 
+plane surfaces meeting each other along a straight edge as 
+shown in figure 16.1 is called a prism. The angle between the 
+refracting surfaces is called the refracting angle or angle of prism. 
+The section cut by a plane (XYZ) perpendicular to the refracting 
+surfaces is called the principal section of the prism.  
+ 
+[Fig. 16.1, A glass prism]  
+16.2  Refraction through a Prism 
+Consider an equilateral glass prism 
+XYZ having angle of prism A. When a 
+ray of light strikes the  of face XY at a 
+point Q, it suffers refraction along QR. 
+Refracted ray QR also strikes on the 
+next refracting face XZ and again 
+undergoes refraction. Finally , the ray 
+of light emerges out along RS as shown 
+in figure 16.2.  
+Let MN and NO be normal at the points 
+Q and R respectively. Suppose angle i 
+and angle e represent angle of 
+incidence in the first face XY and the 
+angle of emergence in the second face 
+XZ. The angle between direction of 
+incident ray and that of emergent ray is 
+called angle of deviation and it is denoted by . 
+From figure 16.2, LTR =  is angle of deviation. 
+ From Geometry, = i + e – A and   A= r 1+r2  
+This is the deviation produced by a glass prism. 
+ 
+Workout Example: 
+Calculate the angle of emergence e and angle of deviation , when light is incident at 90o 
+on the face of a 60o prism of refractive index 1.5. 
+Solution: Here, 
+Suppose incident ray PO is refracted at the critical angle C along OR in the glass. From the 
+relations, sin c =1 = 11.5 = 0.6667 and c = 41.8°. Since, A = (c+r2), 
+Where, r2 = 60 – 41.8° = 18.2° 
+From, sin e sin r2  = , the angle of emergence e is given by, sin e sin 18.2o  = 1.5 
+or, sin e= 1.5  sin18.2o = 0.4685 
+so, e = 27.9o 
+[Fig.16.2, Refraction through prism] 
+P
+Q
+R
+e
+N
+A
+O
+i = 90°
+R
+60°
+=== PAGE 338 ===
+Physics, Grade 11  |  338 
+ 
+Angle of deviation, 
+ A + = i + e 
+ = 90 + 27.9 – 60 = 57.9o 
+Hence, angle of emergence = 27.9o and angle of deviation = 57.9o. 
+Sample Questions: 
+1.     Why don we not consider the lateral shift in prism? 
+2.     A ray of light srikes on the glass prism at an angle of 40°. Find the angle of emergence, if 
+the angle of prism is 60°, and the refractive index is 1.5.  [58.5°] 
+3.    An equilateral prism with the refractive index of 1.45 is surrounded by water with the 
+refractive index of 1.33.   A narrow beam of light strikes normally on one face of the prism. 
+Find the direction of the emergent ray. [49.3°] 
+ 
+Activity:  
+ 
+ 
+  
+ 
+ 
+ 
+ 
+[Fig. 16.3 Deviation produced by a prism]       
+1. Fix a white sheet on a drawing board using thumb pins. 
+2. Place the triangular prism resting on its triangular base and using a pencil, draw the 
+outline of the prism. 
+3. Draw a normal to one face of the prism and make an angle of incident gradually 
+increasing from  30° and 60°. 
+4. Fix two pins at a distance of at least 8cm from each other on the line drawn for incident 
+ray and mark these as P1 and P2. 
+5. Look for the images of the pins P1 and P2 through the other face of the prism. 
+6. Fix two pins at P3 and P4 so that they appear erected on the same straight line drawn for 
+an incident ray in the next face of the prism. 
+7. Remove the pins and the prism. 
+8. Make a line joining the points P3 and P4. 
+9. Make necessary extensions of lines, and now mark the angle of incidence ∠i, angle of 
+refraction ∠r, the angle of emergence ∠e, and the angle of deviation ∠ from the figure of 
+experimental setup. 
+10. Repeat the experiment for more angles between 30° and 60°.  
+
+=== PAGE 339 ===
+Physics, Grade 11  |  339 
+ 
+11. Draw a graph between the angle of incidence and the angle of deviation. Find the angle of 
+incidence for minimum deviation. Also, measure the angle of incidence and angle of 
+emergence for the condition of minimum deviation. Measure the distance between the 
+refracted ray, and the base of the prism at different points inside the prism. 
+12. Discuss the findings among your friends in class and interact with the teacher for the 
+conclusion. 
+ 
+16.3 Angle of Minimum Deviation and Refractive Index  
+During the refraction of light  through a prism, the angle 
+of deviation goes on decreasing with an increase in the 
+angle of incidence, becomes minimum for the particular 
+angle of incidence, and then goes on increasing. The graph 
+showing the variation of the angle of deviation with the 
+angle of incidence for the case of prism is shown in figure 
+16.4. The lowest point of the graph gives the minimum 
+value of the angle of deviation which is called the angle 
+of minimum deviation and it is denoted by m.  
+If a prism is in a minimum deviation position, the light ray 
+passes symmetrically through the prism. In such situation, 
+the angle of incidence in the first face is equal to the angle of emergence in the next face, and 
+the angle of refraction in first face is equal to angle of refraction in the second face. The 
+refracted ray passes parallel to the base of the prism. Therefore , for minimum deviation 
+conditions, 
+angle of deviation, = m, angle of incidence, i = angle of emergence, e, angle of refraction in 
+first face, r1 = angle of refraction in second face r2 = r. 
+From relation r1 + r2 = A 
+ r + r = A  
+ or, r = A2   . . . (1) 
+Again, from relation,  = i + e – (r1 + r2) = i + e – A 
+ m + A = i + i 
+or,  i = 
+2
+δA m+  . . . (2) 
+Using Snell's law,  
+The refractive index, ag = sinisinr  . . . (3) 
+From equation (1), (2) and (3) we get, 
+ ag  =
+   2Asin  
+2
+δAsin m+  . . . (9) 
+This is the expression for the refractive index of a glass prism using aminimum deviation 
+condition.  
+Workout Examples: 
+[Fig.16.4, Variation of angle of 
+deviation with angle of incidence in a 
+prism] 
+
+=== PAGE 340 ===
+Physics, Grade 11  |  340 
+ 
+Q. Show that at the minimum deviation condition angle of incidence is equal to the angle 
+of emergence in the case of prism. 
+We know, = i+e-A = 
+A ) e ( ) i (22 − + = 
+Aie2 ) e i (2 − + −  
+Here, angle of prism A is constant, so the angle of deviation  becomes minimum only 
+when  
+2) e i (−
+=0  
+or,
+0 e i= −  
+or, i-e  = 0 
+or, i=e 
+Q.A glass prism of angle A and refractive index 1.5 produces the angle of minimum 
+deviation equal to 40°. Calculate the value of angle of prism A. 
+Solution: Here, 
+Given, refractive index ()  = 1.5 
+Angle of minimum deviation (m)  = 40° 
+Angle of prism (A)  = ? 
+We know that, 
+  = 
+sin A + m2
+sin A2   
+or, 1.5 = 
+sin  A + 40°2
+sin A2   
+or, 1.5 = 
+sin  A2  + 20°
+sin A2    = 
+sin A2  . cos 20° + cos A2  . sin20°
+sin A2  = cos20° + cot 
+A
+2  .sin20° 
+or, cotA2  = 1.5 – cos20°sin20°  = 1.5 – 0.940.342   
+ cotA2  = 1.638 
+or, tan A2  = 11.638 = 0.61  
+or, A2  = tan-1(0.61) = 31.4° 
+A = 62.8° 
+ Hence, required angle of prism is 62.8°. 
+=== PAGE 341 ===
+Physics, Grade 11  |  341 
+ 
+ 
+Q. What should be the refracting angle of a prism of refractive index 1.5 in order that the 
+ray incident on the face at an angle of 50 may suffer minimum deviation?  
+Solution: Here, 
+Refractive index ()  = 1.5 
+Angle of incidence (i)  = 50o 
+Angle of prism (A)  = ? 
+We have, from laws of refraction, 
+sin i
+ sin r1
+ =  
+sin r1 = sin i m   
+r1 = sin–1 sin 50 1.5      = sin–1 (0.51) = 30.71o 
+Now, since the prism is at the condition of minimum deviation, 
+r1 = r1 = r (say) 
+Hence, from A = r1 + r2 =2r  
+Thus, A = 2 ×  30.71 = 61.72o 
+Hence, the refracting angle of the prism is 61.72o 
+ 
+Sample Questions: 
+1. Does the angle of minimum deviation changes if the prism is dipped into water?  
+2. Calculate the refractive index of a prism, if the angle of the prism is 60° and the angle of 
+minimum deviation is 50°.    [1.638] 
+ 
+16.4  Deviation Produced by a Small 
+Angled Prism 
+Consider a small angle glass prism XYZ 
+whose refracting angle is A. Let  a ray of light 
+PQ incidents on refracting face XY, refracts 
+along QR and emerges out along RS as 
+shown in figure 16.5. Let i, r1, r2,  and e be 
+the angle of incidence, angle of refraction in 
+first face, angle of incident on second face, 
+angle of deviation and angle of emergence 
+respectively.  
+ 
+ 
+We know for prism, 
+ = i + e – (r1 + r2)  
+  = i + e – A                                               . . . (1)                         [Since,  r1 + r2 = A] 
+[Fig.16.5, Refraction of light by small 
+angle prism] 
+=== PAGE 342 ===
+Physics, Grade 11  |  342 
+ 
+We have at face XY,  = sinisinr1                  . . . (2) 
+Since both i and r1 are very small, sin ii and sin r1 r,  = ir1 .  
+Therefore, i = r1 . . . (3) 
+Similarly, at face XZ,     e = r2 . . . (4) 
+From equation (1), (3) and (4)  
+  = i +e – A= r1 + r2 – A = (r1 + r2) – A = A – A = A ( – 1) 
+or,  = A ( – 1) 
+This is the expression for the angle of deviation produced by a small angled prism.  
+Hence, in this case , the angle of deviation is independent of angle of incidence but depends 
+upon refractive index and the angle of prism.  
+The advantages of totally reflecting prism over plane mirror are: 
+i. Comparatively increases the intensity of image. 
+ii. Does not cause the image laterally inverted. 
+     iii. Comparatively reduces the size of optical instrument. 
+ 
+Importance of Deviation through Small Angle d Prism 
+By controlling and manipulating light precisely while passing through small angled prisms, we 
+can achieve desired optical performance.  
+i. Collimation and Divergence: 
+A small-angle prism can cause collimation or divergence of light depending on its   
+orientation. This property is used in laser beam expanders, optical metrology 
+systems, etc.    
+ii. Optical Alignment: 
+The deviation from a small-angled prism can be precisely controlled and measured. 
+This property enables accurate alignment of optical components like lenses, 
+mirrors, filters, etc. for optimal performance of optical systems. 
+iii. Dispersion Compensation: 
+Small-angled prisms improve performance in fiber optics, spectroscopy and 
+telecommunications by reducing chromatic dispersion.  
+iv. Image Displacement: 
+Introduction a small angled prism into the optical path allows shifting of the image 
+with minimal degradation. As a result, alignment of optical components, adjustment 
+of path of a beam and redirecting of light in imaging systems become possible. 
+v. Prism-Based Optical Systems: 
+Small angle d prisms serve as fundamental components in optical systems like 
+telescopes, binoculars, and periscopes to create complex functions such as image 
+rotation, light path manipulation, etc. 
+  
+=== PAGE 343 ===
+Physics, Grade 11  |  343 
+ 
+Exercise 
+1.  Which of the following must be equal to the angle of emergence for minimum deviation of 
+light passing through a prism? 
+a.  angle of incidence          b. angle of prism       c. angle of refraction d. angle of 
+deviation 
+2. Which of the following is false for a prism placed in the position of minimum deviation? 
+a.  i1 = i2                    b. r1= r2 
+c. i1=  r1   d. light passes symmetrically through the prism 
+3. The critical angle for the material of a prism is C, and the angle of prism is A. In which of the 
+following situations there may not be an emergent ray? 
+a.   A < 2c  b.  A = 2c                            c.  A > 2c                      d.  A > 2c 
+4. What should be the refracting angle of a prism of refractive index 1.5 so that the ray of  
+incident on a face at an angle of 50o may suffer minimum deviation? 
+a.  59.42o b. 60.42o                                                                               c.   61.42o            d.  70.42o 
+5. An equilateral prism has refractive index 2 .  What is the angle of incidence for minimum 
+deviation to occur? 
+a.  60° b.  45° c.  30° d.  20° 
+6. The angle of prism is A and angle of minimum deviation is (180  – 2A). What must be the 
+refractive index of the material of the prism? 
+a. sin   A2   b.  cos  A2      c. tan   A2     d. cot   A2    
+7. The refracting angle of prism is A and refractive index of the material of prism is cot(A/2). 
+What may be the angle of minimum deviation? 
+a.   (180° – 3A) b.  (180° – 2A)          c.  (90° –A) d. (180°+ 2A)  
+QN 1 2 3 4 5 6 7 
+Ans a c c c b d b 
+ 
+8. (a) Can you ever have situation in which a light ray goes undeviated through a prism? 
+Explain.  
+   (b) One face of a prism ( =
+2 ) is silvered, and the refracting angle of the prism is 30.  At 
+what angle should the ray be incident on the silvered face so that it retraces its path after 
+refraction and then reflection on the silvered face?                                                  
+[45] 
+9. (a) What are the factors on which the deviation produced by a 
+prism depends on? 
+     (b) Given figure is an equilateral glass prism ( =1.5) in which 
+light incidents at an angle of 45 on one face. What are the angles 
+of emergence and the angle of deviation? [e = 52.4, δ = 37.4] 
+10.   (a)   Why don we not consider the lateral shift in prism? 
+       (b) What is the relation of angle of prism, and the critical angle for normal incidence and 
+90 angle of emergence? 
+        (c) A ray of light is inclined to one face of the prism at an angle of 50°. If the angle of the 
+prism is 60° and the ray is deviated through an angle of 42°, find the angle which the 
+emergent ray makes with the second face of the prism.  [28°] 
+45°
+A
+B C
+=== PAGE 344 ===
+Physics, Grade 11  |  344 
+ 
+11. (a) State the factors on which the deviation produced by a prism depends.   
+       (b) A ray of light strikes at an angle of 60  on one face of a prism which has refractive 
+angle of 30 . The angle between the emergent ray and incident is 30 . What is the angle 
+between the emergent ray and face from which ray emerges? [0] 
+12. (a) A glass prism is immersed in water. What happens to the value of angle of minimum 
+deviation? 
+      (b) In an isosceles right -angled prism, light falls from  the flat face , and undergo es total 
+internal reflection on the second face. What is the value of refractive index of prism?  [ 2 ] 
+13. (a) Does the angle of deviation depend on the angle of prism? Explain. 
+   (b) In an equilateral prism, angle of incidence is equal to angle of emergence. Also angle 
+of incidence is three -forth of angle of prism. What is the angle of deviation produced?              
+[30] 
+14. (a) Does the angle of deviation depend on the angle of prism?  
+ (b) List out the conditions of minimum deviation through a prism? 
+ (c)What must be the values of angle of emergence 'e' and angle of deviation 
+from the given prism as shown in figure, where refractive index of prism is 
+1.5?   [e = 27.9o, δ = 57.9o]  
+ 
+15. Calculate the value of an angle of minimum deviation for a ray of light passing through 
+a prism of angle 60° , and the refractive index 1.5. What is the corresponding angle of 
+incidence?  [37.2°, 48.6°] 
+16.  A ray of light refract through a prism placed in a minimum deviation position. If the angle 
+of prism is 60° , and the deviation produced is 34°, find the angle of incidence and 
+refractive index.                                                   [47°, 1.46] 
+17.  A ray of light falls normally on the face of a glass prism having a refractive index of 1.5. 
+Find the angle of prism if the ray just fails to emerge from the second face.  [41.8°]  
+18.  What should be the refracting angle of a prism of refractive index 1.5 so that the ray 
+incident on the face at an angle of 50° may suit minimum deviation? [61.4°] 
+ 
+  
+P
+Q
+R
+e
+N
+A
+O
+i = 90°
+R
+60°

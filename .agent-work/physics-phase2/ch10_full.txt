@@ -1,0 +1,1126 @@
+=== PAGE 222 ===
+Physics, Grade 11  |  222 
+ 
+Chapter 10 
+Thermal Expansion 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Do you know? 
+1. A space is left between the girders for supporting long suspension bridges. 
+2. When iron rim is to be put on wooden wheel, the rim is kept slightly smaller in diameter 
+than that of the wooden wheel.  
+ 
+           [Fig.10.1Girders of suspension bridge]               [Fig. 20.2 Iron rim on wooden wheel] 
+10.1 Introduction 
+Thermal expansion is a fundamental concept in physics, which describes the change in size of 
+a substance under the application of heat. When the temperature of a material increases under 
+the application of heat, the atoms or molecules within the material begin to vibrate more, 
+causing the average distance between them to increase. This results in the expansion of the 
+material’s length, area and volume. 
+Thermal expansion is a phenomenon that affects a wide range of materials from solid s and 
+liquids to gases. The degree of thermal expansion varies depending on the material’s 
+William Thomson, also known as Lord Kelvin, was one of the most 
+eminent scientists (a British physicist and mathematician) of the 
+nineteenth century, and is best known today for inventing the 
+international system of absolute temperature that bears his name. 
+Thomson held a position as Professor of Natural Philosophy at the 
+University of Glasgow. 
+Kelvin’s main achievements include the establishment of an 
+absolute heat scale, publishing some studies on the systems of 
+measurement units and patenting measuring devices such as the 
+galvanometer, helping to perfect transmissions through submarine 
+cables. He led to the establishment of absolute zero. Thomson also 
+became the first scientist to serve in the House of Lords. 
+ 
+Lord Kelvin (1824-1907) 
+
+=== PAGE 223 ===
+Physics, Grade 11  |  223 
+ 
+composition, molecular structure, and the strength of intermolecular forces. The water exhibits 
+the unique behavior that it contracts as the temperature increases from 0 C to 4 C before 
+expanding upon further heating. 
+The knowledge of thermal expansion is very crucial in the fields of engineering, architecture 
+material science, etc. It plays a significant role in the designing and construction of structures, 
+the development of precision instruments, and the study of thermal behavior of the materials. 
+This chapter will explore the principles of thermal expansion, different types of thermal 
+expansion, and their applications in various contexts. 
+ 
+Demonstration1: 
+Let's do an activity in class with the help of Gravesend's ring and an iron ball. 
+1. Take an iron ball and Gravesend's ring. 
+2. Try to pass the iron ball through the ring 
+as shown in the first figure. 
+3.  Provide heat to the iron ball for a certain 
+time. 
+4. Again, try to pass the iron ball through 
+Gravesend’s ring as in the second figure. 
+Result1: The iron ball easily passes through the 
+Gravesend’s ring. 
+       [Fig;10.3. Gravesend’s ball and ring 
+demonstration]  
+Explanation; The diameter of the ball is smaller than that of the ring, and it passes easily 
+through the ring. 
+Result2: The iron ball could not pass through the Gravesend’s ring. 
+Explanation; diameter (size) of ball has been increased due to application of heat but size of 
+hole in the ring is same. Hence the ball could not pass through it. 
+ 
+Demonstration2: 
+Le'st do an activity with the help of a round bottom flask, a clamp with a stand, a capillary tube. 
+1. Fill a round bottom flask with colorful liquid; insert a glass capillary tube with the 
+support of a cork as shown in the figure. 
+2. Provide heat to the flask with the support  of a heat source 
+(Bunsen’s burner). 
+3. Observe the level of liquid in the capillary tube. 
+Results: Firstly, the liquid level falls slightly and then only it rises 
+and finally goes above the initial level. 
+Explanation: The i nitial fall in the liquid level is due to an 
+increase in the size of the flask caused by the application of heat.  
+Rise in the  liquid level is due to an increase in the size of the liquid 
+[Fig. 16.1, Showing the thermal expansion ]
+Before heating the ball After heating the ball
+[Fig;10.4  Therma l expansion of liquid]  
+ 
+=== PAGE 224 ===
+Physics, Grade 11  |  224 
+ 
+caused by the application of heat. Final level of liquid is above the initial level because the 
+change in the size of the liquid is greater than that of the glass flask. The above observed 
+changes in the size of objects are termed as thermal expansion. 
+ 
+10.2 Thermal expansion 
+In the first demonstration, the size of the ball has been changed due to the application of heat. 
+Also, in the second demonstration, the size of the vessel as well as that of the liquid has been 
+changed due to the application of heat.  These two demonstrations prove that when heat is given 
+to a body, not only its temperature rises but its size also increases. 
+When heat is applied to a body, the kinetic energy of its molecules increases. An increase in 
+kinetic energy causes an increase in the amplitude of molecular vibration as well as an increase 
+in molecular velocity. That is molecules move far apart giving greater intermolecular gap. As 
+a result, the size of the body increases and it occupies more space than before. This increase 
+in the size of a body due to the application of heat is called thermal expansion. 
+ 
+ 
+ 
+ 
+Test yourself:  
+1. The bulging out of the wall of buildings can be reduced by using hot iron rods over 
+bulged portion, how? 
+2. Telephone and electric wires are always kept sagging between two poles, why?  
+3. Why does a solid expand on heating? 
+10.3 Linear Expansion 
+Under the application of heat, the length of a linear body, like a metallic wire or a rod, increases. 
+This phenomenon is referred to as the linear expansion of the body. Thus, the change in linear 
+dimension when subjected to heat is called the linear expansion of the material . Linear 
+expansion can be observed by measuring the change in diameter of a circular plate or the 
+change in length of a rod or wire, etc. 
+Suppose a metallic rod of length l1 at temperature 1 is heated up to the temperature of 2 so 
+that its length becomes l2 due to thermal expansion as shown in figure 10.5.  
+It is observed that change in length (l2 – l1) is; 
+i. directly proportional to the original length of the rod. i.e. (l2 – l1) l1   . . . (1) 
+ii. directly proportional to the difference in temperature i.e.( l2 – l1)l1 (2 – 1)  . . . (2)  
+
+=== PAGE 225 ===
+Physics, Grade 11  |  225 
+ 
+Combining equations (1) and (2) we get,  
+ (l2 – l1)l1 (2 – 1)  
+or,  (l2 – l1) = l1 (2 – 1) 
+or, = 
+)θ(θ 1 2 1
+1 2
+−
+−
+l
+l l   . . . (3) 
+or,  = Change in lengthoriginal length  change in temperature  
+Where,  is the proportionality constant, and it is known as the linear expansivity of the rod. 
+If l1 = 1 unit of length and (2 – 1) = 1 unit of temperature then, from equation (3),    = l2 – 
+l1. 
+Therefore, the coefficient of linear expansion or linear expansivity ()of a solid is defined 
+as the change in its length per unit original length per unit change in temperature. The SI 
+unit of  is K–1. The value of  depends on the nature of the material of a body, but it does not 
+depend on the initial length and geometrical shapes of cross-section of the rod.  
+From equation (3),  
+ l2 – l1 = l1 (2 – 1) 
+or, l2 = l1 + l1(2 – 1) 
+or, l2 = l1 [1 + (2 – 1)] 
+or,    l2 = l1 (1 + ) …..(4)           [ =2 – 1] 
+This is an expression for the expanded length of the body after heating.  
+ 
+The coefficient of linear expansions or linear expansivities ( ) of some common substances 
+are given below in the table. 
+SN Substances   ( C–1 or K–1 ) 
+1 Invar (nickel – iron alloy) 0.05× 10–5 
+2 Quartz  0.09 × 10–5 
+3 Glass (0.3 – 0.9) × 10–5 
+4 Steel 1.1 × 10–5 
+5 Iron 1.2 × 10–5 
+6 Gold 1.4 × 10–5 
+7 Copper 1.7 × 10–5 
+8 Brass 1.9 × 10–5 
+9 Silver 1.9 × 10–5 
+10 Aluminum 2.6 × 10–5 
+ 
+  
+l1 l2–l1
+l2
+[Fig.16.2 Linear expansion.]
+2
+1
+[Fig.10.5;  Linear expansion] 
+=== PAGE 226 ===
+Physics, Grade 11  |  226 
+ 
+Application of Thermal Expansion in Pendulum Clock 
+Pendulum clocks are made of metal and its period is given by  
+     
+gt l=   
+ Where g is the acceleration due to gravity and l is the length of the pendulum which is 
+temperature dependent.  
+When temperature of surroundings changes, the length of pendulum changes (increases or 
+decreases) accordingly. The increase in temperature causes an increase in the period and a 
+decrease in temperature causes a decrease in the period of the pendulum clock.  
+The loss or gain in time due to change in temperature of the pendulum clock is given by; 
+  Loss or gain in time = 
+ timeofduration givenαΔθ21   
+When the temperature of the pendulum clock increases, there will be an increase in the 
+period and hence it loses the time. Similarly, when there is a decrease in temperature, there 
+will be a decrease in period and hence it will gain time.  
+Workout examples: 
+Q. Mugling Bridge on Prithivi highway has a single span of 125 m in length. Calculate 
+the change in length of the steel deck of the span when the temperature increases from 
+10C to 33C. [ for steel = 1.2 × 10–5C–1]              
+ Solution: Here,  
+  Initial length of steel span (l1)        = 125 m     
+Change in temperature ()= 33–10 = 23C = 23 K 
+Linear expansivity for steel () = 1.2 × 10–5C–1 
+Change in length (l)  =? 
+ Change in length  (l)     = l1  = 125 × 1.2 × 10–5 × 23 = 0.0345 m = 0.034 m  
+Hence, the change in length of the steel deck of the span of Mugling Bridge is 0.034m. 
+Q. The length of an iron rod is measured by a brass scale. When both of them are at 10°C, 
+the measured length is 50.0 cm. What is the length of the rod at 40°C when measured by 
+the brass scale at 40°C? (  for brass = 24×10–6 °C–1,  for iron = 16×10–6°C–1)  
+Solution: Here, 
+Initial temperature (1) = 10°C                     
+Final temperature (2) = 40°C 
+Linear expansivity of brass (b) = 24 × 10-6 °C–1 
+Linear expansivity of iron (I) = 16 × 10-6°C–1  
+Length of brass scale at 10°C(
+bl10 ) =Length of iron rod at 10°C (
+I
+10l ) = 50.0 cm 
+Length of iron rod at 40°C (
+I
+40l ) =? 
+Actual length of iron rod at 40°C,  
+Il40
+ = 
+I
+10l [1 + I(2 – 1)] = 50 [1 + 16 × 10-6 (40 – 10)] = 50.024 cm 
+Length of 1 cm division of the brass scale at 40°C  
+=== PAGE 227 ===
+Physics, Grade 11  |  227 
+ 
+ = 1[1 + 24 × 10-6(40 – 10)] = 1.00072 cm 
+Therefore, the length of the rod as measured by the brass scale at 40°C = 
+00072 . 1
+024.50  
+         = 49.988 cm = 49.99 cm 
+Hence, the length of the rod at 40°C is 49.99 cm. 
+Alternative Method 
+Expansion in brass scale = 𝑙 𝛼𝑏 ∆𝜃 
+Expansion in iron rod = 𝑙 𝛼𝑠 ∆𝜃 
+The difference in expansion between brass scale and iron rod = 𝑙(𝛼𝑏 − 𝛼𝑠)∆𝜃 
+               = 50.0(24 x10-6 – 16x10-6)30  
+                = 0.012cm 
+Since the expansion of the scale is more than that of the rod, the scale will read less reading by 
+0.012cm. Therefore, the observed length of the rod will be (50.0 -0.012) = 49.988cm = 49.99 
+cm. 
+Q.  A second's pendulum made of brass keeps the correct time at 10°C. How many seconds 
+will it lose or gain per day when the temperature of its surroundings rises to 35°C? (αb = 
+2× 10–5 K–1)  
+Solution: Here,  
+Initial temperature (T1)  = 10°C  
+Final temperature (T2)  = 35°C 
+Liner expansivity of brass (αb) = 2× 10-5 K-1   
+Loss or gain of time per day =? 
+    
+Loss in time  = 12  αbT ×duration of time  
+  = 12 αb (35  -10) × 1 day  
+  = 0.5 × 2x10-5× 25 × 86400 
+  = 21.6 = 22 s 
+Hence loss in time per day is 22 s 
+ 
+Sample Questions: 
+1. How is the coefficient of linear expansion of a substance per degree Celsius compared 
+with its coefficient of linear expansion per degree Fahrenheit? 
+2. Generally wooden scales are better than metal scale s for the measurement of length, 
+why? 
+3.  Does the coefficient of linear expansion depend on length? Explain.  
+4. Why are telephone wires taut in winter and slag in summer? 
+=== PAGE 228 ===
+Physics, Grade 11  |  228 
+ 
+5. It is possible to seal a piece of platinum wire into a glass tube, but not a piece of brass 
+or iron, why? 
+6. Why are small gaps left between successive rails in railway tracks? 
+ 
+10.4 Superficial Expansion 
+Under the application of heat, the area of a metallic plate increases. This phenomenon of 
+expansion in area is referred to as the superficial expansion of the body. Thus, the change in 
+the area of a body when subjected to heat is called the superficial expansion of the material. 
+Superficial expansion can be observed by measuring the change in the area of a rectangular 
+plate or the change in the area of a circular disc.  
+Suppose a metallic sheet of area A1 at temperature 1 is heated to temperature  so that its area 
+becomes A2 due to thermal expansion as shown in figure 10.6. It is observed that the change in 
+area (A2 – A1) is; 
+i. directly proportional to the original area A1 i.e.  (A2 – A1)  A1  . . . (1) 
+ii. directly proportional to the change in temperature i.e. (A2 – A1)  (2 – 1). . .  (2) 
+ 
+Combining both equations (1) and (2), we get;  
+ (A2 – A1)  A1 (2 – 1) 
+or, (A2 – A1) = A1 (2 – 1)     
+or,  = A2 – A1
+A1(2 – 1)  . . . (3) 
+or,  = change in areaoriginal area  change in temperature 
+Where,  is the coefficient of superficial expansion or superficial expansivity of the given 
+metallic sheet. 
+If A1=1 unit of area and (2 – 1) = 1 unit of temperature then from equation (3),  = A2 – A1. 
+Therefore, the superficial expansivity  of a solid body is defined as the change in its area 
+per unit original area per unit change in temperature. Its SI unit is K–1 .  
+The value of  depends on the nature of the material of the body, but it does not depend on the 
+original area of the body and its geometrical shape.  
+From equation (3), we get 
+ A2 – A1 = A1 (2 – 1) 
+or,  A2 = A1 + A1 (2 – 1) 
+or,  A2 = A1 [1 +  (2 – 1)]   
+or, A2 = A1 (1 + ). . .  (4) 
+ 
+This is an expression for the expanded area of the body on heating.  
+ 
+A1 Heat A2
+1 2
+ >  
+[Fig.16.3 Superficial expansion.]
+[Fig10.6; Superficial  Expansion]  
+=== PAGE 229 ===
+Physics, Grade 11  |  229 
+ 
+10.5 Cubical Expansion 
+ 
+Under the application of heat, the volume of a solid body 
+increases. This phenomenon of expansion in volume is 
+referred to as the cubical expansion of the body. Thus, the 
+change in volume of a body when subjected to heat is called 
+the cubical expansion of the material. Cubical expansion 
+can be observed by measuring the change in the volume of 
+a solid sphere or the change in the volume of a cuboid. 
+Suppose a metallic cube of volume V 1 at temperature 1 is heated up to temperature 2 so that 
+volume increases to V 2 due to thermal expansion as shown in figure  10.7. It is observed that 
+the change in volume (V2 – V1) of the cube is;  
+i. directly proportional to the original volume, i.e.  (V2 – V1) V1   . . .  
+(1) 
+ii. directly proportional to the change in temperature, i.e.  (V2 – V1)  (2 – 1)  . . . (2) 
+Combining equations (1) and (2), we get, 
+ (V2 – V1)  (2 – 1) 
+or, (V2 – V1) =  V1 (2 – 1) 
+or,  = 
+)θ(θV
+V V
+1 2 1
+1 2
+−
+−  . . . (3) 
+or,  = change in volumeoriginal volume  change in temperature 
+Here,  is the cubical expansivity or coefficient of cubical expansion of given solid. 
+If V 1 = 1 unit of volume and (2 – 1) = 1 unit of temperature then, 
+from equation (3),  = V2 – V1 
+Therefore, cubical expansivity or the coefficient of cubical expansion  is defined as the 
+change in volume of a solid per unit initial volume per unit change in temperature. SI unit 
+of  is K–1. The value of  depends on the nature of the solid but does not depend on its initial 
+volume and the geometrical shape of the body .  
+From equation (3), we get; 
+or,  V2 – V1 =  V1(2 – 1) 
+or, V2 = V1 +  V1 (2 – 1) 
+or, V2 = V1 [1 +  (2 – 1)]   
+or,      V2 = V1 (1 + ). . .  (4) 
+This is an expression for the expanded volume of a body on heating.  
+ 
+Sample Questions: 
+1.  A cylindrical vessel of uniform internal diameter and linear expansivity  is filled with 
+a liquid. On heating, liquid does not overflow. Estimate the cubical expansivity of 
+liquid. 
+V1
+1
+heat
+V2
+22 > 1
+[Fig.16.4 Cubical expansion of metallic cube.]
+[Fig10.7; Cubical expansion  
+=== PAGE 230 ===
+Physics, Grade 11  |  230 
+ 
+2. Two bodies made of the same material have the same external dimensions and 
+appearance, but one is solid and the other is hollow. When they are heated, is the overall 
+volume expansion the same or different? 
+3.  Does the cubical expansivity of a body depend on its original volume? Explain. 
+4. Cubical expansivity of mercury is 18 10-5 K-1. What do you understand by this 
+statement? 
+7.  Are thermal coefficients of expansion; ,   and  universal constants? 
+ 
+10.6 Relation among ,  and  
+Do you know? 
+1. Can the value of  and  be determined if the value of  
+is given for solid? 
+Suppose, a square sheet of a metal of length l1 and area 
+A1 (=l12) at temperature 1. Let the sheet be heated to a 
+higher temperature 2. Due to thermal expansion, the 
+length of the sheet becomes l2 and the area becomes A2 
+(= l22) as in figure 10.8(a). From the definition of linear 
+expansivity α and superficial expansivity , we have,  
+l2 = l1 (1 +)  . . . (1)  
+ [Where =2–1] 
+ A2 = A1 (1 + )  . . . (2)  
+Now, using A1 = l12 and A 2 = l22 in equation (2) we get, 
+ l22 = l12 (1 + ) 
+Again, using equation (1),        
+ [l1 (1 + )]2 = l12(1 + ) 
+or, l12 (1 + 2 +22)= l12 (1 + ) 
+or, 12 + 2.1  + ()2 = 1 + 
+or, 2  + 2 = 
+Since, the value  is very small, the term containing 2 can be neglected. Then,        
+ 2  + 0 =  
+or, 2 =  
+or,  = 2 . . . (3) 
+Again suppose, a metallic cube of length l1 and 
+volume V 1 (=l13) at temperature 1. Let the 
+cube be heated to a higher temperature 2. Due 
+to thermal expansion, length of cube becomes 
+l2 and the volume becomes V2 (= l23) as shown 
+in figure  10.8 (b). From the definition of 
+cubical expansivity .   
+  
+V2 = V1(1 + )  . . .(4)  
+Using relation V2 = l23 and V1 = l13 for the cube in equation (4) we get,  
+l23 = l13(1 + ) 
+[Fig10.8(a):Superficial expansion] 
+l1
+A1 = l12
+l1
+1
+heat
+l2
+l2
+A2 = l22
+ >  
+[Fig.16.5 Superficial expansion]
+2 
+[Fig10.8(b): Cubical expansion] 
+V1=l13
+at 1
+heat
+2 > 1
+[Fig.16.6, Cubical expansion]
+l1 l1
+l1 l2
+l2
+l2
+at 2
+V2=l23
+=== PAGE 231 ===
+Physics, Grade 11  |  231 
+ 
+From equation (1), [l1 (1 + )]3 = l13(1 + ) 
+or, l13 (1 + )3 = l13(1 + ) 
+or, l13 [13 + 3.1 ()2  + 3.12.  + ( ) = l13 (1 + ) 
+or, 1 + 32 + 3 + 3 = 1 +  
+or, 32 + 3 + 3 =   () 
+Since the value of  is very small, the terms containing 2 and 3 can be neglected.  
+Therefore, 32 + 3 + 3 =  
+or, 0 + 3 +  =  
+or, 3 =  
+or,  =   . . . (6) 
+Using relations (3) and (7), = 2 = 3  
+ : :  = 1: 2: 3 
+ 
+Workout Example: 
+Q. A cylindrical vessel of uniform internal diameter and having linear expansivity  is 
+filled with a liquid. On heating, liquid does not overflow. Estimate the cubical expansivity 
+of liquid. 
+Since the liquid does not overflow, the volume expansion of the vessel is equal to or more than 
+that of the liquid.  
+For this, cubical expansivity of liquid  cubical expansivity of solid = 3 linear expansivity of 
+solid = 3  = 3. 
+ 
+Sample Questions: 
+1. Are thermal coefficients of expansion; ,   and  the universal constants? 
+2. A solid rod and a hollow rod of the same material, and of the same length are heated 
+through the same range of temperature. Which rod expands more? 
+3. Which one of the following is correct for solids? 
+a.  = 32     b.  = 23  
+c.  = 32     d.  = 23  
+4. The relation between the three types of coefficients of thermal expansion of a solid is ; 
+    a. = 2 = 3    b.  = 2 = 3  
+c. 1 = 1 = 1   d. 1 = 2 = 13  
+5. The volume of a block increase s by 0.12% on heating through 20 C then the linear 
+expansivity of metal is;   
+ a. 110-5 C-1   b. 1.510-5 C-1  
+ c. 210-5 C-1   d. 2.510-5 C-1 
+  
+=== PAGE 232 ===
+Physics, Grade 11  |  232 
+ 
+10.7 Determination of Linear Expansivity of a Solid [Pullinger's Apparatus] 
+Activity: 3 
+Let's do an activity taking Pullinger’s apparatus with 
+a spherometer at the top, and an external electrical 
+circuit with battery and galvanometer connected 
+between the fixed end of the rod and a leg of the 
+spherometer as in figure  10.9. 
+1. Let'stake a metallic rod AB.  
+2.  Measure the length of the rod with the help of 
+a meter scale. Let it be l. 
+3. Keep the rod inside a hollow metallic cylinder 
+having three openings on its sides as in the 
+figure.  
+4. Insert a thermometer in the middle opening as 
+in the figure and note the initial temperature of 
+rod 1.  
+5. Rotate the spherometer such that its central leg 
+touches the free end A of the rod AB and the 
+galvanometer shows the deflection.  
+6. Take spherometer reading S 1.  
+7. Rotate the spherometer back so that the rod AB gets sufficient space to expand.  
+8. Allow the steam to pass into the cylinder until the steam and the rod attain thermal 
+equilibrium and the thermometer shows steady temperature  2.  
+9. Again, rotate the spherometer forward  such that its central leg again touches the rod 
+and the galvanometer shows the deflection.  
+10. Take spherometer reading S 2. 
+11. Calculate the change in length of rod, l= S2 – S1  
+12. Calculate the change in temperature, = 2 – 1 
+Now linear expansivity of AB is given by  
+  = Change in lengthOriginal length × change in temperature  
+or,  = 
+)θ(θ
+S S
+1 2
+1 2
+−
+−
+l  
+Here, all the parameters on right hand side are measured so the value of  can be calculated. 
+Again, using the approximate relation  = 2, = 3 values of  and  of solid can also be 
+calculated. 
+G
+Steam
+steam
+K
+T
+R
+S
+[Fig. 16.7, Pullinger's Apparatus]
+A
+B
+Fig; 10.9 Pullinger’s Apparatus 
+=== PAGE 233 ===
+Physics, Grade 11  |  233 
+ 
+ 
+10.8 Force Set -Up Due to Expansion or Contraction and Thermal Stress  
+If a metal bar is heated it will expand, but if we prevent it from 
+expanding then large forces will be set up within the bar. The force 
+will be that which would be needed to compress the bar to its 
+original length from the expanded position. This force is called 
+force set up due to expansion. Similarly, if a metallic wire tied 
+between two rigid poles is cooled, it will try to contract but will 
+not be able to do so because of rigid poles. Instead, a large force 
+is set up to prevent the phenomenon of contraction. This force is 
+called force set up due to contraction. 
+The mechanical force that occurs in an object when it is prevented either from expansion 
+during heating or from contraction during cooling is called force set-up due to expansion 
+or contraction.  
+Mathematically, it is given by F = YA   ; where Y= Young’s Modulus of elasticity, A= 
+cross-sectional area,  = thermal strain. 
+The stress corresponding to this force is called Thermal stress. 
+Thermal stress (FA) = Y   
+The same expressions (3) and (4) are also valid for the case of contraction. 
+Workout Example: 
+Q. A 4 m long steel wire of  with 2mm diameter is fixed to two rigid supports. Calculate 
+the increase in tension when the temperature falls to 10 C. [ for steel = 1.210-5K-1 and 
+Y for steel =21011m− 
+Solution: Here, 
+Change in temperature  = 10C 
+Diameter of wire (d) =2mm = 210-3m,  
+Area of cross section (A) = 𝜋𝑑24  = 3.14 (210-3)2/4= 3.1410-6m2 
+ for steel = 1.210-5K-1 , Y for steel = 21011 m− 
+Increase in tension (F) = ? 
+We know increase in tension (F) = YA = 21011 3.1410-61.210-5 10 =75.36N 
+ 
+10.9 Differential Expansion 
+Let us think? 
+1. Do two bodies made of different material have the same value of coefficient of thermal 
+expansion? 
+2. Do two bodies having different values of coefficient of thermal expansion exhibit the 
+same thermal expansion? 
+[Fig;10.10 Force set up due to expansion] 
+F F
+=== PAGE 234 ===
+Physics, Grade 11  |  234 
+ 
+       
+ 
+The bimetallic thermostat is a device made up of two thin metallic strips of different linear 
+expansivities welded together along their lengths. Brass - steel bimetallic strips are the 
+examples of bimetallic thermostat. When brass -steel thermostat is heated, the brass having 
+greater value of linear expansivity expands more than the steel. Since the two strips are welded 
+together, the thermostat bends into an arc with brass in greater curvature. As a result, electric 
+contact breaks as in figure 10.11(b). This special design can be used as safety measure to 
+control the overflow of heat in many electrical appliances, and hence to save from accidents.  
+ 
+ 
+[Fig; 10.11 (a) Thermostat at normal temperature ] [Fig; 10.11(b) Thermostat at higher temperature ] 
+ 
+In the above example, the thermostat bends into an arc with brass in greater curvature due to 
+their difference in thermal expansion. This d ifference in expansions of two bodies, having 
+different values of coefficient of thermal expansion, when they are heated through the same 
+range of temperature is called differential expansion. The principle of differential expansion 
+is used in many appliances like electric irons, rice cookers, electric heating systems, aquarium, 
+etc. as thermo switches for automatic switching of electric supply. 
+T
+P
+Brass
+Steel
+T
+P
+Brass
+Steel
+[Fig. 16.10, (a) Brass-steel thermostat at normal temperature,
+(b) Brass-steel thermostat at higher temperature]
+(a) (b)
+
+=== PAGE 235 ===
+Physics, Grade 11  |  235 
+ 
+Using the expression for linear expansion 
+we can write,  
+ l2 = l1 (1 + )  . . . (1)  
+ l2' = l1' (1 + ')  . . . (2)
+ [Where,  = 2 – 1] 
+From the figure the difference in length 
+of the rods at temperatures 1 and 2 
+respectively can be written as,  
+ d1 (= l1 – l1') and d2 (= l2 – l2')  
+Now, the difference in expansion of the 
+rods is given by; 
+Differential expansion (d2 – d1) = (l1 – l1'')   
+For zero differential expansion d 1 = d2, i.e. d2 – d1 = 0.  
+In this condition, 
+or, (l1 – l1'') = 0 [Here,    ] 
+or,       l1 = l1'' 
+ or,      l1
+l1'  = 
+'
+    
+This principle of zero differential expansion is used in making compensated pendulum 
+clocks. 
+ 
+Workout Example: 
+Q. An iron rod and a copper rod lie side by side. On heating the difference in lengths of 
+the rods remains the same as before at a value of 10 cm. Calculate the length of the rods 
+at 0 C. (Given cu = 1.7 × 10–5C–1, I = 1.2 × 10–5C–1) 
+ Solution: Here,  
+      Linear expansivity of copper (cu) = 1.7×10–5  C–1 
+Linear expansivity of iron (I) = 1.2×10–5 °C-1 
+Initial difference in length= Final difference in length =10 cm 
+Initial length of copper (l1)             = ?   
+Initial length of iron (l1')                 = ? 
+Let l1 andl1' be the initial length of copper and iron rod at 0 C. Then, according to the 
+question, 
+l1 – l1' = 10  
+or,l1 = 10 + l1'               . . . (1) 
+From the condition of zero differential expansion, 
+l1
+ l1' = 
+cu
+I
+α
+α = 1.2 × 10–51.7 × 10–5 = 1.21.7 = 1217                                   . . . (2)   
+Solving equations (1) and (2) 
+12
+17  = 10 + l1' l1'  
+12 l1' = 170 + 17 l1'  
+ 
+Fig; 10.11 (c) Differential expansion] 
+ 
+
+=== PAGE 236 ===
+Physics, Grade 11  |  236 
+ 
+5 l1' = –  170  
+l1' = –  1705  = –  34 cm  
+Or, l1 = l1' + 10 = – 34 +10 = – 24 cm 
+Since lengths are not negative, lengths of copper and iron rods at 0 C are 24 cm and 34 cm 
+respectively. 
+Sample Questions: 
+1. How thermal stress is set up? 
+2. A thick glass tumbler usually cracks when very hot or very cold liquids are poured into 
+it, why? 
+3. Tight lid of the bottle can be loosened by running hot water over it, how? 
+4.  A student claims that the difference between the lengths of certain brass and steel rods 
+can be made constant at all temperatures. Is it possible? 
+10.10 Thermal Expansion of Liquid 
+Do you know? 
+1. Why does water level fall initially in a vessel when it is heated? 
+2. Sometimes milk overflows from the vessel during heating, why? 
+Activity: 4   
+ 
+[Fig; 10.12 Thermal expansion of liquid]  
+Let's do an activity with the help of a colourful liquid, a round bottom flask, a capillary tube, 
+and Bunsen’s burner as in figure 10.12 
+1. Note the level of liquid as L1 at temperature 1.  
+2. Heat the flask with the help of Bunsen’s burner and note the lowest level attained by 
+liquid during heating L2.  
+3. Keep on heating continuously till the liquid attains the highest level of L3 at temperature 
+2.  
+
+=== PAGE 237 ===
+Physics, Grade 11  |  237 
+ 
+ 
+i. Volume of liquid corresponding to level L 1 to L 2 represents the solid vessel’s expansion  
+(i.e. Vg = L1L2 × cross-section area) 
+ii. Volume of liquid corresponding to level L1 to L3 represents an apparent expansion of liquid  
+(i.e. Va = L1 L3× cross-section area) 
+iii. Volume of liquid corresponding to level L 2 to L3 represents the real expansion of liquid  
+(i.e. Vr = L2L3 × cross-section area) 
+There are different coefficients of expansion; coefficient of real expansion, coefficient of apparent 
+expansion, and coefficient of volume expansion of glass vessel which are defined as follows. 
+Coefficient of real expansion of liquid: The real change in volume of liquid per unit original 
+volume per unit rise in temperature is called the coefficient of real expansion of liquid. It is 
+denoted as r and is given by; 
+ r = 
+θ)(  turein tempera  Change )(V liquid  of  volumeOriginal
+) V (  liquid  of in volume  change  Real
+0
+r
+
+
+  
+ or, r = 
+ΔθV
+ΔV
+0
+r  . . . (1)    [Where,  = 2 – 1] 
+ 
+Coefficient of apparent expansion of liquid: The apparent change in the volume of liquid per 
+unit original volume per unit change in temperature is called the coefficient of apparent 
+expansion of liquid. It is denoted by a and is given by; 
+ a = 
+θ)(  turein tempera  Change )(V liquid  of  volumeOriginal
+) V (  liquid  of in volume  changeApparent 
+0
+a
+
+  
+ or, a = 
+ΔθV
+ΔV
+0
+a  . . . (2),   
+ 
+Coefficient of volume expansion of solid: The change in volume of glass vessel per unit 
+original volume per unit rise in temperature is called the coefficient of volume expansion of 
+glass vessel. It is denoted by g and given by; 
+ g = 
+θ)(  turein tempera  Change )(V  vessel solid  of  volumeOriginal
+) V (   vessel solid  of in volume  Change
+0
+g
+
+  
+or, g = 
+ΔθV
+ΔV
+0
+g   . . . (3) 
+ 
+Relation between  r,  a, and,  g 
+From figure 10.9, 
+ L2 L3 = L1 L3 + L1 L2 
+or, (L2 L3 = L1 L3 + L1 L2)  a [Here, a is cross-section area of capillary] 
+or, L2 L3 × a = L1 L3 × a + L1 L2 × a 
+or, Vr = Va + Vg . . . (4) 
+
+Real expansion of liquid = Apparent expansion of liquid + Volume expansion of vessel 
+From equations (1), (2) and (3) we get, 
+=== PAGE 238 ===
+Physics, Grade 11  |  238 
+ 
+ Vr = r V0  Va = a V0 and Vg = g V0  
+Using these values in equation (4) we get, 
+ r V0 = aV0 +  g V0  
+or, r = a + g 
+If g is the linear expansivity of glass then, r = a +3g 
+ 
+Workout Example: 
+ A glass flask of volume 400 cm 3 is just filled with mercury at 0 C. How much mercury 
+overflows when the temperature of the system is raised to 80 C? (The coefficient of 
+cubical expansivity of glass is 2.7×10–5 C–1 and that of mercury is 18 × 10–5C–1.) 
+      Solution: Here, 
+     Initial volume of mercury = Initial volume of flask  = (V0) = 400 cm3 
+Initial temperature of system (i) = 0C 
+Final temperature of system (f)  = 80C 
+Cubical expansivity of glass (g) = 2.7×10–5 C–1, 
+Cubical expansivity of mercury (Hg) = 18 × 10–5 C–1 
+Final volume of mercury  = V (say) 
+Final volume of glass flask  = V' (say) 
+Amount of mercury which overflows ( V) = Final volume of Hg (V) – Final volume of 
+flask (V') 
+     = V0 [1 + Hg (f – i)] – V0 [1 + g (f – i)] 
+     = 400 [1+18×10 –5(80–0)]–400[1+2.7×10–5(80 – 
+0)]  
+     = 4.896 cm3=5 cm3 
+Hence, 5 cm3 mercury overflows. 
+ 
+Sample Questions: 
+1. Why does a liquid have two coefficients of expansion?  
+2. The liquid of cubical expansivity  is heated in a vessel of linear expansivity  so that no 
+liquid overflows. Is this possible? 
+3. Why is it much more difficult to make a precise determination of the coefficient of 
+expansion of liquid than that of a solid?  
+4.  Explain why a column of mercury in a  thermometer first descends slightly and then rises 
+when placed in hot water. 
+10.11Variation of Density with Temperature 
+When a substance is heated, its temperature 
+increases as well as its volume changes. But mass 
+of the substance does not change with temperature. 
+Hence, as the volume of a substance is inversely 
+proportional to its density for constant mass, the 
+density of the substance changes with temperature 
+as shown in figure 10.13. 
+Mathematically, the variation of density with the 
+change in temperature is given as;  
+ 2 = 
+1
+ (1 + )  
+[Fig;10.13  V ariation of density of matter 
+with temperature]  
+temperature
+O
+[Fig.16.13, Variation of density of matter
+with temperature]
+=== PAGE 239 ===
+Physics, Grade 11  |  239 
+ 
+  
+Workout Example: 
+Q. The density of silver at 0 C is 10310 kgm –3and the coefficient of linear expansion is 
+1.910-5C–1. Calculate its density at 100C.  
+Solution: Here,  
+Initial temperature (1)  = 0C     Final temperature (2)  = 100C   
+Initial density (1)   =10310 kgm–3, Coefficient of linear expansion () = 1.910-5C–
+1 
+Coefficient of cubical expansion ()= 3 = 3×1.910-5C–1= 5.710-5 C–1 
+Final density (2) = ?  
+We know the relation,  
+2 = 1
+(1 + )  = 10310[1 + 0.000057 × (100 – 0)] = 10251.57 kgm–3=10252 kgm–3 
+Hence, density of silver at 100C is 10252 kg m–3 
+ 
+Sample Question: 
+Determine the temperature at which wood will just sink in benzene if the density of benzene 
+at 0 C and cubical expansivity of benzene are 9 × 10 2 kgm–3 and 1.2 × 10 –3K–1 
+respectively. The density of wood at 0 C and cubical expansivity of wood are 8.8 × 10 2 
+kgm–3 and 1.5 × 10–4 K–1 respectively. [ 295K or 22 °C ] 
+ 
+10.12 Dulong and Petit's Experiment [Balanced Column Method] 
+[Measurement of Absolute (Real) Expansivity of Liquid] 
+ 
+ 
+D
+h2
+Stirrer
+J1
+T1
+B
+Wet cloth
+Cold water
+T2
+ Ice water
+h1
+Steam outlet
+Steam inlet
+A
+C
+[Fig. 16.14, Dulong and Petit's apparatus for absolute expansivity of liquid]
+J2
+P1=1gh1 P2=2gh2
+          [Fig.10.14  Dulong and Petit's Experiment 
+=== PAGE 240 ===
+Physics, Grade 11  |  240 
+ 
+1. An experimental liquid (say mercury) whose real expansivity is to be determined is 
+filled in a U-shaped glass tube ABCD as shown in figure 10.14.  
+2. The limbs AB and CD are surrounded by two glass jackets J 1 and J2 respectively.  
+3. Ice water is circulated through Jacket J1 to maintain the liquid in the limb AB at a lower 
+temperature. 
+4. Steam is circulated in jacket J 2 to maintain the temperature of the liquid in limb CD at 
+a  
+higher temperature.  
+5. Two thermometers T1 and T2 are fitted in Jackets J1 and J2 respectively.  
+6. The exchange of heat between two limbs is prevented by covering the portion BC by a 
+wet cloth over which cold water is sprayed continuously.  
+7. Wait for some time to continue the process so that the liquid in the U - shaped tube attains 
+an equilibrium state at which the height of liquid in limb CD goes above due to expansion, 
+and that in limb A goes down due to contraction.  
+8. Take the measurement of the height of liquid columns and the temperatures of the liquid 
+in cold arm AB and hot arm CD. 
+Let h1 and 1 be the height and density of the liquid in arm AB at temperature 1 whereas h2 
+and 2 be corresponding values of liquid in arm CD at temperature 2. For the liquid to be in 
+thermal equilibrium, the hydrostatic pressure at B is equal to the hydrostatic pressure at C. 
+i.e.,  P1 = P2  
+(Atmospheric pressure is the same for both arms and hence it is not considered here.) 
+or, 1gh1 = 2gh2    
+or, h1
+h2
+ = 2
+1
+  . . . (1)  h  1   
+We have, 2 = 11 +   . . . (2) 
+Where = 2 – 1and be the absolute expansivity of liquid. 
+From equations (1) and (2) we get 
+ h1
+h2
+ = 1
+(1 + ) 
+ 
+or, h1 (1 + ) = h2 
+or, h1 + h1  = h2 
+or, h1 = h2 – h1 
+or,  = h2 – h1
+h1   
+Here all the parameters on right hand side are measured. So, the value of  can be 
+calculated directly without considering solid vessel expansion.  
+ 
+Workout Example: 
+A U tube containing a liquid has two limbs maintained at 0 C and 100C respectively. 
+After the steady state is reached, the heights of the liquid columns are 60 cm and 65 cm. 
+Find the coefficient of real expansion of the liquid.  
+=== PAGE 241 ===
+Physics, Grade 11  |  241 
+ 
+Solution: Here, 
+Lower temperature (1)  = 0C 
+Upper temperature (2)  = 100C 
+Height of liquid at 0C (h1)  = 60 cm  
+Height of liquid at 100C (h2)  = 65 cm 
+Coefficient of real expansion of liquid () =? 
+We know the relation,  
+ = h2 – h1
+h1   = 65 – 6060(100 – 0)  = 8.3 × 10–4C–1 
+Hence, the coefficient of real expansivity of liquid is 8.3 × 10–4 °C–1. 
+ 
+Exercise  
+1. What will be the density of liquid with an increase in the temperature? 
+a. increase   b. decrease  c. remain the same            d. cannot be predicted 
+2.  A metal piece is being weighted in a liquid whose temperature is being raised 
+continuously. What happens to the apparent weight of the metal piece? 
+a. decreases   b.  increases   c. remains unchanged  d. changes 
+erratically 
+3. In which of the following cases, 5l of benzene weighs more? 
+a. in winter                                     b.   in summer  
+c. equal in summer and in winter d.  cannot be predicted 
+4. Two rods of different materials have the same expansion over the same rise in 
+temperature. What is the required condition? 
+a. l11= l22  b.l12= l21       c. l12 1= l222   d.  l22 1= l122 
+5. Two spheres of the same size are made of the same material, but one is solid and the 
+other is hollow. If both spheres are heated through the same range of temperature how 
+do they expand? 
+a. Both spheres expand equally. 
+b. Solid sphere expands more. 
+c. Hollow sphere expands more. 
+d. Cannot be predicted . 
+=== PAGE 242 ===
+Physics, Grade 11  |  242 
+ 
+6. A bimetallic thermostat is made of two strips A and B having the coefficients of linear 
+expansion A and B (A is less than B) .Which of the following may be the result of 
+heating the bimetallic strip? 
+a. It bends with A on the outer side. 
+b. It bends with B on the outer side. 
+c. It does not bend at all . 
+d. It twist s itself. 
+7. A clock keeps the correct time at 20C. It has a metallic pendulum with the coefficient 
+of linear expansion 2 10-5K-1. The temperature falls to 10 C. What is the number of 
+seconds lost or gained by the clock per day? 
+a. Loss of 8.64 sec b. Gain of  8.64 sec  c. Loss of 19.28ec  d. Gain of 
+19.28sec 
+8. A thin copper wire of length L increases in length by 1% when heated from temperature 
+T1 to T2. What is the percentage change in area when a thin copper plate of dimension 
+2LL is heated from T1 to T2? 
+a. 1%   b.  2%   c. 3%   d.  4% 
+9. A disk (=1.910-5K-1) has a hole of diameter 1.5cm at 20 C. What of the following 
+effects will be in the diameter of the disk when it is heated to 150 C? 
+a. Increases by 0.002cm 
+b. Decreases  by 0.002cm 
+c. Increases by 0.004cm 
+d. Decreases by 0.004cm 
+10. The coefficient of apparent expansion of mercury in a glass vessel is 153 10-6K-1 and 
+in a steel vessel is 11410-6K-1. If the coefficient of linear expansion for steel is 1210-
+6C-1, what is the value of the coefficient of linear expansion of glass? 
+a. 610-6C-1  b.910-6C-1   c. 2710-6C-1 d.  3610-6C-1 
+11. A glass flask of volume 1 l is fully filled with mercury at 0 C. The flask and mercury 
+are now heated up to 100 C. How much mercury will be spilt out if the coefficient of 
+volume expansion of mercury is 1.8210-4C-1 and linear expansion of glass is 0.110-
+4C-1 respectively? 
+a.   1.52cc   b.   2.12cc  c.  15.2cc  d.     21.2cc    
+12. What will be the level of the liquid in the container, on heating a liquid with the 
+coefficient of cubical expansion  in a container having the coefficient of linear 
+expansion /3? 
+a. rise b. fall  c. will remain almost stationary d. it is difficult to say  
+13.  The coefficient of linear expansion is 18 10-5C-1. What will be the value of the 
+coefficient of linear expansion in Fahrenheit scale? 
+=== PAGE 243 ===
+Physics, Grade 11  |  243 
+ 
+a.  3210-5F-1 b.  1810-5F-1    c.  910-5F-1 d.  110-4F-1 
+14. An iron rod (Y= 21012dyne cm-2, =1.210-5C-1) of radius 2.4cm is heated from 0C 
+to 50 C. What is the value of force which will be exerted if it is prevented from 
+expanding? 
+a. 4.34105N  b. 2.17105N c. 3.12105N d.  2.17104N 
+15. The length of a cube increases by 0.50% when heated to change its temperature by 
+100C. What will be the increment in its volume? 
+a. 0.05%   b.  1.0%  c. 1.5%  d.  2% 
+ 
+Q. N 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 
+Ans b b a a a b b b c b c c d b c 
+16.        (a) A bimetallic strip bends to a side when heated, why?  
+(b) A solid sphere is heated from temperature 1 to 2. Establish a relationship 
+between the final and the initial diameter of the sphere.    
+(c) A hole of 2 cm diameter is drilled through a piece of steel at 30°C. What 
+happens to the diameter of the hole as the steel is heated to 80 °C?   
+17. (a) Define the coefficient of linear and cubical expansion of a material.    
+(b) A solid cube of metal is heated. Derive a relationship between its coefficient of 
+linear expansion and the coefficient of cubical expansion.  2 
+(c) Will the coefficient of cubical expansion change if the same solid 
+cube is converted into a hollow cube? 1 
+18. (a) A liquid is heated in a conical flask as shown in the figure. Identify 
+the real and apparent expansion of the liquid from the figure.           
+(b) Establish the relation  r =  a +  g, where the symbols carry their usual 
+meaning.                                                                                     
+(c)A glass flask of volume 200 cm3 is just filled up to 180 cm3 with mercury at 0C. 
+Calculate how much space remains above the mercury when the temperature of the 
+system is raised to 60C? The coefficient of cubical expansion of glass is 2.7×10–5C–
+1and that of mercury is 18 × 10 –5C–1.  [18 cm 3]    
+   (a)From the study of the given figure, respond to the questions given below. 
+(i)Compare which one, brass or steel, expands more for the same rise in temperature.  
+(ii)Explain why brass bends towards steel.   
+(iii)Suppose you are provided with two rods of length 1m and cross-section 1m2, one is brass 
+and the other is steel. Compare which one needs to raise its temperature by more value for the 
+same value of final length .  
+
+=== PAGE 244 ===
+Physics, Grade 11  |  244 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(b) A glass tube of length 133 cm and of uniform cross - section is to be filled with mercury 
+so that the volume of tube occupied by mercury remains the same at all temperatures. If 
+cubical expansivity for glass and mercury are respectively 0.000026 C and 0.000182 C–1, 
+calculate the length of mercury column.                                  [19 cm]   
+   
+19. (a) A student is tasked with measuring the real 
+expansivity of mercury by a physics teacher. What 
+experiment should the student conduct to measure the 
+real expansivity without considering the expansion of 
+the vessel?          1 
+(b) Using the information given in figure, show that; 
+                              
+Δθh
+h hγ
+1
+1 2−=  
+ 
+ 
+(c) In the given figure the height of the liquid column is 65cm at 0oC and 66.18cm at 100oC. 
+Calculate the real expansivity of the given liquid.                                             [2.810-4K-1] 
+20. (a) The length of a brass rod is found to be smaller on a hot summer day than on a cold 
+winter day by the same aluminum scale, why?    
+  (b)  A disc has a hole at its centre. When the disc is heated it expands. What will be the size 
+of the diameter of the hole?    
+(c) A rupee coin has a diameter of 2.0 cm at 20°C. The coin is made of metal alloy (mostly 
+copper) for which the coefficient of linear expansion is 1.76 × 10 –5 K–1. What would its 
+diameter be (i) on a hot day in Nepalgunj (48 C)? (ii) on a cold night in the mountains of 
+the Annapurna range (–23C)?                 
+[2.0009856cm, 1.9984864cm] 
+21. (a) Imagine you have two identical metal rods, one made of steel and the other of 
+aluminum. When these rods are subjected to the same temperature increase, you observe 
+that the aluminum rod expands more than the steel rod. Why does this happen?   
+T
+P
+Brass
+Steel
+T
+P
+Brass
+Steel
+[Fig. 16.10, (a) Brass-steel thermostat at normal temperature,
+(b) Brass-steel thermostat at higher temperature]
+(a) (b)
+
+=== PAGE 245 ===
+Physics, Grade 11  |  245 
+ 
+(b) Suppose the rods are joined along their length so that the system might bend when 
+heated uniformly. Provide a detailed explanation and draw the necessary diagram.   
+(c) Explain how the concept of differential thermal expansion can be observed and 
+utilized in everyday life providing examples and discussing its implications.   
+(d) A steel rod and an aluminum rod, each initially 1 meter long are heated uniformly to 
+the same temperature increase. The coefficient of linear expansion for steel is 
+1.2×10−5 K−1 and for aluminum is 2.3×10−5 K−1. Now, the rods are allowed to cool back to 
+their original temperature and are connected end-to-end. Calculate the final length of the 
+combined rod.           [2m]     
+22. The distance between the two points A and B is 625 km, find the total space that must be 
+left between the rails to allow for a change of temperature from 36F in winter to 117°F in 
+summer. Given linear expansivity of iron = 12 × 10–6C–1.   [337.5 m] 
+23. A brass rod of length 0.40 m and a steel rod of length 0.60 m, both initially at 0°C are 
+heated to 85°C. If the increase in length is the same for both rods, calculate the linear 
+expansivity of brass. The linear expansivity of steel is 12×10-6 °C-1.        [18 × 10–6 °C–1] 
+24. Determine the temperature at which wood will just sink in benzene if the density of benzene 
+at 0C and cubical expansivity of benzene are 9 × 102 kgm–3 and 1.2 × 10–3K–1 respectively. 
+The density of wood at 0C and cubical expansivity of wood are 8.8 × 102 kgm–3 and 1.5 × 
+10–4 K–1 respectively.                                  [294.72K or 21.72°C] 
+25. The markings on an aluminum ruler and a brass ruler are perfectly aligned at 0C. How far 
+apart will the 20.0 cm marks be on the two rulers at 100 C, if the precise alignment of the 
+left hand ends of the rulers is maintained?                                                        [0.008cm]  
+26. An underground tank with a capacity of 1700 l (1.70 m3) is filled with ethanol that has an 
+initial temperature of 19C. After the ethanol has cooled off to the temperature of the tank 
+and ground, which is 10C how much air space, will there be above the ethanol in the tank? 
+[Assume that the volume of the tank does not change and  for ethanol is 75 × 10 –5K–1]                                                                                                       
+[0.0115 m3] 
+27. A wire that is 1.5 m long at 20C is found to increase in length by 1.9 cm when warmed to 
+420C (a) compute its average coefficient of linear expansion for this temperature range. 
+(b) The wire is stretched just taut (zero tension) at 420C. Find the stress in the wire if it is 
+cooled to 20 C without being allowed to contract. (Young's modulus for the wire is 2 × 
+1011 Pa).                                             [3.17 × 10–5 k–1, 2.54 × 109 Nm-2] 
+28. The measurement of a steel tape is accurate at 20 C. It is used at 10 C to measure a 
+kilometer of distance. What reading will the tape show? [  for steel = 12 × 10 –6K–1]      
+[1.00012 km] 
+ 

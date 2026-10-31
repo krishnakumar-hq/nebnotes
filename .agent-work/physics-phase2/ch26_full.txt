@@ -1,0 +1,702 @@
+=== PAGE 496 ===
+Physics, Grade 11  |  496 
+ 
+Chapter 26 
+Solids 
+ 
+26.1 Particles and Antiparticles 
+The positron is basically a positive electron. That is, many of its properties are the same as for 
+the electron, such as mass, but it has the opposite charge. Other quantum numbers are also 
+reversed for antiparticles. The positron is said to be the antipar ticle to the electron. After the 
+positron was discovered in 1932, it was predicted that other particles also ought to have 
+antiparticles. In 1955 the antiparticle to the proton was found, the antiproton (𝑝̅), which carries 
+a negative charge. (The bar over the p is used to indicate antiparticle.) Soon after, the 
+antineutron (𝑛̅) was found. All particles have antiparticles. But , a few, like the photon and the  
+𝜋0  , do not have distinct antiparticles—we say that they are their own antiparticles! 
+Antiparticles are produced in nuclear reactions when sufficient energy is available, and they do 
+not live very long in the presence of matter. For example, a positron is stable when by itself; 
+but if it encounters an electron, the two annihilate each other. The energy of their vanished 
+mass, plus any kinetic energy they possessed, is converted into the energy of y rays or of other 
+particles. Annihilation also occurs for all other particle—antiparticle pairs. 
+There are possibly only two classes of ‘particles’ in the universe – Fermions and Bosons.  
+All elementary particles (Quarks, Leptons, Guage Bosons , etc.) will fall under either of these 
+two classes. 
+ 
+26.2 Fundamental Particles  
+All matter around us is made of elementary particles, the building blocks of matter. 
+Protons, neutrons and electrons were thought of as fundamental particles, which could not be 
+subdivided further. However, in the middle decades of the 20th century, physicists discovered 
+many other particles that did not fit this pattern. They gave them na mes such as pions, kaons, 
+muons and so on, using up most of the letters of the Greek alphabet.  
+These new particles were found in two ways:  
+➢ by looking at cosmic rays, which are particles that arrive at the Earth from outer space  
+➢ by looking at the particles produced by high-energy collisions in particle accelerators 
+ More than half a century of painstaking experimental and theoretical work has resulted in what 
+is believed today to be the complete list of the fundamental particles of nature.  
+A particle is called elementary/fundamental if it is not made out of any smaller component 
+particles. 
+=== PAGE 497 ===
+Physics, Grade 11  |  497 
+ 
+These particles occur in three basic types ; quarks, leptons and exchange particles  . The 
+quarks, the leptons and the exchange particles (bosons) are the fundamental particles. 
+ 
+Production of Elementary Particles: 
+Fundamental particles are not permanent entities. They can be created and destroyed. Different 
+elementary particles are produced by different methods.  
+For instance, electrons are easiest to produce. Simply , heat a piece of metal sufficiently and 
+electrons come boiling off. To obtain protons, hydrogen gas can be ionized.  
+Besides these, there are three main sources to observe and create elementary particles:  
+1. Cosmic rays.  
+2. Particle accelerators.  
+3. Nuclear reactors. 
+ 
+Fermions-Bosons: 
+ Not only elementary particles but also composite particles like Baryons (Eg: Protons, 
+Neutrons, etc.) will also fall under this basic classification of all particles into fermions and 
+bosons.  
+All fermions have half-integer multiple spins (i.e. 1/2, 3/2, 5/2…). Fermions are subject to the 
+Pauli Exclusion Principle which states that no particle can exist in the same state in the same 
+place at the same time. Fermions obey Fermi–Dirac statistics. Fermions are usually associated 
+with matter while Bosons are the force carriers. 
+Exemples of Fermions:  
+Leptons (Electrons, Neutrinos, etc), Quarks (Up, Down, etc.), Baryons (Protons, Neutrons, etc.) 
+All bosons have either zero spin or an even integer spin.   Bosons are gregarious. Bosons may 
+occupy the same quantum state as other bosons. Bosons obey Bose–Einstein statistics. Bosons 
+are the force carriers. 
+Examples of bosons include fundamental particles such as photons, gluons, and W and Z 
+bosons (the four force-carrying gauge bosons), the Higgs boson; and composite particles (e.g. 
+mesons). 
+Classification of Particles: 
+The subatomic particles that make up our universe can be divided into three main categories: 
+hadrons — these particles ‘feel’ a strong nuclear interaction (force) 
+leptons — these particles ‘feel’ a weak nuclear interaction 
+exchange particles 
+=== PAGE 498 ===
+Physics, Grade 11  |  498 
+ 
+ 
+These three categories are further divided as follows: 
+Hadrons are composed of two or three quarks: 
+Baryons — protons, neutrons (each composed of three quarks)  
+Mesons — pions, kaons (each composed of two quarks) 
+       (Every particle has its own antiparticle.) 
+ 
+Leptons — electrons, muons, neutrinos — subject to the weak interaction. 
+      (Every particle has its own antiparticle.) 
+Leptons do not contain quarks. They themselves are considered to be fundamental 
+particles. 
+ 
+ 
+Sub atomic particles
+Hadrons Leptons Exchange particles
+Hadrons
+Baryons Mesons
+Leptons
+Electrons Muons Neutrinos
+=== PAGE 499 ===
+Physics, Grade 11  |  499 
+ 
+ 
+26.3 Quarks Quarks were first proposed by two physicists working independently: Murray 
+Gell-Mann and Georg Zweig .  
+There are six different types or flavours of quarks. The six flavours are the up (u), charm (c) 
+and top (t) quarks with electric charge 
+𝟐
+𝟑 𝒆, and the down (d), strange (s) and bottom (b) 
+quarks with electric charge−
+𝟏
+𝟑 𝒆.                     
+ The top and bottom quarks are alternatively called truth and beauty.  
+There is solid experimental evidence for the existence of all six flavours of quarks. In addition, 
+we have the anti-particles of each of these. These have the same mass but all other properties 
+are opposite, for example, electric charge. Anti-particles are denoted with a bar on top of the 
+symbol for the name. We have already met two anti -particles: the anti-neutrino in beta minus 
+decay, and the positron in beta plus decay. Quarks are never found as free particles. They are 
+always combined together Particles composed of the combination of quarks are called hadrons. 
+Hadrons are particles that experience both the weak and strong nuclear force. Quarks combine 
+in just two ways to form hadrons. 
+
+=== PAGE 500 ===
+Physics, Grade 11  |  500 
+ 
+ 
+A hadron is a particle made out of quarks. 
+•  When three quarks combine, they form a baryon. (When three antiquarks combine 
+they form an anti-baryon.) 
+• When a quark combines with an anti-quark, they form a meson.  
+• However, experiments in 2003 produced strong evidence that the recently discovered 
+theta particle ( 𝜃+) consists of five quarks: two up quarks, two down quarks, and an 
+antistrange quark. 
+ 
+The proton is a baryon made out of two u quarks and one d quark, uud. The neutron is 
+another baryon made out of two d quarks and one u quark, ddu.  
+                                          
+Fig: a representation of the proton and neutron in terms of quarks.  
+The electric charge of the proton is thus predicted to be: 
+ 
+𝑄𝑝 = + 23 𝑒 + 23 𝑒 − 13 𝑒 = 𝑒 
+  
+Elementary Particles
+Quarks
+up down charm strangr top bottom
+Leptons
+electron electron neutrino muon muon neutrino tao tao neutrino
+Exchange 
+Paticles(G
+auge 
+Bosons
+photon gluon Z boson W boson
+Higgs 
+Bosons
+
+=== PAGE 501 ===
+Physics, Grade 11  |  501 
+ 
+and that of the neutron is predicted to be: 
+𝑄𝑛 = − 13 𝑒 − 13 𝑒 + 23 𝑒 = 0 
+These are, of course, the correct values. 
+Pions are examples of mesons. The positively charged pion (π+ meson) is made up as 
+follows: 
+𝜋 + = (𝑢𝑑̅) 
+The bar over ‘d’ shows this is an anti-particle. Thus, the positive pion is made out of a 
+u quark and the anti-particle of the d quark (the d antiquark). 
+ 
+Apart from electric charge, quarks have another property called baryon number, B. Each 
+quark is assigned a baryon number of  + 
+1
+3 and each antiquark a baryon number of −
+1
+3. 
+To find the baryon number of the hadron that is formed by quarks, just add the baryon 
+numbers of the quarks in the hadron. For example: 
+𝑢𝑐𝑡  𝑏𝑎𝑟𝑦𝑜𝑛 𝑛𝑢𝑚𝑏𝑒𝑟 = 13 + 13 + 13 = +1 (𝑎 𝑏𝑎𝑟𝑦𝑜𝑛) 
+𝑢𝑑̅  𝑏𝑎𝑟𝑦𝑜𝑛 𝑛𝑢𝑚𝑏𝑒𝑟 = + 13 − 13 = 0  ( 𝑎 𝑚𝑒𝑠𝑜𝑛)   
+Since all baryons are made from three quarks, all baryons have baryon number +1. All 
+anti-baryons have baryon number −1 , and all mesons have baryon number 0.   
+Quarks interact with the strong nuclear interaction, the weak nuclear interaction , and 
+the electromagnetic interaction. 
+In all reactions, electric charge and baryon number are conserved, i.e. , they have the 
+same value before and after the reaction. 
+  
+
+=== PAGE 502 ===
+Physics, Grade 11  |  502 
+ 
+Properties of Quarks 
+Quark 
+flavour 
+Charge, 
+ Q 
+u (up) + 23 𝑒 
+d (down) − 13 𝑒 
+s (strange) − 13 𝑒 
+c (charm) + 23 𝑒 
+b (bottom 
+or beauty) 
+− 13 𝑒 
+t (top or 
+truth) 
++ 23 𝑒 
+ 
+Workedout Example 
+1. Find the charge for the following quark combinations: 
+(a) 𝑢𝑑𝑑( 𝑛𝑒𝑢𝑡𝑟𝑜𝑛) 
+𝑄 = (+ 23) 𝑒 + (− 13) 𝑒 + (− 13) 𝑒 = 0 
+(b) 𝑢𝑢𝑑(𝑝𝑟𝑜𝑡𝑜𝑛 
+𝑄 = (+ 23) 𝑒 + (+ 23) 𝑒 + (− 13) 𝑒 = (+1)𝑒 
+ 
+(c) 𝑢𝑢̅ (𝜋 0 𝑝𝑖𝑜𝑛) 
+𝑄 = (+ 23) 𝑒 + (− 23) 𝑒 = 0 
+(d) 𝑢𝑠𝑠(Σ 0 𝑠𝑖𝑔𝑚𝑎) 
+(+ 23) 𝑒 + (− 13) 𝑒 + (− 13) 𝑒 = 0 
+(e) 𝑠𝑑𝑑(Σ − 𝑠𝑖𝑔𝑚𝑎) 
+(− 13) 𝑒 + (− 13) 𝑒 + (− 13) 𝑒 = (−1)𝑒 
+=== PAGE 503 ===
+Physics, Grade 11  |  503 
+ 
+(f) 𝑏𝑢̅( 𝐵−) 𝑚𝑒𝑠𝑜𝑛) 
+𝑄 = (− 13) 𝑒 + (− 23) 𝑒 = (−1)𝑒 
+ 
+2. One possible outcome when two protons interact is:  
+𝑝 +  𝑝 →  𝑝 +  𝑛 +  𝜋 +.  
+Analyse this reaction in terms of the charge and deduce the quark structure of the 𝜋 +. 
+Solution: 
+ Left-hand side of equation 𝑝 +  𝑝 has charge (+𝑒) +  (+𝑒) =  + 2𝑒.  
+∴ Right-hand side 𝑝 +  𝑛 +  𝜋 +has zero charge from 𝑛 so must have +2𝑒 from 𝑝 and 
+𝜋 +.  
+As 𝑝 has charge +𝑒, 𝜋 +must also have charge +𝑒 for charge to be conserved.  
+Writing the known quarks in brackets: 𝑝 +  𝑝 →  𝑝 +  𝑛 +  𝜋 +becomes: 
+ 𝑝 (𝑢𝑢𝑑) +  𝑝 (𝑢𝑢𝑑) →  𝑝 (𝑢𝑢𝑑) +  𝑛 (𝑢𝑑𝑑) + 𝜋 +(𝑞𝑞̅)  
+as 𝜋 + is a meson and must consist of a quark and an antiquark.  
+∴ The meson must be a 𝑢𝑑̅ meson, of charge(+ 23 𝑒) + (+ 13 𝑒) =  + 𝑒, as needed.  
+The quarks are thus: 𝑢𝑢𝑑 +  𝑢𝑢𝑑 →  𝑢𝑢𝑑 +  𝑢𝑑𝑑 +  𝑢𝑑̅ 
+ 
+ 
+  
+=== PAGE 504 ===
+Physics, Grade 11  |  504 
+ 
+26.4 Leptons 
+Leptons are particles that can travel on their own, meaning that they are not trapped 
+inside larger particles.  
+Particles that are acted on by the weak nuclear force not by the strong nuclear force 
+are called leptons. There are six types of lepton. These are the electron and its 
+neutrino, the muon and its neutrino, and the tau and its neutrino. They are denoted by 
+𝑒−, 𝜈𝑒 𝜇−𝜈𝜇 𝑎𝑛𝑑 𝜏 −,𝜈𝜏 . The muon is heavier than the electron, and the tau is heavier 
+than the muon. There is now conclusive evidence that neutrinos have a very small 
+non-zero mass. There is solid experimental evidence for the existence of all six 
+leptons. In addition, we have the anti-particles of these.  All leptons interact with the 
+weak nuclear interaction. Those that have electric charge (𝑒̅, 𝜇,̅ 𝑎𝑛𝑑 𝜏 ̅) also interact 
+with the electromagnetic interaction. 
+Leptons (and only leptons) are assigned a new quantum number called family lepton 
+number. There is an electron, muon and tau lepton number. The family lepton number 
+is conserved in all interactions. 
+ 
+ 
+26.5 Cosmology 
+Cosmology is the study of the universe – how it began, how it developed, and what will happen 
+to it in the future. It has always been the nature of many individuals, societies, and cultures to 
+wonder what lies beyond the Earth. The fact that the Sun and the stars appear to revolve around 
+
+=== PAGE 505 ===
+Physics, Grade 11  |  505 
+ 
+the Earth led early civilizations, understandably but wrongly, to believe that a stationary Earth 
+was the centre of everything. This belief was often fundamental to their religions. Indeed, even 
+today some people still believe from their everyday observations, or their religious beliefs, that 
+the Sun orbits around the Earth rather than the other way around. 
+ 
+26.6 Models of the Universe 
+26.6.1 The Newtonian Model of the Universe 
+ In the Newtonian model of the universe, the Earth, the Sun and the planets were just tiny parts 
+of an infinitely large and unchanging (static) universe that had always been the way as it is, and 
+would always be the same. In this model, the universe, on the large scale, is more or less the 
+same everywhere. In other words , it is uniform with stars approximately evenly distributed. 
+Newton reasoned that unless all of these assumptions (sometimes called postulates) were valid, 
+then gravitational forces would be unbalanced, resulting in the movement of stars (which were 
+thought to be stationary at that time). But, there is a big problem with this Newtonian model of 
+the universe. If the universe is infinite and contains an infinite number of stars, there should be 
+no such thing as a dark sky at night, because light from the stars should be arriving from all 
+directions at all times. (This is known as Olbers’s paradox, named after one of the leading 
+astronomers of the nineteenth century, Heinrich Wilhelm Olbers. A pa radox is an apparently 
+true statement that seems to contradict itself. ‘I always lie’ is a widely quoted paradoxical 
+statement.) It was clear that either the reasoning given above and/or the Newtonian model of 
+the universe needed changing or rejecting. Since the mid to late 1960s, the Big Bang model of 
+the universe has been widely accepted by astronomers, and has solved Olbers’s paradox. 
+26.6.2 The Big Bang Model  
+The Big Bang model is the current theory about how the universe began at one precise moment 
+in time, 13.8 billion years ago. The Hot Big Bang model is a theory that describes the origin 
+and expansion of the universe , and is supported by extensive experimental evidence. Before 
+looking more closely at this theory, we will first consider the evidence for an expanding 
+universe. 
+ 
+26.7 The Expanding Universe: Redshift and Hubble's Law  
+The universe as a whole: is it static, or does it change? One of the most important scientific 
+results of the twentieth century was that distant galaxies are racing away from us, and that the 
+farther they are from us, the faster they are moving away. How a stronomers arrived at this 
+astonishing idea, and what it means for - the past history of the universe as well as its future, 
+will be discussed here.  
+The idea that the universe is expanding was first put forth by Edwin Hubble in 1929. This idea 
+was based on distance measurements of galaxies, and the determination of their velocities by 
+the Doppler shift of spectra lines in the light received from them. As we are familiar with how 
+the frequency and wavelength of sound are altered if the source is moving toward or away from 
+an observer. If the source moves toward us, the frequency is higher , and the wavelength is 
+shorter. If the source moves away from us, the frequency is lower, and the wavelength is longer.  
+=== PAGE 506 ===
+Physics, Grade 11  |  506 
+ 
+The amount of redshift, z, allows us to calculate how fast it is moving. This can be done by 
+using measurements of either frequency or wavelength changes:  
+𝑧 = ∆𝜆𝜆 = Δ𝑓𝑓 = 𝑣𝑐  
+ 
+26.8 Hubble's Law  
+During the late 1920s Hubble analysed the Doppler shift in the absorption spectra of many 
+distant galaxies. Using the data available then he made two key observations:  
+1. He confirmed earlier observations that the light from the vast majority of galaxies was 
+red-shifted, that is, they had a relative velocity away from the Earth.  
+2.  He found that in general, the further away the galaxy was the greater the observed red 
+shift, and the faster the galaxy was moving.  
+Using these observations, he formulated what is now called Hubbies law: the recessional 
+speed 𝑣 of a galaxy is almost directly proportional to its distance 𝑑 from the Earth, that is, 
+𝑣 ∝ 𝑑 . 
+On a graph of recessional speed against distance for all galaxies, the plotted data should 
+produce a straight line through the origin. As we can see in the figure, the spread in the 
+original data points suggests that Hobble's law is valid, but there is a large uncertainty in the 
+value for the gradient of the best-fit line. 
+                                                        
+The Hubble Constant  
+The gradient of the graphs in the figure is a constant of proportionality now called the Hubble 
+constant 𝐻0. From Hubble's law it follows that: 
+𝑣 = 𝐻0𝑑 
+The SI unit for the Hubble constant can be determined by dividing ms -1 by m (the SI units). 
+This gives the unit s -1. However, as you see in the figure, cosmologists prefer to express speed 
+in kms-1, and distance in 𝑀𝑝𝑐, giving an alternative unit of kms−1 Mpc−1, which must be 
+
+=== PAGE 507 ===
+Physics, Grade 11  |  507 
+ 
+equivalent to s -1. In 2013, the most reliable data gave 67.80 ±  0.77kms−1 Mpc−1 for the 
+Hubble constant, or about  2.2 ×  10−18𝑠=1. 
+ 
+26.9 The Expanding Universe 
+Hubble's law is the key evidence for the Big Bang theory and the model of the expanding 
+universe following the Big Bang. This model is the most widely accepted explanation of the 
+observation that the light from nearly all the galaxies we can see is red-shifted. It states that the 
+fabric of space, and time, is expanding in all directions. It is  not simply the galaxies moving 
+away from each other, but the actual space itself expanding. As a result, any point, in any part 
+of the universe, is moving away from e very other point in the universe, and the further the 
+points are apart the faster their relative motion will be away from each other. From our position 
+on the Earth we can explain why light from more distant galaxies is more red-shifted, indicating 
+that they are moving faster than those nearer to us. 
+26.10 The Cosmological Principle  
+The cosmological principle is the assumption that, when viewed on a large enough scale, the 
+universe is homogeneous and isotropic, and the laws of physics are universal. 
+i) The laws of physics can be applied across the universe. This is a bold assumption. It 
+means that the theories and models tested here on the Earth can be applied to everything 
+within the universe over all time and space.  
+ii) 'Homogeneous' means that matter is distributed uniformly across the universe. For a 
+very large volume, the density of the universe is uniform. This means that the same type 
+of structures (galaxies) are seen everywhere.  
+iii) 'Isotropic' means that the universe looks the same in all directions to every observer. It 
+follows that there is no centre or edge to the universe.  
+In essence, the cosmological principle means that the universe would look the same wherever 
+you are. 
+26.11 The Big Bang  
+Hubble’s conclusion that the galaxies are moving further apart provides compelling evidence 
+that they were once much closer together. According to the Standard Model, about 13.7 billion 
+years ago the universe occupied a space smaller than the size of an at om. At that instant the 
+entire universe exploded in a Big Bang, undergoing an immense expansion in which both time 
+and space came into being. Starting off at a temperature of 10  32  K, the universe rapidly cooled 
+so that one second after the Big Bang it had fallen to  10  10  K. In the time since the Big Bang, 
+the universe has continued to cool to 2.7 K. In this time there has been an expansion of the 
+fabric of space – the universe has not been expanding into a vacuum that was already there. As 
+the galaxies move apart the spa ce already between them becomes stretched. This is what we 
+mean by “expansion” and why we believe the redshift occurs. The space through which the 
+electromagnetic radiation travels is expanding and it stretches out the wavelength of the  light. 
+The further away the source of the light, the greater space becomes stretched, resulting in a 
+more stretched-out wavelength and increasing the cosmological redshift – not to be confused 
+with local redshift due to the Doppler Effect.  
+=== PAGE 508 ===
+Physics, Grade 11  |  508 
+ 
+Cosmologists have spent a great deal of time considering what happened between the time that 
+the Big Bang occurred and the present day. One of the key questions is “how did the universe 
+appear in the distant past?” Hubble’s law certainly suggests that the galaxies were closer 
+together than they are now and, logically, it follows that there must have been a point in time 
+when they were all in the same place – that time being the Big Bang. It is possible to estimate 
+the age of the universe using Hubble’s law. 
+How old is the Universe?  
+As all distant objects show a red shift, they are all moving away from us. This implies that the 
+universe as a whole is expanding. If we imagine time running backwards from the present, then 
+the universe would contract until a moment where everything was in the same place. This 
+would be the time of the Big Bang, when everything first exploded outwards from that single 
+point. Thus, if we can find the Hubble constant, it will tell us how quickly the Universe is 
+expanding. From this we can work out when it all started (fig.). 
+                                            
+For an object to travel a distance 𝑑0 from the beginning of time, at a speed of𝑣0, the time 
+taken, 𝑇0, can be calculated from the basic equation for speed: 
+ 𝑠𝑝𝑒𝑒𝑑 =
+𝑑𝑖𝑠𝑡𝑎𝑛𝑐𝑒
+𝑡𝑖𝑚𝑒    
+𝑣0 = 𝑑0𝑇0 
+𝑇0 = 𝑑0𝑣0 
+If we consider the gradient of the Hubble graph, 𝐻0 =
+𝑣0
+𝑑0
+ 
+𝑇0 = 1𝐻0 
+Note that in this calculation you should use the same units for the distance and for the length 
+component of the units for recession velocity. Usually, the, Hubble constant is quoted in units 
+of    kms−1 Mpc−1 
+𝐻0 = 71kms−1 Mpc−1 = 71000ms−1 Mpc−1 
+1𝑝𝑐 = 3.08 × 1016𝑚 
+1𝑀𝑝𝑐 = 3.08 × 1022𝑚 
+
+=== PAGE 509 ===
+Physics, Grade 11  |  509 
+ 
+𝐻0 = 710003.08 × 1022 = 2.31 × 10=18𝑠−1 
+𝑆𝑜, 𝑇0 = 1𝐻0 = 12.31 × 10=18 = 4.33 × 1017𝑠 
+ This value for 𝑇0gives the age of the Universe as 13.7 billion years. 
+Big Distance Units  
+Astronomical distances arc very large. Our nearest neighbour is the Moon, and yet that is nearly 
+400000000m away. The Sun is 150 000 000000m away, and the distance to the orbit of Pluto 
+is 5 750 000000 000m. Measuring across space quickly generates very la rge values. Using 
+standard form notation helps with this, but astronomers have defined a number of alternative 
+distance units to cut down the magnitudes of the numbers involved. You must have heard of 
+the light year. This is the distance that light can tra vel in one year, which is about 10 16m. We 
+also use the astronomical unit (AU), which is the radius of the Earth's orbit around the Sun, 
+1AU = 1.5 x 1011m. We will also consider distances in parsecs. 
+Distances are often specified in terms of parallax angle given in second of arc: 1second (1 ”) is 
+1
+60of a minute ( ”) of arc, which is 160of a degree, so 1" = 13600 of a degree. Then the distance is 
+specified in parsecs (meaning parallax angle in second of arc) where the parsec (pc) is defined 
+as 
+1
+𝜙 with 𝜙seconds 
+If 𝜙 = (6 × 10−5)0 = 0.22"of arc then the 𝑑𝑖𝑠𝑡𝑎𝑛𝑐𝑒 = 10.22” = 4.5 𝑝𝑐 
+1𝑝𝑎𝑟𝑠𝑒𝑐(𝑝𝑐) = 3.08 × 1016𝑚 = 3.26 𝑙𝑖𝑔ℎ𝑡𝑦𝑒𝑎𝑟(𝑙𝑦) 
+ 
+26.12 Black Holes 
+We have seen that neutron stars have enormous densities and small radii. This means that the 
+gravitational potential at the surface of such a star will also be enormous. The escape velocity 
+from the surface of a planet or star is related to the gravitation al potential at its surface. So , 
+what would happen if the potential was such that the escape velocity was equal to the speed of 
+light? It would in fact mean that no electromagnetic radiation could leave the surface of the 
+star; it would have become a black hole.  
+The correct way in which to think of the formation of a black hole is in terms of the General 
+Theory of Relativity. This theory predicts that space is warped by the presence of mass. Hence 
+the path of light travelling close to large masses will be curved. Near to a black hole the space 
+is so severely warped that the path of any light leaving the surface will be bent back in on itself. 
+The General Theory also predicts that time slows in a gravitational field. At a point close to a 
+black hole, where the escape velocity just equals the speed of light, time will cease. This point 
+is known as the event horizon of the black hole. When a dying star contracts within its event 
+horizon the entire mass of the star will shrink to a mathematical point at which its density will 
+be infinite. Such a point is known as a singularity.  
+A black hole therefore consists of an event horizon and a singularity. So, do black holes exist? 
+We cannot see a black hole, however, its existence might be inferred from the effect that its 
+=== PAGE 510 ===
+Physics, Grade 11  |  510 
+ 
+gravitational field would have on its surroundings. The intense gravitational field of the black 
+hole draws material from the supergiant and as this material spirals into the black hole it reaches 
+a temperature at which it emits X -rays. Other potential can didates for black holes have been 
+found and some theorists think that there is a black hole at the centre of all galaxies including 
+our own Milky Way. 
+ 
+26.13 Dark Matter  
+Dark matter is the name given to the proposed matter that must be present in the universe, but 
+which has never been detected directly because it neither emits nor absorbs radiation.  
+Dark matter is believed to be about five times more plentiful in the universe than observable 
+matter (atoms), but dark energy is thought to be the dominant form of mass –energy in the 
+universe (see Figure). 
+ 
+Many theories have been proposed about the nature of dark matter, including: 
+MACHOs – massive astronomical compact halo objects. These could be old stars or small 
+‘failed’ stars, very large planets or even black holes, any or all of which simply do not emit 
+enough radiation for us to detect them. It is considered unlikely that there could be a sufficient 
+number of such objects to explain dark matter fully. 
+WIMPs – weakly interacting massive particles. (Note that here ‘massive’ simply means ‘with 
+mass’; it does not imply large individual masses.) There could be very large numbers of 
+particles that we do not know about yet simply because they are very difficult to detect. 
+Including…  
+Neutrinos – the masses of neutrinos are presumed to be very small, but they are still not known 
+with any certainty. Neutrinos are present in the universe in vast numbers so they could 
+contribute significant mass. 
+The 5% Universe  
+At the time of writing, attempts to measure distances in our universe has unearthed (an 
+unfortunate pun) two problems:  
+
+=== PAGE 511 ===
+Physics, Grade 11  |  511 
+ 
+1. Nearby galaxies do not have enough visible gravitationally attracting (hadronic) matter 
+to keep the outermost stars moving in circles around the galaxy’s centre.  
+2. Distant galaxies appear to be moving away from the Solar system at an accelerating 
+rate, rather than slowing down as predicted by Newton’s (attractive) law of gravitation.  
+The first ‘problem’ suggests that about 24% of the mass of nearby galaxies consists of … 
+we do not know what. It is called dark matter. The second ‘problem’ suggests that about 
+71% of our universe consists of a mysterious ‘antigravity’ material known as da rk energy. 
+As 24% plus 71% add up to 95%, this means that, at the moment, we know nothing about 
+95% of our universe. A further issue that is concerning astrophysicists and cosmologists is 
+that, possibly, our universe is only one of many multiverses, but an y knowledge of other 
+universes is denied to us. 
+ Whatever dark matter consists of, it exerts a gravitational pull on ordinary matter (hadronic 
+matter like you). Because of this, the total mass of gravitationally attracting matter within 
+the orbit of a star as it moves around the edge of a galaxy can be calculated. There are a 
+number of suggestions about what dark matter might consist of, but so far, no scientific 
+theory to enable such suggestions to be tested. The position about dark energy is even more 
+mysterious: theories relating to what happened in the very early universe and to Einstein’s 
+geometrical theory of gravitation are proposed, but the acceleration remains unexplained. 
+ 
+Black holes are massive, extremely dense objects from which matter and radiation cannot 
+escape. Space-time inside the event horizon is so warped that any path taken by light inside the 
+Schwarzschild radius will curve farther into the black hole. 
+According to Einstein’s theory of general relativity (sometimes abbreviated GR), space-time is 
+curved near massive objects. We might think of space as being like a thin rubber sheet: if a 
+heavy weight is placed on the sheet, it sags as shown in the figure.).  
+ 
+ 
+The weight corresponds to a huge mass that causes space (space itself!) to curve. Thus, in the 
+context of general relativity we do not speak of the “force” of gravity acting on objects. Instead 
+we say that objects and light rays move as they do because spa ce-time is curved. An object 
+starting at rest or moving slowly near the great mass of Fig. above would follow a geodesic 
+(the equivalent of a straight line in plane geometry) toward that great mass.  
+
+=== PAGE 512 ===
+Physics, Grade 11  |  512 
+ 
+The extreme curvature of space-time shown in Fig. could be produced by a black hole. 
+  
+A black hole has such strong gravity that even light cannot escape from it. To become a black 
+hole, an object of mass M must undergo gravitational collapse, contracting by gravitational 
+self-attraction to within a radius called the Schwarzschild radius,  
+𝑅 = 2𝐺𝑀𝑐2  
+where G is the gravitational constant, and c is the speed of light. If an object collapses within 
+this radius, it is predicted by general relativity to collapse to a point at r=0 forming an infinitely 
+dense singularity. This prediction is uncertain, however, because in this realm we need to 
+combine quantum mechanics with gravity, a unification of theories not yet achieved. 
+The Schwarzschild radius also represents the event horizon of a black hole. By event horizon, 
+we mean the surface beyond which no emitted signals can ever reach us, and thus inform us of 
+events that happen beyond that surface. As a star collapses toward a black hole, the light it 
+emits is pulled harder and harder by gravity, but we can still see i t. Once the matter passes 
+within the event horizon, the emitted light cannot escape but is pulled back in by gravity (=of 
+space-time). 
+All we can know about a black hole is its mass, its angular momentum (rotating black holes), 
+and its electric charge. No other information, no details of its structure or the kind of matter it 
+was formed of, can be known because no information can escape.  
+How might we observe black holes?  
+We cannot see them because no light can escape from them. They would be black objects 
+against a black sky. But , they exert a gravitational force on nearby objects, and also on light 
+rays (or photons) that pass nearby. The black hole is believed to be at the center of our Galaxy 
+((𝑀 ≈ 4 × 106𝑀𝑠𝑢𝑛) ), and it was discovered by examining the motion of matter in its vicinity. 
+Another technique is to examine the stars that appear to move as if they are one member of a 
+binary system (two stars rotating about their common center of mass), but without a visible 
+companion. If the unseen star is a black hole, it might be expected to pull off gaseous material 
+from its visible companion. As this matter approach es the black hole, it becomes highly 
+accelerated, and emits X-rays of a characteristic type before plunging inside the event horizon. 
+Such X-rays, plus a sufficiently high mass estimate from the rotational motio n, can provide 
+evidence for a black hole. One of the many candidates for a black hole is , in the binary-star 
+system, Cygnus X-1. It is widely believed that the center of most galaxies is occupied by a 
+black hole with the mass of a typical star, like our Sun. 
+
+=== PAGE 513 ===
+Physics, Grade 11  |  513 
+ 
+26.14 What are Gravitational Waves? 
+ 
+ 
+Two-dimensional illustration of how mass in the Universe distorts space-time. [Credit: 
+NASA] 
+ 
+Gravitational waves are 'ripples' in space-time caused by some of the most violent and energetic 
+processes in the universe. Albert Einstein predicted the existence of gravitational waves in 1916 
+in his general theory of relativity. Einstein's mathematics showed that massive accelerating 
+objects (such as neutron stars or black holes orbiting each other) would disrupt sp ace-time in 
+such a way that 'waves' of undulating space-time would propagate in all directions away from 
+the source. These cosmic ripples wou ld travel at the speed of light, carrying the information 
+about their origins, as well as, the clues to the nature of gravity itself. 
+ 
+ 
+  
+
+=== PAGE 514 ===
+Physics, Grade 11  |  514 
+ 
+Exercise 
+1. Which of the following is not a fundamental particle? 
+A. electron 
+B. proton 
+C. neutrino 
+D. quark 
+2. Which combination of up (u) and down (d) quarks forms a proton? 
+A.  u u u  
+B.  u u d  
+C. u d d  
+D. d d d 
+3. Baryons and mesons are types of particles that consist of quarks. Which row of the 
+table below shows a possible quark composition for a baryon, and for a meson? 
+    
+ Baryon Meson 
+A 𝑐𝑢̅ 𝑢𝑐̅𝑑 
+B 𝑢𝑐𝑑 𝑐𝑢 
+C 𝑐𝑢̅ 𝑢𝑐𝑑 
+D 𝑢𝑐𝑑 𝑐𝑢̅ 
+ 
+4. The group of particles known as hadrons is composed of quarks. There are two sub-
+groups of hadrons: mesons and baryons. 
+a) What is the name of the property that defines a hadron?  
+b) State the quark structure of a meson.  
+c) State the quark structure of a baryon. 
+d) The antiproton is the antiparticle of the proton. State one way that the proton and 
+the antiproton are similar, and one way that they are different.  
+e) What are the following values of an antiproton:  
+i. its charge 
+ii. its quark structure 
+5. Particles can be leptons, hadrons, or exchange particles. Here is a list of particles: 
+electron  proton   neutron  muon   pion 
+a) From the list state the name of one lepton and one hadron.  
+b) State one difference between leptons and hadrons.  
+c) State the difference in structure between baryons and mesons.  
+d) From the list, state the names of one baryon and one meson. 
+6. The table below shows some basic information about three hadrons. 
+Sub-atomic 
+particle 
+Quark structure Baryon or meson Charge 
+ 𝑢𝑑̅   
+ 𝑢𝑑𝑑   
+𝐾𝑎𝑜𝑛 𝐾+    
+ 
+a) Copy and complete the table. 
+=== PAGE 515 ===
+Physics, Grade 11  |  515 
+ 
+b) All  sub-atomic particles shown in the table have a corresponding antiparticle. 
+State one example of a baryon and its antibaryon not shown in the table and state 
+their quark structures 
+c) The electron and the positron are an example of a lepton particle-antiparticle pair. 
+State one property of positron that is the same as an electron, and one that is 
+different.  
+ 
+7. A sodium atom contains 11 electrons, 11 protons, and 12 neutrons. Which row in the 
+table contains the correct numbers of hadrons, baryons, mesons, and leptons in a 
+sodium atom? 
+ 
+ 
+8. What is the charge on the following particles? 
+a.  electron 
+b. muon-neutrino 
+c. up quark 
+d. positron  
+e. down quark 
+f. strange quark. 
+9. State one similarity and one difference between a ‘particle’ and its ‘antiparticle’ (for 
+example, an electron and a positron). 
+10. Why are quarks believed to be ‘fundamental particles’? 
+11. Use the following list to answer.  
+proton   pion   muon   photon   neutron 
+a. Which particle is a lepton? 
+muon, ……..? 
+b. Which particles are hadrons? 
+proton, neutron 
+c. Which particles are fundamental particles?  
+photon, muon 
+d. Which particle is a meson?  
+pion, …………? 
+e. Which particle is an exchange particle? 
+photon. ……… 
+12. A quark is a fundamental particle but a neutron is not. Explain the meaning of this 
+statement. 
+13. A proton and a neutron each contain three quarks, either up or down quarks. 
+a. Copy and complete the table to show the charge on a proton , a neutron and the 
+quarks that they contain. 
+Particle Charge Quarks 
+proton +1(e) uud 
+neutron 0 udd 
+
+=== PAGE 516 ===
+Physics, Grade 11  |  516 
+ 
+ 
+b. Using the information from your table, suggest why some quarks must have a 
+positive charge and some quarks a negative charge. 
+ 
+14. The Hubble constant is 2.3×10-18s-1. 
+(a)  
+(i) A galaxy is 1.6×108ly from Earth. Show that its recessional speed as 
+measured from Earth is about 3.5×106ms-1.  
+ 
+(ii) A line in the hydrogen spectrum when measured on the Earth has a 
+wavelength of 486nm. Calculate, in nm, the wavelength of the same 
+hydrogen line when observed in the galaxy’s emission spectrum. [2] 
+(b) Outline how observations of spectra from distant galaxies provide evidence that 
+the universe is expanding. [1] 
+ 
+15.  
+(a) State Hubble’s law.  
+(b)  Explain the principles used by observers on the Earth to determine the speeds of 
+distant galaxies.  
+(c) Describe how observations about distant galaxies provide evidence for: 
+(i)  the expanding universe  
+(ii) the Big Bang theory  

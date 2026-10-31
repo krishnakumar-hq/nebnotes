@@ -1,0 +1,554 @@
+=== PAGE 307 ===
+Physics, Grade 11  |  307 
+ 
+Chapter 14 
+Reflection at Curved Mirror 
+        
+  
+              [Justus von Liebig, 1803-1873] 
+Do you know? 
+Convex mirrors are used in vehicles for rear view but not concave mirrors. 
+ 
+14.1  Introduction 
+Reflection of light is the fundamental concept in the study of optics and visual perception. 
+When light travelling through one medium approaches to the surface of another medium, it is 
+partly reflected, partly absorbed , and the remaining part is transmitted. "The phenomenon of 
+coming back of light in the same medium when it strikes on a surface is known as reflection of 
+light." The bouncing off of the light occurs in a predictable manner as it follows the laws of 
+reflection. Generally, light reflects from r eflecting surfaces (plane, polished, smooth shiny  
+surfaces, etc.) like plane mirrors, curved mirrors, etc. The reflection of light from plane mirrors 
+and curved mirrors produces an image of an object. The working of optical instruments is based 
+on the reflection of light. The understanding of the principles of reflection of light is very 
+important in many aspects of the physical world around us from the functioning of our eyes to 
+the behavior of astronomical objects. In this chapter, we will explore the properties and 
+applications of reflected light establishing a found ation for further studies in physics and 
+applied sciences.  
+ 
+14.2 Image 
+When the reflected rays meet or appear at a point, then the image of an object is formed. There 
+are two types of images. They are real images and virtual images. 
+Born in Darmstadt, Germany on May 12, 1803, Justus von 
+Liebig received his doctorate from the University of Erlangen 
+in Bavaria in  1822. Justus von Liebig was a chemist, who is 
+widely credited as one of the founders of agricultural 
+chemistry. He made crucial contributions to the analysis of 
+organic compounds, and, in his early years, also published 
+several works on the use of inorganic fertilizers in several 
+languages. He discovered that nitrogen was an essential plant 
+nutrient, and presented his famous Law of the Minimum which 
+explained the effect of individual nutrients on crops.  
+A discovery by Liebig in 1835 made mirrors widely available. 
+Liebig found a way to coat glass with a thin layer of metallic 
+silver by depositing the metal directly by means of a chemical 
+reaction. 
+=== PAGE 308 ===
+Physics, Grade 11  |  308 
+ 
+Real Image  
+An image formed due to the actual intersection of light rays after reflection or refraction is 
+called real image. A real image can be obtained on a screen. The real image is inverted with 
+respect to the object. 
+ 
+Virtual Image  
+A virtual image is formed when the light rays after reflection or refraction do not actually 
+intersect but appear to intersect when produced backward. A virtual image cannot be obtained 
+on a screen. A virtual image is erected or upright with respect to the object.  
+ 
+ 
+ 
+ 
+ 
+Differences between a real and a virtual image 
+SN Real image S
+N 
+Virtual image 
+1 A real image is formed when light rays 
+converge at a point. 
+1 A v irtual image is formed when light 
+rays appear to converge at a point.  
+2 A real image can be cast onto a screen. 2 A v irtual image cannot be cast onto a 
+screen. 
+3 A real image is inverted with respect to 
+the object. 
+3 A virtual image is erected with respect 
+to the object. 
+4 Images formed on camera film,  the 
+retina of the eye are examples of real 
+images. 
+4 Images formed in a plane mirror and 
+aconvex mirror are examples of virtual 
+images. 
+[Fig. 14.1 (a), Real image ] 
+C
+F
+B
+A
+N
+L
+PN A'
+M
+B'
+[Fig. 26.16, Ray diagram of concave mirror
+when virtual image is formed.
+[Fig.14.1(b) , Virtual image] 
+=== PAGE 309 ===
+Physics, Grade 11  |  309 
+ 
+ 
+14.3 Spherical Mirrors 
+A spherical mirror is  a mirror whose reflecting 
+surface is part of a sphere.  A portion of a hollow glass 
+sphere taken out by cutting the sphere along a plane 
+can serve as a spherical mirror if one surface is 
+silvered. Spherical mirrors are of two types; Concave 
+and convex. 
+If the outer surface of portion APB of the sphere is 
+silvered as shown in figure 14.2(a) then, it behaves as a concave spherical mirror. On the other 
+hand, if the inner surface of the portion APB of the sphere is silvered as shown in figure 14.2(b) 
+then, it behaves as a convex spherical mirror. 
+ 
+Think? 
+Under what condition does a curve mirror become a plane mirror? 
+ 
+14.4 Relation between F and R 
+The focal lengths of both concave and convex mirror s of small aperture are related to their 
+respective radii of curvature.  The focal length is one half of the radius of curvature. That is f 
+=R2  . 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Sample Questions: 
+1. What type of mirror will you suggest for shaving or make up purpose, and why? 
+2. Can a curve mirror behave as a plane mirror? 
+3. If a spherical mirror is immersed in water, does the focal length change?  
+ 
+14.4 Mirror Formula 
+A mirror formula can be defined as  the formula which gives the relationship between the 
+distance of object 'u', the distance of image 'v', and the focal length of the mirror 'f'. The mirror 
+formula is applicable for spherical mirrors (concave and convex) as well as plane mirrors.  
+C R
+A
+P
+B
+CONCAVE MIRROR
+(a)
+C R
+A
+P
+B
+CONVEX MIRROR
+(b)
+Fig. 26.1
+[Fig. 14.2, Spherical mirrors] 
+[Fig. 14.3(b), Ray diagram of concave mirror] 
+F
+i
+r
+A
+C
+ O
+Q
+f
+R
+P
+[Fig. 14.3(a) , Ray diagram of convex 
+mirror] 
+C F
+i
+i
+r
+N
+Q
+OA
+P
+R
+f
+=== PAGE 310 ===
+Physics, Grade 11  |  310 
+ 
+1
+f = 1u + 1v  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+AP= object distance, (u) 
+A’P= image distance, (v) 
+FP= focal length, (f) 
+To derive the mirror formula, the following 
+assumptions and sign conventions are used: 
+Assumptions 
+1. The aperture of the mirror is small. 
+2. The incident and reflected rays make very small angles with the principal axis of the mirror. 
+3. The object is a point object situated on the principal axis.  
+Sign Conventions 
+1. The entire image distance and object distance are measured from the pole of the mirror. 
+2. The distances of real objects and real images are taken as positive , and those of virtual 
+objects and virtual images are taken as negative.  
+3. The radius of curvature and focal length of a concave mirror are taken as positive, and those 
+of convex are taken as negative.  
+ 
+14.5 Magnification 
+"The ratio of the size of the image (I) formed by a mirror to the size of the object (O) is called 
+magnification of the mirror." Magnification of mirror (m) = image size (I) object size (O)   
+          . . . (1) 
+The magnification of a mirror is also defined as the ratio of image distance (v) to object distance 
+(u).  
+ The magnification of mirror, (m) = image distance (v) object distance (u)    
+ …(2)
+  
+a) For the case of a real image, the magnification (m) is taken as positive. 
+[Fig. 14.4 (a), Real image formed by concave 
+mirror] 
+[Fig.14.4(b) , Virtual image formed by 
+concave mirror] 
+C
+F
+B
+A
+N
+L
+PN A'
+M
+B'
+[Fig. 26.16, Ray diagram of concave mirror
+when virtual image is formed.
+B
+A P N A' F C
+B'
+L
+M
+[Fig. 26.17, Ray diagram of convex mirror when
+virtual image is formed.
+[Fig. 14.4 (c), Virtual image formed by convex 
+mirror] 
+=== PAGE 311 ===
+Physics, Grade 11  |  311 
+ 
+b) For the case of a virtual image, the magnification (m) is taken as negative. 
+c) If magnification is one, it will be of the same size as that of objects. 
+d) If magnification is less than one, the image will be smaller in size in comparison to the 
+size of the object. This is the case of diminished image. 
+e)  If magnification is more than one, the image will be larger in size in comparison to the 
+size of the object. This is the case of an enlarged image. 
+Magnification in mirrors indicates their ability to produce enlarged or reduced images. The 
+production of enlarged or reduced images is very essential for us in many practical 
+applications, scientific investigations, educational purposes and many more. For examples; 
+a) Magnification produced by a concave mirror is used to determine the size and orientation 
+of the image. 
+b)  Concave mirrors are used in various optical devices such as telescope s, microscopes, 
+and make-up mirrors to get magnified images of small objects as well as distant objects. 
+c)  Convex mirrors produce virtual and diminished images so that they are used in vehicles 
+for a wider field of rear view. 
+d) Convex mirrors are commonly used in traffic mirrors, security mirrors, surveillance, etc.  
+e)  Magnified image helps to take precise and accurate readings during experiments. 
+ 
+Workout Examples: 
+Q. Magnification of a plane mirror is always one, why? 
+A plane mirror can form an image of an object such that the size of the image is equal to the 
+size of the  object. Magnification is the ratio of the size of the image to the size of the object. 
+Hence, magnification of a plane mirror is always one. We know the relation,  1f  = 1v  + 1u   
+for mirror. But for plane mirror f=. Therefore,  
+v = -u and magnification m = 
+1uv = ( magnitude). 
+ 
+Q. At what position an object should be placed in front of a concave mirror of radius of 
+curvature 0.4m so that an erected image of magnification 3 is produced?  
+Solution: Here, 
+Radius of curvature (R) = 0.4m 
+Focal length (f) = R2 = 0.42  = 0.2m  
+Magnification (m)  = 3 
+Object distance (u)  = ? 
+We know that , for the formation of an erected image,  the magnification (m) is taken as 
+negative, i.e., 
+m = -vu  = 3  
+or, v = -3u 
+Now using mirror formula we get, 
+1
+f = 1u + 1v  
+or, 10.2 = 1u – 13u  
+=== PAGE 312 ===
+Physics, Grade 11  |  312 
+ 
+or, 5 = 3 – 13u   
+or, 5 = 23u  
+or, u = 23 × 5  
+or, u = 0.133m =13.3 cm 
+Hence, the position of an object is 13.3cm in front of a concave mirror. 
+Q.A convex mirror with a radius of curvature 30cm forms a real image 20cm from its 
+pole. Explain how it is possible and find whether the image is erected or inverted. 
+Solution: Here, 
+Radius of curvature of a convex mirror (R) = -30cm 
+Image distance (v) = 20cm 
+Object distance (u) = ? 
+Focal length of convex mirror (f ) = R2  = -302  = -15cm  
+We know that, 1f  = 1u  + 1v  
+or, 1u = 1f - 1v = 1-15 – 120 = 3 – 460  = -760  
+ u = –607  = – 8.57cm 
+The negative sign shows that the object is virtual. Since, u and v have opposite signs; the 
+image is erected with respect to the object. 
+Q. An object 10cm high is placed in front of a convex mirror of focal length 20cm and the 
+object is 30cm from the mirror. Find the height of the image.  
+Solution: Here, 
+Height of object (O)  = 10cm 
+Height of image (I)  = ? 
+Focal length of a convex mirror (f)  = – 20cm 
+Object distance (u)  = 30cm 
+If v is the image distance, then, 
+1
+f  = 1u  + 1v  
+or, 1–20  = 130  + 1v  
+or, 1v  = – 120 – 130  = – 560  
+or, v = – 12 cm 
+Since,     magnification (m) = Size of image (I)Size of object (O)   = Image distance (v)Object distance (u)   
+or,  I10 = – 1230   
+ I = – 12030   = – 4 cm 
+In general, I = 4cm = 4cm 
+Thus, height of image is 4cm. 
+=== PAGE 313 ===
+Physics, Grade 11  |  313 
+ 
+Sample Question: 
+Why is the focal length of a plane mirror infinite? Explain what it means that the focal point is 
+to be at infinity. 
+ 
+14.6 Application of Spherical Mirrors 
+ 
+ 
+ 
+     Concave mirror 
+i. A concave mirror in reflecting type astronomical telescopes of large aperture: A 
+concave mirror is used in reflecting type astronomical telescopes of large aperture 
+because a lens of a very large aperture, and free from various defects cannot be obtained 
+in practice.  
+ii. A concave mirror for shaving: A concave mirror is preferred to a plane mirror for 
+shaving because when a person keeps his face between the pole and the focus of the 
+concave mirror, an erected and highly magnified virtual image is formed. As a result , a 
+proper close shaving will be possible. 
+iii.  A concave mirror in the ophthalmoscope:  The concave mirror is used in 
+ophthalmoscope so that by looking through the hole at the centre of the concave mirror, 
+doctors can examine the eyes in a proper way. 
+iv.  The concave mirror as reflector:  Concave mirrors are used as reflectors in cinema 
+projectors, magic lantern s, etc. Also , the concave parabolic mirrors are used in 
+searchlights. 
+Convex mirror in vehicles for rear view: 
+ A convex mirror is used in vehicles for rear view. The objects behind the vehicle are in front 
+of the convex mirror so that the virtual, erect ed and diminished images are produced 
+between the pole and the focus. This gives the clear view of the most of the rear objects to 
+the driver. Thus, a convex mirror provides a much wider field of view; however, it cannot 
+give the exact idea about the distance and speed of the approaching vehicle.  
+Project Work 
+Visit the nearest locations and observe mirrors used in different types of devices. Categorize 
+the types of mirrors you observed. Discuss with your friends in class and interact with your 
+teacher about conclusions. 
+
+=== PAGE 314 ===
+Physics, Grade 11  |  314 
+ 
+SN Devices that use mirrors Use of mirror Surface of 
+mirror 
+Type of mirror 
+1.  Mirrors used in a trial 
+room of a fancy shop  
+To check the 
+matching of 
+clothes 
+Plane  Plane  
+2.  Viewing glass of a car, 
+bus 
+   
+3.  Viewing glass of a motor 
+bike, scooter 
+   
+4.  Viewing glass of your 
+bath room 
+   
+5.  Mirrors used in beauty 
+parlors 
+   
+6.  Mirrors used at barbers'    
+7.  Mirror used by your 
+mother while doing make 
+up 
+   
+8.  Mirror used by your 
+father while shaving 
+   
+9.  Dental instruments    
+10.      
+ 
+  
+=== PAGE 315 ===
+Physics, Grade 11  |  315 
+ 
+Exercise 
+1. Which of the following mirrors has the maximum field of view? 
+a. plane mirror          b.  concave mirror            
+c.  convex mirror       d.  cylindrical mirror 
+2. What is the nature of image formed in the figure below? 
+ 
+a. virtual, erected and magnified 
+b. real, erected and magnified   
+c. virtual and inverted  
+d. virtual, erected and diminished 
+3. What conclusions can be drawn from this ray diagram? 
+ 
+a. The size of object is equal to the size of image.  
+b. The size of object is larger than the size of image. 
+c. The size of object is smaller than the size of image. 
+d. The size of object is equal to the size of image when object is placed 
+beyond 2F. 
+4. What conclusions can be drawn from these figures?  
+ 
+a. A plane mirror can form a virtual image only.  
+b. A plane mirror can form a real image only.  
+c. A plane mirror can form both types of images in all cases.   
+d. A plane mirror generally forms a virtual image but   for a virtual object it 
+gives a real image. 
+ 
+5. Which of the following is the nature of the image produced by a convex mirror for a 
+virtual object? 
+a. inverted b.  diminished               c. virtual   d. real 
+F C
+A
+B
+B'
+P
+Fig. 26.15
+2F
+F
+D
+C
+N
+L
+PN C'
+M
+D'
+=== PAGE 316 ===
+Physics, Grade 11  |  316 
+ 
+6. Which of the following mirrors is used for shaving? 
+a. concave      b. bifocal      
+c. convex    d. convex cylindrical 
+7.  Which of the following is the nature of image formed by a convex mirror? 
+a.  real and virtual  b. virtual and erected  
+c.  real and magnified  d. virtual and magnified   
+8. A concave mirror of focal length f in air is immersed in water. Which of the following 
+is the focal length of the mirror? 
+a. f  b.  4f3    c. 3f4    d. 7f3   
+9. Which of the following is true about the focal length of a concave mirror? 
+a. maximum for red color    
+b. maximum for violet color 
+c. maximum for yellow color   
+d. same for all colors 
+10. An object is placed at 20 cm from a convex mirror of focal length 10 cm.  Which of the 
+following is true about the image?  
+a. real and at 20cm from the mirror  
+b. virtual and 20cm from the mirror 
+c. virtual and at 20 3   cm from the mirror  
+d. real and at 20 3   cm from the mirror 
+11. An erected object of size 1m is placed in front of a concave mirror at infinity. Which is 
+true about the size of the image formed? 
+a. of the same size as the object  
+b. half of the size of the object 
+c. two times the size of the object 
+d. a point image of no definite size 
+12. What will be the distance of the object when a concave mirror produces a real image of 
+magnification m? (The focal length of the mirror is f.) 
+a.  ( )m –1m  ×f  b.  ( )m +1m  ×f   
+c.  m –1f    d.  (m + 1) f 
+13. A convergent beam of light converges at a point 12 cm from the pole of a convex mirror. 
+An inverted image of the same size is formed coincident with the virtual object. What 
+is the focal length of the mirror? 
+a.  24 cm b. 12 cm c.  6 cm d.  3 cm 
+14. A spherical mirror produces a real image of a point ed object placed in front of it. The 
+distances of the object and the image from the mirror are 20cm and 30cm respectively. 
+=== PAGE 317 ===
+Physics, Grade 11  |  317 
+ 
+What is the focal length and type of spherical mirror? 
+a. 120mm, convex mirror    
+b. 60mm, convex mirror 
+c. 120mm, concave mirror  
+d. 60mm, concave mirror 
+Q N 1 2 3 4 5 6 7 8 9 10 11 12 13 14 
+Answer  c a a d d a b a d c d b c c 
+15. (a) Distinguish between real and virtual images.  
+      (b) Can a plane mirror ever form a real image? 
+         (c)  Explain with figure that how a plane mirror can form a real image. 
+   (d) If you are bringing a plane mirror towards your face at right angles to your face with 
+a speed of 10ms-1, at what rate is the image approaching?      [20ms-1] 
+ 
+16. (a) What type of mirror will you suggest for shaving or make up purpose and why?  
+            (b)Write mirror formula?  
+  (c) For a spherical convex mirror of focal length 25 cm, an object of height 2cm is 
+placed perpendicular to the principal axis at a distance of 100 cm. Where will the 
+image be formed and what will be the size and nature of the image?  
+                                                           [at 20 cm behind the mirror, 0.4 cm, virtual] 
+17. (a) Spherical mirror may behave like a plane mirror as a special case. Explain.  
+(b) A convex mirror is immersed in water; will the focal length change?  
+  (c)A concave mirror of focal length f in air is immersed in water. What will be the new 
+focal length? Explain  
+ 
+18. (a) A convex and a concave mirror are fitted on a wall. How will you distinguish 
+between them without touching? 
+        (b) A ray of light falling normally on a mirror retraces its path, why? 
+19. How far from a lamp must a concave mirror of focal length 3m be placed in order to 
+throw an image on a screen 8 m from the lamp?   [4m] 
+  
+20. An object is placed in front of a convex mirror of 20 cm radius of curvature. Its image 
+is formed at a distance of 8 cm behind the mirror. Find the distance of the object from 
+the mirror.  [40 cm] 
+ 
+21. An object is at a distance of 10 cm from mirror and image of the object is at a distance 
+of 30 cm from the mirror on the same side of the object. Is the mirror concave or 
+convex? What is its focal length?   [Concave, 7.5 cm] 
+=== PAGE 318 ===
+Physics, Grade 11  |  318 
+ 
+22. An object 1 cm high is placed at a distance of 1.5 meter from a screen. How far be the 
+concave mirror placed so that it may form a 2 cm high image of the object on the screen? 
+Also find the focal length of the mirror. [at 1.5 m from the object, 1 m] 
+23. A concave mirror produces magnification of 0.5 when an object is placed at a distance of 
+60 cm from it. Where should the object be placed so that a virtual image of double the 
+size is formed? [10 cm] 
+ 
+24. A pole of 4m length is laid along the principal axis of 
+a convex mirror of focal length 1m as shown in figure. 
+The end of the pole nearer the mirror is 2m from it. 
+Find the length of the image of the pole.     
+[19cm] 
+ 
+25. An object is situated 40cm from a convex mirror. 
+When a plane mirror is inserted between the object 
+and the convex mirror at a distance of 32 cm from the object, the images in the two 
+mirrors coincide. What is the focal length of the convex mirror? [-60cm] 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  
+P
+A B B' A'
+6 m
+4 m 2 m

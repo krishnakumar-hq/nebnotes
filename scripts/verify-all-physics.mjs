@@ -1,13 +1,32 @@
 /**
  * Unified Physics Verification Suite
- * Executes verification scripts for all implemented Physics chapters:
- * - Chapter 1: Physical Quantities (Measurement, Dimensions, Sig Figs)
- * - Chapter 2: Vectors (Vector Laws, Dot/Cross Products, Numericals)
- * - Chapter 3: Kinematics (Equations of Motion, Projectiles, Free Fall, Numericals)
- * - Chapter 4: Dynamics (Newton's Laws, Momentum, Impulse, Torque, Equilibrium, Friction)
- * - Chapter 5: Work, Energy and Power (Work, Kinetic & Potential Energy, Conservation, Collisions)
- * - Chapter 6: Circular Motion (Angular Kinematics, Centripetal Force, Conical Pendulum, Vertical Circle, Banking)
- * - Chapter 7: Gravitation (Universal Law, Field & Potential, Variation of g, Satellites, Escape Velocity, GPS)
+ * Executes verification scripts for all 26 Grade 11 Physics chapters:
+ * - Chapter 1: Physical Quantities
+ * - Chapter 2: Vectors
+ * - Chapter 3: Kinematics
+ * - Chapter 4: Dynamics
+ * - Chapter 5: Work, Energy and Power
+ * - Chapter 6: Circular Motion
+ * - Chapter 7: Gravitation
+ * - Chapter 8: Elasticity
+ * - Chapter 9: Heat and Temperature
+ * - Chapter 10: Thermal Expansion
+ * - Chapter 11: Quantity of Heat
+ * - Chapter 12: Rate of Heat Flow
+ * - Chapter 13: Ideal Gas
+ * - Chapter 14: Reflection at Curved Mirrors
+ * - Chapter 15: Refraction at Plane Surfaces
+ * - Chapter 16: Refraction Through Prisms
+ * - Chapter 17: Lenses
+ * - Chapter 18: Dispersion and Optical Phenomena
+ * - Chapter 19: Electric Charges and Coulomb's Law
+ * - Chapter 20: Electric Field and Potential
+ * - Chapter 21: Potential, Capacitance and DC Circuits
+ * - Chapter 22: Capacitors
+ * - Chapter 23: Direct Current Circuits
+ * - Chapter 24: Nuclear Physics and Radioactivity
+ * - Chapter 25: Photons, Atoms and Nuclei (Energy Levels)
+ * - Chapter 26: Electron, Solids and Semiconductor Devices
  */
 
 import { spawnSync } from 'child_process';
@@ -15,18 +34,10 @@ import path from 'path';
 
 const root = process.cwd();
 
-const scripts = [
-  'scripts/verify-physics-chapter1.mjs',
-  'scripts/verify-physics-chapter2.mjs',
-  'scripts/verify-physics-chapter3.mjs',
-  'scripts/verify-physics-chapter4.mjs',
-  'scripts/verify-physics-chapter5.mjs',
-  'scripts/verify-physics-chapter6.mjs',
-  'scripts/verify-physics-chapter7.mjs',
-];
+const scripts = Array.from({ length: 26 }, (_, i) => `scripts/verify-physics-chapter${i + 1}.mjs`);
 
 console.log('====================================================');
-console.log('STARTING COMPLETE GRADE 11 PHYSICS VERIFICATION SUITE');
+console.log('STARTING COMPLETE GRADE 11 PHYSICS (CH 1–26) SUITE');
 console.log('====================================================\n');
 
 for (const script of scripts) {
@@ -44,5 +55,5 @@ for (const script of scripts) {
 }
 
 console.log('\n====================================================');
-console.log('🎉 ALL PHYSICS CHAPTER VERIFICATION SUITES PASSED! (Chapters 1, 2, 3, 4, 5, 6, and 7)');
+console.log('🎉 ALL 26 PHYSICS CHAPTER VERIFICATION SUITES PASSED! (Chapters 1 to 26)');
 console.log('====================================================\n');

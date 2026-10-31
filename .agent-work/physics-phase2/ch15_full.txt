@@ -1,0 +1,736 @@
+=== PAGE 319 ===
+Physics, Grade 11  |  319 
+ 
+Chapter 15 
+Refraction at Plane Surfaces 
+ 
+           
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Do you Know? 
+1. A crack in glass appears shining when viewed from a suitable direction.  
+2. A clear pool of water appears shallower than it actually is?   
+3. The sun looks a little oval when it is at the horizon?   
+ 
+ 
+ 
+  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Willebrord Snell was a 17thcentury Dutch astronomer 
+and mathematician. One of his  greatest findings in 
+the world of science is law of refraction.  Snell 
+brought about a major revolution when he developed 
+a new method to calculate the mathematical function 
+‘Pi’, which led to tremendous development in the 
+field of mathematics. Snell had published several of 
+his works; the two most acknowledged and 
+acclaimed are ‘Eratosthenes Batavus’ and ‘Tiphys  
+Batavus’. He also worked in the field of astronomy.  
+ 
+ 
+Willebrord Snell (1580-
+1626) 
+
+=== PAGE 320 ===
+Physics, Grade 11  |  320 
+ 
+ 
+ 
+ 
+ 
+15.1 Introduction 
+Refraction of light is the fundamental concept in the field of optics which unveils the behavior 
+of light as it travels through different media.  Refraction of light, bending of light rays as they 
+pass from one medium to another, plays a vital role in twinkling of stars in the night sky, 
+bending of straw in a glass of water, shimmering of a mirage in a desert. ThesStudy of this 
+fundamental phenomenon, refraction, provides a better understanding of the principles 
+involved in the above mentioned phenomena and the mysteries behind them. Also, the study of 
+refraction provides the foundation for the design of optical lenses, prisms, optical pipes, optical 
+fibers and many more.  This chapter provides a clear picture of the refraction of light and its 
+influencing behaviors on our world. 
+ 
+15.2 Refraction of light 
+When a ray of light travels from one medium to another it encounters a change in density. As 
+a result, the velocity of light changes, and light suffers change 
+in initial direction in the second medium. This phenomenon is 
+called refraction of light. Hence, refraction is  the 
+phenomenon of bending of light as it goes obliquely from one 
+medium to another.  
+Consider a ray of light PQ incidents on the surface AB of air - 
+glass interface at a point Q so that it bends towards the normal 
+NN' and finally goes along QR as shown in figure 15.1. PQ 
+and QR are incident ray and refracted ray respectively. 
+Similarly, PQN and N'QR are angles of incidence and angle of refraction respectively. 
+When light encounters change in density of medium, it also suffers a change in velocity. The 
+change in velocity results in the change of direction of light. This change in direction of light 
+as it passes through a medium of varying density is called the  refraction of light. 
+ 
+  
+[Fig.15.1, Refraction of light 
+from air -glass interface] 
+
+=== PAGE 321 ===
+Physics, Grade 11  |  321 
+ 
+15.3 Laws of Refraction of Light 
+1. The incident ray, refracted ray , and normal at the point of the incident, all lie in the same 
+plane. 
+2. When light travels from a rarer medium to a denser medium, it bends toward the normal , 
+and when light travels from a denser medium to a rarer medium; it bends away from the 
+normal. 
+3. For a given pair media, the ratio of the sine of the angle of incidence (sini) to the sine of the 
+angle of refraction (sinr) is constant.  The constant is called refractive index of the second 
+medium with respect to the first medium i.e. 12 =sinisinr . This is Snell’s law. 
+15.4 Refractive Index  
+  Refractive index is the fundamental physical property that describes how light propagates 
+through a material. It indicates the speed at which light travels through a particular material 
+relative to the speed of light in a vacuum. For example , the refractive index of water is 
+approximately 1.33 which means that the speed of light in water is about 75% of the speed 
+of light in a vacuum. The materials with higher refractive index are considered more 
+optically dense as they can slow down the propagation of ligh t more than materials with 
+lower refractive index. The refractive index is denoted by  t is a dimensionless quantity.  
+The refractive index of the medium b with respect to another medium a,  is given by ab 
+=sinisinr .  
+Also, the ratio of the velocity of light in a vacuum (c) to the velocity of light in a medium (v) 
+gives the refractive index of a medium ( ). When light travels through a vacuum to any 
+other medium, the refractive index is called  the absolute refractive index.  Therefore, 
+absolute refractive index, 
+                             = Velocity of light in vacuumvelocity of light in medium  = cv  
+       Again,      ab= 
+𝝁𝒃
+𝝁𝒂
+ = sinisinr  and a sini  = b sinr. 
+Value refractive index changes with the change in  wavelength of light, nature of materials, 
+temperature, applied pressure, doping level, etc. The refractive index does not make sense in  
+the case of opaque objects. 
+ 
+Reversibility of Light  
+Reversibility of light states that "If the path of light is reversed 
+even after series of refractions and reflections it travels along the 
+same path in opposite direction." The ray diagram of the 
+reversibility of light is shown in figure 15.2. 
+Suppose, a ray of light enters from medium a to medium b at 
+an angle of incidence i and makes an angle of refraction r in 
+the second medium.  
+From Snell's law, 
+Refractive index of medium b with respect to medium a, ( aμb) = sinisinr   . . . (1).  
+[Fig15.2, Reversibility of 
+light] 
+ 
+Normal 
+i 
+O 
+b 
+a 
+N 
+r 
+Refracted ray 
+Incident ray 
+N' 
+Refracted ray 
+N' 
+O 
+b 
+r 
+=== PAGE 322 ===
+Physics, Grade 11  |  322 
+ 
+Again, if a ray of light enters from medium b at an angle of incidence r, then the angle of 
+refraction in medium a will be i. Hence,  
+Refractive index of medium a with respect to medium b,  ( ba) = sinrsini  . . . (2).  
+Multiplying equation (1) and (2) , 
+ab × ba = sinisinr × sinrsini  =1 
+Therefore,  
+a b
+b a
+μ
+1μ =  . . . (3) 
+Hence the refractive index of medium a with respect to medium b is equal to the reciprocal of 
+the refractive index of medium b with respect to medium a. 
+ 
+Workout Example: 
+ How long will the light take in travelling a distance of 500 m in water? The refractive 
+index of water is 1.33, and the velocity of light in a vacuum is 3 × 108 m/s.  
+Solution: Here,  
+Time taken in travelling (t) = ?  
+Distance (d) = 500m 
+Refractive index of water ( aw) = 1.33 
+Velocity of light in vacuum (c) = 3 × 108 ms-1 
+We have, aw = cv  
+or, v =
+w aμ
+c  = 3 × 108
+1.33  = 2.26 × 108 ms-1 
+We have the relation,  
+v = dt = 5002.26 × 108 = 2.2 × 10-6 s. 
+Hence, time taken by light in travelling a distance  is  
+500 m is 2.2 × 10–6 s. 
+Sample Questions: 
+1. On what factors does the value of refractive index depend?  
+2. Differentiate between an optically denser medium, and an optically rarer medium.  
+3.  Is it possible for the absolute refractive index of a medium to be less than 1? 
+ 
+15.5  Relation between Relative Refractive Indices 
+"Refraction of light is a phenomenon observed as the light 
+passes through different media like air, water, and glass. When 
+a ray of light, represented by AO, passes from air to water, it 
+bends to follow the path OB. Similarly, as it moves from water 
+to glass, the ray follows BC. Finally, emergent ray CD goes 
+parallel to the incident ray AO, with the angle of emergence 
+equal to the angle of incidence as shown in figure 15.3.  
+Let, ia and iw be the angle of incidence and angle of refraction for 
+the air-water interface then, the corresponding refractive index,  
+ [Fig.15.3, Refraction of light through 
+three media: air , water and glass] 
+=== PAGE 323 ===
+Physics, Grade 11  |  323 
+ 
+aw = sin ia
+sin iw
+  . . . (1) 
+For water-glass interface,  wg = sin iw
+sinig
+   . . (2)  
+For glass-air interface,  ga = sinig
+sinia
+   . . . (3) 
+Multiplying equations (1), (2) and (3), we get 
+ aw × wg × ga = sinia
+siniw
+  × siniw
+sinig
+ × sinig
+sinia
+   
+or, aw × wg × ga = 1  . . . (4) 
+This gives the relation between refractive indices of different media.  
+Also, from equation (4) 
+ 
+a g w a
+g w
+μ μ
+1μ =  
+or,
+w a
+g a
+g w
+μ
+μμ =  [ Since, 
+a g
+g a
+μ
+1μ = ] 
+ 
+15.6 Lateral Shift during Refraction through a Glass Slab 
+ 
+ 
+ 
+ 
+ 
+When light refracts from a rarer to a denser medium , and then emerges back into the rarer 
+medium, the incident and emergent rays are parallel.  "The perpendicular distance between the 
+incident ray and the emergent ray is called the lateral shift." 
+Consider, a parallel-sided glass slab PQRS of refractive index  having thickness t. A ray of 
+light AO is incident on the upper face PQ of the slab at angle of incidence i. Due to refraction 
+through the air-glass interface , the ray bends towards the normal and follows the path OB. 
+Finally, the ray emerges out along the path BC as shown in figure 15.4. 
+From OBQ,      Sin(i – r) = BQOB  
+[Fig.15.4, Lateral shift 
+during refraction]  
+
+=== PAGE 324 ===
+Physics, Grade 11  |  324 
+ 
+ BQ = OB sin(i – r)  . . . (1)  
+Again, in ON2B,   cosr = ON2
+OB   
+or, OB = ON2
+cos r  
+or, OB = tcosr  . . . (2).                [ Since, ON 2 = thickness t] 
+From equation (1) and (2), 
+ BQ =L = tcosr sin(i – r) 
+Therefore, lateral shift (BQ)= L = t sin(i – r)cosr   . . . (3) 
+If we take, i = 90 then, equation (3) will be  
+                  L = tsin(90 – r)cosr   
+or,           L = tcosrcosr   
+or,             L = t 
+ Lateral shift = thickness of a glass slab   [ It is the case of grazing incidence.] 
+Hence, when light is incident at 90 on the surface of a glass slab, the lateral shift produced by it 
+is equal to the thickness of the glass slab. The variation of lateral shift with the angle of incidence 
+is shown in the figure below. 
+ 
+                                     [Fig. 15.5; Variation of lateral shift with angle of incidence] 
+For small angle of incidence i, sini = i, sinr = r, cosr =1, 
+sini
+sinr=
+i
+r = and 
+Lateral shift, L= t (i-r) = t i(1-
+1
+μ). 
+Thus lateral shift depends on the nature of the material of the slab (), angle of incidence (i) and 
+thickness of the slab (t) 
+  
+
+=== PAGE 325 ===
+Physics, Grade 11  |  325 
+ 
+Workout Example: 
+A light ray is incident at an angle of 45 with the normal to a 2 cm thick plate ( = 2.0). 
+Find the lateral shift in the path of the light as it emerges out from the plate. 
+Solution: Here, 
+Angle of incidence (i)  = 45 
+Thickness (t )  = 2 cm 
+Refractive index ()  = 2.0 
+Let, r be the angle of refraction corresponding to the angle of incidence. 
+From Snell's law, we have, 
+We know that,   = sinisinr  
+Sinr = 
+μ
+i sin  = sin 45°2   = 12 2  
+ r = sin–1
+ 12 2   = 20.7 
+Lateral shift,  
+L  = sin(i – r)cosr  × t = sin(45 – 20.7)cos 20.7  × 2 = sin24.3cos20.7 × 2  = 0.62 cm 
+Therefore, lateral shift = 0.62 cm 
+ 
+Sample Questions: 
+1. How does the lateral shift change with the change in the angle of incidence?  
+2. For which angle of incidence, a parallel-sided glass slab produces maximum lateral shift?  
+ 
+15.7  Real Depth and Apparent Depth 
+ 
+ 
+ 
+ 
+ 
+[Fig. 15.6, Real and apparent depth] 
+ 
+When an object is viewed from a rarer medium while submerged in a denser medium, it appears 
+shallower than its actual depth. The actual depth is termed as the real depth whereas the 
+perceived depth to the eye is known as the apparent depth.  
+
+=== PAGE 326 ===
+Physics, Grade 11  |  326 
+ 
+Hence, the real depth is the actual depth of the object placed in a denser medium and the 
+apparent depth is the virtual depth that is observed as a result of the refraction of light. The 
+apparent depth depends upon the refractive index of the medium. 
+Consider, a point object O placed at the depth R (=AO) below the surface of a transparent but 
+denser medium like water or glass.  
+For vertical observation, there is no normal shifting, and no case of apparent depth or shifting 
+of the image. 
+ For oblique observation as in figure 15.6, incident ray OB appears to meet with OA at point I 
+after refraction on the interface. Therefore , I is the virtual image of object O. So AI = a is 
+apparent depth and OI = d is apparent shift (normal shift).  
+ 
+From Snell's law, wa = sinisinr  . . . (1) 
+In AIB and AOB, sinr = ABBI  and sini = ABOB  
+ Therefore,  sinisinr = 
+AB
+OB
+AB
+BI
+ = ABOB × BIAB = BIOB = AIAO   = aR    . . . (2)   [where BI  AI and OB  AO] 
+From equation (1) and (2), 
+ wa = aR  . . . (3) 
+   or,  aw = Ra  = Real depth apparent depth     Therefore,  
+If the object is inside, and the observer is outside the medium,  = Ra  = Real depth apparent depth . 
+If the object is outside, and the observer is inside the medium,  = aR  = Apparent depth Real depth  . 
+ 
+Apparent shift: 
+From figure 15.6,  
+ Real depth = Apparent depth + Apparent shift  
+i.e.,  R = a + d 
+or, d = R – a 
+or, d = R –
+w aμ
+R        [From equation (3)] 
+or, d = R 
+ − w aμ11  . . . (4)  
+or,    d = t 
+ − w aμ11  
+This gives the apparent shift. 
+If several transparent parallel media of refractive indices 1, 2…and thickness t1, t2,… placed 
+one above the other, total apparent depth and total apparent shift are given by , 
+=== PAGE 327 ===
+Physics, Grade 11  |  327 
+ 
+                  𝑎 =
+𝑡1
+𝜇1
++
+𝑡2
+𝜇2
++ ⋯,                                       d= (1 −
+1
+𝜇1
+) 𝑡1 + (1 −
+1
+𝜇2
+) 𝑡2 + ⋯ 
+ 
+Consequences of refractions: 
+1. A clear pool of water always appears shallower than it actually is. 
+2. A stick partially dipped in water seems to be bent. 
+3. Person inside water looking at a tree on the shore of water sees the tree much taller than 
+it actually is.  
+Workout Example: 
+A microscope is focused on a scratch on the bottom of a beaker. Turpentine is poured 
+into the beaker to a depth of 4cm and it is found necessary to raise the microscope 
+through a vertical distance of 1.25 cm to bring the scratch again into focus. Find the 
+refractive index of the turpentine.  
+Solution: Here, 
+Real depth = 4cm 
+Apparent shift  =1.25 cm 
+Apparent depth  = 4 – 1.25 = 2.75cm 
+ (Since, R.D. = A.D. + A.S.  A.D. = R.D.– A.S. ) 
+We know,  = Real depthApparent depth  = 42.75  = 1.45 
+Hence, refractive index = 1.45 
+Sample Questions: 
+1. During midday objects are seen shaking in summer, why? 
+2. If a plane glass slab is placed on letters of different colours, then violet -coloured letters 
+appear more and more raised up, why? 
+3. What is the apparent position of an object below a rectangular block of glass 6 cm thick if 
+a layer of water 4cm thick is on the top of the glass? (Refractive index of glass = 1.5and 
+that of water =1.33)                                                                                                                       
+[7cm] 
+ 
+15.8  Critical Angle and Total Internal Reflection 
+ 
+ 
+
+=== PAGE 328 ===
+Physics, Grade 11  |  328 
+ 
+While light travells from a denser to a rarer 
+medium, the angle of refraction increases with 
+the angle of incidence. At a particular angle of 
+incidence in the denser medium, the angle of 
+refraction in the rarer medium reaches 90. This 
+angle of incidence is called critical angle, and it 
+is denoted by C. Here C is the threshold value of 
+the angle of incidence for total internal reflection 
+occurs. Hence critical angle is the angle of 
+incidence in the denser medium beyond which light reflects entirely back into the denser 
+medium. The value of the critical angle varies between different pairs of media but remains 
+constant for a specific pair. 
+Consider, the ray of light from object A, placed in denser medium water, incidents at a point O 
+on the denser-rarer interface separating two media so that the refracted ray bends away from 
+the normal in rarer medium air as shown in figure 15.7. On gradual increase of angle of 
+incidence, the angle of refraction also goes on increasing, and becomes 90. The corresponding 
+angle of incidence is the critical angle (C). At this condition, 
+ wa = sinisinr2  
+or, wa= sin Csin90°                      [i = C and r2 = 90] 
+or, 
+1
+C sin
+90sin
+C sin
+μ
+1
+w a
+= =           [ sin 90 = 1] 
+or, 
+w aμ
+1C sin=  
+
+= − w a1 μ1sin C  
+This gives the critical angle for a given pair of media; water and air. Hence , the value of the 
+critical angle for a particular pair of media is constant, but it will be different for different pairs 
+of media. 
+If the angle of incidence in the denser medium is less than critical angle, the refraction of light 
+takes place in a normal way. But, if the angle of incidence is greater than the critical angle, 
+light undergoes total internal reflection in the same denser medium as shown in figure 15.7. In 
+figure, for ray of light AH,  i  is greater than  C and r   is greater than 90.  Therefore, this 
+is the case of total internal reflection. Hence the complete reflection of a light ray reaching an 
+interface with a less dense medium when the angle of incidence exceeds the critical angle is 
+called total internal reflection TIR. TIR occurs when the light rays travel from a more optically 
+denser medium to a less optically denser medium. Therefore, following are the conditions for 
+total internal reflection; 
+1. The ray must pass from a denser medium to a rarer medium or an object must be in a denser 
+medium. 
+2. The angle of incidence should be greater than the critical angle. 
+Workout Example: 
+Calculate the critical angle for (i) an air-glass surface (ii) an air-water surface (iii) a 
+water-glass surface. (ag = 1.5, aw = 1.33)  
+[Fig. 15.7, Total internal 
+reflection]  
+=== PAGE 329 ===
+Physics, Grade 11  |  329 
+ 
+Solution: Here, 
+i. For an air – glass surface, 
+ sinC = 
+g aμ
+1 = 11.5 = 0.6667 
+ C = sin–1(0.6667) = 41.8 
+ Hence, critical angle of air-glass surface is 41.8 
+ii. For an air-water surface, 
+ sinC = 
+w aμ
+1 = 11.33  = 0.7519 
+ C = sin–1(0.7519) = 48.8 
+ Hence, the critical angle of air-water surface is 48.8 
+ For a water-glass surface, 
+ SinC = 
+w aμ
+1  = 
+g a
+w a
+g a a w μ
+μ
+μ μ
+1 = = 1.331.5  = 0.8867 
+C = sin–1 (0.8867) = 62.5 
+Hence, the required critical angle for a water glass surface is 62.5 
+ 
+Sample Questions: 
+1. Why is total internal reflection called so? 
+2. Light from a luminous point on the lower face of a rectangular glass slab 2.0cm thick 
+strikes the upper face, and the totally reflected rays outline a circle of 3.2cm radius on 
+the lower face. What is the refractive index of the glass?   
+ [1.6] 
+ 
+15.8.1 Mirage 
+ 
+  
+ 
+A mirage occurs on hot sunny days when light from distant objects undergoes total internal 
+reflection in the atmosphere. This creates an optical illusion where the light appears to come 
+from the ground, forming a virtual and inverted image just beneath the object. It's all about 
+how light bends in different temperatures, creating a fascinating illusion. 
+On a hot day, the air near the Earth's surface heats up, while the layers above cool down. This 
+temperature difference causes variations in air density, which affects the refractive index. As 
+[Fig.15.6, Mirage formation during hot sunny 
+day] 
+=== PAGE 330 ===
+Physics, Grade 11  |  330 
+ 
+a result, the refractive index decreases gradually from the upper layers to the lower layers. 
+This setup creates conditions favorable for total internal reflection of light from distant 
+objects. 
+Consider a ray, OA, from a distant object. As it passes through each layer of air, it bends 
+away from the normal due to refraction. Eventually, when the angle of incidence reaches the 
+critical angle, the ray undergoes total internal reflection, moving upward along AB. This 
+phenomenon creates an illusion where the distant object appears to be reflected as if it were 
+over a body of water. 
+An observer at point B sees the image of the object just below its actual position, 
+accompanied by a portion of the sky surrounding it. This optical illusion mimics the 
+appearance of an object reflected in water, creating what we perceive as a mirage. 
+ Sample Questions: 
+1. Why does a black -topped road often appear to be covered with water when seen from a 
+distance in summer?  
+2. Describe any natural phenomenon in which total internal reflection plays a part.  
+3. A ray of light in the air strikes a glass surface. Is there a range of angles for which total 
+internal reflection takes place? 
+4. Can total internal reflection be achieved if an objet originates in rarer medium?  
+ 
+15.7 Applications of Total Internal Reflection 
+a. Optical Fiber:  
+  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ An optical fiber is a device based on total internal 
+reflection. With the use of an optical fiber , a light 
+signal can be transmitted from one place to another 
+with a negligible loss of energy. It is a very long and 
+
+=== PAGE 331 ===
+Physics, Grade 11  |  331 
+ 
+thin pipe (thickness nearly 10 –4 m) of a transparent material with a double layer such that 
+the outer layer has a relatively lower refractive index. Large number of such fibers is held 
+together from a light pipe. Optical fibers are used for the signal for communication. A ray 
+of light strikes from one end at a small angle of incidence so that firstly it suffers refraction 
+and then multiple total internal reflections and finally strikes the other end at an angle less 
+than the critical angle. As a result, the ray emerges out in air as shown in figure 15.7.   There 
+is no loss of energy during total internal reflection. The optical fiber is used in light pipe. 
+The application of the principle of total internal reflection in optical fibers has revolutionized 
+communication field, medical field, and optical examinations field. Furthermore, the optical 
+fiber has numerous applications as listed below.  
+i) Telecommunications: 
+Optical fibers are extensively used in telecommunications networks to transmit voice, 
+data, and video signals. High-speed and long-distance communication, telephone systems, 
+and cable television are possible with the use of optical fibers. Optical fiber facilitates 
+provide seamless online activities, streaming, and large file transfer. 
+ii) Medical Imaging: 
+Optical fibers have a crucial role in medical imaging fields, such as endoscopy and fiber 
+optic microscopy. Endoscopes use flexible light pipe to visualize internal organs. 
+iii) Data Centers: 
+Optical fibers are extensively used in data centers for interconnecting servers. They are 
+also used in storage systems and networking equipments. They make rapid transmission 
+of large volumes of data possible. 
+b. Total reflecting prism:  
+ 
+ 
+Total internal reflecting prism is an isosceles right -angled prism made of crown glass. 
+When a ray of light incident at an interface undergoes 
+refraction and makes an angle of incidence greater than 
+critical angle on other interface and it will suffer total 
+internal reflection as shown in figure 15.8. This type of 
+prism is used in binoculars and submarine periscopes. 
+  
+ [Fig.15.8, Inversion by total 
+internal reflection prism] 
+
+=== PAGE 332 ===
+Physics, Grade 11  |  332 
+ 
+c. Sparkling of Diamond: 
+ 
+ 
+ 
+The critical angle for diamond -air interface is very small, nearly 24.4. Therefore, for 
+most of the cases, when light from an external source enters in a well cut diamond, it 
+suffers multiple total internal reflection inside the diamond. In such situations light 
+entering into diamond from all directions finally emerges out from some particular 
+directions. Ther efore, while looking from those directions , the diamond appears 
+sparkling. A diamond cutter utilizes this principle so that multiple total internal 
+reflections occur and sparkling of diamonds becomes possible. 
+  
+
+=== PAGE 333 ===
+Physics, Grade 11  |  333 
+ 
+Exercise 
+1.  What remains unchanged for light during its refraction from one medium to another 
+medium? 
+a.  speed        b. wave length  
+c.    frequency       d. displacement 
+ 
+2. What happens when a monochromatic light travels from air to glass? 
+a.  Frequency and wavelength both decrease .      
+b.  Frequency increases and wavelength decreases. 
+c.  Frequency remains unchanged but wavelength decreases.  
+     d.  Frequency and wavelength both remain unchanged. 
+ 
+3. Refractive index of glass with respect to air is 1.5. What is the velocity of light in glass? 
+a.  1.5×108m/s    b. 2×108m/s          c. 3×108m/s      d.  4×108m/s 
+ 
+4. A glass slab has thicknessof 6 mm, and = 1.5. What is the time in nanosecond required for 
+light to pass through it? 
+a.  0.02 b.  0.03                                  c.  0.04           d.  0.05 
+ 
+5. An air bubble inside a glass slab of refractive index µ = 1.5, appears at 6cm when viewed 
+from one side and 4 cm when viewed from the opposite side. What is the thickness of the 
+slab?  
+a.  6.67cm b.  10 cm       c.  15 cm d.  17cm 
+ 
+6. The refractive index of water is 
+3
+4  and that of glass slab immersed in it is 
+3
+5 . What is the 
+critical angle for a ray of light while going from glass to water? 
+a.  sin–1  23    b.  sin–1  34    c.  sin–1  45    d.  sin–1  43    
+ 
+7. Critical angle for total internal reflection from a medium to a vacuum is 30 . What is the 
+velocity of the light in the medium? 
+a.  1.5×108m/s b. 
+3 ×108m/s      c.  3×108m/s d.  6×108m/s  
+ 
+8. What principle are the optical fibres based on? 
+a.  interference   b. dispersion   c. refraction                d. total internal reflection 
+  
+=== PAGE 334 ===
+Physics, Grade 11  |  334 
+ 
+9. For which of the following  colours of light, the critical angle is minimum for a given pair 
+of media? 
+a.  red          b.   green c.   yellow d.   violet 
+ 
+10.When a ray of light enters from one medium to another, then its velocity in the second 
+medium becomes double. What must be the maximum value of the angle of incidence so 
+that total internal reflection may not take place?  
+a.  30 b. 60                             c.    90                        d. 180 
+ 
+Q.N. 1 2 3 4 5 6 7 8 9 10 
+Answer c c b b c c a d d a 
+ 
+11.  (a) Why does a refraction of light occur when light passes from one medium to another? 
+(b) What is lateral shift? How does the lateral shift change with the increase in the angle of 
+incidence?  
+(c) Which colour of light travels faster in a medium? 
+ 
+12.  (a) Can  the refractive index  be defined using Snell’s law for the case of normal incidence? 
+Explain. 
+          (b)Why does a clear pool of water always appear shallower than it actually is? 
+          (c) If a plane glass slab is placed on letters of different colours, then the violet-coloured  
+letters appear more and more raised up, why? 
+     (d) How long will the light take to travel a distance of 500 m in water? Refractive index of 
+water is 1.33, and velocity of light in a vacuum is 3 × 108 m/s.                [ 2.2 × 10-6 s] 
+ 
+ 
+13.(a) On what factors does the value of the refractive index depend?  
+(b) What is the value of the critical angle for the medium in terms of its refractive index? 
+     (c) Describe any natural phenomenon in which total internal reflection plays a part. 
+(d) A microscope is focused on a scratch on the bottom of a beaker. Turpentine is poured into 
+the beaker to a depth of 4cm, and it is found necessary to raise the microscope through a 
+vertical distance of 1.25cm to bring the scratch again into focus. Find the refractive index 
+of the turpentine.                                                                                                                 [1.45] 
+ 
+14.  (a)  During midday object are seemed to be shacked in summer, why? 
+(b) Why does the sun look a little oval when it is at the horizon? 
+ (c) An optical fiber ( = 1.72) is surrounded by a glass coating ( = 1.50). Find the critical 
+angle for total internal reflection at the fiber glass interface.                                                  [60.4] 
+ 
+=== PAGE 335 ===
+Physics, Grade 11  |  335 
+ 
+15. (a) A ray of light through air strikes a glass surface. Is there a range of angles for which 
+total internal reflection takes place? 
+     (b) What is a total reflecting prism? 
+(c) Why does a crack in glass appear shining when viewed form a suitable direction? 
+ 
+16.  (a) A Black-topped road often appears to be covered with water when seen from a distance 
+in summer. Explain 
+     (b) Why does a piece of diamond sparkle with great brilliance? 
+(c) Can total internal reflection be achieved if the object originated in the rarer medium? 
+Explain with a diagram to justify your answer. 
+(d) A ray of light from water incident s at an angle of 70  on the water-glass interface.      
+Calculate the angle of refraction in the glass. (ag = 1.5,   aw = 1.33)                     [56.4] 
+ 
+17.  The refractive index for water is1.33 ,and for glass it is  1.5. A ray of light travelling in 
+water is incident at an angle of 30° upon a water -glass interface. Calculate the angle of 
+refraction into the glass.                                                            [26.4°] 
+ 
+18.  What is the critical angle for a ray going from glass into water? The refractive indices of 
+glass and water are 1.62 and 1.32 respectively.                                                       [54.6°]
+  
+19.  What is the apparent position of an object below a rectangular block of glass 6 cm thick, 
+if a layer of water 4 cm thick is on top of the glass?  (Given, aμg = 1.5 and aμw = 1.33)
+    [7cm ]  
+ 
+20. A glass slab is immersed in water. Find the critical angle at the glass-water interface. 
+      (Given aμg=1.5 and aμw = 1.33)   [62.46°] 
+ 
+ 
+  

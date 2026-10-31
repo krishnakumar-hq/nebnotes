@@ -1,0 +1,438 @@
+=== PAGE 416 ===
+Physics, Grade 11  |  416 
+ 
+ 
+Chapter 22 
+Capacitors 
+ 
+Look at the pictures . Have you ever noticed these electrical components in any 
+electrical/electronic devices? Why are they so important in electronics? 
+                
+ 
+Fig. 22.1 
+ 
+
+=== PAGE 417 ===
+Physics, Grade 11  |  417 
+ 
+ 
+22.1 Introduction 
+Capacitors are components of electrical circuits that temporarily store electric charge. They are 
+electrical components in which charge is separated. They come in a variety of shapes and sizes. 
+However, their basic construction is the same. 
+ A capacitor consists of two metallic plates separated from each other by an insulator (often 
+known as a dielectric) such as air, paper, ceramic, or mica. The circuit symbol for a capacitor 
+shows two lines separated by a gap). You can easily make your own capacitor from two sheets 
+of aluminium foil separated by newspaper.  
+ 
+  Fig. 22.2 
+ 
+22.2 Storing charge  
+Figure 22.3 shows a capacitor connected to a cell of e.m.f. E.  
+ 
+Fig. 22.3 
+ 
+When the capacitor is connected to the cell, electrons flow from the cell for a very short time. 
+They cannot travel between the plates because of the insulation. The very brief current means 
+electrons are removed from plate A of the capacitor, and at the same time electrons are 
+deposited onto the other plate B. Plate A becomes deficient in electrons, that is, it acquires a 
+net positive charge. Plate B gains electrons and hence acquires a negative charge. The current 
+in the circuit must be the same at all points and charge must be conserved, so the two plates 
+have an equal but opposite charge of magnitude Q. Therefore, there is a potential difference 
+(p.d.) across the plates. The current in the circuit falls to zero when the p.d. across the plates 
+is equal to the e.m.f. E of the cell. The capacitor is then fully charged. The net charge on the 
+capacitor plates is zero.  
+The capacitor is therefore really a device that separates electrical charge into —Q and +Q. 
+  
+
+=== PAGE 418 ===
+Physics, Grade 11  |  418 
+ 
+23.3 Capacitance 
+If a voltage is applied across a capacitor by connecting the capacitor to a battery with 
+conducting wires as in figure22.6, the two plates quickly become charged: one plate acquires 
+a negative charge, the other an equal amount of positive charge. Each battery terminal and the 
+capacitor plate connected to it are at the same potential. Hence the full battery voltage 
+appears across the capacitor. 
+ 
+ Fig. 22.6 
+ For a given capacitor, it is found that the amount of charge Q acquired by each plate is 
+proportional to the magnitude of the potential difference V between the plates:  
+𝑄 = 𝐶𝑉 
+The constant of proportionality, C, in Eq. is called the capacitance of the capacitor.  
+The ability of any object to store charge is called capacitance. Capacitance is given the 
+symbol C, and the SI unit is the farad (F). Commercial capacitors are usually marked with 
+their capacitance value, which indicates the amount of charge Q that the capacitor can store 
+for a given p.d. V . 
+The capacitance of a capacitor is defined as the charge stored per unit p.d. across it. That is;  
+𝑐𝑎𝑝𝑎𝑐𝑖𝑡𝑎𝑛𝑐𝑒, 𝐶 = charge stored on one plate potential difference between plates = 𝑄𝑉  
+ 
+For any capacitor, the greater the amount of positive and negative charge stored on the two 
+plates, the greater the p.d. across them, so the charge on the capacitor is always proportional to 
+the p.d.  
+The unit of capacitance is the coulomb per volt, or farad (symbol: F) and is named after Michael 
+Faraday, the English physicist. In fundamental units the farad is equivalent to A 2 S4 kg–1 m–2. 
+One farad is a very large unit of capacitance since 1 C of charge is a very large amount of 
+charge and you will usually use capacitances measured in mill farads (mF), microfarads (µF) , 
+and Pico farads (pF).  
+
+=== PAGE 419 ===
+Physics, Grade 11  |  419 
+ 
+ 
+  Fig. 22.7 
+A graph of charge stored, Q, against pd, V from measurements, is shown in figure 22.7. A 
+straight line is passing through the origin. Therefore, the charge stored, Q, is proportional to 
+the pd, V . In other words, the charge stored per volt is constant. 
+Workedout Example: 
+A pair of parallel plates store 2.5 × 10–6 C of charge at a potential difference of 15 V . 
+ Calculate the capacitance of this capacitor. 
+Solution: 
+𝐶 = 𝑄𝑉 = 2.5 × 10−6𝐶15𝑉 = 1.7 × 10−7𝐹 = 170𝑛𝐹 
+ 
+22.4 Parallel-Plate Capacitor 
+The arrangement of parallel plates in which the two plates are separated by an insulator is called 
+a parallel plate capacitor. The insulator might be a vacuum, it could also be air or another gas 
+or it could also be a non-conducting material such as a plastic.  
+The capacitance of a parallel-plate capacitor depends on the area of the plates, their distance 
+apart and the ability of the insulating material between the plates to separate the charge, a 
+property known as permittivity.  
+The permittivity of a material is the resistance of the material to an electric field passing through 
+it. If the permittivity is high, then a larger charge can be stored on the plates for any given 
+potential difference across them. The permittivity of capa citor insulating materials is always 
+measured relative to the permittivity of free space (vacuum), 𝜀0, using a relative permittivity, 
+𝜀𝑟, sometimes called the dielectric constant of the material. The total absolute permittivity of 
+an insulator is therefore given by the product  𝜀𝑟𝜀0. The permittivity of free space  is 𝜀0 =
+8.85 × 10−12𝐹𝑚−1 . 
+Materials used for the dielectric include; paper, mica (a mineral that can be cut into thin layers), 
+Teflon, plastics, ceramics, and the oxides of various metals such as aluminium.  
+ 
+
+=== PAGE 420 ===
+Physics, Grade 11  |  420 
+ 
+From Gauss’s law, the electric field between two parallel plates is given by,  
+𝐸 = 𝑄𝜀0𝐴 
+As, 
+𝐸 = 𝑉𝑑 
+𝑉
+𝑑 = 𝑄𝜀0𝐴 
+∴ 𝑉 = ( 𝑄𝜀0𝐴) 𝑑 
+From the definition of capacitance, 
+𝐶 = 𝑄𝑉 = 𝑄( 𝑄𝜀0𝐴) 𝑑 = 𝜀0 𝐴𝑑 
+We see that C depends only on geometric factors, A and d, and not on Q or V .  
+Workedout Example 
+Two parallel plates both have an area of 0.015 m2, and are placed 2.0 × 10–3 m apart. 
+Calculate the capacitance of this arrangement. 
+Solution: 
+𝐶 == 𝜀0
+𝐴
+𝑑 = 8.9 × 10−12𝐹𝑚−1 × 0.015𝑚22.0 × 10−3𝑚 = 6.7 × 10−11𝐹 
+ 
+22.5 Dielectric Strength of Dielectrics  
+If the potential difference across a capacitor is increased, a maximum field strength will be 
+reached after which the dielectric becomes a conductor. A spark will then jump between the 
+plates. This maximum field is called the dielectric strength of the dielectric. For air this is about 
+1 kV mm-1 (the exact value depends on temperature, pressure, and how dry the air is); for Teflon 
+the dielectric strength is 60 kVmm -1. If during thunderstorms the electric field strength in air 
+between charged clouds or between a charged cloud and the ground exceeds this critical value, 
+then a lightning strike may occur. 
+If a material between the plates replaces the air (or vacuum), the new material can do two things 
+for the capacitor designer: it can be used to separate the plates by a fixed amount, and also 
+change the properties of the capacitor at the same time. 
+As we know materials have their own permittivity which is greater than that of a vacuum. To 
+treat this mathematically, when a material of permittivity ε is present we replace ε0 in the 
+equations where it occurs with ε alone. The values for ε are different for different materials. 
+=== PAGE 421 ===
+Physics, Grade 11  |  421 
+ 
+A useful thing happens when a dielectric material is inserted between capacitor plates to fill all 
+the space between them. A dielectric is an electrical insulator that is polarized when placed in 
+an electric field. The origin of the polarization is in the molecules of the dielectric substance. 
+Each molecule is slightly more positive at one end than the other. This means that when a 
+molecule is in an electric field, it responds either by moving slightly or by rotating so that the 
+more positive end of the molecule moves in the direction of the electric field. If the molecules 
+are in a solid and the solid is packed between the plates of a capacitor then this reduces the 
+electric field strength between the plates. 
+ 
+  Fig. 22.8 
+When the dielectric is in place (Fig. 22.8), the molecules inside it respond to the field produced 
+by the capacitor. Notice the field directions carefully. In the diagram, the original field 𝐸𝑐𝑎𝑝 of 
+the capacitor is from right to left, but the dielectric field 𝐸dielectric (indicated by the charges at 
+the surface of the dielectric) is from left to right. Therefore , the net field between the plates is 
+equal to the capacitor field minus the dielectric field. The overall field 𝐸𝑛𝑒𝑡  in the dielectric is 
+reduced, and because 𝐸𝑛𝑒𝑡  =  𝐸𝑐𝑎𝑝  −  𝐸dielectric  =  
+𝑉
+𝑑  (𝑉 𝑖𝑠 𝑡ℎ𝑒 𝑝𝑜𝑡𝑒𝑛𝑡𝑖𝑎𝑙 𝑑𝑖𝑓𝑓𝑒𝑟𝑒𝑛𝑐𝑒) V  
+also decreases as d is f ixed. The insertion of the dielectric reduces the potential difference 
+between the plates because some of the stored energy of the capacitor has been used to align 
+the dielectric molecules. The overall charge stored is unchanged, so, 
+𝑄
+𝑉 is increased, and hence 
+so is the capacitance of the capacitor. Dielectrics increase the capacitance of a capacitor. 
+Another way to describe the action of the dielectric is by saying that the presence of the 
+dielectric raises the potential of the negative plate and lowers the potential of the positive plate; 
+this reduces the potential difference between the plates.  
+This explanation of the dielectric effect is a simplified one. There are other reasons for the 
+increase in capacitance, but in many cases the explanation can be given in terms of potential 
+change as here. 
+
+=== PAGE 422 ===
+Physics, Grade 11  |  422 
+ 
+ 
+    Fig. 22.9 
+Figure 22.9 (a) shows some typical designs used for practical capacitors. A very common 
+type of capacitor is the electrolytic capacitor shown as a cutaway in figure 22.9 (b). The 
+designer here uses the dielectric advantageously by using it to space the two metal foils apart. 
+The capacitor layers are then rolled up together (rather like rolling up three carpets initially 
+on top of each other). This type of capacitor must be connected into a circuit correctly. The 
+dielectric material is a chemical (the electrolyte in the diagram) that is a good dielectric when 
+the electric field direction is correct. In this design the layers are very thin (good because d is 
+small) and the plate area is large (even better) giving some of the largest values of 
+capacitance possible in a given volume.  
+Materials used for the dielectric include; paper, mica (a mineral that can be cut into thin 
+layers), Teflon, plastics, ceramics, and the oxides of various metals such as aluminium.  
+Workedout Example 
+In a laboratory experiment, two parallel plates, each of area 100 cm2, are separated by 1.5 cm.  
+Calculate the capacitance of the arrangement if the gap between the plates is filled with:  
+(a) air  
+(b) polystyrene. 
+Solution: 
+(a) Convert the cm units to m: area = 100 × 10–4 = 10–2 m2 ; separation = 0.015 m 
+𝐶 == 𝜀0
+𝐴
+𝑑 = 8.9 × 10−12𝐹𝑚−1 × 10−2𝑚20.015𝑚 = 5.9 × 10−12𝐹 
+(b) Polystyrene has a dielectric constant of 3, which means that  
+𝐶2
+𝐶1
+=
+𝜀0
+𝐴
+𝑑
+𝜀 𝐴𝑑 = 𝜀0𝜀   ∴ 𝐶2 = 𝐶1 × 𝜀0𝜀 (𝑑𝑖𝑒𝑙𝑒𝑐𝑡𝑟𝑖𝑐 𝑐𝑜𝑛𝑠𝑡𝑎𝑛𝑡) 
+𝐶 = 5.9 × 10−12𝐹 × 3 = 1.8 × 10−11𝐹 
+
+=== PAGE 423 ===
+Physics, Grade 11  |  423 
+ 
+22.6 Combination of Capacitors  
+Super capacitors are compact specialist capacitors with capacitance values in the thousands of 
+farads. They are used as alternatives to battery packs, memory backup devices, and 
+emergency lighting. Unlike rechargeable batteries, which degrade over time, super capacitors 
+can be charged over and over again. We can connect the capacitors available in order to get a 
+desired value. We need an enormous number of capacitors if we want thousands of farads.  
+2.6.1 Capacitors in Parallel  
+ 
+ 
+    Fig. 22.10 
+Figure 22.10 shows two capacitors of capacitances C1 and C2 connected in parallel. The 
+combined capacitance is greater than their individual capacitances, so the combination will 
+store more charge for a given potential difference (p.d.). 
+For two or more capacitors in parallel: 
+The p.d. V across each capacitor is the same.  
+Electrical charge is conserved. Therefore, the total charge stored Q is equal to the sum of the 
+individual charges stored by the capacitors, 𝑄 =  𝑄1 +  𝑄2  + ⋯ 
+The potential difference between each capacitor is the same. If the total capacitance is C, 
+then, 
+𝐶𝑉 = 𝐶1𝑉 + 𝐶2𝑉 
+∴ 𝐶 = 𝐶1 + 𝐶2 
+ The total capacitance C is the sum of the individual capacitances of the capacitors. 
+
+=== PAGE 424 ===
+Physics, Grade 11  |  424 
+ 
+ 
+ 
+ 2.6.2 Capacitors in series 
+ 
+ 
+  Fig. 22.11 
+ Figure 22.11 shows two capacitors of capacitances C 1 and C 2 connected in series. Their 
+combined capacitance is less than their individual capacitances, so this combination will store 
+less charge for a given p.d. 
+ All the capacitors in the series store the same charge. This is even true when they have different 
+capacitances. The cell is connected to the left-hand plate of the capacitor of capacitance C1 and 
+to the right -hand plate of the capacitor of capacitance C 2. These plates acquire equal and 
+opposite charges as electrons flow from and to these plates. The middle two plates are not 
+connected to the cell because of the presence of the dielectric layers, but transfer of electrons 
+between these plates ensures that they too acquire charge Q of the same magnitude. The overall 
+charge of each capacitor is zero, but the magnitude of the charge on each plate is Q. 
+ For two or more capacitors in series:  
+The total p.d. V across the combination is the sum of the individual p.d.s across the capacitors,  
+𝑉 = 𝑉1 + 𝑉2 
+The charge Q stored by each capacitor is the same, i.e., 𝑄 = 𝑄1 = 𝑄2 
+If the combined capacitance is C, then, 
+𝑄
+𝐶 = 𝑄𝐶1 + 𝑄𝐶2 
+∴ 1𝐶 = 1𝐶1 + 1𝐶2 
+
+=== PAGE 425 ===
+Physics, Grade 11  |  425 
+ 
+Mixed Capacitor Combinations  
+1.  Combine capacitors that are in series or in parallel, following the derived formulas. 
+2. Redraw the circuit after every combination.  
+3. Repeat the first two steps until there is only a single equivalent capacitor.  
+4. Find the charge on the single equivalent capacitor, using 𝐶 =
+𝑄
+𝑉  
+5. Work backwards through the diagrams to the original one, finding the charge and 
+voltage drop across each capacitor along the way. To do this, use the following 
+collection of facts: 
+A. The capacitor equation: 𝐶 =
+𝑄
+𝑉 
+B. Capacitors in parallel: 𝐶 = 𝐶1 + 𝐶2  
+C. Capacitors in parallel all have the same voltage difference, 𝑉, as does their 
+equivalent capacitor.  
+D. Capacitors in series: 
+1
+𝐶 =
+1
+𝐶1
++
+1
+𝐶2
+ 
+E. Capacitors in series all have the same charge, 𝑄, as does their equivalent 
+capacitor. 
+Workedout Example 
+Calculate the capacitance of the network below. 
+ 
+Solution:  
+The capacitors in parallel have capacitance of 𝐶 +  2𝐶 =  3𝐶  
+Combining the parallel capacitors and 3C gives: 
+1
+𝐶𝑡𝑜𝑡𝑎𝑙
+= 13𝐶 + 13𝐶 = 23𝐶  ∴ 𝐶𝑡𝑜𝑡𝑎𝑙 = 1.5𝐶 
+ 
+22.7 Energy Stored in a Capacitor 
+If we charge a capacitor of capacitance 1000 pF by connecting it to the terminals of a 3.0V 
+battery and then the capacitor is removed from the circuit, and is connected it to a small filament 
+lamp, we will see a brief flash of light. This is the evidence that the capacitor stores energy. 
+Mobile phones and camera flashes rely on capacitors to store and release the energy they need. 
+The amount of energy stored in a capacitor depends on the value of the capacitance and the 
+initial potential difference (p.d.) across it.  
+
+=== PAGE 426 ===
+Physics, Grade 11  |  426 
+ 
+Figure 22.12 shows an electron moving towards the negative plate of a capacitor that is being 
+charged. This electron will experience a repulsive electrostatic force from all the electrons 
+already on the plate. External work has to be done to push this electron onto the negative plate. 
+Similarly, work is done to cause an electron to leave the positive plate of the capacitor. The 
+external work is provided by the battery or power supply connected to the capacitor. In short, 
+the energy stored in a capacitor comes from the energy of the battery or power supply. 
+ 
+  Fig. 22.12 
+When a capacitor is charged, energy is stored in it, because electrons are forced onto one of 
+its plates and taken off the other plate. The energy is stored in the capacitor as electric 
+potential energy. 
+ How much energy is stored in a charged capacitor? The charge is forced onto the plates by 
+the battery.  
+The charge on a capacitor is directly proportional to the p.d. across it (i.e.𝑄 = 𝐶𝑉). A graph 
+of potential difference against the charge for a capacitor is shown in figure 22.13. 
+  
+ Fig. 22.13 
+From the definition of the potential difference, we know that  𝑉 =
+𝑊
+𝑄  
+𝑊𝑜𝑟𝑘 𝑑𝑜𝑛𝑒 = 𝑝. 𝑑 × 𝑐ℎ𝑎𝑟𝑔𝑒 
+The small amount of work done, ∆𝑊, to increase the charge stored in the capacitor by a small 
+amount ∆𝑄 is given by the equation, 
+ ∆𝑊 =  𝑉 × ∆𝑄  
+where the p.d. V does not change significantly. If you look at the graph in figure 22.13, this is 
+the area of the thin rectangular strip shown shaded under the graph. Hence  ∆𝑊 is equal to 
+the area of this strip. If you add all the similar strips together, then the area under the graph is 
+the total work done on the charges for a charging capacitor.  
+
+=== PAGE 427 ===
+Physics, Grade 11  |  427 
+ 
+ 𝑇ℎ𝑒 𝑎𝑟𝑒𝑎 𝑢𝑛𝑑𝑒𝑟 𝑎 𝑝.𝑑. −𝑐ℎ𝑎𝑟𝑔𝑒 𝑔𝑟𝑎𝑝ℎ =  𝑤𝑜𝑟𝑘 𝑑𝑜𝑛𝑒  
+The work done on the charges is the same as the energy stored in the capacitor. Since the area 
+under a p.d.—charge graph is equal to the work done, we can derive an equation for the 
+energy stored in a capacitor, W, from that area.  
+ 
+ 𝑊 =  𝑎𝑟𝑒𝑎 𝑢𝑛𝑑𝑒𝑟 𝑔𝑟𝑎𝑝ℎ =  𝑎𝑟𝑒𝑎 𝑜𝑓 𝑠ℎ𝑎𝑑𝑒𝑑 𝑡𝑟𝑖𝑎𝑛𝑔𝑙𝑒  
+𝑊 = 12 𝑏𝑎𝑠𝑒 × ℎ𝑒𝑖𝑔ℎ𝑡 = 12 𝑄𝑉 
+where V is the p.d. when the charge is Q. 
+ The charge stored by the capacitor is also given by the equation 𝑄 =  𝐶𝑉, where C is the 
+capacitance of the capacitor. Substituting this equation into  𝑊 =
+1
+2 𝑄𝑉 gives us another very 
+useful equation for the stored energy.  
+𝑊 = 12 𝑄𝑉 = 12 𝑉 × (𝐶𝑉) = 12 𝐶𝑉2 
+For a given capacitor, W is directly proportional to V2, so doubling the p.d. quadruples the 
+energy stored.  
+If we substitute 𝑉 =
+𝑄
+𝐶 into𝑊 =
+1
+2 𝑄𝑉, we get a third equation for the stored energy.  
+𝑊 = 12 𝑄2𝐶 
+So, we now have three equations for stored energy —  
+𝑊 = 12 𝑄𝑉                  𝑊 = 12 𝐶𝑉2                  𝑊 = 12 𝑄2𝐶 
+Workedout Example 
+Calculate the energy that can be stored on a 5000 µF capacitor that is charged to a potential 
+difference of 25 V . 
+Solution: 
+𝐸𝑛𝑒𝑟𝑔𝑦 𝑠𝑡𝑜𝑟𝑒𝑑 = 12 𝐶𝑉2 = 12 5 × 10−3𝐹 × (25𝑉)2 = 1.6𝐽 
+ 
+ 
+
+=== PAGE 428 ===
+Physics, Grade 11  |  428 
+ 
+Exercise 
+1. What is the charge stored on a 220µF capacitor with a 6V p.d. across it?  
+A. 36.6mC  B. C 1.32mC   C. 2.70mC   D. 3.96mC 
+2. Two capacitors, P and Q, are both charged by the same 12V battery. The capacitance 
+of P is 4200µF, and the capacitance of Q is 420µF. Which row of the table gives the 
+correct ratios of energy and charge stored by each capacitor? 
+ 
+3.  The figure below shows how the p.d. across a capacitor varies with the charge stored 
+on it.  
+ 
+ 
+The table shows possible values of the capacitance and the energy stored by the 
+capacitor when the p.d. across it is 12V. Which row gives the correct values? 
+ 
+4. The potential difference of a test circuit was measured as a capacitor was charged. 
+The graph below was plotted from the recorded data.  
+
+=== PAGE 429 ===
+Physics, Grade 11  |  429 
+ 
+ 
+(a) Explain what is meant by the term ‘capacitance’. 
+(b) Calculate the capacitance of the capacitor. 
+5. In the figure below, a potential difference of 12 V is applied between P and Q.  
+ 
+(a) Calculate the charges on each capacitor.  
+(b) What single capacitor placed between P and Q would be equivalent to the two 
+shown? Comment on your answer. 
+6. In the fFigure below,  a potential difference of 12 V is applied between P and Q.  
+ 
+(a) What is the p.d. across each capacitor? Explain your answer.  
+(b) What single capacitor placed between P and Q would be equivalent to the two 
+shown? Comment on your answer. 
+7. The figure below shows how the potential difference across a capacitor changes as it 
+is charged. 
+
+=== PAGE 430 ===
+Physics, Grade 11  |  430 
+ 
+ 
+(a) What is the capacitance of the capacitor? 
+(b) Calculate the energy stored in the capacitor when it has a charge of 100μC, 200 
+μC,500 μC. 
+(c) Sketch a graph of energy stored against charge. 
+8. A capacitor with a capacitance of 137 pF is charged until it stores a charge of 2.47 nC, 
+and is then disconnected. It has a dielectric with a relative permittivity of 3.1. The 
+dielectric is removed, so there is now a vacuum between the plates, but nothing else is 
+changed. Calculate the change in potential difference across the capacitor.  
+9. An 8.0 μF capacitor is fully charged from a 12 V supply. Calculate the energy stored 
+by the capacitor. 
+  
