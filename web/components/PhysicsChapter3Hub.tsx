@@ -39,14 +39,13 @@ import {
   RotateCcw,
   Check,
   X,
-  Compass,
+  Activity,
   FileText,
   Sliders,
   Layers,
   Award,
   BookMarked,
   Info,
-  Activity,
 } from 'lucide-react';
 
 interface ModuleTab {
@@ -121,22 +120,26 @@ export function PhysicsChapter3Hub() {
     <main className="min-h-screen bg-[#f4f9fd] pb-20">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Navigation & Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-sky-100 pb-4">
-          <Breadcrumb
-            items={[
-              { label: 'Grade 11 Physics', href: '/subjects/g11-sci-physics' },
-              { label: 'Chapter 3: Kinematics', href: '/subjects/g11-sci-physics/chapters/g11-phy-c03' },
-            ]}
-          />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            href="/subjects/g11-sci-physics"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-sky-800 hover:text-sky-950 transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Physics Table of Contents</span>
+          </Link>
 
+          {/* Reading Controls */}
           <div className="flex items-center gap-2">
-            {/* Font Size Toggle */}
-            <div className="flex rounded-xl bg-white p-1 border border-sky-100 text-xs shadow-2xs">
+            <span className="text-xs text-slate-500 font-medium">Text Size:</span>
+            <div className="inline-flex rounded-lg border border-sky-200 bg-white p-0.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setFontSize('normal')}
-                className={`rounded-lg px-2.5 py-1 font-semibold transition-all ${
-                  fontSize === 'normal' ? 'bg-sky-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+                  fontSize === 'normal'
+                    ? 'bg-sky-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-sky-800'
                 }`}
               >
                 A
@@ -144,85 +147,73 @@ export function PhysicsChapter3Hub() {
               <button
                 type="button"
                 onClick={() => setFontSize('large')}
-                className={`rounded-lg px-2.5 py-1 font-bold transition-all ${
-                  fontSize === 'large' ? 'bg-sky-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+                  fontSize === 'large'
+                    ? 'bg-sky-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-sky-800'
                 }`}
               >
                 A+
               </button>
             </div>
-
-            <Link
-              href="/subjects/g11-sci-physics"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-900 shadow-2xs hover:bg-sky-50 transition-all"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Physics Hub</span>
-            </Link>
           </div>
         </div>
 
-        {/* Chapter Hero */}
-        <header className="relative mt-6 overflow-hidden rounded-3xl border border-sky-200 bg-linear-to-br from-white via-sky-50/50 to-blue-50/70 p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-sky-300 bg-white px-3.5 py-1 text-xs font-bold text-sky-900 shadow-2xs">
-              <span className="h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
-              NEB Grade 11 Physics • Chapter 3
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-              <Clock className="h-3.5 w-3.5 text-sky-600" />
-              Estimated Study Time: {PHYSICS_CHAPTER3_METADATA.estimatedStudyTimeMinutes} mins
-            </span>
-          </div>
+        <div className="mt-4">
+          <Breadcrumb
+            items={[
+              { label: 'Grade 11', href: '/grades/11' },
+              { label: 'Physics', href: '/subjects/g11-sci-physics' },
+              { label: 'Chapter 3: Kinematics' },
+            ]}
+          />
+        </div>
 
-          <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                {PHYSICS_CHAPTER3_METADATA.title}
-              </h1>
-              <p className="mt-1 text-sm font-semibold text-sky-800">{PHYSICS_CHAPTER3_METADATA.nepaliTitle}</p>
-              <p className="mt-2.5 max-w-2xl text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Comprehensive study notes on 1D and 2D translational kinematics: distance vs displacement, slope and area
-                graphical integration, relative velocity in one and two dimensions, algebraic and graphical equations of
-                motion, vertical free fall under gravity, and horizontal and oblique projectile motion.
-              </p>
+        {/* Hero Section */}
+        <header className="relative mt-6 overflow-hidden rounded-3xl border border-sky-100 bg-linear-to-br from-sky-50 via-white to-blue-50/40 p-6 shadow-sm sm:p-10">
+          <div className="relative z-10 max-w-4xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/90 px-3 py-1 text-xs font-extrabold text-sky-800 shadow-2xs">
+              <Activity className="h-3.5 w-3.5 text-sky-600" />
+              <span>Grade 11 Physics • Mechanics (Unit 1)</span>
             </div>
 
-            {/* Quick Stats Pill Grid */}
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2 shrink-0">
-              <div className="rounded-2xl border border-sky-100 bg-white/90 p-3 text-center shadow-2xs">
-                <span className="block text-xl font-extrabold text-sky-800">
-                  {PHYSICS_CHAPTER3_METADATA.totalSections}
-                </span>
-                <span className="text-[10px] font-bold text-slate-500 uppercase">Core Theory</span>
-              </div>
-              <div className="rounded-2xl border border-sky-100 bg-white/90 p-3 text-center shadow-2xs">
-                <span className="block text-xl font-extrabold text-sky-800">
-                  {PHYSICS_CHAPTER3_METADATA.totalWorkedExamples}
-                </span>
-                <span className="text-[10px] font-bold text-slate-500 uppercase">Worked Examples</span>
-              </div>
-              <div className="rounded-2xl border border-sky-100 bg-white/90 p-3 text-center shadow-2xs">
-                <span className="block text-xl font-extrabold text-sky-800">
-                  {PHYSICS_CHAPTER3_METADATA.totalMcqs}
-                </span>
-                <span className="text-[10px] font-bold text-slate-500 uppercase">Interactive MCQs</span>
-              </div>
-              <div className="rounded-2xl border border-sky-100 bg-white/90 p-3 text-center shadow-2xs">
-                <span className="block text-xl font-extrabold text-sky-800">
-                  {PHYSICS_CHAPTER3_METADATA.totalWrittenQuestions}
-                </span>
-                <span className="text-[10px] font-bold text-slate-500 uppercase">Written Problems</span>
-              </div>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+              Chapter 3: Kinematics
+            </h1>
+            <p className="mt-1 text-lg font-semibold text-sky-700">
+              {PHYSICS_CHAPTER3_METADATA.nepaliTitle}
+            </p>
+
+            <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-700">
+              Complete, source-accurate study module on rectilinear motion, distance and displacement, speed and velocity, motion graphs ($s-t, v-t, a-t$), equations of motion derivations, relative velocity in 1D and 2D, projectile motion on horizontal and inclined planes, and complete textbook exercises.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
+              <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 border border-sky-100 shadow-2xs">
+                <Clock className="h-3.5 w-3.5 text-sky-600" />
+                Est. Study Time: 160 mins
+              </span>
+              <span className="rounded-full bg-white px-3 py-1 border border-sky-100 shadow-2xs">
+                6 Theory Sections
+              </span>
+              <span className="rounded-full bg-white px-3 py-1 border border-sky-100 shadow-2xs">
+                6 Worked Examples
+              </span>
+              <span className="rounded-full bg-white px-3 py-1 border border-sky-100 shadow-2xs">
+                18 Interactive MCQs
+              </span>
+              <span className="rounded-full bg-white px-3 py-1 border border-sky-100 shadow-2xs">
+                Questions 19–40 (Full Working)
+              </span>
+              <span className="rounded-full bg-white px-3 py-1 border border-sky-100 shadow-2xs">
+                Project Work 3.1
+              </span>
             </div>
           </div>
         </header>
 
-        {/* Four-Module Tab Navigation */}
-        <nav
-          aria-label="Chapter Modules"
-          className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
-        >
+        {/* 4-Module Navigation Tabs */}
+        <nav className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Learning Modules">
           {MODULE_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeModule === tab.id;
@@ -231,10 +222,10 @@ export function PhysicsChapter3Hub() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveModule(tab.id)}
-                className={`flex flex-col text-left rounded-2xl border p-4 transition-all ${
+                className={`flex flex-col items-start rounded-2xl border p-4 text-left transition-all ${
                   isActive
-                    ? 'border-sky-500 bg-white shadow-md ring-2 ring-sky-200'
-                    : 'border-sky-100 bg-white/80 hover:bg-white hover:border-sky-200 shadow-2xs'
+                    ? 'border-sky-500 bg-white shadow-md ring-2 ring-sky-400/30'
+                    : 'border-sky-100 bg-white/70 hover:border-sky-300 hover:bg-white'
                 }`}
               >
                 <div
@@ -314,8 +305,8 @@ export function PhysicsChapter3Hub() {
                   )}
                   {sec.visualId === 'visual-projectile-simulation' && <ProjectileMotionVisual />}
 
-                  {/* Markdown Theory Content */}
-                  <div className="prose prose-slate max-w-none text-slate-700 leading-relaxed space-y-4">
+                  {/* Section Markdown & Mathematical Content */}
+                  <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed space-y-4">
                     <MathRenderer content={sec.content} />
                   </div>
                 </section>
@@ -329,95 +320,98 @@ export function PhysicsChapter3Hub() {
           {activeModule === 'numericals' && (
             <div className="space-y-6">
               <div className="rounded-2xl border border-sky-100 bg-sky-50/60 p-4 text-xs text-sky-950 sm:text-sm">
-                <strong className="text-sky-900">Academic Standard:</strong> All 6 worked examples from the primary
-                textbook are presented with step-by-step arithmetic, given parameters, formula selection, substitution with
-                proper units, and quadrant validation checks.
+                <strong className="text-sky-900">Academic Standard:</strong> All 6 worked examples and sample problems from the CDC 2024 textbook are presented with step-by-step arithmetic, given parameters, formula selection, substitution with proper units, and dimensional/physical validation checks.
               </div>
 
-              {PHYSICS_CHAPTER3_WORKED_EXAMPLES.map((ex) => (
-                <article
-                  key={ex.id}
-                  className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm transition-all sm:p-8 space-y-5"
-                >
-                  <div className="border-b border-sky-50 pb-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900">
-                      Problem {ex.id.replace('ex-3-', 'Example ')}
-                    </span>
-                    <span className="text-xs text-slate-500 font-medium">Textbook Source-Based</span>
-                  </div>
-
-                  <h3 className="text-xl font-bold text-slate-900">{ex.title}</h3>
-
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed font-sans">
-                    <strong className="text-slate-900 block mb-1">Problem Statement:</strong>
-                    <MathRenderer content={ex.problem} />
-                  </div>
-
-                  {/* Given & Required Panel */}
-                  {ex.given && (
-                    <div className="grid gap-3 sm:grid-cols-2 rounded-xl bg-sky-50/40 p-4 border border-sky-100 text-xs">
-                      <div>
-                        <span className="font-bold text-sky-900 uppercase tracking-wider text-[10px] block mb-1">
-                          Given Parameters:
-                        </span>
-                        <ul className="space-y-1 text-slate-700">
-                          {Object.entries(ex.given).map(([key, val]) => (
-                            <li key={key} className="flex justify-between border-b border-sky-100 pb-0.5">
-                              <span className="font-medium text-slate-600">{key}:</span>
-                              <MathRenderer content={`$${val}$`} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <span className="font-bold text-sky-900 uppercase tracking-wider text-[10px] block mb-1">
-                          Required Target:
-                        </span>
-                        <p className="text-slate-800 font-semibold">{ex.required}</p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Formula Panel */}
-                  {ex.formula && (
-                    <div className="mt-4 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50/80 px-4 py-2.5 text-xs text-sky-950 font-mono">
-                      <span className="font-bold uppercase tracking-wider text-[10px] text-sky-700">
-                        Formula:
+              <div className="grid gap-6">
+                {PHYSICS_CHAPTER3_WORKED_EXAMPLES.map((ex, idx) => (
+                  <div
+                    key={ex.id}
+                    className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm transition-all sm:p-8"
+                  >
+                    <div className="flex items-center justify-between border-b border-sky-50 pb-3">
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+                        Worked Example {idx + 1}
                       </span>
-                      <MathRenderer content={`$$${ex.formula}$$`} />
+                      <span className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[11px] font-bold text-sky-900">
+                        Step-by-Step Solution
+                      </span>
                     </div>
-                  )}
 
-                  {/* Step-by-Step Solution */}
-                  <div className="space-y-2 border-l-2 border-sky-300 pl-4 text-xs sm:text-sm text-slate-800">
-                    <span className="font-bold uppercase tracking-wider text-[10px] text-slate-500 block mb-1">
-                      Step-by-Step Derivation & Calculation:
-                    </span>
-                    {ex.steps.map((step, idx) => (
-                      <div key={idx} className="leading-relaxed">
-                        <MathRenderer content={step} />
+                    {/* Problem Statement */}
+                    <h3 className="mt-3 text-lg font-bold text-slate-900 sm:text-xl">
+                      <MathRenderer content={ex.problem} />
+                    </h3>
+
+                    {/* Given & Required */}
+                    {ex.given && (
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2 rounded-xl bg-slate-50/70 p-4 border border-slate-200 text-xs">
+                        <div>
+                          <span className="font-bold text-slate-900 uppercase tracking-wider text-[10px] block mb-1">
+                            Given Data
+                          </span>
+                          <ul className="space-y-1 text-slate-700">
+                            {Object.entries(ex.given).map(([k, v]) => (
+                              <li key={k}>
+                                <strong>{k}:</strong> <MathRenderer content={v.startsWith('$') ? v : `$${v}$`} />
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        {ex.required && (
+                          <div>
+                            <span className="font-bold text-slate-900 uppercase tracking-wider text-[10px] block mb-1">
+                              Required Target
+                            </span>
+                            <div className="text-slate-700">
+                              <MathRenderer content={ex.required.startsWith('$') ? ex.required : `$${ex.required}$`} />
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    ))}
-                  </div>
+                    )}
 
-                  {/* Final Result Card */}
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-xs sm:text-sm font-bold text-emerald-950 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-                      <span>Calculated Final Result:</span>
-                    </div>
-                    <div className="font-mono text-emerald-900">
-                      <MathRenderer content={ex.result.startsWith('$') ? ex.result : `$${ex.result}$`} />
-                    </div>
-                  </div>
+                    {/* Formula Panel */}
+                    {ex.formula && (
+                      <div className="mt-4 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50/80 px-4 py-2.5 text-xs text-sky-950 font-mono">
+                        <span className="font-bold uppercase tracking-wider text-[10px] text-sky-700">
+                          Formula:
+                        </span>
+                        <MathRenderer content={`$$${ex.formula}$$`} />
+                      </div>
+                    )}
 
-                  {ex.explanation && (
-                    <p className="text-xs text-slate-500 italic bg-slate-50 p-3 rounded-xl border border-slate-100">
-                      <strong>Methodology Insight:</strong> {ex.explanation}
-                    </p>
-                  )}
-                </article>
-              ))}
+                    {/* Step-by-Step Working */}
+                    <div className="mt-5 space-y-2 border-l-2 border-sky-300 pl-4 text-xs sm:text-sm text-slate-800">
+                      <span className="font-bold uppercase tracking-wider text-[10px] text-slate-500 block mb-2">
+                        Step-by-Step Solution:
+                      </span>
+                      {ex.steps.map((st, sIdx) => (
+                        <div key={sIdx} className="leading-relaxed">
+                          <MathRenderer content={st} />
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Final Result Callout */}
+                    <div className="mt-5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs sm:text-sm">
+                      <div className="flex items-center gap-2 font-bold text-emerald-950">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                        <span>Calculated Final Result:</span>
+                        <MathRenderer content={ex.result.startsWith('$') ? ex.result : `$${ex.result}$`} />
+                      </div>
+                    </div>
+
+                    {/* Pedagogical Explanation Box */}
+                    {ex.explanation && (
+                      <div className="mt-3 text-xs text-slate-600 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                        <strong>Insight: </strong>
+                        <MathRenderer content={ex.explanation} />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -426,18 +420,18 @@ export function PhysicsChapter3Hub() {
           {/* ============================================================= */}
           {activeModule === 'exercises' && (
             <div className="space-y-10">
-              {/* SECTION A: MCQs */}
-              <section className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-100 pb-4">
+              {/* SECTION A: 18 INTERACTIVE MCQS */}
+              <section className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm sm:p-8 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-sky-100 pb-4">
                   <div>
-                    <span className="rounded-full bg-sky-100 text-sky-900 px-3 py-1 text-xs font-bold">
+                    <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-extrabold text-sky-800">
                       Exercise Section A
                     </span>
                     <h3 className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">
                       18 Multiple Choice Questions
                     </h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      Complete verbatim MCQs from primary CDC textbook with official answer keys and step-by-step explanations.
+                      Complete verbatim MCQs from CDC textbook with official answer keys and step-by-step explanations.
                     </p>
                   </div>
 
@@ -450,100 +444,93 @@ export function PhysicsChapter3Hub() {
                       <button
                         type="button"
                         onClick={handleMcqResetAll}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all"
+                        className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-sky-800 transition-colors"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
-                        Reset
+                        <span>Reset</span>
                       </button>
                     )}
                   </div>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid gap-6">
                   {PHYSICS_CHAPTER3_MCQS.map((mcq) => {
                     const selectedIdx = mcqSelected[mcq.id];
                     const isChecked = mcqChecked[mcq.id];
-                    const isCorrect = isChecked && selectedIdx === mcq.correctIndex;
+                    const isCorrect = selectedIdx === mcq.correctIndex;
 
                     return (
                       <div
                         key={mcq.id}
-                        id={mcq.id}
-                        className={`rounded-2xl border p-5 transition-all flex flex-col justify-between ${
-                          isChecked
-                            ? isCorrect
-                              ? 'border-emerald-200 bg-emerald-50/20'
-                              : 'border-rose-200 bg-rose-50/20'
-                            : 'border-sky-100 bg-white shadow-2xs hover:border-sky-200'
-                        }`}
+                        className="rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition-all"
                       >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 border-b border-sky-50 pb-2 mb-3">
-                            <span className="text-xs font-bold text-sky-900">
-                              Question {mcq.questionNumber}
-                            </span>
-                            {isChecked && (
-                              <span
-                                className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                                  isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                                }`}
-                              >
-                                {isCorrect ? 'Correct (+1)' : 'Incorrect (0)'}
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
-                            <MathRenderer content={mcq.question} />
-                          </div>
-
-                          {/* Exercise graph if relevant */}
-                          {mcq.id === 'mcq-13' && <ExerciseGraphVisual graphId="fig-3-16" />}
-                          {mcq.id === 'mcq-14' && <ExerciseGraphVisual graphId="fig-3-17" />}
-
-                          {/* Options */}
-                          <div className="mt-4 space-y-2">
-                            {mcq.choices.map((choice, cIdx) => {
-                              const isSelected = selectedIdx === cIdx;
-                              let btnClass = 'border-slate-200 bg-white text-slate-700 hover:bg-sky-50';
-
-                              if (isChecked) {
-                                if (cIdx === mcq.correctIndex) {
-                                  btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
-                                } else if (isSelected) {
-                                  btnClass = 'border-rose-500 bg-rose-50 text-rose-900 line-through';
-                                } else {
-                                  btnClass = 'border-slate-100 bg-slate-50 text-slate-400';
-                                }
-                              } else if (isSelected) {
-                                btnClass = 'border-sky-600 bg-sky-50 text-sky-950 font-bold ring-2 ring-sky-200';
-                              }
-
-                              return (
-                                <button
-                                  key={cIdx}
-                                  type="button"
-                                  disabled={isChecked}
-                                  onClick={() => handleMcqSelect(mcq.id, cIdx)}
-                                  className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all flex items-center justify-between ${btnClass}`}
-                                >
-                                  <span>
-                                    <MathRenderer content={choice} />
-                                  </span>
-                                  {isChecked && cIdx === mcq.correctIndex && (
-                                    <Check className="h-4 w-4 text-emerald-600 shrink-0" />
-                                  )}
-                                  {isChecked && isSelected && !isCorrect && (
-                                    <X className="h-4 w-4 text-rose-600 shrink-0" />
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
+                        <div className="flex items-center justify-between text-xs font-extrabold text-sky-800">
+                          <span>Question {mcq.questionNumber}</span>
+                          <span className="text-slate-400 font-normal">Textbook MCQ</span>
                         </div>
 
-                        {/* Card Footer: Action & Explanation */}
-                        <div className="mt-4 border-t border-sky-50 pt-3">
+                        {/* Question Text */}
+                        <div className="mt-2 font-bold text-slate-900 leading-relaxed text-sm sm:text-base">
+                          <MathRenderer content={mcq.question} />
+                        </div>
+
+                        {/* Exercise graph if relevant */}
+                        {mcq.id === 'mcq-13' && (
+                          <div className="mt-4">
+                            <ExerciseGraphVisual graphId="fig-3-16" />
+                          </div>
+                        )}
+                        {mcq.id === 'mcq-14' && (
+                          <div className="mt-4">
+                            <ExerciseGraphVisual graphId="fig-3-17" />
+                          </div>
+                        )}
+
+                        {/* Choices Grid */}
+                        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                          {mcq.choices.map((choice, cIdx) => {
+                            const isThisSelected = selectedIdx === cIdx;
+                            const isThisCorrect = cIdx === mcq.correctIndex;
+
+                            let choiceStyle = 'border-slate-200 bg-white text-slate-800 hover:border-sky-300';
+                            if (isChecked) {
+                              if (isThisCorrect) {
+                                choiceStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold ring-1 ring-emerald-400';
+                              } else if (isThisSelected && !isThisCorrect) {
+                                choiceStyle = 'border-rose-400 bg-rose-50 text-rose-950';
+                              } else {
+                                choiceStyle = 'opacity-60 border-slate-200 bg-white';
+                              }
+                            } else if (isThisSelected) {
+                              choiceStyle = 'border-sky-500 bg-sky-50/60 text-sky-950 font-bold ring-1 ring-sky-300';
+                            }
+
+                            return (
+                              <button
+                                key={cIdx}
+                                type="button"
+                                onClick={() => handleMcqSelect(mcq.id, cIdx)}
+                                className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${choiceStyle}`}
+                              >
+                                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg border border-inherit text-xs font-bold">
+                                  {String.fromCharCode(65 + cIdx)}
+                                </span>
+                                <span className="leading-snug">
+                                  <MathRenderer content={choice} />
+                                </span>
+                                {isChecked && isThisCorrect && (
+                                  <Check className="ml-auto h-4 w-4 text-emerald-600 shrink-0" />
+                                )}
+                                {isChecked && isThisSelected && !isThisCorrect && (
+                                  <X className="ml-auto h-4 w-4 text-rose-600 shrink-0" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Action / Evaluation row */}
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/60 pt-3">
                           {!isChecked ? (
                             <button
                               type="button"
@@ -570,118 +557,146 @@ export function PhysicsChapter3Hub() {
                           )}
 
                           {mcq.ruleCitation && (
-                            <span className="text-[11px] text-slate-500 font-medium block mt-2">
-                              <strong>Concept Rule: </strong>
-                              {mcq.ruleCitation}
+                            <span className="text-[11px] text-slate-500 font-medium">
+                              Principle: {mcq.ruleCitation}
                             </span>
                           )}
-
-                          {isChecked && mcq.explanation && (
-                            <div className="mt-2.5 rounded-xl bg-white p-3 border border-slate-200 text-xs text-slate-700 leading-relaxed font-sans">
-                              <strong className="text-slate-900 block mb-0.5">Solution & Verification:</strong>
-                              <MathRenderer content={mcq.explanation} />
-                            </div>
-                          )}
                         </div>
+
+                        {/* Evaluated Explanation Box */}
+                        {isChecked && (
+                          <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 text-xs leading-relaxed text-slate-700">
+                            <strong className="text-sky-950">Explanation: </strong>
+                            <MathRenderer content={mcq.explanation} />
+                          </div>
+                        )}
                       </div>
                     );
                   })}
                 </div>
               </section>
 
-              {/* SECTION B: WRITTEN EXERCISES (Q19 to Q40) */}
-              <section className="space-y-6 pt-6 border-t border-sky-100">
-                <div>
-                  <span className="rounded-full bg-sky-100 text-sky-900 px-3 py-1 text-xs font-bold">
+              {/* SECTION B: WRITTEN & NUMERICAL EXERCISES (Q19 to Q40) */}
+              <section className="space-y-6">
+                <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm sm:p-8">
+                  <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-extrabold text-sky-800">
                     Exercise Section B
                   </span>
                   <h3 className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">
-                    Structured Problems, Derivations & Numericals (Questions 19–40)
+                    22 Structured & Numerical Questions (Questions 19–40)
                   </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Every question is preserved with its complete prompt, lettered subparts, and rigorous mathematical working.
+                  <p className="mt-1 text-xs sm:text-sm text-slate-500">
+                    Faithfully preserving every textbook question, subpart, derivation, numerical calculation, and graphical solution.
                   </p>
                 </div>
 
-                <div className="space-y-6">
+                <div className="grid gap-6">
                   {PHYSICS_CHAPTER3_EXERCISES_WRITTEN.map((q) => (
-                    <article
+                    <div
                       key={q.id}
-                      id={q.id}
-                      className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm transition-all sm:p-8 space-y-4"
+                      className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm sm:p-8 transition-all"
                     >
-                      <div className="border-b border-sky-50 pb-3 flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-full bg-sky-50 border border-sky-200 px-3 py-1 text-xs font-bold text-sky-900">
+                      <div className="flex items-center justify-between border-b border-sky-50 pb-3">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
                           Question {q.questionNumber}
                         </span>
-                        <span className="text-xs text-slate-400 capitalize">{q.category} Question</span>
+                        <span className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[11px] font-bold text-sky-900 capitalize">
+                          {q.category} Question
+                        </span>
                       </div>
 
-                      <h4 className="text-lg font-bold text-slate-900">{q.title}</h4>
-
-                      <div className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
+                      {/* Title & Prompt */}
+                      <h4 className="mt-3 text-base font-bold text-slate-900 sm:text-lg">
+                        {q.title}
+                      </h4>
+                      <div className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
                         <MathRenderer content={q.prompt} />
                       </div>
 
-                      {/* Associated graph visual if present */}
-                      {q.id === 'q-19' && <ExerciseGraphVisual graphId="fig-3-20" />}
-                      {q.id === 'q-26' && <ExerciseGraphVisual graphId="fig-3-21" />}
-                      {q.id === 'q-28' && <ExerciseGraphVisual graphId="fig-3-22" />}
+                      {/* Exercise Visual for Questions 19, 26, 28 */}
+                      {q.id === 'q-19' && (
+                        <div className="mt-4">
+                          <ExerciseGraphVisual graphId="fig-3-20" />
+                        </div>
+                      )}
+                      {q.id === 'q-26' && (
+                        <div className="mt-4">
+                          <ExerciseGraphVisual graphId="fig-3-21" />
+                        </div>
+                      )}
+                      {q.id === 'q-28' && (
+                        <div className="mt-4">
+                          <ExerciseGraphVisual graphId="fig-3-22" />
+                        </div>
+                      )}
 
                       {/* Subparts Rendering */}
                       {q.subparts && q.subparts.length > 0 && (
-                        <div className="space-y-4 pt-2">
+                        <div className="mt-5 space-y-4">
                           {q.subparts.map((sub, sIdx) => (
                             <div
                               key={sIdx}
-                              className="rounded-2xl border border-slate-100 bg-slate-50/60 p-4 space-y-2 text-xs sm:text-sm"
+                              className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3"
                             >
-                              <div className="flex items-start gap-2">
-                                <span className="rounded-full bg-sky-700 text-white h-5 w-5 grid place-items-center text-[10px] font-bold shrink-0 mt-0.5">
+                              <div className="flex items-center gap-2">
+                                <span className="grid h-6 w-6 place-items-center rounded-lg bg-sky-700 text-xs font-bold text-white shrink-0">
                                   {sub.label}
                                 </span>
-                                <div className="font-semibold text-slate-900">
+                                <div className="font-bold text-slate-900 text-xs sm:text-sm">
                                   <MathRenderer content={sub.prompt} />
                                 </div>
                               </div>
 
-                              <div className="pl-7 space-y-2 text-slate-700 font-sans">
-                                <div className="rounded-xl bg-white p-3 border border-slate-200 text-xs text-slate-800 leading-relaxed">
-                                  <strong className="text-slate-900 block mb-1">Answer / Derivation:</strong>
+                              {/* Subpart steps */}
+                              {sub.steps && sub.steps.length > 0 && (
+                                <div className="mt-2 space-y-1.5 border-l-2 border-sky-300 pl-3.5 text-xs text-slate-800">
+                                  {sub.steps.map((st, stepIdx) => (
+                                    <div key={stepIdx}>
+                                      <MathRenderer content={st} />
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+
+                              {/* Subpart result */}
+                              {sub.result && (
+                                <div className="rounded-xl bg-emerald-50 p-2.5 border border-emerald-200 text-xs text-emerald-950 font-bold flex items-center gap-2">
+                                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                  <span>Result:</span>
+                                  <MathRenderer content={sub.result.startsWith('$') ? sub.result : `$${sub.result}$`} />
+                                </div>
+                              )}
+
+                              {/* Subpart textual answer */}
+                              {sub.answer && (
+                                <div className="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-100">
+                                  <strong className="text-slate-900">Model Answer: </strong>
                                   <MathRenderer content={sub.answer} />
                                 </div>
-
-                                {sub.steps && sub.steps.length > 0 && (
-                                  <div className="space-y-1.5 border-l-2 border-sky-300 pl-3 text-xs text-slate-800">
-                                    <span className="font-bold uppercase tracking-wider text-[10px] text-slate-500 block">
-                                      Mathematical Steps:
-                                    </span>
-                                    {sub.steps.map((st, stepIdx) => (
-                                      <div key={stepIdx}>
-                                        <MathRenderer content={st} />
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-
-                                {sub.result && (
-                                  <div className="rounded-xl bg-emerald-50 p-2.5 border border-emerald-200 text-xs text-emerald-950 font-bold flex items-center gap-2">
-                                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                                    <span>Result:</span>
-                                    <MathRenderer
-                                      content={sub.result.startsWith('$') ? sub.result : `$${sub.result}$`}
-                                    />
-                                  </div>
-                                )}
-                              </div>
+                              )}
                             </div>
                           ))}
                         </div>
                       )}
 
-                      {/* Standalone problem fields if no subparts */}
+                      {/* Standalone Problem (Without subparts) */}
                       {(!q.subparts || q.subparts.length === 0) && (
-                        <div className="space-y-3 pt-2">
+                        <div className="mt-4 space-y-3">
+                          {q.given && (
+                            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200 text-xs">
+                              <span className="font-bold text-slate-900 uppercase tracking-wider text-[10px] block mb-1">
+                                Given Information
+                              </span>
+                              <ul className="space-y-1 text-slate-700">
+                                {Object.entries(q.given).map(([k, v]) => (
+                                  <li key={k}>
+                                    <strong>{k}:</strong> <MathRenderer content={v.startsWith('$') ? v : `$${v}$`} />
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
                           {q.formula && (
                             <div className="rounded-xl bg-sky-50/80 p-2.5 border border-sky-200 font-mono text-sky-900 text-xs">
                               <strong>Formula: </strong>
@@ -718,7 +733,7 @@ export function PhysicsChapter3Hub() {
                           )}
                         </div>
                       )}
-                    </article>
+                    </div>
                   ))}
                 </div>
               </section>
@@ -763,16 +778,18 @@ export function PhysicsChapter3Hub() {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-emerald-50 p-4 border border-emerald-200 text-xs text-emerald-950 font-semibold space-y-1.5">
-                  <span className="font-bold text-emerald-900 uppercase tracking-wider text-[10px] block">
+                <div className="rounded-xl bg-white p-4 border border-sky-100 shadow-2xs space-y-2 text-xs">
+                  <span className="font-bold text-sky-900 uppercase tracking-wider text-[10px] block">
                     Experimental Verification & Theoretical Law
                   </span>
-                  <p>
+                  <div className="space-y-1.5 text-slate-800">
                     <MathRenderer content={`$$${PHYSICS_CHAPTER3_PROJECT_WORK.finalResult}$$`} />
-                  </p>
-                  <p className="text-[11px] font-normal text-emerald-800">
-                    {PHYSICS_CHAPTER3_PROJECT_WORK.notes}
-                  </p>
+                  </div>
+                  {PHYSICS_CHAPTER3_PROJECT_WORK.notes && (
+                    <div className="mt-3 pt-3 border-t border-slate-100 text-emerald-900 font-medium text-xs">
+                      {PHYSICS_CHAPTER3_PROJECT_WORK.notes}
+                    </div>
+                  )}
                 </div>
               </section>
             </div>
@@ -784,50 +801,51 @@ export function PhysicsChapter3Hub() {
           {activeModule === 'important' && (
             <div className="space-y-8">
               <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm sm:p-8">
-                <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900">
-                  Curriculum Revision Sheet
+                <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-extrabold text-sky-800">
+                  Revision & Exam Readiness
                 </span>
                 <h3 className="mt-2 text-2xl font-bold text-slate-900">
                   Kinematics Formula & Concept Mastery
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs sm:text-sm text-slate-500">
                   Essential definitions, motion equations, graph rules, and projectile theorems for NEB board examination excellence.
                 </p>
+              </div>
 
-                <div className="mt-6 grid gap-6 md:grid-cols-2">
-                  {PHYSICS_CHAPTER3_REVISION_CONCEPTS.map((concept) => (
-                    <div
-                      key={concept.id}
-                      className="rounded-2xl border border-sky-100 bg-sky-50/30 p-5 space-y-3 flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 border-b border-sky-100 pb-2">
-                          <span className="text-xs font-bold text-slate-900">{concept.title}</span>
-                          <span className="text-[10px] font-extrabold uppercase bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">
-                            {concept.tag}
-                          </span>
-                        </div>
-                        <p className="mt-2 text-xs text-slate-600 leading-relaxed font-medium">
-                          {concept.summary}
-                        </p>
-                        <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
-                          {concept.bulletPoints.map((bp, bpIdx) => (
-                            <li key={bpIdx} className="flex items-start gap-1.5">
-                              <span className="text-sky-600 font-bold">•</span>
-                              <MathRenderer content={bp} />
-                            </li>
-                          ))}
-                        </ul>
+              <div className="grid gap-6 md:grid-cols-2">
+                {PHYSICS_CHAPTER3_REVISION_CONCEPTS.map((concept) => (
+                  <div
+                    key={concept.id}
+                    className="flex flex-col justify-between rounded-3xl border border-sky-100 bg-white p-6 shadow-sm transition-all sm:p-7 space-y-4"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between border-b border-sky-50 pb-2">
+                        <span className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[10px] font-bold text-sky-900">
+                          {concept.tag}
+                        </span>
                       </div>
-
-                      {concept.keyFormula && (
-                        <div className="rounded-xl border border-sky-200 bg-sky-50/80 p-2.5 text-center font-mono text-xs font-bold text-sky-900">
-                          <MathRenderer content={`$$${concept.keyFormula}$$`} />
-                        </div>
-                      )}
+                      <h4 className="mt-3 text-lg font-bold text-slate-900">{concept.title}</h4>
+                      <p className="mt-1 text-xs text-slate-500 leading-relaxed">{concept.summary}</p>
                     </div>
-                  ))}
-                </div>
+
+                    <ul className="space-y-2 text-xs text-slate-700">
+                      {concept.bulletPoints.map((bp, bIdx) => (
+                        <li key={bIdx} className="flex items-start gap-2">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-sky-600 mt-0.5" />
+                          <div>
+                            <MathRenderer content={bp} />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {concept.keyFormula && (
+                      <div className="rounded-xl border border-sky-200 bg-sky-50/80 p-2.5 text-center font-mono text-xs font-bold text-sky-900">
+                        <MathRenderer content={`$$${concept.keyFormula}$$`} />
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           )}
