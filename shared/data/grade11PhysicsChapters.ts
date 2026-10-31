@@ -126,9 +126,10 @@ export const GRADE11_PHYSICS_CHAPTERS: Grade11PhysicsChapter[] = [
     title: 'Vectors',
     summary: 'Scalar and vector quantities, triangle and parallelogram laws of addition, resolution into components, scalar dot product, and vector cross product.',
     area: 'mechanics',
-    status: 'planned',
-    statusLabel: 'Content not added yet',
-    resourceDescription: 'Vector algebra notes, geometric representations, resolved component derivations, and textbook exercises planned for Phase 2.',
+    status: 'complete',
+    route: '/subjects/g11-sci-physics/chapters/g11-phy-c02',
+    statusLabel: 'Four learning modules',
+    resourceDescription: 'Complete textbook notes, derivations of vector laws, 18 interactive MCQs, 18 structured and numerical problems, Project Work 2.1, and curriculum revision.',
     iconName: 'Compass',
   },
   {
