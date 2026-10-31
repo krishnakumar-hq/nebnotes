@@ -257,8 +257,8 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
       }
     }
 
-    // Find unescaped standalone LaTeX patterns in chemistry/physics (e.g. \beta^-, \mathrm{...}, {}_1^3\mathrm{H})
-    const unescapedRegex = /(?:\\(?:d?frac)\s*\{[^{}]*\}\s*\{[^{}]*\}|\\sqrt(?:\[[^\]]*\])?\{[^{}]*\}|\\mathrm\{[^{}]+\}|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?|\\Delta\s*[A-Za-z]+|\\rightarrow|\\rightleftharpoons)/;
+    // Find unescaped standalone LaTeX patterns in chemistry/physics (e.g. \beta^-, \mathrm{...}, \theta, \vec{F}, \text{...})
+    const unescapedRegex = /(?:\\(?:d?frac)\s*\{[^{}]*\}\s*\{[^{}]*\}|\\sqrt(?:\[[^\]]*\])?\{[^{}]*\}|\\(?:mathrm|mathbf|text)\{[^{}]*\}|\\(?:vec|hat)\{[^{}]*\}|\\(?:int|sum|prod)(?:_[^{}\s]+|\^[^{}\s]+|\{[^{}]*\})*|\\(?:Delta|theta|tau|mu|alpha|beta|gamma|omega|rho|lambda|sigma|phi|pi|psi|eta|zeta)\b|\\(?:times|cdot|approx|implies|rightarrow|rightleftharpoons|propto|le|ge|pm)\b|\\(?:sin|cos|tan|sec|csc|cot|log|ln)\b|\\quad\b|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?)/;
     const unescapedMatch = remaining.match(unescapedRegex);
     if (unescapedMatch && unescapedMatch.index !== undefined) {
       candidates.push({
@@ -295,6 +295,11 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
 
 function cleanMath(str: string): string {
   let s = str.trim();
+  // Strip outer delimiters if present so KaTeX never receives redundant nested delimiters
+  s = s.replace(/^\$\$+/, '').replace(/\$\$+$/, '').trim();
+  s = s.replace(/^\\\[/, '').replace(/\\\]$/, '').trim();
+  s = s.replace(/^\$+/, '').replace(/\$+$/, '').trim();
+  s = s.replace(/^\\\(/, '').replace(/\\\)$/, '').trim();
   // Restore accidental JS escape control characters
   s = s.replace(/[\u0008]egin/g, '\\begin');
   s = s.replace(/[\u0008]ullet/g, '\\bullet');
@@ -336,11 +341,38 @@ function safeKatexRender(math: string, displayMode: boolean): string {
   }
 }
 
+/**
+ * Ensures formula string is formatted as display math ($$...$$)
+ */
+export function ensureDisplayMath(formula: string): string {
+  if (!formula) return '';
+  const trimmed = formula.trim();
+  if (trimmed.startsWith('$$') || trimmed.startsWith('\\[')) return trimmed;
+  if (trimmed.startsWith('$') && trimmed.endsWith('$') && !trimmed.slice(1, -1).includes('$')) {
+    return `$$${trimmed.slice(1, -1)}$$`;
+  }
+  return `$$${trimmed}$$`;
+}
+
+/**
+ * Ensures value/parameter string with LaTeX markup is formatted as math ($...$)
+ */
+export function ensureInlineMath(val: string): string {
+  if (!val) return '';
+  const trimmed = val.trim();
+  if (trimmed.startsWith('$') || trimmed.startsWith('\\(') || trimmed.startsWith('\\[')) return trimmed;
+  if (/\\(?:text|times|cdot|frac|sqrt|vec|hat|theta|tau|mu|Delta|alpha|beta|gamma|omega|approx|implies|le|ge|pm)\b|[=><]/.test(trimmed)) {
+    return `$${trimmed}$`;
+  }
+  return trimmed;
+}
+
 function renderMathToString(content: string, block: boolean = false): string {
   if (!content) return '';
 
   if (block) {
-    return `<div class="katex-display math-display-wrapper">${safeKatexRender(content, true)}</div>`;
+    const stripped = cleanMath(content);
+    return `<div class="katex-display math-display-wrapper my-2 overflow-x-auto">${safeKatexRender(stripped, true)}</div>`;
   }
 
   const { tokenizedText, mathItems } = tokenizeMath(content);
@@ -348,11 +380,11 @@ function renderMathToString(content: string, block: boolean = false): string {
 
   for (const item of mathItems) {
     if (item.type === 'block') {
-      const rendered = `<div class="katex-display math-display-wrapper my-3">${safeKatexRender(item.math, true)}</div>`;
-      html = html.replace(item.id, rendered);
+      const rendered = `<div class="katex-display math-display-wrapper my-3 overflow-x-auto">${safeKatexRender(item.math, true)}</div>`;
+      html = html.replace(item.id, () => rendered);
     } else {
       const rendered = `<span class="inline-katex inline-block px-0.5">${safeKatexRender(item.math, false)}</span>`;
-      html = html.replace(item.id, rendered);
+      html = html.replace(item.id, () => rendered);
     }
   }
 

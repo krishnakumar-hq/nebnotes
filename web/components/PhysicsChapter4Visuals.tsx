@@ -223,7 +223,7 @@ export function ForceTimeImpulseVisual() {
 
             <div className="rounded-xl bg-white p-3 border border-sky-200 shadow-2xs">
               <div className="flex justify-between items-center text-xs">
-                <span className="font-semibold text-slate-700">Cumulative Impulse ($J$):</span>
+                <span className="font-semibold text-slate-700">Cumulative Impulse (<MathRenderer content="$J$" />):</span>
                 <span className="font-mono font-bold text-sky-900 text-sm">{currentJ.toFixed(1)} N·s</span>
               </div>
               <div className="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
@@ -323,7 +323,7 @@ export function ImpulseContactTimeVisual() {
                 mode === 'soft' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 hover:text-sky-800'
               }`}
             >
-              Hands Yielding ($\Delta t \uparrow$)
+              Hands Yielding (<MathRenderer content="$\Delta t \uparrow$" />)
             </button>
             <button
               onClick={() => { setMode('hard'); setPhase(0); }}
@@ -331,7 +331,7 @@ export function ImpulseContactTimeVisual() {
                 mode === 'hard' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-rose-800'
               }`}
             >
-              Rigid Stop ($\Delta t \downarrow$)
+              Rigid Stop (<MathRenderer content="$\Delta t \downarrow$" />)
             </button>
           </div>
           <button
@@ -397,11 +397,11 @@ export function ImpulseContactTimeVisual() {
             </span>
             <div className="space-y-2">
               <div className="flex justify-between border-b border-inherit pb-1">
-                <span className="text-slate-600">Momentum Change ($\Delta p$):</span>
+                <span className="text-slate-600">Momentum Change (<MathRenderer content="$\Delta p$" />):</span>
                 <span className="font-mono font-bold text-slate-900">{deltaP.toFixed(1)} N·s</span>
               </div>
               <div className="flex justify-between border-b border-inherit pb-1">
-                <span className="text-slate-600">Contact Duration ($\Delta t$):</span>
+                <span className="text-slate-600">Contact Duration (<MathRenderer content="$\Delta t$" />):</span>
                 <span className="font-mono font-bold text-slate-900">{contactTime.toFixed(2)} s</span>
               </div>
               <div className="flex justify-between pt-1">
@@ -836,7 +836,7 @@ export function TorqueEquilibriumVisual() {
       <div className="grid gap-4 sm:grid-cols-2 text-xs">
         <div className="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
           <label className="font-semibold text-slate-700 flex justify-between">
-            <span>Left Arm Distance ($d_1$):</span>
+            <span>Left Arm Distance (<MathRenderer content="$d_1$" />):</span>
             <span className="font-mono text-sky-800">{leftDist.toFixed(1)} m</span>
           </label>
           <input
@@ -852,7 +852,7 @@ export function TorqueEquilibriumVisual() {
 
         <div className="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
           <label className="font-semibold text-slate-700 flex justify-between">
-            <span>Right Arm Distance ($d_2$):</span>
+            <span>Right Arm Distance (<MathRenderer content="$d_2$" />):</span>
             <span className="font-mono text-emerald-800">{rightDist.toFixed(1)} m</span>
           </label>
           <input
@@ -1154,16 +1154,16 @@ export function HorseCartStaticDiagram() {
 
         {/* Normal reaction and weight of cart */}
         <line x1={75} y1={50} x2={75} y2={20} stroke="#10b981" strokeWidth={1.5} markerEnd="url(#stat-arrow-green)" />
-        <text x={80} y={30} className="text-[8px] font-bold fill-emerald-800">R_C</text>
+        <text x={80} y={30} className="text-[8px] font-bold fill-emerald-800">R<tspan dy="2" fontSize="6px">C</tspan></text>
         <line x1={75} y1={95} x2={75} y2={125} stroke="#64748b" strokeWidth={1.5} markerEnd="url(#stat-arrow-gray)" />
-        <text x={80} y={125} className="text-[8px] font-bold fill-slate-600">W_C</text>
+        <text x={80} y={125} className="text-[8px] font-bold fill-slate-600">W<tspan dy="2" fontSize="6px">C</tspan></text>
 
         {/* Connecting Rope & Tensions */}
         <line x1={110} y1={72} x2={190} y2={72} stroke="#334155" strokeWidth={2} />
         <line x1={115} y1={72} x2={135} y2={72} stroke="#0284c7" strokeWidth={2} markerEnd="url(#stat-arrow-blue)" />
-        <text x={120} y={64} className="text-[8px] font-bold fill-sky-800">T_CH</text>
+        <text x={120} y={64} className="text-[8px] font-bold fill-sky-800">T<tspan dy="2" fontSize="6px">CH</tspan></text>
         <line x1={185} y1={72} x2={165} y2={72} stroke="#0284c7" strokeWidth={2} markerEnd="url(#stat-arrow-blue)" />
-        <text x={168} y={64} className="text-[8px] font-bold fill-sky-800">T_HC</text>
+        <text x={168} y={64} className="text-[8px] font-bold fill-sky-800">T<tspan dy="2" fontSize="6px">HC</tspan></text>
 
         {/* Horse */}
         <rect x={190} y={45} width={75} height={50} rx={4} fill="#bae6fd" stroke="#0284c7" strokeWidth={2} />
@@ -1203,21 +1203,21 @@ export function ElevatorCasesStaticDiagram() {
       </span>
       <div className="grid grid-cols-3 gap-2 text-center text-xs">
         <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-          <span className="font-bold text-slate-800 block text-[11px]">Uniform Velocity ($a = 0$)</span>
+          <span className="font-bold text-slate-800 block text-[11px]">Uniform Velocity (<MathRenderer content="$a = 0$" />)</span>
           <div className="h-14 flex items-center justify-center font-mono font-bold text-slate-700">
             R = mg
           </div>
           <span className="text-[10px] text-slate-500">Normal Actual Weight</span>
         </div>
         <div className="bg-white p-2.5 rounded-xl border border-sky-200">
-          <span className="font-bold text-sky-900 block text-[11px]">Accelerating Up ($a \uparrow$)</span>
+          <span className="font-bold text-sky-900 block text-[11px]">Accelerating Up (<MathRenderer content="$a \uparrow$" />)</span>
           <div className="h-14 flex items-center justify-center font-mono font-bold text-sky-800">
             R = m(g + a)
           </div>
           <span className="text-[10px] text-sky-600 font-semibold">Apparent Weight Gain</span>
         </div>
         <div className="bg-white p-2.5 rounded-xl border border-rose-200">
-          <span className="font-bold text-rose-900 block text-[11px]">Free Fall ($a = g \downarrow$)</span>
+          <span className="font-bold text-rose-900 block text-[11px]">Free Fall (<MathRenderer content="$a = g \downarrow$" />)</span>
           <div className="h-14 flex items-center justify-center font-mono font-bold text-rose-700">
             R = 0
           </div>

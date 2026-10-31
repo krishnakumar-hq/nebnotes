@@ -123,27 +123,27 @@ export function SmallMovingVehicleVisual() {
             {/* Forward Driving Force Arrow */}
             <line x1="78" y1="18" x2="115" y2="18" stroke="#059669" strokeWidth="3" />
             <polygon points="115,14 123,18 115,22" fill="#059669" />
-            <text x="100" y="10" fill="#059669" fontSize="10" fontWeight="bold">F_d</text>
+            <text x="100" y="10" fill="#059669" fontSize="10" fontWeight="bold">F<tspan dy="2" fontSize="8px">d</tspan></text>
 
             {/* Opposing Resistance Arrow */}
             <line x1="-5" y1="26" x2="-35" y2="26" stroke="#e11d48" strokeWidth="2.5" />
             <polygon points="-35,22 -43,26 -35,30" fill="#e11d48" />
-            <text x="-45" y="18" fill="#e11d48" fontSize="9" fontWeight="bold">F_res</text>
+            <text x="-45" y="18" fill="#e11d48" fontSize="9" fontWeight="bold">F<tspan dy="2" fontSize="7px">res</tspan></text>
           </g>
         </svg>
 
         {/* Live Calculation Panel */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-center">
           <div className="bg-white/90 p-2 rounded-lg border border-sky-100">
-            <span className="text-[10px] text-slate-500 font-semibold block">Forward Speed ($v$)</span>
+            <span className="text-[10px] text-slate-500 font-semibold block">Forward Speed (<MathRenderer content="$v$" />)</span>
             <span className="text-xs font-bold font-mono text-sky-900">{speedKmh} km/h ({speedMs.toFixed(2)} m/s)</span>
           </div>
           <div className="bg-white/90 p-2 rounded-lg border border-sky-100">
-            <span className="text-[10px] text-slate-500 font-semibold block">Tractive Force ($F$)</span>
+            <span className="text-[10px] text-slate-500 font-semibold block">Tractive Force (<MathRenderer content="$F$" />)</span>
             <span className="text-xs font-bold font-mono text-emerald-800">{tractiveForce} N</span>
           </div>
           <div className="bg-white/90 p-2 rounded-lg border border-sky-100">
-            <span className="text-[10px] text-slate-500 font-semibold block">Mechanical Power ($P$)</span>
+            <span className="text-[10px] text-slate-500 font-semibold block">Mechanical Power (<MathRenderer content="$P$" />)</span>
             <span className="text-xs font-bold font-mono text-sky-950">{powerWatts.toFixed(0)} W ({powerHp.toFixed(2)} HP)</span>
           </div>
           <div className="bg-white/90 p-2 rounded-lg border border-sky-100">
@@ -156,7 +156,7 @@ export function SmallMovingVehicleVisual() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-sky-100 text-xs">
           <div>
             <div className="flex justify-between text-slate-600 mb-1">
-              <span>Vehicle Speed ($v$):</span>
+              <span>Vehicle Speed (<MathRenderer content="$v$" />):</span>
               <span className="font-mono font-bold text-sky-800">{speedKmh} km/h</span>
             </div>
             <input
@@ -171,7 +171,7 @@ export function SmallMovingVehicleVisual() {
           </div>
           <div>
             <div className="flex justify-between text-slate-600 mb-1">
-              <span>Engine Force ($F$):</span>
+              <span>Engine Force (<MathRenderer content="$F$" />):</span>
               <span className="font-mono font-bold text-sky-800">{tractiveForce} N</span>
             </div>
             <input
@@ -239,7 +239,7 @@ export function AngledPullWorkVisual() {
             Interactive Simulator • Sections 5.1 & 5.2
           </span>
           <h4 className="text-sm font-bold text-slate-800 mt-1">
-            Work Done by an Inclined Force ($W = Fd\cos\theta$)
+            Work Done by an Inclined Force (<MathRenderer content="$W = Fd\\cos\\theta$" />)
           </h4>
         </div>
         <div className="flex items-center gap-1.5">
@@ -336,19 +336,19 @@ export function AngledPullWorkVisual() {
         {/* Live Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2 text-center text-xs">
           <div className="bg-white p-2 rounded-lg border border-sky-100">
-            <span className="text-[10px] text-slate-500 font-semibold block">Total Applied Force ($F$)</span>
+            <span className="text-[10px] text-slate-500 font-semibold block">Total Applied Force (<MathRenderer content="$F$" />)</span>
             <span className="font-bold font-mono text-rose-700">{forceN} N</span>
           </div>
           <div className="bg-white p-2 rounded-lg border border-sky-100">
-            <span className="text-[10px] text-slate-500 font-semibold block">Effective Component ($F\cos\theta$)</span>
+            <span className="text-[10px] text-slate-500 font-semibold block">Effective Component (<MathRenderer content="$F\\cos\\theta$" />)</span>
             <span className="font-bold font-mono text-emerald-700">{fParallel.toFixed(1)} N</span>
           </div>
           <div className="bg-white p-2 rounded-lg border border-sky-100">
-            <span className="text-[10px] text-slate-500 font-semibold block">Displacement ($d$)</span>
+            <span className="text-[10px] text-slate-500 font-semibold block">Displacement (<MathRenderer content="$d$" />)</span>
             <span className="font-bold font-mono text-sky-800">{disp.toFixed(1)} m</span>
           </div>
           <div className="bg-sky-50 p-2 rounded-lg border border-sky-200">
-            <span className="text-[10px] text-sky-800 font-bold block">Mechanical Work ($W$)</span>
+            <span className="text-[10px] text-sky-800 font-bold block">Mechanical Work (<MathRenderer content="$W$" />)</span>
             <span className="font-extrabold font-mono text-sky-950 text-sm">{workDone.toFixed(1)} J</span>
           </div>
         </div>
@@ -357,7 +357,7 @@ export function AngledPullWorkVisual() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-sky-100 text-xs">
           <div>
             <div className="flex justify-between text-slate-600 mb-1">
-              <span>Pulling Angle ($\theta$):</span>
+              <span>Pulling Angle (<MathRenderer content="$\\theta$" />):</span>
               <span className="font-mono font-bold text-sky-800">{angleDeg}°</span>
             </div>
             <input
@@ -372,7 +372,7 @@ export function AngledPullWorkVisual() {
           </div>
           <div>
             <div className="flex justify-between text-slate-600 mb-1">
-              <span>Applied Force ($F$):</span>
+              <span>Applied Force (<MathRenderer content="$F$" />):</span>
               <span className="font-mono font-bold text-sky-800">{forceN} N</span>
             </div>
             <input
@@ -553,7 +553,7 @@ export function SpringVariableForceVisual() {
             </div>
           </div>
           <div className="bg-purple-50 p-2 rounded-lg border border-purple-100">
-            <span className="text-[10px] text-purple-800 font-semibold block">Total Energy ($K + U$)</span>
+            <span className="text-[10px] text-purple-800 font-semibold block">Total Energy (<MathRenderer content="$K + U$" />)</span>
             <span className="font-bold font-mono text-purple-950">{totalEnergy.toFixed(1)} J</span>
             <div className="w-full bg-purple-200 h-1.5 rounded-full mt-1 overflow-hidden">
               <div className="bg-purple-600 h-full" style={{ width: '100%' }} />
@@ -681,21 +681,21 @@ export function PendulumConservationVisual() {
         {/* Live Energy Split */}
         <div className="grid grid-cols-3 gap-2 mt-2 text-center text-xs">
           <div className="bg-sky-50 p-2 rounded-lg border border-sky-100">
-            <span className="text-[10px] text-sky-800 font-semibold block">Potential Energy ($mgh$)</span>
+            <span className="text-[10px] text-sky-800 font-semibold block">Potential Energy (<MathRenderer content="$mgh$" />)</span>
             <span className="font-bold font-mono text-sky-900">{pe.toFixed(2)} J</span>
             <div className="w-full bg-sky-200 h-1.5 rounded-full mt-1 overflow-hidden">
               <div className="bg-sky-600 h-full transition-all duration-75" style={{ width: `${(pe / totalE) * 100}%` }} />
             </div>
           </div>
           <div className="bg-emerald-50 p-2 rounded-lg border border-emerald-100">
-            <span className="text-[10px] text-emerald-800 font-semibold block">Kinetic Energy ($\frac{1}{2}mv^2$)</span>
+            <span className="text-[10px] text-emerald-800 font-semibold block">Kinetic Energy (<MathRenderer content="$\\frac{1}{2}mv^2$" />)</span>
             <span className="font-bold font-mono text-emerald-900">{ke.toFixed(2)} J ({currentSpeed.toFixed(2)} m/s)</span>
             <div className="w-full bg-emerald-200 h-1.5 rounded-full mt-1 overflow-hidden">
               <div className="bg-emerald-600 h-full transition-all duration-75" style={{ width: `${(ke / totalE) * 100}%` }} />
             </div>
           </div>
           <div className="bg-purple-50 p-2 rounded-lg border border-purple-100">
-            <span className="text-[10px] text-purple-800 font-semibold block">Total Energy ($K + U$)</span>
+            <span className="text-[10px] text-purple-800 font-semibold block">Total Energy (<MathRenderer content="$K + U$" />)</span>
             <span className="font-bold font-mono text-purple-950">{totalE.toFixed(2)} J (Constant)</span>
             <div className="w-full bg-purple-200 h-1.5 rounded-full mt-1 overflow-hidden">
               <div className="bg-purple-600 h-full" style={{ width: '100%' }} />
@@ -888,15 +888,15 @@ export function CollisionDynamicsVisual() {
         {/* Live Metrics Comparison */}
         <div className="grid grid-cols-3 gap-2 mt-2 text-center text-xs">
           <div className="bg-white p-2 rounded-lg border border-sky-100">
-            <span className="text-[10px] text-slate-500 font-semibold block">Total Momentum ($\sum p$)</span>
+            <span className="text-[10px] text-slate-500 font-semibold block">Total Momentum (<MathRenderer content="$\\sum p$" />)</span>
             <span className="font-bold font-mono text-sky-950">6.0 kg·m/s (Conserved)</span>
           </div>
           <div className="bg-white p-2 rounded-lg border border-sky-100">
-            <span className="text-[10px] text-slate-500 font-semibold block">Initial Kinetic Energy ($K_i$)</span>
+            <span className="text-[10px] text-slate-500 font-semibold block">Initial Kinetic Energy (<MathRenderer content="$K_i$" />)</span>
             <span className="font-bold font-mono text-slate-800">{keInitial.toFixed(1)} J</span>
           </div>
           <div className={`p-2 rounded-lg border ${mode === 'elastic' ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`}>
-            <span className="text-[10px] font-semibold block text-slate-600">Final Kinetic Energy ($K_f$)</span>
+            <span className="text-[10px] font-semibold block text-slate-600">Final Kinetic Energy (<MathRenderer content="$K_f$" />)</span>
             <span className={`font-bold font-mono ${mode === 'elastic' ? 'text-emerald-800' : 'text-rose-800'}`}>
               {keFinal.toFixed(1)} J ({mode === 'elastic' ? '100% Conserved' : '33.3% Lost to Heat'})
             </span>
@@ -948,7 +948,7 @@ export function Fig51WorkConceptSVG() {
         {/* Resolved Horizontal Component */}
         <line x1="115" y1="87" x2="210" y2="87" stroke="#059669" strokeWidth="2" strokeDasharray="4 2" />
         <polygon points="210,84 216,87 210,90" fill="#059669" />
-        <text x="165" y="102" fill="#059669" fontSize="10" fontWeight="bold">F cos θ = F_x</text>
+        <text x="165" y="102" fill="#059669" fontSize="10" fontWeight="bold">F cos θ = F<tspan dy="2" fontSize="8px">x</tspan></text>
 
         {/* Angle arc */}
         <path d="M 155 87 A 40 40 0 0 0 150 70" fill="none" stroke="#dc2626" strokeWidth="1.5" />
@@ -1029,10 +1029,10 @@ export function Fig52bGraphicalVariableForceSVG() {
 
         {/* Limits */}
         <line x1="100" y1="130" x2="100" y2="90" stroke="#0284c7" strokeWidth="1" strokeDasharray="3 3" />
-        <text x="100" y="144" textAnchor="middle" fill="#0284c7" fontSize="10" fontWeight="bold">x_i</text>
+        <text x="100" y="144" textAnchor="middle" fill="#0284c7" fontSize="10" fontWeight="bold">x<tspan dy="2" fontSize="8px">i</tspan></text>
 
         <line x1="330" y1="130" x2="330" y2="80" stroke="#0284c7" strokeWidth="1" strokeDasharray="3 3" />
-        <text x="330" y="144" textAnchor="middle" fill="#0284c7" fontSize="10" fontWeight="bold">x_f</text>
+        <text x="330" y="144" textAnchor="middle" fill="#0284c7" fontSize="10" fontWeight="bold">x<tspan dy="2" fontSize="8px">f</tspan></text>
 
         <text x="221" y="144" textAnchor="middle" fill="#0284c7" fontSize="9">Δx</text>
       </svg>
@@ -1054,7 +1054,7 @@ export function Fig53KineticEnergyGainSVG() {
         {/* Sphere 1 at rest */}
         <circle cx="80" cy="55" r="22" fill="#f43f5e" stroke="#be123c" strokeWidth="2" />
         <text x="80" y="60" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="bold">m</text>
-        <text x="80" y="98" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">v_i = 0</text>
+        <text x="80" y="98" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="bold">v<tspan dy="2" fontSize="9px">i</tspan><tspan dy="-2"> = 0</tspan></text>
 
         {/* Displacement Arrow */}
         <line x1="110" y1="55" x2="280" y2="55" stroke="#0284c7" strokeWidth="2" />
@@ -1064,7 +1064,7 @@ export function Fig53KineticEnergyGainSVG() {
         {/* Sphere 2 in motion */}
         <circle cx="330" cy="55" r="22" fill="#f43f5e" stroke="#be123c" strokeWidth="2" />
         <text x="330" y="60" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="bold">m</text>
-        <text x="330" y="98" textAnchor="middle" fill="#be123c" fontSize="11" fontWeight="bold">v_f = v</text>
+        <text x="330" y="98" textAnchor="middle" fill="#be123c" fontSize="11" fontWeight="bold">v<tspan dy="2" fontSize="9px">f</tspan><tspan dy="-2"> = v</tspan></text>
 
         {/* Formula Box */}
         <rect x="365" y="35" width="75" height="35" rx="4" fill="#f8fafc" stroke="#e2e8f0" />
@@ -1166,7 +1166,7 @@ export function Fig56bFreeFallConservationSVG() {
 
         {/* Point A (Release) */}
         <circle cx="160" cy="35" r="9" fill="#0284c7" />
-        <text x="180" y="32" fill="#0284c7" fontSize="11" fontWeight="bold">A (u_A = 0)</text>
+        <text x="180" y="32" fill="#0284c7" fontSize="11" fontWeight="bold">A (u<tspan dy="2" fontSize="9px">A</tspan><tspan dy="-2"> = 0)</tspan></text>
         <text x="180" y="44" fill="#64748b" fontSize="9">K = 0, U = mgh</text>
 
         {/* Fall distance x to B */}
@@ -1183,12 +1183,12 @@ export function Fig56bFreeFallConservationSVG() {
 
         {/* Point B (Intermediate) */}
         <circle cx="160" cy="115" r="9" fill="#0284c7" />
-        <text x="180" y="112" fill="#0284c7" fontSize="11" fontWeight="bold">B (v_B)</text>
+        <text x="180" y="112" fill="#0284c7" fontSize="11" fontWeight="bold">B (v<tspan dy="2" fontSize="9px">B</tspan><tspan dy="-2">)</tspan></text>
         <text x="180" y="124" fill="#64748b" fontSize="9">K = mgx, U = mg(h-x)</text>
 
         {/* Point C (Ground impact) */}
         <circle cx="160" cy="195" r="9" fill="#0284c7" />
-        <text x="180" y="190" fill="#0284c7" fontSize="11" fontWeight="bold">C (v_C)</text>
+        <text x="180" y="190" fill="#0284c7" fontSize="11" fontWeight="bold">C (v<tspan dy="2" fontSize="9px">C</tspan><tspan dy="-2">)</tspan></text>
         <text x="180" y="202" fill="#64748b" fontSize="9">K = mgh, U = 0</text>
       </svg>
       <span className="text-xs text-slate-500 mt-2 font-medium">
@@ -1213,15 +1213,15 @@ export function Fig59ConservativePathsSVG() {
 
         {/* Path 1 (Curved red) */}
         <path d="M 290 120 C 220 80, 180 80, 90 40" fill="none" stroke="#ef4444" strokeWidth="2.5" />
-        <text x="180" y="68" fill="#ef4444" fontSize="10" fontWeight="bold">Path 1 (W_1)</text>
+        <text x="180" y="68" fill="#ef4444" fontSize="10" fontWeight="bold">Path 1 (W₁)</text>
 
         {/* Path 2 (Curved green) */}
         <path d="M 290 120 C 260 40, 180 30, 90 40" fill="none" stroke="#10b981" strokeWidth="2.5" />
-        <text x="220" y="45" fill="#10b981" fontSize="10" fontWeight="bold">Path 2 (W_2)</text>
+        <text x="220" y="45" fill="#10b981" fontSize="10" fontWeight="bold">Path 2 (W₂)</text>
 
         {/* Path 3 (Curved blue) */}
         <path d="M 290 120 C 200 160, 100 130, 90 40" fill="none" stroke="#3b82f6" strokeWidth="2.5" />
-        <text x="140" y="145" fill="#3b82f6" fontSize="10" fontWeight="bold">Path 3 (W_3)</text>
+        <text x="140" y="145" fill="#3b82f6" fontSize="10" fontWeight="bold">Path 3 (W₃)</text>
 
         {/* Equivalence Box */}
         <text x="190" y="110" textAnchor="middle" fill="#0f172a" fontSize="12" fontWeight="bold">
@@ -1246,35 +1246,35 @@ export function Fig517OneDimensionalCollisionSVG() {
         {/* Before Collision */}
         <g transform="translate(10, 0)">
           <circle cx="60" cy="55" r="22" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-          <text x="60" y="60" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="bold">m_1</text>
+          <text x="60" y="60" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="bold">m₁</text>
           <line x1="85" y1="55" x2="120" y2="55" stroke="#0f172a" strokeWidth="2" />
           <polygon points="120,52 126,55 120,58" fill="#0f172a" />
-          <text x="105" y="70" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">u_1</text>
+          <text x="105" y="70" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">u₁</text>
 
           <circle cx="160" cy="59" r="18" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-          <text x="160" y="64" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">m_2</text>
+          <text x="160" y="64" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">m₂</text>
           <line x1="180" y1="59" x2="205" y2="59" stroke="#0f172a" strokeWidth="2" />
           <polygon points="205,56 211,59 205,62" fill="#0f172a" />
-          <text x="195" y="74" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">u_2</text>
+          <text x="195" y="74" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">u₂</text>
 
-          <text x="110" y="105" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="bold">Before collision (u_1 &gt; u_2)</text>
+          <text x="110" y="105" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="bold">Before collision (u₁ &gt; u₂)</text>
         </g>
 
         {/* After Collision */}
         <g transform="translate(240, 0)">
           <circle cx="60" cy="55" r="22" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-          <text x="60" y="60" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="bold">m_1</text>
+          <text x="60" y="60" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="bold">m₁</text>
           <line x1="85" y1="55" x2="110" y2="55" stroke="#0f172a" strokeWidth="2" />
           <polygon points="110,52 116,55 110,58" fill="#0f172a" />
-          <text x="100" y="70" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">v_1</text>
+          <text x="100" y="70" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">v₁</text>
 
           <circle cx="160" cy="59" r="18" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-          <text x="160" y="64" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">m_2</text>
+          <text x="160" y="64" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">m₂</text>
           <line x1="180" y1="59" x2="225" y2="59" stroke="#0f172a" strokeWidth="2" />
           <polygon points="225,56 231,59 225,62" fill="#0f172a" />
-          <text x="205" y="74" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">v_2</text>
+          <text x="205" y="74" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold">v₂</text>
 
-          <text x="110" y="105" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="bold">After collision (v_2 &gt; v_1)</text>
+          <text x="110" y="105" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="bold">After collision (v₂ &gt; v₁)</text>
         </g>
       </svg>
       <span className="text-xs text-slate-500 mt-2 font-medium">
@@ -1333,10 +1333,10 @@ export function MCQ10GraphsSVG() {
           <line x1="15" y1="65" x2="85" y2="65" stroke="#475569" strokeWidth="1.5" />
           <line x1="15" y1="65" x2="15" y2="15" stroke="#475569" strokeWidth="1.5" />
           <path d="M 15 65 Q 50 63, 85 18" fill="none" stroke="#0284c7" strokeWidth="2.5" />
-          <text x="12" y="14" fill="#475569" fontSize="8" fontWeight="bold">E_k</text>
+          <text x="12" y="14" fill="#475569" fontSize="8" fontWeight="bold">Eₖ</text>
           <text x="85" y="73" fill="#475569" fontSize="8" fontWeight="bold">v</text>
         </svg>
-        <span className="text-[11px] font-bold text-sky-800">[a] Parabolic ($E_k \propto v^2$) ✓</span>
+        <span className="text-[11px] font-bold text-sky-800">[a] Parabolic (<MathRenderer content="$E_k \\propto v^2$" />) ✓</span>
       </div>
 
       {/* Option b: Linear up */}
@@ -1345,10 +1345,10 @@ export function MCQ10GraphsSVG() {
           <line x1="15" y1="65" x2="85" y2="65" stroke="#475569" strokeWidth="1.5" />
           <line x1="15" y1="65" x2="15" y2="15" stroke="#475569" strokeWidth="1.5" />
           <line x1="15" y1="65" x2="85" y2="20" stroke="#64748b" strokeWidth="2" />
-          <text x="12" y="14" fill="#475569" fontSize="8">E_k</text>
+          <text x="12" y="14" fill="#475569" fontSize="8">Eₖ</text>
           <text x="85" y="73" fill="#475569" fontSize="8">v</text>
         </svg>
-        <span className="text-[11px] font-semibold text-slate-600">[b] Linear ($E_k \propto v$)</span>
+        <span className="text-[11px] font-semibold text-slate-600">[b] Linear (<MathRenderer content="$E_k \\propto v$" />)</span>
       </div>
 
       {/* Option c: Linear down */}
@@ -1357,7 +1357,7 @@ export function MCQ10GraphsSVG() {
           <line x1="15" y1="65" x2="85" y2="65" stroke="#475569" strokeWidth="1.5" />
           <line x1="15" y1="65" x2="15" y2="15" stroke="#475569" strokeWidth="1.5" />
           <line x1="15" y1="20" x2="85" y2="65" stroke="#64748b" strokeWidth="2" />
-          <text x="12" y="14" fill="#475569" fontSize="8">E_k</text>
+          <text x="12" y="14" fill="#475569" fontSize="8">Eₖ</text>
           <text x="85" y="73" fill="#475569" fontSize="8">v</text>
         </svg>
         <span className="text-[11px] font-semibold text-slate-600">[c] Negative slope</span>
@@ -1369,10 +1369,10 @@ export function MCQ10GraphsSVG() {
           <line x1="15" y1="65" x2="85" y2="65" stroke="#475569" strokeWidth="1.5" />
           <line x1="15" y1="65" x2="15" y2="15" stroke="#475569" strokeWidth="1.5" />
           <path d="M 20 20 Q 25 55, 85 62" fill="none" stroke="#64748b" strokeWidth="2" />
-          <text x="12" y="14" fill="#475569" fontSize="8">E_k</text>
+          <text x="12" y="14" fill="#475569" fontSize="8">Eₖ</text>
           <text x="85" y="73" fill="#475569" fontSize="8">v</text>
         </svg>
-        <span className="text-[11px] font-semibold text-slate-600">[d] Hyperbolic ($E_k \propto 1/v$)</span>
+        <span className="text-[11px] font-semibold text-slate-600">[d] Hyperbolic (<MathRenderer content="$E_k \\propto 1/v$" />)</span>
       </div>
     </div>
   );

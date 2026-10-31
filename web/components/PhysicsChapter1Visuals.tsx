@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Target, CheckCircle2, AlertCircle, RefreshCw, Layers, Scale, Sparkles } from 'lucide-react';
+import { MathRenderer } from './MathRenderer';
 
 /**
  * 1. PHYSICAL QUANTITY & MEASUREMENT VISUAL (Q = n × u)
@@ -672,15 +673,15 @@ export function SimplePendulumVisual() {
             Why is the time period independent of mass?
           </p>
           <p>
-            When assuming $T \\propto m^a l^b g^c$, equating dimensional exponents forces:
+            <MathRenderer content="When assuming $T \\propto m^a l^b g^c$, equating dimensional exponents forces:" />
           </p>
           <div className="rounded-lg bg-sky-50 p-2.5 font-mono text-[11px] text-sky-900 border border-sky-200">
-            <div>For mass [M]: $a = 0$</div>
-            <div>For length [L]: $b = +1/2$</div>
-            <div>For gravity [T]: $c = -1/2$</div>
+            <div>For mass [M]: <MathRenderer content="$a = 0$" /></div>
+            <div>For length [L]: <MathRenderer content="$b = +1/2$" /></div>
+            <div>For gravity [T]: <MathRenderer content="$c = -1/2$" /></div>
           </div>
           <p>
-            Because the exponent of mass is rigorously a = 0, the mass drops out entirely, yielding the celebrated formula T = 2π √(l/g). A heavy lead bob and a light wooden bob of identical length swing with the exact same time period!
+            <MathRenderer content="Because the exponent of mass is rigorously $a = 0$, the mass drops out entirely, yielding the celebrated formula $T = 2\\pi \\sqrt{l/g}$. A heavy lead bob and a light wooden bob of identical length swing with the exact same time period!" />
           </p>
         </div>
       </div>

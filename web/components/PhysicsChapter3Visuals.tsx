@@ -1096,7 +1096,7 @@ export function EquationsOfMotionDerivationVisual() {
 
             {step === 3 && (
               <div className="space-y-2">
-                <h5 className="font-bold text-slate-900 text-sm">3. First Equation of Motion ($v = u + at$)</h5>
+                <h5 className="font-bold text-slate-900 text-sm"><MathRenderer content="3. First Equation of Motion ($v = u + at$)" /></h5>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Under constant acceleration $a$, velocity increases linearly to final velocity $v$ (point B). The slope of graph line $AB$ gives acceleration:
                 </p>
@@ -1108,7 +1108,7 @@ export function EquationsOfMotionDerivationVisual() {
 
             {step === 4 && (
               <div className="space-y-2">
-                <h5 className="font-bold text-slate-900 text-sm">4. Second Equation ($s = ut + \frac{1}{2}at^2$)</h5>
+                <h5 className="font-bold text-slate-900 text-sm"><MathRenderer content="4. Second Equation ($s = ut + \\frac{1}{2}at^2$)" /></h5>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Net displacement $s$ is the total area under trapezium $OABC$, dissected into rectangle $OADC$ and triangle $ABD$:
                 </p>
@@ -1120,7 +1120,7 @@ export function EquationsOfMotionDerivationVisual() {
 
             {step === 5 && (
               <div className="space-y-2">
-                <h5 className="font-bold text-slate-900 text-sm">5. Third Equation ($v^2 = u^2 + 2as$)</h5>
+                <h5 className="font-bold text-slate-900 text-sm"><MathRenderer content="5. Third Equation ($v^2 = u^2 + 2as$)" /></h5>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Using the geometric formula for trapezium area <MathRenderer content="$\text{Area} = \frac{\text{sum of parallel sides}}{2} \times \text{height}$" />:
                 </p>
@@ -1292,13 +1292,13 @@ export function RelativeVelocityVisual() {
                 <g transform="translate(70, 70)">
                   {/* v_rain vertical */}
                   <line x1="0" y1="0" x2="0" y2="60" stroke="#0284c7" strokeWidth="2.5" markerEnd="url(#arrow-rel-blue)" />
-                  <text x="-50" y="35" className="text-[10px] font-bold fill-sky-800">v_r = 8 m/s</text>
+                  <text x="-50" y="35" className="text-[10px] font-bold fill-sky-800">v<tspan dy="2" fontSize="8px">r</tspan><tspan dy="-2"> = 8 m/s</tspan></text>
                   {/* -v_man horizontal */}
                   <line x1="0" y1="60" x2="-45" y2="60" stroke="#10b981" strokeWidth="2.5" markerEnd="url(#arrow-rel-green)" />
-                  <text x="-35" y="75" className="text-[10px] font-bold fill-emerald-800">−v_m = 6</text>
+                  <text x="-35" y="75" className="text-[10px] font-bold fill-emerald-800">−v<tspan dy="2" fontSize="8px">m</tspan><tspan dy="-2"> = 6</tspan></text>
                   {/* Resultant relative velocity */}
                   <line x1="0" y1="0" x2="-45" y2="60" stroke="#e11d48" strokeWidth="2.5" markerEnd="url(#arrow-rel-rose)" strokeDasharray="3 2" />
-                  <text x="-70" y="15" className="text-[10px] font-bold fill-rose-700">v_rel = 10 m/s</text>
+                  <text x="-70" y="15" className="text-[10px] font-bold fill-rose-700">v<tspan dy="2" fontSize="8px">rel</tspan><tspan dy="-2"> = 10 m/s</tspan></text>
                 </g>
               </g>
             )}
@@ -1322,7 +1322,7 @@ export function RelativeVelocityVisual() {
 
                 {/* Relative vector */}
                 <line x1="260" y1="160" x2="190" y2="80" stroke="#dc2626" strokeWidth="2.5" markerEnd="url(#arrow-rel-rose)" />
-                <text x="235" y="115" className="text-xs font-bold fill-rose-700">v_AB = 25 km/h [N-W]</text>
+                <text x="235" y="115" className="text-xs font-bold fill-rose-700">v<tspan dy="2" fontSize="8px">AB</tspan><tspan dy="-2"> = 25 km/h [N-W]</tspan></text>
               </g>
             )}
           </svg>

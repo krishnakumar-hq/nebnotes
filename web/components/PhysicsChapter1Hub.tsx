@@ -37,7 +37,7 @@ import {
   PhysicsWrittenQuestion,
   PhysicsMcq,
 } from '../../shared/data/physicsChapter1Learning';
-import { MathRenderer } from './MathRenderer';
+import { MathRenderer, ensureDisplayMath, ensureInlineMath } from './MathRenderer';
 import { Breadcrumb } from './Breadcrumb';
 import {
   PhysicalQuantityVisual,
@@ -510,7 +510,7 @@ export function PhysicsChapter1Hub() {
                         <ul className="space-y-1 text-slate-700">
                           {Object.entries(ex.given).map(([k, v]) => (
                             <li key={k}>
-                              <strong>{k}:</strong> <MathRenderer content={`$${v}$`} />
+                              <strong><MathRenderer content={k} />:</strong> <MathRenderer content={ensureInlineMath(v)} />
                             </li>
                           ))}
                         </ul>
@@ -534,7 +534,7 @@ export function PhysicsChapter1Hub() {
                       <span className="font-bold uppercase tracking-wider text-[10px] text-sky-700">
                         Formula:
                       </span>
-                      <MathRenderer content={`$$${ex.formula}$$`} />
+                      <MathRenderer content={ensureDisplayMath(ex.formula)} />
                     </div>
                   )}
 
@@ -555,7 +555,7 @@ export function PhysicsChapter1Hub() {
                     <div className="flex items-center gap-2 font-bold text-emerald-950">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                       <span>Final Answer:</span>
-                      <MathRenderer content={`$${ex.result}$`} />
+                      <MathRenderer content={ensureInlineMath(ex.result)} />
                     </div>
                   </div>
 
@@ -767,7 +767,7 @@ export function PhysicsChapter1Hub() {
                           <ul className="space-y-1 text-slate-700">
                             {Object.entries(q.given).map(([k, v]) => (
                               <li key={k}>
-                                <strong>{k}:</strong> <MathRenderer content={`$${v}$`} />
+                                <strong><MathRenderer content={k} />:</strong> <MathRenderer content={ensureInlineMath(v)} />
                               </li>
                             ))}
                           </ul>
@@ -777,7 +777,7 @@ export function PhysicsChapter1Hub() {
                       {q.formula && (
                         <div className="rounded-xl bg-sky-50/80 p-2.5 border border-sky-200 font-mono text-sky-900 text-xs">
                           <strong>Formula: </strong>
-                          <MathRenderer content={`$$${q.formula}$$`} />
+                          <MathRenderer content={ensureDisplayMath(q.formula)} />
                         </div>
                       )}
 
@@ -797,7 +797,7 @@ export function PhysicsChapter1Hub() {
                       {q.result && (
                         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 font-bold text-emerald-950">
                           <span>Final Result: </span>
-                          <MathRenderer content={`$${q.result}$`} />
+                          <MathRenderer content={ensureInlineMath(q.result)} />
                         </div>
                       )}
 
@@ -840,7 +840,7 @@ export function PhysicsChapter1Hub() {
                           {sub.result && (
                             <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 font-bold text-emerald-950">
                               <span>Result: </span>
-                              <MathRenderer content={`$${sub.result}$`} />
+                              <MathRenderer content={ensureInlineMath(sub.result)} />
                             </div>
                           )}
 
@@ -886,7 +886,7 @@ export function PhysicsChapter1Hub() {
                   </div>
 
                   <h4 className="text-lg font-bold text-slate-900">{concept.title}</h4>
-                  <p className="text-xs text-slate-600 leading-relaxed">{concept.summary}</p>
+                  <div className="text-xs text-slate-600 leading-relaxed"><MathRenderer content={concept.summary} /></div>
 
                   <ul className="space-y-2 border-t border-slate-100 pt-3 text-xs leading-5 text-slate-700">
                     {concept.bulletPoints.map((pt, pIdx) => (
@@ -901,7 +901,7 @@ export function PhysicsChapter1Hub() {
 
                   {concept.keyFormula && (
                     <div className="rounded-xl border border-sky-200 bg-sky-50/80 p-2.5 text-center font-mono text-xs font-bold text-sky-900">
-                      <MathRenderer content={`$$${concept.keyFormula}$$`} />
+                      <MathRenderer content={ensureDisplayMath(concept.keyFormula)} />
                     </div>
                   )}
                 </div>

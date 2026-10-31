@@ -14,7 +14,7 @@ import {
   PhysicsWrittenQuestion,
   PhysicsMcq,
 } from '../../shared/data/physicsChapter5Learning';
-import { MathRenderer } from './MathRenderer';
+import { MathRenderer, ensureDisplayMath, ensureInlineMath } from './MathRenderer';
 import { Breadcrumb } from './Breadcrumb';
 import {
   SmallMovingVehicleVisual,
@@ -403,9 +403,9 @@ export function PhysicsChapter5Hub() {
                           <dl className="space-y-1">
                             {Object.entries(example.given).map(([key, val]) => (
                               <div key={key} className="flex justify-between border-b border-sky-100/60 pb-1">
-                                <dt className="text-slate-600 font-medium">{key}:</dt>
+                                <dt className="text-slate-600 font-medium"><MathRenderer content={key} />:</dt>
                                 <dd className="font-bold text-slate-900">
-                                  <MathRenderer content={val} />
+                                  <MathRenderer content={ensureInlineMath(val)} />
                                 </dd>
                               </div>
                             ))}
@@ -430,7 +430,7 @@ export function PhysicsChapter5Hub() {
                               Governing Equations:
                             </span>
                             <span className="font-mono text-sky-800 font-bold">
-                              <MathRenderer content={example.formula} />
+                              <MathRenderer content={ensureDisplayMath(example.formula)} />
                             </span>
                           </div>
                         )}
@@ -457,7 +457,7 @@ export function PhysicsChapter5Hub() {
                         Verified Result:
                       </span>
                       <span className="font-mono font-extrabold text-emerald-900 text-sm sm:text-base">
-                        <MathRenderer content={example.result} />
+                        <MathRenderer content={ensureInlineMath(example.result)} />
                       </span>
                     </div>
 
@@ -466,7 +466,7 @@ export function PhysicsChapter5Hub() {
                       <div className="rounded-xl border border-sky-100 bg-sky-50/30 p-3 text-xs text-slate-600 leading-relaxed flex items-start gap-2">
                         <Info className="h-4 w-4 shrink-0 text-sky-700 mt-0.5" />
                         <div>
-                          <strong>Physical Takeaway:</strong> {example.explanation}
+                          <strong>Physical Takeaway:</strong> <MathRenderer content={example.explanation} />
                         </div>
                       </div>
                     )}
@@ -712,7 +712,7 @@ export function PhysicsChapter5Hub() {
                                   <div className="pl-8 pt-1">
                                     <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-bold text-emerald-900">
                                       <span>Result:</span>
-                                      <MathRenderer content={sub.result} />
+                                      <MathRenderer content={ensureInlineMath(sub.result)} />
                                     </span>
                                   </div>
                                 )}
@@ -724,6 +724,28 @@ export function PhysicsChapter5Hub() {
                         {/* Single Question Solution (if no subparts) */}
                         {(!q.subparts || q.subparts.length === 0) && (
                           <div className="space-y-3 pt-2">
+                            {q.given && Object.keys(q.given).length > 0 && (
+                              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200 text-xs">
+                                <span className="font-bold text-slate-900 uppercase tracking-wider text-[10px] block mb-1">
+                                  Given Information
+                                </span>
+                                <ul className="space-y-1 text-slate-700">
+                                  {Object.entries(q.given).map(([k, v]) => (
+                                    <li key={k}>
+                                      <strong><MathRenderer content={k} />:</strong> <MathRenderer content={ensureInlineMath(v)} />
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {q.formula && (
+                              <div className="rounded-xl bg-sky-50/80 p-2.5 border border-sky-200 font-mono text-sky-900 text-xs">
+                                <strong>Formula: </strong>
+                                <MathRenderer content={ensureDisplayMath(q.formula)} />
+                              </div>
+                            )}
+
                             {q.steps && q.steps.length > 0 && (
                               <div className="space-y-2">
                                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
@@ -745,7 +767,7 @@ export function PhysicsChapter5Hub() {
                                   Verified Answer:
                                 </span>
                                 <span className="font-mono font-extrabold text-emerald-900 text-sm">
-                                  <MathRenderer content={q.result} />
+                                  <MathRenderer content={ensureInlineMath(q.result)} />
                                 </span>
                               </div>
                             )}
@@ -754,7 +776,7 @@ export function PhysicsChapter5Hub() {
                               <div className="rounded-xl border border-sky-100 bg-sky-50/40 p-3 text-xs text-slate-600 leading-relaxed flex items-start gap-2">
                                 <Info className="h-4 w-4 shrink-0 text-sky-700 mt-0.5" />
                                 <div>
-                                  <strong>Physical Analysis:</strong> {q.explanation}
+                                  <strong>Physical Analysis:</strong> <MathRenderer content={q.explanation} />
                                 </div>
                               </div>
                             )}
@@ -884,7 +906,7 @@ export function PhysicsChapter5Hub() {
                         <span className="text-xs text-slate-400 font-mono">NEB High Yield</span>
                       </div>
                       <h4 className="text-base font-bold text-slate-900">{concept.title}</h4>
-                      <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{concept.summary}</p>
+                      <div className="text-xs text-slate-600 mt-1.5 leading-relaxed"><MathRenderer content={concept.summary} /></div>
 
                       <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
                         {concept.bulletPoints.map((bp, bIdx) => (
@@ -900,7 +922,7 @@ export function PhysicsChapter5Hub() {
 
                     {concept.keyFormula && (
                       <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50/70 p-2.5 text-center font-mono font-bold text-sky-950 text-xs">
-                        <MathRenderer content={concept.keyFormula} />
+                        <MathRenderer content={ensureDisplayMath(concept.keyFormula)} />
                       </div>
                     )}
                   </div>
