@@ -41,6 +41,7 @@ export interface Subject {
   nepaliName: string;
   grade: GradeId;
   stream?: StreamId;
+  applicableStreams?: StreamId[];
   category: 'compulsory' | 'optional_1' | 'optional_2' | 'stream_core';
   description: string;
   creditHours: number;

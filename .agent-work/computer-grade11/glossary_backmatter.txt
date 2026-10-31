@@ -1,0 +1,1417 @@
+
+--- [PDF PAGE 454 / PRINTED PAGE ~447] ---
+/
+447
+ Glossary
+Approved by CDC
+Glossary
+1
+1GL : A 	first	generation	(programming)	
+language (1GL) is a grouping of 
+programming languages that are machine 
+level	 languages	 used	 to	 program	 first-
+generation computers. 
+2
+2GL : A second generation (programming) 
+language (2GL) is a grouping of 
+programming languages associated with 
+assembly	 languages.	 Unlike	 the	 first	
+generation languages, programs can be 
+written symbolically, using English words 
+(also known as mnemonics)
+3
+3G : 3G is the third generation of wireless 
+technologies. It comes with enhancements 
+over earlier wireless technologies, such 
+as high-speed transmission, advanced 
+multimedia access,  video conferencing, 
+e-commerce and global roaming.
+3GL : 3GLs are much more machine-
+independent and more programmer-friendly. 
+This includes features like improved 
+support for aggregate data types, and 
+expressing concepts in a way that favors 
+the programmer, not the computer. Example 
+BASIC, FORTRAN, COBOL, C etc.,
+4
+4G : 4G is a loose term for the fourth 
+generation of cellular communications, 
+offering	speeds	that	are	about	10	times	faster	
+than they are on current third-generation, or 
+3G, networks.
+4GL : The fourth-generation languages, 
+or 4GL, are languages that consist of 
+statements similar to statements in a human 
+language. Fourth generation languages are 
+commonly used in database programming 
+and scripts examples include SOL, CSS, 
+coldfusion.
+5
+5GL : The programming languages of 
+this generation mainly focus on constraint 
+programming.	The	major	fields	in	which	
+the	fifth	generation	programming	language	
+are	 employed	 are	 Artificial	 Intelligence	
+and	Artificial	Neural	Networks.	Examples:	
+mercury, prolog, OPS5
+A
+Action center : The Action Center is 
+Windows’	main	notification	system
+ADSL : Asymmetric digital subscriber line 
+(ADSL) is a type of digital subscriber line 
+(DSL) broadband technology that is used 
+to connect to the Internet. It uses standard 
+telephone lines to deliver high-speed data 
+communications (up to 24 megabytes per 
+second).
+Aero Peek : It is a Windows interface 
+feature that lets you “peek” at the Windows 
+desktop, getting a quick view of it.
+Algorithm : An algorithm is a step by step 
+procedure to solve logical and mathematical 
+problems.
+Algorithm : A sequence of precise and 
+unambiguous instructions for solving a 
+problem	in	finite	number	of	operations.
+--- [PDF PAGE 455 / PRINTED PAGE ~448] ---
+/ Ocean Compute Book XI448
+Approved by CDC
+Animation : Animation is the illusion of 
+movement created by showing a series of 
+still pictures in rapid succession.
+Anti-spyware : Anti-spyware software helps 
+stop	malicious	programs	stealing	confidential	
+information from your computer.
+Antivirus : A program used to cure a 
+computer from virus infection.
+App : A type of application software 
+designed to run on a mobile device, such 
+as a smartphone or tablet computer. Also 
+known as a mobile application.
+Applet : A program capable of running on 
+any computer regardless of the operating 
+system. Many applets can be downloaded 
+from various sites on the Internet. 
+Application : A program designed for a 
+specific	purpose,	such	as	word	processing	
+or graphic design. 
+Architecture : Organization and 
+interconnection of various components of a 
+computer system
+Archive : The place on a website where 
+you	find	old	news,	articles,	stories	etc.
+Archiving : Process	of	storing	old	data	files	
+on separate disks or tapes to make room for 
+new	files	on	hard	disk	of	a	computer.
+Array : A data type that is a collection of 
+elements in which all elements are of the 
+same type.
+Artifical	 Intelligence	 :	 Artificial	
+Intelligence, or AI, is the ability 
+of a computer to act like a human 
+being. It has several applications, 
+including software simulations and 
+robotics.
+ASCII : Short for American Standard Code 
+for Information Interexchange, ASCII is a 
+standard that assigns letters, numbers, and 
+other characters in the 256 slots available in 
+the 8-bit code. 
+ASD : A multipurpose programming 
+language developed for and used primarily 
+by the U.S Department of Defence in 
+military applicatins.
+Assembler : A computer program that 
+translates an assembly language program 
+to its machine language equivalent.
+Attachment : An attachment is a document 
+sent with an email message. Many types 
+of	files	can	be	sent	this	way	(e.g.	Word	
+documents,	PDFs,	Excel	files,	JPEGs).	Be	
+wary	of	attaching	large	files	because	these	can	
+take a lot of time for the recipient to download.
+Auxiliary memory : Auxiliary 
+memory (also referred to as secondary 
+storage) is the non-volatile memory lowest-
+cost, highest-capacity, and slowest-access 
+storage in a computer system.
+B
+Back-end : Back-end refers to the part of 
+an application that performs an essential 
+task not apparent to the user.
+Backup : A backup is a copy of important 
+data that is stored on an alternative location, 
+so it can be recovered if deleted or it 
+becomes corrupted.
+Bandwidth : Bandwidth refers to the 
+maximum amount of data that can travel 
+a communications path in a given time, 
+usually measured in seconds.
+Bar codes : A machine-readable code 
+in the form of numbers and a pattern of 
+--- [PDF PAGE 456 / PRINTED PAGE ~449] ---
+/
+449
+ Glossary
+Approved by CDC
+parallel lines of varying widths, printed on 
+a commodity and used especially for stock 
+control. A bar code reader is a scanner used 
+for reading (decoding) bar coded data.
+Batch Processing : Running of several 
+computer programs one after another 
+without the need of a human operator to run 
+each program individually.
+Biometric device : A device used for user 
+authentication	that	verifies	some	physical	
+charactristics of user such as the person’s 
+apperance,	 fingerprints,	 hand	 geometry,	
+voice or signature.
+BIT : A bit (short for binary digit) is the 
+smallest unit of measurement in computing. 
+8 bits make up 1 byte.
+Bitmap : A  bitmap is an image or shape 
+of any kind-a picture, a text character, a 
+photo-that’s composed of a collection of 
+tiny individual dots.
+Blog : A blog (shortening of “weblog”) is 
+an online journal or informational website 
+displaying information in the reverse 
+chronological order, with the latest posts 
+appearing	first.
+Blog : Refers to a weblog, a web page that 
+contains journal-like entries and links that 
+are updated daily for public viewing. 
+Blue-Ray : Much like DVD, a type of disc 
+that	can	hold	files	(like	films	and	music)	-	
+but Blu-ray disks can hold up to ten times 
+more information than a standard DVD.
+Bluetooth : Bluetooth is a wireless 
+communications technology intended 
+to replace cables. It allows short-range 
+connections between two or more Bluetooth-
+compatible devices such as mobile phones, 
+tablets, headsets or medical equipment.
+Bookmark : A bookmark is a saved 
+link to a particular Web page. Microsoft 
+Internet Explorer denotes bookmarks as 
+“favourites.”
+Boolean Algebra : Boolean algebra is 
+a form of mathematics that deals with 
+statements and their Boolean values. In 
+Boolean algebra variables and functions 
+take on one of two values: true or false.
+Broadband : Broadband is a type of 
+communications technology whereby a 
+single wire can carry more than one type 
+of signal at once; for example, audio and 
+video. Cable TV is one technology that 
+uses broadband data transmission.
+Buffer	 :	 On a multitasking system, a 
+certain amount of RAM that is allocated as 
+a temporary holding area so that the CPU 
+can manipulate data before transferring it 
+to a particular device. 
+Bug : An error. Can be a hardware 
+malfunction or a software programming 
+error.
+BUS : A subsystem that transfers data 
+between computer components inside a 
+computer or between computers.
+BYOD : Bring Your Own Device or 
+“BYOD” is a business and technology 
+policy that allows employees to bring in 
+personal mobile devices and use these 
+devices to access company data, email, etc.
+C
+C : A programming language, having 
+virtues of high level programming 
+language (mainly machine independence) 
+and	efficiency	of	assembly	languages.
+--- [PDF PAGE 457 / PRINTED PAGE ~450] ---
+/ Ocean Compute Book XI450
+Approved by CDC
+Cache memory : This is a fastest type of 
+memory and is similar to RAM. Cache is 
+used by the computer to move data between 
+the RAM and CPU.
+CBT :  Computer-Based Training(CBT) 
+is a technology using for training and 
+education.
+Cell : In Microsoft Excel, a cell is 
+a rectangular box that occurs at the 
+intersection of a vertical column and a 
+horizontal row in a worksheet.
+Chat : Real-time communication between 
+two or more users via networked-connected 
+computers. 
+Chip : A thin wafer of silicon on which 
+integrated electronic components are 
+deposited.
+Cloud Computing : Cloud computing 
+refers to the storing and accessing of data 
+and programs over the Internet instead of 
+on another type of hard drive. Examples 
+of Cloud services include iCloud, Google 
+Cloud and Dropbox.
+CMS : ‘Content Management System’  is 
+the collection of procedures used to manage 
+work	flow	in	a	collaborative	environment.	
+Coding : Process of writing computer 
+instructions in a programming language.
+Compiler : A translator program that 
+translate a high-level language program into 
+its equivalent machine language program.
+Compress : The	 process	of	making	a	file	
+smaller so that it will save disk space and 
+transfer faster over a network. 
+Computer Ethics : Ethics is a set of moral 
+principles that govern the behavior of a 
+group or individual. Therefore, computer 
+ethics is set of moral principles that regulate 
+the use of computers.
+Computer litracy : Havinf	 sufficient	
+computer knowledge to work and live in a 
+computerized society.
+Constant : A value, written into a program 
+instruction, which does not change during 
+execution of the program.
+Cookie : Small	 files	 automatically	
+downloaded to your computer by websites, 
+which can contain information about you 
+and what you’ve done on that website for 
+the website to view next time you go online.
+Cortana Integration : Windows 10 will 
+bring Microsoft’s voice-controlled digital 
+assistant Cortana to desktop computers, to 
+make it easier for you to interact with your 
+device	without	lifting	a	finger.
+Courseware : Software designed 
+specifically	for	use	in	a	classroom	or	other	
+educational setting. 
+Crawler : Also known as a bot or robot: 
+a computer program which runs through 
+the internet collecting data, often for search 
+engines.
+Cryptography : The art of protecting 
+information by transforming it 
+(encrypting it) into an unreadable format, 
+called cipher text. Only those who possess 
+a secret key can decipher (or decrypt) the 
+message into plain text.
+CSS : ‘Cascading Style Sheets’ - a type of 
+code which works behind the scenes on a 
+website to tell the browser how a website 
+should look, including text-formatting, 
+background colours and more.
+--- [PDF PAGE 458 / PRINTED PAGE ~451] ---
+/
+451
+ Glossary
+Approved by CDC
+Cyber crime : Cybercrime is any type of 
+illegal activity that is undertaken (or relies 
+heavily) on a computer. There are thousands 
+of types of cybercrime, including network 
+intrusions, identity theft and the spreading 
+of computer viruses.
+Cyber law : Branch of law that deals with 
+legal issues related to use of computer and 
+information technology
+Cybercrime : Cybercrime is criminal 
+activity that either targets or uses a computer, 
+a computer network or a networked device.
+Cybersecurity : Cybersecurity refers to 
+measures designed to protect your computer, 
+device or network from cybercrime. 
+This involves preventing unintended and 
+unauthorised access, change and damage.
+Cyberspace : A term often used to describe 
+the internet/online environment, but which 
+was originally invented to describe an as yet 
+non-existent wholly interactive virtual world.
+Cyberspace : The world-wide network of 
+computers.
+D
+Data compression : A technique to reduce 
+volume of data.
+Data Science : This is the art of uncovering 
+trends and insights within data. With these 
+insights a business can explore ideas and 
+make strategic choices.
+Data type : A	classification	of	data	that	is	
+distinguished by its attributes and the types 
+of operations that can be performed on it.
+Database : A database is a collection 
+of information that is organized so that 
+it can be easily accessed, managed and 
+updated. 
+Debug : To detect, trace and eliminate 
+errors in computer programs.
+Debugging : Process	 of	 finding	 and	
+correcting program errors(bug).
+Defrag/defragment : Every time you use 
+your computer the data is stored on your hard 
+drive is random places, meaning that it can 
+become ‘fragmented’. Defragmenting your 
+computer	‘filters’	everything,	putting	all	these	
+bits of data back into one section so that your 
+computer	can	run	much	more	effectively.
+Device Driver : A device driver is a small 
+program that allows a peripheral device 
+such as a printer or scanner to connect to 
+your PC.
+DHCP : Dynamic	 Host	 Configuration	
+Protocol. Supports booting workstations 
+and other devices that need information 
+from outside before they can complete the 
+booting process, such as an IP number or 
+name	of	program	file	to	download.
+Dialog box : A dialog box is a secondary 
+window that allows users to perform 
+a command, asks users a question, or 
+provides users with information or progress 
+feedback.
+Digital Citizenship : The norms of 
+appropriate, responsible behavior with 
+regard to the use of technology.
+Digital Divide : The digital divide refers 
+to	the	difference	between	people	who	have	
+easy access to the Internet and those who 
+do not. A lack of access is believed to be a 
+disadvantage to those on the disadvantaged 
+side of the digital divide because of the 
+huge knowledge base that can only be 
+found online.
+--- [PDF PAGE 459 / PRINTED PAGE ~452] ---
+/ Ocean Compute Book XI452
+Approved by CDC
+Digital Footprint : A digital footprint 
+is a trail of data you create while using 
+the Internet. It includes the websites you 
+visit, emails you send, and information you 
+submit to online services.
+Digital Signature : A  digital signature is 
+a mathematical scheme for verifying 
+the authenticity of digital messages or 
+documents. 
+Digitizer : It is an input device used to 
+convert (digitize) pictures, maps, and 
+drawings into digital form for storage in 
+computer.
+DNS : Short for Domain Name System (or 
+Service or Server), an Internet service that 
+translates domain names into IP addresses.
+Domain name : In a network environment, 
+the name/address given to a computer, 
+which	uniquely	identifies	it.
+Downloading : Moving	 a	 file	 from	 a	
+remote computer to ones own computer in 
+a network environment.
+DPI : Dots per inch: often used in relation 
+to digital cameras and images, DPI refers to 
+the amount of detail contained in an image. 
+A high DPI image will contain lots of detail.
+DRM : Digital Rights Management: a way 
+of	controlling	how	different	types	of	files	
+are used eg, music tracks bought via one 
+company’s software/music player might 
+not be playable by other types of software/
+devices.
+E
+E-commerce : E-commerce (electronic-
+commerce) refers to business over the 
+Internet. Web sites such as Amazon.com, 
+Daraz.com, and eBay.com etc..
+EDI : Electronic Data Interchange(EDI). 
+Use of computer and data communication 
+to transmit data electronically between 
+companies.  
+E-governance : E-governance, expands 
+to electronic governance, is the integration 
+of Information and Communication 
+Technology (ICT) in all the processes, with 
+the aim of enhancing government ability to 
+address the needs of the general public.
+eLearning : Electronic learning; applies 
+to a wide scope of processes including 
+Web-based learning, computer-based 
+instruction, virtual classrooms, and digital 
+collaboration.
+e-mail : A way of sending messages 
+(usually	in	the	form	of	text,	with	other	files	
+in attachments) electronically, from one 
+person to another.
+Encrypt/Encryption : To change/scramble 
+information so that it can’t be read by 
+anyone who doesn’t know the password/
+key to unscramble it. This makes the 
+information more secure.
+Expansion slot : A system unit in which 
+a varity of special function add-on boards 
+can be plugged.
+Extension : A	suffix	preceded	by	a	period	
+at	the	end	of	a	filename;	used	to	describe	
+the	file	type.
+Extranet : An extranet is an intranet that is 
+accessible to some people from outside the 
+company, or possibly shared by more than 
+one organisation.
+--- [PDF PAGE 460 / PRINTED PAGE ~453] ---
+/
+453
+ Glossary
+Approved by CDC
+F
+FAQ : Frequently Asked Questions. A 
+collection of information on the basics of 
+any given subject. Often put together and 
+archived on a server so that people don’t 
+waste bandwidth asking simple questions.
+FAT : The	 file	allocation	table	tells	the	
+computer	where	every	file	is	located	and	
+how it can be accessed.
+Firewall : A	firewall	is	a	barrier	that	acts	as	a	
+security system to protect trusted computer 
+systems and networks from outside 
+connections and untrusted networks, such 
+as the Internet.
+Firewall : A piece of hardware or software 
+that controls what information passes from 
+your computer to the internet, and who 
+or what can access your computer while 
+you’re connected.
+Firmware : Software subsituted for 
+hardware and stored in Read-Only Memory 
+(ROM)
+Flash Memory : A type of memory that 
+retains information even after power is 
+turned	 off;	 commonly	 used	 in	 memory	
+cards	and	USB	flash	drives	for	storage	and	
+transfer of data between computers and 
+other digital products. 
+Flickr : A website where you can upload 
+and share photos and images for free.
+Flowchart : A 	flow	chart	is	a	graphical	
+or symbolic representation of a process. 
+Each step in the process is represented by 
+a	 different	 symbol	 and	 contains	 a	 short	
+description of the process step.
+Folder : Folder	 is	collection	of	files	and	
+sub-folders	that	help	us	to	organize	our	files	
+and	sub-folders	in	an	effective	manner.
+Fragmentation : The scattering of parts 
+of	the	same	disk	file	over	different	areas	
+of	a	disk;	fragmentation	occurs	as	files	are	
+deleted and new ones are added. 
+Freeware : Copyrighted software that is 
+available for use without charge. It is not 
+a trialware or shareware, it is completely 
+free.
+Function : A subprogram that returns a 
+single value. Functions serve as building 
+blocks of a program.
+G
+Generation : In computer talk, it is a step 
+in technology. It provides a framework for 
+the growth of computer industry.
+GIF : Graphics interchange format (GIF) is 
+a	graphics	file	format.	Because	GIF	files	are	
+compressed, they can be quickly and easily 
+transmitted over a network. GIF is one of 
+the main graphics formats on the Internet.
+Gigabyte(GB) : It is a unit of data storage 
+capacity that is roughly equivalent to 1 
+billion bytes. It is also equal to two to the 
+30th power or 1,073,741,824 in decimal 
+notation.
+GIGO : Garbage in, garbage out (GIGO), 
+in the context of information technology, 
+is a slang expression that means regardless 
+of how accurate a program’s logic is, the 
+results will be incorrect if the input is 
+invalid.
+Gopher : A client program available via 
+the Internet that allows users to review and 
+retrieve information on other host systems 
+via easy-to-use menus.
+--- [PDF PAGE 461 / PRINTED PAGE ~454] ---
+/ Ocean Compute Book XI454
+Approved by CDC
+GPS : Global Positioning System; a 
+collection of Earth-orbiting satellites. In a 
+more common context, GPS actually refers 
+to a GPS receiver which uses a mathematical 
+principle called “trilateration” that can tell 
+you exactly where you are on Earth at any 
+moment. 
+Graphics : A multimedia component that 
+contains line drawing and images.
+GUI : Graphic User Interface(GUI) is an 
+interface for computer users that provides 
+icons and menus which users can select 
+with a mouse for sending instructions to a 
+computer.
+H
+Hacker : Someone who attempts to access 
+secure information over the internet without 
+permission - or someone who likes to 
+customise or recycle computer equipment 
+to invent new things.
+Hard Copy : A hard copy is a printed 
+document.	It	may	be	a	text	file,	photograph,	
+drawing,	or	any	other	type	of	printable	file.
+Hard disk : A “hard disk” generally refers 
+to a “hard-disk” drive. These are a type 
+of computer storage that uses magnetic 
+spinning disks to store data. Those disks 
+are encased in an aluminum shell to prevent 
+any kind of damage.
+Hardware : Physical components of 
+computer system such as electronic, 
+magnetic, and mechanical devices.
+HDMI : High-Definition	 Multimedia	
+Interface . A compact interface for 
+transferring encrypted uncompressed 
+digital audio and video data to a device such 
+as a computer monitor, video projector or 
+digital television.
+Header	 file	 :	A	header	file	is	a	file	with	
+extension . h which contains C function 
+declarations	and	macro	definitions	to	be	
+shared	between	several	source	files.
+Hotlist : A personal list of favorite URL 
+addresses that an internet user is likely to 
+visit frequently in future.
+Hotspot : An area in which you can connect 
+to a wireless internet connection.
+HTTP : HyperText Transfer Protocol. 
+Extremely fast protocol used for network 
+file	transfers	in	the	WWW	environment.
+Hyperlink : Connects one piece of 
+information (anchor) to a related piece 
+of information (anchor) in an electronic 
+document.
+I
+IC : An integrated circuit, or IC, is small 
+chip	 that	 can	 function	 as	 an	 amplifier,	
+oscillator, timer, microprocessor, or even 
+computer memory.
+Identifiers	 :	Identifiers	are	user	defined	
+words and are used to give names to entities 
+like variables, arrays, functions, structures, 
+etc.
+Information : Processed data obtained as 
+output of data processing. 
+Inheritance : The ability of hierarchically-
+arranged objects to acquire attributes and 
+behaviors of objects above them without 
+duplicating the code.
+Integrity : The overall completeness, 
+accuracy, and consistency of data.
+Interface : An interface is a port on a 
+hardware device that allows it to connect to 
+another device.
+--- [PDF PAGE 462 / PRINTED PAGE ~455] ---
+/
+455
+ Glossary
+Approved by CDC
+Interpreter : An interpreter is 
+a computer program that directly executes 
+instructions written in a programming or 
+scripting language, without requiring them 
+previously to have been compiled into a 
+machine language program.
+Intranet : A private network within an 
+organisation where people can share 
+information without it being accessed by 
+the rest of the internet.
+IP Address : A unique address that each 
+computer has. If you have a home network 
+your modem will have an ip address, so 
+will your router, and any computers that are 
+attached.
+IRC : Internet Relay Chat; a system that 
+enables two or more Internet users to 
+conduct online discussions in real time.
+ISDN : Integrated Services Digital Network. 
+An international communications standard 
+for a common interface to digital networks 
+that allows the integration of voice and data 
+on a common transport mechanism.
+Iteration : Iteration is the repetition of a 
+function or process in a computer program.
+J
+J AVA :  Java is a programming language 
+that is commonly used in the development 
+of client-server web applications.
+Joomla : A	flexible	web	publishing	tool	that	
+supports custom databases and extensions
+Joystick : A joystick is an input device that 
+can be used for controlling the movement 
+of the cursor or a pointer in a computer 
+device. The pointer/cursor movement is 
+controlled by maneuvering a lever on the 
+joystick. 
+JPEG : JPEG stands for Joint Photographic 
+Experts Group, which was the committee 
+that	created	the	file	format	known	as	JPEG.	
+The format is commonlyl used for photos 
+displayed on the world wide web.
+JPEG : Joint Photographics Experts Group 
+(JPEG) is a standard data compression 
+technique for still images.
+Junk e-mail : Unsolicited or unwanted 
+e-mail
+Justification	:	Alignment of text at the left 
+margin, the right margin or both margins.
+K
+kBps : Kilobits per second; a measure of 
+data transfer speed; one Kbps is 1,000 bits 
+per second. Example: a 28.8 Kbps modem. 
+Kernel : Central controling part of an 
+operating system that implements the most 
+primitive system functions.
+Keword : Keywords	 are	 predefined	 or	
+reserved words that have strict meanings 
+i.e.	all	keywords	have	fixed	meanings	and	
+these meanings cannot be changed.
+Keylogger : A keylogger is a program that 
+records the keystrokes on a computer.
+L
+Label : One or more characters used to 
+identify a statement, an insrtruction, or a 
+data	field	in	a	computer	program.
+Landscape mode : A mode of printing in 
+which the printed lines are parallel to the 
+longer edge of the paper.
+Language processor : Software used to 
+convert source program instructions to 
+object or machine language instructions.
+--- [PDF PAGE 463 / PRINTED PAGE ~456] ---
+/ Ocean Compute Book XI456
+Approved by CDC
+Link : A speical type of item in a hypertext 
+document connecting the document to 
+another document that provides more 
+information about the linked item.
+Linux : An open-source operating system 
+that runs on a number of hardware platforms 
+including PCs and Macintoshes. Linux is 
+freely available over the Internet. 
+Logic gates : Logic gates are the basic 
+building blocks of a computer or any other 
+digital equipment.
+Loop : A loop is a programming structure 
+that repeats a sequence of instructions until 
+a	specific	condition	is	met.
+LSI : The process of integrating a large 
+number of Electronic circuit on a single, 
+small chip of silicon or other material is 
+known as Large Scale Integration (LSI).
+M
+Macro : A macro is a stored set of 
+keystrokes or commands that will enable 
+the user to save and repeat common tasks.
+Magnetic storage : Storage devices such 
+as disk, drums, tapes, cores, etc., which 
+utilize the magnetic properties of material 
+to store data.
+Mail Merge : Mail merge is a feature 
+within most data processing applications 
+that enables users to send a similar letter or 
+document to multiple recipients.
+Mail Server : A networked computer 
+dedicated to supporting electronic mail. You 
+use a client program like Microsoft Outlook 
+for retrieving new mail from the server and 
+for composing and sending messages. 
+Malware : “Malware” is short for malicious 
+software. It refers to a software program 
+that has been developed to do harm to 
+other computers. Types of malware include 
+viruses, worms and spyware.
+MBR : Stands for “Master Boot Record.” 
+An MBR is a small section of a hard 
+disk or other storage device that contains 
+information about the disk.
+Megabyte : A measure of computer 
+processor storage and real and virtual 
+memory. A megabyte (Mb) is 2 to the 20th 
+power bytes, or 1,048,576 bytes in decimal 
+notation.
+Memory  : A device or medium that can 
+accept data, hold them, and deliver them on 
+demand at a later time.
+Memory Stick : A small piece 
+of hardware you can plug into your 
+computer through a USB port to store data.
+Microprocessor : Microprocessor is a 
+controlling unit of a micro-computer, 
+fabricated on a small chip capable of 
+performing ALU (Arithmetic Logical Unit) 
+operations and communicating with the 
+other devices connected to it.
+Mobile computing : Mobile Computing 
+is a technology that allows transmission 
+of data, voice and video via a computer or 
+any other wireless enabled device without 
+having	to	be	connected	to	a	fixed	physical	
+link.
+Mobile Web : The mobile web refers to 
+accessing the internet from smartphones.
+Monitor : A popular output device used for 
+producing soft copy. It displays the output 
+on the screen.
+--- [PDF PAGE 464 / PRINTED PAGE ~457] ---
+/
+457
+ Glossary
+Approved by CDC
+Motherboard : The motherboard serves 
+as a single platform to connect all of the 
+parts of a computer together. It connects the 
+CPU, memory, hard drives, optical drives, 
+video card, sound card, and other ports and 
+expansion cards directly or via cables.
+Mouse : A small hand-held input device 
+that	serves	as	an	effective	point	and	draw	
+device in today’s computers.
+MPEG : Motion Picture Experts Group; a 
+high quality video format commonly used 
+for	files	found	on	the	Internet.	Usually	a	
+special helper application is required to 
+view	MPEG	files.	
+Multimedia : Use of more than one media 
+(such as text, graphics, animation, audio, 
+and video) for information presentation.
+Multithreading : A popular technology that 
+is used to improve application performance 
+through parallelism.
+N
+Nanosecond : A nanosecond (ns) is equal 
+to one billionth of a second. It is also 
+equal to 1000th of a microsecond, or 1000 
+picoseconds.
+Navigate/navigation : To move within or 
+between websites using navigation bars 
+and links.
+Netiquette : Netiquette is short for “Internet 
+etiquette.” Just like etiquette is a code of 
+polite behavior in society, netiquette is a 
+code of good behavior on the Internet.
+Network : A group of computers 
+communicating together via a server along 
+cables or wirelessly.
+News Group : A newsgroup is an 
+online discussion forum accessible 
+through Usenet. Each newsgroup contains 
+discussions	about	a	specific	topic,	indicated	
+in the newsgroup name.
+NFC : NFC means Near Field 
+Communication. It’s a way of transferring 
+data wirelessly to a mobile device from 
+another device.
+Non-volatile storage : A storage medium 
+that retains its contents when the power is 
+turned	off	or	interrputed.
+O
+Object program : A fully compiled or 
+assembled program that is ready to be 
+loaded into a computer.
+OCR : Optical character recognition; the 
+act of using a visual scanning device to 
+read text from hard copy and translate it 
+into a format a computer can access. 
+OLAP : Stands for “Online Analytical 
+Processing.” OLAP allows users to analyze 
+database information from multiple 
+database systems at one time.
+OLE : Object Linking and Embedding (OLE) 
+is a Microsoft technology that facilitates 
+the sharing of application data and objects 
+written	in	different	formats	from	multiple	
+sources. Linking establishes a connection 
+between two objects, and embedding 
+facilitates application data insertion.
+OMR : Optical Mark Reader (OMR) is an input 
+device that is capable of recognizing a pre-
+specified	type	of	mark	made	by	pencil	or	pen.
+Online : In general, when a machine is 
+“online,” it is turned on and connected to 
+other devices. For example, when a network 
+printer is online, computers connected to 
+that network can print from it.
+--- [PDF PAGE 465 / PRINTED PAGE ~458] ---
+/ Ocean Compute Book XI458
+Approved by CDC
+Opeating System : The set of software 
+that manages computer hardware 
+resources and provides common services 
+for computer programs, typically loaded by 
+the BIOS on booting.
+Open Source : The software which are 
+freely available in the internet.
+Open -Source : A collaborative approach to 
+working, mostly when developing software, 
+where people share their work with the rest 
+of the internet in the hope of attracting 
+more people to work on the project and to 
+develop a better product as a result.
+Operator : An operator is a special symbol 
+that	specifies	an	operation	to	be	preformed	
+that adds a value.
+Optical disk : An optical disk is any 
+computer disk that uses optical storage 
+techniques and technology to read and 
+write data. It is a computer storage disk that 
+stores data digitally and uses laser beams 
+(transmitted from a laser head mounted on 
+an optical disk drive) to read and write data.
+P
+Password : A password is a string of 
+characters used for authenticating a user on 
+a computer system.
+Patents : Patent is an exclusive right 
+granted by law to an inventor or assignee 
+to prevent others from commercially 
+benefiting	from	his/her	patented	invention	
+without permission, for a limited period 
+of time in exchange for detailed public 
+disclosure of patented invention..
+PCB : Stands for “Printed Circuit Board.” 
+A	PCB	is	a	thin	board	made	of	fiberglass,	
+composite epoxy, or other laminate 
+material. Conductive pathways are etched 
+or “printed” onto board, connecting 
+different	components	on	the	PCB,	such	as	
+transistors, resistors, and integrated circuits.
+PDA : Personal Digital Assistant; a small 
+hand-held computer that in the most basic 
+form, allows you to store names and 
+addresses, prepare to-do lists, schedule 
+appointments, keep track of projects, 
+track expenditures, take notes, and do 
+calculations. 
+PDF : Stands for “Portable Document 
+Format.”	 PDF	 is	 a	 file	 format	 designed	
+to present documents consistently across 
+multiple devices and platforms.
+Peopleware : Peopleware refers to the 
+role of people in the computing process. 
+While hardware and software make up a 
+computer system, both are designed to be 
+used by humans. Therefore, peopleware is 
+sometimes considered the third component 
+of computing.
+Petabyte : A petabyte is 1015 or 
+1,000,000,000,000,000 bytes.
+Phising : Phishing	 is	 similar	 to	 fishing	
+in a lake, but instead of trying to capture 
+fish,	phishers	attempt	to	steal	your	personal	
+information. It is a kind of cyber crime.
+Picosecond : A picosecond is one trillionth 
+(10 -12 ) of a second, or one millionth of a 
+microsecond.
+Pivot Table : A pivot table is a way to 
+summarize and view large amounts of raw 
+data in an easy to read format.
+Pixel : Stands for one picture element (one 
+dot on a computer monitor); commonly 
+used as a unit of measurement. 
+--- [PDF PAGE 466 / PRINTED PAGE ~459] ---
+/
+459
+ Glossary
+Approved by CDC
+Plagiarism : Plagiarism is the act of copying 
+someone else’s work and publishing it as 
+your own. This includes text, media, and 
+even ideas.
+Plotter : A plotter is a printer designed for 
+printing vector graphics. Instead of printing 
+individual dots on the paper, plotters draw 
+continuous lines.
+PPM : Pages per minute (PPM) generally 
+refers to the speed of a printer.
+Preprocessor : A program that does 
+some preparations for a compiler before a 
+program is complied.
+Primary storage : Primary storage (also 
+known as main memory ) is the component 
+of the computer that holds data , programs 
+and instructions that are currently in use. 
+Procedural languages : Procedural 
+programming is a programming paradigm 
+that uses a linear or top-down approach. 
+It relies on procedures or subroutines 
+to perform computations. For Example 
+FORTRAN, COBOL BASIC etc.,
+Program : A precise series of instructions 
+written in a computer language that tells 
+the computer what to do and how to do 
+it. Programs are also called software or 
+applications.
+Proprietary : Owned by an individual or 
+company and whose use generally requires 
+payment.
+Pseudocode : Pseudocode is an informal 
+high-level description of the operating 
+principle of a computer program or other 
+algorithm. It uses the structural conventions 
+of a normal programming language, but 
+is intended for human reading rather than 
+machine reading
+Python : Python is a programming 
+language commonly used for creating 
+Web applications and software plug-ins. It 
+is designed to be highly readable with an 
+uncluttered visual appearance.
+Q
+QR code : A QR code (short for “quick 
+response” code) is a type of barcode that 
+contains a matrix of dots. It can be scanned 
+using a QR scanner or a smartphone with 
+built-in camera.
+Quick Styles : Microsoft Word provides a 
+gallery of Quick Styles that you can apply 
+to headings, titles, text, and lists.
+QWERTY : The QWERTY 
+(pronounced KWEHR-tee ) keyboard is the 
+standard typewriter and computer keyboard 
+in countries that use a Latin-based alphabet.
+R
+RAM : Random access memory is the 
+short-term memory of a computer. Any 
+information stored in RAM will be lost if 
+power goes out, but the computer can read 
+from RAM far more quickly than from a 
+drive.
+Raster Graphics : Most images you see on 
+your computer screen are raster graphics. 
+Pictures found on the Web and photos you 
+import from your digital camera are raster 
+graphics.
+Real Time : When an event or function 
+is processed instantaneously, it is said to 
+occur in real-time. To say something takes 
+place in real-time is the same as saying it is 
+happening	“live”	or	“on-the-fly.”
+Reboot : To restart a computer as if the 
+computer had been powered down even 
+--- [PDF PAGE 467 / PRINTED PAGE ~460] ---
+/ Ocean Compute Book XI460
+Approved by CDC
+though it was turned on and possibly 
+running.
+Recycle Bin : The Recycle Bin in used by 
+Windows computers to store deleted items. It 
+temporarily	stores	files	and	folders	before	
+they are permanently deleted.
+Registers : It is a small, high speed storage 
+units that hold data temporarily when 
+there is an interpetation and execution of 
+instructions by CPU. 
+Resolution : Resolution measures the 
+number of pixels in a digital image or 
+display.	It	is	defined	as	width	by	height,	
+or W x H, where W is the number of 
+horizontal pixels and H is the number of 
+vertical pixels. For example, the resolution 
+of an HDTV is 1920 x 1080.
+RFID : Stands for “Radio-Frequency 
+Identification.”	RFID	is	a	system	used	to	
+track objects, people, or animals using tags 
+that respond to radio waves
+Ribbon : The ribbon is a user 
+interface element created by Microsoft, 
+which was introduced with Microsoft 
+Office	2007
+ROM : Read-only memory is similar 
+to RAM only cannot be altered and does not 
+lose its contents when power is removed.
+Rootkit : A rootkit is a malicious software 
+that alters the regular functionality of an 
+OS on a computer in a stealthy manner.
+S
+Scanner : A scanner is an input device that 
+scans documents and images, which can be 
+imported into a computer. 
+Screenshot : A screenshot, or screen 
+capture, is a picture taken of your 
+computer’s desktop. This may include the 
+desktop	 background,	 icons	 of	 files	 and	
+folders, and open windows.
+Search Engine : A computer program 
+that	searches	for	and	identifies	items	in	
+a database that correspond to keywords 
+or	characters	specified	by	the	user,	used	
+especially	for	finding	particular	sites	on	the	
+World Wide Web.
+Secondary memory : While primary 
+memory refers to RAM and processor caches, 
+secondary memory refers to memory that 
+is not accessed directly by the CPU. This 
+includes storage devices that store persistent 
+data,	such	as	HDDs,	SSDs,	flash	drives,	
+and optical media.
+Semantic error : The error that is related 
+to logic of the program is called semantic 
+error.
+Serial Port : The serial port is a type of 
+connection on PCs that is used for peripherals 
+such as mice, gaming controllers, modems, 
+and older printers.
+Server : A very simple, large computer used 
+simply for doing one or two set tasks - such 
+as storing large amounts of information and 
+making it available to the internet.
+Shareware : Free software which people 
+can download and use for free for a set 
+period of time so they can try out some 
+or all of the features before they decide 
+whether or not they wish to pay for it.
+Smart card : It is an electronic card having 
+a built-in microprocessor chip. Data can be 
+stored permanently in the chip’s memory.
+Smartphone : A type of mobile phone 
+--- [PDF PAGE 468 / PRINTED PAGE ~461] ---
+/
+461
+ Glossary
+Approved by CDC
+which can also perform some of the 
+functions of a computer, like accessing the 
+internet,	editing	files,	and	playing	games.	
+Many smart phones also have touch-
+screens.
+SMS : Short Messaging Service (also 
+known as text messaging) - a way of sending 
+short text messages from one mobile phone 
+to another through a traditional mobile 
+phone network.
+Snipping tool : The Snipping Tool of 
+Windows 10 allows users to easily take 
+screenshots in Windows 10.
+Social Engineering : Social engineering, 
+in the context of computer security, refers 
+to tricking people into divulging personal 
+information	or	other	confidential	data.
+Social Interactivity : The ability to share 
+data and collaboration between users.
+Social Networking : Social networking is 
+the use of Internet-based social media sites 
+to stay connected with friends, family, 
+colleagues, customers, or clients. Social 
+networking can have a social purpose, a 
+business purpose, or both, through sites 
+such as Facebook, Twitter, LinkedIn, and 
+Instagram, among others. 
+Soft Copy : A soft copy is a document saved 
+on a computer. It is the electronic version 
+of a document, which can be opened and 
+edited using a software program.
+Software piracy : It deals with illegal 
+copying and resale of software.
+Software piracy : Software is a set of 
+programs, which is designed to perform a 
+well-defined	function.	
+Source Code : Source code is the set of 
+instructions and statements written by a 
+programmer using a computer programming 
+language. This code is later translated into 
+machine language by a compiler.
+Spam : Spam is an e-mail sent to thousands 
+and sometimes millions of people without 
+prior approval, promoting a particular 
+product, service, or a scam to get other 
+people’s money. 
+Spreadsheet : A numeric data analysis tool 
+(software package) that enables users to 
+create a kind of computerized ledger.
+SRAM : It stands for Static RAM. A type 
+of RAM that does not need any special 
+generator circuit to retain the stored data.
+String : In programmig string is a set of 
+characters that are enclosed in double 
+quotes
+Supercomputer : Computer systems 
+characterized by their very high processing 
+speed. They are genmerally used for 
+complex	scientific	applications.
+System software : A set of one or more 
+programs designed to control the operation, 
+and extend the processing capability of 
+computer system.
+T
+Tablet PC : It is a miniaturized laptop that 
+qualifies	as	handheld	computer.
+Tags/Tagging : To label a piece of content 
+(like an image, blog post or video) with 
+keywords	so	that	it	is	easy	to	find	and	ends	
+up in search results.
+Template : A	template	is	a	file	that	serves	as	
+a starting point for a new document. When 
+--- [PDF PAGE 469 / PRINTED PAGE ~462] ---
+/ Ocean Compute Book XI462
+Approved by CDC
+you open a template, it is pre-formatted in 
+some way.
+Terabyte : A terabyte is 1012 or 
+1,000,000,000,000 bytes.
+Text Alignment : Most word 
+processing programs give you the capability 
+to change the text alignment of a block 
+of text. This setting determines how the 
+text is displayed horizontally on the page. 
+The four primary types of text alignment 
+include left aligned, right aligned, centered, 
+and	justified.
+Toggle Key : A toggle key is a key that 
+is	used	to	turn	a	function	on	or	off,	or	to	
+switch between two functions. Examples of 
+toggle keys are the caps lock key, number 
+lock key and scroll lock key. 
+Token : Tokens are the smallest individual 
+unit of a program or in simple words it is a 
+part of a program
+Track ball : It is an input device that serves 
+as	an	effective	pointing	device.
+Transistor : A controlled electronic switch 
+fabricated using a semiconductor. It is 
+extensively used in the design of various 
+electronic equipment.
+Trial software : Software you can install 
+on your computer which will work for a 
+limited time so you can try it after which 
+it will lock. In many cases if you decide to 
+purchase you will get a registration code 
+which you type into the software to make 
+it work again.
+Trojan horse : A Trojan horse, or Trojan, 
+is a type of malicious code or software that 
+looks legitimate but can take control of 
+your computer.
+Truth Table : Truth table is a simple table 
+which represents the possible combinations 
+of inputs in the form of binary values and 
+generates only one corresponding output 
+by using Boolean operations.
+U
+ULSI : Ultra Large Scale Integration. It is 
+a integration of about ten million electronic 
+components on a single chip.
+Unconditional branching : When 
+transfer	without	condition	test	causes	flow	
+alteration, the branch statement is called 
+unconditional branching.
+Unicode : Unicode is a universal character 
+encoding	 standard.	 It	 defines	 the	 way	
+individual characters are represented in 
+text	 files,	 web	 pages,	 and	 other	 types	
+of documents.
+Universal Gate : A logic gate that is 
+alone	sufficient	to	implement	any	Boolean	
+function. For Example: NAND and NOR
+Unix : A popular multitasking computer 
+system often used as a server for electronic 
+mail or for a web site. UNIX also is the 
+leading operating system for workstations, 
+although increasingly there is competition 
+from	Windows	NT	which	offers	many	of	
+the same features while running on an PC 
+or compatible computer. 
+Uploading : Moving	a	file	from	ones	own	
+computer to remote computer in a network 
+environment.
+UPS : Uninterrupted Power Supply is 
+a battery supported power unit between 
+an external power source and a computer 
+--- [PDF PAGE 470 / PRINTED PAGE ~463] ---
+/
+463
+ Glossary
+Approved by CDC
+system. It supplies clean and continuous 
+power even during power failures.
+URL : Stands for “Uniform Resource 
+Locator.” A URL is the address of a 
+specific	webpage	or	file	on	the	Internet.
+USB : Universial Serial Bus. A multiple-
+socket USB connector that allows several 
+USB-compatible devices to be connected 
+to a computer.
+User friendly : A program or computer 
+system designed in a manner that even 
+individuals who lack computer experience 
+can easily use the system without much 
+training.
+Utility Program : A set of programs 
+supported by an operating system to assist 
+its users in system maintenance tasks, such 
+as disk formatting, data compression, data 
+backup and scanning a system for computer 
+viruses.
+V
+Variable : In programming, a variable is 
+a value that can change, depending on 
+conditions or on information passed to 
+the program.
+Vector Graphics : Vector 
+graphics are computer graphics images that 
+are	defined	in	terms	of	points	on	a	Cartesian	
+plane, which are connected by lines and 
+curves to form polygons and other shapes.
+Video : A multimedia component that 
+contains a sequence of images (called 
+frames) displayed at a resonable speed 
+create an impressionn of motion.
+Video conferencing : Where two or more 
+people talk to each other on the internet 
+using webcams (this term is usually used 
+when talking about business meetings).
+Viral : Information which has spread 
+through the internet via ‘word of mouth’.
+Virtual Classroom : An online environment 
+where students can have access to learning 
+tools any time. Interaction between the 
+instructor and the class participants can be 
+via e-mail, chat, discussion group, etc.
+Virtual Memory : A technique that 
+enables a certain portion of hard disk space 
+to be used as auxiliary memory so that your 
+computer can access larger amounts of data 
+than its main memory can hold at one time. 
+Virtual Reality : An	artificial	environment	
+created with computer hardware and 
+software to simulate the look and feel of a 
+real environment.
+Virus : A program intended to alter data on 
+a computer in an invisible fashion, usually 
+for mischievous or destructive purposes.
+VLSI : Very Large Scale Integration is 
+an electronic circuit with about 10,000 
+transistors fabricated on a single cilicon 
+chip.
+Volatile storage : A storage medium that 
+loses its contents when power fails, or 
+when	power	is	switched	off.
+W
+W3C : Stands for “World Wide Web 
+Consortium.” The W3C is an international 
+community	that	includes	a	full-time	staff,	
+industry experts, and several member 
+organizations. These groups work together 
+to develop standards for the World Wide 
+Web.
+--- [PDF PAGE 471 / PRINTED PAGE ~464] ---
+/ Ocean Compute Book XI464
+Approved by CDC
+Wallpaper : Also known as a ‘background’ 
+- the picture behind your desktop, which 
+you can personalise to suit your tastes.
+Web Application : A web application or 
+“web app” is a software program that runs 
+on a web server.
+Web Browswer : A web browser, or simply 
+“browser,” is an application used to access 
+and view websites.
+Web hosting : Web hosting is a service that 
+allows organizations and individuals to post 
+a website or web page onto the Internet.
+Web Page : A hypertext document on the 
+internet.
+Web Publishing : Web publishing, 
+or “online publishing,” is the 
+process of publishing content on 
+the Internet. It includes creating and 
+uploading websites, updating webpages, 
+and posting blogs online.
+Web Server : A computer on the internet 
+that uses HTTP protocols.
+Webcam : A video camera that feeds its 
+images in real time to a computer or computer 
+network, often via USB, Ethernet, or Wi-Fi
+Webinar : A new technology that refers to 
+web casting on a seminar.
+WiFi : Wireless Fidelity is the name of a 
+wireless networking technology that uses 
+radio waves to provide wireless high-speed 
+Internet and network connections.
+Window : On a graphical user interface 
+system, a rectangular area on a display 
+screen.
+Windows 10 : Sometimes abbreviated 
+as Win10, Microsoft Windows 10 is the 
+latest version of Microsoft Windows and 
+was released on July 29, 2015.
+Winzip : Software by Microsoft which 
+allows	you	to	compress	files	into	ZIP	files	
+to make them smaller and easier to send 
+over the internet.
+Wizard : A special utility within some 
+applications that is designed to help you 
+perform a particular task. Example: the 
+wizard in Microsoft Word that can guide 
+you through creating a new document. 
+Word Length : A measure of size of a word, 
+usually	specified	in	units	such	as	characters	
+or bits. Each location of a computer system 
+can	store	a	fixed	number	of	characters	or	
+bits, called its word length.
+Word Processor : A word processor, or 
+word processing program, does exactly 
+what the name implies. It processes words. 
+It also processes paragraphs, pages, and 
+entire papers.
+WordPress : Free web software designed 
+for creating template-based websites or 
+blogs
+Wordwarp : A word processing feature 
+that automatically moves words down to 
+the beginning of next line, if they extend 
+beyond the right margin.
+Worm : A program that makes copies of 
+itself and can spread outside your operating 
+system worms can damage computer data 
+and security in much the same way as 
+viruses. 
+WWW : World Wide Web. A wide-
+area hypermedia information retrieval 
+technology that interconnects information 
+around the world.
+--- [PDF PAGE 472 / PRINTED PAGE ~465] ---
+/
+465
+ Glossary
+Approved by CDC
+WYSIWYG : What You See Is What 
+You Get; a kind of word processor that 
+does formatting so that printed output 
+looks identical to what appears on your 
+screen.
+X
+XHTML : Stands for “Extensible Hypertext 
+Markup Language.” XHTML is markup 
+language used to create webpages. It is 
+similar to HTML but uses a more strict 
+XML-based syntax.
+Y
+Yottabyte : A yottabyte is 10 24 or 
+1,000,000,000,000,000,000, 000,000 bytes.
+Yahoo : Yahoo! is one of the Internet’s 
+leading search engines.
+YouTube : YouTube is a video sharing 
+service that allows users to watch videos 
+posted by other users and upload videos of 
+their own.
+Z
+Zebibyte : A zebibyte is a unit of data 
+storage that equals 2 to the 70th power, or 
+1,180,591,620,717,411,303,424 bytes.
+Zip : To	compress	a	file	to	make	it	smaller	
+and	easier	to	transfer:	also	the	file	type	
+(ZIP)	that	the	file	will	end	up	becoming.	
+You can open a ZIP package with programs 
+such as Winzip.

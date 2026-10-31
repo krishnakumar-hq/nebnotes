@@ -1,0 +1,325 @@
+
+--- [PDF PAGE 421 / PRINTED PAGE ~414] ---
+/ Ocean Compute Book XI414
+Approved by CDC
+Unit 7
+Multimedia
+Learning objectives:
+At the end of this lesson students will be able to:
+•	 Describe  Multimedia.
+•	 Explain the different components of multimedia.
+•	 Introduction of multimedia system and multimedia technology
+•	 Describe the different area of multimedia.
+
+--- [PDF PAGE 422 / PRINTED PAGE ~415] ---
+/
+415
+ Multimedia
+Approved by CDC
+7.1 Introduction to Multimedia
+The term 'multimedia' is made up of two separate words-'multi' means many and 'media' means 
+ways through which information may be transmitted. Therefore, Multimedia is the use of a 
+computer to present and combine text, graphics, audio, and video with links and tools that let 
+the user navigate, interact, create, and communicate. In simple words, multimedia means being 
+able to communicate in more than one way.
+We	see	TV	presentation,	animated	films,	hear	radio	broadcast	and	we	find	different	types	of	
+presentation. To do all these various media are used. They present the information using sound, 
+video, graphics, animation and others. In multimedia application more than one medium is used 
+to present the information. In the unimedium presentation only one medium is used to present 
+information to the users. A book having only text is an example of unimedium application whereas 
+a book having book text and graphics is an example of multimedia application.
+Multimedia presentation of any information greatly enhances comprehension capability of 
+users because it involves the use of multiple senses by the user. For example, students in a class 
+can understand a lecture better if lecture draws illustrative diagrams on board while delivering 
+the lecture (multimedia presentation) instead of making any voice explanation (unimedium 
+presentation).
+7.2 Component of Multimedia
+Multimedia	fall	into	one	of	five	main	categories	and	use	varied	techniques	for	digital	formatting.	
+One or any combination of this content can be used to enhance your website or social media 
+platform. Here’s an overview of each of the multimedia elements:
+Text
+As a multimedia option, text can easily be 
+overlooked, but it is still the most fundamental 
+element	and	most	effective	way	to	communicate	
+in multimedia. Text is used as headlines, subtitles, 
+and	slogans.	It’s	purpose	is	to	express	specific	
+information or reinforce information in other 
+media. It involves the use of text types, sizes, 
+colours and background colour. For example, you 
+can choose the font and it’s size and colour to set 
+a tone or project an image, or you can choose the 
+mood you want to evoke with background colour. 
+Text can make the intended message you want to convey through multimedia more understandable, 
+it can be used as an alternative in case a digital image is not available in a visitor’s browser, and 
+other media or related information can be accessed by clicking on text links. Text options in 
+multimedia are limitless!
+Multimedia
+--- [PDF PAGE 423 / PRINTED PAGE ~416] ---
+/ Ocean Compute Book XI416
+Approved by CDC
+Graphics
+Graphics are an important part of multimedia because 
+humans are visually oriented. Images including 
+photographs, illustrations, drawings, clip art, icons or any 
+other non-text elements on a website or in social media are 
+an example of graphics. There is no movement in these 
+types of pictures. Still/static pictures typically accompany 
+text to illustrate the point or ideas the text makes. Photos 
+in a multimedia application go beyond using them just as 
+decoration. In a multimedia context graphics may consist 
+of slide shows or galleries that a website or social media 
+visitor can view. They may have clickability that leads 
+the viewer to another element, such as audio or video. 
+Graphics appear in many multimedia applications providing communication through attractive 
+visual	affects.
+Animation
+Animated elements are common multimedia 
+applications. Animation is a series of images 
+put	together	to	give	the	effect	of	movement.	In	
+multimedia, 2D and 3D digital animation is used. 
+Movement, rather than just viewing a still image, 
+is especially useful for illustrating concepts that 
+involve movement. Animation is used to add visual 
+interest or bring attention to important information 
+or links. It can illustrate how things work or present 
+information in entertaining ways. Animation can 
+also	 include	 interactive	 effects	 allowing	 visitors	
+to engage with the animation action using their mouse and keyboard. Animation is a dynamic 
+and media-rich content that stays within one container on a page – a very powerful form of 
+communication.
+Audio
+Sound can enhance your website design and social media 
+platforms. It is a multimedia application that uses dialogue, 
+recorded	narration,	music	and		sound	effects.	These	are	called	
+the audio or sound elements. When used in moderation, 
+adding multimedia such as sound to your presentation can be 
+a great way to catch and focus the visitor’s attention, to 
+deliver information to visitors, and to help reinforce the 
+visitor’s comprehension of the information presented. For 
+example, narration can be used to describe what is being 
+seen in an animation clip enhancing the understanding 
+of what the clip is all about. Featuring related music and 
+special	sound	effects	are	also	very	effective	multimedia	
+applications that can add to the visitor’s experience.
+
+--- [PDF PAGE 424 / PRINTED PAGE ~417] ---
+/
+417
+ Multimedia
+Approved by CDC
+Video
+Video is a visual multimedia application that combines a 
+sequence of images to form moving pictures and sound. 
+Video can have an impact on websites and on social 
+media platforms in a very unique and powerful way. You 
+can inform the world that your company exists, spread the 
+word about your company, grab attention to show your 
+visitors how to do something, showcase a new product, 
+build brand awareness, or even promote an upcoming 
+event. You name it, you can do it with video!
+Video on websites, and especially on social media platforms, already has a great presence and 
+will only continue to gain popularity as more and more visitors demand it. Social media sites like 
+Facebook, Twitter and LinkedIn all provide video integration capabilities which allow marketers 
+to share relevant videos on these platforms. Short videos can be a smart marketing advantage and 
+an	excellent	way	to	differentiate	yourself	from	your	competitors.
+The advantages and disadvantages of multimedia
+There are a couple of advantages and disadvantages to using multimedia in communication. I’m 
+only going to a list a few important ones below.
+Advantages:
+• It is very user-friendly. It doesn’t take much energy out of the user, in the sense that you can 
+sit and watch the presentation, you can read the text and hear the audio.
+• It is multi sensorial. It uses a lot of the user’s senses while making use of multimedia, for 
+example hearing, seeing and talking.
+•	 It	 is	 integrated	 and	 interactive.	 All	 the	 different	 mediums	 are	 integrated	 through	
+the digitisation process. Interactivity is heightened by the possibility of easy feedback.
+•	 It	 is	flexible.Being	digital,	this	media	can	easily	be	changed	to	fit	different	situations	and	
+audiences.
+• It can be used for a wide variety of audiences, ranging from one person to a whole group.
+• It is very helpful in creating webpage.
+• Distance education and video conferencing is possible due to multimedia.
+Disadvantages:
+• Information overload. Because it is so easy to use, it can contain too much information at 
+once.
+•	 It	 takes	time	to	compile.	Even	though	it	is	flexible,	it	takes	time	to	put	the	original	draft	
+together.
+• It can be expensive. As mentioned in one of my previous posts, multimedia makes use of a 
+wide range of resources, which can cost you a large amount of money.
+•	 Too	 much	makes	it	unpractical.	Large	files	like	video	and	audio	has	an	effect	of	the	time	it	
+takes for your presentation to load. Adding too much can mean that you have to use a larger 
+computer	to	store	the	files.
+• It is not possible to distribute and use in the remote area where poor people stay.
+
+--- [PDF PAGE 425 / PRINTED PAGE ~418] ---
+/ Ocean Compute Book XI418
+Approved by CDC
+Multimedia System
+A multimedia computer system is a computer having capability to integrate two or more types 
+of media (text, graphics, sound, image and video) for generation, storage, representation, 
+manipulation and access of multimedia information. The data size of the multimedia information 
+is much larger than textual information because representation of graphics, audio, graphic or video 
+media in digital form requires much larger number of bits than that required for representation. 
+Due to this a multimedia system should have following hardware and software components.
+Hardware Components
+• A fast computer • A color monitor with high resolution
+• Large memory (RAM) • Sound card
+• Graphics card • DVD-Drive
+• Speakers • Headphones
+• Digital camera • Microphone
+• Projector
+To make complete multimedia system, multimedia software is also required. 
+Following are the some popular multimedia software.
+• Adobe Photoshop (Photo editor software)
+•  Macromedia Flash (Animating software)
+•  Maya animation tool (Animating software)
+• Corel draw (Drawing software)
+• Macromedia Freehand (Drawing software)
+• MP3 and MP4 ( Multimedia utility software) 
+• window media player, (Multimedia utility software)
+• Real Player (Multimedia utility software)
+• Adobe illustrator  (Drawing software)
+• Quick time (Video editing software)
+• Adobe movie maker (Video editing software)
+• Musical Instrument Digital Interface (MIDI) (Sound editing software)
+Multimedia Technology
+The	definition	of	multimedia	technology	includes	interactive,	computer-based	applications	that	
+allow people to communicate ideas and information with digital and print elements. Professionals 
+in	the	field	use	computer	software	to	develop	and	manage	online	graphics	and	content.	The	work	
+that media technology specialists produce is used in various media, such as training programs, 
+web pages, and news sites.
+--- [PDF PAGE 426 / PRINTED PAGE ~419] ---
+/
+419
+ Multimedia
+Approved by CDC
+7.3 Application Fields of Multimedia
+The application of multimedia is constantly growing day by day. They are becoming more 
+popular	and	everybody	is	going	to	be	affected	in	the	way	they	communicate	with	one	another.	
+The common application areas of multimedia are as follows:
+Education
+Education is a human right and must be given to everyone but there may some circumstances to 
+achieving education. Like adverse geographical conditions, higher education not available, lacking 
+of technology etc. for this there are two kinds of distance courses available that is CBT and WBT. 
+CBT means CD based training and WBT means Web Based Training. You can purchase CDS 
+of relevant courses and also apply for online courses from anywhere. There are smart education 
+tools available in school and colleges from which education is given in an interactive way. A large 
+number of universities also provide online degree or distance mode of educational course for the 
+higher education. Now learning is like fun.
+Entertainment and Games 
+Multimedia	is	used	to	develop	special	effects	in	movies	and	animations.	Using	multimedia	system	
+user feel thrilling and exciting while playing computer games or video games. You can enjoy 
+national	as	well	as	foreign	films,	music,	video	etc.
+Science and Technology 
+Multimedia	had	a	broad	application	in	the	field	of	science	and		technology.	Whether	it	is	an		
+industry	or		the	case		of	sciences		all	are		benefited		by	its	use.		The	multimedia		application	and		
+beneficial		for		researchers		as		well		as		over		the		world.		The		multimedia		system		is		competent		
+of  transferring  audio,  and  clips  in  addition  to  the  regular  text.  It  is  even  capable  of  sending 
+message and formatted multimedia documents. At the same time the multimedia also helps  in live  
+which is  a live  interaction through audio messages and it is only possible with  the multimedia. It 
+reduces the time and cost can be arranged at  any  moment  even  in  emergencies.  It  is  adequate  
+for		communication		and		meetings.		At		the		same		time		the		multimedia	is	sufficiency	useful	
+services based on images. 
+Business
+The  business  application  of  multimedia  includes,  product demos, instant  messaging. One the 
+excellent applications are voice  and  live  conferencing.  A  multimedia  can  make  a audience  
+come  live. It  is  widely used  in  programs.  Such  a program can be used by a mechanic and 
+peoples. There are a number of easy to  use authoring programs and tools that can even  let  
+workers  to create  their  own program.  There  are  a number  of  applications  available  that  slow  
+to		run		more	smoothly	and	effectively.	
+Medicine 
+In  medicine,  doctors can  get  trained by  looking at  a  virtual surgery or they can simulate 
+how	the	human	body	is	affected	by	diseases		spread	by		viruses	and	bacteria		and	then	develop	
+techniques  to  prevent  it.  Multimedia  applications  such  as virtual surgeries also help doctors 
+to get practical training. 
+--- [PDF PAGE 427 / PRINTED PAGE ~420] ---
+/ Ocean Compute Book XI420
+Approved by CDC
+Training 
+There  diverse  systems  and  intelligent  tutoring  systems accessible  to  train  the  students  in  
+numerous		areas		opening	from		the		mathematics		of		a		original		abrupt		to		a		difficult	surgical		
+process		for		a		medical		student.		As		there		sufficient	audio		clips	added		these	tutorials		and		an	
+action  can  be seen 
+from  all  orientation  and  repetition  so  evidently  as  far  as practical  skills  is obsessed  it  
+gives  a lot  of  far that.  These packages are  just like expert  systems and are fully  equipped with  
+decision  making  utility-grade  to  impact  training  after judging the competence of a student in 
+the	several	field.	These	tutorials		incorporate		enough		number		of		videos		sequences	clarify.	
+Web Page Designing
+Multimedia is used for web page designing. The web page is attractive only if using multimedia. 
+It provides chart, graphs, sounds, video etc.
+Advertising
+Advertising has changed a lot over the past couple of decades, and this is mainly due to the 
+increased	use	of	the	internet	in	business.	Multimedia	plays	a	great	and	a	vital	role	in	the	field	of	
+advertising.	As	whatever	it	is	whether	print	or	electronic	advertisement,	they	first	are	prepared	
+on the computer by using professionals' software's and then it is brought in front of the target 
+audiences.
+Virtual Reality
+Virtual reality is a technology which allows a user to interact with computer-simulated environment. 
+The simulated environment can be similar to the real world. For example: simulation for pilot or 
+combat	or	surgery	training.	This	simulated	environment	can	also	differ	significantly	from	reality,	
+as in virtual reality games. This virtual reality is actually based on multimedia bounder technology.
+Communication 
+Today multimedia has brought audio and videoconference. These computer and electronic based 
+communication creates dynamism in business, social, political, economic and international 
+activities.
+Print Media and Electronic Publication
+A print media is a static thing so we can’t say it is a multimedia system and of course it is not able 
+to interact with users but there are certain graphics in form of block diagram and chart to explain 
+thing very well. The stylish font, their alignment are done using multimedia tools from which we 
+can apply this print media and electronic media for making Visiting Card design, Letter Head 
+Design, Logo Design, Flex Design and product Launch Presentations.
+--- [PDF PAGE 428 / PRINTED PAGE ~421] ---
+/
+421
+ Multimedia
+Approved by CDC
+Smart Tips
+	 Multimedia is the use of a computer to present and combine text, graphics, audio, and 
+video with links and tools that let the user navigate, interact, create, and communicate.
+	 The various components of multimedia are Text, Audio, Graphics, Video and Animation.
+	 Computer graphics is an art of drawing pictures, lines, charts, etc using computers with 
+the help of programming. Computer graphics is made up of number of pixels. Pixel is the 
+smallest graphical picture or unit represented on the computer screen.
+	 Text contains alphanumeric and some other special characters. Keyboard is usually used 
+for input of text; however, there are some internal (inbuilt) features to include such text.
+	 Computer animation is the art of creating moving images via the use of computers. It is a 
+subfield	of	computer	graphics	and	animation.
+	 Video is a visual multimedia application that combines a sequence of images to form 
+moving pictures and sound.
+	 A multimedia computer system is a computer having capability to integrate two or 
+more types of media (text, graphics, sound, image and video) for generation, storage, 
+representation, manipulation and access of multimedia information.
+	 Multimedia technology includes interactive, computer-based applications that allow 
+people to communicate ideas and information with digital and print elements.
+	 Virtual reality is a technology which allows a user to interact with computer-simulated 
+environment.
+	 In computers, audio is the sound system that comes with or can be added to a computer. 
+An	audio	card	contains	a	special	built-in	processor	and	memory	for	processing	audio	files	
+and sending them to speakers in the computer. 
+--- [PDF PAGE 429 / PRINTED PAGE ~422] ---
+/ Ocean Compute Book XI422
+Approved by CDC
+1.  Very short questions answer.
+a) What is graphics?
+b)	 Define	animation.
+c) List any four multimedia hardware and software.
+d) Write any two importance of multimedia in education.
+e) What is virtual reality?
+2. Short questions answer.
+a) What is multimedia? List its types.
+b)	 Explain	the	different	components	of	multimeda.
+c) Write the advantages and diadvantages of multimeda.
+d) What do you mean by multimedia system? Give the examples of multimedia 
+hardware and software.
+e) How multimedia used in education?
+f) What is the role of multimedia in communication.
+3. Long questions answer.
+a)	 Define	multimedia.	Describe	the	components	of	multimedia.
+b)	 Explain	the	different	application	area	of	multimedia 	in	detail.
+4. Write short notes on:
+a)  Virtual Reality b)  Animation  
+c)  Graphics d)  Multimedia technology
+Lab Assignment
+a)   By using any photo editing software in such your image/picture and edit it on the 
+basic of your requirement.
+b)	 Save	your	image	/	picture	in	different	format	of	graphics	(JPEG,	PNG,	etc.)
+c)	 By	 using	different	multimedia	software	input	video,	audio	and	edit	it	with	your	
+requirement.

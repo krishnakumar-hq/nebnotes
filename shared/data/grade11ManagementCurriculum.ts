@@ -1,3 +1,4 @@
+import { CANONICAL_GRADE11_COMPUTER_SUBJECT } from './grade11ComputerChapters';
 import { Subject, Chapter } from '../types';
 
 /**
@@ -194,6 +195,7 @@ export const GRADE11_MANAGEMENT_SUBJECTS: Subject[] = [
     totalChapters: 10,
     availableResourcesCount: 22,
   },
+  CANONICAL_GRADE11_COMPUTER_SUBJECT,
 ];
 
 /**

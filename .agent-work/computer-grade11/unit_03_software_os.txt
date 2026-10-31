@@ -1,0 +1,2262 @@
+
+--- [PDF PAGE 103 / PRINTED PAGE ~96] ---
+/ Ocean Compute Book XI96
+Approved by CDC
+Unit 3
+Computer Software 
+and Operating System
+Learning objectives:
+At the end of this lesson students will be able to:
+•	 Knowing about relationship between hardware and software.
+•	 Explain software with its categories.
+•	 Knowing about mobile apps.
+•	 Explain about open source software.
+•	 Introduction of Operating System.
+•	 Explain the role of operating system.
+•	 Describe the function of operating system.
+•	 Explain the different types of operating system.
+•	 Deﬁne GUI based operating system.
+•	 Knowing about Windows operating system.
+•	 Describe Windows 10 and its features.
+•	 Explain the parts of Windows 10
+•	 Working with desktop environment and  windows environment.
+•	 Knowing to manage ﬁle and folder.
+•	 Knowing customizing desktop screen.
+•	 Knowing how to install and remove devices.
+•	 Knowing how to use control panel, system tools and accessories.
+•	 Knowing about  Open Source Operating system.
+•	 Describe Linux and Unix.
+•	 Explain Linux distributions.
+•	 Knowing about mobile operating system.
+•	 Explain different types of mobile operating system.
+--- [PDF PAGE 104 / PRINTED PAGE ~97] ---
+/
+97
+ Concept of Software
+Approved by CDC
+3.1.1 Deﬁnation of Software
+Software is a generic term for an organized collection of computer data and instructions. It is 
+responsible for controlling, integrating and managing the hardware components of a computer 
+and for accomplishing specific tasks. In other words, software instructs the computer what to 
+do and how to do it. The software communicates with the hardware by organizing the control 
+sequences, and the hardware carries out the instructions defined by the software. Software is an 
+intangible commodity, that is, the part of a computer system that users can not touch.
+Relationship Between Software and Hardware
+Software refers to the computer programs that are loaded into a computer system, and hardware 
+refers to all the visible devices, which are assembled together to build a computer system. The 
+blending of software and hardware gives life to a computer system. Even though hardware is the 
+physical part of a computer, it nothing unless it has software to control it. In a way, hardware is like 
+a car without a driver; so both are essential to get the work done. Software is a set of instructions 
+that tells the hardware what to do and how to perform the requested actions. Thus, hardware and 
+software share a special relationship. If hardware is the ‘heart’ of a computer system, software is 
+its ‘soul’. Both are complementary to each other.
+3.1.2 Software Categories
+Software is a set of programs, which is designed to perform a well-defined function. A program is 
+a sequence of instructions written to solve a particular problem.
+Following are the different categories of computer software.
+• System software • Utility software
+• Application software • Web based software
+• Mobile apps
+System Software
+A system software aids the user and the hardware to function and interact with each other. Basically, 
+it is a software to manage computer hardware behavior so as to provide basic functionalities that 
+are required by the user. In simple words, we can say that system software is an intermediate or 
+a middle layer between the user and the hardware. These computer software sanction a platform 
+or environment for the other software to work in. This is the reason why system software is very 
+important in managing the entire computer system. When you first turn on the computer, it is the 
+system software that gets initialized and gets loaded in the memory of the system. The system 
+software runs in the background and is not used by the end-users. This is the reason why system 
+software is also known as ‘low-level software’.
+Some common system software examples are:
+3.1 Concept of Software
+--- [PDF PAGE 105 / PRINTED PAGE ~98] ---
+/ Ocean Compute Book XI98
+Approved by CDC
+Operating System
+Operating system is needed to operate a computer. 
+An operating system controls the overall activities 
+of a computer. It acts as a link between the user and 
+the hardware and enables them to work together. 
+The operating system so also required to run other 
+software like word processing, spreadsheet, games 
+etc.  MS DOS, Ms-Windows, UNIX, LINUX Mac OS 
+are examples of some popular operating systems.
+Device Drivers 
+This type of software controls particular hardware which is essentially attached to the system. 
+Different hardware devices which require a driver to connect to a system easily consist of displays, 
+printers, sound cards, hard disks, keyboard, and mice. Few of the examples of such drivers are:  
+BIOS Driver,  Motherboard Drivers,  Display Drivers , Printer Drivers , USB Drivers Sound Card 
+Driver, VGA Drivers
+Firmware 
+It is actually a permanent software which is embedded in the system’s read-only memory. It is 
+essentially a set of instructions which are permanently stored onto to the hardware device. It 
+offers vital information regarding how a particular device interacts with different other hardware. 
+Some of the examples of firmware are: Computer Peripherals, BIOS etc.
+Programming Language Translators 
+These are mediator programs on which software programs rely to translate high-level language 
+code to simpler machine-level code. Examples: Compiler, Interpreter and Assembler.
+Utility Software
+Utility programs, commonly referred to as just "utilities," are software programs that add 
+functionality to your computer or help your computer perform better. These include antivirus, 
+backup, disk repair, file management, security, and networking programs. Utilities can also be 
+applications such as screensavers, font and icon tools, and desktop enhancements. Some utility 
+programs help keep your computer free from unwanted software such as viruses or spyware, 
+while others add functionality that allows you to customize your desktop and user interface. In 
+general, programs that help make your computer better are considered utilities.
+Following are the different examples of utility software.  
+• Antivirus • Backup software
+• Clipboard • Compression utility
+• Encryption tools • File manager
+• Screen saver • System monitor
+• WinRAR • WinZip
+Antivirus: Antivirus is a type of utility software that helps the Operating System in providing a 
+virus-free environment to the users. This is generally used to protect the computer from virus. A 
+virus is a malicious program that destroys and corrupts the computer. The work of the antivirus is 
+
+--- [PDF PAGE 106 / PRINTED PAGE ~99] ---
+/
+99
+ Concept of Software
+Approved by CDC
+to detect the virus, send notifications to the user and secure the computer by taking the required 
+actions. The antivirus can detect different kinds of virus-like worms, Trojan, spyware etc. An 
+antivirus also starts detecting the virus when external storage devices such as pen drive, USB, etc 
+are attached to the computer and notifies the user if any virus is found in any file. Some of the 
+examples of antivirus are Norton, Kaspersky, McAfee, etc
+Disk Management tool: These tools are available in almost all the versions of Microsoft Windows. 
+The disk management tool enables one to manage different drives in the computer such as flash 
+drive, optical disk drive and hard disk drive. This tool also enables users to manage the partitions 
+associated with these drives. This type of utility software was first introduced in Windows XP 
+to replace the fdisk command. Some examples of disk management tools are Paragon Partition 
+Manager, MiniTool Partition Wizard, AOMEI Partition Assistant, etc.
+Compression Tool:  Storage space is always a big problem with computers. We try our best to 
+reduce the sizes of the files. Keeping enough free space in the system also ensures that the 
+computer works well. The compression tools are used to reduce the storage space taken by 
+different files on the computer. These type of softwares compress or decompress a file in the 
+computer. Most of the operating systems have compression tools software to increase and reduce 
+the size of a file. Some examples of compression tools are WinZip, WinRAR, WinAce, etc.
+Disk Cleanup: The disk cleanup tool is used to delete the files in the computer that are no more 
+necessary to the user. Deleting the unused files helps in increasing the storage space and also 
+helps in maintaining the pace of working of the computer. Other than removing the unused files, 
+this tool is also used to delete offline webpages and 
+temporary internet files. Therefore, it is an important 
+tool that helps to increase the functioning power of the 
+system. Some of the examples of disk cleanup tools 
+are Piriform CCleaner, IObit Advanced SystemCare, 
+etc.
+Backup: The backup in the system helps to create 
+a copy of files, databases and folders. The backup 
+software is a type of utility software that is provided 
+by all operating systems. It ensures that there is a 
+copy available when a file is lost. Therefore, this is an 
+important software that saves us when we lose data 
+accidentally. Some examples of backup software are Norton Ghost, TotalRecovery Pro, Symantec 
+Backup Exec etc.
+File Management Tools: All the data and information in a computer are stored in the form 
+of files. Saving these files on the computer keeps the information secured. These files are 
+maintained in the computer by the file management tools. Therefore, the file management tool 
+is an important tool of the operating system. File management tools include the most used file 
+management tasks like search, update, browse etc. Archivers and file manager also fall into the 
+category of file management tools. The file management tool is also used to open, rename, group 
+or delete a file. Some examples of file management tools are Directory Opus, File Manager in 
+Windows, Double commanders, etc.
+Application Software
+Application software is the most used software by a general user. It is used to accomplish specific 
+tasks rather than just managing a computer system. The computer system has no specific use 
+
+--- [PDF PAGE 107 / PRINTED PAGE ~100] ---
+/ Ocean Compute Book XI100
+Approved by CDC
+without application software. This software may consist of a single program such as Microsoft’s 
+Notepad for writing and editing simple text. It may also consist of a collection of programs, often 
+called a software package, which work together to accomplish a task such as spreadsheet package. 
+Application software may also include a larger collection of related but independent programs 
+and packages, which have a common user interface or shared data format such as the Microsoft 
+Office Package. 
+Application software may be used for a variety of purposes:
+• As a business tool.
+• To assist with graphics and multimedia projects.
+• To support home, personal and educational activities.
+• To facilitate communications.
+• As an aid in the entertainment industry.
+Application software is controlled by the system software, which manages hardware devices and 
+performs background tasks for them
+Application software can be broadly classified into the following:
+• Packaged Software • Tailored Software
+Packaged Software
+The software which is used to perform the specific task is known as packaged software. It is user-
+friendly software which is used by the many users for the different purpose. It is a readymade 
+program which is used to solve the specific job. Following are the some examples packaged software.
+Spreadsheet Software
+Spreadsheet software is a numeric data analysis tool that allows you to create a kind of computerized 
+ledger. Lotus 1-2-3, Excel is the best examples of spreadsheet software.
+Word-Processing Software
+Word processing is a term that describes the use of 
+computer to create, edit, view, format, store, retrieve and 
+print documents. Word processing software is software that 
+enables user to do all these task on the computer system. For 
+example: WordStar, WordPerfect, Ms-Word, WordPad etc.
+Presentation Software 
+Presentation program is a program to show the information in 
+the form of slides. we will add text, graphics video and pictures to slides to form them a lot of informative. 
+The software has three components: Text editor for inputting and formatting text. Inserting 
+graphics, text, video and other multimedia files. Slideshow to display the information.  
+Presentation software helps the user to present their ideas with ease and visual information easy 
+to understand. For example Microsoft’s PowerPoint and Apple’s Keynote.
+Multimedia Software
+Multimedia is a combination of text, graphics, audio and multimedia software utilized in 
+the editing of video, audio, and text. multimedia software utilized in the growth of business, 
+educations, information, remote system and entertainment. For example VLC, Windows media 
+player, VLMC, Media Conversion Tools,  Multimedia Editing Tools Video Editing Tools etc. 
+
+--- [PDF PAGE 108 / PRINTED PAGE ~101] ---
+/
+101
+ Concept of Software
+Approved by CDC
+Database Software
+Database software is a set of one or more programs that enables users 
+to create a database, maintain it and organized its data in designed 
+fashion and retrieve useful information from it. For example dBase, 
+FoxPro, FoxBASE, Ms-Access, Oracle, SQL etc.. 
+Graphics Software
+Graphics software enables us to use a computer system for creating, editing, viewing,
+storing, retrieving and printing of designs, drawings, pictures, graphs etc. For example Freehand, 
+CorelDraw, Photoshop, PageMaker etc..
+Tailored Software
+Tailored software is software specially designed to meet the specific requirement of an organization 
+or individual. Tailored software is written on the demand of individual need and serves only one 
+user or organization. Following are the some examples of tailored software
+• NEB result processing software
+• Tally Accounting software
+• Medi-Pro Software
+• Billing software
+• School information system etc..
+Web Based Software
+The concept of web-based software (Web Application) is the collective term for a wide range 
+of applications and programs that are active on a web server and accessible via a web browser. 
+The data are kept online and the application is accessible from every device. So as the user of a 
+web application, you don´t have to install any specific software on your computer. With the help 
+of  web browser you can directly use the software program, which also happens to be easy to 
+integrate into your website.
+one may take an example of clouded applications with the user does not need to have disk space 
+neither give quantity of RAM to run the application. Examples but not limited to are Google 
+applications e.g. classroom , voice recognition etc that are used provided one is connected to the 
+internet.
+Examples of Web-Based Applications
+Depending on the use scenario, web-based apps can be pretty simple or mirror the complexity of 
+desktop software. Some web based application examples of the latter are:
+•	 systems that allow you to book accommodations, tickets, and other services online;
+•	 online payment systems;
+•	 interactive Internet portals (websites that work with user input such as sign-up information);
+•	 CRM-systems for working with massive data sets and managing multiple projects.
+
+--- [PDF PAGE 109 / PRINTED PAGE ~102] ---
+/ Ocean Compute Book XI102
+Approved by CDC
+Advantages of Web Based Software
+•	  Web based software can be accessed from any device that is connected to the internet. 
+Data is available from anywhere after the user logs in.
+•	 No physical software to download, install, update or manage. 
+•	 Web based software is compatible with any device (PDAs, Tablets, smart phones, 
+Laptop)  or platform. The software is delivered through a browser of the user’s choice.
+•	 They are not installed on the hard drive, thus eliminating space limitations
+•	 Web-based applications are typically deployed on dedicated servers, which are 
+monitored and maintained by experienced server administrators which secured your 
+data and information.
+•	 Web based software usually run when the user is online, it is possible to build in 
+functionality that gives the user offline access too. 
+Disadvantages of Web Based Software
+•	 Requirement to have an active Internet connection it may  not always available 
+everywhere at all times. 
+•	 If a user has a slow internet connection, they may face performance issues.
+•	 There may be chance of sensitive private data being transmitted over the Internet.
+•	 All web based software does not support diﬀerent browsers, and diﬀerent versions.
+Mobile Apps
+Mobile applications are software programs developed for mobile devices such as smart phones 
+and tablets. Mobile applications provide users with necessary services. Apps are generally 
+small, individual software units with limited function. Each app provides limited and isolated 
+functionality such as a game, calculator or mobile web browsing. The purposes of these apps is 
+to provide utility, productivity, and navigation to entertainment, sports, fitness, and just about 
+any other imaginable. Social media is one of the most popular fields of mobile app development 
+and adoption. An app is usually offers more interactivity, and presents more specific information 
+in a format that's easy and intuitive to use on a mobile device.
+There are several types of Mobile apps currently available.
+•	 Gaming apps: The equivalent of computer video games, they are among the most 
+popular types of apps. 
+•	 Productivity apps: These focus on improving business efficiency by easing various 
+tasks such as sending emails, tracking work progress, booking hotels etc. 
+ Lifestyle and entertainment apps: Increasingly popular, these encompass many aspects 
+of personal lifestyle and socialization such as dating, communicating on social media, 
+as well as sharing (and watching) videos. Some of the most widely known apps such as 
+Netflix, Facebook or TikTok fall into this category.
+--- [PDF PAGE 110 / PRINTED PAGE ~103] ---
+/
+103
+ Concept of Software
+Approved by CDC
+Freeware
+Freeware software is available without any cost. Any user can download it from the internet and 
+use it without paying any fee. However, freeware does not provide any liberty for modifying the 
+software or charging a fee for its distribution. Examples are:
+• Adobe Reader • Skype
+• Team Viewer • Yahoo Messenger
+Shareware
+It is a software that is freely distributed to users on a trial basis. It usually comes with a time 
+limit and when the time limit expires, the user is asked to pay for the continued services. There 
+are various types of shareware like Adware, Donationware, Nagware, Freemium, and Demoware 
+(Cripplewareand Trialware). Some examples of shareware are:
+• Adobe Acrobat
+• PHP Debugger
+• Winzip
+Open-source
+These kinds of software are available to users 
+with the source code which means that a user can 
+freely distribute and modify the software and add 
+additional features to the software. Open-Source 
+software can either be free or chargeable. Some 
+examples of open-source software are:
+• Apache Web Server
+• GNU Compiler Collection
+• Moodle
+• Mozilla Firefox
+• Thunderbird
+Features of Open Source Software (OSS)
+• OSS freely available to everyone.
+• Easily downloaded from internet.
+• No discrimination against person or software programmers or groups.
+• No restrictions in the use of OSS.
+• The source code of OSS can be easily changed by the programmer and redistributed 
+to others.
+• No license is required to run the OSS.
+• A single free license is applied to all other users.
+
+--- [PDF PAGE 111 / PRINTED PAGE ~104] ---
+/ Ocean Compute Book XI104
+Approved by CDC
+1.  Very short questions answer.
+a) What is device driver?
+b) What do you mean by firmware?
+c) Write the different tools of utility software?
+d) Write any two purpose of application software.
+e) What is Web based software?
+f) Define freeware and shareware.
+g) List any two examples of Open Source Software.
+h) Write the purpose of mobile apps.
+2. Short questions answer.
+a) What is software? Write the relationship between hardware and software.
+b) What is system software? Explain the types of system software.
+c) Define application software. Explain its types.
+d) What do you mean by web based software? Write its benefits.
+e) What is mobile apps? Write its purpose.
+f) What do you mean by Open Source Software. Write its features.
+g) Differentiate between application and system software.
+h) Define Software, Hardware and Firmware.
+3. Long questions answer.
+a)  Define computer software. Explain types of computer software in detail.
+b)  What is packaged software? Explain different examples of packaged software.
+4. Write short notes on:
+i) Utility software 
+ii) Freeware 
+iii) Shareware
+--- [PDF PAGE 112 / PRINTED PAGE ~105] ---
+/
+105
+ Concept of Operating System
+Approved by CDC
+3.2.1 Introduction to Operating System
+Operating system is an interface between 
+computer and hardware and application 
+software. Without OS no computer can be 
+operated. Operating system is regarded as the 
+heart of living being for a computer system.
+In other words, OS is defined as a program 
+or suit (support for) of programs that controls 
+the entire operation of the computer, such as 
+recognizing input from keyboard, sending 
+output to the display screen keeping track of 
+files and directories on the disk and controlling 
+peripheral devices such as disk drives and 
+printers. 
+Following are the different examples of 
+operating systems
+• Linux
+• Windows
+• iOS
+• Android OS • Google chrome OS (Based on Linux) 
+• Blackberry • Ms-DOS
+3.2.2 Role of Operating System
+Modern operating systems generally have following five major roles. Operating system accomplish 
+these roles by running processes in low privilege and providing service calls that invoke the 
+operating system kernel in high privilege. 
+Managing Memory
+The memory management function keeps track of the status of each memory location, either 
+allocated or free. It determines how memory is allocated among competing processes, deciding 
+which gets memory, when they receive it, and how much they are allowed[2]. An operating 
+system must also keep track of programs in memory.
+Manage Peripherals
+Usually OS manages peripherals via a device driver:
+• handles the translation of requests between a device and the computer
+• defines where a process must put outgoing data before it can be sent, and where 
+incoming messages will be stored when they are received
+• wakes up the device when it is needed and put it back to sleep when it is not
+Figure 3.1: Working Structure of Operating System
+User 1 User 2 User n
+Software
+Hardware
+System
+Softwares
+Application
+Softwares
+Operating System
+CPU RAM I/O
+3.2 Concept of Operating System
+--- [PDF PAGE 113 / PRINTED PAGE ~106] ---
+/ Ocean Compute Book XI106
+Approved by CDC
+Manage Hardware Interfaces
+This is related to peripherals, above. A hardware interface is the wires, plugs and sockets that 
+hardware devices use to communicate with each other.
+Allocating Storage
+This is not only reading, storing and writing data to a disk, but also attaching ownership and 
+permissions to storage AND how and where on the disk the data is stored.
+Swapping Between Programs on Time-Slicing
+With a multi-user system, a time-slice is the set amount of processing time each user gets. With a 
+single-user system, a time-slice is the set amount of processing time each program gets. Slices (also 
+called threads) are alternately processed to give the illusion of many tasks happening at once.
+3.2.3 Functions of an Operating System
+An operating system performs variety of functions as it is an interface between user and hardware. 
+It has the responsibility of managing various resources of computer system. An OS usually 
+provides all or more of the following functions.
+1. IO management 2. Command Interpreter
+3. Data management 4. Memory Management
+5. Process Management 6. Device Management
+7. File Management 8. Time Sharing
+9. Security 10. Deadlock Prevention
+11. Interrupt Handling 12. Virtual Storage
+1. IO Management 
+The OS manages the input-output in a computer system. User and application programmers 
+use device managers of OS to deal with input and output devices. It coordinates, controls 
+and assigns the input and output devices to different programs being executed. Moreover, 
+the basic task of recognizing the input from keyboard, mouse and sending the output to the 
+display screen, printer etc and controlling peripheral devices is performed by an OS.
+2. Command Interpreter 
+The command interpreter reads the commands typed by user through computer terminal, 
+interprets them, and translates these commands into the form that can be easily understood 
+by computer hardware. It varies widely from one OS to another. Every OS must provide 
+command Interpreter for its operation.
+3. Data Management 
+Data management allows organizing their data into logical groupings called files. Data 
+management keeps data in some order such as ascending order for numerical data and in 
+alphabetical order for text data.
+4. Memory Management
+Memory is a large array of words or bytes, each with its own address. The OS assigns 
+required memory to the process to execute. When the program terminates, its memory 
+space is free and same memory space can be allocated to other programs.
+--- [PDF PAGE 114 / PRINTED PAGE ~107] ---
+/
+107
+ Concept of Operating System
+Approved by CDC
+5. Process Management
+It is one of the important functions of OS. Every program running in a computer, whether it 
+is on the background or foreground, is a process. Generally a single program can be executed 
+by a CPU. But, in multitasking system time can be shared among more than one process. 
+The operating system takes care of allocating single CPU time to different processes. The 
+OS determines the order in which the processes are executed when there are more than one 
+processes to exist. Generally the processes are executed based on first come first serve (FCFS) 
+principle. But, in some cases, one process may have higher priority than others. In such cases, 
+the OS needs to decide and schedule the sequence of execution of processes.
+6. Device Management 
+The device management allocates a device to a process. It finds the status of a device, 
+channels and control units. It initiates the IO operation and finally frees the device when 
+the process is completed.
+7. File Management
+The file management keeps tracks of all information on files. The OS helps in creating 
+folders, sub-folders, and files, moving files organizing files within the hierarchy of directory 
+or folders. An OS keeps track of all folders, sub folders and files. This type of systematic 
+and tree like hierarchical organization helps to search and find files quickly.    
+8. Time Sharing 
+Time sharing management, a function of OS, involves the CPU to allocate to a number of 
+processes at a time. The time sharing manages the time of CPU. The time sharing creates 
+the illusion to each user such that they are sole user of the system because the speed of the 
+CPU compared to that of the monitor and terminal is so much faster thereby giving each 
+time slice for each user or process.
+9. Security
+Security of computer system, data stored on it and the network security are emerging as 
+critical issues. Therefore, every OS is supposed to provide security to computer system, 
+data, user and programmers. The OS can allow and disallow the access from other system, 
+provide user accounts, password and encryption facility to protect the system.
+10. Deadlock Prevention
+During processing, a situation can arise in which a resource (hardware or software) shared 
+by two or more processes cannot continue because the resource required by a process is 
+held by another. This situation is known as deadlock. OS ensures that the above condition 
+do not hold, and thus prevents it from deadlock. It takes suitable action by careful allocation 
+of resources so that deadlock can be avoided.
+11. Interrupt Handling 
+An interrupt is a signal generated from a device attached to a computer or from a program 
+within the computer that causes the main program that operates the computer to stop the 
+normal processing and figure out what to do next. Interrupt are used to demand attention 
+from CPU. Interrupts increases the overall efficiency of a computer system because the 
+external devices request the attention of the processor as needed.
+--- [PDF PAGE 115 / PRINTED PAGE ~108] ---
+/ Ocean Compute Book XI108
+Approved by CDC
+12. Virtual Storage Management 
+When there are programs larger than main memory of the computer system, operating 
+system uses the free space of secondary memory (such hard disk) which is termed as virtual 
+memory. The whole program is divided into number of parts called pages. Only those pages 
+which are required at a particular time are kept in main memory. The remaining pages are 
+stored in secondary memory (hard disk) and are loaded in memory immediately if they are 
+required. The area of secondary storage used for storing pages is called virtual storage. 
+3.2.4 Types of Operating System
+Operating systems are classified into different types based on processing method, user interface 
+and mode of user.
+1. Operating System Based On Processing Method
+ In the earliest days of electronic digital computing, everything was done on the bare hardware. 
+The researchers who were making the first computers worked directly on the bare hardware. 
+There was no powerful operating system. People who wanted to run the job had to submit the 
+jobs to human operator and after sometimes get the result from the human operator.
+ Later with the development of digital computers, operating systems which can work 
+without human operator are developed. Some of them are discussed below.
+a.  Batch Operating System
+ This type of operating system does 
+not interact with the computer 
+directly. There is an operator which 
+takes similar jobs having same 
+requirement and group them into 
+batches. It is the responsibility of 
+operator to sort the jobs with similar 
+needs.
+Advantages of Batch Operating System:
+•	  It is very difficult to guess or know the time required by any job to complete. 
+Processors of the batch systems know how long the job would be when it is in 
+queue
+•	  Multiple users can share the batch systems
+•	  The idle time for batch system is very less
+•	  It is easy to manage large work repeatedly in batch systems
+Disadvantages of Batch Operating System:
+•	  The computer operators should be well known with batch systems
+•	  Batch systems are hard to debug
+•	  It is sometime costly
+•	  The other jobs will have to wait for an unknown time if any job fails
+ Examples of Batch based Operating System: Payroll System, Bank Statements etc.
+Job 1 Batch
+Batch CPUOperatingSystem
+Batch
+Job 1
+Job n
+--- [PDF PAGE 116 / PRINTED PAGE ~109] ---
+/
+109
+ Concept of Operating System
+Approved by CDC
+b.  Time-sharing Operating Systems
+ Time sharing management, a function 
+of OS, involves the CPU to allocate to a 
+number of processes at a time. The time 
+sharing manages the time of CPU. The time 
+sharing creates the illusion to each user 
+such that they are sole user of the system 
+because the speed of the CPU compared to 
+that of the monitor and terminal is so much 
+faster thereby giving each time slice for each user or process.
+Merits of Timesharing operating systems are −
+•	 Quick response is made my time sharing operating system.
+•	 Duplication of software is avoided
+•	 It reduces CPU idle time.
+Demerits of Time-sharing operating systems are −
+•	 Time sharing has problem of reliability.
+•	 Question of security and integrity of user programs and data can be raised.
+•	 Problem of data communication occurs.
+c. Multiprocessing Operating System
+ When two or more central processing units operate within a single computer system, 
+it is referred as a multiprocessor system. In such computers, these multiple CPU’s 
+have a close connection and communication to share data and programs. These 
+multiple processors also share operating system resources such as memory, buses, 
+printers, and other peripheral devices.
+ Multiprocessor systems are used when users need extremely high processing speed 
+to process a high volume of data. In most of the cases, such operating systems are 
+used to carry out scientific calculations or operations such as satellite processing, 
+deep data analysis, and weather forecasting.
+Advantages
+•	 Increased throughput (increased number of processed programs per second)
+•	 Cost effective as it shares the same resources a single processor is using in a 
+system.
+•	 Increased reliability 
+Disadvantages
+•	 Failure of even one of the processor negatively affects the overall speed of the 
+operating system.
+•	 These systems are expensive
+•	 More sophisticated operating systems are required to manage programs and data.
+•	 The computer system requires a large main memory
+Word
+Email
+Web
+Browser
+Operating
+System CPU
+--- [PDF PAGE 117 / PRINTED PAGE ~110] ---
+/ Ocean Compute Book XI110
+Approved by CDC
+d.   Distributed Operating System 
+ These types of operating system is a 
+recent advancement in the world of 
+computer technology and are being 
+widely accepted all-over the world 
+and, that too, with a great pace. Various 
+autonomous interconnected computers 
+communicate each other using a shared 
+communication network. Independent 
+systems possess their own memory unit 
+and CPU. These are referred as loosely 
+coupled systems or distributed 
+systems. These system’s processors 
+differ in size and function. The major 
+benefit of working with these types of 
+operating system is that it is always 
+possible that one user can access the 
+files or software which are not actually 
+present on his system but on some other system connected within this network i.e., 
+remote access is enabled within the devices connected in that network.
+Advantages of Distributed Operating System:
+•	 Failure of one will not affect the other network communication, as all systems 
+are independent from each other
+•	 Electronic mail increases the data exchange speed
+•	 Since resources are being shared, computation is highly fast and durable
+•	 Load on host computer reduces
+•	 These systems are easily scalable as many systems can be easily added to the 
+network
+•	 Delay in data processing reduces
+Disadvantages of Distributed Operating System:
+•	 Failure of the main network will stop the entire communication
+•	 To establish distributed systems the language which are used are not well 
+defined yet
+•	 These types of systems are not readily available as they are very expensive. 
+Not only that the underlying software is highly complex and not understood 
+well yet
+Examples of Distributed Operating System are- LOCUS etc.
+e.  Multitasking Operating System
+ Multitasking operating system provides the interface for executing the multiple 
+program tasks by single user at a same time on the one computer system. For example, 
+CPU
+CPU
+CPUCPU
+CPU
+Disk
+Disk
+Operating System
+Disk
+Memory
+Memory
+MemoryMemory
+Memory
+--- [PDF PAGE 118 / PRINTED PAGE ~111] ---
+/
+111
+ Concept of Operating System
+Approved by CDC
+any editing task can be performed while other programs are executing concurrently. 
+Other example, user can open Gmail and Power Point same time.
+Advantages:
+•	 Time Shareable •	 Manage Several Users
+•	 Great Virtual Memory •	 Background Processing
+•	 Use Multiple Programs •	 Optimize Computer Resources
+Disadvantages:
+•	 Memory Boundation •	 CPU Heat up
+•	 Processor Boundation
+Examples: Windows 10, Linux, Unix etc.
+f.  Network Operating System
+ These systems run on a server and provide 
+the capability to manage data, users, groups, 
+security, applications, and other networking 
+functions. These type of operating systems 
+allow shared access of files, printers, security, 
+applications, and other networking functions 
+over a small private network. One more 
+important aspect of Network Operating 
+Systems is that all the users are well aware 
+of the underlying configuration, of all other 
+users within the network, their individual 
+connections etc. and that’s why these 
+computers are popularly known as tightly 
+coupled systems.
+Advantages of Network Operating System:
+•	 Highly stable centralized servers
+•	 Security concerns are handled through servers
+•	 New technologies and hardware up-gradation are easily integrated to the 
+system
+•	 Server access are possible remotely from different locations and types of 
+systems
+Disadvantages of Network Operating System:
+•	 Servers are costly
+•	 User has to depend on central location for most operations
+•	 Maintenance and updates are required regularly
+ Examples of Network Operating System are: Microsoft Windows Server 2003, 
+Microsoft Windows Server 2008, UNIX, Linux, Mac OS X, Novell NetWare, and 
+BSD etc.
+Client 1
+Client 3
+Client 2
+Client 4
+File Server
+--- [PDF PAGE 119 / PRINTED PAGE ~112] ---
+/ Ocean Compute Book XI112
+Approved by CDC
+g.  Real-Time Operating System 
+ A real-time system is defined as a data processing system in which the time interval 
+required to process and respond to inputs is so small that it controls the environment. 
+The time taken by the system to respond to an input and display of required updated 
+information is termed as the response time. So in this method, the response time is 
+very less as compared to online processing.
+ 
+Centralized
+Operations Multi-Level AuthenticationFirewall Filtering Servers, DatabaseApplications
+Secure Shell
+Connection
+Routers, Switches
+Servers
+Mobil Access
+Private
+Net/Internet
+ Real-time systems are used when there are rigid time requirements on the operation 
+of a processor or the flow of data and real-time systems can be used as a control 
+device in a dedicated application. A real-time operating system must have well-
+defined, fixed time constraints, otherwise the system will fail. 
+ Example: Scientific experiments, medical imaging systems, industrial control 
+systems, weapon systems, robots, air traffic control systems, etc.
+2.  Operating System Based on Mode of User
+a.  Single User Operating System
+ A single user operating system allows one user to work at a time. The resources of 
+the system namely the CPU time and printing facilities are idle till the user logs off.  
+These operating systems are used mainly for computers having only one terminal 
+(stand-alone PCs). Examples: PC-DOS, MS-DOS, OS/2 etc.
+--- [PDF PAGE 120 / PRINTED PAGE ~113] ---
+/
+113
+ Concept of Operating System
+Approved by CDC
+b. Multi-user Operating System
+ A multi-user operating system allows more than one user access to the computer at a 
+time. Access to the computer system is normally provided via network, so that users 
+access the computer remote using a terminal or other computer. Examples: UNIX, 
+BETWARE, MVS, OS/400, and LINUX.
+Table 3.1: Diﬀerence Between Single User and Multi User Operating System
+Single user Operating System Multi-user Operating System
+It is an operating system in which the 
+user can manage one thing at a time 
+effectively.
+It is an operating system in which 
+multiple users can manage multiple 
+resources at a time
+Single user Operating System has two 
+types: Single user Single task Operating 
+System and Single user Multi task 
+Operating System.
+It is of three types: time-sharing 
+operating system, distributed operating 
+system and multiprocessor system.
+It is simple. It is complex.
+It provides a platform for one user at a 
+time.
+It provides controlled access for 
+the number of users by maintaining 
+a database of known users.
+If another user wants to access the 
+computer resources, then he/she has to 
+wait until the current process completes.
+There is no need to wait for accessing 
+the computer resources.
+This type of operating system is used for 
+single user.
+This type of operating system is used for 
+multiple users.
+In this, sometimes CPU is utilized to its 
+maximum limit.
+The operating system stimulates real-
+time performance by task switching.
+It supports standalone systems. It doesn't support standalone systems.
+It is the operating system which 
+maximum people use on their personal 
+computers or laptops.
+It is the operating system which is 
+most of the time used in mainframe 
+computers.
+In this, there is no need to take care of 
+balance between users.
+In this, we have to take care of balance 
+between users so that if one problem 
+arises with one user does not affect other 
+users also.
+Example: PC-DOS, MS-DOS etc. Example: Unix, Linux etc.
+--- [PDF PAGE 121 / PRINTED PAGE ~114] ---
+/ Ocean Compute Book XI114
+Approved by CDC
+3.  Operating System Based on User Interface (CUI) and (GUI)
+Character User Interface Operating System (CUI)
+ The CUI operating system is 
+a text-based operating system, 
+which is used for interacting with 
+the software or files by typing 
+commands to perform specific 
+tasks. The command line operating 
+system uses only keyboard to 
+enter commands. The command 
+line operating systems include 
+DOS and UNIX. The advanced 
+command line operating system 
+is faster than the advanced   GUI 
+operating system.
+Graphical User Interface Operating System (GUI)
+ The graphical mode interface operating 
+system is a mouse-based operating 
+system (Windows Operating System, 
+LINUX), wherein a user performs the 
+tasks or operations without typing the 
+commands from the keyboard. The 
+files or icons can be opened or closed 
+by clicking them with a mouse button.
+ In addition to this, the mouse and 
+keyboard are used to control the 
+GUI operating systems for several 
+purposes. Most of the embedded-based 
+projects are developed on this operating 
+system. The advanced GUI operating   system is slower than the command line operating.
+ Difference between CUI and GUI
+ Table 3.2: Diﬀerent Between GUI and CUI
+Property GUI CUI
+Interaction Using graphics(images, icons) Using commands(only text)
+Navigation Easier Difficult
+Peripherals used Keyboard and mouse(or any pointing device) Keyboard only
+Precision Low High
+
+--- [PDF PAGE 122 / PRINTED PAGE ~115] ---
+/
+115
+ Concept of Operating System
+Approved by CDC
+Property GUI CUI
+Speed Low High
+Ease of operation Easier Difficult, requires expertise
+Memory required High Low
+Flexibility More flexible Less flexible
+Customizing appearance Highly customizable Appearance cannot be changed
+Example Microsoft windows Unix, MS-DOS
+1.  Very short questions answer.
+a) Write any two examples of Operating system.
+b) List any two examples of single user and multiuser operating system.
+c) What are the main role of Operating system?
+d) Mention any two real time application of real-time operating system.
+e) List any two network operating system.
+2. Short questions answer.
+a) What is operating system? Explain its role.
+b) Explain the operating system on the basis of processing method.
+c) Explain the operating system on the basis of mode of user.
+d) Differentiate between CUI and GUI.
+e.  Distinguish between Single user and multi user operating system.
+3. Long questions answer.
+a) What is an operating system? Explain the functions of operating system. 
+b) What is an operating system? Explain different types of operating system with 
+suitable examples.
+c) What is an operating system? Explain why GUI operating is more popular than text 
+based (CUI) operating system? 
+4. Write short notes on:
+a) Interrupt Handling b) Multiprocessing
+c) Real time system    d) Deadlock Prevention
+--- [PDF PAGE 123 / PRINTED PAGE ~116] ---
+/ Ocean Compute Book XI116
+Approved by CDC
+3.3.1 Introduction to GUI Based Operating System and its 
+Features
+Since the early 1990's, operating systems that included an integral Graphical User Interface have 
+been becoming increasingly popular due to the success of Microsoft's Windows and Apples's 
+MacOS. GUI operating system introduces an ease-of-use environment which is an important 
+advantage over traditional command line systems. The ease-of-use environment allows non-
+computer experts to access and effectively use computers. 
+GUI Stands for "Graphical User Interface." It refers to the graphical interface of a computer that 
+allows users to click and drag objects with a mouse instead of entering text at a command line. 
+GUI is a type of user interface that allows users to interact with electronic devices using images 
+rather than text commands. Two of the most popular operating systems, Windows and the Mac 
+OS, are GUI-based. The graphical user interface was first introduced to the public by Apple 
+with the Macintosh in 1984. However, the idea was actually taken from an earlier user interface 
+developed by Xerox.
+GUI is characterized by WIMPs and WYSIWYG. WIMPs are Windows, Icons, Menus and 
+Pointing devices (such as mouse or joystick). WYSIWYG or What You See Is What You Get 
+refers to the ability to print out exactly what you see on the screen. The GUI removes burden 
+of remembering hundreds of keywords by providing menus to a command. In a Graphic User 
+Interface a user points at windows, icons and menus by means of mouse on a metaphorical 
+'desktop' environment which relates to the user's physical office environment.
+Features of GUIs Include
+• They are much easier to use for beginners.
+• They enable you to easily exchange information between software using cut and paste or 
+'drag and drop'.
+• They use a lot of memory and processing power. It can be slower to use than a command-
+line interface. 
+• They can be irritating to experienced users when simple tasks require a number of 
+operations.
+• A Graphical User Interface (GUI) are constituted of four main parts – Windows, Icons, 
+Menus and Pointer. They are also the Main Components of the Interface, also known as 
+the WIMP system.
+ Windows 10, Apple OSX and Ubuntu all have graphical user interfaces.
+Windows Operating System
+Windows is a GUI based operating system produced by Microsoft Corporation. Nowadays, 
+Windows OS is used in personal computer, including home and business, desktops, laptops, 
+notebooks, media centers etc. Windows provides GUI, desktop system, virtual memory 
+management, control panel, multitasking, and support for many peripheral devices.
+3.3 Windows Operating System
+--- [PDF PAGE 124 / PRINTED PAGE ~117] ---
+/
+117
+ Windows Operating System
+Approved by CDC
+Windows 95/98 are Microsoft corporation of greatest version to its previously successful windows 
+3.1. Windows 95 is an operating system and computer boot on it whereas a Window 3.1 was only 
+an operating environment. It comes off with a handful of its own little programs such as Notepad, 
+Word pad, Paint etc. Some popular windows are Windows 95, Windows 98, Windows 2000, 
+Windows NT, Windows Server, Windows XP, Windows 7, Windows 8 , Windows 10 etc. For our 
+learning we used Windows 10 interface.
+Microsoft Windows 10
+Windows 10 is a major version of the Microsoft Windows operating system that was released on 
+July 29, 2015. It is built on the Windows NT kernel and follows Windows 8.
+Part of the reason Microsoft decided to name the 2015 release "Windows 10" (and skipped 
+"Windows 9") is because the operating system is designed to be a new direction for Microsoft. 
+One of the primary aims of Windows 10 is to unify the Windows experience across multiple 
+devices, such desktop computers, tablets, and smartphones. As part of this effort, Microsoft 
+developed Windows 10 Mobile alongside Windows 10 to replaces Windows Phone – Microsoft's 
+previous mobile OS. Windows 10 also integrates other Microsoft services, such as Xbox Live and 
+the Cortana voice recognition assistant.
+The operating system has been designed for various different computers. Windows 10 is suitable 
+for server, desktop computer, notebooks, tablets and Windows-Phones. The development of Apps 
+has been simplified for use on computers and mobile devices. Microsoft offers Windows versions 
+for different fields of application:
+- Windows 10 Home -  Windows 10 Pro
+-  Windows 10 Education -  Windows 10 Mobile
+Features of Windows 10
+1. New Start Menu
+ Microsoft has brought back the Start Menu. Now, when you click on the Start button at the 
+bottom left of the screen, you get two panels side by side, with the left column showing 
+pinned, recently and most-used apps.
+ You also get a power button at the top for options such as Hibernate, Standby and Shutdown, 
+while the right column features a selection of live tiles that you can customize, resize and 
+reorganize. Plus, you can have the Start Menu expand to full screen whenever you want, 
+eliminating the need for a Modern UI Start Screen.
+2. Cortana Integration
+ Windows 10 will bring Microsoft’s voice-controlled digital assistant Cortana to desktop 
+Figure 3.2: Version of Windows
+--- [PDF PAGE 125 / PRINTED PAGE ~118] ---
+/ Ocean Compute Book XI118
+Approved by CDC
+computers, to make it easier for you to interact with your device without lifting a finger. You 
+will be able to search your hard drive for specific files, pull up photos from specific dates, or 
+launch PowerPoint presentations just by telling your PC to do so. You can even get Cortana 
+to send an email while you’re working on a spreadsheet, making multi-tasking much easier.
+3. Microsoft Edge Web Browser
+ Internet Explorer was replaced by Microsoft Edge, which features a new rendering engine 
+called Edge HTML. Edge also integrates with the Cortana Digital Assistant to provide 
+voice control, search, and personalized info to users.
+4. Virtual Desktops
+ Unless you have a multi-monitor setup it can be easy to run out of screen space. For that 
+reason, Windows 10 provides multiple desktops that you can work in and quickly switch 
+between. The virtual desktops feature in Windows 10 is called “Task View” and is located 
+on the Taskbar. To add a new desktop, all you need to do is click the Plus sign. You create 
+multiple desktops, and switching between them is just a matter of clicking the Task View 
+button again and moving your mouse over the thumbnail of the one you want. Once the 
+workspace is displayed above, click on it (or click the Task View button again) to start 
+using it.
+5. Universal Apps
+ To make the transition across devices more seamless, Microsoft is introducing a new 
+category of software called Universal Apps, which use the same code but adapt their 
+interface to the device in your hand. Microsoft is also bundling its own set of Universal 
+apps with the OS, including Photos, Videos, Music, Maps, People & Messaging and Mail 
+& Calendar, which all function the same way on tablets, phones and PCs. The content is 
+stored and synced via Microsoft’s cloud service OneDrive so you can pick up where you 
+left off on another device.
+3.3.2 Working in Desktop Application and Window Environment  
+Figure 3.3: Desktop Windows
+--- [PDF PAGE 126 / PRINTED PAGE ~119] ---
+/
+119
+ Windows Operating System
+Approved by CDC
+1. Start Menu
+ The start menu is like a road map for you computer. It lets you launch applications, shut 
+down your computer, access system settings, and much more. To read more about the start 
+menu see 
+2.  Search Box
+ The search box allows you to quickly search your computer and the Internet at a point, right 
+from the taskbar.
+3. Task View / Timeline
+ The task view button, in version 1709, allows you to manage your virtual desktops and 
+move application windows between them. To read more about the task view 
+4. Pinned Apps
+ Applications that you use commonly can be pinned to your taskbar. By default, Windows 
+has a couple that it pins for you.
+5. Task Tray
+ If an application is open, and has not been pinned to the taskbar, it will show in the task tray.
+6. Notification Tray & Clock
+ The notification tray shows icons of applications that are running in the background and 
+provides access to Internet and sound settings. The clock displays the current time and date.
+7. Action Center
+ The Action Center is Windows' main notification system. Any slide-out notification that you 
+receive will be stored in this panel until you clear them. The Action Center also provided 
+quick access to system features such as Wi-Fi, Bluetooth, and Projection.
+8. Desktop Icons
+ Icons are second basic elements of desktop area. Icons are small pictures or symbols that 
+represent document, application, and folder with its individual name under it. By default, 
+we include shortcuts to log off or restart your computer, and Firefox. You are free to add 
+your own.
+9. Desktop
+ The overall working area in windows is known as desktop. The desktop holds your desktop 
+icons and has a customizable background image. 
+GUI Controls
+GUI controls can be used to make programs easier to understand and use. They provide a clear 
+and easy user interface, and can also be used to organize large amounts of data in a way that is 
+easy to understand.
+Check Box
+A check box, selection box, or tick box is a small interactive box that can 
+toggled by the user to indicate an affirmative or negative choice.
+
+--- [PDF PAGE 127 / PRINTED PAGE ~120] ---
+/ Ocean Compute Book XI120
+Approved by CDC
+Drop-down List
+A drop-down menu is a clean method of showing a large list of choices 
+since only one choice is displayed initially until the user activates 
+the drop box.
+Radio buttons
+A radio button or option button is a 
+graphical control element that allows the 
+user to choose only one of a predefined set of 
+mutually exclusive options.
+Spin Box
+A spin box is a text box with up and down arrows that 
+you can click to change the value incrementally. You 
+can also type a valid value in the box.
+Slider
+Using a slider, you can select a value from 
+a continues range of values by sliding the 
+indicator along a bar. The indicator shows 
+the current value.
+Text Box
+A text box (input box), text field (input field) 
+or text entry box is a graphical control element intended 
+to enable the user to input text information to be used 
+by the program.
+Tree View
+Using the tree view, you can view and interact with a collection 
+of objects that are arranged hierarchically. You can select only 
+one object from the objects that are displayed in tree view. You 
+can expand and collapse an object by clicking the plus and minus 
+expander buttons respectively
+Scrolling Controls
+Scrolling controls provides horizontal and vertical scroll bars 
+on inventory landing pages, which you can use to scroll the 
+contents of the page by clicking one of the scroll arrows, 
+clicking an area in the scroll bar, or dragging the scroll bar.
+
+--- [PDF PAGE 128 / PRINTED PAGE ~121] ---
+/
+121
+ Windows Operating System
+Approved by CDC
+Sizing Controls 
+The first "dash" 
+  button will minimize the window. If this is the Main 
+Parent Window then the entire application will be moved to the background 
+and a "re-activate" button will be placed in the 'windows' Taskbar. Pressing 
+that button will restore the application back to your desktop.
+The middle button can actually have one of two shapes. Pressing the "box" 
+  icon as shown 
+in the example above will cause the window to maximize and fill all available space on the screen. 
+If the window is already maximized then a slightly different icon image will be displayed in this 
+middle button which looks like two windows rather than one. Pressing this middle button again 
+while the window is maximized will return the window to its original size.
+The last 
+  button will close the window. If this is the Main Parent Window then all child 
+windows will be closed first and then the entire application will shut down. If this is a child 
+window, then the window will be closed and disappear from the workspace.
+Dialog box
+A dialog box is a secondary window that allows users to 
+perform a command, asks users a question, or provides 
+users with information or progress feedback.
+Dialog boxes have two fundamental types:
+• Modal dialog boxes require users to complete 
+and close before continuing with the owner window. These dialog boxes are best used for 
+critical or infrequent, one-off tasks that require completion before continuing.
+• Modeless dialog boxes allow users to switch 
+between the dialog box and the owner window 
+as desired. These dialog boxes are best used for 
+frequent, repetitive, on-going tasks.
+3.3.3 Manage Files and Folders with File Explorer
+File Explorer is the file management application used by Windows operating systems to browse 
+folders and files. It provides a graphical interface for the user to navigate and access the files 
+stored in the computer.
+How to open Windows Explorer
+• Press Win + E (hold down the Windows key and press E).  Or,
+• Click Start and select Run (or press Win + R), then type explorer or explorer.exe and 
+press Enter. Or,
+• Press the Win + X to open the Power User Tasks Menu, then select File Explorer (or 
+press E). Or, 
+• Right-click on the Start button and select  File Explore from the bottom.
+Now the following Explorer dialog box will appear.
+
+--- [PDF PAGE 129 / PRINTED PAGE ~122] ---
+/ Ocean Compute Book XI122
+Approved by CDC
+You can use File Explorer for a variety of tasks. In addition to management and organization 
+of files and folders, it’s also used to view and manage the resources of your computer such as 
+internal storage, attached storage, and optical drives.
+Quick Access 
+Toolbar
+Here you can pin your most frequently accessed commands. Quick Access 
+also automatically pins your most frequently accessed folders.
+Ribbon Toolbar
+If you are familiar with Microsoft Office or apps such as Paint and 
+WordPad, the Ribbon toolbar command is used to manage your files and 
+often reveals hidden commands quickly. When you select a file or folder, 
+this will display a contextual tab with additional options. You can copy, 
+move, delete, rename, and a host of other tasks using the Ribbon.
+Navigation and 
+Address Bar
+You can use these to navigate smoothly through a folder’s hierarchy or 
+back and forward between folders. The Address bar also has a breadcrumb 
+menu that makes it easy to navigate to a different folder path.
+Quick Access Here you can find your most frequently accessed folders and also ones you have pinned show up here, which is a new feature in Windows 10.
+OneDrive 
+synced folders
+If you have a Microsoft Account setup with your Windows 10 PC, you 
+can have your files stored in the online storage service and have them 
+synced to your computer.
+This PC
+In previous versions of Windows, this was called Computer Explorer. 
+Here you can view and manage your internal storage and attached storage 
+devices including optical media.
+Search Use the search command to find files stored in the current folder.
+Status bar Displays information about the contents stored in the window, such as the amount of files, size, file selection and quick access to folder layout.
+--- [PDF PAGE 130 / PRINTED PAGE ~123] ---
+/
+123
+ Windows Operating System
+Approved by CDC
+Working with Folder and Files
+Folder
+Folder is collection of files and sub-folders that help us to organize our files and sub-folders in an 
+effective manner.
+1.  Right click on the blank area where you want to create a folder
+2.  Select New and Click on Folder.
+3.  Type the new folder name
+4.  Press Enter key
+Following are the some common folder icons.
+File
+File is a collection of related information collected by using 
+application program having a unique name and file type (extension).
+1. Click on Right mouse button on the blank area of the desktop.
+2.  Click on New button.
+3.  Select the type of document in which you want to create a file.
+4.  Type the file name and press Enter key.
+Opening a File or Folder
+• Double click on the file or folder which you want to open.
+ OR,
+• Select the file or folder which you want to open.
+• Press Enter Key.
+To Copy or Move a File or Folder
+1. Select file or folder which you want to copy or move.
+2. Right click on file or folder. 
+3. Select Cut (to move) or Copy (to copy) option 
+according to your wish.
+4. Go in to new location, right click on blank place and 
+select Paste option from shortcut menu.
+Or
+One of the most common operations for users is copying, which creates a replica of an 
+original file. To copy a file, select the file you want to copy and click Copy under the Home 
+tab.
+Folder containing filesEmpty folder
+
+--- [PDF PAGE 131 / PRINTED PAGE ~124] ---
+/ Ocean Compute Book XI124
+Approved by CDC
+You can just as easily copy or 
+move a file without leaving your 
+current location. Under the 
+Home tab within 
+the Organize group, click ‘Copy 
+to’ or ‘Move to’ button, and 
+choose the location if it’s listed, 
+or click the Choose 
+Location button and select the 
+location.
+To renaming Files and Folders
+1.  Select the folder form the different locations.
+2.  Select File menu and Click on Rename
+3.  Type the new file name
+4.  Press Enter key
+ OR
+1.  Double click on folder
+2.  Type the new file name
+3.  Press Enter
+To Rename multiple files Instantly
+• In the File Explorer, copy or move all files or folders in a single folder.
+• Then, press F2 to rename and then Press Tab  to jump to the next file. You must press 
+only Tab and not Enter after renaming a file.
+• You need to keep renaming until all the files have been renamed.
+Deleting Files and Folders
+1.  Click on  file or folder which 
+you want to delete.
+2.  Click on Right mouse button.
+3.  Click on Delete.
+ OR
+1.  Select file or folder which 
+you want to delete.
+2.  Press DEL key directly from 
+the keyboard.
+Now Confirm File Delete dialog 
+box will be appeared
+3.  Click on Yes button.
+ Note: 
+• The selected file is deleted from the original location and is moved to Recycle Bin of your 
+computer. 
+• If you want to delete any file or folder permanently from your computer and not store the 
+deleted file in Recycle Bin folder, Press Shift + Delete keys after selecting file or folder.
+
+--- [PDF PAGE 132 / PRINTED PAGE ~125] ---
+/
+125
+ Windows Operating System
+Approved by CDC
+Creating Shortcuts
+1.   Click on the desktop with the right button of the 
+mouse.
+2.   Select the option Shortcut on the New menu. A 
+dialog box will appear so that we can indicate the 
+program for which we want the shortcut created. 
+3.   Click on Browse button, to find the program.
+4.   Select the desired unit and look for the file or folder 
+you want.
+5.   After selecting the file or folder click on Ok.
+6.   Click Next.
+7.   Type a name for the Shortcut.
+8.   Click Finish
+Recycle Bin
+When we delete a file or folder, it is moved to the Recycle Bin. It gives you the 
+opportunity of later retrieving your deleted items if you change your mind. By 
+default, the Recycle Bin is located on your desktop.
+To recover the Deleted File:
+1 Double click on Recycle Bin
+2. Select file or folder which you want to 
+restore 
+3. Click on Restore this item option.
+Note: Your deleted file came into previous 
+location from where you delete it.
+Emptying the Recycle Bin
+Emptying the Recycle Bin permanently deletes the items. They 
+cannot recover.
+• Double click on Recycle Bin.
+• Click the Empty the Recycle Bin from the Recycle Bin 
+Tasks List.
+ Or,
+• Right click on Recycle bin icon form desktop.
+• Click on Empty Recycle Bin option.
+How to Search for Files and Documents
+In Windows 10, you can search for specific files by name, extension, or other attributes. You can 
+also use the always popular "?" or "*" wildcard characters to seek out a file or files with certain 
+names or extensions. 
+
+--- [PDF PAGE 133 / PRINTED PAGE ~126] ---
+/ Ocean Compute Book XI126
+Approved by CDC
+1. Open the Start Menu and click on “File Explorer” to open it in a new screen or just simply 
+use the Windows + E keys.
+2. In the search box at the top right, type in the file name you want to look for.
+3. You can even select which folder you want to search your file in by selecting & opening 
+that specific folder and then typing in a search query.
+4. Your file will appear in the results. You can even click on the “Open file location” option to 
+find out which folder the file exists in.
+Share Files Right from Explorer
+You can use the Share option in the File 
+Explorer to share directly from your file explorer. 
+1. First, browse to and select the files or 
+folders you want to share.
+2. Then, click the Share tab on the 
+Ribbons > Share button.
+3. Now, select the sharing method and follow 
+the directions.
+Looking Properties of Files and Folder
+This option of Windows helps you to see the size of file/
+folder, location and date and time.
+1.  Take the mouse pointer on file/folder  and Right 
+click on mouse button.
+2.  Click on Properties.
+
+--- [PDF PAGE 134 / PRINTED PAGE ~127] ---
+/
+127
+ Windows Operating System
+Approved by CDC
+Protection of file and Folder
+• Select the file or folder you want to encrypt.
+• Right-click the file or folder and select Properties.
+• On the General tab, click the Advanced button.
+• Check the box for the "Encrypt contents to secure data" option, then click OK on both windows.
+3.3.4 Customize the Start Screen and Desktop
+Make the Start menu full-screen — but 
+keep the Taskbar
+If you love the Start menu's Live Tiles so 
+much you wished they were full-screen, 
+then fret not. Go to Start > Settings > 
+Personalization > Start and turn on the Use 
+Start full screen option.
+This is similar to activating Tablet mode from 
+the Action Centre, but it keeps the Taskbar 
+and Search box visible (and you can use both 
+modes at once). With full-screen Start active, 
+you’ll find the shut down options and your 
+other applications on the buttons just above 
+the Start button.
+Pin and unpin apps to the Start menu
+1. Open the Start  menu, then find the app 
+you want to pin in the list or search for it 
+by typing the app name in the search box. 
+2. Press and hold (or right-click) the app, 
+then select Pin to Start .
+3. To unpin an app, select Unpin from Start.
+
+--- [PDF PAGE 135 / PRINTED PAGE ~128] ---
+/ Ocean Compute Book XI128
+Approved by CDC
+Resize the Start Menu
+You can quickly resize the Start menu by dragging the top or right 
+edge of the menu with your mouse.
+Or
+You can change the size of a tile by right-clicking it, pointing to 
+“Resize,” and then picking the size you want.
+How to change the color of the Start Menu in Windows 10
+1.  Click on the Start Menu. It's the Windows 
+icon in the bottom left corner.
+2.  Click on Settings.
+3.  Click on Personalization.
+4.  Click on Colors.
+5.  Click on the color you want.
+How to add folders to the Start Menu in Windows 10
+On the left side of the Start Menu (not the side 
+with the tiles) you can add certain Windows 10 
+folders to show up there, making it quicker to 
+access them. By default the File Explorer and 
+Settings are the only folders listed there.
+1. Click on the Start Menu. It's the 
+Windows icon in the bottom left corner.
+2. Click on Settings.
+3. Click on Personalization.
+4. Click on Start.
+5. Click on Choose which folders appear on Start.
+
+--- [PDF PAGE 136 / PRINTED PAGE ~129] ---
+/
+129
+ Windows Operating System
+Approved by CDC
+6. Click on the switch under the folder you want to add.
+You can easily reverse this action by following these exact same steps.
+How to Customize the Start Menu in Windows 10
+In order to customize the good old Start 
+Menu in Windows 10, here are a couple of 
+things you can do.
+In the Settings app
+1.  Click on Start button
+2.  Go to Settings 
+3.  Select  Personalization 
+4.  Select  Start
+• First of all, one big way to 
+change its overall look is by 
+enabling the toggle button that 
+says, “Use Start full screen.”
+• As the name says, the Start Menu takes the entire screen just like it did on the 
+infamous Windows 8.
+• Further, you can find toggle buttons to show more tiles, hide the app list, show 
+recently and most-used apps, etc.
+• You can change what folders/options appear on the left-most side of the Start Menu. 
+For example, you can add File Explorer, Settings, Downloads, Music, Videos, etc. 
+for easy access via the Start Menu.
+Change the color of taskbar
+Black is the default color of the 
+taskbar in Windows 10. Unlike 
+previous Windows versions, Windows 
+10 doesn’t automatically change the 
+taskbar color to match the window border color.
+If you’re bored with the default black color of the taskbar,
+1.  Click on Start button
+2.  Select  Settings 
+
+--- [PDF PAGE 137 / PRINTED PAGE ~130] ---
+/ Ocean Compute Book XI130
+Approved by CDC
+3.  Click Personalization
+4.  Click Colors and then turn on the option 
+titled Show color on Start, taskbar, and 
+action center.
+On the same page, you can click on one of the 
+tiles to choose an accent color and use it as 
+taskbar color.
+How to Pin Apps to the Taskbar Windows 10
+To quickly access apps and 
+shortcuts in your Windows 10 
+computer, you can pin preferred 
+apps into Windows 10 taskbar.
+1.  You can open the program 
+from the shortcut icon or 
+Start menu. When the app 
+is running, it will appear 
+on the taskbar. You can 
+right-click the app icon on 
+the taskbar and select Pin 
+to taskbar to pin this program to the taskbar.
+2.  You can also click Start and find the app in Start menu. Then you can right-click the app 
+and click More -> Pin to taskbar, to add the shortcut for the app to the taskbar.
+If you want to remove an app from Windows 10 taskbar, you can right-click this app and 
+click Unpin from taskbar.
+Add or remove icons from the taskbar
+1:  Open Settings app clicking its icon on the Start 
+menu or using Windows + I hotkey.
+2:  Click System (Display, notifications, apps, power).
+3:  Click Notifications and actions.
+4:  Click Which icons appear on the taskbar and turn 
+on or off the icons that you want to see or don’t 
+want to see on the taskbar.
+5:  Go back to Notifications and action, click Turn 
+system icons on or off, and then remove system 
+icons like clock, power icon, network, action 
+center and other things.
+
+--- [PDF PAGE 138 / PRINTED PAGE ~131] ---
+/
+131
+ Windows Operating System
+Approved by CDC
+How to set up Cortana on Windows 10 PC
+Cortana "lives" in the taskbar, but before you can get her into her home you have to launch her 
+for the first time.
+1. Click on the Start Menu button. It's the Windows icon in the bottom left corner of your 
+screen.
+2. Click All apps.
+3. Click Cortana.
+4. Click on the Cortana button. It's the circle icon above the Windows icon.
+5. Click Use Cortana.
+6. Click Yes if you want speech, inking, and typing personalization turned on. This helps 
+Cortana get to know you better and can help her complete various tasks. You can also 
+choose No thanks if you don't want this feature turned on.
+Now Cortana is all set up and ready for you to use. Simply type something into the search bar, 
+and watch her do her magic.
+
+--- [PDF PAGE 139 / PRINTED PAGE ~132] ---
+/ Ocean Compute Book XI132
+Approved by CDC
+How to pin cortana to your taskbar on windows 10 PC
+Although Cortana "lives" in your taskbar, she might not appear there by default. If you don't feel 
+like opening the Cortana app every time you need her, pinning her to your taskbar will save you 
+a little extra time.
+1. Right-click on the taskbar
+2. Click on Cortana.
+3. Click on the option you want:
+o Hidden: This will hide Cortana 
+from your taskbar.
+o Show Cortana icon: This will 
+show Cortana's circle icon in the 
+taskbar.
+o Show Search box: This will 
+enable Cortana's search bar in 
+your taskbar.
+How to turn on Hey Cortana on Windows 10 PC
+1. Press the Windows key + S simultaneously to open Cortana.
+2. Click the Notebook button. It's the little notebook icon underneath the house icon on the 
+left side of your screen.
+3. Click on Settings.
+4. Click on the On/Off switch underneath the Hey Cortana heading.
+
+--- [PDF PAGE 140 / PRINTED PAGE ~133] ---
+/
+133
+ Windows Operating System
+Approved by CDC
+Now anytime you want to search the web, know the weather forecast, or get the baseball scores 
+from last night, all you have to do is say "Hey, Cortana," and ask your question.
+How to train Cortana to respond to your voice only on Windows 10
+You can train Cortana to only respond to your voice, that way not just anyone passing by can shout 
+out Hey Cortana in passing and accidentally her (or maliciously) on. To do this you need to train 
+Cortana to listen to your voice. Make sure you are in a quiet place before you start these steps.
+1. Press the Windows key + S together to open Cortana.
+2. Click the Notebook button. It's the little notebook icon underneath the house icon on the 
+left side of your screen.
+3. Click on Settings.
+4. Click on Learn my voice.
+5. Click on Start.
+From here, Cortana will instruct you say six sentences out loud, so make sure you say them loudly 
+and clearly. Once you're done, Cortana will know your voice and respond only to your commands.
+
+--- [PDF PAGE 141 / PRINTED PAGE ~134] ---
+/ Ocean Compute Book XI134
+Approved by CDC
+Change Screen Saver in Windows 10
+Complete the given below directions to 
+change the screen saver in Windows 10.
+1:  Click on Start button 
+2.  Select Settings 
+3.  Click on Personalization
+4.  Select  Lock screen.
+5.   Scroll down to see Screen saver 
+settings link. Click on the same to 
+open Screen Settings dialog.
+Note: On recent versions of Windows 10, you can type “change screen saver” in Start/taskbar 
+search field and then press Enter key to quickly open Screen Saver Settings dialog.
+6.  From the Screen saver drop-down box, select a screen saver that you 
+would like to set, select the ideal time before the screen saver starts, 
+and then click the Apply button.
+How to change your desktop background in Windows 10
+1.  Click on the Windows icon in the lower left of your screen next to 
+the search bar.
+2.  Click on Settings in the list on the left.
+3.  Click on Personalization, which is fourth from the bottom on the list.
+4.  Click on Background. The 
+background page will come up 
+which allows you to preview 
+your background picture and 
+lets you choose from several 
+photos or your own photos for 
+your desktop background.
+5.  Click on the box underneath 
+Background to choose 
+between a picture, solid 
+color, or slideshow for your 
+background.
+6.  Underneath Choose your picture,  click on one of the options or click Browse to choose 
+one from your computer. Click on whatever photo you want and it will appear as your 
+desktop background.
+7.  If you don't like the layout of the photo, you can click on the box underneath. Under Choose 
+a fit, pick between fill, fit, stretch, tile, or center options for your background.
+8.  Once you've made your selections, your Windows 10 background will change 
+automatically, no manual submitting required.
+
+--- [PDF PAGE 142 / PRINTED PAGE ~135] ---
+/
+135
+ Windows Operating System
+Approved by CDC
+3.3.5 Installing and Removing Devices
+To add a new device to your computer (or view a list of the devices already connected), use these 
+steps:
+1. Click on Start and Open Settings.
+2. Click on Devices.
+3. Click on Bluetooth & other devices.
+4. Click the Add Bluetooth or other devices button.
+Note: If you're trying to connect a Bluetooth device, make sure to enable "Bluetooth" before 
+trying to connect.
+5. Select the device type that you're trying to add, including:
+o Bluetooth — to set up a mouse, keyboard, pen, 
+or wireless speakers.
+o Wireless display or dock — to set up a wireless 
+display, Miracast, or a wireless dock station.
+o Everything else — to set up anything that doesn't 
+fall in the first two options. Some of the devices 
+can include, DLNA devices and Xbox controller 
+with a wireless adapter.
+6. Select the device from the discovery list.
+7. Continue with the easy on-screen directions to complete 
+the setup.
+Once you've completed the steps, the system will install the correct driver and configure the 
+device, and you should be able to use it without additional steps.
+Adding Printers
+Although printers fall into the hardware 
+and peripherals category, Windows 10 
+includes a separate experience to install 
+printers and scanners.
+To add a new printer or scanner, make sure 
+the device is turned on and connected, and 
+do the following:
+1. Click on Start and Open Settings.
+2. Click on Devices.
+3. Click on Printers & scanners.
+4. Click the Add a printer or 
+scanner button.
+5. Select the device from the list, and click the Add device button.
+After completing the steps, the printer will install automatically, and you should be able to print 
+from any application.
+
+--- [PDF PAGE 143 / PRINTED PAGE ~136] ---
+/ Ocean Compute Book XI136
+Approved by CDC
+How to remove a device using Settings
+On Windows 10, you can also use the Settings app to quickly remove any device:
+Removing Hardware and Peripherals
+To remove a piece of hardware or peripheral 
+from your computer, use these steps:
+1. Click on Start and Open Settings.
+2. Click on Devices.
+3. Click on Bluetooth & other devices.
+4. Select the device that you no longer 
+need.
+5. Click the Remove device button.
+6. Click the Yes button to confirm.
+Once you've completed the steps, Windows 10 will remove the device, and you'll no longer be 
+able to use it.
+Removing Printers
+If you need to remove a printer, the steps 
+are slightly different:
+1. Click on Start and Open Settings.
+2. Click on Devices.
+3. Click on Printers & scanners devices.
+4. Select the printer that you no longer 
+need.
+5. Click the Remove device button.
+6. Click the Yes button to confirm.
+After completing the steps, Windows 10 will remove the printer completely from your computer.
+3.3.6 Manage Passwords and Privacy Levels
+Change Windows 10 Password from Computer 
+Management
+1. Right-click on This PC icon on your desktop and then 
+select Manage.
+2.  In Computer Management, expand to Local Users and 
+Groups -> Users in the left pane. Right-click on your 
+desired user in the middle pane, and then select Set 
+Password.
+
+--- [PDF PAGE 144 / PRINTED PAGE ~137] ---
+/
+137
+ Windows Operating System
+Approved by CDC
+3.  Click the Proceed button to confirm.
+4.  Enter your new password twice and click OK.
+How to change account PIN on Windows 10
+If you're using a PIN as your Windows 10 account password, you can also change it to something 
+different.
+To change a PIN on Windows 10, use these steps:
+1. Open Settings.
+2. Click on Accounts.
+3. Click on Sign-in options.
+4. Under the "Manage 
+how you sign in to your 
+device" section, select 
+the Windows Hello 
+PIN option.
+5. Click the Change button.
+Source: Windows Central
+6. Confirm your current PIN.
+7. Create a new PIN.
+Source: Windows Central
+8. (Optional) Check the Include letters and symbols option if you want a PIN similar to a 
+password.
+9. Click the OK button.
+After you complete the steps, you can start using the new PIN without affecting your Microsoft 
+account password.
+How to reset password from Sign-in screen on Windows 10
+You can also change your account password using the reset option from the Sign-in screen.
+To reset a password from the Sign-in screen, use these steps:
+1. In the Sign-in screen, click the I forgot my password option.
+
+--- [PDF PAGE 145 / PRINTED PAGE ~138] ---
+/ Ocean Compute Book XI138
+Approved by CDC
+2. Select the verification option depending 
+on your previous configuration. For 
+example, getting a code on an alternate 
+email account.
+3. Confirm the hinted email address.
+4. Click the Get code butotn.
+5. Check your email account to copy the 
+code.
+6. Confirm the code you received.
+7. Click the Next button.
+8. Create a new password.
+9. Click the Next button.
+Once you complete the steps, you can now use the new password to access any device connected 
+with the same Microsoft account.
+Turn off your Location
+If you're using a mobile device, 
+such as a tablet or a laptop, 
+there are plenty of times when 
+allowing Windows 10 and third-
+party apps to access your location 
+is convenient. 
+By default,  Location is 
+switched on in Windows 10. But 
+if you’d rather that Windows or 
+apps weren’t able to keep track of 
+your whereabouts, head to Start 
+> Settings > Privacy > Location.
+Here, you can customize exactly how your location data is used. At the top, there’s a universal 
+setting, which will not only switch off Location for your user account, but also for anyone else 
+who logs into the computer – to do so, click Change > Off.
+To switch off Location for just your account, switch the Location switch below to Off. You can 
+also wipe your location history – click the Clear button under Clear history on this device.
+
+--- [PDF PAGE 146 / PRINTED PAGE ~139] ---
+/
+139
+ Windows Operating System
+Approved by CDC
+Stop Syncing
+There's a lot of syncing going on in Windows 10. If you sign in with a Microsoft account, your 
+settings -- including passwords -- may be synced across other devices you sign into with the 
+same account. If you turn off syncing, your settings and passwords will not be synced across 
+other devices when you sign in with your Microsoft account, so you'll need to do things like enter 
+passwords in manually.
+To turn off settings syncing, got to Settings > Accounts > Sync your settings. You can either turn 
+off all syncing at once, or you can toggle individual sync settings off.
+3.3.7 Use of Control Panel, System Tools and Accessories
+The control panel, in the context of Windows, is a software module used to perform administrative 
+and management operating system tasks and/or provide access to specific software features.
+The control panel is used to configure and manage almost all aspects of Windows, including 
+keyboard and mouse functionality, users and passwords, power options, network settings, desktop 
+background, display settings, sound settings, mouse settings, hardware and software options, 
+installation and removal of programs, parental control, speech recognition, etc.
+The control panel is normally part of the system’s graphical user interface (GUI), which provides 
+easy management and access to panel components.
+The control panel is made up of a group of individual control panel applets. Therefore, using the 
+control panel actually implies the use of one or more applets 
+to modify the way in which some parts of Windows works.
+Open Control Panel from Start menu All Apps
+1. Open All Apps in the Start menu 
+ . 
+2. Click/tap on the Windows System folder to expand it 
+open.
+3. Click/tap on Control Panel.
+Now, the following Control panel windows will appears
+4  Select to view the Control Panel in either 
+the Category, Large icons, or Small icons view.
+
+--- [PDF PAGE 147 / PRINTED PAGE ~140] ---
+/ Ocean Compute Book XI140
+Approved by CDC
+Open Control Panel from Run
+1  Press the Win + R keys to open Run.
+2  Type control into the Run dialog box, 
+3. click/tap on OK or press Enter. 
+4.   Select to view the Control Panel in either 
+the Category, Large icons, or Small icons view.
+Accessories in Windows 10
+Windows 10 includes really useful tools and utilities that can help us when administering the 
+operating system. We’ll mention some of them here.
+How to open Accessories in Windows 10
+1. Click the Start Menu.
+2. Now click All Apps.
+3. You should see the alphabetical list of all 
+apps.
+4. Scroll all the way down to the W, and 
+you should see Windows Accessories.
+5. Click the little arrow next to it to expand 
+it, and you should see all the familiar 
+apps.
+6. Click on the app which you want to 
+open.
+
+--- [PDF PAGE 148 / PRINTED PAGE ~141] ---
+/
+141
+ Windows Operating System
+Approved by CDC
+Snipping Tool
+Microsoft has a Windows screenshot utility named Snipping The Snipping Tool Windows 10 
+allows users to easily take screenshots in Windows 10.
+Snipping Tool Windows 10 is an extremely easy-to-use free screenshots capture tool in Windows 
+10. You can use it to easily take screenshots in Windows 10 and share it to someone or upload to 
+Instagram, Facebook, etc. After you capture the screenshots in Windows 10, you can also further 
+edit the image with Windows Paint 3D or other photo editors.
+Open Snipping Tool in Windows through Search Box
+Step 1. Click Start or the Search Box at the bottom-left corner, and 
+type snipping tool. Select the Snipping Tool app to open it.
+Step 2. After you open the Snipping Tool in Windows 10, you 
+can find it offers 4 types of screenshots: Free-from Snip, 
+Rectangular Snip, Window Snip, Full-screen snip. You 
+can choose one mode based on your needs. If you choose 
+free-form or rectangular snip mode, use your mouse 
+to select the area you want to capture.
+Step 3. Then you can click Save button on the toolbar 
+to store the screenshot to a designated location, or 
+click Copy button on the toolbar to copy it to the 
+clipboard.
+If you want to take another screenshot using the same 
+mode you lastly used, you can click New button on the 
+toolbar to take more screenshots in Windows 10 computer.
+Administrative / System Tools in Windows 10
+Administrative Tools is a folder in Control Panel that 
+contains tools for system administrators and advanced 
+users. The tools in the folder might vary depending on 
+which edition of Windows you are using.
+Administrative Tools is a folder in Control Panel that 
+contains tools for system administrators and advanced 
+users. The tools in the folder might vary depending on 
+which edition of Windows you are using.
+How to open Administrative tools in Windows 10
+Open Administrative Tools from All Apps
+1.  Open All apps in your Start menu.
+2.  Scroll down and expand open Windows 
+Administrative Tools, and click/tap on the 
+administrative tool you want to open.
+
+--- [PDF PAGE 149 / PRINTED PAGE ~142] ---
+/ Ocean Compute Book XI142
+Approved by CDC
+Following are the different administrative tools which are used in Windows 10
+Administrative Tool Description
+Component Services
+Configure and administer Component Object Model (COM) 
+components. Component Services is designed for use by developers 
+and administrators.
+Computer 
+Management
+Manage local or remote computers by using a single, consolidated 
+desktop tool. Using Computer Management, you can perform many 
+tasks, such as monitoring system events, configuring hard disks, and 
+managing system performance.
+Defragment and 
+Optimize Drives
+Use Defragment and Optimize drives to help your computer run 
+more efficiently. Windows automatically defragments and optimizes 
+drives as part of regular maintenance.
+Disk Cleanup
+Reduce the number of unnecessary files on your computer's drives. It 
+deletes temporary files, empties the Recycle Bin, and removes many 
+other items that you might no longer need. Windows automatically 
+runs Disk Cleanup as part of regular maintenance.
+Event Viewer View information about significant events, such as a program starting or stopping, or a security error, which are recorded in event logs.
+Hyper-V Manager Provides management access to your virtualization platform.
+iSCSI Initiator Configure advanced connections between storage devices on a network.
+Local Security Policy View and edit Group Policy security settings.
+ODBC Data Sources Use Open Database Connectivity (ODBC) to move data from one type of database (a data source) to another.
+Performance Monitor View advanced system information about the central processing unit (CPU), memory, hard disk, and network performance.
+Print Management Manage printers and print servers on a network and perform other administrative tasks.
+Resource Monitor
+See how your system resources are being used by processes and 
+services. Resource Monitor can help you analyze unresponsive 
+processes, identify which apps are using files, and manage processes 
+and services.
+Services Manage the different services that run in the background on your computer.
+System Configuration Identify problems that might be preventing Windows from running correctly.
+--- [PDF PAGE 150 / PRINTED PAGE ~143] ---
+/
+143
+ Windows Operating System
+Approved by CDC
+System Information View details about your computer, operating system, hardware, and software, including drivers—also known as msinfo32.exe.
+Task Scheduler Schedule programs or other tasks to run automatically.
+Windows Firewall 
+with Advanced 
+Security
+Configure advanced firewall settings on both this computer and 
+remote computers on your network.
+Windows Memory 
+Diagnostic Check your computer's memory to see if it's functioning properly.
+1. Very short questions answer.
+a) What is the use of sniping tool in Windows 10?
+b) Write any two administrative tools used in Windows 10.
+c) What is the use of control panel in Windows?
+d) Write the difference between Copy-Paste and Cut-Paste.
+e) Write the importance of radio buttons in Windows.
+f) List the different versions of Windows 10.
+g) Write the full forms of WIMP and WYSIWYG.
+2. Write short answer.
+a) What is GUI operating system? Write its features.
+b) What is Windows operating system? List the different versions of Windows 
+operating system.
+c) What is Ms-Windows 10 ? Write its features.
+d) Define desktop and Icons.
+e) What is dialog box? Write its types.
+f) Define file and folder.
+g) How can ou add and remove the devices in windows 10.
+h) What is Cortana in Windows 10? Write its use.
+3.  Long questions answer.
+a) Explain the different parts of windows 10 screen.
+b) What is GUI controls? List the different GUI controls available in Windows 10.
+c) Explain the administrative tools used in Windows 10.
+--- [PDF PAGE 151 / PRINTED PAGE ~144] ---
+/ Ocean Compute Book XI144
+Approved by CDC
+Lab Assignment
+1. Perform the following task in Windows.
+a) Load desktop of windows operating system.
+b) Change the system date and time.
+c) Double click on D:
+d) Click on File menu, select New then choose Folder.
+e) Type the name of the folder “School”.
+f) Create a new folder “college” inside school.
+g) Get inside college folder. Using Right click create new text document. Give the 
+name of the file avn.
+h) Double click on avn file, type any contents. Click on File meny and then select Save.
+i) Close the text application by clicking on close button.
+j) Copy the folder college to C:
+k) Delete the folder college from C:
+l) Open the recycle bin and restore the folder college.
+m) Delete the folder school and empty recycle bin.
+n) Change the desktop (Background) using your favorite picture.
+o) Set the screen saver.
+p) Arrange the desktop icons by their names.
+q) Search all the files from your computer having *.docx as an extension from C:
+2.  Perform the following task in Windows 10.
+a) Set Cortana to respond your voice.
+b) Take screenshot capture of any document and save it.
+c) Protect your created folder by using encrypting.
+d) Remove unwanted application from your computer.
+e) Change the password of Sign-in Screen.
+f) Try to install operating system (Window or Linux) with the help of teacher.
+g) Install and remove external devices in your computer with the help of teacher 
+guidance.
+--- [PDF PAGE 152 / PRINTED PAGE ~145] ---
+/
+145
+ Open Sources and Mobile Operating System
+Approved by CDC
+3.4.1 Concept of Open Sources Operating System
+Open source refers to a software program or platform with source code that is readily accessible 
+and which can be modified or enhanced by anyone. Open source access grants users of an 
+application permission to fix broken links, enhance the design, or improve the original code. The 
+different open source operating system available in the market are:
+• GNU/Linux (various versions or distributions include Debian, Fedora, Gentoo, 
+Ubuntu and Red  Hat) - operating system
+• OpenSolaris - operating system
+• FreeBSD - operating system
+• Android - mobile phone platform
+3.4.2 Introduction to Linux and UNIX
+Unix
+Unix is a portable, multitasking, multiuser, time-sharing operating system (OS) originally 
+developed in 1969 by a group of employees at AT&T. Unix was first programmed in assembly 
+language but was reprogrammed in C in 1973.
+Unix has been ported to more machine families than any other operating system. As a result, it has 
+come to be identified with the concept of open systems. Unix operating systems are widely used 
+in PCs, servers and mobile devices. The Unix environment was also an essential element in the 
+development of the Internet and networking.
+Following are the different components of UNIX.
+Kernel
+The kernel provides a bridge between the hardware and the user. It is a software application that is 
+central to the operating system. The kernel handles the files, memory, devices, processes and the 
+network for the operating system. It is the responsibility of the kernel to make sure all the system 
+and user tasks are performed correctly.
+Shell
+The program between the user and the kernel is known as the shell. It translates the many 
+commands that are typed into the terminal session. These commands are known as the shell script. 
+There are two major types of shells in Unix. These are Bourne shell and C Shell. The Bourne shell 
+is the default shell for version 7 Unix.
+The character $ is the default prompt for the Bourne shell. The C shell is a command processor 
+that is run in a text window. The character % is the default prompt for the C shell.
+3.4 Open Sources and Mobile Operating 
+System
+--- [PDF PAGE 153 / PRINTED PAGE ~146] ---
+/ Ocean Compute Book XI146
+Approved by CDC
+Applications
+The applications and utility layer in Unix includes the word processors, graphics programs, 
+database management programs, commands etc. The application programs provide an application 
+to the end users.
+For example, a web browser is used to find information while gaming software is used to play 
+games. The requests for service and application communication systems used in an application by 
+a programmer is known as an application program interface (API).
+Features of Unix
+• Multitasking by making use of protected memory
+• It has a virtual memory that is very efficient
+• Accesses control as well as security
+• It is a powerfully united file system
+• Lean kernel that will make use of the basics
+• Portable operating system
+• Helps in proper development of the product
+Linux
+The Linux open source operating system, or Linux OS, is a freely 
+distributable, cross-platform operating system based on Unix that can 
+be installed on PCs, laptops, notebooks, mobile and tablet devices, 
+video game consoles, servers, supercomputers and more.
+The Linux OS is frequently packaged as a Linux distribution for both 
+desktop and server use, and includes the Linux kernel (the core of the 
+operating system) as well as supporting tools and libraries. Popular 
+Linux OS distributions include Debian, Ubuntu, Fedora, Red Hat 
+and openSUSE.
+Components of Linux System
+Linux Operating System has primarily three components
+• Kernel − Kernel is the core part of Linux. It is responsible for all major activities of this 
+operating system. It consists of various modules and it interacts directly with the underlying 
+hardware. Kernel provides the required abstraction to hide low level hardware details to 
+system or application programs.
+• System Library − System libraries are special functions or programs using which application 
+programs or system utilities accesses Kernel's features. These libraries implement most of 
+the functionalities of the operating system and do not requires kernel module's code access 
+rights.
+• System Utility − System Utility programs are responsible to do specialized, individual 
+level tasks.
+
+--- [PDF PAGE 154 / PRINTED PAGE ~147] ---
+/
+147
+ Open Sources and Mobile Operating System
+Approved by CDC
+Following are some of the important features of Linux Operating System.
+• Portable − Portability means software can works on different types of hardware in same 
+way. Linux kernel and application programs supports their installation on any kind of 
+hardware platform.
+• Open Source − Linux source code is freely available and it is community based development 
+project. Multiple teams work in collaboration to enhance the capability of Linux operating 
+system and it is continuously evolving.
+• Multi-User − Linux is a multiuser system means multiple users can access system resources 
+like memory/ ram/ application programs at same time.
+• Multiprogramming − Linux is a multiprogramming system means multiple applications 
+can run at same time.
+• Hierarchical File System − Linux provides a standard file structure in which system files/ 
+user files are arranged.
+• Shell − Linux provides a special interpreter program which can be used to execute 
+commands of the operating system. It can be used to do various types of operations, call 
+application programs. etc.
+• Security  − Linux provides user security using authentication features like password 
+protection/ controlled access to specific files/ encryption of data.
+3.4.3 Linux Distributions
+A Linux distribution (often abbreviated 
+as distro) is an operating system made 
+from a software collection that is based 
+upon the Linux kernel  and, often, 
+a package management system . 
+Linux users usually obtain their 
+operating system by downloading one 
+of the Linux distributions, which are 
+available for a wide variety of systems 
+ranging from embedded devices (for 
+example, OpenWrt) and personal 
+computers (for example, Linux Mint) 
+to powerful supercomputers (for 
+example, Rocks Cluster 
+Distribution).
+Following are the list of some popular 
+Linux operating system
+1)  Ubuntu
+ It came into existence in 2004 by Canonical and quickly became popular. Canonical wants 
+Ubuntu to be used as easy graphical Linux desktop without the use of command line. It is 
+the most well known Linux distribution. Ubuntu is a next version of Debian and easy to use 
+for newbies. It comes with a lots of pre-installed apps and easy to use repositories libraries.
+
+--- [PDF PAGE 155 / PRINTED PAGE ~148] ---
+/ Ocean Compute Book XI148
+Approved by CDC
+ Earlier, Ubuntu uses GNOME2 desktop environment but now it has developed its own 
+unity desktop environment. It releases every six months and currently working to expand 
+to run on tablets and smartphones.
+2) Linux Mint
+ Mint is based on Ubuntu and uses its repository software so some packages are common in 
+both.
+ Earlier it was an alternative of Ubuntu because media codecs and proprietary software are 
+included in mint but was absent in Ubuntu. But now it has its own popularity and it uses 
+cinnamon and mate desktop instead of Ubuntu's unity desktop environment.
+3) Debian
+ Debian has its existence since 1993 and releases its versions much slowly then Ubuntu and 
+mint.
+ This makes it one of the most stable Linux distributor.
+ Ubuntu is based on Debian and was founded to improve the core bits of Debian more 
+quickly and make it more user friendly. Every release name of Debian is based on the name 
+of the movie Toy Story.
+4) Red Hat Enterprise / CentOS
+ Red hat is a commercial Linux distributor. These products are red hat enterprise Linux 
+(RHEL) and Fedora which are freely available. RHEL is well tested before release and 
+supported till seven years after the release, whereas, fedora provides faster update and 
+without any support.
+ Red hat uses trademark law to prevent their software from being redistributed. CentOS is 
+a community project that uses red hat enterprise Linux code but removes all its trademark 
+and make it freely available. In other words, it is a free version of RHEL and provide a 
+stable platform for a long time.
+5) Fedora
+ It is a project that mainly focuses on free software and provides latest version of software. 
+It doesn't make its own desktop environment but used 'upstream' software. By default it has 
+GNOME3 desktop environment. It is less stable but provides the latest stuff.
+3.4.4 Concept of Mobile Operating System
+A mobile operating system (Mobile OS) is a software platform on top of which other programs 
+called application programs, can run on mobile devices such as personal digital assistant (PDA) , 
+tablets, cellular phones, smartphones and so on . Over the years, Mobile OS design has experienced 
+a three-phase evolution: from the PC-based operating system to an embedded operating system 
+to the current smartphone-oriented operating system in the past decade. Throughout the process, 
+Mobile OS architecture has gone from complex to simple to something in-between. The evolution 
+process is naturally driven by the technology advancements in hardware, software, and the 
+--- [PDF PAGE 156 / PRINTED PAGE ~149] ---
+/
+149
+ Open Sources and Mobile Operating System
+Approved by CDC
+Internet. Popular mobile operating systems are Android, Symbian, iOS, BlackBerry OS and 
+Windows Mobile.
+A mobile OS is responsible for identifying and defining mobile device features and functions, 
+including keypads, application synchronization, email, thumbwheel and text messaging. A mobile 
+OS is similar to a standard OS (like Windows, Linux, and Mac) but is relatively simple and 
+light and primarily manages the wireless variations of local and broadband connections, mobile 
+multimedia and various input methods.
+Features of Mobile Operating System
+Mobile operating systems deliver various features to users, and the distinguishing feature that 
+mobile operating systems offer is the ability to connect to the internet via the smartphone's built-
+in modem and a wireless service provider such as Verizon or AT&T. This is a major difference 
+between mobile operating systems and most desktop operating systems, which rely on a Wi-Fi 
+network or Ethernet connection to access the internet.
+Many mobile OSes offer a native web browser application, which allows users to search the 
+internet and visit webpages. Mobile operating systems also offer application stores, which allow 
+users to download and interface with mobile applications. Several mobile operating systems also 
+have native GPS (global positioning system) applications that allow users to search for locations, 
+follow step-by-step directions and, in some cases, share location with different devices. The GPS 
+feature, of course, relies on the mobile device's hardware and can't run without that support.
+While some native applications come with mobile operating systems such as iOS and Android, 
+the mobile app stores open up new possibilities for users. In some cases, the applications add new 
+features and improved user interface (UI) for websites that are accessible via a web browser, but 
+other applications bring new functionality to the mobile devices.
+Other common mobile operating system features include native email applications that allow 
+users to link their work and personal email accounts, a calendar application that users can keep 
+track of tasks, meetings and events, and a contacts library to organize and search for contact 
+information.
+Most mobile operating systems -- other than Android -- are tied to specific hardware with little 
+flexibility. Users can jailbreak or root devices, however, which allows them to install another 
+mobile OS or unlock restricted applications.
+3.4.5 Types Mobile Operating Systems
+1.  Android OS (Google Inc):  
+Android OS for mobile devices is 
+developed by the Open Handset 
+Alliance, which is led by Google. 
+Google unveiled the Android 
+distribution in November 2007. 
+Most of the Android core is 
+released under the open source 
+Apache License but a large amount 
+of software on Android devices 
+
+--- [PDF PAGE 157 / PRINTED PAGE ~150] ---
+/ Ocean Compute Book XI150
+Approved by CDC
+(such as such as Play Store, Google Search, Google Play Services, Google Music, and so 
+on) are proprietary and licensed.
+2.  Bada (Samsung Electronics): Bada is a Samsung mobile operating system that was 
+launched in 2010. The Samsung wave was the ﬁrst mobile to use the bada operating 
+system. The bada operating system oﬀers many mobile features, such as 3-D graphics, 
+application installation, and multipoint-touch.
+3.  BlackBerry OS (Research In Motion): The BlackBerry operating system is a mobile 
+operating system developed by Research In Motion (RIM). This operating system was 
+designed speciﬁcally for BlackBerry handheld devices. This operating system is beneﬁcial 
+for the corporate users because it provides synchronization with Microsoft Exchange, 
+Novell GroupWise email, Lotus Domino, and other business software when used with the 
+BlackBerry Enterprise Server.
+4.  iPhone OS / iOS (Apple): iOS (previously iPhone OS) is a mobile operating system 
+developed by Apple Inc. and distributed exclusively for Apple hardware . It is the operating 
+system that powers iPhone, iPad, iPod Touch, and Apple TV . It is closed source and 
+proprietary and built on open source Darwin core OS. iOS promoted a new style of user 
+interaction for small screen, limited input devices, specifically, direct manipulation. 
+5.  Symbian OS (Nokia): Symbian operating system is a mobile operating system that 
+provides a high-level of integration with communication. The Symbian operating system 
+is based on the java language. It combines middleware of wireless communications and 
+personal information management (PIM) functionality. The Symbian operating system was 
+developed by Symbian Ltd in 1998 for the use of mobile phones. Nokia was the first 
+company to release Symbian OS on its mobile phone at that time.
+6.  Windows Mobile OS (Windows Phone): Windows Mobile OS (abbreviated as WP) is 
+a kind of mobile operating systems developed by Microsoft for smartphones and Pocket 
+PCs. It integrate the Xbox Live game, Xbox Music under Microsoft and exceptional video 
+experience into the phone. Windows Mobile extends the familiar Windows desktop to 
+portable devices, like PPC mobile phones, PDA, portable music player. It is just the "mobile 
+version of Windows". There are three kinds of Windows Mobile operating system, namely, 
+Windows Mobile Standard, Windows Mobile Professional, Windows Mobile Classic.
+7.  Harmony OS (Huawei): Harmony OS is a free microkernel-based operating system. 
+This OS aims to deliver a unique user experience across different devices and scenarios. 
+Huawei has been positioning it as much more than an alternative to Android. Its main goal 
+is to support different devices such as smartphones, smart watches, and TVs.
+8.  Palm OS (Garnet): The palm operating system is a mobile operating system that was 
+developed by Palm Ltd for use on personal digital assistants (PADs). It supports touch 
+screen-based graphical user interface. Later versions of the OS have been extended to 
+support smartphones  It was introduced in 1996. Palm OS is also known as the Garnet 
+OS.
+9.  WebOS (Palm/HP): A mobile operating system originally developed by Palm and later 
+acquired by HP in 2010.  webOS was initially used as a replacement for Palm's earlier Palm 
+OS mobile operating system as well as Microsoft's Windows Mobile, which the company 
+--- [PDF PAGE 158 / PRINTED PAGE ~151] ---
+/
+151
+ Open Sources and Mobile Operating System
+Approved by CDC
+used on some of its smartphones.  webOS powered a number of Palm and HP smartphones 
+before being expanded to also run on tablet computers like the HP Touchpad. 
+10.  KaiOS: It is a mobile operating system based on HTML5 and other web technologies 
+like Javascript. It enables a new category of smart feature phones that require limited 
+memory, while still offering a rich user experience through an optimized user interface.  It 
+supports 4G/LTE, GPS, Wi-Fi, NFC, and features the KaiStore, which is the first app store 
+ever on feature phones. KaiOS Technologie’s mission is to help bridge the digital divide - 
+connecting the billions of people without internet in emerging markets as well as those in 
+established markets who are looking for easy-to-use phones with advanced functionality.
+Smart Tips
+	 Software is a set of instructions, data or programs used to operate computers and execute 
+specific tasks.
+	 System software, Utility software, Application software, Web based software, Mobile apps 
+are the different categories of software.
+	 System Software can be designed as the software in such a way so that it can control and 
+work with computer hardware. It acts as an interface between the device and the end user. 
+It also provides the platform for the running of other software.
+	 Operating System, Device Drivers, Language Translators are the examples of 
+system software.
+	 Utility software helps to manage, maintain and control computer resources.
+	 Antivirus, Backup software, Clipboard, Compression utility, Encryption tools, File 
+manager, WinZip et. are the examples of utility software.
+	 Applications software is capable of dealing with user inputs and helps the user to complete 
+the task. It is also called end-user programs.
+	 The software which is used to perform the specific task is known as packaged software. 
+Examples: Ms-Word, Ms-Excel, Ms-Access, Ms-PowerPoint etc.
+	 Tailored software is software specially designed to meet the specific requirement of an 
+organization or individual.
+	 Web based application refers to any program that is accessed over a network using HTTP 
+(Hyper Text Transfer Protocol). Web based application often run inside a web browser.
+	 Mobile applications are software programs developed for mobile devices such as 
+Smartphone and tablets. Mobile applications provide users with necessary services.
+	 Freeware software is available without any cost. Any user can download it from the 
+internet and use it without paying any fee.
+	 Shareware software is freely distributed to users on a trial basis. It usually comes 
+with a time limit and when the time limit expires, the user is asked to pay for the 
+continued services.
+--- [PDF PAGE 159 / PRINTED PAGE ~152] ---
+/ Ocean Compute Book XI152
+Approved by CDC
+	 Open-source software (OSS) is any computer software that's distributed with its source 
+code available for modification.
+	 An operating system (OS) is system software that manages computer hardware, software 
+resources, and provides common services for computer programs.
+	 Linux, Windows, iOS, Android, MS-DOS are the examples of operating system.
+	 A graphical user interface (GUI) is a type of user interface through which users interact 
+with electronic devices via visual indicator representations.
+	 Microsoft Windows, also called Windows and Windows OS, computer operating 
+system (OS) developed by Microsoft Corporation to run personal computers (PCs). 
+	 Windows 10 is a major version of the Microsoft Windows operating system that was 
+released on July 29, 2015.
+	 The overall working area in windows is known as desktop.
+	 A dialog box is a secondary window that allows users to perform a command, asks users a 
+question, or provides users with information or progress feedback.
+	 File Explorer is the file management application used by Windows operating systems to 
+browse folders and files.
+	 The control panel, in the context of Windows, is a software module used to perform 
+administrative and management operating system tasks and/or provide access to specific 
+software features.
+	 Microsoft has a Windows screenshot utility named Snipping.  The Snipping Tool Windows 
+10 allows users to easily take screenshots in Windows 10.
+	 Open Source operating systems are released under a license where the copyright holder 
+allows others to study, change as well as distribute the software to other people.
+	 Unix is a multiuser, multitasking operating system that was developed by Bell Laboratories 
+in 1969.
+	 The Linux open source operating system, or Linux OS, is a freely distributable, cross-
+platform operating system based on Unix that can be installed on PCs, laptops, notebooks, 
+mobile and tablet devices, video game consoles, servers, supercomputers and more.
+	 A Linux distribution (often abbreviated as distro) is an operating system made from a 
+software collection that is based upon the Linux kernel and, often, a package management 
+system.
+	 Ubuntu, Linux Mint, Debian, Red Hat Enterprise / CentOS, Fedora are sopular 
+Linux operating system.
+	 A mobile operating system (mobile OS) is an OS built exclusively for a mobile device, 
+such as a smartphone, personal digital assistant (PDA), tablet or other embedded mobile 
+OS. Popular mobile operating systems are Android, Symbian, iOS, BlackBerry OS and 
+Windows Mobile.
+--- [PDF PAGE 160 / PRINTED PAGE ~153] ---
+/
+153
+ Open Sources and Mobile Operating System
+Approved by CDC
+1. Very short questions answer.
+a) What is open source operating system?
+b) Write the different versions of Linux.
+c) List the components of Unix.
+d) Write the popular mobile operating system.
+e) Mention any two main features of Unix.
+2. Short questions answer.
+a) What do you mean by open source operating system? Write its importance.
+b) What is Unix operating system? Write its features.
+c) Explain the components of Unix.
+d) What is Linux operating system? Explain its components.
+e) Explain the features of Linix operating system.
+f) What is mobile operating system? Write its features.
+3. Long questions answer.
+a) Explain the different Linux distriution in detail.
+b) Expalin the different popular mobile operating system.

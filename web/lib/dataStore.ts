@@ -110,6 +110,9 @@ export const dataStore = {
         if (stream === 'general') {
           return isCompulsory;
         }
+        if (s.applicableStreams && s.applicableStreams.includes(stream as StreamId)) {
+          return true;
+        }
         // If subject has a specific stream (science or management), it MUST match the selected stream!
         if (s.stream && s.stream !== 'general' && s.stream !== stream) {
           return false;
@@ -118,13 +121,19 @@ export const dataStore = {
       return true;
     }).sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
   },
-  getSubjectById: (id: string) => SUBJECTS.find((s) => s.id === id),
+  getSubjectById: (id: string) => {
+    if (id === 'g11-mgmt-cs' || id === 'g11-cs') {
+      return SUBJECTS.find((s) => s.id === 'g11-sci-cs');
+    }
+    return SUBJECTS.find((s) => s.id === id);
+  },
 
   // Chapters
   getChapters: () => CHAPTERS,
   getChaptersBySubject: (subjectId: string, unitNumber?: number) => {
+    const targetSubjectId = (subjectId === 'g11-mgmt-cs' || subjectId === 'g11-cs') ? 'g11-sci-cs' : subjectId;
     return CHAPTERS.filter((c) => {
-      if (c.subjectId !== subjectId) return false;
+      if (c.subjectId !== targetSubjectId) return false;
       if (unitNumber !== undefined && c.unitNumber !== unitNumber) return false;
       return true;
     }).sort((a, b) => a.number - b.number);
@@ -232,7 +241,8 @@ export const dataStore = {
   },
   getChapterById: (id: string, subjectId?: string) => {
     if (subjectId) {
-      const found = CHAPTERS.find((c) => c.id === id && c.subjectId === subjectId);
+      const targetSubjectId = (subjectId === 'g11-mgmt-cs' || subjectId === 'g11-cs') ? 'g11-sci-cs' : subjectId;
+      const found = CHAPTERS.find((c) => c.id === id && c.subjectId === targetSubjectId);
       if (found) return found;
       const mapped = LEGACY_CHAPTER_ID_MAP[id];
       if (mapped) return CHAPTERS.find((c) => c.id === mapped && c.subjectId === subjectId);

@@ -1,0 +1,3563 @@
+
+--- [PDF PAGE 161 / PRINTED PAGE ~154] ---
+/ Ocean Compute Book XI154
+Approved by CDC
+Unit 4
+Application Package
+Learning objectives:
+At the end of this lesson students will be able to:
+•	 Deﬁne word processing 
+•	 Creating document and 
+environment 
+•	 Formatting text and paragraphs 
+•	 Spelling grammar, thesaurus, 
+comments 
+•	 Managing lists and tables 
+•	 Inserting graphic objects 
+•	 Controlling page appearance 
+•	 Performing a mail merge 
+•	 Preparing to publish a document 
+•	 Levels and table of contents 
+•	 Export documents: PDF
+•	 Deﬁne Spread Sheet 
+•	 Entering data, cell manage, 
+concept of cell references 
+•	 Formatting a worksheet
+•	 Creating and working with 
+charts
+•	 Managing workbooks
+•	 General functions and formulas 
+•	 Data ﬁlter and sorting
+•	 Pivot tables and pivot chart 
+•	 Working with other objects 
+•	 Printing worksheets
+•	 Deﬁne the presentation 
+package
+•	 Create presentation slides 
+•	 Design and formatting 
+presentation 
+•	 Animation and custom 
+animation
+•	 Transition of presentation 
+•	 Working with tables, graphics 
+and word art
+•	 Working with graphs and 
+organization charts 
+•	 Working with multimedia
+•	 Knowing about domain 
+speciﬁc tools.
+•	 Explain the different types of 
+domain speciﬁc tools.
+--- [PDF PAGE 162 / PRINTED PAGE ~155] ---
+/
+155
+ Introduction to Office Package
+Approved by CDC
+Microsoft Office
+Microsoft Office is a suite of desktop productivity applications that is designed specifically to be 
+used for office or business use. It is a proprietary product of Microsoft Corporation and was first 
+released in 1990.
+Microsoft Office is available in  different languages and is supported by Windows, Mac and most 
+Linux variants. It mainly consists of Word, Excel, PowerPoint, Access, OneNote, Outlook and 
+Publisher applications.
+4.1.1 Word Processor
+A word processor is a type of software application used for composing, editing, formatting and 
+printing documents. Word processors have a variety of uses and applications within the business 
+environment, at home and in educational contexts. Word processors are used to create, edit and 
+print documents, and well as save them electronically.
+Some examples of word processing programs include Microsoft Word, WordPerfect (Windows 
+only), AppleWorks (Mac only), and OpenOffice.org.
+Following are the features of word processor.
+• Provide the facility of create a document.
+• We can write, edit, save and open the document.
+• It provides word processing facility. (Font, font size, color, Bold, italic, paragraph 
+formatting, page formatting etc.)
+• It provides background, foreground, and word art facilities.
+• Improve proof reading by using spelling checker and thesaurus.
+• Read and revise the document on the screen.
+• Facility of graphics, audio and video clips insertions.
+• Produce as many copies as needed.
+Microsoft Word
+Microsoft Word is a widely used commercial word processor designed by Microsoft. Microsoft 
+Word is a component of the Microsoft Office suite of productivity software, but can also be 
+purchased as a stand-alone product.
+It was initially launched in 1983 and has since been 
+revised numerous times. Microsoft Word is available 
+for both Windows and Macintosh operating systems. 
+Microsoft Word is often called simply Word or MS 
+Word.
+Following are the features of Ms-Word
+• Documentation of letters, brochures, etc.
+• Saving and retrieving the documents.
+4.1 Introduction to Office Package
+--- [PDF PAGE 163 / PRINTED PAGE ~156] ---
+/ Ocean Compute Book XI156
+Approved by CDC
+• Text formatting and designing such as underline, superscript, subscript, etc.
+• To find word, sentence, etc., in the document and replace them with another.
+• To check the spelling and grammar using a dictionary.
+• Merging the documents, importing pictures, graphics, etc.
+• To perform tabular calculations such as mathematical operations, importing charts 
+from other software and printing
+Microsoft Inc. has released MS-Word in different versions such as Ms-Word-97, Ms-Word-2000, 
+Ms-Word-2003 and Ms-Word 2007, Ms-Word 2010, Ms-Word 2013 and Ms-Word 2016. In this 
+series of books, we have been studying about MS-Word-2010.
+Starting Microsoft Word 2010
+1.  Click on Start button.
+2.  Click on All Programs
+3.  Click on Microsoft Office
+4.  Search for Microsoft Word 2010 from the submenu and click it.
+ Or,
+1.   Click on Search box
+2.  Type the command winword in Seach box and press Enter 
+ Or,
+1.  Press Win Key  +  R
+Now, Run dialog box will appear
+2.  Type winword and Run dialog box and 
+Click on Ok button.
+Now A following blank Microsoft Word 2010 
+document opens.
+
+--- [PDF PAGE 164 / PRINTED PAGE ~157] ---
+/
+157
+ Introduction to Office Package
+Approved by CDC
+Figure 4.1: Parts of Word 2010
+Parts of Word 2010 Screen
+File Tab
+The File tab replaces the Office button from Word 2007. You can click it to check the Backstage 
+view. This is where you come when you need to open or save files, create new documents, print 
+a document, and do other file-related operations.
+Quick Access Toolbar
+This you will find just above the File tab. This is a convenient resting place for the most frequently 
+used commands in Word. You can customize this toolbar based on your comfort.
+Ribbon
+
+--- [PDF PAGE 165 / PRINTED PAGE ~158] ---
+/ Ocean Compute Book XI158
+Approved by CDC
+Ribbon contains commands organized in three components −
+• Tabs − These appear across the top of the Ribbon and contain groups of related commands. 
+Home, Insert, Page Layout are examples of ribbon tabs.
+• Groups − They organize related commands; each group name appears below the group 
+on the Ribbon. For example, group of commands related to fonts or group of commands 
+related to alignment, etc.
+• Commands − Commands appear within each group as mentioned above.
+Title Bar
+This lies in the middle and at the top of the window. Title bar shows the program and document 
+titles.
+Rulers
+Word has two rulers - a horizontal ruler and a vertical ruler. The horizontal ruler appears just 
+beneath the Ribbon and is used to set margins and tab stops. The vertical ruler appears on the left 
+edge of the Word window and is used to gauge the vertical position of elements on the page.
+Help
+The Help Icon can be used to get word related help anytime you like. This provides nice tutorial 
+on various subjects related to word.
+Zoom Control
+Zoom control lets you zoom in for a closer look at your text. The zoom control consists of a slider 
+that you can slide left or right to zoom in or out; you can click the + buttons to increase or decrease 
+the zoom factor.
+View Buttons
+The group of five buttons located to the left of the Zoom control, near the bottom of the screen, 
+lets you switch through the Word's various document views.
+• Print Layout view − This displays pages exactly as they will appear when printed.
+• Full Screen Reading view − This gives a full screen view of the document.
+• Web Layout view − This shows how a document appears when viewed by a Web browser, 
+such as Internet Explorer.
+• Outline view − This lets you work with outlines established using Word’s standard heading 
+styles.
+• Draft view − This formats text as it appears on the printed page with a few exceptions. For 
+example, headers and footers aren't shown. Most people prefer this mode.
+Document Area
+This is the area where you type. The flashing vertical bar is called the insertion point and it 
+represents the location where text will appear when you type.
+--- [PDF PAGE 166 / PRINTED PAGE ~159] ---
+/
+159
+ Introduction to Office Package
+Approved by CDC
+Status Bar
+This displays the document information as well as the insertion point location. From left to right, 
+this bar contains the total number of pages and words in the document, language, etc.
+You can configure the status bar by right-clicking anywhere on it and by selecting or deselecting 
+options from the provided list.
+Dialog Box Launcher
+This appears as very small arrow in the lower-right corner of many groups on the Ribbon. Clicking 
+this button opens a dialog box or task pane that provides more options about the group.
+Create a New Document using a Blank Template
+1.  Click on File tab.
+2.  Click New on the far left 
+pane of backstage view
+3.  Click blank document from 
+the available templates.
+4.  Click on Create
+ Or,
+Press Ctrl + N to Create a New 
+Document
+Now, blank document of Ms-Word 
+2010 appears on the screen.
+Saving a Document
+In Ms-Word 2010, you can save a 
+Word document as a simple document, as a PDF 
+file or as a Word document earlier version of Ms-
+Word. 
+1.  Click the File tab and select the Save 
+As option.
+2.  Select a folder where you will like to save 
+the document, Enter the file name which you 
+want to give to your document
+3.  Finally, click on the Save button and your 
+document will be saved with the entered 
+name in the selected folder.
+Note: Now the document with .docx extension is 
+saved at the specified location.
+
+--- [PDF PAGE 167 / PRINTED PAGE ~160] ---
+/ Ocean Compute Book XI160
+Approved by CDC
+Opening an Existing Word Document
+You can open documents which already 
+exist in your computer.
+1.  Click on File tab and select Open.
+Or,  Press Ctrl+O
+2.  Select your document from the open 
+dialog box.
+3.  Click on Ok button.
+Closing Document
+Closing a document removes it from your 
+computer screen and if you had other 
+documents open, Word displays the last 
+document you used otherwise, you see a 
+blank Word window. 
+1. Click the File tab and select 
+the Close option.
+Or, Press Ctrl + W
+2. When you select the Close option and if 
+the document is not saved before closing, 
+it will display the following Warning box 
+asking whether the document should be 
+saved or not.
+3. To save the changes, click Save, 
+otherwise click Don't Save. To go back 
+to the document, click Cancel. This will 
+close the document and if you have other 
+documents open, Word displays the last 
+document you used, otherwise, you see a 
+blank Word window
+Editing Text
+After the document has been created or while the document is being created, editing the text 
+is very important and useful task for making comprehensive, practical and correct document. 
+Editing text in document includes removing unnecessary contents, moving text and object from 
+one place of the document into another place doing undo and redo, finding, replacing text etc.
+Cut and Paste
+The Cut operation will cut the content from its original place and move the content from its 
+original location to a new desired location.
+1.  Select a portion of the text using any of the text selection methods.
+
+--- [PDF PAGE 168 / PRINTED PAGE ~161] ---
+/
+161
+ Introduction to Office Package
+Approved by CDC
+2.  Now, you have various options available to cut the selected text and put it in the clipboard. 
+You can make use of one of the options −
+• Using Right-Click − If right-click on the selected portion of text, it will 
+display cut option, just click this option to cut the selected content and keep it in 
+clipboard.
+• Using Ribbon Cut Button − After selecting a portion of text, you can use cut button 
+available at the ribbon to cut the selected content and keep it in clipboard.
+• Using Ctrl + x Keys − After selecting a portion of text, just press Ctrl + x keys to 
+cut the selected content and keep it in clipboard.
+3. Finally, click at the place where you want to move the selected text and use either of these 
+two simple options −
+• Using Ribbon Paste Button − Just click the Paste button available at the ribbon to 
+paste the content at the new location.
+• Using Ctrl + v Keys − This is simplest way of pasting the content. Just press Ctrl + 
+v keys to paste the content at the new location.
+Note: You can repeat the Paste operation as many times as you like to paste the same content
+Copy and Paste
+The Copy operation will just 
+copy the content from its 
+original place and create a 
+duplicate copy of the content 
+at the desired location without 
+deleting the text from it's the 
+original location.
+1. Select a portion of the 
+text using any of the 
+text selection methods.
+2.   ou have various 
+options available to 
+copy the selected text 
+in clipboard. You can 
+make use of any one of 
+the options −
+• Using Right-
+Click − When 
+you right-click 
+on the selected 
+text, it will display the copy option, click this option to copy the selected content in 
+clipboard.
+
+--- [PDF PAGE 169 / PRINTED PAGE ~162] ---
+/ Ocean Compute Book XI162
+Approved by CDC
+• Using Ribbon Copy Button − After selecting text, you can use the copy button 
+available at the ribbon to copy the selected content in clipboard.
+• Using Ctrl + c Keys − After selecting a text, just press Ctrl + c keys to copy the 
+selected content in clipboard.
+3.  Finally click at the place where you want to copy the selected text and use either of these 
+two simple options −
+• Using Ribbon Paste Button − Just click the Paste button available at the ribbon to 
+paste the copied content at the desired location.
+• Using Ctrl + v Keys − This is simplest way of pasting the content. Just press Ctrl + 
+v keys to paste the content at the new location.
+Note: You can repeat the Paste operation as many times as you like to paste the same content.
+Move Text
+It is required to move a text from one 
+location to another location in the same 
+document or in any another document. 
+You can move text from one location 
+in a document to another by using the 
+drag-and-drop technique with the help 
+of mouse.
+Move text within the same document
+1.  Select a portion of the text using 
+any of the text selection methods.
+2.  Now take your mouse pointer 
+over the selected text and hold the 
+left button of the mouse and keep 
+holding it while moving around 
+the document.
+3.  Take your mouse pointer to the place where you want to move the selected text and release 
+the mouse button. You will 
+see that the selected text 
+is moved to the desired 
+location.
+Move within different 
+Documents
+You can move the selected text 
+from one document to another 
+document. 
+1.  Keep both the documents 
+opened and to ensure that 
+both documents are visible, 
+click the Arrange All button 
+on the View tab on the 
+Ribbon.
+
+--- [PDF PAGE 170 / PRINTED PAGE ~163] ---
+/
+163
+ Introduction to Office Package
+Approved by CDC
+2.  Now, select a portion of the text using any of the text selection methods.
+3.  Take your mouse pointer over the selected text and hold the left button of the mouse and 
+keep holding it while moving around the document.
+4.  Take your mouse pointer at the place in the second document where you want to move the 
+selected text and release the mouse button. You will see that the selected text is moved to 
+the desired location in the second document.
+Note: In case you have more than two documents, you can use the Alt + Tab keys to switch 
+through the different documents and select the desired destination document.
+Undo and Redo
+Microsoft word provides two 
+important features called the Undo and 
+the Repeat or Redo. The Undo feature 
+is used to undo the previous action and 
+the Repeat or Redo feature is used to repeat 
+the previous action.
+1.  Let us type some text in a 
+blank document. Now click 
+the Repeat (Redo) button and you 
+will see that Word will repeat the 
+same operation for you.
+2.  Now to examine the undo operation, 
+let us delete the last word operation 
+character by character so that you 
+have the following text remaining in 
+the line.
+3.  Let us try to click the Undo button one by one. You will see that Word will recover all the 
+deleted characters one by one after performing a few undo operations.
+S.No Shortcuts & Operation
+1 Ctrl + Z Undoes the previous action.
+2 Ctrl + Y Repeats the previous action.
+Note: If the previous action was Undo, Ctrl+Y redoes the Undone action.
+Formatting Text and Paragraphs
+Presenting the text and paragraph in a good format as desired by the user, is one of the very essential 
+part of the good document. So, to make the document more attractive, clear and comprehensive, 
+you have to format its characters and paragraph very well.
+Formatting Characters:
+Formatting characters includes specifying font style, font size, font color, character spacing etc. 
+
+--- [PDF PAGE 171 / PRINTED PAGE ~164] ---
+/ Ocean Compute Book XI164
+Approved by CDC
+Changing Font style and Font size
+Font refers to the manner or style in which text 
+is displayed in the document.  Different fonts 
+contain different collection of characters and 
+symbols. You can change the appearance of your 
+document by setting its font and font size. 
+Changing Font Style
+1.  Select the text/paragraph whose font you 
+want to change.
+2.  Click on Font style option under the Home 
+Tab
+3.  Select the required font style form the list 
+and see the effect.
+Changing Font Size:
+1.  Select the text whose font size you want to 
+change.
+2.  Click on Font size drop down arrow under 
+the Home tab
+3.  Select the required font size for your text 
+and see the effect.
+ OR,
+1. Select the text whose font size you want to 
+change
+2.  Click on Grow font 
+  for increase font 
+and shrink font
+  for decreasing font 
+from the Ribbon tab.
+Clear Formatting Options
+All of the setting can be reset to plain text, or the default formatting.
+1.  Select the portion of text that you want to reset.
+2.  Click the Clear Formatting button in the Home tab Font group, or simply use Ctrl + 
+SPACEBAR.
+
+--- [PDF PAGE 172 / PRINTED PAGE ~165] ---
+/
+165
+ Introduction to Office Package
+Approved by CDC
+Font Effects
+Font Effects is the collective name for various extra elements that can be applied to text. Font 
+effects include bold, italics, underline and strikethrough.
+Example:
+This word is underlined.
+This word is bold.
+This word is italicized.
+This word has been struck through.
+1.  To apply font effects to your text, firstly 
+select the text you wish to apply the 
+formatting to.
+2.   In the Font group under the 
+Home tab on the Ribbon, click the 
+button for the relevant Font Effect you wish to apply. 
+3.  When you select text to which certain effects have been applied
+4.  To remove bold, italic, underline and strikethrough effects applied to text, simply select the 
+text and click the button for the effect that has been applied to toggle it off
+Short Cut Keys
+Press Ctrl + B = Bold, Ctrl + I = Italic, Ctrl + U = Underline
+Ctrl + Shift + D For double underlineandCtrl + Shift + W Words only underline
+Note: You can use the same shortcut to both add and remove an effect to selected text.
+Change Font Colors
+The text that we type comes in black 
+by default; you can always change 
+the color of the font to a color of your 
+choice.
+1. Select the portion of text the 
+font color of which needs to 
+be changed. You can use any 
+of the text selection method to 
+select the portion of text.
+2. Click the Font Color button 
+triangle to display a list of 
+colors. Try to move your mouse 
+pointer over different colors 
+and you will see the text color 
+will change automatically. You 
+can select any of the colors available by simply clicking over it.
+
+--- [PDF PAGE 173 / PRINTED PAGE ~166] ---
+/ Ocean Compute Book XI166
+Approved by CDC
+3.  If you do not find a color of your choice, you can use the More Colors option to display 
+the color pallet box which allows you to select a color from a range of colors.
+Highlight Text with Colors
+You can highlight a selected portion of text 
+using any color and it will look like it was 
+marked with a highlighter pen. 
+1.  Select the portion of text that needs 
+to be highlighted with color. You can 
+use any of the text selection method to 
+select the portion of text.
+2.  Click the Text Highlight Color button 
+triangle to display a list of colors. Try to 
+move your mouse pointer over different 
+colors and you will see the text color 
+changes automatically. You can select 
+any of the colors available by simply clicking over it.
+Note: Click on no color option from the text Highlight option to remove the highlighting text
+Apply Text Effects
+Microsoft word provides a list of text effect 
+which add to the beauty of your document, 
+especially to the cover page or the headings of 
+the document.
+1.  Select the portion of text that you want 
+to change to a bold font. You can use 
+any of the text selection method to 
+select the portion of text.
+2.  Click the Text Effect button to display a 
+list of effects including shadow, outline, 
+glow, reflection etc. Try to move your 
+mouse pointer over different effects and 
+you will see the text effect will change automatically.
+Change Text Case
+Going through a document manually changing 
+words to upper or lowercase would not be a 
+problem if there are only one or two instances, 
+but for multiple case changes, you may wish 
+to use the 'automatic' Change Case function 
+built into Word.
+There are five options:
+• Sentence Case: The first word in 
+every sentence is capitalized.
+
+--- [PDF PAGE 174 / PRINTED PAGE ~167] ---
+/
+167
+ Introduction to Office Package
+Approved by CDC
+• Lowercase:  all the letters appear in lowercase letters.
+• Uppercase: ALL LETTERS APPEAR IN CAPITAL LETTERS.
+• Capitalize Each Word:  Every Word In Every Sentence Will Start With A Capital 
+Letter.
+• Toggle Case:  iS tHE oPPOSITE oF cAPITALIZE eACH wORD.
+1.  Select all the text you wish to apply the case change to.
+2.  In the Font group, click on the Change Case button and select the relevant option
+Note: A shortcut for changing case press (Shift+F3) after selecting the relevant text.
+Paragraph Formatting
+Paragraph formats affect the appearance of the entire selected paragraph, not just certain words or 
+lines of text within a paragraph. The appearance of a document depends largely on the formatting 
+you apply to the various paragraphs.
+Spacing between Lines
+A line spacing is the distance between two lines in a Microsoft 
+Word document. You can increase or decrease this distance as 
+per your requirement by following a few simple steps.
+1.  Select the text you want to format.
+2.  Click the Line and Paragraph Spacing command in 
+the Paragraph group on the Home tab.
+3.  Select the desired spacing option from the drop-down 
+menu.
+4.  From the drop-down menu, you can also select Line 
+Spacing Options to open the Paragraph dialog box. 
+From here, you can adjust the line spacing with even more precision.
+Select the required text and follow the following short cut keys.
+Ctrl + 1 = Single line spacing, Ctrl + 2 = Double line spacing, Ctrl +5 =1.5 spacing
+Paragraph Spacing
+Just as you can format spacing between lines in your 
+document, you can choose spacing options between each 
+paragraph. Typically, extra spaces are added between 
+paragraphs, headings, or subheadings. Extra spacing 
+between paragraphs can make a document easier to read.
+1.  Click the Line and Paragraph Spacing command on 
+the Home tab.
+2.  Select Add Space Before Paragraph or Remove 
+Space After Paragraph from the drop-down menu.
+3.  From the drop-down menu, you can also select Line 
+Spacing Options to open the Paragraph dialog box. 
+From here, you can control exactly how much space 
+there is before and after the paragraph.
+
+--- [PDF PAGE 175 / PRINTED PAGE ~168] ---
+/ Ocean Compute Book XI168
+Approved by CDC
+Indenting Text
+As you know the margin settings determine 
+the blank space that appears on each side of a 
+paragraph. You can indent paragraphs in your 
+document from the left margin, the right margin, 
+or both the margins.
+1.  Select the text you want to indent.
+2.  Make sure you are on the Home tab.
+3.  Click the Increase Indent command to increase 
+the indent by increments of 1/2 inch.
+4.  Click the Decrease Indent command to decrease 
+the indent by increments of 1/2 inch.
+or If you would prefer to type your indent amounts, 
+you can use the Indent fields on the Page Layout tab.
+Set Tabs
+Microsoft Word tabs help in setting up 
+information properly within a column. 
+Word enables you to set left, center, 
+right, decimal, or bar tabs to line up 
+columnar information. By default, 
+Word places tabs every .5 inch across 
+the page between the left and right 
+margins.
+1.  Select the paragraph or 
+paragraphs you want to add 
+tab stops to. If you don't select any paragraphs, the tab stops will apply to the current 
+paragraph and any new paragraphs you type below it.
+2.  Click the tab selector until the tab stop you want to use appears.
+3.  Click the location on the horizontal ruler where you want your text to appear (it helps to 
+click the bottom edge of the ruler). You can add as many tab stops as you want.
+4.  Place the insertion point where you want to add the tab, then press the Tab  key. The text 
+will jump to the next tab stop.
+5.  To remove a tab stop, drag it off of the Ruler.
+Text Alignments
+The term 'alignment', in Word, means how text or 
+objects in a document is flushed with the margins. It is 
+one of the various ways text is positioned horizontally 
+in line with the left margin, right margin, both or within 
+them. By default settings, Word aligns text flush left 
+with the left margin.
+
+--- [PDF PAGE 176 / PRINTED PAGE ~169] ---
+/
+169
+ Introduction to Office Package
+Approved by CDC
+1.  Select the text you want to modify.
+2.  Select one of the four alignment options from the Paragraph group on the Home tab.
+ Shortcut keys ofr text alignments.
+ Ctrl + L = For Left Alignment  Ctrl + R = For Right Alignment
+ Ctrl + E = For Center Alignment  Ctrl + J = For Justification
+Applying Bullets and Numbering
+Word can automatically apply simple bullets and numbering 
+to the lists in your documents as you type. You could also 
+simply type up your list, select it, and then apply bullets 
+or numbering. You can also change the appearance of the 
+bullets and numbers that you use.
+1.  Select the text you want to format as a list.
+2.  Click the Bullets or Numbering drop-down arrow on 
+the Home tab.
+3.  Select the bullet or numbering style you want to use, 
+and it will appear in the document.
+4.  To remove numbers or bullets from a list, select the 
+list, then click the Bullets or Numbering commands.
+Note: When you're editing a list, you can press Enter to start a new line, and the new line 
+will automatically have a bullet or number. When you've reached the end of your list, 
+press Enter twice to return to normal formatting.
+Add Drop Cap
+Drop Cap is short for dropped 
+initial capital letter. Typically a 
+drop cap is an oversized, single 
+capital letter designed to stick up 
+above a line of text or to stand out 
+in a block of text.
+1.  Select the required character.
+2.  Click on Insert menu.
+3.  Click on Drop Cap 
+dropdown arrow.
+4.  Click on Dropped, In margin 
+or Drop Cap Option.
+ Now Following Drop Cap 
+dialog box is displayed
+5.   Select the required position of text.
+
+--- [PDF PAGE 177 / PRINTED PAGE ~170] ---
+/ Ocean Compute Book XI170
+Approved by CDC
+6.  Select the Font style, Number of lines to drop and Distance from text from the dialog 
+box.
+7.  Click on Ok button.
+Add Columns
+Columns are used in many types of 
+documents, but they are most commonly 
+used in newspapers, magazines, academic 
+journals, and newsletters.
+1.  Select the text you want to format.
+2.  Click the Page Layout tab.
+3.   Click the Columns command. A 
+drop-down menu will appear.
+4.  Select the number of columns you 
+want to insert. The text will then 
+format into columns.
+Note: If you want to remove the columns, 
+click the Columns command 
+and select One for the number of 
+columns.
+Borders and Shades
+Microsoft Word allows you to place a border 
+on any or all of the four sides of selected 
+text, paragraphs, and pages. You can also add 
+different shades to the space occupied by the 
+selected text, paragraphs, and pages.
+Add Borders to Text
+Following are the simple steps to add border 
+to any text or paragraph.
+1. Select the portion of text or paragraph 
+to which you want to add border. 
+You can use any of the text selection 
+method to select the paragraph(s).
+2.   Click the Border Button to display a 
+list of options to put a border around 
+the selected text or paragraph from Home tab. You can select any of the option available by 
+simply clicking over it.
+3. Try to add different borders like left, right top or bottom by selecting different options from 
+the border options.
+4. To delete the existing border, simply select the No Border option from the border options.
+
+--- [PDF PAGE 178 / PRINTED PAGE ~171] ---
+/
+171
+ Introduction to Office Package
+Approved by CDC
+Add Shades to Text
+1.  Click the Border Button to display a list of 
+options to put a border from Home tab. 
+2.  Select the Border and Shading option 
+available at the bottom of the list of options 
+as shown in the above screenshot. This will 
+display a Border and Shading dialog box. 
+This dialog box can be used to set borders 
+and shading around a selected portion of 
+text or page borders.
+3.  Click the Shading tab; this tab will display 
+the options to select fill, color and style and 
+whether this border should be applied to a 
+paragraph or a portion of text.
+4.  You can use the Preview section to have an idea about the expected result. Once you are 
+done, click the OK button to apply the result.
+Setting Watermark
+Watermarks are text or pictures that appear behind 
+document text. They often add interest or identify the 
+document status, such as marking a document as a 
+Draft. You can see watermarks in Print Layout view 
+and Full Screen Reading view or in a printed document.
+1.  Open a word document in which you want to 
+add a watermark.
+2.  Click the Page Layout tab and then click 
+the Watermark button to display a list of 
+standard watermark options.
+3.  You can select any of the available standard 
+watermarks by simply clicking over it.
+Removing Watermark
+1. Click on Page Layout tab.
+2.  Click on Watermark drop-down arrow.
+3.  Click on Remove watermark option.
+Apply Formatting (Format Painter)
+ If you already have a well formatted portion of text and you want to apply similar formatting to 
+another portion of text, then Microsoft Word provides a feature to copy and apply a format from 
+one portion of text to another portion of text. This is very useful and a time saving operation.
+1.  Select the portion of text containing the formatting that you want to copy. I have selected a 
+text which has bold and underlined font as shown below.
+
+--- [PDF PAGE 179 / PRINTED PAGE ~172] ---
+/ Ocean Compute Book XI172
+Approved by CDC
+2.  Click the Home tab and click 
+the Format Painter button to copy 
+the format of the selected text. As 
+soon as you click the format painter 
+button, the mouse pointer changes 
+to a paint brush when you move the 
+mouse over your document.
+3.  Now you are ready to apply the 
+copied text format to any of the 
+selected text. So select a text using 
+mouse where you want to apply the 
+copied text format. While selecting 
+a portion of text, you have to make 
+sure that your mouse pointer is still 
+in paint brush shape. After selecting 
+the text, just release the right-click button of the mouse and you will see that newly selected 
+text is changed to the format used for the original selection. You can click anywhere outside 
+the selection to continue working on your document for further editing.
+Check Spelling and Grammar
+Microsoft Word provides a decent Spelling and Grammar Checker which enables you to search 
+for and correct all spelling and grammar mistakes in your document. Word is intelligent enough to 
+identify misspelled or misused, as well as grammar errors and underlines them as follows.
+• A red underline beneath spelling errors.
+• A green underline beneath grammar errors.
+• A blue line under correctly spelled but 
+misused words.
+Perform the following steps:
+1.  Go to the Review tab.
+2.  Click on the Spelling & Grammar  
+command.
+3.  The Spelling and Grammar dialog 
+box will open. For each error in your 
+document, Word will try to offer one 
+or more suggestions. You can select a 
+suggestion and click Change to correct 
+the error.
+4.  If no suggestions are given, you can 
+manually type the correct spelling.
+Note: If you will right-click the mouse button 
+over a misspelled word, then it will show you the correct suggestions and the above 
+mentioned options to fix the spelling or grammar mistake. Try it yourself.
+ Press F7 button to check spelling and grammar
+
+--- [PDF PAGE 180 / PRINTED PAGE ~173] ---
+/
+173
+ Introduction to Office Package
+Approved by CDC
+Use Thesaurus
+Thesaurus is one of the features of Ms-
+Word through which we can change the 
+synonyms and antonyms of the given 
+phrase.
+1.  Select the word for Thesaurus.
+2.  Click on Review tab and select 
+the Thesaurus button from the 
+Proofing group.
+ Now Thesaurus option is display at 
+Task Pane.
+3.  Select the required option from the 
+Search list drop down arrow and 
+click on Insert
+ OR,
+1.  Select the word for Thesaurus and Press SHIFT+F7 Keys.
+Add Comments
+A comment is a note or annotation that an author or reviewer can add to a document. Microsoft 
+Word displays the comment in the Reviewing pane or in a balloon in the margin of the document.
+Following are the steps to add comments
+1.  Select the portion of text you want to add comments in.
+2.  Now, in the tabs above, 
+click on “Review” tab.
+3.  You will now find an 
+option that says – “New 
+Comment“. When you 
+click on it, you will find a 
+text space in the right side 
+to insert your comment. 
+Just type in whatever you want to and leave it as it is.
+4.  If you want to insert another comment, just select the portion of the text and again click on 
+“New Comment” to encounter the text space to type in your comment. You can even format 
+the comment with Bold, Italics, & Underline – to highlight the important comments first.
+5.  When you have finished, simply click back in the main document body. You can click the 
+comment again later if you wish to modify it.
+Delete Comments
+1.  Right-click the comment, and choose Delete Comment.
+2.  To delete all the comments in the document, go to the Review tab, click the down-arrow 
+on Delete, and choose Delete All Comments in Document.
+
+--- [PDF PAGE 181 / PRINTED PAGE ~174] ---
+/ Ocean Compute Book XI174
+Approved by CDC
+Working with Table
+A table is a grid of cells arranged in rows and columns. Tables can be customized and are useful 
+for various tasks such as presenting text information and numerical data.
+To insert a blank table
+1. Place your insertion point in the document where you want 
+the table to appear.
+2. Select the Insert tab.
+3. Click the Table command.
+4. Hover your mouse over the diagram squares to select the 
+number of columns and rows in the table.
+5. Click your mouse, and the table appears in the document.
+6. You can now place the insertion point anywhere in the 
+table to add text.
+Inserting Columns and Rows 
+We can modify the layout of the existing 
+table by adding columns and rows.
+1.  Select the rows and columns 
+which you want to insert.
+2.  Now, select Layout tab
+3.  Click on Insert left or Insert 
+right button under the Rows 
+and Columns group
+Deleting Columns and Rows
+1.  Select the Column and Row that you want to delete.
+2.  Select Layout tab under Table tools, Click the Delete button under the Rows and Columns 
+group.
+3.  Select the Delete columns from  the drop down list box.
+Apply a Table Style
+1. Click anywhere on the 
+table. The Design tab will 
+appear on the Ribbon.
+2.  Select the Design tab and 
+locate the Table Styles.
+3.  Click the More drop-
+down arrow to see all of the table styles.
+
+--- [PDF PAGE 182 / PRINTED PAGE ~175] ---
+/
+175
+ Introduction to Office Package
+Approved by CDC
+4.  Hover the mouse over the various styles to see a live preview.
+5.  Select the desired style. The table style will appear in the document.
+Using Formula in Table
+1.  Place the cursor at the required cell, 
+where you want to get result by using 
+formula.
+2.  Click on Layout tab.
+3.  Click on Formula button and 
+Formula dialog box is display.
+4.  Entered required formula at Format 
+box like: =Sum (Left), =Sum (Above), 
+= Product 
+ (left)  or =b2+c2+de etc..
+5.  Click on OK button.
+6.  Then copy the same formula by placing at required cell and pressing F4 key from keyboard.
+To convert existing text to a table
+1. Select the text you want to convert.
+2.  Select the Insert tab.
+3.  Click the Table command.
+4.  Select Convert Text to Table from the 
+menu. A dialog box will appear.
+5.  Choose one of the options in the Separate 
+text at: section. This is how Word knows 
+what text to put in each column.
+6.   Click OK. The text appears in a table.
+Working with Graphical Objects:
+You can work with graphical objects in Word 2010. Basically there are two types of graphical 
+objects to enhance your document i.e Drawing object and Pictures. Drawing objects include 
+diagram, curves, lines and shapes. Pictures refers to graphics created from another file, such as 
+bitmap image, photographs and clipart.
+Insert Clip Art
+Clip art refers to a graphic or a picture that you can 
+insert in your document. It comes in different formats 
+and styles. It is used to enhance the appearance of a 
+document. The steps to insert a clip art are given below;
+
+--- [PDF PAGE 183 / PRINTED PAGE ~176] ---
+/ Ocean Compute Book XI176
+Approved by CDC
+1. Place the cursor where you want to insert the clip art
+2. Select the Insert tab
+3. In Illustrations group click the Clip Art command;
+4. A task pane appears on the right side of document
+5. Enter the keyword in 'Search for' field and select the suitable option in 'Search in' and 
+'Results should be' fields
+6. Click Go, clip art menu will appear
+7. Select the desired clip art with a left click.
+Insert Picture 
+The following steps will help you add an existing picture in your word document. It is assumed 
+that you already have a picture available on your machine before you add this picture in your 
+Word document.
+1.   Click on your document where you want 
+to add a picture.
+2.  Click the Insert tab and then click 
+the Picture option available in illustrations 
+group, which will display the Insert 
+Picture dialog box.
+3. You can select a required picture using 
+the Insert Picture dialog box. When 
+you will click the Insert button, selected 
+picture will be inserted in your document. 
+You can play with your inserted picture in 
+different ways, like you can apply quick 
+styles to your picture, you can resize it, or 
+you can change its color too. To try it, just -lick your inserted image and Word will give you 
+numerous options available under the Format tab to format your inserted graphics.
+Adding WordArt 
+WordArt provides a way to add fancy words in 
+your Word document. You can document your 
+text in a variety of ways. The following steps will 
+help you add WordArt in your document.
+1.   Click in your document where you want to 
+add WordArt.
+2.   Click the Insert tab and then click 
+the WordArt option available in the Text 
+group; this will display a gallery of WordArt.
+3.   You can select any of the WordArt style 
+from the displayed gallery by clicking on 
+it. Now you can modify the inserted text 
+
+--- [PDF PAGE 184 / PRINTED PAGE ~177] ---
+/
+177
+ Introduction to Office Package
+Approved by CDC
+as per your requirement and you can make it further beautiful by using different options 
+available. To try it, just double-click your inserted WordArt and Word will give you 
+numerous options available from the Format tab to format your image. Most frequently 
+used options are Shape Styles and WordArt Styles.
+Note: You can try yourself to apply different options on the inserted WordArt by changing its 
+shape styles, colors, WordArt Styles, etc.
+Insert a SmartArt illustration
+SmartArt allows you to visually communicate 
+information rather than simply using text. 
+Illustrations can enhance your document, and 
+SmartArt makes using graphics especially easy. 
+1.  Place the insertion point in the document 
+where you want the graphic to appear.
+2.  Select the Insert tab.
+3.  Select the SmartArt command in the 
+Illustrations group. A dialog box appears.
+4.  Select a category to the left of the dialog 
+box, and review the SmartArt graphics that appear in the center.
+5.  Select the desired SmartArt graphic, then click OK.
+Note: To see more details about a graphic, click any image and a larger preview of the graphic 
+with additional text details will appear on the right side of the dialog box.
+Inserting Shape
+You can add a variety of shapes to your 
+document, including arrows, callouts, squares, 
+stars, and flowchart shapes. 
+1.  Select the Insert tab.
+2.  Click the Shapes command.
+3.  Select a shape from the drop-down 
+menu.
+4.  Click and drag the mouse until the shape 
+is the desired size.
+5.  Release the mouse button.
+Note: Click on shape Format tab will appears 
+and you can format the shape like (shape 
+uoutline, shape fill, shadow, 3D etc.)
+Page Layout and Formatting
+Word offers a variety of page layout and formatting options that affect how content appears on 
+the page. You can customize the page orientation, paper size, and page margins depending on 
+how you want your document to appear.
+
+--- [PDF PAGE 185 / PRINTED PAGE ~178] ---
+/ Ocean Compute Book XI178
+Approved by CDC
+To change page orientation:
+1. Select the Page Layout tab.
+2.  Click the Orientation command in the Page Setup group.
+3.  Click either Portrait or Landscape to change the page 
+orientation.
+Note: Landscape format means the page is oriented horizontally, while portrait format means it 
+is oriented vertically.
+To change page size
+1. Select the Page Layout tab.
+2. Click the Size command, and a drop-down menu will 
+appear. The current page size is highlighted.
+3. Click the size option you want. The page size of the 
+document changes.
+To format page 
+margins
+1. Select the Page Layout tab.
+2. Click the Margins command. A menu of options appears.  
+Normal is selected by default.
+3. Click the predefined margin 
+ size you want.
+Headers and Footers
+Headers and footers can help 
+keep longer documents organized 
+and make them easier to read. 
+Text entered in the header or 
+footer will appear on each page of the document.
+To insert a header or footer
+1.  Select the Insert tab.
+2.  Click either the Header or Footer command. A drop-down 
+menu will appear.
+3.  From the drop-down menu, select Blank to insert a blank 
+header or footer, or choose one of the built-in options.
+4.  The Design tab will appear on the Ribbon, and the header or 
+footer will appear in the document.
+5.  Type the desired information into the header or footer.
+6.  When you're finished, click Close Header and Footer in the Design tab, or hit the Esc key.
+Note: After you close the header or footer, it will still be visible, but it will be locked . To edit it 
+again, just double-click anywhere on the header or footer, and it will become unlocked.
+
+--- [PDF PAGE 186 / PRINTED PAGE ~179] ---
+/
+179
+ Introduction to Office Package
+Approved by CDC
+To insert page numbers
+1.  From the Insert tab, 
+click Page Number. A drop-
+down menu will appear.
+2.  Select the desired page 
+number style, and it will 
+appear in your document.
+Insert Page Break
+Word inserts a page break at the end of each 
+page. It also allows you to insert a page break 
+at some other place in the document. The steps 
+to insert page break are given below;
+1. Place the cursor where you want to 
+insert the break
+2. Select the Page Layout tab
+3. In Page Setup group click the 'Breaks' 
+command
+4. A list of Page Breaks appears
+5. With a left click select the desired page 
+break from the list.
+Note: Press Ctrl + Enter shortcut key for inset page break.
+Insert Equation
+With the help of this feature of Ms-word, you can insert 
+any types of mathematical equations format.
+1. Click on Insert tab.
+2.  Click on Equation drop down arrow from 
+symbols grup
+3.   There are some pre-set formulas for you to choose 
+and edit.
+4.  You can also select Insert New Equation
+5.  It will insert a textbox in the document and enable 
+the Equation Tools in Design tab, in where you 
+can insert different kinds of mathematical symbols 
+directly.
+5.  Just hit the symbols you want to insert and 
+input the specific numbers in the corresponding 
+positions of the textbox. In this way you can input 
+any mathematical formula you want.
+
+--- [PDF PAGE 187 / PRINTED PAGE ~180] ---
+/ Ocean Compute Book XI180
+Approved by CDC
+Quick Styles
+Microsoft Word provides a gallery of Quick 
+Styles that you can apply to headings, 
+titles, text, and lists. Quick styles come 
+with canned formatting choices, such as 
+font, boldface, and color
+The following steps will help you 
+understand how to apply quick styles to a 
+selected portion of text.
+1.  Select a portion of text to which 
+you want to apply some style. Using 
+style, you can change the selected 
+portion of text as a heading or 
+subheading or title of the document. 
+You can try using different styles on your text based on your requirement.
+2.  Click the Home tab and then move your mouse pointer over the available styles in the Style 
+Gallery. You will see that the selected portion of text will change its style based on the 
+selected style. You can display more available styles by clicking the More Style button.
+3.  Finally, to apply a selected style, click over the style and you will find that it is has been 
+applied on the selected portion of text.
+Note: You can bring a text to its normal appearance by selecting the Normal style available in 
+the Style Gallery.
+Use Templates
+Microsoft Word template is a collection of styles which defines paragraph styles for regular 
+text paragraphs, a title, and different levels of headings. You can use any of the already existing 
+templates for your Word document or you can design a template which can be used for all your 
+company documents.
+1.  To start a new document, click 
+the File tab and then click 
+the New option; this will display 
+the Available Templates.
+2.  Microsoft Word provides a 
+list of templates arranged 
+under Sample Templates or 
+you can download hundreds 
+of templates from office.
+com which are arranged in 
+different categories. We will 
+use Sample Templates for our 
+document. For this, we need to 
+click over Sample Templates; 
+this will display a gallery of 
+
+--- [PDF PAGE 188 / PRINTED PAGE ~181] ---
+/
+181
+ Introduction to Office Package
+Approved by CDC
+templates. You can try using the office.com  option to select a template based on your 
+requirement.
+3.  You can browse a list of available templates and finally select one of them for your 
+document by double-clicking over the template. We will select Equity Report template 
+for our report requirement. While selecting a template for your document, you should 
+select the Document Option available in the third column. This opens your document with 
+predefined setting with which you can modify document title, author name, heading, etc. 
+based on your document requirement.
+Mail Merge
+Mail Merge is a useful tool that will allow you to easily produce multiple letters, labels, envelopes, 
+nametags, and more using information stored in a list, database, or spreadsheet.
+Performing a mail merge involves three basic steps:
+1. Creating the main document
+2. Creating the data source
+3. Merging the data source and main document
+1. Open Word, Excel or Access
+2. Enter appropriate name and address of all the people in the table to whom you want to send 
+the letter.
+Name Add Contact no
+Sohan Sharma Dhangadhi 523456
+Rima Bohara Tikapur 534567
+Santi Bogati Mahendranagar 5432567
+Sunil Regmi Attariya 5347889
+3.  Save the file and give appropriate file name.(add)
+4.  Click on Mailings tab.
+5.  Click on Start Mail Merge drop-down arrow.
+6.  Click on Step by step Mail Merge Wizard. 
+Now, you can see the mail merge dialog box at the right 
+hand side of the screen.
+7.  Select Letters radio button
+8.  Click on Next
+9.  Select Use the Current document
+10. Click on Next
+11.  Choose Use an Existing List 
+      (if you already create a address file) if not then select  Type a new list.
+12.  Click on Browse
+13.  Select the file previously saved by you
+
+--- [PDF PAGE 189 / PRINTED PAGE ~182] ---
+/ Ocean Compute Book XI182
+Approved by CDC
+14.  Click on OK button from Select table dialog box.
+        Now, Mail Merge Recipients dialog box is display.
+15.  Click on Edit button to add or modify the address.
+16.  Click on OK button.
+17.  Now start to write the letter.
+18.  While writing letter where necessary insert salutation from the merge code
+19.  After writing letter Click on Next: preview letter
+20.  Click on Next: Complete Merge
+21.  Click on Edit Individual letters
+22.  Select ALL from merge dialogue box
+23.  Click on OK
+24.  After merging it you will see the no of letters which you have in your table
+Table of Contents 
+A table of contents (or TOC) is a list of headings in the order in which they appear in the document. 
+You can set a list of headings which should be a part of the table of contents.
+1.  You can insert a table of 
+content anywhere in the 
+document, but the best place 
+is always at the beginning 
+of the document. So bring 
+your insertion point at the 
+beginning of the document 
+and then click the References 
+tab followed by the Table 
+of Content button; this will 
+display a list of Table of 
+Contents options.
+2.  Select any of the displayed 
+options by simply clicking 
+on it. A table of content will 
+be inserted at the selected 
+location.
+3.  You can select number of 
+levels of headings in your 
+table of content. If you click 
+on the Insert Table of Content option available in the option menu, then it will show you 
+a dialog box where you can select the number of levels you want to have in your table of 
+content. You can turn ON or turn OFF the Show Page Numbers option. Once done, click 
+the OK button to apply the options.
+
+--- [PDF PAGE 190 / PRINTED PAGE ~183] ---
+/
+183
+ Introduction to Office Package
+Approved by CDC
+Export PDF Document to Word
+PDF is the widely used format for 
+document distribution & publishing. 
+Since Word 2010 offers PDF 
+conversion tool,  you don’t need to 
+use any third party tool to convert 
+Word document into PDF format. 
+1. Open an existing document
+2.  Click on File menu, and 
+select  Save & Send
+3.  Under File types, click 
+Create PDF/XPS Document.
+4.  Enter an appropriate name 
+and click Publish to convert the document in PDF format.
+Lab Assignment
+Assignment No. 1
+1.  Open the Ms-Word
+2.  Type the following text.
+ AISHWARYA VIDYA NIKETAN
+ Higher Secondary Boarding School
+ Dhangadhi, Kaialli, Nepal
+ AISHWARYA VIDYA NIKETAN, established in 2033 BS, with the sole objective 
+of developing a centre of excellence in the field of educatiOn, has been rendering 
+quality education to the community for 44 years.  The institution has been awarded the 
+"BIRENDREA VIDYA REGIONAL SHIELD" altogether Nine times by H.M.G. for its 
+best SLC result in the Far Western Development Region. This is the first institution, which 
+adventured to start 10+2 program in Far western region Dhangadhi in 2052 BS. Since then 
+it has been carrying on its aroma reflecting the educational image which is second to none 
+in the region.  It has intended to able to the mission ofescalating the literacy rate of Nepal 
+by providing quality education to the society.
+3.  Save the above file in your own name.
+4.   Close the file.
+5.   Exit from the Ms-Word
+Assignment No. 2
+1.  Open the file previously saved by you.
+2.  Move the insertion point at the top of the document.
+3.   Press DEL key 10 times.
+4.  Choose undo to restore your deleted text.
+5.  Use zoom control box in the standard toolbar to change the size of the screen (50%) note 
+down the effect and change it again as previous size.
+6.  Save the change under the new file name ASSI2.DOC and close the document.
+7.   Exit from the word.
+--- [PDF PAGE 191 / PRINTED PAGE ~184] ---
+/ Ocean Compute Book XI184
+Approved by CDC
+Assignment No. 3
+1.  Open a document named previously saved by you.
+2.  Format the heading "AISHWARYA VIDYA NIKETAN" to size 20 point, bold, centered, 
+underline and change the font style as you want.
+3.   Format the second heading "Higher Secondary Boarding School" to size 16 point, bold 
+centered and change font style as you want
+4.  Format third heading to 12 point size, centered align and choose font style as you want.
+5.  Select the paragraph and change alignment as justified.
+6.   Format the word "AISHWARYA VIDYA NIKETAN" AND "BIRENDRA VIDYA 
+REGIONAL SHIELD" in italic and bold from the paragraph.
+7.  Save the document a new file name MYFILE.DOC.
+8.  Close the document and exit from the word.
+Assignment No. 4
+1.  Open the file named MYFILE
+2.  Add the following text. 
+     "Smile at everyone you meet.  Smile when you loosing in a game.  Smile when you are 
+losing in a fight.  Smile when you something lost.  Smile when living is hard.  Smile as 
+God"
+3.  Set margin 1.5 each (left, right, top and bottom)
+4.   Change the line spacing of this paragraph into 1.5 lines.
+5.  Justified the above paragraph.
+6.  Supply header and footer for this document. The header should "Aishwarya" and footer 
+should "PTO".
+7.  Add 3 point shadowed border to the paragraph.
+8.  Change the font colour of the above paragraph.  Use different colour for each line.
+9.  Highlight the heading of the each document with different colour.
+10.  Replace the word "AISHWARYA" into "A VN"
+11.  Preview the document.
+12.  Change the font style and font size of the heading and see the effect.
+13.  Insert the picture and place it at the right hand side of the heading.
+14.  Copy the above mentioned text and paste it twice.
+15.   Now with the help of page down and page up option go to the different pages.
+16.  Insert the page numbers for your document.
+17.   Save the document and quit from the word.
+Assignment No. 5
+1.  Write down the following equations:
+i. (a+b) 3=a3+3a2b+3ab2+b3
+ii)  a3-b3=a3-3a2B+3ab2-b3
+iii) 2Na+2H2O	→	2NAOh2+H2
+iv) (x2) 34 × x + sin 22
+2.  Type the sentences given below:
+ Prosperity makes friends and adversity tries them.
+3.   Change the above mentioned text as follows
+          i)  All characters to small letter
+ ii)  ALL CHARACTERS TO CAPITAL LETTER
+ iii)  First character to sentence to capital.
+ iv)  Fist Letter Of Every Word To Uppercase
+--- [PDF PAGE 192 / PRINTED PAGE ~185] ---
+/
+185
+ Introduction to Office Package
+Approved by CDC
+ v)  Change uppercase to lowercase and lowercase to upper case
+4.  Leave one space after full stop.
+5.  Copy and paste the sentence three times in the same place.
+6.  Cut the second sentences and paste the cut text before the insertion point.
+7.  Select the entire text using keyboard and delete the text.
+8.  Save the document as EQUATION.DOC
+9.  Close the document and exit from the word.
+Assignment No. 6
+1.  Type the following sentences like given below which as several errors
+• If a chilld livies wiiithal critism he lean to condemn.
+• If a child lives with hostillety he learn to flighty.
+• If a child livees with fear he leearnes to be apprehensive.
+• If a child lives with pitty he learn to feel sorrey for himself.
+2.  Check the SPELLING and GRAMMAR errors from the above mentioned text.
+3.  Use the BULLET for the above mentioned text.
+4.  Use the different types of bulleting and see the effect.
+5.  Use the different types of numbering for the above mentioned text and see the effect.
+6.  Format the first line to 12 points size, bold and centered.
+7.  Format the second line 14 points size, italic and left justified.
+8.  Format the third liner 18 points bold, italic and right justified.
+9.  Change the font style for the every line. (different fonts style)
+10.  Save the document and exit form the word.
+Assignment No. 7
+1.  Insert the word art and make your text more attractive
+Ocean Publication Pvt. Ltd.
+AV N
+Welcome to Ms-Word
+2.  Click on WORD ART created by you can change the colour, size, style, 3D effect and 
+rotation of your word art  from word art toolbar.
+3.  Save your file and quit from the word.
+Assignment No. 8
+1. From the DRAWING tool bar select the drawing tool, Auto shape tool draw in document.
+AV N
+--- [PDF PAGE 193 / PRINTED PAGE ~186] ---
+/ Ocean Compute Book XI186
+Approved by CDC
+Assignment No. 9  
+1.  Open the file which saved in your name.
+2.  Separate the whole text into two different columns and use the DROP CAP option for the 
+first letter of the first paragraph.
+Assignemtn No. 10
+Prepare student identity card of your school.
+Assignment No. 11
+Prepare any kind of certificate 
+.
+--- [PDF PAGE 194 / PRINTED PAGE ~187] ---
+/
+187
+ Introduction to Office Package
+Approved by CDC
+Assignment No. 12
+Prepare your Bio-data
+BIODATA
+Post Applied for:
+Name of Applicant:
+Address:
+City:     Mob No:
+D.O.B:     Gender:
+Religion:     Nationality:
+Father’s Name:
+Mother’s Name:
+Educational Qualiﬁcation:
+Qualiﬁcation Board/University Year of Passing Total Marks Remarks
+Permanent Address:
+Address:
+PIN:      STATE:
+Declaration:
+I hereby declare that the above particulars are true and correct to the best of my knowledge 
+and belief and if the event of any information being found false or incorrect, my candidature 
+will be liable to be canceled.
+Date:
+Place:         Signature
+--- [PDF PAGE 195 / PRINTED PAGE ~188] ---
+/ Ocean Compute Book XI188
+Approved by CDC
+Assignment No. 13
+Preepare following news paper design in Ms-Word
+
+--- [PDF PAGE 196 / PRINTED PAGE ~189] ---
+/
+189
+ Introduction to Office Package
+Approved by CDC
+4.1.2 Spreadsheet
+A spreadsheet, also called an electronic work sheet, is a computer program that organizes data 
+into rows and columns in the form of a graph. Each row and column can be manipulated with 
+formulas, commands, and formats. This tool is especially useful for accountants, financial analysts, 
+and business people to analyze business performance numbers and results. Some examples of 
+spreadsheet are Open Office Calc, Microsoft Excel, Lotus 1-2-3, Google Sheets, OpenOffice etc.
+Following are the features of spreadsheet.
+• Manages large volume of data
+• Various built in functions
+• Accurate result
+• Decision making capabilities.
+• Word processing facility (writing text, changing font, font size, alignment, cut, copy, paste, 
+save, open etc)
+• Database facility (adding and removing records, searching records, query, sorting, filtering etc.)
+• Data can be represented with graphs, charts and pivot table.
+• Spreadsheet can be integrated for use with other software programs. 
+Microsoft Excel
+Microsoft Excel is a spreadsheet program included in the Microsoft Office Suite of applications. 
+Spreadsheets present tables of values arranged in rows and columns that can be manipulated 
+mathematically using both basic and complex arithmetic operations and functions. Microsoft 
+Excel performs all basic functions of a spreadsheet. It can present columnar data quickly and 
+easily. Also, it eliminates the need for doing time-consuming calculations.
+It can be used to create a worksheet which once created can be edited. Rows and columns in a 
+worksheet can be altered with the results getting automatically recalculated. There are many uses 
+of MS Excel, for example, it helps in building great charts, conditional formatting, identifying 
+trends, bringing data together, etc. Thee are variosu versions of Microsoft excel like Ms-Excel 
+2003 , Ms- Excel 2007, Ms-Excel 2010 , Ms-Excel 2013 , Ms-Excel 2016 etc. Here we are goint 
+to practise Ms-Excel 2010.
+Features of Ms-Excel
+• Ms-Excel have the ability to adjust column widths and row heights,hide rows and columns 
+and freez panes.
+• Have the ability to create , edit,save and retrieve worksheets.
+• Ms-Excel have data formatting: both text and numeric data can be formatted using 
+predefined formats e.g the decimal scientific, integer .
+• Excel s have data sorting and filtering capability.
+• MS Excel has got many built-in formulae for sum, average, minimum, etc. We can use 
+those formulae as per our needs.
+• MS Excel allows us to create different charts such as bar graph, pie- charts, line graphs, 
+etc. This helps us to analyze and compare data very easily.
+--- [PDF PAGE 197 / PRINTED PAGE ~190] ---
+/ Ocean Compute Book XI190
+Approved by CDC
+• Using formula auditing we can graphically display or trace the relationships between cells 
+and formulas with blue arrows. 
+• MS Excel automatically edits the result if any changes are made in any of the cells.
+Basic Fundamental of Spreadsheet
+Workbook: Excel is a workbook. It is a collection of a worksheet. By default, there are 3(three) 
+worksheet in a workbook. 
+Worksheet: Worksheet is a combination of rows and column. In one worksheet, there are 
+18,278 (A to XFD) columns and 1,048,576 rows.
+Row: The lines across the spreadsheet horizontally are known as rows, they are identified by the 
+numbers 1, 2, 3, etc.
+Column: The lines down the spreadsheet vertically are known as columns, they are identified 
+by letters A, B, C, etc. After the column Z, columns are then identified by two or more letters for 
+example AA, AB, AC, etc.
+Cell: Where a row and a column intersect there is a small rectangular box this is known as a cell. 
+This is the storage unit for data in a spreadsheet. Each piece of information is stored in a cell and 
+every spreadsheet has thousands of cells, because of this each cell has a unique cell reference to 
+identify it.
+Cell Reference: Each individual cell in a spreadsheet is identified by its cell reference this 
+could be considered the address of the cell. This is found by reading the column letter and the 
+row number. The cell reference of the selected cell is always shown in the name box above the A 
+column.
+Cell Range: A group of cells can be highlighted together in what is known as a cell range these 
+are identified by cell reference the first cell in the upper left corner and the last cell in the bottom 
+right corner of the range. These two references are separated by a colon ( : ) . An example of a cell 
+range would be (B2:B8) or (A3:D7). Cell ranges are used in formula.
+Label: A label refers to a text entry, used to describe information in a column or row of data. 
+Value: The term value in spreadsheet software refers to number data, such as 100 or $29.99 which 
+is stored in the cells of the spreadsheet.
+Formula: A formula is a mathematical equation or set of commands used to generate a specific 
+result or value. Formula may include functions, cell references, ranges, numbers and mathematical 
+operators. An example of a formula is as follows: =SUM(C2:C8)*SUM(B2:B8)
+Getting Started with Excel 
+Assuming you have Microsoft Office 2010 installed in your PC, start the excel application 
+following the below mentioned steps in your PC.
+1. Click on the Start button.
+2. Click on All Programs option from the menu.
+3. Search for Microsoft Office from the sub menu and click it.
+4. Search for Microsoft Excel 2010 from the submenu and click it.
+--- [PDF PAGE 198 / PRINTED PAGE ~191] ---
+/
+191
+ Introduction to Office Package
+Approved by CDC
+ This will launch the Microsoft Excel 2010 application and you will see the following excel 
+window.
+Figure 4.2: Parts of Microsoft Excel 2010
+Create a new blank workbook
+1.  Select the File tab. The Backstage view will appear.
+2.  Select New, and then click Blank workbook.
+3.  Select Blank workbook under Available Templates. It will be highlighted by default.
+4.  Click Create. A new blank workbook appears in the Excel window.
+
+--- [PDF PAGE 199 / PRINTED PAGE ~192] ---
+/ Ocean Compute Book XI192
+Approved by CDC
+Save a Workbook
+1.  Click the File tab and select Save 
+As option.
+2.  Select a folder where you would like to 
+save the sheet, Enter file name, which you 
+want to give to your sheet and Select a 
+Save as type, by default it is .xlsx format.
+3.  Finally, click on Save button and your 
+sheet will be saved with the entered name 
+in the selected folder.
+Close a Workbook
+1. Click on File tab in the main menu.
+2.  Click on Close.
+3.  If the file gets saved then, it will get 
+closed, otherwise, you will get a message “Want to save changes in xxxxx.xls”.
+4.  If you want to save changes just click on Save, and if you do not wanted to save the file just 
+click on don’t save otherwise you can click on cancel.
+Open an existing Workbook
+1.  Click the File tab. This takes you to Backstage view.
+2.  Select Open. The Open dialog box appears.
+3.  Select your desired workbook, then click Open.
+Note: If you have opened the existing workbook recently, it may be easier to choose Recent from 
+the File tab instead of Open to search for your workbook.
+Entering data in Worksheet
+• Move the cursor to the required cells using arrow key or directly with the help of mouse.
+• Now type the data either number or text.
+• You can see the data appearing on the formula bar and at the cell.
+• Now press enter key.
+Move cells on Worksheet
+We can move the cursor on the worksheet with the help of following keys:
+    or, Tab key To move one cell right.
+    or, Shift + Tab key. To move one cell left. 
+    or, Enter key To move one cell down.
+    or, Shift + Enter key. To move one cell up.
+Page Down To move one page (screen) down.
+Page Up To move one page (screen) up.
+
+--- [PDF PAGE 200 / PRINTED PAGE ~193] ---
+/
+193
+ Introduction to Office Package
+Approved by CDC
+Alt + Page Down To move one page (screen) right.
+Alt + Page Up To move one page (screen) left.
+Ctrl + Page Down To move one worksheet right.
+Ctrl + Page Up To move one worksheet left.
+Ctrl + End Last active cell.
+Ctrl + Home First active cell.
+Ctrl + Last row of the worksheet.
+Ctrl + First row of the worksheet.
+Ctrl + Last column of the worksheet.
+Ctrl + First column of the worksheet.
+Entering Numbers
+Excel treats the following characters as numbers.
+1234567890-+/.Ee
+To enter a fraction, you need to type an integer, a space and then the 
+fraction. Otherwise, Excel treats the fractional number as a date.
+All numerical data is by default right-aligned.
+Entering Text
+Text entries can include alphabetical characters, numbers and 
+symbols. Sometimes, you need to enter numbers that will not be 
+used for calculations. For example, you need to enter the month 
+number to display the sales figures for a particular month. In such 
+a case, you need to precede the number with an apostrophe (‘). 
+You can also enter numbers as text by placing an equal sign in 
+front of the number and enclosing the number in quotation marks. For example, to enter the 
+number 55890 as text, you can write:
+ = “55890”
+  OR
+ ‘55890
+All entries containing text characters along with numbers are treated as text entries. You do not 
+have to format them.  Text entries are by default left-aligned.
+Inserting Formula
+For inserting formula in MS Excel go to the formula bar, enter the formula and then press enter or 
+navigation key. Formula start with = sign.
+Enter a date or time in a cell
+1. On the worksheet, click a cell. 
+2. type a date or time as follows:
+o To enter a date, use a 
+slash mark or a hyphen to 
+separate the parts of a date; 
+for example, type 9/5/2021 or 5-Sep-2021.
+
+--- [PDF PAGE 201 / PRINTED PAGE ~194] ---
+/ Ocean Compute Book XI194
+Approved by CDC
+o To enter a time that is based on the 12-hour clock, enter the time followed by 
+a space, and then type a or p after the time, for example, 9:00 p. Otherwise, 
+Excel enters the time as AM. 
+o To apply the default date or time format, click the cell that contains the date or time 
+value, and then press Ctrl+Shift+# or Ctrl+Shift+@
+Enter Data Automatically
+Avoid repetitive typing and save time by entering some kinds of data automatically. 
+You can automatically enter the same information in several cells, or enter an 
+incremental series. A series can be numerals, such as 10,20,30; ordinals, such as 
+first, second, third; dates; or months.
+The steps to create a numeric data series are:
+1.  Enter the first two values of data in adjacent cells
+2.  Select the two cells.
+3. Drag the fill handle (a small black square at the lower right corner of the 
+selected cells) to enclose the area you want filled with a series of numbers.
+4.  Release the mouse button
+ The cells enclosed with the gray border filled with the series.
+You can also generate the series of dates, weekdays or months name by entering 
+first two values.
+Managing Cell 
+Cells are the basic building blocks of a worksheet. They can contain a variety of 
+content such as text, formatting attributes, formulas, and functions. To work with cells, you'll 
+need to know how to select them, insert content, and delete cells and cell content.
+Selecting Cell
+To select cells in the Spreadsheet, use the following mouse actions and keyboard shortcuts.
+1. To select a single cell, click the cell or press the arrow keys to move to the required cell.
+2. To select a range of cells, do one of the following.
+o Click the first cell in the range and drag it to the last cell.
+o Hold down the SHIFT key, and then press the arrow keys to extend the selection.
+o Click the first cell in the range, hold down the SHIFT key, and then click the last cell 
+in the range.
+3. To select the entire worksheet, press CTRL+A.
+4. To select nonadjacent cells, hold down the CTRL key, and then select other cells.
+5. To select an entire row or column, click the row or column heading.
+6. To select multiple columns or rows, drag across the row or column headings.
+7. To select several nonadjacent rows or columns, click the heading of the first row or 
+column in the selection, hold down CTRL, and then click the headings of other rows or 
+columns you wish to select.
+
+--- [PDF PAGE 202 / PRINTED PAGE ~195] ---
+/
+195
+ Introduction to Office Package
+Approved by CDC
+Selecting Cell Content
+To select the cell content, double-click the cell, and then drag it across the cell content you wish 
+to select.
+Copy and Paste Cell Content
+The Spreadsheet allows you to copy and paste entire cells, or only their contents, using the 
+Clipboard.
+To move or copy cell content, follow 
+the steps below.
+1. Select the cells that you wish 
+to move or copy.
+2. In the Clipboard group within 
+the Home tab, do one of the 
+following.
+o To move the selected 
+cells, click the Cut button (or press CTRL+X or SHIFT+DELETE).
+o To copy the selected cells, click the Copy button (or press CTRL+C or 
+CTRL+INSERT).
+3. Click the upper-left cell in the area where you wish to paste the copied cells.
+4. In the Clipboard group within the Home tab , click the Paste button (or press CTRL+V 
+or SHIFT+INSERT).
+To delete content within Cells
+1.  Select the cells containing content you want to 
+delete.
+2.  Click the Clear command on the Ribbon. A dialog 
+box will appear.
+3.  Select Clear Contents.
+Note: You can also use your keyboard's Backspace key to 
+delete content from a single cell  or the Delete key 
+to delete content from multiple cells.
+Drag and drop Cells
+1. Click on the cell whose contents are to be moved
+2.  Point the mouse to the lower right corner of the cell pointer.
+ The mouse pointer changes to a bold  plus sign.
+3.  Now hold down the left mouse button and then drag the cells to the new location and 
+release the mouse button.
+
+--- [PDF PAGE 203 / PRINTED PAGE ~196] ---
+/ Ocean Compute Book XI196
+Approved by CDC
+Format Cells (Add border and color)
+To format a cell or a range of cells, follow the instructions below.
+1. Select the cells you wish to format.
+2. To add borders to the selected cells, in the Font group 
+within the Home tab, click the Borders button's drop-
+down menu and select the border type. This menu also allows you to select the line style 
+and the line color of borders.
+3. To set the background color of the selected cells, in the Font group within the Home tab, 
+click the Fill Color button's drop-down menu and select the desired color.
+Format Cell Content
+The Excel  provides the capability to set the font style, size, color and text alignment in a cell.
+To format cell content, follow the steps below.
+1. Select a cell or a cell range that you wish to format.
+2. To change the font, use the Font group within 
+the Home tab to specify the font family, size, style, 
+color, etc.
+3. To position text within a cell so that it is centered, 
+aligned to the left or aligned to the right, 
+select the appropriate 
+alignment options in 
+the Alignment group 
+within the Home tab.
+4. To undo the formatting options you applied before, select 
+the text. In the Editing group within the Home tab, click 
+the Clear drop-down and select the Clear Formats item.
+Number Formatting
+The Spreadsheet allows you to format numbers in cells, for example, 
+display numbers as monetary values or dates. The default format for cell 
+content is General. The format does not change the value, it only changes 
+the way the number is displayed.
+
+--- [PDF PAGE 204 / PRINTED PAGE ~197] ---
+/
+197
+ Introduction to Office Package
+Approved by CDC
+1.  Select the cells that you wish to format.
+2.   Click on Home tab's Number 
+group
+3.  You can click one of the buttons 
+in the Number group to apply 
+a format, such as Accounting 
+Number Format, Percent 
+Style or Comma Style. 
+4.  To invoke this dialog, click the 
+dialog box launcher at the bottom 
+right corner of the Number group 
+or right-click the cell and 
+select Format Cells....
+5. Now select the desired number 
+format from the dialog box and 
+click on Ok.
+Format As Table
+Do the following to convert a range of cells to a table with its own style:
+1.  Select the cell range.
+2.  In the Home tab's Styles group, click the Format As Table drop-down button and select 
+the style.
+3.  A Format As Table dialog box appears.
+4.  Select the My table has headers checkbox if 
+your table has headers and click OK.
+Merging Cells
+To merge cells, follow the instructions below.
+1. Select the cells that you wish to merge.
+2. n the Alignment group within the Home tab, click 
+the Merge Cells button's drop-down arrow and select 
+one of the following items.
+• Merge & Center - merge the selected cells and center 
+the text in a merged cell.
+• Merge Across - merge each row of the selected cell range into larger cells.
+• Merge Cells - merge the selected cells into a single cell.
+3. If you change your mind and wish to split a merged cell, select this cell and click 
+the Unmerge Cells item in the Merge Cells button's drop-down menu. The data of the 
+merged cell appears in the upper-left cell of the range of split cells.
+
+--- [PDF PAGE 205 / PRINTED PAGE ~198] ---
+/ Ocean Compute Book XI198
+Approved by CDC
+Wrapping Text in a Cell
+To wrap text in a cell, do the following.
+1. Select a cell or a range of cells containing the text you 
+wish to wrap.
+2. In the Alignment group within the Home tab, click 
+the Wrap Text button. The text is displayed on 
+multiple lines within the cell.
+3. To unwrap the text, click the Wrap Text button again. The text is displayed in the same 
+way as it was before the wrap option was applied.
+Rotating Cell 
+You can rotate the cell by any degree to change the orientation of 
+the cell.
+1. Select the required cell.
+2.  Click on the orientation in the Home tab. Choose options 
+available like Angle CounterClockwise, Angle Clockwise, etc.
+Cell Reference
+Cell reference in excel is the like referring to other cells to a cell to use its values or its properties, 
+in simple terms if we have data in some random cell A2 and we want to use that value of cell A2 
+in cell A1 we can simply use =A2 in cell A1 and this will copy the value of A2 in A1, this is called 
+as cell referencing in excel.
+Types of Cell Reference in Excel
+Relative cell references: It does not contain dollar signs in a row or column, e.g. A2. Relative 
+cell references type in excel change when a formula is copied or dragged to another cell, In Excel, 
+cell referencing is relative by default, it is most commonly used cell reference in the formula.
+Absolute cell references: 
+Absolute Cell Reference 
+contains dollar signs attached 
+to each letter or number in a 
+reference, e.g. $B$4, Here if 
+we mention a dollar sign before 
+the column and row identifiers, 
+it makes absolute or locks both 
+the column and the row i.e. 
+where Cell reference remains 
+constant even if it copied or 
+dragged to another cell.
+Mixed cell references in Excel: It contains dollar signs attached to either the letter or the 
+number in a reference. E.g. $B2 or B$4. It is a combination of relative and absolute references.
+
+--- [PDF PAGE 206 / PRINTED PAGE ~199] ---
+/
+199
+ Introduction to Office Package
+Approved by CDC
+Formatting Worksheet
+When you open an Excel workbook, there are three worksheets by default. The default names 
+on the worksheet tabs are Sheet1, Sheet2, and Sheet3. To organize your workbook and make it 
+easier to navigate, you can rename and even color code the worksheet tabs. Additionally, you can 
+insert, delete, move, and copy worksheets.
+To rename worksheets
+1. Right-click the worksheet tab you want to rename. 
+The worksheet menu appears.
+2. Select Rename.
+3. The text is now highlighted by a black box. Type the 
+name of your worksheet.
+4. Click anywhere outside the tab. The worksheet is 
+renamed.
+To insert new worksheets
+1.  Click the Insert Worksheet icon. A 
+new worksheet will appear.
+To delete worksheets
+Worksheets can be deleted from a workbook, including those 
+containing data.
+1. Select the worksheets you want to delete.
+2. Right-click one of the selected worksheets. 
+The worksheet menu appears.
+3. Select Delete. The selected worksheets will be deleted from 
+your workbook.
+To copy a worksheet
+1. Right-click the worksheet you want to copy. 
+The worksheet menu appears.
+2. Select Move or Copy.
+3. The Move or Copy dialog box appears. Check 
+the Create a copy box.
+4. Click OK. Your worksheet is copied. It will have the 
+same title as your original worksheet, but the title will 
+include a version number, such as January (2).
+
+--- [PDF PAGE 207 / PRINTED PAGE ~200] ---
+/ Ocean Compute Book XI200
+Approved by CDC
+To move a worksheet
+1. Click the worksheet you 
+want to move. The mouse 
+will change to show a small 
+worksheet icon 
+ .
+2. Drag the worksheet icon until 
+a small black arrow
+ appears where you want the worksheet to be moved.
+3. Release your mouse, and the worksheet will be moved.
+To color code worksheet tabs
+You can color worksheet tabs to help organize your worksheets and make your workbook easier 
+to navigate.
+1. Right-click the worksheet tab you want to color. 
+The worksheet menu appears.
+2. Select Tab Color. The color menu appears.
+3. Select the color you want to change your tab.
+4. The tab color will change in the workbook. If 
+your tab still appears white, it is because the 
+worksheet is still selected. Select any other 
+worksheet tab to see the color change.
+Freezing Worksheet Panes
+The ability to freeze specific rows or columns in your worksheet can be a useful feature in Excel. 
+It is called freezing panes. When you freeze panes, you select rows or columns that will remain 
+visible all the time, even as you are scrolling. This is particularly helpful when working with large 
+spreadsheets.
+To freeze rows
+1. Select the row below the rows you 
+want frozen. For example, if you 
+want rows 1 and 2 to always appear 
+at the top of the worksheet even as 
+you scroll, then select row 3.
+2. Click the View tab.
+3. Click the Freeze Panes command. 
+A drop-down menu appears.
+4. Select Freeze Panes.
+5. A black line appears below the 
+rows that are frozen in place. Scroll 
+down in the worksheet to see the rows below the frozen rows.
+
+--- [PDF PAGE 208 / PRINTED PAGE ~201] ---
+/
+201
+ Introduction to Office Package
+Approved by CDC
+To freeze columns
+1. Select the column to the right of the columns you want frozen. For example, if you want 
+columns A and B to always appear to the left of the worksheet even as you scroll, select 
+column C.
+2. Click the View tab.
+3. Click the Freeze Panes command. A drop-down menu appears.
+4. Select Freeze Panes.
+5. A black line appears to the right of the frozen area. Scroll across the worksheet to see the 
+columns to the right of the frozen columns.
+To unfreeze panes
+1. Click the View tab.
+2. Click the Freeze Panes command. A drop-down menu appears.
+3. Select Unfreeze Panes. The panes will be unfrozen, and the black line will disappear.
+Grouping and ungrouping worksheets
+You can work with each worksheet in a workbook individually, or you can work with multiple 
+worksheets at the same time. Worksheets can be combined into a group. Any changes made to 
+one worksheet in a group will be made to every worksheet in the group.
+To group worksheets
+1. Select the first worksheet you want in the group.
+2. Press and hold the Ctrl key on your keyboard.
+3. Select the next worksheet you want in the 
+group. Continue to select worksheets until all of 
+the worksheets you want to group are selected.
+4. Release the Ctrl key. The worksheets are now 
+grouped. The worksheet tabs appear white for 
+grouped worksheets.
+While worksheets are grouped, you can navigate to any worksheet in the group and make changes 
+that will appear on every worksheet in the group. If you click a worksheet tab that's not in the 
+group, however, all of your worksheets will become ungrouped. You will have to group them 
+again.
+To ungroup all worksheets
+1. Right-click one of the worksheets. The worksheet menu appears.
+2. Select Ungroup. The worksheets will be ungrouped.
+
+--- [PDF PAGE 209 / PRINTED PAGE ~202] ---
+/ Ocean Compute Book XI202
+Approved by CDC
+Working with Columns, Rows
+By default, every row and column of a new workbook is set to the same height and width. Excel 
+allows you to modify column width and row height and insert and delete column and row in 
+worksheet
+Set the column width
+The column width should be between 0 and 1785 points. 
+Set a column's width to 0 to hide this column.
+You can change the column width in the following ways:
+1. Drag the right boundary of a column heading to 
+resize the column's width. To set multiple columns' 
+width, select the columns and drag the right 
+boundary of any selected column.
+2. Select a column and click the Format button in 
+the Home tab's Cells group. Select the Column 
+Width... command. Specify the column's width in 
+the dialog box.
+3. Right-click a column heading and select Column Width... in the context menu. Specify the 
+column's width in the dialog box.
+To make the column width to automatically fit the contents, do one of the following:
+4. Select a column and click the Format button in the Home tab's Cells group. Select the AutoFit 
+Column Width command in the drop-down list.
+5. Double-click a column heading's right border.
+Set the row height
+The row height should be between 0 and 546 points. Set a row's height to 0 to hide this row.
+You can change the row height as follows:
+1. Drag the lower boundary of a row heading to resize the 
+row's height. To set multiple rows' height, select the rows 
+and drag the lower boundary of any selected row.
+2. Select a row and click the Format button in 
+the Home tab's Cells group. Select the Row Height... command. 
+Specify the row's height in the dialog box.
+3. Right-click a row heading and select the Row Height... in 
+the context menu. Specify the row's height in the dialog box.
+Do one of the following to make the row height automatically 
+fit its contents:
+4. Select a row and click the Format button in the Home tab's Cells group. Select the AutoFit 
+Row Height command in the drop-down list.
+5. Double-click a row heading's bottom border.
+
+--- [PDF PAGE 210 / PRINTED PAGE ~203] ---
+/
+203
+ Introduction to Office Package
+Approved by CDC
+Insert Columns
+1. To insert a single column, select the entire column by 
+clicking the column heading, or by clicking a cell in the 
+column to the left of where the new column will be inserted. 
+To insert multiple columns, select the number of columns 
+you wish to insert. For example, to insert three columns, 
+select three columns by clicking column headings.
+2. In the Cells group within the Home tab, click 
+the Insert button and select the Insert Sheet Columns item 
+from the drop-down list.
+Insert Rows
+1. To insert a single row, select the entire row by clicking the 
+row heading, or click a cell in the row above the position 
+in which you wish to insert a new row. To insert multiple 
+rows, select the number of rows you wish to insert. For 
+example, if you wish to insert three rows, select three rows 
+by clicking the row headings.
+2. In the Cells group within the Home tab, click 
+the Insert button and select the Insert Sheet Rows  item 
+from the drop-down list.
+Delete Rows and Columns
+1. Select the column(s) or row(s) you wish to delete by clicking 
+its heading.
+2. In the Cells group within the Home tab, click 
+the Delete button and select the Delete Sheet Rows or Delete 
+Sheet Columns item from the drop-down list.
+Show and Hide Columns and Rows
+The Spreadsheet provides the capability to display and hide columns and rows in a worksheet.
+Hide and Unhide Columns
+To hide a column, select the column to be hidden and do 
+one of the following.
+1. Set the column width to zero. To do this, drag the 
+boundary of the column heading until the column 
+is hidden.
+2. On the Home tab, in the Cells group, click 
+the Format button and select Hide & Unhide | 
+Hide Columns.
+3. Right-click the selected column and select 
+the Hide Columns item from the context menu.
+
+--- [PDF PAGE 211 / PRINTED PAGE ~204] ---
+/ Ocean Compute Book XI204
+Approved by CDC
+To show a hidden column, select the columns adjoining either side of the hidden column, and then 
+do one of the following.
+4. On the Home tab, in the Cells  group, click the Format button, and then select Hide & 
+Unhide | Unhide Columns.
+5. Right-click the selected columns and select the Unhide Columns  item from the context 
+menu.
+Hide and Unhide Rows
+To hide a row, select the row to be hidden and do one of the following.
+1. Set the row height to zero. To do this, drag the 
+boundary of the row heading until the row is hidden.
+2. On the Home tab, in the Cells group, click 
+the Format button and select Hide & Unhide | Hide 
+Rows.
+3. Right-click the selected row and select the Hide 
+Rows item from the context menu.
+To display a hidden row, select the rows that are above and 
+below the hidden row, and then do one of the following.
+4. On the Home tab, in the Cells group, click 
+the Format button, and then select Hide & Unhide | Unhide Rows.
+5. Right-click the selected rows and select the Unhide Rows item from the context menu.
+Display all Hidden Columns and Rows
+1. Press CTRL+A to select all rows and columns.
+2. On the Home tab, in the Cells group, click the Format button, and then select Hide & 
+Unhide | Unhide Rows or Unhide Columns.
+Working with Charts
+Charts
+A chart is a visual representation of numeric values. Charts (also known as graphs) have been an 
+integral part of spreadsheets. Charts generated by early spreadsheet products were quite crude, but 
+thy have improved significantly over the years. Excel provides you with the tools to create a wide 
+variety of highly customizable charts. Displaying data in a well-conceived chart can make your 
+numbers more understandable. Because a chart presents a picture, charts are particularly useful 
+for summarizing a series of numbers and their interrelationships.
+Types of Charts
+There are various chart types available in MS Excel as
+• Column − Column chart shows data changes over a period of time or illustrates comparisons 
+among items.
+
+--- [PDF PAGE 212 / PRINTED PAGE ~205] ---
+/
+205
+ Introduction to Office Package
+Approved by CDC
+• Bar − A bar chart illustrates comparisons among individual items.
+• Pie − A pie chart shows the size of items that make up a data series, 
+proportional to the sum of the items. It always shows only one data 
+series and is useful when you want to emphasize a significant element 
+in the data.
+• Line − A line chart shows trends in data at equal intervals.
+• Area − An area chart emphasizes the magnitude of change over time.
+• X Y Scatter − An xy (scatter) chart shows the relationships among the 
+numeric values in several data series, or plots two groups of numbers 
+as one series of xy coordinates.
+• Stock − This chart type is most often used for stock price data, but can 
+also be used for scientific data (for example, to indicate temperature 
+changes).
+• Surface − A surface chart is useful when you want to find the optimum 
+combinations between two sets of data. As in a topographic map, colors 
+and patterns indicate areas that are in the same range of values.
+• Doughnut − Like a pie chart, a doughnut chart shows the relationship 
+of parts to a whole; however, it can contain more than one data series.
+• Bubble − Data that is arranged in columns on a worksheet, so that x values are listed in 
+the first column and corresponding y values and bubble size values are listed in adjacent 
+columns, can be plotted in a bubble chart.
+• Radar − A radar chart compares the aggregate values of a number of data series.
+To create a Chart
+1.  Highlight the data that 
+you would like to use 
+for the column chart.
+2.  Click the Insert tab.
+3.  In the Charts group, 
+select the desired chart 
+category (Column, 
+for example).
+4.  Select the 
+desired chart 
+type from the 
+drop-down menu 
+(Clustered Column, 
+for example).
+5.  Now you will see the 
+column chart appear in your spreadsheet
+6.  Finally, let's add a title for the column chart. By default, your chart will be created without 
+a title in Excel 2010.
+
+--- [PDF PAGE 213 / PRINTED PAGE ~206] ---
+/ Ocean Compute Book XI206
+Approved by CDC
+Note: 
+• To add a title, select the Layout tab under Chart Tools in the toolbar at the top of the screen 
+(Chart Tools will only appear when you have the chart selected). Click on the Chart Title 
+button in the Labels group and then select "Above Chart" from the drop down menu.
+• Click on the title and it will become editable. Enter the text that you would like to see as 
+the title.
+Chart Tools
+Once you insert a chart, a set of chart tools arranged 
+into three tabs will appear on the Ribbon. These are 
+only visible when the chart is selected. You can use 
+these three tabs to modify your chart.
+To change chart type:
+1. rom the Design tab, click the Change Chart Type command. 
+A dialog box appears.
+2. Select the desired chart type, then click OK.
+General Functions and Formulas
+Working with Formulas
+Formulas are a powerful feature in a spreadsheet. Formula establishes relationship between two 
+or more cells.  You can use formulas for performing calculations involving addition, subtraction, 
+multiplication and division.  Formulas are also the key to performing complex scientific and 
+statistical operations.
+Operators in Formulas
+Operators are the special symbols or signs which are used to join two cell references when 
+performing a calculation. The operators available in Excel are listed as follows:
+Numerical Operators
+The operators which are used to solve the arithmetic problems like addition, subtraction, 
+multiplication and division are known as numerical operators
+Following are the some examples of numerical operators:
+Operator Example Result Type of operator
++ =10+2  OR =a2+b2 12 Addition
+- =10-2  OR =a2-b2 8 Subtraction
+* =10*2 OR =a2*b2 20 Multiplication
+/ =10/2 OR =a2/b2 5 Division
+% =10% 0.10 Percentage
+^ =10^2 100 Exponential
+Relational Operator
+The operators which are used to build up relation between two different cells are known as 
+relational operator.
+
+--- [PDF PAGE 214 / PRINTED PAGE ~207] ---
+/
+207
+ Introduction to Office Package
+Approved by CDC
+Following are the some examples of relational operator:
+Operator Example Result Type of operator
+= =a1=15 True if a1 contains a value 15 Equal to
+< =a1<15 True if a1 contains a value less than 15 Less than
+<= =a1<=15 True if a1 contains a value less than or equal 
+to 15.
+Less than or Equal 
+to
+> =a1>15 True if a1 contains a value greater than 15 Greater than
+>= =a1>=15 True if a1 contains a value greater than or 
+equal to 15.
+Greater than equal 
+to.
+<> =a1<>15 True if a1 contains a value other than 15 Not equal to
+Logical Operators
+Logical operators are special symbols, which are used to combine two or more logical expressions 
+and return a true or false value.
+Following are the some examples of logical operators:
+AND operator
+It joins two or more conditions and returns TRUE if all the conditions are true and FALSE if any 
+one of the conditions is false.
+ Example:1
+ =AND(c1>10,c2<15
+Returns TRUE if c1 contains a value greater than 10 and c2 contains a value less than 15.
+OR operator
+This operator evaluates the logical expression and returns TRUE if any of the condition is true. 
+The function returns FALSE only if all the conditions are false: 
+ Example:
+ =OR(c3>100,c4>10000)
+Returns TRUE if wither the value in c3 is greater than 100 or the value in c4 is greater than 10000
+IF operator
+This operator evaluates the expression in expr and returns the value_if_true if the expression is 
+true and the value if false if the condition is false.
+ Example:1
+ =IF(c3=50, “OK”, “POOR”)
+It returns OK if the value in c3 is equal to 50 and POOR if the value is anything other than 50. If 
+you do not specify the value_if_false parameter, a FALSE is returned if the condition is not true.
+ Example 2: To display whether result is pass of fail. (Assume pass marks is 40 in each 
+subject)
+= IF(AND(C3>=30, G3>=40, I3>=40, K3>=30, O3>=40, Q3>=30, U3>=40, W3>=30), 
+"PASS","FAIL")
+--- [PDF PAGE 215 / PRINTED PAGE ~208] ---
+/ Ocean Compute Book XI208
+Approved by CDC
+NOT operator
+This operator reverse the result of the logical argument passed as parameter. This function can be 
+used to return the opposite condition of the result of an evaluation in an IF statement.
+ Example:
+ = NOT(c3=500)
+It returns FALSE if the value in c3 is 500 and TRUE if the value is anything other than 500.
+Entering a Formula
+1. Type some data in worksheet.
+2.  Click the cell where you want 
+to create the formula. ( We 
+have clicked in the cell e2)
+3.  Type an equal sing(=) in the 
+selected cell.
+4.  Click the first cell that you 
+want to reference in the forma. 
+The cell reference of the cell 
+that we have clicked will be added in the formula.
+5.  Type an operator in the cell where you creating the formula. Here we have typed plus 
+sign(+) in the cell to perform addition operation.
+6.  Click on the next cell that you want to reference in the formula.
+7.  Reference few more cells in the formula by repeatedly following steps 5 and 6.
+8.  Click the Enter button at the left of the Insert Function button in the worksheet to accept 
+formula.
+Note:
+• You can accept formula by pressing Enter key.
+• You can cancel the formula by pressing Esc key from the keyboard. 
+Copying Formula by Fill Handle
+1.  Select the cell which contains the 
+formula.
+2.  Point the mouse to the lower corner 
+of the cell pointer. The mouse pointer 
+changes to a bold plus (+) sign.
+3.  Now hold down the left mouse button 
+and then drag the cells down.
+
+--- [PDF PAGE 216 / PRINTED PAGE ~209] ---
+/
+209
+ Introduction to Office Package
+Approved by CDC
+Working with Function
+Functions are special purpose programs that 
+accept data and return a value after performing 
+calculations on the data. Formulas allow you 
+to perform mathematical, statical and date/
+time operations on a single value or set of 
+values.
+Using Functions
+Example: 1
+•  When you type = sign and then type any alphabet you will see the searched functions as in 
+figure
+•  Suppose you need to determine the average value in a range. A formula can’t tell you the 
+answer without using a function. We will use formula that uses the A VERAGE function to 
+return the largest value in the range B3:B8 as =A VERAGE(c2:e2).
+Example: 2
+Another example of functions. Suppose you want to find if the cell of month is greater than 1900 
+then we can give Bonus to Sales representative. The we can achieve it with writing formula with 
+IF functions as =IF(B9>1900,"Yes","No")
+Points to remember while entering Excel Functions
+• The function begins with an (=)equal 
+sign.
+• The arguments are enclosed in brackets ( )
+• The arguments are separated by commas (,)
+• If any argument contains a text value that 
+includes a space, enclose the value in 
+quotes (“  ”)
+Using Function Wizard
+The function wizard is a tool provided by Excel to 
+help you enter functions without errors. The wizard 
+contains a list of all the functions arranged according 
+to the type of function, such as Date/Time, Numeric 
+or Text function
+Let's, perform the following steps to apply the 
+function on a worksheet using wizard.
+1.  Click the cell on which you want to apply the 
+function.
+2.  Click the Formula tab on the Ribbon.
+3.  Click the Insert Function button present in 
+the Function group.
+
+--- [PDF PAGE 217 / PRINTED PAGE ~210] ---
+/ Ocean Compute Book XI210
+Approved by CDC
+ Now Insert Function dialog box will appear.
+4.  Click on drop down arrow of Select a Category option from Insert Function dialog box and 
+Select a function from the list.
+5.  Click on Ok button.
+ Now, Function Argument dialog box will appear.
+6.  Type a cell range as an argument to the selected function, in the text box.
+7.  Click on Ok button to close the Function Argument dialog box.
+Using AutoSum 
+he AutoSum command allows you to automatically return the results for a range of cells for 
+common functions like SUM and A VERAGE.
+1. Select the cell where the answer will appear 
+2. Click the Home tab.
+3. In the Editing group, click the AutoSum drop-down 
+arrow and select the function you want (Average, for 
+example).
+4. A formula will appear in  the selected cell. If logically 
+placed, AutoSum will select your cells for you. Otherwise, 
+you will need to click the cells to choose the argument you 
+want.
+5. Press Enter, and the result will appear.
+Data filter and Sorting
+Sorting Data
+Sorting data in MS Excel rearranges the rows based on the contents of a particular column. You 
+may want to sort a table to put names in alphabetical order. Or, maybe you want to sort data by 
+Amount from smallest to largest or largest to smallest.
+To Sort the data follow the steps mentioned below.
+1.  Select the Column by which you want 
+to sort data.
+2.  Choose Data Tab and select Sort  Now 
+the sort  dialog appears.
+3.  If you want to sort data based on a 
+selected column, Choose Continue 
+with the selection or if you want 
+sorting based on other columns, 
+choose Expand Selection.
+4.  You can Sort based on the below 
+Conditions.
+o Values − Alphabetically or numerically.
+
+--- [PDF PAGE 218 / PRINTED PAGE ~211] ---
+/
+211
+ Introduction to Office Package
+Approved by CDC
+o Cell Color − Based on Color of Cell.
+o Font Color − Based on Font color.
+o Cell Icon − Based on Cell Icon.
+5.  Clicking Ok will sort the data.
+Note: 
+• Sorting option is also available from the Home Tab. Choose Home Tab » Sort & Filter. 
+You can see the same dialog to sort records.
+• If multiple columns are selected, the range will be sorted by the first column.
+Filtering Data
+ltering information in a worksheet, you can find values quickly. You can filter on one or more 
+columns of data. With filtering, you can control not only what you want to see, but what you want 
+to exclude. You can filter based on choices you make from a list, or you can create specific filters 
+to focus on exactly the data that you want to see.
+When you filter data, entire rows are hidden if values in one or more columns don't meet the 
+filtering criteria. You can filter on numeric or text values, or filter by color for cells that have color 
+formatting applied to their background or text.
+Apply the following steps:
+1.   Select the data that you want to filter    
+2.  On the Data tab, in the Sort & Filter group, click Filter.
+3.  Click the arrow 
+  in the column header to display a list in 
+which you can make filter choices.
+Note: Depending on the type of data in the column, Microsoft Excel 
+displays either Number Filters or Text Filters in the list.
+4.  Selecting values from a list and searching are the 
+quickest ways to filter. When you click the arrow in 
+a column that has filtering enabled, all values in that 
+column appear in a list.
+a. Use the Search box to enter text or numbers on which 
+to search
+b. Select and clear the check boxes to show values that 
+are found in the column of data
+c. Use advanced criteria to find values that meet specific 
+conditions
+• To select by values, in the list, clear the (Select All) check box. This removes the 
+check marks from all the check boxes. Then, select only the values you want to see, 
+and click OK to see the results.
+• To search on text in the column, enter text or numbers in the Search box. Optionally, 
+you can use wildcard characters, such as the asterisk (*) or the question mark (?). 
+Press ENTER to see the results.
+5.  By specifying conditions, you can create custom filters that narrow down the data in the 
+
+--- [PDF PAGE 219 / PRINTED PAGE ~212] ---
+/ Ocean Compute Book XI212
+Approved by CDC
+exact way that you want. You do this by building a filter. If you've ever queried data in a 
+database, this will look familiar to you.
+• Point to either Number Filters or Text Filters in the list. A menu appears that allows 
+you to filter on various conditions.
+• Choose a condition and then select or enter criteria. Click the And button to combine 
+criteria (that is, two or more criteria that must both be met), and the Or button to 
+require only one of multiple conditions to be met.
+• Click OK to apply the filter and get the results you expect.
+Pivot Tables and Pivot Chart   
+Pivot Table
+A pivot table is a way to summarize and view large amounts of raw data in an easy to read format. 
+The pivot table doesn‟t change your raw data, but rather creates a new view of it. While there are 
+many more things you can do with pivot tables than the below, let‟s look at an example. 
+Selecting the Data
+1.  Put your cursor anywhere in 
+your data set (you don‟t have 
+to select it all), then go to the 
+Insert Ribbon and click on the 
+Pivot table icon to the far left. 
+2.  Excel will guess at which data 
+should be included; if it‟s 
+wrong, select the correct data 
+in the Table/Range: field of the 
+Create PivotTable dialog box. 
+3.  It‟s most common to put the 
+pivot table in a new sheet, but you could change the radio button in the Choose where you 
+want the PivotTable report to be placed section of the dialog box. Click OK. 
+Creating a Report
+When you click OK, you will be brought to 
+a new sheet that lists your column headings 
+to the right side of the screen and a box that 
+suggests how to build the pivot table. 
+1.  To create the pivot table, choose 
+fields from the upper right that will 
+display in the report.
+2.  Click on the pulldown arrow next to 
+the item in the Values area to change 
+the function. 
+3.  Click on the arrow next to the Row 
+Labels to filter and sort. 
+
+--- [PDF PAGE 220 / PRINTED PAGE ~213] ---
+/
+213
+ Introduction to Office Package
+Approved by CDC
+4.  If you change your data on the source spreadsheet, be sure to click on the Refresh icon in 
+the PivotTable Tools Options Ribbon
+Pivot Charts
+A pivot chart is a graphical representation of a data summary, displayed in a pivot table. A pivot 
+chart is always based on a pivot table. Although Excel lets you create a pivot table and a pivot 
+chart at the same time, you can’t create a pivot chart without a pivot table. All Excel charting 
+features are available in a pivot chart.
+1. Select any cell in your PivotTable. 
+The Options tab will appear on 
+the Ribbon.
+2. From the Options tab, click the 
+PivotChart command.
+3. From the dialog box, select the 
+desired chart type (3-D Clustered 
+Column, for example), then 
+click OK.
+4. The PivotChart will appear in the 
+worksheet. If you want, you can 
+move it by clicking and dragging.
+Working with other Objects
+MS Excel supports various types of graphic objects like Shapes gallery, SmartArt, Text Box, and 
+WordArt available on the Insert tab of the Ribbon.Graphics are available in the Insert Tab.
+Insert Shape
+• Choose Insert Tab  and click 
+on Shapes dropdown.
+• Select the shape you want to 
+insert. Click on shape to insert 
+it.
+• To edit the inserted shape just 
+drag the shape with the mouse. 
+Shape will adjust the shape.
+Insert Smart Art
+• Choose Insert Tab and click on  SmartArt.
+• Clicking SmartArt will open the SmartArt dialogue as shown below in the screen-shot. 
+Choose from the list of available smartArts.
+• Click on SmartArt to Insert it in the worksheet.
+• Edit the SmartArt as per your need.
+
+--- [PDF PAGE 221 / PRINTED PAGE ~214] ---
+/ Ocean Compute Book XI214
+Approved by CDC
+Insert Clip Art
+• Choose Insert Tab and select  Clip Art.
+• Clicking Clip Art will open the search box as shown in the below screen-shot. Choose from 
+the list of available Clip Arts.
+• Click on Clip Art to Insert it in the worksheet.
+Insert Word Art
+• Choose Insert Tab and click on  WordArt.
+• Select the style of WordArt, which you like and click it to enter a text in it.
+Embed an object in a Worksheet
+Object Linking and Embedding (OLE) is supported by many different programs, and OLE is used 
+to make content that is created in one program available in 
+another program. For example, you can insert an Office Word 
+document in an Office Excel workbook. To see what types of 
+content that you can insert, click Object in the Text group on 
+the Insert tab. 
+1. Click inside the cell of the 
+spreadsheet where you want to 
+insert the object.
+2. On the Insert tab, in 
+the Text group, click Object.
+3. Click the Create from File tab.
+4. Click Browse, and select the file 
+you want to insert.
+5. If you want to insert an icon into 
+the spreadsheet instead of show 
+the contents of the file, select  
+the Display as icon check box. If 
+you don’t select any check boxes, 
+Excel shows the first page of  
+the file. In both cases, the complete file opens with a double click. Click OK.
+Printing Worksheet
+Before you print a worksheet, it's a good idea to preview it to make sure that it looks the way 
+you want. When you preview a worksheet in Microsoft Excel, it opens in the Microsoft Office 
+Backstage view. In this view, you can change the page setup and layout before you print.
+Preview the Worksheet
+1. Click the worksheet or select the worksheets that you want to preview.
+2. Click File > Print > Print Preview.
+
+--- [PDF PAGE 222 / PRINTED PAGE ~215] ---
+/
+215
+ Introduction to Office Package
+Approved by CDC
+Quick Print
+If you want to print a copy of a worksheet 
+with no layout adjustment, use the Quick 
+Print option. There are two ways in which 
+we can use this option.
+1. Choose File » Print (which displays 
+the Print pane), and then click the 
+Print button.
+2. Press Ctrl+P and then click the Print 
+button (or press Enter).
+Adjusting Common Page Setup 
+Settings
+You can adjust the print settings available in 
+the Page setup dialogue in different ways as discussed below. Page setup options include Page 
+orientation, Page Size, Page Margins, etc.
+1. The Print screen in Backstage View, displayed when you choose File » Print.
+2. From Page Layout tab of the Ribbon, you cna change the page orientation, paper size, and 
+page margins.
+Specifying What You Want to Print
+Sometimes you may want to print only a part of the worksheet rather than the entire active area. 
+Choose File » Print and use the controls in the Settings section to specify what to print.
+• Active Sheets − Prints the active sheet or sheets that you selected.
+• Entire Workbook − Prints the entire workbook, including chart sheets.
+• Selection − Prints only the range that you selected before choosing .
+
+--- [PDF PAGE 223 / PRINTED PAGE ~216] ---
+/ Ocean Compute Book XI216
+Approved by CDC
+Lab Assignment
+Assignment 1
+1.  Prepare the following result sheet in Ms-Excel
+ 
+ Formula:
+ For Total:
+ =D7 + E7 + F7 + G7 + H7
+ For percentage:
+ = 17/5
+ For result:
+ = IF(AND(D7>=45,E7>=45,F7>=45,H7>=45),”PASS’,’FAIL”)
+ For Division:
+ =IF(AND(J7>=75),”distinction”,“IF(AND(J7<75,J7>=60),”first”,  
+IF(AND(J7>=45),”second”,IF(AND(J7<45, J7>=35),”third”,”***”)))) 
+ For maximum marks: =max(d7: d16)        For minimum Marks: = min(d7: d16)
+ For average marks:     =average(d7: d16)
+Note: copy for other cells for maximum, minimum and average marks.
+ Add one more column after division ‘Remarks’
+ Condition for remarks
+ Percent age>=90   A+ Percentage  <90 and  >=80  A
+ Percentage <80 and >=70 B+ Percentage <70 and >=60   B
+ Percentage <60 and >=50 C+ percentage <50 and >=40  C
+ Percentage <40 and >=30  D+     percentage <30 and >=20   D 
+ percentage <20 E
+--- [PDF PAGE 224 / PRINTED PAGE ~217] ---
+/
+217
+ Introduction to Office Package
+Approved by CDC
+Assignment 2
+1. Prepare the following salary sheet in Ms-Excel.
+ 
+ Formula:
+For Travelling Allowence:
+=10%*B8
+For House Rent allowence:
+=12%* B8
+Medical Allowence:
+=10%*B8
+Gross Salary:
+=SUM(B8+C8+D8+E8)
+Income Tax:
+=IF(AND(B8>=9000), 10%* B8, IF(AND(B8<9000, B8>=5000), 5%*B8, 
+IF(AND(B8<5000, B8>=3000), 2%*B8,0))
+Providend Fund
+=10%*B8
+--- [PDF PAGE 225 / PRINTED PAGE ~218] ---
+/ Ocean Compute Book XI218
+Approved by CDC
+Net salary:
+=F8-(H8+18)
+- Sort the data in ascending order by empolyee.
+- Filter the data whose salary is greater then 40,000 and paste them in different palce.
+Assignment 3
+1. Prepare the following chart in Ms-Excel.
+ 
+ 
+ Note: Try other types of chart also.
+--- [PDF PAGE 226 / PRINTED PAGE ~219] ---
+/
+219
+ Introduction to Office Package
+Approved by CDC
+Assignment 4
+ 
+ Formula:
+ Amount: = C5*D5 Total amount: = sum(e5:e11)
+ V AT: E13*13%  Net amount: e13+e14
+ - Collect the different types of bill from the market and try to generate the worksheet that 
+can perform similar types of bills.
+Assignment no 5
+ Tele-Communication Sheet
+Name Total Calls Rental Charge Extra charge Total charge Vat 10% Govt.tax10% Net charge
+Binay 250 150
+Dines 300 150
+Anil 90 150
+Mina 65 150
+Gita 100 150
+Condition for Extra charge
+total calls<=100 0
+otherwise Per call Rs.*(total call-100) Per call Rs. 2
+ Formula:
+= if(and(total call<=100),0,2*(total call-100))
+Total charge
+= Rental charge+Extra charge
+Vat 10%
+= 10%*Total charge
+Govt. tax10%
+= 10%*Total charge
+Net charge
+= total charge+Vat+Govt. tax
+--- [PDF PAGE 227 / PRINTED PAGE ~220] ---
+/ Ocean Compute Book XI220
+Approved by CDC
+4.1.3 Introduction to Presentation
+Presentation software is a category of application software that is specifically designed to allow 
+users to create a presentation of ideas by stringing together text, images and audio/video. The 
+presentation tells a story or supports speech or the presentation of information.
+Presentation software can be divided into business presentation software and general multimedia 
+authoring software, but most presentation software applications already provide tools that 
+allow users to create both professional-looking business presentations and general multimedia 
+presentations.
+Presentation software is also known as a presentation program.
+Presentation software is generally used for creating slideshows that display information. The 
+software has three main components:
+• Text editor for inputting and formatting text
+• Facility for inserting graphics and other multimedia files
+• Slideshow system for displaying the content
+Microsoft PowerPoint, Apple Keynote, OpenOffice Impress, Corel Presentations, Adobe 
+Persuasion, Flowboard, Kingsoft Presentation and Prezi. Presentationsoftware generally is used 
+to create slide shows for business and academic purposes. 
+Types of Presentation
+Following are the different types of presentation.
+a) Static Presentation
+ The presentation program which runs without user interaction from start to end is called 
+static presentation. These types of presentation are used for continuous description of any 
+subject matter.
+b) Interactive Presentation
+ The presentation which requires the user interaction through keyboard, mouse or any other 
+devices to transit from one slide to other slide is called the interactive presentation. These 
+types of presentation are mostly used in the field of education and official presentation.
+ Features of Presentation
+Following are the features of presentation.
+• It gives detail overview of the topic’
+• Audio-video can be merged on the single slide.
+• It is easy to build from simple to interactive presentation.
+• It provides wide range of design, animation and other built in tools for easiness.
+• It provides 2D and 3D text editing and displaying facilities.
+• Presentation software can be converted into movie file.
+Microsoft PowerPoint
+PowerPoint is a presentation program developed by Microsoft. It is included in the standard 
+Office suite along with Microsoft Word and Excel. The software allows users to create anything 
+from basic slide shows to complex presentations.
+--- [PDF PAGE 228 / PRINTED PAGE ~221] ---
+/
+221
+ Introduction to Office Package
+Approved by CDC
+PowerPoint is often used to create business presentations, but can also be used for educational or 
+informal purposes. The presentations are comprised of slides, which may contain text, images, 
+and other media, such as audio clips and movies. Sound effects and animated transitions can 
+also be included to add extra appeal to the presentation. However, overusing sound effects and 
+transitions will probably do more to annoy your audience than draw their attention. 
+There are differnt version of PowerPoint available like PowerPoint XP PowerPoint 2007, 
+PowerPoint 2010, PowerPoint 2013, PowerPoint 2016 etc. Here we are going to learn about 
+Microsoft PowerPoint 2010.
+Advantages of Microsoft PowerPoint
+• It can make a presentation more interesting.
+• It is easy to customize each slide to meet specific needs.
+• It is a simple process to create follow-along hand-outs.
+• Easy to modify and update
+• It can present complex computer graphics and animations.
+• It is reuasable and adoptable
+Basic Fundamental of Presentation
+Slide
+A slide is a single page of a presentation created with software such as PowerPoint or OpenOffice 
+Impress. A presentation is composed of several slides.
+Slide layouts
+It contain formatting, positioning, and placeholder boxes for all of the content that appears on 
+a slide. Placeholders are the dotted-line containers on slide layouts that hold such content as 
+titles, body text, tables, charts, SmartArt graphics, pictures, clip art, videos, and sounds.
+Task Pane
+Located on the right side of the screen, the task pane changes to show options that are available 
+for the current task that you are working on.
+Transition
+Slide transitions are the visual effects that appear as one slide changes to another. PowerPoint 
+offers several different transitions, such as fade and dissolve.
+Animation
+An animation effect is a special visual or sound effect added to a text or an object on a slide or chart.
+Slide Master
+The default design template when starting a PowerPoint presentation is a plain, white slide. When 
+you want to design your own template, use the Slide Master. After you update the Slide Master 
+with your design choices, all the slides in your presentation will use the fonts, colors, and graphics 
+in the Slide Master. Each new slide that you create takes on these aspects.
+--- [PDF PAGE 229 / PRINTED PAGE ~222] ---
+/ Ocean Compute Book XI222
+Approved by CDC
+Open MS-PowerPoint
+1. Click on the Start button  2. Click on All Programs 
+3. Click on Microsoft Office  4. Click on Microsoft Office PowerPoint 2010
+This will launch the Microsoft PowerPoint 2010 application and you will see the following 
+presentation window.
+Figure 4.3: Parts of Microsoft PowerPoint 2010
+To create a new blank presentation
+1. Click the File tab. This takes you 
+to Backstage view.
+2. Select New.
+3. Select Blank presentation under 
+Available Templates and Themes. It will 
+be highlighted by default.
+4. Click Create. A new blank presentation 
+appears in the PowerPoint window.
+
+--- [PDF PAGE 230 / PRINTED PAGE ~223] ---
+/
+223
+ Introduction to Office Package
+Approved by CDC
+To open an existing presentation
+1. Click the File tab. This takes you to Backstage view.
+2. Select Open. The Open dialog box appears.
+3. Select your desired presentation, then click Open.
+Note: If you have opened the existing presentation recently, it may be easier to choose Recent from 
+the File tab instead of Open to search for your presentation.
+Create Presentation Slides
+Woring with Slides
+Slides contain placeholders, which are areas on the slide that are enclosed by dotted borders. 
+Placeholders can contain many different items, including text, pictures, and charts. Some 
+placeholders have placeholder text, or text you can replace. They also have thumbnail-sized 
+icons that represent specific commands such as Insert Picture, Insert Chart, and Insert ClipArt. 
+In PowerPoint, hover over each icon to see the type of content you can insert in a placeholder.
+To insert a New Slide
+1.  Click the downward-facing arrow below “New 
+Slides” in the Slides group on the Home tab. 
+PowerPoint displays a list of available slide 
+layouts.
+2.  Click the type of layout you want to use for 
+your new slide.
+3.  Now you will get new slide for your 
+presentation.
+ Or,
+Right-click in the Navigation Pane under any existing slide and click on the New Slide option.
+When we insert a new slide, it inherits the layout of its previous slide with one exception. If you 
+are inserting a new slide after the first slide (Title slide), the subsequent slide will have the Title 
+and Content layout.
+Deleting a Slide
+1. Click on slide that you want to remove.
+2.  Click on Home tab.
+3.  Click on Delete Slide button from the Slides group.
+ Or,
+ Right-click in the Navigation Pane under any existing slide and click on the Delete 
+Slide option.
+Copy Paste Slide
+1.  Select the slide which you want to copy from the Slides tab
+2.  From the Home tab click on Copy
+3.  In the left pane, click just below a slide—or between two slides—to choose the location 
+where you want the copy to appear. A horizontal insertion point will mark the location.
+4.  From the Home tab click on Paste.
+
+--- [PDF PAGE 231 / PRINTED PAGE ~224] ---
+/ Ocean Compute Book XI224
+Approved by CDC
+Duplicate a Slide
+1.  Select the slide you want to duplicate.
+2.  Click the New Slide command.
+3.  Choose Duplicate Selected Slides from the drop-down menu.
+4.  A copy of the selected slide appears underneath the original.
+To Change the Slide Layout
+1. To apply or change slide layouts in 
+PowerPoint, select the slide to which you 
+want to apply a new slide layout.
+2. Click the “Home” tab in the Ribbon.
+3. Then click the “Slide Layout” button in 
+the “Slides” button group.
+4. Then click the slide layout you want to 
+apply to the slide within the drop-down 
+menu that appears.
+5. To reset the currently selected slide’s 
+layout back to its default, click the 
+“Home” tab in the Ribbon.
+6. Then click the “Reset” button in the “Slides” button group.
+Presentation Views
+PowerPoint supports multiple views to allow users to gain the maximum from the features available 
+in the program. Each view supports a different set of functions and is designed accordingly.
+PowerPoint views can be accessed from two locations.
+• Views can be accessed quickly from the bottom bar just to the left of the zoom settings.
+• Views can also be accessed from the Presentation Views section in the View ribbon
+Here is a short description of the various views and their features.
+Normal View
+This is the default view in PowerPoint and is mainly used for creating and editing slides. You can 
+create/ delete/ edit/ rearrange slides, add/ remove/ modify content and manipulate sections from 
+this view.
+Slide Sorter View
+This view is primarily used for sorting the slides and rearranging them. This view is also perfect 
+for adding and removing sections as it presents the slides in a more compact manner making it 
+easier to rearrange them.
+Reading View
+This view is new to PowerPoint 2010 and it was created mainly to review the slideshow without 
+losing access to rest of the Windows applications. When you run the slideshow, presentation will 
+take up the entire screen so that other applications cannot be accessed from the taskbar. In the 
+reading view, taskbar will still be available while viewing the slideshow which is convenient. You 
+cannot make any modifications when on this view.
+
+--- [PDF PAGE 232 / PRINTED PAGE ~225] ---
+/
+225
+ Introduction to Office Package
+Approved by CDC
+Slides Show view
+This is the traditional slideshow view available in all the earlier versions of PowerPoint. This 
+view is used to run the slideshow during presentation.
+Handout View
+Handouts are documents you can print from within PowerPoint that include slide representations 
+from your presentation. You can opt to include as many as 9 slides on each handout page, and then 
+the slides look more like thumbnails. 
+Slide Master View
+The Slide Master view in PowerPoint 2010 provides you with access to the Slide Master, any 
+edits you make in this view influence all slides in the presentation. For example, if you need to 
+show a company logo on all slides, you will make these edits in the Slide Master, or if you want 
+the font size of your slide titles to be a little larger or smaller, then those edits also need to be made 
+in the Slide Master.
+Design and Formatting Presentation
+Formatting Presentation
+Text in PowerPoint presentation needs to be edited in many ways. Sometimes, you need certain 
+words to be in a different color, or even bold, italics, or underlined.
+Follow the following steps
+1.  Navigate to any slide in your 
+presentation that has some text content
+2.  Click inside the text placeholder and 
+select the text by dragging the cursor 
+across a line of text
+3.  Now, right-click the selected text to 
+open the context menu.
+4.  All options within the Mini Toolbar are 
+exactly same as the ones you encounter 
+in the Font and Paragraph groups on 
+the Home tab of the Ribbon.
+The text formatting options within the Mini Toolbar are explained below:
+Text formatting options within Mini toolbar
+A. Font
+ Click the down arrow to the right of the font name to open the drop-down font list, and 
+select a new font. You can also type the first few characters of a font name right within the 
+box to access a font quickly. For example, you can type "Ver" to get to Verdana quickly.
+B. Font Size
+ Click to get a drop-down list of font sizes. You can also type a new point size in the size text 
+box.
+
+--- [PDF PAGE 233 / PRINTED PAGE ~226] ---
+/ Ocean Compute Book XI226
+Approved by CDC
+C. Increase Font Size/Decrease Font Size
+ Use these options to increase or decrease the font size respectively.
+D. Decrease List Level/Increase List Level
+ Use the Decrease List Level (Promote) to convert selected text to a higher indented level in 
+the list. Similarly, use the Increase List Level (Demote) to convert selected text to a lower 
+indented level.
+E. Bring Forward/Send Backward
+ These two arrange buttons helps you reorder the slide objects. When these options are used 
+on selected text, it actually reorders the text container (text placeholder, text box, or shape). 
+Learn more about reordering.
+F. Font Style
+ Choose to make your selected text Bold and/or Italic. 
+These are toggle buttons, so if your text is already bold, 
+then clicking the Bold button will unbold it. Italics works 
+in the same way.
+G. Align Text
+ Align the selected text to left, center, or right.
+H. Font Color
+ Changes the font color. Click the down arrow next to the button to bring up a Color gallery 
+to get more choices for font color.
+I.  Shape Fill
+ Apply a solid fill to the text container (text placeholder, text box, or shape). Clicking the 
+down arrow next to this button brings up the shape fill drop-down gallery with more fill 
+options. Learn more about fills for shapes in PowerPoint 2010.
+J. Shape Outline
+ Applies an outline to the text container (text placeholder, text box, or shape). Click the 
+down arrow next to this button to bring up the Shape Outline drop-down gallery to get more 
+formatting options. Learn more about formatting outlines for shapes in PowerPoint 2010.
+K. Format Painter
+ Copies the text attributes from the selected text or text container (text placeholder, text 
+box, or shape). But, if you use Format Painter on a text container having different text 
+attributes, it copies the formatting of only the first word in that text container. Learn more 
+about Copying Text Attributes With Format Painter in PowerPoint 2010.
+Design Presentation
+Applying Themes to a Presentation
+Themes refer to the collection of fonts, colors, effects and backgrounds. There are several built-in 
+themes in PowerPoint 2010. According to the needs of your presentation, you can customize the 
+built-in themes by changing color, fonts, effects and background.
+
+--- [PDF PAGE 234 / PRINTED PAGE ~227] ---
+/
+227
+ Introduction to Office Package
+Approved by CDC
+1.  Select the desired slide whose themes you want to change.
+2.  Click on Design tab.
+3.  Click on Theme More button from Themes group. 
+4.  Right click on desired theme from the available list.
+5.  Select the desired option to apply which slide.
+Applying Background to a Slide
+As PowerPoint is a design-based program, backgrounds are effective ways of improving the 
+aesthetics and readability of the slides. The Themes in PowerPoint help select the backgrounds by 
+default, so every time you change the theme, the default background is set automatically. Theme 
+includes more than just backgrounds, so you can retain other aspects of the theme while changing 
+the default background.
+Given below are the steps to apply backgrounds in PowerPoint.
+1.  In the Design ribbon, under 
+the Background group, 
+click the Background 
+Styles command.
+2.  Select one of the background 
+styles that suits your requirements.
+3.  To edit the background for a 
+specific slide, right-click on the desired background slide and select "Apply to Selected 
+Slides".
+ Now, Selected slide(s) now have the new background.
+Note: The graphics in the slide background can distract you from the actual content, in such 
+cases you can hide the graphics and retain a plain background till you finish working 
+on the content. To do this, select the slide and check the "Hide Background Graphics" 
+checkbox.
+Animation and Custom Animation 
+Add Animation 
+PowerPoint offers animation support which can be used effectively to add some motion in a 
+monotonous presentation and make it more interesting. Animation can be applied to any object 
+on the slide and the motions can the automated, timed or trigger.
+
+--- [PDF PAGE 235 / PRINTED PAGE ~228] ---
+/ Ocean Compute Book XI228
+Approved by CDC
+The following steps will help you add and preview animations in the slide.
+1.  Go to the Animation ribbon and click on 
+the Animation Pane to display the animation 
+sidebar.
+2.  Select one of the objects in the slide and click 
+on the Add Animation menu option.
+3.  Choose from one of the Animation options.
+• Entrance will cause the object to appear 
+in the screen.
+• Emphasis will cause the object to 
+emphasis without appearing or leaving 
+the screen.
+• Exit will cause the object to disappear 
+from the scree
+4.  Once you add the animation for an object, it will 
+show up in the Animation pane.
+5.  By default, all the animations are initiated by a click, but you can change this. To change 
+the trigger, right-click on the animation object on the pane and choose an alternate trigger.
+• Start On Click will cause the animation to start when you click the mouse.
+• Start With Previous will cause the animation to begin with the previous animation; if this 
+is the first object, it will begin as soon as you reach the slide during the slide show.
+• Start After Previous will cause the animation to begin after the previous animation ends.
+6.  From the timing section, you can also manipulate the animation timings.
+7.  To preview the animation settings, just click Play on the animation pane.
+Custom Animation
+The stable of animations available in 
+PowerPoint has grown with each iteration of the 
+software, but with Microsoft PowerPoint 2010 
+you can create your own custom animations 
+-- making the number of animations you can 
+choose from theoretically infinite. Just follow 
+our step-by-step guide to start creating your 
+own custom animations
+1. Click to select the object, shape, or 
+image you want to animate.
+2. From the Animations tab, click Add 
+Animation.
+3. Scroll to Motion Paths, and click the 
+option that fits your scenario best.
+
+--- [PDF PAGE 236 / PRINTED PAGE ~229] ---
+/
+229
+ Introduction to Office Package
+Approved by CDC
+4. The motion path will be applied and will preview automatically. If you’d like to modify it, 
+click Effect Options and choose an alternate direction, shape, etc. You can also click and drag 
+the points on the motion path; green denotes the start of the path, and red denotes the end.
+5. As with other animations, you can modify the timing and duration by modifying the options 
+in the Timing section.
+6. If you’d like to create your own motion path rather than using one of PowerPoint’s pre-
+defined paths, you can choose Custom Path in step 3. Your cursor will turn into a plus 
+sign and you’ll draw the path you want your object to move. When you’re finished, press 
+your Esc key.
+Slide Transition 
+Slide transition animation in PowerPoint is the animation that occurs when you advance from 
+slide to slide within the presentation. You have many options for controlling the effects of the 
+slide transition animation in PowerPoint.
+Given below are the steps to add and preview 
+slide transitions.
+1. Select the slide to which you want to 
+apply the transition.
+2.   Go to the Transition Scheme under 
+the Transitions ribbon.
+3.  Select one of the transition schemes 
+from the list available. PowerPoint will 
+instantly show you a preview of the 
+scheme. If you are not satisfied, you 
+can pick an alternate scheme. The last 
+selected scheme will apply to the slide. 
+4.  You can change the effects on the selected transition scheme from the Effect Options menu. 
+Every scheme has a unique set of effect options. 
+5.  You can also modify the transition timing settings from the Timing section. 
+6.  To preview the slide transition, click on Preview. 
+Working with Table
+One of the most powerful data representation techniques is the use of tables. Table allows 
+information to be segregated making it easy to read. PowerPoint has features that let you add 
+tables in slides and also format them to enhance their visual effects. What's more, these tables are 
+also compatible with Microsoft Excel, so you can basically take a spreadsheet or a section of a 
+spreadsheet and paste it into a slide as a table.
+The following steps will help you add a table in PowerPoint.
+1.  Go to the Tables group under the Insert ribbon.
+2.  Click on the dropdown and select your table dimension from the matrix.
+3.  If you require more than 10 columns or 8 rows click on "Insert Table" to open the Insert 
+Table dialog where you can specify the column and row count.
+
+--- [PDF PAGE 237 / PRINTED PAGE ~230] ---
+/ Ocean Compute Book XI230
+Approved by CDC
+5.   PowerPoint table is a 
+simple table that does not 
+support the mathematical 
+features of an Excel 
+spreadsheet. If you want 
+to carry out some 
+calculations, you can 
+insert an Excel 
+spreadsheet instead of a 
+regular table.
+6.  This will insert the 
+spreadsheet in the slide and 
+as long as the spreadsheet 
+is selected, the ribbon at 
+the top will be changed to 
+an Excel ribbon instead of 
+a PowerPoint one.
+7.  The PowerPoint table 
+formatting features have 
+been grouped under two ribbons: Design and Format. You can change the design and 
+format of table on the basis of requirement.
+Inserting Shapes
+PowerPoint supports the addition of shapes in presentations. It also includes Shapes like basic 
+geometric shapes, flowchart components, arrows, callouts, lines and other predefined special 
+shapes. These shapes also double up as text boxes as they support adding text to them directly. 
+Besides, you can also use these shape to crop pictures to shape.
+Given below are the steps to add a shape in PowerPoint.
+1.  Go to the Illustrations 
+group under the Insert 
+Tab.
+2.  Click on the Shapes 
+dropdown to view the 
+available shapes.
+3.  Select the shape you 
+want to insert. This will 
+change the cursor to a + 
+sign.
+4.  Click and drag on the 
+slide to create the shape. 
+As you drag, the shape 
+will show up on the 
+slide. Continue to drag 
+and adjust the size and the symmetry of the shape.
+
+--- [PDF PAGE 238 / PRINTED PAGE ~231] ---
+/
+231
+ Introduction to Office Package
+Approved by CDC
+Inserting WordArt
+A WordArt Style will automatically apply several effects to your text at once. You can then refine 
+the look of your text by adding or modifying text effects.
+1. Select a text box, or select 
+some text inside of the text 
+box. The Format tab will 
+appear.
+2. Click the Format tab.
+3. In the WordArt 
+Styles group, click 
+the More drop-down arrow 
+to view all of the available 
+styles.
+4. Select the desired style 
+preset to apply the style to 
+your text.
+5. After you have applied a 
+WordArt Style, you can still 
+modify the font or font 
+color from the Home tab if desired.
+Add Pictures 
+PowerPoint supports multiple content 
+types including images or pictures. 
+With regards to pictures PowerPoint 
+classifies them into two categories −
+• Picture − Images and photos that 
+are available on your computer or 
+hard drive
+• Clip Art − Online picture 
+collection that you can search 
+from the clip art sidebar
+ Although their sources are 
+different, both these types can 
+be added and edited in similar 
+fashion. Given below are the 
+steps to add picture to a slide.
+1.  Go to the Images group in 
+the Insert ribbon.
+2.  Click on Picture to open 
+the Insert Picture dialog and add 
+a picture to the slide.
+
+--- [PDF PAGE 239 / PRINTED PAGE ~232] ---
+/ Ocean Compute Book XI232
+Approved by CDC
+3.  In this dialog, you have three sections: to the left corner, you have folders that can be 
+browsed, the section in the center shows the subfolders and files in the selected folder and 
+to the right, you can have a preview of the selected image.
+4.  Select the image you want and click Open to add the picture to the slide.
+5.  To add online pictures, click on Clip Art and search for keywords in the Clip Art sidebar.
+6.  Once you have the clipart you want to use, double-click on the image to add it to the slide.
+To insert a SmartArt Graphic
+1. Select the Insert tab.
+2. Select the SmartArt command in 
+the Illustrations group. A dialog 
+box will appear.
+3. Select a category on the left of 
+the dialog box and review the 
+SmartArt graphics that appear in 
+the center.
+4. Select the desired SmartArt 
+graphic, then click OK.
+Note: To see more details about a 
+graphic, click any image and a larger preview of the graphic with additional text details will 
+appear on the right side of the dialog box.
+Working with Graphs and Organization Charts
+Charts are an effective way of representing data. Long list of confusing numbers can instantly 
+become trends which can be spotted when they are captured as charts. PowerPoint supports the 
+addition and formatting of charts.
+Given below are the steps to add a chart 
+to PowerPoint.
+1.  Go to the Illustrations group 
+under the Insert ribbon.
+2.  Click on the Chart option to open 
+the Insert Chart dialog. You can 
+choose the chart category and 
+pick individual chart types from 
+the list.
+3.  Select the chart type and 
+click OK or double-click on the 
+chart type to insert the chart in 
+the slide.
+4.  Along with the chart, an Excel spreadsheet is also launched. This spreadsheet is the source 
+for your chart. You can change the category names, series names and individual values to 
+suit your needs.
+
+--- [PDF PAGE 240 / PRINTED PAGE ~233] ---
+/
+233
+ Introduction to Office Package
+Approved by CDC
+5.  As you edit the values and the table in Excel the chart 
+gets modified accordingly.
+6.  The PowerPoint chart formatting 
+features have been grouped under three 
+ribbons: Design, Layout and Format. You can 
+change according to your choice.
+Note: If a slide layout has a content placeholder, you can 
+also click the Insert Chart command to insert a new 
+chart.
+Importing a Chart from Excel
+If you have already created a chart in Excel, you can import and link it to your PowerPoint 
+presentation. When you insert an Excel chart in PowerPoint, any updates you make to the original 
+Excel chart will automatically update in your PowerPoint presentation, as long as the files remain 
+in the same location. This can be a convenient and time-saving feature for presentations that 
+require frequent updating.
+1. Click the Insert tab, and locate the Text group.
+2. Click the Insert Object command. A dialog box will appear.
+3. In the dialog box, select Create from file.
+4. Click Browse.
+5. Find and select the 
+desired Excel chart, 
+then click OK.
+6. Click the Link check 
+box if you want to link 
+the data to the Excel 
+chart. This will enable 
+your PowerPoint chart 
+to update itself when 
+changes are made to the 
+Excel chart.
+7. Click OK. The chart 
+will now appear in your PowerPoint presentation.
+Note: To edit an imported chart, double-click it to open the Excel placeholder. After you have 
+finished editing, be sure to save the chart in Excel.
+
+--- [PDF PAGE 241 / PRINTED PAGE ~234] ---
+/ Ocean Compute Book XI234
+Approved by CDC
+Working with Multimedia 
+Add Video and Audio
+PowerPoint supports multimedia in the slides. You can add audio or video clips to the slides which 
+can be played during the presentation.
+The following steps will help you add audio or video file to the slides.
+1. Go to the Media group under the Insert ribbon 
+2.  To insert video file select Video as media type and Video from File to insert a video from 
+your computer or hard drive. 
+3.  In the Insert Video dialog, browse for a video file and click Insert. 
+4.  You will now see that a Video file is added to the slide. 
+5.  To insert audio file select Audio as media type and Audio from File  to insert an Audio 
+from your computer or hard drive. 
+6.  In the Insert Audio dialog, browse for an audio file and click Insert. 
+7.  You will now see that an Audio file is added to the slide. 
+Using Slide Master
+Slide master is simple way of applying changes to the entire slide. Every presentation has at least 
+one slide master, but you can have more than one. Using features like copy/ paste and format 
+painting you can make changes to different sections within the presentation to make them look 
+similar, however, if you want to use a theme and background throughout the slide, using the slide 
+master is a simpler and more graceful way of approaching it.
+Given below are the steps to customize your slide master.
+1.  Go to the Master Views group under the View ribbon.
+2.  Click on Slide Master to open the Slide Master Ribbon. The top most slide in the left 
+sidebar is the Master slide. All the slides within this master template will follow the settings 
+you add on this master slide.
+
+--- [PDF PAGE 242 / PRINTED PAGE ~235] ---
+/
+235
+ Introduction to Office Package
+Approved by CDC
+3.  You can make changes to the master slide in terms of the theme, design, font properties, 
+position and size of the title and other content using the remaining ribbons which are still 
+accessible.
+4.  While PowerPoint provides some default slide layouts, you can create your own layouts by 
+clicking on the "Insert Layout" in the Edit Master section of the Slide Master ribbon.
+5.  You can add content placeholders to the slide layouts using the "Insert Placeholder" in the 
+Master Layout group under the Slide Master ribbon. Under the Placeholder dropdown, you 
+can either create a generic content placeholder or specify the kind of content you want in 
+that placeholder.
+6.  You can apply different themes, background and page setup settings to all the slides from 
+the master slide
+7.  You can also customize individual slide layouts to be different from the master slide using 
+the menu options available with the layouts.
+Lab Assignment
+• Prepare a presentation to explain one of the unit of your grade 11 text book. 
+• Create a presentation slides for “My Pride My Nepal” (Minimum 10 slides)
+• Create a quiz contest by using slide. (minimum 20 questions)
+4.1.4 Database Management System (DBMS) 
+Database Management System (DBMS) is a software for storing and retrieving users' data while 
+considering appropriate security measures. It consists of a group of programs which manipulate 
+the database. The DBMS accepts the request for data from an application and instructs the 
+operating system to provide the specific data. In large systems, a DBMS helps users and other 
+third-party software to store and retrieve data.
+DBMS allows users to create their own databases as per their requirement. The term “DBMS” 
+includes the user of the database and other application programs. It provides an interface 
+between the data and the software application.
+Some of the popular DBMS software are MySQL, PostgreSQL, Oracle, SQLite, MariaDB, MS 
+--- [PDF PAGE 243 / PRINTED PAGE ~236] ---
+/ Ocean Compute Book XI236
+Approved by CDC
+SQL Server, dBASE, FoxPro etc.
+DBMS allows the user to perform numerous tasks with the Database. Some are:
+Define Data :  Allows the users to create, modify and delete the definitions which define the 
+organization of the database.
+Update Data :  Provides access to the users to insert, modify and delete data from the database.
+Retrieve Data :  Allows the users to retrieve data from the database based on the requirement.
+Administration of users : Registers the users and monitors their action, enforces data security, 
+maintains data integrity, monitors performance and deals with concurrency control.
+Characteristics of Database Management System (DBMS)
+•	 Provides security and removes redundancy.
+•	 Self-describing nature of a database system
+•	 Insulation between programs and data abstraction
+•	 Support of multiple views of the data
+•	 Sharing of data and multiuser transaction processing
+•	 DBMS allows entities and relations among them to form tables.
+•	 It follows the ACID concept ( Atomicity, Consistency, Isolation, and Durability).
+•	 DBMS supports multi-user environment that allows users to access and manipulate data 
+in parallel.
+Advantages of DBMS
+•	 Controls the redundancy in the database.
+•	 Restricts unauthorized access.
+•	 Provides a storage structure and multiple techniques for query processing.
+•	 Provides backup and recovery.
+•	 Provides multiple user interfaces.
+•	 Enforces Constraints on the data.
+•	 Reduces application development time.
+Disadvantages of DBMS
+•	 Database systems are complex, difficult, and time-consuming to design
+•	 Substantial hardware and software start-up costs
+•	 Damage to database affects virtually all applications programs
+•	 Extensive conversion costs in moving form a file-based system to a database system
+•	 Initial training required for all programmers and users
+•	 It needs regular backup, which adds costs as new storage space are needed to hold the data.
+--- [PDF PAGE 244 / PRINTED PAGE ~237] ---
+/
+237
+ Domain Specific Tools
+Approved by CDC
+Depending upon of its usages, the software may be classified as generic or specific. Generic 
+software is a software that can perform multiple tasks in a different environment without being 
+modified like a word processor software that can be used by anyone to make different types 
+of documents as a report, whitepaper, training material, etc. Specific software is software for 
+a particular application, like railway reservation system, weather forecasting, etc.
+Some Domain Specific Tools
+1. School Management System : School 
+management system handles various 
+activities and processes of a school to 
+facilitate campus management like 
+examination, attendance, admission, 
+student’s fees, timetable, teacher’s training, 
+track school vehicle etc. It provides a 
+healthy interaction among teachers, 
+students, parents. 
+2. Inventory Management : Managing 
+multiple tasks like purchase, sales, order, 
+delivery, stock maintenance, etc. associated 
+with raw or processed goods in any business 
+is called inventory management. The 
+inventory management software ensures that 
+stocks are never below specified limits and 
+purchase/deliveries are done in time. 
+Inventory management system is very useful 
+for forecasting, utilizing economies of scale 
+and timing. 
+3. Payroll Management System : Payroll 
+management system deals with the 
+financial aspects of the employee’s salary, 
+taking care of leaves, bonus, loans, etc. 
+Some advantages of using this kind of 
+management system are managed employee 
+information efficiently, generate pay-slip at 
+the convenience of a mouse click, manages 
+its own security. Payroll software is generally a component of HR (Human Resource) 
+management software in big organizations. 
+ADMIN
+Manage & 
+controls the total 
+school
+TEACJER
+Manage students 
+& academic 
+activities
+School 
+Management 
+System
+LIBRARY
+Great equalizer
+of knowledge
+STUDENT
+Collaborate with school 
+activities includeing 
+exams, marks, class 
+routine, communicates 
+with teachers
+HOSTEL
+Boarding facilities 
+separately for & boys. 
+Providing exveptionally 
+hygienic food.
+PARENT
+Get child all academic 
+updates communication 
+with school 
+administration
+Physical 
+inventory
+Returns
+RTV
+Inbound 
+merchandise
+Outbound 
+merchandise
+Store 
+manager
+POS
+Inventory
+Management
+System
+4.2 Domain Specific Tools
+--- [PDF PAGE 245 / PRINTED PAGE ~238] ---
+/ Ocean Compute Book XI238
+Approved by CDC
+4. Financial Accounting : Financial 
+management software keeps an 
+electronic record of all financial 
+transactions of the organization. 
+Objectives of financial accounting.
+•  Record financial transactions 
+as and when they occur so that 
+the data can be analyzed for 
+preparing a financial statement.
+• Calculate profit or loss, to enable management to take course-correction 
+strategies if required.
+• Ascertain the financial strength of the company by determining its assets and 
+liabilities.
+• Communicate the information to stakeholders through statements and reports, 
+so that these stakeholders can take appropriate decisions on their investments 
+in the business.
+5. Hotel Management System: HMS  is 
+a type of properly management system 
+that facilitates the management of 
+hotel operations and functions; main 
+operations such as front office, sales, 
+planning, and accounting. Hotel 
+management software helps hotel 
+managers to keep track of inventory 
+levels, daily orders, customer 
+management, employee scheduling, 
+table booking, etc.
+6.  Reservation System : A computer 
+reservation system or a central reservation system (CRS) is a web-based software 
+used by travel agencies and travel management companies to retrieve and conduct 
+transactions related to air travel, hotels, car rental, or other activities. It was 
+originally designed to be used by airlines but was later extended to be used by 
+travel agencies and Global Distribution Systems (GDS) to book and sell tickets for 
+multiple airlines.
+ The main objective of CRS was to make a one-stop service shop and eliminate 
+physical and geographical distances between mediators and consumers. With 
+universal coverage, these distribution systems provide information for airlines, 
+hotels, car rental companies, travel agencies, corporations and more.
+
+--- [PDF PAGE 246 / PRINTED PAGE ~239] ---
+/
+239
+ Domain Specific Tools
+Approved by CDC
+Smart Tips
+	 Microsoft Office is a suite of desktop productivity applications that is designed specifically 
+to be used for office or business use.
+	 Microsoft Office consists of Word, Excel, PowerPoint, Access, OneNote, Outlook and 
+Publisher applications.
+	 A word processor is a type of software application used for composing, editing, formatting 
+and printing documents.
+	 Microsoft Word is a widely used commercial word processor designed by Microsoft. 
+Microsoft.
+	 A ribbon is a graphical control element in the form of a set of toolbars placed on several 
+tabs. 
+	 Paragraph formats affect the appearance of the entire selected paragraph, not just certain 
+words or lines of text within a paragraph.
+	 The term 'alignment', in Word, means how text or objects in a document is flushed with 
+the margins.
+	 Watermarks are text or pictures that appear behind document text.
+	 The format painter lets you copy all of the formatting from one object and apply it to 
+another one.
+	 Formatting text in Microsoft Word involves tasks like bolding the text, italicising it, and 
+changing the font and size.
+	 Thesaurus is one of the features of Ms-Word through which we can change the synonyms 
+and antonyms of the given phrase.
+	 A table is a grid of cells arranged in rows and columns.
+	 Clipart refers to a graphic or a picture that you can insert in your document.
+	 Wordart is special effects in Microsoft Word that change the appearance of text. 
+	 Word offers a variety of page layout and formatting options that affect how content 
+appears on the page. You can customize the page orientation, paper size, and page 
+margins depending on how you want your document to appear.
+	 Microsoft Word provides a gallery of Quick Styles that you can apply to headings, titles, 
+text, and lists.
+	 Microsoft Word template is a collection of styles which defines paragraph styles for regular 
+text paragraphs, a title, and different levels of headings.
+	 Mail Merge is a useful tool that will allow you to easily produce multiple letters, labels, 
+envelopes, nametags, and more using information stored in a list, database, or spreadsheet.
+7.  Weather Forecasting System : Weather 
+forecasting system is a real-time software 
+that predicts the weather of a place by 
+collecting live data about atmospheric 
+temperature, humidity, wind level, etc. It is 
+used to predict major disasters like 
+earthquakes, hurricanes, tsunamis, etc.
+
+--- [PDF PAGE 247 / PRINTED PAGE ~240] ---
+/ Ocean Compute Book XI240
+Approved by CDC
+	 A spreadsheet, also called an electronic work sheet, is a computer program that 
+organizes data into rows and columns in the form of a graph.
+	 Microsoft Excel is a software program produced by Microsoft that allows users to organize, 
+format and calculate data with formulas using a spreadsheet system.
+	 Excel is a workbook. It is a collection of a worksheet. By default, there are 3(three) 
+worksheet in a workbook. 
+	 Worksheet is a combination of rows and column. In one worksheet, there are 18,278 (A to 
+XFD) columns and 1,048,576 rows.
+	 Where a row and a column intersect there is a small rectangular box this is known as a cell.
+	 A formula is a mathematical equation or set of commands used to generate a specific result 
+or value.
+	 The Excel  provides the capability to set the font style, size, color and text alignment in a 
+cell is called a cell formatting.
+	 A chart is a visual representation of numeric values. Charts (also known as graphs) have 
+been an integral part of spreadsheets.
+	 Arranging the data in specific order either ascending or descending is known as sorting.
+	 Displaying the data by giving specific criteria is known as filtering.
+	 A pivot table is a way to summarize and view large amounts of raw data in an easy to read 
+format.
+	 Presentation software is a category of application software that is specifically designed to 
+allow users to create a presentation of ideas by stringing together text, images and audio/
+video.
+	 The presentation program which runs without user interaction from start to end is called 
+static presentation
+	 The presentation which requires the user interaction through keyboard, mouse or any other 
+devices to transit from one slide to other slide is called the interactive presentation.
+	 Microsoft PowerPoint is a powerful presentation software developed by Microsoft.
+	 A slide is a single page of a presentation created with software such as PowerPoint.
+	 Slide transitions are the visual effects that appear as one slide changes to another.
+	 An animation effect is a special visual or sound effect added to a text or an object on a slide 
+or chart.
+	 Database Management System (DBMS) is a software for storing and retrieving users' data 
+while considering appropriate security measures.
+	 Some of the popular DBMS software are MySQL, PostgreSQL, Oracle, SQLite, 
+MariaDB, MS SQL Server, dBASE, FoxPro etc.
+	 DBMS reduce the data redundancy.
+	 Domain specific tools are software that can perform multiple tasks in a different environment 
+without being modified .
+	 School management system, inventory system, Library system, Hotel management system, 
+Payroll management system, Reservation system are some of the examples of domain 
+specific tools.
+--- [PDF PAGE 248 / PRINTED PAGE ~241] ---
+/
+241
+ Domain Specific Tools
+Approved by CDC
+1.  Very short questions answer.
+a) What is the by default extension of Ms-Word 10?
+b) List the package available in Microsoft Office.
+c) Give some examples of Word Processing package.
+d)  What does a blue “wavy” underline appearing under the word mean?
+e) What is the smallest and largest available font on formatting toolbar?
+f) What shortcut will be use to align center?
+g) What is the main feature of Thesaurus?
+h) In which view header and footer are visible.
+i) What we called the process of removing unwanted parts of an image?
+j) Where can you find the Draw Table tool button?
+k) List some data formats available in Ms-Excel.
+l) How can you sum up the Rows and Column number quickly in the Excel sheet?
+m) How can you wrap the text within a cell?
+n) What is the use of NameBox in MS-Excel?
+o)  What is Freeze Panes in MS-Excel?
+p) Which function in Excel tells how many numeric entries are there ?
+q) How many row and columns are there in Ms-Excel 2010?
+r) What type of chart is good for single series of data ?
+s) What is ‘Format Painter’ used for?
+t) What is the order of operations used when evaluating formulas in Excel?
+u) What are wildcard characters in Excel?
+v) What is a Fill Handle?
+w) What Is The Purpose Of Quick Access Toolbar?
+x) What Is The Purpose Of Slides Tab?
+y) What Are Placeholders?
+z) What Is The Short Cut Key For Last Action Performed And To Move The 
+Mouse Insertion Point To The Next Panel In Powerpoint 2010?
+aa) Which view helps to rearrange the slides easily and quickly?
+ab) What is a slide transition?
+ac) What does “apply design template” do?
+2.  Short questions answer.
+a) What is word processor? Write its features.
+b) What is Microsoft word? Write its features.
+c) Write the different parts of Ms-Word 2010 screen.
+--- [PDF PAGE 249 / PRINTED PAGE ~242] ---
+/ Ocean Compute Book XI242
+Approved by CDC
+d) What do you mean by formatting in Ms- Word? List the different types of formatting 
+avaiable in Ms-Word.
+e) What is text formatting. Give some examples of text formatting.
+f) What is paragraph formatting? What are the options there in paragraph formatting?
+g) What is text alignment? Write the different types of text alignement in Ms-Word.
+h) Write the importance of spelling and grammar check in Ms-Word.
+i) What is WordArt? Write the use of WordArt in Ms-Word.
+j) What do you mean by page formattin? Write the types of page orientation in Ms-Word.
+k) Define header and footer.
+l) What is mail merge? Write its importance.
+m) Write the difference between copy paste and cut paste.
+n) What is speadsheet? Write its featers.
+o) What is Ms-Excel? List its features.
+p) Define work book and and worsheet.
+q) What is cell? Write the different types of cell reference in Ms-Excel.
+r) What do you mean by cell formatting? Gove some examples of cell formatting.
+s) What is worksheet formatting? What kind of formatting donw in worksheet?
+t) What is chart in Ms-Excel? Explain the different types of chart of Ms-Excel.
+u) Define formula and function in Ms-Excel.
+v) Explain any five functions of Ms-Excel.
+w) What do you mean by data sorting and data filtering.
+x) What is Pivot table and pivot chart? Write its use.
+y) What is presentation? List its features.
+z) Explain the types of presentation.
+aa) What is Ms- PowerPoint? Write its advantages.
+ab) Explain the different fundamentals of presentation.
+ac) What is presentation view? Explain the different views available in Ms-PowerPoint.
+ad) Define Animation and Slide Transition.
+ae) What is master slide? Write its use in presentation.
+af) What is domain-specific tools? Give some examples.
+ag) Explain the different types of domain-specific tools.

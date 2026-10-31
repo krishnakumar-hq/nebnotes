@@ -8,6 +8,7 @@ export * from './data/seeGrade10ImportantQuestions';
 export * from './data/seeGrade10Assignments';
 export * from './data/seeGrade10ModelPapers';
 export * from './data/grade11ScienceCurriculum';
+export * from './data/grade11ComputerChapters';
 export * from './data/grade11PhysicsChapters';
 export * from './data/physicsChapter1Learning';
 export * from './data/grade11MathTextbookStructure';
