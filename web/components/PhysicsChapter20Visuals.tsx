@@ -2,13 +2,14 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { RotateCcw, Info, Compass, Sparkles, Zap, Scale, Activity, Play, Pause } from 'lucide-react';
+import { MathRenderer } from './MathRenderer';
 
 /**
  * Interactive Millikan Oil Drop & Electric Field Balance Simulator
  * Simulates a charged oil droplet suspended between horizontal conducting plates.
  * Adjust voltage V to balance downward gravitational force mg with upward electric force qE = q(V/d).
  */
-export function MillikanOilDropSimulation() {
+export function UniformElectricFieldParticleSimulator() {
   const [voltage, setVoltage] = useState<number>(1500); // Volts (0 to 3000)
   const [isParticleFlowing, setIsParticleFlowing] = useState<boolean>(true);
   const [particleOffset, setParticleOffset] = useState<number>(0);
@@ -71,7 +72,7 @@ export function MillikanOilDropSimulation() {
             Uniform Electric Field: Particle Deflection & Equilibrium (Fig. 20.7)
           </h3>
           <p className="text-sm text-slate-600">
-            Charged particles entering uniform electric field between parallel plates ($E = V/d$) experience electric force $F = qE$, deflecting along parabolic trajectories or reaching vertical balance when $qE = mg$.
+            Charged particles entering a uniform electric field between parallel plates (<MathRenderer inline content="E = V/d" />) experience electric force <MathRenderer inline content="F = qE" />, deflecting along parabolic trajectories or reaching vertical balance when <MathRenderer inline content="qE = mg" />.
           </p>
         </div>
         <div className="flex gap-2">
@@ -324,7 +325,7 @@ export function ElectronBeamDeflectionSVG() {
         </h4>
       </div>
       <p className="text-xs text-slate-600 mb-4">
-        Horizontal velocity $v_x$ remains constant while vertical acceleration $a_y = eE/m$ produces a parabolic trajectory.
+        Horizontal velocity <MathRenderer inline content="v_x" /> remains constant while vertical acceleration <MathRenderer inline content="a_y = eE/m" /> produces a parabolic trajectory.
       </p>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/50 p-2">
@@ -400,7 +401,7 @@ export function GaussLawSphericalShellSVG() {
         </h4>
       </div>
       <p className="text-xs text-slate-600 mb-4">
-        Electric field outside acts as if all charge $Q$ were at the center ($E = kQ/r^2$). Inside, no charge is enclosed, establishing an electrostatic shield ($E = 0$).
+        Electric field outside acts as if all charge <MathRenderer inline content="Q" /> were at the center (<MathRenderer inline content="E = kQ/r^2" />). Inside, no charge is enclosed, establishing an electrostatic shield (<MathRenderer inline content="E = 0" />).
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -465,3 +466,5 @@ export function GaussLawSphericalShellSVG() {
     </div>
   );
 }
+
+export const MillikanOilDropSimulation = UniformElectricFieldParticleSimulator;

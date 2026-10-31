@@ -1,5 +1,6 @@
 'use client';
 
+import { MathRenderer } from './MathRenderer';
 import React, { useState, useEffect, useRef } from 'react';
 import { RotateCcw, Info, Compass, ShieldAlert, Sparkles, Play, Pause } from 'lucide-react';
 
@@ -329,7 +330,7 @@ export function RefractionAndSnellsLawAnimation() {
       <div className="mt-4 flex items-start gap-2 rounded-xl bg-white p-3 text-xs text-slate-600 border border-slate-100">
         <Info className="h-4 w-4 shrink-0 text-sky-600 mt-0.5" />
         <p>
-          <strong>TIR Rule:</strong> Total Internal Reflection requires light to travel from a denser into a rarer medium ($n_1 &gt; n_2$) with an angle of incidence strictly greater than the critical angle ($i &gt; C = \\arcsin(n_2/n_1)$).
+          <strong>TIR Rule:</strong> Total Internal Reflection requires light to travel from a denser into a rarer medium (n₁ &gt; n₂) with an angle of incidence strictly greater than the critical angle (<MathRenderer inline content="i > C = \\arcsin(n_2/n_1)" />).
         </p>
       </div>
     </div>
@@ -406,10 +407,10 @@ export function LateralShiftGlassSlabSVG() {
           <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-100 space-y-1">
             <span className="font-bold text-slate-800">Proportional Dependencies:</span>
             <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-600">
-              <li>Directly proportional to thickness $t$.</li>
-              <li>Increases with angle of incidence $i$.</li>
-              <li>Higher refractive index $\mu$ yields larger shift.</li>
-              <li>Violet light undergoes greater shift than red ($d_v &gt; d_r$).</li>
+              <li>Directly proportional to plate thickness <MathRenderer inline content="t" />.</li>
+              <li>Increases with angle of incidence <MathRenderer inline content="i" />.</li>
+              <li>Higher refractive index <MathRenderer inline content="\mu" /> yields larger shift.</li>
+              <li>Violet light undergoes greater shift than red (<MathRenderer inline content="d_v > d_r" />).</li>
             </ul>
           </div>
         </div>
@@ -554,7 +555,7 @@ export function OpticalFiberTIRMechanismSVG() {
             <p className="font-mono font-bold text-sky-800">C = 60.7°</p>
           </div>
           <p className="text-[11px] text-slate-600 leading-relaxed">
-            Light injected within the numerical aperture hits the core-cladding boundary at $i &gt; 60.7^\\circ$, propagating through the fiber with 100% internal reflectance.
+            Light injected within the numerical aperture hits the core-cladding boundary at <MathRenderer inline content="i > 60.7^\\circ" />, propagating through the fiber with 100% internal reflectance.
           </p>
         </div>
       </div>

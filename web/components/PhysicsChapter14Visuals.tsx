@@ -398,7 +398,7 @@ export function SphericalMirrorRayOpticsAnimation() {
       <div className="mt-4 flex items-start gap-2 rounded-xl bg-white p-3 text-xs text-slate-600 border border-slate-100">
         <Info className="h-4 w-4 shrink-0 text-sky-600 mt-0.5" />
         <p>
-          <strong>Mirror Rule:</strong> For a concave mirror, moving the object inside the focal point ($u &lt; f$) transitions the image from real/inverted to magnified/virtual. A convex mirror produces virtual, diminished images for all real object locations.
+          <strong>Mirror Rule:</strong> For a concave mirror, moving the object inside the focal point (u &lt; f) transitions the image from real/inverted to magnified/virtual. A convex mirror produces virtual, diminished images for all real object locations.
         </p>
       </div>
     </div>

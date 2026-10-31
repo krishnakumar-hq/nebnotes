@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause } from 'lucide-react';
+import { Play, Pause, RotateCcw } from 'lucide-react';
+import { MathRenderer } from './MathRenderer';
 
 export function BohrEnergyLevelsHydrogenSimulator() {
   const [isTransitioning, setIsTransitioning] = useState<boolean>(true);
+  const [transitionProgress, setTransitionProgress] = useState<number>(0);
   const animRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -14,7 +16,9 @@ export function BohrEnergyLevelsHydrogenSimulator() {
     }
     let lastTime = performance.now();
     const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
       lastTime = currentTime;
+      setTransitionProgress((prev) => (prev + dt * 0.4) % 1);
       animRef.current = requestAnimationFrame(loop);
     };
     animRef.current = requestAnimationFrame(loop);
@@ -171,11 +175,13 @@ export function BohrEnergyLevelsHydrogenSimulator() {
                 </g>
               ))}
 
-              {/* Transition downward arrow */}
+              {/* Transition downward arrow with jumping electron & emitted photon packet */}
               {(() => {
                 const yMap: Record<number, number> = { 1: 135, 2: 85, 3: 55, 4: 35, 5: 22 };
                 const y1 = yMap[initialN];
                 const y2 = yMap[finalN];
+                const electronY = y1 + (y2 - y1) * transitionProgress;
+                const photonX = 140 + transitionProgress * 90;
                 return (
                   <g>
                     <line
@@ -184,11 +190,29 @@ export function BohrEnergyLevelsHydrogenSimulator() {
                       x2="140"
                       y2={y2}
                       stroke={spectralColor}
-                      strokeWidth="2.5"
-                      markerEnd="url(#quantumArrow)"
+                      strokeWidth="2"
+                      strokeDasharray="3,3"
                     />
-                    <circle cx="140" cy={y1} r="3" fill={spectralColor} />
-                    <circle cx="140" cy={y2} r="3" fill={spectralColor} />
+                    {/* Upper & lower orbital points */}
+                    <circle cx="140" cy={y1} r="3" fill="#64748b" />
+                    <circle cx="140" cy={y2} r="3" fill="#64748b" />
+                    {/* Transitioning Electron */}
+                    <circle cx="140" cy={electronY} r="4.5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
+                    {/* Emitted Photon Wavelet */}
+                    {transitionProgress > 0.4 && (
+                      <g>
+                        <circle cx={photonX} cy={y2} r="5" fill={spectralColor} opacity="0.8" />
+                        <path
+                          d={`M ${photonX - 8},${y2} q 4,-4 8,0 t 8,0`}
+                          fill="none"
+                          stroke={spectralColor}
+                          strokeWidth="2"
+                        />
+                        <text x={photonX} y={y2 - 8} textAnchor="middle" fontSize="7" fill={spectralColor} fontWeight="bold">
+                          γ ({lambdaNm.toFixed(0)} nm)
+                        </text>
+                      </g>
+                    )}
                   </g>
                 );
               })()}
@@ -229,7 +253,7 @@ export function EnergyBandStructureComparisonSVG() {
         Energy Band Hierarchy: Conductors, Semiconductors, and Insulators
       </h4>
       <p className="text-xs text-slate-600 mb-4">
-        Comparison of conduction and valence energy bands highlighting the forbidden energy gap ($E_g$) that governs electrical properties.
+        Comparison of conduction and valence energy bands highlighting the forbidden energy gap (<MathRenderer inline content="E_g" />) that governs electrical properties.
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

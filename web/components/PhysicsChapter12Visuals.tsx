@@ -210,7 +210,7 @@ export function ThermalConductionSlabAnimation() {
             <div className="flex items-start gap-2">
               <Info className="h-4 w-4 shrink-0 mt-0.5 text-sky-700" />
               <div>
-                <strong>Physical Insight:</strong> In steady state, heat flow rate through both layers is strictly identical. The material with the lower thermal conductivity ($K_2$) has the higher thermal resistance, experiencing the largest temperature drop.
+                <strong>Physical Insight:</strong> In steady state, heat flow rate through both layers is strictly identical. The material with the lower thermal conductivity (K₂) has the higher thermal resistance, experiencing the largest temperature drop.
               </div>
             </div>
           </div>

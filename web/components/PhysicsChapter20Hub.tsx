@@ -15,7 +15,7 @@ import {
 import { MathRenderer } from './MathRenderer';
 import { Breadcrumb } from './Breadcrumb';
 import {
-  MillikanOilDropSimulation,
+  UniformElectricFieldParticleSimulator,
   ElectronBeamDeflectionSVG,
   GaussLawSphericalShellSVG,
 } from './PhysicsChapter20Visuals';
@@ -210,7 +210,7 @@ export function PhysicsChapter20Hub() {
             </div>
 
             {/* Interactive Millikan Simulator */}
-            <MillikanOilDropSimulation />
+            <UniformElectricFieldParticleSimulator />
 
             {/* Theory Sections */}
             <div className="grid grid-cols-1 gap-6">

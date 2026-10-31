@@ -59,7 +59,7 @@ const MODULE_TABS: ModuleTab[] = [
     id: 'exercises',
     label: 'Exercises & Practice',
     icon: HelpCircle,
-    desc: 'Curriculum MCQs with official keys plus 11 written problems on particle physics and observational cosmology',
+    desc: '3 interactive MCQs with official keys plus 12 structured problems (Q4–Q15)',
   },
   {
     id: 'revision',
@@ -149,7 +149,7 @@ export function PhysicsChapter26Hub() {
           <Breadcrumb
             items={[
               { label: 'Grade 11 Physics', href: '/subjects/g11-sci-physics' },
-              { label: 'Chapter 26: Solids & Recent Advances in Physics', href: '#' },
+              { label: 'Chapter 26: Solids', href: '#' },
             ]}
           />
           <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -162,7 +162,7 @@ export function PhysicsChapter26Hub() {
                 {PHYSICS_CHAPTER26_METADATA.title}
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                {PHYSICS_CHAPTER26_METADATA.subtitle} (Textbook pp. {PHYSICS_CHAPTER26_METADATA.sourcePages})
+                {PHYSICS_CHAPTER26_METADATA.subtitle}
               </p>
             </div>
             <Link

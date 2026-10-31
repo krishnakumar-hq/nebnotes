@@ -1,5 +1,6 @@
 'use client';
 
+import { MathRenderer } from './MathRenderer';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { RotateCcw, Info, Compass, Sparkles, Eye, Layers, Play, Pause } from 'lucide-react';
 
@@ -400,7 +401,7 @@ export function AchromaticDoubletSVG() {
         </h4>
       </div>
       <p className="text-xs text-slate-600 mb-4">
-        A crown glass convex lens (lower dispersive power $\omega_1$) cemented with a flint glass concave lens (higher dispersive power $\omega_2$) brings red and violet rays to the exact same focus.
+        A crown glass convex lens (lower dispersive power <MathRenderer inline content="\omega_1" />) cemented with a flint glass concave lens (higher dispersive power <MathRenderer inline content="\omega_2" />) brings red and violet rays to the exact same focus.
       </p>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/50 p-2">
@@ -471,7 +472,7 @@ export function AchromaticDoubletSVG() {
             ω₁/f₁ + ω₂/f₂ = 0 ⟹ f₂ = -(ω₂/ω₁)f₁
           </div>
           <p className="text-slate-600 mt-0.5 text-[11px]">
-            Because $\omega_1, \omega_2 &gt; 0$, focal lengths must have opposite signs (one convex, one concave).
+            Because <MathRenderer inline content="\omega_1, \omega_2 > 0" />, focal lengths must have opposite signs (one convex, one concave).
           </p>
         </div>
         <div className="bg-emerald-50 p-2.5 rounded-lg border border-emerald-100">
@@ -512,7 +513,7 @@ export function DirectVisionAndAchromaticPrismsSVG() {
             1. Achromatic Prism (Deviation Without Dispersion)
           </h5>
           <p className="text-[11px] text-slate-600 mb-2">
-            Condition: $(\mu_v - \mu_r)A = (\mu'_v - \mu'_r)A'$. Net dispersion is zero; emergent beam deviates as white light.
+            Condition: <MathRenderer inline content="(\mu_v - \mu_r)A = (\mu'_v - \mu'_r)A'" />. Net dispersion is zero; emergent beam deviates as white light.
           </p>
           <svg viewBox="0 0 280 140" className="w-full h-auto select-none">
             {/* Crown Prism (Upwards) */}
@@ -538,7 +539,7 @@ export function DirectVisionAndAchromaticPrismsSVG() {
             2. Direct-Vision Prism (Dispersion Without Deviation)
           </h5>
           <p className="text-[11px] text-slate-600 mb-2">
-            Condition: $(\mu - 1)A = (\mu' - 1)A'$. Net deviation of yellow ray is zero; emergent colours fan out along straight line of sight.
+            Condition: <MathRenderer inline content="(\mu - 1)A = (\mu' - 1)A'" />. Net deviation of yellow ray is zero; emergent colours fan out along straight line of sight.
           </p>
           <svg viewBox="0 0 280 140" className="w-full h-auto select-none">
             {/* Crown Prism */}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
+import { MathRenderer } from './MathRenderer';
 
 export function CapacitorDielectricSimulator() {
   const [isCharging, setIsCharging] = useState<boolean>(true);
@@ -340,7 +341,7 @@ export function EnergyChargeParabolaGraphSVG() {
         Energy-Charge & Voltage-Charge Characteristics
       </h4>
       <p className="text-xs text-slate-600 mb-4">
-        The linear potential curve produces triangular integration area ($W = \frac{1}{2}QV$), resulting in a quadratic energy curve ($W \propto Q^2$).
+        The linear potential curve produces triangular integration area (<MathRenderer inline content="W = \frac{1}{2}QV" />), resulting in a quadratic energy curve (<MathRenderer inline content="W \propto Q^2" />).
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

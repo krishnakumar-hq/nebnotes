@@ -161,8 +161,7 @@ export function PhysicsChapter24Hub() {
                 {PHYSICS_CHAPTER24_METADATA.title}
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                {PHYSICS_CHAPTER24_METADATA.subtitle} (Textbook pp. {PHYSICS_CHAPTER24_METADATA.sourcePages})
-              </p>
+                {PHYSICS_CHAPTER24_METADATA.subtitle}</p>
             </div>
             <Link
               href="/subjects/g11-sci-physics"

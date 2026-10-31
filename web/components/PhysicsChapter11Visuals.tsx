@@ -1,5 +1,6 @@
 'use client';
 
+import { MathRenderer } from './MathRenderer';
 import React, { useState, useEffect, useRef } from 'react';
 import { RotateCcw, Info, Flame, Droplets, Play, Pause } from 'lucide-react';
 
@@ -211,7 +212,7 @@ export function CalorimetryMixtureAnimation() {
             <div className="flex items-start gap-2">
               <Info className="h-4 w-4 shrink-0 mt-0.5 text-sky-700" />
               <div>
-                <strong>Principle of Calorimetry:</strong> Heat lost by warm water equals heat gained to melt ice ($m L_f$) plus sensible heat to warm melt-water. If available heat is insufficient to melt all ice, the equilibrium temperature remains pinned at exactly <strong>0 °C</strong>.
+                <strong>Principle of Calorimetry:</strong> Heat lost by warm water equals heat gained to melt ice (<MathRenderer inline content="m L_f" />) plus sensible heat to warm melt-water. If available heat is insufficient to melt all ice, the equilibrium temperature remains pinned at exactly <strong>0 °C</strong>.
               </div>
             </div>
           </div>

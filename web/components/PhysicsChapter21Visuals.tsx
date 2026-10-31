@@ -1,5 +1,6 @@
 'use client';
 
+import { MathRenderer } from './MathRenderer';
 import React, { useState, useEffect, useRef } from 'react';
 import { RotateCcw, Info, Compass, Sparkles, Zap, Layers, TrendingDown, Play, Pause } from 'lucide-react';
 
@@ -55,7 +56,7 @@ export function EquipotentialSurfacesInteractiveEngine() {
             Equipotential Surfaces & Electric Field Lines (E⃗ ⟂ Equipotentials)
           </h3>
           <p className="text-sm text-slate-600">
-            Observe that electric field lines always cross equipotential contours perpendicularly ($E = -dV/dr$).
+            Observe that electric field lines always cross equipotential contours perpendicularly (<MathRenderer inline content="E = -dV/dr" />).
           </p>
         </div>
         <div className="flex gap-2">
@@ -296,7 +297,7 @@ export function PotentialVsDistanceGraphSVG() {
         </h4>
       </div>
       <p className="text-xs text-slate-600 mb-4">
-        Potential decreases inversely with distance ($V \\propto 1/r$), while field strength falls as the inverse square ($E \\propto 1/r^2$). The negative tangent slope of the $V-r$ curve gives the value of $E$.
+        Potential decreases inversely with distance ($V \\propto 1/r$), while field strength falls as the inverse square ($E \\propto 1/r^2$). The negative tangent slope of the <MathRenderer inline content="V-r" /> curve gives the value of <MathRenderer inline content="E" />.
       </p>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/50 p-2">
@@ -358,7 +359,7 @@ export function ChargedSphericalConductorPotentialSVG() {
         </h4>
       </div>
       <p className="text-xs text-slate-600 mb-4">
-        Because $E = 0$ inside a conductor, no work is required to move charges inside it, keeping the potential uniform and equal to the surface potential ($V = kQ/R$).
+        Because <MathRenderer inline content="E = 0" /> inside a conductor, no work is required to move charges inside it, keeping the potential uniform and equal to the surface potential (<MathRenderer inline content="V = kQ/R" />).
       </p>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/50 p-2">

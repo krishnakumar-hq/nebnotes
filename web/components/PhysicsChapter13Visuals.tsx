@@ -444,7 +444,7 @@ export function MaxwellSpeedDistributionSVG() {
             <span className="font-bold text-sky-900 block mb-0.5">Speed Relationship:</span>
             <p className="font-mono text-slate-800">v_mp &lt; v_avg &lt; C_rms</p>
             <p className="mt-1 text-[11px] text-slate-600">
-              Ratio: $1 : 1.128 : 1.224$
+              Ratio: 1 : 1.128 : 1.224
             </p>
           </div>
           <div className="rounded-lg bg-amber-50 p-2.5 border border-amber-100">

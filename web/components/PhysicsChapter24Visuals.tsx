@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause } from 'lucide-react';
+import { Play, Pause, RotateCcw } from 'lucide-react';
+import { MathRenderer } from './MathRenderer';
 
 export function RutherfordScatteringInteractiveSimulator() {
   const [isFiringStream, setIsFiringStream] = useState<boolean>(true);
+  const [alphaProgress, setAlphaProgress] = useState<number>(0);
   const animRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -14,7 +16,9 @@ export function RutherfordScatteringInteractiveSimulator() {
     }
     let lastTime = performance.now();
     const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
       lastTime = currentTime;
+      setAlphaProgress((prev) => (prev + dt * 0.45) % 1);
       animRef.current = requestAnimationFrame(loop);
     };
     animRef.current = requestAnimationFrame(loop);
@@ -156,11 +160,20 @@ export function RutherfordScatteringInteractiveSimulator() {
                 strokeWidth="2.5"
               />
 
-              {/* Alpha particle symbol */}
-              <circle cx="30" cy={70 - impactParamFm * 0.9} r="4" fill="#38bdf8" />
-              <text x="30" y={60 - impactParamFm * 0.9} textAnchor="middle" fill="#38bdf8" fontSize="8" fontWeight="bold">
-                α (+2e)
-              </text>
+              {/* Dynamic moving alpha particle along trajectory */}
+              {(() => {
+                const ptIdx = Math.min(Math.floor(alphaProgress * pathPoints.length), pathPoints.length - 1);
+                const [ax, ay] = (pathPoints[ptIdx] || '30,70').split(',').map(Number);
+                return (
+                  <g>
+                    <circle cx={ax} cy={ay} r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
+                    <circle cx={ax} cy={ay} r="9" fill="none" stroke="#38bdf8" strokeWidth="1" opacity="0.5" />
+                    <text x={ax} y={ay - 8} textAnchor="middle" fill="#38bdf8" fontSize="8" fontWeight="bold">
+                      α (+2e)
+                    </text>
+                  </g>
+                );
+              })()}
             </svg>
           </div>
 

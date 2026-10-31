@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause } from 'lucide-react';
+import { Play, Pause, RotateCcw } from 'lucide-react';
+import { MathRenderer } from './MathRenderer';
 
 export function PotentialDividerSensorSimulator() {
   const [isCurrentFlowing, setIsCurrentFlowing] = useState<boolean>(true);
+  const [currentFlow, setCurrentFlow] = useState<number>(0);
   const animRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -14,7 +16,9 @@ export function PotentialDividerSensorSimulator() {
     }
     let lastTime = performance.now();
     const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
       lastTime = currentTime;
+      setCurrentFlow((prev) => (prev + dt * 40) % 100);
       animRef.current = requestAnimationFrame(loop);
     };
     animRef.current = requestAnimationFrame(loop);
@@ -155,7 +159,7 @@ export function PotentialDividerSensorSimulator() {
           <div className="relative flex items-center justify-center py-2 bg-slate-950/60 rounded-lg border border-slate-800">
             <svg viewBox="0 0 260 160" className="w-full max-w-[240px] h-36">
               {/* Supply rail */}
-              <line x1="40" y1="20" x2="160" y2="20" stroke="#38bdf8" strokeWidth="2" />
+              <line x1="40" y1="20" x2="160" y2="20" stroke="#38bdf8" strokeWidth="2" strokeDasharray="6,4" style={{ strokeDashoffset: isCurrentFlowing ? -currentFlow : 0 }} />
               <text x="35" y="15" fontSize="10" fill="#38bdf8" fontWeight="bold">+{vin.toFixed(1)}V</text>
 
               {/* R1 fixed resistor */}
@@ -236,7 +240,7 @@ export function TerminalVoltageInternalResistanceGraphSVG() {
         Terminal Potential Difference versus Load Current (V = ε - Ir)
       </h4>
       <p className="text-xs text-slate-600 mb-4">
-        As load current increases, internal voltage drop ($Ir$) escalates, progressively reducing terminal voltage across external terminals.
+        As load current increases, internal voltage drop (<MathRenderer inline content="I \cdot r" />) escalates, progressively reducing terminal voltage across external terminals.
       </p>
 
       <div className="flex justify-center bg-slate-50 p-4 rounded-xl border border-sky-100">

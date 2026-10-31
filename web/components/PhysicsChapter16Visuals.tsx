@@ -1,5 +1,6 @@
 'use client';
 
+import { MathRenderer } from './MathRenderer';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { RotateCcw, Info, Compass, Sparkles, TrendingDown, Play, Pause } from 'lucide-react';
 
@@ -350,7 +351,7 @@ export function PrismRefractionAndDeviationAnimation() {
       <div className="mt-4 flex items-start gap-2 rounded-xl bg-white p-3 text-xs text-slate-600 border border-slate-100">
         <Info className="h-4 w-4 shrink-0 text-sky-600 mt-0.5" />
         <p>
-          <strong>Symmetry Check:</strong> When $i = e$, deviation reaches its global minimum $\delta_m$, the internal refraction angles satisfy $r_1 = r_2 = A/2$, and the ray traverses parallel to the base.
+          <strong>Symmetry Check:</strong> When <MathRenderer inline content="i = e" />, deviation reaches its global minimum <MathRenderer inline content="\delta_m" />, the internal refraction angles satisfy <MathRenderer inline content="r_1 = r_2 = A/2" />, and the ray traverses parallel to the base.
         </p>
       </div>
     </div>
@@ -488,7 +489,7 @@ export function SmallAngledPrismDeviationSVG() {
             <p className="font-mono font-bold text-emerald-800">δ = (μ - 1) · A</p>
           </div>
           <p className="text-[11px] text-slate-600 leading-relaxed">
-            Because angles are small, $\sin i \approx i$ and $\sin r \approx r$, so the deviation is completely independent of the angle of incidence.
+            Because angles are small, <MathRenderer inline content="\sin i \approx i" /> and <MathRenderer inline content="\sin r \approx r" />, so the deviation is completely independent of the angle of incidence.
           </p>
         </div>
       </div>

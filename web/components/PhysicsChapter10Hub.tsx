@@ -151,7 +151,7 @@ export function PhysicsChapter10Hub() {
                 Thermal Expansion
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Linear, superficial, and cubical expansion of solids, relationship $\alpha : \beta : \gamma = 1 : 2 : 3$, thermal stress in clamped rods, bimetallic thermostats, liquid apparent/real expansion, and anomalous expansion of water.
+                Linear, superficial, and cubical expansion of solids, relationship α : β : γ = 1 : 2 : 3, thermal stress in clamped rods, bimetallic thermostats, liquid apparent/real expansion, and anomalous expansion of water.
               </p>
             </div>
 

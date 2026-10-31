@@ -1,5 +1,5 @@
 /**
- * Verification test suite for Grade 11 Physics Chapter 26: Solids & Recent Advances in Physics
+ * Verification test suite for Grade 11 Physics Chapter 26: Solids
  */
 
 import assert from 'node:assert/strict';
@@ -32,6 +32,9 @@ console.log('====================================================');
 
 const ch26Data = loadData('shared/data/physicsChapter26Learning.ts');
 
+const metadata = ch26Data.PHYSICS_CHAPTER26_METADATA;
+assert.equal(metadata.title, 'Solids', 'Chapter 26 official title must be Solids');
+
 const notes = ch26Data.PHYSICS_CHAPTER26_NOTES;
 const examples = ch26Data.PHYSICS_CHAPTER26_WORKED_EXAMPLES;
 const mcqs = ch26Data.PHYSICS_CHAPTER26_MCQS;
@@ -44,11 +47,11 @@ assert.equal(notes.length, 7, 'Must have exactly 7 theory sections');
 console.log(`- Worked examples: ${examples.length} (Expected: 4)`);
 assert.equal(examples.length, 4, 'Must have exactly 4 worked examples');
 
-console.log(`- MCQs: ${mcqs.length} (Expected: 4)`);
-assert.equal(mcqs.length, 4, 'Must have exactly 4 MCQs');
+console.log(`- MCQs: ${mcqs.length} (Expected: 3)`);
+assert.equal(mcqs.length, 3, 'Must have exactly 3 MCQs (Q1–Q3)');
 
-console.log(`- Written Exercises: ${writtenQuestions.length} (Expected: 11)`);
-assert.equal(writtenQuestions.length, 11, 'Must have exactly 11 written questions');
+console.log(`- Written Exercises: ${writtenQuestions.length} (Expected: 12)`);
+assert.equal(writtenQuestions.length, 12, 'Must have exactly 12 written questions (Q4–Q15)');
 
 console.log(`- Revision concepts: ${revisionConcepts.length} (Expected: 5)`);
 assert.equal(revisionConcepts.length, 5, 'Must have exactly 5 revision concepts');
@@ -57,8 +60,8 @@ console.log('\n====================================================');
 console.log('2. VERIFYING OFFICIAL MCQ ANSWER KEYS & CONTENT');
 console.log('====================================================');
 
-// Official keys: 1:B (Proton not fundamental), 2:B (uud), 3:D (Baryon ucd, Meson c u_bar), 4(7):A (23 hadrons, 23 baryons, 0 mesons, 11 leptons)
-const expectedKeys = ['B', 'B', 'D', 'A'];
+// Official keys: 1:B (Proton not fundamental), 2:B (uud), 3:D (Baryon ucd, Meson c u_bar)
+const expectedKeys = ['B', 'B', 'D'];
 mcqs.forEach((mcq, idx) => {
   const selectedChar = String.fromCharCode(65 + mcq.correctIndex);
   console.log(`- MCQ ${idx + 1} (${mcq.id}): Correct option ${selectedChar} (Expected: ${expectedKeys[idx]})`);

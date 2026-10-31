@@ -56,7 +56,7 @@ export interface PhysicsRevisionConcept {
 export const PHYSICS_CHAPTER26_METADATA = {
   chapterNumber: 26,
   chapterId: 'g11-phy-c26',
-  title: 'Solids & Recent Advances in Physics',
+  title: 'Solids',
   subtitle: 'Elementary Particle Physics, The Standard Model, Quarks, Black Holes, and Big Bang Cosmology',
   curriculumArea: 'Modern Physics',
   sourcePages: '496–516',
@@ -357,19 +357,6 @@ export const PHYSICS_CHAPTER26_MCQS: PhysicsMCQ[] = [
     correctIndex: 3, // Option D: Baryon (ucd), Meson (c u_bar)
     explanation: 'A baryon must consist of three quarks ($qqq$, e.g. $u c d$), and a meson must consist of a quark and an antiquark ($q\\bar{q}$, e.g. $c\\bar{u}$). Hence, row D is correct.',
   },
-  {
-    id: 'mcq-26-7',
-    questionNumber: 7,
-    question: 'A neutral sodium atom contains 11 electrons, 11 protons, and 12 neutrons. How many hadrons, baryons, mesons, and leptons are present in this sodium atom?',
-    choices: [
-      'Hadrons = 23, Baryons = 23, Mesons = 0, Leptons = 11',
-      'Hadrons = 11, Baryons = 11, Mesons = 12, Leptons = 11',
-      'Hadrons = 34, Baryons = 23, Mesons = 11, Leptons = 0',
-      'Hadrons = 23, Baryons = 11, Mesons = 12, Leptons = 23',
-    ],
-    correctIndex: 0, // Option A: 23 hadrons, 23 baryons, 0 mesons, 11 leptons
-    explanation: 'Protons and neutrons are baryons (and therefore hadrons): $11 + 12 = 23$ hadrons and 23 baryons. Mesons = 0. Electrons are leptons: 11 leptons.',
-  },
 ];
 
 export const PHYSICS_CHAPTER26_EXERCISES_WRITTEN: PhysicsWrittenQuestion[] = [
@@ -462,6 +449,36 @@ export const PHYSICS_CHAPTER26_EXERCISES_WRITTEN: PhysicsWrittenQuestion[] = [
       },
     ],
     answer: 'Complete tabulation of hadron properties and particle-antiparticle relationships.',
+  },
+  {
+    id: 'q-26-7',
+    questionNumber: 7,
+    category: 'Theoretical',
+    title: 'Subatomic Particle Count in a Neutral Sodium Atom',
+    prompt: 'A neutral sodium atom (with 11 electrons, 11 protons, and 12 neutrons) is evaluated for its elementary and composite constituents. Determine the numbers of hadrons, baryons, mesons, and leptons:',
+    subparts: [
+      {
+        label: '(a)',
+        prompt: 'Calculate the total number of hadrons in the sodium atom.',
+        answer: 'Hadrons are particles composed of quarks (protons and neutrons). Total hadrons = 11 protons + 12 neutrons = **23 hadrons**.',
+      },
+      {
+        label: '(b)',
+        prompt: 'Calculate the total number of baryons in the sodium atom.',
+        answer: 'Both protons and neutrons are baryons (composed of 3 quarks). Total baryons = 11 protons + 12 neutrons = **23 baryons**.',
+      },
+      {
+        label: '(c)',
+        prompt: 'Calculate the total number of mesons in the sodium atom.',
+        answer: 'Mesons consist of a quark-antiquark pair ($q\\bar{q}$). An isolated neutral sodium atom in its ground state contains **0 mesons**.',
+      },
+      {
+        label: '(d)',
+        prompt: 'Calculate the total number of leptons in the sodium atom.',
+        answer: 'Electrons are fundamental leptons. With 11 orbital electrons, the atom contains **11 leptons**.',
+      },
+    ],
+    answer: 'Complete subatomic inventory for neutral sodium: 23 hadrons, 23 baryons, 0 mesons, and 11 leptons.',
   },
   {
     id: 'q-26-8',

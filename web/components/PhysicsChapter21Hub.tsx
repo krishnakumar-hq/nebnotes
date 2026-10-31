@@ -146,7 +146,7 @@ export function PhysicsChapter21Hub() {
                 Potential, Potential Difference and Potential Energy
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Scalar electrostatic potential, calculus derivation for point charges, potential energy of charge configurations, potential gradient ($E = -dV/dr$), equipotential surfaces, and parallels with gravitation.
+                Scalar electrostatic potential, calculus derivation for point charges, potential energy of charge configurations, potential gradient (E = -dV/dr), equipotential surfaces, and parallels with gravitation.
               </p>
             </div>
 
