@@ -138,9 +138,10 @@ export const GRADE11_PHYSICS_CHAPTERS: Grade11PhysicsChapter[] = [
     title: 'Kinematics',
     summary: 'Equations of motion under uniform acceleration, relative velocity in one and two dimensions, graphical motion analysis, and projectile trajectory.',
     area: 'mechanics',
-    status: 'planned',
-    statusLabel: 'Content not added yet',
-    resourceDescription: 'Kinematics theory, motion graphs, projectile derivations, and numerical problem banks planned for Phase 2.',
+    status: 'complete',
+    route: '/subjects/g11-sci-physics/chapters/g11-phy-c03',
+    statusLabel: 'Four learning modules',
+    resourceDescription: 'Complete textbook notes, graphical equations of motion derivations, 18 interactive MCQs, 22 structured and numerical problems, Project Work 3.1, and curriculum revision.',
     iconName: 'Activity',
   },
   {
