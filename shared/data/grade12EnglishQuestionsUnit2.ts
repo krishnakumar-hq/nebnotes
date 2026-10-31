@@ -250,6 +250,51 @@ export const GRADE12_ENGLISH_QUESTIONS_UNIT2: SolvedQuestion[] = [
     ],
   },
 
+    {
+    id: 'q-g12-eng-u02-l01-crit-02',
+    chapterId: 'g12-eng-u02-l01',
+    subjectId: 'g12-eng',
+    grade: '12',
+    unitNumber: 2,
+    unitTitle: 'Family',
+    lessonNumber: 1,
+    lessonTitle: 'Family',
+    sectionName: 'Creative thinking',
+    exerciseNumber: '2',
+    exerciseId: 'ex_g12_u02_crit_2',
+    topicTitle: 'Elderly Care and Cultural Transition in Nepal',
+    questionNumber: '2',
+    type: 'critical_thinking',
+    questionText:
+      'We see many elderly people in the elderly homes these days in Nepal. Some of them are abandoned while others live there willingly. Do you think Nepali people are deviating from their traditional culture? Give reasons.',
+    marks: 5,
+    difficulty: 'hard',
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 2: Family, Creative thinking',
+    givenData: ['Emergence of elderly care homes and changing domestic care traditions in Nepal'],
+    toCalculateOrProve: 'Analyze socio-cultural shifts in eldercare, evaluating whether it constitutes a cultural deviation',
+    intermediateSteps: [
+      'Examine traditional Nepali filial piety where elderly parents live with and are cared for by children.',
+      'Analyze driving factors: Western individualism, urbanization, economic pressure, foreign employment.',
+      'Discuss government support and institutional care limitations.',
+      'Conclude on the balance between cultural preservation and changing modern realities.',
+    ],
+    finalAnswer:
+      'Yes, the increasing number of elderly people living in elderly homes in Nepal suggests that there may be a deviation from traditional Nepali culture. In traditional Nepali culture, it is common for elderly people to be cared for by their children and other family members within the home. However, in recent years, we see that many elderly people are being sent to elderly homes.\n\n' +
+      'One reason for this deviation from traditional culture is the influence of Western culture. Western societies often prioritize individualism, independence, and career advancement over the care of family members. This mindset may have been adopted by some Nepali people, leading them to prioritize work and money over the care of their elderly family members.\n\n' +
+      'Another reason for this deviation from traditional culture is the influence of modernization and urbanization. As people migrate to cities, they are faced with economic and societal pressures that make it difficult to take care of their elderly family members. This can lead to the decision to place them in elderly homes.\n\n' +
+      'In addition, the lack of government support and the unavailability of affordable and accessible elderly care services can also be a significant factor. This can lead to the decision to place elderly people in elderly homes.\n\n' +
+      'In conclusion, it seems that the increasing number of elderly people in elderly homes in Nepal suggests that Nepali people may be deviating from their traditional culture. The influence of western culture, modernization, urbanization, and lack of government support may be contributing factors to this deviation.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Grade 12 Compulsory English Textbook - Unit 2: Family',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-31',
+      },
+    ],
+  },
+
   // --- SECTION 4: WRITING ---
   {
     id: 'q-g12-eng-u02-l01-writ-01',
@@ -292,6 +337,56 @@ export const GRADE12_ENGLISH_QUESTIONS_UNIT2: SolvedQuestion[] = [
         url: 'https://moecdc.gov.np/',
         license: 'public_curriculum',
         retrievedAt: '2026-10-25',
+      },
+    ],
+  },
+
+    {
+    id: 'q-g12-eng-u02-l01-writ-02',
+    chapterId: 'g12-eng-u02-l01',
+    subjectId: 'g12-eng',
+    grade: '12',
+    unitNumber: 2,
+    unitTitle: 'Family',
+    lessonNumber: 1,
+    lessonTitle: 'Family',
+    sectionName: 'Writing',
+    exerciseNumber: '2',
+    exerciseId: 'ex_g12_u02_writ_2',
+    topicTitle: 'Reflective Essay: The Importance of Family',
+    questionNumber: '2',
+    type: 'writing',
+    questionText:
+      'Write an essay on The Importance of Family. In your essay, you can use these guiding questions:\n' +
+      '- Why family is important to you?\n' +
+      '- Why family is or is not important for society?\n' +
+      '- How you think families will change in the future?',
+    marks: 6,
+    difficulty: 'medium',
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 2: Family, Writing',
+    givenData: ['Guided prompts exploring personal, societal, and future dimensions of family importance'],
+    toCalculateOrProve: 'Compose an essay answering the guiding questions with coherence and depth',
+    intermediateSteps: [
+      'Personal significance: Sense of belonging, emotional anchor, unconditional support.',
+      'Societal role: Primary socialization, moral values, emotional well-being of the collective.',
+      'Future shifts: Technological integration, remote work, diversification of family structures.',
+      'Conclusion: Reiterate that despite structural evolution, the core value of family remains enduring.',
+    ],
+    finalAnswer:
+      '### The Importance of Family\n\n' +
+      'Family is one of the most important aspects of our lives. It is the foundation upon which we build our identities and the source of our emotional and psychological support. For me, family is important because it provides a sense of belonging and connection. I know that I can always count on my family to be there for me, no matter what. They have been my rock through difficult times and have celebrated my successes with me.\n\n' +
+      'But family is not just important to individuals, it is also crucial for society as a whole. Families provide the basic building blocks of society by creating new generations and raising children. They also play a key role in the socialization and development of children, teaching them the values and norms of society. Furthermore, families serve as a source of emotional and psychological support, which is essential for the overall well-being of society.\n\n' +
+      'However, in recent years, we have seen a shift in traditional family structures and roles. With more women entering the workforce and changes in social norms, we are seeing an increase in nuclear families and single-parent households. Families are also becoming more diverse, with same-sex couples and blended families becoming more common.\n\n' +
+      'In the future, I believe that we will continue to see changes in family structures and roles. As technology and the economy continue to evolve, we will likely see an increase in remote work and virtual communication, which will likely change the way families interact and interact with one another. Additionally, as society becomes more diverse and inclusive, we will likely see an increase in different types of family structures, such as same-sex couples and blended families, becoming more accepted and recognized by society.\n\n' +
+      'However, despite these changes, I believe that the importance of family will remain the same. Families will always be the foundation of our lives, providing us with emotional and psychological support and a sense of belonging. As society continues to evolve, it will be important for us to adapt and find new ways to support and strengthen families, to ensure that they remain an integral part of our society.\n\n' +
+      'In conclusion, family is of vital importance for individuals and society alike. It provides emotional and psychological support, serves as a source of socialization, and creates new generations. Although we may see changes in family structures in the future, the importance of family will remain unchanged. It is important for us to support and strengthen families, in order to ensure that they continue to play a vital role in our society.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Grade 12 Compulsory English Textbook - Unit 2: Family',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-31',
       },
     ],
   },

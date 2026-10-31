@@ -60,6 +60,7 @@ import { PhysicsChapter25Hub } from '../../../../../components/PhysicsChapter25H
 import { PhysicsChapter26Hub } from '../../../../../components/PhysicsChapter26Hub';
 import { ComputerUnitHub } from '../../../../../components/ComputerUnitHub';
 import { NepaliLessonHub } from '../../../../../components/NepaliLessonHub';
+import { EnglishLessonHub } from '../../../../../components/EnglishLessonHub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,

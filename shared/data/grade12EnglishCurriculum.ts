@@ -321,9 +321,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "unitNumber": 14,
     "unitTitle": "Human Rights",
     "lessonNumber": 1,
-    "lessonTitle": "“I am Sorry”- The Hardest Three Words to Say",
+    "lessonTitle": "“I am Sorry” — The Hardest Three Words to Say",
     "section": "Section I: Language Development",
-    "title": "Unit 14: Human Rights — Lesson 1: “I am Sorry”- The Hardest Three Words to Say",
+    "title": "Unit 14: Human Rights — Lesson 1: “I am Sorry” — The Hardest Three Words to Say",
     "nepaliTitle": "एकाइ १४: मानव अधिकार — पाठ १: म माफी माग्छु—भन्नलाई सबैभन्दा कठिन तीन शब्द",
     "description": "A transformative personal memoir on childhood trauma under South African apartheid, the generational struggle for reconciliation, and the radical, healing potency of forgiveness.",
     "topics": [
@@ -344,9 +344,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "unitNumber": 15,
     "unitTitle": "Leisure and Entertainment",
     "lessonNumber": 1,
-    "lessonTitle": "A Journey Back in Time!",
+    "lessonTitle": "A Journey Back in Time",
     "section": "Section I: Language Development",
-    "title": "Unit 15: Leisure and Entertainment — Lesson 1: A Journey Back in Time!",
+    "title": "Unit 15: Leisure and Entertainment — Lesson 1: A Journey Back in Time",
     "nepaliTitle": "एकाइ १५: फुर्सद र मनोरञ्जन — पाठ १: समयको यात्रा (बन्दिपुर भ्रमण)",
     "description": "A travel narrative exploring Bandipur as a living museum of Newar culture, 18th-century architecture, Himalayan panoramas, sustainable eco-tourism, and miscellaneous grammatical agreements.",
     "topics": [
@@ -580,7 +580,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "Short Stories",
     "chapterNumberInCategory": 6,
-    "title": "Short Story 6: The Half-closed Eyes of the Buddha and Slowly Sinking Sun — Shankar Lamichhane",
+    "title": "Short Story 6: The Half-closed Eyes of the Buddha and the Slowly Sinking Sun — Shankar Lamichhane",
     "nepaliTitle": "कथा ६: बुद्धका अर्धनिमीलित आँखा र डूबिरहेको घाम — शङ्कर लामिछाने",
     "description": "Shankar Lamichhane’s modernist stream-of-consciousness narrative contrasting a Western tourist’s romanticized aesthetic appreciation of Kathmandu Valley’s art and architecture with a local guide’s visceral revelation of human suffering in a paralyzed child’s eyes.",
     "topics": [
@@ -820,7 +820,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "One Act Plays",
     "chapterNumberInCategory": 1,
-    "title": "One Act Play 1: A Matter of Husbands",
+    "title": "One Act Play 1: A Matter for Husband (A Matter of Husbands) — Ferenc Molnár",
     "nepaliTitle": "एकाङ्की नाटक १: पतिहरूको कुरा",
     "description": "Ferenc Molnár’s witty drawing-room comedy demonstrating theatrical manipulation as a clever actress deceives a suspicious young wife to preserve her own affair.",
     "topics": [

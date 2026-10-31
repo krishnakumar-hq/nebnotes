@@ -232,6 +232,50 @@ export const GRADE12_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
     ],
   },
 
+    {
+    id: 'q-g12-eng-u01-l01-crit-02',
+    chapterId: 'g12-eng-u01-l01',
+    subjectId: 'g12-eng',
+    grade: '12',
+    unitNumber: 1,
+    unitTitle: 'Critical Thinking',
+    lessonNumber: 1,
+    lessonTitle: 'Know Thyself',
+    sectionName: 'Critical thinking',
+    exerciseNumber: '2',
+    exerciseId: 'ex_g12_u01_crit_2',
+    topicTitle: 'Critical Objectivity as an Essential Life Skill',
+    questionNumber: '2',
+    type: 'critical_thinking',
+    questionText:
+      'According to Josh Lanyon, "If there was one life skill everyone on the planet needed, it was the ability to think with critical objectivity." Justify this statement with your logic.',
+    marks: 5,
+    difficulty: 'hard',
+    curriculumRef: 'Grade 12 Compulsory English Textbook, Unit 1: Critical Thinking, Critical thinking',
+    givenData: ['Quote by Josh Lanyon on critical objectivity as an essential universal life skill'],
+    toCalculateOrProve: 'Justify the statement with sound logical arguments, cognitive analysis, and real-world relevance',
+    intermediateSteps: [
+      'Define critical objectivity: analyzing facts, identifying biases, evaluating evidence, and making rational decisions.',
+      'Explain its protective role against misinformation, propaganda, and emotional manipulation.',
+      'Discuss its significance in the modern digital age of information overload.',
+      'Conclude on its universal necessity for democratic participation and personal well-being.',
+    ],
+    finalAnswer:
+      'Josh Lanyon\'s statement highlights the importance of critical thinking as a life skill. Critical thinking involves the ability to analyze information, identify biases, evaluate evidence, and make logical and rational decisions. It is an essential tool for making sense of the complex and ever-changing world around us, and it enables us to navigate the constant influx of information that we encounter daily.\n\n' +
+      'When individuals have the ability to think with critical objectivity, they are able to make well-informed decisions, and are less likely to fall prey to manipulation or misinformation. It also allows people to form their own opinions and thoughts based on facts and logical arguments, rather than basing them on emotions or preconceived notions.\n\n' +
+      'Furthermore, critical thinking is especially important in today\'s world where access to information is easier than ever before and people are bombarded with information from various sources, some of them can be misinformation or bias, so critical thinking enables us to evaluate the credibility and reliability of the sources and to determine the accuracy of the information.\n\n' +
+      'In short, critical thinking is a vital life skill that allows individuals to make sense of the world around them, to make informed decisions and to navigate the complexities of life. This is why the ability to think with critical objectivity is an essential life skill for everyone on the planet.',
+    status: 'verified',
+    sourceReferences: [
+      {
+        name: 'CDC Grade 12 Compulsory English Textbook - Unit 1: Critical Thinking',
+        url: 'https://moecdc.gov.np/',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-31',
+      },
+    ],
+  },
+
   // --- SECTION 4: WRITING ---
   {
     id: 'q-g12-eng-u01-l01-writ-01',

@@ -11,6 +11,7 @@ import { ChemistrySubjectIndex } from '../../../components/ChemistrySubjectIndex
 import { PhysicsSubjectIndex } from '../../../components/PhysicsSubjectIndex';
 import { ComputerSubjectIndex } from '../../../components/ComputerSubjectIndex';
 import { NepaliSubjectIndex } from '../../../components/NepaliSubjectIndex';
+import { EnglishSubjectIndex } from '../../../components/EnglishSubjectIndex';
 import { dataStore } from '../../../lib/dataStore';
 import {
   BookOpen,
