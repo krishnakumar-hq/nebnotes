@@ -35,6 +35,7 @@ import { ChemistryUnit17Hub } from '../../../../../components/ChemistryUnit17Hub
 import { PhysicsChapter1Hub } from '../../../../../components/PhysicsChapter1Hub';
 import { PhysicsChapter2Hub } from '../../../../../components/PhysicsChapter2Hub';
 import { PhysicsChapter3Hub } from '../../../../../components/PhysicsChapter3Hub';
+import { PhysicsChapter4Hub } from '../../../../../components/PhysicsChapter4Hub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -377,6 +378,9 @@ function ChapterNotesReaderContent() {
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c03' || chapterId === 'chapter-3')) {
     return <PhysicsChapter3Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c04' || chapterId === 'chapter-4')) {
+    return <PhysicsChapter4Hub />;
   }
 
   // Reading time estimate

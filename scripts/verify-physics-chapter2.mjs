@@ -40,12 +40,12 @@ assert.equal(ch2.status, 'complete', 'Chapter 2 must be marked complete');
 assert.equal(ch2.route, '/subjects/g11-sci-physics/chapters/g11-phy-c02', 'Chapter 2 route mismatch');
 assert.equal(ch2.statusLabel, 'Four learning modules', 'Chapter 2 status label mismatch');
 
-// Ensure remaining chapters 4-26 are still marked 'planned'
-for (let i = 3; i < 26; i++) {
+// Ensure remaining chapters 5-26 are still marked 'planned'
+for (let i = 4; i < 26; i++) {
   assert.equal(chapters[i].status, 'planned', `Chapter ${i + 1} status must be 'planned'`);
   assert.equal(chapters[i].statusLabel, 'Content not added yet', `Chapter ${i + 1} must display honest status`);
 }
-console.log('✓ Chapter 2 TOC metadata verified: status complete, canonical route active, Chapters 4–26 planned.');
+console.log('✓ Chapter 2 TOC metadata verified: status complete, canonical route active, Chapters 5–26 planned.');
 
 console.log('\n====================================================');
 console.log('2. VERIFYING CHAPTER 2 STRUCTURAL INVENTORY');

@@ -115,13 +115,15 @@ assert.equal(chapters[1].status, 'complete', 'Chapter 2 must be marked complete'
 assert.equal(chapters[1].route, '/subjects/g11-sci-physics/chapters/g11-phy-c02', 'Chapter 2 must link to canonical route');
 assert.equal(chapters[2].status, 'complete', 'Chapter 3 must be marked complete');
 assert.equal(chapters[2].route, '/subjects/g11-sci-physics/chapters/g11-phy-c03', 'Chapter 3 must link to canonical route');
+assert.equal(chapters[3].status, 'complete', 'Chapter 4 must be marked complete');
+assert.equal(chapters[3].route, '/subjects/g11-sci-physics/chapters/g11-phy-c04', 'Chapter 4 must link to canonical route');
 
-// Check Chapters 4-26 have status 'planned' (no false completion, no broken routes)
-for (let i = 3; i < 26; i++) {
+// Check Chapters 5-26 have status 'planned' (no false completion, no broken routes)
+for (let i = 4; i < 26; i++) {
   assert.equal(chapters[i].status, 'planned', `Chapter ${i + 1} status must be 'planned'`);
   assert.equal(chapters[i].statusLabel, 'Content not added yet', `Chapter ${i + 1} must display honest status`);
 }
-console.log('✓ Chapter statuses verified: Chapters 1, 2 & 3 available, Chapters 4–26 honestly marked as planned.');
+console.log('✓ Chapter statuses verified: Chapters 1, 2, 3 & 4 available, Chapters 5–26 honestly marked as planned.');
 
 // Verify absence of page numbers in chapter metadata
 const chaptersRaw = fs.readFileSync(path.join(root, 'shared/data/grade11PhysicsChapters.ts'), 'utf8');

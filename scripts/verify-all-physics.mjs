@@ -4,6 +4,7 @@
  * - Chapter 1: Physical Quantities (Measurement, Dimensions, Sig Figs)
  * - Chapter 2: Vectors (Vector Laws, Dot/Cross Products, Numericals)
  * - Chapter 3: Kinematics (Equations of Motion, Projectiles, Free Fall, Numericals)
+ * - Chapter 4: Dynamics (Newton's Laws, Momentum, Impulse, Torque, Equilibrium, Friction)
  */
 
 import { spawnSync } from 'child_process';
@@ -15,6 +16,7 @@ const scripts = [
   'scripts/verify-physics-chapter1.mjs',
   'scripts/verify-physics-chapter2.mjs',
   'scripts/verify-physics-chapter3.mjs',
+  'scripts/verify-physics-chapter4.mjs',
 ];
 
 console.log('====================================================');
@@ -36,5 +38,5 @@ for (const script of scripts) {
 }
 
 console.log('\n====================================================');
-console.log('🎉 ALL PHYSICS CHAPTER VERIFICATION SUITES PASSED! (Chapters 1, 2, and 3)');
+console.log('🎉 ALL PHYSICS CHAPTER VERIFICATION SUITES PASSED! (Chapters 1, 2, 3, and 4)');
 console.log('====================================================\n');

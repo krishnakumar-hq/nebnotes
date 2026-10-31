@@ -150,9 +150,10 @@ export const GRADE11_PHYSICS_CHAPTERS: Grade11PhysicsChapter[] = [
     title: 'Dynamics',
     summary: 'Newton laws of motion, momentum, impulse, conservation of linear momentum, friction (static and kinetic), and angle of repose.',
     area: 'mechanics',
-    status: 'planned',
-    statusLabel: 'Content not added yet',
-    resourceDescription: 'Forces, free-body diagrams, momentum conservation proofs, and dynamics problem solutions planned for Phase 2.',
+    status: 'complete',
+    route: '/subjects/g11-sci-physics/chapters/g11-phy-c04',
+    statusLabel: 'Four learning modules',
+    resourceDescription: 'Complete textbook notes, 9 worked examples, 18 interactive MCQs, 25 structured and numerical problems, Project Work 4, and curriculum revision.',
     iconName: 'Zap',
   },
   {
