@@ -162,9 +162,10 @@ export const GRADE11_PHYSICS_CHAPTERS: Grade11PhysicsChapter[] = [
     title: 'Work, Energy & Power',
     summary: 'Work done by constant and variable forces, work-energy theorem, kinetic and potential energy, conservation of mechanical energy, and power efficiency.',
     area: 'mechanics',
-    status: 'planned',
-    statusLabel: 'Content not added yet',
-    resourceDescription: 'Energy transformations, conservative vs non-conservative forces, and worked numericals planned for Phase 2.',
+    status: 'complete',
+    route: '/subjects/g11-sci-physics/chapters/g11-phy-c05',
+    statusLabel: 'Four learning modules',
+    resourceDescription: 'Complete textbook notes, 10 worked examples, 12 interactive MCQs, 26 structured and numerical problems, Project Work 5, and curriculum revision.',
     iconName: 'Gauge',
   },
   {

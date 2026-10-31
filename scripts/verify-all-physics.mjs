@@ -5,6 +5,7 @@
  * - Chapter 2: Vectors (Vector Laws, Dot/Cross Products, Numericals)
  * - Chapter 3: Kinematics (Equations of Motion, Projectiles, Free Fall, Numericals)
  * - Chapter 4: Dynamics (Newton's Laws, Momentum, Impulse, Torque, Equilibrium, Friction)
+ * - Chapter 5: Work, Energy and Power (Work, Kinetic & Potential Energy, Conservation, Collisions)
  */
 
 import { spawnSync } from 'child_process';
@@ -17,6 +18,7 @@ const scripts = [
   'scripts/verify-physics-chapter2.mjs',
   'scripts/verify-physics-chapter3.mjs',
   'scripts/verify-physics-chapter4.mjs',
+  'scripts/verify-physics-chapter5.mjs',
 ];
 
 console.log('====================================================');
@@ -38,5 +40,5 @@ for (const script of scripts) {
 }
 
 console.log('\n====================================================');
-console.log('🎉 ALL PHYSICS CHAPTER VERIFICATION SUITES PASSED! (Chapters 1, 2, 3, and 4)');
+console.log('🎉 ALL PHYSICS CHAPTER VERIFICATION SUITES PASSED! (Chapters 1, 2, 3, 4, and 5)');
 console.log('====================================================\n');
