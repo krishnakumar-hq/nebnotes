@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { RotateCcw, Info, Zap } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Zap, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Bimetallic Strip Thermostat Dynamic Simulation
@@ -10,6 +10,30 @@ import { RotateCcw, Info, Zap } from 'lucide-react';
  */
 export function BimetallicThermostatAnimation() {
   const [tempC, setTempC] = useState<number>(20); // Default: Room temperature 20 °C
+  const [isThermostatCycling, setIsThermostatCycling] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+  const timeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isThermostatCycling) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      timeRef.current += dt;
+      // Dynamic temperature oscillation simulating thermostat cycling (45 °C to 95 °C)
+      const temp = 70 + 25 * Math.sin(timeRef.current * 0.8);
+      setTempC(Math.round(temp * 10) / 10);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isThermostatCycling]);
 
   // Thermostat switch setpoint: 70 °C
   const setpointC = 70;
@@ -33,7 +57,14 @@ export function BimetallicThermostatAnimation() {
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setTempC(20)}
+            onClick={() => setIsThermostatCycling(!isThermostatCycling)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+          >
+            {isThermostatCycling ? <Pause className="h-3 w-3 text-sky-700" /> : <Play className="h-3 w-3 text-sky-700" />}
+            {isThermostatCycling ? 'Pause Cycle' : 'Play Cycle'}
+          </button>
+          <button
+            onClick={() => { setTempC(20); setIsThermostatCycling(false); }}
             className="inline-flex items-center gap-1 rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-xs font-medium text-sky-700 hover:bg-sky-50"
           >
             <RotateCcw className="h-3 w-3" /> Reset (20 °C)

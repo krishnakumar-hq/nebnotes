@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { RotateCcw, Info, Compass, Sparkles, Eye, Layers } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Compass, Sparkles, Eye, Layers, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Prism Dispersion and Visible Spectrum Engine
@@ -12,6 +12,27 @@ import { RotateCcw, Info, Compass, Sparkles, Eye, Layers } from 'lucide-react';
 export function DispersionSpectrumAnimation() {
   const [prismAngle, setPrismAngle] = useState<number>(60); // 30° to 75°
   const [glassType, setGlassType] = useState<'crown' | 'flint'>('crown');
+  const [isDispersing, setIsDispersing] = useState<boolean>(true);
+  const [waveOffset, setWaveOffset] = useState<number>(0);
+  const animRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isDispersing) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      setWaveOffset((prev) => (prev + dt * 60) % 100);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isDispersing]);
 
   // Characteristic refractive indices for spectral colours
   // Crown glass: mu_v = 1.523, mu_r = 1.514, mean = 1.518, omega ≈ 0.017
@@ -95,9 +116,17 @@ export function DispersionSpectrumAnimation() {
           </p>
         </div>
         <button
+          onClick={() => setIsDispersing(!isDispersing)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition-colors shadow-sm"
+        >
+          {isDispersing ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+          {isDispersing ? 'Pause Spectrum' : 'Play Spectrum'}
+        </button>
+        <button
           onClick={() => {
             setPrismAngle(60);
             setGlassType('crown');
+            setIsDispersing(true);
           }}
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
         >

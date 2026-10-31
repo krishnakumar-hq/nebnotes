@@ -237,7 +237,7 @@ export function PhysicsChapter23Hub() {
 
                     {isOpen && (
                       <div className="px-5 py-4">
-                        <div className="prose prose-slate max-w-none text-sm leading-relaxed text-slate-700">
+                        <div className="prose prose-slate max-w-none text-slate-800 leading-relaxed space-y-4 border-t border-sky-50 pt-4">
                           <MathRenderer content={note.content} />
                         </div>
 
@@ -382,7 +382,7 @@ export function PhysicsChapter23Hub() {
             <div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                     Official Curriculum MCQs ({PHYSICS_CHAPTER23_MCQS.length} Questions)
                   </h3>
                   <p className="text-xs text-slate-600">
@@ -510,7 +510,7 @@ export function PhysicsChapter23Hub() {
             {/* Written Questions Section */}
             <div className="pt-6 border-t border-slate-200">
               <div className="mb-4">
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                   Written Exercise Questions ({PHYSICS_CHAPTER23_EXERCISES_WRITTEN.length} Questions)
                 </h3>
                 <p className="text-xs text-slate-600">

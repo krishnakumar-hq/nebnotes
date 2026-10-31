@@ -1,8 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Play, Pause } from 'lucide-react';
 
 export function RutherfordScatteringInteractiveSimulator() {
+  const [isFiringStream, setIsFiringStream] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isFiringStream) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      lastTime = currentTime;
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isFiringStream]);
   const [energyMeV, setEnergyMeV] = useState<number>(6.0); // MeV
   const [impactParamFm, setImpactParamFm] = useState<number>(20); // fm
 
@@ -34,13 +53,24 @@ export function RutherfordScatteringInteractiveSimulator() {
 
   return (
     <div className="my-6 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
-      <div className="mb-4 border-b border-sky-100 pb-3">
-        <h3 className="text-lg font-bold text-sky-950">
-          Interactive Rutherford Alpha-Scattering Laboratory
-        </h3>
-        <p className="text-sm text-slate-600">
-          Adjust the alpha particle kinetic energy and impact parameter to observe Coulomb repulsion, scattering angle deflection, and distance of closest approach.
-        </p>
+      <div className="mb-4 border-b border-sky-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-sky-950">
+            Interactive Rutherford Alpha-Scattering Laboratory
+          </h3>
+          <p className="text-sm text-slate-600">
+            Adjust the alpha particle kinetic energy and impact parameter to observe Coulomb repulsion, scattering angle deflection, and distance of closest approach.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsFiringStream(!isFiringStream)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition shadow-xs"
+          >
+            {isFiringStream ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isFiringStream ? 'Pause Alpha Stream' : 'Play Alpha Stream'}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

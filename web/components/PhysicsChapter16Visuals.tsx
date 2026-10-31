@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { RotateCcw, Info, Compass, Sparkles, TrendingDown } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Compass, Sparkles, TrendingDown, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Prism Refraction, Deviation & i-delta Curve Engine
@@ -13,6 +13,30 @@ export function PrismRefractionAndDeviationAnimation() {
   const [prismAngle, setPrismAngle] = useState<number>(60); // 30° to 75°
   const [refractiveIndex, setRefractiveIndex] = useState<number>(1.5); // 1.33 to 1.8
   const [angleIncidence, setAngleIncidence] = useState<number>(48.6); // 25° to 75°
+  const [isScanning, setIsScanning] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+  const timeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isScanning) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      timeRef.current += dt;
+      // Smooth sweep through incidence angles around minimum deviation valley
+      const angle = 49 + 14 * Math.sin(timeRef.current * 0.8);
+      setAngleIncidence(Math.round(angle * 10) / 10);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isScanning]);
 
   const A_rad = (prismAngle * Math.PI) / 180;
   const i_rad = (angleIncidence * Math.PI) / 180;
@@ -82,10 +106,18 @@ export function PrismRefractionAndDeviationAnimation() {
         </div>
         <div className="flex items-center gap-2">
           <button
+            onClick={() => setIsScanning(!isScanning)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+          >
+            {isScanning ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isScanning ? 'Pause Scan' : 'Play Scan'}
+          </button>
+          <button
             onClick={() => {
               setPrismAngle(60);
               setRefractiveIndex(1.5);
               setAngleIncidence(48.6);
+              setIsScanning(false);
             }}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >

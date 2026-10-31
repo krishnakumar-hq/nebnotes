@@ -1,8 +1,33 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Play, Pause } from 'lucide-react';
 
 export function HubbleLawExpansionSimulator() {
+  const [isExpanding, setIsExpanding] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+  const timeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isExpanding) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      timeRef.current += dt;
+      // Smooth dynamic distance expansion oscillation (100 to 500 Mpc)
+      const dist = 300 + 200 * Math.sin(timeRef.current * 0.6);
+      setDistanceMpc(Math.round(dist));
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isExpanding]);
   const [distanceMpc, setDistanceMpc] = useState<number>(100); // Megaparsecs
 
   // Hubble constant H0 ≈ 70 km/s/Mpc
@@ -22,13 +47,24 @@ export function HubbleLawExpansionSimulator() {
 
   return (
     <div className="my-6 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
-      <div className="mb-4 border-b border-sky-100 pb-3">
-        <h3 className="text-lg font-bold text-sky-950">
-          Interactive Cosmology Laboratory: Hubble Expansion & Cosmological Redshift
-        </h3>
-        <p className="text-sm text-slate-600">
-          Vary the distance to remote galaxies to observe Hubble\'s linear velocity-distance law ($v = H_0 d$), cosmological spectral stretching, and cosmic lookback time.
-        </p>
+      <div className="mb-4 border-b border-sky-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-sky-950">
+            Interactive Cosmology Laboratory: Hubble Expansion & Cosmological Redshift (CDC Section 26.8)
+          </h3>
+          <p className="text-sm text-slate-600">
+            Vary the distance to remote galaxies to observe Hubble\'s linear velocity-distance law ($v = H_0 d$), cosmological spectral stretching, and cosmic lookback time.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsExpanding(!isExpanding)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition shadow-xs"
+          >
+            {isExpanding ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isExpanding ? 'Pause Expansion' : 'Play Expansion'}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

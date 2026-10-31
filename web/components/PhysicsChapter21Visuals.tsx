@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { RotateCcw, Info, Compass, Sparkles, Zap, Layers, TrendingDown } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Compass, Sparkles, Zap, Layers, TrendingDown, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Equipotential Surfaces & Field Lines Engine
@@ -11,6 +11,30 @@ import { RotateCcw, Info, Compass, Sparkles, Zap, Layers, TrendingDown } from 'l
 export function EquipotentialSurfacesInteractiveEngine() {
   const [config, setConfig] = useState<'single' | 'dipole' | 'plates'>('dipole');
   const [probeDistance, setProbeDistance] = useState<number>(6); // cm
+  const [isOrbiting, setIsOrbiting] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+  const timeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isOrbiting) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      timeRef.current += dt;
+      // Animate test charge orbiting on equipotential contour (W = 0)
+      const r = 6 + 3 * Math.sin(timeRef.current * 0.9);
+      setProbeDistance(Math.round(r * 10) / 10);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isOrbiting]);
 
   // Calculate potential at probe distance for single charge (+5 nC)
   const qN = 5e-9;
@@ -36,9 +60,17 @@ export function EquipotentialSurfacesInteractiveEngine() {
         </div>
         <div className="flex gap-2">
           <button
+            onClick={() => setIsOrbiting(!isOrbiting)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition shadow-sm"
+          >
+            {isOrbiting ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isOrbiting ? 'Pause Motion' : 'Play Motion'}
+          </button>
+          <button
             onClick={() => {
               setConfig('dipole');
               setProbeDistance(6);
+              setIsOrbiting(false);
             }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition shadow-sm"
           >
