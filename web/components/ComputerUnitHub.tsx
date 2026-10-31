@@ -25,8 +25,10 @@ import {
   VonNeumannArchitectureVisual,
   LogicGatesVisual,
   OperatingSystemLayersVisual,
+  SpreadsheetCalculatorVisual,
   FlowchartCompilationVisual,
   WebTechnologyVisual,
+  MultimediaTimelineVisual,
   InformationSecurityVisual,
 } from './ComputerUnitVisuals';
 
@@ -158,7 +160,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
           mcqs: COMPUTER_UNIT4_MCQS,
           written: COMPUTER_UNIT4_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT4_REVISION_CONCEPTS,
-          visual: null,
+          visual: <SpreadsheetCalculatorVisual />,
         };
       case 5:
         return {
@@ -188,7 +190,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
           mcqs: COMPUTER_UNIT7_MCQS,
           written: COMPUTER_UNIT7_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT7_REVISION_CONCEPTS,
-          visual: null,
+          visual: <MultimediaTimelineVisual />,
         };
       case 8:
       default:
