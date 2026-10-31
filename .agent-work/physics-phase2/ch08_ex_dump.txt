@@ -1,0 +1,410 @@
+=== PAGE 199 ===
+Physics, Grade 11  |  199 
+ 
+Sample Questions: 
+1.  The rubber cord of a catapult has cross-section area of 1mm2 and a total unstretched 
+length of 10 cm. It is stretched to 12 cm and then released to project a particle of 
+mass 5 g. Calculate the velocity of projection (Y for rubber is 5 × 108N/m2)      (Ans: 
+20 ms-1 ) 
+2.  Wires A and B are made from the same materials. A has twice the diameter and three 
+times the length of B. If the elastic limits are not reached, when each stretched by the 
+same tension, what will be the ratio of energy stored in A to that in B?                   
+(Ans: 3:4) 
+ 
+Poisson’s Ratio: 
+When a wire or a rod is deformed using a force, it either lengthens or contracts, 
+resulting in a decrease or an increase in diameter. The change in diameter compared 
+to the original diameter is called lateral strain, while the change in length compared to 
+the original length is called longitudinal strain. Hence, the ratio of the lateral strain to 
+the longitudinal strain within the elastic limit is called Poisson’s ratio, σ. 
+ 
+Sample Example: 
+1. What force must be applied to a steel wire 6 m long and diameter 1.6 mm to produce an 
+extension of 1mm?(Y= 2.0 1011N/m2) 
+ Solution:  
+Here, length of the wire, L = 6 m 
+Diameter of the wire, d = 1.6 mm= 1.6 × 10-3 m 
+∴ Area of the wire, A = πd 2/4 =π/4×1.6×1.6× 10-6 m2 
+Extension, x = 1 mm= 10-3 m 
+Force, F=? 
+We have,  
+F = YAx/L = 2.0×1011× π/4×1.6×1.6× 10-6×10-3/6 
+                          = 67N 
+2.  What stress would cause a wire to increase in length by one-tenth of 1% if the Young’s 
+modulus for the wire is 12x10
+10
+N/m
+2
+? What force would produce this stress if the 
+diameter of the wire is 0.56 mm?  
+Solution: 
+Increase in length, x = ( 1
+10
+) × 1% of L, L is the original length of the wire. 
+                               ⇒ x = 1
+10
+ × 1
+100
+  × L= L
+1000
+   
+Y= 12.0 × 1010N/m2) 
+We have, Y= Stress
+Strain
+⇒ Stress = Y × Strain 
+ 
+                          = 12.0 x 1010 × x
+L
+ 
+                          = 12 × 1010. 1
+1000
+  = 1.2 × 108N/m2 
+ 
+            Now, F
+A
+ = stress⇒ F = stress x area          
+                                                     = 1.2x108× π
+4 × (0.56×10-3)2 
+                                                     = 29.6N 
+x l + x 
+
+=== PAGE 200 ===
+Physics, Grade 11  |  200 
+ 
+3. The fig. aside shows the force-extension graph for a spring. Find the elastic P.E . stored 
+on the spring when it is extended from its original length to 0.50m. 
+ 
+Fig 8.15  
+Solution: Here, extension, x = 0.50 m, 
+Force, F =25 N 
+Therefore, elastic P.E = 
+1
+2  F × x =  
+1
+2  × 25 × 0.50 = 6.3 J  
+ 
+Sample Questions: 
+1.  The rubber cord of a catapult has cross-section area of 1mm2 and a total upstretched 
+length is 10 cm. It is stretched to 12 cm and then released to project a particle of mass 
+of 0.005 kg. Calculate the velocity of projection (Y for rubber is 5×108N/m2) (Ans: 20 
+ms-1 ) 
+2. Wires A and B are made from the same materials. A has twice the diameter and three 
+times the length of B. If the elastic limits are not reached, when each stretched by the 
+same tension, the ratio of energy stored in A to that in B is:                     (Ans: 3:4) 
+Poisson’s Ratio: 
+When a wire or a rod is deformed using a force, it either lengthens or contracts, 
+resulting in a decrease or an increase in diameter. The change in diameter compared 
+to the original diameter is called lateral strain, while the change in length compared 
+to the original length is called longitudinal strain. Hence, the ratio of the lateral 
+strain to the longitudinal strain within the elastic limit is called Poisson’ s ratio, σ. 
+ 
+ 
+Fig 8.15: Poisson’s ratio  
+i.e Poisson’s ratio, σ = lateral strain/longitudinal strain = 
+ꞵ
+α 
+
+
+=== PAGE 201 ===
+Physics, Grade 11  |  201 
+ 
+If the diameter decrease is d and increase in its length is x, then lateral strain = 
+∆D
+D  and 
+the longitudinal strain = 
+x
+L  
+Therefore, Poisson’s ratio,σ = 
+−∆D/D
+ xL  = 
+−∆D.L
+Dx  …………(8.7) 
+ Some Terms 
+Stress – strain curve: 
+The stress strain curve has been shown in the fig. 
+ 
+Fig 8.16: Stress - Strain curve  
+ 
+From the point of origin to point A, stress is proportional to the strain, following 
+Hooke’s law, and hence this point is called the proportional limit point. From point A 
+to B, a large strain is observed; however, the body remains within the elastic limit. 
+Upon applying stress beyond point B to point C, the wire does not return to its 
+original state, resulting in a permanent set. The material exhibits a dual nature of 
+elasticity and plasticity between these two points, and point C is therefore called the 
+yield point. Moving from point C to point D, there is a large strain, and point D is 
+known as the breaking stress point. Beyond point D, even a small stress causes 
+continuous stretching until the material breaks. 
+ 
+Ductile and Brittle Substance: 
+Substances that undergo continuous elongation until they break, experiencing plastic 
+deformation, are called ductile substances. Metals are prime examples of ductile 
+substances. 
+On the other hand, substances that break after surpassing the elastic limit are called 
+brittle substances. Glass is a well-known example of a brittle substance. 
+
+
+=== PAGE 202 ===
+Physics, Grade 11  |  202 
+ 
+The plastic region between the elastic limit (point B) and the fracture point (point E) 
+determines the ductile nature of materials. A longer plastic region indicates greater 
+ductility, while a shorter region signifies brittleness. Ductile materials, such a s those 
+used for bending wires, are preferred. 
+Materials that do not follow Hooke’s law even within the elastic limit are called 
+elastomers. Rubber is a prime example of this type. 
+A Few Terms: 
+The elasticity of a body refers to its tendency to regain its original configuration after 
+the removal of a deforming force. While some bodies immediately regain their 
+configuration, others may take some time. This delay in regaining the original 
+configuration is called the elastic after-effect. 
+For materials like quartz and phosphor bronze, the elastic after -effect is negligible, 
+whereas for materials like glass fiber, it is significant. This difference explains why 
+suspension coils in moving coil galvanometers are made of quartz and phosphor bronze. 
+1. Elastic after-effect for a perfectly elastic body is zero. 
+2. Elastic after-effect for a perfectly inelastic body is infinite. 
+ 
+Elastic Hysteresis 
+ 
+When a material wire is stretched several times to its original length using a deforming force, 
+the stress applied may not be proportional to the strain produced. However, the material regains 
+its original configuration through a different path after the removal of the deforming force. 
+ 
+Hence, the phenomenon of following different paths of increasing and decreasing stress is 
+called hysteresis. The loop formed in these two cases is known as the hysteresis loop.
+ 
+Fig 8.17 : Elastic Hysteresis  
+ 
+A high amount of work is required to stretch the wire compared to contracting it, leading to 
+the presence of a non-conservative force. The difference in the work done represents the 
+energy loss, which is balanced by the area of the hysteresis loop. 
+This phenomenon is the reason for using rubber as a vibration absorber , as rubber exhibits a 
+large hysteresis loop. 
+ 
+Elastic Fatigue 
+When a material is subjected to an alternating deforming force, it undergoes elongation and 
+contraction accordingly. After several cycles of elongation and contraction, the strain of the 
+material becomes large compared to the applied stress. Consequently, the material becomes 
+
+
+=== PAGE 203 ===
+Physics, Grade 11  |  203 
+ 
+less elastic, leading to elastic fatigue or fatigue failure, similar to human beings experiencing 
+fatigue due to repeated exertion. 
+The effects of elastic fatigue are: 
+3. Within the elastic limit, a wire can be broken. 
+4. Without the use of equipment, a wire can be sliced into pieces. 
+5. After a long period of service, railway tracks and bridges are deemed unsafe . 
+6. After a long period of usage, spring balances give incorrect readings. 
+Project Work: 
+Project 7.1 Measure and compare the modulus of elasticity of different types of wires 
+commonly available in society. 
+Hint:  Materials you require: Different material wires such as iron, steel, copper, brass, 
+aluminum, etc; micrometer and Vernier apparatus, suitable weights, clamps and supporter. 
+Theory: stress
+strain
+ = Y (Young’s modulus of elasticity), stress= 𝐹
+𝐴
+ and strain = 𝑥
+𝐿
+. The slope of 
+strain- stress plot hence gives Y .  
+ 
+Procedural idea:  
+i) Different types of wires such as Copper, Aluminum, Steel, Iron, etc.  
+ii)  Equal lengths wires are suspended from a rigid support, cross-sectional area of 
+each is determined by measuring diameter, and loads in steps are attached on the 
+free ends. 
+iii) Extension produced is measured with the Vernier apparatus attached.  
+iv) Finally Stress vs Strain plot is obtained and Y is measured. Repeat it  with several 
+other wires and finally compare Ys of all which will be helpful to the society. 
+ 
+Exercise 
+1. Which is the correct alternative for the followings? 
+a. Shear modulus  
+b. Bulk modulus of elasticity 
+c. Young’s modulus of elasticity 
+d. All of above 
+2. What is the elongation produced in a steel wire with a spring constant k when a 
+mass m is attached to one end, and the other end is fixed to a ceiling, and the mass is 
+suddenly released? 
+e.  mg/k 
+c. 2mg/k 
+d. mg/2k 
+e. 3mg/k 
+          (Hint:  mgx = 1/2kx2) 
+3. Which one is the correct expression for Poisson’s ratio? 
+a. ∆ R/L × R/∆L 
+b. ∆ R/R × L/∆L 
+c. ∆ R/∆R × L/∆L 
+d. ∆ R/R × ∆L × L 
+4. A rod is placed between two fixed supports , and it is heated. What type of stress is 
+developed on a rod? 
+
+=== PAGE 204 ===
+Physics, Grade 11  |  204 
+ 
+a. compressive stress 
+b. tensile stress 
+c. shear stress 
+d. relative stress 
+5. Which of the following substances has the highest elasticity? 
+a. rubber  
+b. sponge 
+c. copper 
+d. steel 
+6. How does the value of the Young’s modulus change with a rise in temperature? 
+a. increases 
+b. decreases 
+c. remains unchanged 
+d. changes erratically 
+7. What are the substances called that can be stretched to cause large strains?  
+(a) brittle 
+(b) ductile 
+(c) plastic  
+(d) elastomer 
+8. Which is the correct alternative for the shearing stress applied on a body? 
+(a) length 
+(b) breadth 
+(c) shape  
+(d) volume 
+9. A uniform wire of mass m, length L, area of cross-section A and Young’s modulus Y 
+hangs from the ceiling. What is its elongation under its own weight?  
+a. zero 
+b. mgL/2AY 
+c. 2mgL/AY 
+d. mgL/AY 
+10.  How is shearing strain expressed? 
+(a) angle of shear  
+(b) angle of twist 
+(c) decrease in volume  
+(d) increase in volume 
+11. A spherical ball contracts in volume by 0.01% when subjected to a normal pressure of 
+100 atmospheres. What is the bulk modulus of its material in N/m2? 
+a. 1 ×1010 
+b. 2 × 1011 
+c. 1 ×1013 
+d. 1 ×1011 
+12. What is the phenomenon of temporary delay in regaining the original configuration by 
+an elastic body, after the removal of a deforming force?  
+(a)  elastic fatigue 
+            (b)  elasticity 
+(c)  plasticity  
+(d)  elastic after-effect 
+  
+
+=== PAGE 205 ===
+Physics, Grade 11  |  205 
+ 
+13.      (a)  State Hooke’s law. 
+(b) Is Hooke’s law applicable to all materials? 
+(c) The elastic limit of steel is 8 × 108 Nm-2 and Young’s modulus is 2 × 1011  
+Nm-2.  
+What will be the maximum elongation of a half-meter steel wire that can be 
+given without exceeding the elastic limit?  (Ans: 2 × 10−3 m) 
+14.  (a)  Name the three types of moduli of elasticity. 
+(b) Which type of elasticity does water bear? 
+(c)  An 80 cm long and 1.0 mm diameter guitar steel string is to be tightened to a 
+tension of 2000N by turning a screw. How far is the string stretched? (Young’s 
+modulus for the steel is 2.0 × 1011 Nm-2) (Ans: 1.02 × 10−2 m) 
+15.  (a)  State what you mean by Poisson’s ratio. 
+(b)  Define the term elastic after-effect. 
+(c)  Calculate the increase in energy of a brass bar of length 0.5 m and cross- 
+sectional area 1× 10−4m2 when compressed with a load of 5 kg along its 
+length. (Y for brass = 1.0 ×1011N/m2, g = 10 ms-2) (Ans: 6.25 × 10-5J) 
+16.  (a)  What is elastic PE? Derive an expression for it on a stretched wire. 
+(b)  If a material with a Poisson’s ratio of 0.2 is applied to a uniform rod, and 
+experiences a longitudinal strain of 4 × 10-3, calculate the percentage change 
+in its volume.   (Ans: 0.24%) 
+(c) A copper wire with a cross sectional area of 0.01 cm2 is under a tension of 
+25N. Find the decreases in the cross-sectional area (Y for copper = 1.1 × 1011 
+Nm-2 and σ = 0.32). (Ans: 1.45×10-10 m2)  
+17.  a)  Discuss the different types of moduli of elasticity. 
+b)  What force is required to stretch a steel wire of cross- sectional area 1× 
+10−4m2 to double its length? Given Young’s modulus for the wire is 2.0 × 
+1011 N/m2.  (Ans; 1.90 × 107N) 
+c)  Two wires one of steel and another of copper, both having equal cross- 
+sectional area are joined end to end. When the combination is kept under 
+tension, the elongation on the two wires is found to be equal. Given Young’s 
+modulus for steel and copper are 2.0 ×1011N/m2 and 1.1 × 1011N/m2. Find the 
+ratio between the lengths of steel and copper wires. (Ans: 20/11) 
+18.  a) What are elastic limit and breaking stress? 
+     b)  Define elastic Hysteresis. 
+c)  A sample of fishing line is 1.0 m long and its radius of circular cross- section  
+is 0.25 mm. When a weight is hung on the line, the extension is 50 mm and the 
+stress is 2.0 ×108Pa.Calculate (i) the cross-sectional area of the line, (ii) the 
+weight added, (iii) the strain on the line, and (iv) Young’s modulus.(Ans: (i) 
+2.0 × 10-7m2, (ii) 39N, (iii) 0.05, (iv)4.0 ×109Pa)    
+
+=== PAGE 206 ===
+Physics, Grade 11  |  206 
+ 
+19.  Young modulus for steel is 2.0 × 1011 Nm-2, calculate the work done in stretching a 
+steel wire  of 100 cm in length and of cross- ssectionalarea 0.030 cm 2 when a load of 
+100 N is slowly applied without the elastic limit being reached. (Ans: 8.3 × 10-3 J) 
+20. A uniform steel wire of density 7800 kg m-3 weighs 16 g and is 2.50 m long. It 
+lengthens by 1.2 mm when stretched by a force of 80N. Calculate (a) the value of the 
+Young modulus for the steel, (b) the energy stored in the wire. (Ans: 2.0 × 10 11 N/m 2 
+,4.8×10-2J) 
+21. The rubber cord of a catapult has a cross-sectional area of 1.0mm2 and the total 
+unstretched length of 10.0 cm. It is stretched to 12.0 cm and then released to project a 
+missile of mass 5.0 g. From energy consideration, or otherwise, calculate the velocity 
+of projection ( Y= 5.0×108N/m2) (Ans: 20 ms-1 ) 
+22. A copper wire and a steel wire of the same cross-sectional area and of length 1 m 
+and 2 m respectively are connected end to end. A force is applied, which stretches 
+their combined length by 1 cm. Find how much each wire is elongated. Y of copper 
+= 1.2×1010 Nm−2 and Y of steel = 2.0×1010 Nm−2 
+     (Ans: copper = 0.0045m, steel = 0.0055m) 
+23. A uniform wire of density 8000 kg m-3 weighs 20 gm and is 2.5 m long. It 
+lengthens by 1 mm when stretched by a force of 80N. Calculate the value of 
+Young’s modulus of steel and the energy stored in the wire.   (Ans: Y  = 2.0 × 
+1011N/m2, E = 40 × 10-3J) 
+24. A wire of length 3.0 m and cross-sectional of area 1.0 × 10-6 m2 has a mass of 15 
+kg hung on it. What is the stress produced in the wire?  If,  g = 9.8ms-2. If Young’s 
+modulus for the material is 2.0 × 1011 Nm-2, what is the extension x produced? 
+When extended, how much energy is stored in the wire?    ( Ans: 1.47 × 108Nm-
+2,2.2 × 10−3  m, 0.162J) 
+25. A circular steel wire of 2.00m lengthg must stretch no more than 0.25 cm when a 
+tensile force of 400N is applied to each end of the wire. What minimum diameter 
+is required for the wire? Y = 20 × 1010 N/m2.   (Ans: 1.43 × 10-3 m) 
+26. A vertical brass rod of circular section is loaded by placing a 5 kg weight on top 
+of it. If its length is 50 cm andits radius of cross-section is 1 cm, and the You ng 
+modulus of the material 3.5 × 1010 Nm-2, find (a) the contraction of the rod, (b) 
+the energy stored in it.    (Ans: a) 2.27 × 10-6 m (b) 5.7 ×10-5J) 
+27. In a material testing laboratory, a metal wire made from a new alloy is found to  be 
+broken when a tensile force of 90.8N is applied perpendicular to each end. If the 
+diameter of the wire is 1.84 mm, what is the breaking stress of the alloy?    (Ans: 
+3.41 × 107 Pascal) 
+28. A metal rod that is 4.00 m long and 0.50 cm2 in the cross-sectional area is found 
+to  be stretched to 0.20 cm under a tension of 5000N. What is Young’s modulus 
+for this metal?    (Ans: 2.0 × 1011N m-2) 
+29. A specimen of oil having an initial volume of 600 cm3 is subjected to a pressure 
+increase of 3.6 × 106 Pa, and the volume is found to decrease by 0.45 cm 3. What 
+is the bulk modulus of the material? The compressibility?      (Ans: 4.8 × 109 Pa, 
+2.1 x×10 -10 Pa-1)  
+  
+
+=== PAGE 207 ===
+Physics, Grade 11  |  207 
+ 
+Answer to the Multiple Choice Questions: 
+Q.N 1. 2. 3. 4. 5. 6. 
+Ans b B b a d b 
+Q.N 7.  8. 9. 10. 11. 12. 
+Ans d c b a d d 
+    
+i. Text Book by Albert Lewis Ford, Hugh D. Young and Roger A. Freedman 
+References: 
+ii. Text Book by Albert Lewis Ford, Hugh D. Young and Roger A. Freedman iii.
+ Sears and Zemansky (2009) University Physics, USA:Addition Wesley 
+Publishing. 
+iv.Nelkon & Parker (1982) Advanced Level Physics, UK: Arnold- Heinemann v.
+ Duncan, T. (2000). Advanced Physics, UK: Hudder Education vi. Hewitt, P.G. 
+(1998) Conceptual Physics. USA: Harper Collins Publishers. 
+vii.Paul W. Zitzewitz (1992), Merril Physics – Principles and Problems; Macgraw – 
+Hill company, Inc 
+It concerns with volume change and is defined as the ratio of change in volume to 
+the original volume 
+ 
+  
+

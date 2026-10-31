@@ -1,0 +1,285 @@
+=== PAGE 378 ===
+Physics, Grade 11  |  378 
+ 
+ 
+Chapter 19 
+Electric Charges 
+ 
+ 
+ Charles Coulomb, French physicist (1736–1806) 
+Coulomb’s major contributions to science were in the areas of electrostatics and magnetism. 
+During his lifetime, he also investigated the strengths of materials , and determined the forces 
+that affect objects on beams, thereby contributing to the field of structural mechanics. In the 
+field of ergonomics, his research provided a fundamental understanding of the ways in which 
+people and animals can work the best. 
+You can receive a mildly unpleasant shock , and produce a little spark if you touch a metal 
+doorknob after walking across a carpet. Vigorously brushing your freshly washed hair makes 
+all the hairs fly apart. A plastic comb that you’ve run through your hair will pick up bits of 
+paper and other small  objects, but a metal comb won’t. The common factor in these 
+observations is that two objects are rubbed together. Why should rubbing an object cause forces 
+and sparks? What kind of forces are these? Why do metalli c objects behave differently from 
+nonmetallic? These are the questions with which we begin our study of electricity.  
+19.1 Introduction 
+Everyday objects contain an enormous number of charged particles, and they usually have an 
+equal number of positive charges (protons) and negative charges (electrons), so that they have 
+no overall charge, and are therefore described as being neutral. Negatively charged electrons 
+are the outermost particles in atoms and some of them are not tightly bound to atoms. If 
+electrons can be added to, or removed from, a neutral object, it will then have an overall charge 
+and we describe the object as being charged, which can then result in electrostatic effects. 
+Protons, unlike electrons, are located in the nuclei of atoms and cannot be separated or moved 
+from their positions, so they are not involved in producing electrostatic effects.  
+
+=== PAGE 379 ===
+Physics, Grade 11  |  379 
+ 
+If a neutral object is given excess electrons, it becomes negatively charged. If the number of 
+electrons is reduced, the object becomes positively charged. 
+19.2 Charging by friction  
+One common example is seen in Figure 19.1, when brushing dry hair with a plastic brush, 
+electrons can be transferred in the process, one object (the hair brush) gains electrons, becoming 
+negatively charged, while removing electrons from the other object (the hair), leaving it with a 
+positive charge. 
+  
+  Fig. 19.1 
+The two objects will then attract each other. In this example, individual hairs with similar 
+charge can also be seen to be repelled from each other. 
+ In school experiments, in order to produce electrostatics effects, insulating rods are often 
+rubbed with cloths. Depending on the materials, one will become positively charged , and the 
+other negatively charged, as electrons are transferred between the rod and the cloth. These 
+insulating materials have much fewer mobile charge carriers (free electrons) than metals, but 
+if metals were used, the charges would not stay in the same place. 
+ When friction occurs between substances, electrons are often transferred between their 
+surfaces.  
+19.3 Charging by Induction  
+If you bring a charged object near a conducting surface, electrons are made to move in the 
+surface material, even without physical contact. 
+ 
+     Fig. 19.2 
+Consider the two insulated metal spheres, A and B, in the figures above. In part 19.2 (a), the 
+spheres touch each other, so in effect they form a single uncharged conductor. In part (b), 
+when a negatively charged rod is brought near A, electrons in the metal, being free to move, 
+
+=== PAGE 380 ===
+Physics, Grade 11  |  380 
+ 
+are repelled as far as possible until their mutual repulsion is strong enough to balance the 
+influence of the rod: The charge is redistributed. In parts (c) and (d), if the spheres are 
+separated while the rod is still present, each will be equally and oppositely charged. This is 
+charging by induction. The charged rod has never touched the spheres, and the rod retains the 
+same charge it had initially. 
+Activities: 
+1. Charge a plastic rod by rubbing it with wool. Touch a neutral metal sphere with the 
+rubbed area of the rod. The metal sphere then picks up small pieces of paper and 
+repels a charged, hanging plastic rod. The metal sphere appears to have acquired 
+“plastic charge.” 
+                               
+    Fig. 19.3 
+2. Charge a plastic rod, then run your finger along it. After you’ve done so, the rod no 
+longer picks up small pieces of paper or repels a charged, hanging plastic rod. 
+Similarly, the metal sphere of Experiment 1 no longer repels the plastic rod after you 
+touch it with your finger. 
+                                           
+    Fig. 19.4 
+3. Place two metal spheres close together with a plastic rod connecting them. Charge a 
+second plastic rod, by rubbing, and touch it to one of the metal spheres. Afterward, 
+the metal sphere that was touched picks up small pieces of paper and repels a charged, 
+hanging plastic rod. The other metal sphere does neither. 
+                                    
+    Fig. 19.5 
+ 
+Our experiments have shown that charge can be transferred from one object to another, 
+but only when the objects touch. Contact is required. Removing charge from an object, 
+which you can do by touching it, is called discharging.  
+ 
+There are two types or classes of materials with very different electric properties. We 
+call these conductors and insulators. 
+ 
+ 
+ 
+
+=== PAGE 381 ===
+Physics, Grade 11  |  381 
+ 
+19.4 Coulomb’s law for the electric force 
+In physics, fields are regions in which an object will experience a force at a distance. An electric 
+(or electrostatic) field is created by charged objects. Other charged objects in this electric field 
+will experience force. 
+The electric force between two electric charges, 𝑄1 and 𝑄2, was investigated in 1785 by Charles 
+Augustin Coulomb (1736–1806). 
+Coulomb discovered that the electric force between two point charges is inversely proportional 
+to the square of the separation of the charges , and is proportional to the product of the two 
+charges. It is attractive for charges of opposite sign, and repulsive for charges of the same sign.  
+Mathematically, 
+𝐹 ∝ 𝑄1𝑄2 and 𝐹 ∝
+1
+𝑟2 
+where 𝑟 is the separation of the two charges (Figure 19.6).  
+ 
+Fig. 19.6 
+Combing both, 
+𝐹 ∝
+𝑄1𝑄2
+𝑟2     
+The magnitude of the force F between  
+ 
+two-point charges of charge 𝑄1 and𝑄2separated by distance r in a vacuum is given by 
+𝐹 = 𝑘
+𝑄1 𝑄2
+𝑟2     
+where k is the constant of proportionality and is known as Coulomb’s constant. 
+The constant 𝑘 is also written as  
+1
+4𝜋𝜀0
+ ,                              
+Hence, the Coulomb’s law can be written as: 
+ 𝐹 =
+𝑄1 𝑄2
+4𝜋 𝜀0𝑟2    
+
+=== PAGE 382 ===
+Physics, Grade 11  |  382 
+ 
+The direction of the electric force is always along the line joining the two charges. If the two 
+charges have the same sign, the force on either charge is directed away from the other (they 
+repel each other). If the two charges have opposite signs, the for ce on one is directed toward 
+the other (they attract). See Fig. Fig. 19.7. Notice that the force one charge exerts on the second 
+is equal but opposite to that exerted by the second on the first, in accord with Newton’s third 
+law. 
+ 
+Fig. 19.7 
+The numerical value of the factor 
+1
+4𝜋𝜀0
+ or 𝑘 𝑖𝑠 8.99 × 109 ≈  9.0 ×  109  𝑁 𝑚2 𝐶 −2 in a 
+vacuum. The constant   𝜀0  is called the electric permittivity of vacuum and   𝜀0  =
+ 8.85 ×  10−12 𝐶2 𝑁−1 𝑚−2 .  
+The equation applies only for charges that are in a vacuum. If the charges are immersed in a 
+different medium (say, air or water) then the value of the permittivity is different. It is usual to 
+amend the equation slightly too, k becomes 
+1
+4𝜋𝜀 as the “0” subscript in   𝜀0 should only be used 
+for the vacuum case. For example, the permittivity of water is 7.8 × 10−10 𝐶 2 𝑁−1 𝑚−2 and 
+the permittivity of air is 8.8549 × 10−12 𝐶 2 𝑁−1 𝑚−2. The value for air is so close to the free-
+space value that we normally use 8.85 × 10−12 𝐶 2 𝑁−1 𝑚−2for both.  
+If we have a positive and a negative charge, then the force F is negative. We interpret this as an 
+attraction. Positive forces, as between two like charges, are repulsive.  
+So far, we have considered point charges. If we are considering uniformly charged spheres we 
+measure the distance from the centre of one to the centre of the other – they behave as if their 
+charge was all concentrated at the centre. Hence, we can apply the equation for Coulomb’s law 
+for both point charges (e.g. protons, electrons, etc.) and uniformly charged spheres, as long as 
+we use the centre to-centre distance between the objects. 
+The direction of the electric field is toward the charge Q, to the left as shown in Fig. a, since 
+we defined the direction as that of the force on a positive test charge which here would be 
+attractive. If Q had been positive, the electric field would have pointed away, as in Fig. b. 
+NOTE There is no electric charge at point P. But there is an electric field there. The only real 
+charge is Q. 
+  
+
+=== PAGE 383 ===
+Physics, Grade 11  |  383 
+ 
+Worked out: 
+Electric force on electron by proton.  
+Determine the magnitude and direction of the electric force on the electron of a hydrogen atom 
+exerted by the single proton that is the atom’s nucleus. Assume the average distance between 
+the revolving electron and the proton is 0.53 × 10−10𝑚. 
+ 
+Fig. 19.8 
+The magnitude of the force is 
+𝐹 = 𝑘 𝑄1𝑄2
+𝑟2 = (9.0 × 109  𝑁 𝑚2 𝐶 −2) × (1.6 × 10−19) × (1.6 × 10−19)(0.53 × 10−10𝑚)2 = 8.2 × 10−8𝑁 
+The direction of the force on the electron is toward the proton, because the charges have 
+opposite signs so the force is attractive. 
+ 
+Workedout Examples 
+1. Electric field of a single point charge. 
+ Calculate the magnitude and direction of the electric field at a point P which is 30 cm 
+to the right of a point charge.  
+ 
+  Fig. 19.9 
+Solution: 
+ The magnitude of the electric field is:  
+𝐹 = 𝑘 𝑄𝑟2 = (9.0 × 109  𝑁 𝑚2 𝐶 −2) × (3.0 × 10−6)(0.30 𝑚)2 = 3.0 × 105𝑁/𝐶 
+ 
+2. Electric field at a point between two charges.  
+Twopoint charges are separated by a distance of 10.0 cm. One has a charge of 
+−25𝜇𝐶 and the other +50𝜇𝐶  . (a) Determine the direction and magnitude of the 
+electric field at a point P between the two charges that is 2.0 cm from the negative 
+
+=== PAGE 384 ===
+Physics, Grade 11  |  384 
+ 
+charge (Fig.19.10 a). (b) If an electron (mass= 9.11×10-31 kg) is placed at rest at P and 
+then released, what will be its initial acceleration (direction and magnitude)?  
+ 
+   Fig. 19.10 
+ 
+The electric field at P will be the vector sum of the fields created separately by Q 1 and 
+Q2. The field due to the negative charge Q 1 points toward Q 1and the field due to the 
+positive charge Q2 points away from Q2. Thus, both fields point to the left as shown in 
+Fig.19.10 b, and we can add the magnitudes of the two fields together algebraically.  
+The total field points to the left and has magnitude  
+ 
+𝐸 = 𝐸1 + 𝐸2 = 𝑘 𝑄1𝑟1 2 + 𝑘 𝑄2𝑟2 2 = 𝑘 ( 𝑄1𝑟1 2 + 𝑄2𝑟2 2) 
+(9.0 × 109  𝑁 𝑚2 𝐶 −2) ( 25 × 10−6𝐶(2.0 × 10−2𝑚)2 + 50 × 10−6𝐶(8.0 × 10−2𝑚)2) = 6.3 × 108𝑁/𝐶 
+ 
+The electric field points to the left, so the electron will feel a force to the right since it 
+is negatively charged. Therefore, the acceleration will be to the right.  
+ 
+Hence the magnitude of the electron’s initial acceleration is 
+ 
+𝑎 = 𝐹𝑚 = 𝑞𝐸𝑚 = (1.60 × 10−19𝐶)(6.3 × 108𝑁/𝐶)9.11 × 10−31𝑘𝑔 = 1.1 × 1020𝑚𝑠−2 
+ 
+  
+
+=== PAGE 385 ===
+Physics, Grade 11  |  385 
+ 
+Exercise 
+1. Figure below shows two charged particles at a distance d apart. 
+ 
+The two charged particles exert an attractive force of F.  
+The charge of each particle is changed by +Q. The distance between the two charges 
+is increased to 2d. What is the force between the two charges now?  
+A.  attractive force of 
+𝐹
+4  
+B. repulsive force of 
+𝐹
+4 
+C. attractive force of 
+𝐹
+2  
+D. repulsive force of 
+𝐹
+2 
+ 
+2. Twopoint charges 𝑄1 = −32𝜇𝐶 , and 𝑄1 = +45𝜇𝐶  are separated by a distance of 12 
+cm. The electric field at the point P (see Fig.) is zero. How far from is P? 
+ 
+ 
+3. You are given two unknown point charges, Q 1 and Q 2. At a point on the line joining 
+them, one-third of the way from to the electric field is zero (Fig.). What is the ratio 
+Q1/ Q2? 
+ 
+ 
+4. Twopoint charges, of +30 nC and −30 nC, form an electric dipole of length 0.25 m. 
+a. Calculate the force between the charges.  
+b. Calculate the electric field strength at the midpoint between the charges.  
+c. Sketch the shape of the electric field in the region of the dipole.  
+5. Figure shows two light polystyrene spheres, which have been coated in a conducting 
+metallic paint. Each has been charged positively by a high-voltage supply. They are 
+
+=== PAGE 386 ===
+Physics, Grade 11  |  386 
+ 
+suspended by pieces of cotton 15cm long, and they are pushed apart by the repulsive 
+electrostatic force between them. The mass of each sphere is 0.08g. Use the 
+information in the diagram to calculate the charge on each sphere. 
+ 
+  Fig. 19.11 
+ 
+ 
+ 
+ 
+  

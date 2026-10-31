@@ -1,0 +1,858 @@
+=== PAGE 270 ===
+Physics, Grade 11  |  270 
+ 
+Chapter 12  
+Rate of Heat Flow   
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Do you know? 
+1. When a coil of copper is kept at a certain distance above the flame of a candle, the 
+candle keeps burning, but when the coil is placed over the flame, it is extinguished. 
+2. Tanks of gasoline are generally painted with aluminum paints. 
+3. The earth constantly receives heat radiations from the sun and gets warmed up.  
+4. Water can be boiled in a paper cup. 
+ 
+12.1 Introduction 
+    
+                              (a)                                            (b) 
+[Fig:12.1 Methods of heat transfer] 
+  
+Josef Stefan (1835 -1893) 
+(1835-1893) 
+ 
+Josef Stefan was born to Slovenian parents in St. Peter, Austria, 
+and he graduated from the  university of Vienna in 1857. At the 
+University of Vienna, he rose from lecturer in mathematical 
+physicist in 1858 to professor Ordinarius of physics in 1863 and to 
+the director of the Physical Institute in 1866. Five years after he 
+derived his law of black body radiation empirically, it was derived 
+theoretically by Ludwig Boltzmann of Austria, and hence became 
+known as the Stefan-Boltzmann law.   
+Stefan- Boltzmann law states that the radiant energy of a black 
+body (a theoretical object that absorbs all radiation that falls on it) 
+is proportional to the fourth power of its  absolute temperature. This 
+law was one of the first important steps toward the understanding 
+of the black body which gave the base for the quantum idea of 
+radiation. 
+ 
+=== PAGE 271 ===
+Physics, Grade 11  |  271 
+ 
+We have many examples in our periphery where heat is 
+continuously being transferred from one body to 
+another. Heat always flows till the temperature 
+difference is maintained, and cannot be confined even 
+with the support of the best conductor or the best 
+insulator. That means naturally heat always flows 
+from a body of a higher temperature to a body of a 
+lower temperature. The expense of heat energy from 
+a hotter body will result in the warming of a colder 
+body.  
+There are three different methods of transfer of heat. For example; when one end of a metallic 
+rod is heated, the other end also gets heated. When a liquid in a vessel is heated from the 
+bottom, the upper surface of the liquid also gets heated. We receive the heat from a very hot 
+object, and from the sun directly.  
+Transfer of heat due to molecular vibrations in a solid as in the case of a metallic rod is called 
+conduction. Transfer of heat due to actual molecular translation in fluid is called convection. 
+Boiling of water is an example of convection. Transfer of heat without the support of any 
+material medium is called radiation e.g., receiving heat from the sun. 
+Project work:1 
+Visit your locality. Observe and list out the spots where the activities of heat transfer are 
+carried out. Discuss among your friends and categorize the method of transfer of heat; 
+conduction, convection, and radiation. Interact with your teacher for the conclusion. 
+SN Spot where heat-related 
+devices are used. 
+Method of 
+transfer of heat 
+Mechanism of 
+transfer of heat 
+Remarks 
+1.  Heating of fry pan in 
+kitchen  
+Conduction Molecular 
+vibration  
+ 
+2.      
+3.      
+4.      
+5.      
+12.2  Conduction 
+When one end of a solid is heated, atoms in this hotter region vibrate with greater amplitude 
+and have more kinetic energy than the neighboring atoms in the colder region. The atoms in 
+the hotter region collide with the neighboring atoms in the colder region. During the process , 
+hotter molecules give up some energy to colder molecules. The same phenomena occur 
+between each set of neighboring atoms and the process continues up to the next end. This 
+method of heat transfer is called conduction. Conduction also takes place between two different 
+bodies if they are in thermal contact. 
+Therefore, conduction is defined as the process of transfer of heat from one point to 
+another point of a body , carried out by means of collisions between rapidly vibrating 
+atoms in the hotter region and slowly vibrating atoms in the colder region. There is no 
+[Fig. 12.2, Different modes of transfer of 
+heat  
+=== PAGE 272 ===
+Physics, Grade 11  |  272 
+ 
+actual transfer of particles during conduction. 
+Material medium is required for the conduction. Molecular collisions enhanced by molecular 
+vibrations are the means of conduction of heat.  
+The ability of anybody to conduct heat is measured in terms of thermal conductivity . 
+Generally, metals have a high value of thermal conductivity. Therefore, metals are called good 
+conductors of heat. The materials which do not conduct heat are called bad conductor s. For 
+example; paper, air, plastic, wood, etc. 
+ 
+Examples and Applications of Thermal Conduction in Our Daily Life 
+1. Two thin jackets are warmer than a single jacket of the same thickness because the air 
+particles trapped between two jackets minimize the conduction. 
+2. The Eskimo houses are double-walled so that the air trapped between two walls behaves as 
+a bad conductor , and prevents the flow of heat from inside to outside.  
+3. In cold countries, windows have two panes of glass with a thin layer of air in between.  
+4. Thick walls are constructed in cold storage rooms. 
+5. To remove a stopper fitted tightly to the bottle, the neck is immersed in warm water and gently 
+heated. The g lass neck being a bad conductor expands but do es not conduct heat to the 
+stopper. So that the stopper can be removed easily. 
+6. Sauce pans, hot water buckets, kettles, etc. are made of metal but their handles are of wooden 
+or ebonite or Bakelite so that heat from utensils cannot conduct to hand.  
+7. Woolen clothes have fine pores filled with air. Air and wool both are bad conductors of heat. 
+So that the flow of heat from the body to outside the atmosphere is prevented. Therefore , 
+woolen clothes provide good insulation and keep our body warm in winter. 
+8. In a thermos bottle, a vacuum is created between two surfaces to avoid the transfer of heat 
+due to conduction.  
+9. We feel iron chairs colder than wooden chairs in winter. 
+10. Ice is packed in saw -dust inside double-walled ice box wrapped in gunny bags to prevent 
+from melting.  
+11. Quilts are filled with fluffy cotton. Cotton can trap air in its pores. Both cotton and air are 
+bad conductors and provide good insulation. As a result, the flow of heat is prevented, and 
+keeps our body warm. A newly built quilt can trap more air as it contains more pores than 
+an old one. Therefore, a newly built quilt is warmer than an old one. 
+ 
+Sample Questions: 
+1. When water is placed in an ice-cube tray in a freezer, why does the water not freeze all 
+at once when the temperature has reached the freezing point? In fact, the water freezes 
+first in the layer adjacent to the sides of the tray, why?  
+2. Why is snow abetter heat-insulator than ice? 
+3. A plank of wood lying in the sun absorbs more heat than a shiny metal does. But the 
+wood feels less hot than the metal when you pick it up. Explain. 
+4. You are requested to sit on a chair at a wedding party in a cold winter evening. Would 
+you like to choose a metal chair or a wooden chair? 
+5. Why does a piece of paper wrapped tightly on a wooden rod burn more quickly when 
+held over a flame than a similar piece wrapped on a metal rod? 
+=== PAGE 273 ===
+Physics, Grade 11  |  273 
+ 
+6. At what condition will a piece of metal and a piece of wood feel equally hot to us while 
+touching? 
+7. Why are mud-houses colder in summer and warmer in winter? 
+12.3 Temperature Gradient 
+A temperature gradient is a physical quantity that describes the direction and the rate with 
+which temperature changes the most rapidly around a particular location. It is defined as the 
+rate of change in temperature with displacement in a given direction. Symbolically, the 
+temperature gradient is expressed as  ddx . The SI unit of temperature gradient is Km -1. Here 
+d is the small change in temperature over a small distance dx. The temperature gradient is a 
+vector quantity. 
+ 
+Temperature Gradient for a Conducting Rod 
+ 
+Fig. 12.3 (a), Flow of heat through  
+a lagged conducting rod] 
+[Fig. 12.3. (b) Flow of heat through an 
+unlagged conducting rod] 
+ 
+(c) (d) 
+Suppose a conducting rod of length l and well lagged from its curved surface as in figure12.3 
+(a). Let one end of the rod be in thermal contact with a hot reservoir maintained at temperature 
+1, and another end is in thermal contact with a cold reservoir maintained at temperature 2. 
+At steady state condition s, a graph of temperature along the length versus corresponding 
+distance is the straight line as in figure 12.3 (c).  In this case the temperature gradient is 
+uniform
+constantθ θΔxΔθ 2 1=−= l . But for an unlagged conducting rod as in figure 12.3(b), the 
+temperature gradient is not uniform , and the temperature falls exponentially as shown in fig 
+12.3 (d). 
+  
+
+=== PAGE 274 ===
+Physics, Grade 11  |  274 
+ 
+ 
+12.4 Thermal Conductivity 
+Thermal conductivity refers  to the ability of a given 
+material to conduct or transfer heat . Thermal 
+conduction generally occurs in solids. 
+Suppose a parallel-sided conducting slab of length x as 
+shown in figure 12.4 has a uniform cross-section area A 
+such that its first face is at higher temperature 1 and next 
+face is at lower temperature 2. Heat flows from the 
+hotter face to the colder face. If loss of heat from the side 
+of the slab is made zero, then, at equilibrium, the rate of 
+heat flow across the opposite faces 
+
+
+
+
+
+t
+Q ) is,  
+i. directly proportional to the temperature gradient. 
+ i.e., 
+x
+θ θ
+t
+Q 2 1−   . . . (1) 
+ii. directly proportional to area of cross-section of each face,  
+ 
+AtQ   …. (2) 
+ Combining equations (1) and (2) we get, 
+or,
+Ax θ θtQ 2 1 −  
+or, 
+Ax θ θktQ 2 1 −=   [Where k is proportionality constant.] 
+or, 
+ −= 2 1θ θxA1tQk   . . . (3) 
+or,  
+ −
+=
+x
+θ θA
+t
+Q
+k
+2 1  
+ 
+k is also known as coefficient of thermal conduction or conductivity of the material of the slab, 
+and its value depends on the nature of the material. 
+If we take a condition that A = 1 m 2, 
+x
+θ θ2 1− = 1 Km-1, then, k = 
+t
+Q  
+Hence, the coefficient of thermal conduction or thermal conductivity (k) is defined as the rate 
+of flow of heat per unit cross-section area along a bar maintained at a unit temperature gradient 
+at a steady state.  
+SI unit of k = J × mm2 × K × S = JS–1m–1K–1 = Wm–1K–1 
+Dimensions of k = Dimensions from Wm–1K–1= [ML2T–2 × L][L2 K T]  = [MLT–3K–1] 
+  
+
+A
+ColdHot
+X
+[Fig. 22.4, Thermal conduction]
+Direction of
+heat flow 
+A
+[Fig. 12.4, Thermal conduction 
+through a slab] 
+=== PAGE 275 ===
+Physics, Grade 11  |  275 
+ 
+Sample Questions: 
+1. Birds often puff up their feathers in winter, why?  
+2. During winter, animals curl into a ball, why?  
+3. A sphere, a cube and a thin circular plate, all made of the same material and having the 
+same mass are initially heated to 300C. Which of these will cool fastest and which one 
+slowest, when left in air at room temperature? Give reasons. 
+12.5 Determination of Thermal Conductivity of Good Conductor; Searle's Method 
+The coefficient of thermal conductivity of a body is defined as the amount of heat flowing per 
+second at a steady state across the opposite faces of a unit cube maintained at unit temperature 
+difference. 
+The t hermal conductivity of a conducting solid in the form of a rod can be determined by 
+Searle's method in the laboratory from the setup as shown in figure 12.5.  
+ 
+ 
+ 
+[Fig. 12.5, Searle's Apparatus] 
+Suppose, there is  a metal rod AB whose thermal conductivity (k) is to be determined. Except 
+for cross-section at  A and  B, the whole rod is kept inside an insulated box to prevent any loss 
+x
+Outlet
+3
+4
+B
+Inlet
+Steam
+Non Conducting
+material
+1 2
+P QJ A
+Steam
+[Fig. 22.5, Searle's Apparatus]
+T1 T2
+T3
+T4
+=== PAGE 276 ===
+Physics, Grade 11  |  276 
+ 
+of heat from its sides. The rod taken has a uniform cross-section (say A) and it has two cavities 
+P and Q at a distance 
+x  apart as in figure 12.5. Thermometers T 1 and T2 respectively are 
+inserted in cavities P and Q. The cavities P and Q are filled with mercury so that accurate 
+measurement of the temperature can be achieved. Also, steam is circulated continuously at end 
+A whereas a cooling pipe of copper is wound near end B , and cold water is circulated 
+continuously through it. The flowing water absorbs heat from the rod, and becomes warm. The 
+warm water is collected into a vessel.  Two thermometers, T 4 and T3 are used to measure the 
+temperature of cold water used, and warm water collected in the vessel respectively. The mass 
+of water collected for a given time is measured. Let t be the time for which heat flows from 
+point P to Q to reach to a steady state. 
+After the circulation of steam, the temperature readings on thermometer T1, T2 and T3 increase 
+continuously. When a steady state of heating is achieved, the rate of heat flow through any 
+cross-section of the rod is the same, and all the thermometers show a constant temperature 
+readings. 
+If 1, 2, 3 and 4 are the respective steady-state temperature readings of thermometers T1, T2, 
+T3 and T4  then, 
+ Rate of flow of heat from P to Q,    Qt 1=kA(θ1 −θ2)x  . . .  (1)                                [1>2] 
+Again, if m and S be the mass and specific heat capacity of water respectively then,  
+Rate of heat absorbed by water,  Qt 2= ms(3 – 4)t    . . . (2)                                [3>4] 
+Working principle; 
+At a steady state, the rate of heat flow from point P to Q must be equal to the rate of absorption 
+of heat by warm water collected. 
+i.e.  Qt 1=  Qt 2 
+or, kA(1 – 2)x  = ms(3 – 4)t   
+ k = smx(3 – 4)At(1 – 2)   
+In this expression, all the parameters on RHS are measured. Hence the thermal conductivity k 
+of the rod can be determined by Searle's method.  
+ 
+Workout Examples: 
+Q. Estimate the rate at which ice would melt in a wooden box 2.5cm thick of inside 
+measurement 100cm × 60cm × 40 cm assuming that the external temperature is 35C and 
+thermal conductivity of wood is 0.168 Wm–1K–1.  
+ Solution: Here,  
+ Thickness of wooden box (x)= 2.5 cm = 2.5 × 10–2 m  
+Internal temperature (2)  = 0C 
+Total surface area of the walls of the wooden box is,  
+A = 2(lb + bh + lh) = 2(100 × 60 + 60 × 40 + 40 × 100) cm2   = 24800 cm2 = 2.48 m2 
+External temperature (1) = 35C                          
+Thermal conductivity of wood (k) = 0.168 Wm –1K–1 
+=== PAGE 277 ===
+Physics, Grade 11  |  277 
+ 
+Here, the rate at which the wooden box takes heat from surroundings = rate at which ice 
+takes heat from box 
+or, kA(1 – 2)x   = ddt (m L) 
+or, Ldmdt   = kA(1 – 2)x   
+or, dmdt   = kA(1 – 2)xl   = 0.168 × 2.48 (35 – 0)336000 × 2.5 × 10–2  = 1.74 × 10–3 kgs-1 
+Hence ice would melt at the rate of 1.74 × 10 –3 kgs-1. 
+ 
+Q. An ice box is made of wood 1.75 cm thick lined inside with cork 2 cm thick. If the 
+temperature of inner surface of the cork is steady at 0 C and that of the outer surface of 
+the wood is steady at 12 C, what is the temperature of the interface? The thermal 
+conductivity of wood is five time that of cork.  
+ Solution: Here, 
+ Thickness of wood (xw) = 1.75 cm = 1.75×10–2m  
+Thickness of cork (xc) = 2 cm = 2 × 10–2 m 
+Thermal conductivity of cork (kc)  = k  
+Thermal conductivity of wood (kw) = 5 k 
+Temperature inner part of cork (1) = 0C  
+Temperature of outer part of wood () = 12C        
+Temperature of interface ()  =? 
+We know that for steady flow of heat,  
+Rate of flow of heat from wood = Rate of flow of heat from cork  
+or, kwA(q2 – q)xw   = kcA( – 1)xc   
+or, 5k  A(12 – )1.75  10–3  = k × A( – 0)2 × 10–3   
+or, 10(12 – ) = 1.75 
+or, 120 – 10 = 1.75 
+or, 11.75 = 120 
+or,  = 12011.75 = 10.2C 
+Hence the temperature of the interface between wood and cork is 10.2°C.  
+Sample Question: 
+1. Assuming that, the thermal insulation provided by a woolen glove is equivalent to a layer 
+of quiescent air 3 mm thick; determine the rate of heat loss from a man's hand of surface area 
+200 cm2 on a winter day when the atmospheric air temperature is –3C. The skin temperature 
+is to be taken as 35C and the thermal conductivity of air as 24 × 10–3Wm–1K–1.    [6.08Js-1]  
+12.6 Convection 
+Convection is the process of transfer of heat in fluids by means of the actual motion of heated 
+particles from high temperature region to low temperature region. Heating of water, land 
+=== PAGE 278 ===
+Physics, Grade 11  |  278 
+ 
+breezes, sea breezes, winds , etc. are some examples of convection. In convection, heated 
+particles carry heat and move from the hotter region to the colder region, but the cold particles 
+move in opposite directions. Convection is possible only in liquid and gas but not in solid and 
+vacuum. There are two types of convection; natural convection and artificial convection. 
+ 
+[Fig;12.6 convection; forced convection and natural convection] 
+ 
+Natural or Free Convection; 
+Natural convection is also called free convection. The primary circulation of the E arth's 
+atmosphere causing daily weather results, land breeze s, sea breeze s, and trade winds are 
+examples of natural convection. Natural convection is the most commonly brought about by 
+local change in density which is ultimately associated with pressure difference or temperature 
+difference between two regions of fluid. Buoyant force is responsible for movement of particles 
+during natural convection, and it is impossible in gravity-free region. 
+ 
+Artificial or Forced Convection; 
+If convection is carried out by maintaining pressure difference mechanically by a pump or a 
+blower or by any means of external aid then the convection is called artificial convection or forced 
+convection. Pumping up the blood by the heart and its circulation through the different parts is an 
+example of forced convection. This process keeps our body warm. Also, the use of fans to cool 
+an electronic equipment  using water heaters or geysers for instant heating of water  are 
+examples of forced convection. 
+ 
+Factors Affecting Convection 
+Transfer of heat from a surface during convection depends on many factors however 
+experimentally it is found that, the rate of transfer of heat ( Qt  ) is, 
+i. directly proportional to the temperature difference between two parts of fluid  
+   i.e.      ( Qt  ) ()  () 
+ii. directly proportional to the surface area of the fluid exposed  
+i.e. ( Qt  )A …..(2) 
+  
+
+=== PAGE 279 ===
+Physics, Grade 11  |  279 
+ 
+Combining equation (1) and (2),   
+Q
+t   A  
+or, Qt   = h A  
+Where h is a constant called the convection coefficient and it depends on nature of fluid.  
+Examples of Convection: 
+a) Trade winds 
+ Winds are due to convection current set up in the atmosphere by uneven heating in different 
+locations. The Earth's surface gets heated more at the equator than at the poles. Therefore, 
+warm air rises from the equator. To fill up the vacant space , the  cold air from the poles 
+moves towards the equator. These motions of air are known as trade winds because these 
+winds were used by ancient traders for sailing their vessels. Due to the west-to-east motion 
+of the Earth, trade wind seems coming from the northeast in the northern hemisphere but it 
+seems coming from the southwest in the southern hemisphere. 
+  b) Sea breezes and land breezes:  
+ 
+[Fig. 12.7, Land breeze and sea breeze] 
+EXAMPLE 1 Water has a large specific heat capacity. Because 
+of this, during day time, seawater gets heated up slowly, and becomes less warm than the 
+land surface near the sea. Therefore , the air molecules in contact with land become 
+comparatively hotterand lighter. The lighter air molecules move upward. The vacant space 
+above the land surface is filled by the comparatively cold and heavier air molecules coming 
+from the sea surface. As a result, a large mass of air moves towards the sea-shore from sea. 
+This is called sea breeze. During nighttime, a similar process takes place but in the opposite 
+direction, and air mass moves towards the sea surface from the sea-shore. The process is 
+called land breeze. 
+c) Ocean Currents: 
+ In the ocean which extends from the pole even up to the equator, water gets heated more at 
+the equator than at the poles. The water level rises at the equator due to a decrease in density. 
+This water flows towards the poles. A current of water is set up which is known as hot 
+current or gulfstream. At the mean time , the cold water moves to the opposite direction 
+beneath the surface which is called undercurrent. 
+d) Ventilation: 
+Ventilators are provided near the ceiling of the rooms so that moisturized warm air and carbon 
+dioxide in the upper layer go out through them. As a result, fresh air comes inside 
+
+=== PAGE 280 ===
+Physics, Grade 11  |  280 
+ 
+continuously from the windows and the doors. 
+e) Chimney: 
+ A chimney is provided above the fire in a room or kitchen so that continuous circulation of 
+oxygen for combustion of fuel is possible. 
+f) Monsoons: 
+Monsoons are based on the principle of convection. 
+Sample Questions: 
+1.   Why is it hotter above the fire than by its side? 
+2. If air is a bad conductor of heat, why do people not feel warm without clothes?  
+3. Ventilations are provided near the ceilings in a room. Explain this statement. 
+12.7  Radiation 
+The heating of the Earth by the Sun and the transmission of heat around the fire are examples 
+of transfer of heat by radiation. The heating of a room with an open-hearth fireplace is another 
+example. The heat radiated by the flames, coals, and hot bricks are examples of transfer of heat 
+by radiation. The radiation takes place even in a vacuum. Radiation does not heat the medium 
+through which heat passes.  Hence the radiation is the process of transmission of heat from one 
+point to another without need of any material medium. During radiation, heat is transferred in 
+the form electromagnetic wave and travel with speed of 3 108 ms-1 in vacuum. Heat energy 
+radiated by an object is called radiant energy or thermal radiation. Radiation stands for heat 
+energy as well as for the process of transfer of heat.  
+Thermal Radiation  
+All objects can radiate energy continuously in the form of electromagnetic radiations at all 
+temperature above zero kelvin. This form of energy by virtue of temperature is called thermal 
+radiation. Thermal radiation exhibits the phenomen a like reflection, refraction, interference, 
+polarization and diffraction. Wavelength and energy of thermal radiation depend upon 
+temperature and nature of the radiating body. Thermal radiation belongs to infrared region of 
+electromagnetic spectrum.  
+Examples of Transfer of Heat by Radiation  
+a. Reflectors of electric heaters are polished so that they reflect maximum heat to the room. 
+b. White clothes are preferred in summer but black clothes are preferred in winter.  
+ Radiations get reflected back from white clothes and this support us from overheating during 
+summer. But radiations are absorbed by black clothes so that it keeps us warm during winter. 
+c. Hot water pipes and radiators used in rooms. 
+ These pipes are painted black inside the room so that they radiate maximum heat to the 
+room, but they are painted white outside  the room to prevent the loss of heat to the 
+surroundings. 
+d. The junction of the thermocouple is painted black so that it can absorb maximum heat. 
+  
+=== PAGE 281 ===
+Physics, Grade 11  |  281 
+ 
+12.8 Reflection, Transmission and Absorption of Heat Radiations 
+Out of the total heat radiation incident on a surface of a body, some part gets reflected  on the 
+surface, some part gets absorbed by the body , and the 
+remaining part is transmitted through the body as shown 
+in figure 12.8. 
+If Q is the total amount of heat radiation incident on the 
+surface and R, A and T are the reflected, absorbed , and 
+transmitted part of Q respectively then, from the 
+principle of conservation of energy,  
+R + A + T = Q  . . . (1) 
+1. Coefficient of Reflection (or Reflectance): 
+     Reflectance is the ratio of heat energy reflected from 
+the surface to the total heat energy incident on the surface during the same time. It is denoted 
+by r and is given by,  r = RQ . 
+2. Coefficient of Absorption (or Absorptance): 
+Absorptance is the ratio of heat energy absorbed by a body to the total heat energy incident 
+on it during the same time. It is denoted by a and is given by, a = AQ  
+3. Coefficient of Transmission (or Transmittance): 
+Transmittance is the ratio of heat energy transmitted through a body to the total heat energy 
+incident on it during the same time. It is denoted by t and is given by, t = TQ . 
+EXAMPLE 2 Now dividing equation (1) by Q, 
+EXAMPLE 3  R + A + TQ  = QQ  
+or,   RQ + AQ + TQ = 1   
+or,   r + a + t = 1 
+EXAMPLE 4 Therefore, the sum of reflectance, absorptance , 
+and transmittance is always equal to 1. The value of r, a and t depends on the nature of the 
+surface and wavelength of incident radiation, but not on the nature of material of the body.  
+EXAMPLE 5 Analysis of a body on the basis of reflectance, 
+absorptance, and transmittance: 
+a. For a body if t = 0 then, r + a = 1. Therefore for ‘a’ to be greater r must be smaller and 
+vice versa. This means good reflectors are bad absorbers and vice-versa.  
+b. For a body if t = 0 and r = 0 then, a = 1. That is , if a body absorbs all the radiant energy 
+falling on it, neither it reflects nor it transmits it. As a result, a body appears black. In this 
+situation, the given body is known as a black body. Not in all cases the black body appears 
+black. For example, the sun behaves as a black body but does not appear black. 
+Sample Questions: 
+1. We are lucky that the Earth is not in thermal equilibrium with the sun (which has a surface 
+temperature of about 5800 K). But why are they not in thermal equilibrium? 
+2.  How do glass- houses help in keeping plants warm? 
+(Reflected)
+A
+[Fig. 22.6, reflection, transmission and
+absorption]
+Transmitted
+Q
+ (Absorbed)
+T
+R
+[Fig. 12.8, Reflection, transmission 
+and absorption] 
+=== PAGE 282 ===
+Physics, Grade 11  |  282 
+ 
+3. Why is it hard to see, a house painted white, on sunny days? 
+4. What would be the temperature of the Earth if the atmosphere were not present? 
+5. Cooking utensils are blackened at the bottom and polished on the upper surface , why? 
+6. Although aluminum is a good conductor of heat; how can, aluminum foil with a shining 
+surface, be used to keep food hot for a longer time?  
+7. . During hot sunny days, a house can be kept cooler if the windows are closed and the 
+curtain pulled to cover the windows. Explain. 
+12.9  Black Body and Black Body Radiation 
+A perfectly black body is an idealized physical body that absorbs all incidents of heat radiation, 
+regardless of wavelengths or angle of incidence. Also, a perfectly black body emits radiations 
+of all possible wavelengths when heated. For a perfect black body, the value of absorptance is 
+unity, and that of emissivity is also unity. A good absorber is a good emitter. The sun emits 
+radiations of all wavelengths. So, it can be considered as a black body. A black body is a good 
+emitter so that it can emit radiation of all possible wavelengths.  A perfectly black body cannot 
+absorb all the radiant energy but neither it reflects nor it transmits. Hence a perfect body appears 
+black at room temperature and is known as a black body. However, at higher temperatures, it 
+can actually glow at visible wavelengths. Therefore, the term 'black body' is also referred to an 
+object that glows. For example; the sun. 
+Black body radiation is given off not only by extremely hot objects but also by anything which 
+is above the absolute zero temperature.   From stars to ice cube s, they  may give black body 
+radiation. 
+A perfectly black body cannot be realized in actual practice. The nearest approach to a perfect 
+black body is a surface coated with lamp black or platinum black. Such a surface absorbs 96% 
+to 98% of the incident radiation. Ferry's black body is an example of perfect black body realized  
+in practice. 
+Emissive Power  
+Emissive power is defined as the rate of heat radiation radiated by a unit area of a body at a 
+particular temperature. It is denoted by E. Mathematically . 
+Emissive power, E = Energy radiated (Q)Area (A)  time (t)  = Q A × t = QtA = PA 
+Unit of E = Unit of heatUnit of area  unit of time =  Js  m2  = Wm–2 
+Emissivity 
+Emissivity of a body is defined as the ratio of emissive power of given body to the emissive 
+power of a perfectly black body of same size at the same temperature. It is denoted by e and 
+mathematically,   
+Emissivity, e = Emissive power of bodyEmissive power of a perfectly black body =
+bb
+b
+E
+E  
+Emissivity is unit less as well as dimensions less quantity. The v alue of emissivity depends 
+upon the nature of the emitting surface. Emissivity ranges from 0 to 1. 
+For a perfectly reflecting surface, e = 0 
+For a black body, e < 1 
+For a perfectly black body, e = 1 
+=== PAGE 283 ===
+Physics, Grade 11  |  283 
+ 
+12.10 Stefan's Law of Black Body Radiation 
+Stefan’s law was formulated in 1879 by Austrian physicist  Josef 
+Stefan after his experimental studies. The same law was derived 
+theoretically in 1884 by Austrian physicist Ludwig Boltzmann from 
+thermodynamic considerations. Hence , the  law was named as the 
+Stefan-Boltzmann Law. This law was one of the first important steps 
+towards the understanding of the black body radiation from which the 
+quantum idea of radiation was raised. Stefan's declared experimentally 
+that energy radiated by a body depends only on its temperature.  
+Statement:  “ The emissive power of a black body is directly 
+proportional to the fourth power of its surface temperature measured in Kelvin scale.”  
+Suppose, E is the emissive power of a black body at absolute temperature T.  Let the 
+surroundings of the body beat zero Kelvin. 
+According to Stefan’s law,   
+ E  T4     
+or, E = T4 . . . (1)     
+ is proportionality constant known as Stefan's constant.  
+In SI unit system, = 5.67 × 10–8 Wm–2K–4.  
+For a body of emissivity e,  
+ E = eT4 ... (2) 
+Also, E= QA t   =  eT4 
+or,  Q tA = e 
+or,  Power (P)A  =  e     
+or, P = A e    () 
+If the surrounding temperature is above zero kelvin at temperature T 0 then, the surrounding 
+also emits heat radiation , which is absorbed by a black body. Hence , the above relation was 
+modified by Boltzmann for the net emissive power. The modified relation is known as Stefan 
+- Boltzmann's law. It is given by; 
+ 
+ E' =  (T4 – T04)  . . . (4) 
+For a body of emissivity e net emissive power is, 
+ E' = e  (T4 – T04) . . . (5) 
+Also, E= Q't A   = e  (T4 – T04) 
+or, Q' tA = e  (T4 – T04) 
+or, Power (P')A  =  e  (T4 – T04) 
+or, P'   =A e  (T4 – T04) . . . (6) 
+ 
+[Fig. 12.9, Stefan- 
+Boltzmann law of black 
+body radiation] 
+T
+T0
+Black
+body
+[Fig.22.8, Stefan's law of black body
+radiation]
+=== PAGE 284 ===
+Physics, Grade 11  |  284 
+ 
+12.12 Solar Constant and Determination of Apparent Temperature of Sun 
+Solar constant is the solar radiation received per unit time by a unit area of a perfectly black 
+body placed at a distance of 1 astronomical unit from the sun.  The area of a black body must 
+be normal to the radiation. It is denoted by S and its approximate value is 1361Wm -2. The 
+concept of a solar constant and Stefan's constant are used 
+to approximate the surface temperature of the sun. 
+Sun is taken as a perfect spherical black body of radius R. 
+Let the surface temperature of the sun be T. Suppose r be 
+the mean distance of the Earth from the sun as shown in 
+figure 12.10 
+Emissive power of the sun, 
+E = T4                 [According to Stefan's law] 
+ 
+or    Qt × A  = T4 
+or,    Qt  = AT4 
+ Qt  = 4R2 ×  × T4                               . . . (1)                                      [  is the Stefan’s 
+constant] 
+The sun radiates energy in all directions. If we suppose a sphere of radius r then, it can receive 
+all the radiations from the sun. Therefore, the total energy received per unit time is given by, 
+  Qt ' = S × 4r2 . . . (2)    [S be the solar constant] 
+If we assume there is no absorbing medium between the the Earth and the sun then, 
+  Qt  =  Qt ' 
+or,  × 4R2 = S × 4r2 
+or, T4 = S  rR 2 
+or, T = =  S  rR 2 1/4 
+ Using this relation, the surface temperature of the sun can be estimated. Its approximate value 
+is 5800K. 
+Workout Examples: 
+Q. Calculate the apparent temperature of the sun from the following information: 
+Sun's radius 7.04 × 105km. Distance from the Earth: 14.72 × 107 km. (Solar 
+constant 1400 Wm–2, Stefan's constant: 5.7 × 10–8 Wm–2 K–4) 
+Solution: Here, 
+Solar constant (S)  = 1400 Wm–2  
+Stefan's constant ()  = 5.7 × 10–8 Wm–2 K–4 
+Radius of the sun (R) = 7.04 × 105 km = 7.04×105×103m=7.04×108m. 
+Distance from the Earth (r) = 14.72 × 1010 m 
+[Fig. 12.10, Heat radiation received by 
+the earth] 
+r
+O P
+Q
+t(
+R
+Q
+t(
+[Fig.22.10, Heat radiated by the sun]
+Earth
+Sun
+=== PAGE 285 ===
+Physics, Grade 11  |  285 
+ 
+Then temperature of the sun (T) =  S  rR 2 1/4 
+ 
+, T  =  14005.7 × 10–8  14.72 × 10107.04 × 108 2 1/4= [1.07 × 1015]1/4 = 5724 K   
+ 
+Hence the apparent temperature of the sun is 5724 K. 
+ 
+Q. A spherical black body of radius 5 cm has its temperature of 127°C, and its emissivity 
+is 0.6. Calculate its radiant power. (Stefan's constant,  = 5.67×10-8 Wm-2K-4)  
+ Solution: Here, 
+ Radius (R) = 5 cm  = 5×10-2 m  
+Temperature (T) = 127°C= (127+273) K = 400 K 
+Radiant power (P)  = ? 
+Emissivity (e)  = 0.6   
+Stefan's constant ( ) = 5.67×10-8 Wm-2K-4 
+We know, from Stefan's law, the emissive power per unit area is,  
+ 
+ PA = e  T4 
+ 
+or, P = A e  T4  = 4R2 e T4= 4 × 3.14 × (5 × 10-2)2 × 0.6 × 5.67 × 10-8 × (400) = 27.36 W 
+Hence radiant power is 27.36 W 
+ 
+Q. A man the surface area of whose skin is 2 m 2 is sitting in a room where the air 
+temperature is 20 C. If his skin temperature is 35 C, find the rate at which his 
+body loses heat. The emissivity of his skin is 0.97. ( = 5.67 × 10-8 W m–2K-4) 
+  
+ Solution: Here, 
+ Surface area of skin (A)  = 2 m2  
+Room temperature (To) = 20C= (273+20) K   = 293 K 
+Temperature of skin (T) = 35C= (273+37) K   =310 K  
+Emissivity of skin (e)  = 0.97 
+Stefan's constant  = 5.67×10–8 Wm–2K–4 
+Rate of heat loss (E)  = ? 
+We have relation,  
+E  =  A e (T4 – To4)  = 5.67×10–8×2 × 0.97 [(310)4 – (293)4] = 92.23 W 
+Hence, the body loses heat at the rate 92.23 W.  
+  
+=== PAGE 286 ===
+Physics, Grade 11  |  286 
+ 
+Exercise 
+1. Which of the following methods of heat transfer is based on gravity?  
+a. convection    b.  conduction    c. radiation     d.  conduction and convection 
+2. Which of the following has no effect on the heat radiated by a surface?  
+a. temperature of surroundings 
+b. surface area 
+c. nature of surface 
+d. Stefan’s constant 
+3. On which of the following  is the total radiation emitted by a perfectly black body 
+proportional to? 
+a. absolute temperature 
+b. square of absolute temperature 
+c. cube of absolute temperature 
+d. forth power of absolute temperature 
+4. On which of the following, does the thermal conductivity depend  on? 
+a. cross- sectional area   
+b. temperature difference  
+c.  nature of matter  
+d. It is a pseudo effect .  
+5. Select from the following, the correct option about good absorbers? 
+a. good reflectors 
+b.  bad reflectors 
+c.  bad emitters 
+d.  good emitters 
+6. By what factor, does the rate at which heat radiated increase, when the temperature of 
+a black body is doubled?  
+a. 2    b.  4   c.  8   d.  16 
+7. At which of the following temperatures, does a black body not radiate heat? 
+a. 0C  b.  0K   c. 273C  d. 273K 
+8. What does the measurement of the rate of heat flow through a metal bar of the area of 
+cross-section 1m 2 maintained at the temperature gradient of 1 Cm-1 in a steady state 
+represent? 
+a. thermal conductivity 
+b. Stefan’s constant 
+c. specific heat capacity 
+d. solar constant 
+9. Why is it hotter above the fire at the same distance than on its side? 
+a. Heat radiates upward .  
+b. Air radiates heat upward. 
+c. Convection takes more heat upward . 
+d. All the processes conduct upward . 
+10.  If a Solid and a hollow sphere of the same material and the size are heated to the same 
+temperature and allowed to cool in the same atmosphere which of the following will be 
+correct? 
+a. Hollow cools faster. 
+b. Solid cools faster. 
+c. Both cool at the same rate. 
+d. It's insufficient information. 
+=== PAGE 287 ===
+Physics, Grade 11  |  287 
+ 
+11. Heat is flowing through two cylinders of the same material.  The ratios of diameters 
+and that of lengths of the cylinders are 1:2 and 2:1 respectively. If the temperature 
+difference between the two ends is thesame, what will be the ratio of the heat conducted 
+through them per unit time? 
+a. 1:8   b.  1:4    c.  8:1    d.   
+2:7 
+12. A rod AB has the length of 150cm, the temperature of end A is maintained at 100 C 
+and that of end B is maintained at 25C. What is the temperature of point P at a distance 
+of 50cm from end B? 
+a. 50C  b. 60C  c.  75C   d. 80C 
+13. A wall has two layers A and B, each made of a different material. The thickness of both 
+layers is the same. The thermal conductivity of layer A is one-third of layer B. If the 
+temperature difference across layer B is 15 C, then what is the temperature difference 
+across layer A?  
+a. 5C  b.  20C  c.  45C   d.  60C 
+14. There are four articles with different colours, blue, red, black and white. When they are 
+heated together and allowed to cool, which article will cool the earliest? 
+a. Blue  b. red  c. black   d. white 
+QN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 
+Ans a d c c d D b a c a a a c c c 
+15. (a) At a winter night, you feel warmer when clouds cover the sky than when the sky is 
+clear, why? 
+(b) The bulbs of two identical thermometers are coated, one with lamp black and the 
+other with silver, compare their readings when exposed (i) to a hot sunny day (ii) to a 
+clear night.  
+(c) You can hold your fingers beside the candle without harm but not above the flame,     
+why? 
+16. (a) At a wedding party in a cold winter evening you are requested to sit on a chair. 
+Would you like to choose a metal chair or a wooden chair? Explain. 
+(b) It is well known that the potato bakes faster if a large nail is stuck through it, why?  
+        (c) Is an aluminum nail better than a steel for baking a potato? Give reason. 
+          (d)  A newly built quilt is warmer than an old one, why? 
+         (e) A pot with a steel bottom 8.5 mm thick rests on a hot stove. The area of the bottom 
+of the pot is 0.15 m 2. The water inside the pot is at 100 C, and 390 g of water is 
+evaporated in every 3 minutes. Find the temperature of the lower surfaces of the pot 
+which is in contact with the stove.                                                                        [105.5°C] 
+    18.   (a)   How does tea in a thermos flask remain hot for a long time? 
+(b)  Why do the Eskimos make doubl -walled ice houses? 
+(c)  Estimate the rate of heat loss through a glass window of area 2.0m 2 and thickness 
+3.0 mm when the temperature of the room is 20 C and that of the air outside is 5 C. 
+[Thermal conductivity of glass K = 1.2 Wm -1 K-1]                               [ 1.2104W] 
+         (d) A squirrel wraps its bushy tail around its body during its winter sleep, why? 
+19. (a) The earth constantly receives heat radiation from the sun and gets warmed up. Why 
+does the earth not get as hot as the sun?      
+(b) Does a body at 25 C radiate in room, where the room temperature is 35 C? If yes, 
+why does its temperature not fall further?   
+  
+=== PAGE 288 ===
+Physics, Grade 11  |  288 
+ 
+(c) Standing in the sun is more pleasant on a cold winter day than standing in a shade. Is 
+the temperature of the air in the sun considerably higher than that of the air in the shade?
+   
+(d) The element of a 1 kW electric fire has a surface area of 0.006 m 2. Estimate its 
+working temperature. [The Stefan’s Constant  = 5.7 × 10–8 Wm–2K–4]              [1307.6K] 
+ 
+20. (a) We are lucky that the Earth is not in thermal equilibrium with the sun (which has a 
+surface temperature of 5800 K). But why are they not in thermal equilibrium?          
+(b) How do the glass-houses help us in keeping plants warm?   
+(c) A sphere of radius 2.00 cm with a black surface is cooled, and then suspended in a 
+large evaluated enclosure with the black walls maintained at 27C. If the rate of 
+change of the thermal energy of the sphere is 1.85J s–1 when its temperature is –
+73C, calculate a value for Stefan's constant.               [ 5.6010-8Wm-2K-4]  
+(d) Tanks of gasoline are generally painted with aluminum paints, why?                    
+21.(a)Stainless steel cooking pans are preferred with extra copper bottom, why?    
+     (b) What special characters must a cooking utensil have?     
+(c)  A metal rod of length 20 cm and cross-section area 3.14 cm2 is covered with a non-
+conducting substance. One of its ends is maintained at 100C, while the other end is put 
+in ice at 0C. It is found that 25 g of ice melts in 5 minutes. Calculate the thermal 
+conductivity of the metal. [Latent heat of fusion of ice = 3.36 × 10 5Jkg-1]   [178.34Wm–
+1K–1]  
+22. A black body of a surface area 10 –4 m2 is heated to a high temperature, and is placed in 
+an enclosure maintained at 300 K. The black  body radiates heat to the enclosure at the 
+rate (net) of 0.73 W. What is the temperature of black body? (Given:  = 6 × 10–8Wm–
+2K–4]     
+[600 K] 
+23. 1m2 of the Earth's surface receives heat energy from the sun at the rate of 1400 Js-1. The 
+distance of the earth, from the centre of the sun, is 1.5 × 1011 m, and the sun's radius is 
+7 × 10 8 m. Considering the sun as a perfect black  body; find the temperature of the 
+surface of the sun.   [5.8103 K] 
+ 
+ 
+  

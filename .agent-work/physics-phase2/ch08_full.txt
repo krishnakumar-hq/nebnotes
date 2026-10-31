@@ -1,0 +1,1066 @@
+=== PAGE 184 ===
+Physics, Grade 11  |  184 
+ 
+ 
+Chapter 8 
+Elasticity 
+  
+ 
+ 
+      Fig: Robert Hooke  
+ 
+ 
+8.1 Introduction 
+Activity 8.1 
+Do the activities that follows: 
+ 
+Fig 8.1: Showing the elastic behavior  
+Robert Hooke [Born on July 18 (July 28, New Style), 1635, 
+Freshwater, Isle England] , is an English physicist who 
+discovered the law of elasticity, known as Hooke’s law. 
+In 1655 Hooke was employed by Robert Boyle to construct 
+the Boylean air pump. Five years later, Hooke discovered his 
+law of elasticity, which states that the stretching of a solid 
+body (e.g., metal wood) is proportional to the force applied to 
+it. The law laid the basis for studies of stress and strain and 
+for understanding of elastic materials. He applied these 
+studies in his designs for the balance springs of watches; his 
+interest in timekeeping was further reflected in his effort to 
+improve the pendulum for clock regulation. Robert Hooke has 
+(1660) developed a mathematical relationship between 
+tension and extension. In 1660, he discovered the law of 
+elasticity which states the stretching of a solid is proportional 
+to the force applied. Poison, Cauchy and G Stoke showed the 
+equation of the general theory of elasticity. In 1662 he was 
+appointed curator of experiments to the Royal 
+Society of London and was elected a fellow the following 
+year. 
+ 
+=== PAGE 185 ===
+Physics, Grade 11  |  185 
+ 
+i) Take a metallic (or a hard rubber) spring with a small marble attached at the free ends 
+and, place it on a table. 
+ii) Bring the marbles close to each other and then release them. Observe what happens 
+next. 
+iii) Pull the marbles away from each other and release them again. Observe what happens. 
+Think for yourself and collect more ideas on what‘s going on there. 
+The force given in either case is the deforming force that changes the configuration of the 
+body. When the deforming force in either case is removed, the body regains its original 
+configuration. In doing so, there is a force setting up internally, called the restoring force. 
+When the deforming force employed to extend the spring is large enough, the body can’t 
+regain its original configuration. Such a stage is the stage of plasticity, and the body is said to 
+be in a plastic stage (or in a damaged state in some context of engin eering and structural 
+analysis). When a body regains its original configuration, it is in the elastic stage, and the 
+phenomenon is elasticity. 
+Hence elasticity is the property of a matter by virtue of which it regains its original shape 
+and size after the removal of the deforming force. 
+In physics, the more the rigidity, the more is the elasticity. 
+Hence this is why iron is said to be more elastic than rubber . 
+In the same sense, a solid is more elastic than a liquid and the liquid is more elastic than 
+gases. The origin of elasticity is due to the presence of short -range molecular interaction 
+inside the matter. 
+Every matter is made of atoms and molecules. The separation of such particles in a normal 
+state is ro. If the material is elongated using a deforming force, the separation ro increases, and 
+an attractive force between the particles comes into play, returning it to its original 
+configuration. If the body is contracted, r o decreases, and a repulsive force establishes itself, 
+capable of returning it to its original configuration. 
+If the deforming force is so large that the distance between the particles is much greater 
+than ro, the two particles cannot attract each other, and the body is in the plastic stage. 
+Hence, the point of the deforming force at which the body regains its original configuration 
+is the elastic limit. Beyond this point, the body is in the plastic stage (or damaged in the case 
+considered). 
+ 
+Concept to know: 
+i) Springs are generally made of steel rather than copper because springs are used in spring 
+balance for which the material of the spring should have high value of elasticity. Steel is more 
+elastic than copper, and requires greater force for the same extension. Hence, we favor steel for 
+the spring.  
+ii) RCC rods are used in the construction of buildings. In physics, the rods have a high degree of 
+elasticity, allowing buildings to regain their shape even after a heavy earthquake . The design 
+and materials used in these rods contribute to the overall resilience of the structure.  
+iii) High-tension cable is commonly found in a twisted form. If it has already been twisted, it 
+indicates that some deforming force (stress) has been applied, making it easier to fold and 
+=== PAGE 186 ===
+Physics, Grade 11  |  186 
+ 
+extend the cable. Moreover , the twisted form is more flexible, kink-resistant, and break-resistant, 
+with higher resistance to metal fatigue compared to solid cable.  
+ 
+8.2 Hooke’s law: 
+ 
+Fig 8.2: Showing Hooke’s law  
+ 
+In the context of the activities studied and based on the figure above, Robert Hooke 
+investigated the elastic behavior of materials , and developed a mathematical relationship 
+between the applied tension and the resulting extension. 
+In the course of his research, he established that within the elastic region, extension 
+produced is directly proportional to the load applied to a body, meaning extension is 
+proportional to the load i.e., extension α load 
+Or, x ∝ F 
+Or, F ∝ x 
+∴ F=-kx ………….(8.1) 
+Here, k  spring constant (or force constant) 
+ 
+If A is the cross-sectional area of a wire and L is its length,  
+Then 
+F
+A  = -K
+x
+A  
+Or, 
+F
+A = -KL/A. 
+x
+L × 
+Since K, L and A are constants,  
+F
+A  ∝ 
+x
+L 
+I.e. Stress ∝ Strain  
+ Or, stress=E strain 
+= E……. (8.2) is the Hooke’s law 
+Hence Hooke’s Law can also be stated as stress is directly proportional to the strain 
+produced within the elastic region. 
+Or, stress=E strain  
+∴ 
+Stress
+Strain  = E……. (8.2) is the Hooke’s law  
+Here, E Modulus of elasticity  
+ 
+ 
+
+=== PAGE 187 ===
+Physics, Grade 11  |  187 
+ 
+Experimental verification 
+The experimental arrangement to verify Hooke’s law has been shown in the figure below. 
+Two wires, one being a test wire and the other as a reference wire, are taken and suspended 
+from a rigid support, hanging vertically. 
+A Vernier apparatus is set up on the wires so that the extension on the test wire with respect 
+to the reference wire is easily readable. 
+ 
+Fig 8.3: Hook’s Law verification  
+ 
+Loads are added in steps to a test wire, and the resulting extensions are noted at regular 
+intervals. This process is conducted within the elastic limit. After removing the weights, 
+contractions are noted. Finally, the extensions produced by the loads are calculated. 
+Experimentally, it is found that the extension produced is proportional to the applied load. 
+i.e, x ∝ F ⇒ F ∝ x = F = -kx 
+Or, 
+F
+A = - 
+K
+A. L 
+x
+L 
+Or, 
+F
+A  =constant. 
+x
+L 
+Or, stress = constant. Strain  
+∴ Stress ∝ strain 
+ 
+8. Strain, Elasticity and Plasticity: 
+Stress: 
+The restorting force per unit area of a deformed body is called stress. 
+i.e, stress = 
+restoring  force
+area  
+Or, 
+F
+A = Nm-2 and (ML-1T-2) 
+ 
+Stress and pressure are both terms used in physics and engineering to describe the 
+distribution of force within a material, but they refer to slightly different concepts: 
+
+=== PAGE 188 ===
+Physics, Grade 11  |  188 
+ 
+Stress is a measure of the internal force per unit area acting within a material that arises from 
+external forces applied to the material, such as stretching, compressing, shearing, or bending, 
+and is a vector quantity. 
+Pressure is a measure of the force per unit area applied on a surface, typically exerted by a 
+fluid (liquid or gas), and is a vector quantity. 
+Types of Stress: 
+On the basis of the nature of the applied force, the stress developed is categorized as 
+follows: 
+1) Normal stress: 
+The force applied is normal to the surface. The normal stress is further divided as 
+follows: 
+ 
+ 
+Fig 8.4: Normal stress  
+ 
+i) Tensile stress: 
+If the normal stress acts in the direction of the length and there is an increase in length, it is 
+the tensile stress. 
+ii) Compression stress: 
+If the normal stress acts in the direction of the length and there is a decrease in length, it is 
+compression stress. 
+2) Tangential (shearing) stress: 
+When the force applied is parallel to the surface keeping the lower surface fixed, it 
+is called tangential stress. 
+
+=== PAGE 189 ===
+Physics, Grade 11  |  189 
+ 
+ 
+Fig 8.5: Showing tangential stress  
+In the figure, tangential force is parallel to the upper surface AB so that the opposite lower 
+face CD remains fixed. 
+In doing so, ultimately the point A tends A’ and B tend to B ’ such that AA’ = BB’ = x. 
+ 
+Strain: 
+Strain is defined as the ratio of change in dimension to the original dimension. 
+i.e, Strain = 
+change  in dimension
+original  dimension  
+It is the ratio of two similar quantities, and hence has no unit and dimension. 
+ 
+Types of Strain: 
+On the basis of the dimension change , there are  three types of strain:  
+ 
+i) Longitudinal strain: 
+It concerns with the change in length and is defined as the ratio of change in length to the original 
+length.  
+i.e, longitudinal strain = 
+change  in length
+original  length  = 
+x
+L 
+ 
+ 
+     Fig 8.6: Longitudinal strain  
+ 
+Concept to know: 
+A heavy uniform rod on hanging vertically from a fixed support, is stretchered by its own 
+weight. The diameter of the rod is smallest at the top and gradually increases down the 
+rod due to the increasing weight downwards. 
+L
+ 
+x 
+=== PAGE 190 ===
+Physics, Grade 11  |  190 
+ 
+ii) Volumetric strain: 
+It concerns with volume change and is defined as the ratio of change in volume to 
+the original volume 
+i.e., volumetric strain = 
+change in volume
+original volume  = 
+−v
+V  
+ 
+ 
+Fig 8.7: Showing volumetric strain  
+Shear strain: 
+Under the tangential stress, the upper surface shifts towards the direction of the force such 
+that AA’=BB’ = x. 
+ 
+Fig 8.8: Showing shear strain  
+Hence the angle ɸ is the shear angle which is very small. 
+∴ ɸ ~ tan ɸ = 
+x
+L  is the shear strain. 
+Elasticity: 
+As already mentioned, elasticity is the property of matter by virtue of which it regains its 
+original shape and size after the removal of the deforming force. 
+If the body completely regains its original configuration immediately after the removal of 
+the deforming force, then the body is said to be perfectly elastic body. 
+This is only the ideal assumption. Quartz and phosphor bronze approach this assumption. 
+  
+
+=== PAGE 191 ===
+Physics, Grade 11  |  191 
+ 
+Plasticity: 
+ 
+Fig 8.9: Stress vs Strain curve Showing plasticity  
+A perfectly plastic body is one that does not regain its original configuration at all after the 
+removal of the deforming force, regardless of the magnitude of the force applied. Examples 
+of such materials include paraffin wax, putty, and wet clay. 
+Applications of Elasticity 
+i) A thick metallic rope used in a crane is employed to lift the maximum load, which should 
+not exceed the elastic limit of the rope's material. By understanding this elastic limit and 
+the extension per unit length of the material, one can determine the required area of the 
+wire's cross-section. 
+ii) Elasticity is used in estimating the altitude of a mountain. Elasticity principles, such as 
+atmospheric pressure changes, can indirectly influence altitude measurements. 
+iii) When designing a bridge, we must consider elasticity along with factors such as traffic 
+load, bridge weight, wind force, and others. The bridge is designed to ensure it neither 
+bends excessively nor breaks under various conditions. 
+ 
+Elastic limit: 
+The elastic limit, denoted as E, is the upper limit beyond which a body loses its ability to 
+retain its original shape and size after the removal of the deforming force, undergoing plastic 
+deformation instead. It represents the maximum load a body can with stand without 
+undergoing plastic deformation. As a safety measure, it is common practice to prescribe only 
+one-third of the elastic limit's weight to ensure proper elasticity and avoid permanent 
+deformation of the material. 
+Modulus of Elasticity: 
+From Hooke’s law, 
+ Stress ∝ Strain 
+∴ Stress = E Strain  
+Here, E = 
+Stress
+Strain is called the modulus of elasticity 
+ 
+
+=== PAGE 192 ===
+Physics, Grade 11  |  192 
+ 
+Moduli of Elasticity 
+On the basis of the stress applied and the strain produced, there are three types of 
+moduli of elasticity: 
+a. Young’s Modulus of Elasticity ( Y): 
+It causes the deformation in the length of a body. 
+Therefore, the ratio of normal stress to the longitudinal strain produced is the 
+Young’s modulus of elasticity. 
+i.e, Y = 
+Normal  stress
+ longitudinal  strain  = 
+F
+A / 
+x
+L    
+∴ Y = 
+FL
+Ax   ……… (8.3) 
+ 
+ 
+Fig 8.10:  Showing Young’s modulus of elasticity   
+ Concept to know: 
+i) With a rise in temperature, the Young’s modulus decreases. 
+It’ s because Young’ s modulus is directly proportional to the stiffness and stiffness decreases 
+with the rise in temperature. 
+ii) A uniform wire of mass m, length L, area of cross-section A and Young’s modulus 
+Y hangs from the ceiling. Its elongation under its own weight is mgL/2AY 
+Worked Out Examples: 
+1. A steel cable with cross- sectional area of 3.00 cm2 has an elastic limit of 2.40 × 108 
+Pa. Find the maximum upwards acceleration that can be given a 1200 kg elevator 
+supported by the cable if the stress is not to exceed one- third of the elastic limit. 
+Solution: Here, 
+Area, A = 3.00 cm2 = 3×10-4m2 
+Elastic limit, E = 2.40 ×108Pa 
+Mass, m = 1200 kg 
+Acceleration, a =? 
+ 
+=== PAGE 193 ===
+Physics, Grade 11  |  193 
+ 
+Stress, 
+F
+A = 
+1
+3 E ⇒ F = 
+1
+3 E A = 
+1
+3 × 2.40 × 108 × 3 ×10-4 = = 2.4 × 104N 
+For the upwards acceleration, F – mg = ma ⇒a = 10.0 m /s2 
+   
+ 
+2.  A woman distributes her 500 N weight equally over the heels of her high – heeled 
+shoes. Each heel has an area of 0.750 cm2. (a) What is the pressure exerted on the 
+floor by each heel? 
+Solution:  
+Here, weight, w = 500 N 
+Area of the heel, A = 0.750 cm2 = 0.75 × 10-4 m2 
+Now (a) the pressure on each heel, P = 𝑤/2
+𝐴
+   = 500/2× 0.75×10-4 = 3.33× 106 N/m2 
+b. Bulk Modulus of Elasticity(B): 
+It concerns with the change in volume on the deformed body. 
+Therefore, the ratio of normal stress to the longitudinal strain is called the Bulk 
+modulus of elasticity.  
+i.e, B = 
+Normal  stress
+Volumetric  strain Fig8.11: Showing Bulk  Elasticity  
+          = 
+F
+A /
+−𝐯
+𝐕              
+  ∴ B = 
+F/A
+−v/V 
+                    = P/
+−v
+V     ……………………………. (8.4) 
+ 
+Concept to know: 
+iv) Bulk modulus is the reciprocal of compressibility. Therefore, water has a higher bulk 
+modulus, making it more elastic. 
+v) When concrete is mixed with cement, the compressibility decreases, which in turn 
+increases the elasticity of the mixture.  
+ 
+Worked Out Examples 
+1.  A specimen of oil having an initial volume of 600 cm3 is subjected to a pressure increase 
+of 3.6 x 106Pa and the volume is found to decrease by 0.45 cm3. What is the Bulk modulus 
+of the material and the compressibility, the reciprocal of the Bulk modulus of elasticity? 
+Solution: Here, 
+Initial volume, V = 600 cm3 = 600 × 10-6 m2 
+Pressure increase, P = 3.6 × 106 Pa 
+ 
+ 
+=== PAGE 194 ===
+Physics, Grade 11  |  194 
+ 
+Volume decrease, -v = 0.45 cm3 = 0.45 × 10-6 m2 
+Bulk modulus, B =? 
+Compressibility, K =? 
+We have, B = P/
+−𝑣
+𝑉  = 3.6 x 106/0.45600 = 4.8 × 109Pa 
+K = 1/B = 1/4.8 × 109 = 2.1 × 10-10 Pa-1 
+ 
+Modulus of Rigidity or shear Modulus (ƞ) : 
+It causes the change in the shape of the deformed body. 
+Hence it is defined as the ratio of tangential stress to the shear strain. 
+i.e, ƞ= Tangential stress/shear strain  
+        = 
+F/A
+ɸ , ɸ = x/L.                                              Fig 8.12: Showing Shear modulus  
+ 
+∴ ƞ =  
+F/A
+ɸ     ………………………….(8.5) 
+Worked Out Examples: 
+1.  How much force is required to punch a hole in 1 cm  diameter in a5 mm thick steel 
+sheet whose shearing strength is 2.76×108 N/m2? 
+Solution:  
+Here, 
+Diameter, d =1 cm = 0.01 m 
+Thickness, t= 5mm=5 × 10-3m 
+Shear strength = 2.76 ×108 N/m2 
+The hole is cylindrical in nature. 
+∴ A=2πr x thickness=2πrt=2πd/2 x t= π × 0.01 × 5 × 10-3 
+                                                                         = 0.05π × 10-3 
+Now, Shear strength = F/A 
+Or,F=  Shear strength Shear strength x A 
+       = 2.76 ×108 × 0.05π × 10-3 
+       = 4.34 × 104N 
+Experimental Determination of Young’s Modulus of Elasticity 
+The experimental arrangement is shown in the fig. below. It consists of two vertical 
+wires, one is experimental wire and the other is reference wire, both suspended from 
+a rigid support. The free ends are attached with some reference loads just to make 
+the wires straight without any kinks. A scale M is attached on the reference wire A 
+
+=== PAGE 195 ===
+Physics, Grade 11  |  195 
+ 
+and a Vernier scale is attached on the experimental wire B just above M. The length 
+L and the cross - sectional area A of the wire B are measured. 
+ 
+Fig 8.13a: Experimental set up to Young’s modulus of elasticity  
+Fig 8.13b: load vs strain curve.  
+Weights of 1kg are hung on wire B in increments within the elastic limit, and the 
+corresponding extensions produced by each 1kg weight are recorded. Subsequently, a 
+plot of load (F) versus extension (x) is obtained, which yields a straight line passing 
+through the origin. By measuring the slope of this line, denoted as F/x, the value of the 
+Young’s modulus can be determined as; 
+Tensile stress of the wire = F/A 
+     Y = 
+Tensile stress
+ Tensile  strain   
+ And the Young’s modulus, Y =  
+                                                  = 
+F/A
+x/L ⇒ Y = 
+F
+x
+L
+A = slope × 
+L
+A ……. (8.6) 
+                                                                   
+Hence the value of Y is determined. 
+
+=== PAGE 196 ===
+Physics, Grade 11  |  196 
+ 
+ 
+Elastic Potential Energy 
+When a wire is stretched using a deforming force, some work has been done on it. 
+According to the work-energy theorem, an equivalent amount of energy has been stored 
+there, known as elastic potential energy. 
+Expression:  
+Let us consider a wire of length L and cross sectional area A under the deforming force 
+F at its free end.  Let the extension produced on the wire be x.    
+    Fig 8.14 a: Wire under deforming force   
+Therefore, tensile stress = F/A, 
+And the longitudinal strain = 
+x
+L 
+Now, Y = 
+Stress
+Strain 
+               = 
+F/A
+x/L 
+∴ Y = 
+FL
+Ax and F = 
+YA
+L .x 
+For a further small increment in length dx, the small work done, dw =F.dx  
+   Or, dw =
+YA
+L .xdx 
+The total work done in stretching the wire from 0 to x is obtained on integrating - 
+i.e, ∫dw = 
+YA
+L  ∫ xdx
+x
+0  = 
+YA
+L  
+x2
+2  = 
+1
+2  
+YA
+L .x.x = 
+1
+2 F x = elastic P.E as per the work energy 
+theorem. 
+Hence the elastic P.E = Energy stored, E = 
+1
+2 Fx. 
+ 
+Graphical Method: 
+As the spring is stretched more and more, the force also increases. If the force exerted by the 
+spring (F) is plotted as a function of the extension (x), the graph forms a straight line, and the 
+slope of the line is equal to the spring constant, k. And , hence the graph follows Hooke’s law, 
+and one writes- 
+F = kx and for the restoring force, F = -kx. Since the area beneath a force-extension graph for 
+the elastic region of a material gives the work required to stretch (or compress) a material to a 
+particular extension (x). This work done is equal to the area of a triangle. This is shown clearly 
+in the fig 8.14c.  
+Hence the area = 
+1
+2 × base × altitude 
+x 
+A 
+ 
+=== PAGE 197 ===
+Physics, Grade 11  |  197 
+ 
+= 12  extension × force = 12 F. x = 12 kx. x = 12 kx 2 
+                              =
+1
+2 F.x =  
+1
+2 kx. x 
+                              =
+1
+2 kx 2 = work done = elastic P.E. 
+ 
+Fig 8.14b:  Showing how extension varies with load     
+                                                                                                                    
+ 
+Fig 8.14c:  F orce-extension graph with area under the graph highlighted      
+Energy Density: 
+It is the energy stored per unit volume of a deformed body. 
+i.e, Energy density, ED = 
+E
+V = 
+1
+2 
+Fx
+V   
+                                        = 
+1
+2 
+Fx
+AL  = 
+1
+2 
+F
+A  . 
+x
+L   
+                                        = 
+1
+2  stress × strain 
+Further, Energy density = 
+1
+2 Y.strain.strain = 
+1
+2 Y (strain)2 
+Hence the energy density is directly proportional to the square of strain. 
+Concept to know: 
+i) A compressed spring has stored potential energy. When it is dissolved in acid, the P.E. 
+stored is imparted to acid molecules thereby gaining vibratory motion with the rise of 
+temperature. 
+ii) The extended catapult before firing the bullet has PE stored. When a bullet is released, 
+the KE it gains is from the PE stored on the catapult. 
+Worked Out Examples: 
+1. What force must be applied to a steel wire of 6 m  length and the diameter of 1.6 mm 
+to produce an extension of 1mm? (Y= 2.0 × 1011N/m2) 
+Solution:  
+
+=== PAGE 198 ===
+Physics, Grade 11  |  198 
+ 
+Here, length of the wire, L = 6 m 
+Diameter of the wire, d = 1.6 mm= 1.6 × 10-3 m 
+∴ Area of the wire, A = πd 2/4 =π/4×1.6×1.6× 10-6 m2 
+Extension, x = 1 mm= 10-3 m 
+Force, F=? 
+We have,  
+F = YAx/L = 2.0×1011× π/4×1.6×1.6× 10-6×10-3/6 
+                          = 67N 
+2. What stress would cause a wire to increase in length by one-tenth of 1% if the 
+Young’s modulus for the wire is 12x ×1010N/m2? What force would produce this 
+stress if the diameter of the wire is 0.56 mm? 
+Solution: 
+Increase in length, x = ( 1
+10
+) × 1% of L, L is the original length of the wire. 
+                               ⇒ x = 1
+10
+ × 1
+100
+  × L= L
+1000
+   
+Y= 12.0 × 1010N/m2) 
+We have, Y= Stress
+Strain
+⇒ Stress = Y × Strain 
+ 
+                          = 12.0 x 1010 × x
+L
+ 
+                          = 12 × 1010. 1
+1000
+  = 1.2 × 108N/m2 
+ 
+            Now, F 
+A
+= stress⇒ F = stress x area          
+                                                     = 1.2x108× π
+4 × (0.56×10-3)2 
+                                                     = 29.6N 
+3. The fig. below shows the force -extension graph for a spring. Find the elastic P.E. stored 
+on the spring when it is extended from its original length to 0.50m. 
+ 
+ 
+Fig 8.15  
+ 
+Solution:  
+Here, extension, x = 0.50 m,  
+                          Force, f =25 N 
+                        Therefore, elastic P.E = 
+1
+2  F × x =  
+1
+2 × 25 × 0.50 = 6.3 J  
+ 
+ 
+
+=== PAGE 199 ===
+Physics, Grade 11  |  199 
+ 
+Sample Questions: 
+1.  The rubber cord of a catapult has cross-section area of 1mm2 and a total unstretched 
+length of 10 cm. It is stretched to 12 cm and then released to project a particle of 
+mass 5 g. Calculate the velocity of projection (Y for rubber is 5 × 108N/m2)      (Ans: 
+20 ms-1 ) 
+2.  Wires A and B are made from the same materials. A has twice the diameter and three 
+times the length of B. If the elastic limits are not reached, when each stretched by the 
+same tension, what will be the ratio of energy stored in A to that in B?                   
+(Ans: 3:4) 
+ 
+Poisson’s Ratio: 
+When a wire or a rod is deformed using a force, it either lengthens or contracts, 
+resulting in a decrease or an increase in diameter. The change in diameter compared 
+to the original diameter is called lateral strain, while the change in length compared to 
+the original length is called longitudinal strain. Hence, the ratio of the lateral strain to 
+the longitudinal strain within the elastic limit is called Poisson’s ratio, σ. 
+ 
+Sample Example: 
+1. What force must be applied to a steel wire 6 m long and diameter 1.6 mm to produce an 
+extension of 1mm?(Y= 2.0 1011N/m2) 
+ Solution:  
+Here, length of the wire, L = 6 m 
+Diameter of the wire, d = 1.6 mm= 1.6 × 10-3 m 
+∴ Area of the wire, A = πd 2/4 =π/4×1.6×1.6× 10-6 m2 
+Extension, x = 1 mm= 10-3 m 
+Force, F=? 
+We have,  
+F = YAx/L = 2.0×1011× π/4×1.6×1.6× 10-6×10-3/6 
+                          = 67N 
+2.  What stress would cause a wire to increase in length by one-tenth of 1% if the Young’s 
+modulus for the wire is 12x10
+10
+N/m
+2
+? What force would produce this stress if the 
+diameter of the wire is 0.56 mm?  
+Solution: 
+Increase in length, x = ( 1
+10
+) × 1% of L, L is the original length of the wire. 
+                               ⇒ x = 1
+10
+ × 1
+100
+  × L= L
+1000
+   
+Y= 12.0 × 1010N/m2) 
+We have, Y= Stress
+Strain
+⇒ Stress = Y × Strain 
+ 
+                          = 12.0 x 1010 × x
+L
+ 
+                          = 12 × 1010. 1
+1000
+  = 1.2 × 108N/m2 
+ 
+            Now, F
+A
+ = stress⇒ F = stress x area          
+                                                     = 1.2x108× π
+4 × (0.56×10-3)2 
+                                                     = 29.6N 
+x l + x 
+=== PAGE 200 ===
+Physics, Grade 11  |  200 
+ 
+3. The fig. aside shows the force-extension graph for a spring. Find the elastic P.E . stored 
+on the spring when it is extended from its original length to 0.50m. 
+ 
+Fig 8.15  
+Solution: Here, extension, x = 0.50 m, 
+Force, F =25 N 
+Therefore, elastic P.E = 
+1
+2  F × x =  
+1
+2  × 25 × 0.50 = 6.3 J  
+ 
+Sample Questions: 
+1.  The rubber cord of a catapult has cross-section area of 1mm2 and a total upstretched 
+length is 10 cm. It is stretched to 12 cm and then released to project a particle of mass 
+of 0.005 kg. Calculate the velocity of projection (Y for rubber is 5×108N/m2) (Ans: 20 
+ms-1 ) 
+2. Wires A and B are made from the same materials. A has twice the diameter and three 
+times the length of B. If the elastic limits are not reached, when each stretched by the 
+same tension, the ratio of energy stored in A to that in B is:                     (Ans: 3:4) 
+Poisson’s Ratio: 
+When a wire or a rod is deformed using a force, it either lengthens or contracts, 
+resulting in a decrease or an increase in diameter. The change in diameter compared 
+to the original diameter is called lateral strain, while the change in length compared 
+to the original length is called longitudinal strain. Hence, the ratio of the lateral 
+strain to the longitudinal strain within the elastic limit is called Poisson’ s ratio, σ. 
+ 
+ 
+Fig 8.15: Poisson’s ratio  
+i.e Poisson’s ratio, σ = lateral strain/longitudinal strain = 
+ꞵ
+α 
+
+=== PAGE 201 ===
+Physics, Grade 11  |  201 
+ 
+If the diameter decrease is d and increase in its length is x, then lateral strain = 
+∆D
+D  and 
+the longitudinal strain = 
+x
+L  
+Therefore, Poisson’s ratio,σ = 
+−∆D/D
+ xL  = 
+−∆D.L
+Dx  …………(8.7) 
+ Some Terms 
+Stress – strain curve: 
+The stress strain curve has been shown in the fig. 
+ 
+Fig 8.16: Stress - Strain curve  
+ 
+From the point of origin to point A, stress is proportional to the strain, following 
+Hooke’s law, and hence this point is called the proportional limit point. From point A 
+to B, a large strain is observed; however, the body remains within the elastic limit. 
+Upon applying stress beyond point B to point C, the wire does not return to its 
+original state, resulting in a permanent set. The material exhibits a dual nature of 
+elasticity and plasticity between these two points, and point C is therefore called the 
+yield point. Moving from point C to point D, there is a large strain, and point D is 
+known as the breaking stress point. Beyond point D, even a small stress causes 
+continuous stretching until the material breaks. 
+ 
+Ductile and Brittle Substance: 
+Substances that undergo continuous elongation until they break, experiencing plastic 
+deformation, are called ductile substances. Metals are prime examples of ductile 
+substances. 
+On the other hand, substances that break after surpassing the elastic limit are called 
+brittle substances. Glass is a well-known example of a brittle substance. 
+
+=== PAGE 202 ===
+Physics, Grade 11  |  202 
+ 
+The plastic region between the elastic limit (point B) and the fracture point (point E) 
+determines the ductile nature of materials. A longer plastic region indicates greater 
+ductility, while a shorter region signifies brittleness. Ductile materials, such a s those 
+used for bending wires, are preferred. 
+Materials that do not follow Hooke’s law even within the elastic limit are called 
+elastomers. Rubber is a prime example of this type. 
+A Few Terms: 
+The elasticity of a body refers to its tendency to regain its original configuration after 
+the removal of a deforming force. While some bodies immediately regain their 
+configuration, others may take some time. This delay in regaining the original 
+configuration is called the elastic after-effect. 
+For materials like quartz and phosphor bronze, the elastic after -effect is negligible, 
+whereas for materials like glass fiber, it is significant. This difference explains why 
+suspension coils in moving coil galvanometers are made of quartz and phosphor bronze. 
+1. Elastic after-effect for a perfectly elastic body is zero. 
+2. Elastic after-effect for a perfectly inelastic body is infinite. 
+ 
+Elastic Hysteresis 
+ 
+When a material wire is stretched several times to its original length using a deforming force, 
+the stress applied may not be proportional to the strain produced. However, the material regains 
+its original configuration through a different path after the removal of the deforming force. 
+ 
+Hence, the phenomenon of following different paths of increasing and decreasing stress is 
+called hysteresis. The loop formed in these two cases is known as the hysteresis loop.
+ 
+Fig 8.17 : Elastic Hysteresis  
+ 
+A high amount of work is required to stretch the wire compared to contracting it, leading to 
+the presence of a non-conservative force. The difference in the work done represents the 
+energy loss, which is balanced by the area of the hysteresis loop. 
+This phenomenon is the reason for using rubber as a vibration absorber , as rubber exhibits a 
+large hysteresis loop. 
+ 
+Elastic Fatigue 
+When a material is subjected to an alternating deforming force, it undergoes elongation and 
+contraction accordingly. After several cycles of elongation and contraction, the strain of the 
+material becomes large compared to the applied stress. Consequently, the material becomes 
+
+=== PAGE 203 ===
+Physics, Grade 11  |  203 
+ 
+less elastic, leading to elastic fatigue or fatigue failure, similar to human beings experiencing 
+fatigue due to repeated exertion. 
+The effects of elastic fatigue are: 
+3. Within the elastic limit, a wire can be broken. 
+4. Without the use of equipment, a wire can be sliced into pieces. 
+5. After a long period of service, railway tracks and bridges are deemed unsafe . 
+6. After a long period of usage, spring balances give incorrect readings. 
+Project Work: 
+Project 7.1 Measure and compare the modulus of elasticity of different types of wires 
+commonly available in society. 
+Hint:  Materials you require: Different material wires such as iron, steel, copper, brass, 
+aluminum, etc; micrometer and Vernier apparatus, suitable weights, clamps and supporter. 
+Theory: stress
+strain
+ = Y (Young’s modulus of elasticity), stress= 𝐹
+𝐴
+ and strain = 𝑥
+𝐿
+. The slope of 
+strain- stress plot hence gives Y .  
+ 
+Procedural idea:  
+i) Different types of wires such as Copper, Aluminum, Steel, Iron, etc.  
+ii)  Equal lengths wires are suspended from a rigid support, cross-sectional area of 
+each is determined by measuring diameter, and loads in steps are attached on the 
+free ends. 
+iii) Extension produced is measured with the Vernier apparatus attached.  
+iv) Finally Stress vs Strain plot is obtained and Y is measured. Repeat it  with several 
+other wires and finally compare Ys of all which will be helpful to the society. 
+ 
+Exercise 
+1. Which is the correct alternative for the followings? 
+a. Shear modulus  
+b. Bulk modulus of elasticity 
+c. Young’s modulus of elasticity 
+d. All of above 
+2. What is the elongation produced in a steel wire with a spring constant k when a 
+mass m is attached to one end, and the other end is fixed to a ceiling, and the mass is 
+suddenly released? 
+e.  mg/k 
+c. 2mg/k 
+d. mg/2k 
+e. 3mg/k 
+          (Hint:  mgx = 1/2kx2) 
+3. Which one is the correct expression for Poisson’s ratio? 
+a. ∆ R/L × R/∆L 
+b. ∆ R/R × L/∆L 
+c. ∆ R/∆R × L/∆L 
+d. ∆ R/R × ∆L × L 
+4. A rod is placed between two fixed supports , and it is heated. What type of stress is 
+developed on a rod? 
+=== PAGE 204 ===
+Physics, Grade 11  |  204 
+ 
+a. compressive stress 
+b. tensile stress 
+c. shear stress 
+d. relative stress 
+5. Which of the following substances has the highest elasticity? 
+a. rubber  
+b. sponge 
+c. copper 
+d. steel 
+6. How does the value of the Young’s modulus change with a rise in temperature? 
+a. increases 
+b. decreases 
+c. remains unchanged 
+d. changes erratically 
+7. What are the substances called that can be stretched to cause large strains?  
+(a) brittle 
+(b) ductile 
+(c) plastic  
+(d) elastomer 
+8. Which is the correct alternative for the shearing stress applied on a body? 
+(a) length 
+(b) breadth 
+(c) shape  
+(d) volume 
+9. A uniform wire of mass m, length L, area of cross-section A and Young’s modulus Y 
+hangs from the ceiling. What is its elongation under its own weight?  
+a. zero 
+b. mgL/2AY 
+c. 2mgL/AY 
+d. mgL/AY 
+10.  How is shearing strain expressed? 
+(a) angle of shear  
+(b) angle of twist 
+(c) decrease in volume  
+(d) increase in volume 
+11. A spherical ball contracts in volume by 0.01% when subjected to a normal pressure of 
+100 atmospheres. What is the bulk modulus of its material in N/m2? 
+a. 1 ×1010 
+b. 2 × 1011 
+c. 1 ×1013 
+d. 1 ×1011 
+12. What is the phenomenon of temporary delay in regaining the original configuration by 
+an elastic body, after the removal of a deforming force?  
+(a)  elastic fatigue 
+            (b)  elasticity 
+(c)  plasticity  
+(d)  elastic after-effect 
+  
+=== PAGE 205 ===
+Physics, Grade 11  |  205 
+ 
+13.      (a)  State Hooke’s law. 
+(b) Is Hooke’s law applicable to all materials? 
+(c) The elastic limit of steel is 8 × 108 Nm-2 and Young’s modulus is 2 × 1011  
+Nm-2.  
+What will be the maximum elongation of a half-meter steel wire that can be 
+given without exceeding the elastic limit?  (Ans: 2 × 10−3 m) 
+14.  (a)  Name the three types of moduli of elasticity. 
+(b) Which type of elasticity does water bear? 
+(c)  An 80 cm long and 1.0 mm diameter guitar steel string is to be tightened to a 
+tension of 2000N by turning a screw. How far is the string stretched? (Young’s 
+modulus for the steel is 2.0 × 1011 Nm-2) (Ans: 1.02 × 10−2 m) 
+15.  (a)  State what you mean by Poisson’s ratio. 
+(b)  Define the term elastic after-effect. 
+(c)  Calculate the increase in energy of a brass bar of length 0.5 m and cross- 
+sectional area 1× 10−4m2 when compressed with a load of 5 kg along its 
+length. (Y for brass = 1.0 ×1011N/m2, g = 10 ms-2) (Ans: 6.25 × 10-5J) 
+16.  (a)  What is elastic PE? Derive an expression for it on a stretched wire. 
+(b)  If a material with a Poisson’s ratio of 0.2 is applied to a uniform rod, and 
+experiences a longitudinal strain of 4 × 10-3, calculate the percentage change 
+in its volume.   (Ans: 0.24%) 
+(c) A copper wire with a cross sectional area of 0.01 cm2 is under a tension of 
+25N. Find the decreases in the cross-sectional area (Y for copper = 1.1 × 1011 
+Nm-2 and σ = 0.32). (Ans: 1.45×10-10 m2)  
+17.  a)  Discuss the different types of moduli of elasticity. 
+b)  What force is required to stretch a steel wire of cross- sectional area 1× 
+10−4m2 to double its length? Given Young’s modulus for the wire is 2.0 × 
+1011 N/m2.  (Ans; 1.90 × 107N) 
+c)  Two wires one of steel and another of copper, both having equal cross- 
+sectional area are joined end to end. When the combination is kept under 
+tension, the elongation on the two wires is found to be equal. Given Young’s 
+modulus for steel and copper are 2.0 ×1011N/m2 and 1.1 × 1011N/m2. Find the 
+ratio between the lengths of steel and copper wires. (Ans: 20/11) 
+18.  a) What are elastic limit and breaking stress? 
+     b)  Define elastic Hysteresis. 
+c)  A sample of fishing line is 1.0 m long and its radius of circular cross- section  
+is 0.25 mm. When a weight is hung on the line, the extension is 50 mm and the 
+stress is 2.0 ×108Pa.Calculate (i) the cross-sectional area of the line, (ii) the 
+weight added, (iii) the strain on the line, and (iv) Young’s modulus.(Ans: (i) 
+2.0 × 10-7m2, (ii) 39N, (iii) 0.05, (iv)4.0 ×109Pa)    
+=== PAGE 206 ===
+Physics, Grade 11  |  206 
+ 
+19.  Young modulus for steel is 2.0 × 1011 Nm-2, calculate the work done in stretching a 
+steel wire  of 100 cm in length and of cross- ssectionalarea 0.030 cm 2 when a load of 
+100 N is slowly applied without the elastic limit being reached. (Ans: 8.3 × 10-3 J) 
+20. A uniform steel wire of density 7800 kg m-3 weighs 16 g and is 2.50 m long. It 
+lengthens by 1.2 mm when stretched by a force of 80N. Calculate (a) the value of the 
+Young modulus for the steel, (b) the energy stored in the wire. (Ans: 2.0 × 10 11 N/m 2 
+,4.8×10-2J) 
+21. The rubber cord of a catapult has a cross-sectional area of 1.0mm2 and the total 
+unstretched length of 10.0 cm. It is stretched to 12.0 cm and then released to project a 
+missile of mass 5.0 g. From energy consideration, or otherwise, calculate the velocity 
+of projection ( Y= 5.0×108N/m2) (Ans: 20 ms-1 ) 
+22. A copper wire and a steel wire of the same cross-sectional area and of length 1 m 
+and 2 m respectively are connected end to end. A force is applied, which stretches 
+their combined length by 1 cm. Find how much each wire is elongated. Y of copper 
+= 1.2×1010 Nm−2 and Y of steel = 2.0×1010 Nm−2 
+     (Ans: copper = 0.0045m, steel = 0.0055m) 
+23. A uniform wire of density 8000 kg m-3 weighs 20 gm and is 2.5 m long. It 
+lengthens by 1 mm when stretched by a force of 80N. Calculate the value of 
+Young’s modulus of steel and the energy stored in the wire.   (Ans: Y  = 2.0 × 
+1011N/m2, E = 40 × 10-3J) 
+24. A wire of length 3.0 m and cross-sectional of area 1.0 × 10-6 m2 has a mass of 15 
+kg hung on it. What is the stress produced in the wire?  If,  g = 9.8ms-2. If Young’s 
+modulus for the material is 2.0 × 1011 Nm-2, what is the extension x produced? 
+When extended, how much energy is stored in the wire?    ( Ans: 1.47 × 108Nm-
+2,2.2 × 10−3  m, 0.162J) 
+25. A circular steel wire of 2.00m lengthg must stretch no more than 0.25 cm when a 
+tensile force of 400N is applied to each end of the wire. What minimum diameter 
+is required for the wire? Y = 20 × 1010 N/m2.   (Ans: 1.43 × 10-3 m) 
+26. A vertical brass rod of circular section is loaded by placing a 5 kg weight on top 
+of it. If its length is 50 cm andits radius of cross-section is 1 cm, and the You ng 
+modulus of the material 3.5 × 1010 Nm-2, find (a) the contraction of the rod, (b) 
+the energy stored in it.    (Ans: a) 2.27 × 10-6 m (b) 5.7 ×10-5J) 
+27. In a material testing laboratory, a metal wire made from a new alloy is found to  be 
+broken when a tensile force of 90.8N is applied perpendicular to each end. If the 
+diameter of the wire is 1.84 mm, what is the breaking stress of the alloy?    (Ans: 
+3.41 × 107 Pascal) 
+28. A metal rod that is 4.00 m long and 0.50 cm2 in the cross-sectional area is found 
+to  be stretched to 0.20 cm under a tension of 5000N. What is Young’s modulus 
+for this metal?    (Ans: 2.0 × 1011N m-2) 
+29. A specimen of oil having an initial volume of 600 cm3 is subjected to a pressure 
+increase of 3.6 × 106 Pa, and the volume is found to decrease by 0.45 cm 3. What 
+is the bulk modulus of the material? The compressibility?      (Ans: 4.8 × 109 Pa, 
+2.1 x×10 -10 Pa-1)  
+  
+=== PAGE 207 ===
+Physics, Grade 11  |  207 
+ 
+Answer to the Multiple Choice Questions: 
+Q.N 1. 2. 3. 4. 5. 6. 
+Ans b B b a d b 
+Q.N 7.  8. 9. 10. 11. 12. 
+Ans d c b a d d 
+    
+i. Text Book by Albert Lewis Ford, Hugh D. Young and Roger A. Freedman 
+References: 
+ii. Text Book by Albert Lewis Ford, Hugh D. Young and Roger A. Freedman iii.
+ Sears and Zemansky (2009) University Physics, USA:Addition Wesley 
+Publishing. 
+iv.Nelkon & Parker (1982) Advanced Level Physics, UK: Arnold- Heinemann v.
+ Duncan, T. (2000). Advanced Physics, UK: Hudder Education vi. Hewitt, P.G. 
+(1998) Conceptual Physics. USA: Harper Collins Publishers. 
+vii.Paul W. Zitzewitz (1992), Merril Physics – Principles and Problems; Macgraw – 
+Hill company, Inc 
+It concerns with volume change and is defined as the ratio of change in volume to 
+the original volume 
+ 
+  

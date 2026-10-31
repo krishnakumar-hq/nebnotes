@@ -1,0 +1,465 @@
+=== PAGE 403 ===
+Physics, Grade 11  |  403 
+ 
+Chapter 21 
+Electric Potential, Potential 
+difference and Potential energy 
+ 
+21.1 Electrical Potential 
+The electric potential at a point is the work done in bringing a unit positive test charge from 
+infinity to the point. 
+𝑉 = work done in moving charge between two pointsmagnitude of charge = 𝑊𝑄  
+ 
+The energy stored in the system per unit charge is what we call the potential of the system. 
+If we have two charges of opposite sign, then they attract each other, and the situation is 
+exactly the same as in gravitation. In other words, when the charges are some finite distance 
+apart, energy is required to move them to infinite separation. As the charges separate, the 
+electric potential will gradually climb to zero. 
+The situation changes when the two charges have the same sign: now both charges repel each 
+other. 
+Imagine two negative charges held at some finite distance apart. Energy was stored in the 
+system when the charges were brought together from infinity. If they are released, the two 
+charges will fly apart (to infinity where the repulsive force becomes zero). The system does 
+work on the charges. There must have been a positive amount of energy stored in the system 
+before the charges were allowed to separate. The potential is still defined to be zero at 
+infinity, but this time as one charge is moved from infinity towards the other charge, the 
+overall value of the potential rises above the zero level to become positive. Work has been 
+done on the charge. 
+21.2 The Potential due to a Point Charge 
+The point charge at A exerts a repulsive force F on the charge at B.(from Coulomb’s law we 
+have])  
+𝐹 = 14𝜋𝜀0 𝑄𝑄′𝑥 2  
+=== PAGE 404 ===
+Physics, Grade 11  |  404 
+ 
+ 
+1
+4𝜋𝜀0
+𝑄𝑄′
+𝑥 2  
+    Fig. 21.1 
+If the charge at B is moved by some external agent a small distance  ∆𝑥  towards A where 
+ ∆𝑥  is so small that F can be considered constant, the work done ∆𝑊 by the external agent is 
+given by,  
+∆𝑊 = −𝐹∆𝑥 
+The minus sign is necessary because the motion is in the opposite direction to F.)  
+Substituting for F gives, 
+∆𝑊 = − 14𝜋𝜀0 𝑄𝑄′𝑥 2 ∆𝑥 
+ 
+The total work done W in bringing the charge at B from infinity (𝑤ℎ𝑒𝑟𝑒 𝑥 = ∞) to some 
+point a distance r from A (where x = r) is therefore given by,  
+𝑊 = − 𝑄𝑄′
+4𝜋𝜀0
+∫ 1𝑥 2𝑟∞ 𝑑𝑥 = − 𝑄𝑄′4𝜋𝜀0 [− 1𝑥] = 𝑄𝑄′4𝜋𝜀0𝑟 
+If Q' is a unit charge, the work done is 
+𝑄
+4𝜋 𝜀0𝑟 , and therefore by the definition of potential the 
+potential Vat a distance r from a point charge Q in free space is given by,  
+𝑉 = 14𝜋𝜀0 𝑄𝑟  
+Notes  
+i. Potential is a scalar quantity and therefore the potential at a point due to a number 
+of point charges is the algebraic sum of the (separate) potentials due to each 
+charge.  
+ii. It should be clear from equation that the potential due to a positive charge is 
+positive; that due to a negative charge is negative.  
+iii. It is clear from equation that all points which are equidistant from a point charge 
+are at the same potential. (A surface over which potential is constant is called an 
+equipotential surface. If a point lies on an equipotential surface, the electric field 
+at that point is perpendicular to the surface.) 
+
+=== PAGE 405 ===
+Physics, Grade 11  |  405 
+ 
+iv. The potential energy of a charge Q' at a distance r from a point charge Q is given 
+by,  
+𝑃𝐸 = 14𝜋𝜀0 𝑄𝑄′𝑟  
+ 
+21.3 Relation between E and V  
+Suppose that a charge, +Q is moved by a force, F, from some point A, in an electric field of 
+strength, E, to some other point, B. Suppose also, that the distance, ∆𝑥 , from A to B is so 
+small that the force can be considered to be constant between A and B. The work done, ∆𝑊, 
+by the force is given by the equation,  
+𝑊 = 𝐹∆𝑥 
+It follows from the definition of electric field intensity that, 
+ 𝐹 =  −𝐸𝑄  
+ 
+   Fig. 21.2 
+The minus sign is necessary because E and Fare oppositely directed, i.e., we are considering 
+the work done by some external agency against the influence of the field. 
+From equations above, 
+∆𝑊 = −𝐸𝑄∆𝑥 
+ If the potential difference between A and B is ∆𝑉(B is at the higher potential), then  
+∆𝑊 = 𝑄∆𝑉 
+∴ −𝐸𝑄∆𝑥 = 𝑄∆𝑉 
+𝐻𝑒𝑛𝑐𝑒 𝐸 = − ∆𝑉∆𝑥 
+We Know, 
+i)  
+∆𝑉
+∆𝑥  is the rate of change of potential with distance at a point in an electric field, 
+and is called the potential gradient at that point. The minus sign expresses the fact 
+that the field is in the negative direction of x if the potential increases in the 
+positive direction of x. (V and x increase in going from A to B, E is directed from 
+B to A.) 
+
+=== PAGE 406 ===
+Physics, Grade 11  |  406 
+ 
+ii) It should now be obvious why we were able to give V m-1 as an alternative to N C-
+1 as a unit of field strength. 
+ 
+ 
+Workedout Example:Two charges 3 × 10–8 C and –2 × 10–8 C are located 15 cm apart. At 
+what point on the line joining the two charges is the electric potential zero?  
+ 
+Solution  
+Let P be the required point where the potential is zero.  
+Let P be at distance x from the positive charge. 
+(i) If x lies between O and A, we have  
+1
+4𝜋𝜀0
+[3 × 10−8
+𝑥 × 10−2 − 2 × 10−8(15 − 𝑥) × 10−2] = 0 
+where x is in cm. That is,  
+3
+𝑥 − 215 − 𝑥 = 0 
+which gives x = 9 cm.  
+ 
+ 
+(ii) If x lies on the extended line OA, the required condition is ,  
+ 
+3
+𝑥 − 2𝑥 − 15 = 0 
+Which gives x=45 cm 
+Thus, the electric potential is zero at 9 cm and 45 cm away from positive charge. 
+
+=== PAGE 407 ===
+Physics, Grade 11  |  407 
+ 
+ 
+ 
+21.5 Potential Gradients 
+The electric potential can be represented by drawing equipotential lines or, in three dimensions, 
+equipotential surfaces. An equipotential surface is one on which all points are at the same 
+potential. That is, the potential difference between any two points on the surface is zero, so no 
+work is required to move a charge from one point on the surface to the other. An equipotential 
+surface must be perpendicular to the electric field at any point. 
+Equipotentials are surfaces of constant potential. A test charge moving along a line on an 
+equipotential surface has constant potential energy. No work is done by the electric field on the 
+test charge because the force due to the field is at right angles t o the equipotential. In other 
+words, the lines of force of the electric field cross an equipotential surface at right angles (ie. 
+along the normal). The equipotentials for an electric field are like equipotentials for a 
+gravitational field. Both are lines of constant potential energy for the appropriate test object, in 
+one case a test charge, and in the other case a test mass. 
+
+=== PAGE 408 ===
+Physics, Grade 11  |  408 
+ 
+ 
+The potential gradient at any position in an electric field is the change of potential per unit 
+change of distance in a given direction.  
+1. If the field is non-uniform, as in the figure above, the potential gradient varies according 
+to position and direction. The closer the equipotentials are, the greater the potential 
+gradient is at right angles to the equipotentials.       
+2. If the field is uniform, such as the field between the two oppositely charged parallel 
+plates shown in the f igure below, the equipotential between the plates are equally 
+spaced lines parallel to the plates. The f igure below also shows how the potential 
+relative to the negative plate changes with perpendicular distance x from the negative 
+plate. 
+                  
+The graph shows that the potential relative to the negative plate is proportional to 
+distance x. In other words, the potential gradient is constant. It is such that the potential 
+increases in the opposite direction to the electric field and it is equal to 
+𝑉 
+𝑑  . 
+As we know, the electric field strength E between the plates is equal to 
+𝑉 
+𝑑 and is directed 
+from the + ve to the − ve plate. 
+
+=== PAGE 409 ===
+Physics, Grade 11  |  409 
+ 
+ In other words, the electric field strength is equal to the negative of the potential 
+gradient. 
+If the field is non-uniform, this statement still holds. However, the potential gradient at 
+any position in an electric field is given by 
+∆𝑉
+∆𝑥(instead of  
+𝑉 
+𝑑  ), where ΔV is the change 
+of potential between two closely spaced points at distance Δx apart.  
+Because the potential gradient is in the opposite direction to the lines of force of the 
+electric field, then, in general, electric, 
+ 𝑓𝑖𝑒𝑙𝑑 𝑠𝑡𝑟𝑒𝑛𝑔𝑡ℎ 𝐸 =  −  𝛥𝑉 ∆𝑥  
+ 
+21.6 Graphical Interpretations of Electric Field Strength and Potential 
+Figure (a) is a reminder of the field pattern between charged parallel plates. The equipotentials 
+are equally spaced. Figure (b) shows the data from measurements of the potential at a series of 
+points between the plates plotted as a graph of potential against distance from the zero potential 
+plate. It is a straight line because the electric field is uniform. A graph of electric field strength 
+against distance from the 0V plate is a straight line parallel to the distance axis (Figure (c)).  
+ 
+The gradient of the potential–distance graph is 
+𝑐ℎ𝑎𝑛𝑔𝑒 𝑖𝑛 𝑉
+𝑐ℎ𝑎𝑛𝑔𝑒 𝑖𝑛 𝑥 , and because it is a straight line, 
+this is equal to 
+𝑉
+𝑑 , in other words, E.  
+This leads to: 
+  𝑒𝑙𝑒𝑐𝑡𝑟𝑖𝑐 𝑓𝑒𝑙𝑑 𝑠𝑡𝑟𝑒𝑛𝑔𝑡ℎ(𝐸) =  − 𝑝𝑜𝑡𝑒𝑛𝑡𝑖𝑎𝑙 𝑔𝑟𝑎𝑑𝑖𝑒𝑛𝑡 = −  ∆𝑉∆𝑥  
+(∆,𝑎𝑠 𝑢𝑠𝑢𝑎𝑙, 𝑠𝑡𝑎𝑛𝑑𝑠 𝑓𝑜𝑟 “𝑐ℎ𝑎𝑛𝑔𝑒 𝑖𝑛”). 
+The minus sign that appears in the equation needs an explanation. It means that the direction 
+of the vector electric field is always opposite to the variation of the potential (∆𝑉 ) of a positive 
+charge. So, travel in the opposite direction to that of the feld means moving to a position of 
+higher potential and thus a positive gain in potential. In figure (a) the motion of the positive 
+charge is to the left, ∆𝑉 is negative (final state minus initial state: 0 V - 12 V); so, according to 
+
+=== PAGE 410 ===
+Physics, Grade 11  |  410 
+ 
+the equation, E will be positive and this tells us that the motion is in the direction of the field. 
+In other words, going upstream in the field (against the field) means going to higher potential 
+so a gain in potential (positive change in  ∆𝑉). Going downstream, ∆𝑉 is negative and E is 
+positive (product of two minus signs) indicating the motion is in the direction of field. 
+If an electron moves from 0 V towards the 12 V plate (a position of higher potential) its 
+potential energy is reduced because the potential energy change ∆𝐸𝑝 is given by 𝑒∆𝑉 as usual, 
+but here 𝑒 is negative and ∆𝑉 is positive. The electron will accelerate in this direction if free to 
+do so gaining kinetic energy from the field at the expense of the electrical potential energy. 
+A graph of force against distance for a constant force is shown in figure (a). The work done 
+when this force moves an object through a distance ∆𝑟 is equal to the area under the graph. In 
+symbols, 
+𝐹 × ∆𝑟 = 𝑊 
+ 
+When an electric force varies with distance then the work done is still the area under the graph 
+(Figure (b)). Electric field strength (Figure (c)) is the force per unit charge, and so the area 
+under a graph of electric field strength against distance is equal to the work done per unit charge 
+– in other words the change in potential. 
+Figure (c) shows the variation of electric field strength against distance for a single point 
+positive charge – this is an inverse-square variation. Two areas are shown on this graph, one 
+area (A) that shows the potential change between r1 and r2, the other (B) shows the potential at 
+r (as it is change of potential between ∞  and r : potential at ∞   is zero)– in this case the area 
+included goes all the way to infinity. 
+𝐸 = − ∆𝑉∆𝑟 = − 𝑑𝑉𝑑𝑟 
+𝑑𝑉 = −𝐸𝑑𝑟 
+And 𝐸 =
+1
+4𝜋𝜀0
+𝑄
+𝑟2 =
+𝑘𝑄
+𝑟2  
+Integrating from ∞ to d distance r from the charge, 
+
+=== PAGE 411 ===
+Physics, Grade 11  |  411 
+ 
+∫ 𝑑𝑉
+𝑟
+∞
+= 𝑉𝑟 − 𝑉∞ = 𝑉𝑟 = 𝑉(𝑠𝑎𝑦) = ∫ −𝐸𝑑𝑟
+𝑟
+∞
+= ∫ −𝑘 𝑄𝑟2 𝑑𝑟 = −𝑘𝑄 ∫ 𝑑𝑟𝑟2∞𝑟𝑟∞ = 𝑘𝑄 [1𝑟 − 1∞]
+= 𝑘𝑄𝑟  
+∴ 𝑉 = 𝑘𝑄𝑟2 𝑟 = 𝑘𝑄𝑟 = 14𝜋𝜀0 𝑄𝑟  
+This is the expression for the potential V at a distance r from a point charge. It predicts that the 
+closer we are to a (positive) charge, the greater (more positive) is the potential. Conversely, the 
+closer we are to a negative charge, the more negative is the potential.  
+Potential is the work done in moving a positive unit charge (from infinity) to a particular point, 
+so the work required to move a charge of size q from infinity to the point will be: 𝑉 ×  𝑞. This 
+is the potential energy that charge q possesses due to its position in the field that is giving rise 
+to the potential. 
+If a charge q is in a field that arises from another single point charge Q then its potential energy 
+𝐸𝑝 = 𝑞𝑉 or 
+𝐸𝑝 = 𝑘𝑞𝑄𝑟 = 𝑞𝑄4𝜋𝜀0𝑟 
+ 
+Fig : Potential V as a function of distance r from a single point charge Q when the charge is (a) 
+positive, (b) negative. 
+Graphs of field strength and potential against distance for the field due to a single positive point 
+charge are shown in figure below. 
+ 
+
+=== PAGE 412 ===
+Physics, Grade 11  |  412 
+ 
+21.7 Similarities between Electric and Gravitation Fields 
+A comparison between Newton’s law of gravitation and Coulomb’s law shows that there are 
+many similarities between the actions of the two types of force. There are also some important 
+differences.  
+The main similarities are as follows:  
+i) Both electric and gravitational forces are non-contact; forces are exerted over a distance 
+without direct contact.  
+ii) Both forces are of infinite range.  
+iii) Both forces obey inverse square laws. 
+ The main differences are as follows:  
+i) Gravitational forces between masses are always attractive; electric forces can be 
+attractive or repulsive.  
+ii) An electric force is much stronger than the gravitational force.  
+iii) It is possible to shield an electric force, but the gravitational force acts on all objects. 
+iv) An electric force only acts on charged objects; the gravitational force acts on all 
+objects. 
+Table below shows a useful summary of the similarities and differences. 
+Characteristic Gravitation Electric 
+Acts on Mass (positive only) Charge (positive or 
+negative) 
+Force (N) 
+ 
+ 
+ 
+ 
+relative strength 
+𝐹 = 𝐺 𝑀𝑚𝑟2  
+attractive only  
+infinite range 
+ 
+1 
+𝐹 = 14𝜋𝜀0 𝑄𝑞𝑟2  
+attractive or repulsive 
+ infinite range 
+ 
+1036 
+Field strength 
+ 
+ 
+Units 
+ 
+Radial field 
+𝑔 = 𝐹𝑚 
+ 
+N kg-1 
+ 
+𝑔 = 𝐺𝑀𝑟2  
+𝐹 = 𝐹𝑄 
+ 
+N C-1 or V m-1 
+ 
+𝐸 = 14𝜋𝜀0 𝑄𝑟2 = 𝑘𝑄𝑟2  
+Potential difference 
+ 
+units 
+∆𝑉 = ∆𝑊𝑚  
+J kg-1 
+∆𝑉 = ∆𝑊𝑄  
+J C-1 
+Potential gradient 𝑔 = − ∆𝑉∆𝑟 𝐸 = − ∆𝑉∆𝑟 
+Potential in radial fields 
+ 
+ 
+ 
+𝑉 = − 𝐺𝑀𝑟  
+𝑉 = 0 𝑎𝑡 ∞ 
+𝑉 = 𝑄4𝜋𝜀0𝑟 
+𝑉 = 0 𝑎𝑡 ∞ 
+Potential energy 𝐸𝑝 = − 𝐺𝑀𝑚𝑟  𝐸𝑝 = 𝑄𝑞4𝜋𝜀0𝑟 
+=== PAGE 413 ===
+Physics, Grade 11  |  413 
+ 
+Exercise 
+1. The electric field between two charged plates is known to be 650 N C1. If the distance 
+between the plates is 12 cm, what is the potential difference between the plates?  
+A. 54 V   B. 78 V   C. 4500 V   D. 7800 V 
+2. The field in figure, 
+ 
+A. could only be a gravitational field  
+B. could only be a magnetic field  
+C. could only be an electric field  
+D. could be any one of gravitational, magnetic or electric fields 
+3. Explain why the test charges we use when measuring electric fields must be small. 
+4. When determining an electric field, must we use a positive test charge, or would a 
+negative one do as well? Explain. 
+5. Why can electric field lines never cross? 
+6. Given two point charges, Q and 2Q, a distance apart, is there a point along the straight 
+line that passes through them where their signs are (a) opposite, (b) the same? If yes, 
+state roughly where this point will be. 
+7. If two points are at the same potential, does this mean that no net work is done in 
+moving a test charge from one point to the other? Does this imply that no force is 
+exerted? Explain. 
+8. If a negative charge is initially at rest in an electric field, will it move toward a region 
+of higher potential or lower potential? What about a positive charge? How does the 
+potential energy of the charge change in each instance? Explain.  
+9. State clearly the difference (a) between electric potential and electric field, (b) 
+between electric potential and electric potential energy.  
+10. An electron is accelerated from rest by a potential difference of 0.10 V. How much 
+greater would its final speed be if it is accelerated with four times as much as the 
+voltage? Explain. 
+11. Is there a point along the line joining two equal positive charges where the electric 
+field is zero? Where the electric potential is zero? Explain.  
+12. Can a particle ever move from a region of low electric potential to one of high 
+potential and yet have its electric potential energy decrease? Explain.  
+13. If V=0 at a point in space, must E=0 there? If E=0 at some point, must V=0 at that 
+point? Explain. Give examples for each. 
+14. Is the electric potential energy of two isolated unlike charges positive or negative? 
+What about two like charges? What is the significance of the sign of the potential 
+energy in each case? 
+Choose correct option with explanation. 
+
+=== PAGE 414 ===
+Physics, Grade 11  |  414 
+ 
+15. A +0.2μC charge is in an electric field. What happens if that charge is replaced by a 
++0.4μC charge? 
+ (a) The electric potential doubles, but the electric potential energy stays the same.  
+(b) The electric potential stays the same, but the electric potential energy doubles.  
+(c) Both the electric potential and electric potential energy double. 
+ (d) Both the electric potential and electric potential energy stay the same. 
+16. Which of the following statements is valid? 
+ (a) If the potential at a particular point is zero, the field at that point must be zero.  
+(b) If the field at a particular point is zero, the potential at that point must be zero.  
+ (c) If the field throughout a particular region is constant, the potential throughout that 
+region must be zero.  
+(d) If the potential throughout a particular region is constant, the field throughout that 
+region must be zero. 
+17. Two identical positive charges are placed near each other. At the point halfway 
+between the two charges, 
+ (a) the electric field is zero and the potential is positive.  
+(b) the electric field is zero and the potential is zero.  
+(c) the electric field is not zero and the potential is positive. 
+ (d) the electric field is not zero and the potential is zero.  
+(e) None of these statements is true. 
+18. A proton and an electron are in a constant electric field created by oppositely charged 
+plates. You release the proton from near the positive plate and the electron from near 
+the negative plate. Which feels the larger electric force? 
+ (a) The proton. 
+ (b) The electron. 
+ (c) Neither—there is no force.  
+(d) The magnitude of the force is the same for both and in the same direction.  
+(e) The magnitude of the force is the same for both but in opposite directions.  
+ 
+19. How much work does the electric field do in moving a -7.7μC charge from ground to 
+a point whose potential is + 65V higher? 
+20. How strong is the electric field between two parallel plates 6.8 mm apart if the 
+potential difference between them is 220 V? 
+21. What potential difference is needed to stop an electron that has an initial velocity 
+6.0×105m/s? 
+Energy is conserved, so the change in potential energy is the opposite of the change in 
+kinetic energy. The change in potential energy is related to the change in potential. 
+22. A point charge Q creates an electric potential of +165V at a distance of 15 cm. What 
+is Q? 
+23. In the Bohr model of the hydrogen atom, an electron orbits a proton (the nucleus) in a 
+circular orbit of radius 0.53 × 10–10 m. (a) What is the electric potential at the 
+=== PAGE 415 ===
+Physics, Grade 11  |  415 
+ 
+electron’s orbit due to the proton? (b) What is the kinetic energy of the electron? (c) 
+What is the total energy of the electron in its orbit? (d) What is the ionization 
+energy— that is, the energy required to remove the electron from the atom, and take it 
+to at rest?  
+24. How much voltage must be used to accelerate a proton (radius 1.2×10-15m) so that it 
+has sufficient energy to just “touch” a silicon nucleus? A silicon nucleus has a charge 
+of +14e and its radius is about 2.6 ×10-15m . Assume the potential is that for point 
+charges. 
+25. An electron is liberated from a hot filament, and attracted by an anode, of potential 
+1200 volts positive with respect to the filament? What is the speed of the electron 
+when it strikes the anode? (𝑚𝑒 = 9.1 × 10−31𝑘𝑔) 
+The energy which the electron gains from the field =  QV =  eV 
+26. A 9.0 V battery is connected across two large parallel plates that are separated by 4.5 
+mm of air, creating a potential difference of 9.0 V between the plates. (a) What is the 
+electric field in the region between the plates? (b) An electron is released from rest at 
+the negative plate. If the only force on the electron is the electric force exerted by the 
+electric field of the plates, what is the speed of the electron as it reaches the positive 
+plate? The mass of an electron is (𝑚𝑒 = 9.11 × 10−31𝑘𝑔 . 
+ 
+ 
+ 
+ 
+  

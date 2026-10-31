@@ -1,0 +1,357 @@
+=== WORKOUT EXAMPLES ===
+
+--- Page 294 ---
+Physics, Grade 11  |  294 
+ 
+13.5 One Mole 
+One mole is a unit for the measurement of a quantity of a substance in terms of volume or 
+mass. A mole corresponds to the mass of a substance that contains 6.02 × 10 23 particles of 
+the substance. In other words, one mole is the mass of as much as the number of atoms present 
+in 12 gm of carbon –12 isotope because 12 gm of carbon –12 contains 6.02 × 10 23 number of 
+carbon–12 atoms. The molecular weight of a substance expressed in gram is called one mole. 
+Mole is not a number but it is quantity. Mole is a basic unit of SI system and symbol ‘mol’ 
+is assigned to this. Mass of one mole of any substance is know n as molar mass. For hydrogen 
+gas, molecular weight is 2 and molar mass is 2 gm. Therefore,  
+Molar mass of hydrogen = 1mole of hydrogen = 2gm of hydrogen = Mass of 6.02×1023 hydrogen 
+molecules  
+Molar mass of oxygen=1 mole of oxygen = 32 gm of oxygen= Mass of 6.02 × 10 23 oxygen 
+molecules  
+Molar mass of water = 1 mole of water = 18 gm of water = Mass of 6.02 × 1023 water molecules 
+If m is the total mass of a gas in a container, and M is its molar mass then, number of mole n = 
+m
+M .  
+ 
+13.6 Avogadro's Law 
+Statement: “Under identical condition of temperature and pressure, equal volume of all gases 
+contains the equal number of molecules.”  
+If we take 1 mole of a gas at NTP then, any gas has equal volume 22.4 l = 22.4 × 10–3 m3 and 
+hence contains equal number of molecules 6.02 × 10 23. For example, at NTP, 1 mole of 
+hydrogen gas (2 gram of hydrogen) occupies the volume of 22.4l, and contains 6.02 × 10 23 
+molecules of hydrogen. Similarly , 1 mole of oxygen gas (32 gram of oxygen) occupies  the 
+volume  of 22.4l, and contains 6.02 × 10 23 molecules of oxygen. 
+ 
+Avogadro's number  
+Avogadro's number is the number of molecules present in one mole of a gas at NTP. It is the 
+same for all gases, and is equal to 6.02 × 1023 molecules. It is denoted by N A. For example; 
+1 mole of H2 gas contains 6.02 × 1023H2 molecules 
+1 mole of O2 gas contains 6.02 × 1023 O2 molecules, etc. 
+Importance of Avogadro’s Number N A 
+1. To calculate the number of molecules present in a given volume of gas. 
+2. To calculate the number of atoms present in a given amount of substance. 
+3. To calculate the number of molecules present in a given amount of substance.  
+4. To calculate the weight of one atom of an element.  
+5. To calculate the weight of one molecule of a substance. 
+Workout Examples: 
+Q. Two bulbs of equal volume are joined by a narrow tube, and are filled with a gas at 
+STP. When one bulb is kept in melting ice , and the other in boiling water, calculate the 
+new pressure of a gas.   
+ Solution: Here, 
+ Let, V be the volume of each bulb. Initially, both bulbs are filled with a gas at STP. So,  
+--- Page 298 ---
+Physics, Grade 11  |  298 
+ 
+Pressure along X – axis,  
+ Px1 = 
+Fx1
+ A = 
+2
+2
+1mu
+l
+l =
+3
+2
+1mu
+l =
+V
+mu 21    [∵ Area, A = l2 and Volume, V = l3] 
+Therefore, pressure exerted by all molecules of gas along X-axis,  
+ Px  = Px1 + Px2 + . . .  + PxN 
+ Or, Px = mu12
+V   + mu22V  + . . . + mu
+2
+N
+V   
+ Or, Px=  mV (u12 + u22 + . . . + uN2) 
+Similarly, Py = mV (v12 + v22 + ...  + vN2) [pressure exerted by all molecules of gas along Y-axis] 
+ Pz=mV  (w12 + w22 + ... + wN2)            [pressure exerted by all molecules of  gas along Z -
+axis] 
+Since, the gas has a uniform density inside the vessel,  Px = P y = P z = P and the total 
+pressure exerted by the gas in the vessel can be expressed as, 
+ P  =Px + Py + Pz
+3   
+or, P = m3V [u12 + u22 + ...+uN2) + (v12+ v22 + ... + vN2) + (w12 + w22 + ... + wN2)] 
+or, P = m3V [u12 + v12 +w12) + (u22+ v22 + w22) + ... + (uN2 + vN2 + wN2)] 
+or, P = m3V (C12 + C22 + ....... + CN2) 
+or, P= m3V (N Crms2 )                [∵Crms = C
+2
+1 + C
+2
+2 + ... + C
+2
+N
+N   is root mean square speed of 
+gas molecules] 
+or, P = mN3V  Crms2 
+or, P =      M3V Crms2                                            [∵ M = m N is mass of all molecules of gas in the 
+vessel] 
+or, P = 13  Crms2   
+This is the expression for pressure exerted by a gas on the wall of a container. 
+ 
+Workout Examples: 
+Q. At a pressure of 700 mm of Hg, the root mean square speed of the molecules of a gas is 
+400 ms-1. What is the density? 
+ Solution: Here, 
+ Pressure (P) = 700 mm of Hg = 700×10-3×13600×10 =95200 Nm-2 
+rms speed  (Crms) = 400 ms-1 
+Density of gas () =? 
+We know the relation,  
+--- Page 300 ---
+Physics, Grade 11  |  300 
+ 
+or, RT = 13 M Crms2                          [∵ PV = RT for 1 mole of gas] 
+or, Crms= 3RTM   . . . (3) 
+or, Crms= 3R × TM  . . . (4)   
+Here, for the same gas, mass M is constant at different temperatures, and also 3R  = constant. 
+Therefore, from equation (4), we can write, 
+ Crms T  . . . (5)  
+If (𝐶𝑟𝑚𝑠)1 and (𝐶𝑟𝑚𝑠)2 are rms speeds of the gas at temperature T1 and T2 respectively, then, 
+or,   
+(Crms )1
+(Crms )2 = √
+T1
+T2
+  . . . (6)  
+Again, for different gases at the same temperature T, we can write,  
+ Crms 1M  . . . (7)     [from equation (4)] 
+If (𝐶𝑟𝑚𝑠)1 and (𝐶𝑟𝑚𝑠)2 are rms speeds of gases having respective molar mass M1 and M2, then, 
+or,     
+(Crms )1
+(Crms )2 = √
+M2
+M1
+ . . . (8)  
+ 
+Conclusions;  
+1. The rms speed of molecules of a gas is directly proportional to the square root of the absolute 
+temperature of the gas. 
+2. The rms speed of molecules of different gases at the same temperature is inversely 
+proportional to the square root of the molecular mass, i.e., the higher the molecular mass, 
+the lesser the rms speed at the same temperature. 
+ 
+Workout Example: 
+Q. Calculate the rms speed of H 2 molecule at NTP. At what temperature will the rms 
+speed be double at 0 C? 
+Solution: Here, 
+At NTP, Pressure (P) = 1.01 × 105 N/m2 
+Temperature (T0) = 273 K 
+Relative molecular mass of hydrogen molecule = 2 
+rms speed at NTP = (Crms)o  (Let) 
+Therefore, 
+ mass of 1 mole of hydrogen gas, (M) = 2 gm = 2 × 10–3 kg 
+Volume of one mole of hydrogen gas at NTP  
+ (V) = 22.4l = 22.4 × 10–3 m3 
+Final temperature (T) =?  
+Final rms speed (Crms) = 2 (Crms)o  
+Using relation,  
+P = 13  (Crms)o2     = 13 MV  (Crms)o2        
+(Crms)𝑜2= 3PVM  = 3 × 1.01 × 105 × 22.42   
+ (Crms)o = 1842.17 ms-1 
+--- Page 302 ---
+Physics, Grade 11  |  302 
+ 
+or, 12 M Crms2  = NA  (KE of a molecule) 
+or, (KE)molecular  = 1NA (12  M 𝐶𝑟𝑚𝑠2 )= 1NA  (KE)molar= 1NA  32RT   = 32  RNA  T  
+or, (KE)molecular  = 32 kB T   . . . (5) 
+Where, kB = RNA is Boltzmann's constant and its value is kB = RNA = 8.316.02  1023 = 1.38 × 10–23 J 
+K–1. 
+Hence, the average kinetic energy of gas molecules is directly proportional to its absolute 
+temperature. 
+Workout Examples: 
+Q. What is the average translational KE of a molecule of an ideal gas at the temperature 
+of 27°C? What is the total random translational of the kinetic energy of the molecules in 
+1 mole of this gas? What is the root -mean-square speed of oxygen molecules at this 
+temperature?  
+ Solution: Here, 
+  Average KE of one mole of an ideal gas is 
+KE1= 12  MCrms2  = 32  RT =   32  × 8.31 × 300 = 3739.5 J  [T = 27° = 300K] 
+Average KE of a molecule of an ideal gas is, 
+KE2 = 12  mCrms2  = 32 RN  T = 32  × 8.316.023 × 1023 × 300 = 6.21 × 10–21 J 
+Again,  
+ Crms= 3RTM    = 3 × 8.31 × 30032 ×  10– 3  = 483.44ms-1. 
+Hence,  the required value of molar kinetic energy, molecular kinetic energy and rms speed 
+are 3739.5 J, 6.21 × 10–21 J and 483.44 ms-1 respectively. 
+Q. At what temperature will the average speed of an oxygen molecule be sufficient so as 
+to escape from the Earth? Escape velocity from the Earth is 11.2 kms-1 [Mass of an oxygen 
+molecule is 5.34 × 10–26 kg and kB = 1.38 × 10–23J K–1]. 
+ Solution: Here, 
+ Velocity required to escape (v) = 11.2 kms-1= 11200 ms-1  
+Boltzmann’s constant (kB) = 1.38 × 10–23 J K–1 
+Required temperature (T) = ? 
+Mass of one oxygen molecule (m) = 5.34 × 10–26 kg         
+We know, 12 mv2 = 32 kB T 
+or, T  =
+B
+2
+3k
+mv   = 5.34 × 10–26 × 11200 × 112003 × 1.38 × 10–23   
+  = 161799.4203 = 1.6 × 105 K 
+Hence the oxygen molecule will escape from the earth at temperature of 1.6 × 10 5 K. 
+Q. Calculate the number of molecules in 1 cm3 of a perfect gas at 27C and a pressure of 
+65 cm of mercury. Given density of the mercury = 13.6 gcm–3. (Boltzmann constant = 1.38 
+× 10–23 J K–1.)   
+  
+
+=== EXERCISE SECTION ===
+
+--- Page 304 ---
+Physics, Grade 11  |  304 
+ 
+13.13 Kinetic Interpretation Temperature  
+Average translational molecular kinetic energy of a gas, 12 m Crms2  = 32 kB T        ... 
+(1) 
+From this , we conclude that the average molecular kinetic energy of a gas is directly 
+proportional to its absolute temperature. 
+ Mathematically,  12 m Crms2 T 
+This indicates that temperature is the function of the kinetic energy of molecules. 
+From equation (1) at absolute zero temperature, 
+1
+2 m Crms2  = 32 kB × 0 =0,   [∵T = 0 kelvin and m 0 ] 
+      Crms = 0  
+This suggests that the root mean square speed of the gas molecules becomes zero at absolute 
+zero temperature. Hence, the gas molecules are completely at rest at absolute zero temperature. 
+Again, from relation (1),  
+m 0 and Crms2  0  and  T  0. 
+Hence Kelvin temperature never be negative. 
+ 
+Exercise 
+1. To which of the following is the rms speed of gas molecules proportional? 
+a. T   b.  T2   c.  
+T   d.  
+M  
+2. To which of the following, the pressure exerted by a gas on the wall of the container, is 
+proportional? 
+a. 𝐶𝑟𝑚𝑠 b.   (𝐶𝑟𝑚𝑠)−1  c.  (𝐶𝑟𝑚𝑠)
+1
+2                  d.  (𝐶𝑟𝑚𝑠)2 
+3. What is the ratio of root mean square velocity of oxygen to hydrogen at NTP?  
+a. 1:16   b.  4:1   c.  1:4   d.  16:1 
+4. Which of the following is the kinetic energy per unit volume of a gas?  
+a. P   b.  
+P23    c.  
+P32  d.  
+P34   
+5. The kinetic energy of a molecule of an ideal gas at 0C is E. If the temperature is raised 
+to 273C, what will be the kinetic energy?  
+a. E   b.  
+E 2    c. 2E  d.  
+2
+E  
+6. What is the ratio of the kinetic energy of oxygen to hydrogen molecule at NTP?  
+a. 1:16  b.  4:1    c.  1:4    d.  
+1:1 
+7. Which of the following quantities remains the same for all gases at a given temperature?  
+a. rms speed  b.  density c.  potential energy d.     kinetic energy                                                                                                                                                                                                                                         
+ 
+8. At what temperature, will the root mean square velocity of a gas molecule be double to 
+that of 0 C?  
+a. 546C  b. 1096C  c.  819C   d. 546K 
+--- Page 305 ---
+Physics, Grade 11  |  305 
+ 
+9. Boltzmann’s constant (kB) is 1.3610-23JK-1. What is the KE of a molecule of hydrogen 
+gas at 527C? 
+a. 1.08810-20J b.  1.63210-20J c. 1.07510-20J d. 0.72510-20J 
+10. What is the temperature at which the nitrogen molecule will have the same rms speed 
+as the oxygen molecule has at 127C? 
+a. 77C  b. 127C  c. 273C  d.  350C 
+11. At 273K temperature and 1.01 105 Nm-2 pressure, 2.701025 molecules are present per 
+cubic meter. What will be the number of molecules per cubic meter at 223K temperature 
+and 1.3310-4 Nm-2 pressure? 
+a. 4.301012  b.  4.351016  c.  4.351020  d.  4.351022 
+12. A cylinder contains 150cc of ideal gas at 27 C and 650mm pressure. What is the 
+volume of the gas at 0C if the pressure is constant? 
+a. 130cc  b. 136.5cc  c. 140cc  d.  150cc 
+13. Which of the following is a universal constant? 
+a. 
+v
+p
+C
+C   b.   Cp+Cv   c.  Cp-Cv         d.  
+p
+v
+C
+C  
+14. A gas at pressure 1 105 Nm-2 and temperature 27 C has density =0.09 kgm-3. What 
+will be the density of the gas if the pressure and the temperature change to 4.0105 Nm-
+2 and 127C respectively? 
+a. 0.94   b.  0.27 c.  0.36   d.  0.15 
+15. A box contains N molecules of a gas. The number of molecules is increased to 2N. 
+What will be the pressure of the gas? 
+a. become half                             b. ecome 4 times   
+c.    remain unchanged                  d.  become twice  
+QN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 
+Ans c d c b c d d c b a b b c b d 
+ 
+16. (a) A gas enclosed in a vessel exerts pressure on its walls, why?                                               
+(b) (b) A gas is kept in a rigid cubical container. If a load of 10 kg is put on the top of 
+the container, does the pressure exerted by the gas increase?  
+          (c) If one wished to keep a mole of an ideal gas at STP, how much big container does he 
+need?  
+  [STP pressure = 760mm of Hg, STP temperature = 273K, R = 8.3 Jmol-1 K-1]     
+                                                                                                                [22.4 × 10–3 m3] 
+17. (a) Why is carbon dioxide gas less likely to escape from the earth's atmosphere?   
+(b) Practically, there is no atmosphere on the moon, why? 
+     (c) The correct inflation of a tyre at 20 C is 2 kg cm-2. After driving for several hours, 
+the driver checks the tyres. If the temperature of tyres is 50 C, what should be the pressure 
+readings?   [2.2  105 Nm-2   ] 
+18. (a) Imagine you have two containers, A and B, each holding an ideal gas at the same 
+temperature and pressure. Container A has twice the volume of container B. Compare 
+--- Page 306 ---
+Physics, Grade 11  |  306 
+ 
+the number of gas molecules in container A to the number of gas molecules in container 
+B. Justify your answer using the principles of ideal gases.    
+ (b) A cylindrical tank has a tight -fitting piston that allows the volume of the tank to be 
+changed. The tank originally contains 0.110 m3 of air at a pressure of 3.4 atm. The piston 
+is slowly pulled out until the volume of the gas increases to 0.390 m3. If the temperature 
+remains constant, what will be the final value of the pressure? [0.96 atm.] 
+19. (a) Would you expect that all gas molecules in a given volume to have the same speed? 
+Explain. 
+(b) Consider a sealed container filled with an ideal gas. Discuss the implications of 
+increasing the temperature of the gas according to the kinetic molecular model. How 
+does this affect the average kinetic energy, the speed distribution of gas molecules, and 
+the pressure exerted by the gas? Justify your answer with relevant concepts from the 
+kinetic molecular model.   
+(c) Calculate the number of molecules in 1 cm3 of a perfect gas at 27C and a pressure 
+of 65 cm of mercury. The g iven density of mercury = 13.6 gm cm –3. (Boltzmann 
+constant = 1.38 × 10–23 J k–1)       [2.091029] 
+20. (a) Explain how the kinetic molecular model of an ideal gas accounts for the 
+relationship between temperature and the average kinetic energy of gas molecules. 
+    (b)  A gas is kept in an enclosure. The pressure of gas is reduced by pumping out some 
+gas. Will the temperature of the gas decrease?   
+            (c)  Assuming the density of helium at STP = 0.1785kgm–3. Calculate the value for the 
+root mean square speed of thermal agitation of the molecules of helium in a vessel at 
+30C.      [1372.59 ms-1] 
+21. The volume of a given mass of a gas at 47°C temperature and pressure 75 cm of mercury 
+is 640 cc. At what temperature , will the pressure of the gas be doubled if the gas is 
+heated keeping the volume constant? (R = 8.314 Jmol-1K-1) [367°C] 
+22. Find the number of molecules and the number of moles in one cubic meter of air at 
+STP.    [2.68 × 1025 molecules, 44.5 moles] 
+23. Helium gas with a volume of 2.60l, under a pressure of 1.30 atm. and at a temperature 
+of 41.0°C, is warmed until both pressure and volume are doubled. (a) What is the final 
+temperature?  
+(b) How many grams of helium are there? The molar mass of helium is 4.00 g mol-1.  
+( R = 8.314 Jmol-1 K-1)   [ 983°C, 5.23 × 10-4 kg] 
+24. A balloon, which is partially filled with helium, contains 500 m3 of helium gas at 27°C, 
+and 1 atmospheric pressure. Its volume goes on increasing and becomes 900 m 3 at a 
+certain height where the temperature is –3°C. What is the pressure of the gas?          
+[0.5 atm.] 
+25. Determine the density of methane gas at 20°C and 5 atmospher ic pressures. (Given: 1 
+mol of methane = 16 gm, R = 8.314 Jmol-1 K-1, 1 atm. = 1.013 × 105 Nm–2)   
+    [3.33 kg m–3] 
+26. A chamber of volume 1 × 10 –3m3 contains 11025 of molecules of oxygen. Calculate 
+the pressure of the gas if the molecular mass of oxygen is 2.7 × 10 –28 kg, and its rms 
+speed is 400 ms-1.                                         [14.4 × 104 Nm–2] 
+    
+  

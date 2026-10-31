@@ -1,0 +1,44 @@
+12.1 Introduction 
+[Fig:12.1 Methods of heat transfer] 
+Project work:1 
+12.2  Conduction 
+[Fig. 12.2, Different modes of transfer of 
+Sample Questions: 
+12.3 Temperature Gradient 
+Fig. 12.3 (a), Flow of heat through  
+[Fig. 12.3. (b) Flow of heat through an 
+Suppose a conducting rod of length l and well lagged from its curved surface as in figure12.3 
+distance is the straight line as in figure 12.3 (c).  In this case the temperature gradient is 
+constantθ θΔxΔθ 2 1=−= l . But for an unlagged conducting rod as in figure 12.3(b), the 
+12.3 (d). 
+12.4 Thermal Conductivity 
+shown in figure 12.4 has a uniform cross-section area A 
+[Fig. 22.4, Thermal conduction]
+[Fig. 12.4, Thermal conduction 
+Sample Questions: 
+12.5 Determination of Thermal Conductivity of Good Conductor; Searle's Method 
+Searle's method in the laboratory from the setup as shown in figure 12.5.  
+[Fig. 12.5, Searle's Apparatus] 
+[Fig. 22.5, Searle's Apparatus]
+x  apart as in figure 12.5. Thermometers T 1 and T2 respectively are 
+Sample Question: 
+12.6 Convection 
+[Fig;12.6 convection; forced convection and natural convection] 
+[Fig. 12.7, Land breeze and sea breeze] 
+Sample Questions: 
+12.7  Radiation 
+12.8 Reflection, Transmission and Absorption of Heat Radiations 
+in figure 12.8. 
+Sample Questions: 
+[Fig. 22.6, reflection, transmission and
+[Fig. 12.8, Reflection, transmission 
+12.9  Black Body and Black Body Radiation 
+12.10 Stefan's Law of Black Body Radiation 
+[Fig. 12.9, Stefan- 
+[Fig.22.8, Stefan's law of black body
+12.12 Solar Constant and Determination of Apparent Temperature of Sun 
+figure 12.10 
+[Fig. 12.10, Heat radiation received by 
+[Fig.22.10, Heat radiated by the sun]
+Exercise 
+12. A rod AB has the length of 150cm, the temperature of end A is maintained at 100 C 

@@ -1,0 +1,404 @@
+=== CHAPTER 17 WORKOUT EXAMPLES ===
+
+--- Page 345 ---
+Physics, Grade 11  |  345 
+ 
+Chapter 17  
+Lens 
+ 
+         
+  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Do you know? 
+1. Why do people use glasses? 
+2. What are the basic components of microscope and telescope? 
+ 
+Project Work: 1 
+Visit each class in your school. Make a name list of people who use eyeglasses. Ask them about 
+the type of lens they have used in their glasses.  Touch the surfaces of the lens used in 
+eyeglasses. Complete the following table. Discuss the results among your friends in the class, 
+and interact with teacher about the conclusion. 
+S
+N 
+Name of the person 
+who uses eyeglasses 
+Type of lens 
+used in glasses 
+Surface of the 
+lens 
+Problem of eyes Remarks 
+1.  Ram Convex  Thicker in the 
+middle and 
+thinner in the 
+edges 
+Hypermetropia  
+2.       
+3.       
+4.       
+5.       
+ 
+17.1 Introduction 
+Lens is a homogenous transparent medium enclosed by two spherical refracting surfaces. 
+Lenses are commonly used in our daily life. For example, eyeglasses, contact lenses, cameras, 
+smartphones, microscopes, binoculars, telescopes, projectors, reading glasses , magnifying 
+glasses, headlights, spotlights and flashlights of vehicle s, eyepieces in binoculars and 
+Joseph Ritter von Fraunhofer (1787-1826) 
+Joseph Ritter von Fraunhofer was a German physicist 
+and optical lens manufacturer. Fraunhofer was born 
+in Straubling, Bavaria, on March 6, 1787, and he died 
+in Munich on June 7, 1826.  He made optical glass, 
+an achromatic telescope, and objective lenses. He 
+also invented the spectroscope, and developed 
+diffraction grating for producing and analyzing light 
+spectra. He was the first to study and classify the dark 
+lines that appear in the spectra of the sun. During his 
+lifetime he was known as the maker of the finest 
+refractor telescopes in Europe.  
+ 
+
+--- Page 351 ---
+Physics, Grade 11  |  351 
+ 
+Workout Example: 
+The real image obtained by a lens of power 5D is three times the length of the object. 
+Calculate the object and image distances.  
+Solution: Here, 
+Given, power of lens (P) = 5D  
+Focal length (f)  = 1P = 15 = 0.2m  
+Magnification (m)  = 3   
+Object distance (u)  = ? 
+Image distance (v)  = ? 
+We have, magnification 
+  m = vu = 3 
+or,  v = 3u 
+Again, using lens formula, 
+1
+f = 1u + 1v  
+or, 10.2 = 1u + 13u  
+ or, 5 = 43u  
+Therefore,  u = 0.267m = 26.7cm and v = 3u = 80cm. 
+Sample Questions: 
+1. At what distance from a convex lens should an object be placed on the axis, so as to form 
+a real image of the same size? Illustrate your answer with a ray diagram. 
+2.  A 5 cm long object is placed at the principal focus of a concave lens of focal length 20 
+cm. Find the nature, position and the size of the image. [virtual. -10 cm, 2.5 cm] 
+ 
+17.4 Lens Maker's Formula 
+Lens maker's formula is  the relation between focal length of a lens to the refractive 
+index of its material and radii of curvature of its two refracting surfaces . Lens 
+manufacturers use the lens maker’s formula to make the lenses of particular power from 
+the glass of a given refractive index.   
+--- Page 353 ---
+Physics, Grade 11  |  353 
+ 
+ 1f  = ( – 1)  1R1 + 1R2   . . . (6) 
+This is the lens maker's formula derived by using a convex lens. 
+ Lens maker's formula for concave lens:  
+1
+f  (– 1)  – 1R1  – 1R2   
+ 1f  = –1( – 1)  1R1 + 1R2   
+Workout Examples: 
+Q. The surfaces of sunglasses are curved but power is zero, how? 
+In the case of sunglasses both surfaces are curved to the same side so that their centers of 
+curvature lie on the same side. Therefore , radii of curvature are equal in magnitude but 
+opposite in sign that is; R1 = R and R 2 = –R. Hence, the  focal length of sunglasses is, 
+ 1f =  ( – 1)  1R1 + 1R2  = ( – 1)  1R – 1R  = 0 
+And corresponding power, P = 1f  = 0. 
+Q. A lens made of glass is immersed in water. Will its power increase or decrease? 
+For a lens of refractive index with respect to airg and radii of curvature of two surfaces R1 
+and R2 the focal length (f 1)  in air is given by, 1f1 = (ag – 1)  1R1 + 1R2   and corresponding  
+power (P1) in air is given by, P1 = (ag – 1)  1R1 + 1R2                      . . .  (1) 
+Similarly, the power (P2) of the lens when it is immersed in water is given by, 
+P2 = (wg – 1)  1R1 + 1R2                      . . . (2)   [ wg is the refractive index of glass with 
+respect to water] 
+ 
+Dividing (2) by (1), we get, 
+P2
+P1
+ = (wg  – 1) (g – 1)   
+Since the refractive index of glass with respect to air is greater than that with respect to 
+water, the power of lens decreases when it is immerged in water. 
+ 
+Q. An air bubble is formed inside water. If refraction of light takes place through this 
+bubble, does it act as a converging lens or a diverging lens? 
+According to the lens maker formula, the focal length of the lens is given by, 
+1
+f = ( – 1)  1R1 + 1R2  . Where,  is the refractive index of air lens with respect to the water.  
+Here < 1 and hence f become s negative. This means light rays will diverge in such 
+arrangement. Therefore, air bubble inside water will act as a diverging lens. 
+But due to total internal reflection air bubbles commonly glow inside water. 
+ 
+ 
+--- Page 358 ---
+Physics, Grade 11  |  358 
+ 
+Workout Example: 
+ How will the combination behave if a conversing and a diverging lenses having the 
+same focal length are in contact? 
+The focal length of a combination of two lenses is given by 1F = 1f1 + 1f2 . Here, the lenses are a 
+converging lens and a diverging lens, and they have equal focal lengths. So, f 1 = – f2. This 
+gives, 
+ 1F  = 1–f2 + 1f2  = – 1f2 + 1f2 = 0  
+or, 1F  = 01  
+ F1  = 10  =   and power P = 1F  = 1  
+This makes the focal length equal to infinity, making power zero. The combination thus will 
+act as a simple plane glass plate, or a watch glass. 
+ 
+Sample Questions: 
+1. Can a convex lens and a concave lens be combined so that the combination behaves like a 
+diverging lens? Justify your answer. 
+2. How do lenses combine to increase the resultant power? 
+17.7 Visual Angle 
+Visual angle is the angle subtended by an object or 
+an image at the eye or eyepiece. It is measured in 
+terms of angle formed by two rays of light or two 
+straight lines drawn from the extreme points of 
+theviewed object or image to the nodal point of the 
+eye. The visual angle is influenced by two things; 
+size of the object or image , and the distance of the 
+object or image from the eye . The larger the visual 
+angle, the larger is the size of the image. So , the apparent size of the object is determined by 
+the visual angle. 
+In figure 17.8,  is the visual angle of object OA at human eye. IB is the image of OA at the 
+retina. 
+Here, the height of object OA is h, and that of  the image is given by, 
+h' = IB = IL = a        [ Since, =    
+𝑙
+𝑟  =  IBa    and  IB = a] 
+Where, IL =a is a diameter of the eye.  
+Since a is constant, h'  Thus, the size of image is proportional to the angle subtended by the 
+object at the eye. 
+ 
+17.8 Magnification Produced by a Lens 
+Magnification is defined  as the ratio between the dimensions of the image and the object. The 
+process of magnification  can occur in lenses, telescopes, microscopes , etc. Magnification 
+produced by a lens depends on the position of objects. There are two types of magnification 
+produced by a lens. 
+[Fig.17.8, Visual angle] 
+--- Page 359 ---
+Physics, Grade 11  |  359 
+ 
+1. Angular magnification 
+2. Linear magnification 
+1. Angular magnification:  
+The magnifying power or angular magnification 
+of a lens is defined as t he ratio of the visual 
+angle subtended by the image at the eye (β) to 
+the visual angle subtended by the object at the 
+eye (α) when both lie at the least distance of 
+distinct vision. 
+EXAMPLE 6 That 
+is, magnifying power or angular magnification of 
+a lens, 
+α
+βM =  
+2. Linear magnification: The linear magnification is defined as "the ratio of the size of 
+an image to the size of an object."  
+That is linear magnification 
+     m = size of image (I)size of an object (O) = IO    . . . (1) 
+Consider, an object AB and its image A'B' as formed 
+by a convex lens as shown in figure 17. 10.  
+In similar triangles ABC and A'B'C  
+ A'B'AB   = A'CAC  
+or, A'B'AB   = vu  
+or, size of an image (A'B')size of an object (AB)  = vu   . . . (2) 
+From equation (1) and (2)  
+ Linear magnification, m = size of imagesize of an object  = IO  = A'B'AB   = vu  
+ m = vu  . . . (3) 
+Thus, linear magnification is also defined as the ratio of the image distance to the object 
+distance.  
+Workout Example: 
+A luminous object and a screen are placed on an 
+optimal bench and a converging lens is placed 
+between them to produce a sharp image of the object 
+on the screen. The linear magnification of the image is found to be 2.5. The lens is now 
+moved 30 cm nearer the screen and a sharp image is again formed. Calculate the focal 
+length of the lens. 
+Solution: Here, 
+Magnification produced (m) = 2.5.  
+  
+[Fig.17.9, Ray diagram of simple microscope] 
+[Fig.17.10 , Linear 
+magnification of lens]  
+O u v
+30 cm
+L1 L2
+
+=== CHAPTER 17 EXERCISE PAGES (361-363) ===
+
+--- Page 360 ---
+Physics, Grade 11  |  360 
+ 
+First case:   
+If u and v are the object and image distance respectively, then magnification m = vu 
+or, 2.5 = vu  or, v = 2.5u  . . . (1) 
+Using lens formula,
+v
+1
+u
+1
+f
+1 + =  
+ 
+2.5u
+1
+u
+1
+f
+1 + =  
+  
+u
+1.4
+f
+1 = . . . (2) 
+Second case: 
+When the lens is moved towards the screen from position L1 to position L2 such that  
+L1L2= 30cm. So that,  
+new object distance u' = u + 30 cm 
+     new image distance (v') = v – 30 = 2.5u – 30.                       [Since v = 2.5 u] 
+ 
+Using the lens formula, we get  
+v'
+1
+u'
+1
+f
+1 + =  
+ 
+30- 2.5u
+1
+30u
+1
+f
+1 ++=   . . . (3) 
+Equating and solving equation (2) and (3), we get, u = 20 cm. 
+From equation (2) 
+20
+4 . 1
+f
+1 =
+and f = 14.28cm = 0.143m               
+ Hence, the focal length of the lens is 14.3cm. 
+ 
+  
+--- Page 361 ---
+Physics, Grade 11  |  361 
+ 
+Exercise 
+1. Two lenses of powers + 12 D and –2 D are placed in contact. What is the focal length of 
+the combination?  
+a.  8.33cm                   b.  10.00cm                  c.  12.50cm      d. 16.60cm     
+ 
+2. If we put an object at the focus of a convex lens then, what may be the nature of the 
+refracted rays? 
+a. parallel  
+b. converging  
+c. diverging        
+d. both converging and diverging    
+3. What is the minimum distance between an object and its real image of the same size 
+formed by a thin convex lens of focal length f?  
+a.   12  f         b.  f                                 c.  2f                 d.     4 f 
+4. A convex lens of focal length 16 cm forms a virtual image of double the size of the 
+object. What is the object distance? 
+a.     8 cm b.  16 cm      c.   24 cm         d.  32 cm 
+5. A converging lens is placed inside a cell filled with a liquid of refractive index 1.60 as 
+shown in figure. The focal length of the lens is 20 cm and its material has the refractive 
+index 1.50 with respect to air. What is the focal length of the system? 
+ 
+a.   - 100 cm          b.   -90 cm      c.     -80 cm     d.   24 cm 
+ 
+6. The line magnification of an image is m. What will be the magnification of its area? 
+a. 
+m   b.  m                              c.  m2  d.  m4 
+7. Two thin lenses of focal length f 1 and f 2 are in contact and co -axial. What will be the 
+equivalent power of  a single lens of the combination? 
+      a. f1 +f2                b.  f1f2
+f1 + f2
+                     c.  f1 + f2 2            d.  f1 + f2 f1f2   
+  
+Liquid()= 1.60 
+Lens() = 1.50 
+--- Page 362 ---
+Physics, Grade 11  |  362 
+ 
+8. How does a convex lens behave when its second face is silvered? 
+a.  convex lens    b. concave mirror  
+c.  convex mirror    d.  as a plate 
+9. A convex lens is placed in a mirror.  What will be the power of the lens if the space between 
+the lens and the mirror is filled with water? 
+a. Remains constant       
+b. Increases 
+c. Decreases   
+d. May increase or decrease depending on the focal length of the convex lens  
+10. A convex lens is dipped in a liquid whose refractive index is equal to the refractive index 
+of the lens. What will be its focal length? 
+a.   remain unchanged    b. become zero 
+c.   become small but not zero  d. become infinite 
+11. A convex lens of focal length f1 is placed in contact with a concave of focal length f2. In 
+which of the following conditions, the combination will act as a convergent lens? 
+a.   f1 < f2                     b.  f1 = f2                             c. f1 > f2                           d.  f 1 < 2f2 
+ 
+QN 1 2 3 4 5 6 7 8 9 10 11 
+Ans b a d a a c d b b b a 
+ 
+12. (a) In which case a lens has higher power, when it is (i) in air or (ii) in water? 
+(b) Why is the power of a lens measured as a reciprocal of focal length? 
+    (c) What is the effective power in dioptre if lenses of focal length s +10 cm and –20cm are 
+combined? [5Dioptre] 
+13. (a) Which type of lens can be a spherical water droplet in air and a spherical air bubble in 
+water? 
+   (b) Under what condition does a lens become invisible when immersed in a transparent 
+liquid? 
+          (c) A convex lens of power + 6D is placed in contact with a concave lens of power –4D. 
+What is the nature and focal length of the combination?                            [Convex and 50cm] 
+14.   (a) A converging lens is dipped in a liquid having a refractive index greater than the lens. Does 
+its power change? Explain  
+(b) A convex lens is immersed in water, will its focal length change? [1] 
+(c) An object is placed at a distance of 20cm from a convex lens of focal length 10cm. At 
+what distance will the image be formed? [20   cm on the other side of the lens] 
+15. (a) Can convex and concave lens es be combined so that the combination behaves like a 
+diverging lens? Justify your answer. 
+  (b) If a lens made of glass is immersed into water, what will happen to its power? Explain. 
+--- Page 363 ---
+Physics, Grade 11  |  363 
+ 
+       (c) A lens of 12 cm focal length produces a virtual image whose linear dimensions are one-
+third that of the object. What kind of lens is it? Determine the position of the object and 
+the image.  [diverging, 24 cm, 3 cm] 
+16. (a) If a converging lens and a diverging lens both having the same focal length are in 
+contact, how will the combination of lenses behave? 
+(b) At what distance form a convex lens should an object be placed on the axisto form a 
+real image of the same size?  Illustrate your answer with a ray diagram. 
+(c) What are conjugate centers and radii?  
+ (d) The radii of curvature of the two surfaces of a convex  and a concave lenses are 15 cm 
+and 30 cm. Find the focal length of the lens, if the refractive index of its material is 1.6.           
+[50 cm] 
+17.  A lens has a power of +5 dioptre in air. What will be its power, if completely immersed  
+in water? Given, refractive index of glass = 1.5 andrefractive index of water = 1.33. 
+ [1.25 dioptre] 
+18.  A converging lens of focal length 5 cm is in contact with a diverging lens of focal length 
+10 cm. Find the focal length of the combination. Is it a converging lens or diverging lens 
+after combination?                                                                                  [10 cm, 
+converging]      
+19.  The radius of curvature of the convex face of a plano -convex lens is 12 cm and the 
+refractive index of its material is 1.5. Find the focal length of the lens.  [24 cm]   
+20.  A lens placed at a distance of 20 cm from an object produces a virtual image two -third 
+the size of the object. Find the position of image, the kind of lens, and its focal length. 
+  
+ [-13.3 cm, diverging. -40 cm] 
+ 
+ 
+ 
+  

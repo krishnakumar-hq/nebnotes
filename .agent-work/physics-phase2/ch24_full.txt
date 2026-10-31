@@ -1,0 +1,933 @@
+=== PAGE 459 ===
+Physics, Grade 11  |  459 
+ 
+Chapter 24  
+Nuclear Physics 
+ 
+ 
+Ernest Rutherford, New Zealand, Physicist (1871–1937)  
+Rutherford was awarded the 1908 Nobel Prize in Chemistry for studying radioactivity, and for 
+discovering that atoms can be broken apart by alpha rays. “On consideration, I realized that 
+this scattering backward must be the result of a single collision, and when I made calculations 
+I saw that it was impossible to get anything of that order of magnitude unless you took a system 
+in which the greater part of the mass of the atom was concentrated in a minute nucleus. It was 
+then that I had the idea of an atom with a minute massive center carrying a charge ,” Says 
+Rutherford. 
+ 
+24.1 The Discovery of Nucleus: Rutherford's alpha-scattering experiment 
+In 1911, Ernest Rutherford, on the basis of his experiment , proposed  that the positive charge 
+of the atom is densely concentrated at the center of the atom, forming its nucleus. The nucleus 
+is responsible for most of the mass of the atom. 
+ Figure shows a simplified version of the arrangement used in Rutherford's experiments.  
+                                          
+
+=== PAGE 460 ===
+Physics, Grade 11  |  460 
+ 
+A narrow beam of alpha particles, all of the same kinetic energy, from a radioactive source 
+were targeted at a thin piece of gold foil which was only a few atomic layers thick. The alpha 
+particles were scattered by the foil and detected on a zinc sulfide s creen mounted in front of a 
+microscope. Each alpha particle hitting this fluorescent screen produced a tiny speck of light. 
+The microscope was moved around in order to count the number of alpha particles scattered 
+through different values of the angle θ per minute, for θ from zero to almost 180°. 
+Observations and Conclusions 
+ The scattering experiment led to the following two significant observations.  
+• Most of the alpha particles passed straight through the thin gold foil with very little 
+scattering. About 1 in every 2000 alpha particles was scattered. 
+• Very few of the alpha particles — about 1 in every 10000 — were deflected through 
+angles of more than 90° and very a few (1 in 8000) surprisingly ‘bounced’ back. 
+ 
+These significant observations can be explained in terms of a new model of the atom — the 
+nuclear model.  
+• The first observation meant that the most of the atom was empty with most of the mass 
+concentrated in a small region — the nucleus.  
+• The second observation led to the conclusion that the nucleus has a positive charge, 
+because it repelled the few positive alpha particles that came near it. And , nucleus is 
+massive compared to α- particles. 
+ 
+Sizes of the Atom and the Nucleus 
+Rutherford was able to estimate the radius of the gold nucleus by calculating how close an 
+alpha particle got to the nucleus during its interaction. At its nearest distance, the alpha particle 
+moving directly towards the nucleus stops,  so all its kinetic energy is then in the form of 
+potential energy. 
+
+=== PAGE 461 ===
+Physics, Grade 11  |  461 
+ 
+ 
+At the closest approach ,  in a head-on collision, the electric potential energy stored in the 
+electric field is equal to the initial kinetic energy of the alpha particle, 𝐸𝑃 = 𝐸𝐾. 
+The equation for the electric potential energy ( 𝐸𝑃) depends on the separation,𝑟, of the two 
+charges. 
+𝐸𝑃 = 𝑘𝑞1𝑞2𝑟  
+In the case of the alpha particle, at the distance of closest approach to the nucleus, all its 
+kinetic energy, 𝐸𝐾, will have been transferred to potential energy, 𝐸𝑃 = 𝐸𝐾. 
+𝐸𝑃 = 𝐸𝐾 = 𝑘𝑞1𝑞2𝑟  
+The charge of the alpha particle is +2𝑒 and the charge of the nucleus is +𝑍𝑒(𝑍 =
+79, 𝑓𝑜𝑟 𝑔𝑜𝑙𝑑), so if the kinetic energy of alpha particles is known(they are all same), then 𝑟 
+can be calculated as follows: 
+𝑟 = 𝑘𝑞1𝑞2
+𝐸𝐾
+= 𝑘(2𝑒 × 𝑍𝑒)𝐸𝐾  
+If the target nucleus is gold and the incident alpha particles have kinetic energy of 
+4.0 𝑀𝑒𝑉(which is typical for alpha particles), the distance of closest approach is: 
+𝑟 = 8.99 × 109 × (2 × 79) × (1.6 × 10−19)2
+(4.0 × 106) × (1.6 × 10−19)  
+𝑟 = 5.7 × 10−14𝑚 
+This distance is assumed to be the upper limit of the nuclear radius. Therefore, the nuclear 
+radius of a gold nucleus is in the order of 10−14𝑚. 
+ From his experiments, Rutherford concluded that the nucleus had a radius of about 10-14m.  
+The radius of the nucleus is about 10-15 m. The radius of most atoms is about 10-10m. So, the 
+nucleus is about 105 times smaller than the atom. 
+An α-particle is travelling in a vacuum towards the centre of a gold nucleus, as illustrated in 
+the figure below.  
+
+=== PAGE 462 ===
+Physics, Grade 11  |  462 
+ 
+ 
+The gold nucleus has charg of e 79𝑒. The gold nucleus and the α-particle may be 
+assumed to behave as point charges. At a large distance from the gold nucleus, theα-
+particle has energy 7.7 × 10−13 𝐽. 
+The α-particle does not collide with the gold nucleus. Show that the radius of the gold 
+nucleus must be less than 4.7 × 10−14𝑚.  
+At the distance of closest approach to the nucleus, all its kinetic energy, 𝐸𝐾, will have 
+been transferred to potential energy; 
+ 𝐸𝐾 =  𝐸𝑃 = 𝑘𝑞1𝑞2𝑟 = 9 × 109 × 79𝑒 × 2𝑒𝑟  
+∴ 𝑟 = 9 × 109 × 79 × 1.6 × 10−19 × 2 × 1.6 × 10−19
+7.7 × 10−13 = 4.7 × 10−14𝑚 
+ r is closest distance of approach so radius less than this. 
+Determine the acceleration of the α-particle for separation of 4.7×10 –14m between the 
+centres of the gold nucleus and of the α-particle. 
+𝐹𝑜𝑟𝑐𝑒 = 𝑘𝑞1𝑞2
+𝑟2 = 4𝑢 × 𝑎 
+𝑎 = 9 × 109 × 79𝑒 × 2𝑒4𝑢(4.7 × 10−14)2 = 9 × 109 × 79 × 1.6 × 10−19 × 2 × 1.6 × 10−194 × 1.66 × 10−27(4.7 × 10−14)2
+= 2.5 × 1027𝑚𝑠−2 
+ In an α-particle scattering experiment, the beam of α-particles is incident on a very thin gold 
+foil. Suggest why the gold foil must be very thin.  So that multiple deflections with the 
+nucleus do not occur. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PAGE 463 ===
+Physics, Grade 11  |  463 
+ 
+24.2 A Simple Model of the Atom 
+ After Rutherford had presented his findings, the nuclear model of the atom gained rapid 
+acceptance. Subsequently, the proton was discovered. It had a positive charge, equal and 
+opposite to that of the electron. However, its mass was too small to account for the entire 
+mass of the atom and it was not until the early 1930s that this puzzle was solved by the 
+discovery of the neutron, an uncharged particle with a similar mass to that of the proton. This 
+suggests a model for the atom like the one shown in the figure: 
+                                                 
+ 
+•  Protons and neutrons make up the nucleus of the atom. 
+• The electrons move around the nucleus in a cloud, some closer to and some further 
+from the centre of the nucleus. 
+ 
+24.3 Some Nuclear Terminology  
+Nuclei are made up of protons and neutrons. Protons and neutrons are called nucleons 
+because they are both components of nuclei. Three numbers describe the composition of a 
+nucleus:  
+• The number of protons in a nucleus is denoted by Z, and is called the atomic (or 
+proton) number.  
+• The total number of nucleons (protons + neutrons) is called the mass (or nucleon) 
+number, and is denoted by A.  
+• The number of neutrons in a nucleus is denoted by N with N = A − Z.  
+• The word nucleon is used to denote a proton or a neutron.  
+• A nucleus with a specific number of protons and neutrons is also called a nuclide.  
+We represent nuclides with symbols as, 
+𝑋𝑍𝐴  
+where X is the chemical symbol for the element, A is the nucleon number (the total number of 
+protons and neutrons), Z is the proton number (also known as atomic number) and N is the 
+number of neutrons. 
+For oxygen,  
+𝑂816  
+  
+
+=== PAGE 464 ===
+Physics, Grade 11  |  464 
+ 
+Particles and Symbols 
+                                                         
+ 
+ 
+ 
+24.4 Isotopes 
+Isotopes are nuclei of the same element that have the same number of protons , but different 
+numbers of neutrons.  
+For example, ordinary hydrogen ( 𝐻11 ), deuterium ( 𝐻12 ), and tritium ( 𝐻13 ) are all isotopes of the 
+element hydrogen. Specific isotopes can be indicated by the element name , and the atomic 
+mass number. For example, carbon-12 is another way of writing 𝐶612 .  
+The chemical properties of an atom are determined by its electron configuration. Because the 
+numbers of electrons and protons are equal in a neutral atom, the chemical properties are 
+essentially determined by Z. All the isotopes of a particular element hav e the same number of 
+protons and electrons. So, these isotopes have almost identical chemical properties. However, 
+the physical properties can differ dramatically. In particular, one isotope of an element may be 
+highly radioactive, while another is quite s table. Bombarding materials with electrons, 
+neutrons, or other particles can create radioactive isotopes. 
+Nuclides with the same neutron number are called isotones (for 
+example, 𝐶, 𝑁715614 , 𝑂, 𝑎𝑛𝑑 𝐹917816 ) Nuclides with the same value of A are called isobars (for 
+example, 𝐶, 𝑁716616 , 𝑂816 𝑎𝑛𝑑 𝐹916  
+
+=== PAGE 465 ===
+Physics, Grade 11  |  465 
+ 
+ 
+24.5 Atomic Mass Units  
+Atoms and nuclei are much, much smaller than everyday objects. So, even though a kilogram 
+may be a convenient unit for expressing the mass of apples or oranges, it is not particularly 
+useful for measuring the mass of a proton or a carbon nucleus. For calculations involving nuclei 
+and subatomic particles, it is often convenient to use a mass unit that is much smaller than the 
+kilogram.  
+The atomic mass unit (u) is defined as one-twelfth of the mass of the carbon atom 𝐶612 . Now the 
+number of molecules in 1 mole of carbon is6.02 × 1023, Avogadro's constant, and since carbon 
+is monoatomic, there are 6.02 × 1023 atoms of carbon. These have a mass of 12 g. 
+𝑚𝑎𝑠𝑠 𝑜𝑓 𝑜𝑛𝑒 𝑎𝑡𝑜𝑚 𝑜𝑓 𝑐𝑎𝑟𝑏𝑜𝑛 = 126.02 × 1023 𝑔 = 126.02 × 1026 𝑘𝑔 = 12𝑢 
+The atomic mass unit (u) is defined as exactly 
+1
+12 of the mass of the carbon-12 atom. 
+1𝑢 = 112 × 126.02 × 1026 𝑘𝑔 = 1.66 × 10−27𝑘𝑔 
+ 
+24.6 Nuclear Size and Density  
+The radius of the nucleus depends on the nucleon number A of the nucleus. Fast-moving 
+electrons have a de Broglie wavelength of about 10 -15 m. Diffraction of such electrons has 
+been used to determine the radii of isotopes. Experiments have shown that the radius R of a 
+nucleus is given by the equation; 
+𝑅 = 𝑟0𝐴
+1
+3                                       (1) 
+  r0 has an approximate value of 1.2 fm (1 fm = 10 -15m).  
+The simplest nucleus is that of hydrogen - 𝐻11 , with A = 1. You can therefore think of r0 as 
+roughly the radius of a proton.  
+The volume V of a sphere is equal to 𝑉 =
+4
+3 𝜋𝑅3  so from equation (1) the volume of a 
+nucleus is proportional to A. 
+𝑖.𝑒. 𝑉 =  43 𝜋(𝑟0𝐴13)3 = 43 𝜋𝑟0 3𝐴 
+ Dividing A (the approximate mass in u) by the volume gives us the approximate density and 
+cancels out A.  
+𝑑𝑒𝑛𝑠𝑖𝑡𝑦 = 𝑚𝑎𝑠𝑠𝑣𝑜𝑙𝑢𝑚𝑒 = 𝐴 𝑢4
+3 𝜋𝑟0 3𝐴
+= 1.66 × 10−27
+4
+3 𝜋𝑟0 3
+𝑘𝑔𝑚−3 = 1.66 × 10−27
+4
+3 𝜋 × (1.2 × 10−15)3
+= 2.3 × 1017𝑘𝑔𝑚−3 
+=== PAGE 466 ===
+Physics, Grade 11  |  466 
+ 
+Thus, all nuclei have approximately the same density. This fact is of crucial importance in 
+understanding nuclear structure. 
+The nucleus of an atom is very small, massive, and hence extremely dense. All nuclei have a 
+density of about 1017 kg m-3- about 1014 times denser than water. A spoonful of nuclear 
+material would have a mass of about a thousand million tons. 
+ 
+24.7 Einstein’s Mass and Energy 
+Einstein’s work on special relativity led him to publish a paper in 1905. This paper suggested 
+that energy and mass were different ways of expressing the same thing – that energy and mass 
+were interchangeable and linked using the equation, 𝐸 = 𝑚𝑐2, where E is energy (J), m is 
+change in mass (kg) and c is the speed of light, 3 × 10 8 ms−1. By 1932 his ideas were proved 
+experimentally by Cockcroft and Walton.  
+So, what does this equation mean? If we use a helium nucleus as an example, the helium 
+nucleus contains four nucleons – two protons and two neutrons. The mass of the helium nucleus 
+is very slightly smaller than the mass of its separate nucleons.  
+As the helium nucleus forms, some mass is converted to energy and released. Calculating the 
+energy released when an alpha particle is formed is straightforward:  
+• mass of a proton is 1.6726 × 10−27 kg  
+• mass of a neutron is 1.6749 × 10−27 kg 
+• mass of two protons and two neutrons is 6.6950 × 10 −27 kg  
+• measured mass of a helium nucleus is 6.6337 × 10−27 kg  
+• mass difference is 6.13 × 10−29 kg  
+Using 𝐸 = 𝑚𝑐2, the energy released when a single alpha particle is formed is 5.5 × 10 −12 J, or 
+34MeV . You can see that, in Einstein’s own words, ‘a very small amount of mass may be 
+converted into a very large amount of energy and vice versa’.  
+Work must be done to overcome the very strong nuclear forces that bind the nucleons together 
+and pull a helium nucleus apart. The energy put in to do this creates the extra mass. 
+ A nucleus of Z protons and N neutrons has a mass that is less than the mass of the protons and 
+neutrons that make it up. This difference in mass is called the mass defect, where mass defect 
+𝛥𝑚 =  𝑍𝑚𝑝  +  𝑁𝑚𝑛  − 𝑀𝑛𝑢𝑐𝑙𝑒𝑢𝑠 measured in kg or atomic mass units (u).  
+Since mass and energy are interchangeable, we can also express mass as energy. Binding energy 
+is the energy that corresponds to the mass defect, and is related to the mass defect using 
+𝑏𝑖𝑛𝑑𝑖𝑛𝑔 𝑒𝑛𝑒𝑟𝑔𝑦 =  𝑚𝑎𝑠𝑠 𝑑𝑒𝑓𝑒𝑐𝑡 × 𝑐2.  
+Binding energy is the energy that would have to be supplied to the nucleus to separate it back 
+into its constituent protons and neutrons. The binding energy can be expressed in J or in MeV . 
+ 
+  
+=== PAGE 467 ===
+Physics, Grade 11  |  467 
+ 
+24.7.1 Mass-energy Equivalence  
+The equivalence of mass and energy is part of the theory of relativity that Albert Einstein 
+developed in 1905. This theory correctly predicted that mass and energy are related by the 
+equation 
+ 𝐸 = 𝑚𝑐2 , where E is energy, m is mass, and c is the speed of light.  
+The idea that mass and energy are equivalent was proposed by Albert Einstein In 1905 as part 
+of the theory of relativity with his famous equation  𝐸 = 𝑚𝑐2 , where E is energy, m is mass, 
+and c is the speed of light in a vacuum. This equation has two interpretations.  
+The first is that mass is a form of energy. The interaction of an electron-positron pair illustrates 
+this idea well — the particles completely destroy each other (annihilation) and the entire mass 
+of the particles is transformed into two gamma photons.  
+The second interpretation is that energy has mass. The change in mass ∆𝑚 of an object, or a 
+system, is related to the change in its energy ∆𝐸 by the equation ∆𝐸 = ∆𝑚𝑐2. A moving ball 
+has kinetic energy, implying that its mass is greater than its rest mass. The same happens to 
+electrons in particle accelerators. However, because they can have speeds close to the speed of 
+light, their mass could be a hundred times greater than their rest mass. Similarly, a decrease in 
+the energy of a system means the mass of the system must also decrease. For example, the mass 
+of a mug of hot tea decreases as it cools and loses thermal energy. However, the change in mass 
+is negligibly small (the conversion factor 𝑐2 is enormous). 
+For example: 
+• A sealed torch that radiates 10W of light for 10h (= 36000s) would lose 0.36MJ of 
+energy (= 10W × 36000s). Its mass would therefore decrease by 4.0 ×10 –12 kg (= 
+0.36MJ/c2), an insignificant amount compared with the mass of the torch.  
+• A car of 1000kg mass that speeds up from a standstill to 30ms–1 would gain 450kJ of 
+kinetic energy so its mass when moving at 30ms–1 would be 5.0 ×10 –12 kg (= 450kJ/c2 
+) more than when it is at rest.  
+• An unstable nucleus that releases a 5MeV γ photon would lose 8.0 ×10 –13 J of energy. 
+Its mass would therefore decrease by 8.9 ×10 –30 kg (= 8.0 ×10 –13 J/c2) which is not an 
+insignificant amount compared with the mass of a nucleus. 
+As we know physicists commonly use the atomic mass unit, u, for calculations involving nuclei 
+and subatomic particles. For nuclear calculations, it is useful to know the energy equivalent for 
+1 u:  
+𝐸 = 1𝑢 × 𝑐2 = (1.660539 × 10−27)(2.997925 × 108)2 = 1.492418 × 10−10 J 
+= 1.492418 × 10−10 𝐽 × 1𝑒𝑉1.602177 × 10−19𝐽 = 931.4941 𝑀𝑒𝑉 
+Thus, 1 u is equivalent to about 931.5 MeV .  
+Nuclear reactions can involve conversions between mass and energy. The law of conservation 
+of energy still applies if the conversions are taken into account. For any closed system, the total 
+of the energy and the energy equivalent of the mass in the system is constant.  
+=== PAGE 468 ===
+Physics, Grade 11  |  468 
+ 
+Everyday situations 
+ Consider a person with rest mass 70 kg sitting in a stationary car. Now imagine the car 
+travelling at a steady speed of 15ms -1. The person has gained kinetic energy, an increase in 
+energy ∆𝐸 .The person will therefore have increased mass. The change in mass ∆𝑚 can be 
+calculated using the mass—energy equation ∆𝐸 = ∆𝑚𝑐2.  
+∆𝑚 = ∆𝐸𝑐2 = 12 𝑚𝑣 2𝑐2 = 12 × 70 × 152(3.00 × 108)2 = 8.8 × 10−14 ≈ 10−13𝑘𝑔 
+This is a minuscule change in mass and is not noticeable. 
+ 
+24.8 Annihilation and creation  
+When a particle and its corresponding antiparticle meet, they destroy each other in a process 
+known as annihilation. Positrons are the antiparticles of electrons. When they meet, they 
+annihilate each other, and their entire mass is transformed into energy in the form of two 
+identical gamma photons. This is not science fiction. It does happen, and medical physicists 
+have exploited this phenomenon in positron emission tomography (PET). A PET scantier is 
+used to examine the function of organs, including the br ain. Consider an electron —positron 
+pair annihilating each other.  
+• change in mass ∆𝑚 = 2𝑚𝑒( 𝑚𝑒 = (𝑚𝑎𝑠𝑠 𝑜𝑓 𝑒𝑙𝑒𝑐𝑡𝑟𝑜𝑛 𝑜𝑟 𝑝𝑜𝑠𝑖𝑡𝑟𝑜𝑛 = 9.1 ×
+10−31𝑘𝑔) 
+• energy released ∆𝐸 = ∆𝑚𝑐2 = 2𝑚𝑒𝑐2 
+• minimum energy of two gamma photons = 2𝑚𝑒𝑐2 
+• minimum energy of each gamma photon = 𝑚𝑒𝑐2 
+• minimum energy of each gamma photon = 𝑚𝑒𝑐2 = 9.1 × 10−31 × (3.00 × 108)2 =
+8.2 ×  10−14J  
+• Therefore, the minimum energy of each photon is 8.2 x 10-14J or about 0.51 MeV . If the 
+Interacting particles also have kinetic energy, then the energy of each photon would be 
+even greater. 
+The opposite process to annihilation is called pair production. In pair production, a single 
+photon vanishes, and its energy creates a particle and its corresponding antiparticle. In this 
+process, a photon with enough energy can interact with a large nucleus and be converted 
+directly into a particle–antiparticle pair.  
+•  The rest energy of an electron (and therefore a positron) is 0.51 𝑀𝑒𝑉, or  
+8.2 ×  10 − 14 𝐽.  
+𝐸 = 𝑚𝑐2 = 9.1 × 10−31 × (3.0 × 108)2 = 8.19 × 10−14 ≈ 8.2 × 10−14𝐽 
+In order to create this particle–antiparticle pair, the photon must have enough energy 
+to create both particles, in other words,    
+(2 ×  0.51) =  1.02 𝑀𝑒𝑉, 𝑜𝑟 16.4 ×  10−14 𝐽.   
+=== PAGE 469 ===
+Physics, Grade 11  |  469 
+ 
+24.9 Forces in the Nucleus 
+Aside from hydrogen, all nuclei consist of two or more protons and a number of neutrons. 
+Like charges repel each other, so what keeps these nuclei from flying apart? 
+Example: 
+ Can gravitational force bind two protons in a nucleus together? 
+Given,  
+proton mass  𝑚 = 1.76 × 10−27𝑘𝑔   and proton charge 𝑞 = 1.60 × 10−19𝐶  . 
+Required,  
+Determine if gravitational force can bind two protons in a nucleus together. 
+Analysis and Solution:  
+Compare the gravitational and electrostatic forces between two protons in a nucleus. 
+ The magnitude of the gravitational force is 𝐹𝑔 =
+𝐺𝑚1 𝑚2
+𝑟2  .. 
+The magnitude of the electrostatic force is 𝐹𝑒 =
+𝑘𝑞1𝑞2
+𝑟2   .. 
+So,    
+ 𝐹𝑔
+𝐹𝑒
+=
+𝐺𝑚1𝑚2
+𝑟2
+𝑘𝑞1𝑞2
+𝑟2
+=
+𝐺𝑚1 𝑚2
+𝑘𝑞1𝑞2
+      
+This ratio shows that the relative strength of the two forces does not depend on the distance 
+between the protons. For the gravitational attraction between the protons to overcome the 
+electrostatic repulsion, the ratio would have to be greater than 1. Substituting the known 
+values into the ratio of the forces gives; 
+ 
+ 𝐹𝑔
+𝐹𝑒
+=
+(6.67×10−11 )(1.67×10−27)2
+(8.99×109 )(1.60×10−19)2 = 8.08 × 10−37 
+Paraphrase 
+ The gravitational attraction is vastly weaker than the electrostatic repulsion, so gravity cannot 
+be the force that holds a nucleus together. 
+Since gravity is far too weak, there must be some other force that holds the particles in a nucleus 
+together. Physicists call this force the strong nuclear force, and think that it is a fundamental 
+force of nature, like gravity and the electrostatic force. The strong nuclear force has a very short 
+range. Although it is more powerful than the electrostatic force within a nucleus, the strong 
+nuclear force has a negligible effect on particles that are more than a few femtometres apart. 
+The strong nuclear force acts on both neutrons and protons, but does not affect electrons.  
+ 
+24.10 Binding Energy 
+ As discussed earlier, a strong nuclear force acts between neighbouring nucleons within the 
+nucleus. It has a very short range ≈ 10 −15 m or 1 fm. The stability of many nuclei provides 
+evidence for the strong nuclear force.  
+=== PAGE 470 ===
+Physics, Grade 11  |  470 
+ 
+Protons and neutrons are very tightly bound to each other in a nucleus. To separate them, energy 
+must be supplied to the nucleus. To completely dismantle a nucleus into all of its constituent 
+nucleons work must be done to separate the nucleons and overcome the strong nuclear force 
+acting between them.  This work is known as the nuclear binding energy.  The binding energy 
+of a nucleus is the energy required to separate all of its protons and neutrons and move them 
+infinitely far apart.  
+Suppose we could reverse the process and construct a nucleus from a group of individual 
+nucleons. We would expect there to be energy released as the strong nuclear force pulls them 
+together. This would be equal to the nuclear binding energy needed to separ ate them. This 
+implies that energy is needed to deconstruct a nucleus from nucleons and is given out when we 
+construct a nucleus. 
+ 
+24.11 Mass Defect  
+Deuterium is an isotope of hydrogen. A nucleus of deuterium consists of one proton and one 
+neutron. Now, imagine separating these two nucleons. All nucleons are bound together by the 
+strong nuclear force, so they can only be separated by doing work to overcome that force. 
+External energy has to be supplied to make this happen. According to Einstein's mass-energy 
+equation, energy and mass are equivalent, therefore , the total mass of the separated nucleons 
+must be greater than the mass of the deuterium nucleus.  
+Is this really true? We can use a mass spectrometer to determine the mass of particles accurately. 
+In terms of unified atomic mass units u (1.661 × 10 -27kg), a deuterium nucleus has a mass of 
+2.013553u, a proton has a mass of 1.007276u, and a neutron has a mass of 1.008665 u. The 
+total mass of the separated proton and neutron is indeed more than the mass of the deuterium 
+nucleus. The difference is 0.002388u, which is equivalent to an energy of about 3.5 x10 -13J or 
+2.2 MeV . In simple terms, this means that a  minimum energy of 2.2 MeV is needed to 
+completely separate the nucleons of a deuterium nucleus. Suppose we could reverse the process 
+and construct a deuterium nucleus from a proton and a neutron. This time, an energy of 2.2 
+MeV would be released — most likely in the form of a photon. 
+In the example of the deuterium nucleus above, the difference in mass of 0.002388u is known 
+as the mass defect of the deuterium nucleus.  
+The mass defect of a nucleus is defined as the difference between the mass of the completely 
+separated nucleons and the mass of the nucleus.  
+In other words, the mass of a nucleus is less than the total mass of its individual protons and 
+neutrons. This difference in mass is called a mass defect. 
+The energy difference of 2.2 MeV for the deuterium nucleus is known as its binding energy. 
+The binding energy of a nucleus is defined as the minimum energy required to completely 
+separate a nucleus into its constituent protons and neutrons.  
+To calculate the binding energy of a nucleus, we can use Einstein's mass—energy equation.  
+𝑏𝑖𝑛𝑑𝑖𝑛𝑔 𝑒𝑛𝑒𝑟𝑔𝑦 𝑜𝑓 𝑛𝑢𝑐𝑙𝑒𝑢𝑠 =  𝑚𝑎𝑠𝑠 𝑑𝑒𝑓𝑒𝑐𝑡 𝑜𝑓 𝑛𝑢𝑐𝑙𝑒𝑢𝑠 ×  𝑐2  
+The binding energy is not the same for all nuclei.  
+=== PAGE 471 ===
+Physics, Grade 11  |  471 
+ 
+A uranium-235 has 92 protons and 143 neutrons, and the external energy required to split this 
+nucleus into its constituent protons and neutrons is much greater than 2.2 MeV — there are 
+many more strong nuclear bonds to be broken. 
+The following formula uses atomic masses to calculate the mass defect for a nucleus: 
+∆𝑚 = 𝑍𝑚𝑝𝑟𝑜𝑡𝑜𝑛 + 𝑁𝑚𝑛𝑒𝑢𝑡𝑟𝑜𝑛 − 𝑚𝑛𝑢𝑐𝑙𝑖𝑑𝑒 
+where Z is the proton number, and N is the neutron number. 
+And for binding energy, 
+𝐵𝑖𝑛𝑑𝑖𝑛𝑔 𝑒𝑛𝑒𝑟𝑔𝑦(𝐵𝐸) = ∆𝑚𝑐2 = (𝑍𝑚𝑝𝑟𝑜𝑡𝑜𝑛 + 𝑁𝑚𝑛𝑒𝑢𝑡𝑟𝑜𝑛 − 𝑚𝑛𝑢𝑐𝑙𝑖𝑑𝑒) × 𝑐2 
+ 
+24.11.2 The Binding Energy per Nucleon 
+It is defined as the total binding energy of a nucleus divided by A, the total number of nucleons. 
+We calculated above that the binding energy of 𝐻12  is 2.2 MeV , so its binding energy per nucleon 
+is       2.2MeV/2 = 1.1 MeV .  
+The binding energy per nucleon is the average energy needed to separate a nucleus into its 
+nucleons. A greater binding energy per nucleon means a more tightly bound nucleus in other 
+words a nucleus is more stable if it has a greater BE per nucleon. 
+ 
+ 
+The above f igure is a graph of BE per nucleon against nucleon number A. The shape of the 
+graph helps us to understand the processes such as natural radioactive decay, fission, and 
+fusion. The last two processes are covered in greater depth in the next two topics. From the 
+graph you can see that: 
+
+=== PAGE 472 ===
+Physics, Grade 11  |  472 
+ 
+• The binding energy per nucleon for hydrogen, 𝐻11 , is zero because there is only one 
+particle in the nucleus. 
+• The curve rises sharply for low values of A. 
+• For nuclei with A < 56, the BE per nucleon increases as A increases.  
+• For nuclei with A> 56, the BE per nucleon decreases as A increases. 
+• The nucleus of iron-56  ( 𝐹𝑒2656 ) has the greatest BE per nucleon — it is the most stable 
+isotope in nature. (and 𝑁𝑖2862  as well) 
+• There are peaks at the position of the nuclei 𝐻𝑒24 , 𝐶612  and 𝑂816  , which makes these 
+nuclei unusually stable compared to their immediate neighbours. 
+• The curve drops gently from the peak at A = 56 (After A=62) and onwards. 
+• In a fusion process, two lower A-number nuclei join together to produce a higher A 
+number nucleus. The newly formed nucleus has much greater binding energy than the 
+initial nuclei and therefore energy is released. Fusion is the process by which the Sun 
+and other stars produce their energy. Thanks to fusion, we have life on the Earth.  
+• In a fission process, a high A-number nucleus splits into two lower, 4-number nuclei. 
+Energy is released because the two nuclei produced have higher binding energy than 
+the parent nucleus. All fission reactors use this process to produce energy. 
+ 
+• Energy is released in natural radioactive decay. Figure above can be used to show that 
+in cases of spontaneous decay the total binding energy of the parent nucleus is less 
+than the binding energy of the daughter nucleus and the alpha particle. The differen ce 
+is the energy released in the decay as kinetic energy 
+ 
+• Most nuclei have a binding energy per nucleon between 7 and 9 MeV. The short 
+range of the force implies that a given nucleon can interact with its immediate 
+neighbours only, and not with all of the nucleons in the nucleus. So, for a large nuclei 
+(i.e., roughly A > 20) any one nucleon is surrounded by the same number of 
+immediate neighbours and so the energy needed to remove that nucleon from the 
+nucleus is the same. Thus, the short-range nature of the nuclear force explains why the 
+binding energy per nucleon is roughly constant above a certain value of A. 
+ 
+24.12 Nuclear Reactions: 
+Some nuclei can release energy from nuclear fission or nuclear fusion. Almost all nuclear 
+reactions that occur naturally result in nuclei that are more stable. This increases the binding 
+energy per nucleon compared with the original nuclei. The mass difference between the original 
+nuclei and the nuclei of the products corresponds to the amount of energy released. The figure 
+below shows that, to increase the binding energy per nucleon, lighter elements tend to fuse and 
+heavier elements tend to undergo radioactive decay or fission. 
+=== PAGE 473 ===
+Physics, Grade 11  |  473 
+ 
+ 
+ 
+Conservation Laws in Nuclear Processes (reactions) 
+In addition to conserving momentum, all nuclear processes obey these additional 
+conservation laws: 
+•  Charge (Proton number): The net electrical charge cannot change in a decay process. 
+Any change in the electrical charge of the nucleus must be exactly offset by an 
+opposite change elsewhere in the system. For example, if the charge on a nucleus 
+decreases by +2e, then a particle with a charge of +2e must be emitted.  
+• Nucleon number (Atomic Mass Number): The total of the nucleon (atomic mass) 
+numbers for the final products must equal the nucleon number of the original nucleus. 
+In other words, the total number of nucleons remains constant. 
+• Total mass-energy (mass-energy are interchangeable in nuclear processes) is 
+conserved. 
+ 
+ 
+ 
+
+=== PAGE 474 ===
+Physics, Grade 11  |  474 
+ 
+  
+ 
+24.13 Nuclear Fssion  
+Nuclear ﬁssion is a decay process in which an unstable nucleus splits into two fragments 
+of comparable mass. 
+If we are able to take a large nucleus and split it into two smaller ones, the binding 
+energy per nucleon will increase as we move from the right -hand side to the centre of 
+the figure of a graph of BE per nucleon against nucleon number A. This means that 
+energy must be given out in the form of the kinetic energy of the fission products.  
+When a nucleus with A > 120 splits into smaller nuclei, they have greater binding 
+energy per nucleon. This fission reaction gives off energy equal to the difference 
+between the binding energy of the original nucleus and the total binding energy of the 
+products. 
+For both nuclear fission and fusion, the energy released, ∆𝐸, is  
+∆𝐸 = 𝐸𝑏𝑓 − 𝐸𝑏𝑖 = (𝑛𝑒𝑡 𝑐ℎ𝑎𝑛𝑔𝑒 𝑖𝑛 𝑡ℎ𝑒 𝑚𝑎𝑠𝑠 𝑑𝑒𝑓𝑒𝑐𝑡) × 𝑐2 
+where 𝐸𝑏𝑖 is the total binding energy of the original nucleus or nuclei, and 𝐸𝑏𝑓 is the 
+total binding energy of the product(s).  
+Since the binding energies correspond to the mass defects for the nuclei, the energy 
+released corresponds to the decrease in the total mass defect. This change in the total 
+mass defect equals the change in the total mass. Thus, the energy released corresponds 
+to the mass that the reaction transforms into energy: 
+∆𝐸 = (𝑚𝑓 − 𝑚𝑖) × 𝑐2 
+where 𝑚𝑖 is the total mass of the original nucleus or nuclei, and 𝑚𝑓 is the total mass of 
+the product(s). 
+Often, fission results from a free neutron colliding with a large nucleus. The nucleus 
+absorbs the neutron, forming a highly unstable isotope that breaks up almost instantly. 
+When a neutron is absorbed by a nucleus of uranium-235, uranium momentarily turns 
+into uranium-236. It then splits into lighter nuclei plus neutrons. One possibility is: 
+𝑛01 + 𝑈92235 → 𝑈92236 → 𝐵𝑎56141 + 𝐾𝑟3692 + 3 𝑛01  
+=== PAGE 475 ===
+Physics, Grade 11  |  475 
+ 
+ 
+ 
+The energy released can be calculated as follows:  
+  𝑡ℎ𝑒 𝑡𝑜𝑡𝑎𝑙 𝑚𝑎𝑠𝑠 𝑜𝑓 𝑡ℎ𝑒 𝑜𝑟𝑖𝑔𝑖𝑛𝑎𝑙 𝑛𝑢𝑐𝑙𝑒𝑖(𝑚𝑖) = 𝑚 𝑈92235 + 𝑚 𝑛01  
+= 235.043 930 𝑢 +  1.008 665 𝑢 
+= 236.052 595 𝑢 
+𝑡𝑜𝑡𝑎𝑙 𝑚𝑎𝑠𝑠 𝑜𝑓 𝑡ℎ𝑒 𝑝𝑟𝑜𝑑𝑢𝑐𝑡𝑠(𝑚𝑓) = 𝑚 𝐵𝑎56141 + 𝑚 𝐾𝑟3692 3𝑚 𝑛01  
+      = 140.914 412 𝑢 +  91.926 156 𝑢 +
+3(1.008 665 𝑢)  
+=  235.866 563 𝑢   
+𝑚𝑖 − 𝑚𝑓 = 236.052 595 𝑢 − 235.866 563 𝑢 =
+ 0.186 032 𝑢   
+ Now, use mass-energy equivalence to calculate the energy released. 
+ 1 u is equivalent to 931.5 MeV , so, 
+ ∆𝐸 =  173.3 𝑀𝑒𝑉 
+Note that the fission process is induced and begins when a neutron collides with a 
+nucleus of uranium-235.  
+Fission of a uranium nucleus, triggered by neutron bombardment, releases other 
+neutrons that can trigger more ﬁssions, suggesting the possibility of a chain reaction. 
+
+=== PAGE 476 ===
+Physics, Grade 11  |  476 
+ 
+ 
+ 
+ The chain reaction may be made to proceed slowly and in a controlled manner in a 
+nuclear reactor or explosively in a bomb. The energy release d in a nuclear chain 
+reaction is enormous, far greater than in any chemical reaction. 
+ 
+24.14 Nuclear Fusion  
+The process of building up nuclei by bringing together individual protons and neutrons, 
+or building larger nuclei by combining small nuclei is called nuclear fusion. 
+ 
+The joining together (or fusing) of small nuclei to give larger ones releases energy. This 
+is because the total nuclear binding energy of the fused nuclei is larger than the sum of 
+total nuclear binding energies of the component nuclei. The difference in t he binding 
+energies between the fusing nuclei and the nucleus produced is emitted as the kinetic 
+energy of the fusion products.  
+ 
+The only way to make nuclei fuse is to bring them close together, to within a few 10 -
+15m in, so that the short-range strong nuclear force can attract them into a larger nucleus. 
+All nuclei have a positive charge, so they will repel each other. The repulsive 
+electrostatic force between nuclei is enormous at small separations. At low 
+temperatures, the nuclei cannot get close enough to trigger fusion. However, at higher 
+temperatures, they move faster and can get close enough to absorb each other through 
+the strong nuclear force.  
+
+=== PAGE 477 ===
+Physics, Grade 11  |  477 
+ 
+The conditions for fusion are just right in the core of our stars like our Sun. The 
+temperature is close to 1.4 x 10 7K and the density is 1.5 x 10 5kg m-3. The enormous 
+density ensures a high number of fusion reactions per second. 
+Examples of fusion  
+Many different types of fusion reactions can take place within the stars - they all release 
+energy. Fusion reactions often occur in cycles or sequences. One such cycle is shown 
+here.  
+•  Two protons fuse together to produce a deuterium nucleus ( 𝐻)12 , a positron, and a 
+neutrino. This reaction produces about 2.2 MeV of energy.  
+𝑝11 + 𝑝11 → 𝐻 +12 𝑒+10 + 𝜈 
+• We can easily explain this energy using the graph of binding energy per nucleon against 
+nucleon number. The two single protons have zero binding energy and the deuterium 
+nucleus has a binding energy of  1.1 × 2 = 2.2 𝑀𝑒𝑉. The difference in the binding 
+energies, of 2.2 MeV, is the energy released in this fusion reaction.  
+• The deuterium nucleus from the first reaction fuses with a proton. A helium=3 nucleus 
+is formed and 5.5 MeV of energy is released.  
+𝐻12 + 𝑝11 → 𝐻𝑒23 + 𝛾 
+• The helium-3 from the second reaction combines with another helium -3 nucleus. A 
+helium-4 nucleus is formed, together with two protons and 12.9MeV of energy.  
+𝐻𝑒23 + 𝐻𝑒23 → 𝐻𝑒24 + 2 𝑝11  
+Total, 
+4 𝐻11 → 𝐻𝑒24 + 2 𝛽+10 + 2𝜈 + 𝛾 
+ 
+ 
+ 
+The whole cycle is repeated again with the two protons. This cycle is known as the 
+proton-proton cycle or the hydrogen -burning cycle, and is one of the main production 
+routes for helium in stars. The proton -proton cycle occurs around 9 x 10 37 times each 
+second inside the Sun. 
+ 
+  
+
+=== PAGE 478 ===
+Physics, Grade 11  |  478 
+ 
+Workedout Example: 
+1. Find the total energy released in the fusion reactions in the proton–proton cycle. 
+𝑚𝑎𝑠𝑠 𝑜𝑓 𝑝𝑟𝑜𝑡𝑜𝑛 = 1.007 825 𝑢,𝑚𝑎𝑠𝑠 𝑜𝑓  ℎ𝑒𝑙𝑖𝑢𝑚 = 4.002 603 𝑢  
+Solution: 
+The net nuclear result of the proton–proton cycle is to fuse four protons to form an 
+alpha particle. Study the reactions above for the proton–proton cycle to be sure you 
+understand how four protons become an alpha particle.  
+𝑡ℎ𝑒 𝑖𝑛𝑖𝑡𝑖𝑎𝑙 𝑚𝑎𝑠𝑠 𝑜𝑓 𝑡ℎ𝑒 𝑠𝑦𝑠𝑡𝑒𝑚 =  4(1.007 825 𝑢) =  4.031 300 𝑢 
+ 𝑡ℎ𝑒 𝑐ℎ𝑎𝑛𝑔𝑒 𝑖𝑛 𝑚𝑎𝑠𝑠 𝑜𝑓 𝑡ℎ𝑒 𝑠𝑦𝑠𝑡𝑒𝑚 =  4.031 300 𝑢 −  4.002 603 𝑢 =  0.028 697 𝑢 
+𝑒𝑛𝑒𝑟𝑔𝑦 𝑟𝑒𝑙𝑒𝑎𝑠𝑒𝑑( 𝐸 ) =  0.028 697 𝑢 ×  931.494 𝑀𝑒𝑉𝑢 =  26.7 𝑀𝑒𝑉 
+This energy is shared among the alpha particle and other particles such as positrons, 
+gamma rays, and neutrinos. 
+2. The Sun radiates about 4 × 1026 W and has a mass of 1.99 ×1030 kg. Astronomers 
+estimate that the Sun can convert only the innermost 10% of its hydrogen into helium. 
+73% of the mass of the sun is hydrogen. Estimate how long the Sun can continue to 
+shine at its present intensity. 
+ 
+𝐺𝑖𝑣𝑒𝑛 𝑃𝑜𝑤𝑒𝑟 =  4 × 1026 𝑊                                                 𝑚 𝑆𝑢𝑛 =  1.99 × 1030 𝑘𝑔  
+𝐻𝑦𝑑𝑟𝑜𝑔𝑒𝑛 𝑎𝑣𝑎𝑖𝑙𝑎𝑏𝑙𝑒 𝑓𝑜𝑟 𝑐𝑜𝑛𝑣𝑒𝑟𝑠𝑖𝑜𝑛 =  10% 𝑜𝑓 𝑡𝑜𝑡𝑎𝑙 ℎ𝑦𝑑𝑟𝑜𝑔𝑒𝑛  
+𝑇𝑜 𝑓𝑖𝑛𝑑 𝑡𝑖𝑚𝑒 𝑡ℎ𝑒 𝑆𝑢𝑛 𝑤𝑖𝑙𝑙 𝑡𝑎𝑘𝑒 𝑡𝑜 𝑐𝑜𝑛𝑣𝑒𝑟𝑡 10% 𝑜𝑓 𝑖𝑡𝑠 ℎ𝑦𝑑𝑟𝑜𝑔𝑒𝑛 𝑖𝑛𝑡𝑜 ℎ𝑒𝑙𝑖𝑢𝑚 (𝑡)  
+Solution: 
+The fusion of four hydrogen atoms produces   26.71 𝑀𝑒𝑉. To find the rate at which 
+helium nuclei are produced, divide the Sun’s power by the energy released during the 
+formation of each helium nucleus: 
+ 𝑅𝑎𝑡𝑒 𝑜𝑓 ℎ𝑒𝑙𝑖𝑢𝑚 𝑝𝑟𝑜𝑑𝑢𝑐𝑡𝑖𝑜𝑛 =    
+𝑃𝑜𝑤𝑒𝑟  𝑜𝑓 𝑠𝑢𝑛
+𝑒𝑛𝑒𝑟𝑔𝑦 𝑟𝑒𝑙𝑒𝑎𝑠𝑒𝑑  𝑝𝑒𝑟 ℎ𝑒𝑙𝑖𝑢𝑚 𝑎𝑡𝑜𝑚  
+= 4 × 1026𝑊26.71 𝑀𝑒𝑉/𝑎𝑡𝑜𝑚 = 4 × 1026 𝐽/𝑠26.71 𝑀𝑒𝑉𝑎𝑡𝑜𝑚 (1.60 × 10−13𝐽1𝑀𝑒𝑉 ) = 9.36 × 1037𝑎𝑡𝑜𝑚𝑠/𝑠 
+Since 4 hydrogen atoms are needed for each helium produced, multiply by 4 to find 
+the rate at which the Sun converts hydrogen atoms into helium.  
+Then, convert this rate to mass per second by multiplying it by the mass of a hydrogen 
+atom:  
+𝑅𝑎𝑡𝑒 𝑜𝑓 ℎ𝑦𝑑𝑟𝑜𝑔𝑒𝑛 𝑐𝑜𝑛𝑣𝑒𝑟𝑠𝑖𝑜𝑛 =  4 (9.36 × 1037𝑎𝑡𝑜𝑚𝑠/𝑠) × (1.67 ×
+10−27  𝑘𝑔𝑎𝑡𝑜𝑚𝑠)  
+= 6.25 × 1011𝑘𝑔/𝑠 
+Hydrogen makes up 73% of the mass of the Sun, but only 10% of this hydrogen can 
+be converted into helium.  
+The lifespan of the Sun approximately equals the amount of hydrogen that can be 
+converted divided by the conversion rate.  
+=== PAGE 479 ===
+Physics, Grade 11  |  479 
+ 
+𝑡 = amount of hydrogen availablerate of conversion =  1.99 × 1030𝑘𝑔 × 73% × 10%6.25 × 1011𝑘𝑔/𝑠
+= 2.32 × 1017𝑜𝑟 𝑎𝑏𝑜𝑢𝑡 7 × 109 𝑦𝑒𝑎𝑟𝑠  
+The Sun can continue to produce energy at its present rate for about 7 billion years. 
+ 
+1. Calculate the binding energy of  𝑈92235 . 
+Given: mass of 𝑈92235 = 235.004393, mass of proton=1.007276u and mass of 
+neutron=1.008665u 
+Solution: 
+𝑇ℎ𝑒 𝑢𝑟𝑎𝑛𝑖𝑢𝑚 𝑛𝑢𝑐𝑙𝑒𝑢𝑠 ℎ𝑎𝑠 2 𝑝𝑟𝑜𝑡𝑜𝑛𝑠 𝑎𝑛𝑑 (235 − 92) = 143 𝑛𝑒𝑢𝑡𝑟𝑜𝑛𝑠 
+𝑇ℎ𝑒𝑟𝑒𝑓𝑜𝑟𝑒 𝑡𝑜𝑡𝑎𝑙 𝑚𝑎𝑠𝑠 𝑜𝑓 𝑛𝑒𝑢𝑐𝑙𝑒𝑜𝑛𝑠 = (92 × 1.007276) + (143 × 1.008665)
+= 236.908487𝑢 
+𝑚𝑎𝑠𝑠 𝑑𝑒𝑓𝑒𝑐𝑡 𝑓𝑜𝑟 𝑈𝑟𝑎𝑛𝑖𝑢𝑚 = 236.908487𝑢 − 235.004393u = 1.904094u 
+𝑚𝑎𝑠𝑠 𝑑𝑒𝑓𝑒𝑐𝑡 𝑖𝑛 𝑘𝑔 = 1.904094u × 1.66 × 10−27 = 3.16 × 10−27𝑘𝑔 
+𝐵. 𝐸. = ∆𝑚 × 𝑐2 = 3.16 × 10−27 × (3.0 × 108)2 = 2.84 × 10−10𝐽 
+𝐵𝐸 𝑖𝑛 𝑀𝑒𝑉 = 2.84 × 10−10
+1.60 × 10−13 = 1777.9 ≈ 1780 𝑀𝑒𝑉 
+ 
+  
+=== PAGE 480 ===
+Physics, Grade 11  |  480 
+ 
+Exercise 
+18. In the early 20th century,  experiments were carried out to measure the scattering of 
+alpha particles after striking thin gold foil.  
+Which of the following could not be concluded from the results of these experiments?  
+A. The nucleus contains most of the mass of the atom. 
+B. The nucleus is made of protons and neutrons. 
+C. The nucleus is charged. 
+D. The nucleus has a much smaller radius than the radius of the atom.  
+ 
+19. Two alpha-particles with the same kinetic energy are moving towards, and are then 
+deflected by, a gold nucleus.  
+ 
+Which diagram could show the paths of the two alpha -particles? 
+ 
+ 
+20. In an experiment to investigate the nature of the atom, a very thin gold film was 
+bombarded with α-particles. What pattern of deflection of the α -particles was 
+observed? 
+A. A few α-particles were deflected through angles greater than a right angle.  
+B. All α-particles were deflected from their original path.  
+C. Most α-particles were deflected through angles greater than a right angle.  
+D. No α-particle was deflected through an angle greater than a right angle. 
+ 
+
+=== PAGE 481 ===
+Physics, Grade 11  |  481 
+ 
+21. The numbers of protons, neutrons and nucleons in three nuclei are shown. 
+ 
+Which nuclei are isotopes of the same element?  
+A. X and Y   B. X and Z   C. Y and Z   D. none of them 
+ 
+22. Which one of the graphs of binding energy per nucleon against nucleon number in the 
+figure below is correct? 
+ 
+23. The graph in the figure below shows binding energy per nucleon against atomic mass 
+ 
+
+=== PAGE 482 ===
+Physics, Grade 11  |  482 
+ 
+Which of the four nuclei shown below is the most stable? 
+A. helium (He)      B. magnesium (Mg) C. calcium (Ca) D. mercury (Hg) 
+ 
+24. The mass defect for a carbon-12 nucleus is 0.0990u. What is the average binding 
+energy per nucleon  
+A. 8.01MeV   B. 1.19MeV   C. 92.2MeV  D.  D 
+7.68MeV 
+ 
+25. The most common isotope of calcium is  𝐶𝑎 2040 . 
+ It has a nuclear mass of 39.9626 u. 
+a) Calculate the mass defect of this isotope.  
+b) Calculate the binding energy in MeV. 
+ 
+26. a) Show that the mass defect in a helium nucleus (alpha particle) is 0.03039 u. 
+b) Calculate the binding energy per nucleon in MeV.  
+ 
+27. a) Write down an equation to show how helium is formed from hydrogen by fusion.  
+ b) Explain the conditions needed for the reaction to occur.  
+ 
+28. Calculate the mass of material that is converted to 5.0 × 10 13 J. 
+ 
+29. A typical alpha decay is shown by the decay of radon -220:  
+𝑅𝑛 →86220 𝑋𝑍𝐴 + 𝛼 + 𝑒𝑛𝑒𝑟𝑔𝑦  
+a) Give the values for A and Z for both X and α.  
+b) Calculate the energy released in MeV and J by 1 nucleus of radon.  
+ 
+30.  In this reaction, a proton and a deuterium nucleus fuse to form a helium nucleus, 
+releasing energy:  
+𝐻12 + 𝑃11 → 𝐻𝑒2𝐴 + 𝑒𝑛𝑒𝑟𝑔𝑦 
+a) Write down the isotope of helium formed, in isotope notation. 
+b) Calculate the energy given out by this interaction. 
+ Data:  mass of proton = 1.00728u  
+            mass of deuterium = 2.01355u  
+            mass of helium = 3.01493u. 
+ 
+31. Beryllium decays by electron capture to lithium. The equation is:  
+𝐵𝑒47 + 𝑒−10 → 𝐿𝑖37 + 𝜈𝑒  
+Calculate the energy change in this event.  
+Data:  mass of beryllium nucleus = 7.014727u  
+            mass of lithium nucleus = 7.014356u  
+            mass of electron = 0.000549u  
+            mass of electron neutrino is negligible. 
+=== PAGE 483 ===
+Physics, Grade 11  |  483 
+ 
+32. a. Beryllium-9 (Be) has a proton number of 4. Its nuclear mass is 9.01218 u.  
+1. Calculate the number of neutrons beryllium has.  
+2. Calculate the mass defect of the beryllium nucleus. 
+b. Beryllium-8 has a nuclear mass of 8.00531u.  
+1. Calculate the mass defect of a beryllium-8 nucleus.  
+2. Show that the energy from the mass defect in a beryllium-8 nucleus is 54.48MeV.  
+3. Calculate the binding energy per nucleon.  
+c. The binding energy worked out from the mass defects of each helium nucleus is 
+28.31MeV. The two alpha particles fuse as shown by the equation: 
+𝐻𝑒24 + 𝐻𝑒 →24 𝐵𝑒48  
+ 
+1. Calculate the total binding energy of the two alpha particles.  
+2. Calculate the energy change as the reaction proceeds. 
+ 
+33. Use the data for the nuclear masses to answer this question.  
+proton mass = 1.00782u  
+neutron mass = 1.00867u 
+deuterium mass = 2.01355u  
+tritium mass = 3.01550u  
+helium-3 mass = 3.01493 u  
+helium-4 mass = 4.00151 u  
+a. This reaction involves the fusion of two deuterium nuclei: 
+𝐻12 + 𝐻12 → 𝐻𝑒23 + 𝑛01  
+1. Show that the change in mass (mass defect) in this reaction is about 3.5 × 10−3 
+u.  
+2. Determine the energy in MeV that is emitted. 
+b. Deuterium and tritium fuse to give a helium-4 nucleus and a neutron:  
+𝐻12 + 𝐻13 → 𝐻𝑒24 + 𝑛01  
+1. Show that the mass defect in this reaction is about 1.9 × 10 −2 u. 
+2. Determine the energy in MeV that is emitted.  
+c. Deuterium and helium-3 react to form helium-4 and a proton:  
+𝐻12 + 𝐻𝑒23 → 𝐻𝑒24 + 𝑃11  
+1. Show that the mass defect is about 0.02 u.  
+2. Determine the energy in MeV 
+d. The total energy released in these reactions is about 43MeV. 6.0 × 1023 particles 
+react.  
+1. Show that the total energy is about 43 MeV.  
+2. Calculate the total energy released in J. 
+3. Calculate the total mass that has been turned into energy. 
+ 
+  
+=== PAGE 484 ===
+Physics, Grade 11  |  484 
+ 
+34. a. In a certain fission reaction from U-235, the mass change is 3.1 × 10−28 kg for each 
+nucleus.  
+1. Determine the energy equivalence to this mass change.  
+2. Calculate how many nuclei would be needed to give 1.0 J. Give your answer to an 
+appropriate 
+   number of significant figures. 
+ 
+35. A nucleus written in isotope notation is 𝑋𝑍𝐴  . It has a mass M. If the mass of a proton 
+is mp and the mass of a neutron is mn:  
+1. Write an expression to determine the mass defect Δm of the nucleus.  
+2. Write an expression to determine the binding energy per nucleon, E. 
+ 
+36. a. Uranium-235 has the following nuclide notation: 𝑈92235  
+    Use this data to calculate the binding energy per nucleon:  
+mass of U-235 nucleus = 235.044u  
+mass of proton = 1.00728u  
+mass of neutron = 1.00867u. 
+ b. The figure below shows the variation of binding energy per nucleon with the 
+nucleon number, A. 
+   
+1. State where uranium-235 and the fission fragments are on the graph. (No values 
+are needed.)  
+2. Explain why fission energy is released. 
+ 
+  
+
+=== PAGE 485 ===
+Physics, Grade 11  |  485 
+ 
+37. The figure shows the binding energy per nucleon against the number of nucleons. 
+ 
+a. Use  the figure to determine the binding energy per nucleon for:  
+1. U-235  
+2. Sr-90  
+3. Xe-144. 
+b. Use the data to calculate the  energy released for the reaction: 
+𝑈92235 + 𝑛01 → 𝑋𝑒56144 + 𝑆𝑟3890 + 2 𝑛01  
+ 
+38. When a nucleus of uranium-235 undergoes fission, it mostly splits into two fragments. 
+The fragments can be a range of different elements. The most commonly occurring 
+fragments have nucleon numbers of about 95 and 137.  
+a. One such reaction gives: 
+𝑛01 + 𝑈92235 → [ 𝑈92236 ] → 𝐵𝑎56144 + 𝑋𝑍𝐴 + 3 𝑛01  
+Determine the proton number and the nucleon number of the isotope of the 
+element X.  
+b. This reaction gives out energy: 
+[ 𝑈92236 ] → 𝐵𝑎56144 + 𝑋𝑍𝐴 + 3 𝑛01  
+The nuclear masses are shown in the table below. 
+ 
+1. Calculate the change in mass given by the reaction.  
+2. Show that the energy emitted is about 170MeV.  
+c. A nuclear power station has an output power of 1500MW. The power station is 
+about 40% efficient. 
+
+=== PAGE 486 ===
+Physics, Grade 11  |  486 
+ 
+1. Show that the amount of fissionable material used in a day is less than 5 kg 
+per day, 
+ assuming that 1 kg of the uranium fuel contains 6.8 × 1013 J.  
+2. If the fuel contains 5% of fissionable material, determine the total amount of 
+fuel that is needed each day.  
+ 
+39. The mass defect of a uranium-235 nucleus is 1.864557 u.  
+a) Calculate the binding energy, in joules, of a uranium-235 nucleus. (1 MeV = 1.60 
+× 10–13 J)  
+b) Calculate the average binding energy (in MeV) per nucleon for uranium-235. 
+ 
+40. The following equation shows a nuclear reaction between two deuterium ( 𝐻12  ) nuclei, 
+to form helium-3: 
+𝐻12 + 𝐻12 → 𝐻𝑒23 + 𝑛01  
+a) State what type of nuclear reaction this is.  
+b) The binding energy per nucleon is 0 MeV for a neutron, approximately 1.11 MeV 
+for a 𝐻12  nucleus, and approximately 2.58 MeV for a 𝐻𝑒23  nucleus. Use these 
+values to estimate the energy released by this reaction. 
+ 
+41. The Sun radiates about 4 × 1026 W and has a mass of 1.99 ×1030 kg. Astronomers 
+estimate that the Sun can convert only the innermost 10% of its hydrogen into helium. 
+73% of the mass of the sun is hydrogen. Estimate how long the Sun can continue to 
+shine at its present intensity. 
+ 
+42. One of the fusion reactions taking place in a star much more massive than the Sun, 
+involves a nucleus of calcium undergoing fusion with a helium-4 nucleus to form a 
+nucleus of titanium: 𝐶𝑎2040 + 𝐻𝑒24 → 𝑇𝑖2244 + 𝑒𝑛𝑒𝑟𝑔𝑦 
+Determine the energy released in this fusion reaction. Binding energy per nucleon 
+data is shown in the table. 
+                 
+ 
+  
