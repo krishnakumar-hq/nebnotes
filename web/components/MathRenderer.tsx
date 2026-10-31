@@ -405,8 +405,9 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
   inline = false,
 }) => {
   const rawText = content ?? math ?? '';
-  const isInlineFormula = inline && !rawText.includes('$');
-  const normalizedContent = isInlineFormula ? ('$' + rawText + '$') : rawText;
+  // Only auto-wrap in dollar delimiters if math formula was explicitly provided without delimiters via math prop
+  const isExplicitMathOnly = !content && Boolean(math) && !rawText.includes('$') && !rawText.includes('\\(');
+  const normalizedContent = isExplicitMathOnly ? ('$' + rawText + '$') : rawText;
 
   const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
 

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { RotateCcw, Info, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { RotateCcw, Info, ArrowRight, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Thermal Conduction Composite Slab Simulation
@@ -10,6 +10,27 @@ import { RotateCcw, Info, ArrowRight } from 'lucide-react';
  */
 export function ThermalConductionSlabAnimation() {
   const [k1, setK1] = useState<number>(385); // Copper (hot layer)
+  const [isFlowing, setIsFlowing] = useState<boolean>(true);
+  const [fluxOffset, setFluxOffset] = useState<number>(0);
+  const animRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isFlowing) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      setFluxOffset((prev) => (prev + dt * 45) % 100);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isFlowing]);
   const [k2, setK2] = useState<number>(50); // Steel (cold layer)
   const [tempHot, setTempHot] = useState<number>(100);
   const tempCold = 20;
@@ -42,10 +63,18 @@ export function ThermalConductionSlabAnimation() {
         </div>
         <div className="flex items-center gap-2">
           <button
+            onClick={() => setIsFlowing(!isFlowing)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+          >
+            {isFlowing ? <Pause className="h-3 w-3 text-sky-700" /> : <Play className="h-3 w-3 text-sky-700" />}
+            {isFlowing ? 'Pause Flux' : 'Play Flux'}
+          </button>
+          <button
             onClick={() => {
               setK1(385);
               setK2(50);
               setTempHot(100);
+              setIsFlowing(true);
             }}
             className="inline-flex items-center gap-1 rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-xs font-medium text-sky-700 hover:bg-sky-50"
           >

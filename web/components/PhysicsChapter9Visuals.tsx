@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { RotateCcw, Info, Thermometer } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Thermometer, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Triple Temperature Scale Converter Simulation
@@ -10,6 +10,30 @@ import { RotateCcw, Info, Thermometer } from 'lucide-react';
  */
 export function TemperatureScaleConverterAnimation() {
   const [celsius, setCelsius] = useState<number>(37); // Default: Human body temperature
+  const [isAutoCycling, setIsAutoCycling] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+  const timeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isAutoCycling) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    };
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      timeRef.current += dt;
+      // Smooth cyclic oscillation between 0 °C and 100 °C over 10 seconds
+      const oscTemp = 50 + 50 * Math.sin(timeRef.current * 0.6);
+      setCelsius(Math.round(oscTemp * 10) / 10);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isAutoCycling]);
 
   const fahrenheit = (9 / 5) * celsius + 32;
   const kelvin = celsius + 273.15;
@@ -40,7 +64,14 @@ export function TemperatureScaleConverterAnimation() {
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setCelsius(37)}
+            onClick={() => setIsAutoCycling(!isAutoCycling)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+          >
+            {isAutoCycling ? <Pause className="h-3 w-3 text-amber-700" /> : <Play className="h-3 w-3 text-amber-700" />}
+            {isAutoCycling ? 'Pause Cycle' : 'Play Cycle'}
+          </button>
+          <button
+            onClick={() => { setCelsius(37); setIsAutoCycling(false); }}
             className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-50"
           >
             <RotateCcw className="h-3 w-3" /> Reset (37 °C)

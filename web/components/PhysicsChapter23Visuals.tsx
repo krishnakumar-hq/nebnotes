@@ -1,8 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Play, Pause } from 'lucide-react';
 
 export function PotentialDividerSensorSimulator() {
+  const [isCurrentFlowing, setIsCurrentFlowing] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isCurrentFlowing) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      lastTime = currentTime;
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isCurrentFlowing]);
   const [vin, setVin] = useState<number>(9.0); // Volts
   const [r1Fixed, setR1Fixed] = useState<number>(10); // kOhms
   const [sensorType, setSensorType] = useState<'ldr' | 'thermistor'>('ldr');
@@ -25,13 +44,24 @@ export function PotentialDividerSensorSimulator() {
 
   return (
     <div className="my-6 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
-      <div className="mb-4 border-b border-sky-100 pb-3">
-        <h3 className="text-lg font-bold text-sky-950">
-          Interactive Potential Divider & Transducer Sensor Engine
-        </h3>
-        <p className="text-sm text-slate-600">
-          Explore how variable sensor resistance (Light-Dependent Resistor or NTC Thermistor) divides supply voltage to trigger automated circuits.
-        </p>
+      <div className="mb-4 border-b border-sky-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-sky-950">
+            Interactive Potential Divider & Transducer Sensor Engine (CDC Section 23.10)
+          </h3>
+          <p className="text-sm text-slate-600">
+            Explore how variable sensor resistance (Light-Dependent Resistor or NTC Thermistor) divides supply voltage to trigger automated circuits.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsCurrentFlowing(!isCurrentFlowing)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition shadow-xs"
+          >
+            {isCurrentFlowing ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isCurrentFlowing ? 'Pause Circuit' : 'Play Circuit'}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

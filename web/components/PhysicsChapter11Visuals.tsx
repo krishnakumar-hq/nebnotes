@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { RotateCcw, Info, Flame, Droplets } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Flame, Droplets, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Method of Mixtures Calorimetry Simulation
@@ -11,6 +11,27 @@ import { RotateCcw, Info, Flame, Droplets } from 'lucide-react';
 export function CalorimetryMixtureAnimation() {
   const [iceGrams, setIceGrams] = useState<number>(20);
   const [waterTempC, setWaterTempC] = useState<number>(60);
+  const [isSimulating, setIsSimulating] = useState<boolean>(true);
+  const [simStep, setSimStep] = useState<number>(0);
+  const animRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isSimulating) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      setSimStep((s) => (s + dt * 2) % 100);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isSimulating]);
   const waterGrams = 100;
 
   // Constants
@@ -53,9 +74,18 @@ export function CalorimetryMixtureAnimation() {
         </div>
         <div className="flex items-center gap-2">
           <button
+            onClick={() => setIsSimulating(!isSimulating)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+          >
+            {isSimulating ? <Pause className="h-3 w-3 text-sky-700" /> : <Play className="h-3 w-3 text-sky-700" />}
+            {isSimulating ? 'Pause Exchange' : 'Play Exchange'}
+          </button>
+          <button
             onClick={() => {
               setIceGrams(20);
               setWaterTempC(60);
+              setSimStep(0);
+              setIsSimulating(true);
             }}
             className="inline-flex items-center gap-1 rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-xs font-medium text-sky-700 hover:bg-sky-50"
           >

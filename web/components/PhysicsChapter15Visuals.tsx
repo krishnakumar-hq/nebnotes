@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { RotateCcw, Info, Compass, ShieldAlert, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Compass, ShieldAlert, Sparkles, Play, Pause } from 'lucide-react';
 
 interface MediumOption {
   name: string;
@@ -25,6 +25,30 @@ export function RefractionAndSnellsLawAnimation() {
   const [medium1Idx, setMedium1Idx] = useState<number>(2); // Glass (1.5)
   const [medium2Idx, setMedium2Idx] = useState<number>(0); // Air (1.0)
   const [angleIncidence, setAngleIncidence] = useState<number>(30); // 0 to 80 deg
+  const [isSweeping, setIsSweeping] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+  const timeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isSweeping) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      timeRef.current += dt;
+      // Smooth continuous sweep between 10 deg and 70 deg crossing critical angle
+      const angle = 40 + 30 * Math.sin(timeRef.current * 0.7);
+      setAngleIncidence(Math.round(angle * 10) / 10);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isSweeping]);
 
   const m1 = MEDIA[medium1Idx];
   const m2 = MEDIA[medium2Idx];
@@ -77,10 +101,18 @@ export function RefractionAndSnellsLawAnimation() {
         </div>
         <div className="flex items-center gap-2">
           <button
+            onClick={() => setIsSweeping(!isSweeping)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+          >
+            {isSweeping ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isSweeping ? 'Pause Sweep' : 'Play Sweep'}
+          </button>
+          <button
             onClick={() => {
-              setMedium1Idx(2); // Glass
-              setMedium2Idx(0); // Air
+              setMedium1Idx(2);
+              setMedium2Idx(0);
               setAngleIncidence(30);
+              setIsSweeping(false);
             }}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >

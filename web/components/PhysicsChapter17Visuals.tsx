@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { RotateCcw, Info, Compass, Sparkles, Eye, Maximize2 } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Compass, Sparkles, Eye, Maximize2, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Convex Lens Ray Optics Simulation Engine
@@ -13,7 +13,31 @@ import { RotateCcw, Info, Compass, Sparkles, Eye, Maximize2 } from 'lucide-react
  */
 export function ConvexLensRayOpticsSimulation() {
   const [focalLength, setFocalLength] = useState<number>(10); // cm
-  const [objectDist, setObjectDist] = useState<number>(18); // cm (u > 0)
+  const [objectDist, setObjectDist] = useState<number>(18);
+  const [isRayMotion, setIsRayMotion] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+  const timeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isRayMotion) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      timeRef.current += dt;
+      // Smooth continuous sweep between u = 14 cm and 26 cm
+      const u = 20 + 6 * Math.sin(timeRef.current * 0.7);
+      setObjectDist(Math.round(u * 10) / 10);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isRayMotion]); // cm (u > 0)
   const [objectHeight, setObjectHeight] = useState<number>(3.5); // cm
 
   // Standard Cartesian sign convention:
@@ -66,10 +90,18 @@ export function ConvexLensRayOpticsSimulation() {
           </p>
         </div>
         <button
+          onClick={() => setIsRayMotion(!isRayMotion)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition-colors shadow-sm"
+        >
+          {isRayMotion ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+          {isRayMotion ? 'Pause Motion' : 'Play Motion'}
+        </button>
+        <button
           onClick={() => {
             setFocalLength(10);
             setObjectDist(18);
             setObjectHeight(3.5);
+            setIsRayMotion(false);
           }}
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
         >

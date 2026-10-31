@@ -80,3 +80,13 @@ export * from './data/flashcards';
 export * from './data/coverage';
 export * from './data/aiSolver';
 export * from './utils/preetiToUnicode';
+
+export * from './data/grade11ComputerChapters';
+export * from './data/computerUnit1Learning';
+export * from './data/computerUnit2Learning';
+export * from './data/computerUnit3Learning';
+export * from './data/computerUnit4Learning';
+export * from './data/computerUnit5Learning';
+export * from './data/computerUnit6Learning';
+export * from './data/computerUnit7Learning';
+export * from './data/computerUnit8Learning';
