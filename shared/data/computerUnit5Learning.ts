@@ -41,7 +41,7 @@ export const COMPUTER_UNIT5_NOTES: ComputerSection[] = [
 
 A **Programming Language** is a formal constructed language comprising a set of syntax rules and vocabulary designed to communicate instructions to a computer system.
 
-```
+\`\`\`
                          PROGRAMMING LANGUAGE GENERATIONS
          ________________________________|________________________________
         |                                                                 |
@@ -49,7 +49,7 @@ A **Programming Language** is a formal constructed language comprising a set of 
    - 1GL: Machine Language (Binary 0/1)                          - 3GL: Procedural Languages (C, Pascal)
    - 2GL: Assembly Language (Mnemonics)                          - 4GL: Declarative Languages (SQL)
                                                                  - 5GL: AI & Logic Languages (Prolog)
-```
+\`\`\`
 
 #### The Five Generations of Programming Languages
 1. **First Generation (1GL - Machine Language):**
@@ -79,9 +79,9 @@ A **Programming Language** is a formal constructed language comprising a set of 
 
 Computers can execute only native binary machine code ($0$ and $1$). A **Language Processor** is a specialized system software that converts source code into machine-executable binary.
 
-```
+\`\`\`
   Source Code (High-Level) ----> [ COMPILER ] ----> Object Code (.obj) ----> [ LINKER ] ----> Executable (.exe)
-```
+\`\`\`
 
 #### Comparison of Language Processors
 
@@ -227,12 +227,12 @@ int main(void) {
 
 The smallest individual units of a C program that the compiler recognizes are called **Tokens**:
 
-```
+\`\`\`
                                       C TOKENS
      ____________________________________|____________________________________
     |            |               |               |              |             |
 1. Keywords   2. Identifiers  3. Constants   4. Strings    5. Operators   6. Special Symbols
-```
+\`\`\`
 
 #### 1. Keywords (Reserved Words)
 Predefined words with fixed meanings in C that cannot be used as user variable names. C89 specifies **32 standard keywords**:

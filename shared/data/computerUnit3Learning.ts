@@ -51,7 +51,7 @@ export const COMPUTER_UNIT3_NOTES: ComputerSection[] = [
 
 ### 3.1.2 Software Categories
 
-```
+\`\`\`
                                   COMPUTER SOFTWARE
          ________________________________|________________________________
         |                                                                 |
@@ -60,7 +60,7 @@ export const COMPUTER_UNIT3_NOTES: ComputerSection[] = [
      b) Device Drivers                                             b) Tailored (Customized) Software
      c) Language Translators                                       c) Web-Based Applications
      d) Utility Software                                           d) Mobile Applications
-```
+\`\`\`
 
 #### 1. System Software
 Software designed to manage, control, and operate computer hardware directly, providing a secure, stable platform upon which user application software can execute.
@@ -270,7 +270,7 @@ In **1991**, Finnish computer science student **Linus Torvalds** created a free,
 
 #### The Layered UNIX/Linux Architecture
 
-```
+\`\`\`
 +--------------------------------------------------------------+
 |                         USERS                                |
 +--------------------------------------------------------------+
@@ -298,7 +298,7 @@ In **1991**, Finnish computer science student **Linus Torvalds** created a free,
 |                       HARDWARE                               |
 |               (CPU, Memory, Disks, I/O)                      |
 +--------------------------------------------------------------+
-```
+\`\`\`
 
 1. **Hardware:** The underlying physical electronic silicon, memory chips, and disk drives.
 2. **Kernel:** The core, heart, and lowest layer of the OS. It interacts directly with physical hardware, managing memory, CPU process scheduling, file systems, and hardware interrupts. The Linux kernel runs with highest system privileges (*ring 0*).

@@ -184,7 +184,7 @@ The fundamental binary unit is the **Bit** (*Binary Digit*), representing either
 
 Computers are classified according to three primary taxonomy criteria:
 
-```
+\`\`\`
                           CLASSIFICATION OF COMPUTERS
          ______________________________|______________________________
         |                              |                              |
@@ -194,7 +194,7 @@ Computers are classified according to three primary taxonomy criteria:
     b) Digital Computers           b) Mainframe Computer          b) IBM Compatible
     c) Hybrid Computers            c) Minicomputer                c) Apple / Macintosh
                                    d) Microcomputer / PC
-```
+\`\`\`
 
 #### 1. On the Basis of Working Principle (Data Representation)
 * **Analog Computers:** Measure and process continuous physical magnitudes (voltage, current, pressure, temperature, mechanical motion). They do not convert values to binary digits; instead, they simulate phenomena directly through proportional physical signals. *Examples:* Automotive speedometer, mercury barometer, flight simulation dials, analog seismograph.
@@ -279,7 +279,7 @@ A functioning computer system comprises five interconnected components:
 #### Functional Block Diagram (von Neumann Model)
 The fundamental architecture of modern general-purpose computers was formulated by mathematician **John von Neumann** in 1945 (*Stored-Program Concept*):
 
-```
+\`\`\`
 +-----------------------------------------------------------------------------------+
 |                            CENTRAL PROCESSING UNIT (CPU)                          |
 |                                                                                   |
@@ -306,7 +306,7 @@ The fundamental architecture of modern general-purpose computers was formulated 
                               |  SECONDARY STORAGE |
                               | (SSD, HDD, Flash)  |
                               +--------------------+
-```
+\`\`\`
 
 1. **Input Unit:** Transforms external human-readable data and commands into binary electrical signals understandable by the computer.
 2. **Central Processing Unit (CPU):** Often termed the "Brain of the Computer". Coordinates, executes, and controls all arithmetic, logical, and supervisory tasks.
@@ -363,7 +363,7 @@ The fundamental architecture of modern general-purpose computers was formulated 
 
 Computer memory is organized in a hierarchical pyramid balancing access speed, physical cost per bit, and storage capacity:
 
-```
+\`\`\`
                             MEMORY HIERARCHY
                                  /\\
                                 /  \\     Fastest Speed, Lowest Capacity,
@@ -378,7 +378,7 @@ Computer memory is organized in a hierarchical pyramid balancing access speed, p
                        /   Offline Backup   \\ (Magnetic Tape, Optical Disk)
                       /----------------------\\ Lowest Speed, Highest Capacity,
                                               Lowest Cost per Bit
-```
+\`\`\`
 
 #### Detailed Memory Categories
 
