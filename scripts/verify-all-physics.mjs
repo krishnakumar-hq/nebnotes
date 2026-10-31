@@ -1,0 +1,40 @@
+/**
+ * Unified Physics Verification Suite
+ * Executes verification scripts for all implemented Physics chapters:
+ * - Chapter 1: Physical Quantities (Measurement, Dimensions, Sig Figs)
+ * - Chapter 2: Vectors (Vector Laws, Dot/Cross Products, Numericals)
+ * - Chapter 3: Kinematics (Equations of Motion, Projectiles, Free Fall, Numericals)
+ */
+
+import { spawnSync } from 'child_process';
+import path from 'path';
+
+const root = process.cwd();
+
+const scripts = [
+  'scripts/verify-physics-chapter1.mjs',
+  'scripts/verify-physics-chapter2.mjs',
+  'scripts/verify-physics-chapter3.mjs',
+];
+
+console.log('====================================================');
+console.log('STARTING COMPLETE GRADE 11 PHYSICS VERIFICATION SUITE');
+console.log('====================================================\n');
+
+for (const script of scripts) {
+  const fullPath = path.join(root, script);
+  console.log(`\n>>> RUNNING: ${script}`);
+  const result = spawnSync(process.execPath, [fullPath], {
+    stdio: 'inherit',
+    cwd: root,
+  });
+
+  if (result.status !== 0) {
+    console.error(`\n❌ FAILED: ${script} exited with status ${result.status}`);
+    process.exit(result.status || 1);
+  }
+}
+
+console.log('\n====================================================');
+console.log('🎉 ALL PHYSICS CHAPTER VERIFICATION SUITES PASSED! (Chapters 1, 2, and 3)');
+console.log('====================================================\n');

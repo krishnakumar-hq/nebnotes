@@ -19,6 +19,9 @@
     "test:chemistry-mcq-feedback": "node scripts/verify-chemistry-mcq-feedback.mjs",
     "test:chemistry-routing": "node scripts/verify-chemistry-routing.mjs",
     "test:physics-chapter1": "node scripts/verify-physics-chapter1.mjs",
+    "test:physics-chapter2": "node scripts/verify-physics-chapter2.mjs",
+    "test:physics-chapter3": "node scripts/verify-physics-chapter3.mjs",
+    "test:physics": "node scripts/verify-all-physics.mjs",
     "typecheck:mobile": "npm --prefix mobile run typecheck",
     "pages:build": "npm --prefix web run pages:build"
   },

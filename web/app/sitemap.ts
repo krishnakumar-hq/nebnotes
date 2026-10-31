@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { dataStore } from '../lib/dataStore';
+import { GRADES, SUBJECTS, CHAPTERS } from '../../shared/data/curriculum';
 import { GRADE11_MATH_TEXTBOOK_EXERCISES } from '../../shared/data/grade11MathTextbookStructure';
 
 export const runtime = 'edge';
@@ -31,8 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Dynamic Grade Routes
-  const grades = dataStore.getGrades();
-  const gradeRoutes: MetadataRoute.Sitemap = grades.map((g) => ({
+  const gradeRoutes: MetadataRoute.Sitemap = GRADES.map((g) => ({
     url: `${baseUrl}/grades/${g.id}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',
@@ -40,8 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Dynamic Subject Routes
-  const subjects = dataStore.getSubjects();
-  const subjectRoutes: MetadataRoute.Sitemap = subjects.map((s) => ({
+  const subjectRoutes: MetadataRoute.Sitemap = SUBJECTS.map((s) => ({
     url: `${baseUrl}/subjects/${s.id}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',
@@ -49,8 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Dynamic Chapter / Lesson Routes
-  const chapters = dataStore.getChapters();
-  const chapterRoutes: MetadataRoute.Sitemap = chapters.map((c) => ({
+  const chapterRoutes: MetadataRoute.Sitemap = CHAPTERS.map((c) => ({
     url: `${baseUrl}/subjects/${c.subjectId}/chapters/${c.id}`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
@@ -60,10 +57,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const exerciseRoutes: MetadataRoute.Sitemap = GRADE11_MATH_TEXTBOOK_EXERCISES
     .filter((exercise) => exercise.dedicatedPage)
     .map((exercise) => ({
-    url: `${baseUrl}/subjects/g11-sci-math/chapters/g11-mat-text-c${String(exercise.chapterNumber).padStart(2, '0')}/exercises/${exercise.exerciseId}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.7,
+      url: `${baseUrl}/subjects/g11-sci-math/chapters/g11-mat-text-c${String(exercise.chapterNumber).padStart(2, '0')}/exercises/${exercise.exerciseId}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.7,
     }));
 
   return [...staticRoutes, ...gradeRoutes, ...subjectRoutes, ...chapterRoutes, ...exerciseRoutes];
