@@ -54,12 +54,12 @@ assert.equal(ch5.id, 'g11-phy-c05', 'Chapter 5 ID mismatch');
 assert.equal(ch5.route, '/subjects/g11-sci-physics/chapters/g11-phy-c05', 'Chapter 5 route mismatch');
 assert.equal(ch5.number, 5, 'Chapter 5 number mismatch');
 
-// Chapters 6-26 must be planned
-for (let i = 5; i < 26; i++) {
+// Chapters 8–26 must be planned
+for (let i = 7; i < 26; i++) {
   assert.equal(chapters[i].status, 'planned', `Chapter ${i + 1} must be marked planned`);
   assert.equal(chapters[i].statusLabel, 'Content not added yet', `Chapter ${i + 1} statusLabel must be honest`);
 }
-console.log('✓ Chapter 5 TOC metadata verified: status complete, canonical route active, Chapters 6–26 planned.');
+console.log('✓ Chapter 5 TOC metadata verified: status complete, canonical route active, Chapters 8–26 planned.');
 
 console.log('\n====================================================');
 console.log('2. VERIFYING CHAPTER 5 STRUCTURAL INVENTORY');

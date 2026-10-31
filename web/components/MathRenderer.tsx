@@ -4,9 +4,11 @@ import React, { useMemo } from 'react';
 import katex from 'katex';
 
 interface MathRendererProps {
-  content: string;
+  content?: string;
+  math?: string;
   className?: string;
   block?: boolean;
+  inline?: boolean;
 }
 
 /**
@@ -397,10 +399,25 @@ function renderMathToString(content: string, block: boolean = false): string {
 
 export const MathRenderer: React.FC<MathRendererProps> = ({
   content,
+  math,
   className = '',
   block = false,
+  inline = false,
 }) => {
-  const renderedHtml = useMemo(() => renderMathToString(content || '', block), [content, block]);
+  const rawText = content ?? math ?? '';
+  const isInlineFormula = inline && !rawText.includes('$');
+  const normalizedContent = isInlineFormula ? ('$' + rawText + '$') : rawText;
+
+  const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
+
+  if (inline) {
+    return (
+      <span
+        className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}
+        dangerouslySetInnerHTML={{ __html: renderedHtml }}
+      />
+    );
+  }
 
   return (
     <div

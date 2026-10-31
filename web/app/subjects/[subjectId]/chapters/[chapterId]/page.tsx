@@ -37,6 +37,8 @@ import { PhysicsChapter2Hub } from '../../../../../components/PhysicsChapter2Hub
 import { PhysicsChapter3Hub } from '../../../../../components/PhysicsChapter3Hub';
 import { PhysicsChapter4Hub } from '../../../../../components/PhysicsChapter4Hub';
 import { PhysicsChapter5Hub } from '../../../../../components/PhysicsChapter5Hub';
+import { PhysicsChapter6Hub } from '../../../../../components/PhysicsChapter6Hub';
+import { PhysicsChapter7Hub } from '../../../../../components/PhysicsChapter7Hub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -385,6 +387,12 @@ function ChapterNotesReaderContent() {
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c05' || chapterId === 'chapter-5')) {
     return <PhysicsChapter5Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c06' || chapterId === 'chapter-6')) {
+    return <PhysicsChapter6Hub />;
+  }
+  if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c07' || chapterId === 'chapter-7')) {
+    return <PhysicsChapter7Hub />;
   }
 
   // Reading time estimate
