@@ -1,0 +1,2635 @@
+
+--- [PDF PAGE 8 / PRINTED PAGE ~1] ---
+/
+1
+ 6.1 Introduction: Web development introduction 352
+Approved by CDC
+Unit 1
+Computer System
+Learning objectives:
+At the end of this lesson students will be able to:
+•	 Deﬁne computer.
+•	 Describe characteristics and application area of computer.
+•	 Describe the evolution and generation of computer.
+•	 Describe the measurement of processing speed and storage unit.
+•	 Explain the different types of computer.
+•	 Explain the mobile computing and its application.
+•	 Explain the concept of computer architecture and computer organization.
+•	 Describe the different components of computer system.
+•	 Describe the microprocessor with its internal parts.
+•	 Describe the system bus and its types in computer system.
+•	 Explain the different types of computer memory.
+•	 Explain the different types of input and output devices.
+•	 Describe the different hardware interfaces
+--- [PDF PAGE 9 / PRINTED PAGE ~2] ---
+/ Ocean Compute Book XI2
+Approved by CDC
+1.1 Introduction of Computer
+As the name implies the word ‘Computer’ comes from the Latin word computare which means 
+to calculate. It is one which is wildly used term these days. The widespread use of computers is 
+having a tremendous effect on all aspects of human life both from individual and social point of 
+view. A computer has the capacity of storage or memory but is not equal to the human memory, 
+but the capability of the computer is in increasing trend. 
+A computer is often referred to as a data processor because it can store, process and retrieve data 
+whenever desired. The activity of processing data using a computer is called data processing. 
+Data processing consists of three sub-activities: capturing input data, manipulating the data, 
+and managing output results. Hence, data is raw material used as input to data processing and 
+information is processed data obtained as output of data processing.
+Data
+(Raw Material)
+Data processor
+(CPU)
+Information
+(Finished Product)
+Figure 1.1: IPO Cycle 
+Computer is defined as an electronic data processing machine, which receives and stores a large 
+volume of information in the form of symbols and digits, and process them at high speed as per 
+the instructions given and output the result with a predefined form.
+1.1.1 Deﬁnition, Characteristics and Application of Computer
+Deﬁnition of Computer
+The word computer is an acronym for Common Operating Machine 
+Particularly Used for Trade, Education and Research.
+A computer is an electronic machine that can be programmed to perform 
+high-speed mathematical or logical operations. It can also assemble, store, 
+correlate and processes information. OR
+Computers is defined as an electronic data processing machine, which receives and stores a large 
+volume of information in the form of symbols and digits, and process them at high speed as per 
+the instructions given and output the result with a predefined form.
+Characteristics of Modern Computer
+Computers play a vital role in processing of data in an organization. Computers help in processing 
+volumes of data efficiently and accurately within a short span of time. A computer has the 
+following characteristics which makes it vitally important for an organization:
+Speed
+As you know computer can work very fast. It takes only few seconds for calculations that we take 
+hours to complete. You will be surprised to know that computer can perform millions (1,000,000) 
+of instructions and even more per second.
+ Computer System
+--- [PDF PAGE 10 / PRINTED PAGE ~3] ---
+/
+3
+  Computer System
+Approved by CDC
+Therefore, we determine the speed of computer in terms of microsecond (10-6 part of a second) 
+or nanosecond (10 to the power -9 part of a second). From this you can imagine how fast your 
+computer performs work.
+Automatic
+It carries out a job normally without any human intervention.  Once we give the appropriate data 
+and instructions, a computer can do the operations automatically as it is already programmed to 
+do so. It does the jobs independently.
+Accuracy
+Computer performs every calculation with the same accuracy. If the data and instructions given 
+are correct, the result given by the computer will always be accurate. The term GIGO (Garbage In 
+Garbage Out) applies in the context as, if we feed in wrong data then the computer will obviously 
+gives us wrong output. 
+Diligence
+Computer is free from monotony, tiredness, and lack of concentration. It is capable of doing the 
+required task again and again without affecting its speed, accuracy and efficiency. It never gets 
+tired, bored or lazy to do the job.
+Versatility
+They can perform several tasks at the same time, such as user can play songs, work on documents, 
+search for any documents in the hard disk, surf the net, download software, calculate, a computer 
+can perform several functions at the same time with same speed, accuracy and with consistency. 
+Unlike human computers are far more versatile. Therefore computers have reached to all essentials 
+part of the human society.
+Reliability
+Generally, reliability is the measurement of the performance of a computer, which is measured 
+against some predetermined standard for operation without any failure. The major reason 
+behind the reliability of the computers is that, at hardware level, it does not require any human 
+intervention between its processing operations. Moreover, computers have built- in diagnostic 
+capability, which help in continuous monitoring of the system.
+Resource Sharing
+ In the initial stages of development, computer used to be an isolated machine. With the tremendous 
+growth in computer technologies, today’s computers have the capability to connect with each 
+other. This has made the sharing of costly resources like printers possible. Apart from device 
+sharing, data and information can also be shared among groups of computers, thus creating a large 
+information and knowledge base.
+Storage
+The Computer has an in-built memory where it can store a large amount of data. You can also 
+store data in secondary storage devices such as hard disk, pen drive, which can be kept outside 
+your computer and can be carried to other computers.
+--- [PDF PAGE 11 / PRINTED PAGE ~4] ---
+/ Ocean Compute Book XI4
+Approved by CDC
+No feeling
+It does not have feelings or emotion, taste, knowledge and experience. Thus it does not get tired 
+even after long hours of work. It does not distinguish between users.
+No Intelligence (IQ)
+Computer is a dumb machine and it cannot do any work without instruction from the user. It 
+performs the instructions at tremendous speed and with accuracy. It is you to decide what you 
+want to do and in what sequence. So a computer cannot take its own decision as you can. 
+Advantages and Disadvantages of Computers
+Advantages:
+• A computer is accurate and reliable machine. 
+• Computer is much faster than human.
+• It has high storage capacity.
+• It never feels tired and exhausted like human being.
+• It is a versatile device, so we can use same computer to perform different types of task.
+• It can be used for communication among many users.
+Disadvantages:
+• It is very expensive device so sometime it becomes beyond the capacity of general users.
+• It increases the dependency to machine.
+• Skilled users are required to operate and maintain the computer system.
+• It can be used for computer crimes like hacking, creating and sending virus, pornography etc.
+• Lack of security.
+• Computer is depending on electricity, so it is risky to store data and information on the 
+computer independently because electrical and electronic damages may damage the data.
+Applications of Computer
+Computer plays an important role in all the fields of human life.  There is hardly any area in 
+human life where computers have not intervened. Following are the some application fields of 
+computer.
+Education
+Computers have proved to be excellent teachers. 
+They can possess the knowledge given to them 
+by the experts and teach you with all patients 
+in the world. You may like to repeat a lesson 
+a hundred times, go ahead, you may get tired 
+but the computer will keep on teaching you. 
+Computers can be used to give learners audio-
+visual packages, interactive exercises, and 
+remote learning, including tutoring over the 
+internet. They can be used to maintain and 
+monitor student performance, including through the use of online examinations, as well as to 
+
+--- [PDF PAGE 12 / PRINTED PAGE ~5] ---
+/
+5
+  Computer System
+Approved by CDC
+create projects and assignments. Computer-based instructions (CBI) and computer-aided learning 
+(CAL) are common tools used for teaching. 
+Offices
+Important work performed in offices such as 
+preparation of letters, reports, memorandum, 
+copy of advertisement, publicity, contracts, 
+forms, notes etc are efficiently performed by 
+computers. Nowadays desktop computers are 
+available at reasonable price. Even small offices, 
+organizations and institutions can afford to 
+have a computer. A computer helps the user in 
+preparing, storing and retrieving information. To 
+do this word processing software is available. 
+The term electronic office, is used when all work of the office is done employing computers. In an 
+electronic office computers are used for the following tasks:
+• To prepare, store and retrieve files.
+• To handle correspondence and office communication.
+• To facilitate administrative work and preparation of related papers.
+• To assist in decision making.
+Transportation
+Road vehicles, trains, planes, and boats are 
+increasingly automated with computers being used 
+to maintain safety and navigation systems, and 
+increasingly to drive, fly, or steer. They can also 
+highlight problems that require attention, such as 
+low fuel levels, oil changes, or a failing mechanical 
+part. Computers can be used to customize settings for 
+individuals, for example, seat setup, air-conditioning 
+temperatures. It is also used for seat reservation, 
+control of traffic and maintaining time-table of 
+vehicles and duties of crew. 
+Medicine and Health care
+There has been an increasing use of computers in the 
+field of medicine. Now, doctors are using computers 
+right from diagnosing the illness of monitoring a 
+patient’s status during complex surgery. By using 
+automated imaging techniques, doctors are able to 
+look inside a person’s body and study each in detail.( 
+e.g. CT scans or MRI scans ), which was not possible 
+few years ago. There are several examples of special 
+–purpose computers that can be operate within the 
+human body such as cochlear implant, a special kind of hearing aid that makes it possible for deaf 
+people to hear.
+
+--- [PDF PAGE 13 / PRINTED PAGE ~6] ---
+/ Ocean Compute Book XI6
+Approved by CDC
+Bank
+Today banking is almost totally dependent on computer. 
+Banks provide the online accounting facility, which 
+includes current balances, deposits, overdrafts, interest 
+charges, shares, and trustee records. ATM machines are 
+making it even easier for customers to deal with banks. 
+The innovative uses of computer in banking are that 
+customer can operate their bank account by doing internet 
+banking. Banks are providing the customer with accessing, 
+transferring money, monthly bills, or shopping bills by the 
+use of computers and mobile.
+Military and defense
+Computers are the main tools which help in developing 
+missiles and other equipment in the deference system. 
+Designing and the maintenance are possible only 
+through computers. Computer builds the links between 
+the soldiers and commanders through the satellite. 
+Construction of weapons and controlling their function 
+is not possible without the aid of computers. The list of 
+the criminals and the records of the cops are maintained 
+regularly in the system.
+Communication
+Computers have made real-time communication 
+over the internet easy, thanks to software and 
+videoconferencing services such as Skype and other 
+instant chatting. Families can connect with audio and 
+video, businesses can hold meetings between remote 
+participants, and news organizations can interview 
+people without the need for a film crew. Social 
+Networking sites like Facebook and Twitter are used to 
+connect the different types of people around the world 
+with the help of computers. Older communications 
+technologies such as email are also still used widely.
+E-Business
+It includes not only buying and selling of goods and 
+services, but also, servicing customers, collaborating 
+with business partners and suppliers, conducting 
+electronic transactions within an organization. 
+E-business provides cost and transaction efficiency 
+and helps business organization to enjoy economies 
+of scale. Today, online presence along with physical 
+presence is required for business organizations. 
+Companies that have been conservative in the use of 
+computers are rushing to have their presence in the internet world. E-business generates revenues 
+and increases the productivity of the country.
+
+--- [PDF PAGE 14 / PRINTED PAGE ~7] ---
+/
+7
+  Computer System
+Approved by CDC
+Government
+Computer systems have a vital role to play in modern 
+governments all over the world. In government sectors, 
+computers are used in data processing, maintaining a 
+database of citizens and supporting a paperless environment. 
+The country’s defense organizations have greatly benefitted 
+from computers in their use for missile development, 
+satellites, rocket launches, etc.
+Entertainment
+Computer provides entertainment to persons of all ages and 
+groups. They are used to create special effects in movies. 
+They help in composing, editing, recording and reproducing 
+music and sound effects. Children enjoy computer games 
+more than video games.
+1.1.2 Evolution of Computer Technology
+History of Computer
+For centuries man lived on earth without keeping records. He had no need for numbers and did 
+not know to count. As he started to settle down in tribes, records and numbers became necessary. 
+Sticks and pebbles were used to count people and animals. Later counting was done on fingers 
+and the fact that man has ten fingers led to the development of the decimal number system. As 
+nations grew, trade commerce and technology developed fast and the need for calculating aids 
+were keenly felt.
+Mechanical Calculating Era
+Using Fingers
+In Stone Age, when there were no other counting devices, people used their fingers as counting 
+tools. Even now-a-days, kids start their counting lessons by counting on their fingers.
+The Barter System
+Later they used the Barter System, in which people used to exchange their goods for the sake of 
+transactions. A cloth merchant would give clothes to the cereal merchant in exchange of cereals. 
+It was also known as the Trading System.
+Pebble Counting
+Many people used to count one pebble for each transaction. A shepherd-boy would count his 
+sheep using pebbles and stones. He used one pebbles each for sheep taken out for grazing. In the 
+evening, he would again repeat the above counting in reverse order by taking out a pebble for each 
+sheep. The total numbers of pebbles left with him indicated the number of sheep lost.
+Drawing Pictures or Symbols
+From 650 B.C. onwards, people used to draw crude pictures or symbols on the cave walls or 
+sand to depict numbers. To count the number of killings of animals, they would regularly draw 
+a picture or symbol on walls. The drawback of these images was its transportation. Hence it was 
+less useful.
+
+--- [PDF PAGE 15 / PRINTED PAGE ~8] ---
+/ Ocean Compute Book XI8
+Approved by CDC
+Tally-Stick 
+Later on, Romans made a device called Tally-Stick. It was a simple wooden stick with lines around 
+the center. It was used for business transactions. A line would be made on the stick to record a 
+transaction. When the deal was completed, the stick was divided into two and each partner in the 
+transaction received half as a receipt.
+Abacus
+The earliest calculating device, which is still in use today, is the Abacus. It was first used 
+in China, some 3000 years ago. An abacus is a calculating device made on a wooden 
+frame with beads sliding on wires. The term “ABACUS” was derived from a roman word 
+“ABAC” that means dust and “ABAX” that means sand.
+It consists of a rectangular wooden frame with parallel bars with beads strung on them. Moving 
+the beads along the bars does counting. There are various versions of the Abacus. Experienced 
+users can calculate very fast using the Abacus and even beat the electronic calculator in simple 
+calculations.
+Napier’s Bone
+In 1617AD a Scottish mathematician by name John Napier made a set of rods to do 
+simple multiplication. Numbers were carved on these rods called ‘bones’ as shown in the 
+picture. The numbers were craved in such a way that by simply placing them side by side 
+products of large numbers could be easily obtained.
+Napier however is better remembered for his invention of the logarithms.
+Figure 1.3: John Napier and Napier's Bone
+Figure 1.2: Abacus
+--- [PDF PAGE 16 / PRINTED PAGE ~9] ---
+/
+9
+  Computer System
+Approved by CDC
+Slide Rule
+Napier’s invention of logarithm was soon followed by the invention of the Slide Rule in 
+1620 AD. An English Mathematician William Oughtred combined the principles of the 
+logarithm and Napier’s bones to construct the Slide Rule. 
+It was used two logarithmic scales to allow rapid multiplication and division of numbers 
+and common operations that can be time-consuming and error-prone when done on paper. 
+More complex slide rules allow other calculations, such as square roots, exponential, 
+logarithms and trigonometry functions.
+Engineers and mathematicians extensively used slide rules until the electronic calculators 
+replace them.
+Figure 1.4 William Oughtred and Slide Rule
+Pascal’s Calculator (Pascaline)
+Around the year 1642 AD the great French mathematician Blaise Pascal invented a simple 
+mechanical calculator. It consisted of geas and wheels and registered numbers by rotating the 
+wheels by one to ten steps. When a wheel moved by ten units, the next higher digit wheel moved 
+by one unit. This machine could add and subtract very easily but failed to multiply or divide. 
+However, Pascal’s machine is recognized as the first mechanical calculating device.
+Figure 1.5:  Blaise Pascal and Pascaline
+Leibniz Calculating Machine
+Pascaline was later developed and modified in 1671 AD by Gottfried Von Leibnitz , a German 
+mathematician. Leibnitz’s machine could perform multiplication and division too. The machine 
+of Pascal and Leibnitz though simple, showed that machines could perform arithmetic.
+--- [PDF PAGE 17 / PRINTED PAGE ~10] ---
+/ Ocean Compute Book XI10
+Approved by CDC
+Figure 1.6:  Gottfried Von Leibnitz and Spepped Rockner
+Jacquard’s Punched Cards
+While attempts were being made to improve the calculating machines, James Jacquard made a 
+new invention in the weaving industry. He introduced a cardboard card with holes punched on it 
+to guide the threads to produce different patterns in 1801. Thus, Jacquard managed to translate 
+the instructions for patterns into cards containing punched holes. This idea was later picked up by 
+mathematicians to code instructions to computer in the form of punched cards, to do arithmetic 
+operations.
+Figure 1.7: of James Jacquard  and Automated Clothes Weaving Machine
+Charles Babbage
+Pascal and Leibnitz’s machines were used for many years without any 
+significant change in their basic design. The greatest drawback of these 
+machines was that each operations was done manually step by step. Around 
+1822AD, an English mathematician, Charles Babbage, successfully 
+developed a machine called the Difference Engine, which could solve 
+algebraic equations quite accurately. However, it suffered from the basic 
+deficiency of the earlier machines. 
+Babbage drew up designs for his second machine called the Analytical Machine in 1833 AD. In 
+this he was inspired by Jacquard’s method of using punched cards for storing instructions. He 
+wanted to put the entire set of instructions into a storage area and allow the machine to take up 
+one instruction after the other automatically. Thus, his machine would have incorporated an input 
+unit, a storage area, an output unit, and a sequential program control. In short Babbage had 
+designed a machine that was a prototype of the modern computer. But his ideas were far ahead of 
+his time and the technology of his time could not match them. So, Babbage could not complete 
+his machine. Yet his theoretical machine contained all the elements of a modern computer and 
+Babbage is often called the Father of Modern Computers.
+
+--- [PDF PAGE 18 / PRINTED PAGE ~11] ---
+/
+11
+  Computer System
+Approved by CDC
+Figure 1.8: Difference Engine and Analytical Engine
+Lady ADA Lovelace
+Assisting in Babbage’s work was Lady Ada Lovelace, a brilliant 
+mathematician and daughter of Lord Byron. She helped him to draw up 
+plans for his machine as well as wrote programs to run it. She is thus 
+considered to be the first programmer. One programming language ADA 
+is named in her honor.
+Tabulating Machine
+The next big step towards the development of computers came from 
+the USA. Dr. Herman Hollerith adopted Jacquard’s method of storing 
+information on cards, to process the 1880-90 censuses in the USA. The 
+census information was codified and punched on cards, which was later 
+easily read by machines. These machines could easily recognize the pattern 
+of holes on the cards and sort them on the basis of sex, age and other 
+information punched on it. His “Census Machine” was more accurate and 
+much faster than manual labor. The census procedure was complete in a 
+very short time.  Dr. Hollerith was thus the first person to successfully process a large volume of 
+data with the help of machines. Later he founded his own accounting machines company, which 
+finally merged with IBM (International Business Machine)  in 1924 AD.
+Electro-Mechanical Era
+Mark-I
+Since the death of Babbage little progress was made 
+in the development of computers until 1937AD. 
+In 1944AD, a Harvard Professor, Howard Aiken, 
+completed the first calculating machine that could 
+automatically accept and perform a sequence 
+of arithmetic operations. It was an electro-
+mechanical device; it used over 3000 electrically 
+actuated switches; it was about 50 feet long and 8 
+feet high; it could perform addition, subtraction, 
+multiplication and division and table reference 
+on numbers as large as 23 decimal digits; it took 
+ Figure 1.9: Mark-I
+--- [PDF PAGE 19 / PRINTED PAGE ~12] ---
+/ Ocean Compute Book XI12
+Approved by CDC
+about 0.3 second to add two numbers and 4.5 seconds to multiply two numbers. This machine is 
+still on display at Harward University. 
+Atnasoff - Berry Computer (ABC)
+John Vincent Atansoff and his assistant Clifford Berry invent ABC 
+machine in 1942AD. It used vacuum tubes for internal logic and 
+capacitors for storage. It could solve certain mathematical equations. 
+It was the first electronic special purpose computer.
+Colossus
+In 1944, Alan Matheson, a British mathematician, along with 
+some colleague, created a computer called the 
+colossus, which comprised 1800 vacuum tubes. 
+It was one of the world’s earliest working 
+programmable electronic digital computers. 
+Colossus was a special purpose machine that 
+suited a narrow range of tasks (e.g. it was not 
+capable of performing decimal multiplications). 
+Although colossus was built as a special-
+purpose computer, it provided flexible enough 
+to be programmed to execute a variety of 
+routines.
+John Von Neumann
+About the same time the great mathematician John Von Neumann 
+wrote a paper in which he suggested the following two things:
+• Binary number system should be used in computers.
+• Computer instructions as well as data should be stored 
+internally and executed automatically.
+These two ideas have since become basic parts of computer design. 
+His second suggestion is known as the stored program concept and 
+he is known as the Father of Stored Program. He discovered the 
+principle of stored program in 1945 AD.
+Electronic Computer Era
+ENIAC (Electronic Numerical And Integrated 
+Calculator)
+John Mauchley and J.P Eckert scientist of Moore School 
+of Engineering, University of Pennsylvania, USA built the 
+first electronic computer in 1946. This machine was called 
+ENIAC (Electronic Numerical Integrator And Calculator). 
+It used about 18000 vacuum tubes. It took up wall space in 
+a 20×40 square feet room. It could add two numbers in 200 
+microseconds and multiply them in 2000 microseconds. It 
+was used to solve ballistic problems.
+Figure 1.10: ABC
+Figure 1.12: ENIAC
+Figure 1.11: Colossus
+--- [PDF PAGE 20 / PRINTED PAGE ~13] ---
+/
+13
+  Computer System
+Approved by CDC
+EDSAC (Electronic Delay storage 
+Automatic Computer)
+The first computer to incorporate Neumann’s 
+idea was EDSAC built in 1949 by a group 
+of scientists headed by Mauric Wilkes 
+of Cambridge University Mathematical 
+Laboratory. It could add two numbers in 1500 
+microseconds and multiply them in 4000 
+microseconds.
+EDV AC (Electronic Discrete Variable Automatic 
+Computer)
+In 1952 John Mauchly and J.P. Eckert and John Von Neumann 
+invented EDV AC. It was first computer based on stored program 
+concept. It could store both instructions and data in binary form 
+instead of decimal number or human readable words.
+UNIV AC (Universal Automatic Computer
+UNIV AC was invented in 1951 by John Mauchly and J.P. 
+Eckert. It used magnetic tape for input and output. It installed 
+in 1954 at the office of General Electric Company. It marked 
+the arrival of commercially available digital computers for 
+business and scientific purpose.
+History of Computer in Nepal
+There is not a long history of computers in Nepal.  In 2018 BS an electronic calculator called "Facit" 
+was used for census. In 2028 BS census IBM 1401 a second generation mainframe computer was 
+used. In 2031 BS a center for Electronic Data Processing ,Later renamed to National Computer 
+Center(NCC),was established for national data processing and computer training.· In 2038 BS 
+ICL 2950/10 a second generation mainframe computer was used for census. In 2057 BS first IT 
+Policy of Nepal was established and it was reviewed in 2067 BS and again reviewed in 2072BS. 
+Electronic Transaction Act 2063 and Electronic Transaction Rules 2064 are issued. Computer 
+Association of Nepal (CAN) was formed in May 1992 but was formally registered in December 
+1992. And later registered as Federation of Computer Association Nepal (CAN Federation) in 
+January 2015. Nowadays, computers with faster processing and larger storage are found cheaply 
+in Nepalese market. Students are given computer education from school and college level. Now-
+a-days probably each and every institutions, business organizations, communication centers, 
+ticket counters etc are using computers. Nepal government has started information center in most 
+of the village development committee, e-governance, GIS mapping etc. The election commission 
+of Nepal also started electronic voting system.
+Figure 1.13: EDSAC
+Figure 1.14: EDVAC
+Figure 1.15: UNIVAC
+--- [PDF PAGE 21 / PRINTED PAGE ~14] ---
+/ Ocean Compute Book XI14
+Approved by CDC
+Computer Generation
+Just sixty five years have passed since the first electronic computer was successfully completed. 
+During the last seven decades, computer industry has witnessed very rapid technological progress. 
+Phenomenal technological progress is often termed as the origin of Information revolution being 
+witnessed today. 
+The technological development often referred to by the term “generation”. The transition from 
+one generation to other is marked by substantial improvement in the technology. The technological 
+improvement that marks the generation is also referred to as “land-mark” improvement over the 
+Existing technology. 
+Following are the different types of computer generation:
+First Generation Computer (1942-1955)
+First generation of computer (1942-1955) made use of Vacuum Tubes. Lee De Forest developed 
+Vacuum tubes in 1908 AD. Vacuum tube was a fragile glass device using filaments as a source of 
+electronic and could control and amplify electronic signals. These machines required high amount 
+of electricity energy. These machines are large in size and occupied considerable space. These 
+computers had high failure rates and required constant maintains. The first generation computers 
+were designed mainly for scientific applications.
+Following are the features of the first generation computer:
+• Vacuum Tubes were used as a key hardware technology.
+• Extremely large in size.
+• Slow operating speed.
+• Difficult to maintain and use.
+• Limited programming capabilities. 
+• Very short life span
+• Machine level language used for coding.
+Examples: ENIAC, EDV AC, EDSAC, UNIV AC, IBM 701
+Second Generation Computer (1956-1963)
+The use of solid state devices marked the second generation of computers. The land mark 
+improvement in the technology was the innovation in form of the solid state devices Transistors 
+in the place of Vacuum tubes and the utilization of magnetic core storage. John Bardeen, Willian, 
+Shockly, and Walter Brattain invented a Transistor in 1947.  Use of transistors reduced the failure 
+rate and also brought down the physical size of the computers. The computers started becoming 
+smaller in size, faster and more reliable. Programming methods also became efficient.
+Following are the features of the Second generation computer:
+• Transistors were used as a key hardware technology
+• Magnetic core memory used as a primary storage medium.
+• Smaller and reliable as compared to first generation.
+• Consumed less power and generated no heat.
+• High level programming languages were used. (FORTRAN, COBOL)
+• Used for commercial and scientific application.
+Examples: IBM 1401, Honeywell 400, CDC 1604, ICL 1901 etc.
+
+--- [PDF PAGE 22 / PRINTED PAGE ~15] ---
+/
+15
+  Computer System
+Approved by CDC
+Third Generation Computer (1964-1971)
+Third generation of computer was marked by the advent of IC (Integrated Circuits) technology. 
+In 1958, Jack St. Clair Kilby and Robert Noyce invented the first IC.  ICs are circuits consisting 
+of several electronic components like transistor, resistor and capacitors grown on a single chip of 
+silicon eliminating wired interconnection between components. Use of IC technology size of the 
+computers was considerably reduced. Maintenance was simplified and price came down.
+ Following are the features of the third generation computer:
+• They are built with IC chips with SSI (Single  Scale Integration) and MSI (Middle Scale 
+Integration) technologies.
+• Larger magnetic core memory.
+• Larger capacity magnetic disk and tapes.
+• More flexible with input/output devices.
+• Smaller in size and had better performance and reliability.
+• Extensively used high level programming language.
+• Mini computers emerged from this generation.
+• Easier to upgrade than previous generation system.
+• Operating system program used to control input/output in this generation.
+Examples: IBM 360/370, CDC 6600, PDP 11, ICT 1900, Honeywell 2200 series etc.
+Fourth Generation Computer (1972-Present)
+Introduction of Microprocessor brought about the fourth generation 
+of computers. A microprocessor contains all circuits needed to perform 
+arithmetic, logic and control functions, the core activities of all 
+computers, on a single chip. The first microprocessor INTEL-4004 
+was produced in 1971 and used in this generation computer.
+Microprocessor brought about the Personal Computer Revolution. 
+The size and cost of computer came down substantially. The personal 
+computer also opened new horizons to computer applications.
+Following are the features of fourth generation of computer:
+• Used VLSI/Microprocessor as a key hardware technology.
+• Semiconductor memories replaced magnetic core memories.
+• Larger storage capacity and fast processing speed.
+• Personal /desktop computers were introduced.
+• Small, affordable, reliable and easy to use.
+• GUI based operating system introduced. (Windows)
+• High speed computer networking also developed.
+• Introduced electronic mailing system.
+Examples: IBM PC, APPLE II, Motorola M6800, DCM, Burroughs B7700 etc.
+Fifth Generation Computer (Present and Beyond)
+Computer technology is now moving towards the fifth generation, 
+which is expected to dominate other technology. But they are still 
+in developmental stage. These computers will be using Ultra Large 
+Scale Integration (ULSI) and having super conductors using Gallium 
+
+--- [PDF PAGE 23 / PRINTED PAGE ~16] ---
+/ Ocean Compute Book XI16
+Approved by CDC
+Arsenide (GA) or Biochips. These computers combine hardware and software to produce 
+Artificial Intelligence (AI) which will be similar to human intelligence. Expert systems are the 
+most important software aspects of the fifth generation.
+Following are the features of the fifth generation of computer:
+• These computers will use ULSI and have super conductors using 
+Gallium  Arsenide or biochip.
+• Tremendous processing power and the massive storage capacity. 
+• Large capacity of main memory.
+• They will be based on knowledge based system.
+• They will be understanding natural language.
+• Multimedia and Internet based applications are used.
+• Multithreading and multiprocessing operating system are used.
+• Parallel programming libraries like Message Passing Interface (MPI) and Parallel  
+Virtual Machine (PVM) are used.
+Examples: PARAM super computer, IBM notebooks, SUN, IBM SP/2 etc.
+Table 1.1: Features of Computer Generation
+Criteria First generation Second generation Third generation Fourth generation Fifth generation
+Speed Slowest Slow Medium Faster Fastest
+Reliability Unreliable Less More reliable Most reliable Yet to be judge
+Availability Outdated Outdated Outdated Current Yet to be built
+Size Largest Large Medium Smallest Medium
+Basic 
+electronic 
+component
+Vacuum 
+tubes or 
+valves
+Transistor Integrated circuits (IC) Very large scale integration (VLSI) Ultra large scale integration (ULSI)
+Example ENIAC, EDSAC IBM 1401, CDC 1604 IBM 360 Serise IBM PC, Apple Macintosh Unknown
+1.1.3 Measurement Unit of Processing Speed and Storage Unit
+Speed is related to time. Computer can perform millions of tasks in one second. So to compare 
+the speed of computer operation (execution of programs and instructions) we require some units 
+that can represent a very small fraction of time. Following are the units used to indicate fraction 
+of seconds:
+Speed Measurement Units
+           Units                                          Equivalent
+1000 th of a second                     1 Milliseconds (MS)
+1000 th of a milliseconds             1 Microseconds (μs)
+1000 th of a microseconds          1 Nanosecond (ns)
+1000 th of a nanoseconds           1 Picoseconds (ps)
+1000 th of a picoseconds           1 Femtoseconds (fs)
+
+--- [PDF PAGE 24 / PRINTED PAGE ~17] ---
+/
+17
+  Computer System
+Approved by CDC
+Calculation speed: processing frequency
+The unit of measurement of the CPU processing speed is the processing frequency, measurable in 
+Hz (Hertz), also called “clock rate“. In practice it indicates how many operations/computations a 
+CPU can perform in one second. In practice, simplifying, a 3Ghz CPU can perform 3,000,000,000 
+additions in a second. Ps. Some operations require more than one clock cycle to complete.
+1000 Hz = 1 KHz
+1000 KHz = 1 MHz
+1000 MHz = 1 GHz
+For example, we find the common CPUs between 1 and 4 GHz.
+A computer contains a very large storage space. It can store a huge amount of data and information 
+in a small space and make it accessible immediately and correctly when desired. There are two 
+main types of memory in a computer, main memory and secondary memory. The main memory 
+is used to store small amount of data and information though it contains small space. Secondary 
+memory also called storage that is used to store a large amount of data and information. Secondary 
+storage are hard disk, CDROM, DVDROM, magnetic tape etc. The storage capacity of a computer 
+is measured in bits.
+Table 1.2: Tabular Representation of various Memory Sizes
+NAME EQUAL TO SIZE(IN BYTES)
+Bit 1 bit 1/8
+Nibble 4 bits 1/2 (rare)
+Byte 8 bits 1
+Kilobyte 1024 bytes 1024
+Megabyte 1, 024kilobytes 1, 048, 576
+Gigabyte 1, 024 megabytes 1, 073, 741, 824
+Terrabyte 1, 024 gigabytes 1, 099, 511, 627, 776
+Petabyte 1, 024 terrabytes 1, 125, 899, 906, 842, 624
+Exabyte 1, 024 petabytes 1, 152, 921, 504, 606, 846, 976
+Zettabyte 1, 024 exabytes 1, 180, 591, 620, 717, 411, 303, 424
+Yottabyte 1, 024 Zettabytes 1, 208, 925, 819, 614, 629, 174, 706, 176
+1.1.4 Types of Computer
+Nowadays, computers are available in different sizes and with different capabilities. On 
+the basis of size computers are classified as follows:
+a)  Super Computers
+ Super computers are the fastest, most expensive 
+and largest computers in the world. They have 
+extremely large storage capacity and processing 
+speed is at least 10 times faster than other computers. 
+Super computer are used for weather forecasting, 
+Earthquake prediction, and scientific research. 
+ Figure 1.16: Super Computer
+--- [PDF PAGE 25 / PRINTED PAGE ~18] ---
+/ Ocean Compute Book XI18
+Approved by CDC
+Characteristics or applications of supercomputers:
+• It produces excellent results in animations.
+• It is used for virtual testing of nuclear weapons and critical medical tests.
+• It can study and understand climate patterns and forecast weather conditions. 
+• It helps in designing the flight simulators for pilots at the beginner level for their 
+training.
+• It helps in the diagnosis of various critical diseases and in producing accurate results 
+in brain injuries, strokes, etc.
+• It helps in scientific research areas by accurately analysing data obtained from 
+exploring the solar system, satellites, and movement of Earth.
+• It also used in a smog control system where it predicts the level of fog and other 
+pollutants in the atmosphere.
+• It has the ability to decrypt your password to enhance protection for security reasons.
+ Example: PARAM, CRAY -1, CDC Cyber 203, Cray XMP etc.
+b) Mainframe Computers
+ Mainframe computers are medium or large, 
+powerful and expensive computers. They carry out 
+different tasks for thousands of users simultaneously. 
+They execute billions of instructions per second 
+and process large volume of data simultaneously. 
+They are operated by trained personal and kept 
+in air conditioned rooms. They are used by large 
+companies like gas and electricity suppliers, 
+airlines, police etc.
+ Characteristics of Mainframe Computers:
+• It can process huge amount of data, e.g. millions of transactions in a second in the 
+banking sector.
+• It has a very long life. It can run smoothly for up to 50 years after proper installation.
+• It gives excellent performance with large scale memory management.
+• It has the ability to share or distribute its workload among other processors and 
+input/output terminals.
+• There are fewer chances of error or bugs during processing in mainframe computers. 
+If any error occurs it can fix it quickly without affecting the performance.
+• It has the ability to protect the stored data and other ongoing exchange of information 
+and data.
+ Examples:  IBM 370, CYBER 170, UNIV AC 1100 series etc.
+c) Mini Computers
+ Mini computers are known as ‘Mid-size computers’. 
+They are used for doing powerful jobs which could, once, 
+only be performed by mainframes. A minicomputer is a 
+multiprocessing system. It is capable of supporting 4 to 200 
+users simultaneously. They are used by small to medium 
+sized business to manage their data processing needs. 
+Figure 1.17: Mainframe Computer
+Figure 1.18: Mini Computers 
+--- [PDF PAGE 26 / PRINTED PAGE ~19] ---
+/
+19
+  Computer System
+Approved by CDC
+ Characteristics of Minicomputer
+• It is light weight that makes it easy to carry and fit anywhere.
+• It is less expensive than mainframe computers.
+• It is very fast compared to its size.
+• It remains charged for a long time.
+• It does not require a controlled operational environment.
+ Example: IBM sys/3, PDP-II, Hewlett Packard 3000 etc.
+d)  Micro Computer
+ Micro computer is a computer that depends on a microprocessor. It is the smallest general 
+purpose computer. It is also known as Personal Computer (PC) as they are used by a single 
+person at a time. Microcomputers are mostly used in Office application, homes, classroom, 
+shops, business, entertainment etc.
+Characteristics of a microcomputer:
+• It is the smallest in size among all types of computers.
+• A limited number of software can be used.
+• It is designed for personal work and applications. Only one user can work at a time.
+• It is less expansive and easy to use.
+• It does not require the user to have special skills or training to use it.
+• Generally, comes with single semiconductor chip.
+• It is capable of multitasking such as printing, scanning, browsing, watching videos, etc.
+Difference between mini and micro computers
+Mini computer Micro computer
+1. They are more powerful than micro 
+computers.
+1. They are less powerful than mini 
+computers.
+2.  They are comparatively more expensive. 2. They are comparatively cheaper.
+3.  They are bigger in size so that nearly 50 
+terminals can work 
+3.  They are smaller in size & can work only 
+single terminal. 
+4. They are not general purpose. 4.  They are general purpose computers.  
+Microcomputers are further classified into followings:
+i) Desktop computer
+ It is a type of personal computer that is designed to fit comfortably 
+on the top of the desk, typically a monitor sitting on the top of the 
+computer. A desktop computer is mainly used for general purpose 
+tasks such as data entry, desktop publishing etc.
+ii) Laptop computers 
+ Laptop computers are portable computers that are mainly used by 
+people who need computing resources everywhere they go. Laptop 
+computers are powerful as moderate PCs, and their size and weight 
+are such that they can be used comfortable by placing them on ones 
+lap. It contains attached keyboard, a flat LCD display, a touch pad, 
+CD/DVD drive etc. A laptop is more expensive than a normal PC.
+
+--- [PDF PAGE 27 / PRINTED PAGE ~20] ---
+/ Ocean Compute Book XI20
+Approved by CDC
+iii) Handheld Computers
+ A handheld computer is a small computing device that can be used comfortably by holding 
+it in hand. It is also known as Palmtop computer because it can be kept on palm and 
+operated. Handheld computers are gradually becoming computing device of choice for 
+people requiring computing power anytime, anywhere. 
+ Some popular handheld computers are: Tablet PC, PDA/Pocket PC, Smartphone etc.
+ Tablet PC
+Tablet Computers are commonly shortened as Tablet PCs or Tablets and are defined as 
+flat, thin mobile computers that come fitted with 
+a touchscreen display and a rechargeable battery. 
+Over the past few years, tablet PCs have become so 
+popular due to their great features, specialized apps 
+and portability. Tablets vary by operating system and 
+processors. Apple and Intel manufacture the most 
+widely used processors for tablets.
+PDA
+A personal digital assistant, also known as a palmtop computer, 
+or personal data assistant, is a mobile device that functions as 
+a personal information manager. PDAs are largely considered 
+obsolete with the widespread adoption of smartphones. Nearly 
+all current PDAs have the ability to connect to the Internet. A 
+PDA has an electronic visual display, enabling it to include a 
+web browser, all current models also have audio capabilities 
+enabling use as a portable media player, and also enabling most 
+of them to be used as mobile phones. Most PDAs can access the 
+Internet, intranets or extranets via Wi-Fi or Wireless Wide Area 
+Networks. Most PDAs employ touchscreen technology. 
+SmartPhones
+It is a combination cellphone and handheld computer that created 
+the greatest tech revolution since the Internet. A smartphone 
+does everything a personal computer can do, and because of 
+its mobility, it is much more handy. Although screen size is 
+a limitation compared to a desktop monitor, the increasingly 
+higher resolutions and pixel density make viewing pleasurable. 
+Typing is always more difficult than a desktop keyboard; 
+however, voice recognition eliminates some of the tediousness. 
+ 
+A smartphone combines a cellphone with email and Web, music 
+and movie player, camera, camcorder, GPS navigation, voice 
+recorder, alarm clock, flashlight, photo album, address book and a 
+lot more. It is also a personal assistant that delivers information and 
+answers questions about almost everything . Because a smartphone 
+is generally within reach 24/7, it is much more personal than a 
+personal computer.
+
+--- [PDF PAGE 28 / PRINTED PAGE ~21] ---
+/
+21
+  Computer System
+Approved by CDC
+1.1.5 Mobile Computing and its Application
+Mobile computing is a generic term that refers to a variety of devices that allow people to access 
+data and information from wherever they are. Mobile computing transports data, voice, and video 
+over a network via a mobile device.
+Mobile devices can be connected to a local area network (LAN), or they can take advantage of 
+Wi-Fi or wireless technology by connecting via a wireless local area network (WLAN). Mobile 
+phone services also provide mobile computing through their service plans.
+With the rapid technological advancements in Artificial Intelligence, Integrated Circuitry and 
+increases in the computer processor speed, the future of mobile computing looks increasingly 
+exciting. With the emphasis increasingly on compact, small mobile computers, it may also be 
+possible to have all the practicality of a mobile computer in the size of a hand held organizer or 
+even smaller. Also due to availability of mobile devices with common man its impact is at root 
+level. Mobile computing has opened up a new horizon for business and governments of developing 
+and developed countries. Especially developing countries like Nepal which has a rich pool of IT 
+expertise it would be able to reach common man. Mobile computing has played a significant role 
+in the fields of business, improving facilities provided by public sector organizations.
+Characteristics of Mobile Computing
+1. Portability: The Ability to move a device within a learning environment or to 
+different environments with ease.
+2. Social Interactivity : The ability to share data and collaboration between users.
+3. Context Sensitivity : The ability to gather and respond to real or simulated data unique to 
+a current location, environment, or time.
+4. Connectivity : The ability to be digitally connected for the purpose of communication of 
+data in any environment.
+5. Individual : The ability to use the technology to provide scaffolding on difficult activities 
+and lesson customization for individual learners.
+6. Small Size : Mobile devices are also known as handhelds, palmtops and smart phones 
+due to their roughly phone-like dimensions. A typical mobile device will fit in the average 
+adult's hand or pocket. 
+7. Wireless Communication : Mobile devices are typically capable of communication 
+with other similar devices, with stationary computers and systems, with networks and 
+portable phones. Base mobile devices are capable of accessing the Internet through 
+Bluetooth or Wi-Fi networks, and many models are equipped to access cell phone and 
+wireless data networks as well. 
+Application of Mobile Computing
+Following are the different area where we can apply the mobile computing.
+In business 
+M – Business (mobile –business) is conducting business by exploiting the mobile devices and 
+wireless networking.  Mobile business applications include mobile access to existing e-business 
+applications so that mobile users can use these applications from anywhere. It helps to achieve 
+strategic business benefits. Usually people are seen buying cinema tickets and other tickets using 
+mobile devices. Thus it avoids need of extra staff needed at different sites. 
+--- [PDF PAGE 29 / PRINTED PAGE ~22] ---
+/ Ocean Compute Book XI22
+Approved by CDC
+Managers can use mobile computers in, say, critical presentations to major customers. They can 
+access the latest market share information. They can communicate with the office about possible 
+new offers and call meetings for discussing responds to the new proposals. Many companies send 
+their advertisements on mobiles which helps them to reach large number of users having one – to 
+one correspondence. 
+Micro-payments are also being done using mobile devices. One can easily get their cable TV , 
+Internet connection renewed by making payments using mobiles. Bills are send to customers on 
+mobile devices eliminating use of paper work. Tele-banking is used by banks to execute different 
+transactions. People can even do shopping using these devices. 
+Transportation industry has really benefited from mobile computing. One can keep track of their 
+consignments. It can also help drivers guide to reach a destination with the shortest possible path 
+available.  
+In manufacturing industry, due to automation of machines one can control the working of machines 
+from mobile devices.  The amount of quantity to be produced can be kept track of using mobile devices. 
+Thus with the evolution of mobile computing and related devices the business activities have speeded 
+up and is providing huge benefits to companies in growing there interaction with customers.
+In Education field 
+Mobile computing application is also used in the field of education. Now a day's many examination 
+results are displayed on the mobile devices. The NEB board examination results were available on 
+the mobile phones. Many companies have launched mobile classrooms where students can access 
+education material using mobile devices.  Many search engines have added features that help to 
+search books, research papers and other material using mobile devices.
+In Banking field 
+Many banks are offering banking services over Internet, voice and mobile phones through SMS. 
+All updates in transactions are provided to customers on their mobile devices. The people now do 
+not need to go to banks to perform their transactions. People are using plastic money to perform 
+transactions. ATMs wirelessly connected to handheld devices through Bluetooth can be used to 
+operate in remote rural areas. Credit card authorization is performed on mobile POS terminals 
+equipped with wireless adapters.
+In Airline industry 
+Mobile devices such as PDAs or tablet PCs are used for grading in a simulator training environment. 
+Access reservation, flight schedule and ticketing information by busy travelers using handheld 
+devices. Virtual check-in for regular customers. Airline Baggage and Cargo Control is done 
+automated machines. Flight arrival and departure information while traveling to the airport is 
+made to people on mobile devices. Easier, faster and quicker  checking in of baggage by scanning 
+bar-coded information from baggage tickets directly into a database. Also, airport security and 
+monitoring is mage easy using mobile devices.
+In Defense Filed 
+Mobile computing helps in delivering high-performance, energy- efficient solutions in defense 
+field. It provides soldiers access to information anytime, anywhere and improves their situational 
+awareness while using a small, ultra-mobile device. Soldiers can benefit from the reduced size and 
+weight of these devices and have the freedom and  flexibility to easily communicate with others. 
+Also many devices are now being fitted in fighter planes that helps in better tracking of places.
+--- [PDF PAGE 30 / PRINTED PAGE ~23] ---
+/
+23
+  Computer System
+Approved by CDC
+In Emergencies Situation
+To play a vital role in the medical sector can hire an ambulance with great quality wireless 
+connection and help of this can carry significant information about injured persons. The useful 
+step can prepare for a particular accident and doctor can be consulted for diagnosis. Only Wireless 
+networks work of communication in nature disaster 2 such as earthquakes, tsunami, flood, and 
+fire. In worst conditions only decentralized, wireless ad-hoc networks survive. Means that can 
+handle Emergencies situation by mobile computing easily.
+In Infotainment
+Wireless networks are capable to deliver the latest information at any suitable regions and 
+can download knowledge about concert at morning through wireless network that concert is 
+conducting in any region as well as Another growing field of wireless network applications lies in 
+entertainment and games to enable, e.g., ad-hoc gaming networks as soon as people meet to play 
+together. So Infotainment by wireless computing is more easy.
+Types of Mobile Computing
+"Mobile device" is a generic term used to refer to a wide range of devices that allow people to 
+access data and information from anywhere at any time. These devices come in a range of sizes, 
+from those that fit in your pocket, such as cell phones, to tablets, to laptops. Mobile computing 
+can use cell phone connections to make phone calls, as well as to connect to the Internet. The list 
+of mobile devices include: 
+Personal Digital Assistant: The name of PDA is Pocket computer; this device is capable to 
+transmit data from one terminal to other terminal with synchronization. In the PDA have all 
+functionality such as making call voice/video, calendar, and more. Today, PDAs are available in 
+different operating system like as Apple iOS, Windows Mobile, Blackberry, and Google’s Android.
+Smart Phone: Smartphone connect a mobile phone and a 
+computer in one hand to the same device. Smartphone allows 
+users to access and store information (such as e-mails) and 
+installs the program (apps) while being able to use a mobile 
+phone in one device.
+Tablet PC: Notebook computers are not running and a stylus 
+is also used to write in it, handwriting is digitized and can be 
+converted into standard text through handwriting recognition 
+or it is written in text form is. The stylus can also be used 
+to type on a pen-based key layout, where letter keys are arranged differently than a standard 
+QWERTY keyboard. These computers also have a keyboard and a mouse for input.
+iPads: I Pad tablet is a tablet PC designed by Apple Inc. The iPad has a 9.7 inch touch screen 
+that users can talk directly through the finger stroke. This portable device can be used to browse 
+the web, listen to music, watch movies, read eBooks and play games in addition to other things.
+Mobile Operating Systems
+Mobile software is the actual program that runs on the mobile hardware. It deals with the 
+characteristics and requirements of mobile applications. This is the engine of the mobile device. 
+
+--- [PDF PAGE 31 / PRINTED PAGE ~24] ---
+/ Ocean Compute Book XI24
+Approved by CDC
+In other terms, it is the operating system of the appliance. It's the essential component that operates 
+the mobile device.
+• Apple iOS • Android • Windows Phone 
+• Palm OS • Symbian OS • Linux
+• MXI
+Advantage of Mobile Computing
+Now these days, Mobile Computing has more need because there are various benefits such as:
+1.  Increasing productivity :  Mobile devices can be used in the field of various instruments, 
+so reducing time and cost for customers and themselves.
+2. Entertainment : For entertainment purposes, mobile devices can be used for both people 
+and customers for personal and even presentations.
+3. Portability  :  The main advantages of this, you are not bound to one Zone . It help to access 
+any wireless devices without place boundation.
+4. Cloud Computing :  This service is available to save documents on online servers and 
+whenever you make a connection to the Internet, they are able to access them at anytime 
+and anywhere and these files can be used for many mobile devices or even That can also 
+access on PC.
+Disadvantage of Mobile Computing
+There are many limitations, challenges, and issues in Mobile Computing. Explain below
+• Insufficient bandwidth
+• Security problems
+• Power consumption
+• small screen of most device still limit types of file and data transfer (i.e streaming video)
+• Malware
+• Increase in global stress levels 
+• Total waste of humanity playing idiotic social games
+--- [PDF PAGE 32 / PRINTED PAGE ~25] ---
+/
+25
+  Computer System
+Approved by CDC
+1.  Very short questions answer.
+a)  What are the major functions of computer?
+b)  What is data?
+c)  Define information.
+d)  List any two application of computer in business.
+e)  Who invent Slide rule and when?
+f)  What was the first manual calculating device?
+g)  Who gave the concept of stored program techniques?
+h)  Which was the first electromechanical  computer?
+i)  What was the contribution of George Boole in computer science?
+j)  Which was the first electronic general purpose computer?
+k)  When and which was the first computer bought in Nepal?
+l)  Who is known as the first programmer?
+m)  Which was the first microprocessor?
+n)  List the machines developed by Charles Babbage.
+o)  What is the main feature of fifth generation of computer?
+p)  How many GB are there in 1 TB?
+q)  Give any two examples of micro computer?
+r)  What is super computer?
+s)  What do you mean by mobile computing?
+t)  List any two mobile operating system. 
+2. Short questions answer.
+a)  What is computer? Explain the characteristics of computer.
+b)  Computer is a versatile and diligent machine. Explain briefly.
+c)  Why is Charles Babbage known as “Father of computer science”.
+d)  Who is known as father of stored program and why?
+e)  What do you mean by generation of computer? Explain the characteristics of 3rd 
+generation of computer.  
+f)  Compare the distinctions between third and fourth generation of computer.  
+g)  State the characteristic of 4th generation of computer.   
+h)  Write the features of 5th generation of computer.
+i)  Write the short history of computer in Nepal.
+j)  What do you mean by AI?
+k)  Why computer is known as versatile and autometic device? Explain.  
+l)  Explain the technologies  used in different generations of computer 
+--- [PDF PAGE 33 / PRINTED PAGE ~26] ---
+/ Ocean Compute Book XI26
+Approved by CDC
+m)  Difference between analog and digital computer. 
+n)  Differentiate between mini and mainframe computer.  
+o)  What is super computer and explain its applications in real life situation.  
+p)  Differentiate between Micro computer and Minicomputer.
+q)  Compare computer on the basis of size, cost and processor.
+r)  What is mobile computing? Explain the importance of mobile computing in 
+communication.  
+s)  Differentiate between IBM PC and IBM compatible computers.
+t)  What is computer generation? Explain the features of first and second generation.  
+u)  Write the measurement unit of processing speed and storage unit of computer system
+3. Long questions answer.
+a)  What are the application areas of computer? Explain in detail.  
+b)  Explain the features of computer in brief.
+c)  Discuss about how the development of PCs has extended the use of computer at 
+present days.  
+d)  What do you mean by generation of computer? Describe each generation of computer 
+with main technology used with their merits and demerits.   
+e)  Describe the uses of computer in five different areas of real time applications.  
+f)  Classify the different types of computer and explain them in brief.
+g)  List the types of personal computer and explain them.
+h)  What is mobile computing? Explain the differnt components and benfits of mobile 
+computing.
+4. Short notes.
+ a)  Charles Babbage b)  Abacus
+ c)  MARK – I d) ENIAC
+ e)  EDV AC f)   UNIV AC-I 
+ g)  Super computer h)  Micro computer
+ i)   Digital computer j)  Analog computer 
+ k)  Laptop computer  l)  Mobile Computing
+5.   Write short notes on contribution of the following computer scientists in 
+the history of computer science.
+ a)  Charles Babbage     b)  Dr. Herman Hollerith    
+ c)  Lady Augusta Ada     d)  J.V . Neumann 
+ e)  Joesph Maire Jacquard   f)  Blaise Pascal
+--- [PDF PAGE 34 / PRINTED PAGE ~27] ---
+/
+27
+  Computer System and Input / Output Devices
+Approved by CDC
+1.2.1 Concept of Computer Architecture and Organization
+Concept of Computer Architecture
+Just as building, each computer has a visible structure, referred to as its architecture. One can look 
+at a computers architecture at similar levels of detail of basic hardware elements, which in turn 
+depends on the type of computer (personal computer, super computer, etc) required.  Computer 
+architecture is defined as the science of selecting and interconnecting hardware components to 
+create computers that meet functional performance and cost goals. It can also be described as 
+the logical structure of the computer system. The computer architecture forms the backbone for 
+building successful computer systems. The architecture largely precludes a computer system’s 
+quality attributes such as performance and reliability.
+Concept of Computer Organization
+Before a computer can perform any task, it has to be given a detailed set of instructions. This 
+forms the INPUT based on which the computer will perform some PROCESS and OUTPUT 
+the result. This INPUT  PROCESS  OUTPUT (IPO) cycle is an essential concept for 
+understanding the working of any computerized system. 
+The term hardware and software are widely used in conjunction with computers. The hardware 
+consists of the physical components and the software is the set of instructions that are needed to 
+enable the hardware to perform a given set of tasks. Following figure show the detail concept of 
+computer organization.
+The arrow in above figure illustrates how data flow back and forth between various units. The 
+CU and ALU fetch the data from the memory and store it into registers for processing. After 
+processing, the results are furnished back to the memory via registers. The above arrows can be 
+compared to a set of wires, which carry group of
+1.2.2 Components of Computer System
+A computer system is an integrated form of different components that work together to give a 
+desirable result. It has different component and each works for a specific purpose; however, they 
+generate a common result as required by the user.
+In general, a computer system comprises the following components.
+• Input Unit: This unit accepts instructions and data.
+• Central Processing Unit (CPU): This unit performs processing of instructions and data 
+inside the computer.
+• Output Unit: This unit communicates the results to the user.
+• Storage Unit: This unit stores temporary final results
+ Computer System and Input / 
+Output Devices
+ 1.2 
+--- [PDF PAGE 35 / PRINTED PAGE ~28] ---
+/ Ocean Compute Book XI28
+Approved by CDC
+Program 
+and data
+Input 
+unit
+Storage unit
+Secondary 
+storage
+Primary 
+storage
+Output 
+unit
+Information 
+(Result)
+Control 
+unit
+Central processing unit (CPU)
+Indicates flow 
+of instructions 
+and data
+Indicates 
+the control 
+exercised by the 
+control unit
+Arithmetic 
+Logic Unit
+Figure 1.19: Logical Structure of Compute System
+Input Unit
+Data and instructions must enter the computer system before any computation can be performed 
+on the supplied data. The input unit that links the external environment with the computer system 
+performs this task. Data and instructions enter input units in forms that depend upon the particular 
+device used. For example, data is entered from a keyboard in a manner similar to typing, and this 
+differs from the way in which data is entered through a mouse, which is another type of input 
+device. However, regardless of the form in which they receive their inputs, all input devices 
+must provide a computer with data that are transformed into the binary codes that the primary 
+memory of the computer is designed to accept. This transformation is accomplished by units that 
+called input interfaces. Input interfaces are designed to match the unique physical or electrical 
+characteristics of input devices to the requirements of the computer system.
+In short, an input unit performs the following functions.
+• It accepts (or reads) the list of instructions and data from the outside world.
+• It converts these instructions and data in computer acceptable format.
+• It supplies the converted instructions and data to the computer system for further processing.
+Central Processing Unit 
+The central processing unit, also known as processor, is the brain of the computer system that 
+processes data (input) and converts it into meaningful information (output). It is referred to as the 
+administrative section of the computer system that interprets the data and instructions, coordinates 
+the operations and supervises the instructions. CPU works with data in discrete form, that is 
+either 1 or 0. It counts, lists, compares and rearranges the binary digits of the data in accordance 
+with the detailed program instructions stored within the memory. Eventually, the results of these 
+operations are translated into characters, numbers and symbols that can be understood by the user. 
+The CPU itself has three parts:
+1. Arithmetic Logic Unit 2. Control Unit 3. Memory Unit (Registers)
+Output Unit
+The job of an output unit is just the reverse of that of an input unit. It supplied information 
+and results of computation to the outside world. Thus it links the computer with the external 
+environment. As computers work with binary code, the results produced are also in the binary 
+--- [PDF PAGE 36 / PRINTED PAGE ~29] ---
+/
+29
+  Computer System and Input / Output Devices
+Approved by CDC
+form. Hence, befor e supplying the results to the outside world, it must be converted to human 
+acceptable (readable) form. This task is accomplished by units called output interfaces.
+In short, the following functions are performed by an output unit.
+• It accepts the results produced by the computer which are in coded form and hence cannot 
+be easily understood by us.
+• It converts these coded results to human acceptable (readable) form.
+• It supplied the converted results to the outside world.
+Storage Unit
+The data and instructions that are entered into the computer system through input units have to 
+be stored inside the computer before the actual processing starts. Similarly, the results produced 
+by the computer after processing must also be kept somewhere inside the computer system 
+before being passed on to the output units. Moreover, the intermediate results produced by the 
+computer must also be preserved for ongoing processing. The Storage Unit or the primary / 
+main storage of a computer system is designed to do all these things. It provides space for storing 
+data and instructions, space for intermediate results and also space for the final results.
+In short, the specific functions of the storage unit are to store:
+• All the data to be processed and the instruction required for processing (received from input 
+devices).
+• Intermediate results of processing.
+• Final results of processing before these results are released to an output device.
+1.2.3 Microprocessor
+A microprocessor is a result of progress to the VLSI technology 
+contains a silicon chip that contains CPU. A microprocessor has a 
+single integrated circuit which performs most of the functions of the 
+computer’s CPU. A microprocessor contains all the circuits needed 
+to perform arithmetic, logic and control functions. At the heart of all 
+the personal computer and most workstations sits a microprocessor. 
+Microprocessor controls the logic of almost all digital devices.
+First microprocessor Intel 4004 was developed by Intel Corporation 
+in 1971AD. The major microprocessor manufactures include Intel, Motorola, IBM, Advanced 
+Micro Devices (AMD), and Cyrix.
+Some of the basic functions of a Microprocessor (CPU) are as follows:
+• It issues commands to all parts of the computer system.
+• It controls the sequence of operations as per the stored instructions.
+• It stores data as well as programs(instructions)
+• It performs the data-processing operations and sends the results to the output unit.
+Word Length
+Word Length of a Microprocessor is given as n-bit, where n may be 2,16,32 or 64. A binary digit 0 
+or 1 is called a bit. An 8 bit microprocessor can process 8 bit data at a time. If data consists of more 
+than 8 bits, the processor takes up one by one for processing. Its ALU is designed to process 8 bit 
+data. Its general purpose registers which hold data for processing, are 8 bit registers. Similarly, a 
+16 processor handles 16 bit of data at a time, its ALU processes 16 bit data and general purpose 
+registers hold 16 bit data. Similarly,32 bit and 64 bit processors process 32 and 64 bit data at a 
+time respectively. A processor of longer word length is more powerful and can process data at 
+faster speed as compared with to a processor of shorter word length.
+
+--- [PDF PAGE 37 / PRINTED PAGE ~30] ---
+/ Ocean Compute Book XI30
+Approved by CDC
+Clock Speed
+Alternatively referred to as clock rate and processor speed, clock speed is the speed that the 
+microprocessor executes each instruction or each vibration of the clock. The CPU requires a fixed 
+number of clock ticks, or cycles, to execute each instruction. The faster the clocks rate, the faster 
+the CPU, or the faster it can execute instructions.
+Clock speeds are measured in MHz, 1 MHz representing 1 million cycles per second, or in GHz, 
+1 GHz representing 1 thousand million cycles per second. The higher the CPU speed, the better a 
+computer will perform, in a general sense. Other components like RAM, hard drive, motherboard, 
+and the number of processor cores (e.g., dual-core or quad-core) can also improve the computer 
+speed.
+The CPU speed determines how many calculations it can perform in one second of time. The 
+higher the speed, the more calculations it can perform, thus making the computer faster. While 
+there are several brands of computer processors available, including Intel and AMD, they all 
+use the same CPU speed standard, to determine what speed each of their processors run. If a 
+processor has dual or quad-cores, the performance of a computer can increase even if the CPU 
+speed remaining the same. A dual-core 3.0 GHz processor would be capable of performing double 
+the number of calculations as a single-core 3.10 GHz processor
+Components of Microprocessor (CPU)
+• Control Unit (CU)
+• Arithmetic and Logic Unit (ALU)
+• Register
+Control Unit (CU)
+A control unit or CU is circuitry that directs operations within a computer’s processor. It lets 
+the computer’s logic unit, memory, as well as both input and output devices know how to 
+respond to instructions received from a program. Examples of devices that utilize control units 
+include CPUs and GPUs.
+A control unit works by receiving input information that it converts into control signals, which are 
+then sent to the central processor. The computer’s processor then tells the attached hardware what 
+operations to carry out. The functions that a control unit performs are dependent on the type of 
+CPU, due to the variance of architecture between different manufacturers.
+CU functions are as follows:
+• Controls sequential instruction execution
+• Interprets instructions
+• Guides data flow through different computer areas
+• Regulates and controls processor timing
+• Sends and receives control signals from other computer devices
+• Handles multiple tasks, such as fetching, decoding, execution handling and storing results
+Arithmetic and Logic Unit (ALU)
+ALU stands for arithmetic logic unit is one of the essential part of CPU. The primary function 
+of the ALU is to perform computation on operands, computation kind of arithmetic and logic 
+operation that are going to perform on operands in computer instruction words. There are some 
+--- [PDF PAGE 38 / PRINTED PAGE ~31] ---
+/
+31
+  Computer System and Input / Output Devices
+Approved by CDC
+processor where ALU doesn’t perform task as a single unit rather divided into parts and perform 
+the function individually and once the information has been processed by the ALU, it sends to 
+the computer’s memory . In other words we can say it as a complex digital circuit which perform 
+both bitwise and mathematical operations on binary numbers and a last component of CPU that 
+perform calculation in the processor. Basically this unit use operands and code that tells it which 
+operation to perform for input data.
+Following are the major functions of ALU.
+• The ALU is responsible for performing all logical and arithmetic operations.  
+Some of the arithmetic operations are as follows: addition, subtraction, multiplication and 
+division.
+• Some of the logical operations are as follows: comparison between numbers, letter and or 
+special characters.
+•  The ALU is also responsible for the following conditions: Equal-to conditions, Less-than 
+condition and greater than condition.
+Memory Unit (Register - MU)
+A register is a temporary storage area built into a CPU. Some registers are used internally 
+and cannot be accessed outside the processor, while others are user-accessible. Most modern 
+CPU architectures include both types of registers.
+Internal registers include the instruction register (IR), memory buffer register (MBR), memory data 
+register (MDR), and memory address register (MAR). The instruction register fetches instructions 
+from the program counter (PC) and holds each instruction as it is executed by the processor. The 
+memory registers are used to pass data from memory to the processor. The storage time of internal 
+registers is extremely temporary, as they often hold data for less than a millisecond.
+User-accessible registers are larger than internal registers and typically hold data for a longer time. 
+For example, a data register may store individual values referenced being by a currently running 
+program. An address register contains memory addresses, which reference different blocks of 
+memory within the system RAM. Many CPUs now have general purpose registers (GPRs), which 
+may contain both data and memory addresses.
+1.2.4 Bus System
+The electrically conducting path along which 
+data is transmitted inside any digital electronic 
+device. A Computer bus consists of a set of 
+parallel conductors, which may be conventional 
+wires, copper tracks on a PRINTED CIRCUIT 
+BOARD, or microscopic aluminum trails on the 
+surface of a silicon chip. Each wire carries just 
+one bit, so the number of wires determines the 
+largest data WORD the bus can transmit: a bus 
+with eight wires can carry only 8-bit data words, 
+and hence defines the device as an 8-bit device.
+A computer  bus normally has a single word 
+memory circuit called a LATCH attached to 
+either end, which briefly stores the word being 
+CPU Memory Input andOutput
+Control bus
+Address bus
+Data bus
+System bus
+Figure 1.20: Bus System
+--- [PDF PAGE 39 / PRINTED PAGE ~32] ---
+/ Ocean Compute Book XI32
+Approved by CDC
+transmitted and ensures that each bit has settled to its intended state before its value is transmitted.
+The Computer bus helps the various parts of the PC communicate. If there was no bus, you would 
+have an unwieldy number of wires connecting every part to every other part. It would be like 
+having separate wiring for every light bulb and socket in your house. 
+Types of System Bus
+There are a variety of buses found inside the computer.
+Data Bus
+The data bus acts as a conduit for data from the keyboard, memory and other devices. It passes 
+information at speeds up to billions of characters per second. The central processor reads the data, 
+performs calculations, and moves new data back to memory, the hard drive and other locations. 
+The control bus determines which direction the data is moving.
+Functions of data bus
+• Bi-directional
+• The data lines provide a path for moving data between system modules. 
+• The data bus may consists of from 32 to hundreds of separate lines, the number of lines 
+being referred to as the width of the data bus. 
+• The width determines the overall system performance. 
+• The bandwidth of a data bus is the number of bits it can transfer in a single operation, called 
+a bus cycle.
+Address Bus
+The computer must be able to access every character of memory rapidly, so every character has its 
+own address number. The central processor specifies which addresses it wants to read or write and 
+the address bus carries this information to a memory controller circuit, which locates and fetches 
+the information. Some locations, called random-access memory, hold program instructions and 
+temporary calculation results. Other locations point to the hard drive, mouse and keyboard. The 
+control bus specifies which of these two sets of addresses become active for a particular memory 
+operation.
+Functions of Address Bus:
+• Unidirectional
+• Designate the source or destination of the data on the data bus.
+• The address lines are generally used to address I/O ports.
+• When a device such as a CPU accesses memory, it’s necessary to indicate the source or 
+destination of the data.
+Control Bus
+The motherboard’s control bus manages the activity in the system. The control bus, like the 
+other buses, is simply a set of connections among the parts in the computer. All parts “agree to 
+recognize” that if one connection carries a voltage and the next one does not, it means that the 
+central processor reads from memory. If the connections reverse roles, the processor writes to 
+memory. Other connections deal with the “chunking” of data 8, 16, 32 or 64 bits at a time. Still 
+others determine if data is being shuttled to the central processor from memory or the keyboard. 
+This signaling system prevents data from going to the wrong place.
+--- [PDF PAGE 40 / PRINTED PAGE ~33] ---
+/
+33
+  Computer System and Input / Output Devices
+Approved by CDC
+Functions of control bus:
+• Bidirectional 
+• The lines are used to control the access to and the use of the data and address lines. 
+• The bus transmits both command and timing information between system modules. 
+• Timing signals indicate the validity of data and address information. 
+• Command signals specify operations to be performed.
+Expansion Bus
+If your computer has expansion slots, there’s an expansion bus. Messages and information pass 
+between your computer and the add-in boards you plug in over the expansion bus. 
+1.2.5 Computer Memory
+Computer memory is a kind of physical device in a computer system that stores programs and data. 
+All information in the computer, including the input raw data, computer programs, intermediate 
+run results, and final run results are stored in memory, which stores and retrieves information 
+based on the location specified by the controller. It stores information temporarily or permanently, 
+and most memory devices use integrated circuits to operate systems, software, and hardware.
+Types of computer memory
+There are two types of memories:
+1. Primary memory  2.    Secondary memory
+1)  Primary Memory (Main Memory)
+ It is also referred to as Main Memory. It is volatile. The reason behind is, Primary memory 
+holds only those data and instructions on which the computer is currently working that is it 
+does not store the data permanently.
+• It also stores the operating system and data required to run the computer.
+• It is a limited capacity memory and data or information is lost when power is switched 
+off. Primary Memory is generally constructed with a semiconductor device.
+• Registers are much faster than these memories but it is faster than secondary memory.
+• It contains all the data and instructions that are required to be processed.
+ It is further divided into two subcategories RAM and ROM.
+ i)  RAM (Random Access Memory)
+  The acronym RAM stems from the fact that data 
+stored in random access memory can be accessed – 
+as the name suggests – in any random order. Or, put 
+another way, any random bit of data can be accessed 
+just as quickly as any other bit.
+  The most important things to understand about RAM 
+are that RAM memory is very fast, it can be written 
+to as well as read, it is volatile (so all data stored 
+in RAM memory is lost when it loses power) and, 
+finally, it is very expensive compared to all types of 
+secondary memory in terms of cost per gigabyte. It is because of the relative high 
+cost of RAM compared to secondary memory types that most computer systems use 
+both primary and secondary memory.
+
+--- [PDF PAGE 41 / PRINTED PAGE ~34] ---
+/ Ocean Compute Book XI34
+Approved by CDC
+  Data that is required for imminent processing is moved to RAM where it can be 
+accessed and modified very quickly, so that the CPU is not kept waiting. When the 
+data is no longer required it is shunted out to slower but cheaper secondary memory, 
+and the RAM space that has been freed up is filled with the next chunk of data that 
+is about to be used.
+  Types of RAM
+• DRAM: DRAM stands for Dynamic RAM, and it is the most common type 
+of RAM used in computers. The oldest type is known as single data rate 
+(SDR) DRAM, but newer computers use faster dual data rate (DDR) DRAM. 
+DDR comes in several versions including DDR2 , DDR3, and DDR4, which 
+offer better performance and are more energy efficient than DDR. However 
+different versions are incompatible, so it is not possible to mix DDR2 with 
+DDR3 DRAM in a computer system. DRAM consists of a transistor and a 
+capacitor in each cell.
+• SRAM: SRAM stands for Static RAM, and it is a particular type of RAM 
+which is faster than DRAM, but more expensive and bulker, having six 
+transistors in each cell. For those reasons SRAM is generally only used as a 
+data cache within a CPU itself or as RAM in very high-end server systems. 
+A small SRAM cache of the most imminently-needed data can result in 
+significant speed improvements in a system
+  Table 1.4: Difference between SRAM and DRAM
+Static RAM (SRAM) Dynamic RAM (DRAM)
+1. SRAM stores data or instructions 
+as long as there is  power on
+1. DRAM losses its data or instruction 
+even if there is power on.
+2. It does not require refreshing 
+circuit
+2. It needs to be refreshed periodically so 
+as to retain  data or programs stored in 
+RAM, so refreshing  circuit  is needed.
+3. It has higher speed as compare to 
+DRAM
+3. It has lower speed as compare to SRAM.
+4. It stores data in a flip-flop 
+circuit containing transistors in a 
+memory cell
+4. It requires less number of transistors per 
+memory cell because capacitors and one 
+transistors are needed to form a memory 
+cell
+5. It stores bit as voltage 5. It stores bit as charge.
+6. It is expensive in cost 6. It is cheaper in cost
+ ii) ROM (Read Only Memory)
+ROM stands for read-only memory, and the name stems from the fact that while data 
+can be read from this type of computer memory, data cannot normally be written to 
+it. It is a very fast type of computer memory which is usually installed close to the 
+CPU on the motherboard.
+--- [PDF PAGE 42 / PRINTED PAGE ~35] ---
+/
+35
+  Computer System and Input / Output Devices
+Approved by CDC
+ROM is a type of non-volatile memory, which 
+means that the data stored in ROM persists in the 
+memory even when it receives no power – for 
+example when the computer is turned off. In that 
+sense it is similar to secondary memory, which is 
+used for long term storage.
+When a computer is turned on, the CPU can begin reading information stored in 
+ROM without the need for drivers or other complex software to help it communicate. 
+The ROM usually contains “bootstrap code” which is the basic set of instructions 
+a computer needs to carry out to become aware of the operating system stored in 
+secondary memory, and to load parts of the operating system into primary memory 
+so that it can start up and become ready to use.
+ROM is also used in simpler electronic devices to store firmware which runs as soon 
+as the device is switched on.
+  Types of ROM
+ROM is available in several different types, including PROM, EPROM, and 
+EEPROM.
+• PROM PROM stands for Programmable Read-Only Memory, and it is 
+different from true ROM in that while a ROM is programmed (i.e. has data 
+written to it) during the manufacturing process, a PROM is manufactured in 
+an empty state and then programmed later using a PROM programmer or 
+burner.
+• EPROM EPROM stands for Erasable Programmable Read-Only Memory, 
+and as the name suggests, data stored in an EPROM can be erased and the 
+EPROM reprogrammed. Erasing an EPROM involves removing it from the 
+computer and exposing it to ultraviolet light before re-burning it.
+• EEPROM EEPROM stands for Electrically Erasable Programmable Read-
+Only Memory, and the distinction between EPROM and EEPROM is that the 
+latter can be erased and written to by the computer system it is installed in. In 
+that sense EEPROM is not strictly read-only. However in many cases the write 
+process is slow, so it is normally only done to update program code such as 
+firmware or BIOS code on an occasional basis
+iii) Cache Memory
+ Cache memory is a very high speed semiconductor memory which can speed 
+up the CPU. It acts as a buffer between the CPU and the main memory. It is 
+used to hold those parts of data and program which are most frequently used 
+by the CPU. The parts of data and programs are transferred from the disk 
+to cache memory by the operating system, from where the CPU can access 
+them.
+ The cash memory in computer can be used in three levels (L1,L2 and L3) 
+depending upon system architecture.
+
+--- [PDF PAGE 43 / PRINTED PAGE ~36] ---
+/ Ocean Compute Book XI36
+Approved by CDC
+CPU Level 1(L1) cache Level 2(L2) cache Level 3(L3) cache Mainmemory
+SlowLess fastFastFastest
+Figure 1.21: Cache Memory
+ The L2 cache is generally integrated onto the motherboard and L1 cache is 
+directly embedded in the processor chip. The L3 cache memory is placed 
+onto the main memory module RAM.
+Advantages
+The advantages of cache memory are as follows −
+• Cache memory is faster than main memory.
+• It consumes less access time as compared to main memory.
+• It stores the program that can be executed within a short period of time.
+• It stores data for temporary use.
+Disadvantages
+The disadvantages of cache memory are as follows −
+• Cache memory has limited capacity.
+• It is very expensive.
+iv) Buffer
+ A buffer contains data that is stored for a short amount of time, typically in the 
+computer’s memory (RAM). The purpose of a buffer is to hold data right before it 
+is used. For example, when you download an audio or video file from the Internet, 
+it may load the first 20% of it into a buffer and then begin to play. While the clip 
+plays back, the computer continually downloads the rest of the clip and stores it in 
+the buffer. Because the clip is being played from the buffer, not directly from the 
+Internet, there is less of a chance that the audio or video will stall or skip when there 
+is network congestion.
+ Buffering is used to improve several other areas of computer performance as well. 
+Most hard disks use a buffer to enable more efficient access to the data on the disk. 
+Video cards send images to a buffer before they are displayed on the screen (known as 
+a screen buffer). Computer programs use buffers to store data while they are running. 
+If it were not for buffers, computers would run a lot less efficiently and we would be 
+waiting around a lot more.
+--- [PDF PAGE 44 / PRINTED PAGE ~37] ---
+/
+37
+  Computer System and Input / Output Devices
+Approved by CDC
+Characteristics of Main Memory
+• These are semiconductor memories.
+• It is known as the main memory.
+• Usually volatile memory.
+• Data is lost in case power is switched off.
+• It is the working memory of the computer.
+• Faster than secondary memories.
+• A computer cannot run without the primary memory.
+2)  Secondary Memory
+ This memory is permanent in nature. It is used to store the different programs and the 
+information permanently (which were temporarily stored in RAM). It holds the information 
+till we erase it.
+Different types of secondary storage devices are:
+• Magnetic Disk • Optical Disk • Flash Memory 
+• External Storage Device   • Memory Stick
+a) Magnetic Disk
+ A magnetic disk is a storage device that uses a magnetization process to write, 
+rewrite and access data. It is covered with a magnetic coating and stores data in the 
+form of tracks, spots and sectors. Hard disks, zip disks and floppy disks are common 
+examples of magnetic disks.
+i) Hard disk
+ The hard disk is a spindle of magnetic disks, called 
+platters, that record and store information. Because 
+the data is stored magnetically, information recorded 
+to the hard disk remains intact after you turn your 
+computer off. This is an important distinction 
+between the hard disk and RAM, or memory, which 
+is reset when the computer’s power is turned off.
+ The hard disk is housed inside the hard drive, which reads and writes data to the 
+disk. The hard drive also transmits data back and forth between the CPU and 
+the disk. When you save data on your hard disk, the hard drive has to write 
+thousands, if not millions, of ones and zeros to the hard disk. It is an amazing 
+process to think about, but may also be a good incentive to keep a backup of 
+your data. There hard disk capacity is expressed in gigabytes (GB). More hard 
+disk drive will have a large capacity, the more you can install programs or 
+store documents in your computer.
+ii. Floppy Disk
+ A floppy disk is a magnetic storage medium 
+for computer systems. The floppy disk is 
+composed of a thin, flexible magnetic disk 
+sealed in a square plastic carrier. In order to 
+
+--- [PDF PAGE 45 / PRINTED PAGE ~38] ---
+/ Ocean Compute Book XI38
+Approved by CDC
+read and write data from a floppy disk, a computer system must have a floppy 
+disk drive (FDD). A floppy disk is also referred to simply as a floppy. Since the 
+early days of personal computing, floppy disks were widely used to distribute 
+software, transfer files, and create back-up copies of data. When hard drives 
+were still very expensive, floppy disks were also used to store the operating 
+system of a computer.
+ Initially, the floppy disk of 8 inch diameter was introduced. With the 
+technological progress, the physical size was reduced to 5.25 inch (Mini 
+floppy, size 1.2 MB)   and subsequently 3.5 inch (Micro, Size 1.44 MB) 
+floppies were introduced.
+iii. Zip Disk
+ A Zip disk was an advanced version of the floppy disk 
+developed by Iomega. The disk needed a special drive 
+called the Zip drive in order to be used. Zip disks were 
+available in 100- and 250-MB capacities and were used 
+to store, share and back up large amounts of data, which 
+was not possible with ordinary floppy disks. With the 
+introduction of new and better storage mediums such as 
+memory sticks and DVD-RWs, along with higher capacity 
+hard disks, the Zip disk became less favored and eventually disappeared from 
+the market. 
+b) Optical Disk
+ Optical storage devices are relatively new type of secondary 
+storage medium as compared to magnetic storage medium. 
+Optical disks are used for backup storage. Information is written 
+to or read from an optical disk using laser beam. It has very high 
+storage capacity as compared to magnetic disk. Optical disks are 
+also known as laser disks or optical laser disk because they use 
+laser beam technology for reading and writing data. An optical 
+disk is random access device. It can be randomly accessed for 
+music, video, a file or any other information. It is not expensive than magnetic disk. As 
+its read/write head does not touch the disk surface so there is no problem of head crash. 
+The greatest drawback of an optical device system is its large access time as compared 
+to magnetic disk. The most commonly used optical disks are CD-ROM, CD-RW, DVD 
+ROM. 
+i. CD-ROM
+ CD-ROM stands for Compact Disk Read Only. It is a Write Once Read Many 
+(WORM) type of disk. The user can write data on CD-R only once. CDROM 
+disks are created by using CD recordable (CD-R) drive attached to the 
+computer. A CD-ROM has spiral track on the disk. There is a photosensitive 
+dye on the track. To write 1’s, laser beam is focused to create pits into the 
+organic dye on the track. To write 0’s the laser beam is not turned on. In this 
+way, the data is recorded. To read data, CD-ROM drive is used.
+ii. CD-RW
+ It stands for Compact Disk Rewritable. CD-RW is similar to the CD-ROM 
+except that you can erase the previous contents and write on it for multiple 
+
+--- [PDF PAGE 46 / PRINTED PAGE ~39] ---
+/
+39
+  Computer System and Input / Output Devices
+Approved by CDC
+times. Laser beam changes the chemical property during process. A disk 
+written once can be erased by changing the chemical property again then it 
+can be written on to a fresh. A CD-RW disk usually has life time of 100 or 
+more erase write cycle. The capacity of CD-RW is 700 MB.
+iii. DVD
+ It stands for Digital Versatile Disk. DVDs have much more storage capacity 
+as compared to CDs. They use laser beam of shorter wavelength as compared 
+to the wavelength of CDs. The bottom layer of DVD ROM is poly carbonate 
+plastic. It forms the base of the disk. The next layer is refreshing layer. Pits in 
+DVD ROMs are much smaller. Tracks are placed closer together. The storage 
+capacity of DVD ROM is 4.7 GB to 20 GB ranging from single and double 
+layered. DVD’s are mainly used to distribute the multimedia applications.
+iv.  Blue Ray Disk
+ A Blu-ray disk (BD) is a high-capacity optical disk 
+medium developed for recording, rewriting and playing 
+back high definition video. It can store large amounts of 
+data and was designed to supersede the DVD. The Blu-
+ray discs and drives are an upgrade and replacement to 
+the CD and DVD discs and drives. Blu-ray discs can hold 
+more information than other optical media because of the 
+blue lasers the drives use. CD can store 700 MB and DVD can store upto 4.7 
+GB but Blue Ray Disk can store upto 17 GB of data.
+c) Flash Memory
+ Flash memory is a non-volatile memory chip used 
+for storage and for transferring data between a 
+personal computer (PC) and digital devices. It has 
+the ability to be electronically reprogrammed and 
+erased. Flash memory is a type of electronically 
+erasable programmable read-only memory 
+(EEPROM), memory chips that retain information 
+without requiring power. It is often found in USB flash drives, MP3 players, digital 
+cameras, smart phones, tablet computers and solid-state drives.
+d) External Storage Device
+a. External Hard disk, External DVD, Pen drives
+ External Storage Device The storage devices 
+which are used as a backup storage devices 
+from outside is known as external storage 
+device. These devices are permanently 
+not attached with computer system. These 
+devices are very popular now days to backup 
+the data as well as transfer the data from one 
+computer to other computer. Some examples 
+of External storage devices are: External Hard disk, External DVD, Pen drives 
+etc.
+
+--- [PDF PAGE 47 / PRINTED PAGE ~40] ---
+/ Ocean Compute Book XI40
+Approved by CDC
+b.  Online Data Storage
+ Online data storage refers to the practice of storing electronic data with a third 
+party service accessed via the Internet. It is an alternative to traditional local 
+storage (such as disk or tape drives) and portable storage (such as optical 
+media or flash drives).
+ One of the biggest benefits of online storage is the ability to access data from 
+anywhere. As the number of devices the average person uses continues to 
+grow, syncing or transferring data among devices has become more important. 
+Not only does it help transfer data between devices, online data storage also 
+provides the ability to share files among different users. This is particularly 
+helpful for business users, although it's also popular with consumers who want 
+to share photos, videos and similar materials with their friends and family. 
+Examples of online storage are DropBox, Google Drive, Open drive etc.
+e) Memory Stick
+ Memory Stick is a type of flash memory developed by Sony. 
+It is used to store data for digital cameras, camcorders, 
+and other kinds of electronics. Because Memory Stick is a 
+proprietary Sony product, it is used by nearly all of Sony’s 
+products that use flash media. Unfortunately, this also 
+means Memory Stick cards are incompatible with most 
+products not developed by Sony.
+ Memory Stick cards are available in two versions: Memory Stick PRO and Memory 
+Stick PRO Duo. Memory Stick PRO cards are 50mm long by 21.5mm wide and are 
+2.8mm thick. Memory Stick PRO Duo cards are 31mm long by 20mm wide and are 
+only 1.6mm thick. High-speed versions of Memory Stick media support data transfer 
+rates up to 80Mbps, or 10 MB/sec, which is fast enough to record high-quality digital 
+video. The capacity of Memory Sticks range in size from 4 MB to 256 GB, with a 
+theoretical maximum capacity of 2 TB.
+Characteristics of Secondary Memory
+• These are magnetic and optical memories.
+• It is known as the backup memory.
+• It is a non-volatile memory.
+• Data is permanently stored even if power is switched off.
+• It is used for storage of data in a computer.
+• Computer may run without the secondary memory.
+• Slower than primary memories.
+1.2.6 Computer Devices
+A device is a unit of physical hardware or equipment that provides one or more computing 
+functions within a computer system. It can provide input to the computer, accept output or both.
+Following are the different types of computer devices
+1.  Input Devices   2.  Output Devices
+
+--- [PDF PAGE 48 / PRINTED PAGE ~41] ---
+/
+41
+  Computer System and Input / Output Devices
+Approved by CDC
+1.  Input Devices
+ The input devices are the hardware that allows feed information into a computer and 
+enables to provide the means of communication between the computer and the outer world
+ An input device can be defined as an electromechanical device that allows the user to feed 
+data into the computer for analysis and sto`1rage, and to give commands to the computer. 
+The data and instructions are entered into the main memory of the computer through an 
+input device. The input device captures information and translates it into a form that can 
+be processed and used by other parts of the computer. Following are the some examples of 
+input devices.
+ Keyboard
+ Keyboard is the main input 
+device though which data’s 
+or instructions are entered 
+into the computer. It contains 
+keys that allow you to type 
+letters of the alphabet, digits, 
+space, and other symbols. 
+The keyboard of computer is 
+like the standard typewriter 
+keyboard of QWERTY layout.  
+It contains normal typewriter 
+keys, numeric keypad, function 
+keys, special keys and cursor 
+control keys. There are three types of keyboards. They are:
+•  XT keyboard (83 keys)
+•  AT Keyboards (101 keys)
+•  Enhanced keyboard ( More than 101 keys)
+ The different types of keys in keyboard
+• Alphanumeric Keys: The alphanumeric keys include the letter keys (12…A, B…. 
+and so on), which are generally laid out in the same style as in typewriters.
+• Numeric Keypad: The numeric keys are located on the right hand side of the 
+keyboard. It is like a calculator, which consists of digits and mathematical operators.
+• Function Keys: The function keys ( e.g. F1, F2 ,F3 and so on) are arranged in a row 
+along the top of the keyboard. The function of these keys depends on the program in 
+which they are used.
+• Cursor movement keys: The cursor movement keys include four directional arrow 
+keys that are arranged in an inverted T formation between the alphanumeric keys and 
+the numeric key pad. These keys allows the user to move the cursor one space at a 
+time in left, right, up or down direction
+• Other keys: Apart from the above-mentioned keys, a keyboard contains some other 
+keys such as enter, Shift, Caps Lock Num Lock etc.
+Escape Function Keys EnterKey StatusLight
+Tab Key
+Control
+Shift Alt Key ArrowKeys NumericKeypad
+--- [PDF PAGE 49 / PRINTED PAGE ~42] ---
+/ Ocean Compute Book XI42
+Approved by CDC
+ Mouse 
+ A mouse is pointing input device connected to the computer by a small cable. It is used to 
+control the movement of the mouse pointer on the screen. It has generally two buttons (left 
+and right). The left button function just like enter key in the keyboard but right button has 
+special function. The mouse can be classified into three groups:
+(a) Mechanical mouse: Houses a hard rubber ball that rolls 
+as the mouse is moved. Sensors inside the mouse body 
+detect the movement and translate it 
+into information that the computer 
+interprets.
+(b) Optical mouse: Uses an LED sensor to 
+detect tabletop movement and then sends off that information 
+to the computer for merry munching.
+(c) Wireless mouse: It is a mouse that connects to a computer 
+without the use of wires. Instead, the mouse uses some manner 
+of wireless technology, like Bluetooth, RF, or infrared radio 
+waves. Usually, a USB receiver is plugged into the computer 
+and receives signals from the cordless mouse.
+ It is most important input device for graphic oriented computer such as Apple/Macintosh 
+and for Windows GUI (Graphic User Interface) based packages like Ms-Windows, Ms-
+Word etc…
+ Some common mouse actions: 
+ Some of the common mouse actions are listed as follows
+• Pointing: Pointing means moving the mouse pointer to position it on an object like 
+icon or a menu item on the screen.
+• Right-click: Clicking of the right mouse button and releasing it is known as a 
+right click. Right click often produces a ‘pop-up’ menu depending upon the object 
+selected, offers options that can lead the user to open a program, cut or copy ,create 
+a short cut or display the properties of the selected object.
+• Double –click: Double-click refers to the action of clicking the mouse button twice 
+in rapid succession without moving the mouse between the clicks. Double-clicking 
+is used to perform an action such as starting an application or to open a folder.
+• Drag and Drop: It refers to the action of clicking and holding down the mouse 
+button while moving the mouse (drag), and then releasing the mouse button (drop). 
+It used to move the object (e.g. file) or selected text to a new position. If the mouse 
+has several buttons, use the leftmost button unless otherwise instructed. 
+ Trackball 
+ A trackball is also pointing input device.  A trackball works like a 
+mouse, as the roller is on the top with selection buttons on the side. 
+It is also a pointing device used to move the cursor and work like 
+a mouse. For moving the cursor in a particular direction, the user 
+spins the ball in the direction. It is some time considered better than 
+mouse because it requires little movement and less desktop area.
+
+--- [PDF PAGE 50 / PRINTED PAGE ~43] ---
+/
+43
+  Computer System and Input / Output Devices
+Approved by CDC
+ Joystick 
+ Joystick is also a pointing device, which is used to 
+move cursor position on a monitor. Joystick is a stick 
+having a spherical ball both at its lower and upper ends. 
+The joystick can be moved in all four directions. The 
+function of joystick is similar to that of mouse. 
+ A joystick is generally used to control the velocity of 
+the screen cursor movement rather than its absolute 
+position. It is mostly used in computer games. The 
+other applications are in flight simulators, training 
+simulators, CAD/CAM systems and for controlling 
+industrial robots.
+ Light Pen 
+ Light pen is a pointing input device, which is used to 
+select a displayed menu item or draw pictures on the 
+monitors. It consists of a photocell and optical system 
+placed in a small tube. When its tip is moved over the 
+monitor and pen button is pressed, its photocell-sensing 
+element detects the screen location and sends the 
+corresponding signal to the CPU.
+ Touch Screen 
+ A touch screen is a special kind of display screen 
+device, which is placed on the computer to allow direct 
+selection or activation of the computer when the user 
+touches the screen. Essentially, it registers the input 
+when a finger or other objects touches the screen. The 
+touch screen is normally used when information has to 
+be accessed with minimum effort. However, the touch 
+screen is not suitable for input of large amounts of 
+data. Typically, they are used in information providing 
+systems like the hospitals, airlines and railway reservation counters amusement parks and 
+so on. 
+ Touchpad 
+ A touchpad is a stationary pointing device that 
+works by sensing the movement of fingers across 
+a small sensitive surface and translating them into 
+the pointer movement on the screen. It is generally 
+used in laptops, but can also be connected to the 
+PC. It is also equipped in personal digital assistants 
+(PDAs) and media players such as iPod. Typically, 
+a track pad also consist s of two or three buttons, 
+which work as mouse buttons. Many track pads 
+are also strike sensitive, that is, the user can tap on track pad to perform operations like 
+selecting an object, maximizing/ minimizing the window and so on.
+
+--- [PDF PAGE 51 / PRINTED PAGE ~44] ---
+/ Ocean Compute Book XI44
+Approved by CDC
+ Digital Camera
+ A digital camera stores images digitally rather than recording 
+them on a film. Once a picture has been taken, it can be 
+transferred to a computer system and then manipulated with 
+image-editing software and printed. The main advantage of a 
+digital camera is that making photos is both inexpensive and 
+fast because there is no film processing
+ All digital cameras record images in an electronic form, that 
+is, the image is represented in computer language of bits and bytes. Essentially, a digital 
+image is a image. Similar to a conventional camera, it has a series of lens that focus light 
+to create an image of a scene. However, instead of focusing this light onto a piece of film, 
+it focuses it onto a semiconductor device that records light electronically. A computer then 
+breaks this electronic information down into the digital data.
+ Webcam
+ A webcam (short form of Web camera) is a portable video 
+camera, which captures live video or images that may be 
+viewed in real time over the network or the Internet. It is just 
+a small digital camera that is either in-built in your computer 
+(in most laptops) or can be connected through a USB port. It 
+is normally placed on top of the PC monitor or laptop so as 
+to capture the image of the user while one is working on the 
+computer.
+ The webcams are cheap, compact and easy to use and install. 
+They are affordable because of their low manufacturing cost. The major drawbacks of 
+using webcams are that they produce only real-time images and cannot be used unless 
+attached with the PC. Some webcams also comprises advanced features such as automatic 
+lighting controls, automatic face tracking and auto focus, which increases their cost
+ Scanners
+ There are a number of situations where some information 
+(picture or text) is available on paper is needed on the 
+computer for further manipulation. A scanner is an input 
+device that converts a document into an electronic format 
+that can be stored on the disk. The electronic image can 
+be edited, manipulated, combined and printed by using 
+the image editing software. The scanners are also called 
+optical scanners as they use a light beam to scan the input data. 
+ Optical Character Recognition (OCR)
+ It is an optical input device.  The idea in this case is to have 
+a system, which would read printed characters directly, 
+and convert them into appropriate codes and store them in 
+computer. Even though looks extremely attractive, it has 
+not been very successful due to the high cost of character 
+recognition equipment. Special fonts for typing/printing 
+have been designed which are read by optical character 
+readers. The character set is, however, restricted.
+
+--- [PDF PAGE 52 / PRINTED PAGE ~45] ---
+/
+45
+  Computer System and Input / Output Devices
+Approved by CDC
+ Optical Mark Recognition (OMR)
+ It is an input dev ice that recognizes a pre-specified 
+type of marks made by pencils or pen on the 
+paper. In this method special preprinted forms are 
+designed with boxes, which can be marked with a 
+dark pencil or ink. Each box is annotated distinctly 
+so that the user clearly understands what response 
+he is marking. Such a document is read by a document reader, which transcribes the marks 
+into electrical pulse, which are transmitted to the computer. 
+ OMR is applicable in following areas
+• To checking objective types of questions papers.
+• To make a market surveys, population surveys.
+• Time sheet of factory employees in which start and stop times may be marked.
+ Magnetic Ink Character Recognition (MICR)
+ MICR is an input device in which human readable characters are 
+printed on documents (such as cheques) using special magnetic ink. 
+A magnetic ink character reader can recognize such characters. In 
+cheques, for instance, the branch code, account number, and cheque 
+number are preprinted at the bottom using magnetic ink. A clerk 
+using a machine, which prints the amount with magnetic ink, later 
+enters the amount of the cheque. The cheque itself can now be read 
+using a special input unit, which can recognize ink characters. This 
+method eliminates the need to manual enter data from cheques into 
+a floppy or punched card. Besides saving time, this method ensures accuracy of data entry.
+ Bar Code Reader (BCR)
+ A bar code is a machine-readable code in the FORM of parallel 
+vertical lines of varying widths. It is commonly used for labeling 
+goods that are available in super markets and numbering books in 
+libraries. This code is sensed and read by a bar code reader using 
+reflective light. The information recorded in the bar code reader 
+is then fed into the computer, which recognizes the information 
+from the thickness and spacing of the bars. 
+ Digitizer
+ Digitizer is an input device which converts analog information 
+into digital form. Digitizer can convert a signal from the 
+television or camera into a series of numbers that could be 
+stored in a computer. They can be used by the computer to 
+create a picture of whatever the camera had been pointed at.
+ Digitizer is also known as Tablet or Graphics Tablet as 
+it converts graphics and pictorial data into binary inputs. 
+A graphic tablet as digitizer is used for fine works of drawing and image manipulation 
+applications.
+
+--- [PDF PAGE 53 / PRINTED PAGE ~46] ---
+/ Ocean Compute Book XI46
+Approved by CDC
+ Microphone
+ Microphone is an input device to input sound that is then stored in a 
+digital form.
+ The microphone is used for various applications such as adding 
+sound to a multimedia presentation or for mixing music.
+2) Output Devices
+ An output device is an electromechanical device, which converts machine-readable 
+information into human-readable FORM. The basic functioning of the output device is just 
+the opposite of the input device. The output devices display the processed information by 
+converting them into graphical, alphanumeric or audio-visual from.
+ Types of Output
+ Output is the data that has been processed into useful information. It can be displayed or 
+viewed on a monitor, printed on a paper or listened through speakers or a headset. The 
+output produced by the output devices can be of the following forms.
+• Text: Textual FORM of output consists of characters (letters, numbers punctuation 
+marks, or any other symbol that are used to create words, sentences and paragraphs).
+• Graphics: Graphics are digital representations of non-textual information such as 
+drawing, charts, photographs and animation (a series of still images in sequence that 
+gives the illusion of motion).
+• Audio: Audio includes music, speech or any sound.
+• Video: Video consists of images that are played back at a speed that provide the 
+illusion of full motion. The images are often captured with a video input device like 
+a video camera.
+ Generally, there are two types output: Soft Copy Output and Hard Copy Output
+i. Soft Copy Output
+  The electronic version of an output, which usually resides in the computer memory 
+and is known as soft copy output. Unlike hard copy, softcopy is not a permanent 
+form of output. It is transient and is usually displayed on the screen. This kind of 
+output is not tangible, that is, it cannot be touched. Soft copy output includes audio 
+and video form of output, which is generated using a computer. In addition, textual 
+or graphical information displayed on a computer monitor is also soft copy form of 
+output. Examples: Monitor, Speaker
+a. Monitor
+ Computer monitor works as an soft output device that device help to provide 
+output in the form of graphically and text as well. Some people are also known 
+as other name VDT (video display terminal) and VDU (video display unit).
+These types of computer  monitors contain the electronic circuits, power 
+supply, and some buttons which manipulation all signals and help to yield 
+result in pictorial shape.
+
+--- [PDF PAGE 54 / PRINTED PAGE ~47] ---
+/
+47
+  Computer System and Input / Output Devices
+Approved by CDC
+ Traditional computer monitors were constructed by CRT (cathode ray 
+tubes), which were more heavy and large in shape. But, today use other latest 
+technologies such as LCD, LED, and Plasma etc. Some connectors are used 
+for connecting computer with monitors such as VGA, Digital Visual Interface 
+(DVI), HDMI, Display Port, Thunderbolt, and more.
+ The quality of a monitor’s performance is assessed using a few key factors:
+• Aspect Ratio: This is the relation of the vertical length to the horizontal 
+length of the monitor (e.g. 16:9 or 4:5).
+• Dot Pitch: This is the distance between each pixel in every square inch 
+that’s displayed. The shorter the distance, the sharper and clearer the 
+images are.
+• Display Resolution: Also known as dots per inch (DPI), this determines 
+the number of pixels per linear inch. The maximum number of pixels is 
+determined by the dot pitch. This determines the number of pixels the 
+display screen can accommodate.
+• Size: This aspect is determined by the display screen’s diagonal 
+measurement.
+ Following are the different types of monitors.
+ CRT Monitors
+ CRT Stands for “Cathode Ray Tube”,  and 
+this type of computer monitors used in since 
+1950. In CRT computer monitor implement 
+the electron’s beams for displaying in various 
+areas of the computer screen. These beams 
+of electrons help to illuminates the screen 
+pictures numerous times in every second 
+while getting motion in rear and front side 
+rapidly. These CRT are not more expensive, 
+and display black & white images but have 
+more reliable.
+ LCD Monitors
+ LCD has full name is “Liquid Crystal 
+Display”. LCD is also known as Flat Panel 
+Monitor. Its working principle of this monitor is 
+– images display with help of series of 
+monochrome pixels, when light falls on those 
+pixels. LCD monitor’s resolution is minimum 
+is 1280*720 pixel and up to 3840*2160 pixel. 
+Main objective of creating that technology to be 
+used in television sector, but now this LCD use 
+in home appliance, and very eminent example of this technology is Calculator 
+screen and digital watch.
+
+--- [PDF PAGE 55 / PRINTED PAGE ~48] ---
+/ Ocean Compute Book XI48
+Approved by CDC
+ Advantages are:
+• Have lightweight
+• Portable
+• Can be hung easily on the wall.
+ LED Monitors
+ LED acronym is Light-Emitting Diodes. Now 
+these days, use these types of latest technology 
+because it looks as flat panel. In LED include 
+different techniques such as light-emitting 
+diodes for using back lighting beyond of cold 
+cathode fluorescent (CCFL). LED is more 
+environmentally friendly as well as consumes 
+low power compare to CRT and LCD monitors.
+ Advantages are:
+• Capable to produce picture along with 
+higher contrast.
+• Have not negative environmental effects while disposing them.
+• Good durability
+• DO not generate more heat during running mode.
+ Plasma Display Panel
+ Plasma Display panel has a flat panel display, 
+and mostly this is implemented in television 
+display.  In this technology, two cluster of 
+glass contain the mixture of (neon and xenon) 
+gases, various small cell placed in between 
+those cluster. In this technology, gas in cell is 
+electrically converted into plasma.
+ Advantages are:
+• Screen large and thin.
+• Have Light weight and flat display but advance technology to LED and 
+LCD.
+• Using Seamless plasma technique.
+b. Speakers
+ Speakers are popular soft output devices used with 
+computer systems. They receive audio input from the 
+computer’s sound card and produce audio output in 
+the form of sound waves. Most computer speakers are 
+active speakers, meaning they have an internal amplifier 
+which allows you to increase the volume, or amplitude, 
+of the sound. Speakers usually come in pairs, which 
+allows them to produce stereo sound from two separate 
+audio channels.
+
+--- [PDF PAGE 56 / PRINTED PAGE ~49] ---
+/
+49
+  Computer System and Input / Output Devices
+Approved by CDC
+ii.  Hard Copy Output
+  The physical form of output is known as hard copy. In general, it refers to the 
+recorded information copied from a computer onto the paper or some other durable 
+surface such as microfilm. Hard copy output is permanent and a relatively stable 
+form of output. This type of output is also highly portable. Paper is one of the most 
+widely used hard copy output media. The principal examples of output are printouts, 
+whether text or graphics from printers. Examples: Printer, Plotter
+a.  Printer
+ A printer is an output device that prints paper documents. This includes text 
+documents, images, or a combination of both. The printed output produced 
+by a printer is often called a hard copy, which is the physical version of an 
+electronic document. While some printers can only print black and white 
+hard copies, most printers today can produce color prints. In fact, many home 
+printers can now produce high-quality photo prints that rival professionally 
+developed photos. This is because modern printers have a high DPI (dots per 
+inch) setting, which allows documents to printed with a very fine resolution. 
+Most modern printers are connected using a standard USB cable. However, 
+some printers can be wirelessly connected to one or more computers over 
+a Wi-Fi network. You can also use more than one printer on a single computer, 
+as long as the correct drivers are installed.
+ There are two types of printers they are as follows
+i. Impact printers ii. Non-impact printers
+i)  Impact printers
+ An impact printer uses pins or hammers that press an inked ribbon against 
+the paper to make a mark on the paper. Each hammer is embossed with 
+a specific shape, which is transferred onto the paper through the inked 
+ribbon thereby producing a printed character. Some impact printers can 
+print only one character at a time, while others can print an entire line 
+at a time. The three most commonly used impact printers are dot matrix 
+printers, daisy wheel printers and drum printers.
+ Some characteristics of impact printers are as follows:
+• In impact printers, there is physical contact with the paper to 
+produce an image.
+• They are relatively cheap.
+• They can withstand dusty environment, vibrations and extreme 
+temperature.
+• They are ideal for printing multiple copies (i.e. carbon copies) 
+because they can   easily print through many 
+layers of paper. 
+• Due to its striking activity, the impact printers are very noisy.
+• Since they are mechanical in nature, they tend to be slow.
+• Due to being robust and low cost, they are useful for bulk printing.
+--- [PDF PAGE 57 / PRINTED PAGE ~50] ---
+/ Ocean Compute Book XI50
+Approved by CDC
+ Following are the some examples of impact printers.
+ Dot Matrix Printers
+ They creates images when the wire pins on the print 
+head instrument strikes the ink ribbon or strip later 
+the ink is exchanged on the paper when there is a 
+impact in the form of series of dots or matrix form. 
+The majority of dot matrix printers use continuous 
+form paper, where thousands of paper are connected 
+to each other and hole or gap on the sides of paper to 
+help the Pages through the printer.
+ Their Speed are measured in CPS –Character Per Second. There speed is 30 to 
+1100 character per second depending on the printer capability and quality of 
+the printouts. They are very low quality and low cost preferably used in Banks, 
+and used in application where high volume printouts has to be produced. 
+ They are considered to be character printer as they print character by character 
+and also computer memory sends one character at a time in series of dots or 
+matrix to create image. The printing involves mechanical pressure, so these 
+printers can create carbon copies and carbonless copies as well.
+ Line Printers
+ They are very high speed printers where whole line 
+is printed at once. Their speed is characterized as 
+the speed in which it prints whole line in a minute 
+(LPM) Line Per Minute, as continuous printing 
+technology has been developed some of them can 
+print up to 3500 LPM. The applications where users 
+need a high volume and continue printing process is 
+done there line printers are used and utilized more 
+extensively, they are also used in transportations, 
+manufacturing ,assembling and distribution. 
+ Daisy-Wheel Printers
+ In order to get the quality of type found on typewriters, 
+a daisy-wheel impact printer can be used. It is called 
+daisy-wheel printer because the print mechanism 
+looks like a daisy; at the end of each “Petal” is a fully 
+formed character which produces solid-line print. 
+A hammer strikes a “petal” containing a character 
+against the ribbon, and the character prints on the 
+paper. Its speed is slow typically 25-55 characters per second. 
+ii.  Non-impact Printers
+  Unlike impact printers, non impact printer forms character and images without 
+making direct physical contact between the printing mechanism and the paper. 
+In this printer, the print HEAD does not make any contact with the paper, and 
+
+--- [PDF PAGE 58 / PRINTED PAGE ~51] ---
+/
+51
+  Computer System and Input / Output Devices
+Approved by CDC
+no inked ribbon is required. Ink can be sprayed against the paper and then heat 
+and pressure are used to fuse a fine black power into the shape of a character. 
+The major technologies competing in the market of no-impact printers are 
+inkjet and laser.
+ Some characteristics of non-impact printers are as follows
+• They are faster than impact-printers because they have fewer moving parts.
+• They possess the ability to change typefaces automatically.
+• They produce high-quality graphics
+• They cannot print carbon copies.
+ Following are the some examples of non-impact printers.
+ Ink-Jet Printers
+ This is a type of non-impact printer. They 
+utilize a spout to splash ink on the paper there 
+are number of small nozzles which splashes 
+ink on the paper in proper format to create 
+image and are used in home or small offices 
+where black white, and color printouts are to 
+be Produced.
+ Nowadays printouts can be produced on 
+variety of objects such as Envelop, T-shirts, 
+visiting cards, invitation cards etc. The quality or the resolution is measured in 
+DPI higher the DPI better the quality of printer. They usually sprays Series of 
+ink dot on paper where the dot is a drop of ink..
+ The Ink cartridges can be removed or replaced once used or when the ink is 
+found to be empty .many users try to refill the cartridges. There are mainly 
+two cartridges one for black color and another for several color which are used 
+while printing. 
+ Laser Printers 
+ A laser printer provides the highest quality text and 
+image for personal computers today. It is a very 
+fast printer, which operates on the same principal 
+as that of a photocopy machine. Most laser printer 
+can print text and graphics with a very high 
+quality resolution. They are also known as page 
+printers because they process and store the entire 
+age before they actually print it. They produce 
+sharp, crisp images of both text and graphics, providing resolutions from 300 
+to 2400 dpi. Today, the resolution of most printers is 600 dpi. They are quiet 
+and fast, able to print 4-32 pages per minute for individual microcomputers 
+and up to 200 pages/min for mainframes. Laser printers can print more than 
+2000 lines/min. further; they can print in different fonts, that is, type styles and 
+sizes. Laser printers often faster than ink-jet printers but are more expensive 
+to buy and maintain than the other printers. The cost of these printers depends 
+on a combination of costs of paper, toner replacement and drum replacement. 
+These printers are useful for volume printing because of their speed.
+
+--- [PDF PAGE 59 / PRINTED PAGE ~52] ---
+/ Ocean Compute Book XI52
+Approved by CDC
+ Table 1.5: Differences between Impact and non-impact printer
+Impact Printer Non Impact Printer
+1.  There is mechanical touch 
+between the printing head and 
+paper.
+1.  No such mechanical touch
+2.  It has low efficiency as compare 
+to non impact printers
+2.  It has higher efficiency as 
+compare to non impact printers.
+3. It slower 3.  It is faster.
+4.  It produces sound while printing 4.  It does not produce sound while printing.
+5. It can print multiple copies 
+(carbon copies) at a time. 5.  It can single copy at a time.
+6.  It can not print graphics perfectly 6. It can print graphics perfectly.
+7.  The cost of impact printer is low 7.  The cost of non impact printer is 
+high.
+8.  Example: Dot matrix, daisy 
+wheel, line printer
+8.  Example: Ink jet printer, Laser 
+printer, Thermal printer.
+b)  Plotter
+ A plotter is a printer designed for 
+printing vector graphics. Instead of 
+printing individual dots on the paper, 
+plotters draw continuous lines. This 
+makes plotters ideal for printing 
+architectural blueprints, engineering 
+designs, and other CAD drawings.
+ There are two main types of plotters 
+– drum and flatbed plotters. Drum 
+plotters (also called roller plotters) spin the paper back and forth on a 
+cylindrical drum while the ink pens move left and right. By combining these 
+two directions, lines can be drawn in any direction. Flatbed plotters have a 
+large horizontal surface on which the paper is placed. A traveling bar draws 
+lines on the paper as it moves across the surface. 
+1.2.7 Mother Board
+A motherboard is the main printed circuit board (PCB) in a computer. The motherboard is a 
+computer’s central communications backbone connectivity point, through which all components 
+and external peripherals connect. It is also known as a main board, system board, mobo or 
+MB. In a personal computer, the mother board contains the bus, CPU, memory sockets, keyboard 
+controller and supporting chips. Chips that control the video display, serial and parallel ports, 
+mouse and disk drives may or may not be present on the mother board. If not, they are independent 
+controllers that are plugged into an expansion slot on mother board.
+
+--- [PDF PAGE 60 / PRINTED PAGE ~53] ---
+/
+53
+  Computer System and Input / Output Devices
+Approved by CDC
+Figure 1.22: Mother Board
+A motherboard comes with following features 
+•	 Motherboard varies greatly in supporting various types of components.
+•	 Motherboard supports a single type of CPU and few types of memories.
+•	 Video cards, hard disks, sound cards have to be compatible with the motherboard to 
+function properly.
+•	 Motherboards, cases, and power supplies must be compatible to work properly together.
+Following are the popular manufacturers of the motherboard.
+Intel, ASU, Biostar, Gigabyte , MSI etc.
+1.2.8 Hardware Interface
+Hardware interface is an architecture used to interconnect two devices together. It includes the 
+design of the plug and socket, the type, number and purpose of the wires and the electrical signals 
+that are passed across them.
+In a computer there are various connectors and ports, which help in establishing a communication 
+path between the CPU and the various above mentioned Storage devices.
+Following are the different types of ports.
+Parallel Port
+Parallel ports were originally developed by IBM as a way to 
+connect a printer to PC. Parallel ports are also known as LPT 
+ports. When a PC sends data to a printer or any other device 
+using a parallel port, it sends 8 bits of data (1 byte) at a time. 
+Video
+Audio chip
+CPL slots
+AGP slot
+Firmware hub
+I/O Controller
+Speaker
+Battery
+IDE drive connectors
+Power connector
+Diskette connector
+Dynamic RAM
+Intel 486 socket
+Memory controller hub
+Mouse, keyboard, 
+parallel,
+serial and USB
+connectors
+
+--- [PDF PAGE 61 / PRINTED PAGE ~54] ---
+/ Ocean Compute Book XI54
+Approved by CDC
+These 8 bits are transmitted parallel to each other all at once. The standard parallel port is capable 
+of sending 50 to 100 kilobytes of data per second.  
+The original specification for parallel ports was unidirectional, meaning that data only traveled 
+in one direction for each pin. With the introduction of the PS/2 in 1987, IBM offered a new bi-
+directional parallel port design. This mode is commonly known as Standard Parallel Port (SPP) 
+and has completely replaced the original design. Bi-directional communication allows each 
+device to receive data as well as transmit it. 
+Serial Port
+Serial ports, also called communication (COM) ports, support 
+sequential data transmission and are bi-directional. As explained 
+above, bi-directional communication allows each device to receive 
+data as well as transmit it. The name “serial” comes from the fact 
+that a serial port “serializes” data. That is, it takes a byte of data and 
+transmits the 8 bits in the byte one at a time serially one after the 
+other. The main advantage is that a serial port needs only one wire 
+to transmit the 8 bits (while a parallel port needs 8 because all 8 
+bits are sent in one go). The disadvantage is that it takes 8 times longer to transmit the data than 
+it would if there were 8 wires. Serial ports lower cable costs and make cables smaller. A serial 
+port is commonly used to connect external modems, scanners or the older computer mouse to the 
+computer. It comes in two versions, 9-pin and 25-pin. 25-pin COM connector is the older version 
+while the 9-pin connector is the current standard. Data travels over a serial port at 115 Kb per 
+second. The following is a 9-pin serial port.
+USB (Universal Serial Bus) Port
+Stands for “Universal Serial Bus.” USB is the most common 
+type of computer port used in today’s computers. It can be used 
+to connect keyboards, mice, game controllers, printers, scanners, 
+digital cameras, and removable media drives, just to name a few. 
+With the help of a few USB hubs, you can connect up to 127 
+peripherals to a single USB port and use them all at once (though 
+that would require quite a bit of dexterity). 
+USB is also faster than older ports, such as serial and parallel ports. 
+The USB 1.1 specification supports data transfer rates of up to 
+12Mb/sec and USB 2.0 has a maximum transfer rate of 480 Mbps. Though USB was introduced 
+in 1997, the technology didn’t really take off until the introduction of the Apple iMac (in late 
+1998) which used USB ports exclusively. It is somewhat ironic, considering USB was created 
+and designed by Intel, Compaq, Digital, and IBM. Over the past few years, USB has become a 
+widely-used cross-platform interface for both Macs and PCs.
+HDMI ports
+HDMI stands for “High Definition Multimedia Interface”. 
+It works like a digital interface to connect High Definition 
+as well as Ultra High Definition devices like HDTVs, 
+computer monitors, gaming consoles, HD Cameras, Blu-Ray 
+players, etc. This port carries audio signals like compressed/
+uncompressed & uncompressed video.
+
+--- [PDF PAGE 62 / PRINTED PAGE ~55] ---
+/
+55
+  Computer System and Input / Output Devices
+Approved by CDC
+This port includes 19-pins and HDMI 2.0 is the latest version, used to carry digital video signal 
+up to 4096×2160 resolution &32 audio channels.
+Ethernet or Network Port
+This is a type of computer port used to connect 
+the network cable to a computer. Cable plugged into this port 
+can lead either to a network hub, cable modem, DSL modem or 
+to an Internet gateway. Most computers come with an Ethernet 
+port. If the built-in port is damaged, it can be replaced using an 
+add-in adapter card.
+FireWire (IEEE 1394) Port:
+Along with USB, Firewire (also called IEEE 1394) is another 
+popular connector for adding peripherals to your computer. 
+The terms IEEE 1394 and FireWire usually refer to the types 
+of cables, ports, and connectors that are used to connect these 
+types of external devices to computers.  Firewire is most often 
+used to connect digital camcorders, external hard drives, and 
+other devices that can benefit from the high transfer rates.
+PS/2 Port
+IBM developed the PS/2 port. It is also called a mouse port. 
+It is used to connect a computer mouse or keyboard. A PS/2 
+connector is a round connector with 6 pins. Nowadays few 
+computers have two PS/2 ports, one for keyboard and one for 
+mouse. A colour code is used to distinguish between the two 
+ports the keyboard port is green and the mouse has a purple 
+port
+1.2.9 Expansion Slots
+An expansion slot refers to any of the slots on 
+a motherboard that can hold an expansion card to 
+expand the computer’s functionality, like a video 
+card, network card, or sound card.
+The expansion card is plugged directly into the 
+expansion port so that the motherboard has direct 
+access to the hardware. However, since all computers 
+have a limited number of expansion slots, it’s 
+important to open your computer and check what’s 
+available before you buy one.
+Some older systems require the use of a riser board 
+to add additional expansion cards but modern computers not only usually have enough expansion 
+slot options but also have features integrated directly into the motherboard, eliminating the need 
+for so many expansion cards.
+Expamsion card
+Expamsion slot
+Port
+--- [PDF PAGE 63 / PRINTED PAGE ~56] ---
+/ Ocean Compute Book XI56
+Approved by CDC
+Smart Tips
+	 The word ‘Computer’ comes from the Latin word ‘computare’ which means to calculate.
+	 A computer is often referred to as a data processor because it can store, process and retrieve 
+data whenever desired.
+	 Data processing consists of three sub-activities: capturing input data, manipulating the 
+data, and managing output results.
+	 Speed, Accuracy, Diligence, Large storage, Automatic, Versatility reliability are the 
+features of computers.
+	 Data is a collection of unorganized facts, including words, numbers, images and sounds.
+	 Processing is the manipulation of data according to the instruction given by the user.
+	 Output is data that is organized, has meaning, and is useful after processing.
+	 Most modern computers perform a task in a picoseconds (1/1012 parts of a second).
+	 1024 Zetta byte  = 1 Yotta byte.
+	 The term GIGO (Garbage In Garbage Out) applies in the context as, if we feed in wrong 
+data then the computer will obviously gives us wrong output. 
+	 Computer is capable of doing the required task again and again without affecting its speed, 
+accuracy and efficiency.
+	 Computer plays an important role in all the fields of human life.  
+	 Social Networking sites like Facebook and Twitter are used to connect the different types 
+of people around the world with the help of computers.
+	 In Stone Age, people used their fingers as counting tools.
+	 In barter system, people used to exchange their goods for the sake of transactions.
+	 Napier however is better remembered for his invention of the logarithms.
+	 Engineers and mathematicians extensively used slide rules until the electronic calculators 
+replace them.
+	 Blasic Pascal invented Pascaline.
+	 Leibnitz’s Machine could perform multiplication and division.
+	 Difference engine and Analytical engine were invented by Charles Babbage.
+	 Charles Babbage is the father of modern computer.
+	 Dr. Herman Hollerith was the founder of IBM.
+	 Mark-I was first calculating machine that could accept and perform the sequence.
+	 ABC was the first electronic special purpose computer.
+	 John V on Neumann was the father of stored program.
+	 ENIAC was the first electronic computer.
+	 EDV AC was the first computer based on stored program concept.
+	 Lady ADA Lovelace was known as ﬁrst programmer.
+	 First computer bought in Nepal was IBM 1401 in 2028 BS
+	 In 2031BS Electronic Data Processing Centre was established.
+	 In 2057 BS IT Policy of Nepal was established
+	 In 2061BS Cyber Law was established in Nepal.
+	 "The technological development often referred to by the term “generation”.
+	 First generation computers were based on electronic valves.
+--- [PDF PAGE 64 / PRINTED PAGE ~57] ---
+/
+57
+  Computer System and Input / Output Devices
+Approved by CDC
+	 There are five generations of computer namely first, second, third, fourth and fifth 
+generation
+	 Computer generation is always used in relation to hardware of computer.
+	 Second generation computers were based on transistors.
+	 Third generation computers were based on integrated circuits.
+	 Fourth generation computers were based on microprocessor.
+	 Fifth generation computers were based on Bio-chip.
+	 A memory device is a most regular type of integrated circuit.
+	 Lee De Forest developed Vacuum tubes in 1908 AD.
+	 John Bardeen, Willian, Shockly, and Walter Brattain invented a Transistor in 1947.  
+	 In 1958, Jack St. Clair Kilby and Robert Noyce invented the first IC.
+	 The first microprocessor INTEL-4004 was produced in 1971AD
+	 Artificial Intelligence (AI) which will be similar to human intelligence.
+	 Super computers are the fastest, most expensive and largest computers in the world.
+	 Mainframe computers are medium or large, powerful and expensive computers.
+	 A minicomputer is a multiprocessing system.
+	 Microcomputer is the smallest general purpose computer. It is also known as Personal 
+Computer (PC).
+	 Desktop, Laptop, Handheld computers are the examples of Microcomputer.
+	 Mobile computing is a generic term that refers to a variety of devices that allow people to 
+access data and information from wherever they are.
+	 Personal Digital Assistant , Smart Phone, Tablet PC, iPods are the types of mobile 
+computing.
+	 Apple iOS, Android, Windows Phone, BlackBerry are the examples of mobile operating 
+system.
+	 Computer architecture is defined as the science of selecting and interconnecting hardware 
+components to create computers that meet functional performance and cost goals.
+	 INPUT →	PROCESS →	OUTPUT (IPO) cycle is an essential concept for understanding 
+the working of any computerized system. 
+	 A computer system is an integrated form of different components that work together to 
+give a desirable result.
+	 The central processing unit, also known as processor, is the brain of the computer system 
+that processes data (input) and converts it into meaningful information (output).
+	 A microprocessor is a result of progress to the VLSI technology contains a silicon chip 
+that contains CPU.
+	 CU, MU and ALU are the components of Microprocessor (CPU).
+	 The electrically conducting path along which data is transmitted inside any digital 
+electronic device is known as Bus.
+	 Computer memory is a kind of physical device in a computer system that stores programs 
+and data.
+	 Primary memory is the main memory of the computer where the currently processing 
+data resides.
+	 The secondary memory of the computer is auxiliary memory where the data that has to 
+be stored for a long time or permanently.
+--- [PDF PAGE 65 / PRINTED PAGE ~58] ---
+/ Ocean Compute Book XI58
+Approved by CDC
+1. Very short questions answer.
+a) What is basic principal of computer system?
+b) List the different components of CPU.
+c) In which measurement the clock speed of computer system is measured?
+d) List any two functions of memory unit.
+e) What is Register in computer system?
+f) What do you mean by BUS in computer system?
+g) List any two examples of primary memory?
+h) What is cash memory?
+i) What do you mean by buffer in computer memory?
+j) Give any two examples of flesh memory.
+k) What is the use of expansion slots?
+l) Why control unit acts as a nervous system?
+m) What is microprocessor?
+n) Why RAM is called volatile memory?
+o) What do you mean by motherboard?
+2. Short questions answer.
+a)  What is computer system? Write the different components of computer system.
+b)  What is BUS in terms of computer architecture? Explain. 
+c)  What is CPU? Write down the functions of CPU.  
+d)  Explain work done by control unit and ALU of a computer. 
+e)  Explain briefly the functions of input unit and control unit of a computer. 
+	 RAM and ROM are the examples of primary memory.
+	 Magnetic tape, magnetic disk, Optical disk, Flesh disk are the examples of secondary 
+memeory.
+	 Cache memory is a very high speed semiconductor memory which can speed up the CPU.
+	 The input devices are the hardware that allows feed information into a computer and 
+enables to provide the means of communication between the computer and the outer world
+	 Keyboard, Mouse, Scanner, Joystick , OCR, MICR, BCR etc. are the examples of input 
+devices.
+	 An output device is an electromechanical device, which converts machine-readable 
+information into human-readable form.
+	 The electronic version of an output, which usually resides in the computer memory and is 
+known as soft copy output. Examples: Monitor, Speaker
+	  The physical form of output is known as hard copy. Examples: Printer, Plotter
+	 Hardware interface is an architecture used to interconnect two devices together.
+	 An expansion slot refers to any of the slots on a motherboard that can hold an expansion 
+card to expand the computer's functionality, like a video card, network card, or sound card.
+--- [PDF PAGE 66 / PRINTED PAGE ~59] ---
+/
+59
+  Computer System and Input / Output Devices
+Approved by CDC
+f)  Write the importance of primary and secondary storage in computer system. 
+g)  What do you mean by ‘volatility’? Explain RAM and ROM with the concept and 
+term.  
+h)  Differentiate between RAM and ROM. 
+i)   What do you mean by data sequencing? Differentiate between random access and 
+sequential access storage.  
+j)  What is printer? Differentiate between softcopy and hardcopy output.
+k)  Differentiate between impact and non-impact printers with examples.  
+l)  What is an output? Distinguish between CRT monitor and LCD monitor.  
+m)  What is hardware interface? List different types of ports and explain about HDMI 
+port.
+n)  What do you mean by expansion slots? Writ its importance.
+o)  Describe difference between serial and parallel interfaces. 
+p)  What is flash memory? List its types and explain any one of them.
+3. Long questions answer.
+a)  Discuss the term computer architecture. Draw block diagram and explain main 
+components of computer system.    
+b)  What is Memory in computer system? Explain different type of computer memory 
+in detail.
+c)  What is BUS in computer architecture? Explain the various types of BUS used in 
+computer system.
+d)  Define the term computer peripheral. Discuss about different types of printer with 
+their merits and demerits.  
+e)  What is hardware interface? Explain different types of ports in computer system.
+f)  What is computer device? Explain any five computer input and output devices.
+4.  Short notes:
+a)  Memory Stick b) Trackball 
+c)  Microprcessor d) Cache Memory
+e)  Light pen f)  Scanner
+g)  Joystick h)  Laser printer
+i)  Touch screen j)  Digitizer
+k)  USB port l)  Plotter
+m)  Touchpad n)  Pen drive
+o)  Blue-Ray Disk p) Dot-Matrix Printer

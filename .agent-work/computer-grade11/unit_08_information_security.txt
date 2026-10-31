@@ -1,0 +1,987 @@
+
+--- [PDF PAGE 430 / PRINTED PAGE ~423] ---
+/
+423
+ Multimedia
+Approved by CDC
+Unit 8
+Information Security 
+and Cyber Law
+Learning objectives:
+At the end of this lesson students will be able to:
+•	 Describe digital society and computer ethics.
+•	 State the concept of information security and cybercrime.
+•	 Explore and apply the protective measures of cybercrime. 
+•	 Identify key aspects intellectual property right and follow it. 
+•	 State the concept of digital signature and use it.
+•	 Analyze cyber law and ICT policy in Nepal.
+
+--- [PDF PAGE 431 / PRINTED PAGE ~424] ---
+/ Ocean Compute Book XI424
+Approved by CDC
+8.1 Digital Society and Computer Ethics
+Digital Society
+The	notion	of	digital	society	reflects	the	results	of	the	modern	society	in	adopting	and	integrating	
+information and communication technologies at home, work, education and recreation.
+Digital innovations are reshaping our society, economy and industries with a scale and speed 
+like	never	before.	Mobile	and	cloud	technologies,	Big	Data	and	the	Internet	of	Things	offer	
+unimaginable	opportunities,	driving	growth,	improvement	of	citizens’	lives	and	efficiency	to	
+many areas including health services, transportation, energy, agriculture, manufacturing, retail 
+and public administration. They can also improve the governing process by helping policy-makers 
+take better decisions and engage citizens. The Internet has considerable potential to promote 
+democracy, cultural diversity and human rights like the freedom of expression and freedom to 
+information.
+However, we also have to understand how the scale and speed of these changes impact consumers, 
+users, citizens and workers, including all of these combined into a single ‘digital person’, as 
+well	as	how	they	affect	social	and	private	life,	education,	science,	government,	democracy	and	
+business.
+Digital Citizenship
+Today, technology is a part of every young person’s childhood and students have access to 
+technology from their infancy. It is therefore critical that just as schools and parents focus on 
+teaching	their	kids,	how	to	be	good	citizens	in	a	community,	there	should	be	an	added	effort	to	
+teach students the rules of digital citizenship  also called as digital wellness or digital ethics.
+Digital	citizenship	can	be	defined	as	creating	an	upright	standing	in	the	digital	world	by	
+following the various norms, rules and behaving responsibly to ensure that there is no misuse of 
+the unlimited powers of the internet.
+Or,
+Digital	citizenship	can	also	be	defined	as	the	correct	online	etiquette,	an	understanding	of	how	
+technologies work, knowledge about digital ethics, laws, and adequate information about online 
+safety including security from hackers and online predators.
+Digital Footprint
+A digital footprint is a trail of data you create while using the Internet. It includes 
+the websites you visit, emails you send, and information you submit to online services.
+Types of digital footprints
+Digital	footprints	can	be	classified	into	two	broad	categories:
+•	 Active Footprints 
+•	 Passive Footprints
+Information Security and Cyber Law
+--- [PDF PAGE 432 / PRINTED PAGE ~425] ---
+/
+425
+ Information Security and Cyber Law
+Approved by CDC
+Active digital footprints
+Active digital footprints consist of the data you leave when you make deliberate choices on 
+the internet. For instance, posts you make to your social media channels are a form of active 
+footprint. When you are logged into a project management or similar site, changes you make that 
+are connected to your login name are also part of your active footprint.
+Here are a few examples of active digital footprints.
+•	 Posting on Facebook, Instagram, Snapchat, Twitter, and other social media platforms
+•	 Filling out online forms, such as when signing up to receive emails or texts
+•	 Agreeing to install cookies on your devices when prompted by the browser
+Passive digital footprints
+Passive digital footprints are those you leave behind without intending to or, in some cases, 
+without knowing it. For instance, websites that collect information about how many times 
+you’ve visited recently are adding to your digital footprint in a passive fashion. That’s because 
+you don’t choose to give them this data. They collect it when a device at your IP address 
+connects with their website. This is a hidden process, and you may not realize it is happening at 
+all. 
+Here are few examples of passive digital footprints.
+•	 Websites that install cookies in your device without disclosing it to you
+•	 Apps and websites that use relocation to pinpoint your location
+•	 Social media news channels and advertisers that use your likes, shares, and comments to 
+profile	you	and	to	serve	up	advertisements	based	on	your	interests
+Computer Ethics
+Ethics is a set of moral principles that govern the behavior of a group or individual. Therefore, 
+computer ethics is set of moral principles that regulate the use of computers. Some common issues 
+of computer ethics include intellectual property rights (such as copyrighted electronic content), 
+privacy	concerns,	and	how	computers	affect	society.
+Computer ethics primarily enforces the ethical implementation and use of computing resources. It 
+includes methods and procedures to avoid infringing copyrights, trademarks and the unauthorized 
+distribution of digital content. Computer ethics also entails the behavior and approach of a human 
+operator, workplace ethics and compliance with the ethical standards that surround computer use.
+The core issues surrounding computer ethics are based on the scenarios arising from the use of 
+the Internet, such as Internet privacy, the publication of copyrighted content and user interaction 
+with websites, software and related services.
+Importance of Computer ethics
+• To protect personal & commercial information such as login & password info, credit card 
+and account information and government and commercial databases.  It also controls 
+unwanted internet mail and ads (Spam).
+• To control plagiarism, student identity fraud, and the use of copyrighted material, etc.
+• To make ICT available and accessible to all peoples,  including the disabled and the 
+deprived. Accessibility needs to be kept in mind during curriculum design (in educational 
+contexts), in order to maximize the capabilities of the technology
+--- [PDF PAGE 433 / PRINTED PAGE ~426] ---
+/ Ocean Compute Book XI426
+Approved by CDC
+• To suppress dishonest business practices and to protect and encourage fair competition
+• To promote moral and social values in society
+Commandments of Computer Ethics
+• Never piracy.
+• follow up the social reputation.
+• Never harm the public website.
+• Never give misguided information.
+• Never steal information online for reproduction.
+• Never create false evidence using ICT
+• Do not use computer and internet to harm other people.
+• Do not use other computer resources without permission.
+• Do not use compute to steal.
+• Avoid or not to show on the internet any form of pornography and nudism.
+• Avoid or not to show any form of exploitation for under-age children.
+• Not to publish any information which correlated to unethical activities like pirating, hacking 
+and cracking.
+• You shall use a computer in ways that show consideration and respect.
+Digital Divide
+A term used to describe the discrepancy between people who have access to and the resources to 
+use new information and communication tools, such as the Internet, and people who do not have 
+the resources and access to the technology. The term also describes the discrepancy between 
+those who have the skills, knowledge and abilities to use the technologies and those who do not. 
+The digital divide can exist between those living in rural areas and those living in urban areas, 
+between the educated and uneducated, between economic classes, and on a global scale between 
+more and less industrially developed nations.
+The major cause of the digital divide is access.  Although this is the major contributing factor, 
+there are other factors that contribute which include the following:  
+•	 Cost of technology
+•	 Access for the disabled
+•	 Lack of skills and digital literacy
+•	 Lack of education and information
+•	 Low bandwidth of internet
+•	 Digital gender divide
+•	 Inequality in Rural-urban digital connectivity 
+Digital divide is the major issue for the development of the country. It should be minimized and 
+access of all levels of people to the ICT should be established.
+--- [PDF PAGE 434 / PRINTED PAGE ~427] ---
+/
+427
+ Information Security and Cyber Law
+Approved by CDC
+8.2 Concept of Information Security
+Information Security is not all about securing information from unauthorized access. Information 
+Security is basically the practice of preventing unauthorized access, use, disclosure, disruption, 
+modification,	inspection,	recording	or	destruction	of	information.	Information	can	be	physical	or	
+electrical	one.	Information	can	be	anything	like	Your	details	or	we	can	say	your	profile	on	social	
+media, your data in mobile phone, your biometrics etc. Thus Information Security spans so many 
+research areas like Cryptography, Mobile Computing, Cyber Forensics, Online Social Media etc.
+Information Security programs are build around 3 objectives, commonly known as CIA – 
+Confidentiality,	Integrity,	Availability.
+Confidentiality
+It means information is not disclosed to unauthorized individuals, entities and process. For 
+example if we say I have a password for my Gmail account but someone saw while I was doing 
+a	login	into	Gmail	account.	In	that	case	my	password	has	been	compromised	and	Confidentiality	
+has been breached.
+Integrity
+It means maintaining accuracy and completeness of data. This means data cannot be edited in an 
+unauthorized way. For example if an employee leaves an organisation then in that case data for 
+that	employee	in	all	departments	like	accounts,	should	be	updated	to	reflect	status	to	job	left	so	
+that data is complete and accurate and in addition to this only authorized person should be allowed 
+to edit employee data.
+Availability
+It means information must be available when needed. For example if one needs to access 
+information of a particular employee to check whether employee has outstanded the number 
+of	leaves,	in	that	case	it	requires	collaboration	from	different	organizational	teams	like	network	
+operations, development operations, incident response and policy/change management.  
+Denial of service attack is one of the factor that can hamper the availability of information.
+Types of Information Security
+Application Security
+Application security involves protecting software applications by preventing, detecting, and 
+fixing	bugs	and	vulnerabilities.	Software	vulnerabilities	often	affect	web	and	mobile	applications,	
+as well as application programming interfaces (APIs).
+Cloud Security
+Cloud security includes the protection of data, applications, and infrastructures involved in cloud 
+computing. High-level security concerns—unauthorized data exposure and leaks, weak access 
+controls,	susceptibility	to	attacks,	and	availability	disruptions—affect	traditional	IT	and	cloud	
+systems alike.
+Cryptography
+Cryptography covers a range of techniques for communicating in a secure manner. Cryptography 
+and encryption are becoming increasingly important as organizations store, edit, and transmit 
+sensitive	information	online.	You	can	use	encryption	to	protect	the	confidentiality	and	integrity	of	
+your data while in transit and at rest and digital signatures to validate the authenticity of your data.
+--- [PDF PAGE 435 / PRINTED PAGE ~428] ---
+/ Ocean Compute Book XI428
+Approved by CDC
+Infrastructure Security
+Traditional security perimeters protecting digital infrastructures are becoming blurred. As 
+organizations take advantage of information technology and the internet, critical infrastructures 
+like data centers, internal and external networks, servers, desktops, and mobile devices have 
+become highly interconnected. This makes them vulnerable to threats like sabotage by a 
+disgruntled	employee	or	cyber	terrorist	groups,	information	warfare	waged	by	private	profiteers	
+or rival countries, and natural disasters like earthquakes or hurricanes that can damage physical 
+structures.
+8.3 Concept of Cybercrime
+Cybercrime	is	defined	as	a	crime	that	is	committed	using	a	network-connected	device	such	as	a	
+computer or a mobile phone. Those who commit cyber-crime are known as cyber criminals or 
+cyber crooks. With the growing digitization, internet crimes are also increasing at a faster pace. 
+Cyber criminals use their knowledge and IT skills for attacking computer networks or devices. 
+The aim of the attack is to get their hands on various business information, break into accounts 
+and identity theft. Other cybercrimes are more of a personal nature and include things like revenge 
+porn, cyber-stalking, harassment, bullying, and child sexual exploitation.
+Types of Cybercrime
+Some common types of cybercrimes include:
+Hacking
+Hacking means getting unauthorised access to someone’s personal information stored in a 
+computer system without the permission of either rightful owner of the computer or person in 
+charge of that particular system for illegal gains or misuse.
+Cracking 
+Crack generally refers to the means of achieving software cracking. Cracking refers to digitally 
+removing the Copyright protection code which prevents copied or pirated software from working 
+on computers which do not have the Software vendor or owner’s authorisation.
+Spoofing 
+Spoofing	involves	misrepresentation	of	the	origin	of	any	data.	While	an	Email/SMS	is	generated	
+from one source, it shows that it has been generated from another. Cyber criminals use this means 
+to get personal information of the user like bank details, etc.
+Identity Theft
+Identity theft is the process of stealing your personal information such as social security number 
+or driver license to open a bank account or apply for credit card etc.
+Phishing
+Pishing	is	a	technique	of	extracting	confidential	information	from	the	bank/financial	institutional	
+account holders by illegal ways.
+Cyberbullying
+Cyberbullying is insulting, harassing or threatening anyone using the internet via email or 
+messenger etc.
+--- [PDF PAGE 436 / PRINTED PAGE ~429] ---
+/
+429
+ Information Security and Cyber Law
+Approved by CDC
+Social Engineering
+Social engineering is a method in which cybercriminals make a direct contact with you through 
+phone calls, emails, or even in person. Basically, they will also act like a legitimate company as 
+well. They will befriend you to earn your trust until you will provide your important information 
+and personal data.
+Cyber Crime Against Government 
+The government of a country may become the target of a cyber crime as well. Any cyber crime 
+committed against a government is committed to threatening the unity, honour, and security of 
+the target country. Cyber crime against government includes:  Cyber Warfare, Cyber Terrorism
+Malvertising
+Malvertising	is	the	method	of	filling	websites	with	advertisements	carrying	malicious	codes.	
+Users will click these advertisements, thinking they are legitimate. Once they click these ads, 
+they	will	be	redirected	to	fake	websites	or	a	file	carrying	viruses	and	malware	will	automatically	
+be downloaded.
+Spamming
+Spamming uses electronic messaging systems, most commonly emails in sending messages that 
+host malware, fake links of websites, and other malicious programs. Email spamming is very 
+popular.
+E-commerce/ Investment Frauds
+An	offering	that	uses	false	or	fraudulent	claims	to	solicit	investments	or	loans,	or	that	provides	
+for the purchase, use, or trade of forged or counterfeit securities. Merchandise or services that 
+were purchased or contracted by individuals online are never delivered. The fraud attributable to 
+the misrepresentation of a product advertised for sale through an Internet auction site or the non-
+delivery of products purchased through an Internet auction site.
+Software Piracy
+Software piracy refers to the illegal copying of genuine programs or the counterfeiting and 
+distribution of products intended to pass for the original. These kind of crimes also include copyright 
+infringement, trademarks violations, theft of computer source code, patent violations etc.
+Pornography
+Pornography	means	showing	sexual	acts	in	order	to	cause	sexual	excitement.	The	definition	
+of pornography also includes pornographic websites, pornographic magazines produced using 
+computer and the internet pornography delivered over mobile phones.
+8.4 Protection from Cybercrime 
+Anyone using the internet should exercise some basic precautions. Here are some tips you can use 
+to help protect yourself against the range of cybercrimes out there.
+--- [PDF PAGE 437 / PRINTED PAGE ~430] ---
+/ Ocean Compute Book XI430
+Approved by CDC
+Use Strong Passwords 
+Don’t	repeat	your	passwords	on	different	sites,	and	change	your	passwords	regularly.	Make	them	
+complex. That means using a combination of at least 10 letters, numbers, and symbols. A password 
+management application can help you to keep your passwords locked down.
+Keep Your Social Media Accounts Private 
+Be	sure	that	you	keep	your	social	networking	profiles	(Facebook,	Twitter,	YouTube,	etc.)	private.	
+Be sure to check your security settings. Be careful of what information you post online. Once it is 
+on the Internet it is there forever.
+Secure your Mobile Devices 
+Many people are not aware that their mobile devices are also vulnerable to malicious software, 
+such as computer viruses and hackers. Be sure to download applications only from trusted sources. 
+It is also crucial that you keep your operating system up-to-date. Be sure to install anti-virus 
+software and to use a secure lock screen as well. Otherwise, anyone can access all your personal 
+information on your phone if you misplace it or even set it down for a few moments. Someone 
+could even install malicious software that could track your every movement through your GPS.
+Protect Your Data 
+Protect	your	data	by	using	encryption	for	your	most	sensitive	files	such	financial	recods,	PAN,	
+and tax returns.
+Protect Your Identity Online 
+When it comes to protecting your identity online it is better to be too cautious than not cautious 
+enough. It is critical that you be cautious when giving out personal ID such as your name, address, 
+phone	number	and/or	financial	information	on	the	Internet.	Be	certain	to	make	sure	websites	are	
+secure when making online purchases, etc. This includes enabling your privacy settings when 
+using/accessing social networking sites.
+Keep your computer current with the latest patches and updates 
+One of the best ways to keep attackers away from your computer is to apply patches and other 
+software	fixes	when	they	become	available.	By	regularly	updating	your	computer,	you	block	
+attackers	from	being	able	to	take	advantage	of	software	flaws	(vulnerabilities)	that	they	could	
+otherwise use to break into your system.
+Protect Your Computer with Security Software
+Several types of security software are necessary for basic online security. Security software 
+essentials	include	firewall	and	antivirus	programs.	A	firewall	is	usually	your	computer’s	first	line	
+of defense. It controls who and what can communicate with your computer online. You could 
+think	of	a	firewall	as	a	sort	of	“policeman”	that	watches	all	the	data	attempting	to	flow	in	and	out	
+of your computer on the Internet, allowing communications that it knows are safe and blocking 
+“bad”	traffic	such	as	attacks	from	ever	reaching	your	computer.	
+Talk to the Kids about the Danger
+We	have	to	teach	our	kids	how	to	use	internet	safely	without	taking	them	off	the	social	networks.	
+They need to know that in any case they can talk to us freely and ask us to help them especially 
+--- [PDF PAGE 438 / PRINTED PAGE ~431] ---
+/
+431
+ Information Security and Cyber Law
+Approved by CDC
+if they come in touch with online violence such as bulling or harassing. Also learn them not to 
+share their personal information with anybody. Identity thieves often use the date of the children 
+because those datas are always clean.
+Use Secure Websites
+The website we use should start with “https”. Watch for the "s” in https because it stands for 
+secure, this means that our data is encrypted. In this way we will have a secure connection. Don’t 
+trust the website without contact data. A trusted website We will never ask us for a password. If 
+we notice anything suspicious, we should contact the police and our bank if we think our date or 
+identity was stolen.
+Talk to the Kids about the Danger
+We	have	to	teach	our	kids	how	to	use	internet	safely	without	taking	them	off	the	social	networks.	
+They need to know that in any case they can talk to us freely and ask us to help them especially 
+if they come in touch with online violence such as bulling or harassing. Also learn them not to 
+share their personal information with anybody. Identity thieves often use the date of the children 
+because those datas are always clean.
+8.5 Malicious Software and Spam
+Malicious Software
+The term malware is a contraction of malicious software. Malicious programs which are 
+specifically	designed	to	delete,	block,	modify,	or	copy	data	or	to	disrupt	the	performance	of	
+computers and/or computer networks without permission.
+The	term	malware	was	first	used	by	computer	scientist	and	security	researcher	Yisrael	Radai	in	
+1990.	However,	malware	existed	long	before	this.	One	of	the	first	known	examples	of	malware	
+was the Creeper virus in 1971, which was created as an experiment by BBN Technologies engineer 
+Robert Thomas. Creeper was designed to infect mainframes on ARPANET.
+Common examples of malware include computer viruses, worms, Trojan horses, and spyware.
+a. Computer Virus
+ A computer virus is a malicious software which self-replicates and attaches itself to other 
+files/programs.	It	is	capable	of	executing	secretly	when	the	host	program/file	is	activated.	
+The	different	types	of	Computer	virus	are	Memory-Resident	Virus,	Program	File	Virus,	
+Boot Sector Virus, Stealth Virus, Macro Virus, and Email Virus.
+i. System or Boot Infectors
+ A virus can infect a system as a resident virus by installing itself as part of the 
+operating system, so that it remains in the RAM from the time a computer is booted 
+up to when it is shutdown. These types of viruses are very rare these days, what 
+with the advent of the Internet, and security procedures built into modern operating 
+systems like Windows 10.
+ii. File Infectors
+	 Many	 viruses	sneak	up	into	ordinary	executable	files	like	.EXE	and	.COM	in	order	
+to up their chances of being run by a user.
+--- [PDF PAGE 439 / PRINTED PAGE ~432] ---
+/ Ocean Compute Book XI432
+Approved by CDC
+iii. Stealth Viruses
+	 A 	stealth	virus	hides	the	modifications	it	makes	and	takes	up	the	residence	in	the	
+memory causing hard to detect them.
+iv. Macro Virus
+ A type of computer virus that is encoded as a macro embedded in a document. 
+Many applications, such as Microsoft Word and Excel.
+v. Email Virus
+ An email virus comprises of malicious code that is distributed in email messages, 
+and this code can be activated when a user opens an email attachment, clicks on a 
+link	in	an	email	message,	or	interacts	in	a	totally	different	way	with	the	infected	
+email message.
+b. Worms
+ A worm is a malicious software which similar to that of a computer virus is a self-replicating 
+program, however, in the case of worms, it automatically executes itself. Worms spread 
+over a network and are capable of launching a cumbersome and destructive attack within a 
+short period.
+c. Trojan Horses
+ Unlike a computer virus or a worm – the trojan horse is a non-replicating program that 
+appears legitimate. After gaining the trust, it secretly performs malicious and illicit activities 
+when executed. Hackers make use of trojan horses to steal a user’s password information, 
+destroy data or programs on the hard disk. It is hard to detect.
+d. Spyware/Adware
+ Spyware secretly records information about a user and forwards it to third parties. The 
+information	gathered	may	cover	files	accessed	on	the	computer,	a	user’s	online	activities	or	
+even user’s keystrokes.
+ Adware as the name interprets displays advertising banners while a program is running. 
+Adware	can	also	work	like	spyware,	it	is	deployed	to	gather	confidential	information.	
+Basically, to spy on and gather information from a victim’s computer.
+e. Rootkit
+ A rootkit is a malicious software that alters the regular functionality of an OS on a computer 
+in a stealthy manner. The altering helps the hacker to take full control of the system and the 
+hacker acts as the system administrator on the victim’s system. Almost all the rootkits are 
+designed to hide their existence.
+f. Ransomware
+ As the name interprets, the ransomware is a ransom malware. The ransom virus blocks the 
+user	from	accessing	the	files	or	programs	and	the	virus	removal	demands	to	pay	the	ransom	
+through certain online payment methods. Once the amount is paid the user can resume 
+using their system.
+--- [PDF PAGE 440 / PRINTED PAGE ~433] ---
+/
+433
+ Information Security and Cyber Law
+Approved by CDC
+g. Keylogger
+ The Keylogger records every keystroke that a user makes on their device by running in the 
+background.	It	steals	user	credentials	and	confidential	data	and	forwards	it	to	the	hacker	for	
+malicious purpose.
+How Malware Spreads
+Malware	can	get	onto	your	computer	in	a	number	of	different	ways.	Here	are	some	common	
+examples:
+	 Downloading free software from the Internet that secretly contains malware
+	 Downloading legitimate software that's secretly bundled with malware
+	 Visiting a website that's infected with malware
+	 Clicking a fake error message or pop-up window that starts a malware download
+	 Opening an email attachment that contains malware
+The Malware Symptoms
+Some of the common signs and symptoms of malware infection are listed below:
+	 Slowing down of your computer, programs, and internet connection
+	 Frequently, the web browser ceases to work completely
+	 Suddenly, your screen is bombarded with popup of unwanted advertisements
+	 Unanticipated frequent system or program crashes
+	 An unexpected decrease in disk space
+	 Web browser’s homepage has been changed
+	 Redirection	to	new	websites	while	trying	to	access	a	different	website
+	 Unusual programs and messages keep appearing
+	 Programs start running automatically
+	 The	antivirus	program	is	turned	off	(disabled)	automatically
+	 Friends complaining of receiving strange and irrelevant messages from your email
+	 Blocked access to your own system and ransom demanded to regain access again
+How to Prevent Malware
+Following are the method through which we can avoid malware
+• Install Anti-Virus/Malware Software.
+• Keep Your Anti-Virus Software Up to Date.
+• Run Regularly Scheduled Scans with Your Anti-Virus Software.
+• Secure Your Network.
+• Don’t click on links within emails
+• Keep Your Personal Information Safe.
+• Don’t Use Open Wi-Fi.
+• Back Up Your Files.
+--- [PDF PAGE 441 / PRINTED PAGE ~434] ---
+/ Ocean Compute Book XI434
+Approved by CDC
+• Use Multiple Strong Passwords.
+• Minimize downloads
+•	 Use	a	firewall
+• Avoid pirated software
+Spam
+Spam is an e-mail sent to thousands and sometimes millions of people without prior approval, 
+promoting a particular product, service, or a scam to get other people's money.  Alternatively 
+referred to as mass e-mail marketing, UCE (unsolicited commercial e-mail ) and bulk 
+e-mail, spam (not the meat product) is slang that describe junk e-mail on the Internet.
+Folowing	are	the	different	types	of	spam:
+Email Spam 
+Your garden-variety spam. It clogs up your inbox and distracts you from the emails you actually 
+want to read. Rest assured, it’s all extremely ignorable.
+SEO Spam 
+Search Engines face many people who try to manipulate search results and have their pages rank 
+higher than their competitors. These people may engage in Search Engine Spam to do that.
+Social Networking Spam 
+As the internet grows ever more social, spammers are quick to take advantage, spreading their 
+spam via fake “throwaway” accounts on popular social networking platforms.
+Mobile Spam 
+It’s spam in SMS form. In addition to spammy text messages, some spammers also utilize push 
+notifications	to	draw	your	attention	to	their	offers.
+Messaging Spam
+Like email spam, but quicker. Spammers blast their messages out on instant messaging platforms 
+including WhatsApp, Skype, and Snapchat.
+Symptoms of Spam
+• Messages from a sender you don’t know or who you didn’t share your personal contact 
+information with.
+• Emails that you did not expect to receive, especially with subjects unrelated to your 
+interests.
+•	 Offers	 of	products	that	work	miracles	in	a	few	days,	such	as	remedies	for	instant	weight	loss.
+• Ads for products with too many advantages.
+• Sensational stories that ask to be shared, like conspiracy theories.
+• Newsletter of a website you have never visited.
+• Emails with confusing titles, which seem to establish a conversation with you. For example: 
+“Hello, remember me?”
+• Messages with links for you to click in if you want to win a gift.
+• Texts with warnings that that message is not spam. After all, legitimate emails don’t have 
+to say they are not fake.
+--- [PDF PAGE 442 / PRINTED PAGE ~435] ---
+/
+435
+ Information Security and Cyber Law
+Approved by CDC
+How to Avoid Spam
+Spam doesn’t have to be a visible part of your daily digital life. With a few simple tips and tricks, 
+you can learn how to stop spam emails and also reduce the amount of general spam sent your way.
+• Always keep your antivirus software updated
+• Don’t share personal data
+• Avoid sharing chain messages
+• Use anti-spam tools
+• Separate your emails into categories
+• Don’t believe in all the special deals
+• Clean your email list
+• Never reveal your email address on your website.
+• Try to avoid opening spam emails and clicking on links in spam messages
+• If you manage a website, use current software and security measures.
+•	 Use	firewall	software	on	your	computer	to	stop	spam.
+8.6 Intellectual Property Right (IPR)
+Intellectual property rights (IPR) are legal rights aimed at protecting the creations of the intellect, 
+such	as	inventions,	the	appearance	of	products,	literary,	artistic	and	scientific	works	and	signs,	
+among others.
+A right that is had by a person or by a company to have exclusive rights to use its own plans, ideas, 
+or	other	intangible	assets	without	the	worry	of	competition,	at	least	for	a	specific	period	of	time.	
+These rights can include copyrights, patents, trademarks, and trade secrets.
+Types of Intellectual Property Right
+Copyright
+Copyright is a form of IPR concerned with protecting works of human intellect. The domain of 
+copyright	is	literary	and	artistic	works,	might	that	be	writings,	musicals	and	works	of	fine	arts,	
+such as paintings and sculptures, as well as technology-based works such as computer programs 
+and electronic databases.
+Patents
+Patent is an exclusive right granted by law to an inventor or assignee to prevent others from 
+commercially	benefiting	from	his/her	patented	invention	without	permission,	for	a	limited	period	
+of time in exchange for detailed public disclosure of patented invention..
+Trademarks
+A trademark is a sign capable of distinguishing the goods or services of one enterprise from 
+those of other enterprises. Trademarks date back to ancient times when artisans used to put their 
+signature or "mark" on their products.
+Industrial Designs
+An industrial design constitutes the ornamental or aesthetic aspect of an article. A design may 
+consist of three-dimensional features, such as the shape or surface of an article, or of two-
+dimensional features, such as patterns, lines or color.
+--- [PDF PAGE 443 / PRINTED PAGE ~436] ---
+/ Ocean Compute Book XI436
+Approved by CDC
+Geographical Indications
+Geographical	indications	and	appellations	of	origin	are	signs	used	on	goods	that	have	a	specific	
+geographical origin and possess qualities, a reputation or characteristics that are essentially 
+attributable to that place of origin. Most commonly, a geographical indication includes the name 
+of the place of origin of the goods.
+Trade Secrets
+Trade secrets are proprietary procedures, systems, devices, formulas, strategies or other 
+information	that	is	confidential	and	exclusive	to	the	company	using	them.	They	act	as	competitive	
+advantages for the business.
+8.7 Concept of Digital Signature
+A digital signature is an electronic form of a signature that can be used to authenticate the 
+identity of the sender of a message or the signer of a document, and also ensure that the original 
+content of the message or document that has been sent is unchanged. Digital signatures are easily 
+transportable and cannot be imitated by someone else. The ability to ensure that the original 
+signed message arrived means that the sender cannot easily disclaim it later.
+The Government of Nepal with the Ministry of Information and Communications Technology 
+&	the		OCC	(Office	of	the	Controller	of	Certification),	the	root	certifying	authority	of	Nepal	has	
+declared	the	official	adoption	and	validity	of	digital	signature	in	Nepal	on	December	2,	2015.
+A digital signature, as opposed to a traditional signature, is not a name but two “keys” or 
+sequences of separated characters. It applies cryptographic measures to the content of a message 
+or document in order to show the following to the message’s recipient:
+	 that the sender of the message is real (authentication);
+	 that the sender cannot deny that they sent the message (non-repudiation);
+	 that the message has not been altered since it was sent (integrity)
+How do digital signatures work?
+Digital signatures are based on public-key cryptography, also known as asymmetric cryptography. 
+Normally there are three algorithms involved in the digital signature process:
+	 	Creation of two keys that are mathematically linked: an algorithm provides a private 
+key together with its corresponding public key.
+	 	Signature: this algorithm produces a signature when a private key and the message that is 
+being signed is received.
+	 Verification: this algorithm checks the authenticity of the message verifying it together with 
+the signature and the public key.
+Types of Keys
+Symmetric Key
+Symmetric-key encryption are algorithms which use the same cryptographic keys for both 
+encryption of plaintext and decryption of cipher text. 
+--- [PDF PAGE 444 / PRINTED PAGE ~437] ---
+/
+437
+ Information Security and Cyber Law
+Approved by CDC
+Asymmetric Key
+Asymmetric encryption uses 2 pairs of key for encryption. Public key is available to anyone while 
+the secret key is only made available to the receiver of the message. This boots security.
+Public Key
+Public key cryptography is an encryption system which is based on two pairs of keys. Public keys 
+are used to encrypt messages for a receiver.
+Private Key
+Private key may be part of a public/ private asymmetric key pair. It can be used in asymmetric 
+encryption as you can use the same key to encrypt and decrypt data.
+Pre-Shared Key
+In cryptography, a Pre-Shared Key (PSK) is a shared secret which was earlier shared between the 
+two parties using a secure channel before it is used.
+The	 first	 thing	 we	 should	 know	 if	 we	 want	 to	 understand	 what	 a	 digital	 signature	 is,	
+is the term hash. The hash functions are algorithms that are created from an input 
+(be	 it	 text,	 a	 password	 or	 a	 file	 for	 example)	 an	 alphanumerical	 output	 of	 usually	 a	
+fixed	 length	 that	 represents	 an	 overview	 of	 all	 the	 information	 that	 it	 has	 been	 given.	
+Meaning, the data input creates a chain that can only be created again with the same data. 
+To create a digital signature, the signature software creates a one-way hash of the electronic 
+data that needs to be signed. The private key is used to encrypt the hash. The encrypted hash 
+together with other information is the digital signature.
+Figure 8.1: Concept of Encryption and Decryption
+Any	change	to	the	data,	even	changing	or	removing	just	one	character	will	result	in	a	different	
+value. This allows others to validate the integrity of the data by using the signatory’s public key 
+to decrypt the hash.
+--- [PDF PAGE 445 / PRINTED PAGE ~438] ---
+/ Ocean Compute Book XI438
+Approved by CDC
+If the decrypted hash coincides with a second hash calculated from the same data, it proves 
+that the data has not changed since it was signed. If the two hashes do not coincide, the data has 
+been altered in some way (integrity) or the signature was created with a private key that does not 
+correspond to the public key presented by the signatory (authentication).
+The	digital	signatures	make	it	difficult	for	the	signatory	to	deny	having	signed	something	(non-
+repudiation), assuming that their private key has not been compromised, as the digital signature is 
+unique both for the document and the signatory, and they go together.
+A digital	certificate,	an	electronic	document	that	contains	the	digital	signature	of	the	certificate	
+authority, links a public key with an identity and can be used to verify that a public key belongs 
+to	a	specific	person	or	entity.
+Digital signatures are widely used to test the data’s authenticity and integrity and non-
+repudiation of communications and transactions made online.
+8.8 ICT Policy in Nepal
+Background
+Information and Communication Technologies are increasingly at the core of strategies aimed 
+at securing the goals of sustainable development and stimulating economic growth in countries 
+around the world. Among others, these technologies are shaping the way social interaction takes 
+place and public services are delivered in some fundamental ways. It is precisely along these lines 
+that the Government of Nepal has placed a great deal of importance on transformative potential of 
+ICTs and positioning these technologies within the larger context of its far reaching developmental 
+aspirations premised around poverty reduction as an overarching goal. 
+ICTs	assume	particular	significance	in	the	light	of	fact	that	efficiency	more	than	ever	is	now	an	
+indicator	of	competitiveness.	As	such,	nations,	private	sector	entities	and	people	that	find	the	
+means	to	become	more	efficient	will	advance	and	prosper.	
+Among others, ICTs hold the potential to help create conditions for better governance, with more 
+transparent	and	efficient	bureaucracies.	Similarly,	ICTs	can	help	address	structuralproblems	in	
+education systems enabling expanded access to education services as well as help bridge quality 
+gaps	in	education.	ICTs	can	also	significantly	improve	the	health	sector	by	enabling	expanded	
+outreach	to	health	care	services	and	driving	efficiency	through	the	system.	In	addition	to	the	roles	
+these	technologies	play	in	development,	the	sector	also	offers	tremendous	prospects	for	economic	
+growth and employment creation through enablement of IT-ITeS/BPObased business models. 
+It is within these contexts that the Government of Nepal has accorded high level of policy emphasis 
+for	the	development	ICT	sector.	Nepal	has	the	opportunity	to	make	a	difference	by	adopting	
+and using ICT as a tool available to reduce the development divide and increase the chances of 
+improving the quality of life of the citizens.
+Apart	from	opportunities	however,	the	ever	evolving	nature	of	ICTs	also	offers	a	host	of	challenges	
+from policy perspectives. For one, fast paced technological innovations in ICT domain come 
+attendant with far reaching policy implications which traditional policy formulation approaches 
+fail to address properly. As a result, existing policy provisions in Nepal need to be revisited in the 
+light of dynamism that characterizes the sector. 
+This policy is premised around the realization that there is an urgent need to formulate strategic 
+responses to account for technological trends shaping the ICT sector. Formulating policy 
+responses in alignment with the dynamism of the sector becomes all the more important given 
+--- [PDF PAGE 446 / PRINTED PAGE ~439] ---
+/
+439
+ Information Security and Cyber Law
+Approved by CDC
+the need to adequately factor in key strategic imperatives impinging on faster uptake of ICTs 
+in the country, namely issues surrounding cyber security, data protection, privacy and respect 
+for intellectual property rights. Equally important is the need to address the challenges posed 
+by technological convergence especially from regulatory and governance perspectives. Given 
+that telecom connectivity is fast expanding across the country, inching closerto saturation point, 
+thefocus should now should also shift on demand side fundamentals that need to be strengthened 
+in	order	to	ensure	strategic	alignment	of	resourcefulness	offered	by	ICTs	with	our	growth	and	
+development aspirations.
+Vision
+To transform Nepal into an information and knowledge-based society and economy
+Mission
+To	create	conditions	for	the	intensified	development	and	growth	of	ICT	sector	as	a	key	driver	for	
+Nepals sustainable development and poverty reduction
+Objectives of National Information and Communication Technology Policy
+• To empower and facilitate Nepal’s participation in the Global Knowledge Society.
+•	 To	 transform	Government	service	delivery	regime	by	promoting	transparency,	efficiency,	
+inclusiveness	 and	 participation	 through	 effective	 utilization	 of	 information	 and	
+communication technologies
+• To promote ICT to further productivity among the sectors that iskey drivers of the national 
+economy.
+• To promote research and innovation on the role of ICT on the resilience of low-income 
+communities amid potential environmental, economic and social shocks
+•	 To	 promote	cost-effective	and	qualitative	last-mile	access	technologies	for	providing	secure	
+access to internet including commercial and public information services, eGovernment 
+applications by communities (including the disadvantaged and physically challenged) 
+especially in rural and underserved areas;
+•	 To	 create	 easily	 accessible,	 affordable	 and	 innovative	 public	 access	 points	 under	 a	
+comprehensive eCommunity/ Village network initiative;
+• To create a favorable environment for cooperation and partnership in ICT among public 
+and private sectors, civil society, and between all stakeholders at local, national, regional 
+and international levels. 
+• To increase the institutional capacity along infrastructure and human resource dimensions 
+in public and private educational institutions including schools, colleges/ universities that 
+offer	ICT	courses	and	use	ICTs	for	pedagogical	purposes;
+• 11.14To create a conducive environment for increasing annual enrolment and output of 
+students in keyprofessional skills areas such as telecommunications/electronics engineering, 
+computer science/IT, etc. and promote market driven skills developmentinitiatives in ICT
+• To deploy ICTs at all levels of Nepali educational system in order to improve educational 
+outcomes while expanding access to education and training facilities 
+• To facilitate the participation of youths and women in ICTs particularly in media and 
+content development initiatives; 
+• To address gender-based inequalities and promote gender-sensitive measures to encourage 
+the active participation of women in national and community-based ICT initiatives
+--- [PDF PAGE 447 / PRINTED PAGE ~440] ---
+/ Ocean Compute Book XI440
+Approved by CDC
+• To promote the use of free and open source software as well as open standard in software 
+development for government agencies
+• To create an innovative, market responsive, highly competitive and well regulated ICT 
+industry
+• To promote joint venture initiatives for local entrepreneurs with internationalprivate 
+investors in the provision of public ICT goods and services in order to catalyze the growth 
+of the sector
+• To help develop ICT business incubators and promote start-up projects in close coordination 
+with the private sector through the creation of a supportive eco-system 
+• To create a favourable business environment and promote Nepal as an attractive destination 
+for ICT-related investments, especially in the area of IT-ITES/BPO, within the region and 
+on the international market
+• To restructure the ICT market and technological base with a view to making the ICT sector 
+a	significant	contributor	to	the	social	and	economic	development	of	the	country.
+•	 To	 create	conditions	for	intensified	roll-out	of	national	telecommunications	infrastructure	
+backbone as a way to expand broadband based ICT services across the country
+• To facilitate regional economic integration by utilizingregional andinternational 
+telecommunications infrastructure projects and Asian Information Superhighway 
+infrastructure initiatives.
+• To safeguard public sector information and investment against negative impacts of 
+deploying and using ICTs.
+• To promote a stable, fair and competitive investment climate to facilitate the development 
+of e-Trade and E-Commerce activities in the country;
+• To develop a highly competitive ICT industry capable of serving as the engine for driving 
+Nepals active participation in global trade;
+• To facilitate the adoption of E-Commerce especially by SMEs in agriculture, tourism, and 
+manufacturing as well as non-traditional exports to ensure productivity and growth;
+• To increasethe competitiveness of farmers in production, processingand marketing of 
+agricultural	productsand	services	through	the	effective	and	outcome	oriented	utilizationof	
+ICTs;
+• To promote the development of ICT entrepreneurs at SME level as part of the rural agro-
+business industry development and strengthen the development, application of ICTs in 
+agriculture.
+• To improve communication systems across the country especially in areas of touristic 
+interest to support tourism development in the country
+• To support the development of mid-to-long term basic planning that provides policy 
+direction and tasks for e-Government
+• To support formulation of development strategy for ICT converged services to support and 
+plan for mid-to-long term resolution for overcoming the digital divide
+•	 To	 ensure	all	installed	ICT	infrastructure	and	capacity	is	utilized	effectively	and	contributes	
+to resilience and redundancy.
+Institutional Arrangement
+A National Information and Communication Technology Policy Implementation Steering 
+Committee will be formed at the Ministry of Information Technologyand Communication with 
+the following structure.
+--- [PDF PAGE 448 / PRINTED PAGE ~441] ---
+/
+441
+ Information Security and Cyber Law
+Approved by CDC
+• Hon. Minister, Ministry of Information and Communication Technology - Chairperson
+• Member, National Planning Commission - Member
+• Secretary, Ministry of Education - Member
+• Secretary, Ministry of Health - Member
+• Secretary, Ministry of Agriculture - Member
+• Secretary, Ministry of Finance - Member
+• Secretary, Ministry of Local Development - Member
+• Secretary, Ministry of Information and Communication - Member
+• Chairman, Nepal Telecommunications Authority - Member
+• Representative Private Sector / Domain Expert 2 - Members
+• Joint-Secretary (Policy and Programme)
+• Ministry of Information and Communication Member - Secretary
+The Primary Role of Information and Communication Technology Policy
+Implementation	Steering	Committee	is	toprovide	overall	coordination	support	for	the	effective	
+implementationof policy provisions along with monitoring and evaluation of policy interventions.
+The Steering Committee will form an ICT Policy Implementation Sub- Committee comprising of 
+representation from the stakeholder community and domain experts, including the private sector, 
+to	provide	it	with	domain	specific	expert	advice	and	recommendations	in	relation	to	the	execution	
+of policy provisions.
+Resource Mobilization
+The overall goals of Information and Communication Technology Policy will be achieved through 
+the mobilization of both public and private sector resources. The proposed policy framework 
+is expected tocreate conditions for private sector investment in the sector complemented by 
+public sector resource mobilization based, among others, upon universal service obligation 
+commitmentsthrough the use of RTDF.The possible grants and technical assistance from bilateral, 
+multilateral and other international agencies could also be used.
+Legal and Regulatory Arrangements
+Appropriate Legal and regulatory arrangements will be made for the implementation of this policy 
+and provisions therein if deemed necessary.
+Assumptions and Risks
+The following constitutes key assumptions and risk perceptions in relation to the proposed 
+Information and Communication Technology Policy.
+Assumptions:
+• ICT as one of the core elements of development agenda will enjoy high level of political 
+commitment	in	the	days	ahead	resulting	in	significant	resource	commitments	on	harnessing	
+ICTs to achieve policy outcomes across sectors
+•	 There	 will	be	intensified	demand	for	ICT	services	driven	by	increased	public	sector	
+deployment of ICT application and services, thereby creating conditions for more private 
+sector investment in the sector
+• Necessary legal and regulatory reforms in the area of licensing and spectrum governance 
+will be taken in an urgent basis to promote investment in the sector
+--- [PDF PAGE 449 / PRINTED PAGE ~442] ---
+/ Ocean Compute Book XI442
+Approved by CDC
+Risks:
+• Overall investment climate might be compromised on account of delays in much needed 
+legal, regulatory and institutional reforms
+• The continuing challenges associated with chronic power shortages could dampen the 
+overall demand for ICT services and create disincentive for investment
+• Lack of oversight giving rise to skewed, purely market driven expansion of ICT services 
+resulting in exclusion of the communities outside urban areas resulting in widening digital 
+divide
+8.9 Cyber Law in Nepal
+Electronic Transaction Act 2063 (2008)- ETA 2063 Nepal
+Cyber law of Nepal also known as Electronic Transcation act.
+What is electronic Transaction?
+The electronic transaction is :
+• transactions of electronic records data by using any types of electronic means.
+• contains electric records and valid digital medium.
+• the exchange of all types of records which are in the form of electronic.
+ This Act shall be deemed to have been commenced from 24 Bhadra 2063 ( sep.2, 2006).
+Objectives of the Electronic Transaction Act 2063
+1. To make legal provision for authentication and regulation of electronic data.
+2.  To make a reliable date generation, communication, and transmission.
+3.  To make a secured and authentic means of electronic communication.
+4.   To regulate all the relating matters of electronic transactions.
+Scopes of the Electronic Transaction Act 2063
+1.  Creation and use of digital signature
+2.  Control cyber/computer-related crimes.
+3.  Protection of intellectual property.
+4.		 Protection	of	confidentiality.
+5.  Regulations of an electronic transaction by establishing regulating bodies  – such as
+Major Provisions of the Electronic Transaction Act 2063
+1.  It has the provision relating to electronic records and digital signature.
+2.  It has the provision relating to dispatch, receive an acknowledgment of electronic records.
+3.  It has the provision of few regulating bodies and their functions, rights, and duties such as –
+4.		 It	has	the	provision	relating	the	use	of	digital	signature	and	certificate.
+5.  It has the provision relating to government use of the digital signature.
+6.  It has a provision relating to the computer network and network services providers.
+7.  It has the provision relating to computer-related crimes and punishments.
+8.		 Provision	 of	IT	tribunal	is	defined	as	the	first	jurisdictional	and	appellate	jurisdiction.	IT	
+tribunal
+– First Jurisdictional  –  Appellate Jurisdictional
+--- [PDF PAGE 450 / PRINTED PAGE ~443] ---
+/
+443
+ Information Security and Cyber Law
+Approved by CDC
+9.		 It	defines	a	few	documents	which	this	act	is	not	applicable	for
+–		 All	the	negotiable	instrument	defined	by	the	“Negotiable	Instrument	 Act	2034”
+–  All the documents related to the ownership of properties (dhanipurja, laalpurja ect).
+–  Any documents which are used as a primary document in the court process
+Provision of Punishment in Electronic Transaction Act.
+Cyber Crime
+Cyber crime is a crime committed by using cyber means/computer technology. Cyber crime is 
+also known
+as computer-related crime. All the illegal activities committed by using or with the application as 
+computer
+technology such as –
+• Damage to computer and computer system.
+• Acts to gain illegal access into the system.
+• Use as weapons to commit other crimes.
+• Acts against the provision of cyber law.
+Some examples of cyber/computer crimes are
+• Creating fake documents
+• Blackmailing/social media abuse
+• Distribution of pornography materials
+• Misuse of electronic cards
+• Piracy of intellectual properties
+• Spreading computer viruses/malware
+Major computer-related crimes and punishments
+Pirate/ Destroy/Alter computer source code
+Unauthorized access in the computer system 
+Damage to computer and computer system
+•	 Up	to	3	years	of	imprisonment,	or	up	to	2	lakh	fine	or	both
+Distribution of electronic materials in electronic form – Not to publish the prohibited 
+materials which are prohibited by prevailing laws, the materials which may create jeopardy 
+in social harmony, spread hate and jealousy, materials which may create harassment to 
+women	trafficking,	pornography	materials
+• Up to 5 years imprisonment or up to 1 lakh or both
+Disclose	of	Confidentiality	
+• Deform false statement by parties at the time of the electronic transaction
+•	 Up	to	2	years	imprisonment	or	1	lakh	fine	of	both
+Display and submit false license for electronic means
+•	 Only	display	1	lakh	fine
+•	 Display	+	submit	and	perform	=	2	years	imprisonment	or	1	lakh	fine	or	both
+Computer fraud
+• Compensate claim amount
+• Fine up to 1 lakh and 2 years of imprisonment or both
+For accomplice 
+• Half of the main convicted
+--- [PDF PAGE 451 / PRINTED PAGE ~444] ---
+/ Ocean Compute Book XI444
+Approved by CDC
+Smart Tips
+	 A Digital Society is an interdisciplinary research area and a kind of progressive society that 
+has been formed as a result of adaptation as well as integration of advanced technologies 
+into the society and culture.
+	 Computer ethics is set of moral principles that regulate the use of computers.
+	 Information security refers to the processes and methodologies which are designed and 
+implemented	to	protect	print,	electronic,	or	any	other	form	of	confidential,	private	and	
+sensitive information or data from unauthorized access, use, misuse, disclosure, destruction, 
+modification,	or	disruption.
+	 Confidentiality,	Integrity,	Availability	are	the	main	objectives	of	information	security.
+	 Cryptography is technique of securing information and communications through use of 
+codes so that only those person for whom the information is intended can understand it 
+and process it.
+	 Cloud security includes the protection of data, applications, and infrastructures involved 
+in cloud computing.
+	 Cybercrime	is	defined	as	a	crime	that	is	committed	using	a	network-connected	device	such	
+as a computer or a mobile phone.
+	 Hacking means getting unauthorised access to someone’s personal information stored in a 
+computer system without the permission of either rightful owner of the computer or person 
+in charge of that particular system for illegal gains or misuse.
+	 Cracking refers to digitally removing the Copyright protection code which prevents copied 
+or pirated software from working on computers which do not have the Software vendor or 
+owner’s authorisation.
+	 Pishing	is	a	technique	of	extracting	confidential	information	from	the	bank/financial	
+institutional account holders by illegal ways.
+	 Cyber bullying is insulting, harassing or threatening anyone using the internet via email 
+or messenger etc.
+	 Software piracy refers to the illegal copying of genuine programs or the counterfeiting and 
+distribution of products intended to pass for the original.
+	 Malicious	programs	which	are	specifically	designed	to	delete,	block,	modify,	or	copy	data	
+or to disrupt the performance of computers and/or computer networks without permission.
+	 A computer virus is a malicious software which self-replicates and attaches itself to other 
+files/programs.	It	is	capable	of	executing	secretly	when	the	host	program/file	is	activated.
+	 A worm is a malicious software which similar to that of a computer virus is a self-replicating 
+program, however, in the case of worms, it automatically executes itself.
+	 Spam is an e-mail sent to thousands and sometimes millions of people without prior 
+approval, promoting a particular product, service, or a scam to get other people's money.
+	 Intellectual property rights (IPR) are legal rights aimed at protecting the creations of the 
+intellect,	such	as	inventions,	the	appearance	of	products,	literary,	artistic	and	scientific	
+works and signs, among others.
+	 A digital signature is an electronic form of a signature that can be used to authenticate the 
+identity of the sender of a message or the signer of a document, and also ensure that the 
+original content of the message or document that has been sent is unchanged.
+--- [PDF PAGE 452 / PRINTED PAGE ~445] ---
+/
+445
+ Information Security and Cyber Law
+Approved by CDC
+1. Very short questions answer.
+a) What is computer ethics?
+b)	 Define	hacking	and	cracking.
+c) What do you mean by Cryptography?
+d) What is cyber bullying?
+e) How can you know, the website which you used secured or not?
+f) List any four computer virus.
+g) What is Worm?
+h) What do you mean by Intellectual Property Right?
+i) Write the vision and mission of IT Policy of Nepal?
+j) List the objectives of Electronics transaction Act?
+k) Who is the chairperson of National Information and Communication Technology 
+Policy of Nepal?
+2. Short questions answer.
+a) What is digital society? Give some examples.
+b) What do you meay computer ethics? List the commandments of computer ethics.
+c) Write the importance of computer ethics.
+d) What do you mean by information security? Explain its objectives.
+e) What is cyber crime? List the common types of cyber crime.
+	 The vision of IT policy of Nepal 2072 is "To transform Nepal into an information and 
+knowledge-based society and economy"
+	 The	mission	of	IT	policy	2072	is	"to	create	conditions	for	the	intensified	development	
+and growth of ICT sector as a key driver forNepals sustainable development and poverty 
+reduction"
+	 Hon. Minister, Ministry of Information and Communication Technology is the chair person 
+of  National Information and Communication Technology Policy Implementation Steering 
+Committee.
+	 ETA means to make, legal provisions for authentication and regularization of the 
+recognition, validity, integrity and reliability of generation ,production, processing, 
+storage, communication and transmission system of electronic records by making the 
+transactions to be carried out by means of electronic data exchange or by any other means 
+of electronic communications, reliable and secured, and where as, for controlling the acts 
+of unauthorized use of electronic records or of making amendment in such records through 
+the illegal manner.
+	 Cyber crime is a crime committed by using cyber means/computer technology. Cyber 
+crime is also known as computer-related crime.
+--- [PDF PAGE 453 / PRINTED PAGE ~446] ---
+/ Ocean Compute Book XI446
+Approved by CDC
+f)	 Define	hacking	and	cracking.
+g) What is malicious softre? List its types.
+h) What is computer is computer virus? Explain its types.
+i) List the symptoms of malware.
+j) How to prevent your computer system from malware?
+k) What is Spam? Explain its types.
+l) Write the symptoms of spam.
+m) How an you avoid spam?
+n) What is digital signature? Write its purpose.
+o)	 Expplain	the	different	keys	used	in	digital	signature.
+p) What is cyber law of Nepal? Write its objectives.
+q) Write the institutional arrangment of IT Policy of Nepal.
+3. Long questions answer.
+a)	 Explain	the	different	types	of	information	security	in 	detail.
+b)	 Describe	teh	different	types	of	cyber	crime	in	detail.
+c)	 Explain	the	different	methods	to	protect	from	cyber	 crime.
+d) What do you mean by Intellectual Property Right (IPR)? Explain its types.
+e) How digital signature works? Explain in detail.
+f) What is it policy? Describe its objectives.
+g) Describe the computer related crime and punishemnt in Nepal.
+4. Write short notes on:
+a)  Cryptography      
+b)  Social Engineering 
+c)  Trojan Horses
+d) Worm 
+e) Digital Signature.

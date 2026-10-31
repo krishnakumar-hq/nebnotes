@@ -33,60 +33,39 @@ export { GRADE12_NEPALI_CHAPTERS } from './grade12NepaliCurriculum';
 export { BASIC_SECONDARY_SUBJECTS, BASIC_SECONDARY_CHAPTERS } from './basicSecondaryCurriculum';
 export { SEE_RESOURCE_DOCUMENTS } from './resourceDocuments';
 
+export { CANONICAL_GRADE11_COMPUTER_SUBJECT, GRADE11_COMPUTER_CHAPTERS, GRADE11_COMPUTER_UNITS_META, getGrade11ComputerUnitMeta, getGrade11ComputerChapterId } from './grade11ComputerChapters';
 export const STREAMS: { id: StreamId; name: string; nepaliName: string; description: string; applicableGrades: GradeId[] }[] = [
   { id: 'science', name: 'Science Stream', nepaliName: 'विज्ञान संकाय', description: 'Physics, Chemistry, Biology, Mathematics & Computer Science under CDC guidelines', applicableGrades: ['11', '12'] },
   { id: 'management', name: 'Management Stream', nepaliName: 'व्यवस्थापन संकाय', description: 'Accountancy, Economics, Business Studies, Business Mathematics, Finance, Marketing, and Hotel Management', applicableGrades: ['11', '12'] },
   { id: 'general', name: 'General / Compulsory', nepaliName: 'साधारण / अनिवार्य', description: 'Compulsory national subjects for Grades 6 through 10, plus compulsory English, Nepali, and Social Studies for 11-12', applicableGrades: ['6', '7', '8', '9', '10', '11', '12'] },
 ];
 
-export const SUBJECTS: Subject[] = [
-  // Grade 12 Science Stream (Comprehensive NCF 2076 & NEB Specification Grid)
+const RAW_SUBJECTS: Subject[] = [
   ...GRADE12_SCIENCE_SUBJECTS,
-
-  // Grade 12 Management Stream (Comprehensive NCF 2076 & NEB Specification Grid)
   ...GRADE12_MANAGEMENT_SUBJECTS,
-
-  // Grade 11 Science Stream (Comprehensive NCF 2076 & NEB Specification Grid)
   ...GRADE11_SCIENCE_SUBJECTS,
-
-  // Grade 11 Management Stream (Comprehensive NCF 2076 & NEB Specification Grid)
   ...GRADE11_MANAGEMENT_SUBJECTS,
-
-  // Grade 10 (SEE - Comprehensive Compulsory, Optional, and Technical Tracks)
   ...SEE_GRADE10_SUBJECTS,
-
-  // Grades 6 through 9 (Basic Education and Secondary Single-Track Foundation)
   ...BASIC_SECONDARY_SUBJECTS,
 ];
 
-export const CHAPTERS: Chapter[] = [
-  // Grade 12 Science Stream Chapters
+export const SUBJECTS: Subject[] = RAW_SUBJECTS.filter(
+  (s, idx, self) => self.findIndex((item) => item.id === s.id) === idx
+);
+
+const RAW_CHAPTERS: Chapter[] = [
   ...GRADE12_SCIENCE_CHAPTERS,
-
-  // Grade 12 Management Stream Chapters
   ...GRADE12_MANAGEMENT_CHAPTERS,
-
-  // Grade 11 Science Stream Chapters
   ...GRADE11_SCIENCE_CHAPTERS,
-
-  // Grade 11 Compulsory English Chapters
   ...GRADE11_ENGLISH_CHAPTERS,
-
-  // Grade 12 Compulsory English Chapters
   ...GRADE12_ENGLISH_CHAPTERS,
-
-  // Grade 11 Compulsory Nepali Chapters
   ...GRADE11_NEPALI_CHAPTERS,
-
-  // Grade 12 Compulsory Nepali Chapters
   ...GRADE12_NEPALI_CHAPTERS,
-
-  // Grade 11 Management Stream Chapters
   ...GRADE11_MANAGEMENT_CHAPTERS,
-
-  // Grade 10 (SEE - Comprehensive 125 Units & Chapters)
   ...SEE_GRADE10_CHAPTERS,
-
-  // Grades 6 through 9 Chapters (including Grade 7 Science 11 Units & Grade 9 Technical)
   ...BASIC_SECONDARY_CHAPTERS,
 ];
+
+export const CHAPTERS: Chapter[] = RAW_CHAPTERS.filter(
+  (c, idx, self) => self.findIndex((item) => item.id === c.id && item.subjectId === c.subjectId) === idx
+);

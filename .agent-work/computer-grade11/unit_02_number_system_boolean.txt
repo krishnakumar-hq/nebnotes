@@ -1,0 +1,1466 @@
+
+--- [PDF PAGE 67 / PRINTED PAGE ~60] ---
+/ Ocean Compute Book XI60
+Approved by CDC
+Unit 2
+Number System and 
+Conversion Boolean Logic
+Learning objectives:
+At the end of this lesson students will be able to:
+•	 Able to introduce number system.
+•	 Deﬁne different types of number system (Decimal, Binary, Octal and 
+Hexadecimal)
+•	 Able to convert  number from one number system to another.
+•	 Able to calculate Binary addition, Binary subtraction, Binary multiplication 
+and Binary division.
+•	 Able to solve 1’s and 2’s compliment methods of binary subtraction.
+•	 Deﬁne Boolean Algebra.
+•	 explain  Boolean values and truth table, Boolean expression and 
+Boolean function. 
+•	 Introduce and explain Logic Gates. 
+•	 Describe Laws of Boolean Algebra.
+
+--- [PDF PAGE 68 / PRINTED PAGE ~61] ---
+/
+61
+  2.1 Number System and Conversion
+Approved by CDC
+Number System
+Inside a computer system, data is stored in a format that cannot be easily read by human beings. 
+This is the reason why input and output interfaces are required. Every computer stores numbers, 
+letters, and other special characters in a coded form. Before going into the details of these codes, 
+it is essential to have a basic understanding of the number system; it also introduces some of the 
+commonly used number systems by computer professionals and the relationship between them.
+Number systems are basically two types:
+• Non-positional Number Systems • Positional Number System
+Non-Positional Number System
+In early days human beings counted on fingers. When ten fingers were not adequate, stones, 
+pebbles or sticks were used to indicate values. This method of counting uses an additive approach 
+or the non-positional number system. In this system symbols such as I for 1, II for 2, III for 3, 
+IIII for 4, IIIII for 5 etc. Each symbol represents the same value regardless of its position in the 
+number and the symbols are simply added to find out the value of particular number. Since it is 
+very difficult to perform arithmetic with such a number system, positional number systems were 
+developed as the centuries passed.
+Positional Number System
+In a positional number system, there are only a few symbols called digits, and these symbols 
+represent different values depending on the position they occupy in the number. The value of each 
+digit in such a number is determined by three considerations.
+• The digit itself; • The position of the digit in the number; and
+• The base of the number system
+Following are the different number system on the basis of their base value
+• Decimal Number System • Binary Number System
+• Octal Number System • Hexadecimal Number System
+2.1.1 Types of Number System
+Decimal Number System
+Decimal number system has base 10 because it uses ten digits from 0 to 9. In the decimal 
+number system, the positions successive to the left of the decimal point represent units, tens, 
+hundreds, thousands and so on. This system is expressed in decimal numbers.
+The base (subscripted) value of decimal number system is 10 or D. 
+ For Example: (63)10  or   (63)D
+Every position shows a particular power of the base (10). For example, the decimal number 
+1457 consists of the digit 7 in the units position, 5 in the tens place, 4 in the hundreds position, 
+and 1 in the thousands place whose value can be written as
+ 2.1 Number System and Conversion
+--- [PDF PAGE 69 / PRINTED PAGE ~62] ---
+/ Ocean Compute Book XI62
+Approved by CDC
+ (1×10 3) + (4×102) + (5×101) + (7×100)
+ (1×1000) + (4×100) + (5×10) + (7×1)
+ 1000 + 400 + 50 + 7
+ 1457 
+Binary Number System
+Binary Number System consists of two digits only i.e. 0 & 1. This makes it less complicated than 
+any other number system since it comprises of only two digits. Thus, the base of the binary system 
+is 2 as the available digits in this number system is 2. The other numbers can be expressed with 
+these two digits.
+Binary digits are called as Bits, it is formed from two words Binary and Digits. 4 Bits together are 
+called as nibble and 8 bits together is called as byte. Binary digits are useful for computation of 
+results of devices which have two states ON and OFF.
+The base (subscripted) value of binary number system is 2 or B.
+ For Example: (1010)2 or (1010)B
+Octal Number System
+Octal Number System comprises of 8 digits i.e. from 0, 1, 2, 3, 4, 5, 6 & 7. Thus, the base of Octal 
+Number System is 8. It is much easier to handle array of octal numbers in comparison to binary 
+numbers. This is because if we represent any number using binary digits it will be a long array of 
+binary numbers. While in case of Octal numbers the array of numbers will be less.
+The base (subscripted) value of octal number system is 8 or O.
+ For example:  (54)8 or (54)O
+Hexadecimal Number System
+It comprises of 10 digits and 6 alphabets. The 10 digits from 0, 1, 2, 3, 4, 5, 6, 7, 8 & 9 and the alphabets 
+used are A, B, C, D, E & F. All the other numbers can be expressed with the help of combination of 
+these digits and alphabets. A, B, C, D, E, F represents 10, 11, 12, 13, 14 & 15 respectively.
+The base of the hexadecimal number system is 16 as total 16 elements are available in this number 
+system. Thus, Hexadecimal number system is used mostly in case of microprocessors and micro 
+controllers.
+The base (subscripted) value of Hexadecimal number system is 16 or H
+ For Example: (H2)16 or (H2)H
+The most important thing about the number systems is that each system is just a different method 
+for representing the quantities. Moreover, the quantities do not change, but the symbols used to 
+represent those quantities are changing in each number system.
+Table 2.1: Number System with their Basc Value
+Number System Radix value Set of symbols Examples
+Decimal r = 10 (0, 1, 2, 3, 4, 5, 6, 7, 8, 9) (35)10
+Binary r = 2 (0, 1) (1001001)2
+Octal r = 8 (0, 1, 2, 3, 4, 5, 6, 7) (3457)8
+Hexadecimal r = 16 (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F)(234AF2)16
+--- [PDF PAGE 70 / PRINTED PAGE ~63] ---
+/
+63
+  2.1 Number System and Conversion
+Approved by CDC
+Number System Conversions
+Numbers expressed in decimal are much more meaningful to us than are values expressed in 
+any other number system. This is mainly because of the fact that we have been using decimal 
+numbers in day-to-day life. Any number value in one number system can be represented in any 
+other number system. Because the input and the final output values are to be in decimal, computer 
+professional are often required to convert numbers in other number system to decimal and vice 
+versa. There are many methods or techniques that can be used to convert from one number base 
+to another.
+Table 2.2: Conversions table of Binary to Octal, Decimal and Hexadecimal
+Binary Octal Decimal Hexadecimal
+0000 0 0 0
+0001 1 1 1
+0010 2 2 2
+0011 3 3 3
+0100 4 4 4
+0101 5 5 5
+0110 6 6 6
+0111 7 7 7
+1000 10 8 8
+1001 11 9 9
+1010 12 10 A
+1011 13 11 B
+1100 14 12 C
+1101 15 13 D
+1110 16 14 E
+1111 17 15 F
+1) Conversion from decimal to binary
+ Rules:
+a) Divide the decimal number by the base value of binary (2) and list the remainder.
+b) The process is continuing till the quotient becomes zero.
+c) Write the remainders left to right from bottom to top.
+ Example: 
+ Convert (34)10 into Binary.                    Remainder
+2 34 0
+2 17 1
+2 8 0
+2 4 0
+2 2 0
+2 1 1
+0
+ Thus (34)10 = (100010)2
+--- [PDF PAGE 71 / PRINTED PAGE ~64] ---
+/ Ocean Compute Book XI64
+Approved by CDC
+2) Converting Decimal to Octal
+ Rules:
+a)  Divide the decimal number by the base value of Octal  (8) and list the remainder.
+b) The process is continuing till the quotient becomes zero.
+c) Write the remainders left to right from bottom to top.
+ Example:  Convert the decimal number 109 into octal.
+       Remainder
+8 109 5
+8 13 5
+8 1 1
+0
+ Hence, (109)10 = (155)8
+3) Converting Decimal to Hexadecimal
+ Rules:
+a) Divide the decimal number by 16 and list the remainder.
+b) The process is continuing till the quotient becomes zero.
+c) Write the remainders left to right from bottom to top.
+ Example: a) Convert the decimal number 53 into Hexadecimal number. 
+   Remainder
+16 53 5
+16 3 3
+0
+ Thus, (53)10= (35)16
+ Example: b) Convert decimal number 235 into Hexadecimal number.
+16 235 11
+16 14 14
+0
+ Hexadecimal 14=E
+ Hexadecimal 11=B [Taken from the table]
+ Thus, (235)10 = (EB)16 
+4) Converting From Binary to Decimal
+ Rules:
+a) Multiply each binary digit with its place value i.e. positive powers of two with its 
+positional weight.
+b) Add all the products.
+ Example:  Convert Binary number 111111 into decimal no.
+ Binary number:   1 1 1 1 1 1
+ Positional weight   5 4 3 2 1 0
+--- [PDF PAGE 72 / PRINTED PAGE ~65] ---
+/
+65
+  2.1 Number System and Conversion
+Approved by CDC
+ Conversion: = (1 × 25 + 1 × 2 4 + 1 × 23 + 1 × 22 + 1 × 21 + 1 × 20)
+   = 32+16+8+4+2+1
+   = 63
+ Thus, (111111)2= (63)10 
+5) Conversion from Binary to Octal
+ Method -1: 
+a) Write the Binary number in group of 3 from right hand side.
+b) If any digits are inadequate for such group of 3, then add zeros before the number.
+c) Writes its corresponding value of octal from the table.
+ Example:  Convert Binary number 10110 into Octal.
+  Binary number:   10110
+  Grouped Binary Number:    010  110
+  Corresponding Octal Value:   2      6    [Taken from the table]
+  So, (10110) 2 = (26)8
+ Method -2:
+a) First convert the Binary number into Decimal number
+b) Now convert the decimal number into Octal number.
+ Example: Convert Binary number 10110 into Octal.
+  Binary number: 1 0 1 1 0
+  Positional weight 4 3 2 1 0
+  Conversion: = (1 × 2 4 + 0 × 23 + 1 × 22 + 1 × 21 + 0 × 20)
+     = 16 + 0 + 4 + 2 + 0
+     = 22
+  Therefore, (10110) 2 = (22)10 
+ Now,     Remainder
+8 22 6
+8 2 2
+0
+ Hence, (10110)2 = (26)8 
+6) Conversion from Binary to Hexadecimal
+ Method -1:
+a) Write the binary number in group of 4 from right to left.
+b) If any digits are inadequate for such of group 4, then add 0 before the number as 
+much is necessary.
+c) Write the equivalent Hexadecimal number from the table.
+--- [PDF PAGE 73 / PRINTED PAGE ~66] ---
+/ Ocean Compute Book XI66
+Approved by CDC
+Example: Convert Binary number 10110 into Hexadecimal.
+ Binary Number:   10110
+ Grouped Binary Number:  0001 0110 
+ Equivalent Hexadecimal number:     1     6  [taken from the table]
+ Therefore, (10110) 2 = (16)16
+Method -2 
+a) Convert the given binary number into Decimal number
+b) Now convert decimal number into Hexadecimal number.
+Example: Convert Binary number 10110 into Hexadecimal.
+ Binary number: 1 0 1 1 0
+ Positional weight 4 3 2 1 0
+ Conversion: = (1 × 2 4 + 0 × 23 + 1 × 22 + 1 × 21 + 0 × 20)
+     = 16 + 0 + 4 + 2 + 0
+     = 22
+ Therefore, (10110)2 = (22)10 
+Now,
+      Remainder
+16 22 6
+16 1 1
+0
+Therefore, (10110)2 = (16)16 
+7)  Conversion from Octal to Decimal
+Method:
+a) Multiply each octal digit with its place value (8) with its positional weight.
+b) Add all the products.
+Example: Convert octal number 435 into Decimal number.
+ Octal Number: 4 3 5
+ Positional weight: 2 1 0
+ Conversion: = (4 × 82 + 3 × 81 + 5 × 80)
+     = (4 × 64 + 3 × 8 + 5 × 1)
+     = (256+24+5)
+     = 285
+ Therefore,  (435)8 = (285)10
+--- [PDF PAGE 74 / PRINTED PAGE ~67] ---
+/
+67
+  2.1 Number System and Conversion
+Approved by CDC
+8) Conversion from Octal to Binary
+Method – 1
+a) Write the equivalent 3 bits of binary number of octal from the table.
+ Example: Convert octal number 35 into Binary number.
+ Octal Number:   3 5
+ Equivalent Binary number:  011 101 [taken from the table]
+ Therefore, (35)8 = (011101)2
+Method -2:
+a) First convert octal number into Decimal number.
+b) Now convert Decimal number into Binary number.
+ Example: Convert octal number 35 into Binary number.
+ Octal number:  3 5
+ Positional weight:  1 0
+ Conversion: = (3 × 81 + 5 × 80)
+  = 24+5
+ Therefore, (35)8 = (29)10
+ Now,   Remainder
+2 29 1
+2 14 0
+2 7 1
+2 3 1
+2 1 1
+0
+ Thus, (35)8 = (11101)2
+9)  Conversion from Octal to Hexadecimal
+Method-1:
+a) Convert each octal digit into 3 bit of binary equivalent.
+b) Now, form the group of 4 digits of binary numbers from right hand side.
+c) Write the equivalent Hexadecimal value from the given table.
+ Example: Convert octal number 420 into Hexadecimal number.
+ Octal Number: 4 2 0
+ 3 Bit of Binary equivalent: 100 010 000
+ Group of 4 bit of Binary digits 0001 0001 0000
+ Equivalent Hexadecimal number:    1      1 0
+ Thus, (420)8 = (110)16 
+Method -2:
+a) First convert octal number into Decimal number.
+--- [PDF PAGE 75 / PRINTED PAGE ~68] ---
+/ Ocean Compute Book XI68
+Approved by CDC
+b) Now convert Decimal number into Hexadecimal number.
+ Octal Number: 4 2 0
+ Positional weight: 2 1 0
+ Conversion: = (4 × 82 + 2 × 81 + 0 × 80)
+     = 256 + 16 + 0
+     = 272
+   Thus, (420)8 = (272)10 
+Now,     Remainder
+16 272 0
+16 17 1
+16 1 1
+0
+ Therefore, (420)8 = (110)16 
+10)  Conversion from Hexadecimal to Decimal
+Method:
+a) Multiply each hexadecimal digit with its place value(16) with its positional weight.
+b) Add all the products.
+ Example: Convert hexadecimal number AB2 into decimal.
+ Hexadecimal number  = A B 2
+ Positional weight  2 1 0
+ Conversion: (10 × 162 + 11 × 161 + 2 × 160)
+        [A=10, B=11 taken from the table]
+     = (10 × 256 + 11 × 16 + 2 × 1)
+     = (2560 + 176 + 2) =2738
+  Thus, (AB2)16  = (2738)10 
+11) Conversion from Hexadecimal to Binary
+Method – 1 
+a) Convert the Binary number in the group of 4 bits for each hexadecimal number.
+b) Provide base 2 to the result.
+Example: Convert Hexadecimal number A2C into Binary.
+ Hexadecimal Number:  A 2 C
+ Equivalent Binary Number 1010 0010 1100
+ Therefore,  (A2C)16  = (1010 0010 1100)2
+Method - 2
+a) First convert Hexadecimal number into decimal.
+b) Then convert decimal number into Binary number.
+--- [PDF PAGE 76 / PRINTED PAGE ~69] ---
+/
+69
+  2.1 Number System and Conversion
+Approved by CDC
+Hexadecimal Number: A 2 C
+Positional weight: 2 1 0
+Conversion: = (10 × 162 + 2 × 161 + 12 × 160)
+      (A=10, C=12 taken from the table)
+  = (10 × 256 + 2 × 16 + 12 × 1)
+  = (2560+32+12) = 2604
+Therefore,  (A2C)16 = (2604)10 
+ 
+Now,                              Remainder
+2 2604 0
+2 1302 0
+2 651 1
+2 325 1
+2 162 0
+2 81 1
+2 40 0
+2 20 0
+2 10 0
+2 5 1
+2 2 0
+2 1 1
+0
+ Thus,   (A2C)16 = (101000101100)2
+12)  Conversion from Hexadecimal to Octal 
+Method -1
+a) Convert each hexadecimal number into 4 bit of binary equivalent.
+b) Then form the group of 3 bits of binary digits from right hand side. 
+c) If any digits are inadequate for such group of 3, then add zero before the number.
+d) Now, write the equivalent octal value for each group from the table.
+Example: Convert Hexadecimal number 183 into Octal.
+ Hexadecimal number: 1 8 3
+ 4 bits of Binary equivalent 0001 1000 0011
+ 3 bits of Binary grouping 000 110 000 011
+ Equivalent octal number 0 6 0 3
+ Hence, (183)16 = (603)8
+Method – 2
+a) First convert Hexadecimal number into decimal number
+--- [PDF PAGE 77 / PRINTED PAGE ~70] ---
+/ Ocean Compute Book XI70
+Approved by CDC
+b) Then convert decimal number into octal number.
+Hexadecimal number: 1 8 3
+Positional weight: 2 1 0
+Conversion:  = (1 × 162 + 8 × 161 + 3 × 160)
+   = (256+128+3) = 387
+Thus,  (183)16 = (387)10
+ Now, Remainder 
+8 387 3
+8 48 0
+8 6 6
+0
+ Therefore, (183)16 = (603)8
+Fractional Numbers
+In binary number system fractional numbers are formed in the same way as in decimal number 
+system
+Binary point serves the same purpose as decimal point. Some positional values in binary number 
+system are given below.
+Binary Point
+Position 4 3 2 1 0 . -1 -2 -3 -4
+Position value 24 23 22 21 20 2-1 2-2 2-3 2-4
+Quantity 
+Represented
+16 8 4 2 1 1/2 1/4/ 1/8 1/16
+Conversions of Binary Fractions to Decimal Fractions
+Example:  110011.112 into base 10
+Binary 1 1 0 0 1 1 . 1 1
+Positional Weight 25 24 23 22 21 20 2-1 2-2
+Binary × weight 32 16 0 0 2 1 0.5 0.25
+ 110011.11 2 = 32 + 16 + 0 + 0 + 2 + 1 + 0.5 + 0.25 = 51.7510
+Thus, 110011.112 =51.7510
+Conversions of Decimal Fractions to Binary Fractions
+For converting decimal fractions into binary fractions, we use multiplication. Instead of looking 
+for a remainder we look for an integer.
+Steps:
+•	 Multiply the decimal fraction by 2
+•	 If a non-zero integer is generated, record the non-zero integer otherwise record 0.
+--- [PDF PAGE 78 / PRINTED PAGE ~71] ---
+/
+71
+  2.1 Number System and Conversion
+Approved by CDC
+•	 Remove the non-zero integer and repeat the above steps till the fraction value becomes 0.
+•	 Write down the number according to the occurrence.
+Example: 0.312510  into base 2
+ 0.3125×2=0.65 0
+ 0.65×2=1.25 1
+ 0.25×2=0.50 0
+ 0.5×2=1.00 1
+Thus, 0.3125 10=01012
+Conversion Octal fraction to Decimal fraction
+Solved examples of octal fractions to decimal fraction conversion
+Example: Convert (2 1 . 2 1)8 into base 10 
+ = 2 × 81 + 1 × 80 .  2 × 8-1 + 1 x 8-2   
+ = 2 × 8 + 1 × 1 .  2 × ( 1 / 8 ) + 1 × ( 1 / 64 )   
+ = 16 +  1  .  ( 0. 2 5 ) +  ( 0 . 0 1 5 6 2 5 )    
+ = 17 +  0. 265625
+Therefore  ( 2 1 . 2 1 )8 =  ( 1 7 . 2 6 5 6 2 5 )10
+Conversion Decimal fraction to Octal fraction
+Example: (23.45)10 into base 8  
+8 23
+8 2 7
+0 2
+ 0.45 × 8 = 3.60 ⇒ 3
+ 0.60 × 8 = 4.80 ⇒ 4
+ 0.80 × 8 = 6.40 ⇒ 6
+ 0.40 × 8 = 3.20 ⇒ 3
+ 0.20 × 8 = 1.60 ⇒ 1
+ 0.60 × 8 = 4.80 ⇒ 4
+Thus (23.45)10=(27.346314)8
+Conversion Hexadecimal fraction to Decimal fraction
+Example: Convert ( E  F . B 1 )16= ( ? )10 
+ = E × 161 + F × 160 .  B × 16-1 + 1 x 16-2  
+ = 14 × 16  + 15 × 1   .  11 × ( 1 / 16 ) + 1 × ( 1 / 256 )  
+ =  224 + 15 .  ( 0. 6 8 7 5 ) +  ( 0 . 0 0 3 9 0 6 2 5 )   
+ =  239  +  0. 6914
+ =  239 . 691406
+Therefore  ( E F . B 1 )16 =  ( 2 3 9  .  6 9 1 4 0 6 )10
+--- [PDF PAGE 79 / PRINTED PAGE ~72] ---
+/ Ocean Compute Book XI72
+Approved by CDC
+Conversion Decimal fraction to Hexadecimal fraction
+Example: (67.945)10 = into base 16 
+Solution:
+16 67
+16 4 3
+0 4
+0.945 × 16 = 15.120 ⇒ F
+0.120 × 16 = 1.920 ⇒ 1
+0.920 × 16 = 14.720 ⇒ E
+0.720 × 16 = 11.520 ⇒ B
+0.520 × 16 = 8.320 ⇒ 8
+0.320 × 16 = 5.120 ⇒ 5
+ Thus,  (67.945)10=(43.F1EB85)16
+Conversion Binary fraction to Octal  fraction
+Example: Convert 0110 011.10112 into base 8
+Binary number   = (0110 011.1011)2
+Group of 3 bit of Binary  = (0 110 011 . 101 1)2
+     = (110 011 . 101 100)2
+     = (6 3 . 5 4)8
+     = (63.54) 8
+Thus, (0110 011.1011)2= (63.54)8
+Conversion Binary fraction to Hexadecimal fraction
+Example: Convert 11110.010112 into Base 16 
+Binary Number = 11110.010112 
+Group of 4 bits of Binary =  0001  1110 . 0101  1000 
+  = 1    E   .  5     8  
+Therefore, 11110.010112  = 1E.5816
+Conversion Hexadecimal  fraction to Decimal fraction
+Example: Convert 2B.C416  into base 10
+2B.C4 = 2 × 161 + B × 160 + C × 16-1 + 4 × 16-2
+  = 32 + B + C/16 + 4/256
+  = 32 + 11 + 12/16 + 4/256
+  = 43 + 0.75 + 0.015625
+  = 43.765652
+Thus, 2B.C416 = 43.76565210
+--- [PDF PAGE 80 / PRINTED PAGE ~73] ---
+/
+73
+  2.1 Number System and Conversion
+Approved by CDC
+Conversion Hexadecimal  fraction to Binary fraction
+Example: (A9.CD)16= into base 2 
+Hexadecimal Number           A 9 . C D
+Equivalent Binary number   1010 1001 . 1100 1101
+Thus,  (A9.CD)16=(10101001.11001101)2
+Conversion Hexadecimal  fraction to Octal fraction
+Example: BD.E9)16 into base 8
+First convert hexadecimal to binary
+(BD.E9)16 = ( _______ ) 2
+B D . E 9
+1011 1101 . 1110 1001
+∴ (BD.E9)16=(10111101.11101001)2
+Now convert binary to octal
+(10111101.11101001)2 = ( _______ )8
+010 111 101 . 010 111 010
+2 7 5 . 2 7 2
+∴  (10111101.11101001)2=(275.722)8
+∴  (BD.E9)16=(275.722)8
+2.1.2 Binary Arithmetic
+The four basic arithmetic operations are performed inside a computer using binary numbers. 
+Binary arithmetic is much simpler to learn because binary system deals with only two digits: 0 
+and 1. So all binary numbers are made up of only 0’s and 1’s and when arithmetic operations are 
+performed on these numbers, the results are also in 0’s and 1’s only.
+1.  Binary Addition
+ Rule:
+Truth Table for Binary Addition
+A B A+B
+0
+0
+1
+1
+0
+1
+0
+1
+0
+1
+1
+10 (0 with carry over 10)
+--- [PDF PAGE 81 / PRINTED PAGE ~74] ---
+/ Ocean Compute Book XI74
+Approved by CDC
+ Example.  (101011)2 + (10101)=(?)2
+   1 1 1 1 1    (Carry)
+   1 0 1 0 1 1
+   + 1 0 1 0 1
+ ------------------------------------------------------------------------
+  1 0 0 0 0 0 0
+ ------------------------------------------------------------------------
+ (101011) 2 + (10101) = (1000000)2
+2.  Binary Subtraction
+ Rule:
+Truth Table for Binary Subtraction
+A B A-B
+0
+0
+1
+1
+0
+1
+0
+1
+0
+1 (Borrowing 1 from left)
+1
+0
+ Note: Borrowing is necessary when we have to subtract a larger number from a smaller one.  
+A borrow will cause a 1 in the minuend to become 0 and a 0 to become 1.  In the second case 
+the preceding 0s in the minuend are changed to 1s until a 1 can be changed to a 0.
+Example (101010)2 – (11001)2 = (?)2 Minuend  1 0 1 0 1 0
+Subtrahend - 1 1 0 0 1
+  ----------------------------------------------------------------------
+Difference 0 1 0 0 0 1
+  ---------------------------------------------------------------------
+3.  Binary Multiplication
+ Truth Table for Binary Multiplication
+A B A ×  B
+0
+0
+1
+1
+0
+1
+0
+1
+0
+0
+0
+1
+Example Multiply (1110)2 by (110)2
+  Multiplicand   1 1 1 0
+  Multiplier   ×  1 1 0
+    -----------------------------------------------------------
+      0 0 0 0
+     1 1 1 0 X
+    1 1 1 0 X
+   -------------------------------------------------------------------
+ Product: 1 0 1 0 1 0 0
+--- [PDF PAGE 82 / PRINTED PAGE ~75] ---
+/
+75
+  2.1 Number System and Conversion
+Approved by CDC
+4.  Binary Division
+ Rule:
+   Truth Table for Binary Division
+A B A ÷ B
+0
+0
+1
+1
+0
+1
+0
+1
+0
+0
+Not defined
+1
+ Binary division can be performed using the following guidelines.
+• Subtract the divisor from the dividend.
+• If subtraction is possible, put a 1 in the quotient and subtract the divisor from the 
+corresponding digits of the dividend.
+• If subtraction is not possible, place a 0 in the quotient
+• Bring down the next digits from the dividend to add to the remaining digits.
+• The process is going on until the divisor is smaller than dividend.
+Example . Divide (1101)2 by (111)2
+  111 )  1  1  0  1  ( 0 1
+           - 0  0  0
+         ----------------
+            1  1  0  1
+            - 1  1  1
+        ------------------
+   1  1  0
+2.1.3 One’s and Two’s Complement Methods of Binary Subtraction
+1’s complement method for binary subtraction
+Methods for binary subtracting by using 1’s complement.
+i. Make equal no. of bits by placing 0 in front of negative number to make equal with the first 
+number.
+ii. Convert 1’s complement of the second number i.e. 1 to 0 and 0 to 1
+iii. Add it to the main value.
+iv. If overflow bit occurs, remove it and add it to the remaining number.
+Example:
+Subtract 11 from 100 by using 1’s complement.
+ the main number
+ negative number or the second number
+ making equal digits of negative number
+ 1’s complement by converting 1 to 0 and 0 to 1
+Divisor = 111
+Dividend = 1101
+Quotient = 01
+Remainder = 110
+100
+-11
+011
+100
+--- [PDF PAGE 83 / PRINTED PAGE ~76] ---
+/ Ocean Compute Book XI76
+Approved by CDC
+  
+Now add
+  100
++100
+1000  After adding 3 digit number answer is 4 digit , so remove left most digit (1) and add 
+the remaining number i.e. 
+ 000
+  +1
+ 001
+Now place –(negative mark ) i.e. -001
+2’s complement method for binary subtraction
+Methods for binary subtracting by using 2’s complement
+i. Make equal no. of bits by placing 0 in front of negative number to make equal with first 
+number. 
+ii. Convert 1’s complement of the second number i.e. 1 to 0 and 0 to 1 and adding 1 to inverted 
+value.
+iii. Add it to the main value.
+iv. If overflow bit occurs, remove it and the remaining is answer.
+Example:
+Subtract 11 from 100 by using 1’s complement.
+ 101  the main number
+ -11  negative number or the second number
+ 011  making equal digits of negative number
+ 100  1’s complement by converting 1 to 0 and 0 to 1
+   +1  adding  to make 2’s complement.
+  101
+ Now add to the main value.
+ 100
+ +101
+ 1001  Now remove the left most bit (1) and remaining  i.e. 001 and place –(negative 
+mark)
+ i.e. – 001 
+--- [PDF PAGE 84 / PRINTED PAGE ~77] ---
+/
+77
+  2.1 Number System and Conversion
+Approved by CDC
+1.  Short questions answer.
+a) What do you mean by number system? List the different types of number system 
+with their base value.
+b) What is Octal number system? Convert (AB5)16 into octal number system. 
+c) Define base of radix of a number system.  
+d) Differentiate between positional and non-positional number system.
+e) What is octal number system? Convert 35610 into base 8   
+f) What is Hexadecimal number system? Convert ABC16 into Binary number. 
+g) What is binary number system? Convert 52010 into base 16
+h) What is decimal number system? Convert 101010112 into base 10.
+i) What do you mean by 2’s and 1’s complement of a binary number?
+2.  Convert the following number system:
+a) Decimal to Binary
+ (i) 34 (ii) 245 (iii) 356 (iv) 678 (v) 890 (vi)  108 (vii) 217
+b)  Decimal to Octal
+ (i) 45 (ii) 346 (iv) 456 (iv) 1002 (v) 578 (vi) 684 (vii) 524
+ c)  Decimal to Hexadecimal
+ (i) 120 (ii) 7880 (iii) 834 (iv) 97 (v) 2345 (vi) 2074 
+d)  Binary to Decimal
+ (i) 1010  (ii) 110110  (iii) 111111  (iv) 100001 
+(v) 10101011 (vi) (101011)2 into Decimal
+e)  Binary to Octal 
+ (i) 1101  (ii) 101011  (iii) 1111001 (iv)  1111011  
+(v) 111000   (vi) 110010   (vii) 1101101
+f)  Binary to Hexadecimal
+ (i) 11101     (ii) 11001101   (iii) 1111111   (iv)10000011  
+(v) 111110001    (vi) 1011011011
+g)  Octal to Decimal
+ (i) 56  (ii) 346  (iii) 576  (iv) 1024
+ (v) 1543  (vi) 765  (vii) 442      (viii) 235
+h)  Octal to Binary
+ (i) 47     (ii) 236    (iii) 521    (iv) 1256
+ (v) 2001      (vi) 756      (vii) 173      (viii) 264
+--- [PDF PAGE 85 / PRINTED PAGE ~78] ---
+/ Ocean Compute Book XI78
+Approved by CDC
+i) Octal to Hexadecimal
+ (i) 65 (ii) 125 (iii) 567 (iv) 1234 (v) 5432
+j)  Hexadecimal to Decimal
+ (i) A2 (ii) 3456 (iii) 7BC (iv) ABC (v) 3D1 (vi) AC3
+k)  Hexadecimal to Binary
+ (i) 5B  (ii) 1234  (iii) CBA  (iv) 789
+ (v) BCA  (vi) 7AF  (vii) BAD  (viii) BA5
+l) Hexadecimal to Octal 
+ (i) 4321     (ii) FED    (iii) ABCD   (iv) 7654
+ (v) 2AB4  (vi) ABC     (vii) 568  (viii) 93D
+3. Perform the following binary mathematics:
+a)  Solve following binary addition:
+ i) 1010+1010 ii) 110110+1101 iii) 111111+11111 iv) 100001+111101
+b)  Solve following binary subtraction:
+ i) 101101-1101 ii) 111011-101011 iii) 10101-1111 iv) 1010111-111111
+c)  Solve the following binary multiplication:
+ i) 1010×11 ii) 101011×101 iii) 11111×111 v) 10101011×1011
+d)  Solve the following binary mathematics as indicated.
+ i) 10101+1101-1110 ii) 101011÷110+1011 
+ iii) 10101+10110×111 iv) 11111-10001+1111
+e)  Solve the following binary subtractions using 1's and 2's compliment method.
+ i)1110101-1001101 ii) 11011-11001 iii) 10110-10101
+--- [PDF PAGE 86 / PRINTED PAGE ~79] ---
+/
+79
+  2.2 Logic Function and Boolean Algebra
+Approved by CDC
+2.2.1 Introduction to Boolean Algebra
+Geroge Boole, an English mathematician, born in England, on 
+November 2, 1815 A.D., invented the Boolean algebra. He was 
+son of the poor Cobber. He wrote “An Investigation of the Laws 
+of Thought” in 1854 A.D. His work was remembered for the 
+foundation of the modern digital electronics. For his honor the 
+algebra of logic was named as Boolean algebra. Boolean algebra 
+is a two valued system of algebra that is used to represent logical 
+relationships and operations between the binary variables. Now it 
+is widely used to design and analyze the logical circuits.
+The most obvious way to simplify Boolean expressions is to manipulate 
+them in the same way as normal algebraic expressions are manipulated. 
+With regards to logic relations in digital forms, a set of rules for 
+symbolic manipulation is needed in order to solve for the unknowns. 
+A set of rules formulated by the English mathematician George Boole describe certain propositions 
+whose outcome would be either true or false. With regard to digital logic, these rules are used to 
+describe circuits whose state can be either, 1 (true) or 0 (false). In order to fully understand this, 
+the relation between the AND gate, OR gate and NOT gate operations should be appreciated.
+Unique feature of boolean algebra
+Boolean algebra has some unique features which are listed below:
+• Boolean algebra deals with two different binary values only i.e. 0 and 1, where as the 
+ordinary algebra deals with finite number of values.
+• Boolean algebra doesn’t have subtraction or division complement i.e. it can perform only 
+addition (logical) and multiplication (logical) operation on the binary variables.
+• The Boolean algebra doesn’t have law of coefficient or exponent i.e. the law (a) A + A = A or A 
+. A = A is only valid in Boolean algebra, where as in ordinary algebra A + A = 2A or A .A = A2.
+• The distributive law of + over . is only valid in Boolean algebra i.e. A + (B.C) = (A+B).
+(A+C) but it is not valid in ordinary algebra.
+• There are several graphical methods for representing Boolean algebraic expressions, which 
+is also not valid in ordinary algebra.
+2.2.2 Introduction to Boolean Values, Truth Table, Boolean 
+Expression and Boolean Functions
+Truth Table
+Truth table is a simple table which represents the possible combinations of inputs in the form of binary 
+values and generates only one corresponding output by using Boolean operations. For example: Let 
+us consider two binary variables: A and B which holds binary variables i.e. which has one of the two 
+ 2.2 Logic Function and Boolean Algebra
+--- [PDF PAGE 87 / PRINTED PAGE ~80] ---
+/ Ocean Compute Book XI80
+Approved by CDC
+possible values T and F and a variable C which takes an output. The possible combinations of two 
+variables A and B and its possible combination is shown in following truth table.
+Operator, Operand and Operation
+An operator is a special symbol that specifies an operation to be preformed that adds a value. The 
+variables, constant can be joined by various operators to form an expression. An operand is a data 
+item on which an operator acts. Some operator required two operands, while others can act upon 
+only one operand. 
+Let us consider following algebraic expression
+ Z = A + B
+ Here,
+ +,  = sign is the operators
+ Z, A, B, etc are the operands, and
+ Addition and assignment is the operation performed on the variables.
+Operators are the symbols used in between the operands in-order to perform some specific task 
+such as mathematical or logical operations. Operators are used in programs to manipulate data and 
+variables. There are different kinds of operators. Operators are classified in two broad categories:
+• On the basis of number of operands used
+• On the basis of behavior of operators
+On the basis of number of operands
+There are two types of operators: monadic (unary) and dyadic (binary) operators. If an operator 
+requires an operand, then such operator is called as monadic operator. E.g. increment (++), 
+decrement (--), minus (-), addition (+), etc. whereas dyadic operators are those operators which 
+takes two or more operands. E.g. relational operators (>, <, = =, etc), arithmetic operators (+, - , 
+*, /, %), etc.
+ Let us consider following expression:
+ a – b Here, - (minus) symbol takes two operands: a and b. so it is dyadic operator.
+ - a Here, the same symbol – (minus) takes only single operand a, so it is monadic operator
+On the basis of behavior of operators
+There are various types of operators available in C and some of frequently used operators are:
+a) Arithmetic operator
+ It is used to perform some basic arithmetic operations between numbers of operands. C 
+provides all the basic arithmetic operators. They are listed in following table
+Inputs Outputs
+A B C = A + B
+0 0 0
+0 1 1
+1 0 1
+1 1 1
+--- [PDF PAGE 88 / PRINTED PAGE ~81] ---
+/
+81
+  2.2 Logic Function and Boolean Algebra
+Approved by CDC
+ Let us consider, the value of a = 10 and b = 3, then
+Operator Meaning Expression Result
++ Addition a + b 10 + 3 = 13
+- Subtraction a - b 10 - 3 = 7
+* Multiplication a * b 10 * 3 = 30
+/ Division (Real) a / b 3 (Quotient)
+% Modulus Division a % b 1 (Remainder)
+b) Relational operator
+ It is used to create a relationship between operands i.e. they are used to compare values of 
+the given operands. For example we may compare price of two items, sex of human, and so 
+on. It may provide either TRUE value (1) or FALSE value (0), depending upon the values 
+of the operands. The relational operators are described in following table.
+ Let us consider, a = 10 and b = 3, then
+Operator Meaning Expression Remarks
+> Greater than a > b TRUE
+< Less than a < b FALSE
+> = Greater than or equals to a > = b TRUE
+< = Less than or equals to a < = b FALSE
+= = Equals to a = = b FALSE
+! = Not equals to a != b TRUE
+c) Logical operator
+ It is used to create a logical relationship between operands. It combines two or more 
+relational expressions. It is also known as compound relational expression. A logical 
+expression also yields a value of one or zero. They are:
+Operator Meaning Expression Remarks
+&& Logical AND a && b Results TRUE value if and only if all the given inputs are true, otherwise results FALSE value
+|| Logical OR a || b
+Results TRUE value if any one of the given 
+inputs are true, results FALSE value, if all 
+the inputs are false.
+! Logical NOT a ! b Results complement value of the given input.
+--- [PDF PAGE 89 / PRINTED PAGE ~82] ---
+/ Ocean Compute Book XI82
+Approved by CDC
+Boolean Expression or Functions
+A binary variable can take the value of 0 or 1. A Boolean function is an expression formed with 
+binary variables, the two binary operators: OR and AND, and a unary operator NOT, parenthesis, 
+and an equals to sign. Followings are some examples of Boolean functions.
+• F 1= AB + B’
+• F2 = AB’C
+Boolean expression can contain number of operators to perform certain actions on different binary 
+variables. For a given value of the variables, the function can be either 0 or 1. Let us consider 
+following Boolean expression.
+ F = A’B’C
+The function F = 1  when the value of A = 0, B = 0 and C = 1, otherwise F = 0 . The Boolean 
+functions can also be represented in a truth table. To represent a Boolean function in a truth table, 
+we need a list of the possible combinations of binary 0 and 1, the combination is formed by 2 n 
+where n is the number of binary variables. Above function is illustrated in following truth table.
+A B C A’ B’ A’B’C
+0 0 0 1 1 0
+0 0 1 1 1 1
+0 1 0 1 0 0
+0 1 1 1 0 0
+1 0 0 0 1 0
+1 0 1 0 1 0
+1 1 0 0 0 0
+1 1 1 0 0 0
+The Boolean functions may be represented from an algebraic expression into a logic diagram, 
+which is composed of different logic gates: AND, OR, NOT, etc. The above Boolean function is 
+represented with logic diagram as:
+Basic Operations
+There are three basic Boolean operations: OR, AND, and NOT. These Boolean operations are 
+performed only on two binary values: 0 and 1.In Boolean algebra, the binary variables are those 
+variables which hold either binary 0 or binary 1. The basic operations used in Boolean algebra are 
+discussed in following sections:
+--- [PDF PAGE 90 / PRINTED PAGE ~83] ---
+/
+83
+  2.2 Logic Function and Boolean Algebra
+Approved by CDC
+1. OR operation
+ The OR operation is denoted by + or simply OR. It OR operation is performed in between 
+two or more variables. So sometimes it is also called binary operation. Let X and Y be the 
+two binary variables which is taken as input and Z be the output binary variable, then the 
+logical equation for OR operation is written as:
+ z = x + y
+ The truth table for this OR operation is:
+Input Output
+X Y Z = X + Y
+0 0 0
+0 1 1
+1 0 1
+1 1 1
+Truth table for OR operation
+ Above table illustrates that the output is 1 (TRUE) if one of the 
+given input is 1 (TRUE), it provides 0 (FALSE) result if all the 
+given inputs are 0 (FALSE).
+ The logical operation can be explained in the form of switches. 
+It is demonstrated in following circuit.
+2. AND operation
+ The AND operation is denoted by . or simply AND. It AND 
+operation is performed in between two or more variables. So 
+sometimes it is also called binary operation. Let X and Y be the two binary variables which 
+is taken as input and Z be the output binary variable, then the logical equation for AND 
+operation is written as:
+ z = x . y
+ The truth table for this AND operation is:
+Input Output
+X Y Z = X . Y
+0 0 0
+0 1 0
+1 0 0
+1 1 1
+Truth table for AND operation
+ Above table illustrates that the output is 1 (TRUE) if all of 
+the given input is 1 (TRUE), otherwise it provides 0 (FALSE) 
+result.
+The logical operation can be explained in the form of switches. 
+It is demonstrated in following circuit.
+--- [PDF PAGE 91 / PRINTED PAGE ~84] ---
+/ Ocean Compute Book XI84
+Approved by CDC
+3. NOT operation
+ The NOT operation is denoted by bar ( ), prime (‘) or tilde (~). The logical equation of NOT 
+operation is shown as:
+Input Output
+X X
+0 1
+1 0
+Truth table for NOT operation
+2.2.3 Logic Gates
+Logic gates are the basic building blocks of a computer or any other digital equipment. A logic 
+gate is an electronic circuit which operates one or more input signal and produces a single output. 
+Such logic gates are represented by some graphical symbols along with some input signals left 
+to the symbol and an output signal right to the symbol. Logic gates are simply known as gates. 
+These gates are known as logic gates because these gates interpret on logical values and produces 
+logical value. Different gates are commonly used in digital systems. Some of the basic gates are 
+described in following section.
+AND gate
+AND gate is an electronic device which takes two or more inputs and produces one output. The 
+AND gate performs AND operation (logical multiplication) on the given inputs. It produces a 
+TRUE result when all the given inputs are TRUE; if any one of the inputs is FALSE then the gate 
+produces FALSE result. The Boolean expression for the AND gate is:
+ F = A . B
+The symbol used for the AND gate, truth table and the Venn-diagram is shown in following figure.
+OR gate 
+OR gate is also an electronic device which takes two or more inputs and produces one output. The 
+OR gate performs OR operation (logical addition) on the given inputs. It produces a TRUE result 
+when any one of the given inputs is TRUE; and produces FALSE result if all of the given inputs 
+are FALSE. The Boolean expression for the AND gate is:
+ F = A + B
+Inputs Outputs
+A B F = A.B
+0 0 0
+0 1 0
+1 0 0
+1 1 1
+Truth table of AND Gate
+--- [PDF PAGE 92 / PRINTED PAGE ~85] ---
+/
+85
+  2.2 Logic Function and Boolean Algebra
+Approved by CDC
+The symbol used for the OR gate, truth table and the Venn-diagram is shown in following
+ 
+NOT gate
+NOT gate is an electronic device which takes one input and produces one input which is the 
+complement of the input. It is a unary gate. The NOT gate performs NOT operation (logical 
+complement) on the given input. It produces a TRUE result when the given input is FALSE and 
+vice versa. The Boolean expression for the AND gate is:
+ F = A’
+The symbol used for the NOT gate, truth table and the Venn-diagram is shown in following figure.
+NOR gate
+NOR gate is the complement of OR gate. The NOR gate performs the complement of OR 
+operation. It produces a TRUE result when all the given inputs are TRUE; if any one of the inputs 
+is FALSE then the gate produces FALSE result. The Boolean expression for the NOR gate is:
+ F = (A + B)’
+The symbol used for the NOR gate, truth table and the Venn-diagram is shown in following figure.
+ 
+NAND gate
+NAND gate is composed of two or more inputs and a single output. NAND gate is formed by 
+complementing the AND gate. It takes two or more inputs and produces an output which is 
+equivalent to the complement of AND operation on those inputs. The Boolean expression for the 
+NAND gate is:
+ F = (A . B)’
+Inputs Outputs
+A B F = A+B
+0 0 0
+0 1 1
+1 0 1
+1 1 1
+Truth table of OR Gate
+A’
+AA F = A’
+Fig: NOT gate
+Venn-diagram
+Inputs Outputs
+A F = A’
+0 1
+1 0
+Truth table of NOT Gate
+A
+B
+X
+Inputs Outputs
+A B F = (A+B)’
+0 0 1
+0 1 0
+1 0 0
+1 1 0
+Truth table of NOR Gate
+--- [PDF PAGE 93 / PRINTED PAGE ~86] ---
+/ Ocean Compute Book XI86
+Approved by CDC
+The symbol used for the NAND gate, truth table and the Venn-diagram is shown in following 
+figure.
+XOR gate
+The XOR gate is an electronic device which takes two inputs and produces one output. It produces 
+TRUE result (1) when both inputs are different and results FALSE value (0) when both inputs are 
+same. The Boolean expression for the XOR gate is:
+ F = A’B + AB’ or F = A B
+The symbol used for the AND gate, truth table and the Venn-diagram is shown in following figure.
+XNOR gate
+The XNOR gate is formed by complementing the output of XOR gate. The output of this gate is 
+TRUE (1) when both inputs are either 0 or 1, otherwise produces FALSE result. The algebraic 
+expression of XNOR gate is:
+ F = AB + A’B’ or F = A B
+The symbol used for the AND gate, truth table and the Venn-diagram is shown in following figure.
+Universal Gate
+NAND gate as Universal gate
+NAND gate and OR gates are known as universal gate. Using the proper combinations of NAND 
+gate(s) only, without using other gates, you can realize the output of basic gates (AND, OR, 
+Inputs Outputs
+A B F = (A.B)’
+0 0 1
+0 1 1
+1 0 1
+1 1 0
+NAND Gate
+Inputs Outputs
+A B F = A’B+AB’
+0 0 0
+0 1 1
+1 0 1
+1 1 0
+Truth table - XOR Gate
+A
+B
+X
+Inputs Outputs
+A B F = A’B+AB’
+0 0 1
+0 1 0
+1 0 0
+1 1 1
+Truth table - XNOR Gate
+A
+B
+X
+--- [PDF PAGE 94 / PRINTED PAGE ~87] ---
+/
+87
+  2.2 Logic Function and Boolean Algebra
+Approved by CDC
+NOT); hence the NAND gate is known as universal gate. The realization can be demonstrated in 
+following diagram.
+Combination of NAND gates Basic gates
+A
+B
+X
+NOR gate as universal gate
+The NOR gate is a universal gate since it can implement the AND, OR and NOT functions. Using 
+the proper combinations of NOR gate (s) only, without using other gates, you can realize the 
+output of basic gates (AND, OR, NOT); hence the NOR gate is also known as universal gate. 
+The figure below show how the NOR gate can be used as NOT gate.
+All NOR input pins connect to the input signal A gives an output A’.
+A (A + A)’ = A’ A A’
+The figure below show how the NOR gate can be used as OR gate.
+An OR gate can be replaced by NOR gates as shown in the figure. The OR is replaced by a NOR 
+gate with its output complemented by a NOR gate inverter.
+A (A + B)’ A + B A + BA
+B B
+The figure below show how the NOR gate can be used as AND gate.
+An AND gate can be replaced by NOR gates as shown in the figure. The AND gate is replaced by 
+a NOR gate with all its inputs complemented by NOR gate inverters.
+--- [PDF PAGE 95 / PRINTED PAGE ~88] ---
+/ Ocean Compute Book XI88
+Approved by CDC
+A
+B
+A’
+B’
+(A’ + B’)’ = AB
+A
+B
+AB
+Duality Principle
+Any algebraic expression can be replaced in other format but the output will be the same. The 
+principle of duality states that: “Dual of any expression is by replacing AND with OR, OR with 
+AND, 1 with 0 and 0 with 1, but other variables and complement remains unchanged the output 
+of the expression will be the same.”
+Let the given expression be:
+Z = F(x1, x2, …, xn, 1, 0, +, .)
+Then the duality of the given function is denoted as:
+ Z d = F(x1, x2, …, xn, 0, 1, ., +)
+This is obtained by interchanging the operators: “+” by “.”, and “.” by “+”, 0 by 1 and vice versa. 
+The binary variables are remains unchanged
+For example:
+Let us consider a Boolean expression
+ F = A + B . 0
+Then it’s duality would be
+ F D = A . B + 1
+And both expressions will be same. It would be verified by the following truth table.
+F = A + B . 0
+A B 0  B . 0 A + B . 0
+0 0 0 0 0
+0 1 0 0 0
+1 0 0 0 1
+1 1 0 0 1
+Truth table
+F = A . B + 1
+A B 1 B + 1 A . B + 0
+0 0 1 1 0
+0 1 1 1 0
+1 0 1 1 1
+1 1 1 1 1
+Truth table
+--- [PDF PAGE 96 / PRINTED PAGE ~89] ---
+/
+89
+  2.2 Logic Function and Boolean Algebra
+Approved by CDC
+2.2.4 Laws of Boolean Algebra
+Boolean algebra consists of two binary operations: AND (.), and OR (+), and a unary operations 
+(’), two distinct binary values: 0 and 1, and some binary variables that holds these binary values: 
+(A, B, C… )
+Theorem 1: 
+Theorem 1: Commutative Law 
+Theorem 2: Associate Law 
+(A + B) + C = A + (B + C) 
+A B C A + B (A + B) + C B + C A + (B + C)
+0 0 0 0 0 0 0
+0 0 1 0 1 1 1
+0 1 0 1 1 1 1
+0 1 1 1 1 1 1
+1 0 0 1 1 1 1
+1 0 1 1 1 1 1
+1 1 0 1 1 1 1
+1 1 1 1 1 1 1
+The above table shows that (A + B) + C = A + (B + C) is equal for all possible combination 
+of inputs.
+(a) (A B) C = A (B C) 
+A B C A . B (A . B) . C B . C A . (B . C)
+0 0 0 0 0 0 0
+0 0 1 0 0 0 0
+0 1 0 0 0 0 0
+0 1 1 0 0 1 0
+1 0 0 0 0 0 0
+1 0 1 0 0 0 0
+1 1 0 1 0 0 0
+1 1 1 1 1 1 1
+A + B = B + A
+A B A + B B + A
+0 0 0 0
+0 1 1 1
+1 0 1 1
+1 1 1 1
+A . B = B . A
+A B A . B B . A
+0 0 0 0
+0 1 0 0
+1 0 0 0
+1 1 1 1
+--- [PDF PAGE 97 / PRINTED PAGE ~90] ---
+/ Ocean Compute Book XI90
+Approved by CDC
+Theorem 3: Distributive Law 
+(a) A (B + C) = A B + A C
+A B C B + C A . ( B + C ) A.B A.C A.B + A.C
+0 0 0 0 0 0 0 0
+0 0 1 1 0 0 0 0
+0 1 0 1 0 0 0 0
+0 1 1 1 0 0 0 0
+1 0 0 0 0 0 0 0
+1 0 1 1 1 0 1 1
+1 1 0 1 1 1 0 1
+1 1 1 1 1 1 1 1
+ The above table shows that A . ( B + C)  = (A . B) + (A . C) is equal for all possible 
+combination of inputs.
+(b) A + (B C) = (A + B) (A + C) 
+A B C B.C A +( B . C) A + B A + C (A+B).(A+C)
+0 0 0 0 0 0 0 0
+0 0 1 0 0 0 1 0
+0 1 0 0 0 1 0 0
+0 1 1 1 1 1 1 1
+1 0 0 0 1 1 1 1
+1 0 1 0 1 1 1 1
+1 1 0 0 1 1 1 1
+1 1 1 1 1 1 1 1
+ The above table shows that A + ( B.C)  = (A + B).(A + C) is equal for all possible combination 
+of inputs.
+Theorem 4: Idempotent Law 
+(a) A + A = A  (b) A. A = A 
+Theorem 5:  Identity law
+(a) A + 0 = A (b) A . 1 = A 
+A A A + A
+0 0 0
+A A A + A
+0 0 0
+A A A + 0
+0 0 0
+A A A . 1
+0 0 0
+--- [PDF PAGE 98 / PRINTED PAGE ~91] ---
+/
+91
+  2.2 Logic Function and Boolean Algebra
+Approved by CDC
+Theorem 6: Boundedness law
+(a) A + 1 = 1  (b)     A . 0 = 0 
+Theorem 7: Complement Law
+(a)  A + A’ = 1 (b)  A . A’ = 0
+Theorem 8: Absorption Law;
+(a) A + (A . B) = A (b) A. (A + B) = A
+Theorem 9: Involution law (Double complement law)
+(a) (A’)’= A
+Theorem   10: Redundancy Law 
+(a) A + A B = A  (b) A (A + B) = A 
+A A A + 1
+0 1 1
+1 1 1
+A A A . 0
+0 0 0
+1 0 0
+A A A + A’
+0 1 1
+1 0 1
+A A A . A’
+0 1 0
+1 0 0
+A B A . B A + (A . B)
+0 0 0 0
+0 1 0 0
+1 0 0 1
+1 1 1 1
+A B A + B A . (A + B)
+0 0 0 0
+0 1 1 0
+1 0 1 1
+1 1 1 1
+A A’ (A’)’
+0 1 0
+1 0 1
+A B A . B A + A.B
+0 0 0 0
+0 1 0 0
+1 0 0 1
+1 1 1 1
+A B A + B A .(A+B)
+0 0 0 0
+0 1 1 0
+1 0 1 1
+1 1 1 1
+--- [PDF PAGE 99 / PRINTED PAGE ~92] ---
+/ Ocean Compute Book XI92
+Approved by CDC
+Theorem 11: De Morgan's Theorem 
+(a) (A + B) = A  B
+(b) 
+De Morgan's Theorem 
+De-Morgan’s theorem states that complement of OR operation on variables can also be expressed 
+as the AND operation of each complemented variable and vice versa. Generally De-Morgan 
+theorem is used to construct complement of any Boolean expressions. The De-Morgan theorem 
+is applied between two or more binary variables. There are two theorems stated by De-Morgan’s 
+and it is stated as:
+Law 1: Addition law
+ It states that – “the complement of the sum of the Boolean variables is equal to the product 
+of their individual complements.” Let us suppose two binary variables: A and B, then the 
+algebraic expression is:
+ ……………. (1)
+ The law can be verified by truth table method. The verification of this theorem by truth 
+table method is:
+A B A’ B’ A + B (A+B)’ A’.B’
+0 0 1 1 0 1 1
+0 1 1 0 1 0 0
+1 0 0 1 1 0 0
+1 1 0 0 1 0 0
+A B A’ B’ A.B (A.B)’ A’ + B’
+0 0 1 1 0 1 1
+0 1 1 0 0 1 1
+1 0 0 1 0 1 1
+1 1 0 0 1 0 0
+A B A’ B’ A + B (A+B)’ A’.B’
+0 0 1 1 0 1 1
+0 1 1 0 1 0 0
+1 0 0 1 1 0 0
+1 1 0 0 1 0 0
+--- [PDF PAGE 100 / PRINTED PAGE ~93] ---
+/
+93
+  2.2 Logic Function and Boolean Algebra
+Approved by CDC
+ The above table shows that (A+B)’ = A’.B’ is equal for all possible combination of inputs. 
+ Let us see: when the value of A = 0 and B = 0, the value of (A+B)’ = 1 and A’.B’ = 1.
+ Similarly we can see all the combinations of A and B, all the time (A+B)’ = A’.B’ are equal
+Law 2: Multiplicative law
+ It states that – “the complement of the product of the Boolean variables is equal to the 
+sum of their individual complements.” Let us suppose two binary variables: A and B, the 
+algebraic expression is:
+ (AB) = A  +  B ……………. (2)
+ The law can be verified by truth table method. The verification of this theorem by truth 
+table method is:
+ The above table shows that (A.B)’ = A’+B’ is equal for all possible combination of inputs. 
+ Let us see: when the value of A = 0 and B = 0, the value of (A.B)’ = 1 and A’.B’ = 1.
+ Similarly we can see all the combinations of A and B, all the time (A.B)’ = A’+B’ are equal
+Example worked out:
+1. Find the complement of the function F = A’BC + ABC’ by using De-Morgan theorem.
+ Solution:
+ F = A’BC + ABC’
+ Applying De-Morgan theorem
+F’  =  (A’BC + ABC’)’
+ =  (A’BC)’.(ABC’)’ ∴ (A + B)’ = A’.B’
+ = {(A’)’+(B)’+(C)’}.{(A)’+(B)’+(C’)’} ∴ (A . B)’ = A’+B’
+ = {A + B’ + C’}.{A’+ B’ + C} ∴  (A’)’ = A
+2. Find the complement of the following functions using De-Morgan theorem and 
+Duality principle
+(a)  F1 = X’YZ’ + X’Y’Z
+Solution:
+F1 =  X’YZ’ + X’Y’Z
+(i) Using De-Morgan theorem
+(F1)’  =  [X’YZ’ + X’Y’Z ]’
+ = (X’YZ’)’.(X’Y’Z)’  ∴ (A + B)’ = A’.B’
+ = {(X’)’+(Y)’+(Z’)’}.{(X’)’+(Y’)’+(Z)’} ∴ (A . B)’ = A’+B’
+ = {X + Y’ + Z}.{X + Y + Z’} ∴  (A’)’ = A
+(ii) Using Duality principle
+ The dual of F1 is: (F1)D = (X’ + Y + Z’).(X’ + Y’ + Z)
+ Complementing each literals: (F1)’ = (X + Y’ + Z) . (X + Y + Z’)
+A B A’ B’ A + B (A+B)’ A’.B’
+0 0 1 1 0 1 1
+0 1 1 0 1 0 0
+1 0 0 1 1 0 0
+1 1 0 0 1 0 0
+--- [PDF PAGE 101 / PRINTED PAGE ~94] ---
+/ Ocean Compute Book XI94
+Approved by CDC
+(b) F2 = X(Y’Z + YZ)
+ Solution:
+ F2 =  X(Y’Z + YZ) 
+(i) Using De-Morgan theorem
+(F2)’  =  [X(Y’Z + YZ) ]’
+ = X’+[(Y’Z)+(YZ)]’ ∴ (A . B)’ = A’+B’
+ = X’+[(Y’Z)’.(YZ)’] ∴ (A + B)’ = A’.B’
+ = X’ + [(Y + Z’).(Y’ + Z’)] ∴  (A’)’ = A
+(ii) Using Duality principle
+ The dual of F2 is: (F2)D = X +[( Y’ + Z).(Y + Z)]
+ Complementing each literals: (F2)’ = X +[( Y + Z’).(Y’ + Z’)]
+Smart Tips
+	 The technique to represent and work with numbers is called number system.
+	 Number systems are basically two types: i) Non-positional Number Systems and  
+ii) Positional Number System.
+	 Decimal number system altogether ten symbols or digits (0,1,2,3,4,5,6,7,8,9) used.
+	 The numbers system based on only two numbers (0 and 1) which is expressed of 2 is called 
+Binary Number System.
+	 The Octal number system is based on 8 digits i.e. 0,1,2,3,4,5,6,7.
+	 The hexadecimal number system is one with a base of 16 
+	 The first 10 digits of Hexadecimal are the digits of the decimal system 0,1,2,3,4,5,6,7,8 
+and 9. The remaining six digits are denoted by A,B,C,D,E and F representing the decimal 
+values of 10,11,12,13,14, and 15 respectively.
+	 Numbers expressed in decimal are much more meaningful to us than are values expressed 
+in any other number system.
+	 Boolean algebra is a form of mathematics that deals with statements and 
+their Boolean values.
+	 Geroge Boole, an English mathematician, born in England, on November 2, 1815 A.D., 
+invented the Boolean algebra.
+	 Truth table is a simple table which represents the possible combinations of inputs 
+in the form of binary values and generates only one corresponding output by using 
+Boolean operations.
+	 An operator is a special symbol that specifies an operation to be preformed that adds a 
+value.
+	 Boolean expression can contain number of operators to perform certain actions on 
+different binary variables.
+	 Logic gates are the basic building blocks of a computer or any other digital equipment.
+	 AND, OR, NOT, NOR, NAND, XNOR XOR are the examples of gates.
+	 De-Morgan’s theorem states that complement of OR operation on variables can also be 
+expressed as the AND operation of each complemented variable and vice versa.
+	 NAND gate is universal gate because it is also sufficient to implement by Boolean 
+expression. Similarly, NOR gate is also a universal gate.
+--- [PDF PAGE 102 / PRINTED PAGE ~95] ---
+/
+95
+  2.2 Logic Function and Boolean Algebra
+Approved by CDC
+1.  Very short questions answer.
+a) Who invent Boolean Algebra and when?
+b) What is truth table?
+c) Define operator, operand and operations.
+d) Write the symbol used for AND, OR and NOT gate.
+e) Which gates are known as universal gates?
+2. Short questions answer.
+a) Define truth table, operators and operands with suitable examples.
+b) Differentiate between operator, operand and operation with suitable example.
+c) Define Boolean algebra. Describe unique features of Boolean algebra.
+d) What is duality principle? Discuss some of the Boolean laws.
+e) What is logic gate? Describe different kinds of logic gates with their respective 
+symbols, and truth table.
+f) Define AND gate. Why NAND gate is known as universal gate?
+g) Define Venn diagram. Why it is used in Boolean algebra?
+h) Construct truth table for NAND gate. 
+i) What are logic gates? Differentiate between “NAND” and “NOR” gate with truth 
+table. 
+j) What is Boolean algebra? Describe AND gate, OR gate, NOT gate and NAND gate 
+with gate symbol and truth table.  
+k) What is truth table? Difference between OR and AND gate.  
+l) What are logic gates? Explain the NAND gate with true table.  
+m) What is NOR gate and construct its truth table?  
+n) Define NOR gate and draw its logic symbol.  
+o) Construct truth table for NAND operations.  
+3. Long questions answer.
+a) What is logic gate? Describe logic gates with truth table and symbol.
+b)  State and prove De-Morgan’s theorem.

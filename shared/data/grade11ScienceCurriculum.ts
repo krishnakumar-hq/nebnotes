@@ -1,3 +1,4 @@
+import { CANONICAL_GRADE11_COMPUTER_SUBJECT, GRADE11_COMPUTER_CHAPTERS } from './grade11ComputerChapters';
 import { Subject, Chapter } from '../types';
 import { GRADE11_MATH_TEXTBOOK_CHAPTERS } from './grade11MathTextbookStructure';
 import { GRADE11_PHYSICS_CURRICULUM_CHAPTERS } from './grade11PhysicsChapters';
@@ -131,27 +132,7 @@ export const GRADE11_SCIENCE_SUBJECTS: Subject[] = [
     availableResourcesCount: 32,
     displayOrder: 6,
   },
-  {
-    id: 'g11-sci-cs',
-    code: 'Com.427',
-    nebSubjectCode: '4271',
-    cdcCurriculumCode: 'Com. 427',
-    name: 'Computer Science (Grade 11)',
-    nepaliName: 'कम्प्युटर विज्ञान (कक्षा ११)',
-    grade: '11',
-    stream: 'science',
-    category: 'optional_2',
-    description: 'Computer System, Number Systems & Boolean Logic, Operating Systems, Application Packages, Programming in C, Web Technology I (HTML5/CSS3), Multimedia, Information Security & Cyber Law.',
-    creditHours: 5,
-    workingHours: 160,
-    theoryMarks: 50,
-    practicalMarks: 50,
-    iconName: 'Laptop',
-    colorScheme: 'teal',
-    totalChapters: 8,
-    availableResourcesCount: 28,
-    displayOrder: 7,
-  },
+  CANONICAL_GRADE11_COMPUTER_SUBJECT,
   {
     id: 'g11-sci-env',
     code: 'Env.413',
@@ -1113,36 +1094,9 @@ const GRADE11_SCIENCE_CHAPTERS_WITH_LEGACY_MATH: Chapter[] = [
   },
 
   // ==========================================
-  // COMPUTER SCIENCE (Major Units)
-  // ==========================================
-  {
-    id: 'g11-cs-c02',
-    subjectId: 'g11-sci-cs',
-    number: 2,
-    title: 'Number Systems & Boolean Logic',
-    nepaliTitle: 'सङ्ख्या प्रणाली र बुलियन तर्क',
-    description: 'Binary, Octal, Decimal, Hexadecimal conversions, 1s and 2s complement subtraction, logic gates (AND, OR, NOT, NAND, NOR, XOR, XNOR), De Morgan laws.',
-    topics: ['Number Base Conversions (Binary, Octal, Decimal, Hexadecimal)', 'Binary Arithmetic and Subtraction using 1s and 2s Complements', 'Basic and Universal Logic Gates Truth Tables and Logic Diagrams', 'De Morgan First and Second Theorems in Boolean Algebra: (A + B)\' = A\' · B\' and (A · B)\' = A\' + B\''],
-    keyFormulas: [
-      { name: 'De Morgan First Law', latex: '\\overline{A + B} = \\bar{A} \\cdot \\bar{B}', note: 'NOR equivalent to bubbled AND' },
-      { name: 'De Morgan Second Law', latex: '\\overline{A \\cdot B} = \\bar{A} + \\bar{B}', note: 'NAND equivalent to bubbled OR' }
-    ],
-    estimatedStudyTimeMinutes: 60,
-    examWeightageMarks: 6,
-  },
-  {
-    id: 'g11-cs-c05',
-    subjectId: 'g11-sci-cs',
-    number: 5,
-    title: 'Programming in C Language',
-    nepaliTitle: 'सी प्रोग्रामिङ',
-    description: 'C tokens, data types, operators, formatted I/O, control structures (if, if-else, switch), loops (for, while, do-while), 1D and 2D arrays, functions, pointers.',
-    topics: ['Structure of C Program, Header Files, Preprocessor Directives', 'Data Types (int, float, char, double) and Format Specifiers', 'Conditional Statements: if, if-else, else-if ladder, switch-case', 'Looping Constructs: for, while, do-while', 'One-Dimensional and Two-Dimensional Arrays (Matrix addition/multiplication)', 'User-Defined Functions: Function Declaration, Definition, Call, and Recursion', 'Pointers in C: Pointer Declaration, Dereferencing, and Call by Reference'],
-    estimatedStudyTimeMinutes: 85,
-    examWeightageMarks: 12,
-  },
+  // COMPUTER SCIENCE (All 8 Complete Units)
+  ...GRADE11_COMPUTER_CHAPTERS,
 
-  // ==========================================
   // ENVIRONMENT SCIENCE
   // ==========================================
   {

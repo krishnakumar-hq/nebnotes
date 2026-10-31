@@ -1,0 +1,2537 @@
+
+--- [PDF PAGE 358 / PRINTED PAGE ~351] ---
+/
+351
+ Concept of C Programming
+Approved by CDC
+Unit 6
+Web Technology I
+Learning objectives:
+At the end of this lesson students will be able to:
+•	 Deﬁne web browsers and search engines.
+•	 Describe internet and web technology. 
+•	 Explain and use Content Management System (CMS). 
+•	 Describe with objectives and structure of HTML. 
+•	 Differentiate between tags and attributes. 
+•	 Describe and use the types of tags in HTML. 
+•	 Introduction of Domain name.
+•	 Introduce Cascading Style Sheet (CSS), describe its types and use them.
+
+--- [PDF PAGE 359 / PRINTED PAGE ~352] ---
+/ Ocean Compute Book XI352
+Approved by CDC
+6.1 Introduction to Web Development
+The web is the place of information which we usually use for various purposes like buying things, 
+learning via blogs, materialistic data and even tutorials and illustrative videos, teaching, watching 
+videos	and	movies,	listening	to	songs	or	music,	connect	with	different	people	and	faraway	family	
+members etc. that is in all through web or internet one can communicate , own a business , become 
+a consumer etc. All of these things which are uploaded on the web is accessed and displayed by 
+websites. These websites are developed by web designers, web developers, full stack developers 
+even programmers.
+Web programming, also known as web development, is the creation of dynamic web applications. 
+Examples of web applications are social networking sites like Facebook or e-commerce sites like 
+Amazon and daaraz.
+There are two broad divisions of web development – front-end development (also called client-
+side development) and back-end development (also called server-side development).
+Front-end development refers to constructing what a user sees when they load a web application 
+– the content, design and how you interact with it. This is done with three codes – HTML, CSS 
+and JavaScript.
+HTML, short for Hyper Text Markup Language, is a special code for ‘marking up’ text in 
+order to turn it into a web page. Every web page on the net is written in HTML, and it will 
+form the backbone of any web application. CSS, short for Cascading Style Sheets, is a code for 
+setting style rules for the appearance of web pages. CSS handles the cosmetic side of the web. 
+Finally, JavaScript is a scripting language that’s widely used to add functionality and interactivity 
+to web pages.
+Back-end development controls what goes on behind the scenes of a web application. A back-end 
+often uses a database to generate the front-end.
+Back-end	scripts	are	written	in	many	different	coding	languages	and	frameworks,	such	as…
+• PHP • ASP.NET
+• Perl • Java
+• Python
+6.2 Web Browsers and Search Engines
+Web Browser
+A web browser, or browser for short, is a computer software application that enables a person to 
+locate,	retrieve	and	display	content	such	as	webpages,	images,	video,	as	well	as	other	files	on	the	
+World Wide Web.
+A web browser allows a user to enter the address of a website and then visit it. A web browser 
+allows users to surf internet. Without web browser, it is nearly impossible to access websites and 
+internet.
+Web Technology I
+--- [PDF PAGE 360 / PRINTED PAGE ~353] ---
+/
+353
+ Web Technology I
+Approved by CDC
+Early web browsers, such as Mosaic 
+and Netscape Navigator, were simple 
+applications that rendered HTML, processed 
+form input, and supported bookmarks. 
+As websites have evolved, so have web 
+browser requirements . Today's browsers 
+are fully-functional software suites that 
+can interpret and display HTML Web 
+pages, applications, JavaScript, AJAX and 
+other content hosted on web servers. 
+Many	 browsers	 offer	 plug-ins	 which	
+extend the capabilities of the software so 
+it can display multimedia  information 
+(including sound and video), or the 
+browser can be used to perform tasks such 
+as	videoconferencing,	to	design	web	pages	or	add	anti-phishing	filters	and	other	security	features	
+to the browser. 
+Examples of  web browsers - Google Chrome, Mozilla Firefox, Apple Safari, Microsoft Edge, 
+Internet Explorer, etc.
+History of Web Browser
+The	first	Web	browser,	called	World	Wide	Web,	was	created	in	1990.	That	browser's	name	was	
+changed to Nexus to avoid confusion with the developing information space known as the World 
+Wide	Web.	The	first	Web	browser	with	a	graphical	user	interface	was	Mosaic,	which	appeared	
+in 1993. Many of the user interface features in Mosaic went into Netscape Navigator. Microsoft 
+followed with its Internet Explorer (IE).
+There are two types of web browsers namely desktop browser and mobile browser.
+Desktop Web Browser - Web Browser used on laptops, PCs, Macbook, etc.
+Mobile Web Browser - Web Browser used on mobiles, smart phones, tablets, iPhones, iPads, etc.
+Common Web browser features
+Most Web browsers share standard features such as:
+•	 A 	home	button-	which,	when	selected,	will	bring	a	user	to	a	pre-defined	homepage.
+• A Web address bar, which allows users to input a Web address and visit a website.
+• Back and forward buttons- which will take the user to the previous or the next page they 
+were on.
+• Refresh- a button which can be used to reload a Web page.
+• Stop- a button which makes a Web cease communication with a Web server, stopping a 
+page from loading.
+• Tabs- which allow users to open multiple websites in a single window.
+•	 Bookmarks-	which	allow	a	user	to	select	specific,	predefined-by-the-user	websites
+Search Engine
+Search engine is a service that allows Internet users to search for content via the World Wide Web 
+(WWW). A user enters keywords or key phrases into a search engine and receives a list of Web 
+Best Search Engines in the World
+
+--- [PDF PAGE 361 / PRINTED PAGE ~354] ---
+/ Ocean Compute Book XI354
+Approved by CDC
+content	results	in	the	form	of	websites,	images,	videos	or	other	online	data.	The	first	search	engine	
+ever developed is considered Archie,	 which	was	used	to	search	for	FTP	files	and	the	first	text-
+based search engine is considered Veronica. Currently, the most popular and well-known search 
+engine is Google. Other popular search engines include AOL, Ask.com, Baidu, Bing, and Yahoo.
+Following	are	the	different	types	of	search	engine
+Crawler Based Search Engines
+All crawler based search engines use a crawler or bot or spider for crawling and indexing new 
+content to the search database. Google and Yahoo are examples of crawler search engines.
+Human Powered Directories
+Human powered directories also referred as open directory system depends on human based 
+activities for listings. Open Directory Project and the Internet Public Library are examples of 
+directories.
+Hybrid Search Engines
+Hybrid Search Engines use both crawler based and manual indexing for listing the sites in search 
+results. Most of the crawler based search engines like Google basically uses crawlers as a primary 
+mechanism and human powered directories as secondary mechanism. For example, Google may 
+take the description of a webpage from human powered directories and show in the search results.
+Meta Search Engine
+Meta search engines are ones that search several other search engines at once and combines the 
+results into one list.  While you get more results with meta search engines, the relevancy and 
+quality	of	the	results	may	sometimes	suffer.	Dogpile and Clusty are examples of meta search 
+engines.
+Working Structure of Search Engine
+Web crawler, database and the search interface are the major component of a search engine that 
+actually makes search engine to work. Search engines make use of Boolean expression AND, OR, 
+NOT to restrict and widen the results of a search. Following are the steps that are performed by 
+the search engine:
+• The	search	engine	looks	for	the	keyword	in	the	index	for	predefined	database	instead	of	
+going directly to the web to search for the keyword.
+• It then uses software to search for the information in the database. This software component 
+is known as web crawler.
+• Once	web	crawler	finds	the	pages,	the	search	engine	then	shows	the	relevant	web	pages	as	
+a	result.	These	retrieved	web	pages	generally	include	title	of	page,	size	of	text	portion,	first	
+several sentences etc.
+These search criteria may vary from one search engine to the other. The retrieved information 
+is ranked according to various factors such as frequency of keywords, relevancy of information, 
+links etc.
+--- [PDF PAGE 362 / PRINTED PAGE ~355] ---
+/
+355
+ Web Technology I
+Approved by CDC
+6.3 Overview of Various Internet & Web Technologies
+Internet Technologies
+Computer Internet technology refers to devices, software, hardware and transmission protocols 
+used to connect computers together in order to receive or send data from one computer to 
+another within a small network or as part of a small network within a larger network, such as 
+the Internet. Included are local-area networks (LANs), wide-area networks (WANs), bridging, 
+switching, routing, voice and data integration, wireless integration, dial-up technology, cable 
+access technology, network security and network management.
+Web Technologies
+As the term explains, technology that runs on the world wide web is known as "web technology". 
+Web technology has given enterprise businesses a broad scope to enhance their task and database 
+with safety and mobility, so that it can be accessed from any location, all that you'd need is 
+Internet.
+Another term for web technology could be SaaS(Software as a Service), you'd need to pay for 
+the technology as and how you use it. You won't need to install any software, all you'd need is a 
+simple signup and few details to use the technology.
+A web-based solution	provides	users	the	flexibility	of	accessing	the	technology	just	by	typing	the	URL	
+in	the	browser.	For	example,	when	an	organization	needs	to	configure	their	company-owned	Android 
+devices in kiosk mode,	the	IT	admin	can	manage	and	configure	settings	for	a	device	or	a	fleet	of	
+devices	right	from	a	web-based	console.	S/he	can	perform	the	task	effortlessly	from	their	laptop/
+desktop and moreover, have a birds-eye view on all the devices with few simple clicks.
+Some examples of web technologies including mark-up languages such as HTML, CSS, XML, 
+CGI, JavaScript, and HTTP. Programming language, web servers, databases, and business 
+applications are also parts of web technologies. 
+Internet and Web Technologies Tools
+WWW
+The World Wide Web (WWW) is a network of online content that is formatted in HTML and 
+accessed via HTTP. The term refers to all the interlinked HTML pages that can be accessed over 
+the Internet. The World Wide Web was originally designed in 1991 by Tim Berners-Lee while he 
+was a contractor at CERN.
+The World Wide Web is most often referred to simply as "the Web."
+The World Wide Web is what most people think of as the Internet. It is all the Web pages, pictures, 
+videos and other online content that can be accessed via a Web browser. The Internet, in contrast, 
+is the underlying network connection that allows us to send email and access the World Wide 
+Web.
+W3C
+The World Wide Web Consortium (W3C) is an international organization committed to improving 
+the web. It is made up of several hundred member organizations from a variety of related IT 
+industries. W3C sets standards for the World Wide Web (WWW) to facilitate interoperability and 
+cooperation among all web stakeholders. It was established in 1994 by the creator of the WWW, 
+Tim Berners-Lee.
+--- [PDF PAGE 363 / PRINTED PAGE ~356] ---
+/ Ocean Compute Book XI356
+Approved by CDC
+Web Server
+A web server is a computer that runs 
+websites. It's a computer program 
+that distributes web pages as they are 
+requisitioned. The basic objective of 
+the web server is to store, process and 
+deliver web pages to the users. This 
+intercommunication is done using 
+Hypertext Transfer Protocol (HTTP). 
+These web pages are mostly static 
+content that includes HTML documents, 
+images, style sheets, test etc. Apart from 
+HTTP, a web server also supports SMTP 
+(Simple Mail transfer Protocol) and FTP (File Transfer Protocol) protocol for emailing and for 
+file	transfer	and	storage.
+The main job of a web server is to display the website content. If a web server is not exposed 
+to the public and is used internally, then it is called Intranet Server. When anyone requests for a 
+website by adding the URL or web address on a web browser’s (like Chrome or Firefox) address 
+bar (like www.economictimes.com), the browser sends a request to the Internet for viewing the 
+corresponding web page for that address. A Domain Name Server (DNS) converts this URL to an 
+IP Address (For example 192.168.216.345), which in turn points to a Web Server.
+URL
+"URL" is an acronym that stands for "Universal Resource Locator." It's the text that you type into 
+your internet browser when you want to go to a website. In its most common form, a URL starts 
+with "http://" or "https://" followed by "www," then the website name. That can then be followed 
+by	the	address	of	specific	pages	or	directories	followed	by	specific	pages.
+That web page is the "resource" that your browser is "locating" for you with a URL. Other types 
+of	resources	that	URLs	can	help	you	locate	include	images,	videos,	PDF	files,	and	more.
+A URL is also called a web address because it works like a house address. You can use a house 
+address	to	find	the	location	of	a	friend's	home	or	store	you	want	to	visit.	Your	browser	uses	a	URL	
+to	tell	it	where	to	go	to	find	the	web	page	you	want	to	visit.
+A URL usually looks something like this:
+• It (usually, but not always) starts with "http://" or "https://"
+• it is often followed by "www"
+• and then the name of the website you want to visit
+•	 then	 by	specific	directories	where	the	information	you	want	to	read	is	stored,	separated	by	
+/ marks
+•	 and	finally,	the	location 	of	the	page	you	want	to	read.
+URL: https://www.thebalanceeveryday.com/new-sweepstakes-and-contests-896980.
+To compare it with the breakdown above, this URL:
+• starts with "https://" (Protocol)
+• is followed by www (sub domain)
+
+--- [PDF PAGE 364 / PRINTED PAGE ~357] ---
+/
+357
+ Web Technology I
+Approved by CDC
+• and then the name of the website (thebalanceeveryday.com)  (domain name)
+• followed by new-sweepstakes-and-contests-896980, the location of the page. (path)
+Table 6.1: Diﬀerence between HTTP and HTTPS
+HTTP HTTPS
+It is Hype Text Transfer Protocol It is Hyper Text Transfer Protocol with Secure
+URL begins with "http://" URL begins with "https://"
+Security is not available Security is available
+No encryption is there. Encryption is used.
+Certificate	is	not	required Certificate	is	necessary.
+Example: Websites like internet forums, 
+educational sites.
+Example: Websites like Banking Websites, 
+Payment gateway, Shopping Websites, etc.
+Website
+A collection of web pages which are grouped together and usually connected together in various 
+ways. Often called a "web site" or simply a "site."
+Websites can be created and maintained by an individual, group, business or organization to serve 
+a variety of purposes. Together, all publicly accessible websites constitute the World Wide Web.
+To view a website requires a browser (e.g., Internet Explorer, Edge, Safari, Firefox, or Chrome). 
+For example, you are reading this web page using a browser. Once in a browser, you can open a 
+website by entering the URL in the address bar. For example, typing "https://www.xyz.edu.np" 
+opens the xyz  home page. 
+If	you	don't	know	the	URL	of	the	website	you	want	to	visit,	you	can	use	a	search	engine	to	find	
+the website on the Internet.
+Web Page
+A web page or webpage is a document commonly written in HTML (Hypertext Markup Language) 
+that is accessible through the Internet or other networks using an Internet browser. A web page is 
+accessed by entering a URL address and may contain text, graphics, and hyperlinks to other web 
+pages	and	files.
+Web pages can either be static or dynamic. Static pages show the same content each time they are 
+viewed. Dynamic pages have content that can change each time they are accessed. These pages 
+are typically written in scripting languages such as PHP, Perl, ASP, or JSP. The scripts in the pages 
+run functions on the server that return things like the date and time, and database information. All 
+the information is returned as HTML code, so when the page gets to your browser, all the browser 
+has to do is translate the HTML.
+Note: Web page is not the same thing as a Web site. A Web site is a collection of pages. A Web page 
+is an individual HTML document. 
+--- [PDF PAGE 365 / PRINTED PAGE ~358] ---
+/ Ocean Compute Book XI358
+Approved by CDC
+Home Page
+A home page is a webpage that serves as the starting point of website. It is the default webpage 
+that loads when you visit a web address that only contains a domain name. It’s usually the most 
+unique page on your site, giving visitors an immediate sense of who you are as an organization. A 
+homepage also guides them to other important information throughout the internal pages of your 
+website.
+The home page is located in the root directory of a website. Most web server allow the home 
+page	to	have	one	of	several	different	filenames.	Examples	include	index.html,	index.htm,	index.
+shtml, index.php, default.html, and home.html. 
+DNS
+Short for Domain Name System (or Service or Server), an Internet service that translates domain 
+names into IP addresses. Because domain names are alphabetic, they're easier to remember. The 
+Internet however, is really based on IP addresses. Every time you use a domain name, therefore, a 
+DNS service must translate the name into the corresponding IP address. For example, the domain 
+name www.example.com might translate to 198.105.232.4.
+The DNS system is, in fact, its own network. If one DNS server doesn't know how to translate a 
+particular domain name, it asks another one, and so on, until the correct IP address is returned.
+Upload
+Uploading	is	the	process	of	moving	digital	files	such	as	photographs	or	
+documents from your computer and placing them on to a central server 
+(Web server) so that someone else can retrieve them or to a website so 
+others can see them. For example, you might save photographs from 
+your digital camera on to your computer and upload them on to a social 
+network such as Facebook, where you can allow friends and family to 
+see them.
+Download
+'Downloading' is essentially copying data – music, text, 
+images or other information – from a source on the internet 
+and saving it to your computer. It usually involves a process 
+as simple as clicking on a link and following instructions.
+The	File	Transfer	Protocol	(FTP)	is	the	Internet	protocol	for	downloading	and	uploading	files	and	
+a number of special applications can furnish FTP services for you.
+Blog
+A blog (shortening of “weblog”) is an online journal or informational website displaying 
+information	in	the	reverse	chronological	order,	with	the	latest	posts	appearing	first.	It	is	a	platform	
+where a writer or even a group of writers share their views on an individual subject.
+
+--- [PDF PAGE 366 / PRINTED PAGE ~359] ---
+/
+359
+ Web Technology I
+Approved by CDC
+6.4 Content Management System (CMS)
+CMS stands for Content Management System. 
+CMS is computer software or an application 
+that uses a database to manage all content, and 
+it can be used when developing a website. A 
+CMS can therefore be used to update content 
+and your website structure. Most CMS solutions 
+are open-source, which means they are free 
+and accessible to everyone. However, some 
+may contain additional paid options, such as 
+templates and plug-ins.
+The main CMS are currently WordPress, 
+Joomla, Drupal, Magento and Prestashop.
+Features of CMS
+•	 User Management: This permits 
+the	management	of	user	information	like	the	roles	of	different	users	allotted	to	work	
+simultaneously, such as creating or deleting the user, change the username, password, and 
+other related information.
+•	 Theme System: This allows us to modify the site view as well as functionality using 
+stylesheets, images, and templates.
+•	 Extending Plugins:	Different	plugins	are	offered,	which	gives	custom	functionalities	and	
+features to create the CMS site.
+•	 Search Engine Optimization: It is embedded with a lot of search engine optimization 
+(SEO) tools making content SEO more straightforward.
+•	 Media Management:	 is	used	for	managing	the	media	files	and	folder,	with	uploading	
+media	contents	easy	and	effortless.
+•	 Multilingual: Translation of the language, as preferred by the user, is possible through 
+CMS.
+Advantages of CMS:
+•	 Reduced site maintenance costs
+•	 Increase	on	content	publish	efficiency
+•	 Less long-term dependencies on specialist skill sets
+•	 Greater visual consistency due to templating
+•	 Distribution of content authoring to a wider team with minimal training
+Disadvantages of CMS
+•	 CMS software needs a time-to-time update, and hence the user needs to look out for an 
+updated version.
+•	 The	use	of	different	plugins	can	make	your	website	heavy	and	challenging	to	run.
+
+--- [PDF PAGE 367 / PRINTED PAGE ~360] ---
+/ Ocean Compute Book XI360
+Approved by CDC
+•	 CMS hosting is quite expansive.
+•	 PHP knowledge is required to modify or change the WordPress website.
+6.5 HTML: The Language of the Web
+HTML is a simple scripting language which is used to create hypertext 
+documents on the World Wide Web. It was invented by Tim Berners 
+Lee in around 1990. HTML is based on the previous language called 
+SGML (Standard Generalized Markup language). In short SGML 
+is	 a	 language	 used	 to	 define	 other	 languages	 by	 specifying	 the	
+allowed document structure in the form of a DTD (Document Type 
+Definition).	In	1999,	the	W3C	rewrote	HTML	as	an	application	of	
+XML (Extensive Markup Language) and renamed it XHTML. It is 
+simply a collection of certain key words called ‘Tags’ that are helpful 
+in writing the document to be displayed using a browser on Internet. It 
+is a platform independent language that can be used on any platform 
+such as Windows, Linux, Macintosh, and so on. To display a document 
+in	web	it	is	essential	to	mark-up	the	different	elements:	headings,	paragraphs,	tables,	and	so	on	of	
+the document with the HTML tags. To view a mark-up document, user has to open the document 
+in	a	browser.	A	browser	understands	and	interpret	the	HTML	tags,	identifies	the	structure	of	the	
+document and makes decision about presentation (how the parts look) of the document. HTML 
+also provides tags to make the document look attractive using graphics, font size and colors. User 
+can	make	a	link	to	the	other	document	or	the	different	section	of	the	same	document	by	creating	
+Hypertext Links also known as Hyperlinks.
+Following are the some versions of HTML
+HTML 1.0 (1990), HTML 2.0 (1995), HTML 4.0 (1998), XHTML (2000), HTML 4 (2014)
+Features of HTML
+HTML is the most common used language to write web pages. It has recently gained popularity 
+due to its advantages such as: -
+•	 It	is	the	language	which 	can	be	easily	understood	and	can	be	modified.
+•	 Effective	 presentations	can	be	made	with	the	HTML	with	the	help	of	its	all	formatting	tags.
+•	 It	provides	the	more	flexible	way	to	deign	web	pages	along	with	the	text.
+• Links can also be added to the web pages so it helps the readers to browse the information 
+of their interest.
+• You can display HTML documents on any platforms such as Macintosh, Windows and 
+Linux etc.
+• Graphics, videos and sounds can also be added to the web pages which give an extra 
+attractive look to your web pages. 
+6.5.1 Objectives of HTML
+Following	are	the	different	objectives	of	HTML
+• To create the web pages for the websites.
+• HTML is the markup language that all the web pages are written in and without the HTML 
+there would be no web pages.
+
+--- [PDF PAGE 368 / PRINTED PAGE ~361] ---
+/
+361
+ Web Technology I
+Approved by CDC
+• .HTML gives the user to add graphical interface just as video, picture, rich text format and 
+many more. HTML5 seemed to be the latest version which can help users to customize 
+their webpage creation.
+• Understanding coder’s tools – code editor and browser dev tools
+• Create hypertext links to various internet resources, including FTP servers and newsgroups
+6.5.2 Structure of HTML
+All HTML documents are divided into two main parts: the head and the body. When you begin 
+any new page, it must have a declaration: <!DOCTYPE html>. It’s telling or declaring to the 
+browser	that	the	following	file	is	an	HTML	file.
+Figure 6.1: Structure of HTML
+To build any webpage you will need four primary tags: <html>, <head>, <title> and <body>. 
+These are all container tags and must appear as pairs with a beginning and an ending.
+Here is a diagram, showing the two main parts and the primary tags.
+Note: Only the content inside the <body> section is displayed in a browser.
+6.5.3 Publishing and Hosting
+Web Publishing
+Web publishing, or "online publishing," is the process of publishing content on the Internet. It 
+includes creating and uploading websites, updating webpages, and posting blogs online. The 
+published content may include text, images, videos, and other types of media.
+In order to publish content on the web, you need three things: 
+• Web development software
+• Internet connection
+• Web server. 
+--- [PDF PAGE 369 / PRINTED PAGE ~362] ---
+/ Ocean Compute Book XI362
+Approved by CDC
+The software may be a professional web design program like Dreamweaver or a simple web-
+based interface like WordPress. The Internet connection serves as the medium for uploading the 
+content to the web server. Large sites may use a dedicated web host, but many smaller sites often 
+reside on shared servers, which host multiple websites. Most blogs are published on public web 
+servers through a free service like Blogger.
+Since web publishing doesn't require physical materials such as paper and ink, it costs almost 
+nothing to publish content on the web. Therefore, anyone with the three requirements above can 
+be a web publisher. Additionally, the audience is limitless since content posted on the web can be 
+viewed by anyone in the world with an Internet connection. These advantages of web publishing 
+have led to a new era of personal publishing that was not possible before.
+Note: Posting updates on social networking websites like Facebook and Twitter is generally not 
+considered web publishing. Instead, web publishing generally refers to uploading content 
+to unique websites.
+Following are the steps involved in web Publishing.
+• Securing a domain name
+• Acquiring web hosting services
+• Website testing
+• Uploading  the web pages
+• Updating the information
+• Validating the links
+• Promoting the site through various methods
+• Address issues and concerns related to web publishing
+Web Hosting
+Web hosting is a service that allows organizations and individuals to post a website or web page 
+onto the Internet. A web host, or web hosting service provider, is a business that provides the 
+technologies and services needed for the website or webpage to be viewed in the Internet. Websites 
+are hosted, or stored, on special computers called servers. When Internet users want to view your 
+website, all they need to do is type your website address or domain into their browser. Their computer 
+will then connect to your server and your webpages will be delivered to them through the browser. 
+ 
+Most hosting companies require that you own your domain in order to host with them. If you do 
+not have a domain, the hosting companies will help you purchase one.
+If you want to publish your own website, you'll need to sign up for a "Web hosting service." 
+Finding a good Web host shouldn't be too hard, since there are thousands available. Just make sure 
+the	Web	host	you	choose	offers	good	technical	support	and	ensures	little	or	no	downtime.	You'll	
+usually have to pay a monthly fee that varies depending on how much disk space and bandwidth 
+your	site	will	use.	So	it's	a	good	idea	to	estimate	how	big	your	site	will	be	and	how	much	traffic	
+you expect before signing up for a Web hosting service.
+Following are the steps involved in Web Hosting.
+• Selecting the way to host the website: own web server, or get a web hosting from our 
+website.
+• Connectivity to the host.
+• Testing the website after uploading.
+--- [PDF PAGE 370 / PRINTED PAGE ~363] ---
+/
+363
+ Web Technology I
+Approved by CDC
+Following are the some Web hosting company in Nepal
+Mercantile, Nepal Domain Hosting, Nepallink, Weblink Nepal, Himalayan Host etc.
+Services provided by the Web hosting company:
+Email Accounts As mentioned earlier, most hosting providers require users to have their 
+own domain name. With a domain name (e.g. www.yourwebsite.com) 
+and email account features provided by your hosting company, you can 
+create domain email accounts (e.g. yourname@yourwebsite.com).
+FTP Access The use of FTP lets you upload files from your local computer to your 
+web server. If you build your website using your own HTML files, you 
+can transfer the files from your computer to the web server through 
+FTP, allowing your website to be accessed through the internet.
+WordPress 
+Support
+WordPress is an online website creation tool. It is a powerful blogging 
+and website content management system, which is a convenient way to 
+create and manage website. WordPress powers over 25% of websites 
+on the internet. Most hosting providers will tell you right away if their 
+plans are WordPress-compatible or not. The simple requirements for 
+hosting your WordPress websites include: PHP version 7 or greater; 
+MySQL version 5.6 or greater.
+Types of Web Hosting
+Most	web	hosts	offer	different	types	of	hosting	so	that	they	can	serve	the	needs	of	different	clients.	
+The most frequent hosting types are the following:
+• Shared Web Hosting: Numerous sites are hosted on the same server.
+• Reseller Hosting: Clients are allowed to be Web hosts themselves.
+• Dedicated Hosting: The client/user gains full control of the server, but often does not 
+actually own the hardware.
+• Managed Hosting: The user/client does not have full control, allowing the Web host 
+to assure the quality of the service. The user may manage data using FTP or remote 
+management tools.
+• VPS Hosting: With VPS (Virtual Private Server) hosting, you still share a server with other 
+users, however, your web host allocates a separate partition for you on the server. This 
+means you get a dedicated server space and a reserved amount of computing power and 
+memory. 
+• Cloud Hosting: Cloud hosting is currently the most reliable solution on the market, as 
+it comes with literally no downtime. With cloud hosting, your host provides you with a 
+cluster	of	servers.	Your	files	and	resources	are	replicated	on	each	server.	When	one	of	the	
+cloud	servers	is	busy	or	has	any	problems,	your	traffic	is	automatically	routed	to	another	
+server in the cluster.
+ Those looking for a Web host need to examine their requirements before choosing a Web 
+hosting service. Some of these may include database server software, software for writing 
+scripts,	emails	for	business	purposes,	streaming	media	and	the	operating	system	offered.	
+Often the technical aspects of managing a website may be more easily managed if the Web 
+host also provides a Web content management system.
+--- [PDF PAGE 371 / PRINTED PAGE ~364] ---
+/ Ocean Compute Book XI364
+Approved by CDC
+6.5.4 HTML Tags and Attributes
+HTML Tags 
+HTML Tags are the starting and ending parts of an HTML element. They begin with < symbol and 
+end with > symbol. Whatever written inside < and > are called tags.
+Type of Tags
+a)	 Single tag (Empty tag)
+ The tag which doesn’t have its ending is called single tag. Such tag does not enclose any 
+contents. Some single tags are: <br>, <hr>, <!>, etc
+b)	 Pair tag (Container tag)
+ The tag which have both its opening and closing is called pair tag. We have to close these 
+tags; otherwise they will not function properly. The pair tags are ended with slash (/) key. 
+Some pair tags are: <font>…</font>, <b>…</b>, <u>…</u>, etc.
+ Example:
+ <p>  </p>
+HTML elements 
+Elements enclose the contents in between the tags. They consist of some kind of structure or 
+expression. It generally consists of a start tag, content and an end tag.
+ Example:
+ <b>This is the content.</b>
+HTML Attributes 
+Attributes are special codes that are used inside the HTML tag to control exactly the tag does. 
+Most of the attributes of an element are name-value pairs, separated by “=” sign, and written 
+within the start tag, after the tag’s name. The value may be enclosed in single or double quotes. 
+ Example:
+ <p  align="center">This is paragraph.</p>.
+Table 6.2 Diﬀerences between HTML tags, element and attributes
+HTML TAGS HTML ELEMENTS HTML ATTRIBUTES
+HTML tags are used to hold 
+the HTML element.
+HTML element holds the 
+content.
+HTML attributes are used to 
+describe the characteristic of 
+an HTML element in detail.
+HTML tag starts with < and 
+ends with >
+Whatever written within 
+a HTML tag are HTML 
+elements.
+HTML attributes are found 
+only in the starting tag.
+--- [PDF PAGE 372 / PRINTED PAGE ~365] ---
+/
+365
+ Web Technology I
+Approved by CDC
+HTML tags are almost like 
+keywords where every single 
+tag has unique meaning.
+HTML	elements	specifies	the	
+general content.
+HTML attributes specify 
+various additional properties 
+to the existing HTML element
+Syntax:
+<tag attribute1 = “value1” attribute2 = “value2” ….. attribute N = “Vale N”>content to be 
+displayed</tag>
+Example:
+<p align = “Right”>Hello Class 11 students</p>
+6.5.5 Basic Tags of HTML
+<html>…</html>
+Every HTML document begins and ends with the <html> tag. This tells the browser that the 
+following	document	is	an	html	file.	Remember,	tags	tell	the	browsers	how	to	display	information.
+<head>…</head>
+The	<head>	tag	contains	the	title	of	the	document	along	with	general	information	about	the	file,	
+like the author, copyright, keywords and/or a description of what appears on the page.
+<title>…</title>
+Appears within the <head> tags and gives the title of the page. Try to make your titles descriptive, 
+but not more than 20 words in length. The title appears at the very top of the browser page on the 
+title tab.
+<body>…</body>
+The main content of your page is placed within the body tags: your text, images, links, tables and 
+so on.
+Nesting
+Part of the web page structure is called 
+nesting. Notice above how the tag 
+<title> is nested inside the <head> tag, 
+while <head> and <body> are nested 
+inside <html>.
+Example:
+To	create	a	first	page	in	HTML
+• Click on Search button
+• Type Notepad and Press Enter
+ Now, type the following HTML 
+code in Notepad
+Figure 6.2: HTML Coding in Notepad  
+--- [PDF PAGE 373 / PRINTED PAGE ~366] ---
+/ Ocean Compute Book XI366
+Approved by CDC
+•	 After	completing	typing	HTML 	coding,	save	the	text	file	with	a	.html or .htm extension.
+• Open the  HTML saved document in a web browser.
+Now, you will get the following result.
+Setting the Fore Color and Background Color
+Background Color
+The	background	color	is	defined	at	the	time	of	declaration	of	BODY	tabs.	The	color	name	or	
+RGB code is used for color. The light color is appropriate for background. If we use dark color as 
+background, the existence of foreground cannot be attractive and clear.
+Syntax:
+ <BODY BGCOLOR=”color name or code>
+ …………………..
+ ……………………
+ </BODY>
+Example
+ <BODY BGCOLOR=”red”>
+ …………………..
+ ……………………
+ </BODY>
+ Or
+ <BODY BGCOLOR=#FF0000>
+ …………………..
+ ……………………
+ </BODY>
+
+--- [PDF PAGE 374 / PRINTED PAGE ~367] ---
+/
+367
+ Web Technology I
+Approved by CDC
+Example 1
+<!DOCTYPE html>
+<html>
+   <head>
+      <title>HTML Backgorund Color</
+title>
+   </head>
+   <body style="background-color:red;">
+      <h1>Products</h1>
+      <p>We have developed more than 10 
+products till now.</p>
+   </body>
+</html>
+Output
+Example: 2 Setting background color 
+with hexadecimal value
+<html>
+  <head>
+    <title>Body bgcolor Attribute 
+example</title>
+  </head>
+  <body bgcolor="#afafaf">
+    <h1>This webpage has colored 
+background.</h1>
+  </body>
+</html>
+Output
+Font Color
+Example 1: To set the font color.
+<!DOCTYPE html>
+<html>
+<body>
+<h1>The font color attribute</h1>
+<p><font color="red">This is some text!</
+font></p>
+<p><font color="blue">This is some 
+text!</font></p>
+<p><font color="#00FF00">Font color 
+example using color attribute</font></p>
+<p>The color attribute is not supported in 
+HTML5. Use CSS instead.</p>
+</body>
+</html>
+
+--- [PDF PAGE 375 / PRINTED PAGE ~368] ---
+/ Ocean Compute Book XI368
+Approved by CDC
+Background and Foreground Color
+We can use either color name or hexadecimal code for background, foreground and links.
+Color name Hexadecimal code Color name Hexadecimal code
+Black #000000 Maroon #800000
+Silver #C0C0C0 Red #FF0000
+Gray #808080 Purple #800080
+White #FFFFFF Fuchsia #FF00FF
+Green #008000 Navy #000080
+Lime #00FF00 Blue #0000FF
+Olive #808000 Teal #008080
+Yellow #FFFF00 Aqua #00FFFF
+Background Image
+The background image is introduced in BODY tags. The background image is displayed side-by-
+side	and	top-t-	bottom	to	fill	the	whole	page.	The	GIF	file	is	the	best	format	for	background.	We	
+use images of light color for background.
+Syntax:
+	 <BODY 	BACKGROUND=”image	file	“>
+ ….
+ </BODY>
+Example:
+ <BODY BACKGROUND=”cloud.gif “>
+ ….
+ </BODY>
+Example: 
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Background Image</h2>
+<div style="background-image: url(/images/
+scripting.jpg);
+background-repeat:no-repeat;
+width:300px;
+height:300px">
+This is just an exemplary paragraph showing 
+you how a paragraph
+on your page will look like with a background 
+image set.
+</div>
+</body>
+</html>
+Output
+
+--- [PDF PAGE 376 / PRINTED PAGE ~369] ---
+/
+369
+ Web Technology I
+Approved by CDC
+Background Sound
+The background sound is used with BGSOUND tags and some attributes. The loop attributes is 
+used	to	define	number	of	times	of	sound	production.	It	supports	.mid,.	au,	wav	sound.
+Syntax:
+	 <BGSOUND	src=”sound	file”	loop=number/infinite”>
+Example:
+	 <BGSOUND	src=”autum.mid”	loop=”infinite”>
+We can also embed background sound using <EMBED> tags. It has some important attributes 
+like as SRC, AUTOSTART, LOOP, CONTROLLER, VOLUME WIDTH, and HEIGHT etc.
+Syntax:
+	 <EMBED	 SRC=”sound	file”	autostart=”true”/false”	loop=”true/false”	controller=”false”/true”	
+volume=” n”>
+Example:
+ <EMBED SRC=”maria.mid” autostart=”true”loop=”true” controller=”true” volume=”50 
+n”>
+Example:
+<!DOCTYPE html>
+<html>
+  <head>
+      <title>HTML bgsound Tag</title>
+   </head>
+   <body>
+						<bgsound	src	=	"/html/yourfile.mdi"/>
+						<p>Plays	sound	file	in	the	background.</p>
+   </body>
+</html>
+We can also embed background sound using <EMBED> tags. It has some important attributes 
+like as SRC, AUTOSTART, LOOP, CONTROLLER, VOLUME WIDTH, and HEIGHT etc.
+6.5.6 Heading tag
+HTML	offers	six	levels	of	heading	tags,	<h1> through <h6>; the higher the heading level number, 
+the greater its importance — therefore <h1>	tag	defines	the	most	important	heading,	whereas	
+the <h6>	tag	defines	the	least	important	heading	in	the	document.
+By default, browsers display headings in larger and bolder font than normal text. Also, <h1> headings 
+are displayed in largest font, whereas <h6> headings are displayed in smallest font.
+--- [PDF PAGE 377 / PRINTED PAGE ~370] ---
+/ Ocean Compute Book XI370
+Approved by CDC
+Example:
+<!DOCTYPE html>
+<html>
+<body>
+<h1>Heading 1</h1>
+<h2>Heading 2</h2>
+<h3>Heading 3</h3>
+<h4>Heading 4</h4>
+<h5>Heading 5</h5>
+<h6>Heading 6</h6>
+</body>
+</html>
+Output:
+6.5.7 FONT tag and Attributes
+The <font> tag is used is to format the texts used in the web page. It is a pair tag. The <font> tag 
+has	different	attributes	like:	size,	face,	color.	The	attributes	of	<font>	tag	are	listed	in	following	
+table
+S.N Attributes Meanings Values Default value
+1 Size Sets the size of the font Numeric value: from 1 to 7 3
+2 Face Sets	different	font	type	of	the	text Fonts name such as times new roman, Arial black, etc
+3 Color Specifies	the	color	of	the	font Black, white, blue, yellow, etc or hexadecimal value Black
+Example:
+<!DOCTYPE html>
+<html>
+<head>
+  <title>HTML font tag</title>
+</head>
+<body>
+  <font face="verdana">First line text</font> <br />
+  <font size="4">Second line text</font> <br />
+Output:
+
+--- [PDF PAGE 378 / PRINTED PAGE ~371] ---
+/
+371
+ Web Technology I
+Approved by CDC
+ <font color=”yellow”>Third line text</font> <br />
+  <font face=”verdana” size=”1” color=”red”>Forth line 
+text</font> <br />
+  <font face=”Comic sans MS” size=”4” 
+color=”#88c53a”>Fifth line text</font> <br />
+  <font face=”Times New Roman” size=”7” 
+color=”blue”>Six line text</font> <br />
+</body>
+</html>
+Note
+• The HTML <font> element is found within the <body> tag.
+ The <font> tag is obsolete in HTML5. Use CSS instead to format the text. The CSS 
+equivalents would be color, font, font-family, font-size, etc
+<basefont> tag
+HTML <basefont> tag was used to specify the default value of font-size, color, and font-family 
+for all content written within an HTML document.
+Note: Not Supported in HTML5
+Example:
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>basefont tag</title>
+    <basefont color="green" face="Helvetica" 
+size="14">
+  </head>
+  <body>
+    <h3>Welcome to Basefont tag</h3>
+    <p>It is not supported in HTML 5</p>
+  </body>
+</html>
+Output:
+<big> tag
+The <big> tag increases the text font size by one size bigger than a document's base font size
+<small> tag
+The <small> tag decreases the text font size by one size smaller than a document's base font size.
+--- [PDF PAGE 379 / PRINTED PAGE ~372] ---
+/ Ocean Compute Book XI372
+Approved by CDC
+Example:
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Big and small tag</title>
+      </head>
+  <body>
+    <big>This is Big text</big><br />
+<small>This is Small text</small><br />
+  </body>
+</html>
+Output`
+This is Big text
+This is Small text
+6.5.8 Paragraph Formatting <P> 
+<P> tag is a container element which marks a block of text as a paragraph in a webpage and the 
+web browser leaves a line between two paragraphs. 
+6.5.9 Break Line <BR>
+<BR> tag is an empty element that is used to break a line and display the proceeding text from the 
+next line, without giving any space between two lines.
+Tag Attributes Meaning
+<p>…..</p> It denotes a paragraph
+Align Defines	paragraph	alignment	such	as	LEFT,	RIGHT	or	
+CENTER
+Example:
+<P align = “center”> COMPUTER</P>
+<br> It is used to insert a line break. It does not require closing 
+tag.
+Example:
+Nepal
+<BR> Dhangadhi
+<BR> Kailali
+Output:
+Nepal
+Dhangadhi
+Kailali
+--- [PDF PAGE 380 / PRINTED PAGE ~373] ---
+/
+373
+ Web Technology I
+Approved by CDC
+Example 1: Paragraph formatting
+<!DOCTYPE html> 
+<html> 
+<head> 
+    <title>Paragraph</title> 
+</head> 
+<body> 
+    <p align="center">Welcome HTML</p> 
+    <p align="left">A Computer Science  
+                  portal for HTML.</p> 
+    <p align="right">It contains well 
+    written, well thought articles.</p> 
+</body> 
+</html> 
+Output:
+Example 2: HTML coding for 
+breaking line
+<!DOCTYPE html> 
+<html> 
+<head> 
+    <title>Display_Paragraph</title> 
+</head> 
+<body> 
+    <p> 
+    This paragraph has multiple<br>lines.  
+    But HTML reduces them<br>to a single 
+    line, omitting<br>the carriage return 
+    we have used. 
+    </p> 
+</body> 
+</html> 
+Output:
+<HR> Tag
+The horizontal rule is used to break the contents of the HTML documents into visually distinct 
+regions. The <hr> tag is used to insert horizontal rule. It is single tag. The tag has following 
+attributes:
+--- [PDF PAGE 381 / PRINTED PAGE ~374] ---
+/ Ocean Compute Book XI374
+Approved by CDC
+S.N Attributes Meanings Values Default value
+1 Size It	defines	the	bar’s	thickness. Pixel 1
+2 Width It	defines	the	width	of	the	bar Pixel or percentage 100%
+3 Align It	defines	alignment	of	the	bar Left, right or center Center
+4 noshade It shows the bar without the shadow pixels
+6 Color It shows the color of the bar Color name or hexadecimal value
+Example:
+<!DOCTYPE html> 
+<html> 
+    <head> 
+        <title>hr tag with attributes</title> 
+    </head> 
+    <body> 
+        <p>Normal horizontal line.</p> 
+        <hr> 
+   <p>Horizontal line with height of 30 pixels</p> 
+        <hr size="30"> 
+         <p>Horizontal line with height of 30 pixels 
+            and noshade.</p> 
+        <hr size="30" noshade> 
+    </body> 
+</html>
+Output:
+6.5.10 Comment in HTML (<! >)
+Comment tags start with <! Symbol and ends with >. Each comment can contain as many lines 
+of text as you like. Comments can be placed anywhere in the document. The contents of HTML 
+comments are not displayed within a browser.
+Example:
+ <!-- This is a comment --> 
+<p>This is a paragraph.</p> 
+<!-- Remember to add more information here -->
+6.5.11 Formatting Text with HTML
+HTML provides several tags that you can use to make some text on your web pages to appear 
+differently	than	normal	text,	for	example,	you	can	use	the	tag	<b> to make the text bold, tag <i> to 
+make the text italic, tag <mark> to highlight the text, tag <code> to display a fragment of 
+computer code, tags <ins> and <del> for marking editorial insertions and deletions, and more.
+--- [PDF PAGE 382 / PRINTED PAGE ~375] ---
+/
+375
+ Web Technology I
+Approved by CDC
+Following	are	the	different	HTML	tags	for	formatting	text.
+S.N. Style Meanings Tag
+1 <b> Bolds the text Pair tag
+2 <i> Italic Pair tag
+3 <u> Underlines the text Pair tag
+4 <sub> Subscripts the text Pair tag
+5 <sup> Superscripts the text Pair tag
+6 <strike> Strikeout the text Pair tag
+7 <strong> Strong text (rendered italic) Pair tag
+8 <tt> Tele type text Pair tag
+9 <big> Puts the text in a bigger i.e. increases by one point Pair tag
+10 <small> Puts the text in a smaller i.e. decreases by one point Pair tag
+Example:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Formatting Text in HTML</title>
+</head>
+<body>
+    <p>This is <b>bold text</b>.</p>
+    <p>This is <strong>strongly important text</
+strong>.</p>
+    <p>This is <i>italic text</i>.</p>
+    <p>This is <em>emphasized text</em>.</p>
+    <p>This is <mark>highlighted text</mark>.</p>
+    <p>This is <code>computer code</code>.</p>
+    <p>This is <small>smaller text</small>.</p>
+    <p>This is <sub>subscript</sub> and 
+<sup>superscript</sup> text.</p>
+    <p>This is <del>deleted text</del>.</p>
+    <p>This is <ins>inserted text</ins>.</p><p>This 
+is <b>bold text</b>.</p>
+</body>
+</html>  
+Output:
+
+--- [PDF PAGE 383 / PRINTED PAGE ~376] ---
+/ Ocean Compute Book XI376
+Approved by CDC
+<mark> tag
+HTML <mark> tag is used to highlight the some text part inside of another element such as 
+paragraph, for reference or any notation purpose.
+Example:
+<!DOCTYPE html>
+<html>
+<head>
+<title>Example of HTML mark Tag</title>
+</head>
+<body>
+ <p>This is some 
+<mark>highlighted</mark> text.</p>
+ <p>Here are <mark>some more 
+highlighted</mark> text.</p>
+</body>
+</html>
+Output:
+This is some highlighted text.
+Here are some more highlighted text.
+BLOCKQUOTE tag
+The HTML <blockquote> Element (or HTML Block Quotation Element ) indicates that the 
+enclosed text is an extended quotation. Usually, this is rendered visually by indentation 
+A URL for the source of the quotation may be given using the cite  attribute, while a text 
+representation of the source can be given using the <cite> element.
+<q> tag
+The HTML <q> tag	defines	a	short	inline	quotation	in	the	HTML	document	from	another	source.	
+Browsers traditionally render quotation marks around the text found within the <q> tag. This tag 
+is also commonly referred to as the <q> element.
+Example:
+<!DOCTYPE html>
+<html>
+<body>
+<h1>The blockquote element</h1>
+<p>Here is a quote from WWF's 
+website:</p>
+<blockquote cite="http://www.
+worldwildlife.org/who/index.html">
+For 50 years, WWF has been protecting 
+the future of nature. The world's leading 
+conservation organization, WWF works 
+in 100 countries and is supported by 1.2 
+million members in the United States and 
+close to 5 million globally.
+</blockquote>
+</body>
+</html>
+Output
+
+--- [PDF PAGE 384 / PRINTED PAGE ~377] ---
+/
+377
+ Web Technology I
+Approved by CDC
+PREFORMATTED <pre> tag
+The	<pre>	tag	in	HTML	is	used	to	define	the	block of preformatted text which preserves the 
+text spaces, line breaks, tabs, and other formatting characters which are ignored by web browsers. 
+Text	in	the	<pre>	element	is	displayed	in	a	fixed-width	font,	but	it	can	be	changed	using	CSS.	The	
+<pre> tag requires a starting and end tag.
+Syntax:
+ <pre>text content formatted as you want to be displayed </pre> 
+Example
+<!DOCTYPE html>
+<html>
+<body>
+<h1>The pre element</h1>
+<pre>
+Text in a pre element
+is	displayed	in	a	fixed-width
+font, and it preserves
+both    spaces and
+line breaks
+</pre>
+</body>
+</html>
+Output:
+The pre element
+Text in a pre element
+is displayed in a fixed-width
+font, and it preserves
+both      spaces and
+line breaks
+<em> Tag
+The	<em>	tag	specifies	a	text	that	has	stress	emphasis.	Browsers	display	the	text	within	this	tag	
+in italic.
+The <em> tag is an element of logical markup in contrast to the <i> tag, which has the same visual 
+effect	(italic),	but	at	the	same	time,	doesn’t	carry	a	semantic	load.
+The <em> tag comes in pairs. The content is written between the opening (<em>) and closing (</
+em>) tags.
+syntax:
+ <em>text content</em> 
+Example:
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Title of the document</title>
+  </head>
+  <body>
+    <p>It is a normal paragraph</p>
+    <p>The important part of the text is 
+highlighted by the <em> in italic</em>.</p>
+  </body>
+</html>
+Output:
+It is a normal paragraph
+The important part of the text is 
+highlighted by the in italic.
+--- [PDF PAGE 385 / PRINTED PAGE ~378] ---
+/ Ocean Compute Book XI378
+Approved by CDC
+Lists (Bullets and Numbering)
+Lists	are	the	most	effective	way	of	structuring	a	web	site	or	its	contents.	Lists	may	be	a	piece	of	
+information or a straightforward index to the site. HTML provides three types of lists: the basic 
+bulleted	list,	a	numbered	list	and	a	definition	list.	It	is	summarized	in	following	section.
+6.5.12 Ordered List
+An	ordered	list	has	a	number	in	front	of	each	list	item.	Different	kinds	of	numbering	scheme	can	
+be	specified.	The	<ol>…. </ol>, a	pair	tag	is	used	to	define	an	ordered	list.	The	attributes	and	
+value of the <ol> tag is described in following table.
+S.N Attributes Meanings Values Default value
+1 Type Specifies	the	type	of	numbering Natural numbers, Roman numbers, alphabets (Small or capital) Natural numbers
+2 Start Defines	the	starting	value	of	the number Numeric value 1
+3 Compact Minimizes the amount of space that a list uses No value
+Example:
+<!DOCTYPE html>
+<html>
+<body>
+<h3>Example of Order list (OL)</h3>
+<ol>
+		<li>Coffee</li>
+  <li>Tea</li>
+  <li>Milk</li>
+</ol>
+<ol type ="A">
+		<li>Coffee</li>
+  <li>Tea</li>
+  <li>Milk</li>
+</ol>
+<ol type ="i">
+		<li>Coffee</li>
+  <li>Tea</li>
+  <li>Milk</li>
+</ol>
+</body>
+</html>
+Output:
+
+--- [PDF PAGE 386 / PRINTED PAGE ~379] ---
+/
+379
+ Web Technology I
+Approved by CDC
+6.5.13 Unordered List
+It is the simplest type of list. It has a bullet in front of each list item. Basically three types of 
+bullets are supported by most of the browsers. The <ul>…. </ul>, a	pair	tag	is	used	to	define	an	
+ordered list. The attributes and value of the <ul> tag is described in following table.
+S.N Attributes Meanings Values Default value
+1 Type Specifies	the	type	of	bullets Square, disc and circle disc
+2 compact Minimizes the amount of space that a list uses No value
+Example:
+<!DOCTYPE html>
+<html>
+<body>
+<h3>Example of unordered list</h3>
+<ul>
+		<li>Coffee</li>
+  <li>Tea</li>
+  <li>Milk</li>
+</ul>  
+<ul type="circle">
+						<li>Coffee	</li>
+      <li>Tea</li>
+      <li>Milk</li>
+    </ul>
+<ul type="square">
+						<li>Coffee	</li>
+      <li>Tea</li>
+      <li>Milk</li>
+    </ul>
+</body>
+</html>
+Output:
+
+--- [PDF PAGE 387 / PRINTED PAGE ~380] ---
+/ Ocean Compute Book XI380
+Approved by CDC
+Definition List <dl>
+• Definition	list	represents	a	term	and	a	relevant	description	in	the	form	of	the	list.
+• HTML	definition	list	starts	and	ends	with	dl	element	(i.e.	<dl>	and	</dl>).
+• The terms are enclosed with dt element.
+• The description is enclosed with the dd element.
+• Another	usage	of	dl,	dt	and	dd	elements	are	to	create	a	dialog.	Where	each	dt	specifies	the	
+name of the speaker, and each dd containing his or her words.
+Syntax
+  < <dl> 
+    <dt> First Term 
+    <dd> First Term Definition 
+    <dt> Second Term 
+    <dd> Second Term Definition 
+</dl>
+Example:
+<!DOCTYPE html>
+<html>
+<body>
+<h1>The dl, dd, and dt elements</h1>
+<p>These three elements are used to create a description list:</p>
+<dl>
+   <dt>Text Editor
+   <dd>Program that comes with the default installation of most computer operating 
+systems	that	permits	the	user	to	save	text	to	a	file	stripped	of	any	formatting.	Often	used	
+by web page authors, beginner and hardcore alike.
+   <dt>HTML Editor
+   <dd>Basically a text editor on steroids facilitating the writing of HTML source code by 
+providing a graphical user interface containing buttons and drop-down menus that allow 
+one to insert commonly used snippets of code.
+   <dt>WYSIWYG Editor
+   <dd>A program which permits the user to create a web page by working ‘on top’ with 
+the	finished	product	as	opposed	to	working	underneath	with	the	HTML	source	code	
+(WYSIWYG = What You See Is What You Get). Although the easiest to use, WYSIWYG 
+editors quite often produce bloated and junky source code.
+</dl>
+</body>
+</html>
+--- [PDF PAGE 388 / PRINTED PAGE ~381] ---
+/
+381
+ Web Technology I
+Approved by CDC
+Output:
+The dl, dd, and dt elements
+These three elements are used to create a description list:
+Text Editor
+Program that comes with the default installation of most computer operating systems that permits 
+the	user	to	save	text	to	a	file	stripped	of	any	formatting.	Often	used	by	web	page
+authors, beginner and hardcore alike. HTML Editor
+Basically a text editor on steroids facilitating the writing of HTML source code by providing a 
+graphical user interface containing buttons and drop-down menus that allow one to insert
+commonly used snippets of code. WYSIWYG Editor
+A	program	which	permits	the	user	to	create	a	web	page	by	working	on	top’	with	the	finished	
+product as opposed to working underneath with the HTML source code (WYSIWYG = What 
+You See Is What You Get). Although the easiest to use. WYSIWYG editors quite often produce 
+bloated and junky source code.
+Nested List
+The list within a list is known as nested list. It is the combination of all lists: ordered, unordered 
+or	definition	list.
+Example:
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Example of Nested List</h2>
+<p>List can be nested (lists inside lists):</p>
+ <ul>
+  <li>Fruit
+    <ul>
+      <li>Bananas</li>
+      <li>Apples
+        <ul>
+          <li>Green</li>
+          <li>Red</li>
+        </ul>
+      </li>
+      <li>Pears</li>
+    </ul>
+  </li>
+  <li>Vegetables</li>
+  <li>Meat</li>
+</ul>
+</body>
+</html>
+Output:
+
+--- [PDF PAGE 389 / PRINTED PAGE ~382] ---
+/ Ocean Compute Book XI382
+Approved by CDC
+6.5.14 Address Tag
+The <address> tag in HTML indicates the contact information of a person or an organization. 
+If <address> tag is used inside the <body> tag then it represents the contact information of the 
+document and if the <address> tag is used inside the <article> tag, then it represents the contact 
+information of the article. The text inside the <address> tag will display in italic format. Some 
+browser adding a line break before and after the address element.
+Syntax:
+ <address> Address... </address>
+Example:
+<!DOCTYPE html>
+<html>
+<body>
+<address>
+Written by <a href="mailto:webmaster@example.
+com">Abhijit Bist</a>.<br> 
+Visit us at:<br>
+Example.com<br>
+Dhangadhi, Kailali<br>
+Nepal
+</address>
+</body>
+</html>
+Output:
+6.5.15 Table Tag
+Table is one of the most useful HTML constructs. Tables have two uses: structuring piece of 
+information and structuring the whole web page. The <table>… </table>  tag is used to create 
+table in the web page. It is a pair tag. The <table> tag has following attributes.
+S.N Attributes Meanings Values Default value
+1 Align It	specifies	the	alignment	of	the	whole	table Left, right or center Left
+2 Border It	 specifies	 the	 width	 of	 the	 border	around the table Pixel value No border
+3 Width Defines	width	of	the	table Pixels or percentage According to the data width
+4 Cellsapcing Specifies	 the	 width	 of	 the	 border	between individual cells of a table. Pixel
+--- [PDF PAGE 390 / PRINTED PAGE ~383] ---
+/
+383
+ Web Technology I
+Approved by CDC
+5 Cellpadding Specifies	the	space	to	be	left	between	the border of each cell & its contents. pixel
+6 Bgcolor It is used to give background color of the table. Color or hexadecimal value White
+A table consists of number of rows and columns. The elements of a <table> tag are discussed in 
+following section.
+a)	 Table Row
+ The <tr>… </tr> tag is used to specify a row of the table. It is a pair tag. We can use this 
+tag as per our requirements. This tag has following attributes and values.
+S.N Attributes Meanings Values Default value
+1 Align It	specifies	the	horizontal	alignment	of the contents of the cell in the row. Left, right or center Left
+2 Valign It	specifies	the	vertical	alignment	of	the contents of the cell in the row. Top, middle or bottom Bottom
+3 Bgcolor It is used to give background color of a row. Color or hexadecimal value White
+b) Table Heading
+ The <th>…</th> tag is used specify the table heading. Usually, it is displayed in bold face 
+and centered aligned. It is a pair tag.
+c) Table Data
+ The <td>… </td> tag is used to place the required data inside the row cells. It is a pair tag.
+S.N Attributes  Meanings Values Default value
+1 Align It	specifies	the	horizontal	alignment	of the contents of the cell. Left, right or center Left
+2 Valign It	specifies	the	vertical	alignment	of	the cell. Top, middle or bottom Bottom
+3 Rowspan It is used to merge required row cells
+4 Colspan It is used to span a cells into many columns
+5 Width It is used to specify width of the cell. Pixel or percentage
+6 Height It is used to specify height of the cell. Pixel or percentage
+--- [PDF PAGE 391 / PRINTED PAGE ~384] ---
+/ Ocean Compute Book XI384
+Approved by CDC
+Example:
+<!DOCTYPE html >
+<html>
+<head>
+<title>Table and its properties</title>
+</head> <body> <h3 align = 
+center>Examples of table</h3> <table 
+border = 1>
+<tr>
+<td>RN</td>
+<td>Name</td>
+<td>DOB</td>
+<td>Address</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Krishna Prasad Joshi</td>
+<td>2053/01/02</td>
+<td>DNP 5, hasanpur</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Indra Rana</td>
+<td>2052/02/19</td>
+<td>DNP 4, Uttar behandi</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Srijana Paudel</td>
+ <td>2054/01/01</td>
+ <td>Buspark, Dhangadhi</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Anjali Pandit</td>
+<td>2055/02/01</td>
+<td>Main raod, dhangadhi</td>
+</tr>
+</table>
+</body> </html>
+Output:
+
+--- [PDF PAGE 392 / PRINTED PAGE ~385] ---
+/
+385
+ Web Technology I
+Approved by CDC
+d) Merging Cells in a Table
+The merging of cells is done by using the rowspan and colspan attributes of <td> or <th> 
+tag.	The	rowspan	or	colspan	specifies	how	many	rows	or	columns	the	cells	will	occupy.
+The use of rowspan is illustrated by following example
+Example: 1
+<HTML>
+<BODY>
+<TABLE border=”1”>
+<Caption> Rowspan Example </Caption>
+<tr>
+<td rowspan=”2”> Element 1</td>
+<td>Element 2</td>
+</tr>
+<tr>
+<td> Element 3</td>
+</tr>
+</TABLE>
+<BODY>
+<HTML>
+Output:
+Element 1
+Element 2
+Element 3
+Example: 2
+<HTML>
+<BODY>
+<TABLE border=”1”>
+<Caption> Colspan Example </Caption>
+<tr>
+<td colspan=”3”> Element 1</td>
+</tr>
+<tr>
+<td> Element 2</td>
+<td>Element 3 </td>
+<td> Element 4</td>  
+</tr>
+</TABLE>
+<BODY>
+<HTML>
+Output:
+Element 1
+Element 2 Element 3 Element 4
+<IMG> Image tag
+We	can	insert	different	kinds	of	images	in	our	web	page.	The	<img> tag is used to insert image in 
+the web page. It is a pair tag.  Browser displays a limited range of image types. You can use GIF 
+--- [PDF PAGE 393 / PRINTED PAGE ~386] ---
+/ Ocean Compute Book XI386
+Approved by CDC
+and JPG images, these are supported by all browsers, some modern browser can support PNG 
+format also. If you want high quality, good compression, and lots of colors, use JPG format. It has 
+following attributes and values.
+S.N Attributes Meanings Values Default value
+1 Src Defines	the	name	and	path	of	the	image	to	be inserted Path
+2 Title Defines	some	comments	for	image	with	the	mouse pointer Text
+3 Width Defines	width	of	the	image Pixels
+4 Height Defines	height	of	the	image Pixels
+5 Align Specifies	the	position	of	the	image	inside	the web page Left, right, top, middle, bottom Left
+6 Hspace Defines	the	horizontal	space	of	the	image	form the page Pixels
+7 Vspace Defines	the	vertical	space	of	the	image	form	the page Pixels
+Example:
+Output:
+
+--- [PDF PAGE 394 / PRINTED PAGE ~387] ---
+/
+387
+ Web Technology I
+Approved by CDC
+<MARQUEE> Tag
+The <marquee> tag in HTML is used for creating scrolling text or image in a webpages. It scrolls 
+either from horizontally left to right or right to left, OR vertically top to bottom or bottom to top. 
+It is a pair tag. 
+Tag Attributes Functions
+<marquee>
+……
+<marquee>
+It is used to scroll the text or image on the marquee region in 
+the web page.
+Direction To specify the direction of the scrolling of the marquee. The 
+values are: LEFT and RIGHT
+Behavior To	specify	the	scrolling	effects.	The	values	are:	SCROLL,	
+SLIDE or ALTERNATE 
+Scrolldelay To specify the scrolling speed.
+Scrollamount To specify the scrolling amount.
+Bgcolor To specify the background color of the marquee text.
+HSPACE To set the horizontal space of the scrolling text. It is used in 
+Pixel or Percentage
+Vspace To set the vertical space of the scrolling text. It is based in pixel 
+or percentage.
+Height and 
+width
+To	specifies	the	width	and	height	of	the	marquee	text.	It	is	given	
+in percentage or pixel.
+Example:
+<marquee direction "right" bgcolor="red" scrolldelay 5 font = "airal">AVN</marquee>
+Example
+<html>
+<body>
+<marquee direction "right" bgcolor="red" 
+scrolldelay 10 font = "airal">
+WELCOME TO HTML WORLD
+Example of Marquee tag</marquee>
+</body>
+<html>
+Output
+6.5.16 Form tag
+The HTML<form> tag is a block element used to create an interactive section on a web 
+page allowing visitors to submit information to a web server. It is useful for gathering contact 
+--- [PDF PAGE 395 / PRINTED PAGE ~388] ---
+/ Ocean Compute Book XI388
+Approved by CDC
+information, taking surveys, or allowing users to leave comments. The following sections contain 
+information about this tag, including an example of it in use, as well as related attributes and 
+browser compatibility. To etup a form, you have to specify two important information’s such as: 
+method and action.
+Method
+It tells the form how to transfer the data to the form processor. The value for method can be: 
+“Post”, or “Get”. Post means that you are going to post the information and the get means that 
+you are going to get another page.
+Action
+It tells what action the form should take when the user presses the submit button. Action is the 
+URL to which you are posting the information. This normally has a CGI, ASP, mailto: etc
+A form has following tags:
+<input>
+It	is	used	to	feed	inputs	in	the	form.	It	is	specified	with	<type> attribute. It is a singular tag. The 
+input types are as:
+S.N. Input type Meanings Related attributes
+1 Text it is used to provide text input to the form. Name, value, size, maxlength
+2 Radio It is used to create radio buttons Name, value, checked
+3 Checkbox It is used to create check buttons Name, value
+4 Image It is used to insert image Src
+5 Reset It is used to reset the contents of the form Value
+6 Submit It is used to submit the data provided through the form Value
+7 Password It is used to set password on the form Name, value, seize, maxlength
+<textarea>
+This tag is used to specify the area of the text. This consists of number of rows and columns, where 
+the user can type short sentences or even paragraph. It is a pair tag. It has following attributes:
+S.N Attributes Meanings Values
+1 Name It determines the name of the tag Any character
+2 Value It is used to describe the box which is editable Any character
+3 Cols It	specifies	the	width	(	the	number	of	columns)	of	the	text	area Number
+4 Rows It	specifies	the	height	(the	number	of	rows)	of	the	text	area. number
+--- [PDF PAGE 396 / PRINTED PAGE ~389] ---
+/
+389
+ Web Technology I
+Approved by CDC
+<Select>
+This tag is used to create a menu which provides the user a list of options to be chosen from. It is 
+also a pair tag. This tag has following attributes:
+S.N Attributes Meanings Values
+1 Name It determines the name of the tag Any character
+2 Multiple It is used when there is more than one option has to be shown at a time
+3 Size It	specifies	the	number	of	options	to	display	at	a	time
+<option>
+Normally, this tag comes with <select> tag, so it is also known as a mini-tag of <select> tag. This 
+tag has one attribute: selected.	This	attribute	specifies	the	default	option	that	appears	first	non-
+multiple select	tag.	It	is	optional	attribute:	if	the	attribute	is	not	mentioned	then	the	first	<option> 
+tag is assumed to be default.
+Example:
+<!DOCTYPE html >
+<html>
+<head>
+<meta http-equiv = “content-type” content = “text/html; charset = utf-8”>
+<title>Registration Form</title></head> <body>
+<font size = 4><center>Sudurpachim Academy of Science & Technology</center></font>
+<font size = 3><center>Dhangadhi, Kaiali</center></font>
+<h3 align = center>Inquiry Form</h3>
+<form method = "POST" action = mailto:college_info@yahoo.com>
+<p>Name : <input type = "text" name = "your name" value = "Fulls name" size = 40 maxlength 
+= 30></p>
+<p>Address :<br><textarea name = "address" cols = 30 rows = 5></textarea></p>
+<p>Sex: <input type = "radio" name = "sex" value = "M" checked>Male &nbsp &nbsp &nbsp 
+<input type = "radio" name = "sex" value = "F">Female</p>
+<p>Course to join :<br>
+<input type = "checkbox" name = "course" value = "ssi">+2 Science<br>
+<input type = "checkbox" name = "course" value = "mgmt">+2 Management<br>
+<input type = "checkbox" name = "course" value = "com">BE Computer<br>
+<input type = "checkbox" name = "course" value = "cvl">BE Civil<br>
+<input type = "checkbox" name = "course" value = "bba">BBA<br>
+--- [PDF PAGE 397 / PRINTED PAGE ~390] ---
+/ Ocean Compute Book XI390
+Approved by CDC
+<input type = "checkbox" name = "course" value = "bca">BCA<br>
+</p>
+<p>Qualification:
+<Select>
+<Option>SLC
+<Option>10+2 (Science)
+<Option>10+2 (Management)
+</select></p>
+<p>Password: <input type = "password" name = "password" size  = 20 maxlength = 15></p>
+<p><input type = "submit" value = "SEND">&nbsp &nbsp &nbsp<input type = "reset" value = 
+"RESTORE"></p>
+</form> </body> </html>
+Output:
+
+--- [PDF PAGE 398 / PRINTED PAGE ~391] ---
+/
+391
+ Web Technology I
+Approved by CDC
+HTML  Links
+It is a connection from one web resource to another.A link has two ends,An anchor and direction. 
+The link starts at the “source” anchor and points to the “destination” anchor, which may be any 
+Web resource such as an image, a video clip, a sound bite, a program, an HTML document or an 
+element within an HTML document.
+Links	are	specified	in	HTML	using	the	“a”	tag.
+Syntax:
+ <a href="url">Text Link</a>
+• href : The href attribute is used to specify  the destination address of the link used.
+• Text link : The text link is the visible part of the link.
+Example 1: Links to other places in the 
+same HTML document
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Links</title>
+</head>
+ <body>
+  <header>
+     Example of link
+  </header>
+  <h1 id=”top”>Links to Sections of The Same 
+Page</h1>
+  <section>
+    <ul>
+      <!-- Link to every section in the page -->
+      <li><a href=”#section1”>#section1</a></
+li>
+      <li><a href=”#section2”>#section2</a></
+li>
+      <li><a href=”#section3”>#section3</a></
+li>
+      <li><a href=”#section4”>#section4</a></
+li>
+      <li><a href=”#section5”>#section5</a></
+li>
+    </ul>
+  </section>
+<section id=”section1”>
+    <h3>(#section1) Section 1</h3>
+    <p>...........................</p>
+  </section>
+Output: 
+
+--- [PDF PAGE 399 / PRINTED PAGE ~392] ---
+/ Ocean Compute Book XI392
+Approved by CDC
+  <section id=”section2”>
+    <h3>(#section2) Section 2</h3>
+    <p>.................. ...</p>
+  </section>
+  <section id=”section3”>
+    <h3>(#section3) Section 3</h3>
+    <p>...........................</p>
+  </section>
+  <section id=”section4”>
+    <h2>(#section4) Section 4</h2>
+    <p>.................... ...</p>
+  </section>
+  <section id=”section5”>
+    <h2>(#section5) Section 5</h2>
+    <p>..................... ...</p>
+    <p>
+      <a href=”#top”>Back to Page Heading</
+a> or
+      <a href=”#”>Back to Top of Page</a>
+    </p>
+  </section>
+</body>
+</html>
+Example 2: Links to places in other 
+HTML documents
+<html>
+<head>
+<title> This is link document</title>
+<head>
+<body>
+<h2> External Links </h2>
+<hr/>
+<a href=http://www.google.com > Search in 
+Google </a>
+</body>
+</html>
+Output:
+
+--- [PDF PAGE 400 / PRINTED PAGE ~393] ---
+/
+393
+ Web Technology I
+Approved by CDC
+6.5.17 Introduction to HTML5
+HTML5	is	the	fifth	revision	and	newest	version	of	the	HTML	standard.	It	offers	new	features	
+that provide not only rich media support but also enhance support for creating web applications 
+that	can	interact	with	users,	their	local	data,	and	servers	more	easily	and	effectively	than	was	
+previously possible.
+Features:
+• It has introduced new multimedia features which supports audio and video controls by 
+using <audio> and <video> tags.
+• There are new graphics elements including vector graphics and tags.
+•	 Enrich	 semantic	content	by	including	<header>	<footer>,	<article>,	<section>	and	<figure>	
+are added.
+• Drag and Drop- The user can grab an object and drag it further dropping it on a new 
+location.
+• Geo-location services- It helps to locate the geographical location of a client.
+• Web storage facility which provides web application methods to store data on web browser.
+•	 Uses	SQL 	database	to	store	data	offline.
+• Allows to draw various shapes like triangle, rectangle, circle, etc.
+• Capable of handling incorrect syntax.
+• Easy DOCTYPE declaration i.e. <!doctype html>
+•	 Easy	character	encoding	i.e.	<meta	charset=”UTF-8″>
+<audio> Tag
+HTML5 Audio tag	 is	 used	 to	 play	 audio	 files,	 like	 mp3, ogg and AAC. All browsers 
+supporting audio tag are having build in player.
+The easiest way to include Audio Tag in a webpage is to use audio tag. src is compulsory 
+attribute in audio tag. controls attribute can show controlbar to user. User can play/pause, 
+change timeline, mute, and increase volume of audio playing using controls.
+Syntax:
+ <audio src="sound.mp3" controls></audio>
+ Or,
+ <audio controls>
+        <source src="songname.mp3" type="audio/mp3">
+        <source src="songname.ogg" type="audio/ogg">
+    </audio>
+--- [PDF PAGE 401 / PRINTED PAGE ~394] ---
+/ Ocean Compute Book XI394
+Approved by CDC
+Attributes in Audio
+Attribute Values Use
+src song.mp3 to	link	Audio	file	with	player	Compulsory
+controls To show play/pause buttons, timeline and volume 
+controller of the player.
+autoplay "on"	or	"off". To play audio automatically.
+loop To play audio continuously even after it ends.
+controlsList nodownload To disable download button in chrome 55 onwards
+Example:
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Title of the document</title>
+  </head>
+  <body>
+    <audio controls>
+      <source src="/build/audios/jingle_
+bells.ogg" type="audio/ogg">
+      <source src="/build/audios/audio.
+mp3" type="audio/mpeg">
+    </audio>
+    <p>Click the play button</p>
+  </body>
+</html>
+Output:
+<Video> Tag
+HTML5 Video tag or <video> is used to add videos on a webpage. Video tag 
+supports mp4, ogg, mov and H.264	files.
+To embed a video, create a video tag. src is compulsory attribute for video tag. controls attribute 
+can add play/pause button, video timeline, mute button, volume controller, full screen, subtitles 
+options on player
+Syntax:
+ <video src="video.mp4" controls></video>
+ Or,
+--- [PDF PAGE 402 / PRINTED PAGE ~395] ---
+/
+395
+ Web Technology I
+Approved by CDC
+ <video controls>
+     <source src="video.mp4" type="video/mp4">
+     <source src="video.ogg" type="video/ogg">
+ </video>
+Attributes in Video Tag
+Attributes Values Use
+src file.mp4 to	link	Video	file	with	player	Compulsory
+controls To show play /pause buttons, timeline, volume 
+controller and full screen buttons on video player.
+autoplay "on"	or	"off" To play video on page load.
+loop To play video continuously even after it ends.
+width in px Defines	width	of	video	player.
+height pixel height Defines	height	of	video	player.	(in	px)
+controlsList nodownload To disable download button in chrome 55 onwards
+poster image.jpg shows an image( jpg or png) on pageload. Will not work if 
+autoplay is on
+audio muted audio="muted" attribute will mute audio of video.
+Example:
+<!DOCTYPE html> 
+<html> 
+<body> 
+  
+<p>Adding Video on my webpage<p> 
+<video width="400" height="350" controls> 
+  <source src="myvid.mp4" type="video/mp4"> 
+  <source src="myvid.ogg" type="video/ogg"> 
+</video> 
+  
+</body> 
+</html> 
+Output:
+
+--- [PDF PAGE 403 / PRINTED PAGE ~396] ---
+/ Ocean Compute Book XI396
+Approved by CDC
+<embed> Tag
+The <embed> tag in HTML is used for embedding external application which is generally 
+multimedia content like audio or video into an HTML document. It is used as a container for 
+embedding	plug-ins	such	as	flash	animations.	This	tag	is	a	new	tag	in	HTML	5	and	it	requires	
+only starting tag.
+Attributes Specific to the <embed> Element
+Attributes Values Description
+src URL This	attribute	specifies	the	Address	of	the	resource	file	using	URL.
+type type This	attribute	used	to	specifies	the	MIME	type	of	the	embeddedObject	and	define	the	type	of	media.
+height pixels This	attribute	specifies	the	height	of	the	embedded	content.
+width pixels This	attribute	specifies	the	width	of	the	embedded	content.
+Syntax:
+ <embed src="   " type="   "/>
+Example:
+<!doctype html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HTML5 Example by www.techonthenet.com</title>
+</head>
+<body>
+<h1>Heading 1</h1>
+<embed	 type="application/x-shockwave-flash"	 src="movie.swf"	 width="400"	
+height="300">
+</body>
+</html>
+<source> Tag
+<source>	tag	is	HTML5	element	which	specifies	different	type	of	media	resources	such	as	
+<picture>, <audio> and <video> tag. This is an empty tag which is used to serve as same media 
+content	in	multiple	formats	those	are	supported	by	different	browsers.
+The <source> tag is an empty element. It means that the tag does not have any content, as well as 
+a closing tag.
+--- [PDF PAGE 404 / PRINTED PAGE ~397] ---
+/
+397
+ Web Technology I
+Approved by CDC
+Syntax:
+	 	<source	src	=	"media-file-URL">
+									 <source	src	=	"other-format-media-file-URL">
+Example:
+ Attributes of <source> tag
+Attribute Value Description
+src URL Required when <source> is used in <audio> and <video>. 
+Specifies	the	URL	of	the	media	file
+srcset URL Required	when	<source>	is	used	in	<picture>.	Specifies	the	
+URL	of	the	image	to	use	in	different	situations
+media media_query Accepts	any	valid	media	query	that	would	normally	be	defined	
+in a CSS
+sizes  Specifies	image	sizes	for	different	page	layouts
+type MIME-type Specifies	the	MIME-type	of	the	resource
+Example: 
+<!DOCTYPE html>  
+<html>  
+  <head> 
+    <title> 
+        HTML source Tag 
+    </title> 
+</head> 
+  
+<body>  
+    <h2 style="color:green;">Welcome to HTML5</h2> 
+          <h2>HTML <source> Tag</h2> 
+          <video width="400" height="350" controls>  
+        <source src="video.mp4" type="video/mp4">  
+        <source src="video.ogg" type="video/ogg">  
+    </video>  
+</body>  
+  </html>         
+--- [PDF PAGE 405 / PRINTED PAGE ~398] ---
+/ Ocean Compute Book XI398
+Approved by CDC
+<track> tag
+The	<track>	tag	is	new	in	HTML5	which	defines	time-based	text	track	for	media	elements	files	
+like <audio> and <video>.
+This tag also describe caption, subtitles, contents for <audio> and <video> tags.
+Attributes used with <track> tag
+ATTRIBUTE DESCRIPTION
+srclang It sets the language of the track text data using language_code.
+default If the user does not have any preference for a track, then it will enable a the track using a default value.
+src It is mandatory attribute for the <track> tag. It sets the URL of the track text file.
+kind
+It informs about the kind of text track to be used. It can take any of these 
+values. 
+  captions
+  chapters
+  descriptions
+  metadata
+  subtitles
+label It sets a title of text track using a text value. It is a label for the text track.
+Syntax:
+	 <track	src=”filename.vtt”	kind=”subtitles”	srclang=”en”	label=”English”>
+Example:
+<!Doctype html>
+<html>
+   <head>
+      <title>HTML source Tag</title>
+   </head>
+   <body>
+      <audio controls>
+									<source	src	=	"yourfile.mp3">
+         <track src = "subtitles.vtt" kind = "subtitles" srclang = "en" label =" English">
+        </audio>
+   </body>
+</html>
+--- [PDF PAGE 406 / PRINTED PAGE ~399] ---
+/
+399
+ Web Technology I
+Approved by CDC
+6.5.18 HTML5 Graphics Using Canvas and HVG Tags
+<canvas> Tag
+The <canvas> tag in HTML is used to draw graphics on web page using JavaScript. It can be used 
+to draw paths, boxes, texts, gradient and adding images. By default it does not contains border 
+and text.
+Syntax: <canvas id = "script"> Contents... </canvas>
+ Attributes: The canvas tag contains two attributes which are listed below:
+ height: This attribute is used to set the height of canvas.
+ width: This attribute is used to set the width of canvas.
+Example 1: To create a rectangle
+<!DOCTYPE html> 
+<html> 
+    <head> 
+        <title>canvas Tag</title> 
+    </head> 
+    <body>          
+        <!-- canvas Tag starts here -->
+        <canvas id = "GeeksforGeeks" width = "200" 
+            height = "100" style = "border:1px solid black"> 
+        </canvas> 
+        <!-- canvas Tag ends here -->
+    </body> 
+</html>    
+Output:
+Example 2: To create a circle
+<!-- HTML code to illustrate canvas tag -->
+<!DOCTYPE html> 
+<html> 
+    <head> 
+        <title>canvas Tag</title> 
+    </head> 
+          <body> 
+        <canvas id = "geeks" height = "200" width = "200"
+            style = "border:1px solid black"> 
+        </canvas>           
+        <script > 
+            var c = document.getElementById("geeks"); 
+            var cx = c.getContext("2d"); 
+            cx.beginPath(); 
+            cx.arc(100, 100, 90, 0, 2 * Math.PI); 
+            cx.stroke(); 
+        </script > 
+    </body> 
+</html>
+Output:
+--- [PDF PAGE 407 / PRINTED PAGE ~400] ---
+/ Ocean Compute Book XI400
+Approved by CDC
+Example 3: To create gradient.
+<!DOCTYPE html> 
+<html> 
+    <head> 
+        <title>canvas Tag</title> 
+    </head> 
+      
+    <body> 
+        <!-- canvas tag starts here -->
+        <canvas id = "geeks" width = "200" height = "200"
+            style = "border:1px solid black"> 
+        </canvas> 
+        <!-- canvas tag ends here -->
+          
+        <script> 
+            var c=document.getElementById("geeks"); 
+            var cx = c.getContext("2d"); 
+            var grd = cx.createRadialGradient(100,  
+                            100, 5, 100, 100, 100); 
+            grd.addColorStop(0, "red"); 
+            grd.addColorStop(1, "green"); 
+												cx.fillStyle	=	grd;	
+												cx.fillRect(0,	0,	200,	200);	
+        </script> 
+    </body> 
+</html>        
+Putput
+Example 4: Canvas with text.
+<!DOCTYPE html>
+<html>
+<body>
+<canvas id="myCanvas" width="200" height="100" 
+style="border:1px solid #d3d3d3;"></canvas>
+<script>
+var c = document.getElementById("myCanvas");
+var ctx = c.getContext("2d");
+ctx.font = "30px Arial";
+ctx.strokeText("Hello HTML",10,50);
+</script>
+</body>
+</html>
+Output:
+
+--- [PDF PAGE 408 / PRINTED PAGE ~401] ---
+/
+401
+ Web Technology I
+Approved by CDC
+<svg> tag
+Html5	introduce	new	tag	<svg>,	SVG	stands	for	Scalable	Vector	Graphics.	It	is	used	to	define	graphics	
+for the Web. <svg> tag is container for SVG graphics. It is a container tag.
+SVG has several methods for drawing paths, boxes, circles, text, and graphic images. It is mostly used 
+for vector type diagrams like pie charts, 2-Dimensional graphs in an X,Y coordinate system etc.
+Attribute of SVG
+Attribute Value Description
+baseProfile
+none (default) 
+full 
+basic 
+tiny
+Describes the minimum SVG language 
+profile	that	the	author	believes	is	necessary	to	
+correctly render the content. 
+Not supported after SVG2.
+contentScriptType content-type
+Specifies	the	default	scripting	language	for	the	
+given document fragment. 
+Not supported after SVG2.
+contentStyleType content-type
+Identifies	the	default	style	sheet	language	used	
+by the SVG fragment. 
+Not supported after SVG2.
+height length | percentage Defines	the	vertical	length	of	rect.
+preserveAspectRatio
+none 
+xMinYMin,br/> 
+xMidYMin 
+xMaxYMin 
+xMinYMid 
+xMidYMid 
+xMaxYMid 
+xMinYMax 
+xMidYMax 
+xMaxYMax
+Defines	how	the	SVG	fragment	must	be	
+deformed if it is embedded in a container with 
+a	different	aspect	ratio.
+meet (default) Defines	that	an	image	preserves	its	proportion	and is visible.
+slice
+Defines	that	an	image	preserves	its	proportion	
+and the viewBox is scaled down as much as 
+possible.
+version number
+Defines	the	version	of	SVG	used	for	the	inner	
+content of the element. 
+Not supported after SVG2.
+viewbox list-of-numbers Defines	the	bound	of	the	SVG	viewport	for	the	current SVG fragment.
+--- [PDF PAGE 409 / PRINTED PAGE ~402] ---
+/ Ocean Compute Book XI402
+Approved by CDC
+Attribute Value Description
+width length | percentage Determines the width of the rect.
+x length | percentage Determines the x coordinate of the svg container.	It	has	no	effect	on	outermost	SVG	elements.
+y length | percentage Determines the y coordinate of the svg container.	It	has	no	effect	on	outermost	SVG	elements.
+Syntax:
+<svg width="100" height="100">
+  SVG method will come here...
+</svg>
+Example 1: To create a Rectangle with text
+<!DOCTYPE html>
+<html>
+  <body>
+    <h2>Example of SVG Rectangle with Text</h2>
+    <svg height="300" width="300">
+      <rect x="20" y="20" width="300" height="100" 
+/>
+						<text	x="70"	y="70"	fill="gold"	font-
+weight="bold">SVG Rectangle With Text</text>
+    </svg>
+  </body>
+</html>
+Output:
+Example 2: To create a circle
+<!DOCTYPE html>
+<html>
+  <body>
+    <h3>Example of SVG Circle with Text</h3>
+    <svg height="400" width="400">
+      <circle cx="120" cy="120" r="30%" 
+fill="#117da9"	/>
+						<text	x="50"	y="120"	fill="white">SVG	circle	
+with text</text>
+    </svg>
+  </body>
+</html>
+Output:
+
+--- [PDF PAGE 410 / PRINTED PAGE ~403] ---
+/
+403
+ Web Technology I
+Approved by CDC
+Example 3:  To create a Ellipse
+<!DOCTYPE html>
+<html>
+<body>
+<svg width="120" height="120">
+<ellipse cx="60" cy="60" rx="50" ry="25" 
+stroke="blue"	fill="red"/>
+</svg>
+ </body>
+</html>
+Output:
+Example 4: To create a star and traingle by 
+using Polygon
+<!DOCTYPE html>
+<html>
+  <body>
+    <h3>Example of SVG Triangle</h3>
+    <svg height="200" width="400">
+ <polygon points="250,60 120,350 350,350" 
+fill="brown"	/>
+    </svg>
+ <svg width="200" height="200">
+        <polygon points="100,10 40,198 190,78 10,78 
+160,198"	style="fill:lightgray;	stroke:#1c87c9;	
+stroke-width:4;	fill-rule:evenodd;"/>
+      </svg>
+  </body>
+</html>
+Output:
+Example 4: To create a text using SVG.
+<!DOCTYPE html>
+<html>
+   <body>
+      <svg height="50" width="300" >
+									<text	x="20"	y="35"	fill="green">Example	for	
+SVG Text</text>
+      </svg>
+      <hr>
+      <svg height="50" width="300" >
+									<text	x="20"	y="35"	fill="brown"	font-
+size="25px" font-weight="bold">Increase SVG 
+Text Size</text>
+      </svg>
+      <hr>
+Output:
+
+--- [PDF PAGE 411 / PRINTED PAGE ~404] ---
+/ Ocean Compute Book XI404
+Approved by CDC
+      <svg height=”120” width=”300” >
+									<text	x=”20”	y=”50”	fill=”purple”	
+transform=”rotate(50, 60, 30)”>SVG Rotate Text</
+text>
+      </svg>
+      <hr>
+   </body>
+</html>
+6.5.19 Concept of Domain Name 
+A domain name is your website name. A domain name is the address where Internet users can 
+access	your	website.	A	domain	name	is	used	for	finding	and	identifying	computers	on	the	Internet.	
+Computers use IP addresses, which are a series of number. For example, the domain name "google.
+com" points to the IP address "216.58.216.164". Generally, it's easier to remember a name rather 
+than a long string of numbers. A domain name can be a maximum of sixty three characters with 
+one character minimum, and is entered after the protocol in the URL.
+  
+A domain name can be any combination of letters and numbers, and it can be used in combination 
+of the various domain name extensions, such as .com, .net and more.
+The domain name must be registered before you can use it. Every domain name is unique. No two 
+websites can have the same domain name. If someone types in www.yourdomain.com, it will go 
+to your website and no one else's.
+Domain Name Types
+Top-Level Domain (TLD) refers	to	the	suffix	or	the	last	part	of	a	domain	name.	There’s	a	limited	
+list	of	predefined	suffixes	which	includes:
+• .com – commercial business (the most common TLD)
+•	 .org	–	organizations	(typically,	nonprofit)
+• .gov – government agencies
+• .edu – educational institutions
+• .net – network organizations
+• .mil – military
+--- [PDF PAGE 412 / PRINTED PAGE ~405] ---
+/
+405
+ Web Technology I
+Approved by CDC
+TLDs	are	classified	into	two	broad	categories:	generic	top-level	domains	(gTLDs)	and	country-
+code top-level domains (ccTLDs).
+Generic Top-Level Domain (gTLDs)	 is	a	generic	top-level	domain	name	that	identifies	the	
+domain class it is associated with (.com, .org, .edu, etc).
+Country Code Top-Level Domain (ccTLD) is a two-letter domain extension, such as .np, in, 
+.uk or .fr, assigned to a country, geographic location or territory.
+nTLDs refers to new top-level domain names that are geared towards brands organizations 
+and	services,	as	they’re	more	customized,	flexible	and	relevant.	Examples	of	nTLDs	include	
+“.voyage”, “.app”, “.ninja”, “.cool”, etc.
+Following are the some domain name register company
+• domain.com
+• GoDaddy.com
+• Namecheap.com
+• Bluehost.com
+Following are the some domain register company of Nepal
+ Web Host Nepal:
+ eHostingServer:
+ Himalayan Host
+ PRABHU HOST
+ i3 Hosting
+6.6 Cascading Style Sheets (CSS)
+6.6.1 Introduction to Cascading Style Sheet (CSS)
+Stands for "Cascading Style Sheet." Cascading style sheets are used to format the layout of Web 
+pages.	They	can	be	used	to	define	text	styles,	table	sizes,	and	other	aspects	of	Web	pages	that	
+previously	could	only	be	defined	in	a	page's	HTML.
+CSS helps Web developers create a uniform look across several pages of a Web site. Instead of 
+defining	the	style	of	each	table	and	each	block	of	text	within	a	page's	HTML,	commonly	used	
+styles	need	to	be	defined	only	once	in	a	CSS	document.	Once	the	style	is	defined	in	cascading	
+style	sheet,	it	can	be	used	by	any	page	that	references	the	CSS	file.	Plus,	CSS	makes	it	easy	to	
+change styles across several pages at once. For example, a Web developer may want to increase 
+the	default	text	size	from	10pt	to	12pt	for	fifty	pages	of	a	Web	site.	If	the	pages	all	reference	the	
+same style sheet, the text size only needs to be changed on the style sheet and all the pages will 
+show the larger text.
+While CSS is great for creating text styles, it is helpful for formatting other aspects of Web page 
+layout	as	well.	For	example,	CSS	can	be	used	to	define	the	cell	padding	of	table	cells,	the	style,	
+thickness, and color of a table's border, and the padding around images or other objects. CSS gives 
+Web developers more exact control over how Web pages will look than HTML does. This is why 
+most Web pages today incorporate cascading style sheets.
+--- [PDF PAGE 413 / PRINTED PAGE ~406] ---
+/ Ocean Compute Book XI406
+Approved by CDC
+Following are the different version of CSS
+CSS1, CSS2, CSS3, CSS4 Version 4 comes with:-CSS-Pro, CSS-Mobile
+Advantages of CSS
+• CSS saves time −	You	can	write	CSS	once	and	then	reuse	same	sheet	in	multiple	HTML	
+pages.	You	can	define	a	style	for	each	HTML	element	and	apply	it	to	as	many	Web	pages	
+as you want.
+• Pages load faster	−	If	you	are	using	CSS,	you	do	not	need	to	write	HTML	tag	attributes	
+every time. Just write one CSS rule of a tag and apply it to all the occurrences of that tag. 
+So less code means faster download times.
+• Easy maintenance	−	To	make	a	global	change,	simply	change	the	style,	and	all	elements	
+in all the web pages will be updated automatically.
+• Superior styles to HTML −	CSS	has	a	much	wider	array	of	attributes	than	HTML,	so	you	
+can give a far better look to your HTML page in comparison to HTML attributes.
+• Multiple Device Compatibility	−	Style	sheets	allow	content	to	be	optimized	for	more	than	
+one	type	of	device.	By	using	the	same	HTML	document,	different	versions	of	a	website	can	
+be presented for handheld devices such as PDAs and cell phones or for printing.
+• Global web standards	 −	Now	HTML	attributes	are	being	deprecated	and	it	is	being	
+recommended to use CSS. So its a good idea to start using CSS in all the HTML pages to 
+make them compatible to future browsers.
+Types of CSS (Cascading Style Sheet)
+Cascading Style Sheet(CSS) is used to set the style in web pages which contain HTML elements. It 
+sets the background color, font-size, font-family, color, … etc property of elements in a web pages. 
+There are three types of CSS which are given below:
+• Inline CSS • Internal or Embedded CSS • External CSS
+6.6.2 Inline CSS
+Inline	CSS	is	used	to	style	a	specific	HTML	element.	For	this	CSS	style,	you’ll	only	need	to	add	
+the style attribute to each HTML tag, without using selectors.
+This CSS type is not really recommended, as each HTML tag needs to be styled individually. 
+Managing your website may become too hard if you only use inline CSS.
+However, inline CSS in HTML can be useful in some situations. For example, in cases where you 
+don’t	have	access	to	CSS	files	or	need	to	apply	styles	for	a	single	element	only.
+Syntax:
+ <p style="color:#fffffff;">
+ Welcome to CSS
+ </p>
+--- [PDF PAGE 414 / PRINTED PAGE ~407] ---
+/
+407
+ Web Technology I
+Approved by CDC
+Inline CSS
+Example:
+<html>
+  <head>
+    <title>Playing with Inline Styles</title>
+  </head>
+  <body>
+    <p style="color:blue;font-size:46px;">
+      I'm a big, blue, <strong>strong</
+strong> paragraph
+    </p>
+  </body>
+</html>
+Output:
+6.6.3 Embedded  or Internal Style Sheets  
+Internal style sheets refers to styles that you can use for only one web page.
+Advantage of internal style sheet is handy if you want to create a style rule that is used multiple 
+times within a single page. However, in some instances you might need to apply a unique style to 
+one particular element. This calls for an inline style rule, which allows you to specify a style for 
+only a small part of a page, such as an individual element.
+Syntax:  
+ <style>
+ .h1
+ {
+ color:#fffffff;
+ }
+ </style>
+Embedded or Internal Style Sheets
+Example:
+<html> 
+    <head> 
+        <title>Internal CSS</title> 
+        <style> 
+            .main { 
+                text-align:center;  
+            } 
+            .GFG { 
+                color:#009900; 
+                font-size:50px; 
+                font-weight:bold; 
+  } 
+Output:
+
+--- [PDF PAGE 415 / PRINTED PAGE ~408] ---
+/ Ocean Compute Book XI408
+Approved by CDC
+         .geeks { 
+                font-style:bold; 
+                font-size:20px; 
+            } 
+        </style> 
+    </head> 
+    <body> 
+        <div class = "main"> 
+            <div class ="GFG">Welcome to 
+Internal CSS</div> 
+              
+            <div class ="geeks"> 
+                Web Page Designing
+            </div> 
+        </div> 
+    </body> 
+</html>
+6.6.4 External CSS
+In	External	CSS	we	create	a	.css	file	and	use	it	in	our	HTML	page	as	per	our	requirements.	
+Generally external Cascading Style Sheets are used whenever we have many of HTML attributes 
+and we can use them as required; there is no need to rewrite the CSS style again and again in a 
+complete	body	of	HTML	that	inherits	the	property	of	the	CSS	file.	There	are	two	ways	to	create	
+a	CSS	file.	The	first	is	to	write	the	CSS	code	in	Notepad	and	save	it	as	a	.css	file,	the	second	one	
+is to directly add the style sheet in our Solution Explorer and direct Visual Studio to use it on our 
+HTML page.
+Syntax:
+ <link rel='stylesheet'
+ href='css/main.css'
+ type='text/css'>
+External CSS
+Example:
+<html>
+<head>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<h1>Welcome to External CSS</h1>
+<h2>This is heading</h2>
+<p>This is a paragraph.</p>
+</body>
+</html>
+Output:
+
+--- [PDF PAGE 416 / PRINTED PAGE ~409] ---
+/
+409
+ Web Technology I
+Approved by CDC
+Smart Tips
+	 Web development is the building and maintenance of websites; it's the work that happens 
+behind the scenes to make a website look great, work fast and perform well with a seamless 
+user experience.
+	 A web browser, or browser for short, is a computer software application that enables a 
+person to locate, retrieve and display content such as webpages, images, video, as well as 
+other	files	on	the	World	Wide	Web.
+	 A	search	engine	is	an	information	retrieval	system	designed	to	help	find	information	stored	
+on a computer system. 
+	 A web server is a computer that runs websites. It's a computer program that 
+distributes web pages as they are requisitioned. The basic objective of the web server is to 
+store, process and deliver web pages to the users.
+	 URL,	in	full	Uniform	Resource	Locator,	address	of	a	resource	on	the	Internet,	or	of	a	file	
+stored	locally.	The	resource	can	be	any	type	of	file	stored	on	a	server,	such	as	a	Web	page,	
+a	text	file,	a	graphics	file,	or	an	application	program.
+	 A collection of web pages which are grouped together and usually connected together in 
+various ways. Often called a "web site" or simply a "site."
+	 A web page or webpage is a document commonly written in HTML  (Hypertext Markup 
+Language) that is accessible through the Internet or other networks using an Internet browser.
+	 DNS short for Domain Name System (or Service or Server), an Internet service that 
+translates domain names into IP addresses. Because domain names are alphabetic, they're 
+easier to remember.
+	 A blog (shortening of “weblog”) is an online journal or informational website displaying 
+information	in	the	reverse	chronological	order,	with	the	latest	posts	appearing	first.
+	 A Content Management System (CMS) is a software platform that lets its users create, 
+edit, archive, collaborate, report, publish, distribute and inform. Its Graphic User Interface 
+(GUI) makes interacting with a website's database user friendly.
+	 HTML is a simple scripting language which is used to create hypertext documents on the 
+World Wide Web. It was invented by Tim Berners Lee in around 1990.
+	 Web publishing, or "online publishing," is the process of publishing content on the Internet. 
+It includes creating and uploading websites, updating webpages, and posting blogs online.
+	 Web hosting is a service that allows organizations and individuals to post a website or web 
+page onto the Internet.
+	 An	HTML	tag	is	commonly	defined	as	a	set	of	characters	constituting	a	formatted	command	
+for a Web page.
+	 The HTML<form> tag is a block element used to create an interactive section on a web 
+page allowing visitors to submit information to a web server.
+	 HTML5 Audio tag	 is	used	to	play	audio	files,	like	mp3, ogg and AAC. All browsers 
+supporting audio tag are having build in player.
+	 The <embed> tag in HTML is used for embedding external application which is generally 
+multimedia content like audio or video into an HTML document.
+	 The <canvas> tag in HTML is used to draw graphics on web page using JavaScript. It can 
+be used to draw paths, boxes, texts, gradient and adding images.
+Smart Tips
+--- [PDF PAGE 417 / PRINTED PAGE ~410] ---
+/ Ocean Compute Book XI410
+Approved by CDC
+1. Very short questions answer.
+a)	 List	the	different	back-end	scripts	web	page	languages.
+b) Give any two popular browser and search engine.
+c)	 Which	was	the	first	web	browser	and	when	it	was	invented?
+d) What is W3C?
+e) What do you mean by URL?
+f) What is DNS?
+g)	 Define	Blog?
+h) List any four popular CMS.
+i) Who invent HTML and when?
+j) List any two empty and container tag.
+k) What do you mean by HTML attribute?
+l) What is domain name?
+2. Short questions answer.
+a)  What is web development? List its types.
+b)  What is web browser? Give some examples of desktop and mobile web browser.
+c)  Write the features of web browser.
+d)  What do you mean by search engine? Explain its types.
+e) 	What	is	internet	and	web	technologies?	List	the	different	tools	of	internet	and	web	
+technologies.
+f) 	Define	website	and	webpage.
+g) 	Differentiate	between	HTTP	and	HTTP’s
+h)  What do you mean by upload and download
+i)  What is Content Management System (CMS)? Give the examples of CMS.
+j)  Explain the features of CMS.
+k)  Write the advantages and disadvantges of CMS.
+l)  What is web publishing? List the things required of web publishing.
+	 HTML5	is	the	fifth	revision	and	newest	version	of	the	HTML	standard.	It	offers	new	
+features that provide not only rich media support but also enhance support for creating 
+web applications that can interact with users, their local data, and servers more easily and 
+effectively	than	was	previously	possible.
+	 A domain name is your website name. A domain name is the address where Internet users 
+can	access	your	website.	A	domain	name	is	used	for	finding	and	identifying	computers	on	
+the Internet.
+	 Cascading Style Sheets, fondly referred to as CSS, is a simple design language intended to 
+simplify the process of making web pages presentable.
+--- [PDF PAGE 418 / PRINTED PAGE ~411] ---
+/
+411
+ Web Technology I
+Approved by CDC
+m) 	What	do	you	mean	by	web	hosting?	Explain	different	types	of	web	hosting.
+n)  What is domain name? Explain its types.
+o)  What is CSS? Write its advantages.
+p) 	Explain	the	different	types	of	CSS.
+q)  What is markup language? How are markup tags used in HTML?
+r)  What is HTML? [NEB 2075] Write down the structure of HTML tag.  
+s)  Write down the basic guidelines of HTML with suitable examples.
+t)  What is HTML? Write its importance in web page designing.  
+u)  What is web page? List the features of web page.  
+v) 	What	are	the	HTML	tags?	List	the	different	types	of	HTML	tags		 	
+w) 	Discuss	different	types	of	list	available	in	HTML.
+x) 	How	can	you	insert	images	in	web	page?	Discuss	different	attributes	of	<img>	tag.
+y)  What is table? How tables are used in web page?
+z)  What is web page? Write HTML code to display all six headings.
+aa)  What are formatting tags in HTML? Explain with suitable examples.
+ab) 	What	do	you	mean	by	Hyperlink	on	web	page?	Describe	the	different	types	of	links	
+with example with proper tags.
+ac)  How frames can be used in layout design, discuss with examples?
+ad)  Discuss importance of form in web page? Compare between get and post methods.
+ae)  What is HTML5?  List its features.
+af)  Write HTML code to design a table having 4 rows and three columns.
+ag)  What do you mean by CSS? How CSS improves the basic HTML presentation? Explain
+ah) 	Explain	different	ways	of	including	style	sheet	in	web	page	with	examples.
+ai) 	What	do	you	mean	by	java	script?	Discuss	how	it	adds	dynamic	effects	to	a	web	page.
+aj)  Discuss some popular web page designing tools presently available in the market.
+3. Long questions answer.
+a) Explain the internet and web technologies in detail.
+b) What is HTML? Explain about the types of tags.
+c) What do you mean by character formatting?  Explain about paragraph, heading and 
+text formatting with appropriate example.
+d) What is HTML form? List any 10 forms’ element with its syntax.
+4. Write short notes on:
+a)  URL    b)  W3C     
+c)  Web Server d)  DNS     
+e) Blog
+--- [PDF PAGE 419 / PRINTED PAGE ~412] ---
+/ Ocean Compute Book XI412
+Approved by CDC
+1.  Write HTML code to display following list
+2.  Write HTML code to display following table.
+ 
+Day
+Seminar
+Schedule
+Topic
+Begin End
+Monday 8:00 a.m. 5:00 p.m.
+Introduction to XML
+Validity: DTD and Relax NG
+Tuesday
+8:00 a.m. 11:00 a.m.
+XPath
+11:00 a.m. 2:00 p.m.
+2:00 p.m. 5:00 p.m. XSL Transformations
+Wednesday 8:00 a.m. 12:00 p.m. XSL Formatting Objects
+Lab Assignment
+--- [PDF PAGE 420 / PRINTED PAGE ~413] ---
+/
+413
+ Web Technology I
+Approved by CDC
+3. Create following form in HTML 
+Enter Students Details
+Student DI
+First Name
+Last Name
+School/College Name
+Roll No
+User Name
+Password
+Add Submit Reset
+Student DI
+First Name
+Last Name
+School/College Name
+Roll No
+User Name
+Password
+4. Write HTML code for link the image.
+5.  By using <canvas> and <svg> tag of HTML 5 draw some drawings and try to 
+different effects on it.
+6.  Try to include audo and video in your document by using HTML 5 tag <audio> 
+and <video>
+7.   Use different CSS (Inline, Internal and external) to make your text more attractive.
+8. Make a complete website for your school.

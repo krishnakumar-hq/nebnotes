@@ -1,0 +1,5235 @@
+
+--- [PDF PAGE 250 / PRINTED PAGE ~243] ---
+/
+243
+  
+Approved by CDC
+Unit 5
+Programming 
+Concepts & Logics
+Learning objectives:
+At the end of this lesson students will be able to:
+•	 Knowing about programming language.
+•	 Explain the different types and generation 
+of programming language.
+•	 Explain about language processor and its 
+types.
+•	 Explain the different errors in 
+programming.
+•	 Describe the different types of control 
+structure.
+•	 Describe different program design tools 
+(Algorithm, Flowchart and Pseudo code).
+•	 Explain about BCD, ASCII and Unicode.
+•	 Introduction and features of ‘C’ 
+programming.
+•	 State the structure of C program.
+•	 Introduction of ‘C’ preprocessor and 
+header ﬁles.
+•	 Describe the different elements of C 
+programming.
+•	 Knowing about variable and constant.
+•	 Knowing about statements of C.
+•	 Explain the different operators and 
+expression of ‘C’ programming.
+•	 Explain the basic data types of C 
+programming.
+•	 Introduction and features of ‘C’ 
+programming.
+•	 State the structure of C program.
+•	 Introduction of ‘C’ preprocessor and 
+header ﬁles.
+•	 Describe the different elements of C 
+programming.
+•	 Knowing about variable and constant.
+•	 Knowing about statements of C.
+•	 Explain the different operators and 
+expression of ‘C’ programming.
+•	 Explain the basic data types of C 
+programming.
+•	 Introduction of Input/output functions.
+•	 Knowing about console input/output 
+functions.
+•	 Knowing about ﬁle input/output functions.
+•	 Knowing about control statements.
+•	 Describe the different types of control 
+statements.
+•	 Knowing about iteration/looping statements 
+of C programming.
+•	 Describe the different types of looping.
+•	 Introduction of nested loop in C 
+programming.
+•	 Knowing about unconditional  statement.
+•	 Deﬁne an Array
+•	 Explain the different types of an array.
+•	 Knowing how to apply array.
+•	 Deﬁne string.
+•	 Describe the different string handling 
+functions in ‘C’ programming.
+•	 Known how to apply the string.
+--- [PDF PAGE 251 / PRINTED PAGE ~244] ---
+/ Ocean Compute Book XI244
+Approved by CDC
+Computer Program
+A computer program is a collection of instructions that performs a specific task when executed by 
+a computer. Most computer devices require programs to function properly. A computer program 
+is usually written by a computer programmer in a programming language. From the program in 
+its human-readable form of source code, a compiler can derive machine code—a form consisting 
+of instructions that the computer can directly execute. Alternatively, a computer program may be 
+executed with the aid of an interpreter. A collection of computer programs, libraries, and related 
+data are referred to as software.
+Characteristics of a Good Computer Program
+Portability: Portability refers to the ability of an application to run on different platforms 
+(operating systems) with or without minimal changes.
+Readability: The program should be written in such a way that it makes other programmers or 
+users to follow the logic of the program without much effort. If a program is written structurally, 
+it helps the programmers to understand their own program in a better way. 
+Efficiency: Every program requires certain processing time and memory to process the instructions 
+and data.
+Structural: To develop a program, the task must be broken down into a number of subtasks. 
+These subtasks are developed independently, and each subtask is able to perform the assigned job 
+without the help of any other subtask. 
+Flexibility: A program should be flexible enough to handle most of the changes without having 
+to rewrite the entire program.
+Machine Independence: Program should be machine independent. Program written on one system 
+should be able to execute on any other without any changes. It is not system specific and provide 
+more flexibility.
+Cost Effectiveness: Cost Effectiveness is the key to measure the program quality. Cost must be 
+measured over the life of the program and must include both cost and human cost of producing 
+these programs.
+5.1.1 Introduction to Programming Languages
+Computer programming
+“Computer programming is the process of designing and building an executable computer 
+program to accomplish a specific computing result.”
+It  is the craft of writing useful, maintainable, and extensible source code which can be interpreted 
+or compiled by a computing system to perform a meaningful task. Programming a computer can 
+be performed in one of numerous languages, ranging from a higher-level language to writing 
+directly in low-level machine code (that is, code that more directly controls the specifics of the 
+computer's hardware) all the way down to writing microcode (which does directly control the 
+electronics in the computer).
+5.1 Programming Concept
+--- [PDF PAGE 252 / PRINTED PAGE ~245] ---
+/
+245
+ Programming Concept
+Approved by CDC
+Computer programming languages are developed with the primary objective of facilitating a large 
+number of people to use computers without the need to know in detail the internal structure of 
+the computer. Languages are matched to the type of operations to be performed in algorithms for 
+various applications. Languages are also designed to be machine-independent. In other words, 
+the structure of programming langue should not depend upon the internal structure of a specified 
+computer. 
+Basically computer programming language is defined as “Special symbols, characters and rules 
+which are used to write the computer program is known as programming language.”
+5.1.2 Types of Programming Languages
+There are different types of programming languages are available they are as follows:
+i. Low Level Language
+ii. High Level Language
+iii. Natural Language
+i. Low Level Language
+ Low level languages are programming languages whose codes are very close to the machine 
+codes (0 and i). The programs written in this language are in binary form in which detail 
+knowledge of hardware specification is required.
+Low level languages are further classified into two groups:
+• Machine Language
+• Assembly Language
+Machine Language (1 GL)
+ Machine language is the fundamental computer language. It uses strings of zeros and ones 
+(0,1) which are readable by the hardware. The machine language instruction is prepared 
+in two components, Operation code and Operand.  The Operation code tells what is to be 
+done and the Operand tells the location where to find the data or store the data or where 
+to get the required instruction needed for manipulations. The machine language code is 
+directly readable by CPU. This increases the speed of processing. Moreover, it is not very 
+easy or convenient for humans to write instructions in strings of zeros and ones. A single 
+human error in placement of zero and one can cause the program to produce wrong result. 
+Detecting and correcting such error is both difficult and time consuming.
+Merits Machine Language:
+• Directly understands by CPU.
+• It takes less time to execution.
+Demerits of Machine Language:
+• Machine dependent.
+• Difficult to program
+• Difficult to modify
+• Hardware knowledge required.
+• Difficult to find out the errors.
+--- [PDF PAGE 253 / PRINTED PAGE ~246] ---
+/ Ocean Compute Book XI246
+Approved by CDC
+Assembly/Symbolic Language (2 GL)
+ Symbolic language is the nearest to the machine language. Each part of the instructions is 
+written in form of alphabets and numbers. The codes which are used in symbolic language 
+is called MNEMONIC code. The instructions written in symbolic language are translated 
+into machine instructions by a special program called Assembler. The program written 
+in symbolic language is called source code. The program created by assembler after 
+translation is called as object code.
+Following are the some examples of symbolic codes:
+CLA – Clear and add contents in a register
+STA – Store a register
+ADD- Add a contents of register
+SUB- Subtract from contents of a register.
+ Program writing in symbolic language was relatively easier when compared with machine 
+language code. Program writing was still cumbersome and time consuming. Detecting 
+and fixing errors though easier than machine language but still difficult then high level 
+language. 
+i. Merits of Symbolic Language:
+• Easier to understand and use then machine language.
+• Easier to locate and remove the errors.
+• It is easier to modify.
+• It is easy to re-locatable.
+ii. Demerits of Symbolic Language:
+• It is machine dependent.
+• Detail knowledge of hardware is required.
+• It uses machine level coding.
+• Language processor (Assembler) is required to translate the coding.
+ii.  High Level Language
+ High level languages are more near to human language. The instructions are written in 
+human language following a strict syntax discipline. These instructions are then converted 
+into machine readable format. The program written in high level language is termed as 
+Source code. The converted version in machine readable format is called Object code. 
+The conversion of source code into object code is accomplished through a process called 
+compilation. Compilation is done by using a program called compiler  or interpreter. The 
+high level programming languages normally are machine independent. 
+ High level language presented various advantages over symbolic languages. High level 
+languages are easier to learn as compared with the symbolic language. The program can 
+write program much faster. It provides better documentation facilities which make the 
+maintains of program easier. 
+Merits of High Level Language:
+• Machine independent.
+--- [PDF PAGE 254 / PRINTED PAGE ~247] ---
+/
+247
+ Programming Concept
+Approved by CDC
+• Easy to write and learn then low level language.
+• Easy to find out and remove the mistakes.
+• High level programs are easy to maintain.
+• Better documentation.
+Demerits of High Level Language:
+• Execute very slowly.
+• Need language processor (Compiler, Interpreter) to translate the program.
+• Some programs cannot be solved with these languages.
+• Lower efficiency.
+• Less flexibility.
+Procedure-oriented Languages or 3GL
+Problem-oriented languages are oriented towards the procedure for solution. Hence they need 
+step by step instructions in sequence. This language contains certain set of vocabulary, called 
+keywords, and symbols. Programmer can write programs using words, symbols and certain rules 
+like English language. The language is also called third generation (3 GL) language. 
+The advantages of procedure-oriented languages are:
+• Statements are similar to English language and easy to use.
+• Less time consuming to develop program.
+• Programs are easier to understand and modify.
+• Easy to find the syntax errors and debug.
+• Standardized and machine independent.
+• The program is machine independent.
+• Examples: C, COBOL, FORTRAN, PASCAL etc.
+Problem-oriented Languages or 4GL
+This language is closer to natural language than third generation language. This language does not 
+need step by step instruction. One can just describe what he wants from the program rather than 
+detail code and get the result. 4GLs are generally database oriented and allow the user to develop 
+their own applications. The language uses English like syntax and easy to use and operate even 
+for the general users. Examples of 4GLs are SQL PLUS for databases HTML and PHP for World 
+Wide Web content. The language is application specific and used to solve specific problems. 
+Advantages of problem-oriented languages:
+• Programmers need not know the machine characteristics.
+• Varieties of languages are available.
+• Easy to find the bugs and debug them.
+• English like syntax, user friendly, easy to learn and use.
+• Coding is faster and easier.
+•  Object oriented programming and code re-use possible.
+--- [PDF PAGE 255 / PRINTED PAGE ~248] ---
+/ Ocean Compute Book XI248
+Approved by CDC
+Disadvantages of high level languages:
+• Compiler or interpreter is required to convert into machine code.
+• Take extra time for conversion to machine code and execute.
+• Less efficient compared to machine language.
+• Use computer resources less efficiently.
+Table 5.1: Difference between 3GLs and 4 GLs
+S.N 3GLs 4GLs
+1 General purpose language Specific purpose language
+2 Needs step by step instruction Does not need step by step instructions
+3 Procedures contain large number of 
+instructions
+Comparatively fewer instructions.
+4 Every alternatives must be specified Basic and default alternatives are built in.
+5 Can be used by professional programmers 
+only
+Can be used by general users and 
+professional users.
+6 High level language built around the file 
+system
+High level language built around the 
+database language.
+7 Examples: Java, PHP, C, BASIC. Etc. Examples: SQL, MYSQL, PROLOG.
+iii. Natural Languages
+The language used by human beings is called natural language. The languages such as 
+Nepali, English, Hindi, Chinese etc are example of natural languages. The languages such 
+as C, C++, Java etc which are used by common computers are artificial languages. The 
+fifth generation computers are supposed to understand the human languages. The language 
+used by fifth generation computers to make them interact more naturally in a human like 
+manner, is called natural language or fifth generation language. The language is being 
+designed to use for artificial intelligence, neural networks and expert systems. The fifth 
+generation language will be smart computers and will use natural languages. LISP and 
+PROLOG are two examples of present day natural languages.
+5.1.3 Language Processor
+The program or software which is used to convert the program written in high-level languages to 
+machine code is known as language processor.
+Following are the different types of language processor:
+• Compiler • Interpreter • Assembler
+Compiler
+A compiler is a translating program that is used to translate high level program into machine 
+codes. Compiler translates the complete high level program into machine code before execution. 
+The program before translation is called “source program” and program after translation is called 
+“object program” which is in the form of binary codes. The source code is translated into object 
+program successfully if it is free of errors. If there are any errors in the source program errors must 
+be removed before compiler translate the program.
+--- [PDF PAGE 256 / PRINTED PAGE ~249] ---
+/
+249
+ Programming Concept
+Approved by CDC
+The compiler translates whole program at once rather than a single statement into machine 
+language instruction. A compiler can translate only those programs that have been written in the 
+language for which compiler is meant. For example, FORTRAN compiler can only t4ranslate 
+source program written in FORTRAN. Therefore each computer requires a separate compiler for 
+each high level language that it supports.
+Interpreter
+Interpreters translate one line at a time of the source program. The translated line is immediately 
+executed before the next line is taken up for translation. No object program is produced. Every 
+time the program is run, it has to be translated and executed. In fact, the instructions within a loop 
+are translated every time the loop is executed. Hence interpreters are very slow and uneconomical. 
+But interpreters are useful while testing the programs for logical correctness. Compilation is 
+lengthy process and it can be postponed till the program has been thoroughly tested for logical and 
+grammatical errors. For beginners and learners who do not need object programs for permanent 
+storage and repeated use, interpreters are best suited. 
+Table 5.2: Difference between Compiler and Interpreter
+S.N. Compiler Interpreter
+1 It translates high level language to 
+machine code 
+It also translate high level language to 
+machine code
+2 It translate whole program at a time. It translate each statement at a time
+3 It is slow for debugging It is faster in debugging
+4 It creates an object program It does not crate object program
+5 All the errors in the program are reported 
+at once
+It reports the error at each time.
+6 It takes less time to execute the program. It takes more time for execution the 
+program.
+7 Example: C, C++ etc. Examples: QBASIC, Visual BASIC etc.
+Assembler
+An assembler is a translating program that translates (converts) an assembly language program 
+into its equivalent machine language program. An input to the assembler is the assembly language 
+program(also called source program), and its output is the machine language program(also called 
+object program).
+5.1.4 Errors in Programming
+Every programming language has a set of vocabulary or keywords and set of rules that must 
+be followed while developing a program. This is called syntax of a language. The syntax is 
+the grammar of the programming language. It is set of rules for combining the elements of a 
+programming language into permitted instructions. The semantics is the meaning attached to 
+individual words or symbols in programming language. Following are the different types of 
+programming errors.
+--- [PDF PAGE 257 / PRINTED PAGE ~250] ---
+/ Ocean Compute Book XI250
+Approved by CDC
+Syntax Errors
+Any deviation from the syntax in the expression in a program results in error called syntax 
+error. The syntax errors are detected by compiler during compilation process, and the program 
+terminates by displaying these errors. Common examples of syntax errors are:
+• Misspelled variable and function names
+• Missing semicolons
+• Improperly matches parentheses, square brackets, and curly braces
+• Incorrect format in selection and loop statements
+Semantic Error
+The error that is related to logic of the program is called semantic error. The semantic error causes 
+program to operate incorrectly, but do not terminate the program abnormally. For example, to 
+calculate the simple interest, if we write I= (P*T+R)/100 then it will produce incorrect output 
+because of semantic error. Semantic errors are also called logical errors. 
+Types of semantic error
+The semantic errors can be run time error, logical error or latency error.
+a) Run Time Error
+ Run time errors are detected only while running the program. The program can be compiled 
+and run, but the result will be erroneous. The errors caused by mismatch of data types are 
+called run type errors. These errors are difficult to isolate. Common examples are:
+• Trying to divide by a variable that contains a value of zero
+• Trying to open a file that doesn't exist
+b) Logical Error
+ The errors with the logic of the program are called logical errors. These errors can be 
+caused due to a wrong path, elimination of some conditions or inclusion of unnecessary 
+conditions, improper use of operators etc. The logical errors are not detected by compiler 
+and hence no error message is displayed during compilation. They can only found out 
+when the program runs and produces wrong result. Common examples are:
+• Multiplying when you should be dividing
+• Adding when you should be subtracting
+• Opening and using data from the wrong file
+• Displaying the wrong message
+c) Latency Error
+ This is also called hidden error that is displayed only when a particular set of data items are 
+used. For example, let us take statement R=(A+B)/(A-B), in computer calculation, there 
+will be error only when A and B are equal.
+5.1.5 Control Structures
+Every program must follow some standard structure. P program consists of a number of statements 
+which are usually executed in sequence. A program can be much more powerful if we control the 
+order in which statements are executed. Normally, the statements in the program are executed in 
+sequence, but it is always not the case. The program may need to repeat certain code or to leave 
+--- [PDF PAGE 258 / PRINTED PAGE ~251] ---
+/
+251
+ Programming Concept
+Approved by CDC
+certain code depending on certain conditions. For this purpose, the program must be able to 
+decide what has to be done, when and under which circumstances. The control structure provides 
+this capability to the program. Control structures can be categorized as follows:
+• Sequence • Selection • Iteration or Looping
+Sequence Structure
+A sequential structure is a logic that executes statements one after another sequentially from top 
+to bottom. Each process must be in the proper place otherwise the algorithm will fail. A previous 
+step must be executed before any other next step.
+Syntax:
+Selection / Conditional Structure
+A selection structure is a logic that depends upon a condition and makes a choice between two 
+alternate paths. If the outcome of the decision is true, one thing is done otherwise other. The 
+outcome of decision is based on some condition that can only result in a true or false value.
+Syntax:
+Condition
+If condition 
+is false
+If condition 
+is true
+Conditional 
+code
+--- [PDF PAGE 259 / PRINTED PAGE ~252] ---
+/ Ocean Compute Book XI252
+Approved by CDC
+Looping / Iteration Structure
+The looping structure is used when one or more instructions may be executed several times 
+depending on some conditions.
+We can pass loop structure in two ways.
+Syntax:
+Post test loop structure Pre-test loop structure
+Statement (s) to be 
+repeated
+Loop parameter
+test = = ‘true’
+Loop parameter
+test = = ‘false’
+Statement (s) to be 
+repeated
+Loop parameter
+test = = ‘true’Loop parameter
+test = = ‘true’
+In post test loop first display the statement and 
+then check the condition.
+In pre-test loop first check the condition and 
+if the condition true then only display the 
+statement.
+5.1.6 Program Design Tools
+The tools which are used to design the program is known as programming design tools.
+Following are the some tools or techniques to used to software development.
+Examples: Algorithm, Flowchart, DFD, E-R Diagram
+Algorithm
+Step-by-step instruction of the problem is known as algorithm. It can be written on the paper 
+using a simple language of the programmer. It cannot be tested on the computer but it plays very 
+important role of documentation. 
+Following are the characteristic of good algorithm.
+• An algorithm must be simple and in easy language.
+• An algorithm should have finite number of steps.
+• The algorithm can be easily modified.
+• The algorithm should be able to produce accurate result.
+Example: 1 Example of Sequence Structure flowchart
+--- [PDF PAGE 260 / PRINTED PAGE ~253] ---
+/
+253
+ Programming Concept
+Approved by CDC
+To input any two numbers and display the average of given two numbers.
+STEP-1: Start
+STEP-2: Input first no. (a)
+STEP-3: Input second no (b)
+STEP-4: Calculate average (a+b)/2
+STEP-5:  Print average
+STEP-6:  End
+Example: 2 Sample of  Selection structure
+To check whether result is pass or fail. (Assume pass percentage is 40)
+STEP-1: Start
+STEP-2: Input Percentage of the student (p)
+STEP-3: Is ‘p’ greater then or equal to 40?
+   If yes, print pass
+   If no, print fail
+STEP-4: End
+Example: 3 Sample of Looping or Iteration
+To display the even numbers from 2 to 50.
+STEP-1: Start
+STEP-2:  Assign value of x is 2 
+STEP-3: Display x
+STEP-4: Increase the value of x by 2
+STEP-5: Is the value of x is less than equal to 50
+   If “yes” then repeat from step 3
+   If “no” then GOTO step 6
+STEP-6: End
+Flowchart
+A flowchart is a graphical representation of an algorithm. A flowchart uses pictorial boxes of 
+different shapes to denote different types of instructions such as input, logic, processing output 
+etc. The activity to be performed is written within boxes in English. Flowcharts play very vital 
+role in programming of a problem and are quite helpful in understanding the logic of complicated 
+and lengthy problems.
+There are two types of flowchart:
+a)  System Flowchart:
+ A system flowchart is a diagram that gives an overview of the processing in the complete 
+system.
+--- [PDF PAGE 261 / PRINTED PAGE ~254] ---
+/ Ocean Compute Book XI254
+Approved by CDC
+b)  Program Flowchart:
+ A program flowchart is used by the computer programmers to show the sequence of 
+instructions in a single program or subroutine.
+ Rules for constructing flowcharts:
+• First plan the logic and then incorporate the details.
+• Flowchart should be started on the top of the page and flow down and to the right.
+• Only standard flowcharting symbols should be used.
+• Flowchart should be clear, neat and easy to understand.
+• There should be start and stop to the flowchart.
+• There should be a list of activities inside each symbol.
+• The connectors joining the different pages must be adequately referenced when  
+drawing a chart than one sheet of paper.
+ Table 5.3: Flowcharting Symbols with their Name and Meaning
+Symbol Symbol Name Meaning
+Terminal It indicates beginning or end of the program
+Input/output box It indicates an input output operations.
+Processing box In indicates calculation or manipulation.
+--- [PDF PAGE 262 / PRINTED PAGE ~255] ---
+/
+255
+ Programming Concept
+Approved by CDC
+Decision box
+It indicates a point at which a decision has 
+to be made and a branch to one of two more 
+alternative ways is possible.
+ 
+ Flow Lines It is used to connect the flowchart symbols.
+ 
+ 
+ 
+ 
+Connectors It is used to indicate the entry from, or an exit to another part of the flowchart.
+ 
+Comment box/
+Annotation
+It is used to indicate any comments for better 
+documentation.
+Advantages and disadvantages of Flowchart:
+Advantages:
+• It provides the clear overview of the entire problem.
+• It is easy to draw and understand.
+• It is independent to any programming languages.
+• It serves as a guide for program coding.
+Disadvantages:
+• It is time consuming work.
+• It is difficult to translate flowchart into program.
+• It is difficult to later time modification.
+• Some time it may be miscommunication
+Table 5.4: Difference between Flowchart and Algorithm
+S.N Flowchart Algorithm
+1 It diagrammatic representation of a 
+program
+It is a finite set of step by step instruction of 
+a program.
+2 It takes time because we need to draw the 
+symbols
+It takes less time 
+3 Difficult to understand because of 
+symbols
+Easy to understand
+4 It needs special knowledge to draw 
+flowchart
+It does not require any such knowledge
+5 Maintaining flowchart is difficult Maintaining algorithm is not difficult
+6 Fast to understand the program flow It is difficult to understand the program 
+flow at a glace
+ Example: 1 Sample of sequence Flowchart.
+--- [PDF PAGE 263 / PRINTED PAGE ~256] ---
+/ Ocean Compute Book XI256
+Approved by CDC
+ To input any two numbers and display the average of given two numbers.
+ 
+S=(a+b)/2 
+Start 
+Input a 
+Input b 
+ 
+ 
+ 
+Print s 
+End 
+ Example: 2 Sample of Selection/condition Flowchart
+ Write an algorithm and draw the flowchart to determine whether the input number is 
+positive or negative
+ 
+ Example: 3 Sample of Looping or Iteration flowchart
+--- [PDF PAGE 264 / PRINTED PAGE ~257] ---
+/
+257
+ Programming Concept
+Approved by CDC
+ To display the even numbers from 2 to 50:
+Pseudo Code or Structured English 
+The dictionary meaning of ‘pseudo’ is ‘fake’ or ‘false’. So, general meaning of ‘pseudo code’ is 
+fake code or false code. When we are programming, we prepare an algorithm, then we prepare 
+flowchart. Before coding the program in editor, we prepare a code that looks like a program 
+which may not be syntactically correct but looks like program code. This program like code is 
+called pseudo code. Since the program and the computer language that are in use these days are 
+structured, the pseudo code is also called ‘structured code’ or ‘structured English’. Following is a 
+pseudo code that reads any two numbers and finds the largest one.
+A logical construction of Pseudo Code, which has:
+• No strict rule likes as programming language.
+• Unambiguous statement.
+• Phrase less statements, contains noun and simple verb of English, and 
+• It provides skeleton for program design and it can replace flowchart used to  
+describe system  design.
+Example 1: To calculate the 
+average of three numbers.
+Begin
+Input x
+Input y
+Example 2: To check the result.
+Begin
+Input marks
+If marks is greater than or equal to 40
+print "passed"
+--- [PDF PAGE 265 / PRINTED PAGE ~258] ---
+/ Ocean Compute Book XI258
+Approved by CDC
+Input z
+sum=x+y+z
+avg=sum/3
+print avg
+end
+else
+print "failed"
+end
+5.1.7 Data Representation Codes
+Binary Coding
+Decimal Digit BCD 
+0 0000
+1 0001
+2 0010
+3 0011
+4 0100
+5 0101
+6 0110
+7 0111
+8 1000
+9 1001
+In current technology, the binary number system is used by the computer system to represent the 
+data in the computer-understandable format. Numeric data (consists of only numbers 0, 1, 2,….9) 
+is not the only form of data, which is handled by the computer. Alphanumeric data (a string of 
+symbols of the letters A,B,C,….Z or the digits 0,1,2,3,….9 ) and some special characters such as 
+=,-,+,*,/,(,), etc., are also required to be processed by the computer.
+There are lots of ways to represent numeric, alphabetic and special characters in computer’s 
+internal storage area. In computers, the code is made up of fixed seize groups of binary positions. 
+Each binary position in a group is assigned a specific value, for example 8, 4, 2 or1. In this 
+way, every character can be represented by a combination of bits that is different from any other 
+combination. Moreover, the data can be arranged in a way that is very simple and easy to decode or 
+transmitted with varying degrees of redundancy for error detection and correction. The following 
+are the most commonly used coding systems:
+Binary Coded Decimal or BCD
+Binary Coded Decimal (BCD) is a method of using binary digits to represent the decimal digits 
+0-9. A decimal digit is represented by four binary digits. The BCD coding is the binary equivalent 
+of the decimal digit. BCD system was developed by the IBM (International Business Machines) 
+corporation. In this system, each digit of a number is converted into its binary equivalent rather 
+than converting the entire decimal number to its binary form. Similarly, letters and special 
+characters can be coded in the binary form. Binary code decimal digits (0-9) are represented by 
+using four bits. 
+--- [PDF PAGE 266 / PRINTED PAGE ~259] ---
+/
+259
+ Programming Concept
+Approved by CDC
+One of the advantages of the BCD system is that there is no limit to the size of a number. For adding 
+another digit, we just have to add a new four-bit sequence. In contrast, the numbers represented in the 
+binary format are generally limited to the largest number, which can be represented by 8 bit, 16 bit, 32 
+bit, or 64 bits. Moreover, this is a fast way of converting numbers from decimal to binary. However, 
+this coding is not sufficient for business purposes as it can represent only 16, that is 24 symbols. 
+ASCII
+For the data representation, there is another eight-bit code, known as the American Standard 
+Code for Information Interchange (ASCII). This code was originally designed as a seven-bit 
+code. Several computer manufacturers cooperated to develop this code for transmitting and 
+processing data. Later on, IBM developed a new version of ASCII, called ASCII-8, which made 
+use of all eight bits providing 256 symbols. Nevertheless, IBM had not changed the original set 
+of 128 codes so that the original instructions and data could still work with the new character set. 
+ACSII is commonly used in the transmission of through data communication and is used almost 
+exclusively in representing the data internally in the micro-computers. The following table shows 
+the ASCII codes for different symbols.
+EBCDIC
+Extended Binary-Coded Decimal Interchange Code (EBCDIC) uses eight bits for each character. 
+It is possible to represent 256 different characters or bit combinations. This provides a unique 
+code for each decimal value 0-9(for a total of 10), each upper case and lower case letter (for a total 
+of 52) and for a variety of special characters. Since it is an eight-bit code, each group of the eight 
+bits makes up one alphabetic, numeric or special character and is called a byte.
+In EBCDIC, the bit pattern 1100 is the zone combination (Zone and digit ) used for the 
+alphabetic characters A through I, 1101 is used for the characters J through R and 1110 is the 
+zone combination used for characters S through Z. The bit pattern 1111 is the zone combination 
+used when representing decimal digits. For example, the code 1100 0001 is equivalent to the 
+letter A; the code 111 0001 is equivalent to the decimal digit 1. Other zone combinations are used 
+when forming special characters. The concepts and advantages of ASCII are identical to those of 
+EBCDIC. The major difference between two coding systems lies in the eight-bit combinations 
+assigned to represent the various alphabetic, numeric and special characters. While using ASCII 
+8-bit code, we notice that the selection of bit patterns used in the positions differs from those used 
+in EBCDIC.
+Unicode
+Unicode is a universal character encoding standard. It defines the way individual characters are 
+represented in text files, web pages, and other types of documents.
+Unlike ASCII, which was designed to represent only basic English characters, Unicode was 
+designed to support characters from all languages around the world. The standard ASCII character 
+set only supports 128 characters, while Unicode can support roughly 1,000,000 characters. While 
+ASCII only uses one byte to represent each character, Unicode supports up to 4 bytes for each 
+character.
+There are several different types of Unicode encodings, though UTF-8 and UTF-16 are the 
+most common. UTF-8 has become the standard character encoding used on the Web and is also 
+the default encoding used by many software programs. While UTF-8 supports up to four bytes 
+--- [PDF PAGE 267 / PRINTED PAGE ~260] ---
+/ Ocean Compute Book XI260
+Approved by CDC
+1. Very short questions answer.
+a) Which codes are used in assembly language?
+b)	 Define	source	code	and 	object	code.
+c) Give any two examples of 4GL and 3GL programming language.
+d) Give examples of compiler and interpreter.
+e) What kind of errors you can found in logical errors?
+f) What is looping?
+g)	 List	the	different	types	 of	program	design	tools.
+h) What is Pseudo code?
+2. Short questions answer.
+a) Define programming language. List its types.
+b) What is low level programming language? Write its types.
+c) What do you machine level language? List its merits and demerits.
+d) What is high level language? Write its merits and demerits.
+e) What is 4GL? Write its advantages.
+f) Write the difference between 3GL and 4GL.
+g) Define language processor. Differentiate betwen compiler and interpreter.  
+h) What do you mean by errors in programming? Explain its types.
+i) Define algorithm.  [HSEB 2070]  Write the characteristic of good algorithm.
+j) What is flowchart  [NEB 2074, 75]? Explain the different types of flowchart.
+k) What are logical errors? Why they are more difficult to detect?
+l) Differentiate between algorithm and flowchart.   
+m) Draw the basic flowchat symbols with their uses.
+n) Draw the system flowchart symbols with their uses.
+o) Define control structure. Write its types.
+3. Long answer quesions.
+a) What is programming language? Explain its types in detail.   
+b) What do you mean by language processor? Explain its types in detail.
+c) What is control structure? Explain different types of control structure with examples.
+per character, it would be inefficient to use four bytes to represent frequently used characters. 
+Therefore, UTF-8 uses only one byte to represent common English characters. European (Latin), 
+Hebrew, and Arabic characters are represented with two bytes, while three bytes are used to 
+Chinese, Japanese, Korean, and other Asian characters. Additional Unicode characters can be 
+represented with four bytes.
+--- [PDF PAGE 268 / PRINTED PAGE ~261] ---
+/
+261
+ Programming Concept
+Approved by CDC
+d) Define program design tools. Explain different program design tools in detail.
+e) Define bug and dubug in programming. Describe the different types of errors in 
+programming.
+4. Write short notes on:
+a) Natural Language b) Pseudo code c) BCD d) ASCII
+e) EBCDIC f) UNICODE g) 3GL h) Compiler
+Practice Time
+1.  Convert following problem into algorithm, flowchart and Pseudo code.
+a) To input any two numbers and display their addition, subtraction, multiplication 
+and division.
+b) To calculate the simple interest. (Hints: si=(p×t×r)/100)
+c) To input age and display whether you can caste vote or not. (Hits: Age bar is 18 to 
+caste the vote)
+d) To input any three numbers and display the middle number among them.
+e) To input sales price (SP) and cost price (CP) and determine whether there is profit 
+or loss.
+f) To display the natural number from 1 to 100
+g) To display the series of even numbers from 2 to 50.
+h) To display the series of numbers 525, 500, 475………..20th term.
+i) To display the series of number 111111, 11111, 1111……….1
+2. To input percentage and display the division on the basis of following.
+  Percentage  Division
+a) More than equal to 80%  Distinction
+b) Less than 80% and more than equal to 60%  First
+c) Less tha 60% and more than equal to  45%  Second
+d) Less than 45% and more than equal to 35%  third
+e) Less than 35%   fail
+3. Compute the sales persons commission based on a sales volume given 
+below.
+  Sales Amount                    Commission (%of sales)
+ a)  Under Rs 500/-      2%
+ b)  Rs. 500 and more but under Rs. 5000   5%
+ c)  Rs. 5000 and above     10%
+--- [PDF PAGE 269 / PRINTED PAGE ~262] ---
+/ Ocean Compute Book XI262
+Approved by CDC
+C Programming  Language
+5.2.1 Introduction of 'C'
+A high-level programming language developed by Dennis Ritchie 
+at Bell Labs in the mid 1970s. Although originally designed as a 
+systems programming language, C has proved to be a powerful 
+and flexible language that can be used for a variety of applications, 
+from business programs to engineering. C is a particularly popular 
+language for personal computer programmers because it is relatively 
+small -- it requires less memory than other languages.
+The first major program written in C was the UNIX operating 
+system, and for many years C was considered to be inextricably 
+linked with UNIX. Now, however, C is an important language 
+independent of UNIX. 
+Although it is a high-level language, C is much closer to assembly language than are most other 
+high-level languages. This closeness to the underlying machine language allows C programmers 
+to write very efficient code. The low-level nature of C, however, can make the language difficult 
+to use for some types of applications.
+Facts about C
+• C was invented to write an operating system called UNIX.
+• C is a successor of B language which was introduced around the early 1970s.
+• The language was formalized in 1988 by the American National Standard Institute (ANSI).
+• The UNIX OS was totally written in C.
+• Today C is the most widely used and popular System Programming Language.
+• Most of the state-of-the-art software have been implemented using C.
+• Today's most popular Linux OS and RDBMS MySQL have been written in C.
+Features of C 
+1. It is simple to learn because it has small set of commands.
+2. It is a structured programming language.
+3. Programs  written in C language is machine independent 
+4. Modular programming is possible.
+5. It is a bridge between high level and low level language.
+6. It is much faster than other languages.
+7. It supports different set of data type and data declaration.
+8. It provides several built-in functions to perform several tasks.
+Dennis Ritchie
+1941-2011
+5.2 Concept of C Programming
+--- [PDF PAGE 270 / PRINTED PAGE ~263] ---
+/
+263
+ Concept of C Programming
+Approved by CDC
+9. It is powerful high level language that allows developing different types of commercial as 
+well as hardware related programming.
+10. The programs written in C are independent of any type of CPU used in machine.
+Advantages and Disadvantages of C Language
+Advantages:
+• It is machine independent.
+• It is portable programming language.
+• It is mother of all modern programming language.
+• Its compiler is easily available.
+• It has the capability of both high level and low level programming language.
+• It is fast for executing.
+Disadvantages:
+• There is no runtime checking.
+• On large program, it is difficult to fix errors.
+• Object oriented programming is not possible.
+• It is complex and hard for the beginners.
+Structure of C Program
+Before understanding the structure of 'C' program you must know the following points:
+• 'C' is a case sensitive language, it means all the keywords must be written in lowercase.
+• Keywords can't be used as variable or function name.
+• Every instruction should be end with (;) sign.
+• Preprocessor directives should be there in the beginning.
+• Function main() is must for a program.
+While writing a program in 'C' we have to follow the following steps:
+i. Define preprocessor directives (include header files according to prototype functions, standard I/O 
+library function to be used)
+ii. Open function main ( ).
+iii. Assign data type and variables.
+iv. Define the body of the function.
+v. End the function main ( ).
+Example:
+1: /* Example of 'C' programming*/
+2: #include<stdio.h>
+3: void main()
+4: {
+--- [PDF PAGE 271 / PRINTED PAGE ~264] ---
+/ Ocean Compute Book XI264
+Approved by CDC
+5: int a=10, b=15, c;
+6: printf("Welcome to 'C' world \n");
+7: c=a+b;
+8: printf("The sum of %d and %d is %d",a,b,c);
+9: }
+Note: Don't use the line number and colon sing while writing the program.
+In above example:
+First Line:  /* Example of 'C' programming*/
+It is a comment and non-executable. 
+Second Line: #include<stdio.h>
+It is a preprocessor directive. The preprocessor process the 'C' program before the compiler. Here 
+stdio.h is a header file consists of standard I/O functions. More than one header file can be used 
+in a program.
+Third Line:  void main()
+It indicated the beginning of the program. The compilation of the program starts from main () 
+function.
+Fourth Line: {
+This symbol indicates the beginning of main () function.
+Fifth Line: int a=10, b=15, c;
+It is used for declaration of variables and data types.
+Sixth, Seventh and Eighth Line:
+These lines are the body of the programs.
+Ninth Line: }
+It indicates the end of main () function.
+To Run the program:
+1. Press ALT+F9 to compile the program.
+2. Press CTRL + F9 to RUN the program.
+3. Press ALT + F5 to View the output.
+5.2.2 C Preprocessor and Header Files
+The C Preprocessor
+C has a special feature of preprocessor which make it different from other high level language that 
+don't have this type of facilities. Some advantage of using preprocessor are-
+i. Readability of program is increased.
+ii. Program modification becomes easier
+iii. Makes a program portable and efficient
+--- [PDF PAGE 272 / PRINTED PAGE ~265] ---
+/
+265
+ Concept of C Programming
+Approved by CDC
+We know that the code that we write is translated into object code by the compiler. But before 
+being compiled, the code is passed through C preprocessor. The preprocessor scans the whole 
+source code and modifies it, which is then given to the compiler. 
+Preprocessor Directives
+The lines starting with the symbol # are known as preprocessor directives. When the preprocessor 
+finds a line starting with the symbol #, it considers it as a command for itself and works accordingly. 
+All the directives are executed by the preprocessor, and the compiler does not receive any line 
+starting with # symbol. Some features of preprocessor directives are-
+i. Each preprocessor directive start with # symbol.
+ii. There can be only one directive on a line.
+iii. There is no semi-colon at the end of directives. 
+iv. To continue a directive on next line, we should place a backslash at the end of the line.
+v. The preprocessor directive can be placed anywhere in a program (inside or outside 
+functions) but they are usually written at the beginning of the program.
+vi. A directive is active from the point of its appearance till the end of the program. 
+Header files
+Header files are helping file of your C program which holds the definitions of various functions 
+and their associated variables that needs to be imported into your C program with the help of 
+pre-processor #include statement. All the header file have a '.h' an extension that contains C 
+function declaration and macro definitions. In other words, the header files can be requested 
+using the preprocessor directive #include. The default header file that comes with the C compiler 
+is the stdio.h.
+Including a header file means that using the content of header file in your source program. A 
+straightforward practice while programming in C or C++ programs is that you can keep every 
+macro, global variables, constants, and other function prototypes in the header files. 
+Both the user and the system header files are included using the preprocessing directive #include. 
+It has the following two forms :
+ #include <file>
+ Or,
+ #include "file"
+The preprocessor directive includes the following header files. 
+Table 5.5: Header files with their functions and supported commands
+Header files Functions Supported commands
+<stdio.h> It is a standard input output header file. It 
+contain the function definition of input 
+output functions.
+printf(), scanf(), gets(), 
+puts() etc.
+<conio.h> It is used to console input output. getch(), clrscr() etc.
+<string.h> It is used to string processing functions. Strlen(), strcpy(). strlwr(), 
+strcat(), strcmp() etc
+--- [PDF PAGE 273 / PRINTED PAGE ~266] ---
+/ Ocean Compute Book XI266
+Approved by CDC
+<math.h> It is used to solve the mathematical 
+calculation.
+Sqrt(), sin(), cos(), 
+pow(),log() etc.
+<graphics.h> It is used to process the graphics functions. line(), circle(), rectangle() 
+etc.
+5.2.3 Character Set Used in C
+It is the fundamental raw material of any language and they are used to represent information. 
+Like natural languages, computer language will also have well defined character set, which is 
+useful to build the programs.
+These characters can be combined to form variables. C uses constants, variables, operators, 
+keywords and expressions as building blocks to form a basic C program.
+The character that are used in C programs are given below:
+Alphabets UPPERCASE i.e. A, B, C, … Zlowercase i.e. a, b, c, …. Z
+Digits 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+Special symbols !, @, #, $, %, ^, & , * , (, ), + , = | etc
+White space characters Tab, blank, new line, carriage return, form feed
+5.2.4 Use of Comments
+Comments are arbitrary text written by a programmer, which are placed between the character sets 
+/* and */. Programmers are free to write comments in any programming language. These are used 
+in program to enhance its readability and understanding. They explain the purpose of the program 
+and are helpful in understanding the program. Comment lines are not executable statements 
+and therefore any text between /* and */ is ignored by the compiler. In general, a comment can 
+be inserted anywhere in the program except inside a string constant or a character constant by 
+a programmer. Generally such comments are provided by a programmer for documentation 
+purpose. Comments do not affect the execution speed and the size of a program, a program. They 
+help the programmers and other users in understanding the various functions and operations of a 
+program and serve as an aid to “debugging and testing”. So writing comments in a program is a 
+good technique.
+In C program, a programmer can introduce comments in two ways: single line  comment and 
+multiple line comments. Single line comment is indicated by // (double slashes) where as multiple 
+line comments is enclosed within /* and */
+Example
+	 i)	// Single line comment
+	 ii)	./* This program calculates sum of two different numbers*/
+While using multiple line comments, it should start with /* and end with */. Anything in between 
+them is ignored by the compiler. If we miss out the closing */, then the compiler searches for 
+closing */ further down in the program, if not found, compiler treats all statements down to /* as 
+a comment and produce error message.
+Comments can't be nested i.e. we can't write a comment inside another comment. 
+--- [PDF PAGE 274 / PRINTED PAGE ~267] ---
+/
+267
+ Concept of C Programming
+Approved by CDC
+5.2.5 Identiﬁers, Keywords and Tokens
+Reserved Words/Keywords
+Every programming language has different types of keywords which performs some specific 
+task in the program. Keywords are predefined or reserved words that have strict meanings i.e. 
+all keywords have fixed meanings and these meanings cannot be changed. The meanings of the 
+keywords are already defined in the compiler. So the compiler interprets those keywords used 
+in program, if any mistake occurs it reports an error message. Keywords serve basic building 
+blocks for program statements. Keywords cannot be used for naming other identifiers. There are 
+32 keywords used in C program. C program is case sensitive program. So the keyword should in 
+small case. They are:
+Table 5.6: Keywords
+Auto break case char
+const continue default do 
+double else enum extern
+Float for goto If 
+Int long register return
+Short signed sizeof static
+struct switch typedef union
+unsigned void volatile white
+Identifiers
+Identifiers are user defined words and are used to give names to entities like variables, arrays, 
+functions, structures, etc. Identifiers are the valid set of characters which are used for naming 
+variables used in the program. It can be used to represent the name for normal variables, arrays, 
+structures, unions, etc. The identifiers are user defined names and consist of sequence of letters 
+and digits but first letters should be a character. Every program has its own sets of rules for 
+naming identifiers. Both uppercase and lowercase letters can be used as identifiers, although 
+lowercase letters are commonly used. Keywords can’t be used as identifiers because they have 
+some special meanings and functions in the program.
+Example:
+ int amount;
+ double totalbalance;
+In the above example, amount and totalbalance are identifiers and int, and double are keywords.
+Rules for naming identifiers:
+•	 It is combination of alphabets, digits or underscore.
+•	 Keywords can’t used as identifier
+•	 It is not case sensitive i.e. lower case or upper case can be used as identifier. Both lower 
+case and  upper case has distinct meanings such as num and NUM are two different 
+identifiers.
+--- [PDF PAGE 275 / PRINTED PAGE ~268] ---
+/ Ocean Compute Book XI268
+Approved by CDC
+•	 Any characters, digits (except some special symbols such as #, . etc) can be used, but the 
+first letter should be a character.
+•	 The length of identifiers depends upon the compiler. In earlier compilers it was 8 characters, 
+ANSI C allows 31 characters but in modern compilers it may be of any length.
+•	 An identifier must be unique in a program.
+•	 Blank spaces are not allowed.
+ The identifiers are generally given meaningful names. Some examples of valid identifiers 
+name-
+ Value  a  net_pay rec1  _data  MARKS
+Some example of invalid identifiers name are-
+ 5bc  First character should be an alphabet or underscore
+ int   int is a keyword
+ rec#  # is a special character
+ avg no  blank space is not permitted.
+Tokens
+In C program the smallest individual units are known as C tokens. Each and every alphabet 
+and punctuation symbols are called tokens.  Compiler collects the valid character set to make 
+sensible tokens. so, it be said that tokens are collection of different characters, symbols operator 
+and punctuators.
+C tokens are of six types. They are,
+1. Keywords (eg: int, while),
+2. Identifiers (eg: main, total),
+3. Constants (eg: 10, 20),
+4. Strings (eg: “total”, “hello”),
+5. Special symbols (eg: (), {}),
+6. Operators (eg: +, /,-,*)
+In a C program, a collection of all the keywords, identifiers, operators, special symbols, constants, 
+strings, and data values are called tokens.
+5.2.6 Basic Data Types in C
+Data types in the c programming language are used to specify what kind of value can be stored 
+in a variable. The memory size and type of the value of a variable are determined by the variable 
+data type. In a c program, each variable or constant or array must have a data type and this data 
+type specifies how much memory is to be allocated and what type of values are to be stored in that 
+variable or constant or array. The formal definition of a data type is as follows.
+The Data type is a set of value with predefined characteristics. data types are used to declare 
+variable, constants, arrays, pointers, and functions.
+--- [PDF PAGE 276 / PRINTED PAGE ~269] ---
+/
+269
+ Concept of C Programming
+Approved by CDC
+In the c programming language, data types are classified as follows...
+1. Primary data types (Basic data types OR Predefined data types)
+2. Derived data types (Secondary data types OR User-defined data types)
+3. Enumeration data types
+4. V oid data type
+1.  Basic Datatypes (Primary Datatpyes)
+ Interger, Floating Point
+ Double & Charachter
+2.  Enumerated types
+ Used to define variables that can only
+ assign certain integer values
+3. Void type
+ The void type indicates that no value.
+ That means an Empty value (nothing)
+4.  Derived types
+ User created datatypes like Array, structures, unions...
+Data Types
+Figure  5.1: Primary Data Types
+1.  Primary Data Types
+ The primary data types in the C programming language are the basic data types. All the 
+primary data types are already defined in the system. Primary data types are also called as 
+Built-In data types. The following are the primary data types in c programming language...
+•	 Integer data type •	 Floating Point data type
+•	 Double data type •	 Character data type
+Basic Datatypes (Primary Datatypes)
+Interger
+Signed
+int
+short int
+logn int
+int
+short int
+logn int
+float
+double
+long double
+char
+signed char
+unsigned char
+Unsigned
+Floating Point Character
+Integer Data type
+The integer data type is a set of whole numbers. Every integer value does not have the 
+decimal value. We use the keyword "int" to represent integer data type in c. We use the 
+--- [PDF PAGE 277 / PRINTED PAGE ~270] ---
+/ Ocean Compute Book XI270
+Approved by CDC
+keyword int to declare the variables and to specify the return type of a function. The integer 
+data type is used with different type modifiers like short, long, signed and unsigned. The 
+following table provides complete details about the integer data type.
+Type Size (Bytes) Range Specifier
+int
+(signed short int) 2 -32768 to +32767 %d
+short int
+(signed short int) 2 -32768 to +32767 %d
+long int
+(signed long int) 4 -2,147,483,648 to +2,147,483,647 %d
+unsigned int
+(unsigned short 
+int)
+2 0 to 65535 %u
+unsigned long int 4 0 to 4,294,967,295 %u
+Floating Point data types
+Floating-point data types are a set of numbers with the decimal value. Every floating-point 
+value must contain the decimal value. The floating-point data type has two variants...
+• float
+• double
+• long double
+We use the keyword "float" to represent floating-point data type and "double" to represent 
+double data type in c. Both float and double are similar but they differ in the number of 
+decimal places. The float value contains 6 decimal places whereas double value contains 
+15 or 19 decimal places. The following table provides complete details about floating-point 
+data types.
+Type Size (Bytes) Range Specifier
+float 4 1.2E - 38 to 3.4E + 38 %f
+double 8 2.3E - 308 to 1.7E + 308 %ld
+long double 10 3.4E - 4932 to 1.1E + 4932 %ld
+Character data type
+The character data type is a set of characters enclosed in single quotations. The following 
+table provides complete details about the character data type.
+Type Size (Bytes) Range Specifier
+char
+(signed char) 1 -128 to + 127 %c
+unsigned char 1 0 to 255 %c
+The following table provides complete information about all the data types in c programming 
+language...
+--- [PDF PAGE 278 / PRINTED PAGE ~271] ---
+/
+271
+ Concept of C Programming
+Approved by CDC
+Table 5.7: Data Types with their Specifier and Memory Side
+Integer Floating Point Double Character
+What is it? Numbers without decimal value Numbers with decimal value Numbers with decimal value Any symbol enclosed in single quotation
+Keyword int float double char
+Memory 
+size 2 or 4 bytes 4 bytes 8 or 10 bytes 1 byte
+rnge
+-32768 to +32767
+(or)
+0 to 65535
+(Incase of 2 bytes 
+only)
+1.2E - 38 to 
+3.4E + 38
+2.3E - 308 to 
+1.7E + 308
+-128 to +127
+(or)
+0 to 255
+Type 
+specifier %d or %l or %u %f %ld %c or %s
+Type 
+modifier
+Short, long signed, 
+unsigned No modifiers Long Signed, unsigned
+Type 
+qualifier Const, volatile Const, volatile Const, volatile Const volatile
+2. Void Data Type
+ The void data type means nothing or no value. Generally, the void is used to specify a 
+function which does not return any value. We also use the void data type to specify empty 
+parameters of a function.
+3. Enumerated Data Type
+ An enumerated data type is a user-defined data type that consists of integer constants 
+and each integer constant is given a name. The keyword "enum" is used to define the 
+enumerated data type.
+4. Derived Data Types
+ Derived data types are user-defined data types. The derived data types are also called 
+as user-defined data types or secondary data types. In the c programming language, the 
+derived data types are created using the following concepts...
+• Arrays • Structures
+• Unions • Enumeration
+5.2.7 Constants and Variables
+Variables
+Variables in a c programming language are the named memory locations where the user can store 
+different	values	of	the	same	datatype	during	the	program	execution.	That	means	a	variable	is	a	
+name	given	to	a	memory	location	in	which	we	can	store	different	values	of	the	same	data	type.	In	
+other	words,	a	variable	can	be	defined	as	a	storage	container	to	hold	values	of	the	same	datatype	
+during	the	program	execution.	The	formal	definition	of	a	data	type	is	as	follows...
+--- [PDF PAGE 279 / PRINTED PAGE ~272] ---
+/ Ocean Compute Book XI272
+Approved by CDC
+Variable is a name given to a memory location where we can store different values of the same 
+datatype during the program execution.
+Every variable in c programming language must be declared in the declaration section before it is 
+used. Every variable must have a datatype that determines the range and type of values be stored 
+and the size of the memory to be allocated.
+Following are the rules of choosing variables name
+• A variable name can consist of Capital letters A-Z, lowercase letters a-z, digits 0-9, and the 
+underscore character.
+• The first character must be a letter or underscore.
+• Blank spaces cannot be used in variable names.
+• Special characters like #, $ are not allowed.
+• C keywords cannot be used as variable names.
+• Variable names are case sensitive.
+• Values of the variables can be numeric or alphabetic.
+• Variable type can be char, int, float, double or void
+Declaration of Variable
+Declaration of a variable tells the compiler to allocate the required amount of memory with the 
+specified	variable	name	and	allows	only	specified	datatype	values	into	that	memory	location.	In	
+C programming language, the declaration can be performed either before the function as global 
+variables or inside any block or function. But it must be at the beginning of block or function.
+Syntax:
+<data type> variable-list;
+The example of declaring variable is given below :
+int a; 
+float f;
+Here a, f are variables and int, float are data types.
+We can also provide values while declaring the variables as given below :
+int a=10, b=20; // this is called declaration, not an assignment.
+float f;
+f=15.5; //this is not an initialization, it is called assignment.
+The Programming language C has two main variable types
+ 1.  Local Variables 2.  Global Variables
+1.  Local Variables
+Local	variables	scope	is	confined	within	the	block	or	function	where	it	is	defined.	Local	
+variables	must	always	be	defined	at	the	top	of	a	block.
+--- [PDF PAGE 280 / PRINTED PAGE ~273] ---
+/
+273
+ Concept of C Programming
+Approved by CDC
+When	a	local	variable	is	defined,	it	is	not	initialized	by	the	system,	you	must	initialize	it	
+yourself.
+When execution of the block starts the variable is available, and when the block ends the 
+variable 'dies'. It must be declared at the start of the block.
+Example :
+void function1()
+{  
+int x=10; //local variable  
+}  
+2.  Global Variables
+ Global variable is defined at the top of the program file and it can be visible and modified 
+by any function that may reference it.
+ Global variables are initialized automatically by the system when you define them.
+ If same variable name is being used for global and local variable then local variable takes 
+preference in its scope. But it is not a good practice to use global variables and local 
+variables with the same name.
+ Example :
+int value=20; //global variable  
+void function1()
+{  
+int x=10; //local variable  
+}  
+ Constants
+ In C programming language, a constant is similar to the variable but the constant hold 
+only one value during the program execution. That means, once a value is assigned to 
+the constant, that value can't be changed during the program execution. Once the value is 
+assigned to the constant, it is fixed throughout the program. A constant can be defined as 
+follows...
+A constant is a named memory location which holds only one value throughout the program 
+execution.
+ In C programming language, a constant can be of any data type like integer, floating-point, 
+character, string and double, etc.,
+ Integer constants
+An integer constant can be a decimal integer or octal integer or hexadecimal 
+integer. A decimal integer value is specified as direct integer value whereas octal 
+integer value is prefixed with 'o' and hexadecimal value is prefixed with 'OX'.  
+An integer constant can also be unsigned type of integer constant or long type of integer  
+constant. Unsigned integer constant value is suffixed with 'u' and long integer constant 
+--- [PDF PAGE 281 / PRINTED PAGE ~274] ---
+/ Ocean Compute Book XI274
+Approved by CDC
+value is suffixed with 'l' whereas unsigned long integer constant value is suffixed with 'ul'.
+ Example
+125 -----> Decimal Integer Constant 
+O76 -----> Octal Integer  Constant 
+OX3A -----> Hexa Decimal Integer Constant 
+50u -----> Unsigned Integer  Constant 
+30l -----> Long Integer  Constant 
+100ul  ----->  Unsigned Long  Integer  Constant
+ Floating Point constants
+A floating-point constant must contain both integer and decimal parts. Some times it may 
+also contain the exponent part. When a floating-point constant is represented in exponent 
+form, the value must be suffixed with 'e' or 'E'.
+ Example
+The floating-point value 3.14 is represented as 3E-14 in exponent form.
+ Character Constants
+A character constant is a symbol enclosed in single quotation. A character constant has a 
+maximum length of one character.
+ Example
+'A' 
+'2' 
+'+'
+In the C programming language, there are some predefined character constants called 
+escape sequences. Every escape sequence has its own special functionality and every 
+escape sequence is prefixed with '\' symbol. These escape sequences are used in output 
+function called 'printf()'.
+ String Constants
+A string constant is a collection of characters, digits, special symbols and escape 
+sequences that are enclosed in double quotations. 
+We define string constant in a single line as follows... 
+"This is btechsmartclass" 
+We can define string constant using multiple lines as follows... 
+" This\ 
+is\ 
+btechsmartclass " 
+We can also define string constant by separating it with white space as follows... 
+"This" "is" "btechsmartclass" 
+All the above three defines the same string constant.
+--- [PDF PAGE 282 / PRINTED PAGE ~275] ---
+/
+275
+ Concept of C Programming
+Approved by CDC
+Creating Constants in C
+In a c programming language, constants can be created using two concepts...
+1. Using the 'const' keyword
+2. Using '#define' preprocessor
+1. Using the 'const' keyword
+ We create a constant of any datatype using 'const' keyword. To create 
+a constant, we prefix the variable declaration with 'const' keyword. 
+The general syntax for creating constant using 'const' keyword is as follows...
+ const <data-type> <constant-name> = <constant-value>;
+ Or
+ <data-type> const <constant-name> = <constant-value>;
+ Example
+ const int x = 10 ;
+ float const pi=3.141
+2. Using '#define' preprocessor
+ #define CONSTANTNAME value
+ Example
+ #define PI 3.14
+ Here, PI is a constant with value 3.14
+5.2.8 Format Speciﬁer
+Format	specifiers	can	be	defined	as	the	operators	which	are	used	in	association	with	printf()	
+function for printing the data that is referred by any object or any variable. When a value is stored 
+in a particular variable, then you cannot print the value stored in the variable straightforwardly 
+without	using	the	format	specifiers.	You	can	retrieve	the	data	that	are	stored	in	the	variables	
+and	can	print	them	onto	the	console	screen	by	implementing	these	format	specifiers	in	a	printf()	
+function.
+Format	specifiers	start	with	a	percentage	 % operator and followed by a special character for 
+identifying the type of data.
+Following	are	the	different	types	of	format	specifier
+Data types Format specifiers symbol
+Integer %d
+Unsigned integer %u
+Octal %o
+Hexadecimal %x
+float (simple) %f
+float (exponential) %e
+Character %c
+String %s
+--- [PDF PAGE 283 / PRINTED PAGE ~276] ---
+/ Ocean Compute Book XI276
+Approved by CDC
+Following	are	some	of	the	character	specifier	used	with	format	specifier.	
+Character Meaning
+% First character. It is compulsory.
+_ minus. used for left align.
+W used for specifying width
+. dot (period), used for specifying period.
+P used for specifying precision
+5.2.9 Simple and Compound Statements
+Statements 
+C programs are collection of Statements, statements is an executable part of the program it will 
+do some action.  program written in such a language is formed by a sequence of one or more 
+statements.
+Following	are	the	different	types	of	statements
+Simple Statement
+Expression statement  consist of an expression followed by a semi colon. For example-
+ x = 5;
+ x = y - z;
+ func( a, b);
+A statement that has only a semicolon is also known as null statement. For example-
+ ;  /*null statement*/
+Compound Statement
+A compound statement consists of several statements enclosed within a pair of curly braces { }. 
+Compound statement is also known as block of statements. Note that there is no semicolon after 
+the closing brace. for example-
+ {
+ int  l = 4, b = 2, h = 3; 
+ int area, volume;
+ area = 2 * (l*b + b *h + l * h);
+ volume = l * b * h;
+ }
+If any variable is to be declared inside the block then it can be declared only at the beginning of 
+the block.
+5.2.10 Operators and Expressions
+Operator
+An	operator	is	a	special	symbol	that	specifies	an	operation	to	be	preformed	that	adds	a	value.	The	
+variables, constant can be joined by various operators to form an expressions. An operand is a 
+data item on which an operator acts. Some operator required two operands, while others can act 
+--- [PDF PAGE 284 / PRINTED PAGE ~277] ---
+/
+277
+ Concept of C Programming
+Approved by CDC
+upon	only	one	operand.	C	include	a	large	number	of	operators	that	fall	under	several	different	
+categories which are as-
+C	program	is	rich	set	of	different	kinds	of	character	set	and	symbols	which	has	some	special	
+meanings. Operators are the symbols used in between the operands in-order to perform some 
+specific	task	such	as	mathematical	or	logical	operations.	Operators	are	used	in	programs	to	
+manipulate data and variables. 
+C	programming	language	supports	a	rich	set	of	operators	that	are	classified	as	follows.
+1. Arithmetic Operators 2. Relational Operators
+3. Logical Operators 4. Increment & Decrement Operators
+5. Assignment Operators 6. Bitwise Operators
+7. Conditional Operator 8. Special Operators
+1. Arithmetic Operator
+ It is used to perform some basic arithmetic operations between numbers of operands. C 
+provides all the basic arithmetic operators. They are listed in following table
+ Let us consider, the value of a = 10 and b = 3, then
+Operator Meaning Expression Result
++ Addition a + b 10 + 3 = 13
+- Subtraction a - b 10 - 3 = 7
+* Multiplication a * b 10 * 3 = 30
+/ Division (Real) a / b 3 (Quotient)
+% Modulus Division a % b 1 (Remainder)
+2. Relational Operator
+ It is used to create a relationship between operands i.e. they are used to compare values of 
+the given operands. For example we may compare price of two items, sex of human, and so 
+on. It may provide either TRUE value (1) or FALSE value (0), depending upon the values 
+of the operands. The relational operators are described in following table.
+ Let us consider, a = 10 and b = 3, then
+Operator Meaning Expression Remarks
+> Greater than a > b TRUE
+< Less than a < b FALSE
+> = Greater than or equals to a > = b TRUE
+< = Less than or equals to a < = b FALSE
+= = Equals to a = = b FALSE
+! = Not equals to a != b TRUE
+--- [PDF PAGE 285 / PRINTED PAGE ~278] ---
+/ Ocean Compute Book XI278
+Approved by CDC
+3.  Logical Operators 
+The logical operators are the symbols that are used to combine multiple conditions into one 
+condition. The following table provides information about logical operators.
+Operator Meaning Example
+&& Logical AND - Returns TRUE if all 
+conditions are TRUE otherwise returns 
+FALSE
+10 < 5 && 12 > 10 is 
+FALSE
+|| Logical OR - Returns FALSE if all conditions 
+are FALSE otherwise returns TRUE
+10 < 5 || 12 > 10 is TRUE
+! Logical NOT - Returns TRUE if condition is 
+FLASE and returns FALSE if it is TRUE
+!(10 < 5 && 12 > 10) is 
+TRUE
+⇒  Logical AND - Returns TRUE only if all conditions are TRUE, if any of the 
+conditions is FALSE then complete condition becomes FALSE.
+⇒  Logical OR - Returns FALSE only if all conditions are FALSE, if any of the 
+conditions is TRUE then complete condition becomes TRUE.
+4.  Increment & Decrement Operators (++ & --)
+The increment and decrement operators are called unary operators because both need only 
+one operand. The increment operators adds one to the existing value of the operand and 
+the decrement operator subtracts one from the existing value of the operand. The following 
+table provides information about increment and decrement operators.
+Operator Meaning Example
+++ Increment - Adds one to existing value int a = 5; 
+a++; ⇒ a = 6
+-- Decrement - Subtracts one from existing value int a = 5; 
+a--; ⇒ a = 4
+ Further, the increment and decrement operator is divided into categories: postfix and prefix 
+increment / decrement operator.
+•	 Postfix increment (operand ++)
+•	 Prefix increment (++operand)
+•	 Postfix decrement (operand - -)
+•	 Prefix increment (- -operand)
+	 Postfix	increment:
+In postfix increment the operator is placed after the operand. Here in postfix increment, 
+first the value is assigned to the variable on the left and then increments the operand.
+Syntax: operand++;
+Eg: x++; which is similar to x = x + 1;
+Let us consider following expressions.
+x = 10; // the value 10 is assigned to variable x
+y = x++;
+--- [PDF PAGE 286 / PRINTED PAGE ~279] ---
+/
+279
+ Concept of C Programming
+Approved by CDC
+Here, the value of y will be 10, then only the value of is increased by 1 and it becomes 11.
+	 Prefix	increment:
+In prefix increment the operator is placed before the operand. Here in prefix increment, the 
+operator first adds 1 to the operand and then the updated result is assigned to the variable 
+on the left.
+Syntax: ++operand;
+Eg: ++x; which is also similar to x = x + 1;
+Let us consider following expressions.
+x = 20; // the value 20 is assigned to variable x
+y = ++x;
+Here, the value of x will be 21, then the new value of x (21) is assigned to variable y. so y 
+will be 21
+	 Postfix	decrement:
+In postfix decrement the operator is placed after the operand. Here in postfix decrement, 
+first the value is assigned to the variable on the left and then decrements the operand.
+Syntax: operand- -;
+Eg: x- -; which is similar to x = x - 1;
+Let us consider following expressions.
+x = 10; // the value 10 is assigned to variable x
+y = x- -;
+Here, the value of y will be 10, then only the value of x is decreased by 1 and it becomes 9.
+	 Prefix	decrement:
+In prefix decrement the operator is placed before the operand. Here in prefix decrement, 
+the operator first subtracts 1 from the operand and then the updated result is assigned to the 
+variable on the left.
+Syntax: - -operand;
+Eg: - -x; which is also similar to x = x - 1;
+Let us consider following expressions.
+x = 20; // the value 20 is assigned to variable x
+y = - -x;
+Here, the value of x will be 19, and then the new value of x (19) is assigned to variable y. 
+so y will be 19
+5. Assignment Operators 
+The assignment operators are used to assign right-hand side value (Rvalue) to the left-hand 
+side	variable	(Lvalue).	The	assignment	operator	is	used	in	different	variants	along	with	
+arithmetic operators. The following table describes all the assignment operators in the C 
+programming language.
+--- [PDF PAGE 287 / PRINTED PAGE ~280] ---
+/ Ocean Compute Book XI280
+Approved by CDC
+Operator Meaning Example
+= Assign the right-hand side value to left-hand side variable     A = 15
++= Add both left and right-hand side values and store the 
+result into left-hand side variable
+    A += 10 
+⇒ A = A+10
+-= Subtract right-hand side value from left-hand side 
+variable value and store the result 
+into left-hand side variable
+    A -= B 
+⇒ A = A-B
+*= Multiply right-hand side value with left-hand side 
+variable value and store the result 
+into left-hand side variable
+    A *= B 
+⇒ A = A*B
+/= Divide left-hand side variable value with right-hand side 
+variable value and store the result 
+into the left-hand side variable
+    A /= B 
+⇒ A = A/B
+%= Divide left-hand side variable value with right-hand side 
+variable value and store the remainder 
+into the left-hand side variable
+    A %= B 
+⇒ A = A%B
+6.  Bitwise Operators 
+The bitwise operators are used to perform bit-level operations in the c programming language. 
+When we use the bitwise operators, the operations are performed based on the binary values. 
+The following table describes all the bitwise operators in the C programming language.  
+Let us consider two variables A and B as A = 25 (11001) and B = 20 (10100).
+Operator Meaning Example
+& the result of Bitwise AND is 1 if all the bits are 1 otherwise it is 0     A & B ⇒ 16 (10000)
+| the result of Bitwise OR is 0 if all the bits are 0 otherwise it is 1     A | B ⇒ 29 (11101)
+^ the result of Bitwise XOR is 0 if all the bits are same otherwise it is 1     A ^ B ⇒ 13 (01101)
+~ the result of Bitwise once complement is negation of the bit (Flipping)     ~A ⇒ 6 (00110)
+<< the Bitwise left shift operator shifts all the bits to the left by the specified number of positions     A << 2 ⇒ 100 (1100100)
+>> the Bitwise right shift operator shifts all the bits to the right by the specified number of positions     A >> 2 ⇒ 6 (00110)
+7.  Conditional Operator 
+ The conditional operator is also called a ternary operator  because it requires three 
+operands. This operator is used for decision making. In this operator, first we verify a 
+condition, then we perform one operation out of the two operations based on the condition 
+--- [PDF PAGE 288 / PRINTED PAGE ~281] ---
+/
+281
+ Concept of C Programming
+Approved by CDC
+result. If the condition is TRUE the first option is performed, if the condition is FALSE the 
+second option is performed. The conditional operator is used with the following syntax.
+ Condition ? TRUE Part : FALSE Part;
+Example
+A = (10<15)?100:200; ⇒ A value is 100
+8. Special Operators 
+The following are the special operators in c programming language.
+ sizeof operator
+This operator is used to find the size of the memory (in bytes) allocated for a variable. This 
+operator is used with the following syntax.
+sizeof(variableName);
+ Example
+sizeof(A); ⇒ the result is 2 if A is an integer
+ Pointer operator (*)
+This operator is used to define pointer variables in c programming language.
+ Comma operator (,)
+This operator is used to separate variables while they are declaring, separate the expressions 
+in function calls, etc.
+ Dot operator (.)
+This operator is used to access members of structure or union.
+Expression
+An expression is a combination of variables constants and operators written according to 
+the syntax of C language. In C every expression evaluates to a value i.e., every expression 
+results in some value of a certain type that can be assigned to a variable. Some examples of 
+C expressions are shown in the table given below. 
+x + y  arithmetic operation
+a = b + c  uses two operators ( = ) and ( + )
+a > b  relational expression
+a ==b  logical expression
+func(a,b)  function call
+ Types of Expression
+In	Programming,	different	verities	of	expressions	are	given	to	the	compiler.	Expressions	
+can	be	classified	on	the	basis	of	Position	of	Operators	in	an	expression	–
+Type Explanation Example
+Infix Expression in which Operator is in between Operands a + b
+Prefix Expression in which Operator is written before Operands + a b
+Postfix Expression in which Operator is written after Operands a b +
+--- [PDF PAGE 289 / PRINTED PAGE ~282] ---
+/ Ocean Compute Book XI282
+Approved by CDC
+5.2.11 Input/Output (I/O) Functions
+In C Language input and output function are available as C compiler function or C library provided 
+with each C compiler implementation. These all functions are collectively known as Standard 
+I/O Library function.	 Here	I/O	stands	for	Input	and	Output	used	for	different	inputting	and	
+outputting statements.
+Input Output Statement
+Input and Output statement are used to read and write the data in C programming. These are 
+embedded	in	stdio.h	(standard	Input/Output	header	file).	There	are	mainly	two	of	Input/Output	
+functions are used for this purpose. These are discussed as:
+1. Console I/O function   2.      File I/O function
+Console Input-Output Functions
+Console simply means screen and keyboard. There are two types of a console I/O functions:
+• Formatted input-output function
+• Unformatted input-output function
+The	major	difference	is	that	formatted	function	allows	us	to	format	the	input	from	the	keyboard	
+and the output to be displayed on the screen.
+Formatted Input / Output Function
+Type Input Outpur
+char scanf() printf()
+int scanf() printf()
+float scanf() printf()
+string scanf() printf()
+Formatted Input / Output Function
+Type Input Outpur
+char getch() putch()
+getche() putcher()
+getchar()
+int - -
+float - -
+string gets() puts()
+Console Input / Output functions
+Figure 5.2: Input / Output Command
+Output Functions
+C programming language provides built-in functions to perform output operation. The output 
+operations	are	used	to	display	data	on	user	screen	(output	screen)	or	printer	or	any	file.	The	c	
+programming language provides the following built-in output functions...
+1. printf() 2. putchar()
+3. puts() 4. putch()
+printf() function  (Formatted Output)
+The printf() function is used to print string or data values or a combination of string and data 
+values	on	the	output	screen	(User	screen).	The	printf()	function	is	built-in	function	defined	in	a	
+header	file	called	"stdio.h". When we want to use printf() function in our program we need to 
+--- [PDF PAGE 290 / PRINTED PAGE ~283] ---
+/
+283
+ Concept of C Programming
+Approved by CDC
+include	the	respective	header	file	(stdio.h)	using	the	#include statement. The printf() function has 
+the following syntax...
+Syntax:
+ printf("message to be display!!!");
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main()
+ {
+ printf("Hello! Welcome to C Programming !!!");
+ }
+Output:
+In the above example program, we used the printf() function to print a string on to the output screen. 
+The printf() function is also used to display data values. 
+When we want to display data values we use format string of the data value to be displayed.
+Syntax:
+ printf("format string",variableName);
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ 
+ void main(){
+ int i = 10;
+	 float	x	=	5.5;
+ printf("%d %f",i, x);   
+ }
+Output:
+
+--- [PDF PAGE 291 / PRINTED PAGE ~284] ---
+/ Ocean Compute Book XI284
+Approved by CDC
+In the above example program, we used the printf() function to print data values of 
+variables i and x on to the output screen. Here i is a an integer variable so we have 
+used format string %d	 and	 x	 is	 a	 float	 variable	 so	 we	 have	 used	 format	 string	 %f. 
+The printf() function can also be used to display string along with data values.
+Syntax:
+ printf("String format string",variableName);
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main(){
+ int i = 10;
+	 float	x	=	5.5;
+	 printf("Integer	value	=	 %d,	float	value	=	%f",i,	x);			
+ }
+Output:
+In the above program, we are displaying string along with data values. 
+Every function in the C programming language must have a return value. The printf() function 
+also have an integer as a return value. 
+The printf() function returns an integer value equivalent to the total number of characters it has 
+printed.
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main()
+ {
+ clrscr();
+ int i;
+ i=printf("Programming");
+ printf("is%d number of characters",i);
+ getch();
+ }
+--- [PDF PAGE 292 / PRINTED PAGE ~285] ---
+/
+285
+ Concept of C Programming
+Approved by CDC
+Output:
+In	the	above	program,	first	printf()	function	printing	"Programming"	which	is	of	11	characters.	
+So it returns integer value 11 to the variable "i". The value of "i" is printed in the second printf() 
+function.
+Formatted printf() function
+Generally, when we write multiple printf() statements the result is displayed in a single line 
+because the printf() function displays the output in a single line. Consider the following example 
+program...
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main()
+ {
+ clrscr();
+ printf("Welcome to");
+ printf("C Programming");
+ printf("the prefect programming for learning");
+ getch();
+ }
+Output:
+In	the	above	program,	there	are	3	printf()	statements	written	in	different	lines	but	the	output	is	
+displayed in single line only.
+To	display	the	output	in	different	lines	or	as	we	wish,	we	use	some	special	characters	called	escape 
+sequences. Escape sequences are special characters with special functionality used in printf() 
+function to format the output according to the user requirement. In the C programming language, 
+we have the following escape sequences...
+Escape sequence Meaning
+\n Moves the cursor to New Line
+\t Inserts Horizontal Tab (5 characters space)
+\v Inserts Vertical Tab (5 lines space)
+--- [PDF PAGE 293 / PRINTED PAGE ~286] ---
+/ Ocean Compute Book XI286
+Approved by CDC
+\a Beep sound
+\b Backspace (removes the previous character from its 
+current position)
+\\ Inserts Backward slash symbol
+\? Inserts Question mark symbol
+\' Inserts Single quotation mark symbol
+\" Inserts Double quotation mark symbol
+putchar() function (Un-formatted Output)
+The putchar() function is used to display a single character on the output screen. The putchar() 
+functions prints the character which is passed as a parameter to it and returns the same character 
+as a return value. This function is used to print only a single character. To print multiple characters 
+we need to write multiple times or use a looping statement. Consider the following example 
+Syntax:
+ putchar(ch);
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main(){
+ char ch = 'A';
+ putchar(ch);   
+ }
+Output:
+puts() function (Unformatted Output)
+The puts() function is used to display a string on the output screen. The puts() functions prints a 
+string or sequence of characters till the newline. Consider the following example program...
+Syntax
+ puts(const char *string)
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main()
+--- [PDF PAGE 294 / PRINTED PAGE ~287] ---
+/
+287
+ Concept of C Programming
+Approved by CDC
+ {
+ clrscr();
+ char name[30];
+ printf("\nEnter your favorite programming language\t");
+ gets(name);
+ puts(name);
+ getch();
+ }
+Output:
+putch() (Unformatted Output)
+putch displays any alphanumeric characters to the standard output device. It displays only one 
+character at a time.
+Syntax
+ putch(variable_name);
+Example 
+ void main()
+ {
+ char  ch='a';
+ putch(ch)
+ }
+Input Functions
+C programming language provides built-in functions to perform input operations. The input 
+operations are used to read user values (input) from the keyboard. The c programming language 
+provides the following built-in input functions.
+1. scanf() 2. getchar()
+3. getch() 4. gets()
+Scanf() function (Formatted Input)
+The	scanf()	function	is	used	to	read	multiple	data	values	of	different	data	types	from	the	keyboard.	
+The	scanf()	function	is	built-in	function	defined	in	a	header	file	called	"stdio.h". When we want 
+to	use	scanf()	function	in	our	program,	we	need	to	include	the	respective	header	file	(stdio.h)	
+using #include statement. The scanf() function has the following syntax...
+--- [PDF PAGE 295 / PRINTED PAGE ~288] ---
+/ Ocean Compute Book XI288
+Approved by CDC
+Syntax:
+scanf("format strings",&variableNames);
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main()
+ {
+ int i;
+ printf("\nEnter any integer value: ");
+ scanf("%d",&i);
+ printf("\nYou have entered %d number",i);   
+ }
+Output:
+In the above example program, we used the scanf() function to read an integer value from the 
+keyboard and store it into variable 'i'.
+The scanf function also used to read multiple data values of different or the same data types. 
+Consider the following example program...
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main()
+ {
+ int i;
+	 float	x;
+	 printf("\nEnter	one	integer	followed	by	one	float	value	:	");
+ scanf("%d%f",&i, &x);
+	 printf("\ninteger	=	%d, 	float	=	%f",i,	x);			
+ }
+--- [PDF PAGE 296 / PRINTED PAGE ~289] ---
+/
+289
+ Concept of C Programming
+Approved by CDC
+Output:
+In the above example program, we used the scanf() function to read one integer value and one 
+float	value	from	the	keyboard.	Here	'i' is an integer variable so we have used format string %d, 
+and 'x'	is	a	float	variable	so	we	have	used	format	string	%f.
+The scanf() function returns an integer value equal to the total number of input values read using 
+scanf function.
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main(){
+ int i,a,b;
+	 float	x;
+	 printf("\nEnter	two	integers	and	one	float	:	");
+ i = scanf("%d%d%f",&a, &b, &x);
+ printf("\nTotal inputs read : %d",i);   
+ }
+Output:
+getchar() function (Unformatted Input)
+The getchar() function is used to read a character from the keyboard and return it to the program. 
+This function is used to read a single character. To read multiple characters we need to write 
+multiple times or use a looping statement. Consider the following example program...
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main()
+ {
+--- [PDF PAGE 297 / PRINTED PAGE ~290] ---
+/ Ocean Compute Book XI290
+Approved by CDC
+ char ch;
+ printf("\nEnter any character : ");
+ ch = getchar();
+ printf("\nYou have entered : %c\n",ch);   
+ }
+Output:
+getch() function
+The getch() function is similar to getchar function. The getch() function is used to read a character 
+from the keyboard and return it to the program. This function is used to read a single character. 
+To read multiple characters we need to write multiple times or use a looping statement. Consider 
+the following example program...
+Example Program
+ #include<stdio.h>
+ #include<conio.h>
+ void main(){
+ char ch;
+ printf("\nEnter any character : ");
+ ch = getch();
+ printf("\nYou have entered : %c",ch);   
+ }
+Output:
+
+--- [PDF PAGE 298 / PRINTED PAGE ~291] ---
+/
+291
+ Concept of C Programming
+Approved by CDC
+gets() function (Unformatted Input)
+The gets() function is used to read a line of string and stores it into a character array. The gets() 
+function reads a line of string or sequence of characters till a newline symbol enters. Consider the 
+following example program...
+Example Program
+ include<stdio.h>
+ #include<conio.h>
+ void main()
+ {
+ clrscr();
+ char name[30];
+ printf("\nEnter your favorite programming language\t");
+ gets(name);
+ printf("%s",name);
+ getch();
+ }
+Output:
+getche() (Unformatted Input)
+This function is used to get (read) single character from standard input device (keyboard) with 
+echoing i.e. it displays the input character & it does not require [return] key after input. getche() is 
+declared	in	conio.h	header	file.
+ #include <stdio.h>
+ #include <conio.h>
+ 
+ int main()
+ {
+ char ch;
+ printf("Enter a character :");
+ ch=getche();
+ printf("\nEntered character is : %c",ch);
+ return 0;
+ }
+--- [PDF PAGE 299 / PRINTED PAGE ~292] ---
+/ Ocean Compute Book XI292
+Approved by CDC
+Write a program to solve following program by using different types of 
+input and output statements.
+	 To input any two numbers from the user and display its addition, subtraction, multiplication 
+and division.
+	 To reads principal, time and rate to calculate simple interest and total amount.
+	 To calculate area and circumference of a circle.
+	 Write a program to convert temperature in Fahrenheit into centigrade
+	 To	input	length	and	breadth	of	a	rectangle	and	find	out	its	area	and	perimeter.
+	 To	input	students	name	and	five	subjects	marks.	Calculate	total,	percentage	and	display	
+them.
+	 To convert feet into inches.
+Lab Assignment
+Output
+Here, input character is G, which displays character while giving input and does not require 
+[return] after pressing ‘G’.
+--- [PDF PAGE 300 / PRINTED PAGE ~293] ---
+/
+293
+ Concept of C Programming
+Approved by CDC
+5.2.12 Control Statement
+In	the	C	programming	language,	the	program	execution	flow	is	line	by	line	from	top	to	bottom.	
+That means the c program is executed line by line from the main method. But this type of execution 
+flow	may	not	be	suitable	for	all	the	program	solutions.	Sometimes,	we	make	some	decisions	or	
+we may skip the execution of one or more lines of code. Consider a situation, where we write a 
+program to check whether a student has passed or failed in a particular subject. Here, we need 
+to check whether the marks are greater than the pass marks or not. If marks are greater, then we 
+decide that the student has passed otherwise failed. To solve such kind of problems in c we use 
+the statements called decision making statements.
+Decision-making statements are the statements that are used to verify a given condition and 
+decide whether a block of statements gets executed or not based on the condition result.
+In the c programming language, there are two decision-making statements they are as follows.
+1. if statement
+2. switch statement
+1. if statement
+	 In	 c,	if	statement	is	used	to	make	decisions	based	on	a	condition.	The	if	statement	verifies	
+the given condition and decides whether a block of statements are executed or not based on 
+the	condition	result.	In	c,	if	statement	is	classified	into	four	types	as	follows...
+	 Simple if statement 	 if-else statement
+	 Nested if statement 	 if-else-if statement (if-else ladder)
+ Simple if statement
+ Simple if statement is used to verify the given condition and executes the block of statements 
+based	on	the	condition	result.	The	simple	if	statement	evaluates	specified	condition.	If	it	
+is TRUE, it executes the next statement or block of statements. If the condition is FALSE, 
+it skips the execution of the next statement or block of statements. The general syntax and 
+execution	flow	of	the	simple	if	statement	is	as	follows.
+Syntax:
+if(condition)
+Statement;
+Or,
+if(condition)
+{
+Statement;
+.................
+}
+Note: In these type of statements, if 
+condition is true, then respective block of 
+code is executed.
+FlaseIf
+condition
+If block
+If statement
+True
+--- [PDF PAGE 301 / PRINTED PAGE ~294] ---
+/ Ocean Compute Book XI294
+Approved by CDC
+Example
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int a=15, b=12;
+if(a>b)
+printf("a is greater than b");
+getch();
+}
+Note: If there is set of multiple statements 
+in the body of the if statement , than it is 
+written inside a pair of parenthesis
+Output
+ if-else statement
+ The if-else statement is used to verify the given condition and executes only one out of 
+the two blocks of statements based on the condition result. The if-else statement evaluates 
+the	specified	condition.	If	it	is	TRUE,	it	executes	a	block	of	statements	(True	block).	If	the	
+condition is FALSE, it executes another block of statements (False block). 
+Syntax
+If(condition)
+Statement;
+Else
+Statement;
+Or,
+If(condition)
+{
+True block of statement;
+}
+Else
+{
+False block of statement;
+}
+Note: In these type of statements, group of 
+statements are executed when condition is 
+true.  If condition is false, then else part 
+statements are executed.
+FlaseIf
+condition
+If block
+If else statement
+True
+Else block
+--- [PDF PAGE 302 / PRINTED PAGE ~295] ---
+/
+295
+ Concept of C Programming
+Approved by CDC
+Example:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int a;
+printf("enter any no");
+scanf("%d",&a);
+if(a%2==0)
+{
+printf("EVEN number");
+}
+else
+{
+printf("ODD number");
+}
+getch();
+}
+Output 1
+Output 2
+ if-else-if statement (if-else ladder)
+if-else-if statement is also known as if-else-if ladder is used when there are more than two 
+possible	action	based	on	different	conditions.
+Syntax:
+f (Condition1)
+{
+     Statement1;
+}
+else if(Condition2)
+{
+     Statement2;
+}
+........
+..........
+else if(ConditionN)
+{
+     StatementN;
+}
+else
+{
+     Default_Statement;
+}
+Start
+Condition 1 Statement 1
+Statement 2
+Statement 3
+Else body
+Statement just
+below if
+Exit
+Yes
+Yes
+Yes
+No
+No
+Condition 2
+Condition 3
+--- [PDF PAGE 303 / PRINTED PAGE ~296] ---
+/ Ocean Compute Book XI296
+Approved by CDC
+Example
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr( );
+int a, b, c,g;
+printf("enter any three no\n");
+scanf("%d%d%d",&a,&b,&c);
+if(a>b && a>c)
+g=a;
+else if(b>c)
+g=b;
+else
+g=c;
+printf("greatest no=%d",g);
+getch();
+}
+Output
+ Nested if
+ A nested if in C is an if statement that is the target of another if statement. Nested 
+if statements means an if statement inside another if statement. 
+Syntax:
+if (Condition1)
+{
+     if(Condition2)
+     {
+          Statement1;
+      }
+     else
+     {
+          Statement2;
+     }
+}
+else
+{
+     if(Condition3)
+     {
+          Statement3;
+     }
+     else
+     {
+          Statement4;
+     }
+}
+Note: If condition 1 is false, then 
+condition 2 is checked and statements 
+are executed if it is true. If condition 
+2 also gets failure, then else part is 
+executed.
+False
+Statement 3 Statement 1
+Statement N
+Statement 2
+False
+True
+True
+Test Condition
+1
+Test Condition
+2
+--- [PDF PAGE 304 / PRINTED PAGE ~297] ---
+/
+297
+ Concept of C Programming
+Approved by CDC
+Example:
+#include <stdio.h>
+int main ()
+{    
+int a;
+printf("Enter one number: ");
+    scanf("%d", &a);
+if(0<=a)
+{
+ if(a==0)
+ {
+ printf("\nyou enter zero");
+ }
+ else
+ {
+ printf("\nyou enter positive number");
+ }
+ }
+ else
+ {
+ printf("\nyou enter negative number");
+ }
+ return 0; 
+}
+Output:
+when input is 54 
+Enter one number: 54
+you enter positive number
+when input is 0
+ Enter one number: 0
+you enter zero
+when input is -60
+Enter one number: -60
+you enter negative number
+2. Switch Statement
+ Consider a situation in which we have many options out of which we need to select only 
+one option that is to be executed. Such kind of problems can be solved using nested 
+if statement. But as the number of options increases, the complexity of the program also 
+gets increased. This type of problem can be solved very easily using a switch statement. 
+Using the switch statement, one can select only one option from more number of options 
+very easily. In the switch statement, we provide a value that is to be compared with a value 
+associated with each option. Whenever the given value matches the value associated with 
+an option, the execution starts from that option. In the switch statement, every option is 
+defined	as	a	case.
+Syntax
+switch (expression)
+ {
+    case constant1:
+ statement 1;
+  break;
+ case constant2:
+ statement 2;
+  break;
+ case constant3:
+ Statement 3;
+Break;
+ Default:
+  Statement;
+ }
+Evaluate Expression
+False
+False
+False
+Default Statement
+To next statement
+(If Any)
+Statement N
+Statement 2
+Statement 1True
+True
+True
+Is
+Expression = Constant 1
+?
+Is
+Expression = Constant 2
+?
+Is
+Expression = Constant N
+?
+--- [PDF PAGE 305 / PRINTED PAGE ~298] ---
+/ Ocean Compute Book XI298
+Approved by CDC
+Example:
+#include<stdio.h>
+#include<conio.h>
+void main(){
+int n ;
+clrscr() ;
+printf(“Enter any digit: “) ;
+scanf(“%d”, &n) ;
+switch( n )
+{
+case 0: printf(“ZERO”) ; 
+break ;
+case 1: printf(“ONE”) ; 
+break ;
+case 2: printf("TWO") ; 
+break ;
+case 3: printf("THREE") ; 
+break ;
+case 4: printf("FOUR") ; 
+break ;
+case 5: printf("FIVE") ; 
+break ;
+case 6: printf("SIX") ; 
+break ;
+case 7: printf("SEVEN") ; 
+break ;
+case 8: printf("EIGHT") ; 
+break ;
+case 9: printf("NINE") ; 
+break ;
+default: printf("Not a Digit") ;
+}
+getch() ;
+}
+Output
+
+--- [PDF PAGE 306 / PRINTED PAGE ~299] ---
+/
+299
+ Concept of C Programming
+Approved by CDC
+Rules that must be remembered while using switch statement:
+1. Expression and constant must be of type either integer or character.
+2. All the cases must be distinct.
+3. The block of statement under default will be executed when none of the cases match the 
+value of expression.
+4. The break statement causes exit from switch statement. If it is not present, after executing 
+the case which match the value of the expression, the following other cases are executed.
+Some solved problem by using control statements.
+1.  /* Write a program to input selling 
+and	 cost	 price	 and	 findout	 profit	
+and loss*/
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int	sp,cp,loss,profit;
+printf("Enter the selling price and Cost Price");
+scanf("%d %d",& sp, &cp);
+if(sp>cp)
+{
+profit=sp-cp;
+printf("Profit=%d",profit);
+}
+else
+{
+loss=cp-sp;
+printf("Loss= %d",loss);
+}
+getch();
+}
+2.  /*Write a program to check 
+whether number is exactly divisible 
+by 5 but not by 11*/
+#include<stdio.h>
+#include<conio.h>
+main()
+{
+      int num;
+      printf("Enter the numbers");
+      scanf("%d",&num);
+       if( num%5==0 && num%11!=0)
+       {
+       printf("The number is divide by 5 but not 
+by 11 and number is %d ",num);
+       }
+           getch();
+      }
+--- [PDF PAGE 307 / PRINTED PAGE ~300] ---
+/ Ocean Compute Book XI300
+Approved by CDC
+3.  /*WAP to print the name of the day 
+on the basis of the number input by 
+the user.*/
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int a;
+clrscr();
+printf(“Enter the number of day:”);
+scanf(“%d”,&a);
+switch(a)
+{
+case 1: printf(“sunday”);
+break;
+4.  /* A salesman gets commission on 
+the basis of following criteria.
+Total sale   Commission
+less than 5000     2%
+greater or equal to 5000 
+and less than10000   5%
+greater or equal to 10000  10%
+Wap to input total sale made by a salesman 
+and calculate the commission amount.*/
+#include<stdio.h>
+#include<conio.h>
+void main()
+case 2: printf(“Monday”);
+break;
+case 3: printf("Tuesday");
+break;
+case 4: printf("Wednesday");
+break;
+case 5: printf("Thursday");
+break;
+case 6: printf("Friday");
+break;
+case 7: printf("Saturday");
+break;
+defult: printf("Days are only till seven");
+getch();
+}
+}
+{
+int a,com;
+printf("enter your total sales:");
+scanf("%d",&a);
+if(a<5000)
+com=0.02*a;
+else if(a<10000)
+com=0.05*a;
+else
+com=0.1*a;
+printf("\nYour required commision is: 
+%d",com);
+getch();
+}
+--- [PDF PAGE 308 / PRINTED PAGE ~301] ---
+/
+301
+ Concept of C Programming
+Approved by CDC
+5.  /* WAP to implement simple 
+calculator using switch statement 
+*/
+#include<stdio.h>
+int main()
+{
+float	a,b,	r;
+  char op;
+  printf(“Available Operations.\n”);
+  printf(“+ for Addition.\n”);
+  printf(“- for Subtraction.\n”);
+  printf(“* for Multiplication.\n”);
+  printf(“/ for Division.\n”);
+  printf(“Which Operation?\n”);
+  scanf(“%c”, &op);
+  switch(op)
+  {
+      case ‘+’: printf(“Enter two numbers:\n”);
+          scanf(“%f%f”,&a, &b);
+          r = a+b;
+          printf(“%f + %f = %f”, a, b, r);
+          break;
+  case ‘-’: printf(“Enter two 
+numbers:\n”);
+  scanf(“%f%f”,&a, &b);
+  r = a-b;
+  printf(“%f - %f = %f”, a, b, r);
+  break;
+6.  /* WAP to check whether input 
+number is positive, negative or 
+neutral */
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int n;
+printf(“enter any no\n”);
+scanf(“%d”,&n);
+if(n>0)
+printf(“positive no”);
+else if(n<0)
+printf(“negative no”);
+else
+printf(“neutral no”);
+getch();
+}
+    case '*': printf("Enter two 
+numbers:\n");
+  scanf("%f%f",&a, &b);
+  r = a*b;
+  printf("%f * %f = %f", a, b, r);
+  break;
+    case '/': printf("Enter two 
+numbers:\n");
+7.  WAP to enter any character 
+and check whether the entered 
+character is vowel or consonant.
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+--- [PDF PAGE 309 / PRINTED PAGE ~302] ---
+/ Ocean Compute Book XI302
+Approved by CDC
+  scanf("%f%f",&a, &b);
+  if(b!=0)
+  {
+  r = a/b;
+  printf("%f/%f = %f",a,b,r);
+  }
+  else
+  {  
+  printf("Division not possible.");
+  }
+  break;
+    default:  printf("Invalid Operation.");
+           break;
+   }
+ getch();
+}
+{
+char ch;
+printf("Enter any character=");
+scanf("%c",ch);
+if(ch=='a'||ch=='e'||ch=='i'||ch=='o'||ch=='u'||
+h=='A'||ch=='E'||ch=='O'||ch=='I'||ch=='U')
+printf("vowel");
+else
+printf("consonant");
+getch(); 
+}
+8.  Write a program to test whether 
+the triangle is right angled or not, 
+if three angles of triangle are given.
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int a,b,c;
+printf("Enter the value of a, b and c=");
+scanf("%d%d%d",&a,&b,&c);
+if(a+b==90||a+c==90||b+c==90)
+printf("it is a right angled triangle.");
+else
+print("It is not a right-angled triangle");
+getch();
+}
+5.2.13 Iteration/loop Statement
+Iteration is the process where a set of instructions or statements is executed repeatedly for a 
+specified	number	of	time	or	until	a	condition	is	met.	These	statements	also	alter	the	control	flow	of	
+the	program	and	thus	can	also	be	classified	as	control statements in C Programming Language.
+Iteration statements are most commonly known as loops. Also the repetition process in C is done 
+by using loop control instruction.
+--- [PDF PAGE 310 / PRINTED PAGE ~303] ---
+/
+303
+ Concept of C Programming
+Approved by CDC
+Types of Loops
+Depending upon the position of a control statement in a 
+program,	a	loop	is	classified	into	two	types:
+1. Entry controlled loop
+ In an entry controlled loop, a condition is checked 
+before executing the body of a loop. It is also called as 
+a pre-checking loop. Example while loop
+2. Exit controlled loop
+ In an exit controlled loop, a condition is checked after 
+executing the body of a loop. It is also called as a post-
+checking loop. Example do...while loop.
+	 The	 control	conditions	must	be	well	defined	and	specified	otherwise	the	loop	will	execute	
+an	infinite	number	of	times.	The	loop	that	does	not	stop	executing	and	processes	the	
+statements number of times is called as an infinite	loop.	An	infinite	loop	is	also	called	as	an	
+"Endless loop."	Following	are	some	characteristics	of	an	infinite	loop:
+1.		 No	termination	condition	is	specified.
+2.		 The	specified	conditions	never	meet .
+'C' programming language provides us with three types of loop constructs:
+1.  The while loop
+2.  The do-while loop
+3.  The for loop
+while loop
+The while statement is used to execute a single statement or block of statements repeatedly as 
+long as the given condition is TRUE. The while statement is also known as Entry control looping 
+statement.
+Syntax
+control_variable_initialization;
+while (condition)
+{
+     statement(s);        
+     control_variable_update;
+}
+Note 1: control_variable_
+initialization and 
+control_variable_update are not 
+part of syntax 
+of while loop but necessary for 
+proper working.
+Note 2:Curly braces are optional 
+if loop body 
+consist single statement.
+Flowchart
+control_variable_initialization
+condition?
+statements
+control_variable_update
+To next statement
+(If Any)
+False
+True
+Start
+Condition
+true?
+Execute while
+block code
+Execute code
+outside while ...do
+block
+Yes
+No
+--- [PDF PAGE 311 / PRINTED PAGE ~304] ---
+/ Ocean Compute Book XI304
+Approved by CDC
+Example:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int i=1;
+while(i<=10)
+{
+printf("%d\n",i);
+i++;
+}
+getch();
+}
+Output 1
+Output 2
+If we change  printf("%d\t",i); (\t instead of \n than 
+output will be as follows)
+When we use a while statement, we must follow the following...
+	 while is a keyword so it must be used only in lower case letters.
+	 If the condition contains a variable, it must be assigned a value before it is used.
+	 The	value	of	the	variable	used	in	condition	must	be	modified	according	to	the	requirement	
+inside the while block.
+	 In a while statement, the condition may be a direct integer value, a variable or a condition.
+do-while' loop
+The do-while statement is used to execute a single statement or block of statements repeatedly as 
+long as given the condition is TRUE. The do-while statement is also known as the Exit control 
+looping statement. This guarantees that the loop is executed at least once before terminating.
+Syntax
+control_variable_initialization;
+do
+{
+     statement(s);        
+     control_variable_update;
+} while (condition);
+Note: control_variable_initialization 
+and control_variable_update 
+are not part of syntax of do while 
+loop but necessary for proper working.
+Flowchart
+control_variable_initialization
+control_variable_update
+condition?
+True
+Flase
+To next statement
+(If Any)
+statements
+--- [PDF PAGE 312 / PRINTED PAGE ~305] ---
+/
+305
+ Concept of C Programming
+Approved by CDC
+Example:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int i=10;
+do
+{
+printf("%d\n",i);
+i=i-1;
+}while(i>=1);
+getch();
+}
+Output
+Table 5.8: Diﬀerence Between While and Do While
+While loop do………while
+1.	 In	while	loop	the	condition	is	evaluated	first	
+and then loop statement is executed.
+2. It is also called entry controlled loop.
+3. It has only one keyword i.e. while.
+4. Semicolon is not used to terminate the loop.
+5. If the condition is false the loop is not 
+execute.
+6.  Syntax:
+  while(expression)
+  {
+  body of loop
+  }
+7.  Flowchart:
+Start
+Initiatize
+FalseCondition
+True
+Statement
+Increment
+decrement
+Stop
+1.	 In	do-while	loop	the	loop	is	executed	first	
+and the statement is executed.
+2. It is also called exit control loop.
+3. It has two keyword do and while.
+4. Semicolon is not used to terminate the loop.
+5. If the condition is false the loop is executed 
+at least once.
+6.  Syntax:
+  do
+  {
+  block statements;
+  }while (expression);
+7:  Flowchart
+Start
+Initiatize
+FalseCondition
+True
+Statement
+Increment
+decrement
+Stop
+--- [PDF PAGE 313 / PRINTED PAGE ~306] ---
+/ Ocean Compute Book XI306
+Approved by CDC
+8. Example: 
+#include<stdio.h>
+#include<conio.h>
+ void main()
+{
+int i=1;
+do
+{
+printf(“Welcome to C programming”);
+i=i+1;
+}while(i<=10);
+getch();
+}
+8. Example:
+#include<stdio.h>
+#include<conio.h>
+ void main()
+{
+int i=1;
+while(i<=10)
+{
+printf(“Welcome to C Programming”);
+i=i+1;
+}
+getch();
+}
+For Loop
+The for loop is most commonly used looping statement. It is pre-tested loop and it is used when 
+the number of repetitions (iterations) are known in advance. The syntax of the loop consists three 
+parts, they are, control variable initialization, condition and control variable update. These three 
+parts are separated by semicolon.
+Syntax
+ for(control_variable_initialization;condition;control_variable_update)
+ {
+ statement(s);        //body of loop
+ }
+Note: Curly braces are optional if body of  loop consists single statement.
+In	for	loop	control	variable	is	initialized	first.	After	initialization	of	control	variable,	it	tests	
+condition. Based on the outcome of condition, loop is continued or stopped. If the condition 
+evaluates to FALSE, then loop will be terminated (goes to next statement following loop). If the 
+condition evaluates to TRUE, then statements within body of loop are executed. After execution 
+of statements, value of loop control variable is updated and condition is checked again. And the 
+process	is	repeated.	Following	flowchart	illustrates	the	operation	of	for	loop.
+Flowchart
+control_variable_initialization
+FalseCondition?
+True To next statement
+(If Any)Statements
+Control_variable_update
+--- [PDF PAGE 314 / PRINTED PAGE ~307] ---
+/
+307
+ Concept of C Programming
+Approved by CDC
+ Example:
+ #include<stdio.h>
+ #include<conio.h>
+ void main()
+ {
+ clrscr();
+ int i;
+ for(i=1;i<=5;i++)
+ {
+ printf(“Welcome to C programming\n”);
+ }
+ getch();
+ }
+ Output
+ 
+Table 5.9: Diﬀerence Between for Loop and While Loop
+for loop while loop
+1. It is entry controlled loop so value is 
+initialized with for. 
+1. In this loop value must be initialized before 
+loop begins.
+2.	 It	is	definite	loop	in	which	user	can	identify	
+how much time does loop execute.
+2.	 It	is	an	indefinite	loop	in	which	user	may	
+not identify that how much time does loop 
+execute
+3. Program becomes shorter using for loop 3. Program becomes longer using while loop 
+4.  Syntax:
+ for(expression1, expression2, expression3)
+ {
+ block of statements;
+ }
+4.  Syntax:
+ while(expression)
+ {
+ body of loop;
+ }
+--- [PDF PAGE 315 / PRINTED PAGE ~308] ---
+/ Ocean Compute Book XI308
+Approved by CDC
+5. Flowchart:
+Start
+Initialization
+FalseCondition
+Stop
+Increment
+True
+Stements
+5. Flowchart:
+Start
+Initialize
+FalseCondition
+Stop
+Increment
+decrement
+True
+Stements
+eg. 
+# include <stdio.h>
+void main ( )
+{
+int i ;
+for (i = 1; i<=100; i++)
+{ 
+printf ("%d",i);
+}
+eg. 
+# include <stdio.h>
+void main ( ) 
+{
+int i; 
+i = 1; 
+while (i < = 100)
+{
+printf ("%d",i);
+i++;
+}
+Nested Loop
+A nested loop is a loop within a loop, an inner loop within the body of an outer one. How this 
+works	is	that	the	first	pass	of	the	outer	loop	triggers	the	inner	loop,	which	executes	to	completion.	
+Then the second pass of the outer loop triggers the inner loop again. This repeats until the outer 
+loop	finishes.
+Nested for Loop
+A for loop inside another for loop is called nested for loop.
+Syntax:
+for (initialization; condition; increment/decrement)
+{
+    statement(s);
+    for (initialization; condition; increment/decrement)
+    {
+        statement(s);
+        ... ... ...
+    }
+    ... ... ...
+}
+--- [PDF PAGE 316 / PRINTED PAGE ~309] ---
+/
+309
+ Concept of C Programming
+Approved by CDC
+Example:
+WAP to display the following numeric 
+pattern
+1
+12
+123
+1234
+12345
+include <stdio.h>
+#include <conio.h>
+void main()
+{
+clrscr();
+int x,y;
+for (x=1;x<=5;x++)
+{
+for (y=1;y<=x;y++)
+{
+printf("%d",y);
+}
+printf("\n");
+}
+getch();
+}
+Nested while and do while loop
+While nested loop Do.. while nested loop
+Syntax:
+while (condition1)
+{
+    statement(s);
+    while (condition2)
+    {
+        statement(s);
+        ... ....... ...
+    }
+    ... ... ...
+}
+Syntax:
+do
+{
+    statement(s);
+    do
+    {
+        statement(s);
+        ... ... ...
+    }while (condition2);
+    ... ... ...
+}while (condition1);
+Initialization
+Condition 1False
+False
+Increment/
+Decrement
+Increment/
+DecrementCondition 2
+Statements
+End for
+End for
+--- [PDF PAGE 317 / PRINTED PAGE ~310] ---
+/ Ocean Compute Book XI310
+Approved by CDC
+Example:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int a=1;
+while (a<=5)
+{
+int b=1;
+while(b<=a)
+{
+printf("%d",b);
+b++;
+}
+printf("\n");
+a++;
+}
+getch();
+}
+Output:
+1
+12
+123
+1234
+12345
+Example:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int a=1;
+do
+{
+int b=1;
+do
+{
+printf("%d",b);
+b++;
+}while (b<=a);
+a++;
+printf("\n");
+}while(a<=5);
+getch();
+}
+Output:
+1
+12
+123
+1234
+12345
+Break, Continue and Goto in C (Unconditional Statement)
+In c, there are control statements that do not need any condition to control the program execution 
+flow.	These	control	statements	are	called	as	unconditional control statements. C programming 
+language provides the following unconditional control statements...
+• break
+• continue
+• goto
+Break Statement
+In C, the break statement is used to perform the following two things...
+•	 break statement is used to terminate the switch case statement
+•	 break statement is also used to terminate looping statements like while, do-while and for.
+--- [PDF PAGE 318 / PRINTED PAGE ~311] ---
+/
+311
+ Concept of C Programming
+Approved by CDC
+ 
+Example 1
+#include <stdio.h>
+#include<conio.h>
+int main()
+{
+     int num =0;
+     while(num<=100)
+     {
+        printf("value of variable num is: %d\n", num);
+        if (num==2)
+        {
+            break;
+        }
+        num++;
+     }
+     printf("Out of while-loop");
+getch();
+}
+Output
+value of variable num 
+is: 0
+value of variable num 
+is: 1
+value of variable num 
+is: 2
+Out of while-loop
+Example 2
+#include <stdio.h>
+#include<conio.h>
+int main()
+{
+      int var;
+      for (var =100; var>=10; var --)
+      {
+           printf("var: %d\n", var);
+           if (var==99)
+           {
+               break;
+           }
+      }
+     printf("Out of for-loop");
+     getch();
+}
+Output
+var: 100
+var: 99
+Out of for-loop
+--- [PDF PAGE 319 / PRINTED PAGE ~312] ---
+/ Ocean Compute Book XI312
+Approved by CDC
+Continue Statement
+The continue statement is used inside loops. When a continue statement is encountered inside 
+a loop, control jumps to the beginning of the loop for next iteration, skipping the execution of 
+statements inside the body of loop for the current iteration.
+Syntax:
+ 
+Example: 1
+#include <stdio.h>
+#include<conio.h>
+int main()
+{
+   for (int j=0; j<=8; j++)
+   {
+      if (j==4)
+      {
+ /* The continue statement is encountered 
+when the value of j is equal to 4.*/
+ continue;
+       }
+       /* This print statement would not 
+execute for the * loop iteration where j ==4  
+because in that case * this statement would 
+be skipped. */
+       printf("%d ", j);
+   }
+   getch();
+}
+Output 
+0 1 2 3 5 6 7 8
+Note:
+Value 4 is missing in the output, why? When 
+the value of variable j is 4, the program 
+encountered a continue statement, which 
+makes the control to jump at the beginning 
+of the for loop for next iteration, skipping 
+the statements for current iteration (that’s 
+the reason printf didn’t execute when j is 
+equal to 4).
+--- [PDF PAGE 320 / PRINTED PAGE ~313] ---
+/
+313
+ Concept of C Programming
+Approved by CDC
+Example 2
+#include <stdio.h>
+#include<conio.h>
+int main()
+{
+    int counter=10;
+    while (counter >=0)
+    {
+  if (counter= =7)
+  {
+       counter--;
+       continue;
+  }
+  printf("%d  ", counter);
+  counter--;
+    }
+    getch();
+}
+Output
+10 9 8 6 5 4 3 2 1 0
+Note:
+The print statement is skipped when 
+counter value was 7.
+goto statement
+The goto statement is used to jump from one line to another line in the program. Using goto statement 
+we can jump from top to bottom or bottom to top. To jump from one line to another line, the goto 
+statement requires a label. Label is a name given to the instruction or line in the program. When 
+we use a goto statement in the program, the execution control directly jumps to the line with the 
+specified	label.
+Syntax:
+Statements
+Statements
+Statements
+StatementsLabel n:
+Label 2:
+Label 1:
+Goto
+label 2
+--- [PDF PAGE 321 / PRINTED PAGE ~314] ---
+/ Ocean Compute Book XI314
+Approved by CDC
+Example:
+#include<stdio.h>
+#include<conio.h>
+void main(){
+   clrscr() ;
+	 	 	 printf("We	 are	 at	 first	 printf	
+statement!!!\n") ;
+   goto last ;
+   printf("We are at second printf 
+statement!!!\n") ;
+   printf("We are at third printf 
+statement!!!\n") ;
+   last: printf("We are at last printf 
+statement!!!\n") ;
+   getch() ;
+}
+Output
+Table 5.10:  Diﬀerence Between Break and Continue
+Break Continue
+1. This statement is used to terminate the switch 
+and loop.
+2. This statement terminates the whole operation 
+of the loop.
+3. The break keyword is used for break.
+4.  Syntax:
+  break;
+5. Example..
+#include<stdio.h>
+main()
+{
+int n;
+for(n=1;n<=5;n++)
+{
+if(n==3)
+continue;
+}
+printf("number = %d\n", n);
+}
+getch();
+1. This statement is used to bypass the execution 
+of statement.
+2. It passes only one (single) execution of the 
+loop.
+3. The continue keyword is used for continue 
+statement.
+4.  Syntax:
+continue;
+5.Example
+#include<stdio.h>
+main()
+{
+int n;
+for(n=1;n<=5;n++)
+{
+if(n==3)
+continue;
+}
+printf("number = %d\n", n);
+}
+getch(); 
+--- [PDF PAGE 322 / PRINTED PAGE ~315] ---
+/
+315
+ Concept of C Programming
+Approved by CDC
+Solved examples of iteration statement
+1.		W AP	to	find	sum	of	first	natural	100	
+natural numbers.
+Ans:
+#include<stdio.h> 
+#include<conio.h>
+void main()
+{
+int sum=0.0;
+for(n=1;n<=100;++n)
+sum=sum+n;
+printf("The sum=%d",sum);
+getch();
+}
+2. WAP to print the series 1,5,9,13,....... 
+up to 10th terms.
+Ans:
+#include<stdio.h> 
+#include<conio.h>
+void main()
+{
+ int term=1,i;
+ printf("%d\t",term);
+ for(i=0;i<10;++i)
+{
+ term=term+4;
+ printf("%d\t",term);
+}
+getch();
+}
+3.		W AP	 to	 find	 the	 sum	 of	 odd	 and	 even	
+numbers up to 100.
+Ans:
+#include<stdio.h> 
+#include<conio.h>
+void main()
+{
+ int n,esum=0,esum=0;
+ for(n=1l;n<=100;++n)
+ {
+  if(n%2==1)
+  osum=osum+n;
+  else
+  esum=esum+n;
+ }
+ printf("\nSum of odd numbers=%d", 
+osum);
+ printf("\n Sum of even numbers=%d", 
+esum); 
+getch();
+}
+4.  WAP  to compute factorial of a non 
+negative number.
+Ans:
+#include<stdio.h> 
+#include<conio.h>
+void main()
+{
+ int n=1,fact=1,num;
+ printf("Enter any number\n");
+ scanf("%d",&num);
+ if(num==0)
+ printf("The factorial of the given 
+number is: %d",fact);
+ else
+ {
+  while(n<=num)
+ {
+   fact=fact*n;
+   n=n+1;
+ }
+ }
+printf("The factorial of the given number is 
+%d", fact); 
+getch();
+}
+--- [PDF PAGE 323 / PRINTED PAGE ~316] ---
+/ Ocean Compute Book XI316
+Approved by CDC
+5.		W AP		 to	display	fibonacci	series	upto	10	
+terms [ e.g. 0,1,1,2,3,5,8,13,21.......].
+Ans:
+#include<stdio.h> 
+#include<conio.h>
+void main()
+{
+ int a=0,b=1,c,i;
+ printf("%d\t%d",a,b);
+ for(i=0;i<10;i++)
+ {
+  c=a+b;
+  printf("%d\t",c);
+  a=b;
+  b=c;
+ }
+getch();
+}
+6.  WAP to input an integer number and that 
+checks whether it is prime or not.
+Ans:
+#include<stdio.h> 
+#include<conio.h>
+void main()
+{
+ int num,test=0;i;
+ printf("Enter any positive number\n");
+ scanf("%d",&num);
+ for(i=1;i<=num;i++)
+ {
+        if(num%i==0)
+  {
+   test++;
+ }
+ if(test==2)
+ {
+  printf("The number is 
+prime\n");
+ }
+Else
+         {
+  printf("The number is not 
+prime\n");
+           }
+getch();
+}
+7.  WAP  to accept any integer and print it in 
+reverse order.
+Ans:
+#include<stdio.h>
+#include <conio.h>
+void main()
+{
+int n,r;
+printf(“Enter any number\n”);
+scanf(“%d”,&n);
+8.  WAP  to read any number and check 
+whether the entered number is 
+palindrome or not.
+(Hints: Palindrome number remains same 
+even after reversing. eg. 191)
+Ans:
+#include<stdio.h> 
+#include<conio.h>
+void main()
+{
+--- [PDF PAGE 324 / PRINTED PAGE ~317] ---
+/
+317
+ Concept of C Programming
+Approved by CDC
+while(n>0)
+{
+ r=n%10;
+ printf("%d",r);
+ n=n/10;
+}
+getch();
+}
+ int num,n,rev=0,d;
+ printf("Enter any number\n");
+ scanf(%d",&num);
+ n=num;
+ while(num!=0)
+ {
+  d=num%10;
+  rev=rev*10+d;
+  num=num/10;
+ }
+ if(n==num)
+  printf("The entered number is 
+palindrome\n");
+  else
+  printf("The entered number is 
+not palindrome\n");
+getch();
+}
+9.	W AP		to	print	multiplication	table	of	first	
+10 natural number.
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int i,j,c;
+for(i=1;i;10;++i)
+{ 
+for(j=1;j<=10++j)
+{
+c=i*j;
+printf("%d*%d=%d\t",i,j,c);
+}
+print("\n");
+}
+getch();
+}
+10.	W AP		to	display	factorial	number	of	first	
+10 natural number.
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int i,j,f;
+for(i=1;i<=10;++i)
+{
+  f=1;
+  for(j=i;j>0;--j)
+  {
+   f=f*j;
+  }
+  printf("%d=%d\n",i,f);
+  }
+  getch();
+}
+--- [PDF PAGE 325 / PRINTED PAGE ~318] ---
+/ Ocean Compute Book XI318
+Approved by CDC
+11. WAP to check whether a number is 
+Armonstrong or not. (Hints:Armstrong 
+number means 371=33+73+13, cube of each 
+digits and ﬁnding their sum)
+Ans:
+#include<stdio.h> 
+#include<conio.h>
+void main()
+{
+int num,n,sum=0,d;
+printf("Enter any number\n");
+scanf("%d",&n);
+num=n;
+do{
+d=n%10;
+sum=sum+d*d*d;
+n=n\10;
+}while(n>0);
+if(sum=num)
+printf("Armonstrong number\n");
+else
+printf("Not Armonstrong number\n");
+getch();
+}
+12. WAP to display the following numeric 
+series
+1
+12
+123
+1234
+12345
+#include <stdio.h>
+#include <conio.h>
+void main()
+{
+clrscr();
+int x,y;
+for (x=1;x<=5;x++)
+{
+for (y=1;y<=x;y++)
+{
+printf("%d",y);
+}
+printf("\n");
+}
+getch();
+}
+13. WAP to display the following numeric 
+pattern.
+ 12345
+ 1234
+ 123
+ 12
+ 1
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int a=5;
+while (a>=1)
+14. Write a program to generate the 
+following:
+1
+22
+333
+4444
+55555
+Ans:
+#include<studio.h>
+#include<conio.h>
+void main()
+{ 
+int i,j;
+for(i=1;i<=5;++i)
+--- [PDF PAGE 326 / PRINTED PAGE ~319] ---
+/
+319
+ Concept of C Programming
+Approved by CDC
+{
+int b=1;
+while(b<=a)
+{
+printf("%d",b);
+b++;
+}
+printf("\n");
+a--;
+}
+getch();
+}
+{
+for(j=1;j<=i;++j)
+{
+printf('\n");
+getch();
+}
+15. WAP to display the following:
+55555
+4444
+333
+22
+1
+Ans:
+#include<stdio.h>
+#inclued<conio.h>
+void main()
+{
+int i,j;
+for(i=5;i>=0;==i)
+{
+for(j=1;j<=i;++j)
+{
+printf("%d",i);
+}
+printf("\n");
+}
+getch();
+}
+16  WAP to display the following table:
+10 20 30 40 50
+20 30 40 50 60
+30 40 50 60 70
+40 50 60 70 80
+50 60 70 80 90
+60 70 80 90 100
+Ans:
+#include<conio.h>
+#include<stdio.h>
+void main()
+{
+clrscr();
+int x,y;
+for (x=0;x<=5;x++)
+{
+for (y=1;y<=5;y++)
+{
+printf("%d\t",(x+y)*10);
+}
+printf("\n");
+}
+getch();
+}
+--- [PDF PAGE 327 / PRINTED PAGE ~320] ---
+/ Ocean Compute Book XI320
+Approved by CDC
+1.  Write a program to perform the following task.
+a)	 To		input	any	number	from	the	keyboard	and	find	out	whether	it	is	odd	or	even	number.		
+b) To read any number and check whether the entered number is divisible by 5 but not 
+by 11.  
+c)	 to	print	first	10	terms	of	any	series	using	‘for	loop’.			
+d) to reads the three numbers and displays the greatest
+e) To display the smallest number among input three numbers
+f) To display the middle number among input three numbers.
+g) To input cost price (cp) and selling price (sp) and determines whether there is gain or loss.  
+h) To read four digits number and display it in reverse order.  Hints: For example if 
+input number is 123 then reverses no is 321   
+i) To display the name of day on the basis of entered number 1 to 7. For example, 1 for 
+Sunday.  
+j) To  input an integer number and that checks whether it is prime or not. 
+k)	 WAP 	to	find	the	factorial	of	entered	number.	
+l)	 To	print	first	10 th term of the following series using for loop 1 5 9 13 …….. 
+m) To program to input an integer number and that checks whether it is prime or not. 
+[Hints: A prime number is that which is divisible only by number itself or 1]
+n) To display all prime number from 1 to 100  
+o) To input any number and display its multiplication table.
+p) To display the multiplication table of nth term of given number.  
+q)	 To	find	sum	of	100	natural	numbers.
+r)	 To	find	the	sum	of	odd	and	even	numbers	up	to	100.
+s) To display the series of even number upto 100.
+t) To display the series of even number upto nth term.
+u)	 To	display	fibonacci	series	upto	10	terms[	e.g.	0,1,1,2,3,5,8,13,21.......]
+v)	 To	find	the	square	and	 cube	of	first	10	natural	numbers.
+w) To print multiplication table of 1 to 10. 
+x) To display the factorial number of input number.
+y)		 To	 find	the	commission	amount	on	the	basis	of	sales	amount	as	the	following	
+conditions:  
+ Sales amount (Rs) Commission
+  0 -1000 5%
+  1001-2000 10%
+  >2000 12%
+z)  Write a menu driven program which has following options:
+1.  Factorial number 2.  Prime or not 
+3.  Odd or even 4.  Multiplication table
+5.       Exit
+Lab Assignment
+--- [PDF PAGE 328 / PRINTED PAGE ~321] ---
+/
+321
+ Concept of C Programming
+Approved by CDC
+5.2.14 Introduction of Array
+When	we	work	with	a	large	number	of	data	values	we	need	that	any	number	of	different	variables.	
+As the number of variables increases, the complexity of the program also increases and so the 
+programmers get confused with the variable names. There may be situations where we need 
+to work with a large number of similar data values. To make this work easier, C programming 
+language provides a concept called "Array".
+An array is a special type of variable used to store multiple values of same data type at a time.
+An	array	can	also	be	defined	as	follows...
+An array is a collection of similar data items stored in continuous memory locations with single 
+name.
+Advantages of an Array:
+1. Random access of elements using array index.
+2. Use of less line of code as it creates a single array of multiple elements.
+3. Easy access to all the elements.
+4. Traversal through the array becomes easy using a single loop.
+5. Sorting becomes easy as it can be accomplished by writing less line of code.
+Disadvantages of an Array:
+1.	 Allows	 a	fixed	number	of	elements	to	be	entered	which	is	decided	at	the	time	of	declaration.	
+Unlike a linked list, an array in C is not dynamic.
+2. Insertion and deletion of elements can be costly since the elements are needed to be 
+managed in accordance with the new memory allocation.
+Types of Arrays
+In	c	programming	language,	arrays	are	classified	into	two types. They are as follows...
+• Single Dimensional Array / One Dimensional Array
+• Multi Dimensional Array
+Single Dimensional Array
+In c programming language, single dimensional arrays are used to store list of values of same 
+datatype. In other words, single dimensional arrays are used to store a row of values. In single 
+dimensional array, data is stored in linear form. Single dimensional arrays are also called as one-
+dimensional arrays, Linear Arrays or simply 1-D Arrays.
+Declaration of Single Dimensional Array
+We	have	to	declare	the	array	before	using	it.	While	declaring	array	we	have	to	define	the	number	
+of elements we are going to used and data types that the array can stores in it. 
+--- [PDF PAGE 329 / PRINTED PAGE ~322] ---
+/ Ocean Compute Book XI322
+Approved by CDC
+	 Array variables are declared identically to variables of their data type, except that the 
+variable name is followed by one pair of square [ ] brackets for each dimension of the array.
+	 Uninitialized arrays must have the dimensions of their rows, columns, etc. listed within the 
+square brackets.
+	 Dimensions used when declaring arrays in C must be positive integral constants or constant 
+expressions.
+Syntax:
+datatype arrayName [ size ] ;
+Example:
+ int marks [5] ;
+The above declaration of single dimensional array reserves 5 continuous memory locations of 2 
+bytes each with the name marks and tells the compiler to allow only integer values into those 
+memory locations.
+Suppose	you	declared	an	array	marks	as	above.	The	first	element	is	mark[0],	the	second	element	
+is marks[1] and so on.
+Example: 1 WAP to input 10 integer 
+elements in array and display them o the 
+screen.
+#include <stdio.h>  
+ #include<conio.h> 
+ void  main()  
+{
+  int arr[10]; 
+    int i;  
+       printf("\n\nRead and Print elements of 
+an array:\n");
+       printf("-------------------------------------
+----\n");
+Example:	2	W AP	to	input	any	five	name	
+and display them on the screen.
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+char name[5];
+int i;
+printf("enter	five	name\n");
+for(i=0;i<=4;i++);
+{
+ marks[0] marks[1] marks[2] marks[3] marks[4] 
+--- [PDF PAGE 330 / PRINTED PAGE ~323] ---
+/
+323
+ Concept of C Programming
+Approved by CDC
+      printf("Input 10 elements in the array 
+:\n");  
+    for(i=0; i<10; i++)  
+    {  
+     printf("element - %d : ",i);
+        scanf("%d", &arr[i]);  
+    }  
+  
+    printf("\nElements in array are: ");  
+    for(i=0; i<10; i++)  
+    {  
+        printf("%d  ", arr[i]);  
+    } 
+    printf("\n"); 
+getch();
+}
+scanf("%s",name[i]);
+}
+printf("names are=\n");
+for(i=0;i<=4;i++)
+{
+printf("\n%s",name[i]);
+}
+getch();
+}
+Initialization of Single Dimensional Array
+We use the following general syntax for declaring and initializing a single dimensional array with 
+size and initial values.
+• Arrays may be initialized when they are declared, just as any other variables.
+• Place the initialization data in curly {} braces following the equals sign.  Note the use of 
+commas in the examples below.
+• An array may be partially initialized, by providing fewer data items than the size of the 
+array.  The remaining array elements will be automatically initialized to zero.
+• If an array is to be completely initialized, the dimension of the array is not required.  The 
+compiler	will	automatically	size	the	array	to	fit	the	initialized	data.	
+Syntax:
+datatype arrayName [ size ] = {value1, value2, ...} ;
+Example:
+ int marks [6] = { 89, 90, 76, 78, 98, 86 } ;
+The above declaration of single dimensional array reserves 6 contiguous memory locations of 
+2 bytes each with the name marks	and	initializes	with	value	89	in	first	memory	location,	90	in	
+second	memory	location,	76	in	third	memory	location,	78	in	fourth	memory	location,	98	in	fifth	
+memory location and 86 in sixth memory location.
+--- [PDF PAGE 331 / PRINTED PAGE ~324] ---
+/ Ocean Compute Book XI324
+Approved by CDC
+We can also use the following general syntax to intialize a single dimensional array without 
+specifying size and with initial values...
+datatype arrayName [ ] = {value1, value2, ...} ;
+The array must be initialized if it is created without specifying any size. In this case, the size of 
+the array is decided based on the number of values initialized.
+Example:
+ int marks [] = { 89, 90, 76, 78, 98, 86 } ;
+marks[0] marks[1] marks[2] marks[3] marks[4] marks[5]
+89 90 76 78 98 86
+Example:
+char studentName [] = "programming" ;
+In the above example declaration, size of the array 'marks' is 6 and the size of the 
+array 'studentName' is 12. This is because in case of character array, compiler stores one extra 
+character called \0 (NULL) at the end.
+Example:
+#include<stdio.h> 
+#include<conio.h> 
+int main()
+{      
+int i=0;    
+int marks[5]={20,30,40,50,60};//declaration and initialization of array    
+ //traversal of array    
+for(i=0;i<5;i++){      
+printf("%d \n",marks[i]);    
+}    
+getch();
+}
+Output:
+20
+30
+40
+50
+60
+Accessing Individual Elements of an Array
+The	individual	elements	of	an	array	are	identified	using	the	combination	of	'arrayName'	and	
+'indexValue'. We use the following general syntax to access individual elements of an array...
+Syntax:
+arrayName [ indexValue ] ;
+--- [PDF PAGE 332 / PRINTED PAGE ~325] ---
+/
+325
+ Concept of C Programming
+Approved by CDC
+For the above example the individual elements can be denoted as follows...
+0
+Index
+Individual Elements
+a
+a[0] a[1] a[2]
+1 2
+For example, if we want to assign a value to the second memory location of above array 'a', we 
+use the following statement...
+Example Code
+ a [1] = 100 ;
+The result of the above assignment statement is as follows...
+0
+Index
+Individual Elements
+a
+a[0] a[1] a[2]
+1
+100
+2
+Multi Dimensional Array
+An array of arrays is called as multi dimensional array. In simple words, an array created with 
+more than one dimension (size) is called as multi dimensional array. Multi dimensional array can 
+be of two dimensional array or three dimensional array or four dimensional array or more... 
+ 
+Most popular and commonly used multi dimensional array is two dimensional array. 
+The 2-D arrays are used to store data in the form of table. We also use 2-D arrays to create 
+mathematical matrices.
+Declaration of Two Dimensional Array
+We use the following general syntax for declaring a two dimensional array...
+datatype arrayName [ rowSize ] [ columnSize ] ;
+Example:
+ int a[3][4];
+a[0][0]
+a[1][0]
+a[0][1]
+a[1][1]
+a[0][2]
+a[1][2]
+a[0][3]
+a[1][3]
+a[2][0] a[2][1] a[2][2] a[2][3]
+--- [PDF PAGE 333 / PRINTED PAGE ~326] ---
+/ Ocean Compute Book XI326
+Approved by CDC
+Initialization of Two Dimensional Array
+We use the following general syntax for declaring and initializing a two dimensional array with 
+specific	number	of	rows	and	coloumns	with	initial	values.
+Syntax:
+datatype arrayName [rows][colmns] = {{r1c1value, r1c2value, ...},{r2c1, r2c2,...}...} ;
+Example:
+ int matrix_A [2][3] = { {1, 2, 3},{4, 5, 6} } ;
+The above declaration of two-dimensional array reserves 6 contiguous memory locations of 2 
+bytes	each	in	the	form	of	2	rows	and	3	columns.	And	the	first	row	is	initialized	with	values	1,	2	&	
+3 and second row is initialized with values 4, 5 & 6.
+We can also initialize as follows...
+Example :
+int matrix_A [2][3] = {
+                        {1, 2, 3},
+                        {4, 5, 6} 
+                       } ;
+An array can also be declared and initialized together. 
+Example:
+int arr[][3] = {
+    {0,0,0},
+    {1,1,1}
+ };
+Note: We have not assigned any row value to our array in the above example. It means we can 
+initialize any number of rows. But, we must always specify number of columns, else it will 
+give a compile time error. Here, a 2*3 multi-dimensional matrix is created.
+Example: 1 WAP to input 3×3 matrix and 
+display on the screen. (Declaration of 2D 
+array)
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int i,j, num[3][3];
+clrscr();
+/*Entering the array elements to the matrix*/
+Output:
+Input the elements 
+of 3 X 3 matrixes: 
+-  
+1 2  3  4 5  6  7 8  9
+The Given matrix is:
+1 2 3
+4 5 6
+7 8 9
+--- [PDF PAGE 334 / PRINTED PAGE ~327] ---
+/
+327
+ Concept of C Programming
+Approved by CDC
+printf(“\n Input the elements of 3 X 3 matrixes :- 
+“); 
+for(i=0;i<3;i++)
+ {
+ for(j=0;j<3;j++)
+  scanf("%d", &num[i][j]);
+ }
+/*Displaying the matrix*/
+printf(" The Given matrix is:\n");
+for(i=0;i<3;i++)
+ {
+ for(j=0;j<3;j++)
+  printf("%5d",num[i][j]);
+ printf("\n");
+ }
+getch();
+}
+Example 2 ( initialization of 2D Array)
+#include <stdio.h>
+#include<conio.h>
+void main()
+{
+int matrix[3][3] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 
+9}}, i, j;
+for(i = 0; i < 3; i++)
+{
+for(j = 0; j < 3; j++)
+{
+printf("%2d ", matrix[i] [j]);
+}
+printf("\n");
+}
+return 0;
+}
+Output
+1 2 3
+4 5 6
+7 8 9
+--- [PDF PAGE 335 / PRINTED PAGE ~328] ---
+/ Ocean Compute Book XI328
+Approved by CDC
+Solved Examples using Array
+1.  WAP to input 'n' numbers in array 
+display sum.
+#include <stdio.h>
+#include<conio.h>
+void main()
+{
+    int a[100];
+    int i, n, sum=0;
+       printf("\n\nFind sum of all elements of 
+array:\n");
+       printf("--------------------------------------
+\n"); 
+       printf("Input the number of elements 
+to be stored in the array :");
+       scanf("%d",&n);
+   
+       printf("Input %d elements in the array 
+:\n",n);
+       for(i=0;i<n;i++)
+        {
+       printf("element - %d : ",i);
+       scanf("%d",&a[i]);
+     }
+    for(i=0; i<n; i++)
+    {
+        sum = sum+a[i];
+    }
+    printf("Sum of all elements stored in the 
+array is : %d\n\n", sum);
+}
+2.		W AP	 to	 find	 the	 greatest	 number	
+among four numbers. [HSEB 2071, 
+2072] 
+Ans:
+#include <stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int i, big;
+int a[4];
+printf("Enter any four number\n");
+for (i=0;i<=3;i++)
+{v
+scanf("%d",&a[i]);
+}
+big=a[0];
+for(i=1;i<=3;i++)
+{
+if(a[i]>big)
+{
+big=a[i];
+}
+}
+printf("\n Greatest no=%d",big);
+getch();
+}
+--- [PDF PAGE 336 / PRINTED PAGE ~329] ---
+/
+329
+ Concept of C Programming
+Approved by CDC
+3. WAP which reads salary of 25 
+employees and count the number 
+of employees who are getting salary 
+between 30000 to 40000.  [ H S E B 
+2070]
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int count =0,salary [25],i;
+for (i=0;i<25;i++)
+{
+ printf ("Enter salary:");
+ scanf("%d",& salary [i]);
+ }
+for (i=0;i<25;i++)
+{
+ if(salary[i]>30000&& salary 
+[i]<40000)
+  count++;
+ }
+printf("Total number of employees 
+getting salaries between 30000- 
+40000=%d",count);
+ getch();
+}
+4. WAP  program to input 'n' numbers 
+and	find	out	the	greatest	and	smallest	
+number.  [HSEB 2062]
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+ int n,i,max,a[100],min;
+ printf("How many nos?");
+ scanf("%d",&n);
+ //Reading numbers
+ for(i=0;i<n;i++)
+ {
+  printf("Enter numbers:");
+  scanf("%d",&a[i];
+ }
+ //Finding and greatest and smallest 
+number
+ max=a[0];
+ min=a[0];
+ for(i=0;i<n;i++)
+ {
+  if(a[i]>max)
+   max=a[i];
+  if(a[i]<min)
+   min=a[i];
+  }
+  printf("The greatest 
+number=%d\n",max);
+  printf("The smallest 
+number=%d",min);
+  getch();
+}
+--- [PDF PAGE 337 / PRINTED PAGE ~330] ---
+/ Ocean Compute Book XI330
+Approved by CDC
+5. WAP to store a Dhangadhi's 7 days 
+maximum and minimum temperature 
+(in centigrade) and calculate average, 
+maximum and minimum temperature 
+and display them. 
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+float	mtemp[7],	mitemp[7],	max,	min,	avg;
+int i;
+float	sum=0;
+printf("Enter minimum and maximum 
+temperature of 7 days\n");
+for(i=1;i<=7;i++)
+{
+printf("enter maximum temperature\n");
+scanf("%f",&mtemp[i]);
+printf("Enter minimum temperature\n");
+scanf("%f",&mitemp[i]);
+}
+max=mtemp[1];
+min=mitemp[1];
+for(i=2;i<=7;i++)
+{
+if(mtemp[i]>max)
+max=mtemp[i];
+if(mitemp[i]<min)
+min=mitemp[i];
+sum=sum+mtemp[i]+mitemp[i]);
+}
+printf("\n Maximum temperature=%f",max);
+printf("\n Minimum temperature=%f",min);
+avg=sum/14;
+printf("\n Average temperature=%f",avg);
+getch();
+}
+6. WAP to input any 100 numbers and 
+sort them in ascending order.  
+[HSEB 2071]
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+int a[100], i, j, temp;
+for (i=0;i<99;i++)
+{
+printf("Enter number\n");
+scanf("%d",&a[i]);
+}
+for(i=0;i<99;i++)
+{
+for(j=i+1;j<99;j++)
+{
+if(a[i]>a[j])
+{
+temp=a[i];
+a[i]=a[j];
+a[j]=temp;
+}
+}
+}
+printf("\n Sorted numbers");
+for(i=1;i<99;i++);
+printf("%d\n",a[i]);
+getch();
+}
+--- [PDF PAGE 338 / PRINTED PAGE ~331] ---
+/
+331
+ Concept of C Programming
+Approved by CDC
+7.  WAP to sort an array of 'n' elements 
+in descending order. [HSEB 2068, 
+2063]
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int i,j,num[100], temp, n;
+clrscr();
+printf("Enterthe number you want less than 
+100\n");
+scanf("%d",&n);
+for(i=0;i<n;i++)
+{
+printf("\enter the number\n");
+scanf("%d",&num[i]);
+}
+for (i=0;i<n-1;i++)
+{
+for(j=i+1;j<n;j++)
+{
+if(num[i]<num[j])
+{
+temp=num[i];
+num[i]=num[j];
+num[j]=temp;
+}
+}
+}
+for(i=0;i<n;i++)
+{
+printf("%d\n",num[i]);
+}
+getch();
+}
+8.		W AP	to	find	addition	of	two	matrices	
+(3×3).  [HSEB 2072]
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int matrix1[3][3], matrix2[3][3], sum[3]
+[3],i,j;
+printf(“Enter element for matrix1(row 
+wise)\n”);
+for(i=0;i<3;i++
+{
+for(j=0;j<3;j++)
+{
+scanf(“%d”,&matrix1[i][j]);
+}
+}
+printf(“Enter element for matrix2(row 
+wise)\n”);
+for(i=0;i<3;i++
+{
+for(j=0;j<3;j++)
+{
+scanf(“%d”,&matrix2[i][j]);
+}
+}
+// Find sum of two matrices.
+for(i=0;i<3;i++
+{
+for(j=0;j<3;j++)
+{
+sum[i][j]=matrix1[i][j]+matrix2[i][j];
+}
+}
+printf(“The sum of two matrices is:\n”);
+for(i=0;i<3;i++
+{
+for(j=0;j<3;j++)
+{
+printf(“%d”,sum[i][j]);
+}
+}
+getch();
+}
+--- [PDF PAGE 339 / PRINTED PAGE ~332] ---
+/ Ocean Compute Book XI332
+Approved by CDC
+9.  WAP to read the elements of two 
+matrix of order 2x3 and 3x2 and 
+perform the matrix multiplication.
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+int a[2][3],b[3][2],prod[2][2];
+int i,j,k;
+clrscr();
+printf("enter	the	elements	for	matrix	first\n");
+for(i=0;i<2;i++)
+ {
+ for(j=0;j<3;j++)
+ {
+ scanf("%d",&a[i][j]);
+ }
+ }
+ printf("enter the elements for matrix 
+second\n");
+for(i=0;i<3;i++)
+ {
+ for(j=0;j<2;j++)
+ {
+ scanf("%d",&b[i][j]);
+ }
+ }
+ /* process for matrix multiplication */
+ for(i=0;i<2;i++)
+ {
+ for(j=0;j<2;j++)
+ {
+ prod[i][j]=0;
+ for(k=0;k<3;k++)
+  {
+  prod[i][j]=prod[i][j]+a[i][k]*b[k][j];
+  }
+ }
+ }
+ printf("\n The product of the two matrix is 
+:\n");
+ for(i=0;i<2;i++)
+ {
+ for(j=0;j<2;j++)
+ {
+ printf("%d\t",prod[i][j]);
+ }
+ printf("\n");
+ }
+getch();
+}
+10.	Write	a	program	to	find	transpose	of	
+a matrix.
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+ int matrix[3][3],i,j;
+ printf(“Enter element of matrix \n”);
+ for( i=0;i<3;i++)
+ {
+  for(j=0;j<3;j++)
+  {
+   
+scanf(“%d”,&matrix[i][j]);
+  }
+ }
+ printf(“The entered matrix is:\n”);
+ for( i=0;i<3;i++)
+ {
+  for(j=0;j<3;j++)
+  {
+   printf(“%d”,matrix[i]
+[j]);
+  }
+ }
+// Finding transpose.
+ for( i=0;i<3;i++)
+ {
+  for(j=0;j<3;j++)
+  {
+   printf(“%d”,matrix[j]
+[i]);
+  }
+ }
+getch();
+}
+--- [PDF PAGE 340 / PRINTED PAGE ~333] ---
+/
+333
+ Concept of C Programming
+Approved by CDC
+11. WAP to copy one array into another 
+array.
+include <stdio.h>
+#include<conio.h>
+void main()
+{
+    int arr1[100], arr2[100];
+    int i, n;
+       printf("\n\nCopy the elements one 
+array into another array :\n");
+       printf("--------------------------------------
+--------------\n");
+  printf("Input the number of elements to be 
+stored in the array :");
+       scanf("%d",&n);
+       printf("Input %d elements in the array 
+:\n",n);
+       for(i=0;i<n;i++)
+        {
+       printf("element - %d : ",i);
+       scanf("%d",&arr1[i]);
+     }
+				/*	Copy	elements	of	first	array	into	
+second array.*/ 
+    for(i=0; i<n; i++)
+    {
+        arr2[i] = arr1[i];
+    }
+				/*	Prints	the	elements	of	first	array			*/
+				printf("\nThe	elements	stored	in	the	first	
+array are :\n");
+    for(i=0; i<n; i++)
+    {
+        printf("% 5d", arr1[i]);
+    }
+    /* Prints the elements copied into the 
+second array. */
+    printf("\n\nThe elements copied into the 
+second array are :\n");
+    for(i=0; i<n; i++)
+    {
+12. WAP to input 2 matrix and subtract 
+first	matrix	from	second.
+#include <stdio.h>
+#include<conio.h>
+void main()
+{
+  int arr1[50][50],brr1[50][50],crr1[50]
+[50],i,j,n;
+  printf("\n\nSubtraction of two Matrices 
+:\n");
+   printf("------------------------------\n");  
+  printf("Input the size of the square matrix 
+(less than 5): ");
+       scanf("%d", &n); 
+      /* Stored values into the array*/
+							printf("Input	elements	in	the	first	
+matrix :\n");
+       for(i=0;i<n;i++)
+        {
+            for(j=0;j<n;j++)
+            {
+      printf("element - [%d],[%d] : ",i,j);
+     scanf("%d",&arr1[i][j]);
+            }
+        }   
+  
+  printf("Input elements in the second 
+matrix :\n");
+       for(i=0;i<n;i++)
+        {
+            for(j=0;j<n;j++)
+            {
+      printf("element - [%d],[%d] : ",i,j);
+      scanf("%d",&brr1[i][j]);
+            }
+        }    
+   printf("\nThe First matrix is :\n");
+  for(i=0;i<n;i++)
+    {
+      printf("\n");
+      for(j=0;j<n;j++)
+           printf("%d\t",arr1[i][j]);
+    }
+--- [PDF PAGE 341 / PRINTED PAGE ~334] ---
+/ Ocean Compute Book XI334
+Approved by CDC
+        printf(“% 5d”, arr2[i]);
+    }
+        printf(“\n\n”);
+}
+   printf(“\nThe Second matrix is :\n”);
+  for(i=0;i<n;i++)
+    {
+      printf(“\n”);
+      for(j=0;j<n;j++)
+      printf(“%d\t”,brr1[i][j]);
+    }
+/* calculate the subtraction of the matrix */   
+   for(i=0;i<n;i++)
+       for(j=0;j<n;j++)
+            crr1[i][j]=arr1[i][j]-brr1[i][j];
+   printf(“\nThe Subtraction of two matrix 
+is : \n”);
+   for(i=0;i<n;i++){
+       printf(“\n”);
+       for(j=0;j<n;j++)
+            printf(“%d\t”,crr1[i][j]);
+   }
+   printf(“\n\n”);
+}
+a) Write a program to perform the following tasks.
+b) To display the numbers 3,56,76,5,90.
+c) To input any 10 numbers and display them.
+d) To read 10 numbers and print them in reverse order.
+e) To	input	students	name	and	any	five	subjects	marks.	Calculate	his	total	and	percentage	
+and display them.
+f) To	find	the	greatest	number	among	10	numbers.		
+g) To reads salary of 25 employees and count the number of employees who are getting 
+salary between 30000 to 40000.  
+h) To	input	‘n’	numbers	and	find	out	the	greatest	and	smallest	number.
+i) To store a Kathmandu valley’s 7 days maximum and minimum temperature (in 
+centigrade) and calculate average, maximum and minimum temperature and display them.
+j) To enter ‘n’ numbers into one dimensional array and sort and display them in ascending 
+order.  
+k) To sort an array of ‘n’ elements in descending order.  
+l) To	find	addition	of	two	matrices	(3×3).		
+m) To read the elements of two matrix of order 2x3 and 3x2 and perform the matrix 
+multiplication.
+n) To	input	any	10	integers	number	in	array	and	find	the	total.	
+Lab Assignment
+--- [PDF PAGE 342 / PRINTED PAGE ~335] ---
+/
+335
+ Concept of C Programming
+Approved by CDC
+5.2.15 Introduction of String (Character Array)
+String is a set of characters that are enclosed in double quotes. In the C programming language, 
+strings are created using one dimension array of character data type. Every string in C programming 
+language is enclosed within double quotes and it is terminated with NULL (\0) character. Whenever 
+c compiler encounters a string value it automatically appends a NULL character (\0) at the end. 
+String is a set of characters enclosed in double quotation marks. In C programming, the string is 
+a character array of single dimension.
+• C Strings are nothing but array of characters ended with null character (‘\0’).
+• This null character indicates the end of the string.
+• Strings are always enclosed by double quotes. Whereas, character is enclosed by single 
+quotes in C.
+Declaration of String
+Syntax
+char variable_name[size];
+Example
+ char name[10];
+ char city[20];
+Example: To input string from the user
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+char name[25];
+Output
+printf("Enter your name\n");
+scanf("%s",name);
+printf("Your name is %s",name);
+getch();
+}
+Note: You must be wondering the reason for writing array size as 25 while declaring the name 
+array. We did so because we do not know the length of the name that user will input. If in the 
+above example we had given the array size as 2, then the string variable would not have taken 
+the input because the size of the input is greater than the size of the array. So to be on the safe 
+side, take the array size greater than the assumed input size.
+scanf takes only one word from user to a string variable. It terminates with any white space. Try 
+to	write	something	after	space	and	it	will	take	only	the	first	word.
+For example, if in the above example, we input mohan joshi as the name, then the output will only 
+be	mohan	because	scanf	considers	only	one	word	and	terminates	after	the	first	word.
+--- [PDF PAGE 343 / PRINTED PAGE ~336] ---
+/ Ocean Compute Book XI336
+Approved by CDC
+Input Multi Word String
+We can take input and give output of a string that consists of more than one word by 
+using gets and puts, where gets is used to take input of a string from user and puts is used 
+to display the string.
+Example:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+clrscr();
+char name[25];
+printf("Enter your name\n");
+gets(name);
+printf("Your name is %s");
+puts(name);
+getch();
+}
+Output
+Initialization of string
+There are multiple ways we can initialize a string.
+Direct Initialization
+If we assign string directly with in double quotes, no need to bother about null character.
+Because compiler will automatically assign the null character at the end of string.
+i) Assigning direct string with size
+ Example:
+char country[6]= "nepal";
+Note: while giving initial size, we should always give extra one size to store null character.
+To store "nepal", string size 5 is enough but we should give extra one (+1) size 6 to store 
+null character.
+In general to store N character string, we should create N+1 size char array.
+ii) Assigning direct string without size
+ Example
+char country[]= "nepal";
+ In the above case, string size will be determined by compiler.
+--- [PDF PAGE 344 / PRINTED PAGE ~337] ---
+/
+337
+ Concept of C Programming
+Approved by CDC
+Character by Character Initialization
+we can also assign a string character by character.
+If we assign character by character , we must specify the null character '\0' at the end of the string.
+i) char by char with size
+ Example
+char country[6]={‘n’,’e’,’p’,’a’,’l’,’\0’};
+ii) char by char without size
+ Example
+char country[]={‘n’,’e’,’p’,’a’,’l’,’\0’};
+country[0]
+country
+Terminated by null character ‘\0’
+country[0] country[0]
+n e p a l \0
+country[0] country[0] country[0]
+Example 1:
+#include <stdio.h>
+#include<conio.h>
+int main()
+{
+  char str[ ] = "Hello";
+  printf("%s\n", str);
+  getch();;
+}
+Output
+Hello
+Note: %s' is used for string. In the above example, we printed the whole string at once.
+Example: 2
+#include <stdio.h>
+int main()
+{
+  char str[ ] = "Hello";
+  int i;
+  for( i=0; i<6; i++)
+  {
+    printf("%c\n", str[i]);
+  }
+  return 0;
+}
+Output
+H 
+e 
+l 
+l 
+o
+Note:  %c is used for character. Here single character printed each time.
+--- [PDF PAGE 345 / PRINTED PAGE ~338] ---
+/ Ocean Compute Book XI338
+Approved by CDC
+String Handling Functions in C
+C	 programming	 language	 provides	 a	 set	 of	 pre-defined	 functions	 called	 string handling 
+functions	to	work	with	string	values.	The	string	handling	functions	are	defined	in	a	header	file	
+called string.h. Whenever we want to use any string handling function we must include the 
+header	file	called	string.h.
+Following are the some examples of sting handling functions.
+1. strlen()
+ This function is used to count the number of characters present in a string (including 
+number of spaces present in the string, excluding null character). It takes single argument 
+and returns pure positive integer value. 
+ Syntax  : strlen(argument);
+ Example :  strlen(“Computer”);
+ Output  : 8
+Example: 
+#include <stdio.h>
+#include<conio.h>
+#include <string.h>
+int main()
+{
+  char name[ ]= "Hello";
+  int len1, len2;
+Output:
+length of Hello = 5 
+length of Hello World = 11
+ len1 = strlen(name); 
+len2 = strlen(“Hello World”);
+ printf(“length of %s = %d\n”, name, len1);
+  printf(“length of %s = %d\n”, “Hello World”, len2);
+  return 0;
+}
+2. strcpy()
+ This function is used to copy the contents of one string to another string. It takes two 
+arguments. The base address of the source string (from which we want to copy) and the 
+destination string (into which we want to copy) is supplied to this function. It returns the 
+array of characters. The syntax and example is shown as:
+ Syntax  : strcpy(destination, source);
+ Example :  strcpy(string, “Computer”);
+--- [PDF PAGE 346 / PRINTED PAGE ~339] ---
+/
+339
+ Concept of C Programming
+Approved by CDC
+Example:
+#include <string.h>
+#include<conio.h>
+#include <stdio.h>
+int main()
+{
+  char s2[ ]= "Hello";
+  char s1[10];
+  strcpy(s1, s2);
+  printf("Source string = %s\n", s2);
+  printf("Target string = %s\n", s1);
+  getch();
+}
+Output:
+Source string = Hello 
+Target string = Hello
+3. strcat()
+ This function is used to concatenate(join) the source string at the end of the target string 
+(without space between source and destination string). It takes two arguments and returns 
+a concatenated string. The syntax of strcat() function is as:
+ Syntax  : strcat(argument1,argument2);
+ Example :  strcat(“Computer”, “Science”);
+ Output  : ComputerScience
+Example:
+#include <stdio.h>
+#include<conio.h>
+#include <string.h>
+int main()
+{
+  char s2[ ]= "World";
+  char s1[20]= "Hello";
+  strcat(s1, s2);
+  printf("Source string = %s\n", s2);
+  printf("Target string = %s\n", s1);
+  getch();
+}
+Output:
+Source string = World 
+Target string = HelloWorld
+Note: Note that in the above example, we gave array size to 's1' because we are adding 
+the characters of another string to it. The array size given should be such that it is greater 
+than or equal to the size of the string array after concatenation.
+--- [PDF PAGE 347 / PRINTED PAGE ~340] ---
+/ Ocean Compute Book XI340
+Approved by CDC
+4. strcmp()
+This function  compares two given strings and returns zero if they are same. If length of 
+string1 < string2, it returns < 0 value. If length of string1 > string2, it returns > 0 value.
+ Syntax  : strcmp(string1, string2);
+ Example :  strcmp(“Computer”, “Computer”);
+ Output  : 0
+Example:
+#include<stdio.h>
+#include<conio.h>
+#include<string.h>
+void main()
+{
+clrscr();
+char s1[]="hello";
+char s2[]="world";
+if(strcmp(s1,s2)==0)
+printf("string 1 and string 2 are equal");
+else
+printf("string	1	and	2	are	different");
+getch();
+}
+Output
+string	1	and	2	are	different
+5. strrev()
+ This function is used to reverse the characters in the string. It also takes one argument and 
+returns single argument is reverse of the given string. The syntax with example of strrev() 
+is as:
+ Syntax  : strrev(argument);
+ Example : strrev(“Computer”);
+ Output  : retupmoC
+Example:
+#include<stdio.h>
+#include<conio.h>
+#include<string.h>
+ int main()
+{
+   char name[30] = "Hello";
+    printf("String before strrev( ) : %s\n",name);
+    printf("String after strrev( )  : %s",strrev(name));
+    getch();
+}
+Output
+String before strrev( ) : Hello  
+String after strrev( )     : olleH
+--- [PDF PAGE 348 / PRINTED PAGE ~341] ---
+/
+341
+ Concept of C Programming
+Approved by CDC
+6. strupr()
+ This function is used to convert any lower case text of a string into its equivalent upper case 
+text. It takes only one argument and returns single argument into its equivalent upper case. 
+The syntax is as:
+ Syntax  : strupr(argument);
+ Example :  strupr(“computer”);
+ Output  : COMPUTER
+Example:
+#include<stdio.h>
+#include<conio.h>
+#include<string.h>
+ int main()
+{
+    char str[ ] = "Modify This String To Upper";
+    printf("%s\n",strupr(str));
+    getch();
+}
+Output:
+MODIFY THIS STRING TO 
+UPPER
+7. strlwr()
+ This function is used to convert any upper case text of a string into its equivalent lower 
+case. It takes only one argument and returns single argument into its equivalent lower case. 
+The syntax is as: 
+ Syntax :   strlwr(argument);
+ Example : strlwr(“COMPUTER”);
+ Output  : computer
+Example:
+#include<stdio.h>
+#include<conio.h>
+#include<string.h>
+int main()
+{
+    char str[ ] = "MODIFY This String To LOwer";
+    printf("%s\n",strlwr (str));
+    getch();
+}
+Output
+modify this string to lower
+--- [PDF PAGE 349 / PRINTED PAGE ~342] ---
+/ Ocean Compute Book XI342
+Approved by CDC
+Solved examples of String Handling Functions
+1  WAP to count how many alphabets, digits 
+and special characters are there in input 
+string.
+#include <stdio.h>
+#include<conio.h>
+#include <string.h>
+#include <stdlib.h>
+#define	str_size	100	//Declare	the	
+maximum size of the string
+void main()
+{
+    char str[str_size];
+    int alp, digit, splch, i;
+    alp = digit = splch = i = 0;
+      printf("\n\nCount total number of 
+alphabets, digits and special characters 
+:\n");
+      printf(“--------------------------------\n”); 
+       printf(“Input the string : “);
+2  WAP to count total number vowels and 
+consonant letters available in input 
+string.
+#include <stdio.h>
+#include<conio.h>
+#include <string.h>
+#include <stdlib.h>
+#define	str_size	100	//Declare	the	
+maximum size of the string
+void main()
+{
+    char str[str_size];
+    int i, len, vowel, cons;
+ printf("\n\nCount total number of vowel or 
+consonant :\n");
+printf(“-----------------------------\n”);  
+       printf(“Input the string : “);
+       fgets(str, sizeof str, stdin); 
+     /* Checks each character of string*/
+    while(str[i]!=’\0’)
+    {
+        if((str[i]>=’a’ && str[i]<=’z’) || 
+(str[i]>=’A’ && str[i]<=’Z’))
+        {
+            alp++;
+        }
+        else if(str[i]>=’0’ && str[i]<=’9’)
+        {
+            digit++;
+        }
+        else
+        {
+            splch++;
+        }
+        i++;
+    }    printf(“Number of Alphabets in the 
+string is : %d\n”, alp);
+    printf(“Number of Digits in the string is 
+: %d\n”, digit);
+    printf(“Number of Special characters in 
+the string is : %d\n\n”, splch);
+}
+    fgets(str, sizeof str, stdin);
+    vowel = 0;
+    cons = 0;
+    len = strlen(str);
+    for(i=0; i<len; i++)
+    {
+        if(str[i] ==’a’ || str[i]==’e’ || str[i]==’i’ 
+|| str[i]==’o’ || str[i]==’u’ || str[i]==’A’ || 
+str[i]==’E’ || str[i]==’I’ || str[i]==’O’ || 
+str[i]==’U’)
+        {
+            vowel++;
+        }
+        else if((str[i]>=’a’ && str[i]<=’z’) || 
+(str[i]>=’A’ && str[i]<=’Z’))
+        {
+            cons++;
+        }
+    }
+    printf(“\nThe total number of vowel in 
+the string is : %d\n”, vowel);
+    printf(“The total number of consonant in 
+the string is : %d\n\n”, cons);
+}
+--- [PDF PAGE 350 / PRINTED PAGE ~343] ---
+/
+343
+ Concept of C Programming
+Approved by CDC
+3.  to check whether input string is 
+palindrome or not. 
+#include<stdio.h>
+#include<conio.h>
+#include<string.h>
+void main()
+{
+ char word[30],word1[30];
+ clrscr();
+ printf("input a word");
+ scanf("%s",word);
+ strcpy(word1,word);
+ if(strcmp(word1,strrev(word))==0)
+   {
+4  Write a program to enter a string and 
+count total number of alphabet ‘A’ in the 
+string.
+Ans:
+#include<stdio.h>
+#include<conio.h>
+void main()
+{
+ char str[100];
+ int count=0;
+ printf(“Enter a lines of text \n”);
+ gets(srt);
+ // Counting ‘A’.
+     printf(“%s is palindrome”,word);
+   }
+   else
+    {
+    printf(“%s is not a palindrome”,word);
+    }
+   getch();
+ }
+ for(int i=0;str[i]!= ‘\0’;i++)  
+ {
+  if(str[i]== ‘A’||str[i]== ‘a’)
+  count++;
+ }
+ printf(“The total  number of 
+occurrence of ‘A’ is :%d”,count);
+ getch();
+}
+5. WAP which reads name of 100 students 
+and sort them in alphabetical order.  
+[HSEB 2071]
+Ans:
+#include<stdio.h>
+#include<conio.h>
+#include<string.h>
+void main()
+{
+char name[100][20], temp[20];
+int i,j,c;
+for(i=0;i<99;i++)
+{
+printf(“Enter name\n”);
+scanf(“%s”,name[i]);
+}
+for(i=0;i<99;i++)
+{
+ for(j=i+1;j<99;j++)
+ {
+if(strcmp(name[i],name[j])>0)
+{
+6. Write a program to read names and 
+address no of 10 student and sort them 
+alphabetically.
+Ans:
+#include<stdio.h>
+#include<conio.h>
+#include<string.h>
+void main()
+{
+char name[10][20],add[10][20],temp[20];
+int i.j;
+printf(“Enter name and address of 
+student\n”);
+ for(i=0;i<10;i++)
+ scanf(“%s%f”,name[i],add[i]);
+ // sorting according to name
+ for(i=0;i<10;i++
+ {
+  for(j=i+1;j++)
+  {
+   
+if(strcmp(name[i],name[j])>0)
+--- [PDF PAGE 351 / PRINTED PAGE ~344] ---
+/ Ocean Compute Book XI344
+Approved by CDC
+strcpy(temp,name[i]);
+strcpy(name[i],name[j]);
+strcpy(name[j],temp);
+}
+}
+}
+printf(“Sorted order\n”); 
+for(i=0;i<99;i++)
+printf(“\n%s”,name[i]);
+getch();
+}
+   {  
+strcpy(temp,name[i]);
+ strcpy(name[i],name[j]);
+ strcpy(name[j],temp);
+   }
+  }
+ }
+// sorting according to address
+ for(i=0;i<10;i++
+ {
+  for(j=i+1;j++)
+  {
+   
+if(strcmp(add[i],add[j])>0)
+   {
+  strcpy(temp,add[i]);
+  strcpy(add[i],add[j]);
+  strcpy(add[j],temp);
+   }
+  }
+ }
+ // Printing result
+ for(i=0;i<10;i++)
+ {
+  printf(“%s\t%s\n”, 
+name[i],add[i]);
+ }
+ getch();
+}
+7.  WAP to display the following string pattern
+a. 
+ #include<stdio.h>
+#include<conio.h>
+void main()
+{
+int x,y;
+clrscr();
+char name[]="COMPUTER";
+for(x=0;x<8;x++)
+{
+for(y=0;y<=x;y++)
+{
+printf("%c",name[y]);
+}
+printf("\n");
+}
+getch();
+}
+--- [PDF PAGE 352 / PRINTED PAGE ~345] ---
+/
+345
+ Concept of C Programming
+Approved by CDC
+b. 
+ #include<stdio.h>
+#include<conio.h>
+void main()
+{
+int x,y;
+clrscr();
+char name[]="COMPUTER";
+for(x=0;x<8;x++)
+{
+for(y=x;y<8;y++)
+{
+printf("%c",name[y]);
+}
+printf("\n");
+}
+getch();
+}
+c. 
+ #include<stdio.h>
+#include<conio.h>
+void main()
+{
+int x,y;
+clrscr();
+char name[]="COMPUTER";
+for(x=0;x<8;x++)
+{
+for(y=0;y<=x;y++)
+{
+printf("%c",name[x]);
+}
+printf("\n");
+}
+getch();
+}
+--- [PDF PAGE 353 / PRINTED PAGE ~346] ---
+/ Ocean Compute Book XI346
+Approved by CDC
+d. 
+ #include<stdio.h>
+#include<conio.h>
+void main()
+{
+int x,y;
+clrscr();
+char name[]="COMPUTER";
+for(x=0;x<8;x++)
+{
+for(y=x;y<8;y++)
+{
+printf("%c",name[x]);
+}
+printf("\n");
+}
+getch();
+}
+Smart Tips
+	 “Special symbols, characters and rules which are used to write the computer program is 
+known as programming language.”
+	 Low level languages are programming languages whose codes are very close to the 
+machine codes (0 and i). The programs written in this language are in binary form in which 
+detail	knowledge	of	hardware	specification	is	required.
+	 Machine language, or machine code, is a low-level language comprised of binary digits 
+(ones and zeros).
+Write a program to perform the following tasks.
+a) To count the number of vowels and consonants in a given text.  
+b) To display the input string in reverse order.
+c) To read a string and check whether it is palindrome or not.   
+d) To input any 25 students name and display them by sorting in ascending order.
+e) To input the name of ‘n’ students and sort them in alphabetical descending order.  
+f) To compare any two strings by using string functions in C. 
+Lab Assignment
+--- [PDF PAGE 354 / PRINTED PAGE ~347] ---
+/
+347
+ Concept of C Programming
+Approved by CDC
+	 Assembly language is a low-level programming language for a computer or other 
+programmable	device	specific	to	a	particular	computer	architecture	in	contrast	to	most	
+high-level programming languages, which are generally portable across multiple systems.
+	 A high-level language is any programming language that enables development of a 
+program in a much more user-friendly programming context and is generally independent 
+of the computer's hardware architecture.
+	 Fourth generation (4GL) languages that consist of statements that are similar to statements 
+in the human language. These are used mainly in database programming and scripting. 
+Example of these languages include Perl, Python, Ruby, SQL, MatLab (MatrixLaboratory).
+	 In computing, natural language refers to a human language such as English, Nepali, Russian, 
+German,	or	Japanese	as	distinct	from	the	typically	artificial	command	or	programming	
+language with which one usually talks to a computer.
+	 The program or software which is used to convert the program written in high-level 
+languages to machine code is known as language processor.
+	 A compiler is a translating program that is used to translate high level program into 
+machine codes. Compiler translates the complete high level program into machine code 
+before execution.
+	 Interpreters translate one line at a time of the source program. The translated line is 
+immediately executed before the next line is taken up for translation.
+	 An assembler is a translating program that translates (converts) an assembly language 
+program into its equivalent machine language program.
+	 Syntax errors are mistakes in the source code, such as misspelling of an instruction 
+mnemonic or failure to declare a label before using it in the program.
+	 Writing invalid program logic that produces incorrect results when the instructions are 
+executed is known as semantic errors.
+	 A control structure is like a block of programming that analyses variables and chooses a 
+direction in which to go based on given parameters. 
+	 Sequence, Selection, Iteration or Looping are the examples of control structure.
+	 Step-by-step instruction of the problem is known as algorithm. It can be written on the 
+paper using a simple language of the programmer.
+	 A	flowchart	is	a	graphical	representation	of	an	algorithm.	A	flowchart	uses	pictorial	boxes	
+of	different	shapes	to	denote	different	types	of	instructions	such	as	input,	logic,	processing	
+output etc.
+	 Pseudocode is an informal way of programming description that does not require any 
+strict programming language syntax or underlying technology considerations. It is used for 
+creating an outline or a rough draft of a program.
+	 Unicode	is	a	universal	character	encoding	standard.	It	defines	the	way	individual	characters	are	
+represented	in	text	files,	web	pages,	and	other	types	of	documents.
+	 "C' is a  high-level programming language developed by Dennis Ritchie at Bell Labs in 
+the mid 1970s.
+	 Keywords	are	predefined	word	that	gets	reserved	for	working	programs	that	have	special	
+meaning	and	cannot	get	used	anywhere	else.	Identifiers	are	the	values	used	to	define	different	
+programming items such as variables, integers, structures, unions and others and mostly 
+have an alphabetic character.
+--- [PDF PAGE 355 / PRINTED PAGE ~348] ---
+/ Ocean Compute Book XI348
+Approved by CDC
+	 The	Data	type	is	a	set	of	value	with	predefined	characteristics.	data	types	are	used	to	
+declare variable, constants, arrays, pointers, and functions.
+	 Variables in a c programming language are the named memory locations where the user 
+can	store	different	values	of	the	same	datatype	during	the	program	execution.
+	 A constant is a named memory location which holds only one value throughout the program 
+execution.
+	 An operator in a programming language is a symbol that tells the compiler or interpreter 
+to	perform	specific	mathematical,	relational	or	logical	operation	and	produce	final	result.
+	 Decision-making statements are the statements that are used to verify a given condition 
+and decide whether a block of statements gets executed or not based on the condition 
+result.
+	 In computer science, a loop is a programming structure that repeats a sequence of 
+instructions	until	a	specific	condition	is	met.	Programmers	use	loops	to	cycle	through	
+values, add sums of numbers, repeat functions, and many other things. 
+	 An array is a collection of similar data items stored in continuous memory locations with 
+single name.
+	 String is a set of characters enclosed in double quotation marks. In C programming, the 
+string is a character array of single dimension.
+	 strlen(), strcpy(), strcat(), strcmp(), strrev(), strupr(), strlwr() are the some examples of 
+string handling functions.
+1. Very short questions answer.
+a) Who invent ‘C’ and when?
+b) What	is	header	file?
+c) What	do	you	mean	by	identifier?
+d) Define	data	type.
+e) Define	local	and	global	variable.
+f) What do you mean by compound statement?
+g) What is Ternary operator?
+h) Give any two examples of formatted and unformatted input/output functions.
+i) Write	the	difference	between	getch()	and	getche().
+j) Which	command	is	used	to	read	multiple	data	values	of	different	data	types	in	‘C’?
+k) Which	header	file	supports	the	getch()	command?
+l) List the built-in function to perform input operation in ‘C’.
+m) What is iteration?
+n) List any three unconditional statement in ‘C’
+o) Write	the	difference	between	break	and	continue.
+--- [PDF PAGE 356 / PRINTED PAGE ~349] ---
+/
+349
+ Concept of C Programming
+Approved by CDC
+p) What is iteration?
+q) What do you mean by nested loop?
+r) List the types of loop with examples.
+s) Write any four string handling function.
+t) List if different types of array.
+2. Short questions answer.
+a)  What is ‘C’ programming? List is features.
+b)  Write the advantages and disadvantages of ‘C’ programming.
+c)  What is ‘C’ preprocessor? Write its features.
+d) 	What	is	header	file?	List	the	different	header	files	with	uses.
+e)  What are character set used in ‘C’ programming.
+f) 	Define	the	term	keywords,	identifier	and	tokens.
+g)  What is the use of comments in ‘C’? List its types.
+h)  What is data ? List the data types used in ‘C’ programming.
+i) 	Define	variable	and	constant.
+j)  Write the rules of variable name in ‘C’ programming.
+k)  In how many ways you can declare variable in ‘C’. Write its types.
+l) 	What	is	type	specifier?	Explain	its	types	with	examples.
+m)  What do you mean by statement in ‘C’? Explain its types with examples. 
+n)  What is an operator? List its types.
+o)  What are arithmetic operators? Write its uses.
+p)  What are relational operator? Write its uses.
+q) 	Define	unary	operator.	
+r)  What is expression. List its types.
+s)  What is input/output statement? List its types.
+t)  What is console input output statement? List its types with examples.
+u) 	Write	the	difference	between	scanf(	)	and	printf(	).
+v) 	Differentiate	between	gets	and	puts.
+w) 	Show	the	difference	between	getche(	)	and	getch().
+x)  What is control statement? List its types.
+y)  What is if statement? Write its types.
+z) 	Describe	sequen,	selection	and	loop	with	flowchart.	
+aa)  What is switch statement? Explain with example.
+ab)  What is looping? Explain its types. 
+ac) 	Difference	between	while	and	do	while	loop.	
+ad) 	Write	the	difference	between	for	and	while	loop.
+ae) 	Differentiate	between	break	and	continue	statement.
+af)  What do you mean by nested loop?
+--- [PDF PAGE 357 / PRINTED PAGE ~350] ---
+/ Ocean Compute Book XI350
+Approved by CDC
+ag) What is an Array? Write its importance.  
+ah) Write the advantages and disadvantages of an array.
+ai) Describe	the	different	types	of	an	array.
+aj) How do you declare an array? 
+ak) What do you mean by string?
+al) How can you declare string?
+am) What is string handling function? Give examples.
+an) Explain	different	string	handling	functions	with	examples.		 	
+ao) Write	the	difference	between	‘strcpy’	and	‘strcat’.
+ap) What	is	expression?	Explain	different	types	of	expression.
+3. Long questions answer.
+a) What is data type in ‘C’? Describe data type used in ‘C’ in details.
+b)	 What	do	you	mean	by	 operators?	Explain	different	types	of	operators.
+c) Explain diﬀerent types of selection/conditional statement with their syntax 
+ﬂowchart and example.
+d)	 Describe	different	types	of	loop	with	flowchart	and	examples.
+4. Write short notes on:
+a)  For loop b) while loop 
+c)  do while loop d) if else statement 
+e)  Switch
