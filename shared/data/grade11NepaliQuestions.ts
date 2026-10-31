@@ -8,6 +8,7 @@ import { GRADE11_NEPALI_QUESTIONS_LESSON6 } from './grade11NepaliQuestionsLesson
 import { GRADE11_NEPALI_QUESTIONS_LESSON7 } from './grade11NepaliQuestionsLesson7';
 import { GRADE11_NEPALI_QUESTIONS_LESSON8 } from './grade11NepaliQuestionsLesson8';
 import { GRADE11_NEPALI_QUESTIONS_LESSON9 } from './grade11NepaliQuestionsLesson9';
+import { GRADE11_NEPALI_QUESTIONS_LESSON10 } from './grade11NepaliQuestionsLesson10';
 
 export { GRADE11_NEPALI_QUESTIONS_LESSON1 } from './grade11NepaliQuestionsLesson1';
 export { GRADE11_NEPALI_QUESTIONS_LESSON2 } from './grade11NepaliQuestionsLesson2';
@@ -18,6 +19,7 @@ export { GRADE11_NEPALI_QUESTIONS_LESSON6 } from './grade11NepaliQuestionsLesson
 export { GRADE11_NEPALI_QUESTIONS_LESSON7 } from './grade11NepaliQuestionsLesson7';
 export { GRADE11_NEPALI_QUESTIONS_LESSON8 } from './grade11NepaliQuestionsLesson8';
 export { GRADE11_NEPALI_QUESTIONS_LESSON9 } from './grade11NepaliQuestionsLesson9';
+export { GRADE11_NEPALI_QUESTIONS_LESSON10 } from './grade11NepaliQuestionsLesson10';
 
 /**
  * Grade 11 Compulsory Nepali — Prescribed CDC Solved Questions
@@ -30,6 +32,7 @@ export { GRADE11_NEPALI_QUESTIONS_LESSON9 } from './grade11NepaliQuestionsLesson
  * Lesson 7: पर्यापर्यटनका सम्भावना र आयाम (वस्तुपरक निबन्ध — डा. तीर्थबहादुर श्रेष्ठ) [23 questions]
  * Lesson 8: लौ आयो ताजा खबर (लघुनाटक) [16 candidate-verified questions]
  * Lesson 9: सफलताको कथा (रिपोर्ताजमूलक रचना) [16 questions]
+ * Lesson 10: कृषिशालामा एक दिन (संवाद) [13 questions]
  */
 export const GRADE11_NEPALI_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_NEPALI_QUESTIONS_LESSON1,
@@ -41,4 +44,5 @@ export const GRADE11_NEPALI_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_NEPALI_QUESTIONS_LESSON7,
   ...GRADE11_NEPALI_QUESTIONS_LESSON8,
   ...GRADE11_NEPALI_QUESTIONS_LESSON9,
+  ...GRADE11_NEPALI_QUESTIONS_LESSON10,
 ];

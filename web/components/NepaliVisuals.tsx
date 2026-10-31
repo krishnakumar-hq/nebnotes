@@ -947,6 +947,375 @@ export function SafaltaKoKathaVisual() {
 // =============================================================================
 // MAIN DISPATCHER: RENDER VISUAL ACCORDING TO LESSON NUMBER (1 TO 9)
 // =============================================================================
+
+// =============================================================================
+// LESSON 10: KRISHISHALA MA EK DIN (कृषिशालामा एक दिन — संवाद)
+// Interactive 5-Tier Farming Model & Mulching Soil Health Simulator
+// =============================================================================
+export function KrishishalaVisual() {
+  const [activeTab, setActiveTab] = useState<'fiveTier' | 'soilMulch'>('fiveTier');
+  const [tierStep, setTierStep] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  const TIERS = [
+    {
+      level: 'तह १ (जमिनमुनि)',
+      name: 'जरा बाली (Underground Root Crops)',
+      crops: 'अदुवा, बेसार, पिँडालु, मुला, गाजर',
+      height: '० मिटर (माटोभित्र १०-३० से.मी.)',
+      benefit: 'माटो खुकुलो बनाउने, जमिनमुनिको स्थान सदुपयोग, उच्च औषधीय तथा आर्थिक मूल्य ।',
+      color: '#8B5A2B',
+      bgColor: '#FDF6EE',
+    },
+    {
+      level: 'तह २ (भूइँ सतह)',
+      name: 'सतह बाली (Ground Cover / Herbs)',
+      crops: 'भुइँकटहर, स्ट्रबेरी, पालुङ्गो, धनियाँ',
+      height: '०.१ देखि ०.५ मिटर',
+      benefit: 'माटोको चिस्यान जोगाउने, घामको सोझो ताप रोक्ने र जमिनको सतप्रतिशत सदुपयोग ।',
+      color: '#2E7D32',
+      bgColor: '#E8F5E9',
+    },
+    {
+      level: 'तह ३ (मझौला झाडी)',
+      name: 'झाडी बाली (Shrub Layer)',
+      crops: 'कागती, कफी, खुर्सानी, भ्यान्टा, चिया',
+      height: '१ देखि २ मिटर',
+      benefit: 'छहारीमा राम्रो फल्ने, बाह्रै महिना फल वा दाना दिने, किरा नियन्त्रणमा सघाउने ।',
+      color: '#D69A35',
+      bgColor: '#FFF8E1',
+    },
+    {
+      level: 'तह ४ (मध्यम रुख)',
+      name: 'फलफूल रुख (Medium Canopy)',
+      crops: 'सुन्तला, अम्बा, अनार, कागती, मेवा',
+      height: '३ देखि ५ मिटर',
+      benefit: 'मध्यम उचाइमा सूर्यको प्रकाश उपयोग गरी रसिलो फल दिने र तलका बालीलाई सितल छहारी दिने ।',
+      color: '#B42332',
+      bgColor: '#FFF0F1',
+    },
+    {
+      level: 'तह ५ (अग्ला रुख)',
+      name: 'अग्ला रुखहरू (Tall Canopy Layer)',
+      crops: 'सुपारी, नरिवल, कटहर, दालचिनी वा काठ-रुख',
+      height: '६ देखि १५ मिटर',
+      benefit: 'तीव्र हावाहुरीबाट साना बाली जोगाउने, माथिल्लो प्रकाश उपयोग गर्ने र बहुवर्षीय काठ-फल दिने ।',
+      color: '#4A148C',
+      bgColor: '#F3E5F5',
+    },
+  ];
+
+  useEffect(() => {
+    if (!isPlaying || activeTab !== 'fiveTier') return;
+    const timer = setInterval(() => {
+      setTierStep((prev) => (prev + 1) % TIERS.length);
+    }, 3800);
+    return () => clearInterval(timer);
+  }, [isPlaying, activeTab, TIERS.length]);
+
+  const activeTier = TIERS[tierStep];
+
+  return (
+    <div className="rounded-2xl border border-[#E9DDDF] bg-[#FFFDFC] p-5 sm:p-6 shadow-xs transition-all font-nepali">
+      {/* Visual Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E9DDDF] pb-4">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F1] px-3 py-1 text-xs font-bold text-[#B42332]">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>पाठ १० शैक्षिक दृश्यावलोकन तथा संवाद विश्लेषण</span>
+          </span>
+          <h3 className="mt-2 text-xl font-bold text-[#29252A]">
+            पञ्चस्तरीय जैविक खेती ढाँचा र माटो स्वास्थ्य प्रविधि
+          </h3>
+          <p className="text-xs sm:text-sm text-[#625A5D]">
+            बद्री विश्वकर्माको कृषिशाला: परम्परागत ज्ञान र आधुनिक जैविक प्रविधिको अन्तरक्रियात्मक नमुना
+          </p>
+        </div>
+
+        {/* Tab switchers */}
+        <div className="flex items-center gap-1.5 bg-[#FFF6EA] p-1 rounded-xl border border-[#E9DDDF]/80">
+          <button
+            onClick={() => setActiveTab('fiveTier')}
+            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+              activeTab === 'fiveTier'
+                ? 'bg-white text-[#B42332] shadow-xs'
+                : 'text-[#625A5D] hover:text-[#29252A]'
+            }`}
+          >
+            पञ्चस्तरीय ढाँचा
+          </button>
+          <button
+            onClick={() => setActiveTab('soilMulch')}
+            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+              activeTab === 'soilMulch'
+                ? 'bg-white text-[#B42332] shadow-xs'
+                : 'text-[#625A5D] hover:text-[#29252A]'
+            }`}
+          >
+            आच्छादन र माटो
+          </button>
+        </div>
+      </div>
+
+      {activeTab === 'fiveTier' && (
+        <div className="mt-5 space-y-5">
+          {/* Controls Bar */}
+          <div className="flex items-center justify-between bg-white rounded-xl border border-[#E9DDDF] px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setIsPlaying(!isPlaying)}
+                className="flex items-center gap-1.5 rounded-lg bg-[#B42332] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#891C2B] transition-all"
+              >
+                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                <span>{isPlaying ? 'रोक्नुहोस्' : 'सुरु गर्नुहोस्'}</span>
+              </button>
+              <button
+                onClick={() => {
+                  setTierStep(0);
+                  setIsPlaying(false);
+                }}
+                className="rounded-lg border border-[#E9DDDF] bg-white p-1.5 text-[#625A5D] hover:text-[#29252A] transition-all"
+                title="सुरुमा फर्कनुहोस्"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <span className="text-xs font-bold text-[#891C2B]">
+              तह {tierStep + 1} / ५ : {activeTier.level}
+            </span>
+          </div>
+
+          {/* Interactive SVG Diagram representing 5 Tiers */}
+          <div className="rounded-2xl border border-[#E9DDDF] bg-gradient-to-b from-sky-50 via-amber-50/30 to-[#F5ECE0] p-4 relative overflow-hidden">
+            <svg viewBox="0 0 700 320" className="w-full h-auto max-h-[300px]">
+              {/* Sun & Sky */}
+              <circle cx="620" cy="50" r="30" fill="#FDB813" opacity="0.9" />
+              <line x1="580" y1="50" x2="560" y2="50" stroke="#FDB813" strokeWidth="2" strokeDasharray="3,3" />
+              <line x1="620" y1="90" x2="620" y2="110" stroke="#FDB813" strokeWidth="2" strokeDasharray="3,3" />
+              <line x1="600" y1="70" x2="575" y2="85" stroke="#FDB813" strokeWidth="2" strokeDasharray="3,3" />
+
+              {/* Tier 5: Tall Canopy (Left Tree) */}
+              <g
+                className="cursor-pointer transition-all"
+                onClick={() => {
+                  setTierStep(4);
+                  setIsPlaying(false);
+                }}
+              >
+                <rect x="85" y="60" width="16" height="180" fill="#795548" rx="3" />
+                <circle cx="93" cy="70" r="50" fill={tierStep === 4 ? '#2E7D32' : '#388E3C'} opacity={tierStep === 4 ? '1' : '0.85'} />
+                <circle cx="65" cy="80" r="35" fill="#43A047" opacity="0.85" />
+                <circle cx="120" cy="75" r="35" fill="#4CAF50" opacity="0.85" />
+                <text x="93" y="75" fill="white" fontSize="11" fontWeight="bold" textAnchor="middle">
+                  तह ५: अग्ला रुख
+                </text>
+              </g>
+
+              {/* Tier 4: Medium Tree (Center-Left) */}
+              <g
+                className="cursor-pointer transition-all"
+                onClick={() => {
+                  setTierStep(3);
+                  setIsPlaying(false);
+                }}
+              >
+                <rect x="220" y="110" width="14" height="130" fill="#8D6E63" rx="2" />
+                <circle cx="227" cy="115" r="42" fill={tierStep === 3 ? '#B42332' : '#66BB6A'} opacity={tierStep === 3 ? '0.95' : '0.85'} />
+                <circle cx="205" cy="125" r="28" fill="#81C784" opacity="0.85" />
+                <circle cx="250" cy="120" r="28" fill="#A5D6A7" opacity="0.85" />
+                <text x="227" y="118" fill="white" fontSize="10" fontWeight="bold" textAnchor="middle">
+                  तह ४: मध्यम फलफूल
+                </text>
+              </g>
+
+              {/* Tier 3: Shrub Layer (Center-Right) */}
+              <g
+                className="cursor-pointer transition-all"
+                onClick={() => {
+                  setTierStep(2);
+                  setIsPlaying(false);
+                }}
+              >
+                <rect x="355" y="165" width="10" height="75" fill="#A1887F" />
+                <ellipse cx="360" cy="165" rx="35" ry="30" fill={tierStep === 2 ? '#D69A35' : '#8BC34A'} opacity="0.9" />
+                <text x="360" y="168" fill={tierStep === 2 ? 'white' : '#1B5E20'} fontSize="10" fontWeight="bold" textAnchor="middle">
+                  तह ३: झाडी बाली
+                </text>
+              </g>
+
+              {/* Tier 2: Ground Layer (Right) */}
+              <g
+                className="cursor-pointer transition-all"
+                onClick={() => {
+                  setTierStep(1);
+                  setIsPlaying(false);
+                }}
+              >
+                <ellipse cx="490" cy="225" rx="45" ry="18" fill={tierStep === 1 ? '#00796B' : '#9CCC65'} opacity="0.9" />
+                <ellipse cx="460" cy="228" rx="20" ry="12" fill="#AED581" />
+                <ellipse cx="520" cy="228" rx="20" ry="12" fill="#C5E1A5" />
+                <text x="490" y="228" fill="white" fontSize="10" fontWeight="bold" textAnchor="middle">
+                  तह २: भूइँ सतह
+                </text>
+              </g>
+
+              {/* Ground & Soil Line */}
+              <rect x="0" y="240" width="700" height="80" fill="#6D4C41" opacity="0.95" />
+              <line x1="0" y1="240" x2="700" y2="240" stroke="#4E342E" strokeWidth="4" />
+
+              {/* Mulch Layer on top of Soil */}
+              <rect x="0" y="236" width="700" height="7" fill="#D7CCC8" opacity="0.85" stroke="#BCAAA4" strokeDasharray="4,2" />
+              <text x="640" y="233" fill="#5D4037" fontSize="9" fontWeight="bold">
+                आच्छादन तह (Mulch)
+              </text>
+
+              {/* Tier 1: Underground Roots (Beneath Ground) */}
+              <g
+                className="cursor-pointer transition-all"
+                onClick={() => {
+                  setTierStep(0);
+                  setIsPlaying(false);
+                }}
+              >
+                {/* Underground Tubers */}
+                <ellipse cx="360" cy="275" rx="28" ry="16" fill={tierStep === 0 ? '#E65100' : '#A0522D'} stroke="#FFE0B2" strokeWidth="1.5" />
+                <ellipse cx="225" cy="280" rx="22" ry="14" fill="#8D6E63" stroke="#D7CCC8" strokeWidth="1" />
+                <ellipse cx="490" cy="278" rx="24" ry="13" fill="#D84315" stroke="#FFCCBC" strokeWidth="1" />
+                <text x="360" y="278" fill="white" fontSize="10" fontWeight="bold" textAnchor="middle">
+                  तह १: जरा बाली (अदुवा/बेसार)
+                </text>
+              </g>
+
+              {/* Sub-soil beneficial organisms indicator */}
+              <circle cx="120" cy="275" r="3" fill="#FFAB91" />
+              <circle cx="135" cy="285" r="2.5" fill="#FFAB91" />
+              <circle cx="580" cy="270" r="3" fill="#FFAB91" />
+              <text x="635" y="285" fill="#D7CCC8" fontSize="8">
+                गड्यौला र सूक्ष्म जीव
+              </text>
+            </svg>
+          </div>
+
+          {/* 5-Tiers Selection Pills */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {TIERS.map((tier, idx) => {
+              const isSelected = idx === tierStep;
+              return (
+                <button
+                  key={tier.level}
+                  onClick={() => {
+                    setTierStep(idx);
+                    setIsPlaying(false);
+                  }}
+                  className={`rounded-xl border p-2.5 text-left transition-all ${
+                    isSelected
+                      ? 'border-[#B42332] bg-[#FFF0F1] ring-1 ring-[#B42332]/40 shadow-xs'
+                      : 'border-[#E9DDDF] bg-white hover:bg-[#FFFBF5]'
+                  }`}
+                >
+                  <span className="text-[11px] font-bold text-[#891C2B] block">{tier.level}</span>
+                  <span className="text-xs font-bold text-[#29252A] block mt-0.5 line-clamp-1">{tier.name}</span>
+                  <span className="text-[10px] text-[#625A5D] block mt-1 line-clamp-1">{tier.crops}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Tier Information Card */}
+          <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 shadow-xs">
+            <div className="flex items-center justify-between border-b border-[#E9DDDF] pb-2.5">
+              <span className="text-xs font-bold text-[#B42332] uppercase">
+                {activeTier.level} : {activeTier.name}
+              </span>
+              <span className="rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold">
+                उचाइ : {activeTier.height}
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div className="rounded-xl border border-[#E9DDDF] bg-[#FFFBF5] p-3">
+                <span className="font-bold text-[#891C2B] block">मुख्य बालीहरू :</span>
+                <span className="text-[#29252A] mt-0.5 block">{activeTier.crops}</span>
+              </div>
+              <div className="rounded-xl border border-[#E9DDDF] bg-[#FFFBF5] p-3">
+                <span className="font-bold text-[#891C2B] block">वैज्ञानिक तथा आर्थिक लाभ :</span>
+                <span className="text-[#29252A] mt-0.5 block">{activeTier.benefit}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'soilMulch' && (
+        <div className="mt-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Box 1: Mulching Technology */}
+            <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 shadow-xs">
+              <div className="flex items-center gap-2 border-b border-[#E9DDDF] pb-2.5">
+                <span className="rounded-full bg-amber-100 p-1 text-amber-800">
+                  <Layers className="w-4 h-4" />
+                </span>
+                <h4 className="text-base font-bold text-[#29252A]">आच्छादन (Mulching) प्रविधि</h4>
+              </div>
+              <p className="mt-3 text-xs sm:text-sm text-[#625A5D] leading-relaxed">
+                बिउ छरेपछि वा बिरुवा रोपेपछि वरपरको नाङ्गो माटोलाई पराल, सुकेका झारपात वा छवालीले छोप्ने विधिलाई <strong>आच्छादन</strong> भनिन्छ ।
+              </p>
+              <ul className="mt-3 space-y-2 text-xs sm:text-sm text-[#29252A]">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span><strong>चिस्यान संरक्षण :</strong> घामको सोझो तापले पानी वाष्पीकरण हुन नपाई सिँचाइको खपत ७०% घट्छ ।</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span><strong>झारपात नियन्त्रण :</strong> प्रकाश नपाएर खेतबारीमा अनावश्यक झारपात उम्रिन पाउँदैन ।</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span><strong>जैविक मलमा रूपान्तरण :</strong> समय क्रममा ती पातपतिङ्गर कुहिएर माटोमा बहुमूल्य ‘ह्युमस’ बन्छ ।</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Box 2: Living Soil vs Chemical Damage */}
+            <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 shadow-xs">
+              <div className="flex items-center gap-2 border-b border-[#E9DDDF] pb-2.5">
+                <span className="rounded-full bg-emerald-100 p-1 text-emerald-800">
+                  <Activity className="w-4 h-4" />
+                </span>
+                <h4 className="text-base font-bold text-[#29252A]">जीवन्त माटो र सूक्ष्म जीवाणु</h4>
+              </div>
+              <p className="mt-3 text-xs sm:text-sm text-[#625A5D] leading-relaxed">
+                माटो केवल माटो मात्र होइन; १ ग्राम स्वस्थ माटोमा <strong>१ अर्बभन्दा बढी</strong> मित्र जीवाणु र गड्यौलाहरू हुन्छन् ।
+              </p>
+              <div className="mt-3 space-y-2">
+                <div className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs text-red-900">
+                  <strong>⚠️ रासायनिक विषादीको दुष्प्रभाव :</strong> युरिया र विषले मित्र जीवाणु मार्छ, माटो कडा र अम्लीय बनाउँछ र क्यान्सर जस्ता रोग निम्त्याउँछ ।
+                </div>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-900">
+                  <strong>🌱 जैविक मलको अमृत :</strong> गड्यौला मल, कम्पोस्ट र गहुँतले माटोलाई जीवित राख्छ र अन्नलाई औषधितुल्य बनाउँछ ।
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Core Quotes Banner */}
+          <div className="rounded-2xl border border-[#D69A35] bg-gradient-to-r from-[#FFF6EA] to-[#FFF0F1] p-4 sm:p-5">
+            <h5 className="text-xs font-bold text-[#891C2B] uppercase">💡 पाठ १० का अमर वैचारिक उद्गार :</h5>
+            <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-bold text-[#29252A]">
+              <div className="rounded-xl bg-white/80 p-3 border border-[#E9DDDF]">
+                “हामीलाई अन्य पेसा गर्ने छुट भए पनि कृषिकर्म नगर्ने छुट छैन ।”
+                <span className="block text-xs font-normal text-[#625A5D] mt-1">— बद्री विश्वकर्मा</span>
+              </div>
+              <div className="rounded-xl bg-white/80 p-3 border border-[#E9DDDF]">
+                “रोग लागेपछि उपचार गर्नुभन्दा रोगै लाग्न नदिनु राम्रो हो, त्यसैले खाद्यपदार्थ नै औषधि बन्नुपर्छ ।”
+                <span className="block text-xs font-normal text-[#625A5D] mt-1">— डोल्मा गुरुमा</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 export function NepaliLessonVisual({ lessonNumber }: { lessonNumber: number }) {
   switch (lessonNumber) {
     case 1:
@@ -966,7 +1335,9 @@ export function NepaliLessonVisual({ lessonNumber }: { lessonNumber: number }) {
     case 8:
       return <LauAayoTajaKhabarVisual />;
     case 9:
-    default:
       return <SafaltaKoKathaVisual />;
+    case 10:
+    default:
+      return <KrishishalaVisual />;
   }
 }
