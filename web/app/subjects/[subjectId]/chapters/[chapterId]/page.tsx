@@ -58,6 +58,7 @@ import { PhysicsChapter23Hub } from '../../../../../components/PhysicsChapter23H
 import { PhysicsChapter24Hub } from '../../../../../components/PhysicsChapter24Hub';
 import { PhysicsChapter25Hub } from '../../../../../components/PhysicsChapter25Hub';
 import { PhysicsChapter26Hub } from '../../../../../components/PhysicsChapter26Hub';
+import { ComputerUnitHub } from '../../../../../components/ComputerUnitHub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -470,6 +471,33 @@ function ChapterNotesReaderContent() {
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c26' || chapterId === 'chapter-26')) {
     return <PhysicsChapter26Hub />;
   }
+
+  // Grade 11 Computer Science Units 1 to 8 (Shared across Science & Management)
+  if (chapterId === 'g11-cs-c01' || chapterId === 'computer-unit-1') {
+    return <ComputerUnitHub unitNumber={1} />;
+  }
+  if (chapterId === 'g11-cs-c02' || chapterId === 'computer-unit-2') {
+    return <ComputerUnitHub unitNumber={2} />;
+  }
+  if (chapterId === 'g11-cs-c03' || chapterId === 'computer-unit-3') {
+    return <ComputerUnitHub unitNumber={3} />;
+  }
+  if (chapterId === 'g11-cs-c04' || chapterId === 'computer-unit-4') {
+    return <ComputerUnitHub unitNumber={4} />;
+  }
+  if (chapterId === 'g11-cs-c05' || chapterId === 'computer-unit-5') {
+    return <ComputerUnitHub unitNumber={5} />;
+  }
+  if (chapterId === 'g11-cs-c06' || chapterId === 'computer-unit-6') {
+    return <ComputerUnitHub unitNumber={6} />;
+  }
+  if (chapterId === 'g11-cs-c07' || chapterId === 'computer-unit-7') {
+    return <ComputerUnitHub unitNumber={7} />;
+  }
+  if (chapterId === 'g11-cs-c08' || chapterId === 'computer-unit-8') {
+    return <ComputerUnitHub unitNumber={8} />;
+  }
+
 
   // Reading time estimate
   const readingTimeMinutes = note?.lessonText

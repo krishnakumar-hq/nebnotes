@@ -948,7 +948,7 @@ export const COMPUTER_UNIT8_METADATA = {
   curriculumCode: 'CDC-CS11-U08',
   description: 'Comprehensive study of digital society, computer ethics (Ten Commandments), information security and the CIA triad, cybercrime taxonomy, malware & spam prevention, security defense mechanisms, Intellectual Property Rights, cryptography and PKI digital signatures, Nepal Electronic Transaction Act 2063, and National ICT Policy 2072.',
   workingHours: 8,
-  marksWeightage: 8,
+  theoryMarks: 8,
 };
 
 export const COMPUTER_UNIT8_NOTES = COMPUTER_UNIT_8_LEARNING.notes.map((n) => ({
@@ -996,5 +996,5 @@ export const COMPUTER_UNIT8_EXERCISES_WRITTEN = COMPUTER_UNIT_8_LEARNING.written
 export const COMPUTER_UNIT8_REVISION_CONCEPTS = COMPUTER_UNIT_8_LEARNING.revisionConcepts.map((rc) => ({
   title: rc.title,
   summary: rc.keyPoints.join(' '),
-  points: rc.keyPoints,
+  keyTakeaway: rc.keyPoints[0] || '',
 }));
