@@ -20,6 +20,12 @@ import {
   CheckCircle2,
   Activity,
   Award,
+  Zap,
+  Mic,
+  Volume2,
+  Droplets,
+  Bell,
+  Users,
 } from 'lucide-react';
 
 // =============================================================================
@@ -1640,6 +1646,966 @@ export function RaraBhramanVisual() {
   );
 }
 
+
+// =============================================================================
+// LESSON 12: जलस्रोत र ऊर्जा (वक्तृत्व)
+// =============================================================================
+export function JalsrotVisual() {
+  const [activeTab, setActiveTab] = useState<'hydropower' | 'speech' | 'matrix'>('hydropower');
+
+  // Hydropower Simulation State
+  const [hydroStage, setHydroStage] = useState(0);
+  const [isHydroPlaying, setIsHydroPlaying] = useState(false);
+
+  // Speech Competition Simulation State
+  const [activeSpeaker, setActiveSpeaker] = useState<'mina' | 'roshan'>('mina');
+  const [speechTimer, setSpeechTimer] = useState(0);
+  const [isSpeechPlaying, setIsSpeechPlaying] = useState(false);
+
+  // Matrix State
+  const [matrixView, setMatrixView] = useState<'potential' | 'plant_type' | 'consumption'>('potential');
+
+  // Auto-play for Hydropower simulation
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    if (isHydroPlaying) {
+      interval = setInterval(() => {
+        setHydroStage((prev) => (prev + 1) % 6);
+      }, 3500);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isHydroPlaying]);
+
+  // Speech timer simulation
+  useEffect(() => {
+    let timer: NodeJS.Timeout | null = null;
+    if (isSpeechPlaying) {
+      timer = setInterval(() => {
+        setSpeechTimer((prev) => {
+          if (prev >= 240) {
+            setIsSpeechPlaying(false);
+            return 240;
+          }
+          return prev + 1;
+        });
+      }, 100);
+    }
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [isSpeechPlaying]);
+
+  const hydroStages = [
+    {
+      num: 1,
+      title: 'बाँध तथा जलाशय (Dam / Reservoir)',
+      nepaliSub: 'पानीको सञ्चय र स्थितिज ऊर्जा (Potential Energy)',
+      energy: 'स्थितिज ऊर्जा (Potential Energy)',
+      color: '#0284C7',
+      desc: 'हिमालबाट बग्ने नदीको तीव्र बहावलाई बाँध बनाएर अग्लो स्थानमा जलाशय वा इनटेक पोखरीमा सङ्कलन गरिन्छ । यस चरणमा पानीमा अत्यधिक स्थितिज ऊर्जा (PE = mgh) सञ्चित हुन्छ ।',
+      highlights: 'नेपालका ६,००० भन्दा बढी नदीनालाहरू हिमालबाट भिरालो धरातल हुँदै तीव्र गतिमा बग्छन् ।',
+      fact: 'नेपालमा करिब २,२५,००० मिलियन क्युबिक मिटर वार्षिक जलप्रवाह हुन्छ ।',
+    },
+    {
+      num: 2,
+      title: 'पेनस्टक पाइप (Penstock Pipe)',
+      nepaliSub: 'तीव्र ढलान र गतिज ऊर्जा (Kinetic Energy)',
+      energy: 'स्थितिज ऊर्जा → गतिज ऊर्जा (Kinetic Energy)',
+      color: '#2563EB',
+      desc: 'जलाशयबाट उच्च चाप सहन सक्ने बलियो फलामे पेनस्टक पाइपमार्फत पानीलाई तीव्र गतिमा तल टर्बाइन कक्षतर्फ खसालिन्छ । पानीको उचाइ गतिमा रूपान्तरित हुँदै ठूलो जलचाप (Water Pressure) बन्छ ।',
+      highlights: 'भिरालो भूगोलका कारण नेपालमा थोरै दूरीमै उच्च हेड (High Head) प्राप्त गर्न सकिन्छ ।',
+      fact: 'पानीको बहाव जति तीव्र हुन्छ, टर्बाइन घुमाउने यान्त्रिक शक्ति त्यति नै गुणा बढ्छ ।',
+    },
+    {
+      num: 3,
+      title: 'टर्बाइन हल (Turbine Room)',
+      nepaliSub: 'जलचापबाट टर्बाइनको परिक्रमा (Mechanical Work)',
+      energy: 'गतिज ऊर्जा → यान्त्रिक ऊर्जा (Mechanical Energy)',
+      color: '#7C3AED',
+      desc: 'पेनस्टक पाइपको नोभलबाट निस्किएको तीव्र पानीको धारले टर्बाइनका ब्लेडहरूलाई प्रतिमिनेट सयौँ/हजारौँ पटक तीव्र गतिमा घुमाउँछ । यसले पानीको गतिज ऊर्जालाई पूर्ण यान्त्रिक ऊर्जामा परिणत गर्दछ ।',
+      highlights: 'पेल्टन (Pelton), फ्रान्सिस (Francis) वा काप्लान (Kaplan) प्रकारका टर्बाइन प्रयोग हुन्छन् ।',
+      fact: 'नेपालका अधिकांश उच्च हेड आयोजनामा पेल्टन र मध्यम हेडमा फ्रान्सिस टर्बाइन उपयोगी छन् ।',
+    },
+    {
+      num: 4,
+      title: 'जेनेरेटर (Electric Generator)',
+      nepaliSub: 'विद्युत् चुम्बकीय प्रेरणबाट बिजुली उत्पादन',
+      energy: 'यान्त्रिक ऊर्जा → विद्युत् ऊर्जा (Electrical Energy)',
+      color: '#D97706',
+      desc: 'टर्बाइनको साफ्ट सिधै जेनेरेटरको रोटरसँग जोडिएको हुन्छ । रोटर चुम्बकीय क्षेत्रभित्र घुम्दा माइकल फराडेको विद्युत् चुम्बकीय प्रेरणको नियमअनुसार स्टाटरका कुण्डलीहरूमा स्वच्छ विद्युत् ऊर्जा (बिजुली) उत्पन्न हुन्छ ।',
+      highlights: 'वातावरण प्रदूषणरहित हरित ऊर्जा (Zero Emission Green Energy) उत्पादन हुन्छ ।',
+      fact: 'उत्पादित बिजुली सामान्यतया ११ kV वा ३३ kV को भोल्टेजमा तयार गरिन्छ ।',
+    },
+    {
+      num: 5,
+      title: 'स्टेप-अप ट्रान्सफर्मर र प्रसारण लाइन (Grid)',
+      nepaliSub: 'उच्च भोल्टेजमा प्रसारण र राष्ट्रिय ग्रिड वितरण',
+      energy: 'विद्युत् ऊर्जाको सुरक्षित प्रसारण (१३२ kV / २२० kV / ४०० kV)',
+      color: '#B42332',
+      desc: 'उत्पादित बिजुलीलाई ट्रान्सफर्मरमार्फत १३२ केभी, २२० केभी वा ४०० केभीमा स्टेप-अप गरी उच्च क्षमताका प्रसारण लाइनमार्फत राष्ट्रिय ग्रिड हुँदै शहर, गाउँ र कलकारखानामा पुर्‍याइन्छ ।',
+      highlights: 'प्रसारण लाइन अभावले बिजुली खेर जाने समस्या रोशन दानीको मुख्य चिन्ता थियो ।',
+      fact: 'नेपालमा पूर्व-पश्चिम प्रसारण लाइन र अन्तरदेशीय प्रसारण लाइन (ढल्केबर-मुजफ्फरपुर) सञ्चालित छन् ।',
+    },
+    {
+      num: 6,
+      title: 'टेलरेस र बहुआयामिक सिँचाइ उपयोग (Tailrace & Multi-use)',
+      nepaliSub: 'नदीमा जल विसर्जन र कृषि सिँचाइमा सदुपयोग',
+      energy: 'पर्यावरणीय पुनर्चक्रण र कृषि-औद्योगिक समृद्धि',
+      color: '#059669',
+      desc: 'टर्बाइन घुमाएर निस्किएको पानीलाई टेलरेसमार्फत सुरक्षित रूपमा बाहिर निकाली नहर र पैनीमार्फत खेतबारीमा सिँचाइका लागि उपयोग गरिन्छ । यसले अन्न उत्पादन बढाउनुका साथै जलपर्यटन र मत्स्यपालनलाई टेवा पुर्‍याउँछ ।',
+      highlights: 'मीना ऐरको तर्क: जलस्रोतको उपयोग केवल बत्ती बाल्न मात्र नभई अन्न फलाउन र रोजगारी सिर्जना गर्न हो ।',
+      fact: 'नेपालका प्रमुख बहुउद्देश्यीय आयोजनाहरूले बिजुली र सिँचाइ दुवै एकसाथ प्रदान गर्छन् ।',
+    },
+  ];
+
+  const speechExcerpts = {
+    mina: {
+      speakerName: 'मीना ऐर',
+      house: 'सगरमाथा सदन, कक्षा ११',
+      role: 'प्रथम वक्ता (६ अनुच्छेद)',
+      stance: 'प्रचुर सम्भावना र आर्थिक समृद्धिका अवसरहरूको उजागर',
+      keyQuote: '“हाम्रो देशको भिरालो धरातलीय स्वरूप र हिमालबाट निरन्तर बग्ने नदीहरूका कारण ८३ हजार मेगावाट जलविद्युत् उत्पादन गर्ने सैद्धान्तिक क्षमता छ । यो अपार क्षमतालाई सही रूपमा उपयोग गर्न सके नेपाल विश्वकै समृद्ध राष्ट्र बन्न सक्छ ।”',
+      points: [
+        '६,००० भन्दा बढी नदीनाला र ८३,००० मे.वा. सैद्धान्तिक क्षमता (४२,००० मे.वा. आर्थिक सम्भाव्य) ।',
+        'वर्षैभरि बाह्रै महिना सिँचाइ सुविधा उपलब्ध गराएर खाद्यान्नमा पूर्ण आत्मनिर्भरता ।',
+        'पेट्रोलियम पदार्थको आयात विस्थापन गरी वार्षिक खर्बौँ रुपैयाँको व्यापार घाटा न्यूनीकरण ।',
+        'र्‍याफ्टिङ, बोटिङ र जलपर्यटनमार्फत लाखौँ युवाहरूलाई स्वदेशमै आकर्षक रोजगारी ।',
+        '‘समृद्ध नेपाल, सुखी नेपाली’ को राष्ट्रिय आकाङ्क्षा पूरा गर्ने मूल आधार जलसम्पदा नै हो ।',
+      ],
+      tone: 'उत्साहजनक, आशावादी, अवसरकेन्द्रित र देशभक्तिपूर्ण',
+    },
+    roshan: {
+      speakerName: 'रोशन दानी',
+      house: 'कञ्चनजङ्घा सदन, कक्षा ११',
+      role: 'द्वितीय वक्ता (८ अनुच्छेद)',
+      stance: 'यथार्थपरक धरातल, ऊर्जा सुरक्षा र संरचनात्मक चुनौतीहरूको विश्लेषण',
+      keyQuote: '“हामी वर्षौँदेखि ८३ हजार मेगावाटकै गीत गाइरहेका छौँ, तर आजपर्यन्त हाम्रो जडित क्षमता करिब ३ हजार मेगावाट मात्र छ । हिउँदमा भारतबाट बिजुली आयात गर्नुपर्ने विडम्बना नहटेसम्म समृद्धि केवल खोक्रो नारा बन्नेछ ।”',
+      points: [
+        'हालको वास्तविक उत्पादन क्षमता ३ हजार मे.वा. को हाराहारीमा मात्र सीमित रहेको कटु यथार्थ ।',
+        'नदी प्रवाही (Run of River) आयोजनाको सीमा — हिउँदमा पानी घट्दा उत्पादन ७०% सम्म घट्ने ।',
+        'बुढीगण्डकी, पश्चिम सेतीजस्ता ठूला जलाशययुक्त (Storage) आयोजनाहरूको रणनीतिक खाँचो ।',
+        'प्रसारण लाइनको अभावमा धेरै आयोजनाको बिजुली खेर गइरहेको गम्भीर प्राविधिक समस्या ।',
+        'कच्चा बिजुली विदेश बेच्नुभन्दा देशभित्रै इन्डक्सन, विद्युतीय सवारी र उद्योगमा आन्तरिक खपत बढाउनुपर्ने ।',
+      ],
+      tone: 'यथार्थवादी, आलोचनात्मक, विश्लेषणात्मक र दूरदर्शी',
+    },
+  };
+
+  const currentHydro = hydroStages[hydroStage];
+  const curSpeech = speechExcerpts[activeSpeaker];
+
+  return (
+    <div className="my-8 rounded-2xl border border-[#E9DDDF] bg-[#FFFCF8] p-4 sm:p-6 shadow-sm overflow-hidden font-sans">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E9DDDF] pb-4 mb-6">
+        <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B42332]/10 text-[#B42332] text-xs font-semibold mb-1.5">
+            <Zap className="w-3.5 h-3.5" />
+            <span>पाठ १२: शैक्षिक भिजुअल तथा अन्तरक्रियात्मक प्रयोगशाला</span>
+          </div>
+          <h3 className="text-xl sm:text-2xl font-bold text-[#29252A] tracking-tight">
+            जलस्रोत र ऊर्जा — बहुआयामिक प्राविधिक तथा विधागत दिग्दर्शन
+          </h3>
+          <p className="text-xs sm:text-sm text-[#625A5D] mt-0.5">
+            जलविद्युत् उत्पादन चक्र, वक्तृत्व मञ्च संवाद सिमुलेसन तथा नेपालको ऊर्जा सम्भाव्यता म्याट्रिक्स
+          </p>
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="flex items-center gap-1.5 bg-[#F4EBE2] p-1 rounded-xl self-start sm:self-auto">
+          <button
+            onClick={() => setActiveTab('hydropower')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+              activeTab === 'hydropower'
+                ? 'bg-[#B42332] text-white shadow-sm'
+                : 'text-[#625A5D] hover:text-[#29252A]'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span>जलविद्युत् चक्र</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('speech')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+              activeTab === 'speech'
+                ? 'bg-[#B42332] text-white shadow-sm'
+                : 'text-[#625A5D] hover:text-[#29252A]'
+            }`}
+          >
+            <Mic className="w-3.5 h-3.5" />
+            <span>वक्तृत्व मञ्च सिमुलेसन</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('matrix')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+              activeTab === 'matrix'
+                ? 'bg-[#B42332] text-white shadow-sm'
+                : 'text-[#625A5D] hover:text-[#29252A]'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>ऊर्जा म्याट्रिक्स</span>
+          </button>
+        </div>
+      </div>
+
+      {/* =========================================================================
+          TAB 1: HYDROPOWER GENERATION ANIMATED PROCESS
+      ========================================================================= */}
+      {activeTab === 'hydropower' && (
+        <div className="space-y-6">
+          {/* Animated Interactive SVG Diagram */}
+          <div className="relative rounded-2xl border border-[#E9DDDF] bg-gradient-to-b from-[#F0F9FF] via-[#E0F2FE] to-[#F8FAFC] p-4 sm:p-6 overflow-hidden">
+            {/* Top Stage Indicators */}
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-[#0284C7] uppercase tracking-wider bg-white px-2.5 py-1 rounded-md border border-[#BAE6FD] shadow-xs">
+                  चरण {hydroStage + 1} / ६
+                </span>
+                <span className="text-sm font-bold text-[#0C4A6E]">{currentHydro.title}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setIsHydroPlaying(!isHydroPlaying)}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#BAE6FD] text-[#0284C7] hover:bg-[#E0F2FE] text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+                >
+                  {isHydroPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  <span>{isHydroPlaying ? 'रोक्नुहोस् (Pause)' : 'चलाउनुहोस् (Auto Flow)'}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsHydroPlaying(false);
+                    setHydroStage(0);
+                  }}
+                  className="p-1.5 rounded-lg bg-white border border-[#BAE6FD] text-[#0284C7] hover:bg-[#E0F2FE] shadow-xs transition"
+                  title="पुनः सुरु गर्नुहोस्"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* SVG Illustration of Hydropower Plant */}
+            <div className="w-full overflow-x-auto pb-2">
+              <svg viewBox="0 0 900 360" className="w-full min-w-[700px] h-auto drop-shadow-sm select-none">
+                <defs>
+                  {/* Gradients */}
+                  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#BAE6FD" stopOpacity="0.6" />
+                    <stop offset="100%" stopColor="#E0F2FE" stopOpacity="0.2" />
+                  </linearGradient>
+                  <linearGradient id="mountainGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#64748B" />
+                    <stop offset="100%" stopColor="#334155" />
+                  </linearGradient>
+                  <linearGradient id="waterGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#0284C7" />
+                    <stop offset="100%" stopColor="#38BDF8" />
+                  </linearGradient>
+                  <linearGradient id="penstockGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#475569" />
+                    <stop offset="100%" stopColor="#1E293B" />
+                  </linearGradient>
+                  <linearGradient id="powerGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#F59E0B" />
+                    <stop offset="100%" stopColor="#EF4444" />
+                  </linearGradient>
+                  <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#4ADE80" />
+                    <stop offset="100%" stopColor="#15803D" />
+                  </linearGradient>
+                </defs>
+
+                {/* Sky & Background Mountains */}
+                <rect x="0" y="0" width="900" height="360" fill="url(#skyGrad)" />
+                <path d="M0 160 L90 70 L180 160 L280 50 L380 160 L500 80 L620 170 L750 90 L900 170 L900 360 L0 360 Z" fill="#CBD5E1" opacity="0.4" />
+                <path d="M0 190 L110 110 L230 190 L340 100 L460 200 L600 120 L720 210 L840 130 L900 180 L900 360 L0 360 Z" fill="#94A3B8" opacity="0.5" />
+
+                {/* High Himalayan Peaks with Snow */}
+                <polygon points="60,70 90,30 120,70" fill="#FFFFFF" />
+                <polygon points="250,50 280,15 310,50" fill="#FFFFFF" />
+                <polygon points="470,80 500,40 530,80" fill="#FFFFFF" />
+                <polygon points="720,90 750,50 780,90" fill="#FFFFFF" />
+
+                {/* 1. RESERVOIR & DAM (X: 20 - 220) */}
+                <g
+                  className="cursor-pointer transition-transform hover:opacity-95"
+                  onClick={() => setHydroStage(0)}
+                >
+                  {/* Mountain slope behind dam */}
+                  <path d="M0 140 Q80 140 150 160 L150 320 L0 320 Z" fill="#64748B" />
+                  {/* Water in Dam */}
+                  <rect x="10" y="150" width="140" height="150" rx="4" fill="url(#waterGrad)" opacity="0.85" />
+                  {/* Water ripples */}
+                  <path d="M15 165 Q45 160 75 165 T135 165" stroke="#BAE6FD" strokeWidth="2.5" fill="none" />
+                  <path d="M20 185 Q50 180 80 185 T140 185" stroke="#BAE6FD" strokeWidth="2" fill="none" opacity="0.7" />
+                  <path d="M15 210 Q45 205 75 210 T135 210" stroke="#BAE6FD" strokeWidth="2" fill="none" opacity="0.5" />
+
+                  {/* Concrete Dam Wall */}
+                  <polygon points="145,140 175,140 195,310 145,310" fill="#475569" stroke="#334155" strokeWidth="2" />
+                  {/* Intake Structure / Trash Rack */}
+                  <rect x="140" y="240" width="22" height="35" fill="#1E293B" rx="2" />
+                  <line x1="145" y1="240" x2="145" y2="275" stroke="#94A3B8" strokeWidth="1.5" />
+                  <line x1="151" y1="240" x2="151" y2="275" stroke="#94A3B8" strokeWidth="1.5" />
+                  <line x1="157" y1="240" x2="157" y2="275" stroke="#94A3B8" strokeWidth="1.5" />
+
+                  {/* Stage 1 highlight ring */}
+                  <circle cx="100" cy="220" r={hydroStage === 0 ? "26" : "20"} fill={hydroStage === 0 ? "#0284C7" : "#0284C788"} stroke="#FFFFFF" strokeWidth="3" className="transition-all" />
+                  <text x="100" y="226" textAnchor="middle" fill="#FFFFFF" fontWeight="bold" fontSize="16">१</text>
+                  <text x="90" y="130" textAnchor="middle" fill="#0C4A6E" fontWeight="bold" fontSize="13">जलाशय / बाँध</text>
+                </g>
+
+                {/* 2. PENSTOCK PIPE (X: 160 - 410, sloping down) */}
+                <g
+                  className="cursor-pointer transition-transform hover:opacity-95"
+                  onClick={() => setHydroStage(1)}
+                >
+                  {/* Steep Mountain Slope */}
+                  <polygon points="175,140 400,290 400,320 195,320" fill="#475569" opacity="0.25" />
+                  {/* Penstock Pipe Outline */}
+                  <path d="M162 255 L385 295 L385 315 L162 275 Z" fill="url(#penstockGrad)" stroke="#0F172A" strokeWidth="2" />
+                  {/* Water flow line inside pipe */}
+                  <path d="M164 265 L385 305" stroke="#38BDF8" strokeWidth="6" strokeDasharray="8 6" className={isHydroPlaying || hydroStage === 1 ? 'animate-pulse' : ''} />
+
+                  {/* Stage 2 highlight ring */}
+                  <circle cx="270" cy="275" r={hydroStage === 1 ? "26" : "20"} fill={hydroStage === 1 ? "#2563EB" : "#2563EB88"} stroke="#FFFFFF" strokeWidth="3" className="transition-all" />
+                  <text x="270" y="281" textAnchor="middle" fill="#FFFFFF" fontWeight="bold" fontSize="16">२</text>
+                  <text x="270" y="235" textAnchor="middle" fill="#1E3A8A" fontWeight="bold" fontSize="13">पेनस्टक पाइप (ढलान)</text>
+                </g>
+
+                {/* 3. TURBINE ROOM (Powerhouse) (X: 380 - 470) */}
+                <g
+                  className="cursor-pointer transition-transform hover:opacity-95"
+                  onClick={() => setHydroStage(2)}
+                >
+                  {/* Powerhouse Building */}
+                  <rect x="385" y="220" width="105" height="95" fill="#E2E8F0" stroke="#475569" strokeWidth="2" rx="4" />
+                  <polygon points="380,220 440,185 500,220" fill="#B42332" stroke="#891C2B" strokeWidth="2" />
+                  {/* Turbine chamber */}
+                  <circle cx="435" cy="275" r="24" fill="#334155" stroke="#0284C7" strokeWidth="3" />
+                  {/* Turbine blades */}
+                  <g transform={`rotate(${isHydroPlaying || hydroStage === 2 ? 45 : 0} 435 275)`}>
+                    <line x1="435" y1="255" x2="435" y2="295" stroke="#38BDF8" strokeWidth="4" strokeLinecap="round" />
+                    <line x1="415" y1="275" x2="455" y2="275" stroke="#38BDF8" strokeWidth="4" strokeLinecap="round" />
+                    <circle cx="435" cy="275" r="8" fill="#F59E0B" />
+                  </g>
+
+                  {/* Stage 3 highlight ring */}
+                  <circle cx="435" cy="155" r={hydroStage === 2 ? "26" : "20"} fill={hydroStage === 2 ? "#7C3AED" : "#7C3AED88"} stroke="#FFFFFF" strokeWidth="3" className="transition-all" />
+                  <text x="435" y="161" textAnchor="middle" fill="#FFFFFF" fontWeight="bold" fontSize="16">३</text>
+                  <text x="435" y="125" textAnchor="middle" fill="#581C87" fontWeight="bold" fontSize="13">टर्बाइन हल</text>
+                </g>
+
+                {/* 4. GENERATOR (Upper powerhouse) (X: 435 - 530) */}
+                <g
+                  className="cursor-pointer transition-transform hover:opacity-95"
+                  onClick={() => setHydroStage(3)}
+                >
+                  {/* Generator housing */}
+                  <rect x="420" y="235" width="30" height="22" fill="#D97706" rx="2" stroke="#92400E" strokeWidth="1.5" />
+                  {/* Shaft connecting turbine to generator */}
+                  <line x1="435" y1="257" x2="435" y2="251" stroke="#FFFFFF" strokeWidth="3" />
+
+                  {/* Sparks/Energy symbol */}
+                  <path d="M435 228 L438 233 L433 234 L436 240" stroke="#FDE047" strokeWidth="2.5" fill="none" />
+
+                  {/* Stage 4 highlight ring */}
+                  <circle cx="510" cy="245" r={hydroStage === 3 ? "26" : "20"} fill={hydroStage === 3 ? "#D97706" : "#D9770688"} stroke="#FFFFFF" strokeWidth="3" className="transition-all" />
+                  <text x="510" y="251" textAnchor="middle" fill="#FFFFFF" fontWeight="bold" fontSize="16">४</text>
+                  <text x="510" y="215" textAnchor="middle" fill="#92400E" fontWeight="bold" fontSize="13">जेनेरेटर (विद्युत्)</text>
+                </g>
+
+                {/* 5. TRANSFORMER & TRANSMISSION PYLON (X: 540 - 720) */}
+                <g
+                  className="cursor-pointer transition-transform hover:opacity-95"
+                  onClick={() => setHydroStage(4)}
+                >
+                  {/* Step-up Transformer */}
+                  <rect x="545" y="260" width="35" height="40" fill="#334155" stroke="#1E293B" strokeWidth="1.5" rx="3" />
+                  <rect x="552" y="250" width="6" height="10" fill="#94A3B8" />
+                  <rect x="566" y="250" width="6" height="10" fill="#94A3B8" />
+                  <path d="M555 250 Q562 245 569 250" stroke="#F59E0B" strokeWidth="2" fill="none" />
+
+                  {/* Transmission Pylon 1 */}
+                  <g transform="translate(640, 150)">
+                    <line x1="25" y1="0" x2="5" y2="150" stroke="#334155" strokeWidth="2" />
+                    <line x1="25" y1="0" x2="45" y2="150" stroke="#334155" strokeWidth="2" />
+                    <line x1="0" y1="40" x2="50" y2="40" stroke="#334155" strokeWidth="2" />
+                    <line x1="5" y1="75" x2="45" y2="75" stroke="#334155" strokeWidth="2" />
+                    <line x1="10" y1="110" x2="40" y2="110" stroke="#334155" strokeWidth="1.5" />
+                    {/* Cross braces */}
+                    <line x1="12" y1="40" x2="38" y2="75" stroke="#64748B" strokeWidth="1" />
+                    <line x1="38" y1="40" x2="12" y2="75" stroke="#64748B" strokeWidth="1" />
+                  </g>
+
+                  {/* Transmission Pylon 2 */}
+                  <g transform="translate(760, 160)">
+                    <line x1="20" y1="0" x2="5" y2="140" stroke="#334155" strokeWidth="2" />
+                    <line x1="20" y1="0" x2="35" y2="140" stroke="#334155" strokeWidth="2" />
+                    <line x1="0" y1="35" x2="40" y2="35" stroke="#334155" strokeWidth="2" />
+                    <line x1="5" y1="70" x2="35" y2="70" stroke="#334155" strokeWidth="2" />
+                  </g>
+
+                  {/* Power lines with glowing dash */}
+                  <path d="M570 250 Q600 210 640 190" stroke="#EF4444" strokeWidth="2" fill="none" />
+                  <path d="M640 190 Q700 205 760 195" stroke="#EF4444" strokeWidth="2.5" strokeDasharray="6 4" fill="none" className={isHydroPlaying || hydroStage === 4 ? 'animate-pulse' : ''} />
+                  <path d="M665 190 Q725 205 780 195" stroke="#F59E0B" strokeWidth="2" strokeDasharray="6 4" fill="none" />
+                  <path d="M780 195 Q830 200 880 205" stroke="#EF4444" strokeWidth="2" fill="none" />
+
+                  {/* Stage 5 highlight ring */}
+                  <circle cx="665" cy="115" r={hydroStage === 4 ? "26" : "20"} fill={hydroStage === 4 ? "#B42332" : "#B4233288"} stroke="#FFFFFF" strokeWidth="3" className="transition-all" />
+                  <text x="665" y="121" textAnchor="middle" fill="#FFFFFF" fontWeight="bold" fontSize="16">५</text>
+                  <text x="665" y="85" textAnchor="middle" fill="#891C2B" fontWeight="bold" fontSize="13">प्रसारण लाइन (ग्रिड)</text>
+                </g>
+
+                {/* 6. TAILRACE & IRRIGATION / RIVER (X: 480 - 900 bottom) */}
+                <g
+                  className="cursor-pointer transition-transform hover:opacity-95"
+                  onClick={() => setHydroStage(5)}
+                >
+                  {/* Tailrace outlet from powerhouse */}
+                  <path d="M480 305 Q520 305 560 315 L900 315 L900 360 L480 360 Z" fill="url(#waterGrad)" opacity="0.9" />
+                  {/* Water current arrows in river */}
+                  <path d="M540 330 L580 330" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="4 4" />
+                  <path d="M630 335 L680 335" stroke="#FFFFFF" strokeWidth="2.5" strokeDasharray="5 4" />
+                  <path d="M730 330 L780 330" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="4 4" />
+
+                  {/* Green Irrigated agricultural farm */}
+                  <polygon points="680,265 890,265 890,310 640,310" fill="url(#grassGrad)" stroke="#166534" strokeWidth="1" />
+                  {/* Farm irrigation canals */}
+                  <line x1="710" y1="270" x2="710" y2="305" stroke="#38BDF8" strokeWidth="2.5" />
+                  <line x1="760" y1="270" x2="760" y2="305" stroke="#38BDF8" strokeWidth="2.5" />
+                  <line x1="810" y1="270" x2="810" y2="305" stroke="#38BDF8" strokeWidth="2.5" />
+                  <line x1="860" y1="270" x2="860" y2="305" stroke="#38BDF8" strokeWidth="2.5" />
+
+                  {/* Stage 6 highlight ring */}
+                  <circle cx="820" cy="275" r={hydroStage === 5 ? "26" : "20"} fill={hydroStage === 5 ? "#059669" : "#05966988"} stroke="#FFFFFF" strokeWidth="3" className="transition-all" />
+                  <text x="820" y="281" textAnchor="middle" fill="#FFFFFF" fontWeight="bold" fontSize="16">६</text>
+                  <text x="820" y="245" textAnchor="middle" fill="#065F46" fontWeight="bold" fontSize="13">टेलरेस र सिँचाइ</text>
+                </g>
+              </svg>
+            </div>
+
+            {/* Stage Selector Buttons (1 to 6) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mt-4 pt-4 border-t border-[#BAE6FD]">
+              {hydroStages.map((stg, idx) => (
+                <button
+                  key={stg.num}
+                  onClick={() => {
+                    setIsHydroPlaying(false);
+                    setHydroStage(idx);
+                  }}
+                  className={`p-2.5 rounded-xl text-left border transition-all ${
+                    hydroStage === idx
+                      ? 'bg-white border-[#0284C7] shadow-sm ring-2 ring-[#0284C7]/20'
+                      : 'bg-white/70 border-slate-200 hover:bg-white text-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span
+                      className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-bold"
+                      style={{ backgroundColor: stg.color }}
+                    >
+                      {stg.num}
+                    </span>
+                    <span className="text-[11px] font-bold text-[#0C4A6E] line-clamp-1">{stg.title.split(' ')[0]}</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 line-clamp-1">{stg.energy.split('→')[0]}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Detailed Stage Information Card */}
+          <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 shadow-xs">
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+              <div className="space-y-2 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span
+                    className="px-2.5 py-1 rounded-md text-white text-xs font-bold"
+                    style={{ backgroundColor: currentHydro.color }}
+                  >
+                    चरण {currentHydro.num}
+                  </span>
+                  <h4 className="text-lg font-bold text-[#29252A]">{currentHydro.title}</h4>
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium border border-slate-200">
+                    {currentHydro.nepaliSub}
+                  </span>
+                </div>
+
+                <p className="text-sm text-[#4A4447] leading-relaxed">{currentHydro.desc}</p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                  <div className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200">
+                    <div className="text-xs font-bold text-[#0C4A6E] flex items-center gap-1.5 mb-1">
+                      <Sparkles className="w-3.5 h-3.5 text-[#0284C7]" />
+                      <span>ऊर्जा रूपान्तरण (Energy Conversion)</span>
+                    </div>
+                    <div className="text-xs text-slate-700 font-medium">{currentHydro.energy}</div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A]">
+                    <div className="text-xs font-bold text-[#92400E] flex items-center gap-1.5 mb-1">
+                      <Award className="w-3.5 h-3.5 text-[#D97706]" />
+                      <span>पाठ सन्दर्भ तथा तथ्याङ्क</span>
+                    </div>
+                    <div className="text-xs text-[#78350F]">{currentHydro.fact}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Navigation Controls */}
+              <div className="flex md:flex-col items-center gap-2 self-end md:self-center shrink-0">
+                <button
+                  onClick={() => setHydroStage((prev) => (prev > 0 ? prev - 1 : hydroStages.length - 1))}
+                  className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 border border-slate-200 transition"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>अघिल्लो चरण</span>
+                </button>
+                <button
+                  onClick={() => setHydroStage((prev) => (prev < hydroStages.length - 1 ? prev + 1 : 0))}
+                  className="px-3 py-2 rounded-xl bg-[#B42332] hover:bg-[#891C2B] text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition"
+                >
+                  <span>पछिल्लो चरण</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          TAB 2: SPEECH COMPETITION STAGE SIMULATION
+      ========================================================================= */}
+      {activeTab === 'speech' && (
+        <div className="space-y-6">
+          {/* Stage Visual Representation */}
+          <div className="rounded-2xl border border-[#E9DDDF] bg-gradient-to-b from-[#2D1517] via-[#3B1D20] to-[#1F0D0E] p-5 sm:p-6 text-white shadow-md">
+            {/* Stage Banner */}
+            <div className="text-center pb-5 border-b border-[#B42332]/40">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#FBBF24] bg-[#B42332]/40 px-3 py-1 rounded-full border border-[#F59E0B]/30">
+                श्री सरस्वती माध्यमिक विद्यालय — वार्षिक वक्तृत्व प्रतियोगिता
+              </span>
+              <h4 className="text-xl sm:text-2xl font-extrabold text-[#FFF6EA] mt-2">
+                विषय: “समृद्धिको आधार जलसम्पदा”
+              </h4>
+              <p className="text-xs text-[#E9DDDF]/80 mt-1">
+                मञ्चासीन व्यक्तित्वहरू: सभाध्यक्ष महोदय • निर्णायक मण्डल (३ जना) • समयपालक • उद्घोषक
+              </p>
+            </div>
+
+            {/* Podium and Speakers Arena */}
+            <div className="py-6 flex flex-col md:flex-row items-center justify-between gap-6">
+              {/* Stage Left: Seated Dignitaries */}
+              <div className="space-y-3 w-full md:w-auto">
+                <div className="p-3 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#D69A35] flex items-center justify-center font-bold text-xs text-[#1F0D0E]">
+                    सभ
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-[#FDE68A]">मञ्चासीन सभापति</div>
+                    <div className="text-[11px] text-white/70">सभा सञ्चालन तथा अन्तिम घोषणा</div>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#38BDF8] flex items-center justify-center font-bold text-xs text-[#0C4A6E]">
+                    निर्ण
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-[#BAE6FD]">निर्णायक मण्डल (३ जना)</div>
+                    <div className="text-[11px] text-white/70">तथ्य (४०%), भाषा (२०%), प्रस्तुति (२०%), समय (१०%), शिष्टाचार (१०%)</div>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#EF4444] flex items-center justify-center font-bold text-xs text-white">
+                    <Bell className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-[#FCA5A5]">समयपालक (Timekeeper)</div>
+                    <div className="text-[11px] text-white/70">३ मिनेटमा पहिलो घन्टी 🔔 • ४ मिनेटमा अन्तिम घन्टी 🔔🔔</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Center Podium with Active Speaker */}
+              <div className="flex flex-col items-center text-center px-4 py-2">
+                {/* Speaker Avatar / Badge */}
+                <div className="relative mb-3">
+                  <div className={`w-24 h-24 rounded-full border-4 flex items-center justify-center text-2xl font-bold shadow-lg transition-transform ${
+                    activeSpeaker === 'mina'
+                      ? 'border-[#38BDF8] bg-gradient-to-tr from-[#0284C7] to-[#38BDF8] text-white scale-105'
+                      : 'border-[#F59E0B] bg-gradient-to-tr from-[#D97706] to-[#FBBF24] text-[#1F0D0E] scale-105'
+                  }`}>
+                    {activeSpeaker === 'mina' ? 'मीना' : 'रोशन'}
+                  </div>
+                  <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white text-[#1F0D0E] text-[10px] font-extrabold shadow-sm">
+                    {curSpeech.house.split(',')[0]}
+                  </span>
+                </div>
+
+                <div className="text-lg font-bold text-white">{curSpeech.speakerName}</div>
+                <div className="text-xs text-[#FBBF24] font-medium">{curSpeech.role}</div>
+
+                {/* Simulated Microphone on Podium */}
+                <div className="mt-3 w-32 h-16 bg-gradient-to-b from-[#64748B] to-[#334155] rounded-t-lg border-t-2 border-white/40 flex flex-col items-center justify-start pt-1.5 shadow-inner">
+                  <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1E293B] text-[10px] text-white/90">
+                    <Mic className="w-3 h-3 text-[#38BDF8] animate-pulse" />
+                    <span>पोडियम माइक</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Stage Right: Speaker Toggle & Timer */}
+              <div className="w-full md:w-72 space-y-3">
+                <div className="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
+                  <div className="text-xs font-bold text-white/90 mb-2 flex items-center justify-between">
+                    <span>वक्ता छनोट गर्नुहोस्:</span>
+                    <span className="text-[10px] text-[#FBBF24]">२ जना वक्ता</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => {
+                        setActiveSpeaker('mina');
+                        setSpeechTimer(0);
+                        setIsSpeechPlaying(false);
+                      }}
+                      className={`p-2.5 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 ${
+                        activeSpeaker === 'mina'
+                          ? 'bg-[#0284C7] text-white shadow-sm ring-2 ring-white/50'
+                          : 'bg-white/10 text-white/80 hover:bg-white/20'
+                      }`}
+                    >
+                      <span>मीना ऐर</span>
+                      <span className="text-[10px] font-normal opacity-80">सगरमाथा सदन</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setActiveSpeaker('roshan');
+                        setSpeechTimer(0);
+                        setIsSpeechPlaying(false);
+                      }}
+                      className={`p-2.5 rounded-lg text-xs font-bold transition flex flex-col items-center gap-1 ${
+                        activeSpeaker === 'roshan'
+                          ? 'bg-[#D97706] text-white shadow-sm ring-2 ring-white/50'
+                          : 'bg-white/10 text-white/80 hover:bg-white/20'
+                      }`}
+                    >
+                      <span>रोशन दानी</span>
+                      <span className="text-[10px] font-normal opacity-80">कञ्चनजङ्घा सदन</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Speech Timer & Bell Controls */}
+                <div className="p-3.5 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
+                  <div className="flex items-center justify-between text-xs text-white/80 mb-1.5">
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-[#FBBF24]" />
+                      <span>भाषण समय:</span>
+                    </span>
+                    <span className="font-mono font-bold text-sm text-[#FDE68A]">
+                      {Math.floor(speechTimer / 60)}:{(speechTimer % 60).toString().padStart(2, '0')} / ४:००
+                    </span>
+                  </div>
+
+                  {/* Progress bar */}
+                  <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden mb-3">
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        speechTimer >= 240
+                          ? 'bg-[#EF4444]'
+                          : speechTimer >= 180
+                          ? 'bg-[#F59E0B]'
+                          : 'bg-[#10B981]'
+                      }`}
+                      style={{ width: `${Math.min(100, (speechTimer / 240) * 100)}%` }}
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setIsSpeechPlaying(!isSpeechPlaying)}
+                      className="flex-1 py-1.5 rounded-lg bg-white text-[#1F0D0E] hover:bg-[#FDFBF7] text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                    >
+                      {isSpeechPlaying ? <Pause className="w-3.5 h-3.5 text-[#B42332]" /> : <Play className="w-3.5 h-3.5 text-[#B42332]" />}
+                      <span>{isSpeechPlaying ? 'रोक्नुहोस्' : 'भाषण सुन्नुहोस्'}</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsSpeechPlaying(false);
+                        setSpeechTimer(0);
+                      }}
+                      className="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white transition"
+                      title="समय रिसेट गर्नुहोस्"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Active Speaker Argument Breakdown */}
+          <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E9DDDF] pb-3">
+              <div>
+                <span className="text-xs font-bold text-[#B42332] uppercase tracking-wider">
+                  {curSpeech.role} • {curSpeech.stance}
+                </span>
+                <h4 className="text-lg font-bold text-[#29252A] mt-0.5">
+                  {curSpeech.speakerName}का प्रमुख तर्क तथा वैचारिक दृष्टिकोण
+                </h4>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-[#FFF0F1] text-[#B42332] text-xs font-semibold border border-[#E9DDDF] self-start sm:self-auto">
+                शैली: {curSpeech.tone}
+              </span>
+            </div>
+
+            {/* Verbatim Excerpt */}
+            <blockquote className="p-4 rounded-xl bg-[#FFF6EA] border-l-4 border-[#D69A35] text-sm text-[#78350F] italic leading-relaxed">
+              {curSpeech.keyQuote}
+            </blockquote>
+
+            {/* Argument Points */}
+            <div className="space-y-2">
+              <div className="text-xs font-bold text-[#29252A] uppercase tracking-wider">वक्तृताका मुख्य बुँदाहरू :</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {curSpeech.points.map((pt, idx) => (
+                  <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FDFBF7] border border-[#E9DDDF]">
+                    <div className="w-5 h-5 rounded-md bg-[#B42332]/10 text-[#B42332] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                      {idx + 1}
+                    </div>
+                    <p className="text-xs text-[#4A4447] leading-relaxed">{pt}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Both Speakers Comparison Matrix */}
+            <div className="mt-4 pt-4 border-t border-[#E9DDDF]">
+              <div className="text-xs font-bold text-[#29252A] uppercase tracking-wider mb-2.5">
+                दुवै वक्ताका दृष्टिकोणको तुलनात्मक तालिकीकरण :
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left border-collapse border border-[#E9DDDF]">
+                  <thead>
+                    <tr className="bg-[#F4EBE2] text-[#29252A]">
+                      <th className="p-2.5 border border-[#E9DDDF] font-bold">तुलनाको आधार</th>
+                      <th className="p-2.5 border border-[#E9DDDF] font-bold text-[#0284C7]">प्रथम वक्ता: मीना ऐर</th>
+                      <th className="p-2.5 border border-[#E9DDDF] font-bold text-[#D97706]">द्वितीय वक्ता: रोशन दानी</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E9DDDF]">
+                    <tr>
+                      <td className="p-2.5 border border-[#E9DDDF] font-bold bg-[#FDFBF7]">१. मुख्य ध्यानकेन्द्र</td>
+                      <td className="p-2.5 border border-[#E9DDDF] text-slate-700">जलस्रोतको अपार क्षमता र समृद्धिका अवसरहरू</td>
+                      <td className="p-2.5 border border-[#E9DDDF] text-slate-700">वर्तमान यथार्थ, उत्पादन अभाव र संरचनागत चुनौती</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2.5 border border-[#E9DDDF] font-bold bg-[#FDFBF7]">२. तथ्याङ्कीय जोड</td>
+                      <td className="p-2.5 border border-[#E9DDDF] text-slate-700">८३,००० मे.वा. क्षमता र ६,००० नदीनालाको सम्भावना</td>
+                      <td className="p-2.5 border border-[#E9DDDF] text-slate-700">हालको जम्मा ३,००० मे.वा. उत्पादन र हिउँदको आयात</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2.5 border border-[#E9DDDF] font-bold bg-[#FDFBF7]">३. आयोजना प्रकृति</td>
+                      <td className="p-2.5 border border-[#E9DDDF] text-slate-700">जलविद्युत् विकास र कृषिमा बाह्रै महिना सिँचाइ सुविधा</td>
+                      <td className="p-2.5 border border-[#E9DDDF] text-slate-700">रन अफ रिभरको सीमा र ठूला जलाशययुक्त (Storage) आयोजना</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2.5 border border-[#E9DDDF] font-bold bg-[#FDFBF7]">४. व्यापार रणनीति</td>
+                      <td className="p-2.5 border border-[#E9DDDF] text-slate-700">विद्युत् बेचेर र पेट्रोलियम प्रतिस्थापन गरी धनी बन्ने</td>
+                      <td className="p-2.5 border border-[#E9DDDF] text-slate-700">कच्चा बिजुली निर्यातभन्दा देशभित्रै आन्तरिक खपत प्राथमिकता</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          TAB 3: WATER RESOURCES & ENERGY MATRIX OF NEPAL
+      ========================================================================= */}
+      {activeTab === 'matrix' && (
+        <div className="space-y-6">
+          {/* Sub-view switcher */}
+          <div className="flex items-center gap-2 bg-[#F4EBE2] p-1.5 rounded-xl">
+            <button
+              onClick={() => setMatrixView('potential')}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                matrixView === 'potential'
+                  ? 'bg-white text-[#B42332] shadow-xs'
+                  : 'text-[#625A5D] hover:text-[#29252A]'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>क्षमता र सम्भाव्यता (८३,००० MW)</span>
+            </button>
+            <button
+              onClick={() => setMatrixView('plant_type')}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                matrixView === 'plant_type'
+                  ? 'bg-white text-[#B42332] shadow-xs'
+                  : 'text-[#625A5D] hover:text-[#29252A]'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>प्रवाही (ROR) vs जलाशययुक्त</span>
+            </button>
+            <button
+              onClick={() => setMatrixView('consumption')}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                matrixView === 'consumption'
+                  ? 'bg-white text-[#B42332] shadow-xs'
+                  : 'text-[#625A5D] hover:text-[#29252A]'
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5" />
+              <span>आन्तरिक खपत र ऊर्जा सुरक्षा</span>
+            </button>
+          </div>
+
+          {/* Sub-view 1: Potential Breakdown */}
+          {matrixView === 'potential' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-5 rounded-2xl border border-[#BAE6FD] bg-gradient-to-b from-[#F0F9FF] to-white space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#0284C7] uppercase tracking-wider">सैद्धान्तिक क्षमता</span>
+                  <span className="p-1 rounded-md bg-[#E0F2FE] text-[#0284C7]"><Zap className="w-4 h-4" /></span>
+                </div>
+                <div className="text-3xl font-extrabold text-[#0C4A6E]">८३,००० <span className="text-base font-normal text-slate-500">मे.वा.</span></div>
+                <p className="text-xs text-[#0369A1] leading-relaxed">
+                  नेपालका सम्पूर्ण ६ हजार नदीनालाको कुल जलप्रवाह र भिरालो भूगोलका आधारमा निकालिएको अधिकतम सैद्धान्तिक क्षमता ।
+                </p>
+                <div className="text-[11px] text-slate-500 pt-2 border-t border-[#BAE6FD]">
+                  स्रोत: डा. हरिमान श्रेष्ठ (१९६६ को विद्यावारिधि अनुसन्धान)
+                </div>
+              </div>
+
+              <div className="p-5 rounded-2xl border border-[#FDE68A] bg-gradient-to-b from-[#FFFBEB] to-white space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#D97706] uppercase tracking-wider">आर्थिक-प्राविधिक क्षमता</span>
+                  <span className="p-1 rounded-md bg-[#FEF3C7] text-[#D97706]"><Award className="w-4 h-4" /></span>
+                </div>
+                <div className="text-3xl font-extrabold text-[#78350F]">४२,००० <span className="text-base font-normal text-slate-500">मे.वा.</span></div>
+                <p className="text-xs text-[#92400E] leading-relaxed">
+                  हालको प्राविधिक विकास र आर्थिक लगानीको सम्भाव्यताका आधारमा नाफामूलक ढङ्गले उत्पादन गर्न सकिने यथार्थपरक क्षमता ।
+                </p>
+                <div className="text-[11px] text-slate-500 pt-2 border-t border-[#FDE68A]">
+                  पाठ सन्दर्भ: मीना ऐरद्वारा उल्लिखित मुख्य प्राविधिक आँकडा
+                </div>
+              </div>
+
+              <div className="p-5 rounded-2xl border border-[#FECDD3] bg-gradient-to-b from-[#FFF1F2] to-white space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#E11D48] uppercase tracking-wider">हालको जडित क्षमता</span>
+                  <span className="p-1 rounded-md bg-[#FFE4E6] text-[#E11D48]"><Activity className="w-4 h-4" /></span>
+                </div>
+                <div className="text-3xl font-extrabold text-[#881337]">~३,००० <span className="text-base font-normal text-slate-500">मे.वा.</span></div>
+                <p className="text-xs text-[#9F1239] leading-relaxed">
+                  हालसम्म राष्ट्रिय प्रसारण ग्रिडमा जोडिएको कुल वास्तविक उत्पादन क्षमता, जसमा अधिकांश नदी प्रवाही (ROR) छन् ।
+                </p>
+                <div className="text-[11px] text-slate-500 pt-2 border-t border-[#FECDD3]">
+                  पाठ सन्दर्भ: रोशन दानीद्वारा प्रस्तुत यथार्थवादी चुनौती
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Sub-view 2: Run-of-River vs Reservoir */}
+          {matrixView === 'plant_type' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-5 rounded-2xl border border-[#BAE6FD] bg-white space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-7 h-7 rounded-lg bg-[#0284C7] text-white flex items-center justify-center font-bold text-xs">ROR</span>
+                  <h4 className="text-base font-bold text-[#0C4A6E]">नदी प्रवाही आयोजना (Run-of-River)</h4>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  नदीको पानीलाई नरोकी सिधै सुरुङ वा पेनस्टकमार्फत टर्बाइनमा खसालेर बिजुली निकाल्ने प्रविधि । नेपालका ९०% भन्दा बढी आयोजना यसै प्रकारका छन् ।
+                </p>
+                <div className="space-y-1.5 text-xs">
+                  <div className="p-2 rounded-lg bg-[#F0F9FF] text-[#0369A1]">
+                    <strong>सबल पक्ष:</strong> निर्माण लागत सस्तो, कम समयमा बन्ने र विस्थापनको वातावरणीय समस्या कम हुने ।
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#FEF2F2] text-[#991B1B]">
+                    <strong>सीमा/दुर्बलता:</strong> हिउँदमा हिमनदी सुक्दा उत्पादन ६०-७०% सम्म घटेर ऊर्जा सङ्कट निम्तिने ।
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-5 rounded-2xl border border-[#FED7AA] bg-white space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-7 h-7 rounded-lg bg-[#EA580C] text-white flex items-center justify-center font-bold text-xs">RES</span>
+                  <h4 className="text-base font-bold text-[#7C2D12]">जलाशययुक्त आयोजना (Reservoir / Storage)</h4>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  अग्लो बाँध बनाएर वर्षायामको पानी विशाल तालमा जम्मा गरी हिउँदमा आवश्यकताअनुसार टर्बाइन चलाउने बहुउद्देश्यीय प्रविधि ।
+                </p>
+                <div className="space-y-1.5 text-xs">
+                  <div className="p-2 rounded-lg bg-[#FFF7ED] text-[#9A3412]">
+                    <strong>सबल पक्ष:</strong> बाह्रै महिना स्थिर बिजुली, बाढी नियन्त्रण, वर्षैभरि सिँचाइ र ऊर्जा सुरक्षाको प्रत्याभूति ।
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#FEF2F2] text-[#991B1B]">
+                    <strong>सीमा/दुर्बलता:</strong> अत्यधिक वित्तीय लगानी, बस्ती डुबान र पुनर्वासको ठूलो चुनौती (जस्तै: बुढीगण्डकी) ।
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Sub-view 3: Consumption Breakdown */}
+          {matrixView === 'consumption' && (
+            <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 space-y-4">
+              <h4 className="text-base font-bold text-[#29252A]">
+                रोशन दानीको अवधारणा: कच्चा बिजुली निर्यातभन्दा आन्तरिक खपत प्राथमिकता
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E9DDDF] space-y-1">
+                  <div className="text-xs font-bold text-[#B42332] flex items-center gap-1.5">
+                    <Sun className="w-3.5 h-3.5" />
+                    <span>भान्सामा स्वच्छ ऊर्जा</span>
+                  </div>
+                  <p className="text-[11px] text-[#625A5D] leading-relaxed">
+                    एलपीजी ग्यास सिलिन्डर विस्थापन गरी इन्डक्सन चुलो अनिवार्य गर्दा खर्बौँ रुपैयाँको ग्यास आयात रोकिन्छ ।
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E9DDDF] space-y-1">
+                  <div className="text-xs font-bold text-[#B42332] flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>विद्युतीय यातायात (EVs)</span>
+                  </div>
+                  <p className="text-[11px] text-[#625A5D] leading-relaxed">
+                    सार्वजनिक तथा निजी सवारी साधनहरूलाई बिजुलीबाट सञ्चालन गर्दा पेट्रोल-डिजेलको परनिर्भरता सदाका लागि अन्त्य हुन्छ ।
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E9DDDF] space-y-1">
+                  <div className="text-xs font-bold text-[#B42332] flex items-center gap-1.5">
+                    <Activity className="w-3.5 h-3.5" />
+                    <span>औद्योगिक क्रान्ति र रोजगारी</span>
+                  </div>
+                  <p className="text-[11px] text-[#625A5D] leading-relaxed">
+                    सिमेन्ट, रासायनिक मल र फलाम उद्योगलाई सस्तो बिजुली दिई स्वदेशमै वस्तु उत्पादन र मूल्यअभिवृद्धि (Value Addition) गर्न सकिन्छ ।
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function NepaliLessonVisual({ lessonNumber }: { lessonNumber: number }) {
   switch (lessonNumber) {
     case 1:
@@ -1664,7 +2630,9 @@ export function NepaliLessonVisual({ lessonNumber }: { lessonNumber: number }) {
       return <KrishishalaVisual />;
     case 11:
       return <RaraBhramanVisual />;
+    case 12:
+      return <JalsrotVisual />;
     default:
-      return <RaraBhramanVisual />;
+      return <JalsrotVisual />;
   }
 }

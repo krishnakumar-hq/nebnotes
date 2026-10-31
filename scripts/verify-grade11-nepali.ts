@@ -378,7 +378,38 @@ assert(questions11.length === 13, `Lesson 11 has exactly 13 solved questions (ac
 const iqList11 = dataStore.getImportantQuestions({ chapterId: 'g11-nep-p11', subjectId: 'g11-nep' });
 assert(iqList11.length === 3, `Lesson 11 has exactly 3 important questions (actual: ${iqList11.length})`);
 
-// 12. Arrow & Math Rendering Defect Verification: ZERO \to or $\to$ in Nepali data files
+// 12. Lesson 12 ("g11-nep-p12") Verification: जलस्रोत र ऊर्जा (वक्तृत्व)
+const lesson12 = GRADE11_NEPALI_CHAPTERS.find((c) => c.id === 'g11-nep-p12');
+assert(Boolean(lesson12), 'Lesson 12 ("g11-nep-p12") exists in curriculum');
+assert(lesson12?.lessonTitle === 'जलस्रोत र ऊर्जा', `Lesson 12 lessonTitle is "जलस्रोत र ऊर्जा" (actual: "${lesson12?.lessonTitle}")`);
+assert(lesson12?.verifiedNoteId === 'note-g11-nep-p12', `Lesson 12 verifiedNoteId is "note-g11-nep-p12" (actual: "${lesson12?.verifiedNoteId}")`);
+
+const note12 = dataStore.getChapterNote('g11-nep-p12', 'g11-nep');
+assert(Boolean(note12), 'Chapter note for "g11-nep-p12" is retrievable via dataStore');
+assert(note12?.id === 'note-g11-nep-p12', `Note 12 ID matches "note-g11-nep-p12" (actual: "${note12?.id}")`);
+assert(note12?.sections.length === 5, `Note 12 has exactly 5 sections (actual: ${note12?.sections.length})`);
+assert(note12?.mainThemes.length === 6, `Note 12 has exactly 6 main themes (actual: ${note12?.mainThemes.length})`);
+assert(note12?.status === 'verified', 'Note 12 status is verified');
+
+const questions12 = dataStore.getQuestions({ chapterId: 'g11-nep-p12', subjectId: 'g11-nep' });
+assert(questions12.length === 23, `Lesson 12 has exactly 23 solved questions (actual: ${questions12.length})`);
+
+const sections12 = dataStore.getQuestionSectionsByChapter('g11-nep-p12');
+const sectionMap12 = new Map(sections12.map((s) => [s.sectionName, s.count]));
+assert(sectionMap12.get('शब्दभण्डार') === 5, `Lesson 12 Section "शब्दभण्डार" has 5 questions (actual: ${sectionMap12.get('शब्दभण्डार')})`);
+assert(sectionMap12.get('बोध र अभिव्यक्ति') === 8, `Lesson 12 Section "बोध र अभिव्यक्ति" has 8 questions (actual: ${sectionMap12.get('बोध र अभिव्यक्ति')})`);
+assert(sectionMap12.get('व्याकरण') === 8, `Lesson 12 Section "व्याकरण" has 8 questions (actual: ${sectionMap12.get('व्याकरण')})`);
+assert(sectionMap12.get('सिर्जनात्मक लेखन') === 2, `Lesson 12 Section "सिर्जनात्मक लेखन" has 2 questions (actual: ${sectionMap12.get('सिर्जनात्मक लेखन')})`);
+
+const allHaveValidContent12 = questions12.every(
+  (q) => q.questionText.length > 5 && q.intermediateSteps.length > 0 && q.finalAnswer.length > 5 && q.status === 'verified'
+);
+assert(allHaveValidContent12, 'All 23 Lesson 12 questions have valid questionText, intermediateSteps, finalAnswer, and verified status');
+
+const iqList12 = dataStore.getImportantQuestions({ chapterId: 'g11-nep-p12', subjectId: 'g11-nep' });
+assert(iqList12.length === 3, `Lesson 12 has exactly 3 important questions (actual: ${iqList12.length})`);
+
+// 13. Arrow & Math Rendering Defect Verification: ZERO \to or $\to$ in Nepali data files
 const nepaliDataFiles = [
   'shared/data/grade11NepaliQuestionsLesson1.ts',
   'shared/data/grade11NepaliQuestionsLesson2.ts',
@@ -391,6 +422,7 @@ const nepaliDataFiles = [
   'shared/data/grade11NepaliQuestionsLesson9.ts',
   'shared/data/grade11NepaliQuestionsLesson10.ts',
   'shared/data/grade11NepaliQuestionsLesson11.ts',
+  'shared/data/grade11NepaliQuestionsLesson12.ts',
   'shared/data/grade11NepaliNotes.ts',
   'shared/data/grade11NepaliImportantQuestions.ts',
 ];
@@ -403,15 +435,15 @@ nepaliDataFiles.forEach((file) => {
 });
 assert(rawToMatches === 0, `Zero raw LaTeX arrows (\\to or $\\to$) across all Nepali data files (actual: ${rawToMatches})`);
 
-// 13. Aggregate Nepali Totals Verification (Lessons 1 to 11)
+// 14. Aggregate Nepali Totals Verification (Lessons 1 to 12)
 const allG11NepQuestions = dataStore.getQuestions({ subjectId: 'g11-nep' });
-assert(allG11NepQuestions.length === 232, `Grade 11 Nepali has total 232 solved questions across lessons 1 to 11 (actual: ${allG11NepQuestions.length})`);
+assert(allG11NepQuestions.length === 255, `Grade 11 Nepali has total 255 solved questions across lessons 1 to 12 (actual: ${allG11NepQuestions.length})`);
 
 const allG11NepNotes = CHAPTER_NOTES.filter((n) => n.subjectId === 'g11-nep');
-assert(allG11NepNotes.length === 11, `Grade 11 Nepali has 11 verified chapter notes (actual: ${allG11NepNotes.length})`);
+assert(allG11NepNotes.length === 12, `Grade 11 Nepali has 12 verified chapter notes (actual: ${allG11NepNotes.length})`);
 
 const allG11NepIqs = IMPORTANT_QUESTIONS.filter((iq) => iq.subjectId === 'g11-nep');
-assert(allG11NepIqs.length === 33, `Grade 11 Nepali has 33 verified important questions (actual: ${allG11NepIqs.length})`);
+assert(allG11NepIqs.length === 36, `Grade 11 Nepali has 36 verified important questions (actual: ${allG11NepIqs.length})`);
 
 
 // 10. Search Verification for Lesson 8

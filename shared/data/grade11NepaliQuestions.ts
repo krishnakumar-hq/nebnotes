@@ -10,6 +10,7 @@ import { GRADE11_NEPALI_QUESTIONS_LESSON8 } from './grade11NepaliQuestionsLesson
 import { GRADE11_NEPALI_QUESTIONS_LESSON9 } from './grade11NepaliQuestionsLesson9';
 import { GRADE11_NEPALI_QUESTIONS_LESSON10 } from './grade11NepaliQuestionsLesson10';
 import { GRADE11_NEPALI_QUESTIONS_LESSON11 } from './grade11NepaliQuestionsLesson11';
+import { GRADE11_NEPALI_QUESTIONS_LESSON12 } from './grade11NepaliQuestionsLesson12';
 
 export { GRADE11_NEPALI_QUESTIONS_LESSON1 } from './grade11NepaliQuestionsLesson1';
 export { GRADE11_NEPALI_QUESTIONS_LESSON2 } from './grade11NepaliQuestionsLesson2';
@@ -22,6 +23,7 @@ export { GRADE11_NEPALI_QUESTIONS_LESSON8 } from './grade11NepaliQuestionsLesson
 export { GRADE11_NEPALI_QUESTIONS_LESSON9 } from './grade11NepaliQuestionsLesson9';
 export { GRADE11_NEPALI_QUESTIONS_LESSON10 } from './grade11NepaliQuestionsLesson10';
 export { GRADE11_NEPALI_QUESTIONS_LESSON11 } from './grade11NepaliQuestionsLesson11';
+export { GRADE11_NEPALI_QUESTIONS_LESSON12 } from './grade11NepaliQuestionsLesson12';
 
 /**
  * Grade 11 Compulsory Nepali — Prescribed CDC Solved Questions
@@ -49,4 +51,5 @@ export const GRADE11_NEPALI_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_NEPALI_QUESTIONS_LESSON9,
   ...GRADE11_NEPALI_QUESTIONS_LESSON10,
   ...GRADE11_NEPALI_QUESTIONS_LESSON11,
+  ...GRADE11_NEPALI_QUESTIONS_LESSON12,
 ];
