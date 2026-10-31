@@ -10,6 +10,7 @@ import { SubjectHeader3D } from '../../../components/3d/SubjectHeader3D';
 import { ChemistrySubjectIndex } from '../../../components/ChemistrySubjectIndex';
 import { PhysicsSubjectIndex } from '../../../components/PhysicsSubjectIndex';
 import { ComputerSubjectIndex } from '../../../components/ComputerSubjectIndex';
+import { NepaliSubjectIndex } from '../../../components/NepaliSubjectIndex';
 import { dataStore } from '../../../lib/dataStore';
 import {
   BookOpen,

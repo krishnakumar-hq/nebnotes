@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap');
 @import 'katex/dist/katex.min.css';
 @tailwind base;
 @tailwind components;
@@ -902,4 +903,50 @@
   background-color: #f1f5f9;
   color: #0f172a;
   font-weight: 700;
+}
+
+/* ========================================================================= */
+/* NEPALI LESSON TABLES — GUARANTEED 4-SIDED CELL BORDERS & RESPONSIVE SCROLL */
+/* ========================================================================= */
+.nepali-table-container,
+.font-nepali table {
+  width: 100%;
+  border-collapse: collapse !important;
+  border: 1.5px solid #E9DDDF !important;
+  background-color: #FFFFFF;
+  margin: 1rem 0;
+}
+
+.nepali-table-container table {
+  width: 100%;
+  border-collapse: collapse !important;
+  border: 1.5px solid #E9DDDF !important;
+}
+
+.nepali-table-container th,
+.nepali-table-container td,
+.font-nepali table th,
+.font-nepali table td {
+  border: 1.5px solid #E9DDDF !important;
+  padding: 10px 14px;
+  vertical-align: middle;
+  line-height: 1.75;
+}
+
+.nepali-table-container th,
+.font-nepali table th {
+  background-color: #FFF6EA !important;
+  color: #891C2B !important;
+  font-weight: 700;
+  text-align: left;
+}
+
+.nepali-table-container tr:nth-child(even) td,
+.font-nepali table tr:nth-child(even) td {
+  background-color: #FFFCF8;
+}
+
+.nepali-table-container tr:hover td,
+.font-nepali table tr:hover td {
+  background-color: #FFF0F1;
 }
