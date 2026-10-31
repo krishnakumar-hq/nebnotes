@@ -128,14 +128,14 @@ export function PhysicsChapter19Hub() {
     <div className={`min-h-screen bg-slate-50 text-slate-800 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
       {/* Top Breadcrumb Bar */}
       <div className="border-b border-sky-100 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <Breadcrumb items={breadcrumbItems} />
         </div>
       </div>
 
       {/* Hero Banner with Sky-Blue Design System */}
       <section className="border-b border-sky-100 bg-gradient-to-br from-sky-50 via-white to-sky-50/40">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-100/70 px-3 py-1 text-xs font-semibold text-sky-800">
@@ -196,7 +196,7 @@ export function PhysicsChapter19Hub() {
       </section>
 
       {/* Main Content Area */}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {/* MODULE 1: NOTES & THEORY */}
         {activeModule === 'notes' && (
           <div className="space-y-8">
@@ -224,13 +224,13 @@ export function PhysicsChapter19Hub() {
                       <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-800">
                         Section {sec.sectionNumber}
                       </span>
-                      <h3 className="text-lg font-bold text-slate-900">{sec.title}</h3>
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">{sec.title}</h3>
                     </div>
                   </div>
 
                   <p className="mt-3 text-xs font-semibold text-sky-700">{sec.summary}</p>
 
-                  <div className="mt-4 prose prose-slate max-w-none text-sm leading-relaxed text-slate-700">
+                  <div className="mt-4 prose prose-slate max-w-none text-slate-800 leading-relaxed space-y-4 border-t border-sky-50 pt-4">
                     <MathRenderer content={sec.content} />
                   </div>
 

@@ -1,8 +1,30 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Play, Pause, RotateCcw } from 'lucide-react';
 
 export function CapacitorDielectricSimulator() {
+  const [isCharging, setIsCharging] = useState<boolean>(true);
+  const [chargePulse, setChargePulse] = useState<number>(0);
+  const animRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isCharging) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      setChargePulse((p) => (p + dt * 40) % 100);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isCharging]);
   const [areaCm2, setAreaCm2] = useState<number>(50); // cm^2
   const [separationMm, setSeparationMm] = useState<number>(2.0); // mm
   const [dielectricK, setDielectricK] = useState<number>(2.5); // relative permittivity
@@ -31,13 +53,24 @@ export function CapacitorDielectricSimulator() {
 
   return (
     <div className="my-6 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
-      <div className="mb-4 border-b border-sky-100 pb-3">
-        <h3 className="text-lg font-bold text-sky-950">
-          Interactive Laboratory: Parallel-Plate Capacitor & Dielectric Polarization
-        </h3>
-        <p className="text-sm text-slate-600">
-          Adjust the plate geometry, voltage, and dielectric material to observe live changes in capacitance, surface charge, electric field, and stored electrostatic energy.
-        </p>
+      <div className="mb-4 border-b border-sky-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-sky-950">
+            Interactive Laboratory: Parallel-Plate Capacitor & Dielectric Polarization
+          </h3>
+          <p className="text-sm text-slate-600">
+            Adjust the plate geometry, voltage, and dielectric material to observe live changes in capacitance, surface charge, electric field, and stored electrostatic energy.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsCharging(!isCharging)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition shadow-xs"
+          >
+            {isCharging ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isCharging ? 'Pause Charge' : 'Play Charge'}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

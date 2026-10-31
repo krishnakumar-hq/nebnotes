@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { RotateCcw, Info, Compass, Sparkles, Zap, Scale, Activity } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Compass, Sparkles, Zap, Scale, Activity, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Millikan Oil Drop & Electric Field Balance Simulator
@@ -10,6 +10,27 @@ import { RotateCcw, Info, Compass, Sparkles, Zap, Scale, Activity } from 'lucide
  */
 export function MillikanOilDropSimulation() {
   const [voltage, setVoltage] = useState<number>(1500); // Volts (0 to 3000)
+  const [isParticleFlowing, setIsParticleFlowing] = useState<boolean>(true);
+  const [particleOffset, setParticleOffset] = useState<number>(0);
+  const animRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isParticleFlowing) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      setParticleOffset((p) => (p + dt * 60) % 100);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isParticleFlowing]);
   const [numElectrons, setNumElectrons] = useState<number>(7); // 1 to 12
   const [radiusUm, setRadiusUm] = useState<number>(1.27); // micrometres (0.8 to 2.0)
 
@@ -44,27 +65,35 @@ export function MillikanOilDropSimulation() {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-sky-800">
             <Scale className="h-3.5 w-3.5" />
-            Interactive Millikan Simulator
+            CDC Section 20.4 Particle Simulator
           </span>
           <h3 className="mt-1 text-lg font-bold text-slate-900">
-            Millikan Oil Drop Experiment & Force Equilibrium
+            Uniform Electric Field: Particle Deflection & Equilibrium (Fig. 20.7)
           </h3>
           <p className="text-sm text-slate-600">
-            Balance downward gravitational force with upward electric force to measure charge quantization: $q = mg / E = ne$.
+            Charged particles entering uniform electric field between parallel plates ($E = V/d$) experience electric force $F = qE$, deflecting along parabolic trajectories or reaching vertical balance when $qE = mg$.
           </p>
         </div>
         <div className="flex gap-2">
           <button
+            onClick={() => setIsParticleFlowing(!isParticleFlowing)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition-colors shadow-xs"
+          >
+            {isParticleFlowing ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isParticleFlowing ? 'Pause Stream' : 'Play Stream'}
+          </button>
+          <button
             onClick={() => setVoltage(balanceVoltage)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-100 transition-colors shadow-xs"
           >
-            Auto-Balance Voltage ({balanceVoltage} V)
+            Auto-Balance ({balanceVoltage} V)
           </button>
           <button
             onClick={() => {
               setVoltage(1500);
               setNumElectrons(7);
               setRadiusUm(1.27);
+              setIsParticleFlowing(true);
             }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
           >

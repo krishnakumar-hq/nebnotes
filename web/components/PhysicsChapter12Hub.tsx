@@ -117,7 +117,7 @@ export function PhysicsChapter12Hub() {
   return (
     <div className={`min-h-screen bg-[#F8FAFC] text-slate-800 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
       <header className="sticky top-0 z-40 border-b border-sky-100 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <Breadcrumb items={breadcrumbItems} />
             <div className="flex items-center gap-2">
@@ -140,7 +140,7 @@ export function PhysicsChapter12Hub() {
 
       {/* Hero Header */}
       <section className="border-b border-sky-100 bg-gradient-to-b from-sky-50/80 via-white to-[#F8FAFC] py-8 sm:py-12">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1 text-xs font-semibold text-sky-800 shadow-sm">
@@ -201,7 +201,7 @@ export function PhysicsChapter12Hub() {
       </section>
 
       {/* Main Content Area */}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {/* MODULE 1: NOTES & THEORY */}
         {activeModule === 'notes' && (
           <div className="space-y-8">
@@ -229,13 +229,13 @@ export function PhysicsChapter12Hub() {
                       <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-800">
                         Section {sec.sectionNumber}
                       </span>
-                      <h3 className="text-lg font-bold text-slate-900">{sec.title}</h3>
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">{sec.title}</h3>
                     </div>
                   </div>
 
                   <p className="mt-3 text-xs font-semibold text-sky-700">{sec.summary}</p>
 
-                  <div className="mt-4 prose prose-slate max-w-none text-sm leading-relaxed text-slate-700">
+                  <div className="mt-4 prose prose-slate max-w-none text-slate-800 leading-relaxed space-y-4 border-t border-sky-50 pt-4">
                     <MathRenderer content={sec.content} />
                   </div>
 
@@ -505,7 +505,7 @@ export function PhysicsChapter12Hub() {
 
                       {isExpanded && (
                         <div className="mt-4 space-y-4 text-sm">
-                          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 text-slate-800">
+                          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 text-sm sm:text-base text-slate-800">
                             <MathRenderer content={q.prompt} />
                           </div>
 

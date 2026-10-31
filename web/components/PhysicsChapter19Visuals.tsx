@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { RotateCcw, Info, Compass, Sparkles, Zap, ShieldAlert, ArrowRightLeft } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Compass, Sparkles, Zap, ShieldAlert, ArrowRightLeft, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Coulomb's Law & Electrostatic Force Engine
@@ -13,6 +13,30 @@ export function CoulombLawInteractiveEngine() {
   const [q1, setQ1] = useState<number>(+4); // μC (-10 to +10)
   const [q2, setQ2] = useState<number>(-6); // μC (-10 to +10)
   const [distCm, setDistCm] = useState<number>(6); // cm (2 to 20)
+  const [isOscillating, setIsOscillating] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+  const timeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isOscillating) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      timeRef.current += dt;
+      // Smooth distance oscillation demonstrating inverse-square scaling
+      const r = 6 + 3 * Math.sin(timeRef.current * 1.2);
+      setDistCm(Math.round(r * 10) / 10);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isOscillating]);
   const [medium, setMedium] = useState<'vacuum' | 'glass' | 'water'>('vacuum');
 
   const epsilonR = useMemo(() => {
@@ -67,11 +91,19 @@ export function CoulombLawInteractiveEngine() {
           </p>
         </div>
         <button
+          onClick={() => setIsOscillating(!isOscillating)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition-colors shadow-sm"
+        >
+          {isOscillating ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+          {isOscillating ? 'Pause Motion' : 'Play Motion'}
+        </button>
+        <button
           onClick={() => {
             setQ1(+4);
             setQ2(-6);
             setDistCm(6);
             setMedium('vacuum');
+            setIsOscillating(false);
           }}
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
         >

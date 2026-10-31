@@ -1,8 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Play, Pause } from 'lucide-react';
 
 export function BohrEnergyLevelsHydrogenSimulator() {
+  const [isTransitioning, setIsTransitioning] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isTransitioning) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      lastTime = currentTime;
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isTransitioning]);
   const [initialN, setInitialN] = useState<number>(3);
   const [finalN, setFinalN] = useState<number>(2);
 
@@ -34,13 +53,24 @@ export function BohrEnergyLevelsHydrogenSimulator() {
 
   return (
     <div className="my-6 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
-      <div className="mb-4 border-b border-sky-100 pb-3">
-        <h3 className="text-lg font-bold text-sky-950">
-          Interactive Quantum Ladder: Bohr Atomic Energy Levels & Photon Emission
-        </h3>
-        <p className="text-sm text-slate-600">
-          Select quantum transitions between hydrogen electron energy levels to observe emitted photon energy, wavelength, and spectral series classification.
-        </p>
+      <div className="mb-4 border-b border-sky-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-sky-950">
+            Interactive Quantum Ladder: Bohr Atomic Energy Levels & Photon Emission
+          </h3>
+          <p className="text-sm text-slate-600">
+            Select quantum transitions between hydrogen electron energy levels to observe emitted photon energy, wavelength, and spectral series classification.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsTransitioning(!isTransitioning)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition shadow-xs"
+          >
+            {isTransitioning ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isTransitioning ? 'Pause Transitions' : 'Play Transitions'}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { RotateCcw, Info, Compass, Eye } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { RotateCcw, Info, Compass, Eye, Play, Pause } from 'lucide-react';
 
 /**
  * Interactive Spherical Mirror Ray Optics Animation
@@ -10,7 +10,31 @@ import { RotateCcw, Info, Compass, Eye } from 'lucide-react';
  */
 export function SphericalMirrorRayOpticsAnimation() {
   const [mirrorType, setMirrorType] = useState<'concave' | 'convex'>('concave');
-  const [objectDistance, setObjectDistance] = useState<number>(35); // 10 to 60 units
+  const [objectDistance, setObjectDistance] = useState<number>(35);
+  const [isAnimating, setIsAnimating] = useState<boolean>(true);
+  const animRef = useRef<number | null>(null);
+  const timeRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isAnimating) {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      return;
+    }
+    let lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+      timeRef.current += dt;
+      // Smooth continuous sweep between 15 cm and 55 cm
+      const u = 35 + 20 * Math.sin(timeRef.current * 0.7);
+      setObjectDistance(Math.round(u * 10) / 10);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [isAnimating]); // 10 to 60 units
   const [objectHeight, setObjectHeight] = useState<number>(20); // 10 to 30 units
 
   // Fixed focal length in simulation units
@@ -94,9 +118,17 @@ export function SphericalMirrorRayOpticsAnimation() {
             </button>
           </div>
           <button
+            onClick={() => setIsAnimating(!isAnimating)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+          >
+            {isAnimating ? <Pause className="h-3.5 w-3.5 text-sky-700" /> : <Play className="h-3.5 w-3.5 text-sky-700" />}
+            {isAnimating ? 'Pause Motion' : 'Play Motion'}
+          </button>
+          <button
             onClick={() => {
               setObjectDistance(35);
               setObjectHeight(20);
+              setIsAnimating(false);
             }}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
