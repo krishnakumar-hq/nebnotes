@@ -8,6 +8,7 @@ import { GRADE12_ENGLISH_QUESTIONS } from './grade12EnglishQuestions';
 import { GRADE11_MANAGEMENT_QUESTIONS } from './grade11ManagementQuestions';
 import { BASIC_SECONDARY_QUESTIONS } from './basicSecondaryQuestions';
 import { GRADE11_NEPALI_QUESTIONS } from './grade11NepaliQuestions';
+import { GRADE12_NEPALI_QUESTIONS_LESSON1 } from './grade12NepaliQuestionsLesson1';
 
 export { GRADE12_SCIENCE_QUESTIONS } from './grade12ScienceQuestions';
 export { GRADE12_MANAGEMENT_QUESTIONS } from './grade12ManagementQuestions';
@@ -18,6 +19,7 @@ export { GRADE12_ENGLISH_QUESTIONS } from './grade12EnglishQuestions';
 export { GRADE11_MANAGEMENT_QUESTIONS } from './grade11ManagementQuestions';
 export { BASIC_SECONDARY_QUESTIONS } from './basicSecondaryQuestions';
 export { GRADE11_NEPALI_QUESTIONS } from './grade11NepaliQuestions';
+export { GRADE12_NEPALI_QUESTIONS_LESSON1 } from './grade12NepaliQuestionsLesson1';
 
 export const SOLVED_QUESTIONS: SolvedQuestion[] = [
   ...GRADE12_SCIENCE_QUESTIONS,
@@ -27,6 +29,7 @@ export const SOLVED_QUESTIONS: SolvedQuestion[] = [
   ...GRADE11_ENGLISH_QUESTIONS,
   ...GRADE12_ENGLISH_QUESTIONS,
   ...GRADE11_NEPALI_QUESTIONS,
+  ...GRADE12_NEPALI_QUESTIONS_LESSON1,
   ...GRADE11_MANAGEMENT_QUESTIONS,
   ...BASIC_SECONDARY_QUESTIONS,
   // Grade 12 Physics (Rotational Dynamics)

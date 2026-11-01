@@ -13,6 +13,7 @@ import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 import { ChemistryReferenceLessonVisual } from '../../../../../components/ChemistryReferenceLessonVisual';
 import { LessonContentVisual } from '../../../../../components/LessonContentVisual';
+import { G12NepaliAamakoSapanaVisual } from '../../../../../components/G12NepaliAamakoSapanaVisual';
 import { GasLawGraphs } from '../../../../../components/GasLawGraphs';
 import { ChemistryUnit1Diagram } from '../../../../../components/ChemistryUnit1Diagram';
 import { ChemistryUnit1Hub } from '../../../../../components/ChemistryUnit1Hub';
@@ -214,6 +215,7 @@ function ChapterNotesReaderContent() {
 
   const isEnglishReferenceChapter = subjectId === 'g11-eng' || subjectId === 'g12-eng';
   const isNepaliReferenceChapter = subjectId === 'g11-nep' || subjectId === 'g12-nep';
+  const isG12NepaliLesson1 = subjectId === 'g12-nep' && chapterId === 'g12-nep-p01';
   const chemistryReferenceVariant = isEnglishReferenceChapter
     ? 'english'
     : isNepaliReferenceChapter
@@ -523,7 +525,7 @@ function ChapterNotesReaderContent() {
   }
 
   return (
-    <div className={`min-h-screen bg-white pb-24 ${chemistryReferenceVariant ? `chemistry-reference-pilot chemistry-reference-pilot-${chemistryReferenceVariant}` : ''}`}>
+    <div className={`min-h-screen bg-white pb-24 ${chemistryReferenceVariant ? `chemistry-reference-pilot chemistry-reference-pilot-${chemistryReferenceVariant}` : ''} ${isG12NepaliLesson1 ? 'g12-nepali' : ''}`}>
       {/* Top Breadcrumb & Mobile Lesson Switcher Bar */}
       <div className="bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
@@ -816,6 +818,8 @@ function ChapterNotesReaderContent() {
                 exerciseCount={exercises.length + dedicatedExercises.length}
               />
             )}
+
+            {isG12NepaliLesson1 && <G12NepaliAamakoSapanaVisual />}
 
             {dedicatedExercises.length > 0 && (
               <section className="rounded-2xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm">

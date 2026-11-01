@@ -1,0 +1,92 @@
+import { ImportantQuestion } from '../types';
+
+const SOURCE_G12_NEPALI = [
+  {
+    name: 'Grade 12 Nepali Lesson 1 exercise source supplied with this task',
+    url: 'https://moecdc.gov.np/',
+    publisher: 'पाठ्यक्रम विकास केन्द्र (CDC)',
+    retrievedAt: '2026-11-01',
+    license: 'citation_only' as const,
+    notes: 'Important questions are editorial selections from the supplied source-supported exercises.',
+  },
+];
+
+export const GRADE12_NEPALI_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
+  {
+    id: 'iq-g12-nep-p01-01',
+    subjectId: 'g12-nep',
+    chapterId: 'g12-nep-p01',
+    grade: '12',
+    lessonNumber: 1,
+    lessonTitle: 'आमाको सपना',
+    category: 'high_priority',
+    topicTitle: 'मूलभाव र क्रान्तिकारी सन्देश',
+    frequencyLabel: 'Lesson 1 core review',
+    importanceRating: 5,
+    defensibleBasis: 'Directly supported by the supplied बोध र अभिव्यक्ति exercises १, ८ and ९.',
+    questionText: '‘आमाको सपना’ कविताको मूलभाव र सन्देश स्पष्ट पार्नुहोस्।',
+    marks: 8,
+    solutionSummary: 'निरङ्कुशताको अन्त्य, प्रजातन्त्रको आगमन, जनचेतना र भावी पुस्ताको क्रान्तिकारी जिम्मेवारीलाई जोडेर उत्तर दिनुहोस्।',
+    fullVerifiedAnswer:
+      '‘आमाको सपना’ को मूलभाव निरङ्कुशता र अन्यायको अन्त्य गरी प्रजातन्त्र, स्वतन्त्रता र न्यायपूर्ण समाज स्थापना गर्ने आशावादी क्रान्तिकारी चेतना हो। आमा नेपाल राष्ट्रकी प्रतीक हुन् र छोरा नेपाली जनता तथा भावी क्रान्तिकारी पुस्ताको प्रतीक हो। कविताले जनताले निष्क्रियता र कायरता त्यागेर सत्य, न्याय र राष्ट्रिय मुक्तिका लागि सङ्घर्ष गर्नुपर्ने सन्देश दिन्छ।',
+    keyPointsNeededForFullMarks: [
+      'राणाकालीन दमन र क्रान्तिको आवश्यकता',
+      'आमा र छोराको प्रतीकात्मक अर्थ',
+      'क्रान्तिको आशावादी प्राकृतिक बिम्ब',
+      'प्रजातन्त्र, स्वतन्त्रता र जनजिम्मेवारीको सन्देश',
+    ],
+    sourceReferences: SOURCE_G12_NEPALI,
+    status: 'published',
+  },
+  {
+    id: 'iq-g12-nep-p01-02',
+    subjectId: 'g12-nep',
+    chapterId: 'g12-nep-p01',
+    grade: '12',
+    lessonNumber: 1,
+    lessonTitle: 'आमाको सपना',
+    category: 'conceptual',
+    topicTitle: 'आमा र छोरा प्रतीक',
+    frequencyLabel: 'Symbol and character analysis',
+    importanceRating: 5,
+    defensibleBasis: 'Directly supported by supplied बोध र अभिव्यक्ति exercise ५.',
+    questionText: 'कवितामा ‘आमा’ र ‘छोरा’ के-केका प्रतीकका रूपमा प्रयोग गरिएका छन्?',
+    marks: 5,
+    solutionSummary: 'आमालाई राष्ट्र र छोरालाई जनता/भावी पुस्ताका रूपमा व्याख्या गर्नुहोस्।',
+    fullVerifiedAnswer:
+      '‘आमा’ नेपाल राष्ट्र, दमनमा परेकी मातृभूमि र क्रान्तिको प्रेरणास्रोतकी प्रतीक हुन्। ‘छोरा’ नेपाली जनता तथा युवापुस्ताको प्रतीक हो। सुरुमा छोरा भय र शङ्काले ग्रस्त पुस्ता देखिन्छ; पछि ऊ क्रान्तिको चेतना बोकेर सङ्ग्राममा होमिने भावी सन्तति बन्छ।',
+    keyPointsNeededForFullMarks: [
+      'आमाको राष्ट्रिय र राजनीतिक प्रतीक',
+      'छोराको पुस्तागत तथा जनप्रतिनिधि अर्थ',
+      'सुरुआती निष्क्रियता र पछिल्लो क्रान्तिकारी रूपान्तरण',
+    ],
+    sourceReferences: SOURCE_G12_NEPALI,
+    status: 'published',
+  },
+  {
+    id: 'iq-g12-nep-p01-03',
+    subjectId: 'g12-nep',
+    chapterId: 'g12-nep-p01',
+    grade: '12',
+    lessonNumber: 1,
+    lessonTitle: 'आमाको सपना',
+    category: 'exam_style',
+    topicTitle: 'ऐतिहासिक तथा राजनीतिक परिवेश',
+    frequencyLabel: 'Context and critical response',
+    importanceRating: 4,
+    defensibleBasis: 'Directly supported by supplied बोध र अभिव्यक्ति exercises ६, ७ and ८.',
+    questionText: '‘आमाको सपना’ कवितामा चित्रित ऐतिहासिक, राजनीतिक र मनोवैज्ञानिक परिवेशको समीक्षा गर्नुहोस्।',
+    marks: 8,
+    solutionSummary: 'सहिद पर्वपछिको राणाकालीन दमन, जनताको भय र प्रजातन्त्रपूर्वको क्रान्तिकारी आशालाई जोड्नुहोस्।',
+    fullVerifiedAnswer:
+      'कविताले वि.सं. १९९७ को सहिद पर्वपछिको र २००७ सालको प्रजातान्त्रिक क्रान्तिभन्दा अघिको राणाकालीन परिवेश चित्रित गर्छ। वाक्स्वतन्त्रता कुण्ठित, जनता भयभीत र परिवर्तनप्रति संशयग्रस्त थिए। तर यही अन्धकारमा सचेत नागरिक र युवाहरूको मनमा क्रान्तिको फिलिङ्गो सल्कँदै थियो। उषा, घाम र आँधीबेहरीका बिम्बले निरङ्कुशताको कालरात्रि समाप्त भई प्रजातन्त्रको बिहानी आउने आशा व्यक्त गर्छन्।',
+    keyPointsNeededForFullMarks: [
+      'राणाशासनको निरङ्कुशता र दमन',
+      'सहिद पर्वपछिको भय र मनोवैज्ञानिक अवस्था',
+      'युवामा जागेको क्रान्तिकारी आशा',
+      'प्राकृतिक बिम्ब र राजनीतिक परिवर्तनको सम्बन्ध',
+    ],
+    sourceReferences: SOURCE_G12_NEPALI,
+    status: 'published',
+  },
+];
