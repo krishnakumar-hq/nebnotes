@@ -26,7 +26,6 @@ import {
   Globe,
   Compass,
 } from 'lucide-react';
-import { Breadcrumb } from './Breadcrumb';
 import { MathRenderer } from './MathRenderer';
 import { EnglishLessonVisual } from './EnglishVisuals';
 import { GRADE12_ENGLISH_CHAPTERS } from '../../shared/data/grade12EnglishCurriculum';
@@ -39,10 +38,159 @@ interface EnglishLessonHubProps {
   chapterId: string;
 }
 
+interface ParsedSubQuestion {
+  label: string;
+  text: string;
+}
+
+/**
+ * Parses raw question text to separate main prompt from lettered or numbered subquestions (a., b., c., etc.)
+ * Prevents subquestions from collapsing into a single run-on paragraph.
+ */
+function parseQuestionText(raw: string): { prompt: string; subQuestions: ParsedSubQuestion[] } {
+  if (!raw) return { prompt: '', subQuestions: [] };
+  const text = raw.replace(/\r\n/g, '\n').trim();
+
+  // Match lines starting with a., b., A., B., (a), (b), or 1., 2.
+  const regex = /^[ \t]*(\(?[a-zA-Z0-9]+\)?[.)])[ \t]+(.*)$/gm;
+  const matches: RegExpExecArray[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = regex.exec(text)) !== null) {
+    matches.push(m);
+  }
+
+  if (matches.length >= 2) {
+    const firstMatchIndex = matches[0].index ?? -1;
+    const prompt = firstMatchIndex > 0 ? text.slice(0, firstMatchIndex).trim() : '';
+    const subQuestions: ParsedSubQuestion[] = matches.map((m) => ({
+      label: m[1].replace(/[().]/g, '').trim(),
+      text: m[2].trim(),
+    }));
+    return { prompt, subQuestions };
+  }
+
+  return { prompt: text, subQuestions: [] };
+}
+
+interface QuestionCardProps {
+  question: SolvedQuestion;
+  index: number;
+  categoryLabel?: string;
+  badgeTheme?: 'teal' | 'gold' | 'amber' | 'slate';
+  fontSize?: 'normal' | 'large';
+}
+
+function QuestionCard({
+  question,
+  index,
+  categoryLabel = 'Question',
+  badgeTheme = 'teal',
+  fontSize = 'normal',
+}: QuestionCardProps) {
+  const { prompt, subQuestions } = useMemo(
+    () => parseQuestionText(question.questionText),
+    [question.questionText]
+  );
+
+  const badgeStyles = {
+    teal: 'bg-[#EAF2F1] text-[#244A50] border-[#A8C7C7]',
+    gold: 'bg-[#F5F0E8] text-[#B88746] border-[#DCE5E4]',
+    amber: 'bg-[#FEF6EE] text-[#B54708] border-[#F9DBAF]',
+    slate: 'bg-[#F8F8F5] text-[#35636A] border-[#DCE5E4]',
+  }[badgeTheme];
+
+  return (
+    <div
+      id={question.id}
+      className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-5 shadow-sm scroll-mt-24 transition-all hover:border-[#A8C7C7]"
+    >
+      {/* Question Header & Meta */}
+      <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#F0F4F4]">
+        <div className="flex items-center gap-2">
+          <span className={`px-2.5 py-1 rounded-md text-xs font-bold border ${badgeStyles}`}>
+            {categoryLabel} {index + 1}
+          </span>
+          {question.sectionName && (
+            <span className="text-xs font-medium text-[#78858A]">
+              • {question.sectionName}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-3 text-xs text-[#78858A]">
+          {question.marks && (
+            <span>
+              Marks: <strong className="text-[#244A50]">{question.marks}</strong>
+            </span>
+          )}
+          {question.difficulty && (
+            <span className="capitalize px-2 py-0.5 rounded bg-[#F8F8F5] border border-[#E5E9E8] text-[11px]">
+              {question.difficulty}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Main Question Instruction / Prompt */}
+      {prompt && (
+        <div className={`text-[#244A50] font-semibold leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
+          <MathRenderer content={prompt} />
+        </div>
+      )}
+
+      {/* Subquestions (a, b, c, d...) Rendered as Individual Distinct Items */}
+      {subQuestions.length > 0 && (
+        <div className="space-y-2.5 pt-1 pl-1 sm:pl-2">
+          {subQuestions.map((sq, sqIdx) => (
+            <div
+              key={sqIdx}
+              className="flex items-start gap-3 p-3 rounded-xl bg-[#F8F8F5] border border-[#E5E9E8] hover:bg-[#F2F5F4] transition-colors"
+            >
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#35636A] text-white font-bold text-xs shrink-0 mt-0.5 shadow-xs">
+                {sq.label}
+              </span>
+              <span className={`text-[#263238] font-medium leading-relaxed ${fontSize === 'large' ? 'text-base' : 'text-sm'}`}>
+                {sq.text}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Intermediate Steps / Rules / Guiding Principles */}
+      {question.intermediateSteps && question.intermediateSteps.length > 0 && (
+        <div className="rounded-xl bg-[#F8F8F5] p-4 border border-[#DCE5E4] space-y-1.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#59666B] flex items-center gap-1.5">
+            <Lightbulb className="w-3.5 h-3.5 text-[#B88746]" />
+            <span>Key Principles & Analytical Steps</span>
+          </span>
+          <ul className="text-xs text-[#59666B] space-y-1 list-disc list-inside">
+            {question.intermediateSteps.map((st, sIdx) => (
+              <li key={sIdx}>{st}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Model Answer / Solution Block */}
+      <div className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5]/80 p-5 sm:p-6 space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#35636A] flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span>Complete Model Answer & Solution</span>
+          </span>
+        </div>
+        <div className={`text-[#263238] leading-relaxed overflow-x-auto ${fontSize === 'large' ? 'text-base' : 'text-sm'}`}>
+          <MathRenderer content={question.finalAnswer} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
   const [fontSize, setFontSize] = useState<'normal' | 'large'>('normal');
   const [isTocOpen, setIsTocOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('sec-overview');
+  const [activeSection, setActiveSection] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
   // Lookup chapter metadata
@@ -55,7 +203,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
   // Lookup note for this chapter
   const note: ChapterNote | undefined = useMemo(() => {
     return GRADE12_ENGLISH_NOTES.find(
-      (n) => n.chapterId === chapter?.id || (chapter && n.chapterId === chapter.id)
+      (n) => n.chapterId === chapter?.id
     );
   }, [chapter?.id]);
 
@@ -73,53 +221,207 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
     );
   }, [chapter?.id]);
 
-  // Categorize questions into sections
-  const vocabularyQuestions = useMemo(() => {
-    return questions.filter((q) => q.type === 'vocabulary' || q.sectionName?.toLowerCase().includes('word'));
-  }, [questions]);
-
-  const grammarQuestions = useMemo(() => {
-    return questions.filter((q) => q.type === 'grammar' || q.sectionName?.toLowerCase().includes('grammar'));
-  }, [questions]);
-
-  const writingQuestions = useMemo(() => {
-    return questions.filter((q) => q.type === 'writing' || q.sectionName?.toLowerCase().includes('writing'));
-  }, [questions]);
-
-  const comprehensionQuestions = useMemo(() => {
-    return questions.filter(
-      (q) =>
-        q.type !== 'vocabulary' &&
-        q.type !== 'grammar' &&
-        q.type !== 'writing' &&
-        !q.sectionName?.toLowerCase().includes('word') &&
-        !q.sectionName?.toLowerCase().includes('grammar') &&
-        !q.sectionName?.toLowerCase().includes('writing')
-    );
-  }, [questions]);
-
-  // Calculate previous and next chapters for seamless linear navigation
-  const currentIndex = useMemo(() => {
-    if (!chapter) return -1;
-    return GRADE12_ENGLISH_CHAPTERS.findIndex((c) => c.id === chapter.id);
+  const isLiterature = useMemo(() => {
+    if (!chapter) return false;
+    return chapter.section?.toLowerCase().includes('literature') || chapter.categoryTitle !== undefined;
   }, [chapter]);
 
-  const prevChapter = currentIndex > 0 ? GRADE12_ENGLISH_CHAPTERS[currentIndex - 1] : null;
-  const nextChapter = currentIndex < GRADE12_ENGLISH_CHAPTERS.length - 1 ? GRADE12_ENGLISH_CHAPTERS[currentIndex + 1] : null;
+  // Categorize questions strictly matching authentic textbook structure:
+  // Section One (Language Development):
+  // 1. Vocabulary (Ways with words / Working with words)
+  // 2. Comprehension (Reading comprehension)
+  // 3. Critical Thinking
+  // 4. Writing
+  // 5. Grammar
+  const vocabularyQuestions = useMemo(() => {
+    if (isLiterature) return [];
+    return questions.filter(
+      (q) => q.type === 'vocabulary' || q.sectionName?.toLowerCase().includes('word')
+    );
+  }, [questions, isLiterature]);
+
+  const comprehensionQuestions = useMemo(() => {
+    if (isLiterature) return [];
+    return questions.filter(
+      (q) =>
+        (q.type === 'comprehension' || q.sectionName?.toLowerCase().includes('comprehension')) &&
+        !q.sectionName?.toLowerCase().includes('word')
+    );
+  }, [questions, isLiterature]);
+
+  const criticalQuestions = useMemo(() => {
+    if (isLiterature) return [];
+    return questions.filter(
+      (q) =>
+        q.type === 'critical_thinking' ||
+        q.sectionName?.toLowerCase().includes('critical') ||
+        q.sectionName?.toLowerCase().includes('creative')
+    );
+  }, [questions, isLiterature]);
+
+  const writingQuestions = useMemo(() => {
+    if (isLiterature) return [];
+    return questions.filter(
+      (q) => q.type === 'writing' || q.sectionName?.toLowerCase().includes('writing')
+    );
+  }, [questions, isLiterature]);
+
+  const grammarQuestions = useMemo(() => {
+    if (isLiterature) return [];
+    return questions.filter(
+      (q) => q.type === 'grammar' || q.sectionName?.toLowerCase().includes('grammar')
+    );
+  }, [questions, isLiterature]);
+
+  // Section Two (Literature: Short Stories, Poems, Essays, Plays):
+  // 1. Understanding the text (Comprehension)
+  // 2. Reference to the context (Critical Thinking & Literary Analysis)
+  // 3. Reference beyond the text (Writing & Real-World Application)
+  const understandingQuestions = useMemo(() => {
+    if (!isLiterature) return [];
+    return questions.filter(
+      (q) => q.sectionName === 'Understanding the text' || q.type === 'comprehension'
+    );
+  }, [questions, isLiterature]);
+
+  const contextQuestions = useMemo(() => {
+    if (!isLiterature) return [];
+    return questions.filter(
+      (q) => q.sectionName === 'Reference to the context' || q.type === 'critical_thinking'
+    );
+  }, [questions, isLiterature]);
+
+  const beyondQuestions = useMemo(() => {
+    if (!isLiterature) return [];
+    return questions.filter(
+      (q) => q.sectionName === 'Reference beyond the text' || q.type === 'writing'
+    );
+  }, [questions, isLiterature]);
+
+  // Dynamically assemble active sections in strictly authentic textbook order:
+  // Textbook exercises FIRST, followed by Supplementary Notes, Visual, and Exam Questions.
+  const renderedSections = useMemo(() => {
+    const list: { id: string; title: string; icon: any; count?: number }[] = [];
+
+    if (!isLiterature) {
+      if (vocabularyQuestions.length > 0) {
+        list.push({
+          id: 'sec-vocabulary',
+          title: (chapter?.unitNumber ?? 0) <= 5 ? 'Ways with Words' : 'Working with Words',
+          icon: Feather,
+          count: vocabularyQuestions.length,
+        });
+      }
+      if (comprehensionQuestions.length > 0) {
+        list.push({
+          id: 'sec-comprehension',
+          title: 'Reading Comprehension',
+          icon: HelpCircle,
+          count: comprehensionQuestions.length,
+        });
+      }
+      if (criticalQuestions.length > 0) {
+        list.push({
+          id: 'sec-critical',
+          title: 'Critical Thinking',
+          icon: Compass,
+          count: criticalQuestions.length,
+        });
+      }
+      if (writingQuestions.length > 0) {
+        list.push({
+          id: 'sec-writing',
+          title: 'Writing Tasks',
+          icon: FileText,
+          count: writingQuestions.length,
+        });
+      }
+      if (grammarQuestions.length > 0) {
+        list.push({
+          id: 'sec-grammar',
+          title: 'Grammar',
+          icon: Layers,
+          count: grammarQuestions.length,
+        });
+      }
+    } else {
+      if (understandingQuestions.length > 0) {
+        list.push({
+          id: 'sec-lit-understanding',
+          title: 'Understanding the Text',
+          icon: HelpCircle,
+          count: understandingQuestions.length,
+        });
+      }
+      if (contextQuestions.length > 0) {
+        list.push({
+          id: 'sec-lit-context',
+          title: 'Reference to the Context',
+          icon: Compass,
+          count: contextQuestions.length,
+        });
+      }
+      if (beyondQuestions.length > 0) {
+        list.push({
+          id: 'sec-lit-beyond',
+          title: 'Reference beyond the Text',
+          icon: FileText,
+          count: beyondQuestions.length,
+        });
+      }
+    }
+
+    // Supplementary Study Sections (placed after textbook exercises)
+    if (note) {
+      list.push({
+        id: 'sec-notes',
+        title: isLiterature ? 'Literary Notes & Thematic Summary' : 'Reading Text Notes & Summary',
+        icon: BookOpen,
+      });
+    }
+
+    list.push({
+      id: 'sec-visual',
+      title: isLiterature ? 'Concept Flow & Literary Visual' : 'Educational Visual & Concept Flow',
+      icon: Sparkles,
+    });
+
+    if (importantQs.length > 0) {
+      list.push({
+        id: 'sec-important',
+        title: 'Important Examination Questions',
+        icon: Award,
+        count: importantQs.length,
+      });
+    }
+
+    return list;
+  }, [
+    isLiterature,
+    chapter?.unitNumber,
+    vocabularyQuestions.length,
+    comprehensionQuestions.length,
+    criticalQuestions.length,
+    writingQuestions.length,
+    grammarQuestions.length,
+    understandingQuestions.length,
+    contextQuestions.length,
+    beyondQuestions.length,
+    note,
+    importantQs.length,
+  ]);
+
+  // Set default active section
+  useEffect(() => {
+    if (renderedSections.length > 0 && !activeSection) {
+      setActiveSection(renderedSections[0].id);
+    }
+  }, [renderedSections, activeSection]);
 
   // Active section scroll spy
   useEffect(() => {
     const handleScroll = () => {
-      const sectionIds = [
-        'sec-overview',
-        'sec-visual',
-        'sec-reading',
-        'sec-vocabulary',
-        'sec-grammar',
-        'sec-writing',
-        'sec-exercises',
-        'sec-important',
-      ];
+      const sectionIds = renderedSections.map((s) => s.id);
       const scrollPos = window.scrollY + 180;
       for (let i = sectionIds.length - 1; i >= 0; i--) {
         const el = document.getElementById(sectionIds[i]);
@@ -131,7 +433,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [renderedSections]);
 
   const scrollTo = (id: string) => {
     const element = document.getElementById(id);
@@ -156,6 +458,15 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
     }
   };
 
+  // Linear pagination (prev / next)
+  const currentIndex = useMemo(() => {
+    if (!chapter) return -1;
+    return GRADE12_ENGLISH_CHAPTERS.findIndex((c) => c.id === chapter.id);
+  }, [chapter]);
+
+  const prevChapter = currentIndex > 0 ? GRADE12_ENGLISH_CHAPTERS[currentIndex - 1] : null;
+  const nextChapter = currentIndex < GRADE12_ENGLISH_CHAPTERS.length - 1 ? GRADE12_ENGLISH_CHAPTERS[currentIndex + 1] : null;
+
   if (!chapter) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
@@ -172,21 +483,11 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
     );
   }
 
-  const isLiterature = chapter.section?.toLowerCase().includes('literature') || chapter.categoryTitle !== undefined;
-  const isPoem = chapter.categoryTitle?.toLowerCase().includes('poem') || chapter.id.includes('-pm-');
-  const isPlay = chapter.categoryTitle?.toLowerCase().includes('play') || chapter.id.includes('-pl-');
-
-  // Dynamic Table of Contents items
-  const tocItems = [
-    { id: 'sec-overview', label: '1. Overview & Context', icon: Compass },
-    { id: 'sec-visual', label: '2. Concept & Animation', icon: Sparkles },
-    { id: 'sec-reading', label: isLiterature ? '3. Literary Text & Themes' : '3. Reading & Analysis', icon: BookOpen },
-    ...(vocabularyQuestions.length > 0 ? [{ id: 'sec-vocabulary', label: '4. Vocabulary & Lexicon', icon: Feather }] : []),
-    ...(grammarQuestions.length > 0 ? [{ id: 'sec-grammar', label: '5. Grammar Mastery', icon: Layers }] : []),
-    ...(writingQuestions.length > 0 ? [{ id: 'sec-writing', label: '6. Writing Tasks', icon: FileText }] : []),
-    { id: 'sec-exercises', label: '7. Solved Questions', icon: HelpCircle },
-    ...(importantQs.length > 0 ? [{ id: 'sec-important', label: '8. Important Questions', icon: Award }] : []),
-  ];
+  // Helper to obtain the sequential displayed number of any section
+  const getSectionIndex = (secId: string) => {
+    const idx = renderedSections.findIndex((s) => s.id === secId);
+    return idx !== -1 ? idx + 1 : 1;
+  };
 
   return (
     <div className="g12-english min-h-screen bg-[#F8F8F5] text-[#263238] font-sans pb-24 selection:bg-[#EAF2F1] selection:text-[#244A50]">
@@ -229,415 +530,515 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
         {/* =====================================================================
             LESSON HEADER CARD
             ===================================================================== */}
-        <header className="rounded-3xl border border-[#DCE5E4] bg-white p-6 sm:p-10 shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#EAF2F1] to-transparent rounded-bl-full pointer-events-none opacity-60" />
-          <div className="relative z-10 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#EAF2F1] text-[#244A50] border border-[#A8C7C7]">
-                {chapter.section || (isLiterature ? 'Section II: Literature' : 'Section I: Language Development')}
-              </span>
-              {chapter.categoryTitle && (
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F0E8] text-[#B88746] border border-[#DCE5E4]">
-                  {chapter.categoryTitle}
-                </span>
-              )}
-              {chapter.unitTitle && (
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F8F8F5] text-[#59666B] border border-[#DCE5E4]">
-                  Unit {chapter.unitNumber}: {chapter.unitTitle}
-                </span>
-              )}
-              <span className="text-xs text-[#78858A] flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
-                {chapter.estimatedStudyTimeMinutes || 90} mins
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#244A50] tracking-tight leading-tight">
-              {chapter.title}
-            </h1>
-
-            {chapter.description && (
-              <p className="text-base sm:text-lg text-[#59666B] leading-relaxed max-w-4xl">
-                {chapter.description}
-              </p>
+        <header className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="px-3 py-1 rounded-full font-bold bg-[#EAF2F1] text-[#244A50] border border-[#A8C7C7]">
+              {isLiterature ? (chapter.categoryTitle || 'Literature') : `Unit ${chapter.unitNumber}: ${chapter.unitTitle}`}
+            </span>
+            <span className="text-[#78858A]">•</span>
+            <span className="text-[#59666B] font-medium">
+              {isLiterature ? 'Section Two: Literature' : 'Section One: Language Development'}
+            </span>
+            {chapter.author && (
+              <>
+                <span className="text-[#78858A]">•</span>
+                <span className="text-[#B88746] font-semibold">Author: {chapter.author}</span>
+              </>
             )}
+          </div>
 
-            {/* Quick stats pills */}
-            <div className="pt-2 flex flex-wrap gap-4 text-xs font-semibold text-[#59666B]">
-              <div className="flex items-center gap-1.5 bg-[#F8F8F5] px-3 py-1.5 rounded-lg border border-[#DCE5E4]">
-                <HelpCircle className="w-4 h-4 text-[#35636A]" />
-                <span>{questions.length} Solved Questions</span>
-              </div>
-              {importantQs.length > 0 && (
-                <div className="flex items-center gap-1.5 bg-[#F8F8F5] px-3 py-1.5 rounded-lg border border-[#DCE5E4]">
-                  <Award className="w-4 h-4 text-[#B88746]" />
-                  <span>{importantQs.length} Important Exam Items</span>
-                </div>
-              )}
-              <div className="flex items-center gap-1.5 bg-[#F8F8F5] px-3 py-1.5 rounded-lg border border-[#DCE5E4]">
-                <BookCheck className="w-4 h-4 text-emerald-600" />
-                <span>100% CDC Verified</span>
-              </div>
-            </div>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#244A50] tracking-tight">
+            {chapter.lessonTitle || chapter.title}
+          </h1>
+
+          {chapter.alternateTitles && chapter.alternateTitles.length > 0 && (
+            <p className="text-xs sm:text-sm text-[#78858A]">
+              Textbook Reading: {chapter.alternateTitles.join(' / ')}
+            </p>
+          )}
+
+          {/* Quick Metrics & Sequential Section Jump Pills */}
+          <div className="pt-2 flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-[#59666B] font-semibold">Jump to Exercise:</span>
+            {renderedSections.map((sec, idx) => (
+              <button
+                key={sec.id}
+                onClick={() => scrollTo(sec.id)}
+                className={`px-3 py-1 rounded-full font-medium border transition-colors ${
+                  activeSection === sec.id
+                    ? 'bg-[#35636A] text-white border-[#35636A]'
+                    : 'bg-[#F8F8F5] text-[#244A50] border-[#DCE5E4] hover:bg-[#EAF2F1]'
+                }`}
+              >
+                {idx + 1}. {sec.title} {sec.count !== undefined ? `(${sec.count})` : ''}
+              </button>
+            ))}
           </div>
         </header>
 
         {/* =====================================================================
-            IN-PAGE TABLE OF CONTENTS (CONTINUOUS SCROLL COMPASS)
+            COLLAPSIBLE TABLE OF CONTENTS
             ===================================================================== */}
-        <nav aria-label="Table of Contents" className="rounded-2xl border border-[#DCE5E4] bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Compass className="w-5 h-5 text-[#35636A]" />
-              <h2 className="text-base sm:text-lg font-bold text-[#244A50]">Lesson Contents Navigation</h2>
+        <section aria-label="Table of Contents" className="rounded-2xl border border-[#DCE5E4] bg-white overflow-hidden shadow-xs">
+          <button
+            onClick={() => setIsTocOpen(!isTocOpen)}
+            className="w-full flex items-center justify-between p-4 sm:p-5 text-left bg-[#F8F8F5]/80 hover:bg-[#F2F5F4] transition-colors"
+          >
+            <div className="flex items-center gap-2.5">
+              <ListOrdered className="w-4 h-4 text-[#35636A]" />
+              <span className="font-bold text-sm sm:text-base text-[#244A50]">Textbook Exercise & Lesson Index</span>
+              <span className="text-xs text-[#78858A]">({renderedSections.length} Sections)</span>
             </div>
-            <button
-              onClick={() => setIsTocOpen(!isTocOpen)}
-              className="sm:hidden text-xs font-semibold text-[#35636A] flex items-center gap-1"
-            >
-              <span>{isTocOpen ? 'Collapse' : 'Expand'}</span>
-              {isTocOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-            </button>
-          </div>
+            {isTocOpen ? <ChevronUp className="w-4 h-4 text-[#78858A]" /> : <ChevronDown className="w-4 h-4 text-[#78858A]" />}
+          </button>
 
-          <div className={`mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 ${isTocOpen ? 'block' : 'hidden sm:grid'}`}>
-            {tocItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollTo(item.id)}
-                  className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-left border ${
-                    isActive
-                      ? 'bg-[#35636A] text-white border-[#244A50] shadow-sm'
-                      : 'bg-[#F8F8F5] text-[#244A50] border-[#DCE5E4] hover:bg-[#EAF2F1] hover:border-[#A8C7C7]'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#35636A]'}`} />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-
-        {/* =====================================================================
-            SECTION 1: OVERVIEW & CONTEXT
-            ===================================================================== */}
-        <section id="sec-overview" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-            <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">1</span>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">Introduction & Academic Context</h2>
-          </div>
-
-          {/* Dedicated Academic Lesson Theme & Conceptual Nexus */}
-          <div className="rounded-2xl border border-[#35636A] bg-gradient-to-br from-[#EAF2F1] via-[#FFFFFF] to-[#F5F0E8] p-6 sm:p-7 shadow-sm space-y-3">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[#35636A] text-white">
-                {isLiterature ? 'Prescribed Literary Focus' : 'CDC Curriculum Subject Theme'}
-              </span>
-              <span className="text-xs font-semibold text-[#B88746] bg-[#FFFFFF] px-3 py-1 rounded-full border border-[#DCE5E4]">
-                {isLiterature ? (chapter.categoryTitle || 'Literature') : `Unit ${chapter.unitNumber}: ${chapter.unitTitle}`}
-              </span>
+          {isTocOpen && (
+            <div className="p-4 sm:p-5 border-t border-[#DCE5E4] grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white">
+              {renderedSections.map((item, idx) => {
+                const IconComponent = item.icon;
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => scrollTo(item.id)}
+                    className={`flex items-center gap-3 p-3 rounded-xl text-left text-xs sm:text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#EAF2F1] text-[#244A50] font-bold border border-[#A8C7C7]'
+                        : 'text-[#59666B] hover:bg-[#F8F8F5] border border-transparent'
+                    }`}
+                  >
+                    <IconComponent className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#35636A]' : 'text-[#78858A]'}`} />
+                    <span className="truncate">
+                      {idx + 1}. {item.title}
+                    </span>
+                    {item.count !== undefined && (
+                      <span className="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#DCE5E4] text-[#35636A]">
+                        {item.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
-            <div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-[#244A50]">
-                {isLiterature
-                  ? `${chapter.lessonTitle || chapter.title} — Literary Themes & Explication`
-                  : `${chapter.unitTitle}: Explorations through "${chapter.lessonTitle || chapter.title}"`}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#59666B] mt-1 leading-relaxed">
-                {isLiterature
-                  ? `An in-depth critical inquiry into the central themes, stylistic motifs, character conflicts, and moral questions posed by ${chapter.author || 'the author'}.`
-                  : `Connecting the macro curriculum theme of "${chapter.unitTitle}" with the contextual reading passage "${chapter.lessonTitle || chapter.title}", synthesizing linguistic development, critical inquiry, and communicative competence.`}
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-6 shadow-sm">
-            {note?.introduction && (
-              <div className="space-y-2">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[#35636A]">Context & Background</h3>
-                <p className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
-                  {note.introduction}
-                </p>
-              </div>
-            )}
-
-            {note?.summary && (
-              <div className="rounded-xl border border-[#A8C7C7] bg-[#EAF2F1]/50 p-5 space-y-2">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[#244A50] flex items-center gap-1.5">
-                  <Lightbulb className="w-4 h-4 text-[#B88746]" />
-                  <span>Central Theme & Authorial Vision</span>
-                </h3>
-                <p className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
-                  {note.summary}
-                </p>
-              </div>
-            )}
-
-            {/* Key Characters / Figures if present */}
-            {note?.keyCharactersOrFigures && note.keyCharactersOrFigures.length > 0 && (
-              <div className="space-y-3 pt-2">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[#35636A]">Key Dramatis Personae & Figures</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {note.keyCharactersOrFigures.map((char, cIdx) => (
-                    <div key={cIdx} className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-4 space-y-1">
-                      <div className="font-bold text-[#244A50] text-sm sm:text-base">{char.name}</div>
-                      <div className="text-xs font-semibold text-[#B88746]">{char.role}</div>
-                      <p className="text-xs text-[#59666B] mt-1">{char.significance}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Main Themes */}
-            {note?.mainThemes && note.mainThemes.length > 0 && (
-              <div className="space-y-3 pt-2">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[#35636A]">Core Thematic Pillars</h3>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-[#263238]">
-                  {note.mainThemes.map((th, tIdx) => (
-                    <li key={tIdx} className="flex items-start gap-2 bg-[#F8F8F5] p-3 rounded-lg border border-[#DCE5E4]">
-                      <CheckCircle2 className="w-4 h-4 text-[#35636A] shrink-0 mt-0.5" />
-                      <span>{th}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
+          )}
         </section>
 
         {/* =====================================================================
-            SECTION 2: MANDATORY INTERACTIVE VISUAL & EDUCATIONAL ANIMATION
+            SECTION ONE: LANGUAGE DEVELOPMENT EXERCISES (IN TEXTBOOK ORDER)
+            ===================================================================== */}
+        {!isLiterature && (
+          <>
+            {/* 1. VOCABULARY: WAYS WITH WORDS / WORKING WITH WORDS */}
+            {vocabularyQuestions.length > 0 && (
+              <section id="sec-vocabulary" className="space-y-6 scroll-mt-28">
+                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                    {getSectionIndex('sec-vocabulary')}
+                  </span>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                      {(chapter.unitNumber ?? 0) <= 5 ? 'Ways with Words' : 'Working with Words'}: Vocabulary & Lexicon
+                    </h2>
+                    <p className="text-xs text-[#78858A] mt-0.5">
+                      Prescribed CDC textbook vocabulary, contextual meanings, and lexical exercises
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {vocabularyQuestions.map((q, qIdx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={qIdx}
+                      categoryLabel="Vocabulary Task"
+                      badgeTheme="teal"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 2. READING COMPREHENSION */}
+            {comprehensionQuestions.length > 0 && (
+              <section id="sec-comprehension" className="space-y-6 scroll-mt-28">
+                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                    {getSectionIndex('sec-comprehension')}
+                  </span>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                      Reading Comprehension
+                    </h2>
+                    <p className="text-xs text-[#78858A] mt-0.5">
+                      Textbook question-answer sets, factual verification, and passage understanding
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {comprehensionQuestions.map((q, qIdx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={qIdx}
+                      categoryLabel="Comprehension Q"
+                      badgeTheme="teal"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 3. CRITICAL THINKING */}
+            {criticalQuestions.length > 0 && (
+              <section id="sec-critical" className="space-y-6 scroll-mt-28">
+                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                    {getSectionIndex('sec-critical')}
+                  </span>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                      Critical Thinking & Analysis
+                    </h2>
+                    <p className="text-xs text-[#78858A] mt-0.5">
+                      Evaluative questions, analytical perspectives, and thematic discussions
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {criticalQuestions.map((q, qIdx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={qIdx}
+                      categoryLabel="Critical Thinking Q"
+                      badgeTheme="gold"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 4. WRITING TASKS */}
+            {writingQuestions.length > 0 && (
+              <section id="sec-writing" className="space-y-6 scroll-mt-28">
+                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                    {getSectionIndex('sec-writing')}
+                  </span>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                      Composition & Applied Writing
+                    </h2>
+                    <p className="text-xs text-[#78858A] mt-0.5">
+                      Prescribed authentic essays, official letters, emails, reviews, and reports
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {writingQuestions.map((q, qIdx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={qIdx}
+                      categoryLabel="Writing Task"
+                      badgeTheme="amber"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 5. GRAMMAR */}
+            {grammarQuestions.length > 0 && (
+              <section id="sec-grammar" className="space-y-6 scroll-mt-28">
+                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                    {getSectionIndex('sec-grammar')}
+                  </span>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                      Grammar & Structural Mastery
+                    </h2>
+                    <p className="text-xs text-[#78858A] mt-0.5">
+                      CDC prescribed grammar rules, sentence transformations, and concord exercises
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {grammarQuestions.map((q, qIdx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={qIdx}
+                      categoryLabel="Grammar Exercise"
+                      badgeTheme="teal"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        {/* =====================================================================
+            SECTION TWO: LITERATURE EXERCISES (IN TEXTBOOK ORDER)
+            ===================================================================== */}
+        {isLiterature && (
+          <>
+            {/* 1. UNDERSTANDING THE TEXT */}
+            {understandingQuestions.length > 0 && (
+              <section id="sec-lit-understanding" className="space-y-6 scroll-mt-28">
+                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                    {getSectionIndex('sec-lit-understanding')}
+                  </span>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                      Understanding the Text
+                    </h2>
+                    <p className="text-xs text-[#78858A] mt-0.5">
+                      Literal comprehension, plot checkpoints, and textual evidence
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {understandingQuestions.map((q, qIdx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={qIdx}
+                      categoryLabel="Question"
+                      badgeTheme="teal"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 2. REFERENCE TO THE CONTEXT */}
+            {contextQuestions.length > 0 && (
+              <section id="sec-lit-context" className="space-y-6 scroll-mt-28">
+                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                    {getSectionIndex('sec-lit-context')}
+                  </span>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                      Reference to the Context
+                    </h2>
+                    <p className="text-xs text-[#78858A] mt-0.5">
+                      Literary interpretation, dramatic devices, character conflict, and motifs
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {contextQuestions.map((q, qIdx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={qIdx}
+                      categoryLabel="Context Question"
+                      badgeTheme="gold"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 3. REFERENCE BEYOND THE TEXT */}
+            {beyondQuestions.length > 0 && (
+              <section id="sec-lit-beyond" className="space-y-6 scroll-mt-28">
+                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                    {getSectionIndex('sec-lit-beyond')}
+                  </span>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                      Reference beyond the Text
+                    </h2>
+                    <p className="text-xs text-[#78858A] mt-0.5">
+                      Extended reflective essays, sociopolitical synthesis, and modern applications
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {beyondQuestions.map((q, qIdx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={qIdx}
+                      categoryLabel="Reflective Task"
+                      badgeTheme="amber"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        {/* =====================================================================
+            SUPPLEMENTARY SECTION: DETAILED STUDY NOTES & THEMATIC SUMMARY
+            (Positioned after primary textbook exercises)
+            ===================================================================== */}
+        {note && (
+          <section id="sec-notes" className="space-y-6 scroll-mt-28">
+            <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                {getSectionIndex('sec-notes')}
+              </span>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                  {isLiterature ? 'Literary Text Notes & Thematic Summary' : 'Reading Text Notes & Summary'}
+                </h2>
+                <p className="text-xs text-[#78858A] mt-0.5">
+                  Academic overview, contextual background, thematic pillars, and authorial vision
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-6 shadow-sm">
+              {/* Introduction & Context */}
+              {note.introduction && (
+                <div className="space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#35636A]">Context & Background</h3>
+                  <p className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
+                    {note.introduction}
+                  </p>
+                </div>
+              )}
+
+              {/* Central Theme & Summary */}
+              {note.summary && (
+                <div className="rounded-xl border border-[#A8C7C7] bg-[#EAF2F1]/50 p-5 space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#244A50] flex items-center gap-1.5">
+                    <Lightbulb className="w-4 h-4 text-[#B88746]" />
+                    <span>Central Theme & Authorial Vision</span>
+                  </h3>
+                  <p className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
+                    {note.summary}
+                  </p>
+                </div>
+              )}
+
+              {/* Key Characters / Figures (if present) */}
+              {note.keyCharactersOrFigures && note.keyCharactersOrFigures.length > 0 && (
+                <div className="space-y-3 pt-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#35636A]">Key Dramatis Personae & Figures</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {note.keyCharactersOrFigures.map((char, cIdx) => (
+                      <div key={cIdx} className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-4 space-y-1">
+                        <div className="font-bold text-[#244A50] text-sm sm:text-base">{char.name}</div>
+                        <div className="text-xs font-semibold text-[#B88746]">{char.role}</div>
+                        <p className="text-xs text-[#59666B] mt-1">{char.significance}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Core Thematic Pillars */}
+              {note.mainThemes && note.mainThemes.length > 0 && (
+                <div className="space-y-3 pt-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#35636A]">Core Thematic Pillars</h3>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-[#263238]">
+                    {note.mainThemes.map((th, tIdx) => (
+                      <li key={tIdx} className="flex items-start gap-2 bg-[#F8F8F5] p-3 rounded-lg border border-[#DCE5E4]">
+                        <CheckCircle2 className="w-4 h-4 text-[#35636A] shrink-0 mt-0.5" />
+                        <span>{th}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Detailed Sections / Scene Breakdown (if present) */}
+              {note.sections && note.sections.length > 0 && (
+                <div className="space-y-4 pt-3 border-t border-[#DCE5E4]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#35636A]">
+                    {isLiterature ? 'Scene-by-Scene & Textual Analysis' : 'Detailed Reading Analysis'}
+                  </h3>
+                  <div className="space-y-4">
+                    {note.sections.map((sec, sIdx) => (
+                      <div key={sIdx} className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-5 space-y-2">
+                        <h4 className="font-bold text-[#244A50] text-sm sm:text-base flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-[#35636A]" />
+                          <span>{sec.heading}</span>
+                        </h4>
+                        <div className="text-xs sm:text-sm text-[#263238] leading-relaxed">
+                          <MathRenderer content={sec.content} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================================
+            SUPPLEMENTARY SECTION: MANDATORY INTERACTIVE VISUAL & CONCEPT FLOW
             ===================================================================== */}
         <section id="sec-visual" className="space-y-4 scroll-mt-28">
           <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-            <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">2</span>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">Interactive Educational Visual & Concept Flow</h2>
+            <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+              {getSectionIndex('sec-visual')}
+            </span>
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                {isLiterature ? 'Concept Flow & Dramatic Structure' : 'Interactive Educational Visual & Concept Flow'}
+              </h2>
+              <p className="text-xs text-[#78858A] mt-0.5">
+                Visualizing thematic progression, linguistic frameworks, and character dynamics
+              </p>
+            </div>
           </div>
 
           <EnglishLessonVisual chapterId={chapter.id} />
         </section>
 
         {/* =====================================================================
-            SECTION 3: READING ANALYSIS & THEMES
-            ===================================================================== */}
-        {note?.sections && note.sections.length > 0 && (
-          <section id="sec-reading" className="space-y-6 scroll-mt-28">
-            <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">3</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
-                {isLiterature ? 'Literary Text Analysis & Explication' : 'Reading Text Comprehension & Notes'}
-              </h2>
-            </div>
-
-            <div className="space-y-6">
-              {note.sections.map((sec, sIdx) => (
-                <div key={sIdx} className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm">
-                  <h3 className="text-lg sm:text-xl font-bold text-[#244A50] border-b border-[#DCE5E4]/60 pb-2">
-                    {sec.heading}
-                  </h3>
-                  <div
-                    className={`text-[#263238] leading-relaxed space-y-4 ${
-                      isPoem ? 'font-serif whitespace-pre-line italic text-base leading-loose bg-[#F8F8F5] p-5 rounded-xl border border-[#DCE5E4]' : ''
-                    } ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}
-                  >
-                    <MathRenderer content={sec.content} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* =====================================================================
-            SECTION 4: VOCABULARY & LEXICON (IF PRESENT IN CHAPTER)
-            ===================================================================== */}
-        {vocabularyQuestions.length > 0 && (
-          <section id="sec-vocabulary" className="space-y-6 scroll-mt-28">
-            <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">4</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">Ways with Words: Vocabulary & Lexicon</h2>
-            </div>
-
-            <div className="space-y-6">
-              {vocabularyQuestions.map((q, qIdx) => (
-                <div key={q.id} className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-[#EAF2F1] text-[#35636A] border border-[#A8C7C7]">
-                      Vocabulary Exercise {qIdx + 1}
-                    </span>
-                    <span className="text-xs text-[#78858A]">Marks: {q.marks || 4}</span>
-                  </div>
-
-                  <h3 className="text-base sm:text-lg font-bold text-[#244A50]">
-                    {q.questionText}
-                  </h3>
-
-                  <div className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-5 space-y-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#35636A] block">
-                      Answer & Lexical Breakdown:
-                    </span>
-                    <div className="text-xs sm:text-sm text-[#263238] leading-relaxed overflow-x-auto">
-                      <MathRenderer content={q.finalAnswer} />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* =====================================================================
-            SECTION 5: GRAMMAR MASTERY (IF PRESENT IN CHAPTER)
-            ===================================================================== */}
-        {grammarQuestions.length > 0 && (
-          <section id="sec-grammar" className="space-y-6 scroll-mt-28">
-            <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">5</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">Grammar & Structural Mastery</h2>
-            </div>
-
-            <div className="space-y-6">
-              {grammarQuestions.map((q, qIdx) => (
-                <div key={q.id} className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-[#F5F0E8] text-[#B88746] border border-[#DCE5E4]">
-                      Grammar Exercise {qIdx + 1}
-                    </span>
-                    <span className="text-xs text-[#78858A]">Marks: {q.marks || 5}</span>
-                  </div>
-
-                  <h3 className="text-base sm:text-lg font-bold text-[#244A50]">
-                    {q.questionText}
-                  </h3>
-
-                  {q.intermediateSteps && q.intermediateSteps.length > 0 && (
-                    <div className="rounded-lg bg-[#F8F8F5] p-3.5 border border-[#DCE5E4] space-y-1.5">
-                      <span className="text-xs font-semibold text-[#59666B] block">Grammar Rules & Structural Clues:</span>
-                      <ul className="text-xs text-[#59666B] space-y-1 list-disc list-inside">
-                        {q.intermediateSteps.map((st, sIdx) => (
-                          <li key={sIdx}>{st}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  <div className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-5 space-y-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#35636A] block">
-                      Answer & Solved Sentences:
-                    </span>
-                    <div className="text-xs sm:text-sm text-[#263238] leading-relaxed">
-                      <MathRenderer content={q.finalAnswer} />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* =====================================================================
-            SECTION 6: WRITING TASKS (IF PRESENT IN CHAPTER)
-            ===================================================================== */}
-        {writingQuestions.length > 0 && (
-          <section id="sec-writing" className="space-y-6 scroll-mt-28">
-            <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">6</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">Composition & Applied Writing</h2>
-            </div>
-
-            <div className="space-y-6">
-              {writingQuestions.map((q, qIdx) => (
-                <div key={q.id} className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-[#EAF2F1] text-[#244A50] border border-[#A8C7C7]">
-                      Writing Task {qIdx + 1}
-                    </span>
-                    <span className="text-xs text-[#78858A]">Marks: {q.marks || 7}</span>
-                  </div>
-
-                  <h3 className="text-base sm:text-lg font-bold text-[#244A50]">
-                    {q.questionText}
-                  </h3>
-
-                  <div className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-5 sm:p-7 space-y-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#35636A] block">
-                      Model Composition & Authentic Layout:
-                    </span>
-                    <div className="text-xs sm:text-sm text-[#263238] leading-relaxed bg-white p-5 rounded-lg border border-[#DCE5E4]">
-                      <MathRenderer content={q.finalAnswer} />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* =====================================================================
-            SECTION 7: TEXTBOOK SOLVED COMPREHENSION & CRITICAL QUESTIONS
-            ===================================================================== */}
-        <section id="sec-exercises" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-            <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">7</span>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">Textbook Comprehension & Critical Interpretation</h2>
-          </div>
-
-          <div className="space-y-6">
-            {comprehensionQuestions.map((q, qIdx) => (
-              <div key={q.id} className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-[#F8F8F5] text-[#244A50] border border-[#DCE5E4]">
-                    Question {qIdx + 1}
-                  </span>
-                  <span className="text-xs text-[#78858A]">Type: {q.type}</span>
-                </div>
-
-                <h3 className="text-base sm:text-lg font-bold text-[#244A50] leading-snug">
-                  {q.questionText}
-                </h3>
-
-                {q.intermediateSteps && q.intermediateSteps.length > 0 && (
-                  <div className="rounded-lg bg-[#F8F8F5] p-3 border border-[#DCE5E4] space-y-1">
-                    <span className="text-xs font-semibold text-[#59666B] block">Guiding Analytical Steps:</span>
-                    <ul className="text-xs text-[#59666B] space-y-0.5 list-disc list-inside">
-                      {q.intermediateSteps.map((st, sIdx) => (
-                        <li key={sIdx}>{st}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                <div className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-5 space-y-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#35636A] block">
-                    Answer:
-                  </span>
-                  <div className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-base' : 'text-xs sm:text-sm'}`}>
-                    <MathRenderer content={q.finalAnswer} />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* =====================================================================
-            SECTION 8: IMPORTANT EXAMINATION QUESTIONS & REVISION
+            SUPPLEMENTARY SECTION: IMPORTANT EXAMINATION QUESTIONS & REVISION
             ===================================================================== */}
         {importantQs.length > 0 && (
           <section id="sec-important" className="space-y-6 scroll-mt-28">
             <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#B88746] text-white text-xs font-bold">8</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">High-Yield Examination Questions & Revision</h2>
+              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#B88746] text-white text-xs font-bold">
+                {getSectionIndex('sec-important')}
+              </span>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                  High-Yield Examination Questions & Revision
+                </h2>
+                <p className="text-xs text-[#78858A] mt-0.5">
+                  Curriculum-aligned NEB board exam questions with complete model answers
+                </p>
+              </div>
             </div>
 
             <div className="space-y-6">
               {importantQs.map((iq, idx) => (
-                <div key={iq.id} className="rounded-2xl border-2 border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm hover:border-[#A8C7C7] transition-colors">
+                <div
+                  key={iq.id}
+                  className="rounded-2xl border-2 border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm hover:border-[#A8C7C7] transition-colors"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#F5F0E8] text-[#B88746] border border-[#DCE5E4]">
                       Exam Question {idx + 1} • {iq.frequencyLabel || 'High Probability'}

@@ -317,7 +317,7 @@ export const GRADE12_ENGLISH_QUESTIONS_UNIT1: SolvedQuestion[] = [
       'We also performed paper chromatography to isolate various plant pigments—including chlorophyll a, chlorophyll b, and xanthophylls—and explored their unique absorption spectra. What really fascinated me was our discussion connecting photosynthesis to sustainable human technology, specifically artificial photosynthetic cells capable of generating clean hydrogen fuel.\n\n' +
       'It was a fantastic reminder of how intricately interconnected our planet\'s carbon and oxygen cycles truly are. How was your day at school? Did you end up finalizing your English precept topic? Write back whenever you get a break.\n\n' +
       'Warm regards,\n\n' +
-      'Krishna Kumar',
+      '[Your Name]',
     status: 'verified',
     sourceReferences: [
       {

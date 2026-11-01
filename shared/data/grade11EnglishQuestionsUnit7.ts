@@ -195,7 +195,7 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT7: SolvedQuestion[] = [
     toCalculateOrProve: 'Provide structured critical evaluation and local illustrative case study',
     intermediateSteps: [
       'a. Suitability of title: highlights ordinary rural women acting as effective foresters without formal diplomas or technical credentials.',
-      'b. Individual agency: discussion of how a dedicated activist (e.g., Krishna) inspires grassroots community transformation.',
+      'b. Individual agency: discussion of how a dedicated activist (e.g., Pushpa Basnet) inspires grassroots community transformation.',
     ],
     finalAnswer:
       '### a. Do you think that the title "Foresters without Diplomas" is suitable to the essay? How?\n\n' +
@@ -203,8 +203,8 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT7: SolvedQuestion[] = [
       '---\n\n' +
       '### b. Can a person make a difference in a society? Discuss with an example from a person who has made a difference in your society.\n\n' +
       'Yes, a person can make a difference in a society. One example of a person who has made a difference in my society is Krishna.\n\n' +
-      'Krishna is a social activist who has been working tirelessly to bring about positive change in my society. She has been involved in various causes, such as fighting for the rights of marginalized communities, advocating for the protection of the environment, and promoting education and healthcare for all.\n\n' +
-      'Through his tireless efforts, Krishna has been able to bring about significant change in my society. She has helped to raise awareness about important issues and has worked with other community members to bring about tangible improvements in the lives of those who are most in need.\n\n' +
+      'Pushpa Basnet is a celebrated Nepali social worker and CNN Hero who has been working tirelessly to bring about positive change in my society. She has been involved in various causes, such as fighting for the rights of marginalized communities, advocating for the protection of the environment, and promoting education and healthcare for all.\n\n' +
+      'Through her tireless efforts, Pushpa Basnet has been able to bring about significant change in my society. She has helped to raise awareness about important issues and has worked with other community members to bring about tangible improvements in the lives of those who are most in need.\n\n' +
       'Krishna\'s efforts have inspired many others in my society to get involved in social causes and work towards creating a better world for all. His dedication and commitment to making a difference has had a lasting impact, and she will always be remembered as someone who made a positive difference in my society.',
     status: 'verified',
     sourceReferences: [
@@ -240,14 +240,14 @@ export const GRADE11_ENGLISH_QUESTIONS_UNIT7: SolvedQuestion[] = [
     givenData: ['Formal correspondence prompt addressing flat maintenance (furniture, heating, painting)'],
     toCalculateOrProve: 'Draft a polite, professional landlord response letter',
     intermediateSteps: [
-      'Sender address: Krishnapur-07, Bharatpur, Chitwan.',
+      'Sender address: Basantapur-07, Bharatpur, Chitwan.',
       'Date: December 21st, 2022.',
       'Salutation: Dear Mrs. Shaw.',
       'Body: Furniture replacement, heating assessment, kitchen painting provisions.',
       'Formal sign-off: Sincerely, MacDonald.',
     ],
     finalAnswer:
-      'Krishnapur-07, Bharatpur, Chitwan\n' +
+      'Basantapur-07, Bharatpur, Chitwan\n' +
       'December 21st, 2022\n\n' +
       'Dear Mrs. Shaw,\n\n' +
       'Thank you for your letter about the problems you have experienced in the flat. I apologize for any inconvenience caused.\n\n' +
