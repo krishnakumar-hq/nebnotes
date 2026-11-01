@@ -181,6 +181,284 @@
   margin-bottom: 1.25rem;
 }
 
+/* Grade 12 Compulsory Nepali — Slate & Saffron lesson system. */
+.g12-nepali {
+  --g12-nep-bg: #F8F7F2;
+  --g12-nep-surface: #FFFFFF;
+  --g12-nep-soft: #EEF1F2;
+  --g12-nep-parchment: #F5EBDD;
+  --g12-nep-saffron-soft: #FBF3DF;
+  --g12-nep-slate: #59666D;
+  --g12-nep-deep-slate: #36434A;
+  --g12-nep-saffron: #B78637;
+  --g12-nep-deep-saffron: #8A642C;
+  --g12-nep-text: #2C3033;
+  --g12-nep-muted: #7C8589;
+  --g12-nep-border: #DEE2DF;
+  background: var(--g12-nep-bg) !important;
+  color: var(--g12-nep-text);
+}
+
+.g12-nepali .font-nepali,
+.g12-nepali .nepali-reading-content {
+  font-family: 'Noto Sans Devanagari', 'Mukta', 'Kalimati', sans-serif;
+}
+
+.g12-nepali .nepali-reading-content {
+  font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Mukta', serif;
+  line-height: 1.9;
+}
+
+.g12-nepali-curriculum-table-wrap {
+  padding: 1.5rem;
+  border: 1px solid var(--g12-nep-border);
+  border-radius: 1.25rem;
+  background: var(--g12-nep-surface);
+  box-shadow: 0 12px 30px rgba(54, 67, 74, 0.06);
+}
+
+.g12-nepali-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.g12-nepali-section-heading h2 {
+  margin-top: 0.25rem;
+  color: var(--g12-nep-deep-slate);
+  font-family: 'Noto Sans Devanagari', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+
+.g12-nepali-eyebrow {
+  color: var(--g12-nep-deep-saffron);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.g12-nepali-count {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(183, 134, 55, 0.35);
+  border-radius: 999px;
+  background: var(--g12-nep-saffron-soft);
+  color: var(--g12-nep-deep-saffron);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.g12-nepali-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--g12-nep-border);
+  border-radius: 0.85rem;
+}
+
+.g12-nepali-curriculum-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--g12-nep-text);
+  font-size: 0.94rem;
+}
+
+.g12-nepali-curriculum-table th,
+.g12-nepali-curriculum-table td {
+  border-right: 1px solid var(--g12-nep-border);
+  border-bottom: 1px solid var(--g12-nep-border);
+  padding: 0.8rem 0.9rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.g12-nepali-curriculum-table th:last-child,
+.g12-nepali-curriculum-table td:last-child {
+  border-right: 0;
+}
+
+.g12-nepali-curriculum-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.g12-nepali-curriculum-table th {
+  background: var(--g12-nep-soft);
+  color: var(--g12-nep-deep-slate);
+  font-weight: 800;
+}
+
+.g12-nepali-curriculum-table tbody tr:nth-child(even) td {
+  background: var(--g12-nep-bg);
+}
+
+.g12-nepali-curriculum-table a {
+  color: var(--g12-nep-deep-saffron);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(183, 134, 55, 0.35);
+  text-underline-offset: 0.16em;
+}
+
+.g12-nepali-curriculum-table a:focus-visible,
+.g12-nepali-sapana-controls button:focus-visible,
+.g12-nepali-sapana-steps button:focus-visible {
+  outline: 3px solid #B8C4C1;
+  outline-offset: 2px;
+}
+
+.g12-nepali-sapana-visual {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--g12-nep-border);
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, var(--g12-nep-parchment), var(--g12-nep-surface));
+  box-shadow: 0 14px 32px rgba(54, 67, 74, 0.07);
+}
+
+.g12-nepali-sapana-visual-copy h2 {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--g12-nep-deep-slate);
+  font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+
+.g12-nepali-sapana-visual-copy p,
+.g12-nepali-sapana-detail {
+  color: var(--g12-nep-slate);
+  line-height: 1.85;
+}
+
+.g12-nepali-sapana-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.g12-nepali-sapana-controls button {
+  border: 1px solid var(--g12-nep-saffron);
+  border-radius: 999px;
+  background: var(--g12-nep-saffron);
+  color: #fff;
+  cursor: pointer;
+  padding: 0.5rem 0.85rem;
+  font-weight: 700;
+}
+
+.g12-nepali-sapana-controls button + button {
+  background: transparent;
+  color: var(--g12-nep-deep-saffron);
+}
+
+.g12-nepali-sapana-track {
+  position: relative;
+  align-self: center;
+  padding: 1rem 0.25rem;
+}
+
+.g12-nepali-sapana-line {
+  position: absolute;
+  top: 2.2rem;
+  right: 3rem;
+  left: 3rem;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--g12-nep-soft);
+}
+
+.g12-nepali-sapana-line span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--g12-nep-saffron);
+  transition: width 350ms ease;
+}
+
+.g12-nepali-sapana-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+}
+
+.g12-nepali-sapana-steps button {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0.45rem;
+  border: 0;
+  background: transparent;
+  color: var(--g12-nep-muted);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.g12-nepali-sapana-steps button.is-active,
+.g12-nepali-sapana-steps button.is-complete {
+  color: var(--g12-nep-deep-saffron);
+}
+
+.g12-nepali-sapana-node {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border: 2px solid var(--g12-nep-border);
+  border-radius: 50%;
+  background: var(--g12-nep-surface);
+  font-weight: 800;
+}
+
+.g12-nepali-sapana-steps button.is-active .g12-nepali-sapana-node,
+.g12-nepali-sapana-steps button.is-complete .g12-nepali-sapana-node {
+  border-color: var(--g12-nep-saffron);
+  background: var(--g12-nep-saffron);
+  color: #fff;
+}
+
+.g12-nepali-sapana-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  border-left: 4px solid var(--g12-nep-saffron);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.g12-nepali-sapana-detail strong {
+  color: var(--g12-nep-deep-slate);
+  font-size: 1.1rem;
+}
+
+@media (max-width: 700px) {
+  .g12-nepali-curriculum-table-wrap,
+  .g12-nepali-sapana-visual {
+    padding: 1rem;
+  }
+
+  .g12-nepali-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .g12-nepali-sapana-visual {
+    grid-template-columns: 1fr;
+  }
+}
+
+.g12-nepali.chemistry-reference-pilot,
+.g12-nepali.chemistry-reference-index {
+  background: #F8F7F2 !important;
+  color: #2C3033;
+}
+
 /* Chemistry Unit 1 reference system, scoped to the two Phase 1 lesson pilots. */
 .chemistry-reference-pilot {
   background: #fbfaf5 !important;

@@ -38,6 +38,7 @@ export default function SubjectDetailPage() {
     || subjectId === 'g12-eng'
     || subjectId === 'g11-nep'
     || subjectId === 'g12-nep';
+  const isGrade12Nepali = subjectId === 'g12-nep';
 
   // Filter states
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
@@ -107,7 +108,7 @@ export default function SubjectDetailPage() {
   return (
     <div className={`max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen ${
       isChemistryReferenceLanguage ? 'chemistry-reference-index' : ''
-    }`}>
+    } ${isGrade12Nepali ? 'g12-nepali' : ''}`}>
       {/* Prominent Back Link to Grade Subjects */}
       <div className="flex items-center justify-between">
         <Link
@@ -118,6 +119,50 @@ export default function SubjectDetailPage() {
           <span>Back to Grade {subject.grade} Subjects</span>
         </Link>
       </div>
+
+      {isGrade12Nepali && (
+        <section className="g12-nepali-curriculum-table-wrap" aria-labelledby="g12-nepali-curriculum-title">
+          <div className="g12-nepali-section-heading">
+            <div>
+              <span className="g12-nepali-eyebrow">कक्षा १२ • अनिवार्य नेपाली</span>
+              <h2 id="g12-nepali-curriculum-title">पाठ्यक्रम अवलोकन</h2>
+            </div>
+            <span className="g12-nepali-count">१२ पाठ</span>
+          </div>
+          <div className="g12-nepali-table-scroll">
+            <table className="g12-nepali-curriculum-table">
+              <thead>
+                <tr>
+                  <th scope="col">क्र.स.</th>
+                  <th scope="col">पाठको शीर्षक</th>
+                  <th scope="col">विधा</th>
+                  <th scope="col">पाठ खोल्नुहोस्</th>
+                  <th scope="col">अभ्यास</th>
+                  <th scope="col">Summary</th>
+                </tr>
+              </thead>
+              <tbody>
+                {chapters.map((chap) => {
+                  const available = chap.id === 'g12-nep-p01';
+                  const href = `/subjects/${subject.id}/chapters/${chap.id}`;
+                  return (
+                    <tr key={chap.id}>
+                      <td>{chap.number}</td>
+                      <td className="font-nepali">{chap.lessonTitle || chap.title}</td>
+                      <td className="font-nepali">{chap.unitTitle || '—'}</td>
+                      <td>
+                        {available ? <Link href={href}>पाठ खोल्नुहोस्</Link> : <span>चाँडै उपलब्ध हुनेछ</span>}
+                      </td>
+                      <td>{available ? <Link href={`${href}#section-questions`}>अभ्यास</Link> : <span>उपलब्ध छैन</span>}</td>
+                      <td>{available ? <Link href={`${href}#section-summary`}>Summary</Link> : <span>उपलब्ध छैन</span>}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <Breadcrumb
         items={[
