@@ -491,7 +491,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-ss-01",
     "estimatedStudyTimeMinutes": 180,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "Neighbours",
+    "author": "Tim Winton"
   },
   {
     "id": "g12-eng-ss-02",
@@ -511,7 +513,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-ss-02",
     "estimatedStudyTimeMinutes": 180,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "A Respectable Woman",
+    "author": "Kate Chopin"
   },
   {
     "id": "g12-eng-ss-03",
@@ -531,7 +535,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-ss-03",
     "estimatedStudyTimeMinutes": 180,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "A Devoted Son",
+    "author": "Anita Desai"
   },
   {
     "id": "g12-eng-ss-04",
@@ -540,7 +546,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "Short Stories",
     "chapterNumberInCategory": 4,
-    "title": "Short Story 4: The Treasure in the Forest — H.G. Wells",
+    "title": "Short Story 4: The Treasure in the Forest — H. G. Wells",
     "nepaliTitle": "कथा ४: जङ्गलको खजाना — एच.जी. वेल्स",
     "description": "H.G. Wells’s suspenseful moral tale of colonial greed, betrayal, and fatal irony, tracing the ill-fated journey of two British fortune hunters, Evans and Hooker, pursuing stolen Spanish gold on an uninhabited tropical island.",
     "topics": [
@@ -551,7 +557,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-ss-04",
     "estimatedStudyTimeMinutes": 180,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "The Treasure in the Forest",
+    "author": "H. G. Wells"
   },
   {
     "id": "g12-eng-ss-05",
@@ -571,7 +579,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-ss-05",
     "estimatedStudyTimeMinutes": 180,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "My Old Home",
+    "author": "Lu Xun"
   },
   {
     "id": "g12-eng-ss-06",
@@ -591,7 +601,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-ss-06",
     "estimatedStudyTimeMinutes": 180,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "The Half-closed Eyes of the Buddha and the Slowly Sinking Sun",
+    "author": "Shankar Lamichhane"
   },
   {
     "id": "g12-eng-ss-07",
@@ -611,7 +623,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-ss-07",
     "estimatedStudyTimeMinutes": 180,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "A Very Old Man with Enormous Wings",
+    "author": "Gabriel García Márquez"
   },
   {
     "id": "g12-eng-pm-01",
@@ -631,7 +645,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-pm-01",
     "estimatedStudyTimeMinutes": 150,
-    "examWeightageMarks": 5
+    "examWeightageMarks": 5,
+    "lessonTitle": "A Day",
+    "author": "Emily Dickinson"
   },
   {
     "id": "g12-eng-pm-02",
@@ -651,7 +667,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-pm-02",
     "estimatedStudyTimeMinutes": 150,
-    "examWeightageMarks": 5
+    "examWeightageMarks": 5,
+    "lessonTitle": "Every Morning I Wake",
+    "author": "Dylan Thomas"
   },
   {
     "id": "g12-eng-pm-03",
@@ -671,7 +689,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-pm-03",
     "estimatedStudyTimeMinutes": 150,
-    "examWeightageMarks": 5
+    "examWeightageMarks": 5,
+    "lessonTitle": "I Was My Own Route",
+    "author": "Julia de Burgos"
   },
   {
     "id": "g12-eng-pm-04",
@@ -691,7 +711,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-pm-04",
     "estimatedStudyTimeMinutes": 150,
-    "examWeightageMarks": 5
+    "examWeightageMarks": 5,
+    "lessonTitle": "The Awakening Age",
+    "author": "Ben Okri"
   },
   {
     "id": "g12-eng-pm-05",
@@ -711,7 +733,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-pm-05",
     "estimatedStudyTimeMinutes": 150,
-    "examWeightageMarks": 5
+    "examWeightageMarks": 5,
+    "lessonTitle": "Soft Storm",
+    "author": "Abhi Subedi"
   },
   {
     "id": "g12-eng-es-01",
@@ -720,7 +744,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "Essays",
     "chapterNumberInCategory": 1,
-    "title": "Essay 1: On Libraries",
+    "title": "Essay 1: On Libraries — Oliver Sacks",
     "nepaliTitle": "निबन्ध १: पुस्तकालयहरूमा",
     "description": "Renowned neurologist and author Oliver Sacks’s nostalgic autobiographical essay honoring the transformative sanctuary of physical libraries, self-directed scientific exploration, and mourning the digital purge of physical books.",
     "topics": [
@@ -731,7 +755,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-es-01",
     "estimatedStudyTimeMinutes": 90,
-    "examWeightageMarks": 6
+    "examWeightageMarks": 6,
+    "lessonTitle": "On Libraries",
+    "author": "Oliver Sacks"
   },
   {
     "id": "g12-eng-es-02",
@@ -740,7 +766,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "Essays",
     "chapterNumberInCategory": 2,
-    "title": "Essay 2: Marriage as a Social Institution",
+    "title": "Essay 2: Marriage as a Social Institution — Stephen L. Nock",
     "nepaliTitle": "निबन्ध २: सामाजिक संस्थाको रूपमा विवाह",
     "description": "Sociologist Stephen L. Nock’s analytical examination of marriage as a culturally integrated institution that restrains individual self-interest, generates social capital, and structures normative community life.",
     "topics": [
@@ -751,7 +777,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-es-02",
     "estimatedStudyTimeMinutes": 90,
-    "examWeightageMarks": 6
+    "examWeightageMarks": 6,
+    "lessonTitle": "Marriage as a Social Institution",
+    "author": "Stephen L. Nock"
   },
   {
     "id": "g12-eng-es-03",
@@ -760,7 +788,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "Essays",
     "chapterNumberInCategory": 3,
-    "title": "Essay 3: Knowledge and Wisdom",
+    "title": "Essay 3: Knowledge and Wisdom — Bertrand Russell",
     "nepaliTitle": "निबन्ध ३: ज्ञान र विवेक",
     "description": "Bertrand Russell’s philosophical essay distinguishing mere accumulation of scientific knowledge from moral wisdom, comprehensive vision, and emancipation from narrow prejudice.",
     "topics": [
@@ -771,7 +799,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-es-03",
     "estimatedStudyTimeMinutes": 90,
-    "examWeightageMarks": 6
+    "examWeightageMarks": 6,
+    "lessonTitle": "Knowledge and Wisdom",
+    "author": "Bertrand Russell"
   },
   {
     "id": "g12-eng-es-04",
@@ -780,7 +810,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "Essays",
     "chapterNumberInCategory": 4,
-    "title": "Essay 4: Humility",
+    "title": "Essay 4: Humility — Yuval Noah Harari",
     "nepaliTitle": "निबन्ध ४: विनम्रता",
     "description": "Yuval Noah Harari’s provocative historical critique deconstructing cultural chauvinism, religious egotism, and demonstrating the necessity of civilizational humility.",
     "topics": [
@@ -791,7 +821,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-es-04",
     "estimatedStudyTimeMinutes": 90,
-    "examWeightageMarks": 6
+    "examWeightageMarks": 6,
+    "lessonTitle": "Humility",
+    "author": "Yuval Noah Harari"
   },
   {
     "id": "g12-eng-es-05",
@@ -800,7 +832,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "Essays",
     "chapterNumberInCategory": 5,
-    "title": "Essay 5: Human Rights and the Age of Inequality",
+    "title": "Essay 5: Human Rights and the Age of Inequality — Samuel Moyn",
     "nepaliTitle": "निबन्ध ५: मानव अधिकार र असमानताको युग",
     "description": "Samuel Moyn’s critical historical essay examining how the human rights movement struggled to address widening global economic inequality under neoliberal market regimes.",
     "topics": [
@@ -811,7 +843,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-es-05",
     "estimatedStudyTimeMinutes": 90,
-    "examWeightageMarks": 6
+    "examWeightageMarks": 6,
+    "lessonTitle": "Human Rights and the Age of Inequality",
+    "author": "Samuel Moyn"
   },
   {
     "id": "g12-eng-pl-01",
@@ -820,7 +854,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "One Act Plays",
     "chapterNumberInCategory": 1,
-    "title": "One Act Play 1: A Matter for Husband (A Matter of Husbands) — Ferenc Molnár",
+    "title": "One Act Play 1: A Matter for Husband — Ferenc Molnár",
     "nepaliTitle": "एकाङ्की नाटक १: पतिहरूको कुरा",
     "description": "Ferenc Molnár’s witty drawing-room comedy demonstrating theatrical manipulation as a clever actress deceives a suspicious young wife to preserve her own affair.",
     "topics": [
@@ -831,7 +865,12 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-pl-01",
     "estimatedStudyTimeMinutes": 100,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "A Matter for Husband",
+    "author": "Ferenc Molnár",
+    "alternateTitles": [
+      "A Matter of Husbands"
+    ]
   },
   {
     "id": "g12-eng-pl-02",
@@ -840,7 +879,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "One Act Plays",
     "chapterNumberInCategory": 2,
-    "title": "One Act Play 2: Facing Death",
+    "title": "One Act Play 2: Facing Death — August Strindberg",
     "nepaliTitle": "एकाङ्की नाटक २: मृत्युको सामना",
     "description": "August Strindberg’s intense naturalistic domestic drama where a bankrupt father sacrifices his life in a house fire to secure fire insurance for his ungrateful daughters.",
     "topics": [
@@ -851,7 +890,9 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-pl-02",
     "estimatedStudyTimeMinutes": 100,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "Facing Death",
+    "author": "August Strindberg"
   },
   {
     "id": "g12-eng-pl-03",
@@ -860,7 +901,7 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     "section": "Section II: Literature",
     "categoryTitle": "One Act Plays",
     "chapterNumberInCategory": 3,
-    "title": "One Act Play 3: The Bull",
+    "title": "One Act Play 3: The Bull — Bhimnidhi Tiwari",
     "nepaliTitle": "एकाङ्की नाटक ३: साँढे",
     "description": "Bhimnidhi Tiwari’s historical satire exposing feudal Rana cruelty and the terrifying subjugation of commoners after King Rana Bahadur Shah’s sacred bull falls ill.",
     "topics": [
@@ -871,6 +912,8 @@ export const GRADE12_ENGLISH_CHAPTERS: Chapter[] = [
     ],
     "verifiedNoteId": "note-g12-eng-pl-03",
     "estimatedStudyTimeMinutes": 100,
-    "examWeightageMarks": 8
+    "examWeightageMarks": 8,
+    "lessonTitle": "The Bull",
+    "author": "Bhimnidhi Tiwari"
   }
 ];

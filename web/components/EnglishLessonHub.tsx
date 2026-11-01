@@ -189,7 +189,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F8F5] text-[#263238] font-sans pb-24 selection:bg-[#EAF2F1] selection:text-[#244A50]">
+    <div className="g12-english min-h-screen bg-[#F8F8F5] text-[#263238] font-sans pb-24 selection:bg-[#EAF2F1] selection:text-[#244A50]">
       {/* Top Breadcrumb & Control Bar */}
       <div className="sticky top-0 z-40 bg-[#F8F8F5]/95 backdrop-blur border-b border-[#DCE5E4] px-4 sm:px-6 lg:px-8 py-3">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -329,6 +329,30 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
           <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
             <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">1</span>
             <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">Introduction & Academic Context</h2>
+          </div>
+
+          {/* Dedicated Academic Lesson Theme & Conceptual Nexus */}
+          <div className="rounded-2xl border border-[#35636A] bg-gradient-to-br from-[#EAF2F1] via-[#FFFFFF] to-[#F5F0E8] p-6 sm:p-7 shadow-sm space-y-3">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <span className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[#35636A] text-white">
+                {isLiterature ? 'Prescribed Literary Focus' : 'CDC Curriculum Subject Theme'}
+              </span>
+              <span className="text-xs font-semibold text-[#B88746] bg-[#FFFFFF] px-3 py-1 rounded-full border border-[#DCE5E4]">
+                {isLiterature ? (chapter.categoryTitle || 'Literature') : `Unit ${chapter.unitNumber}: ${chapter.unitTitle}`}
+              </span>
+            </div>
+            <div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-[#244A50]">
+                {isLiterature
+                  ? `${chapter.lessonTitle || chapter.title} — Literary Themes & Explication`
+                  : `${chapter.unitTitle}: Explorations through "${chapter.lessonTitle || chapter.title}"`}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#59666B] mt-1 leading-relaxed">
+                {isLiterature
+                  ? `An in-depth critical inquiry into the central themes, stylistic motifs, character conflicts, and moral questions posed by ${chapter.author || 'the author'}.`
+                  : `Connecting the macro curriculum theme of "${chapter.unitTitle}" with the contextual reading passage "${chapter.lessonTitle || chapter.title}", synthesizing linguistic development, critical inquiry, and communicative competence.`}
+              </p>
+            </div>
           </div>
 
           <div className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-6 shadow-sm">

@@ -950,3 +950,61 @@
 .font-nepali table tr:hover td {
   background-color: #FFF0F1;
 }
+
+/* =========================================================================
+   GRADE 12 ENGLISH DESIGN SYSTEM (INK & TEAL THEME)
+   ========================================================================= */
+.g12-english {
+  --g12-eng-background: #F8F8F5;
+  --g12-eng-surface: #FFFFFF;
+  --g12-eng-soft: #EAF2F1;
+  --g12-eng-warm: #F5F0E8;
+  --g12-eng-primary: #35636A;
+  --g12-eng-deep: #244A50;
+  --g12-eng-accent: #B88746;
+  --g12-eng-text: #263238;
+  --g12-eng-secondary: #59666B;
+  --g12-eng-muted: #78858A;
+  --g12-eng-border: #DCE5E4;
+  --g12-eng-focus: #A8C7C7;
+  --g12-eng-highlight: #F7EFE0;
+  background-color: var(--g12-eng-background);
+  color: var(--g12-eng-text);
+}
+
+.g12-english table,
+.english-table-container table {
+  width: 100%;
+  border-collapse: collapse !important;
+  border: 1.5px solid #DCE5E4 !important;
+  background-color: #FFFFFF;
+  margin: 1.25rem 0;
+}
+
+.g12-english th,
+.g12-english td,
+.english-table-container th,
+.english-table-container td {
+  border: 1.5px solid #DCE5E4 !important;
+  padding: 10px 14px;
+  vertical-align: middle;
+  line-height: 1.6;
+}
+
+.g12-english th,
+.english-table-container th {
+  background-color: #EAF2F1 !important;
+  color: #244A50 !important;
+  font-weight: 700;
+  text-align: left;
+}
+
+.g12-english tr:nth-child(even) td,
+.english-table-container tr:nth-child(even) td {
+  background-color: #F8F8F5;
+}
+
+.g12-english tr:hover td,
+.english-table-container tr:hover td {
+  background-color: #F5F0E8;
+}

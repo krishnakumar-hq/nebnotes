@@ -87,7 +87,7 @@ export function EnglishSubjectIndex() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F5] text-[#263238] font-sans pb-24 selection:bg-[#EAF2F1] selection:text-[#244A50]">
+    <div className="g12-english min-h-screen bg-[#F8F8F5] text-[#263238] font-sans pb-24 selection:bg-[#EAF2F1] selection:text-[#244A50]">
       {/* Top Header Bar */}
       <div className="bg-[#FFFFFF] border-b border-[#DCE5E4] px-4 sm:px-6 lg:px-8 py-3.5">
         <div className="max-w-6xl mx-auto flex items-center justify-between">

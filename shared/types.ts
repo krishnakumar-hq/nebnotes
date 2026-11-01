@@ -236,6 +236,8 @@ export interface Chapter {
   verifiedNoteId?: string;
   estimatedStudyTimeMinutes: number;
   examWeightageMarks?: number;
+  author?: string;
+  alternateTitles?: string[];
 }
 
 export interface ChapterNote {

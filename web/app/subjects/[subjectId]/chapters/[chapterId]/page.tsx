@@ -348,6 +348,10 @@ function ChapterNotesReaderContent() {
     return <NepaliLessonHub chapterId={chapterId} />;
   }
 
+  if (subjectId === 'g12-eng') {
+    return <EnglishLessonHub chapterId={chapterId} />;
+  }
+
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01') {
     return <ChemistryUnit1Hub />;
   }
