@@ -22,7 +22,6 @@ import {
   BookOpen,
 } from 'lucide-react';
 
-export const runtime = 'edge';
 
 function AiSolverContent() {
   const searchParams = useSearchParams();

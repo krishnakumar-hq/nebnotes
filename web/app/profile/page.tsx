@@ -1,6 +1,5 @@
 'use client';
 
-export const runtime = 'edge';
 
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';

@@ -3,6 +3,7 @@
 export const runtime = 'edge';
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -16,53 +17,65 @@ import { LessonContentVisual } from '../../../../../components/LessonContentVisu
 import { G12NepaliAamakoSapanaVisual } from '../../../../../components/G12NepaliAamakoSapanaVisual';
 import { GasLawGraphs } from '../../../../../components/GasLawGraphs';
 import { ChemistryUnit1Diagram } from '../../../../../components/ChemistryUnit1Diagram';
-import { ChemistryUnit1Hub } from '../../../../../components/ChemistryUnit1Hub';
-import { ChemistryUnit2Hub } from '../../../../../components/ChemistryUnit2Hub';
-import { ChemistryUnit3Hub } from '../../../../../components/ChemistryUnit3Hub';
-import { ChemistryUnit4Hub } from '../../../../../components/ChemistryUnit4Hub';
-import { ChemistryUnit5Hub } from '../../../../../components/ChemistryUnit5Hub';
-import { ChemistryUnit6Hub } from '../../../../../components/ChemistryUnit6Hub';
-import { ChemistryUnit7Hub } from '../../../../../components/ChemistryUnit7Hub';
-import { ChemistryUnit8Hub } from '../../../../../components/ChemistryUnit8Hub';
-import { ChemistryUnit9Hub } from '../../../../../components/ChemistryUnit9Hub';
-import { ChemistryUnit10Hub } from '../../../../../components/ChemistryUnit10Hub';
-import { ChemistryUnit11Hub } from '../../../../../components/ChemistryUnit11Hub';
-import { ChemistryUnit12Hub } from '../../../../../components/ChemistryUnit12Hub';
-import { ChemistryUnit13Hub } from '../../../../../components/ChemistryUnit13Hub';
-import { ChemistryUnit14Hub } from '../../../../../components/ChemistryUnit14Hub';
-import { ChemistryUnit15Hub } from '../../../../../components/ChemistryUnit15Hub';
-import { ChemistryUnit16Hub } from '../../../../../components/ChemistryUnit16Hub';
-import { ChemistryUnit17Hub } from '../../../../../components/ChemistryUnit17Hub';
-import { PhysicsChapter1Hub } from '../../../../../components/PhysicsChapter1Hub';
-import { PhysicsChapter2Hub } from '../../../../../components/PhysicsChapter2Hub';
-import { PhysicsChapter3Hub } from '../../../../../components/PhysicsChapter3Hub';
-import { PhysicsChapter4Hub } from '../../../../../components/PhysicsChapter4Hub';
-import { PhysicsChapter5Hub } from '../../../../../components/PhysicsChapter5Hub';
-import { PhysicsChapter6Hub } from '../../../../../components/PhysicsChapter6Hub';
-import { PhysicsChapter7Hub } from '../../../../../components/PhysicsChapter7Hub';
-import { PhysicsChapter8Hub } from '../../../../../components/PhysicsChapter8Hub';
-import { PhysicsChapter9Hub } from '../../../../../components/PhysicsChapter9Hub';
-import { PhysicsChapter10Hub } from '../../../../../components/PhysicsChapter10Hub';
-import { PhysicsChapter11Hub } from '../../../../../components/PhysicsChapter11Hub';
-import { PhysicsChapter12Hub } from '../../../../../components/PhysicsChapter12Hub';
-import { PhysicsChapter13Hub } from '../../../../../components/PhysicsChapter13Hub';
-import { PhysicsChapter14Hub } from '../../../../../components/PhysicsChapter14Hub';
-import { PhysicsChapter15Hub } from '../../../../../components/PhysicsChapter15Hub';
-import { PhysicsChapter16Hub } from '../../../../../components/PhysicsChapter16Hub';
-import { PhysicsChapter17Hub } from '../../../../../components/PhysicsChapter17Hub';
-import { PhysicsChapter18Hub } from '../../../../../components/PhysicsChapter18Hub';
-import { PhysicsChapter19Hub } from '../../../../../components/PhysicsChapter19Hub';
-import { PhysicsChapter20Hub } from '../../../../../components/PhysicsChapter20Hub';
-import { PhysicsChapter21Hub } from '../../../../../components/PhysicsChapter21Hub';
-import { PhysicsChapter22Hub } from '../../../../../components/PhysicsChapter22Hub';
-import { PhysicsChapter23Hub } from '../../../../../components/PhysicsChapter23Hub';
-import { PhysicsChapter24Hub } from '../../../../../components/PhysicsChapter24Hub';
-import { PhysicsChapter25Hub } from '../../../../../components/PhysicsChapter25Hub';
-import { PhysicsChapter26Hub } from '../../../../../components/PhysicsChapter26Hub';
-import { ComputerUnitHub } from '../../../../../components/ComputerUnitHub';
-import { NepaliLessonHub } from '../../../../../components/NepaliLessonHub';
-import { EnglishLessonHub } from '../../../../../components/EnglishLessonHub';
-import { Grade11EnglishLessonHub } from '../../../../../components/Grade11EnglishLessonHub';
+
+const HubLoading = () => (
+  <div className="min-h-[400px] flex items-center justify-center p-8 bg-white">
+    <div className="flex flex-col items-center gap-3">
+      <div className="animate-spin rounded-full h-8 w-8 border-2 border-emerald-600 border-t-transparent" />
+      <span className="text-xs text-slate-500 font-medium">Loading lesson content...</span>
+    </div>
+  </div>
+);
+
+const ChemistryUnit1Hub = dynamic(() => import('../../../../../components/ChemistryUnit1Hub').then((m) => m.ChemistryUnit1Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit2Hub = dynamic(() => import('../../../../../components/ChemistryUnit2Hub').then((m) => m.ChemistryUnit2Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit3Hub = dynamic(() => import('../../../../../components/ChemistryUnit3Hub').then((m) => m.ChemistryUnit3Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit4Hub = dynamic(() => import('../../../../../components/ChemistryUnit4Hub').then((m) => m.ChemistryUnit4Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit5Hub = dynamic(() => import('../../../../../components/ChemistryUnit5Hub').then((m) => m.ChemistryUnit5Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit6Hub = dynamic(() => import('../../../../../components/ChemistryUnit6Hub').then((m) => m.ChemistryUnit6Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit7Hub = dynamic(() => import('../../../../../components/ChemistryUnit7Hub').then((m) => m.ChemistryUnit7Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit8Hub = dynamic(() => import('../../../../../components/ChemistryUnit8Hub').then((m) => m.ChemistryUnit8Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit9Hub = dynamic(() => import('../../../../../components/ChemistryUnit9Hub').then((m) => m.ChemistryUnit9Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit10Hub = dynamic(() => import('../../../../../components/ChemistryUnit10Hub').then((m) => m.ChemistryUnit10Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit11Hub = dynamic(() => import('../../../../../components/ChemistryUnit11Hub').then((m) => m.ChemistryUnit11Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit12Hub = dynamic(() => import('../../../../../components/ChemistryUnit12Hub').then((m) => m.ChemistryUnit12Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit13Hub = dynamic(() => import('../../../../../components/ChemistryUnit13Hub').then((m) => m.ChemistryUnit13Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit14Hub = dynamic(() => import('../../../../../components/ChemistryUnit14Hub').then((m) => m.ChemistryUnit14Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit15Hub = dynamic(() => import('../../../../../components/ChemistryUnit15Hub').then((m) => m.ChemistryUnit15Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit16Hub = dynamic(() => import('../../../../../components/ChemistryUnit16Hub').then((m) => m.ChemistryUnit16Hub), { ssr: false, loading: HubLoading });
+const ChemistryUnit17Hub = dynamic(() => import('../../../../../components/ChemistryUnit17Hub').then((m) => m.ChemistryUnit17Hub), { ssr: false, loading: HubLoading });
+
+const PhysicsChapter1Hub = dynamic(() => import('../../../../../components/PhysicsChapter1Hub').then((m) => m.PhysicsChapter1Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter2Hub = dynamic(() => import('../../../../../components/PhysicsChapter2Hub').then((m) => m.PhysicsChapter2Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter3Hub = dynamic(() => import('../../../../../components/PhysicsChapter3Hub').then((m) => m.PhysicsChapter3Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter4Hub = dynamic(() => import('../../../../../components/PhysicsChapter4Hub').then((m) => m.PhysicsChapter4Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter5Hub = dynamic(() => import('../../../../../components/PhysicsChapter5Hub').then((m) => m.PhysicsChapter5Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter6Hub = dynamic(() => import('../../../../../components/PhysicsChapter6Hub').then((m) => m.PhysicsChapter6Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter7Hub = dynamic(() => import('../../../../../components/PhysicsChapter7Hub').then((m) => m.PhysicsChapter7Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter8Hub = dynamic(() => import('../../../../../components/PhysicsChapter8Hub').then((m) => m.PhysicsChapter8Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter9Hub = dynamic(() => import('../../../../../components/PhysicsChapter9Hub').then((m) => m.PhysicsChapter9Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter10Hub = dynamic(() => import('../../../../../components/PhysicsChapter10Hub').then((m) => m.PhysicsChapter10Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter11Hub = dynamic(() => import('../../../../../components/PhysicsChapter11Hub').then((m) => m.PhysicsChapter11Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter12Hub = dynamic(() => import('../../../../../components/PhysicsChapter12Hub').then((m) => m.PhysicsChapter12Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter13Hub = dynamic(() => import('../../../../../components/PhysicsChapter13Hub').then((m) => m.PhysicsChapter13Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter14Hub = dynamic(() => import('../../../../../components/PhysicsChapter14Hub').then((m) => m.PhysicsChapter14Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter15Hub = dynamic(() => import('../../../../../components/PhysicsChapter15Hub').then((m) => m.PhysicsChapter15Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter16Hub = dynamic(() => import('../../../../../components/PhysicsChapter16Hub').then((m) => m.PhysicsChapter16Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter17Hub = dynamic(() => import('../../../../../components/PhysicsChapter17Hub').then((m) => m.PhysicsChapter17Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter18Hub = dynamic(() => import('../../../../../components/PhysicsChapter18Hub').then((m) => m.PhysicsChapter18Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter19Hub = dynamic(() => import('../../../../../components/PhysicsChapter19Hub').then((m) => m.PhysicsChapter19Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter20Hub = dynamic(() => import('../../../../../components/PhysicsChapter20Hub').then((m) => m.PhysicsChapter20Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter21Hub = dynamic(() => import('../../../../../components/PhysicsChapter21Hub').then((m) => m.PhysicsChapter21Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter22Hub = dynamic(() => import('../../../../../components/PhysicsChapter22Hub').then((m) => m.PhysicsChapter22Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter23Hub = dynamic(() => import('../../../../../components/PhysicsChapter23Hub').then((m) => m.PhysicsChapter23Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter24Hub = dynamic(() => import('../../../../../components/PhysicsChapter24Hub').then((m) => m.PhysicsChapter24Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter25Hub = dynamic(() => import('../../../../../components/PhysicsChapter25Hub').then((m) => m.PhysicsChapter25Hub), { ssr: false, loading: HubLoading });
+const PhysicsChapter26Hub = dynamic(() => import('../../../../../components/PhysicsChapter26Hub').then((m) => m.PhysicsChapter26Hub), { ssr: false, loading: HubLoading });
+
+const ComputerUnitHub = dynamic(() => import('../../../../../components/ComputerUnitHub').then((m) => m.ComputerUnitHub), { ssr: false, loading: HubLoading });
+const NepaliLessonHub = dynamic(() => import('../../../../../components/NepaliLessonHub').then((m) => m.NepaliLessonHub), { ssr: false, loading: HubLoading });
+const EnglishLessonHub = dynamic(() => import('../../../../../components/EnglishLessonHub').then((m) => m.EnglishLessonHub), { ssr: false, loading: HubLoading });
+const Grade11EnglishLessonHub = dynamic(() => import('../../../../../components/Grade11EnglishLessonHub').then((m) => m.Grade11EnglishLessonHub), { ssr: false, loading: HubLoading });
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
