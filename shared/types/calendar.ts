@@ -19,6 +19,7 @@ export type CalendarHolidayScope =
 
 export type CalendarHolidayClassification =
   | 'Nationwide Public Holiday'
+  | 'Weekly Holiday (शनिवार)'
   | 'Government Office Holiday'
   | 'Regional Holiday (Kathmandu Valley)'
   | 'Community-Specific Holiday'
@@ -70,9 +71,12 @@ export interface CalendarEventItem {
   scope: CalendarHolidayScope;
   holidayClassification: CalendarHolidayClassification;
   isPublicHoliday: boolean;
+  isWeeklyHoliday?: boolean;
   dateBS: string;
   dateAD: string;
   isoDate: string; // YYYY-MM-DD
+  startIsoDate?: string;
+  endIsoDate?: string;
   yearBS: number;
   monthBS: number;
   dayBS: number;
@@ -119,10 +123,13 @@ export interface DayDetailInfo {
     year: number;
     yearNe: string;
     label: string;
+    status: VerificationStatus;
+    basis?: string;
   };
 
   // Events & Holidays
   isPublicHoliday: boolean;
+  isWeeklyHoliday: boolean;
   holidayClassification?: CalendarHolidayClassification;
   events: CalendarEventItem[];
   isToday: boolean;

@@ -235,13 +235,51 @@ export function getKathmanduSolarTimes(yearAD: number, monthAD: number, dayAD: n
 }
 
 /**
+ * Calculate Kathmandu sunrise in UTC fractional hours from midnight
+ */
+export function getKathmanduSunriseUtcHours(yearAD: number, monthAD: number, dayAD: number): number {
+  const d = new Date(Date.UTC(yearAD, monthAD - 1, dayAD));
+  const dayOfYear = Math.floor((d.getTime() - Date.UTC(yearAD, 0, 0)) / 86400000);
+  const gamma = ((2 * Math.PI) / 365) * (dayOfYear - 1);
+  const eqtime =
+    229.18 *
+    (0.000075 +
+      0.001868 * Math.cos(gamma) -
+      0.032077 * Math.sin(gamma) -
+      0.014615 * Math.cos(2 * gamma) -
+      0.040849 * Math.sin(2 * gamma));
+  const decl =
+    0.006918 -
+    0.399912 * Math.cos(gamma) +
+    0.070257 * Math.sin(gamma) -
+    0.006758 * Math.cos(2 * gamma) +
+    0.000907 * Math.sin(2 * gamma);
+
+  const latRad = (KATHMANDU_LAT * Math.PI) / 180;
+  const zenith = (90.833 * Math.PI) / 180; // standard 90° 50' accounting for atmospheric refraction
+  const cosHA =
+    Math.cos(zenith) / (Math.cos(latRad) * Math.cos(decl)) -
+    Math.tan(latRad) * Math.tan(decl);
+
+  if (cosHA < -1 || cosHA > 1) {
+    return 6.0 - NEPAL_TZ_OFFSET; // fallback ~06:00 AM local sunrise -> 0.25h UTC
+  }
+
+  const ha = (Math.acos(cosHA) * 180) / Math.PI;
+  const timeOffset = 4 * KATHMANDU_LNG - 60 * NEPAL_TZ_OFFSET;
+  const tSunriseMinutesLocal = 720 - 4 * ha - eqtime - timeOffset;
+  const tSunriseMinutesUtc = tSunriseMinutesLocal - 60 * NEPAL_TZ_OFFSET;
+  return tSunriseMinutesUtc / 60;
+}
+
+/**
  * Lunar elongation from Sun at Kathmandu sunrise to determine Paksha & astronomical lunar day
  */
 export function getLunarElongationAtSunrise(yearAD: number, monthAD: number, dayAD: number): number {
   const a = Math.floor((14 - monthAD) / 12);
   const y = yearAD + 4800 - a;
   const m = monthAD + 12 * a - 3;
-  const jd =
+  const jdn =
     dayAD +
     Math.floor((153 * m + 2) / 5) +
     365 * y +
@@ -249,8 +287,13 @@ export function getLunarElongationAtSunrise(yearAD: number, monthAD: number, day
     Math.floor(y / 100) +
     Math.floor(y / 400) -
     32045;
-  const jdFraction = jd + (0.25 - 5.75 / 24); // at local sunrise (~00:15 UTC)
-  const T = (jdFraction - 2451545.0) / 36525;
+
+  // Correct Julian Date at Kathmandu local sunrise:
+  // JDN is at 12:00:00 UTC (noon). Midnight 00:00:00 UTC is (JDN - 0.5).
+  // Adding the UTC fractional day of local sunrise gives the exact Julian instant.
+  const sunriseUtcHours = getKathmanduSunriseUtcHours(yearAD, monthAD, dayAD);
+  const jdInstant = jdn - 0.5 + (sunriseUtcHours / 24.0);
+  const T = (jdInstant - 2451545.0) / 36525;
 
   const D = 297.85036 + 445267.11148 * T - 0.0019142 * T * T + (T * T * T) / 189474;
   const M = 357.52772 + 35999.05034 * T - 0.0001603 * T * T - (T * T * T) / 300000;
@@ -359,12 +402,35 @@ export function resolveTithi(
     const cleanNp = rawNp.replace(/[*()]/g, '').trim();
     const cleanEn = patroInfo.tithi.en ? patroInfo.tithi.en.replace(/[*()]/g, '').trim() : '';
 
-    // Calculate lunar day number 1..15
+    // Determine lunar day number 1..15 aligned with official Tithi name
+    const tithiMapNp: Record<string, number> = {
+      'प्रतिपदा': 1,
+      'द्वितीया': 2,
+      'तृतीया': 3,
+      'चतुर्थी': 4,
+      'पञ्चमी': 5,
+      'पंचमी': 5,
+      'षष्ठी': 6,
+      'सप्तमी': 7,
+      'अष्टमी': 8,
+      'नवमी': 9,
+      'दशमी': 10,
+      'एकादशी': 11,
+      'द्वादशी': 12,
+      'त्रयोदशी': 13,
+      'चतुर्दशी': 14,
+      'पूर्णिमा': 15,
+      'पुर्णिमा': 15,
+      'औंसी': 15,
+      'अमावस्या': 15,
+    };
+
     let lunarDay = Math.floor((elongation % 180) / 12) + 1;
-    if (cleanNp.includes('पूर्णिमा') || cleanNp.includes('पुर्णिमा')) {
-      lunarDay = 15;
-    } else if (cleanNp.includes('औंसी') || cleanNp.includes('अमावस्या')) {
-      lunarDay = 15;
+    for (const [key, num] of Object.entries(tithiMapNp)) {
+      if (cleanNp.includes(key)) {
+        lunarDay = num;
+        break;
+      }
     }
 
     return {
@@ -402,18 +468,120 @@ export function resolveTithi(
 // 4. NEPAL SAMBAT RESOLVER
 // ==========================================
 
+export const NEPAL_SAMBAT_TRANSITIONS: Record<
+  number,
+  {
+    transitionDayKartik: number;
+    newYearNS: number;
+    adDate: string;
+    status: VerificationStatus;
+    source: string;
+  }
+> = {
+  2077: {
+    transitionDayKartik: 30,
+    newYearNS: 1141,
+    adDate: '2020-11-15',
+    status: 'official',
+    source: 'Nepal Panchanga Nirnayak Bikas Samiti',
+  },
+  2078: {
+    transitionDayKartik: 19,
+    newYearNS: 1142,
+    adDate: '2021-11-05',
+    status: 'official',
+    source: 'Nepal Panchanga Nirnayak Bikas Samiti',
+  },
+  2079: {
+    transitionDayKartik: 9,
+    newYearNS: 1143,
+    adDate: '2022-10-26',
+    status: 'official',
+    source: 'Nepal Panchanga Nirnayak Bikas Samiti',
+  },
+  2080: {
+    transitionDayKartik: 28,
+    newYearNS: 1144,
+    adDate: '2023-11-14',
+    status: 'official',
+    source: 'Nepal Panchanga Nirnayak Bikas Samiti',
+  },
+  2081: {
+    transitionDayKartik: 17,
+    newYearNS: 1145,
+    adDate: '2024-11-02',
+    status: 'official',
+    source: 'Nepal Panchanga Nirnayak Bikas Samiti / MOHA Gazette',
+  },
+  2082: {
+    transitionDayKartik: 5,
+    newYearNS: 1146,
+    adDate: '2025-10-22',
+    status: 'official',
+    source: 'Nepal Panchanga Nirnayak Bikas Samiti / MOHA Gazette',
+  },
+  2083: {
+    transitionDayKartik: 24,
+    newYearNS: 1147,
+    adDate: '2026-11-10',
+    status: 'official',
+    source: 'Nepal Panchanga Nirnayak Bikas Samiti Notice aa_m1iiwru.pdf / MOHA Gazette',
+  },
+  2084: {
+    transitionDayKartik: 14,
+    newYearNS: 1148,
+    adDate: '2027-10-31',
+    status: 'provisional',
+    source: 'Astronomical Kartik Shukla Pratipada Calculation',
+  },
+};
+
 export function resolveNepalSambat(yearBS: number, monthBS: number, dayBS: number): {
   year: number;
   yearNe: string;
   label: string;
+  status: VerificationStatus;
+  basis: string;
 } {
-  // Nepal Sambat changes on Kartik Shukla Pratipada (Mha Puja / Govardhan Puja)
-  // In BS, Kartik is month 7. Before late Kartik, it is yearBS - 937. After, it is yearBS - 936.
-  const nsYear = monthBS > 7 || (monthBS === 7 && dayBS >= 20) ? yearBS - 936 : yearBS - 937;
+  const transition = NEPAL_SAMBAT_TRANSITIONS[yearBS];
+
+  if (transition) {
+    let nsYear: number;
+    if (monthBS < 7) {
+      nsYear = yearBS - 937;
+    } else if (monthBS > 7) {
+      nsYear = yearBS - 936;
+    } else {
+      // Month is Kartik (month 7)
+      nsYear = dayBS >= transition.transitionDayKartik ? yearBS - 936 : yearBS - 937;
+    }
+
+    return {
+      year: nsYear,
+      yearNe: toNepaliDigits(nsYear),
+      label: `नेपाल संवत् ${toNepaliDigits(nsYear)} (N.S. ${nsYear})`,
+      status: transition.status,
+      basis: `${transition.source} (Kartik ${transition.transitionDayKartik}, ${yearBS} BS)`,
+    };
+  }
+
+  // Outside verified transitions table: provide provisional calculation
+  const defaultTransitionDay = 18;
+  let nsYear: number;
+  if (monthBS < 7) {
+    nsYear = yearBS - 937;
+  } else if (monthBS > 7) {
+    nsYear = yearBS - 936;
+  } else {
+    nsYear = dayBS >= defaultTransitionDay ? yearBS - 936 : yearBS - 937;
+  }
+
   return {
     year: nsYear,
     yearNe: toNepaliDigits(nsYear),
-    label: `नेपाल संवत् ${toNepaliDigits(nsYear)} (N.S. ${nsYear})`,
+    label: `नेपाल संवत् ${toNepaliDigits(nsYear)} (N.S. ${nsYear}) [Provisional]`,
+    status: 'provisional',
+    basis: 'Provisional astronomical projection (Year outside verified gazette table)',
   };
 }
 
@@ -423,7 +591,7 @@ export function resolveNepalSambat(yearBS: number, monthBS: number, dayBS: numbe
 
 export function classifyEvent(
   rawEvent: { np: string; en: string },
-  isPublicHoliday: boolean,
+  isPatroPublicHoliday: boolean,
   bsDate: NepaliDate,
   adDate: { year: number; month: number; day: number }
 ): CalendarEventItem {
@@ -437,24 +605,18 @@ export function classifyEvent(
   const lowerTitle = title.toLowerCase();
   const lowerNp = nepaliTitle.toLowerCase();
 
-  if (
+  const isValley =
     lowerTitle.includes('kathmandu valley') ||
     lowerNp.includes('काठमाडौं उपत्यका') ||
-    lowerNp.includes('उपत्यका बिदा')
-  ) {
-    scope = 'Kathmandu Valley';
-    holidayClassification = 'Regional Holiday (Kathmandu Valley)';
-    category = 'Public Holidays';
-  } else if (
+    lowerNp.includes('उपत्यका बिदा');
+
+  const isWomen =
     lowerTitle.includes('women') ||
     lowerNp.includes('महिला') ||
     lowerNp.includes('तीज') ||
-    lowerNp.includes('जितिया')
-  ) {
-    scope = 'Women Only';
-    holidayClassification = 'Women-Specific Holiday';
-    category = isPublicHoliday ? 'Public Holidays' : 'Religious Festivals';
-  } else if (
+    lowerNp.includes('जितिया');
+
+  const isCommunity =
     lowerTitle.includes('only') ||
     lowerNp.includes('मात्र') ||
     lowerTitle.includes('sikhs') ||
@@ -463,12 +625,21 @@ export function classifyEvent(
     lowerNp.includes('मुस्लिम') ||
     lowerNp.includes('थारु') ||
     lowerNp.includes('ल्होसार') ||
-    lowerNp.includes('ल्होछार')
-  ) {
+    lowerNp.includes('ल्होछार');
+
+  if (isValley) {
+    scope = 'Kathmandu Valley';
+    holidayClassification = 'Regional Holiday (Kathmandu Valley)';
+    category = isPatroPublicHoliday ? 'Public Holidays' : 'Cultural Events';
+  } else if (isWomen) {
+    scope = 'Women Only';
+    holidayClassification = 'Women-Specific Holiday';
+    category = isPatroPublicHoliday ? 'Public Holidays' : 'Religious Festivals';
+  } else if (isCommunity) {
     scope = 'Community Specific';
     holidayClassification = 'Community-Specific Holiday';
-    category = isPublicHoliday ? 'Public Holidays' : 'Cultural Events';
-  } else if (isPublicHoliday) {
+    category = isPatroPublicHoliday ? 'Public Holidays' : 'Cultural Events';
+  } else if (isPatroPublicHoliday) {
     scope = 'Nationwide';
     holidayClassification = 'Nationwide Public Holiday';
     category = 'Public Holidays';
@@ -491,6 +662,25 @@ export function classifyEvent(
   const dateBS = `${toNepaliDigits(bsDate.year)} ${BS_MONTHS_NE[bsDate.month - 1]} ${toNepaliDigits(bsDate.day)}`;
   const dateAD = `${AD_MONTHS_EN[adDate.month - 1]} ${adDate.day}, ${adDate.year}`;
 
+  // Honest Provenance Tracking
+  let officialSource = 'Nepal Panchanga Nirnayak Bikas Samiti Approved Almanac';
+  let sourceUrl: string | undefined = 'https://npns.gov.np/';
+  let verificationStatus: VerificationStatus = 'official';
+
+  if (isPatroPublicHoliday) {
+    officialSource = 'Government of Nepal, Ministry of Home Affairs (MOHA) Gazette';
+    sourceUrl = 'https://moha.gov.np/en/page/government-and-public-holidays-in-2083';
+    verificationStatus = 'official';
+  } else if (holidayClassification === 'National / International Day') {
+    officialSource = 'National / UN Observance Calendar Record';
+    sourceUrl = undefined;
+    verificationStatus = 'cross_checked';
+  } else if (bsDate.year < 2077 || bsDate.year > 2083) {
+    officialSource = 'Projected Astronomical / Observance Calendar';
+    sourceUrl = undefined;
+    verificationStatus = 'provisional';
+  }
+
   return {
     id: `ev-${bsDate.year}-${bsDate.month}-${bsDate.day}-${title.replace(/\s+/g, '-').toLowerCase().slice(0, 30)}`,
     title,
@@ -498,7 +688,7 @@ export function classifyEvent(
     category,
     scope,
     holidayClassification,
-    isPublicHoliday,
+    isPublicHoliday: isPatroPublicHoliday,
     dateBS,
     dateAD,
     isoDate,
@@ -508,10 +698,10 @@ export function classifyEvent(
     yearAD: adDate.year,
     monthAD: adDate.month,
     dayAD: adDate.day,
-    officialSource: 'Government of Nepal Gazette / Nepal Panchanga Nirnayak Bikas Samiti',
-    sourceUrl: 'https://npns.gov.np/',
+    officialSource,
+    sourceUrl,
     lastVerifiedDate: '2026-11-22',
-    verificationStatus: 'official',
+    verificationStatus,
     description: `${nepaliTitle} (${title}) observed in Nepal under official calendar schedule.`,
   };
 }
@@ -524,6 +714,7 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
   const bsDate = NepaliDate.of(yearBS, monthBS, dayBS);
   const adDate = bsDate.toGregorian();
   const weekday = bsDate.weekday; // 0 = Sunday, 6 = Saturday
+  const isWeeklyHoliday = weekday === 6; // Saturday is standard weekly holiday in Nepal (साप्ताहिक बिदा)
 
   const patroInfo = getPatroInfo(bsDate);
   const tithi = resolveTithi(bsDate, adDate);
@@ -550,27 +741,44 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
     classifyEvent(ev, patroInfo.isPublicHoliday, bsDate, adDate)
   );
 
-  // Merge Academic and Board Examination Milestones for this date if present
-  const matchedAcademic = ACADEMIC_CALENDAR_EVENTS.filter(
-    (e) =>
+  // Merge Academic and Board Examination Milestones and Multi-day Holiday Windows
+  const matchedAcademic = ACADEMIC_CALENDAR_EVENTS.filter((e) => {
+    if (e.startIsoDate && e.endIsoDate) {
+      return isoDate >= e.startIsoDate && isoDate <= e.endIsoDate;
+    }
+    if (e.isoDate === isoDate) {
+      return true;
+    }
+    return (
       e.yearBS === yearBS &&
       e.monthBS === monthBS &&
-      (e.isoDate === isoDate || e.dateBS.includes(String(dayBS)))
-  );
+      e.dayBS !== undefined &&
+      e.dayBS === dayBS
+    );
+  });
 
   for (const ac of matchedAcademic) {
-    if (!events.some((e) => e.title === ac.title)) {
+    if (!events.some((e) => e.title === ac.title || e.id === ac.id)) {
       events.push({
         id: ac.id,
         title: ac.title,
         nepaliTitle: ac.nepaliTitle || ac.title,
-        category: ac.category === 'Public Holidays' ? 'Public Holidays' : ac.category === 'Board Examinations' ? 'Board Examinations' : 'Academic Deadlines',
+        category:
+          ac.category === 'Public Holidays'
+            ? 'Public Holidays'
+            : ac.category === 'Board Examinations'
+            ? 'Board Examinations'
+            : 'Academic Deadlines',
         scope: ac.scope as CalendarHolidayScope,
-        holidayClassification: ac.category === 'Public Holidays' ? 'Nationwide Public Holiday' : 'Academic Milestone',
+        holidayClassification:
+          ac.category === 'Public Holidays' ? 'Nationwide Public Holiday' : 'Academic Milestone',
         isPublicHoliday: ac.category === 'Public Holidays',
+        isWeeklyHoliday,
         dateBS: ac.dateBS,
         dateAD: ac.dateAD,
         isoDate: ac.isoDate,
+        startIsoDate: ac.startIsoDate,
+        endIsoDate: ac.endIsoDate,
         yearBS,
         monthBS,
         dayBS,
@@ -580,7 +788,7 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
         officialSource: ac.officialSource,
         sourceUrl: ac.sourceUrl,
         lastVerifiedDate: ac.lastVerifiedDate,
-        verificationStatus: 'official',
+        verificationStatus: ac.verificationStatus || 'official',
         description: ac.description,
         applicableGrade: ac.applicableGrade,
       });
@@ -588,19 +796,26 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
   }
 
   // Check if today matches live Nepal date
-  const now = new Date();
   const todayKathmandu = NepaliDate.today('Asia/Kathmandu');
   const isToday =
     todayKathmandu.year === yearBS &&
     todayKathmandu.month === monthBS &&
     todayKathmandu.day === dayBS;
 
+  // Separate Gazetted Public Holiday from Saturday Weekly Holiday
   const primaryHoliday = events.find((e) => e.isPublicHoliday);
-  const isPublicHoliday = patroInfo.isPublicHoliday || weekday === 6 || Boolean(primaryHoliday); // Saturday is weekly holiday in Nepal
+  const isPublicHoliday = Boolean(primaryHoliday) || patroInfo.isPublicHoliday;
 
   let holidayClassification = primaryHoliday?.holidayClassification;
-  if (!holidayClassification && weekday === 6) {
-    holidayClassification = 'Nationwide Public Holiday';
+  if (!holidayClassification) {
+    if (isWeeklyHoliday) {
+      holidayClassification = 'Weekly Holiday (शनिवार)';
+    } else {
+      const topEvent = events[0];
+      if (topEvent) {
+        holidayClassification = topEvent.holidayClassification;
+      }
+    }
   }
 
   return {
@@ -626,6 +841,7 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
     solarTimes,
     nepalSambat,
     isPublicHoliday,
+    isWeeklyHoliday,
     holidayClassification,
     events,
     isToday,

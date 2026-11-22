@@ -54,6 +54,10 @@ export default function CalendarPage() {
   // Live Nepal Time & Date
   const todayBS = useMemo(() => NepaliDate.today('Asia/Kathmandu'), []);
   const todayAD = useMemo(() => todayBS.toGregorian(), [todayBS]);
+  const todayNepalInfo = useMemo(
+    () => getDailyCalendarInfo(todayBS.year, todayBS.month, todayBS.day),
+    [todayBS]
+  );
 
   // Calendar State
   const [systemMode, setSystemMode] = useState<CalendarSystemMode>('BS');
@@ -73,9 +77,8 @@ export default function CalendarPage() {
 
   // Sync today on mount
   useEffect(() => {
-    const info = getDailyCalendarInfo(todayBS.year, todayBS.month, todayBS.day);
-    setSelectedDayInfo(info);
-  }, [todayBS]);
+    setSelectedDayInfo(todayNepalInfo);
+  }, [todayNepalInfo]);
 
   // Generate Month Grid Data
   const gridData: MonthGridData = useMemo(() => {
@@ -223,7 +226,7 @@ export default function CalendarPage() {
                 <span>Bilingual Nepali Patro & Academic Calendar</span>
               </span>
               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20">
-                Official MOHA & Panchanga Verified
+                Official MOHA & Panchanga Verified (BS 2081–2083)
               </span>
             </div>
 
@@ -247,13 +250,13 @@ export default function CalendarPage() {
               <span>आजको मिति (Today in Nepal):</span>
             </div>
             <div className="font-extrabold text-base sm:text-lg text-[#1D1D1F]">
-              <span className="text-[#2E7D32]">{selectedDayInfo?.formattedBS_NE || `२०८३ मंसिर ०६`}</span>
+              <span className="text-[#2E7D32]">{todayNepalInfo.formattedBS_NE}</span>
             </div>
             <div className="text-xs text-[#6E6E73] font-medium">
-              {selectedDayInfo?.formattedAD_EN || `Sunday, 22 November 2026`}
+              {todayNepalInfo.formattedAD_EN}
             </div>
             <div className="text-[11px] text-[#D97706] font-semibold pt-1 border-t border-[#E5E5EA]">
-              तिथि: {selectedDayInfo?.tithi.nameNe} ({selectedDayInfo?.tithi.pakshaNe})
+              तिथि: {todayNepalInfo.tithi.nameNe} ({todayNepalInfo.tithi.pakshaNe})
             </div>
           </div>
         </div>

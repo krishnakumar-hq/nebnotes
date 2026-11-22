@@ -98,4 +98,56 @@ To avoid confusion among students, educators, and citizens, events are classifie
 
 ---
 
-*Last verified date:* 22 November 2026 (२०८३ मंसिर ०६).
+## 6. Audit & Repair Record (2083 Accuracy & Reliability Overhaul)
+
+In November 2026 (B.S. 2083), an independent data-accuracy audit was performed on the calendar engine and dataset. The following discrepancies were identified and resolved against official primary sources:
+
+### A. 2083 Ministry of Home Affairs Public Holiday Gazette Rectification
+* **Buddha Jayanti & Ubhauli Parva:**
+  - *Previous state:* Erroneously set to Jestha 18, 2083 (May 31, 2026).
+  - *Correction:* Set to **Baisakh 18, 2083 (May 01, 2026, Friday)**, matching the official Nepal Gazette notice and coinciding with International Workers' Day (Majdur Diwas).
+* **Bada Dashain Holiday Period & Ghatasthapana:**
+  - *Previous state:* Listed as Kartik 3–9, 2083 (October 20–26, 2026).
+  - *Correction:* The official government gazetted holiday window is **Asoj 31 through Kartik 6, 2083 (October 17–23, 2026)**, from Fulpati to Dwadashi.
+  - *Ghatasthapana:* Recorded separately on **Asoj 25, 2083 (October 11, 2026, Sunday)**.
+* **Deepawali / Tihar Multi-day Holiday Period:**
+  - *Previous state:* Shown as Kartik 24–28, 2083 (November 09–13, 2026).
+  - *Correction:* The official MOHA holiday window is **Kartik 22 through Kartik 26, 2083 (November 08–12, 2026)**.
+* **Official 2083 Tihar Festival Dates (Nepal Panchanga Nirnayak Bikas Samiti Notice aa_m1iiwru.pdf):**
+  - Kartik 20 (Nov 06, 2026): Dhanteras / Dhan Trayodashi / Yama Panchak begins
+  - Kartik 21 (Nov 07, 2026): Kaag Tihar
+  - Kartik 22 (Nov 08, 2026): Kukur Tihar, Narak Chaturdashi, Laxmi Puja (MOHA holiday starts)
+  - Kartik 23 (Nov 09, 2026): Gai Puja
+  - Kartik 24 (Nov 10, 2026): Govardhan Puja, Mha Puja, Nepal Sambat 1147 begins
+  - Kartik 25 (Nov 11, 2026): Bhai Tika / Kija Puja
+  - Kartik 26 (Nov 12, 2026): Tihar government holiday concludes (Dwitiya)
+* **Maha Shivaratri & Holi 2083 Verification:**
+  - Maha Shivaratri: **Falgun 22, 2083 (March 06, 2027)**
+  - Fagu Purnima (Hilly Districts): **Chaitra 7, 2083 (March 21, 2027)**
+  - Fagu Purnima (Terai Districts): **Chaitra 8, 2083 (March 22, 2027)**
+
+### B. Nepal Sambat Dynamic Year-Specific Transition Algorithm
+* *Defect:* A naive fixed Kartik 20 threshold (`dayBS >= 20`) misidentified earlier transitions (such as Kartik 5, 2082 as N.S. 1145 instead of N.S. 1146).
+* *Solution:* Implemented verified year-by-year transition mapping table:
+  - 2077 BS: Kartik 30 (2020-11-15) -> NS 1141
+  - 2078 BS: Kartik 19 (2021-11-05) -> NS 1142
+  - 2079 BS: Kartik 09 (2022-10-26) -> NS 1143
+  - 2080 BS: Kartik 28 (2023-11-14) -> NS 1144
+  - 2081 BS: Kartik 17 (2024-11-02) -> NS 1145
+  - 2082 BS: Kartik 05 (2025-10-22) -> NS 1146
+  - 2083 BS: Kartik 24 (2026-11-10) -> NS 1147
+  - 2084 BS: Kartik 14 (2027-10-31) -> NS 1148 (Provisional)
+* Years outside the verified gazette range return an explicit `provisional` verification status without guessing.
+
+### C. Astronomical Julian Date & Udaya-Tithi Calculation Fix
+* *Defect:* Julian Day calculation added a local sunrise fraction directly to noon JDN without subtracting `0.5`, effectively shifting the astronomical evaluation to noon (~12:15 UTC) instead of Kathmandu local sunrise (~00:15 UTC).
+* *Solution:* Corrected conversion formula: `JD_instant = (JDN - 0.5) + (sunriseUtcHours / 24.0)`.
+
+### D. Separation of Weekly Holidays (साप्ताहिक बिदा) from Gazetted Public Holidays
+* Standard Saturdays (`weekday === 6`) are tracked as `isWeeklyHoliday: true`.
+* `isPublicHoliday: true` is strictly reserved for gazetted public holidays or gazetted multi-day vacation windows.
+* Regular Saturdays without coincidental gazetted festivals are labeled as `Weekly Holiday (शनिवार)` rather than misleadingly claiming a nationwide public holiday.
+
+---
+
+*Last verified and audited date:* 22 November 2026 (२०८३ मंसिर ०६).

@@ -249,11 +249,14 @@ assert(summerSolar.sunsetEn.startsWith('07:0'), 'Kathmandu summer sunset ~07:01 
 // ====================================================
 console.log('\n--- 6. VERIFYING NEPAL SAMBAT RESOLUTION ---');
 
-const nsBefore = resolveNepalSambat(2083, 7, 10);
-assert(nsBefore.year === 1146, 'Before Kartik 20, 2083 BS is N.S. 1146');
+const nsBefore2083 = resolveNepalSambat(2083, 7, 23);
+assert(nsBefore2083.year === 1146, '2083 Kartik 23 (before transition) is N.S. 1146');
 
-const nsAfter = resolveNepalSambat(2083, 7, 24);
-assert(nsAfter.year === 1147, 'On/After Kartik 24, 2083 BS (Mha Puja) is N.S. 1147');
+const nsTransition2083 = resolveNepalSambat(2083, 7, 24);
+assert(nsTransition2083.year === 1147, '2083 Kartik 24 (Mha Puja transition) is N.S. 1147');
+
+const nsAfter2083 = resolveNepalSambat(2083, 7, 25);
+assert(nsAfter2083.year === 1147, '2083 Kartik 25 (after transition) is N.S. 1147');
 
 const nsMangsir = resolveNepalSambat(2083, 8, 6);
 assert(nsMangsir.year === 1147, 'Today (Mangsir 6, 2083 BS) is N.S. 1147');
@@ -333,6 +336,195 @@ assert(legacyToday.formattedBS.includes('२०८३'), 'formattedBS includes D
 
 const legacyConvert = getBikramSambatDate(new Date('2026-11-22'));
 assert(legacyConvert.year === 2083 && legacyConvert.month === 8 && legacyConvert.day === 6, 'getBikramSambatDate("2026-11-22") converts accurately');
+
+// ====================================================
+// SECTION 10: CRITICAL AUDIT & ACCURACY REGRESSION TESTS
+// ====================================================
+console.log('\n--- 10. CRITICAL AUDIT & ACCURACY REGRESSION TESTS ---');
+
+// 1. Buddha Jayanti & Ubhauli 2083: Baisakh 18 (May 01, 2026)
+const buddhaJayanti = getDailyCalendarInfo(2083, 1, 18);
+assert(buddhaJayanti.isoDate === '2026-05-01', 'Buddha Jayanti 2083 corresponds to May 01, 2026');
+assert(buddhaJayanti.isPublicHoliday === true, 'Buddha Jayanti / May 1 is a verified public holiday');
+assert(
+  buddhaJayanti.events.some((e) => e.title.includes('Buddha Jayanti')),
+  'Buddha Jayanti event present on Baisakh 18, 2083'
+);
+assert(
+  buddhaJayanti.events.some((e) => e.title.includes('Workers’ Day') || e.title.includes('Labor')),
+  'International Workers’ Day event present on Baisakh 18, 2083'
+);
+
+// Verify Jestha 18, 2083 does NOT carry Buddha Jayanti
+const jestha18 = getDailyCalendarInfo(2083, 2, 18);
+assert(
+  !jestha18.events.some((e) => e.title.includes('Buddha Jayanti')),
+  'Jestha 18, 2083 is NOT marked as Buddha Jayanti'
+);
+
+// 2. Ghatasthapana 2083: Asoj 25 (October 11, 2026)
+const ghatasthapana = getDailyCalendarInfo(2083, 6, 25);
+assert(ghatasthapana.isoDate === '2026-10-11', 'Ghatasthapana 2083 corresponds to October 11, 2026');
+assert(ghatasthapana.isPublicHoliday === true, 'Ghatasthapana 2083 is marked as a public holiday');
+assert(
+  ghatasthapana.events.some((e) => e.title.includes('Ghatasthapana')),
+  'Ghatasthapana event present on Asoj 25, 2083'
+);
+assert(ghatasthapana.tithi.nameNe.includes('प्रतिपदा'), 'Ghatasthapana tithi is Pratipada');
+
+// 3. Dashain Holiday Period: Asoj 31 through Kartik 6, 2083 (Oct 17–23, 2026)
+const dashainDates = [
+  { bs: { y: 2083, m: 6, d: 31 }, iso: '2026-10-17', name: 'Fulpati' },
+  { bs: { y: 2083, m: 7, d: 1 }, iso: '2026-10-18', name: 'Maha Ashtami' },
+  { bs: { y: 2083, m: 7, d: 2 }, iso: '2026-10-19', name: 'Dashain Vacation Day' },
+  { bs: { y: 2083, m: 7, d: 3 }, iso: '2026-10-20', name: 'Maha Navami' },
+  { bs: { y: 2083, m: 7, d: 4 }, iso: '2026-10-21', name: 'Vijaya Dashami' },
+  { bs: { y: 2083, m: 7, d: 5 }, iso: '2026-10-22', name: 'Papankusha Ekadashi' },
+  { bs: { y: 2083, m: 7, d: 6 }, iso: '2026-10-23', name: 'Dwadashi (Vacation Concludes)' },
+];
+
+for (const dd of dashainDates) {
+  const dInfo = getDailyCalendarInfo(dd.bs.y, dd.bs.m, dd.bs.d);
+  assert(
+    dInfo.isoDate === dd.iso,
+    `Dashain holiday date ${dd.name} (${dd.bs.m}/${dd.bs.d}) matches ISO ${dd.iso}`
+  );
+  assert(
+    dInfo.isPublicHoliday === true,
+    `Dashain holiday date ${dd.name} (${dd.bs.m}/${dd.bs.d}) is verified public holiday`
+  );
+}
+
+// 4. Tihar Holiday Period: Kartik 22 through Kartik 26, 2083 (Nov 8–12, 2026)
+const tiharVacationDates = [
+  { bs: { y: 2083, m: 7, d: 22 }, iso: '2026-11-08', name: 'Laxmi Puja (Holiday Start)' },
+  { bs: { y: 2083, m: 7, d: 23 }, iso: '2026-11-09', name: 'Gai Puja' },
+  { bs: { y: 2083, m: 7, d: 24 }, iso: '2026-11-10', name: 'Govardhan / Mha Puja' },
+  { bs: { y: 2083, m: 7, d: 25 }, iso: '2026-11-11', name: 'Bhai Tika' },
+  { bs: { y: 2083, m: 7, d: 26 }, iso: '2026-11-12', name: 'Tihar Vacation Concludes' },
+];
+
+for (const td of tiharVacationDates) {
+  const tInfo = getDailyCalendarInfo(td.bs.y, td.bs.m, td.bs.d);
+  assert(
+    tInfo.isoDate === td.iso,
+    `Tihar holiday date ${td.name} (${td.bs.m}/${td.bs.d}) matches ISO ${td.iso}`
+  );
+  assert(
+    tInfo.isPublicHoliday === true,
+    `Tihar holiday date ${td.name} (${td.bs.m}/${td.bs.d}) is verified public holiday`
+  );
+}
+
+// 5. Specific Tihar Festival Dates (NPNS notice aa_m1iiwru.pdf)
+const dhanteras = getDailyCalendarInfo(2083, 7, 20);
+assert(dhanteras.isoDate === '2026-11-06', 'Dhanteras is Kartik 20, 2083 (Nov 06, 2026)');
+assert(
+  dhanteras.events.some((e) => e.title.includes('Dhanteras')),
+  'Dhanteras event listed on Kartik 20, 2083'
+);
+
+const kaagTihar = getDailyCalendarInfo(2083, 7, 21);
+assert(kaagTihar.isoDate === '2026-11-07', 'Kaag Tihar is Kartik 21, 2083 (Nov 07, 2026)');
+assert(
+  kaagTihar.events.some((e) => e.title.includes('Kaag Tihar')),
+  'Kaag Tihar event listed on Kartik 21, 2083'
+);
+
+const laxmiPuja = getDailyCalendarInfo(2083, 7, 22);
+assert(laxmiPuja.isoDate === '2026-11-08', 'Kukur Tihar / Laxmi Puja is Kartik 22, 2083 (Nov 08, 2026)');
+assert(
+  laxmiPuja.events.some((e) => e.title.includes('Laxmi Puja')),
+  'Laxmi Puja event listed on Kartik 22, 2083'
+);
+
+const gaiPuja = getDailyCalendarInfo(2083, 7, 23);
+assert(gaiPuja.isoDate === '2026-11-09', 'Gai Puja is Kartik 23, 2083 (Nov 09, 2026)');
+
+const govardhanMha = getDailyCalendarInfo(2083, 7, 24);
+assert(govardhanMha.isoDate === '2026-11-10', 'Govardhan / Mha Puja is Kartik 24, 2083 (Nov 10, 2026)');
+assert(
+  govardhanMha.events.some((e) => e.title.includes('Govardhan') || e.title.includes('Mha Puja')),
+  'Govardhan / Mha Puja event listed on Kartik 24, 2083'
+);
+
+const bhaiTika = getDailyCalendarInfo(2083, 7, 25);
+assert(bhaiTika.isoDate === '2026-11-11', 'Bhai Tika is Kartik 25, 2083 (Nov 11, 2026)');
+assert(
+  bhaiTika.events.some((e) => e.title.includes('Bhai Tika')),
+  'Bhai Tika event listed on Kartik 25, 2083'
+);
+
+// 6. Complete Nepal Sambat Transition Mapping Verification
+// 2082: transition on Kartik 5
+assert(resolveNepalSambat(2082, 7, 4).year === 1145, '2082 Kartik 4: before transition is NS 1145');
+assert(resolveNepalSambat(2082, 7, 5).year === 1146, '2082 Kartik 5: NS 1146 begins');
+assert(resolveNepalSambat(2082, 7, 6).year === 1146, '2082 Kartik 6: after transition is NS 1146');
+
+// 2083: transition on Kartik 24
+assert(resolveNepalSambat(2083, 7, 23).year === 1146, '2083 Kartik 23: before transition is NS 1146');
+assert(resolveNepalSambat(2083, 7, 24).year === 1147, '2083 Kartik 24: NS 1147 begins');
+assert(resolveNepalSambat(2083, 7, 25).year === 1147, '2083 Kartik 25: after transition is NS 1147');
+
+// 2081: transition on Kartik 17
+assert(resolveNepalSambat(2081, 7, 16).year === 1144, '2081 Kartik 16: before transition is NS 1144');
+assert(resolveNepalSambat(2081, 7, 17).year === 1145, '2081 Kartik 17: NS 1145 begins');
+
+// 2080: transition on Kartik 28
+assert(resolveNepalSambat(2080, 7, 27).year === 1143, '2080 Kartik 27: before transition is NS 1143');
+assert(resolveNepalSambat(2080, 7, 28).year === 1144, '2080 Kartik 28: NS 1144 begins');
+
+// 2079: transition on Kartik 9
+assert(resolveNepalSambat(2079, 7, 8).year === 1142, '2079 Kartik 8: before transition is NS 1142');
+assert(resolveNepalSambat(2079, 7, 9).year === 1143, '2079 Kartik 9: NS 1143 begins');
+
+// 2078: transition on Kartik 19
+assert(resolveNepalSambat(2078, 7, 18).year === 1141, '2078 Kartik 18: before transition is NS 1141');
+assert(resolveNepalSambat(2078, 7, 19).year === 1142, '2078 Kartik 19: NS 1142 begins');
+
+// 2077: transition on Kartik 30
+assert(resolveNepalSambat(2077, 7, 29).year === 1140, '2077 Kartik 29: before transition is NS 1140');
+assert(resolveNepalSambat(2077, 7, 30).year === 1141, '2077 Kartik 30: NS 1141 begins');
+
+// 7. Separation of Saturday Weekly Holiday (साप्ताहिक बिदा) from Gazetted Public Holidays
+// Regular Saturday without gazetted holiday: 2083 Mangsir 12 (2026-11-28)
+const regularSaturday = getDailyCalendarInfo(2083, 8, 12);
+assert(regularSaturday.weekday === 6, '2083 Mangsir 12 is Saturday');
+assert(regularSaturday.isWeeklyHoliday === true, 'Regular Saturday has isWeeklyHoliday: true');
+assert(regularSaturday.isPublicHoliday === false, 'Regular Saturday has isPublicHoliday: false');
+assert(
+  regularSaturday.holidayClassification === 'Weekly Holiday (शनिवार)',
+  'Regular Saturday classification is "Weekly Holiday (शनिवार)"'
+);
+
+// Saturday with coincidental Gazetted Public Holiday: 2081 Baisakh 1 (New Year, 2024-04-13)
+const newYear2081 = getDailyCalendarInfo(2081, 1, 1);
+assert(newYear2081.weekday === 6, '2081 Baisakh 1 was a Saturday');
+assert(newYear2081.isWeeklyHoliday === true, '2081 Baisakh 1 has isWeeklyHoliday: true');
+assert(newYear2081.isPublicHoliday === true, '2081 Baisakh 1 has isPublicHoliday: true');
+assert(
+  newYear2081.holidayClassification === 'Nationwide Public Holiday',
+  '2081 Baisakh 1 classification is "Nationwide Public Holiday"'
+);
+
+// Regular Weekday with NO holiday: 2083 Mangsir 1 (Tuesday, 2026-11-17)
+const regularTuesday = getDailyCalendarInfo(2083, 8, 1);
+assert(regularTuesday.weekday === 2, '2083 Mangsir 1 is Tuesday');
+assert(regularTuesday.isWeeklyHoliday === false, 'Regular Tuesday is NOT a weekly holiday');
+assert(regularTuesday.isPublicHoliday === false, 'Regular Tuesday is NOT a public holiday');
+
+// 8. Audited 2083 Observances: Shivaratri and Holi
+const shivaratri2083 = getDailyCalendarInfo(2083, 11, 22);
+assert(shivaratri2083.isoDate === '2027-03-06', 'Maha Shivaratri 2083 is Falgun 22 (March 06, 2027)');
+assert(shivaratri2083.isPublicHoliday === true, 'Maha Shivaratri 2083 is a verified public holiday');
+
+const holiHilly = getDailyCalendarInfo(2083, 12, 7);
+assert(holiHilly.isoDate === '2027-03-21', 'Fagu Purnima (Hilly) 2083 is Chaitra 7 (March 21, 2027)');
+assert(holiHilly.isPublicHoliday === true, 'Fagu Purnima (Hilly) 2083 is a verified public holiday');
+
+const holiTerai = getDailyCalendarInfo(2083, 12, 8);
+assert(holiTerai.isoDate === '2027-03-22', 'Fagu Purnima (Terai) 2083 is Chaitra 8 (March 22, 2027)');
+assert(holiTerai.isPublicHoliday === true, 'Fagu Purnima (Terai) 2083 is a verified public holiday');
 
 console.log('\n====================================================');
 console.log(`🎉 ALL CALENDAR TESTS PASSED! (${passedTests}/${totalTests} tests successful)`);

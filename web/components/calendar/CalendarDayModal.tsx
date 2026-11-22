@@ -68,6 +68,12 @@ export function CalendarDayModal({
                   {isEn ? 'Public Holiday' : 'सार्वजनिक बिदा'}
                 </span>
               )}
+
+              {dayInfo.isWeeklyHoliday && !dayInfo.isPublicHoliday && (
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#D32F2F]/10 text-[#D32F2F] border border-[#D32F2F]/20">
+                  {isEn ? 'Weekly Holiday (Saturday)' : 'साप्ताहिक बिदा (शनिबार)'}
+                </span>
+              )}
             </div>
 
             <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1D1D1F] tracking-tight">
