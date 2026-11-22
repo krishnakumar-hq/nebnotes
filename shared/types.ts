@@ -1,6 +1,6 @@
 export type GradeId = '6' | '7' | '8' | '9' | '10' | '11' | '12';
 
-export type StreamId = 'general' | 'science' | 'management' | 'humanities' | 'education';
+export type StreamId = 'general' | 'science' | 'management' | 'humanities' | 'education' | 'law';
 
 // --- NCF 2076 & Secondary Education Curriculum 2078-2083 Taxonomy ---
 
@@ -238,6 +238,8 @@ export interface Chapter {
   examWeightageMarks?: number;
   author?: string;
   alternateTitles?: string[];
+  totalSections?: number;
+  orderIndex?: number;
 }
 
 export interface ChapterNote {
