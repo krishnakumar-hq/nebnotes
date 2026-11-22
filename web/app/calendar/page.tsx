@@ -1,74 +1,196 @@
 'use client';
 
-
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import {
-  ACADEMIC_CALENDAR_EVENTS,
-  CalendarCategory,
-  CalendarEvent,
-  EventStatus,
-} from '../../../shared/data/academicCalendar';
-import {
-  getBikramSambatDate,
-  getCurrentNepalDate,
-  BS_MONTH_NAMES_NE,
-  BS_MONTH_NAMES_EN,
-  WEEKDAYS_NE,
-  WEEKDAYS_EN,
-  toNepaliNumber,
-  BS_MONTH_DAYS,
-} from '../../../shared/utils/bikramSambat';
-import {
   Calendar as CalendarIcon,
   Clock,
-  ExternalLink,
-  Filter,
-  CheckCircle2,
-  AlertCircle,
-  Flag,
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  ListFilter,
-  Layers,
+  Filter,
   Sparkles,
-  Info,
+  Layers,
+  ArrowLeftRight,
+  CalendarDays,
+  ListFilter,
+  CheckCircle2,
+  Share2,
+  Compass,
 } from 'lucide-react';
-
-const CATEGORIES: ('All' | CalendarCategory)[] = [
-  'All',
-  'Board Examinations',
-  'Public Holidays',
-  'Academic Deadlines',
-];
-
-const GRADES = ['All', 'Grade 10 / SEE', 'Grade 11', 'Grade 12'] as const;
+import {
+  CalendarLanguage,
+  CalendarSystemMode,
+  CalendarViewType,
+  DayCellData,
+  DayDetailInfo,
+  MonthGridData,
+  SearchResultItem,
+} from '../../../shared/types/calendar';
+import {
+  BS_MONTHS_EN,
+  BS_MONTHS_NE,
+  AD_MONTHS_EN,
+  AD_MONTHS_NE,
+  WEEKDAYS_EN,
+  WEEKDAYS_NE,
+  toNepaliDigits,
+  getDailyCalendarInfo,
+  getDailyCalendarInfoFromAD,
+  generateBSMonthGrid,
+  generateADMonthGrid,
+} from '../../../shared/utils/calendarEngine';
+import { NepaliDate } from 'nepdate-core';
+import { CalendarMonthGrid } from '../../components/calendar/CalendarMonthGrid';
+import { CalendarWeekView } from '../../components/calendar/CalendarWeekView';
+import { CalendarAgendaView } from '../../components/calendar/CalendarAgendaView';
+import { CalendarYearView } from '../../components/calendar/CalendarYearView';
+import { CalendarDayModal } from '../../components/calendar/CalendarDayModal';
+import { CalendarDateConverter } from '../../components/calendar/CalendarDateConverter';
+import { CalendarSearch } from '../../components/calendar/CalendarSearch';
 
 export default function CalendarPage() {
-  const currentNepalDate = useMemo(() => getCurrentNepalDate(), []);
-  const [viewMode, setViewMode] = useState<'agenda' | 'month'>('agenda');
-  const [selectedMonth, setSelectedMonth] = useState<number>(currentNepalDate.month); // 1 to 12
-  const [selectedCategory, setSelectedCategory] = useState<'All' | CalendarCategory>('All');
-  const [selectedGrade, setSelectedGrade] = useState<(typeof GRADES)[number]>('All');
+  // Live Nepal Time & Date
+  const todayBS = useMemo(() => NepaliDate.today('Asia/Kathmandu'), []);
+  const todayAD = useMemo(() => todayBS.toGregorian(), [todayBS]);
 
-  // Filter events
-  const filteredEvents = useMemo(() => {
-    return ACADEMIC_CALENDAR_EVENTS.filter((e) => {
-      if (selectedCategory !== 'All' && e.category !== selectedCategory) return false;
-      if (selectedGrade !== 'All' && e.applicableGrade !== 'All' && e.applicableGrade !== selectedGrade) {
-        return false;
+  // Calendar State
+  const [systemMode, setSystemMode] = useState<CalendarSystemMode>('BS');
+  const [language, setLanguage] = useState<CalendarLanguage>('both');
+  const [viewType, setViewType] = useState<CalendarViewType | 'converter'>('month');
+
+  // Active Year and Month for Calendar View
+  const [activeBSYear, setActiveBSYear] = useState<number>(todayBS.year);
+  const [activeBSMonth, setActiveBSMonth] = useState<number>(todayBS.month);
+
+  const [activeADYear, setActiveADYear] = useState<number>(todayAD.year);
+  const [activeADMonth, setActiveADMonth] = useState<number>(todayAD.month);
+
+  // Selected Day Detail State
+  const [selectedDayInfo, setSelectedDayInfo] = useState<DayDetailInfo | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+
+  // Sync today on mount
+  useEffect(() => {
+    const info = getDailyCalendarInfo(todayBS.year, todayBS.month, todayBS.day);
+    setSelectedDayInfo(info);
+  }, [todayBS]);
+
+  // Generate Month Grid Data
+  const gridData: MonthGridData = useMemo(() => {
+    if (systemMode === 'BS') {
+      return generateBSMonthGrid(activeBSYear, activeBSMonth);
+    } else {
+      return generateADMonthGrid(activeADYear, activeADMonth);
+    }
+  }, [systemMode, activeBSYear, activeBSMonth, activeADYear, activeADMonth]);
+
+  // Aggregate Events for Agenda View
+  const allMonthEvents = useMemo(() => {
+    const list = [];
+    for (const day of gridData.days) {
+      if (day.isCurrentMonth && day.events.length > 0) {
+        list.push(...day.events);
       }
-      return true;
-    }).sort((a, b) => new Date(a.isoDate).getTime() - new Date(b.isoDate).getTime());
-  }, [selectedCategory, selectedGrade]);
+    }
+    return list;
+  }, [gridData]);
 
-  const monthEvents = useMemo(() => {
-    return filteredEvents.filter((e) => e.monthBS === selectedMonth);
-  }, [filteredEvents, selectedMonth]);
+  // Navigation handlers
+  const handlePrevMonth = () => {
+    if (systemMode === 'BS') {
+      if (activeBSMonth > 1) {
+        setActiveBSMonth((m) => m - 1);
+      } else {
+        setActiveBSYear((y) => y - 1);
+        setActiveBSMonth(12);
+      }
+    } else {
+      if (activeADMonth > 1) {
+        setActiveADMonth((m) => m - 1);
+      } else {
+        setActiveADYear((y) => y - 1);
+        setActiveADMonth(12);
+      }
+    }
+  };
 
-  const daysInMonth = BS_MONTH_DAYS[2083]?.[selectedMonth - 1] || 30;
+  const handleNextMonth = () => {
+    if (systemMode === 'BS') {
+      if (activeBSMonth < 12) {
+        setActiveBSMonth((m) => m + 1);
+      } else {
+        setActiveBSYear((y) => y + 1);
+        setActiveBSMonth(1);
+      }
+    } else {
+      if (activeADMonth < 12) {
+        setActiveADMonth((m) => m + 1);
+      } else {
+        setActiveADYear((y) => y + 1);
+        setActiveADMonth(1);
+      }
+    }
+  };
+
+  const handleGoToday = () => {
+    if (systemMode === 'BS') {
+      setActiveBSYear(todayBS.year);
+      setActiveBSMonth(todayBS.month);
+    } else {
+      setActiveADYear(todayAD.year);
+      setActiveADMonth(todayAD.month);
+    }
+    const todayInfo = getDailyCalendarInfo(todayBS.year, todayBS.month, todayBS.day);
+    setSelectedDayInfo(todayInfo);
+    setIsModalOpen(true);
+  };
+
+  // Open date from search or converter
+  const handleSelectSearchResult = (result: SearchResultItem) => {
+    if (systemMode === 'BS') {
+      setActiveBSYear(result.targetDateBS.year);
+      setActiveBSMonth(result.targetDateBS.month);
+    } else {
+      setActiveADYear(result.targetDateAD.year);
+      setActiveADMonth(result.targetDateAD.month);
+    }
+    const dayInfo = getDailyCalendarInfo(
+      result.targetDateBS.year,
+      result.targetDateBS.month,
+      result.targetDateBS.day
+    );
+    setSelectedDayInfo(dayInfo);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenConvertedDate = (
+    year: number,
+    month: number,
+    day: number,
+    mode: CalendarSystemMode
+  ) => {
+    setSystemMode(mode);
+    if (mode === 'BS') {
+      setActiveBSYear(year);
+      setActiveBSMonth(month);
+    } else {
+      setActiveADYear(year);
+      setActiveADMonth(month);
+    }
+    const dayInfo =
+      mode === 'BS'
+        ? getDailyCalendarInfo(year, month, day)
+        : getDailyCalendarInfoFromAD(year, month, day);
+    setSelectedDayInfo(dayInfo);
+    setViewType('month');
+    setIsModalOpen(true);
+  };
+
+  const isEn = language === 'en';
+  const isNe = language === 'ne';
+  const isBoth = language === 'both';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
@@ -81,275 +203,340 @@ export default function CalendarPage() {
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
         </Link>
+
+        {/* Timezone Badge */}
+        <span className="text-xs text-[#86868B] font-medium hidden sm:inline-flex items-center gap-1">
+          <Clock className="w-3.5 h-3.5 text-[#2E7D32]" />
+          <span>Asia/Kathmandu (UTC+05:45)</span>
+        </span>
       </div>
 
-      <Breadcrumb items={[{ label: 'Academic Calendar' }]} />
+      <Breadcrumb items={[{ label: 'Nepali–English Academic Calendar' }]} />
 
       {/* Hero Header Card */}
-      <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center space-x-2">
-            <span className="inline-flex items-center space-x-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-[#D97706]/10 text-[#D97706] border border-[#D97706]/20 uppercase tracking-wider">
-              <CalendarIcon className="w-3.5 h-3.5" />
-              <span>Nepal Academic Calendar 2083 B.S.</span>
-            </span>
-            <span className="text-xs text-[#86868B] hidden sm:inline">• Asia/Kathmandu Timezone</span>
+      <div className="bg-white rounded-3xl p-6 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#D97706]/10 text-[#D97706] border border-[#D97706]/20 uppercase tracking-wider">
+                <CalendarIcon className="w-3.5 h-3.5" />
+                <span>Bilingual Nepali Patro & Academic Calendar</span>
+              </span>
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20">
+                Official MOHA & Panchanga Verified
+              </span>
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#1D1D1F] tracking-tight leading-tight">
+              {isEn
+                ? 'Nepali–English Calendar & Panchang'
+                : isNe
+                ? 'नेपाली–अंग्रेजी क्यालेन्डर तथा पञ्चाङ्ग'
+                : 'Nepali–English Calendar • नेपाली पात्रो'}
+            </h1>
+
+            <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed">
+              Complete Bikram Sambat (वि.सं.) and Gregorian (A.D.) calendar with official government holidays, daily Tithi, sunrise and sunset timings, and NEB/SEE examination schedules.
+            </p>
           </div>
 
-          {/* Live Nepal Date Indicator */}
-          <div className="bg-[#FAF8F8] px-4 py-2 rounded-xl border border-[#E5E5EA] text-xs space-y-0.5">
-            <div className="text-[#86868B] text-[11px] font-medium">आजको मिति (Today in Nepal):</div>
-            <div className="font-bold text-[#1D1D1F]">
-              <span className="text-[#2E7D32]">{currentNepalDate.formattedBS}</span>
-              <span className="text-[#86868B] font-normal"> ({currentNepalDate.formattedAD})</span>
+          {/* Live Today Badge */}
+          <div className="bg-[#FAF8F8] p-4 sm:p-5 rounded-2xl border border-[#E5E5EA] space-y-1.5 shrink-0 shadow-apple-sm">
+            <div className="text-[#86868B] text-xs font-semibold flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#2E7D32] animate-pulse" />
+              <span>आजको मिति (Today in Nepal):</span>
+            </div>
+            <div className="font-extrabold text-base sm:text-lg text-[#1D1D1F]">
+              <span className="text-[#2E7D32]">{selectedDayInfo?.formattedBS_NE || `२०८३ मंसिर ०६`}</span>
+            </div>
+            <div className="text-xs text-[#6E6E73] font-medium">
+              {selectedDayInfo?.formattedAD_EN || `Sunday, 22 November 2026`}
+            </div>
+            <div className="text-[11px] text-[#D97706] font-semibold pt-1 border-t border-[#E5E5EA]">
+              तिथि: {selectedDayInfo?.tithi.nameNe} ({selectedDayInfo?.tithi.pakshaNe})
             </div>
           </div>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#1D1D1F] tracking-tight leading-tight">
-          Bikram Sambat Academic & Examination Schedule
-        </h1>
-        <p className="text-[17px] sm:text-[18px] text-[#6E6E73] max-w-3xl leading-relaxed">
-          Comprehensive schedule of official NEB & SEE examination deadlines, board routines, and Ministry of Home Affairs (MOHA) verified public holidays.
-        </p>
-
-        {/* View Switcher & Filters */}
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E5EA]">
-          {/* Mode Switcher */}
-          <div className="bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] flex items-center space-x-1 text-xs">
+        {/* Global Calendar Controls Bar */}
+        <div className="pt-4 border-t border-[#E5E5EA] flex flex-wrap items-center justify-between gap-4">
+          {/* Mode Switcher: BS vs AD */}
+          <div className="flex items-center space-x-1.5 bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] text-xs">
             <button
-              onClick={() => setViewMode('agenda')}
-              className={`px-4 py-1.5 rounded-full font-semibold transition-all ${
-                viewMode === 'agenda'
+              onClick={() => setSystemMode('BS')}
+              className={`px-4 py-1.5 rounded-full font-bold transition-all ${
+                systemMode === 'BS'
                   ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
                   : 'text-[#6E6E73] hover:text-[#1D1D1F]'
               }`}
             >
-              Agenda / List View
+              वि.सं. (B.S.)
             </button>
             <button
-              onClick={() => setViewMode('month')}
-              className={`px-4 py-1.5 rounded-full font-semibold transition-all ${
-                viewMode === 'month'
+              onClick={() => setSystemMode('AD')}
+              className={`px-4 py-1.5 rounded-full font-bold transition-all ${
+                systemMode === 'AD'
                   ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
                   : 'text-[#6E6E73] hover:text-[#1D1D1F]'
               }`}
             >
-              Monthly Planner
+              ई.सं. (A.D.)
             </button>
           </div>
 
-          {/* Grade Selector */}
-          <div className="flex items-center space-x-1.5 text-xs">
-            <span className="text-[#86868B] font-medium hidden sm:inline">Grade Filter:</span>
-            {GRADES.map((g) => (
+          {/* Language Selector: English / Nepali / Both */}
+          <div className="flex items-center space-x-1.5 bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] text-xs">
+            <button
+              onClick={() => setLanguage('en')}
+              className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
+                language === 'en'
+                  ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
+                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+              }`}
+            >
+              English
+            </button>
+            <button
+              onClick={() => setLanguage('ne')}
+              className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
+                language === 'ne'
+                  ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
+                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+              }`}
+            >
+              नेपाली
+            </button>
+            <button
+              onClick={() => setLanguage('both')}
+              className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
+                language === 'both'
+                  ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
+                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+              }`}
+            >
+              Both / द्विभाषिक
+            </button>
+          </div>
+
+          {/* View Modes */}
+          <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none text-xs">
+            {(
+              [
+                { id: 'month', label: isEn ? 'Month Grid' : 'महिना पात्रो' },
+                { id: 'week', label: isEn ? 'Week View' : 'हप्ता' },
+                { id: 'agenda', label: isEn ? 'Schedule / Events' : 'कार्यतालिका' },
+                { id: 'year', label: isEn ? 'Year Overview' : 'वर्ष विहङ्गावलोकन' },
+                { id: 'converter', label: isEn ? 'Date Converter' : 'मिति रूपान्तरण' },
+              ] as const
+            ).map((v) => (
               <button
-                key={g}
-                onClick={() => setSelectedGrade(g)}
-                className={`px-3 py-1 rounded-full font-semibold transition-all ${
-                  selectedGrade === g
-                    ? 'bg-[#0071E3] text-white shadow-apple-sm'
-                    : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'
+                key={v.id}
+                onClick={() => setViewType(v.id)}
+                className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all shrink-0 ${
+                  viewType === v.id
+                    ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
+                    : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F] border border-[#E5E5EA]'
                 }`}
               >
-                {g}
+                {v.label}
               </button>
             ))}
           </div>
         </div>
-      </div>
 
-      {/* Category Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <Filter className="w-4 h-4 text-[#86868B] shrink-0 ml-1 hidden sm:block" />
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
-              selectedCategory === cat
-                ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
-                : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F] border border-[#E5E5EA]'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      {/* 1. AGENDA / TIMELINE VIEW */}
-      {viewMode === 'agenda' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-lg font-bold text-[#1D1D1F] tracking-tight">
-              All Scheduled Events ({filteredEvents.length})
-            </h2>
-            <span className="text-xs text-[#86868B]">Chronological Order</span>
-          </div>
-
-          <div className="space-y-4">
-            {filteredEvents.map((event) => {
-              const isExam = event.category === 'Board Examinations';
-              const isHoliday = event.category === 'Public Holidays';
-              const isDeadline = event.category === 'Academic Deadlines';
-
-              return (
-                <div
-                  key={event.id}
-                  className={`bg-white rounded-2xl border p-5 sm:p-7 shadow-apple-sm transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-5 ${
-                    isExam
-                      ? 'border-[#0071E3]/30 hover:border-[#0071E3]'
-                      : isHoliday
-                      ? 'border-[#2E7D32]/30 hover:border-[#2E7D32]'
-                      : 'border-[#D97706]/30 hover:border-[#D97706]'
-                  }`}
-                >
-                  <div className="space-y-2.5 max-w-2xl">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
-                          isExam
-                            ? 'bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20'
-                            : isHoliday
-                            ? 'bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20'
-                            : 'bg-[#D97706]/10 text-[#D97706] border border-[#D97706]/20'
-                        }`}
-                      >
-                        {event.category}
-                      </span>
-
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
-                        {event.scope}
-                      </span>
-
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                          event.status === 'Confirmed'
-                            ? 'bg-[#2E7D32]/10 text-[#2E7D32] border-[#2E7D32]/20'
-                            : 'bg-[#D97706]/10 text-[#D97706] border-[#D97706]/20'
-                        }`}
-                      >
-                        {event.status}
-                      </span>
-
-                      {event.applicableGrade !== 'All' && (
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
-                          {event.applicableGrade}
-                        </span>
-                      )}
-                    </div>
-
-                    <div>
-                      <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F] tracking-tight">
-                        {event.title}
-                      </h3>
-                      {event.nepaliTitle && (
-                        <p className="text-sm font-medium text-[#6E6E73] font-nepali mt-0.5">
-                          {event.nepaliTitle}
-                        </p>
-                      )}
-                    </div>
-
-                    <p className="text-xs sm:text-sm text-[#3A3A3C] leading-relaxed">
-                      {event.description}
-                    </p>
-
-                    <div className="text-[11px] text-[#86868B]">
-                      Official Source: <span className="font-semibold text-[#1D1D1F]">{event.officialSource}</span> (Verified {event.lastVerifiedDate})
-                    </div>
-                  </div>
-
-                  {/* Date Badge Box */}
-                  <div className="shrink-0 bg-[#F5F5F7] p-4 sm:p-5 rounded-2xl border border-[#E5E5EA] text-center md:min-w-[220px] flex flex-col justify-center space-y-1">
-                    <span className="text-[11px] font-bold text-[#86868B] uppercase tracking-wider">
-                      Bikram Sambat
-                    </span>
-                    <span className="text-base sm:text-lg font-bold text-[#1D1D1F]">
-                      {event.dateBS}
-                    </span>
-                    <span className="text-xs text-[#6E6E73] pt-1 border-t border-[#E5E5EA]">
-                      Gregorian: {event.dateAD}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        {/* Global Search Bar */}
+        <div className="pt-2">
+          <CalendarSearch language={language} onSelectResult={handleSelectSearchResult} />
         </div>
-      )}
+      </div>
 
-      {/* 2. MONTHLY PLANNER VIEW */}
-      {viewMode === 'month' && (
-        <div className="space-y-6">
-          {/* Month Selector Bar */}
-          <div className="bg-[#FAF8F8] p-3 rounded-2xl border border-[#E5E5EA] flex items-center justify-between">
+      {/* Month Navigation Bar (Shown on Month & Week Views) */}
+      {(viewType === 'month' || viewType === 'week') && (
+        <div className="bg-[#FAF8F8] p-4 rounded-2xl border border-[#E5E5EA] flex flex-wrap items-center justify-between gap-4 shadow-apple-sm">
+          {/* Previous Month */}
+          <div className="flex items-center gap-2">
             <button
-              onClick={() => setSelectedMonth((m) => (m > 1 ? m - 1 : 12))}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-semibold flex items-center gap-1 transition-all"
+              onClick={handlePrevMonth}
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-bold text-[#1D1D1F] flex items-center gap-1.5 transition-all shadow-apple-sm"
+              aria-label="Previous month"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span>Previous Month</span>
+              <span>{isEn ? 'Prev' : 'अघिल्लो'}</span>
             </button>
 
-            <div className="text-center">
-              <span className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
-                {BS_MONTH_NAMES_NE[selectedMonth - 1]} २०८३
-              </span>
-              <span className="text-xs text-[#86868B] block font-medium">
-                ({BS_MONTH_NAMES_EN[selectedMonth - 1]} 2083 B.S. • {daysInMonth} Days)
-              </span>
-            </div>
+            <button
+              onClick={handleGoToday}
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-bold text-[#2E7D32] transition-all shadow-apple-sm"
+            >
+              {isEn ? 'Today' : 'आज'}
+            </button>
 
             <button
-              onClick={() => setSelectedMonth((m) => (m < 12 ? m + 1 : 1))}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-semibold flex items-center gap-1 transition-all"
+              onClick={handleNextMonth}
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-bold text-[#1D1D1F] flex items-center gap-1.5 transition-all shadow-apple-sm"
+              aria-label="Next month"
             >
-              <span>Next Month</span>
+              <span>{isEn ? 'Next' : 'पछिल्लो'}</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Month Events for Selected Month */}
-          <div className="space-y-4">
-            <h3 className="text-base font-bold text-[#1D1D1F] tracking-tight">
-              Events in {BS_MONTH_NAMES_NE[selectedMonth - 1]} ({monthEvents.length})
-            </h3>
+          {/* Current Month & Year Display */}
+          <div className="text-center">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1D1D1F] tracking-tight">
+              {systemMode === 'BS'
+                ? isEn
+                  ? `${BS_MONTHS_EN[activeBSMonth - 1]} ${activeBSYear}`
+                  : isNe
+                  ? `${BS_MONTHS_NE[activeBSMonth - 1]} ${toNepaliDigits(activeBSYear)}`
+                  : `${BS_MONTHS_NE[activeBSMonth - 1]} ${toNepaliDigits(activeBSYear)} (${BS_MONTHS_EN[activeBSMonth - 1]})`
+                : isEn
+                ? `${AD_MONTHS_EN[activeADMonth - 1]} ${activeADYear}`
+                : isNe
+                ? `${AD_MONTHS_NE[activeADMonth - 1]} ${toNepaliDigits(activeADYear)}`
+                : `${AD_MONTHS_EN[activeADMonth - 1]} ${activeADYear} (${AD_MONTHS_NE[activeADMonth - 1]})`}
+            </h2>
+            <span className="text-xs text-[#86868B] font-medium block mt-0.5">
+              {systemMode === 'BS'
+                ? `${gridData.totalDays} Days in Month • वि.सं. ${activeBSYear}`
+                : `${gridData.totalDays} Days in Month • A.D. ${activeADYear}`}
+            </span>
+          </div>
 
-            {monthEvents.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {monthEvents.map((event) => (
-                  <div
-                    key={event.id}
-                    className="p-5 rounded-2xl bg-white border border-[#E5E5EA] shadow-apple-sm space-y-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#0071E3] bg-[#0071E3]/10 px-2.5 py-0.5 rounded-full">
-                        {event.category}
-                      </span>
-                      <span className="text-xs font-bold text-[#1D1D1F]">
-                        {event.dateBS}
-                      </span>
-                    </div>
-                    <h4 className="text-lg font-bold text-[#1D1D1F]">
-                      {event.title}
-                    </h4>
-                    <p className="text-xs text-[#6E6E73] leading-relaxed">
-                      {event.description}
-                    </p>
-                    <div className="text-[11px] text-[#86868B] pt-2 border-t border-[#E5E5EA]">
-                      A.D. Equivalent: {event.dateAD}
-                    </div>
-                  </div>
-                ))}
-              </div>
+          {/* Month & Year Jump Selectors */}
+          <div className="flex items-center gap-2">
+            {systemMode === 'BS' ? (
+              <>
+                <select
+                  value={activeBSMonth}
+                  onChange={(e) => setActiveBSMonth(parseInt(e.target.value, 10))}
+                  className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
+                >
+                  {BS_MONTHS_EN.map((m, idx) => (
+                    <option key={m} value={idx + 1}>
+                      {BS_MONTHS_NE[idx]} ({m})
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={activeBSYear}
+                  onChange={(e) => setActiveBSYear(parseInt(e.target.value, 10))}
+                  className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
+                >
+                  {Array.from({ length: 15 }, (_, i) => 2075 + i).map((y) => (
+                    <option key={y} value={y}>
+                      {y} ({toNepaliDigits(y)})
+                    </option>
+                  ))}
+                </select>
+              </>
             ) : (
-              <div className="p-8 text-center rounded-2xl border border-dashed border-[#E5E5EA] text-xs text-[#86868B]">
-                No major examinations or public holidays scheduled in {BS_MONTH_NAMES_EN[selectedMonth - 1]} under current filters.
-              </div>
+              <>
+                <select
+                  value={activeADMonth}
+                  onChange={(e) => setActiveADMonth(parseInt(e.target.value, 10))}
+                  className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
+                >
+                  {AD_MONTHS_EN.map((m, idx) => (
+                    <option key={m} value={idx + 1}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={activeADYear}
+                  onChange={(e) => setActiveADYear(parseInt(e.target.value, 10))}
+                  className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
+                >
+                  {Array.from({ length: 15 }, (_, i) => 2020 + i).map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </>
             )}
           </div>
         </div>
       )}
+
+      {/* VIEW 1: MONTH VIEW */}
+      {viewType === 'month' && (
+        <CalendarMonthGrid
+          gridData={gridData}
+          language={language}
+          systemMode={systemMode}
+          selectedDate={selectedDayInfo as DayCellData}
+          onSelectDate={(day) => {
+            setSelectedDayInfo(day);
+            setIsModalOpen(true);
+          }}
+        />
+      )}
+
+      {/* VIEW 2: WEEK VIEW */}
+      {viewType === 'week' && (
+        <CalendarWeekView
+          days={gridData.days.filter((d) => d.isCurrentMonth)}
+          language={language}
+          systemMode={systemMode}
+          onSelectDate={(day) => {
+            setSelectedDayInfo(day);
+            setIsModalOpen(true);
+          }}
+        />
+      )}
+
+      {/* VIEW 3: AGENDA / EVENTS VIEW */}
+      {viewType === 'agenda' && (
+        <CalendarAgendaView
+          events={allMonthEvents}
+          language={language}
+          onSelectEventDate={(y, m, d) => {
+            setActiveBSYear(y);
+            setActiveBSMonth(m);
+            const info = getDailyCalendarInfo(y, m, d);
+            setSelectedDayInfo(info);
+            setIsModalOpen(true);
+          }}
+        />
+      )}
+
+      {/* VIEW 4: YEAR OVERVIEW */}
+      {viewType === 'year' && (
+        <CalendarYearView
+          year={systemMode === 'BS' ? activeBSYear : activeADYear}
+          language={language}
+          systemMode={systemMode}
+          onSelectMonth={(m) => {
+            if (systemMode === 'BS') setActiveBSMonth(m);
+            else setActiveADMonth(m);
+            setViewType('month');
+          }}
+          onSelectDate={(day) => {
+            setSelectedDayInfo(day);
+            setIsModalOpen(true);
+          }}
+        />
+      )}
+
+      {/* VIEW 5: DEDICATED DATE CONVERTER */}
+      {viewType === 'converter' && (
+        <CalendarDateConverter
+          language={language}
+          onOpenInCalendar={handleOpenConvertedDate}
+        />
+      )}
+
+      {/* Detailed Daily Information Modal */}
+      <CalendarDayModal
+        dayInfo={selectedDayInfo}
+        language={language}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </div>
   );
 }

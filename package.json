@@ -8,7 +8,8 @@
     "dev": "npm --prefix web run dev",
     "start": "npm --prefix web run start",
     "lint": "npm --prefix web run lint",
-    "test": "node scripts/verify-chemistry-content.mjs && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-english.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-chapter-map.ts && node scripts/verify-all-physics.mjs && node ./web/node_modules/tsx/dist/cli.mjs scripts/audit_duplicates.ts",
+    "test": "node scripts/verify-chemistry-content.mjs && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-english.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-chapter-map.ts && node scripts/verify-all-physics.mjs && node ./web/node_modules/tsx/dist/cli.mjs scripts/audit_duplicates.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-calendar.ts",
+    "test:calendar": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-calendar.ts",
     "test:verify": "npx tsx scripts/verify-grade11-english.ts",
     "test:chemistry-content": "node scripts/verify-chemistry-content.mjs",
     "test:math-chapter-map": "npx tsx scripts/verify-grade11-math-chapter-map.ts",
@@ -38,5 +39,9 @@
   "license": "UNLICENSED",
   "workspaces": [
     "web"
-  ]
+  ],
+  "dependencies": {
+    "nepdate-core": "^1.0.0-rc.1",
+    "nepdate-patro": "^1.0.0-rc.1"
+  }
 }
