@@ -3,39 +3,16 @@
 export const runtime = 'edge';
 
 import React, { useState, useMemo } from 'react';
-import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
-
-const SubjectHeader3D = dynamic(
-  () => import('../../../components/3d/SubjectHeader3D').then((m) => m.SubjectHeader3D),
-  { ssr: false }
-);
-const ChemistrySubjectIndex = dynamic(
-  () => import('../../../components/ChemistrySubjectIndex').then((m) => m.ChemistrySubjectIndex),
-  { ssr: false }
-);
-const PhysicsSubjectIndex = dynamic(
-  () => import('../../../components/PhysicsSubjectIndex').then((m) => m.PhysicsSubjectIndex),
-  { ssr: false }
-);
-const ComputerSubjectIndex = dynamic(
-  () => import('../../../components/ComputerSubjectIndex').then((m) => m.ComputerSubjectIndex),
-  { ssr: false }
-);
-const NepaliSubjectIndex = dynamic(
-  () => import('../../../components/NepaliSubjectIndex').then((m) => m.NepaliSubjectIndex),
-  { ssr: false }
-);
-const EnglishSubjectIndex = dynamic(
-  () => import('../../../components/EnglishSubjectIndex').then((m) => m.EnglishSubjectIndex),
-  { ssr: false }
-);
-const Grade11EnglishSubjectIndex = dynamic(
-  () => import('../../../components/Grade11EnglishSubjectIndex').then((m) => m.Grade11EnglishSubjectIndex),
-  { ssr: false }
-);
+import { SubjectHeader3D } from '../../../components/3d/SubjectHeader3D';
+import { ChemistrySubjectIndex } from '../../../components/ChemistrySubjectIndex';
+import { PhysicsSubjectIndex } from '../../../components/PhysicsSubjectIndex';
+import { ComputerSubjectIndex } from '../../../components/ComputerSubjectIndex';
+import { NepaliSubjectIndex } from '../../../components/NepaliSubjectIndex';
+import { EnglishSubjectIndex } from '../../../components/EnglishSubjectIndex';
+import { Grade11EnglishSubjectIndex } from '../../../components/Grade11EnglishSubjectIndex';
 import { dataStore } from '../../../lib/dataStore';
 import {
   BookOpen,
