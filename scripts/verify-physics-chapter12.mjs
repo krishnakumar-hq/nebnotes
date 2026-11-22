@@ -10,7 +10,16 @@ import { createRequire } from 'node:module';
 
 const root = process.cwd();
 const require = createRequire(import.meta.url);
-const ts = require('../web/node_modules/typescript/lib/typescript.js');
+let ts;
+try {
+  ts = require('typescript');
+} catch {
+  try {
+    ts = require('../node_modules/typescript/lib/typescript.js');
+  } catch {
+    ts = require('../web/node_modules/typescript/lib/typescript.js');
+  }
+}
 
 function loadData(relativePath) {
   const filename = path.join(root, relativePath);
