@@ -1396,26 +1396,9 @@
   color: #302A30;
 }
 
-/* Site Notice slide-down animation */
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-24px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-slideDown {
-  animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 /* Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
-  .g11-english *,
-  .animate-slideDown {
+  .g11-english * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

@@ -3,7 +3,6 @@ import './globals.css';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { AuthProvider } from '../lib/authContext';
-import SiteNotice from '../components/SiteNotice';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nebnotes.pages.dev'),
@@ -58,7 +57,6 @@ export default function RootLayout({
     <html lang="en">
       <body className="bg-cream-50 text-nepal-navy">
         <AuthProvider>
-          <SiteNotice />
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
