@@ -459,7 +459,7 @@ export function PoleConvexMirrorExerciseSVG() {
 
           {/* Virtual Image inside mirror (x = 350 to 365) */}
           <rect x="345" y="96" width="15" height="8" rx="2" fill="#a855f7" stroke="#7e22ce" strokeWidth="1" strokeDasharray="2,2" />
-          <text x="335" y="85" fontSize="10" fontWeight="bold" fill="#7e22ce">Image B'A'</text>
+          <text x="335" y="85" fontSize="10" fontWeight="bold" fill="#7e22ce">Image B&apos;A&apos;</text>
           <text x="330" y="125" fontSize="9" fontWeight="bold" fill="#7e22ce">L = 19 cm</text>
         </svg>
 

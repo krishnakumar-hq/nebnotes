@@ -864,7 +864,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-ss01-01',
+    id: 'iq-g12-eng-ss01-01',
     chapterId: 'g12-eng-ss-01',
     subjectId: 'g12-eng',
     grade: '12',
@@ -908,7 +908,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-ss02-01',
+    id: 'iq-g12-eng-ss02-01',
     chapterId: 'g12-eng-ss-02',
     subjectId: 'g12-eng',
     grade: '12',
@@ -955,7 +955,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-ss03-01',
+    id: 'iq-g12-eng-ss03-01',
     chapterId: 'g12-eng-ss-03',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1001,7 +1001,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-ss04-01',
+    id: 'iq-g12-eng-ss04-01',
     chapterId: 'g12-eng-ss-04',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1048,7 +1048,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-ss05-01',
+    id: 'iq-g12-eng-ss05-01',
     chapterId: 'g12-eng-ss-05',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1093,7 +1093,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-ss06-01',
+    id: 'iq-g12-eng-ss06-01',
     chapterId: 'g12-eng-ss-06',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1138,7 +1138,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-ss07-01',
+    id: 'iq-g12-eng-ss07-01',
     chapterId: 'g12-eng-ss-07',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1185,7 +1185,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-p01-01',
+    id: 'iq-g12-eng-p01-01',
     chapterId: 'g12-eng-pm-01',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1231,7 +1231,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-p02-01',
+    id: 'iq-g12-eng-p02-01',
     chapterId: 'g12-eng-pm-02',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1275,7 +1275,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-p03-01',
+    id: 'iq-g12-eng-p03-01',
     chapterId: 'g12-eng-pm-03',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1320,7 +1320,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-p04-01',
+    id: 'iq-g12-eng-p04-01',
     chapterId: 'g12-eng-pm-04',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1364,7 +1364,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-p05-01',
+    id: 'iq-g12-eng-p05-01',
     chapterId: 'g12-eng-pm-05',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1409,7 +1409,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-es01-01',
+    id: 'iq-g12-eng-es01-01',
     chapterId: 'g12-eng-es-01',
     subjectId: 'g12-eng',
     grade: '12',
@@ -1454,7 +1454,7 @@ export const GRADE12_ENGLISH_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
     status: 'verified',
   },
   {
-    id: 'iq-g11-eng-es02-01',
+    id: 'iq-g12-eng-es02-01',
     chapterId: 'g12-eng-es-02',
     subjectId: 'g12-eng',
     grade: '12',

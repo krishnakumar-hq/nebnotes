@@ -182,9 +182,10 @@ export default function ContactPage() {
             {/* Brand Intro Card */}
             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-4">
               <div className="flex items-center space-x-3.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/logo.png"
-                  alt="NEB Notes Nepal Logo"
+                  src="/neb-notes-logo.png"
+                  alt="NEB Notes Nepal Official Logo"
                   className="w-12 h-12 object-contain rounded-full shadow-sm"
                   width={48}
                   height={48}

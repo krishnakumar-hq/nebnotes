@@ -10,6 +10,10 @@ import { GRADE12_ENGLISH_CHAPTERS } from './grade12EnglishCurriculum';
 import { GRADE11_NEPALI_CHAPTERS } from './grade11NepaliCurriculum';
 import { GRADE12_NEPALI_CHAPTERS } from './grade12NepaliCurriculum';
 import { SEE_RESOURCE_DOCUMENTS } from './resourceDocuments';
+import {
+  HUMANITIES_EDUCATION_LAW_SUBJECTS,
+  HUMANITIES_EDUCATION_LAW_CHAPTERS,
+} from './humanitiesEducationLawCurriculum';
 
 export const GRADES: { id: GradeId; name: string; nepaliName: string; level: string; description: string }[] = [
   { id: '12', name: 'Grade 12', nepaliName: 'कक्षा १२', level: 'NEB Higher Secondary', description: 'National Examinations Board final graduation level (Science, Management, Humanities)' },
@@ -37,6 +41,9 @@ export { CANONICAL_GRADE11_COMPUTER_SUBJECT, GRADE11_COMPUTER_CHAPTERS, GRADE11_
 export const STREAMS: { id: StreamId; name: string; nepaliName: string; description: string; applicableGrades: GradeId[] }[] = [
   { id: 'science', name: 'Science Stream', nepaliName: 'विज्ञान संकाय', description: 'Physics, Chemistry, Biology, Mathematics & Computer Science under CDC guidelines', applicableGrades: ['11', '12'] },
   { id: 'management', name: 'Management Stream', nepaliName: 'व्यवस्थापन संकाय', description: 'Accountancy, Economics, Business Studies, Business Mathematics, Finance, Marketing, and Hotel Management', applicableGrades: ['11', '12'] },
+  { id: 'humanities', name: 'Humanities & Social Sciences', nepaliName: 'मानविकी संकाय', description: 'Sociology, Mass Communication & Journalism, Political Science, History, and Languages', applicableGrades: ['11', '12'] },
+  { id: 'education', name: 'Education Stream', nepaliName: 'शिक्षा संकाय', description: 'Foundations of Education, Child Development, Instructional Pedagogy, and Educational Psychology', applicableGrades: ['11', '12'] },
+  { id: 'law', name: 'Law Stream', nepaliName: 'कानुन संकाय', description: 'Jurisprudence, Nepalese Legal System, Constitutional Law, and Procedural Law', applicableGrades: ['11', '12'] },
   { id: 'general', name: 'General / Compulsory', nepaliName: 'साधारण / अनिवार्य', description: 'Compulsory national subjects for Grades 6 through 10, plus compulsory English, Nepali, and Social Studies for 11-12', applicableGrades: ['6', '7', '8', '9', '10', '11', '12'] },
 ];
 
@@ -45,6 +52,7 @@ const RAW_SUBJECTS: Subject[] = [
   ...GRADE12_MANAGEMENT_SUBJECTS,
   ...GRADE11_SCIENCE_SUBJECTS,
   ...GRADE11_MANAGEMENT_SUBJECTS,
+  ...HUMANITIES_EDUCATION_LAW_SUBJECTS,
   ...SEE_GRADE10_SUBJECTS,
   ...BASIC_SECONDARY_SUBJECTS,
 ];
@@ -62,6 +70,7 @@ const RAW_CHAPTERS: Chapter[] = [
   ...GRADE11_NEPALI_CHAPTERS,
   ...GRADE12_NEPALI_CHAPTERS,
   ...GRADE11_MANAGEMENT_CHAPTERS,
+  ...HUMANITIES_EDUCATION_LAW_CHAPTERS,
   ...SEE_GRADE10_CHAPTERS,
   ...BASIC_SECONDARY_CHAPTERS,
 ];

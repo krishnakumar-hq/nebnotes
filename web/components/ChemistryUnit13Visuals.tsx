@@ -223,7 +223,7 @@ export function LassaignesTestVisual() {
             <Beaker className="h-3 w-3 text-teal-600" />
             Qualitative Analysis Simulator
           </span>
-          <h4 className="mt-1 text-lg font-bold text-slate-900">Lassaigne's Sodium Fusion Elemental Detection</h4>
+          <h4 className="mt-1 text-lg font-bold text-slate-900">Lassaigne&apos;s Sodium Fusion Elemental Detection</h4>
         </div>
         <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {(
@@ -276,7 +276,7 @@ export function LassaignesTestVisual() {
               </div>
             </div>
             <p className="text-[11px] text-slate-500 text-left italic">
-              When plunged into distilled water, the red-hot tube shatters, leaching the ionic salts into solution to form Lassaigne's Filtrate.
+              When plunged into distilled water, the red-hot tube shatters, leaching the ionic salts into solution to form Lassaigne&apos;s Filtrate.
             </p>
           </div>
         )}

@@ -2,10 +2,35 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'edge';
 
+// Allowed educational authority and verified educational partner domains
+const ALLOWED_HOSTS = [
+  'lib.moecdc.gov.np',
+  'moecdc.gov.np',
+  'www.moecdc.gov.np',
+  'neb.gov.np',
+  'www.neb.gov.np',
+  'butwal.neb.gov.np',
+  'see.gov.np',
+  'www.see.gov.np',
+  'collegenp.com',
+  'www.collegenp.com',
+  'hupen.com.np',
+  'www.hupen.com.np',
+  'prasiddhaacharya.com.np',
+  'www.prasiddhaacharya.com.np',
+];
+
+function isHostAllowed(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  if (ALLOWED_HOSTS.includes(host)) return true;
+  // Allow official Nepal government educational portals
+  if (host.endsWith('.gov.np') && !host.includes('..')) return true;
+  return false;
+}
+
 /**
  * Server-side Proxy Route for Government and Academic Educational PDFs
- * Resolves CORS restrictions when streaming official textbooks and curriculum specification
- * PDFs (e.g. lib.moecdc.gov.np, moecdc.gov.np, collegenp.com, hupen.com.np).
+ * Protected with domain whitelisting to eliminate SSRF risks.
  */
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -15,14 +40,23 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required "url" parameter.' }, { status: 400 });
   }
 
-  // Validate URL protocol
+  // Validate URL protocol and hostname
+  let parsed: URL;
   try {
-    const parsed = new URL(targetUrl);
+    parsed = new URL(targetUrl);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       return NextResponse.json({ error: 'Invalid URL protocol. Only HTTP and HTTPS supported.' }, { status: 400 });
     }
   } catch {
     return NextResponse.json({ error: 'Malformed URL provided.' }, { status: 400 });
+  }
+
+  // SSRF Protection: Enforce strict whitelist
+  if (!isHostAllowed(parsed.hostname)) {
+    return NextResponse.json(
+      { error: 'Forbidden: Proxying is restricted to authorized Nepal educational authority domains.' },
+      { status: 403 }
+    );
   }
 
   try {

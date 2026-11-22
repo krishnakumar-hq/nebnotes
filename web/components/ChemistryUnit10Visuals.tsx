@@ -317,7 +317,7 @@ export function ChemistryUnit10Visual({ type }: { type: Unit10VisualType }) {
                   <>
                     <text x="20" y="26" fill="#f59e0b" fontSize="12" fontWeight="bold">Stage 2: Dressing / Concentration (Beneficiation)</text>
                     <text x="20" y="46" fill="#cbd5e1" fontSize="11">Gravity Separation (washing dense oxides like Fe₂O₃, SnO₂) | Froth Floatation (pine oil for sulphide minerals like ZnS, CuFeS₂)</text>
-                    <text x="20" y="62" fill="#38bdf8" fontSize="10">Magnetic separation for magnetic tinstone impurities; Chemical leaching (Bayer's NaOH for bauxite, NaCN for gold/silver).</text>
+                    <text x="20" y="62" fill="#38bdf8" fontSize="10">Magnetic separation for magnetic tinstone impurities; Chemical leaching (Bayer&apos;s NaOH for bauxite, NaCN for gold/silver).</text>
                   </>
                 )}
                 {activeFlowStage === 3 && (

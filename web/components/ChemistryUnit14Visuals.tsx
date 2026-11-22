@@ -556,7 +556,7 @@ export function TestTubeUnsaturationLab() {
 
         {selectedTest === 'baeyer' && (
           <div className="w-full max-w-xl rounded-2xl border border-purple-200 bg-white p-5 text-center shadow-sm">
-            <h5 className="font-bold text-slate-900 text-sm">Baeyer's Reagent Test (Cold Alkaline 1% KMnO₄)</h5>
+            <h5 className="font-bold text-slate-900 text-sm">Baeyer&apos;s Reagent Test (Cold Alkaline 1% KMnO₄)</h5>
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="rounded-2xl border border-purple-200 bg-purple-50/50 p-4">
                 <div className="mx-auto h-12 w-6 rounded-full bg-purple-600 border border-purple-800 mb-2 shadow-xs"></div>
@@ -577,7 +577,7 @@ export function TestTubeUnsaturationLab() {
 
         {selectedTest === 'tollens' && (
           <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
-            <h5 className="font-bold text-slate-900 text-sm">Tollens' Test: Differentiating Ethyne from Ethene</h5>
+            <h5 className="font-bold text-slate-900 text-sm">Tollens&apos; Test: Differentiating Ethyne from Ethene</h5>
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <div className="mx-auto h-12 w-6 rounded-full bg-sky-50 border border-sky-200 mb-2"></div>

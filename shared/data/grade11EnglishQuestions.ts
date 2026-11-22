@@ -1,4 +1,4 @@
-import { SolvedQuestion } from '../types';
+import type { SolvedQuestion } from '../types';
 import { GRADE11_ENGLISH_QUESTIONS_UNIT1 } from './grade11EnglishQuestionsUnit1';
 import { GRADE11_ENGLISH_QUESTIONS_UNIT2 } from './grade11EnglishQuestionsUnit2';
 import { GRADE11_ENGLISH_QUESTIONS_UNIT3 } from './grade11EnglishQuestionsUnit3';

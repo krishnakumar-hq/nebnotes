@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { GRADES, SUBJECTS, CHAPTERS } from '../../shared/data/curriculum';
 import { GRADE11_MATH_TEXTBOOK_EXERCISES } from '../../shared/data/grade11MathTextbookStructure';
+import { NOTICES } from '../../shared/data/notices';
 
 export const runtime = 'edge';
 
@@ -13,6 +14,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '',
     '/grades',
     '/subjects',
+    '/notices',
+    '/results',
+    '/calendar',
+    '/community',
     '/solutions',
     '/important-questions',
     '/model-papers',
@@ -20,6 +25,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/study-tools',
     '/ai-solver',
     '/about',
+    '/contact',
+    '/privacy',
     '/dashboard',
   ];
 
@@ -28,6 +35,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(),
     changeFrequency: 'weekly',
     priority: route === '' ? 1.0 : 0.8,
+  }));
+
+  // Dynamic Notice Routes
+  const noticeRoutes: MetadataRoute.Sitemap = NOTICES.map((n) => ({
+    url: `${baseUrl}/notices/${n.slug}`,
+    lastModified: new Date(n.publishedAtISO),
+    changeFrequency: 'weekly',
+    priority: n.pinned ? 0.9 : 0.75,
   }));
 
   // Dynamic Grade Routes
@@ -63,5 +78,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     }));
 
-  return [...staticRoutes, ...gradeRoutes, ...subjectRoutes, ...chapterRoutes, ...exerciseRoutes];
+  return [
+    ...staticRoutes,
+    ...noticeRoutes,
+    ...gradeRoutes,
+    ...subjectRoutes,
+    ...chapterRoutes,
+    ...exerciseRoutes,
+  ];
 }

@@ -94,7 +94,7 @@ export function RefractionAndSnellsLawAnimation() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sky-100 pb-3">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800">
-            Interactive Snell\\'s Law & TIR Engine
+            Interactive Snell\\&apos;s Law & TIR Engine
           </span>
           <h4 className="mt-1 text-base font-bold text-slate-800">
             Refraction, Critical Angle, and Total Internal Reflection

@@ -135,7 +135,7 @@ export const BASIC_SECONDARY_ASSIGNMENTS: AssignmentItem[] = [
     createdAt: '2026-10-23',
   },
   {
-    id: 'asg-g8-sci-01',
+    id: 'asg-g8-sci-c02-01',
     subjectId: 'g8-sci',
     chapterId: 'g8-sci-u02',
     grade: '8',

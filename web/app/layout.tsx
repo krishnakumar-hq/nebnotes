@@ -23,11 +23,12 @@ export const metadata: Metadata = {
   authors: [{ name: 'NEB Notes Nepal Editorial Committee' }],
   icons: {
     icon: [
+      { url: '/neb-notes-logo.png', type: 'image/png' },
       { url: '/icon.png', type: 'image/png' },
       { url: '/logo.png', type: 'image/png' },
       { url: '/icon.svg', type: 'image/svg+xml' },
     ],
-    shortcut: '/icon.png',
+    shortcut: '/neb-notes-logo.png',
     apple: '/apple-icon.png',
   },
   openGraph: {
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/logo.png',
+        url: '/neb-notes-logo.png',
         width: 1024,
         height: 1024,
         alt: 'NEB Notes Nepal Official Logo',

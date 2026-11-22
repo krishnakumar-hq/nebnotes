@@ -126,7 +126,7 @@ export const GRADE12_MANAGEMENT_QUESTIONS: SolvedQuestion[] = [
   // ACCOUNTING: FORFEITURE & RE-ISSUE OF SHARES
   // ==========================================
   {
-    id: 'q-g12-acc-01',
+    id: 'q-g12-acc-c02-01',
     subjectId: 'g12-mgmt-acc',
     chapterId: 'g12-acc-c02',
     grade: '12',
@@ -164,7 +164,7 @@ export const GRADE12_MANAGEMENT_QUESTIONS: SolvedQuestion[] = [
   // ACCOUNTING: STORE LEDGER FIFO & EOQ
   // ==========================================
   {
-    id: 'q-g12-acc-02',
+    id: 'q-g12-acc-c09-01',
     subjectId: 'g12-mgmt-acc',
     chapterId: 'g12-acc-c09',
     grade: '12',

@@ -46,7 +46,7 @@ export function GravitationalAttractionVisual() {
             Interactive Law • Section 7.1
           </span>
           <h4 className="text-sm font-bold text-slate-800 mt-1">
-            Newton's Law of Universal Gravitation & Action-Reaction Pair
+            Newton&apos;s Law of Universal Gravitation & Action-Reaction Pair
           </h4>
         </div>
       </div>
@@ -147,7 +147,7 @@ export function GravitationalAttractionVisual() {
               <MathRenderer inline math="\vec{F}_{12} = -\vec{F}_{21} = -G\frac{m_1 m_2}{r^2}\hat{r}" />
             </div>
             <div className="text-[11px] text-slate-600">
-              Even if <MathRenderer inline math="m_2 \gg m_1" /> (e.g. Earth vs Apple), the magnitude of gravitational force exerted on each body is <strong>identically equal</strong> in accordance with Newton's Third Law.
+              Even if <MathRenderer inline math="m_2 \gg m_1" /> (e.g. Earth vs Apple), the magnitude of gravitational force exerted on each body is <strong>identically equal</strong> in accordance with Newton&apos;s Third Law.
             </div>
           </div>
         </div>
@@ -541,13 +541,13 @@ export function GeostationarySatelliteVisual() {
           <div className="p-3 bg-sky-50 rounded-xl border border-sky-100 space-y-1.5">
             <div className="font-semibold text-sky-900">Three Vital Conditions for Geostationary Orbit:</div>
             <div>
-              1. <strong>Orbital Period:</strong> Exactly equal to Earth's rotational period: <MathRenderer inline math="T = 24\text{ hours} = 86,400\text{ s}" />.
+              1. <strong>Orbital Period:</strong> Exactly equal to Earth&apos;s rotational period: <MathRenderer inline math="T = 24\text{ hours} = 86,400\text{ s}" />.
             </div>
             <div>
-              2. <strong>Direction of Revolution:</strong> West-to-East (same sense as Earth's rotation).
+              2. <strong>Direction of Revolution:</strong> West-to-East (same sense as Earth&apos;s rotation).
             </div>
             <div>
-              3. <strong>Equatorial Plane:</strong> Orbital plane must strictly coincide with the Earth's equatorial plane (<MathRenderer inline math="i = 0^\circ" />).
+              3. <strong>Equatorial Plane:</strong> Orbital plane must strictly coincide with the Earth&apos;s equatorial plane (<MathRenderer inline math="i = 0^\circ" />).
             </div>
           </div>
 
@@ -557,7 +557,7 @@ export function GeostationarySatelliteVisual() {
               <MathRenderer inline math="h = \left(\frac{G M T^2}{4\pi^2}\right)^{1/3} - R \approx 35,786\text{ km} \approx 3.6 \times 10^4\text{ km}" />
             </div>
             <div className="text-[11px] text-slate-500">
-              Because its angular velocity matches Earth's rotation exactly (<MathRenderer inline math="\omega_{\text{sat}} = \omega_{\text{Earth}}" />), it appears perfectly stationary to an observer on the ground, making it ideal for telecommunications and weather broadcast dishes.
+              Because its angular velocity matches Earth&apos;s rotation exactly (<MathRenderer inline math="\omega_{\text{sat}} = \omega_{\text{Earth}}" />), it appears perfectly stationary to an observer on the ground, making it ideal for telecommunications and weather broadcast dishes.
             </div>
           </div>
         </div>
@@ -707,7 +707,7 @@ export function Fig71GravitationalForceSVG() {
         <text x="170" y="110" fontSize="11" fontWeight="bold" fill="#475569" textAnchor="middle">r</text>
       </svg>
       <span className="text-xs text-slate-500 mt-2 font-medium">
-        Fig 7.1: Newton's universal gravitational attraction: <MathRenderer inline math="F = G\frac{m_1 m_2}{r^2}" />.
+        Fig 7.1: Newton&apos;s universal gravitational attraction: <MathRenderer inline math="F = G\frac{m_1 m_2}{r^2}" />.
       </span>
     </div>
   );
@@ -742,7 +742,7 @@ export function Fig74FieldLinesSVG() {
           Uniform Field Near Surface
         </text>
         <line x1="200" y1="150" x2="340" y2="150" stroke="#475569" strokeWidth="3" />
-        <text x="270" y="168" fontSize="10" fill="#475569" textAnchor="middle">Earth's Surface</text>
+        <text x="270" y="168" fontSize="10" fill="#475569" textAnchor="middle">Earth&apos;s Surface</text>
 
         <line x1="225" y1="50" x2="225" y2="135" stroke="#0284c7" strokeWidth="1.5" markerEnd="url(#arr-fl-g)" />
         <line x1="270" y1="50" x2="270" y2="135" stroke="#0284c7" strokeWidth="1.5" markerEnd="url(#arr-fl-g)" />
@@ -815,7 +815,7 @@ export function Fig79DepthVariationSVG() {
         <text x="165" y="85" fontSize="10" fill="#0284c7">R - d</text>
 
         <text x="160" y="180" fontSize="10" fill="#475569" textAnchor="middle">
-          Only inner mass M' attracts P; spherical shell mass has net zero field.
+          Only inner mass M&apos; attracts P; spherical shell mass has net zero field.
         </text>
       </svg>
       <span className="text-xs text-slate-500 mt-2 font-medium">

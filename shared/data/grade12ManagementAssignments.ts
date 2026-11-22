@@ -50,7 +50,7 @@ export const GRADE12_MANAGEMENT_ASSIGNMENTS: AssignmentItem[] = [
     createdAt: '2026-10-23',
   },
   {
-    id: 'asg-g12-acc-01',
+    id: 'asg-g12-acc-c02-01',
     subjectId: 'g12-mgmt-acc',
     chapterId: 'g12-acc-c02',
     grade: '12',

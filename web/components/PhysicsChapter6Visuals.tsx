@@ -249,7 +249,7 @@ export function StringBreakingVisual() {
             Conceptual Physics • Section 6.3 & Exercise Q20
           </span>
           <h4 className="text-sm font-bold text-slate-800 mt-1">
-            Newton's First Law Demonstration: Breaking the String
+            Newton&apos;s First Law Demonstration: Breaking the String
           </h4>
         </div>
         <div className="flex items-center gap-2">
@@ -314,10 +314,10 @@ export function StringBreakingVisual() {
             The centripetal tension force <MathRenderer inline math="T" /> provided by the string acts radially inward, continuously bending the straight-line inertial path of the stone into a circle.
           </p>
           <p className="leading-relaxed">
-            The moment the string breaks, the centripetal force instantaneously drops to zero (<MathRenderer inline math="F_c = 0" />). By <strong>Newton's First Law of Motion (Inertia of Direction)</strong>, the body continues along its instantaneous straight line of motion—which is exactly the tangent to the circle at the detachment point.
+            The moment the string breaks, the centripetal force instantaneously drops to zero (<MathRenderer inline math="F_c = 0" />). By <strong>Newton&apos;s First Law of Motion (Inertia of Direction)</strong>, the body continues along its instantaneous straight line of motion—which is exactly the tangent to the circle at the detachment point.
           </p>
           <div className="p-2.5 bg-amber-50 rounded-lg border border-amber-200 text-amber-900 text-[11px]">
-            <strong>Common Exam Trap:</strong> Students often mistakenly write that the stone flies radially outwards due to "centrifugal force". Centrifugal force is a pseudo-force present only in the non-inertial rotating frame, not an active real force throwing the stone outward in an inertial laboratory frame.
+            <strong>Common Exam Trap:</strong> Students often mistakenly write that the stone flies radially outwards due to &quot;centrifugal force&quot;. Centrifugal force is a pseudo-force present only in the non-inertial rotating frame, not an active real force throwing the stone outward in an inertial laboratory frame.
           </div>
         </div>
       </div>

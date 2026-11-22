@@ -18,6 +18,10 @@ import {
   Award,
   User as UserIcon,
   LogOut,
+  Bell,
+  Calendar,
+  Layers,
+  MessageSquare,
 } from 'lucide-react';
 import { SearchModal } from './SearchModal';
 import { SocialLinks } from './SocialLinks';
@@ -28,6 +32,7 @@ export const Navbar: React.FC = () => {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [gradesDropdownOpen, setGradesDropdownOpen] = useState(false);
   const [resourcesDropdownOpen, setResourcesDropdownOpen] = useState(false);
+  const [examDropdownOpen, setExamDropdownOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const pathname = usePathname();
   const { user, profile, loading, signOutUser } = useAuth();
@@ -49,46 +54,64 @@ export const Navbar: React.FC = () => {
     setMobileMenuOpen(false);
     setGradesDropdownOpen(false);
     setResourcesDropdownOpen(false);
+    setExamDropdownOpen(false);
     setUserDropdownOpen(false);
   }, [pathname]);
 
   const isGradesActive = pathname.startsWith('/grades');
-  const isSubjectsActive = pathname.startsWith('/subjects');
   const isResourcesActive =
     pathname.startsWith('/solutions') ||
     pathname.startsWith('/assignments') ||
-    pathname.startsWith('/important-questions') ||
-    pathname.startsWith('/model-papers') ||
     pathname.startsWith('/study-tools');
+  const isExamActive =
+    pathname.startsWith('/model-papers') ||
+    pathname.startsWith('/important-questions');
+  const isNoticesActive = pathname.startsWith('/notices');
+  const isResultsActive = pathname.startsWith('/results');
+  const isCalendarActive = pathname.startsWith('/calendar');
+  const isAboutActive = pathname.startsWith('/about');
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-[#E5E5EA]/80 transition-all shadow-apple-sm">
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-[#E5E5EA] transition-all shadow-apple-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center justify-between h-14 sm:h-16">
-            {/* Brand Logo - Minimalist & Confident with Official Emblem */}
+            {/* Brand Logo - Official Authoritative Emblem */}
             <div className="flex min-w-0 items-center space-x-2 sm:space-x-6">
-              <Link href="/" className="flex min-w-0 items-center space-x-2.5 group">
+              <Link href="/" className="flex min-w-0 items-center space-x-2.5 group" title="Return to Homepage">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/logo.png"
-                  alt="NEB Notes Nepal Logo"
+                  src="/neb-notes-logo.png"
+                  alt="NEB Notes Nepal Official Logo"
                   className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-full shrink-0 group-hover:scale-105 transition-transform"
                   width={36}
                   height={36}
                 />
                 <div className="flex min-w-0 items-center space-x-1.5">
-                  <span className="whitespace-nowrap text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
+                  <span className="whitespace-nowrap text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#2E7D32] transition-colors">
                     NEB Notes
                   </span>
-                  <span className="hidden sm:inline text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20">
+                  <span className="hidden sm:inline text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20">
                     Nepal
                   </span>
                 </div>
               </Link>
 
               {/* Desktop Primary Navigation */}
-              <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
-                {/* 1. Grades Dropdown */}
+              <nav className="hidden lg:flex items-center space-x-1">
+                {/* 1. Home */}
+                <Link
+                  href="/"
+                  className={`px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                    pathname === '/'
+                      ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
+                      : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
+                  }`}
+                >
+                  Home
+                </Link>
+
+                {/* 2. Grades Dropdown */}
                 <div
                   className="relative"
                   onMouseEnter={() => setGradesDropdownOpen(true)}
@@ -99,36 +122,36 @@ export const Navbar: React.FC = () => {
                     aria-expanded={gradesDropdownOpen}
                     className={`flex items-center space-x-1 px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
                       isGradesActive
-                        ? 'text-[#0071E3] bg-[#0071E3]/10 font-semibold'
-                        : 'text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7]'
+                        ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
+                        : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
                     }`}
                   >
-                    <span>Grades</span>
+                    <span>Grades 6–12</span>
                     <ChevronDown className="w-3.5 h-3.5 text-[#86868B]" />
                   </button>
 
                   {gradesDropdownOpen && (
-                    <div className="absolute left-0 mt-2 w-64 bg-white/95 backdrop-blur-xl rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                    <div className="absolute left-0 mt-1 w-64 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
                       <div className="px-3 py-1.5 text-[11px] font-semibold text-[#86868B] uppercase tracking-wider">
-                        Higher Secondary & SEE
+                        Higher Secondary & Board
                       </div>
                       <Link
                         href="/grades/12"
-                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
                       >
                         <span className="font-medium">Grade 12</span>
-                        <span className="text-[12px] text-[#6E6E73]">Science / Mgmt</span>
+                        <span className="text-[12px] text-[#6E6E73]">NEB Board</span>
                       </Link>
                       <Link
                         href="/grades/11"
-                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
                       >
                         <span className="font-medium">Grade 11</span>
-                        <span className="text-[12px] text-[#6E6E73]">Science / Mgmt</span>
+                        <span className="text-[12px] text-[#6E6E73]">NEB Foundational</span>
                       </Link>
                       <Link
                         href="/grades/10"
-                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
                       >
                         <span className="font-medium">Grade 10</span>
                         <span className="text-[12px] text-[#6E6E73]">SEE Board</span>
@@ -140,39 +163,27 @@ export const Navbar: React.FC = () => {
                       </div>
                       <Link
                         href="/grades/9"
-                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
                       >
                         <span>Grade 9</span>
                       </Link>
                       <Link
                         href="/grades/8"
-                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
                       >
                         <span>Grade 8</span>
                         <span className="text-[12px] text-[#6E6E73]">BLE</span>
                       </Link>
                       <Link
                         href="/grades"
-                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl font-medium text-[#0071E3] hover:bg-[#0071E3]/10 transition-colors mt-1"
+                        className="flex items-center justify-between px-3 py-2 text-[14px] rounded-xl font-medium text-[#2E7D32] hover:bg-[#2E7D32]/10 transition-colors mt-1"
                       >
-                        <span>View All Grades (6–12)</span>
+                        <span>All Grades (6–12) Directory</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
                   )}
                 </div>
-
-                {/* 2. Subjects Direct Link */}
-                <Link
-                  href="/subjects"
-                  className={`px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
-                    isSubjectsActive
-                      ? 'text-[#0071E3] bg-[#0071E3]/10 font-semibold'
-                      : 'text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7]'
-                  }`}
-                >
-                  Subjects
-                </Link>
 
                 {/* 3. Study Resources Dropdown */}
                 <div
@@ -185,8 +196,8 @@ export const Navbar: React.FC = () => {
                     aria-expanded={resourcesDropdownOpen}
                     className={`flex items-center space-x-1 px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
                       isResourcesActive
-                        ? 'text-[#0071E3] bg-[#0071E3]/10 font-semibold'
-                        : 'text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7]'
+                        ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
+                        : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
                     }`}
                   >
                     <span>Study Resources</span>
@@ -194,20 +205,37 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   {resourcesDropdownOpen && (
-                    <div className="absolute left-0 mt-2 w-72 bg-white/95 backdrop-blur-xl rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150 space-y-1">
+                    <div className="absolute left-0 mt-1 w-72 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150 space-y-1">
+                      <Link
+                        href="/subjects"
+                        className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#2E7D32]/10 text-[#1D1D1F] group-hover:text-[#2E7D32] flex items-center justify-center shrink-0 transition-colors">
+                          <BookOpen className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#2E7D32]">
+                            Chapter-wise Notes
+                          </div>
+                          <div className="text-[12px] text-[#6E6E73] line-clamp-1">
+                            CDC curriculum chapters & summaries
+                          </div>
+                        </div>
+                      </Link>
+
                       <Link
                         href="/solutions"
                         className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
                       >
-                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#2E7D32]/10 text-[#1D1D1F] group-hover:text-[#2E7D32] flex items-center justify-center shrink-0 transition-colors">
                           <HelpCircle className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
-                            Q&A Solutions
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#2E7D32]">
+                            Textbook Solutions
                           </div>
                           <div className="text-[12px] text-[#6E6E73] line-clamp-1">
-                            Step-by-step textbook solutions
+                            Step-by-step textbook solutions & numericals
                           </div>
                         </div>
                       </Link>
@@ -216,49 +244,15 @@ export const Navbar: React.FC = () => {
                         href="/assignments"
                         className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
                       >
-                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#2E7D32]/10 text-[#1D1D1F] group-hover:text-[#2E7D32] flex items-center justify-center shrink-0 transition-colors">
                           <FileText className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
-                            Assignment Solutions
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#2E7D32]">
+                            Assignment Practice Sets
                           </div>
                           <div className="text-[12px] text-[#6E6E73] line-clamp-1">
-                            Multi-part problem sets & PDF exports
-                          </div>
-                        </div>
-                      </Link>
-
-                      <Link
-                        href="/important-questions"
-                        className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
-                      >
-                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
-                          <Flame className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
-                            High-Yield Questions
-                          </div>
-                          <div className="text-[12px] text-[#6E6E73] line-clamp-1">
-                            Analyzed NEB exam questions
-                          </div>
-                        </div>
-                      </Link>
-
-                      <Link
-                        href="/model-papers"
-                        className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
-                      >
-                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
-                          <Award className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
-                            Model Question Papers
-                          </div>
-                          <div className="text-[12px] text-[#6E6E73] line-clamp-1">
-                            Full CDC board specifications
+                            Structured homework problems & answers
                           </div>
                         </div>
                       </Link>
@@ -267,12 +261,12 @@ export const Navbar: React.FC = () => {
                         href="/study-tools"
                         className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-[#F5F5F7] transition-colors group"
                       >
-                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#0071E3]/10 text-[#1D1D1F] group-hover:text-[#0071E3] flex items-center justify-center shrink-0 transition-colors">
-                          <BookOpen className="w-4 h-4" />
+                        <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] group-hover:bg-[#2E7D32]/10 text-[#1D1D1F] group-hover:text-[#2E7D32] flex items-center justify-center shrink-0 transition-colors">
+                          <Sparkles className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
-                            Active Recall Suite
+                          <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#2E7D32]">
+                            Active Recall & Tools
                           </div>
                           <div className="text-[12px] text-[#6E6E73] line-clamp-1">
                             Interactive quizzes & formula sheets
@@ -283,23 +277,101 @@ export const Navbar: React.FC = () => {
                   )}
                 </div>
 
-                {/* 4. Contact Us */}
+                {/* 4. Exam Preparation Dropdown */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setExamDropdownOpen(true)}
+                  onMouseLeave={() => setExamDropdownOpen(false)}
+                >
+                  <button
+                    onClick={() => setExamDropdownOpen(!examDropdownOpen)}
+                    aria-expanded={examDropdownOpen}
+                    className={`flex items-center space-x-1 px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                      isExamActive
+                        ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
+                        : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
+                    }`}
+                  >
+                    <span>Exam Prep</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#86868B]" />
+                  </button>
+
+                  {examDropdownOpen && (
+                    <div className="absolute left-0 mt-1 w-64 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150 space-y-1">
+                      <Link
+                        href="/model-papers"
+                        className="flex items-center space-x-2.5 p-2 rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
+                      >
+                        <Award className="w-4 h-4 text-[#D97706]" />
+                        <span className="text-[14px] font-medium">Model Question Papers</span>
+                      </Link>
+                      <Link
+                        href="/important-questions"
+                        className="flex items-center space-x-2.5 p-2 rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
+                      >
+                        <Flame className="w-4 h-4 text-[#DC2626]" />
+                        <span className="text-[14px] font-medium">High-Yield Questions</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+
+                {/* 5. Notices (Dedicated Section) */}
                 <Link
-                  href="/contact"
-                  className={`px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
-                    pathname === '/contact'
-                      ? 'text-[#0071E3] bg-[#0071E3]/10 font-semibold'
-                      : 'text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7]'
+                  href="/notices"
+                  className={`flex items-center space-x-1 px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                    isNoticesActive
+                      ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
+                      : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
                   }`}
                 >
-                  Contact
+                  <Bell className="w-3.5 h-3.5" />
+                  <span>Notices</span>
+                </Link>
+
+                {/* 6. Results (Dedicated Section) */}
+                <Link
+                  href="/results"
+                  className={`flex items-center space-x-1 px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                    isResultsActive
+                      ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
+                      : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
+                  }`}
+                >
+                  <Award className="w-3.5 h-3.5" />
+                  <span>Results</span>
+                </Link>
+
+                {/* 7. Academic Calendar (Dedicated Section) */}
+                <Link
+                  href="/calendar"
+                  className={`flex items-center space-x-1 px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                    isCalendarActive
+                      ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
+                      : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
+                  }`}
+                >
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>Calendar</span>
+                </Link>
+
+                {/* 8. About */}
+                <Link
+                  href="/about"
+                  className={`px-3 py-1.5 text-[14px] font-medium rounded-full transition-colors ${
+                    isAboutActive
+                      ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
+                      : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
+                  }`}
+                >
+                  About
                 </Link>
               </nav>
             </div>
 
-            {/* Right Side: Search, AI Solver, Bookmarks, Account, Mobile Toggle */}
-            <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-3">
-              {/* Apple-style Spotlight Search Button */}
+            {/* Right Side: Search, Community, Bookmarks, Account, Mobile Toggle */}
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+              {/* Spotlight Search Button */}
               <button
                 onClick={() => setSearchModalOpen(true)}
                 className="flex shrink-0 items-center space-x-2 bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#6E6E73] hover:text-[#1D1D1F] px-2.5 sm:px-3.5 py-1.5 rounded-full border border-[#E5E5EA] text-xs font-medium transition-all"
@@ -312,16 +384,17 @@ export const Navbar: React.FC = () => {
                 </kbd>
               </button>
 
-              {/* AI Solver Minimal Pill */}
+              {/* Community Q&A Pill */}
               <Link
-                href="/ai-solver"
-                className="hidden lg:inline-flex items-center space-x-1.5 bg-[#0071E3] hover:bg-[#0077ED] text-white px-3.5 py-1.5 rounded-full text-xs font-medium transition-all shadow-sm"
+                href="/community"
+                className="hidden md:inline-flex items-center space-x-1.5 bg-[#FAF8F8] hover:bg-[#F5F5F7] text-[#1D1D1F] px-3 py-1.5 rounded-full text-xs font-semibold border border-[#E5E5EA] transition-all"
+                title="Student Doubt Clearing Q&A"
               >
-                <Sparkles className="w-3 h-3" />
-                <span>AI Solver</span>
+                <MessageSquare className="w-3.5 h-3.5 text-[#2E7D32]" />
+                <span>Q&A</span>
               </Link>
 
-              {/* Dashboard / Saved Items */}
+              {/* Dashboard / Saved Notes */}
               <Link
                 href="/dashboard"
                 className="hidden sm:inline-flex p-2 text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-full transition-colors"
@@ -330,9 +403,9 @@ export const Navbar: React.FC = () => {
                 <Bookmark className="w-4 h-4" />
               </Link>
 
-              {/* Auth Button or User Menu */}
+              {/* User Account / Sign In */}
               {loading ? (
-                <div className="w-20 h-7 rounded-full bg-[#F5F5F7] animate-pulse border border-[#E5E5EA]" />
+                <div className="w-16 h-7 rounded-full bg-[#F5F5F7] animate-pulse border border-[#E5E5EA]" />
               ) : user ? (
                 <div
                   className="relative"
@@ -345,6 +418,7 @@ export const Navbar: React.FC = () => {
                     className="flex items-center space-x-2 pl-1.5 pr-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-[#E5E5EA] text-xs font-medium text-[#1D1D1F] transition-all"
                   >
                     {user.photoURL ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={user.photoURL}
                         alt={user.displayName || 'Student'}
@@ -352,81 +426,76 @@ export const Navbar: React.FC = () => {
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <div className="w-6 h-6 rounded-full bg-[#0071E3] text-white flex items-center justify-center text-[11px] font-bold uppercase shrink-0">
-                        {user.displayName ? user.displayName.charAt(0) : (user.email ? user.email.charAt(0) : 'S')}
+                      <div className="w-6 h-6 rounded-full bg-[#2E7D32] text-white flex items-center justify-center text-[11px] font-bold uppercase shrink-0">
+                        {user.displayName ? user.displayName.charAt(0) : user.email ? user.email.charAt(0) : 'S'}
                       </div>
                     )}
-                    <span className="hidden sm:inline-block max-w-[90px] truncate text-[13px]">
+                    <span className="hidden sm:inline-block max-w-[85px] truncate text-[13px]">
                       {user.displayName?.split(' ')[0] || 'Student'}
                     </span>
                     <ChevronDown className="w-3 h-3 text-[#86868B]" />
                   </button>
 
-                      {userDropdownOpen && (
-                        <div className="absolute right-0 mt-1 w-56 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
-                          <div className="px-3 py-2 border-b border-[#E5E5EA] mb-1">
-                            <p className="text-xs font-semibold text-[#1D1D1F] truncate">
-                              {user.displayName || 'NEB Student'}
-                            </p>
-                            <p className="text-[11px] text-[#6E6E73] truncate">
-                              {user.email}
-                            </p>
-                            {profile?.phoneNumber && (
-                              <p className="text-[10px] text-[#86868B] mt-0.5 font-mono">
-                                {profile.phoneNumber}
-                              </p>
-                            )}
-                          </div>
-                          <Link
-                            href="/profile"
-                            className="flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
-                          >
-                            <UserIcon className="w-3.5 h-3.5 text-[#6E6E73]" />
-                            <span>Student Profile</span>
-                          </Link>
-                          <Link
-                            href="/dashboard"
-                            className="flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0071E3] transition-colors"
-                          >
-                            <Bookmark className="w-3.5 h-3.5 text-[#6E6E73]" />
-                            <span>Saved Notes</span>
-                          </Link>
-                          <div className="border-t border-[#E5E5EA] my-1"></div>
-                          <button
-                            onClick={async () => {
-                              await signOutUser();
-                              setUserDropdownOpen(false);
-                            }}
-                            className="w-full flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#FF3B30] hover:bg-[#FF3B30]/10 transition-colors"
-                          >
-                            <LogOut className="w-3.5 h-3.5" />
-                            <span>Sign Out</span>
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex items-center space-x-1.5">
+                  {userDropdownOpen && (
+                    <div className="absolute right-0 mt-1 w-56 bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                      <div className="px-3 py-2 border-b border-[#E5E5EA] mb-1">
+                        <p className="text-xs font-semibold text-[#1D1D1F] truncate">
+                          {user.displayName || 'NEB Student'}
+                        </p>
+                        <p className="text-[11px] text-[#6E6E73] truncate">
+                          {user.email}
+                        </p>
+                      </div>
                       <Link
-                        href="/auth/login"
-                        className="whitespace-nowrap px-2 sm:px-3 py-1.5 text-xs font-semibold rounded-full text-[#1D1D1F] hover:text-[#0071E3] hover:bg-[#F5F5F7] transition-colors"
+                        href="/profile"
+                        className="flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
                       >
-                        Sign In
+                        <UserIcon className="w-3.5 h-3.5 text-[#6E6E73]" />
+                        <span>Student Profile</span>
                       </Link>
                       <Link
-                        href="/auth/register"
-                        className="hidden sm:inline-flex px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#1D1D1F] hover:bg-black text-white transition-colors"
+                        href="/dashboard"
+                        className="flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
                       >
-                        Sign Up
+                        <Bookmark className="w-3.5 h-3.5 text-[#6E6E73]" />
+                        <span>Saved Notes</span>
                       </Link>
+                      <div className="border-t border-[#E5E5EA] my-1"></div>
+                      <button
+                        onClick={async () => {
+                          await signOutUser();
+                          setUserDropdownOpen(false);
+                        }}
+                        className="w-full flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#DC2626] hover:bg-[#DC2626]/10 transition-colors"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>Sign Out</span>
+                      </button>
                     </div>
                   )}
+                </div>
+              ) : (
+                <div className="flex items-center space-x-1.5">
+                  <Link
+                    href="/auth/login"
+                    className="whitespace-nowrap px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-full text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7] transition-colors"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    className="hidden sm:inline-flex px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#1D1D1F] hover:bg-black text-white transition-colors"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              )}
 
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden shrink-0 p-1.5 sm:p-2 rounded-full text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors"
-                aria-label="Toggle menu"
+                className="lg:hidden shrink-0 p-1.5 sm:p-2 rounded-full text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors"
+                aria-label="Toggle Navigation Menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -436,48 +505,74 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-[#E5E5EA] px-5 py-5 space-y-4 animate-in slide-in-from-top-1 duration-200">
+          <div className="lg:hidden bg-white border-b border-[#E5E5EA] px-5 py-5 space-y-4 animate-in slide-in-from-top-1 duration-200">
+            {/* Quick Grades Selector */}
             <div>
               <div className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider mb-2">
-                Grades
+                Quick Class Navigator
               </div>
               <div className="grid grid-cols-4 gap-1.5">
                 {['12', '11', '10', '9', '8', '7', '6'].map((g) => (
                   <Link
                     key={g}
                     href={`/grades/${g}`}
-                    className="text-center py-2 text-[13px] font-medium rounded-xl bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#0071E3] hover:text-white transition-colors"
+                    className="text-center py-2 text-[13px] font-medium rounded-xl bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#2E7D32] hover:text-white transition-colors"
                   >
                     Grade {g}
                   </Link>
                 ))}
+                <Link
+                  href="/grades"
+                  className="text-center py-2 text-[13px] font-medium rounded-xl bg-[#2E7D32]/10 text-[#2E7D32] font-semibold hover:bg-[#2E7D32] hover:text-white transition-colors"
+                >
+                  All
+                </Link>
               </div>
             </div>
 
+            {/* Main Links */}
             <div className="border-t border-[#E5E5EA] pt-3 space-y-1">
+              <Link
+                href="/"
+                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
+              >
+                Home
+              </Link>
+              <Link
+                href="/notices"
+                className="flex items-center justify-between px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
+              >
+                <span className="flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-[#2E7D32]" />
+                  <span>Notices & Announcements</span>
+                </span>
+                <span className="text-[10px] uppercase font-bold bg-[#2E7D32]/10 text-[#2E7D32] px-2 py-0.5 rounded-full">New</span>
+              </Link>
+              <Link
+                href="/results"
+                className="flex items-center gap-2 px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
+              >
+                <Award className="w-4 h-4 text-[#0071E3]" />
+                <span>Results Board</span>
+              </Link>
+              <Link
+                href="/calendar"
+                className="flex items-center gap-2 px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
+              >
+                <Calendar className="w-4 h-4 text-[#D97706]" />
+                <span>Academic Calendar (B.S. & A.D.)</span>
+              </Link>
               <Link
                 href="/subjects"
                 className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
-                Curriculum Subjects
+                All Curriculum Subjects
               </Link>
               <Link
                 href="/solutions"
                 className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
-                Q&A Solutions Directory
-              </Link>
-              <Link
-                href="/assignments"
-                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
-              >
-                Assignment Solutions
-              </Link>
-              <Link
-                href="/important-questions"
-                className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
-              >
-                High-Yield Questions
+                Q&A Textbook Solutions
               </Link>
               <Link
                 href="/model-papers"
@@ -486,44 +581,33 @@ export const Navbar: React.FC = () => {
                 Model Question Papers
               </Link>
               <Link
-                href="/study-tools"
+                href="/important-questions"
                 className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
-                Active Recall Suite
+                High-Yield Questions
               </Link>
               <Link
-                href="/ai-solver"
-                className="block px-3 py-2 text-[15px] font-medium text-[#0071E3] hover:bg-[#0071E3]/10 rounded-xl"
+                href="/community"
+                className="flex items-center gap-2 px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
-                AI Question Solver
+                <MessageSquare className="w-4 h-4 text-[#2E7D32]" />
+                <span>Community & Q&A Doubts</span>
               </Link>
               <Link
-                href="/contact"
+                href="/about"
                 className="block px-3 py-2 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-xl"
               >
-                Contact & Feedback
+                About NEB Notes Nepal
               </Link>
             </div>
 
-            {/* Mobile Account Section */}
+            {/* Mobile Account */}
             <div className="border-t border-[#E5E5EA] pt-3">
               {loading ? (
-                <div className="h-12 rounded-xl bg-[#F5F5F7] animate-pulse border border-[#E5E5EA]" />
+                <div className="h-10 rounded-xl bg-[#F5F5F7] animate-pulse border border-[#E5E5EA]" />
               ) : user ? (
                 <div className="space-y-2">
                   <div className="flex items-center space-x-3 px-3 py-2 rounded-xl bg-[#F5F5F7]">
-                    {user.photoURL ? (
-                      <img
-                        src={user.photoURL}
-                        alt={user.displayName || 'Student'}
-                        className="w-8 h-8 rounded-full object-cover shrink-0 border border-white"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-[#0071E3] text-white flex items-center justify-center text-xs font-bold uppercase shrink-0">
-                        {user.displayName ? user.displayName.charAt(0) : (user.email ? user.email.charAt(0) : 'S')}
-                      </div>
-                    )}
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-[#1D1D1F] truncate">
                         {user.displayName || 'NEB Student'}
@@ -542,7 +626,7 @@ export const Navbar: React.FC = () => {
                     </Link>
                     <button
                       onClick={() => signOutUser()}
-                      className="text-center py-2 text-xs font-semibold rounded-xl text-[#FF3B30] hover:bg-[#FF3B30]/10 border border-[#FF3B30]/20 transition-colors"
+                      className="text-center py-2 text-xs font-semibold rounded-xl text-[#DC2626] hover:bg-[#DC2626]/10 border border-[#DC2626]/20 transition-colors"
                     >
                       Sign Out
                     </button>
@@ -558,7 +642,7 @@ export const Navbar: React.FC = () => {
                   </Link>
                   <Link
                     href="/auth/register"
-                    className="text-center py-2 text-xs font-semibold rounded-xl bg-[#0071E3] text-white hover:bg-[#0077ED] transition-colors"
+                    className="text-center py-2 text-xs font-semibold rounded-xl bg-[#1D1D1F] text-white hover:bg-black transition-colors"
                   >
                     Sign Up Free
                   </Link>
@@ -566,7 +650,7 @@ export const Navbar: React.FC = () => {
               )}
             </div>
 
-            {/* Official Social Channels in Mobile Drawer */}
+            {/* Social channels in mobile drawer */}
             <div className="border-t border-[#E5E5EA] pt-3 flex items-center justify-between">
               <span className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider">
                 Official Channels

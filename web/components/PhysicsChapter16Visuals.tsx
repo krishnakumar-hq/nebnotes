@@ -401,7 +401,7 @@ export function PrismGeometryDeviationDerivationSVG() {
 
           {/* Normal at R (N2RN') */}
           <line x1="350" y1="75" x2="230" y2="165" stroke="#64748b" strokeWidth="1.5" strokeDasharray="3,3" />
-          <text x="225" y="180" fontSize="11" fontWeight="bold" fill="#64748b">N'</text>
+          <text x="225" y="180" fontSize="11" fontWeight="bold" fill="#64748b">N&apos;</text>
 
           {/* Emergent Ray RS */}
           <line x1="290" y1="120" x2="410" y2="185" stroke="#16a34a" strokeWidth="2.5" />

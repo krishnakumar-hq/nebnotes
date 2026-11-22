@@ -117,7 +117,7 @@ export const BASIC_SECONDARY_QUESTIONS: SolvedQuestion[] = [
   // GRADE 8 BLE SCIENCE: SIMPLE MACHINES
   // ==========================================
   {
-    id: 'q-g8-sci-01',
+    id: 'q-g8-sci-c02-01',
     subjectId: 'g8-sci',
     chapterId: 'g8-sci-c02',
     grade: '8',

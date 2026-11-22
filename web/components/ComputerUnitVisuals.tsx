@@ -738,7 +738,7 @@ export function SpreadsheetCalculatorVisual() {
           </div>
 
           <div className="rounded-lg bg-emerald-50 p-3 space-y-1">
-            <span className="text-[11px] font-mono text-slate-600">=IF(C8&gt;=90, "A+", IF(...))</span>
+            <span className="text-[11px] font-mono text-slate-600">=IF(C8&gt;=90, &quot;A+&quot;, IF(...))</span>
             <div className="text-lg font-bold text-emerald-800">Grade {grade}</div>
           </div>
         </div>
@@ -790,7 +790,7 @@ export function FlowchartCompilationVisual() {
       <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
         {/* C Code with Active Pointer */}
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-xs font-mono text-slate-200">
-          <div className="text-slate-500 mb-2">// C Program: Sum of First 5 Natural Numbers</div>
+          <div className="text-slate-500 mb-2">{'// C Program: Sum of First 5 Natural Numbers'}</div>
           <div className="space-y-1">
             <div>#include &lt;stdio.h&gt;</div>
             <div>int main() &#123;</div>
@@ -799,10 +799,10 @@ export function FlowchartCompilationVisual() {
               → for (i = 1; i &lt;= 5; i++) &#123;
             </div>
             <div className="pl-8 py-0.5 text-emerald-400 font-bold">
-              sum = sum + i; <span className="text-slate-400 font-normal">// Active step</span>
+              sum = sum + i; <span className="text-slate-400 font-normal">{'// Active step'}</span>
             </div>
             <div className="pl-4">&#125;</div>
-            <div className="pl-4">printf("Sum = %d", sum);</div>
+            <div className="pl-4">printf(&quot;Sum = %d&quot;, sum);</div>
             <div className="pl-4">return 0;</div>
             <div>&#125;</div>
           </div>

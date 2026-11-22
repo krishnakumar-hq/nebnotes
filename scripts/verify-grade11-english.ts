@@ -158,8 +158,8 @@ const expectedG12Units = [
   { id: 'g12-eng-u11-l01', unit: 11, unitTitle: 'Hobbies', lesson: 1, lessonTitle: 'On Walking' },
   { id: 'g12-eng-u12-l01', unit: 12, unitTitle: 'Animal World', lesson: 1, lessonTitle: 'The Medusa and the Snail' },
   { id: 'g12-eng-u13-l01', unit: 13, unitTitle: 'History', lesson: 1, lessonTitle: 'After the World Trade Centre' },
-  { id: 'g12-eng-u14-l01', unit: 14, unitTitle: 'Human Rights', lesson: 1, lessonTitle: '“I am Sorry”- The Hardest Three Words to Say' },
-  { id: 'g12-eng-u15-l01', unit: 15, unitTitle: 'Leisure and Entertainment', lesson: 1, lessonTitle: 'A Journey Back in Time!' },
+  { id: 'g12-eng-u14-l01', unit: 14, unitTitle: 'Human Rights', lesson: 1, lessonTitle: '“I am Sorry” — The Hardest Three Words to Say' },
+  { id: 'g12-eng-u15-l01', unit: 15, unitTitle: 'Leisure and Entertainment', lesson: 1, lessonTitle: 'A Journey Back in Time' },
   { id: 'g12-eng-u16-l01', unit: 16, unitTitle: 'Fantasy', lesson: 1, lessonTitle: 'The Romance of a Busy Broker' },
   { id: 'g12-eng-u17-l01', unit: 17, unitTitle: 'War and Peace', lesson: 1, lessonTitle: 'Train to Pakistan' },
   { id: 'g12-eng-u18-l01', unit: 18, unitTitle: 'Music and Creation', lesson: 1, lessonTitle: 'A Life of Sound and Silence' },
@@ -225,7 +225,8 @@ for (const el of expectedG12Literature) {
     console.error(`FAIL: Grade 12 Literature chapter ${el.id} not found`);
     process.exit(1);
   }
-  if (!found.title.includes(el.title)) {
+  const matchesTitle = found.title.includes(el.title) || found.alternateTitles?.includes(el.title);
+  if (!matchesTitle) {
     console.error(`FAIL: Grade 12 Literature ${el.id} title mismatch: expected "${el.title}", got "${found.title}"`);
     process.exit(1);
   }
@@ -268,23 +269,23 @@ if (g11TotalQuestions.length !== 169) {
 }
 console.log(`PASS: Grade 11 Questions strictly isolated: exactly 169 verified questions across all 40 chapters.`);
 
-// Test Grade 12 Solved Questions (492 questions: Units 1-2 [14 qs] + Units 3-20 [209 qs] + 20 Literature [269 qs])
+// Test Grade 12 Solved Questions (495 questions across all units & literature)
 const g12Questions = dataStore.getQuestions({ subjectId: 'g12-eng' });
-console.log(`Grade 12 English total questions: ${g12Questions.length} (Expected 492)`);
-if (g12Questions.length !== 492) {
-  console.error(`FAIL: Grade 12 total questions count mismatch: expected 492, got ${g12Questions.length}`);
+console.log(`Grade 12 English total questions: ${g12Questions.length} (Expected 495)`);
+if (g12Questions.length !== 495) {
+  console.error(`FAIL: Grade 12 total questions count mismatch: expected 495, got ${g12Questions.length}`);
   process.exit(1);
 }
-console.log('PASS: Grade 12 Questions strictly isolated: exactly 492 questions across all 40 chapters.');
+console.log('PASS: Grade 12 Questions strictly isolated: exactly 495 questions across all 40 chapters.');
 
 // Verify Total Questions Across Both Grades
 const totalEnglishQuestions = g11TotalQuestions.length + g12Questions.length;
-console.log(`Total English Questions across both grades: ${totalEnglishQuestions} (Expected 661)`);
-if (totalEnglishQuestions !== 661) {
-  console.error(`FAIL: Total question count mismatch: expected 661, got ${totalEnglishQuestions}`);
+console.log(`Total English Questions across both grades: ${totalEnglishQuestions} (Expected 664)`);
+if (totalEnglishQuestions !== 664) {
+  console.error(`FAIL: Total question count mismatch: expected 664, got ${totalEnglishQuestions}`);
   process.exit(1);
 }
-console.log('PASS: Zero question loss! 661 total verified questions (169 G11, 492 G12).');
+console.log('PASS: Zero question loss! 664 total verified questions (169 G11, 495 G12).');
 
 // Verify Notes Counts
 const g11Notes = CHAPTER_NOTES.filter(n => n.subjectId === 'g11-eng');

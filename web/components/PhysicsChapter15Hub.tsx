@@ -151,7 +151,7 @@ export function PhysicsChapter15Hub() {
                 Refraction at Plane Surfaces
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Snell\\'s law of refraction, absolute and relative refractive indices, lateral shift in glass slabs, real and apparent depth, critical angle, total internal reflection, optical fibers, and atmospheric mirages.
+                Snell\\&apos;s law of refraction, absolute and relative refractive indices, lateral shift in glass slabs, real and apparent depth, critical angle, total internal reflection, optical fibers, and atmospheric mirages.
               </p>
             </div>
 
@@ -207,7 +207,7 @@ export function PhysicsChapter15Hub() {
           <div className="space-y-8">
             <div className="rounded-2xl border border-sky-200 bg-sky-50/50 p-4">
               <h3 className="text-base font-bold text-sky-900">
-                Core Chapter Notes & Snell\\'s Law Formulations
+                Core Chapter Notes & Snell\\&apos;s Law Formulations
               </h3>
               <p className="mt-1 text-xs text-sky-700">
                 Curriculum Development Centre Grade 11 Physics verified notes covering refraction laws, lateral shift, apparent depth, critical angles, TIR, and optical waveguides.
@@ -648,7 +648,7 @@ export function PhysicsChapter15Hub() {
                 High-Yield Revision & Board Examination Hot Topics
               </h3>
               <p className="mt-1 text-xs text-sky-700">
-                Essential Snell\\'s law relations, TIR conditions, lateral shift dependencies, and atmospheric illusions.
+                Essential Snell\\&apos;s law relations, TIR conditions, lateral shift dependencies, and atmospheric illusions.
               </p>
             </div>
 

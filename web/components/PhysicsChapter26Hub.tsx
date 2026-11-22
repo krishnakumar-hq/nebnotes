@@ -208,7 +208,7 @@ export function PhysicsChapter26Hub() {
                 Chapter 26 Core Theory: Particle Physics, Fundamental Forces, and Modern Cosmology
               </h2>
               <p className="mt-1 text-xs text-sky-800">
-                The Standard Model, subatomic quark confinement, Hubble\'s expanding universe, cosmic microwave background, and black holes.
+                The Standard Model, subatomic quark confinement, Hubble\&apos;s expanding universe, cosmic microwave background, and black holes.
               </p>
             </div>
 

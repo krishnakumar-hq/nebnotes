@@ -562,7 +562,7 @@ export function SpringVariableForceVisual() {
         </div>
 
         <div className="text-[11px] text-slate-600 leading-relaxed bg-white/80 p-2 rounded-lg border border-sky-100 mt-2">
-          <strong>Work of Variable Spring Force:</strong> Integrating Hooke\\'s Law <MathRenderer content="$W = \int -kx\,dx = -\frac{1}{2}kx^2$" /> shows that work done against the spring is stored as elastic potential energy, with total mechanical energy constant at 16.0 J.
+          <strong>Work of Variable Spring Force:</strong> Integrating Hooke\\&apos;s Law <MathRenderer content="$W = \int -kx\,dx = -\frac{1}{2}kx^2$" /> shows that work done against the spring is stored as elastic potential energy, with total mechanical energy constant at 16.0 J.
         </div>
       </div>
     </div>

@@ -197,7 +197,7 @@ export function PhysicsChapter7Hub() {
             Gravitation
           </h1>
           <p className="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-slate-600">
-            Complete textbook-based notes, Newton’s law of universal gravitation, gravitational field intensity & potential, variation of acceleration due to gravity with altitude, depth, and Earth's rotation, center of mass and equilibrium, satellite orbital mechanics, geostationary orbits, escape velocity, and Global Positioning System (GPS).
+            Complete textbook-based notes, Newton’s law of universal gravitation, gravitational field intensity & potential, variation of acceleration due to gravity with altitude, depth, and Earth&apos;s rotation, center of mass and equilibrium, satellite orbital mechanics, geostationary orbits, escape velocity, and Global Positioning System (GPS).
           </p>
 
           {/* Quick Stats Badges */}

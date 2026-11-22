@@ -250,7 +250,7 @@ export function ChemistryUnit13Hub() {
                 Step-by-Step Solved Structural Examples
               </h2>
               <p className="mt-2 text-sm text-slate-600">
-                Six fully worked scientific examples walking through parent-chain locant derivation, en-yne numbering priorities, Lassaigne\'s elemental deduction, isomer enumeration, cis-trans geometry validation, and inductive acid-strength ordering.
+                Six fully worked scientific examples walking through parent-chain locant derivation, en-yne numbering priorities, Lassaigne\&apos;s elemental deduction, isomer enumeration, cis-trans geometry validation, and inductive acid-strength ordering.
               </p>
             </header>
 
@@ -456,7 +456,7 @@ export function ChemistryUnit13Hub() {
                   Long Answer Questions
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
-                  All 7 textbook long-answer questions, featuring eight systematic IUPAC naming derivations, Lassaigne\'s laboratory report, and resonance structures.
+                  All 7 textbook long-answer questions, featuring eight systematic IUPAC naming derivations, Lassaigne\&apos;s laboratory report, and resonance structures.
                 </p>
               </header>
 

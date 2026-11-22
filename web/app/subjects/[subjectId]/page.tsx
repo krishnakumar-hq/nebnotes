@@ -12,6 +12,7 @@ import { PhysicsSubjectIndex } from '../../../components/PhysicsSubjectIndex';
 import { ComputerSubjectIndex } from '../../../components/ComputerSubjectIndex';
 import { NepaliSubjectIndex } from '../../../components/NepaliSubjectIndex';
 import { EnglishSubjectIndex } from '../../../components/EnglishSubjectIndex';
+import { Grade11EnglishSubjectIndex } from '../../../components/Grade11EnglishSubjectIndex';
 import { dataStore } from '../../../lib/dataStore';
 import {
   BookOpen,
@@ -115,6 +116,10 @@ export default function SubjectDetailPage() {
 
   if (subjectId === 'g11-sci-cs' || subjectId === 'g11-mgmt-cs' || subjectId === 'g11-cs') {
     return <ComputerSubjectIndex />;
+  }
+
+  if (subjectId === 'g11-eng') {
+    return <Grade11EnglishSubjectIndex />;
   }
 
   if (subjectId === 'g12-eng') {

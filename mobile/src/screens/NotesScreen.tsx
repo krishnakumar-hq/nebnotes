@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { THEME } from '../theme';
+import { useLocalSearchParams } from 'expo-router';
 import { mobileStore } from '../store';
 import { ChapterNote } from '../../../shared';
 import { MathRendererMobile } from '../components/MathRendererMobile';
@@ -16,6 +17,11 @@ interface NotesScreenProps {
 }
 
 export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g12-sci-physics' }) => {
+  // Retrieve navigation params
+  const { gradeId, subjectId } = useLocalSearchParams();
+  // If a specific subjectId is provided via route, override initialSubjectId
+  const effectiveSubjectId = subjectId ?? initialSubjectId;
+
   const [selectedSubjectId, setSelectedSubjectId] = useState(initialSubjectId);
   const currentSubject = mobileStore.getSubjectById(selectedSubjectId);
   const activeGrade = currentSubject?.grade || '12';

@@ -1776,7 +1776,7 @@ export function Unit11HobbiesVisual() {
             <circle cx="650" cy="170" r="38" fill="url(#gradTeal_g12_eng_u11_l01)" />
             <text x="650" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="bold">03</text>
             <text x="650" y="180" textAnchor="middle" fill="#EAF2F1" fontSize="10">Insight</text>
-            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Thoreau\'s Morning Walk</text>
+            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Thoreau\&apos;s Morning Walk</text>
           </g>
 
           {/* Flowing Pulse Marker */}
@@ -2712,7 +2712,7 @@ export function Unit17WarPeaceVisual() {
             <circle cx="650" cy="170" r="38" fill="url(#gradTeal_g12_eng_u17_l01)" />
             <text x="650" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="bold">03</text>
             <text x="650" y="180" textAnchor="middle" fill="#EAF2F1" fontSize="10">Insight</text>
-            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Juggut\'s Moral Sacrifice</text>
+            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Juggut\&apos;s Moral Sacrifice</text>
           </g>
 
           {/* Flowing Pulse Marker */}
@@ -3635,7 +3635,7 @@ export function Story03DevotedSonVisual() {
             <circle cx="400" cy="170" r="42" fill="url(#gradGold_g12_eng_ss_03)" />
             <text x="400" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="bold">02</text>
             <text x="400" y="180" textAnchor="middle" fill="#F5F0E8" fontSize="10">Dynamics</text>
-            <text x="400" y="245" textAnchor="middle" fill="#B88746" fontSize="12" fontWeight="600">Aging Father\'s Helplessness</text>
+            <text x="400" y="245" textAnchor="middle" fill="#B88746" fontSize="12" fontWeight="600">Aging Father\&apos;s Helplessness</text>
           </g>
 
           {/* Directed Connection Arrow 2 -> 3 */}
@@ -3947,7 +3947,7 @@ export function Story05MyOldHomeVisual() {
             <circle cx="400" cy="170" r="42" fill="url(#gradGold_g12_eng_ss_05)" />
             <text x="400" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="bold">02</text>
             <text x="400" y="180" textAnchor="middle" fill="#F5F0E8" fontSize="10">Dynamics</text>
-            <text x="400" y="245" textAnchor="middle" fill="#B88746" fontSize="12" fontWeight="600">Adult \'Master\' Divide</text>
+            <text x="400" y="245" textAnchor="middle" fill="#B88746" fontSize="12" fontWeight="600">Adult \&apos;Master\&apos; Divide</text>
           </g>
 
           {/* Directed Connection Arrow 2 -> 3 */}
@@ -4103,7 +4103,7 @@ export function Story06HalfClosedEyesVisual() {
             <circle cx="400" cy="170" r="42" fill="url(#gradGold_g12_eng_ss_06)" />
             <text x="400" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="bold">02</text>
             <text x="400" y="180" textAnchor="middle" fill="#F5F0E8" fontSize="10">Dynamics</text>
-            <text x="400" y="245" textAnchor="middle" fill="#B88746" fontSize="12" fontWeight="600">Polio Child\'s Suffering</text>
+            <text x="400" y="245" textAnchor="middle" fill="#B88746" fontSize="12" fontWeight="600">Polio Child\&apos;s Suffering</text>
           </g>
 
           {/* Directed Connection Arrow 2 -> 3 */}
@@ -4116,7 +4116,7 @@ export function Story06HalfClosedEyesVisual() {
             <circle cx="650" cy="170" r="38" fill="url(#gradTeal_g12_eng_ss_06)" />
             <text x="650" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="bold">03</text>
             <text x="650" y="180" textAnchor="middle" fill="#EAF2F1" fontSize="10">Insight</text>
-            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Buddha\'s Compassionate Gaze</text>
+            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Buddha\&apos;s Compassionate Gaze</text>
           </g>
 
           {/* Flowing Pulse Marker */}
@@ -5962,7 +5962,7 @@ export function Play01MatterForHusbandVisual() {
             <circle cx="150" cy="170" r="38" fill="url(#gradTeal_g12_eng_pl_01)" />
             <text x="150" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="bold">01</text>
             <text x="150" y="180" textAnchor="middle" fill="#EAF2F1" fontSize="10">Origin</text>
-            <text x="150" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Young Wife\'s Suspicion</text>
+            <text x="150" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Young Wife\&apos;s Suspicion</text>
           </g>
 
           {/* Directed Connection Arrow 1 -> 2 */}
@@ -5975,7 +5975,7 @@ export function Play01MatterForHusbandVisual() {
             <circle cx="400" cy="170" r="42" fill="url(#gradGold_g12_eng_pl_01)" />
             <text x="400" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="bold">02</text>
             <text x="400" y="180" textAnchor="middle" fill="#F5F0E8" fontSize="10">Dynamics</text>
-            <text x="400" y="245" textAnchor="middle" fill="#B88746" fontSize="12" fontWeight="600">Actress\'s Dramatic Fabrication</text>
+            <text x="400" y="245" textAnchor="middle" fill="#B88746" fontSize="12" fontWeight="600">Actress\&apos;s Dramatic Fabrication</text>
           </g>
 
           {/* Directed Connection Arrow 2 -> 3 */}
@@ -6144,7 +6144,7 @@ export function Play02FacingDeathVisual() {
             <circle cx="650" cy="170" r="38" fill="url(#gradTeal_g12_eng_pl_02)" />
             <text x="650" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="bold">03</text>
             <text x="650" y="180" textAnchor="middle" fill="#EAF2F1" fontSize="10">Insight</text>
-            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Monsieur Durand\'s Sacrifice</text>
+            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Monsieur Durand\&apos;s Sacrifice</text>
           </g>
 
           {/* Flowing Pulse Marker */}
@@ -6300,7 +6300,7 @@ export function Play03TheBullVisual() {
             <circle cx="650" cy="170" r="38" fill="url(#gradTeal_g12_eng_pl_03)" />
             <text x="650" y="165" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="bold">03</text>
             <text x="650" y="180" textAnchor="middle" fill="#EAF2F1" fontSize="10">Insight</text>
-            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Bhimnidhi Tiwari\'s Satire</text>
+            <text x="650" y="240" textAnchor="middle" fill="#244A50" fontSize="12" fontWeight="600">Bhimnidhi Tiwari\&apos;s Satire</text>
           </g>
 
           {/* Flowing Pulse Marker */}

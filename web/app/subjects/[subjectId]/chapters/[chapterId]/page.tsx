@@ -62,6 +62,7 @@ import { PhysicsChapter26Hub } from '../../../../../components/PhysicsChapter26H
 import { ComputerUnitHub } from '../../../../../components/ComputerUnitHub';
 import { NepaliLessonHub } from '../../../../../components/NepaliLessonHub';
 import { EnglishLessonHub } from '../../../../../components/EnglishLessonHub';
+import { Grade11EnglishLessonHub } from '../../../../../components/Grade11EnglishLessonHub';
 import { dataStore } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
@@ -348,6 +349,10 @@ function ChapterNotesReaderContent() {
 
   if (subjectId === 'g11-nep') {
     return <NepaliLessonHub chapterId={chapterId} />;
+  }
+
+  if (subjectId === 'g11-eng') {
+    return <Grade11EnglishLessonHub chapterId={chapterId} />;
   }
 
   if (subjectId === 'g12-eng') {

@@ -405,7 +405,7 @@ export function LensMakerFormulaGeometrySVG() {
       <div className="flex items-center gap-2 mb-3">
         <Sparkles className="h-4 w-4 text-sky-600" />
         <h4 className="text-sm font-bold text-slate-900">
-          Theoretical Geometry: Lens Maker's Formula Derivation
+          Theoretical Geometry: Lens Maker&apos;s Formula Derivation
         </h4>
       </div>
       <p className="text-xs text-slate-600 mb-4">

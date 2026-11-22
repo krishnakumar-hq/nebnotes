@@ -1288,6 +1288,114 @@
 }
 
 
+/* =============================================================================
+   GRADE 11 COMPULSORY ENGLISH — MAUVE & COPPER DESIGN SYSTEM (.g11-english)
+   ============================================================================= */
+.g11-english {
+  --g11-eng-background: #FAF8F8;
+  --g11-eng-surface: #FFFFFF;
+  --g11-eng-mauve-soft: #F2ECF1;
+  --g11-eng-warm-pale: #F7F0E8;
+  --g11-eng-mauve-primary: #795D73;
+  --g11-eng-mauve-deep: #554052;
+  --g11-eng-copper: #B77B58;
+  --g11-eng-text: #302A30;
+  --g11-eng-text-secondary: #625A62;
+  --g11-eng-text-muted: #817882;
+  --g11-eng-border: #E6DDE4;
+  --g11-eng-focus: #C7ACBE;
+  --g11-eng-highlight: #F4E9E5;
+  --g11-eng-lavender: #F6F1F5;
+  background-color: var(--g11-eng-background);
+  color: var(--g11-eng-text);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Scoped Four-Sided Cell Border Table Formatting */
+.g11-english table,
+.g11-english .chemistry-grid-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  border: 1.5px solid #E6DDE4 !important;
+  background-color: #FFFFFF !important;
+  margin: 1.5rem 0 !important;
+}
+
+.g11-english th,
+.g11-english td,
+.g11-english .chemistry-grid-table th,
+.g11-english .chemistry-grid-table td {
+  border: 1.5px solid #E6DDE4 !important;
+  padding: 11px 16px !important;
+  vertical-align: top !important;
+  line-height: 1.6 !important;
+  font-size: 0.9375rem !important; /* 15-16px */
+}
+
+.g11-english thead th,
+.g11-english th,
+.g11-english .chemistry-grid-table th {
+  background-color: #F2ECF1 !important;
+  color: #554052 !important;
+  font-weight: 700 !important;
+  text-align: left !important;
+  font-size: 0.9375rem !important;
+  letter-spacing: -0.01em;
+}
+
+.g11-english tbody td,
+.g11-english td,
+.g11-english .chemistry-grid-table td {
+  color: #302A30 !important;
+  background-color: #FFFFFF;
+}
+
+.g11-english tbody tr:nth-child(even) td,
+.g11-english tr:nth-child(even) td {
+  background-color: #FAF8F8 !important;
+}
+
+.g11-english tbody tr:hover td,
+.g11-english tr:hover td {
+  background-color: #F4E9E5 !important;
+}
+
+/* Scoped Responsive Table Wrapper */
+.g11-english .overflow-x-auto {
+  border: 1.5px solid #E6DDE4 !important;
+  border-radius: 0.875rem !important;
+  background-color: #FFFFFF !important;
+  margin: 1.5rem 0 !important;
+  box-shadow: 0 1px 3px rgba(85, 64, 82, 0.04);
+}
+
+.g11-english .overflow-x-auto > table {
+  margin: 0 !important;
+  border: none !important;
+}
+
+/* Typography Scale */
+.g11-english h1 {
+  color: #554052;
+  letter-spacing: -0.025em;
+}
+
+.g11-english h2 {
+  color: #554052;
+  letter-spacing: -0.02em;
+}
+
+.g11-english h3 {
+  color: #554052;
+  letter-spacing: -0.015em;
+}
+
+.g11-english p,
+.g11-english li {
+  line-height: 1.7;
+  color: #302A30;
+}
+
 /* Site Notice slide-down animation */
 @keyframes slideDown {
   from {
@@ -1304,7 +1412,9 @@
   animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
+  .g11-english *,
   .animate-slideDown {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

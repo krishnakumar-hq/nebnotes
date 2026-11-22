@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   StyleSheet,
   View,
@@ -6,9 +6,14 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
+  Animated,
+  Easing,
+  Dimensions,
 } from 'react-native';
 import { THEME } from '../theme';
 import { mobileStore } from '../store';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface HomeScreenProps {
   onSelectGrade: (gradeId: string) => void;
@@ -16,146 +21,222 @@ interface HomeScreenProps {
   onNavigateToTab: (tab: string) => void;
 }
 
+// Rotating words shown in the hero (matches website animated text)
+const ROTATING_WORDS = ['Clearly', 'Smartly', 'Confidently'];
+
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onSelectGrade,
   onSelectSubject,
   onNavigateToTab,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [wordIndex, setWordIndex] = useState(0);
   const grades = mobileStore.getGrades();
-  const subjects = mobileStore.getSubjects('12').slice(0, 4);
+  // Featured subjects: Grade 12 science + management, first 6
+  const featuredSubjects = [
+    ...mobileStore.getSubjects('12').slice(0, 3),
+    ...mobileStore.getSubjects('11').slice(0, 3),
+  ];
+
+  // Animated values
+  const heroOpacity = useRef(new Animated.Value(0)).current;
+  const heroTranslateY = useRef(new Animated.Value(24)).current;
+  const wordOpacity = useRef(new Animated.Value(1)).current;
+
+  // Fade-in on mount
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(heroOpacity, {
+        toValue: 1,
+        duration: 700,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(heroTranslateY, {
+        toValue: 0,
+        duration: 700,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
+  // Rotating word animation every 2s
+  useEffect(() => {
+    const interval = setInterval(() => {
+      Animated.sequence([
+        Animated.timing(wordOpacity, {
+          toValue: 0,
+          duration: 250,
+          useNativeDriver: true,
+        }),
+        Animated.timing(wordOpacity, {
+          toValue: 1,
+          duration: 250,
+          useNativeDriver: true,
+        }),
+      ]).start();
+      setWordIndex((i) => (i + 1) % ROTATING_WORDS.length);
+    }, 2200);
+    return () => clearInterval(interval);
+  }, []);
+
+  const gradeCards = [
+    { label: 'BLE 8', grade: '8', sublabel: 'Grade 8' },
+    { label: 'SEE 10', grade: '10', sublabel: 'Grade 10' },
+    { label: 'NEB 11', grade: '11', sublabel: 'Grade 11' },
+    { label: 'NEB 12', grade: '12', sublabel: 'Grade 12' },
+    { label: 'Class 6', grade: '6', sublabel: 'Grade 6' },
+    { label: 'Class 7', grade: '7', sublabel: 'Grade 7' },
+    { label: 'Class 9', grade: '9', sublabel: 'Grade 9' },
+  ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Brand & Mission Banner */}
-      <View style={styles.heroBanner}>
-        <View style={styles.tagPill}>
-          <Text style={styles.tagPillText}>CDC & NEB Aligned • Grades 6–12</Text>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* ── Hero Banner ── */}
+      <Animated.View
+        style={[
+          styles.heroBanner,
+          { opacity: heroOpacity, transform: [{ translateY: heroTranslateY }] },
+        ]}
+      >
+        <View style={styles.tagRow}>
+          <View style={styles.tagPill}>
+            <Text style={styles.tagPillText}>CDC & NEB Aligned • Grades 6–12</Text>
+          </View>
         </View>
+
         <Text style={styles.heroTitle}>NEB Notes Nepal</Text>
-        <Text style={styles.heroSubtitle}>
-          Learn Clearly. Practice Smartly. Achieve More.
+
+        <View style={styles.heroSubtitleRow}>
+          <Text style={styles.heroSubtitleStatic}>Learn </Text>
+          <Animated.Text style={[styles.heroSubtitleAnimated, { opacity: wordOpacity }]}>
+            {ROTATING_WORDS[wordIndex]}
+          </Animated.Text>
+        </View>
+
+        <Text style={styles.heroBody}>
+          CDC-verified notes, solved questions, and practice quizzes for every grade.
         </Text>
 
-        {/* Search Field */}
+        {/* Search */}
         <View style={styles.searchContainer}>
+          <Text style={styles.searchIcon}>🔍</Text>
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
-            placeholder="Search class, subject, chapter..."
+            placeholder="Search subject, chapter, lesson…"
             placeholderTextColor={THEME.colors.textMuted}
             style={styles.searchInput}
+            returnKeyType="search"
           />
         </View>
-      </View>
+      </Animated.View>
 
-      {/* Grade Selector Strip */}
+      {/* ── Grade Selector ── */}
       <View style={styles.section}>
-        <View style={styles.sectionHeader}>
+        <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Select Your Grade</Text>
-          <Text style={styles.sectionSubtitle}>CDC Nepal Curriculum</Text>
+          <Text style={styles.sectionChip}>CDC Nepal</Text>
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.gradeScroll}>
-          {grades.map((g) => {
-            const badgeText =
-              g.id === '12' ? 'NEB 12' :
-              g.id === '11' ? 'NEB 11' :
-              g.id === '10' ? 'SEE 10' :
-              g.id === '8' ? 'BLE 8' :
-              g.id === '9' ? 'Class 9' : 'Basic';
-
-            return (
-              <TouchableOpacity
-                key={g.id}
-                onPress={() => onSelectGrade(g.id)}
-                style={styles.gradeCard}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.gradeCardLevel}>{badgeText}</Text>
-                <Text style={styles.gradeCardName}>{g.name}</Text>
-                <Text style={styles.gradeCardNepali}>{g.nepaliName}</Text>
-              </TouchableOpacity>
-            );
-          })}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.gradeScroll}
+        >
+          {gradeCards.map((g) => (
+            <TouchableOpacity
+              key={g.grade}
+              onPress={() => onSelectGrade(g.grade)}
+              style={styles.gradeCard}
+              activeOpacity={0.75}
+            >
+              <Text style={styles.gradeCardBadge}>{g.label}</Text>
+              <Text style={styles.gradeCardSub}>{g.sublabel}</Text>
+            </TouchableOpacity>
+          ))}
         </ScrollView>
       </View>
 
-      {/* Dedicated Stream Entry Points */}
+      {/* ── Higher Secondary Streams ── */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Higher Secondary Streams (Class 11 & 12)</Text>
+        <Text style={styles.sectionTitle}>Higher Secondary Streams</Text>
+        <Text style={styles.sectionSubtitle}>Class 11 & 12 — NEB Board</Text>
+
         <View style={styles.streamRow}>
           {/* Science */}
           <TouchableOpacity
-            style={[styles.streamCard, { borderColor: '#99F6E4' }]}
+            style={[styles.streamCard, styles.streamCardScience]}
             onPress={() => onSelectSubject('g12-sci-physics')}
             activeOpacity={0.8}
           >
-            <View style={[styles.streamIcon, { backgroundColor: THEME.colors.teal }]}>
-              <Text style={styles.streamIconText}>⚛</Text>
-            </View>
-            <Text style={styles.streamTitle}>Science Stream</Text>
-            <Text style={styles.streamDesc}>Physics, Chemistry, Biology, Math & CS</Text>
+            <Text style={styles.streamEmoji}>⚛️</Text>
+            <Text style={styles.streamCardTitle}>Science</Text>
+            <Text style={styles.streamCardDesc}>Physics, Chemistry, Biology, Math</Text>
           </TouchableOpacity>
 
           {/* Management */}
           <TouchableOpacity
-            style={[styles.streamCard, { borderColor: '#FDE68A' }]}
+            style={[styles.streamCard, styles.streamCardMgmt]}
             onPress={() => onSelectSubject('g12-mgmt-acc')}
             activeOpacity={0.8}
           >
-            <View style={[styles.streamIcon, { backgroundColor: THEME.colors.amber }]}>
-              <Text style={styles.streamIconText}>📊</Text>
-            </View>
-            <Text style={styles.streamTitle}>Management Stream</Text>
-            <Text style={styles.streamDesc}>Accounting, Economics & Business Math</Text>
+            <Text style={styles.streamEmoji}>📊</Text>
+            <Text style={styles.streamCardTitle}>Management</Text>
+            <Text style={styles.streamCardDesc}>Accounting, Economics, Business</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Popular Subjects */}
+      {/* ── Featured Subjects ── */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Featured Class 12 Subjects</Text>
-        <View style={styles.subjectList}>
-          {subjects.map((sub) => (
-            <TouchableOpacity
-              key={sub.id}
-              style={styles.subjectItem}
-              onPress={() => onSelectSubject(sub.id)}
-              activeOpacity={0.7}
-            >
-              <View style={{ flex: 1 }}>
-                <View style={styles.subjectMeta}>
-                  <Text style={styles.subjectCode}>{sub.code}</Text>
-                  <Text style={styles.subjectCredits}>{sub.creditHours} Credits</Text>
-                </View>
+        <Text style={styles.sectionTitle}>Featured Subjects</Text>
+        {featuredSubjects.map((sub) => (
+          <TouchableOpacity
+            key={sub.id}
+            style={styles.subjectCard}
+            onPress={() => onSelectSubject(sub.id)}
+            activeOpacity={0.75}
+          >
+            <View style={styles.subjectCardLeft}>
+              <View style={styles.subjectCodePill}>
+                <Text style={styles.subjectCodeText}>{sub.code}</Text>
+              </View>
+              <View>
                 <Text style={styles.subjectName}>{sub.name}</Text>
                 <Text style={styles.subjectNepali}>{sub.nepaliName}</Text>
               </View>
-              <Text style={styles.chevronArrow}>›</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
-      {/* Quick Launch Tools Banner */}
+      {/* ── Study Tools Banner ── */}
       <View style={styles.toolsBanner}>
-        <Text style={styles.toolsBannerTitle}>Smart Study Tools</Text>
-        <Text style={styles.toolsBannerText}>
-          Practice timed quizzes, recall formulas with flashcards, or ask our step-by-step AI question solver.
+        <Text style={styles.toolsTitle}>Smart Study Tools</Text>
+        <Text style={styles.toolsBody}>
+          Timed quizzes, flashcards, and step-by-step problem solving.
         </Text>
         <View style={styles.toolsBtnRow}>
           <TouchableOpacity
             style={styles.toolBtnPrimary}
-            onPress={() => onNavigateToTab('solver')}
+            onPress={() => onNavigateToTab('quiz')}
+            activeOpacity={0.8}
           >
-            <Text style={styles.toolBtnPrimaryText}>AI Solver ✨</Text>
+            <Text style={styles.toolBtnPrimaryText}>Practice Quiz</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.toolBtnSecondary}
-            onPress={() => onNavigateToTab('quiz')}
+            onPress={() => onNavigateToTab('notes')}
+            activeOpacity={0.8}
           >
-            <Text style={styles.toolBtnSecondaryText}>Practice Quiz 📝</Text>
+            <Text style={styles.toolBtnSecondaryText}>Browse Notes</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -164,240 +245,259 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: THEME.colors.background,
-  },
-  content: {
-    paddingBottom: 40,
-  },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
+  content: { paddingBottom: 48 },
+
+  // Hero
   heroBanner: {
-    backgroundColor: THEME.colors.tealSoft,
+    backgroundColor: THEME.colors.canvas,
     paddingHorizontal: 20,
-    paddingTop: 24,
+    paddingTop: 28,
     paddingBottom: 24,
-    borderBottomWidth: 1,
-    borderBottomColor: '#CCFBF1',
+    borderBottomWidth: 0.5,
+    borderBottomColor: THEME.colors.border,
+    ...THEME.shadows.card,
   },
+  tagRow: { marginBottom: 10 },
   tagPill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#CCFBF1',
+    backgroundColor: THEME.colors.accentSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: THEME.borderRadius.full,
-    marginBottom: 8,
   },
   tagPillText: {
-    color: THEME.colors.tealDark,
+    color: THEME.colors.accent,
     fontSize: THEME.typography.sizes.xs,
     fontWeight: '700',
+    letterSpacing: 0.3,
   },
   heroTitle: {
-    fontSize: THEME.typography.sizes.xxl,
+    fontSize: THEME.typography.sizes.xxxl,
     fontWeight: '800',
     color: THEME.colors.textPrimary,
+    letterSpacing: -0.8,
+    marginBottom: 6,
   },
-  heroSubtitle: {
-    fontSize: THEME.typography.sizes.sm,
+  heroSubtitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  heroSubtitleStatic: {
+    fontSize: THEME.typography.sizes.xl,
+    fontWeight: '600',
     color: THEME.colors.textSecondary,
+    letterSpacing: -0.4,
+  },
+  heroSubtitleAnimated: {
+    fontSize: THEME.typography.sizes.xl,
+    fontWeight: '700',
+    color: THEME.colors.accent,
+    letterSpacing: -0.4,
+  },
+  heroBody: {
+    fontSize: THEME.typography.sizes.sm,
+    color: THEME.colors.textMuted,
+    lineHeight: 20,
+    marginBottom: 16,
     marginTop: 4,
   },
+
+  // Search
   searchContainer: {
-    marginTop: 16,
-    backgroundColor: THEME.colors.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: THEME.colors.background,
     borderRadius: THEME.borderRadius.md,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderWidth: 1,
     borderColor: THEME.colors.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
   },
+  searchIcon: { fontSize: 14, marginRight: 8 },
   searchInput: {
+    flex: 1,
     fontSize: THEME.typography.sizes.sm,
     color: THEME.colors.textPrimary,
+    padding: 0,
   },
-  section: {
-    marginTop: 20,
-    paddingHorizontal: 16,
-  },
-  sectionHeader: {
-    marginBottom: 10,
+
+  // Sections
+  section: { paddingHorizontal: 16, marginTop: 24 },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: THEME.typography.sizes.lg,
     fontWeight: '700',
     color: THEME.colors.textPrimary,
-    marginBottom: 2,
+    letterSpacing: -0.4,
+    marginBottom: 4,
   },
   sectionSubtitle: {
     fontSize: THEME.typography.sizes.xs,
     color: THEME.colors.textMuted,
+    marginBottom: 12,
   },
-  gradeScroll: {
-    marginTop: 6,
+  sectionChip: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: THEME.colors.accent,
+    backgroundColor: THEME.colors.accentSoft,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: THEME.borderRadius.full,
   },
+
+  // Grade cards
+  gradeScroll: { paddingRight: 8, gap: 10 },
   gradeCard: {
-    backgroundColor: THEME.colors.card,
-    width: 105,
-    padding: 12,
-    borderRadius: THEME.borderRadius.md,
+    backgroundColor: THEME.colors.canvas,
+    borderRadius: THEME.borderRadius.lg,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     borderWidth: 1,
     borderColor: THEME.colors.border,
-    marginRight: 10,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.03,
-    shadowRadius: 4,
-    elevation: 1,
+    minWidth: 88,
+    ...THEME.shadows.card,
   },
-  gradeCardLevel: {
-    fontSize: 9,
-    color: THEME.colors.teal,
-    fontWeight: '700',
-    textTransform: 'uppercase',
+  gradeCardBadge: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: THEME.colors.accent,
+    letterSpacing: 0.2,
+    marginBottom: 3,
   },
-  gradeCardName: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    marginTop: 4,
-  },
-  gradeCardNepali: {
+  gradeCardSub: {
     fontSize: 10,
     color: THEME.colors.textMuted,
-    marginTop: 2,
+    fontWeight: '500',
   },
-  streamRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 8,
-  },
+
+  // Stream cards
+  streamRow: { flexDirection: 'row', gap: 12 },
   streamCard: {
     flex: 1,
-    backgroundColor: THEME.colors.card,
-    padding: 14,
-    borderRadius: THEME.borderRadius.lg,
-    borderWidth: 1.5,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
+    borderRadius: THEME.borderRadius.xl,
+    padding: 18,
+    borderWidth: 1,
+    ...THEME.shadows.card,
   },
-  streamIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
+  streamCardScience: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#BFDBFE',
   },
-  streamIconText: {
-    fontSize: 18,
-    color: '#FFF',
+  streamCardMgmt: {
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
   },
-  streamTitle: {
-    fontSize: THEME.typography.sizes.sm,
+  streamEmoji: { fontSize: 28, marginBottom: 8 },
+  streamCardTitle: {
+    fontSize: THEME.typography.sizes.base,
     fontWeight: '700',
     color: THEME.colors.textPrimary,
+    marginBottom: 4,
   },
-  streamDesc: {
-    fontSize: 10,
+  streamCardDesc: {
+    fontSize: 11,
     color: THEME.colors.textSecondary,
-    marginTop: 4,
-    lineHeight: 14,
+    lineHeight: 16,
   },
-  subjectList: {
-    marginTop: 8,
-    gap: 8,
-  },
-  subjectItem: {
-    backgroundColor: THEME.colors.card,
-    padding: 14,
+
+  // Subject cards
+  subjectCard: {
+    backgroundColor: THEME.colors.canvas,
     borderRadius: THEME.borderRadius.md,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    marginBottom: 8,
+    ...THEME.shadows.card,
   },
-  subjectMeta: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 2,
+  subjectCardLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  subjectCodePill: {
+    backgroundColor: THEME.colors.accentSoft,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: THEME.borderRadius.xs,
   },
-  subjectCode: {
+  subjectCodeText: {
     fontSize: 10,
-    fontWeight: '700',
-    color: THEME.colors.teal,
-    backgroundColor: THEME.colors.tealSoft,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: 4,
-  },
-  subjectCredits: {
-    fontSize: 10,
-    color: THEME.colors.textMuted,
+    fontWeight: '800',
+    color: THEME.colors.accent,
+    letterSpacing: 0.4,
   },
   subjectName: {
     fontSize: THEME.typography.sizes.sm,
-    fontWeight: '700',
+    fontWeight: '600',
     color: THEME.colors.textPrimary,
   },
   subjectNepali: {
     fontSize: 11,
     color: THEME.colors.textMuted,
+    marginTop: 1,
   },
-  chevronArrow: {
-    fontSize: 22,
-    color: THEME.colors.teal,
-    fontWeight: 'bold',
+  chevron: {
+    fontSize: 20,
+    color: THEME.colors.textMuted,
+    fontWeight: '300',
   },
+
+  // Tools banner
   toolsBanner: {
     margin: 16,
-    marginTop: 24,
-    backgroundColor: '#0F172A',
-    borderRadius: THEME.borderRadius.lg,
-    padding: 18,
+    backgroundColor: THEME.colors.textPrimary,
+    borderRadius: THEME.borderRadius.xl,
+    padding: 22,
+    ...THEME.shadows.elevated,
   },
-  toolsBannerTitle: {
-    color: '#FFF',
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
+  toolsTitle: {
+    fontSize: THEME.typography.sizes.lg,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+    marginBottom: 6,
   },
-  toolsBannerText: {
+  toolsBody: {
+    fontSize: THEME.typography.sizes.sm,
     color: '#94A3B8',
-    fontSize: THEME.typography.sizes.xs,
-    marginTop: 4,
-    lineHeight: 17,
+    lineHeight: 20,
+    marginBottom: 16,
   },
-  toolsBtnRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 14,
-  },
+  toolsBtnRow: { flexDirection: 'row', gap: 10 },
   toolBtnPrimary: {
-    backgroundColor: THEME.colors.teal,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    backgroundColor: THEME.colors.accent,
     borderRadius: THEME.borderRadius.md,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    flex: 1,
+    alignItems: 'center',
   },
   toolBtnPrimaryText: {
-    color: '#FFF',
-    fontSize: THEME.typography.sizes.xs,
+    color: '#FFFFFF',
+    fontSize: THEME.typography.sizes.sm,
     fontWeight: '700',
   },
   toolBtnSecondary: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
     borderRadius: THEME.borderRadius.md,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    flex: 1,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
   },
   toolBtnSecondaryText: {
-    color: '#FFF',
-    fontSize: THEME.typography.sizes.xs,
-    fontWeight: '700',
+    color: '#E2E8F0',
+    fontSize: THEME.typography.sizes.sm,
+    fontWeight: '600',
   },
 });

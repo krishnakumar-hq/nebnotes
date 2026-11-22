@@ -16,6 +16,9 @@ import {
   TrendingUp,
   Layers,
   ChevronRight,
+  Users,
+  GraduationCap,
+  Scale,
 } from 'lucide-react';
 
 function GradeDetailContent() {
@@ -129,7 +132,7 @@ function GradeDetailContent() {
               </button>
               <button
                 onClick={() => setSelectedStream('management')}
-                className={`flex items-center space-x-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'management'
                     ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
                     : 'text-[#6E6E73] hover:text-[#1D1D1F]'
@@ -137,6 +140,39 @@ function GradeDetailContent() {
               >
                 <TrendingUp className="w-3.5 h-3.5" />
                 <span>Management</span>
+              </button>
+              <button
+                onClick={() => setSelectedStream('humanities')}
+                className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                  selectedStream === 'humanities'
+                    ? 'bg-[#2E7D32] text-white shadow-apple-sm'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Humanities</span>
+              </button>
+              <button
+                onClick={() => setSelectedStream('education')}
+                className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                  selectedStream === 'education'
+                    ? 'bg-[#D97706] text-white shadow-apple-sm'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+              >
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>Education</span>
+              </button>
+              <button
+                onClick={() => setSelectedStream('law')}
+                className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                  selectedStream === 'law'
+                    ? 'bg-[#4B5563] text-white shadow-apple-sm'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+              >
+                <Scale className="w-3.5 h-3.5" />
+                <span>Law</span>
               </button>
             </div>
           ) : (
@@ -151,7 +187,7 @@ function GradeDetailContent() {
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm px-1">
         <span className="text-sm font-semibold text-[#1D1D1F]">
           Showing {subjects.length} Subjects for {grade.name}
-          {selectedStream !== 'all' ? ` (${selectedStream === 'science' ? 'Science' : 'Management'} Stream)` : ''}
+          {selectedStream !== 'all' ? ` (${selectedStream.charAt(0).toUpperCase() + selectedStream.slice(1)} Stream)` : ''}
         </span>
 
         {isHigherSec && (
