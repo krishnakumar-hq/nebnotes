@@ -296,8 +296,8 @@ export function MathChapter15Hub() {
       {/* Smart Sticky Section Navigation (Hides on Scroll-Down, Reappears Compactly on Scroll-Up) */}
       <aside
         aria-label="Chapter Section Navigation"
-        className={`sticky top-0 z-30 transition-transform duration-300 ease-in-out bg-white/95 backdrop-blur-md border-b border-[#E5E5EA] shadow-xs ${
-          showNav ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+        className={`sticky top-14 sm:top-16 z-30 transition-all duration-300 ease-in-out bg-white/95 backdrop-blur-md border-b border-[#E5E5EA] shadow-xs ${
+          showNav ? 'translate-y-0 opacity-100 pointer-events-auto' : '-translate-y-28 opacity-0 pointer-events-none'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
@@ -641,9 +641,8 @@ export function MathChapter15Hub() {
                   {/* Connected Solution Area (Inside the Same Container) */}
                   {isExpanded && (
                     <div className="pt-3 border-t border-slate-100 space-y-4 animate-fadeIn">
-                      <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73] flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span>Solution:</span>
+                      <div className="text-sm font-bold text-slate-800">
+                        Solution:
                       </div>
 
                       {/* Continuous mathematical working, line by line */}
@@ -739,9 +738,8 @@ export function MathChapter15Hub() {
 
                 {/* Solution container inside same card */}
                 <div className="pt-3 border-t border-slate-100 space-y-4">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73] flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>Solution:</span>
+                  <div className="text-sm font-bold text-slate-800">
+                    Solution:
                   </div>
 
                   <div className="space-y-3.5 text-[15px] sm:text-base text-[#1D1D1F] leading-relaxed">

@@ -45,6 +45,12 @@
   color: #1D1D1F;
 }
 
+@media (max-width: 640px) {
+  .math-content .katex {
+    font-size: 0.95em;
+  }
+}
+
 /* Ensure dark, clear, high-contrast equals signs, binary operators, and math symbols */
 .math-content .katex .mrel,
 .math-content .katex .mbin,
