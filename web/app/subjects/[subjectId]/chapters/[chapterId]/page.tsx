@@ -61,6 +61,7 @@ import { PhysicsChapter25Hub } from '../../../../../components/PhysicsChapter25H
 import { PhysicsChapter26Hub } from '../../../../../components/PhysicsChapter26Hub';
 import { ComputerUnitHub } from '../../../../../components/ComputerUnitHub';
 import { MathChapter15Hub } from '../../../../../components/MathChapter15Hub';
+import { MathChapter17Hub } from '../../../../../components/MathChapter17Hub';
 import { NepaliLessonHub } from '../../../../../components/NepaliLessonHub';
 import { EnglishLessonHub } from '../../../../../components/EnglishLessonHub';
 import { Grade11EnglishLessonHub } from '../../../../../components/Grade11EnglishLessonHub';
@@ -519,6 +520,11 @@ function ChapterNotesReaderContent() {
   // Grade 11 Mathematics Chapter 15: Limits and Continuity Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c15' || chapterId === 'g11-mat-c13' || chapterId === 'chapter-15')) {
     return <MathChapter15Hub />;
+  }
+
+  // Grade 11 Mathematics Chapter 17: Application of Derivatives Hub
+  if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c17' || chapterId === 'chapter-17')) {
+    return <MathChapter17Hub />;
   }
 
 

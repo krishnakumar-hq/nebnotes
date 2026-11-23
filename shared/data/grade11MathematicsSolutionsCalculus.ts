@@ -1,5 +1,6 @@
 import { SolvedQuestion } from '../types';
 import { MATH_CHAPTER15_ALL_SOLVED_QUESTIONS } from './grade11MathChapter15Learning';
+import { MATH_CHAPTER17_ALL_SOLVED_QUESTIONS } from './grade11MathChapter17Learning';
 
 /**
  * Grade 11 Mathematics Solution Manual — Calculus (COMPLETE CURRICULUM IMPORT)
@@ -17,6 +18,11 @@ export const GRADE11_MATH_SOLUTIONS_CALCULUS: SolvedQuestion[] = [
   // CHAPTER 15: LIMITS AND CONTINUITY (All 81 Exercise Problems + 6 Models)
   // =========================================================================
   ...MATH_CHAPTER15_ALL_SOLVED_QUESTIONS,
+
+  // =========================================================================
+  // CHAPTER 17: APPLICATION OF DERIVATIVES (All 35 Exercise Problems + 6 Models)
+  // =========================================================================
+  ...MATH_CHAPTER17_ALL_SOLVED_QUESTIONS,
 
   // =========================================================================
   // CHAPTER 14: THE DERIVATIVES & APPLICATIONS

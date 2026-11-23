@@ -1089,6 +1089,166 @@ A function $f(x)$ is continuous at $x = a$ if and only if:
   },
 
   // =========================================================================
+  // =========================================================================
+  // 4b. MATHEMATICS - Application of Derivatives (g11-mat-text-c17)
+  // =========================================================================
+  {
+    id: 'note-g11-mat-c17',
+    chapterId: 'g11-mat-text-c17',
+    subjectId: 'g11-sci-math',
+    grade: '11',
+    stream: 'science',
+    unitNumber: 6,
+    unitTitle: 'Calculus',
+    lessonNumber: 17,
+    lessonTitle: 'Application of Derivatives',
+    title: 'Application of Derivatives: Monotonicity, Extrema, Concavity, Inflection Points, and Applied Optimization',
+    summary:
+      'Master differential analysis: monotonicity intervals, stationary critical points, local and absolute extrema via first and second derivative tests, concavity, points of inflection, and applied geometric and physical optimization models.',
+    introduction:
+      'Application of derivatives translates differential calculus into powerful analytical tools for investigating curve behavior, locating peaks and valleys, testing curvature, and solving real-world optimization problems under physical constraints.',
+    lessonText: `### 1. Monotonicity and Sign of the First Derivative
+Let $f(x)$ be continuous on $[a, b]$ and differentiable on $(a, b)$:
+1. If $f'(x) > 0$ for all $x \in (a, b)$, then $f(x)$ is **strictly increasing** on $[a, b]$.
+2. If $f'(x) < 0$ for all $x \in (a, b)$, then $f(x)$ is **strictly decreasing** on $[a, b]$.
+3. If $f'(x) = 0$ for all $x \in (a, b)$, then $f(x)$ is **constant** on $[a, b]$.
+
+---
+
+### 2. Critical Points & Local Extrema
+A point $c \in \text{Dom}(f)$ is a **critical point** if $f'(c) = 0$ (stationary point) or $f'(c)$ does not exist.
+* **First Derivative Test:**
+  * If $f'(x)$ changes from $+$ to $-$ across $c$, then $f(c)$ is a **local maximum**.
+  * If $f'(x)$ changes from $-$ to $+$ across $c$, then $f(c)$ is a **local minimum**.
+  * If $f'(x)$ does not change sign across $c$, then $c$ is **neither** (e.g. saddle or plateau).
+* **Second Derivative Test:**
+  * If $f'(c) = 0$ and $f''(c) < 0$, then $f(c)$ is a **local maximum**.
+  * If $f'(c) = 0$ and $f''(c) > 0$, then $f(c)$ is a **local minimum**.
+  * If $f''(c) = 0$, the test is **inconclusive**; fall back to the First Derivative Test.
+
+---
+
+### 3. Concavity & Points of Inflection
+* The graph of $f(x)$ is **concave upward** (\bigcup) on an interval if $f''(x) > 0$.
+* The graph of $f(x)$ is **concave downward** (\bigcap) on an interval if $f''(x) < 0$.
+* A point $(c, f(c))$ is a **point of inflection** if $f(x)$ is continuous at $c$ and the curve strictly transitions from concave upward to downward (or vice versa). Setting $f''(c) = 0$ is a candidate condition, but sign change verification is mandatory.
+
+---
+
+### 4. Applied Mathematical Optimization
+Optimization problems require translating verbal geometric or physical conditions into single-variable calculus functions:
+1. Draw a diagram and assign variable names.
+2. Formulate the primary objective equation (e.g. Area $A = xy$).
+3. Use the secondary constraint equation (e.g. Perimeter $2x + 2y = P$) to express the objective function in terms of one variable.
+4. Establish the physical domain boundaries (e.g. dimensions $> 0$).
+5. Differentiate, locate critical values, and verify optimality via $A''(x) < 0$ (for maximum) or $A''(x) > 0$ (for minimum).`,
+    sections: [
+      {
+        heading: 'Monotonicity and Interval Sign Charts',
+        content:
+          'A function is strictly increasing where $f\'(x) > 0$ and strictly decreasing where $f\'(x) < 0$. Critical points divide the real domain into test intervals where sign tables are evaluated.'
+      },
+      {
+        heading: 'First and Second Derivative Tests for Extrema',
+        content:
+          'Stationary points occur where $f\'(x) = 0$. The Second Derivative Test classifies these points: $f^{\\prime\\prime}(c) < 0$ implies a local maximum, while $f^{\\prime\\prime}(c) > 0$ implies a local minimum.'
+      },
+      {
+        heading: 'Concavity & Points of Inflection',
+        content:
+          'Concavity reflects the rate of change of the tangent slope. Where $f^{\\prime\\prime}(x) > 0$, the curve is concave upward. Where $f^{\\prime\\prime}(x) < 0$, it is concave downward. The transition point where concavity changes sign is an inflection point.'
+      },
+      {
+        heading: 'Applied Geometric & Physical Optimization',
+        content:
+          'Applied optimization utilizes differential calculus to maximize volume, area, or efficiency, or minimize cost and material under given physical constraint boundaries.'
+      }
+    ],
+    definitions: [
+      {
+        term: 'Critical Point',
+        nepaliTerm: 'क्रान्तिक बिन्दु',
+        definition: 'A point c in the domain of f where either f\'(c) = 0 or f\'(c) does not exist.'
+      },
+      {
+        term: 'Point of Inflection',
+        nepaliTerm: 'विन्दुको मोड / विपरित वक्रता बिन्दु',
+        definition: 'A point on a continuous curve where the direction of concavity changes from upward to downward or vice versa.'
+      },
+      {
+        term: 'Local Extremum',
+        nepaliTerm: 'स्थानीय चरम मान',
+        definition: 'A local maximum or local minimum value attained by a function in an open neighborhood around a point.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'First Derivative Monotonicity Test',
+        latex: 'f\'(x) > 0 \\implies \\text{Increasing}, \\quad f\'(x) < 0 \\implies \\text{Decreasing}',
+        explanation: 'Determines whether the curve is ascending or descending.'
+      },
+      {
+        name: 'Second Derivative Extremum Test',
+        latex: 'f\'(c) = 0 \\text{ and } f^{\\prime\\prime}(c) < 0 \\implies \\text{Local Max}; \\quad f\'(c) = 0 \\text{ and } f^{\\prime\\prime}(c) > 0 \\implies \\text{Local Min}',
+        explanation: 'Classifies stationary critical points based on local curvature.'
+      },
+      {
+        name: 'Point of Inflection Condition',
+        latex: 'f^{\\prime\\prime}(c) = 0 \\text{ with strict sign transition of } f^{\\prime\\prime}(x)',
+        explanation: 'Identifies where curvature transitions between concave up and concave down.'
+      }
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Find the local maximum and minimum values of f(x) = x^3 - 3x^2 - 9x + 5.',
+        given: ['f(x) = x^3 - 3x^2 - 9x + 5'],
+        toFind: 'Local extrema and their corresponding coordinates',
+        formulaUsed: 'Second Derivative Test',
+        solutionSteps: [
+          'Differentiate: f\'(x) = 3x^2 - 6x - 9 = 3(x - 3)(x + 1).',
+          'Find critical points: f\'(x) = 0 => x = 3 or x = -1.',
+          'Second derivative: f^{\\prime\\prime}(x) = 6x - 6 = 6(x - 1).',
+          'Evaluate at x = -1: f^{\\prime\\prime}(-1) = -12 < 0 => Local Maximum at x = -1 with f(-1) = 10.',
+          'Evaluate at x = 3: f^{\\prime\\prime}(3) = 12 > 0 => Local Minimum at x = 3 with f(3) = -22.'
+        ],
+        finalAnswer: 'Local Maximum = 10 at x = -1; Local Minimum = -22 at x = 3',
+        tips: 'Always check that critical values lie inside the permissible domain before classifying.'
+      }
+    ],
+    quickRevisionPoints: [
+      'f\'(x) > 0 means strictly increasing; f\'(x) < 0 means strictly decreasing.',
+      'Stationary points are critical points where f\'(x) = 0.',
+      'Second Derivative Test: negative second derivative means peak (max); positive means trough (min).',
+      'Inflection requires a genuine sign change in f^{\\prime\\prime}(x), not merely f^{\\prime\\prime}(c) = 0.',
+      'For fixed perimeter P, the rectangle of maximum area is always a square.'
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Assuming f^{\\prime\\prime}(c) = 0 automatically implies an inflection point.',
+        correction: 'Verify that f^{\\prime\\prime}(x) strictly changes sign across c. For f(x) = x^4, f^{\\prime\\prime}(0) = 0 but (0, 0) is a minimum.',
+        why: 'Second derivative must transition between positive and negative to change concavity.'
+      }
+    ],
+    keyGlossary: [
+      { term: 'Monotonicity', definition: 'The property of a function being either entirely non-increasing or non-decreasing.' },
+      { term: 'Stationary Point', definition: 'A point on a differentiable curve where the tangent line is horizontal (slope zero).' }
+    ],
+    sourceReferences: [
+      {
+        name: 'A Complete Manual to BASIC MATHEMATICS: Grade XI (Sukunda Pustak Bhawan)',
+        url: 'https://nebnotes.pages.dev',
+        license: 'public_curriculum',
+        retrievedAt: '2026-11-23'
+      }
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Mathematics Subject Specialist',
+    lastUpdated: '2026-11-23',
+    readTimeMinutes: 30,
+  },
+
+  // =========================================================================
   // 5. CHEMISTRY - Hydrocarbons & Markovnikov Rule (g11-chem-c12)
   // =========================================================================
   {
