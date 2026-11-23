@@ -321,8 +321,84 @@ function cleanMath(str: string): string {
   return s;
 }
 
+/**
+ * Ensures chained display equations occupy their own visual line with vertically aligned '='
+ */
+function alignDisplayMath(s: string): string {
+  if (
+    s.includes('\\begin{aligned}') ||
+    s.includes('\\begin{cases}') ||
+    s.includes('\\begin{matrix}') ||
+    s.includes('\\begin{pmatrix}') ||
+    s.includes('\\begin{bmatrix}') ||
+    s.includes('\\begin{vmatrix}') ||
+    s.includes('\\iff') ||
+    s.includes('\\implies')
+  ) {
+    if (s.includes('\\begin{aligned}') && !s.includes('pt]')) {
+      return s.replace(/\\\\(?!\s*\[)/g, '\\\\[8pt]');
+    }
+    return s;
+  }
+
+  // Find top-level '=' at brace/paren/bracket depth 0
+  let braceDepth = 0;
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  const splitIndices: number[] = [];
+
+  for (let i = 0; i < s.length; i++) {
+    const char = s[i];
+    if (char === '{') braceDepth++;
+    else if (char === '}') braceDepth = Math.max(0, braceDepth - 1);
+    else if (char === '(') parenDepth++;
+    else if (char === ')') parenDepth = Math.max(0, parenDepth - 1);
+    else if (char === '[') bracketDepth++;
+    else if (char === ']') bracketDepth = Math.max(0, bracketDepth - 1);
+    else if (char === '=' && braceDepth === 0 && parenDepth === 0 && bracketDepth === 0) {
+      const prev = i > 0 ? s[i - 1] : '';
+      const next = i < s.length - 1 ? s[i + 1] : '';
+      if (!/[!<>:=]/.test(prev) && next !== '=') {
+        splitIndices.push(i);
+      }
+    }
+  }
+
+  const trimmed = s.trim();
+  const startsWithEq = trimmed.startsWith('=');
+  if (splitIndices.length <= 1 && !startsWithEq) {
+    return s;
+  }
+
+  let parts: string[] = [];
+  let lastIdx = 0;
+  for (const idx of splitIndices) {
+    parts.push(s.substring(lastIdx, idx).trim());
+    lastIdx = idx + 1;
+  }
+  parts.push(s.substring(lastIdx).trim());
+  parts = parts.filter((p) => p.length > 0);
+
+  if (parts.length < 2 && !startsWithEq) return s;
+
+  let lines: string[] = [];
+  if (startsWithEq) {
+    lines = parts.map((p) => '&= ' + p);
+  } else {
+    lines.push(parts[0] + ' &= ' + parts[1]);
+    for (let i = 2; i < parts.length; i++) {
+      lines.push('&= ' + parts[i]);
+    }
+  }
+
+  return '\\begin{aligned}\n' + lines.join(' \\\\[8pt]\n') + '\n\\end{aligned}';
+}
+
 function safeKatexRender(math: string, displayMode: boolean): string {
-  const cleaned = cleanMath(math);
+  let cleaned = cleanMath(math);
+  if (displayMode) {
+    cleaned = alignDisplayMath(cleaned);
+  }
   try {
     return katex.renderToString(cleaned, {
       displayMode,

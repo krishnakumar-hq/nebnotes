@@ -7,7 +7,6 @@ import {
   BookOpen,
   Calculator,
   CheckCircle2,
-  HelpCircle,
   Sparkles,
   Search,
   RotateCcw,
@@ -15,14 +14,10 @@ import {
   X,
   ChevronDown,
   ChevronUp,
-  FileText,
   Clock,
-  Layers,
   Award,
   BookCheck,
   Star,
-  Activity,
-  Sliders,
   AlertCircle
 } from 'lucide-react';
 import {
@@ -63,7 +58,6 @@ function formatBoxedAnswer(ans: string): string {
   // If wrapped in $...$
   if (trimmed.startsWith('$') && trimmed.endsWith('$')) {
     const inner = trimmed.slice(1, -1).trim();
-    // If it contains descriptive sentences or punctuation, leave clean inline
     if (inner.includes('.') || inner.includes('has a removable') || inner.includes('continuous')) {
       return trimmed;
     }
@@ -82,40 +76,35 @@ function formatBoxedAnswer(ans: string): string {
 // 3. Solved Examples
 // 4. Interactive MCQs
 // 5. Important Questions
-const MODULES: { id: MathChapter15Module; label: string; icon: React.ElementType; desc: string; countBadge: string }[] = [
+const MODULES: { id: MathChapter15Module; label: string; icon: React.ElementType; countBadge: string }[] = [
   {
     id: 'notes',
     label: 'Notes & Concepts',
     icon: BookOpen,
-    desc: 'Four core theoretical sections, theorems, squeeze theorem, and interactive limit/continuity models.',
     countBadge: '4 Sections'
   },
   {
     id: 'exercises',
     label: 'Textbook Exercises',
     icon: BookCheck,
-    desc: 'All 81 questions across Exercises 15.1, 15.2, and 15.3 faithfully preserved with continuous solutions.',
     countBadge: `${MATH_CHAPTER15_METADATA.totalExerciseProblems} Problems`
   },
   {
     id: 'worked',
     label: 'Solved Examples',
     icon: Calculator,
-    desc: 'Representative step-by-step worked model examples across algebraic, trigonometric, and continuity problems.',
-    countBadge: `${MATH_CHAPTER15_METADATA.totalWorkedExamples} Examples`
+    countBadge: `${MATH_CHAPTER15_METADATA.totalWorkedExamples} Models`
   },
   {
     id: 'mcqs',
     label: 'Interactive MCQs',
     icon: Award,
-    desc: '36 interactive multiple-choice questions with instant scoring, feedback, and mathematical hints.',
     countBadge: `${MATH_CHAPTER15_METADATA.totalMcqs} MCQs`
   },
   {
     id: 'important',
     label: 'Important Questions',
     icon: Star,
-    desc: 'High-yield NEB exam questions, geometric proofs, and analytical distinction tables.',
     countBadge: `${MATH_CHAPTER15_METADATA.totalImportantQuestions} Board Qs`
   }
 ];
@@ -129,7 +118,70 @@ export function MathChapter15Hub() {
   const [expandedQuestions, setExpandedQuestions] = useState<Record<string, boolean>>({});
   const [userMcqAnswers, setUserMcqAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [showMcqResults, setShowMcqResults] = useState<Record<string, boolean>>({});
+
+  // Smart scroll-direction detection: hide on scroll down, show compact nav on scroll up
+  const [showNav, setShowNav] = useState(true);
+  const lastScrollY = useRef(0);
   const isClickScrolling = useRef(false);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const currentY = window.scrollY;
+          const delta = currentY - lastScrollY.current;
+
+          // Always show when near top
+          if (currentY < 150) {
+            setShowNav(true);
+          } else if (Math.abs(delta) > 12) {
+            if (delta > 0) {
+              // Scrolling DOWN: hide sticky nav to give full vertical space
+              setShowNav(false);
+            } else {
+              // Scrolling UP: reveal compact sticky nav
+              setShowNav(true);
+            }
+            lastScrollY.current = currentY;
+          }
+
+          // Active section spy
+          if (!isClickScrolling.current) {
+            const sectionIds: MathChapter15Module[] = ['notes', 'exercises', 'worked', 'mcqs', 'important'];
+            const scrollPos = currentY + 180;
+            for (let i = sectionIds.length - 1; i >= 0; i--) {
+              const id = sectionIds[i];
+              const el = document.getElementById(`section-${id}`);
+              if (el && scrollPos >= el.offsetTop) {
+                setActiveSection(id);
+                break;
+              }
+            }
+          }
+
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToSection = (id: MathChapter15Module) => {
+    setActiveSection(id);
+    isClickScrolling.current = true;
+    const el = document.getElementById(`section-${id}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    setTimeout(() => {
+      isClickScrolling.current = false;
+    }, 750);
+  };
 
   // Combine all exercise questions for filtering
   const allExerciseQuestions = useMemo(() => [
@@ -176,43 +228,6 @@ export function MathChapter15Hub() {
     return { correct, attempted, total: MATH_CHAPTER15_MCQS.length };
   }, [userMcqAnswers]);
 
-  // Natural scroll-spy tracking across sections without jumpy scroll disruptions
-  useEffect(() => {
-    const handleScroll = () => {
-      if (isClickScrolling.current) return;
-      const sectionIds: MathChapter15Module[] = ['notes', 'exercises', 'worked', 'mcqs', 'important'];
-      const scrollPosition = window.scrollY + 200; // Offset for sticky header
-
-      for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const id = sectionIds[i];
-        const el = document.getElementById(`section-${id}`);
-        if (el) {
-          const top = el.offsetTop;
-          if (scrollPosition >= top) {
-            setActiveSection(id);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToSection = (id: MathChapter15Module) => {
-    setActiveSection(id);
-    isClickScrolling.current = true;
-    const el = document.getElementById(`section-${id}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    setTimeout(() => {
-      isClickScrolling.current = false;
-    }, 850);
-  };
-
   const toggleQuestion = (id: string) => {
     setExpandedQuestions((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -241,8 +256,8 @@ export function MathChapter15Hub() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] pb-24 text-[#1D1D1F]">
-      {/* Sticky Top Navigation & Breadcrumb */}
-      <div className="sticky top-14 sm:top-16 z-30 bg-white/90 backdrop-blur-md border-b border-[#E5E5EA]">
+      {/* Top Header & Breadcrumb (Normal page flow - scrolls away, NOT permanently sticky) */}
+      <header className="border-b border-[#E5E5EA] bg-white/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 overflow-x-auto min-w-0">
             <Link
@@ -250,8 +265,7 @@ export function MathChapter15Hub() {
               className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Back to Mathematics</span>
-              <span className="sm:hidden">Math</span>
+              <span>Back to Mathematics</span>
             </Link>
 
             <span className="text-[#C7C7CC] shrink-0 hidden sm:inline">•</span>
@@ -277,12 +291,48 @@ export function MathChapter15Hub() {
             <ChapterProgressTracker chapterId="g11-mat-text-c15" subjectId="g11-sci-math" />
           </div>
         </div>
-      </div>
+      </header>
+
+      {/* Smart Sticky Section Navigation (Hides on Scroll-Down, Reappears Compactly on Scroll-Up) */}
+      <aside
+        aria-label="Chapter Section Navigation"
+        className={`sticky top-0 z-30 transition-transform duration-300 ease-in-out bg-white/95 backdrop-blur-md border-b border-[#E5E5EA] shadow-xs ${
+          showNav ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 shrink-0">
+            {MODULES.map((m) => {
+              const Icon = m.icon;
+              const isActive = activeSection === m.id;
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => scrollToSection(m.id)}
+                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'bg-[#1D1D1F] text-white shadow-xs'
+                      : 'bg-transparent hover:bg-[#F5F5F7] text-[#424245]'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-emerald-400' : 'text-[#86868B]'}`} />
+                  <span>{m.label}</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                    isActive ? 'bg-white/20 text-white' : 'bg-[#F5F5F7] text-[#6E6E73]'
+                  }`}>
+                    {m.countBadge}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </aside>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-10">
         {/* Lesson Master Header Card */}
-        <header className="rounded-3xl border border-[#E5E5EA] bg-white p-7 sm:p-9 shadow-apple-card relative overflow-hidden space-y-5">
+        <section className="rounded-3xl border border-[#E5E5EA] bg-white p-7 sm:p-9 shadow-apple-card relative overflow-hidden space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-wider">
@@ -338,42 +388,12 @@ export function MathChapter15Hub() {
               <span className="text-[11px] text-[#6E6E73]">+ 8 Board Questions</span>
             </div>
           </div>
-        </header>
-
-        {/* Prominent Navigation Bar with Automatic Active-Section Tracking */}
-        <nav
-          aria-label="Lesson Sections Navigation"
-          className="sticky top-28 sm:top-32 z-20 bg-white/95 backdrop-blur-md p-2 rounded-2xl border border-[#E5E5EA] shadow-apple-sm flex overflow-x-auto gap-2 no-scrollbar"
-        >
-          {MODULES.map((m) => {
-            const Icon = m.icon;
-            const isActive = activeSection === m.id;
-            return (
-              <button
-                key={m.id}
-                onClick={() => scrollToSection(m.id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
-                    : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#424245] border border-transparent'
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-400' : 'text-[#86868B]'}`} />
-                <span>{m.label}</span>
-                <span className={`text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-medium ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-white text-[#6E6E73] border border-[#E5E5EA]'
-                }`}>
-                  {m.countBadge}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+        </section>
 
         {/* ========================================================================= */}
         {/* SECTION 1: NOTES & CONCEPTS (DEFAULT OPEN FIRST LEARNING SECTION)          */}
         {/* ========================================================================= */}
-        <section id="section-notes" className="space-y-8 scroll-mt-44 sm:scroll-mt-48">
+        <section id="section-notes" className="space-y-8 scroll-mt-20">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-200">
@@ -462,7 +482,7 @@ export function MathChapter15Hub() {
         {/* ========================================================================= */}
         {/* SECTION 2: TEXTBOOK EXERCISES (81 PROBLEMS)                                */}
         {/* ========================================================================= */}
-        <section id="section-exercises" className="space-y-6 scroll-mt-44 sm:scroll-mt-48">
+        <section id="section-exercises" className="space-y-6 scroll-mt-20">
           {/* Prominent Header & Exercise Selector */}
           <div className="rounded-3xl border border-[#E5E5EA] bg-white p-6 sm:p-8 shadow-apple-sm space-y-5">
             <div className="border-b border-[#E5E5EA] pb-4">
@@ -474,7 +494,7 @@ export function MathChapter15Hub() {
                 TEXTBOOK EXERCISES
               </h2>
               <p className="text-sm text-[#6E6E73] mt-1">
-                All 81 exercises from Basic Mathematics Grade 11 (Sukunda Pustak Bhawan) with complete blackboard-style working.
+                All 81 exercises from Basic Mathematics Grade 11 (Sukunda Pustak Bhawan) with complete line-by-line calculations.
               </p>
             </div>
 
@@ -494,19 +514,19 @@ export function MathChapter15Hub() {
                   {
                     key: '15.1',
                     title: 'Exercise 15.1',
-                    subtitle: 'Algebraic Limits',
+                    subtitle: 'Limits of Algebraic Functions',
                     count: MATH_CHAPTER15_METADATA.exerciseSubparts['15.1']
                   },
                   {
                     key: '15.2',
                     title: 'Exercise 15.2',
-                    subtitle: 'Trigonometric & Exp',
+                    subtitle: 'Trigonometric & Exp Limits',
                     count: MATH_CHAPTER15_METADATA.exerciseSubparts['15.2']
                   },
                   {
                     key: '15.3',
                     title: 'Exercise 15.3',
-                    subtitle: 'Continuity Testing',
+                    subtitle: 'Continuity & Discontinuity',
                     count: MATH_CHAPTER15_METADATA.exerciseSubparts['15.3']
                   },
                   {
@@ -579,22 +599,22 @@ export function MathChapter15Hub() {
             </div>
           </div>
 
-          {/* Exercise Questions List with Blackboard/Notebook Solutions */}
+          {/* Exercise Questions List — ONE QUESTION = ONE QUESTION CONTAINER */}
           <div className="space-y-5">
             {filteredExerciseQuestions.map((q) => {
               const isExpanded = expandedQuestions[q.id] !== false; // default expanded
               return (
                 <article
                   key={q.id}
-                  className="rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-7 shadow-apple-sm transition-all space-y-4"
+                  className="rounded-2xl border border-[#E5E5EA] bg-white p-6 sm:p-7 shadow-xs space-y-4"
                 >
-                  {/* Header Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 flex-wrap">
+                  {/* Question Header & Toggle Button */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="px-3 py-1 rounded-full bg-[#1D1D1F] text-white text-xs font-bold font-mono">
-                        Ex {q.exerciseNumber} • Question {q.questionNumber}{q.subQuestionNumber || ''}
+                        Question {q.questionNumber}{q.subQuestionNumber || ''}
                       </span>
-                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] font-medium border border-[#E5E5EA]">
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#424245] font-medium border border-[#E5E5EA]">
                         {q.method}
                       </span>
                       {q.indeterminateForm && (
@@ -608,55 +628,53 @@ export function MathChapter15Hub() {
                       onClick={() => toggleQuestion(q.id)}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
                     >
-                      <span>{isExpanded ? 'Hide Solution' : 'View Full Solution'}</span>
+                      <span>{isExpanded ? 'Hide Solution' : 'Show Solution'}</span>
                       {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
                   </div>
 
                   {/* Question Statement */}
-                  <div className="p-4 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-base font-semibold text-[#1D1D1F] leading-relaxed">
+                  <div className="text-[16px] sm:text-[17px] font-semibold text-[#1D1D1F] leading-relaxed pt-0.5">
                     <MathRenderer content={q.prompt} />
                   </div>
 
-                  {/* One Unified Blackboard / Notebook-Style Solution Container */}
+                  {/* Connected Solution Area (Inside the Same Container) */}
                   {isExpanded && (
-                    <div className="pt-2 animate-fadeIn border-t border-[#E5E5EA]/70">
-                      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-4">
-                        <div className="flex items-center gap-2 pb-2.5 border-b border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-600">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          <span>Complete Mathematical Working:</span>
-                        </div>
-
-                        {/* Continuous solution lines (no fragmented cards) */}
-                        <div className="space-y-3 text-[15px] sm:text-base text-slate-800 leading-relaxed font-sans">
-                          {q.steps.map((step, sIdx) => (
-                            <div key={sIdx} className="solution-line">
-                              <MathRenderer content={step} />
-                            </div>
-                          ))}
-                        </div>
-
-                        {/* Clear Final Answer Presentation */}
-                        <div className="mt-4 pt-3.5 border-t border-emerald-100 flex flex-wrap items-center justify-between gap-3 bg-emerald-50/80 rounded-xl px-4 py-3">
-                          <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                            Final Answer:
-                          </span>
-                          <div className="text-emerald-950 font-bold text-base sm:text-lg">
-                            <MathRenderer content={formatBoxedAnswer(q.finalAnswer)} />
-                          </div>
-                        </div>
-
-                        {/* Verified Editorial Notes */}
-                        {q.verifiedNotes && (
-                          <div className="mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2.5">
-                            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                            <div className="leading-relaxed">
-                              <strong className="font-semibold text-amber-950">Source / Curriculum Note:</strong>{' '}
-                              <MathRenderer content={q.verifiedNotes} inline />
-                            </div>
-                          </div>
-                        )}
+                    <div className="pt-3 border-t border-slate-100 space-y-4 animate-fadeIn">
+                      <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73] flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Solution:</span>
                       </div>
+
+                      {/* Continuous mathematical working, line by line */}
+                      <div className="space-y-3 text-[15px] sm:text-base text-[#1D1D1F] leading-relaxed">
+                        {q.steps.map((step, sIdx) => (
+                          <div key={sIdx} className="solution-step">
+                            <MathRenderer content={step} />
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Clearly Identified Final Answer Area */}
+                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 bg-emerald-50/70 border border-emerald-200/60 rounded-xl px-4 py-3">
+                        <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                          Answer:
+                        </span>
+                        <div className="text-emerald-950 font-bold text-base sm:text-lg">
+                          <MathRenderer content={formatBoxedAnswer(q.finalAnswer)} />
+                        </div>
+                      </div>
+
+                      {/* Verified Editorial / Source Discrepancy Note */}
+                      {q.verifiedNotes && (
+                        <div className="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2.5">
+                          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          <div className="leading-relaxed">
+                            <strong className="font-semibold text-amber-950">Source Note:</strong>{' '}
+                            <MathRenderer content={q.verifiedNotes} inline />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </article>
@@ -680,7 +698,7 @@ export function MathChapter15Hub() {
         {/* ========================================================================= */}
         {/* SECTION 3: SOLVED EXAMPLES (6 MODEL WORKED EXAMPLES)                       */}
         {/* ========================================================================= */}
-        <section id="section-worked" className="space-y-6 scroll-mt-44 sm:scroll-mt-48">
+        <section id="section-worked" className="space-y-6 scroll-mt-20">
           <div className="rounded-3xl border border-[#E5E5EA] bg-white p-6 sm:p-8 shadow-apple-sm space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-100 px-3 py-1 rounded-full border border-sky-200 inline-block mb-1">
               Methodology Showcase
@@ -696,11 +714,11 @@ export function MathChapter15Hub() {
 
           <div className="grid grid-cols-1 gap-6">
             {MATH_CHAPTER15_WORKED_EXAMPLES.map((we) => (
-              <div
+              <article
                 key={we.id}
-                className="rounded-3xl border border-[#E5E5EA] bg-white p-6 sm:p-8 shadow-apple-sm space-y-4"
+                className="rounded-2xl border border-[#E5E5EA] bg-white p-6 sm:p-7 shadow-xs space-y-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2.5">
                     <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
                       Worked Example {we.exampleNumber}
@@ -715,36 +733,36 @@ export function MathChapter15Hub() {
                 </div>
 
                 {/* Problem statement */}
-                <div className="p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] text-base font-semibold text-[#1D1D1F]">
+                <div className="text-[16px] sm:text-[17px] font-semibold text-[#1D1D1F] leading-relaxed pt-0.5">
                   <MathRenderer content={we.problem} />
                 </div>
 
-                {/* Unified solution container */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-4">
-                  <div className="flex items-center gap-2 pb-2.5 border-b border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span>Step-by-Step Mathematical Solution:</span>
+                {/* Solution container inside same card */}
+                <div className="pt-3 border-t border-slate-100 space-y-4">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#6E6E73] flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>Solution:</span>
                   </div>
 
-                  <div className="space-y-3 text-[15px] sm:text-base text-slate-800 leading-relaxed font-sans">
+                  <div className="space-y-3.5 text-[15px] sm:text-base text-[#1D1D1F] leading-relaxed">
                     {we.steps.map((st, sIdx) => (
-                      <div key={sIdx} className="solution-line">
+                      <div key={sIdx} className="solution-step">
                         <MathRenderer content={st} />
                       </div>
                     ))}
                   </div>
 
-                  {/* Final answer badge */}
-                  <div className="mt-4 pt-3.5 border-t border-emerald-100 flex flex-wrap items-center justify-between gap-3 bg-emerald-50/80 rounded-xl px-4 py-3">
+                  {/* Final answer area */}
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 bg-emerald-50/70 border border-emerald-200/60 rounded-xl px-4 py-3">
                     <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                      Final Evaluated Result:
+                      Answer:
                     </span>
                     <div className="text-emerald-950 font-bold text-base sm:text-lg">
                       <MathRenderer content={formatBoxedAnswer(we.finalAnswer)} />
                     </div>
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </section>
@@ -752,7 +770,7 @@ export function MathChapter15Hub() {
         {/* ========================================================================= */}
         {/* SECTION 4: INTERACTIVE MCQS (36 QUESTIONS)                                */}
         {/* ========================================================================= */}
-        <section id="section-mcqs" className="space-y-6 scroll-mt-44 sm:scroll-mt-48">
+        <section id="section-mcqs" className="space-y-6 scroll-mt-20">
           {/* Score Banner & Filters */}
           <div className="rounded-3xl border border-[#E5E5EA] bg-white p-6 sm:p-8 shadow-apple-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -824,9 +842,9 @@ export function MathChapter15Hub() {
               return (
                 <div
                   key={mcq.id}
-                  className="rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-7 shadow-apple-sm space-y-4"
+                  className="rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-7 shadow-xs space-y-4"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                     <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] font-mono border border-[#E5E5EA]">
                       MCQ {mcq.questionNumber} • {mcq.conceptTag}
                     </span>
@@ -896,7 +914,7 @@ export function MathChapter15Hub() {
         {/* ========================================================================= */}
         {/* SECTION 5: IMPORTANT QUESTIONS (8 SUPPLEMENTARY BOARD QUESTIONS)          */}
         {/* ========================================================================= */}
-        <section id="section-important" className="space-y-6 scroll-mt-44 sm:scroll-mt-48">
+        <section id="section-important" className="space-y-6 scroll-mt-20">
           <div className="rounded-3xl border border-[#E5E5EA] bg-white p-6 sm:p-8 shadow-apple-sm space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-block mb-1">
               Supplementary Preparation
@@ -914,9 +932,9 @@ export function MathChapter15Hub() {
             {MATH_CHAPTER15_IMPORTANT_QUESTIONS.map((iq) => (
               <article
                 key={iq.id}
-                className="rounded-3xl border border-[#E5E5EA] bg-white p-6 sm:p-8 shadow-apple-sm space-y-4"
+                className="rounded-2xl border border-[#E5E5EA] bg-white p-6 sm:p-7 shadow-xs space-y-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2.5">
                     <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold font-mono">
                       Supplementary NEB #{iq.number}
@@ -930,7 +948,7 @@ export function MathChapter15Hub() {
                   </span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] text-base font-semibold text-[#1D1D1F]">
+                <div className="text-[16px] sm:text-[17px] font-semibold text-[#1D1D1F] leading-relaxed pt-0.5">
                   <MathRenderer content={iq.question} />
                 </div>
 
@@ -938,9 +956,9 @@ export function MathChapter15Hub() {
                   {iq.nebRelevance}
                 </div>
 
-                {/* Unified solution container */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block border-b border-slate-100 pb-2">
+                {/* Solution container inside same card */}
+                <div className="pt-3 border-t border-slate-100 space-y-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
                     Authoritative Solution & Derivation:
                   </span>
                   <div className="text-[15px] sm:text-base text-slate-800 leading-relaxed font-sans space-y-3">
