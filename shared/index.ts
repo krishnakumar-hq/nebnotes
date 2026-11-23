@@ -20,6 +20,7 @@ export * from './data/computerUnit8Learning';
 export * from './data/grade11PhysicsChapters';
 export * from './data/physicsChapter1Learning';
 export * from './data/grade11MathTextbookStructure';
+export * from './data/grade11MathChapter15Learning';
 export * from './data/grade11ScienceResourceDocuments';
 export * from './data/grade11ScienceNotes';
 export * from './data/grade11ScienceQuestions';

@@ -131,6 +131,69 @@ export const GRADE11_SCIENCE_IMPORTANT_QUESTIONS: ImportantQuestion[] = [
   },
 
   // =========================================================================
+  // 2b. MATHEMATICS - Limits and Continuity (Fundamental Trigonometric Limit)
+  // =========================================================================
+  {
+    id: 'iq-g11-mat-c13-01',
+    subjectId: 'g11-sci-math',
+    chapterId: 'g11-mat-c13',
+    grade: '11',
+    stream: 'science',
+    unitNumber: 6,
+    unitTitle: 'Calculus',
+    lessonNumber: 15,
+    lessonTitle: 'Limits and Continuity',
+    category: 'high_priority',
+    frequencyLabel: 'Compulsory in Calculus (Group B or C - 4 to 6 Marks, NEB 2075-2080)',
+    importanceRating: 5,
+    defensibleBasis:
+      'Specification Grid Section (Calculus - Limits and Continuity): Squeeze Theorem geometric proof of lim (sin θ / θ) = 1 and piecewise continuity determination are the highest-yield questions.',
+    questionText:
+      'State and geometrically prove the fundamental limit: $\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1$ (where $\\theta$ is measured in radians).\nHence evaluate: $\\lim_{x \\to 0} \\frac{1 - \\cos 6x}{x^2}$.',
+    marks: 6,
+    solutionSummary:
+      'Establish Area(ΔOAB) < Area(Sector OAB) < Area(ΔOAT) on unit circle. Divide by 1/2 sin θ and invert to get cos θ < (sin θ)/θ < 1. Apply Squeeze Theorem as θ -> 0. Use 1 - cos 6x = 2 sin² 3x to evaluate application limit = 18.',
+    fullVerifiedAnswer:
+      '**1. Statement:**\nIf $\\theta$ is measured in radians, then $\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1$.\n\n' +
+      '**2. Geometric Proof:**\n' +
+      'Let $O$ be the center of a unit circle ($r = 1$). Let $A = (1, 0)$ and let $\\angle AOB = \\theta$ be a positive acute angle ($0 < \\theta < \\pi/2$). Draw the tangent at $A$ intersecting $OB$ produced at $T$.\n\n' +
+      '- Area of $\\triangle OAB = \\frac{1}{2}(1)(1)\\sin\\theta = \\frac{1}{2}\\sin\\theta$\n' +
+      '- Area of circular sector $OAB = \\frac{1}{2}(1)^2\\theta = \\frac{1}{2}\\theta$\n' +
+      '- Area of right $\\triangle OAT = \\frac{1}{2}(1)(\\tan\\theta) = \\frac{1}{2}\\tan\\theta$\n\n' +
+      'By geometric inclusion:\n' +
+      '$$\\text{Area}(\\triangle OAB) < \\text{Area}(\\text{Sector } OAB) < \\text{Area}(\\triangle OAT)$$\n' +
+      '$$\\frac{1}{2}\\sin\\theta < \\frac{1}{2}\\theta < \\frac{1}{2}\\tan\\theta$$\n\n' +
+      'Dividing throughout by $\\frac{1}{2}\\sin\\theta > 0$:\n' +
+      '$$1 < \\frac{\\theta}{\\sin\\theta} < \\frac{1}{\\cos\\theta}$$\n\n' +
+      'Taking reciprocals reverses the inequalities:\n' +
+      '$$\\cos\\theta < \\frac{\\sin\\theta}{\\theta} < 1$$\n\n' +
+      'Taking limits as $\\theta \\to 0^+$:\n' +
+      'Since $\\lim_{\\theta \\to 0^+} \\cos\\theta = 1$ and $\\lim_{\\theta \\to 0^+} 1 = 1$, by the **Squeeze Theorem**:\n' +
+      '$$\\lim_{\\theta \\to 0^+} \\frac{\\sin\\theta}{\\theta} = 1$$\n\n' +
+      'Since $\\frac{\\sin(-\\theta)}{-\\theta} = \\frac{-\\sin\\theta}{-\\theta} = \\frac{\\sin\\theta}{\\theta}$ is an even function, the left-hand limit also equals $1$. Thus:\n' +
+      '$$\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1$$\n\n' +
+      '**3. Evaluation of $\\lim_{x \\to 0} \\frac{1 - \\cos 6x}{x^2}$:**\n' +
+      'Using the identity $1 - \\cos 6x = 2\\sin^2 3x$:\n' +
+      '$$\\lim_{x \\to 0} \\frac{2\\sin^2 3x}{x^2} = 2 \\lim_{x \\to 0} \\left(\\frac{\\sin 3x}{3x} \\cdot 3\\right)^2 = 2 \\times 3^2 \\times (1)^2 = 2 \\times 9 = 18$$',
+    keyPointsNeededForFullMarks: [
+      'Stating theta is in radians',
+      'Accurate geometric comparison of triangle and sector areas',
+      'Derivation of inequality cos θ < (sin θ)/θ < 1',
+      'Explicit invocation of Squeeze Theorem for θ -> 0+ and θ -> 0-',
+      'Application using half-angle identity 1 - cos 6x = 2 sin^2(3x) giving 18'
+    ],
+    sourceReferences: [
+      {
+        name: 'A Complete Manual to BASIC MATHEMATICS: Grade XI (Exercise 15.2)',
+        url: 'https://nebnotes.pages.dev',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-31'
+      }
+    ],
+    status: 'verified',
+  },
+
+  // =========================================================================
   // 3. MATHEMATICS - Computational Methods (Newton-Raphson Method)
   // =========================================================================
   {

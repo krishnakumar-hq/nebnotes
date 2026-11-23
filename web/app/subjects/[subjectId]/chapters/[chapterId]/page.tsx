@@ -60,6 +60,7 @@ import { PhysicsChapter24Hub } from '../../../../../components/PhysicsChapter24H
 import { PhysicsChapter25Hub } from '../../../../../components/PhysicsChapter25Hub';
 import { PhysicsChapter26Hub } from '../../../../../components/PhysicsChapter26Hub';
 import { ComputerUnitHub } from '../../../../../components/ComputerUnitHub';
+import { MathChapter15Hub } from '../../../../../components/MathChapter15Hub';
 import { NepaliLessonHub } from '../../../../../components/NepaliLessonHub';
 import { EnglishLessonHub } from '../../../../../components/EnglishLessonHub';
 import { Grade11EnglishLessonHub } from '../../../../../components/Grade11EnglishLessonHub';
@@ -513,6 +514,11 @@ function ChapterNotesReaderContent() {
   }
   if (chapterId === 'g11-cs-c08' || chapterId === 'computer-unit-8') {
     return <ComputerUnitHub unitNumber={8} />;
+  }
+
+  // Grade 11 Mathematics Chapter 15: Limits and Continuity Hub
+  if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c15' || chapterId === 'g11-mat-c13' || chapterId === 'chapter-15')) {
+    return <MathChapter15Hub />;
   }
 
 

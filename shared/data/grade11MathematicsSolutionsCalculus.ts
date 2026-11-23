@@ -1,9 +1,10 @@
 import { SolvedQuestion } from '../types';
+import { MATH_CHAPTER15_ALL_SOLVED_QUESTIONS } from './grade11MathChapter15Learning';
 
 /**
  * Grade 11 Mathematics Solution Manual — Calculus (COMPLETE CURRICULUM IMPORT)
  * Covers Chapters 15 to 18:
- * - Chapter 15: Limits and Continuity (Exercises 15.1, 15.2, 15.3)
+ * - Chapter 15: Limits and Continuity (Exercises 15.1, 15.2, 15.3 — 81 Questions + 6 Worked Models)
  * - Chapter 16: The Derivatives (Exercises 16.1, 16.2, 16.3)
  * - Chapter 17: Application of Derivatives (Exercise 17.1)
  * - Chapter 18: Antiderivatives & Definite Integrals (Exercises 18.1, 18.2, 18.3, 18.4, 18.5, 18.6)
@@ -12,121 +13,10 @@ import { SolvedQuestion } from '../types';
  * with AI-verified, step-by-step intermediate calculations and textbook-quality KaTeX.
  */
 export const GRADE11_MATH_SOLUTIONS_CALCULUS: SolvedQuestion[] = [
-// =========================================================================
-  // CHAPTER 13: LIMITS AND CONTINUITY
   // =========================================================================
-  {
-    id: 'q-g11-mat-ex15_1-q03',
-    chapterId: 'g11-mat-c13',
-    subjectId: 'g11-sci-math',
-    grade: '11',
-    stream: 'science',
-    type: 'numerical',
-    questionText: 'Evaluate the algebraic limit: $\\lim_{x \\to 0} \\frac{\\sqrt{1 + 2x} - \\sqrt{1 - 3x}}{x}$.',
-    marks: 3,
-    difficulty: 'easy',
-    curriculumRef: 'Grade 11 Mathematics Manual, Exercise 15.1, Question 3(b)',
-    exerciseNumber: "15.1",
-    exerciseId: "ex15_1",
-    topicTitle: "Algebraic Limits & Indeterminate Forms",
-    questionNumber: "3",
-    subQuestionNumber: "(b)",
-    isModelQuestion: false,
-    givenData: ['Limit expression: lim (x -> 0) [√(1 + 2x) - √(1 - 3x)] / x', 'Direct substitution yields indeterminate form 0/0'],
-    toCalculateOrProve: 'Evaluate finite real limit by rationalizing numerator',
-    relevantFormula: '(A - B)(A + B) = A^2 - B^2',
-    intermediateSteps: [
-      'Step 1: Check form: At $x = 0$, numerator $\\sqrt{1} - \\sqrt{1} = 0$, denominator is $0$. This is the indeterminate form $\\left[\\frac{0}{0}\\right]$.',
-      'Step 2: Multiply numerator and denominator by the conjugate conjugate factor $(\\sqrt{1 + 2x} + \\sqrt{1 - 3x})$:\n$$\\lim_{x \\to 0} \\frac{(\\sqrt{1 + 2x} - \\sqrt{1 - 3x})(\\sqrt{1 + 2x} + \\sqrt{1 - 3x})}{x(\\sqrt{1 + 2x} + \\sqrt{1 - 3x})}$$',
-      'Step 3: Simplify the numerator using $(A - B)(A + B) = A^2 - B^2$:\n$$(\\sqrt{1 + 2x})^2 - (\\sqrt{1 - 3x})^2 = (1 + 2x) - (1 - 3x) = 1 + 2x - 1 + 3x = 5x$$',
-      'Step 4: Substitute into the limit and cancel the non-zero factor $x$ ($x \\ne 0$ as $x \\to 0$):\n$$\\lim_{x \\to 0} \\frac{5x}{x(\\sqrt{1 + 2x} + \\sqrt{1 - 3x})} = \\lim_{x \\to 0} \\frac{5}{\\sqrt{1 + 2x} + \\sqrt{1 - 3x}}$$',
-      'Step 5: Apply direct substitution as $x \\to 0$:\n$$= \\frac{5}{\\sqrt{1 + 0} + \\sqrt{1 - 0}} = \\frac{5}{1 + 1} = \\frac{5}{2}$$'
-    ],
-    finalAnswer: '$\\lim_{x \\to 0} \\frac{\\sqrt{1 + 2x} - \\sqrt{1 - 3x}}{x} = \\frac{5}{2}$.',
-    status: 'verified',
-    sourceReferences: [
-      {
-        name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
-        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-23'
-      }
-    ]
-  },
-  {
-    id: 'q-g11-mat-ex15_2-q05',
-    chapterId: 'g11-mat-c13',
-    subjectId: 'g11-sci-math',
-    grade: '11',
-    stream: 'science',
-    type: 'numerical',
-    questionText: 'Evaluate the trigonometric limit: $\\lim_{x \\to 0} \\frac{\\tan x - \\sin x}{x^3}$.',
-    marks: 4,
-    difficulty: 'medium',
-    curriculumRef: 'Grade 11 Mathematics Manual, Exercise 15.2, Question 5',
-    exerciseNumber: "15.2",
-    exerciseId: "ex15_2",
-    topicTitle: "Trigonometric Limits & Squeeze Theorem",
-    questionNumber: "5",
-    isModelQuestion: false,
-    givenData: ['Limit expression: lim (x -> 0) (tan x - sin x) / x³', 'Direct substitution yields indeterminate form 0/0'],
-    toCalculateOrProve: 'Evaluate limit using standard trigonometric identities',
-    relevantFormula: '\\tan x - \\sin x = \\sin x\\left(\\frac{1 - \\cos x}{\\cos x}\\right); \\quad \\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1; \\quad 1 - \\cos x = 2\\sin^2(x/2)',
-    intermediateSteps: [
-      'Step 1: Express $\\tan x$ as $\\frac{\\sin x}{\\cos x}$:\n$$\\tan x - \\sin x = \\frac{\\sin x}{\\cos x} - \\sin x = \\sin x \\left( \\frac{1 - \\cos x}{\\cos x} \\right) = \\frac{\\sin x (1 - \\cos x)}{\\cos x}$$',
-      'Step 2: Apply the half-angle formula $1 - \\cos x = 2\\sin^2\\left(\\frac{x}{2}\\right)$:\n$$\\tan x - \\sin x = \\frac{2\\sin x \\sin^2\\left(\\frac{x}{2}\\right)}{\\cos x}$$',
-      'Step 3: Substitute into the limit and regroup terms with $x^3 = x \\cdot x^2 = x \\cdot 4\\left(\\frac{x}{2}\\right)^2$:\n$$\\lim_{x \\to 0} \\frac{\\tan x - \\sin x}{x^3} = \\lim_{x \\to 0} \\left[ \\frac{\\sin x}{x} \\cdot \\frac{2\\sin^2(x/2)}{x^2} \\cdot \\frac{1}{\\cos x} \\right]$$',
-      'Step 4: Rewrite the squared sine term:\n$$\\frac{2\\sin^2(x/2)}{x^2} = 2 \\cdot \\frac{1}{4} \\cdot \\left(\\frac{\\sin(x/2)}{x/2}\\right)^2 = \\frac{1}{2}\\left(\\frac{\\sin(x/2)}{x/2}\\right)^2$$',
-      'Step 5: Distribute the limit across products:\n$$= \\left(\\lim_{x \\to 0} \\frac{\\sin x}{x}\\right) \\cdot \\frac{1}{2} \\left(\\lim_{x \\to 0} \\frac{\\sin(x/2)}{x/2}\\right)^2 \\cdot \\left(\\lim_{x \\to 0} \\frac{1}{\\cos x}\\right)$$\n$$= (1) \\cdot \\frac{1}{2} (1)^2 \\cdot \\frac{1}{1} = \\frac{1}{2}$$'
-    ],
-    finalAnswer: '$\\lim_{x \\to 0} \\frac{\\tan x - \\sin x}{x^3} = \\frac{1}{2}$.',
-    status: 'verified',
-    sourceReferences: [
-      {
-        name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
-        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-23'
-      }
-    ]
-  },
-  {
-    id: 'q-g11-mat-ex15_3-q03',
-    chapterId: 'g11-mat-c13',
-    subjectId: 'g11-sci-math',
-    grade: '11',
-    stream: 'science',
-    type: 'numerical',
-    questionText: 'Determine the value of the constant $k$ such that the function $f(x)$ is continuous at $x = 2$, where:\n$$f(x) = \\begin{cases} \\frac{x^2 - 4}{x - 2} & \\text{if } x \\ne 2 \\\\ k & \\text{if } x = 2 \\end{cases}$$',
-    marks: 3,
-    difficulty: 'easy',
-    curriculumRef: 'Grade 11 Mathematics Manual, Exercise 15.3, Question 3',
-    exerciseNumber: "15.3",
-    exerciseId: "ex15_3",
-    topicTitle: "Continuity of Functions at a Point",
-    questionNumber: "3",
-    isModelQuestion: false,
-    givenData: ['Piecewise function f(x)', 'Point of continuity: x = 2'],
-    toCalculateOrProve: 'Find value of k so that lim (x -> 2) f(x) = f(2)',
-    relevantFormula: 'f(x) \\text{ is continuous at } x = c \\iff \\lim_{x \\to c} f(x) = f(c)',
-    intermediateSteps: [
-      'Step 1: Evaluate $f(2)$ from the defined piecewise rule:\n$$f(2) = k$$',
-      'Step 2: Calculate the two-sided limit $\\lim_{x \\to 2} f(x)$ using the formula for $x \\ne 2$:\n$$\\lim_{x \\to 2} f(x) = \\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2}$$',
-      'Step 3: Factor the numerator difference of squares $x^2 - 4 = (x - 2)(x + 2)$:\n$$\\lim_{x \\to 2} \\frac{(x - 2)(x + 2)}{x - 2}$$',
-      'Step 4: Cancel the common factor $(x - 2)$ for $x \\ne 2$:\n$$= \\lim_{x \\to 2} (x + 2) = 2 + 2 = 4$$',
-      'Step 5: Apply the continuity condition $\\lim_{x \\to 2} f(x) = f(2)$:\n$$4 = k \\implies k = 4$$'
-    ],
-    finalAnswer: '$k = 4$.',
-    status: 'verified',
-    sourceReferences: [
-      {
-        name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
-        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-23'
-      }
-    ]
-  },
+  // CHAPTER 15: LIMITS AND CONTINUITY (All 81 Exercise Problems + 6 Models)
+  // =========================================================================
+  ...MATH_CHAPTER15_ALL_SOLVED_QUESTIONS,
 
   // =========================================================================
   // CHAPTER 14: THE DERIVATIVES & APPLICATIONS
@@ -385,100 +275,6 @@ export const GRADE11_MATH_SOLUTIONS_CALCULUS: SolvedQuestion[] = [
       'Step 5: Apply the limits of integration:\n$$A = 2 \\left[ \\left(4(2) - \\frac{2^3}{3}\\right) - 0 \\right] = 2 \\left( 8 - \\frac{8}{3} \\right) = 2 \\left( \\frac{24 - 8}{3} \\right) = 2 \\times \\frac{16}{3} = \\frac{32}{3}\\text{ sq. units}$$'
     ],
     finalAnswer: 'Area $A = \\frac{32}{3}\\text{ sq. units} \\approx 10.67\\text{ sq. units}$.',
-    status: 'verified',
-    sourceReferences: [
-      {
-        name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
-        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-23'
-      }
-    ]
-  },
-  {
-    id: "q-g11-mat-ex15_1-q01",
-    chapterId: 'g11-mat-c13',
-    subjectId: 'g11-sci-math',
-    grade: '11',
-    stream: 'science',
-    type: "numerical",
-    questionText: "Evaluate the following algebraic limits:\n(a) $\\lim_{x \\to 2} \\frac{x^3 - 8}{x^2 - 4}$\n(b) $\\lim_{x \\to 0} \\frac{\\sqrt{1 + x} - \\sqrt{1 - x}}{x}$",
-    marks: 4,
-    difficulty: "easy",
-    curriculumRef: "Grade 11 Mathematics Manual, Exercise 15.1, Question 1(a-b)",
-    exerciseNumber: "15.1",
-    exerciseId: "ex15_1",
-    topicTitle: "Algebraic Limits & Indeterminate Forms",
-    questionNumber: "1",
-    subQuestionNumber: "(a-b)",
-    isModelQuestion: false,
-    givenData: ["Limits exhibiting indeterminate form 0/0 as x -> a"],
-    toCalculateOrProve: "Evaluate limits using algebraic factorization and rationalization",
-    relevantFormula: "a^3 - b^3 = (a - b)(a^2 + ab + b^2); \\quad (\\sqrt{A} - \\sqrt{B})(\\sqrt{A} + \\sqrt{B}) = A - B",
-    intermediateSteps: ["Step 1: For (a) $\\lim_{x \\to 2} \\frac{x^3 - 8}{x^2 - 4}$:\nDirect substitution yields $\\frac{2^3 - 8}{2^2 - 4} = \\frac{0}{0}$ (indeterminate form).\nFactor numerator: $x^3 - 8 = (x - 2)(x^2 + 2x + 4)$.\nFactor denominator: $x^2 - 4 = (x - 2)(x + 2)$.\nCancel common factor $(x - 2)$ for $x \\ne 2$:\n$$\\lim_{x \\to 2} \\frac{x^2 + 2x + 4}{x + 2} = \\frac{2^2 + 2(2) + 4}{2 + 2} = \\frac{4 + 4 + 4}{4} = \\frac{12}{4} = 3$$", "Step 2: For (b) $\\lim_{x \\to 0} \\frac{\\sqrt{1 + x} - \\sqrt{1 - x}}{x}$:\nDirect substitution gives $\\frac{1 - 1}{0} = \\frac{0}{0}$.\nMultiply numerator and denominator by conjugate $(\\sqrt{1 + x} + \\sqrt{1 - x})$:\n$$= \\lim_{x \\to 0} \\frac{(\\sqrt{1 + x} - \\sqrt{1 - x})(\\sqrt{1 + x} + \\sqrt{1 - x})}{x(\\sqrt{1 + x} + \\sqrt{1 - x})}$$\n$$= \\lim_{x \\to 0} \\frac{(1 + x) - (1 - x)}{x(\\sqrt{1 + x} + \\sqrt{1 - x})} = \\lim_{x \\to 0} \\frac{2x}{x(\\sqrt{1 + x} + \\sqrt{1 - x})}$$\nCancel $x \\ne 0$ and evaluate at $x = 0$:\n$$= \\frac{2}{\\sqrt{1 + 0} + \\sqrt{1 - 0}} = \\frac{2}{1 + 1} = \\frac{2}{2} = 1$$"],
-    finalAnswer: "Evaluated limits: (a) $3$, (b) $1$.",
-    status: 'verified',
-    sourceReferences: [
-      {
-        name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
-        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-23'
-      }
-    ]
-  },
-  {
-    id: "q-g11-mat-ex15_2-q01",
-    chapterId: 'g11-mat-c13',
-    subjectId: 'g11-sci-math',
-    grade: '11',
-    stream: 'science',
-    type: "derivation",
-    questionText: "State and geometrically prove the fundamental trigonometric limit:\n$$\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1 \\quad (\\theta \\text{ in radians})$$\nHence evaluate $\\lim_{x \\to 0} \\frac{1 - \\cos(4x)}{x^2}$.",
-    marks: 4,
-    difficulty: "hard",
-    curriculumRef: "Grade 11 Mathematics Manual, Exercise 15.2, Question 1",
-    exerciseNumber: "15.2",
-    exerciseId: "ex15_2",
-    topicTitle: "Trigonometric Limits & Squeeze Theorem",
-    questionNumber: "1",
-    isModelQuestion: false,
-    givenData: ["Unit circle with central angle \u03b8 in (0, \u03c0/2)"],
-    toCalculateOrProve: "Geometric proof using Squeeze Theorem and evaluate application limit",
-    relevantFormula: "\\text{Area}(\\triangle OAP) < \\text{Area}(\\text{Sector } OAP) < \\text{Area}(\\triangle OAT); \\quad 1 - \\cos(2u) = 2\\sin^2 u",
-    intermediateSteps: ["Step 1: On a unit circle with center $O(0, 0)$ and radius $r = 1$, let angle $\\angle AOP = \\theta$ ($0 < \\theta < \\pi/2$). Let $T$ be the intersection of the tangent at $A$ with ray $OP$.\n- Area of $\\triangle OAP = \\frac{1}{2}(1)(1)\\sin\\theta = \\frac{1}{2}\\sin\\theta$\n- Area of sector $OAP = \\frac{1}{2}(1)^2\\theta = \\frac{1}{2}\\theta$\n- Area of right $\\triangle OAT = \\frac{1}{2}(1)\\tan\\theta = \\frac{1}{2}\\tan\\theta$", "Step 2: By geometric inclusion:\n$$\\frac{1}{2}\\sin\\theta < \\frac{1}{2}\\theta < \\frac{1}{2}\\tan\\theta$$\nMultiply by 2 and divide by $\\sin\\theta > 0$:\n$$1 < \\frac{\\theta}{\\sin\\theta} < \\frac{1}{\\cos\\theta}$$", "Step 3: Inverting terms reverses inequalities:\n$$\\cos\\theta < \\frac{\\sin\\theta}{\\theta} < 1$$", "Step 4: Take the limit as $\\theta \\to 0^+$. Since $\\lim_{\\theta \\to 0^+}\\cos\\theta = 1$, by the Squeeze (Sandwich) Theorem:\n$$\\lim_{\\theta \\to 0^+} \\frac{\\sin\\theta}{\\theta} = 1$$\nSince $\\frac{\\sin(-\\theta)}{-\\theta} = \\frac{-\\sin\\theta}{-\\theta} = \\frac{\\sin\\theta}{\\theta}$ is even, $\\lim_{\\theta \\to 0^-} \\frac{\\sin\\theta}{\\theta} = 1$. Thus the two-sided limit equals $1$.", "Step 5: Application to $\\lim_{x \\to 0} \\frac{1 - \\cos(4x)}{x^2}$:\nUsing $1 - \\cos(4x) = 2\\sin^2(2x)$:\n$$= \\lim_{x \\to 0} \\frac{2\\sin^2(2x)}{x^2} = 2 \\lim_{x \\to 0} \\left(\\frac{\\sin 2x}{x}\\right)^2 = 2 \\lim_{x \\to 0} \\left(2 \\cdot \\frac{\\sin 2x}{2x}\\right)^2 = 2 \\cdot 4 \\cdot (1)^2 = 8$$"],
-    finalAnswer: "Geometric proof established via Squeeze Theorem; evaluated limit equals $8$.",
-    status: 'verified',
-    sourceReferences: [
-      {
-        name: 'Grade 11 Mathematics Solution Manual (CDC Nepal Curriculum)',
-        url: 'http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&noattach=true&ref=10062&ext=pdf&k=',
-        license: 'public_curriculum',
-        retrievedAt: '2026-10-23'
-      }
-    ]
-  },
-  {
-    id: "q-g11-mat-ex15_3-q01",
-    chapterId: 'g11-mat-c13',
-    subjectId: 'g11-sci-math',
-    grade: '11',
-    stream: 'science',
-    type: "numerical",
-    questionText: "Determine whether the function $f(x)$ is continuous at $x = 2$:\n$$f(x) = \\begin{cases} \\frac{x^2 - 4}{x - 2} & \\text{if } x \\ne 2 \\\\ 5 & \\text{if } x = 2 \\end{cases}$$\nIf discontinuous, identify the type of discontinuity and redefine $f(2)$ to make $f(x)$ continuous.",
-    marks: 4,
-    difficulty: "easy",
-    curriculumRef: "Grade 11 Mathematics Manual, Exercise 15.3, Question 1",
-    exerciseNumber: "15.3",
-    exerciseId: "ex15_3",
-    topicTitle: "Continuity of Functions at a Point",
-    questionNumber: "1",
-    isModelQuestion: false,
-    givenData: ["Piecewise function defined at and around x = 2"],
-    toCalculateOrProve: "Check if lim_{x->2} f(x) = f(2); classify and remove discontinuity",
-    relevantFormula: "f(x) \\text{ is continuous at } x = a \\iff \\lim_{x \\to a} f(x) = f(a)",
-    intermediateSteps: ["Step 1: Compute the limit of $f(x)$ as $x \\to 2$:\n$$\\lim_{x \\to 2} f(x) = \\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2} = \\lim_{x \\to 2} \\frac{(x - 2)(x + 2)}{x - 2} = \\lim_{x \\to 2} (x + 2) = 2 + 2 = 4$$", "Step 2: Compare with the defined function value at $x = 2$:\n$$f(2) = 5$$", "Step 3: Analyze continuity:\nSince $\\lim_{x \\to 2} f(x) = 4 \\ne f(2) = 5$, the function $f(x)$ is **discontinuous** at $x = 2$.", "Step 4: Classification and remedy:\nBecause the limit exists and is finite ($\\lim_{x \\to 2} f(x) = 4$), this is a **removable discontinuity**.\nRedefining $f(2) = 4$ removes the discontinuity and makes $f(x)$ continuous on all of $\\mathbb{R}$."],
-    finalAnswer: "$f(x)$ is discontinuous at $x = 2$ with a removable discontinuity; setting $f(2) = 4$ restores continuity.",
     status: 'verified',
     sourceReferences: [
       {

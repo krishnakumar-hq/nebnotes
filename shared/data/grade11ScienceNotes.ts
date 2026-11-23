@@ -776,6 +776,215 @@ Always use kelvin in temperature ratios and check the final unit.
   },
 
   // =========================================================================
+  // 3b. MATHEMATICS - Limits and Continuity (g11-mat-c13 / g11-mat-text-c15)
+  // =========================================================================
+  {
+    id: 'note-g11-mat-c13',
+    chapterId: 'g11-mat-c13',
+    subjectId: 'g11-sci-math',
+    grade: '11',
+    stream: 'science',
+    unitNumber: 6,
+    unitTitle: 'Calculus',
+    lessonNumber: 15,
+    lessonTitle: 'Limits and Continuity',
+    title: 'Limits and Continuity: Algebraic & Trigonometric Limits, Squeeze Theorem, and Discontinuity Classification',
+    summary:
+      'Rigorous foundation of Calculus: definition of limits, left-hand and right-hand limits, existence criteria, resolution of indeterminate forms (0/0, ∞/∞, ∞ - ∞), factorization, conjugate rationalization, standard trigonometric limit lim_{θ->0} (sin θ)/θ = 1 via the Squeeze Theorem, exponential and logarithmic limits, and testing continuity at a point.',
+    introduction:
+      'In NEB Grade 11 Mathematics, Calculus is introduced through the limit process. The limit examines the behavior of a function near a point rather than its direct value. This distinction is paramount when analyzing points of discontinuity or calculating instantaneous rates of change.',
+    lessonText: `### 1. Intuitive and Formal Concept of Limits
+Let $y = f(x)$ be a real-valued function. When $x$ approaches a fixed real number $a$ arbitrarily closely without actually equaling $a$ ($x \\ne a$), if $f(x)$ approaches a unique finite number $L$, we write:
+$$\\lim_{x \\to a} f(x) = L$$
+
+**One-Sided Limits and Fundamental Existence Theorem:**
+* **Left-Hand Limit (LHL):** $\\lim_{x \\to a^-} f(x) = \\lim_{h \\to 0} f(a - h), \\quad h > 0$
+* **Right-Hand Limit (RHL):** $\\lim_{x \\to a^+} f(x) = \\lim_{h \\to 0} f(a + h), \\quad h > 0$
+* **Existence Criterion:** The two-sided limit $\\lim_{x \\to a} f(x) = L$ exists if and only if both $\\text{LHL}$ and $\\text{RHL}$ exist and are equal:
+$$\\lim_{x \\to a^-} f(x) = \\lim_{x \\to a^+} f(x) = L$$
+
+---
+
+### 2. Indeterminate Forms and Algebraic Evaluation Methods
+When direct substitution yields expressions such as $\\left[\\frac{0}{0}\\right]$, $\\left[\\frac{\\infty}{\\infty}\\right]$, or $[\\infty - \\infty]$, algebraic techniques must be used to eliminate the vanishing factor:
+1. **Factorization:** Factor polynomial numerator and denominator to cancel the non-zero common factor $(x - a)$.
+2. **Rationalization:** Multiply numerator and denominator by the conjugate radical factor $(\\sqrt{A} + \\sqrt{B})$ to resolve surd differences.
+3. **Power Theorem:** $\\lim_{x \\to a} \\frac{x^n - a^n}{x - a} = n a^{n-1}$ for any rational number $n$.
+4. **Limits at Infinity ($x \\to \\infty$):** Divide every term by the highest power of $x$ appearing in the denominator, utilizing $\\lim_{x \\to \\infty} \\frac{1}{x^p} = 0$ ($p > 0$).
+
+---
+
+### 3. Trigonometric, Exponential, and Logarithmic Limits
+* **Fundamental Trigonometric Limit:** If $\\theta$ is in radians,
+$$\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1, \\quad \\lim_{\\theta \\to 0} \\frac{\\tan\\theta}{\\theta} = 1$$
+Derived geometrically on the unit circle using the Squeeze (Sandwich) Theorem: $\\cos\\theta < \\frac{\\sin\\theta}{\\theta} < 1$.
+* **Standard Exponential Limits:**
+$$\\lim_{x \\to 0} \\frac{e^x - 1}{x} = 1, \\quad \\lim_{x \\to 0} \\frac{a^x - 1}{x} = \\ln a \\quad (a > 0, a \\ne 1)$$
+* **Standard Logarithmic Limit:**
+$$\\lim_{x \\to 0} \\frac{\\ln(1 + x)}{x} = 1$$
+
+---
+
+### 4. Continuity of Functions at a Point
+A function $f(x)$ is continuous at $x = a$ if and only if:
+1. $f(a)$ is defined and real.
+2. $\\lim_{x \\to a} f(x)$ exists finitely ($\\text{LHL} = \\text{RHL}$).
+3. $\\lim_{x \\to a} f(x) = f(a)$.
+
+**Classification of Discontinuities:**
+* **Removable (Hole) Discontinuity:** $\\lim_{x \\to a} f(x)$ exists, but $f(a)$ is undefined or $f(a) \\ne \\lim_{x \\to a} f(x)$. Removed by redefining $f(a) = \\lim_{x \\to a} f(x)$.
+* **Jump (Ordinary) Discontinuity:** $\\text{LHL} \\ne \\text{RHL}$ where both are finite.
+* **Infinite (Asymptotic) Discontinuity:** At least one of $\\lim_{x \\to a^\\pm} f(x)$ diverges to $\\pm\\infty$.`,
+    isPrescribedText: false,
+    mainThemes: [
+      'Distinction between limiting value and functional value',
+      'Fundamental existence theorem: LHL = RHL',
+      'Algebraic methods: Factorization, single & double rationalization, standard power limit',
+      'Limits at infinity and degree comparison',
+      'Trigonometric standard limits and the Squeeze Theorem',
+      'Exponential and logarithmic standard forms',
+      'Three necessary and sufficient conditions for continuity at a point',
+      'Classification into Removable, Jump, and Infinite discontinuities'
+    ],
+    sections: [
+      {
+        heading: 'Meaning and Existence of Limits',
+        content:
+          'A limit describes the value that a function approaches as the input approaches some point. Formally, $\\lim_{x \\to a} f(x) = L$ means that for every $\\epsilon > 0$, there exists $\\delta > 0$ such that $0 < |x - a| < \\delta \\implies |f(x) - L| < \\epsilon$.\n\n' +
+          'For a two-sided limit to exist, the left-hand approach ($x \\to a^-$) and right-hand approach ($x \\to a^+$) must agree:\n\n' +
+          '$$\\lim_{x \\to a^-} f(x) = \\lim_{x \\to a^+} f(x) = L$$\n\n' +
+          'If the one-sided limits differ, the limit does not exist (DNE).',
+      },
+      {
+        heading: 'Algebraic Methods for Indeterminate Forms',
+        content:
+          'When direct substitution yields $\\frac{0}{0}$:\n\n' +
+          '1. **Factorization:** Factor $(x - a)$ out of both numerator and denominator and cancel before evaluating.\n\n' +
+          '2. **Rationalization:** For surds $(\\sqrt{f(x)} - \\sqrt{g(x)})$, multiply numerator and denominator by $(\\sqrt{f(x)} + \\sqrt{g(x)})$. If both numerator and denominator have surds, apply double rationalization simultaneously.\n\n' +
+          '3. **Standard Power Formula:** For any rational $n$:\n$$\\lim_{x \\to a} \\frac{x^n - a^n}{x - a} = n a^{n-1}$$',
+      },
+      {
+        heading: 'Trigonometric Limits and Squeeze Theorem',
+        content:
+          'The fundamental trigonometric limit is:\n\n' +
+          '$$\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1 \\quad (\\theta \\text{ in radians})$$\n\n' +
+          '**Squeeze Theorem:** If $g(x) \\le f(x) \\le h(x)$ for all $x$ near $a$, and $\\lim_{x \\to a} g(x) = \\lim_{x \\to a} h(x) = L$, then $\\lim_{x \\to a} f(x) = L$.\n\n' +
+          'Key identities for evaluation:\n' +
+          '* $1 - \\cos kx = 2\\sin^2\\left(\\frac{kx}{2}\\right)$\n' +
+          '* $\\cos ax - \\cos bx = 2\\sin\\left(\\frac{a+b}{2}x\\right)\\sin\\left(\\frac{b-a}{2}x\\right)$',
+      },
+      {
+        heading: 'Continuity & Discontinuity Testing',
+        content:
+          'A function is continuous at $x = a$ when:\n' +
+          '$$\\lim_{x \\to a^-} f(x) = \\lim_{x \\to a^+} f(x) = f(a)$$\n\n' +
+          '**Types of Discontinuity:**\n' +
+          '* **Removable:** $\\lim_{x \\to a} f(x)$ exists but $\\ne f(a)$.\n' +
+          '* **Jump:** $\\lim_{x \\to a^-} f(x) \\ne \\lim_{x \\to a^+} f(x)$, both finite.\n' +
+          '* **Infinite:** One or both one-sided limits are $\\pm\\infty$.',
+      },
+    ],
+    definitions: [
+      {
+        term: 'Limit of a Function',
+        nepaliTerm: 'फलनको सीमा',
+        definition: 'The value that a function f(x) approaches as the input variable x approaches a specific value a.',
+      },
+      {
+        term: 'Indeterminate Form',
+        nepaliTerm: 'अनिर्णित रूप',
+        definition: 'An algebraic expression obtained by direct substitution that does not provide sufficient information to determine the limit, such as 0/0, ∞/∞, or ∞ - ∞.',
+      },
+      {
+        term: 'Continuity at a Point',
+        nepaliTerm: 'बिन्दुमा निरन्तरता',
+        definition: 'A function f(x) is continuous at x = a if f(a) is defined, the limit as x approaches a exists, and the limit equals f(a).',
+      },
+      {
+        term: 'Removable Discontinuity',
+        nepaliTerm: 'हटाउन सकिने विच्छिन्नता',
+        definition: 'A discontinuity where the limit exists finitely but does not match the function value, which can be removed by defining or redefining f(a) to equal the limit.',
+      },
+    ],
+    formulas: [
+      {
+        name: 'Standard Power Limit',
+        latex: '\\lim_{x \\to a} \\frac{x^n - a^n}{x - a} = n a^{n-1}',
+        explanation: 'Valid for all rational exponents n and a > 0.',
+      },
+      {
+        name: 'Fundamental Trigonometric Limit',
+        latex: '\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1, \\quad \\lim_{\\theta \\to 0} \\frac{\\tan\\theta}{\\theta} = 1',
+        explanation: 'Theta must be measured in radians.',
+      },
+      {
+        name: 'Natural Exponential Limit',
+        latex: '\\lim_{x \\to 0} \\frac{e^x - 1}{x} = 1, \\quad \\lim_{x \\to 0} \\frac{a^x - 1}{x} = \\ln a',
+        explanation: 'Standard exponential difference quotient at x = 0.',
+      },
+      {
+        name: 'Natural Logarithmic Limit',
+        latex: '\\lim_{x \\to 0} \\frac{\\ln(1 + x)}{x} = 1',
+        explanation: 'Standard logarithmic limit as x approaches 0.',
+      },
+    ],
+    stepByStepExamples: [
+      {
+        problemStatement: 'Evaluate the algebraic limit: lim_{x -> 2} (x^2 - 5x + 6) / (x^2 - x - 2)',
+        given: ['f(x) = (x^2 - 5x + 6) / (x^2 - x - 2)', 'x approaches 2'],
+        toFind: 'Value of the finite limit',
+        formulaUsed: 'Factorization of quadratic polynomials',
+        solutionSteps: [
+          'Substitute x = 2: (4 - 10 + 6) / (4 - 2 - 2) = 0/0 (indeterminate form).',
+          'Factor numerator: x^2 - 5x + 6 = (x - 2)(x - 3).',
+          'Factor denominator: x^2 - x - 2 = (x - 2)(x + 1).',
+          'Cancel common non-zero factor (x - 2): lim_{x -> 2} (x - 3) / (x + 1).',
+          'Substitute x = 2: (2 - 3) / (2 + 1) = -1/3.'
+        ],
+        finalAnswer: '-1/3',
+        tips: 'Always check if the canceled factor equals 0 at the limit point (x - 2 -> 0).'
+      }
+    ],
+    quickRevisionPoints: [
+      'A limit is about behavior NEAR a point, NOT the value AT the point.',
+      'lim_{x -> a} f(x) exists <=> LHL = RHL.',
+      'Rationalize surds by multiplying both numerator and denominator by conjugate.',
+      'In lim_{theta -> 0} (sin theta)/theta = 1, theta must be in radians.',
+      'If lim_{x -> a} f(x) exists but != f(a), the discontinuity is removable.'
+    ],
+    commonMistakesToAvoid: [
+      {
+        mistake: 'Assuming lim (cos x / x) = 1 as x -> 0.',
+        correction: 'cos(0)/0 = 1/0 = undefined; this is NOT an indeterminate form and diverges.',
+        why: 'The standard limit is for sin x / x or tan x / x, not cos x / x.'
+      },
+      {
+        mistake: 'Applying lim (sin x / x) = 1 when x is in degrees without conversion.',
+        correction: 'Convert x degrees to radians first: x deg = (pi * x) / 180 rad.',
+        why: 'The geometric derivation strictly relies on radian sector area 1/2 r^2 theta.'
+      }
+    ],
+    keyGlossary: [
+      { term: 'LHL', definition: 'Left-Hand Limit: limit of f(x) as x approaches a from values less than a.' },
+      { term: 'RHL', definition: 'Right-Hand Limit: limit of f(x) as x approaches a from values greater than a.' },
+      { term: 'Squeeze Theorem', definition: 'Theorem stating that if a function is trapped between two functions that approach the same limit, it must also approach that limit.' }
+    ],
+    sourceReferences: [
+      {
+        name: 'A Complete Manual to BASIC MATHEMATICS: Grade XI',
+        url: 'https://nebnotes.pages.dev',
+        license: 'public_curriculum',
+        retrievedAt: '2026-10-31'
+      }
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Mathematics Subject Specialist',
+    lastUpdated: '2026-10-31',
+    readTimeMinutes: 25,
+  },
+
+  // =========================================================================
   // 4. MATHEMATICS - Derivatives from First Principles (g11-mat-c14)
   // =========================================================================
   {
