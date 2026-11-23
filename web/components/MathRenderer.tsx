@@ -217,7 +217,7 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
         sIdx = dollar + 2;
         continue;
       }
-      // Look for closing single dollar on same line
+      // Look for closing single dollar (stop search at paragraph breaks)
       let closeD = dollar + 1;
       let foundClose = -1;
       while (closeD < remaining.length) {
@@ -225,7 +225,7 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
           foundClose = closeD;
           break;
         }
-        if (remaining[closeD] === '\n') {
+        if (remaining[closeD] === '\n' && remaining[closeD + 1] === '\n') {
           break;
         }
         closeD++;
@@ -259,8 +259,8 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
       }
     }
 
-    // Find unescaped standalone LaTeX patterns in chemistry/physics (e.g. \beta^-, \mathrm{...}, \theta, \vec{F}, \text{...})
-    const unescapedRegex = /(?:\\(?:d?frac)\s*\{[^{}]*\}\s*\{[^{}]*\}|\\sqrt(?:\[[^\]]*\])?\{[^{}]*\}|\\(?:mathrm|mathbf|text)\{[^{}]*\}|\\(?:vec|hat)\{[^{}]*\}|\\(?:int|sum|prod)(?:_[^{}\s]+|\^[^{}\s]+|\{[^{}]*\})*|\\(?:Delta|theta|tau|mu|alpha|beta|gamma|omega|rho|lambda|sigma|phi|pi|psi|eta|zeta)\b|\\(?:times|cdot|approx|implies|rightarrow|rightleftharpoons|propto|le|ge|pm)\b|\\(?:sin|cos|tan|sec|csc|cot|log|ln)\b|\\quad\b|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?)/;
+    // Find unescaped standalone LaTeX patterns in chemistry/physics/calculus (e.g. \beta^-, \mathrm{...}, \theta, \vec{F}, \text{...})
+    const unescapedRegex = /(?:\\(?:d?frac)\s*\{[^{}]*\}\s*\{[^{}]*\}|\\sqrt(?:\[[^\]]*\])?\{[^{}]*\}|\\(?:mathrm|mathbf|text)\{[^{}]*\}|\\(?:vec|hat)\{[^{}]*\}|\\(?:int|sum|prod|lim)(?:_[^{}\s]+|\^[^{}\s]+|\{[^{}]*\})*|\\(?:Delta|theta|tau|mu|alpha|beta|gamma|omega|rho|lambda|sigma|phi|pi|psi|eta|zeta)\b|\\(?:times|cdot|approx|implies|rightarrow|rightleftharpoons|propto|le|ge|pm|to|ne|infty)\b|\\(?:sin|cos|tan|sec|csc|cot|log|ln)\b|\\quad\b|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?)/;
     const unescapedMatch = remaining.match(unescapedRegex);
     if (unescapedMatch && unescapedMatch.index !== undefined) {
       candidates.push({
@@ -315,8 +315,9 @@ function cleanMath(str: string): string {
   s = s.replace(/\^\\circ/g, '^{\\circ}');
   s = s.replace(/\^\\\\bullet/g, '^{\\bullet}');
   s = s.replace(/\^\\bullet/g, '^{\\bullet}');
-  // If \begin{aligned} was used, ensure it is safely unpacked
-  s = s.replace(/\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}/g, (_m, inner) => inner.trim());
+  // Normalize LaTeX align environments to KaTeX-compatible aligned
+  s = s.replace(/\\begin\{align\*?\}/g, '\\begin{aligned}');
+  s = s.replace(/\\end\{align\*?\}/g, '\\end{aligned}');
   return s;
 }
 
@@ -405,9 +406,16 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
   inline = false,
 }) => {
   const rawText = content ?? math ?? '';
-  // Only auto-wrap in dollar delimiters if math formula was explicitly provided without delimiters via math prop
-  const isExplicitMathOnly = !content && Boolean(math) && !rawText.includes('$') && !rawText.includes('\\(');
-  const normalizedContent = isExplicitMathOnly ? ('$' + rawText + '$') : rawText;
+  // Check if formula is a raw LaTeX expression missing standard dollar/bracket delimiters
+  const hasDelimiters = rawText.includes('$') || rawText.includes('\\(') || rawText.includes('\\[');
+  const isPureLatexFormula = !hasDelimiters && (
+    rawText.startsWith('\\') ||
+    /\\(?:lim|frac|dfrac|sqrt|sum|int|begin|left|alpha|beta|theta|pi|sin|cos|tan|log|ln)\b/.test(rawText)
+  ) && !rawText.includes('\n\n') && !rawText.startsWith('#');
+
+  const normalizedContent = (isPureLatexFormula || (!content && Boolean(math) && !hasDelimiters))
+    ? (block ? `$$${rawText}$$` : `$${rawText}$`)
+    : rawText;
 
   const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
 

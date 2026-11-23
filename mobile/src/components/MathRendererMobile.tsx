@@ -69,6 +69,17 @@ const LATEX_SYMBOLS: Record<string, string> = {
   '\\leftarrow': '←',
   '\\leftrightarrow': '↔',
   '\\Rightarrow': '⇒',
+  '\\lim': 'lim',
+  '\\ln': 'ln',
+  '\\log': 'log',
+  '\\sin': 'sin',
+  '\\cos': 'cos',
+  '\\tan': 'tan',
+  '\\sec': 'sec',
+  '\\csc': 'csc',
+  '\\cot': 'cot',
+  '\\left': '',
+  '\\right': '',
   '\\text': '',
   '\\mathrm': '',
   '\\mathbf': '',
@@ -207,6 +218,12 @@ export function formatLatexToUnicode(latex: string): string {
   for (const [sym, val] of Object.entries(LATEX_SYMBOLS)) {
     res = res.split(sym).join(val);
   }
+
+  // Handle aligned environments and boxed answers
+  res = res.replace(/\\begin\{aligned\}/g, '').replace(/\\end\{aligned\}/g, '');
+  res = res.replace(/\\boxed\{([^{}]+)\}/g, '[$1]');
+  res = res.replace(/&/g, ' ');
+  res = res.replace(/\\\\/g, '\n');
 
   // Remove leftover LaTeX wrappers like \text{...}
   res = res.replace(/\\text\{([^{}]+)\}/g, '$1');

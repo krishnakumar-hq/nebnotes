@@ -45,6 +45,18 @@
   color: #1D1D1F;
 }
 
+/* Ensure dark, clear, high-contrast equals signs, binary operators, and math symbols */
+.math-content .katex .mrel,
+.math-content .katex .mbin,
+.math-content .katex .mop,
+.math-content .katex .minner,
+.math-content .katex .mopen,
+.math-content .katex .mclose,
+.math-content .katex .mord {
+  color: #1D1D1F !important;
+  opacity: 1 !important;
+}
+
 /* Radical overbar and fraction rendering */
 .math-content .katex .sqrt > .root {
   margin-left: 0.25em;
