@@ -41,9 +41,11 @@ export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ onVerify, onEr
   const [scriptLoaded, setScriptLoaded] = useState(false);
 
   useEffect(() => {
-    // In local development or if site key is not configured, bypass gracefully
+    // In local development or testing environments, bypass gracefully
     if (!isTurnstileConfigured) {
-      onVerify('dev-turnstile-token');
+      if (process.env.NODE_ENV !== 'production') {
+        onVerify('dev-turnstile-token');
+      }
       return;
     }
 

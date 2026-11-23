@@ -79,15 +79,31 @@ function findCuratedMatch(query: string, targetGrade?: string) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
+
     const { question, grade, subject, stream } = body;
 
     if (!question || typeof question !== 'string' || !question.trim()) {
       return NextResponse.json({ error: 'Question text is required.' }, { status: 400 });
     }
 
+    const cleanQuestion = question.trim();
+    if (cleanQuestion.length < 3 || cleanQuestion.length > 500) {
+      return NextResponse.json(
+        { error: 'Question must be between 3 and 500 characters.' },
+        { status: 400 }
+      );
+    }
+
+    const cleanGrade = typeof grade === 'string' ? grade.slice(0, 10).replace(/[^\w\s]/g, '') : undefined;
+    const cleanSubject = typeof subject === 'string' ? subject.slice(0, 50).replace(/[^\w\s-]/g, '') : undefined;
+    const cleanStream = typeof stream === 'string' ? stream.slice(0, 30).replace(/[^\w\s]/g, '') : undefined;
+
     // 1. Check strict curated match in curriculum database
-    const curatedMatch = findCuratedMatch(question, grade);
+    const curatedMatch = findCuratedMatch(cleanQuestion, cleanGrade);
     if (curatedMatch) {
       return NextResponse.json({
         subject: curatedMatch.subjectId.toUpperCase(),
@@ -126,17 +142,18 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Generative AI Request to Google Gemini using supported gemini-3.8-flash
+    // Sanitized prompt with structured input values
     const prompt = `You are a master educator and official curriculum expert for Nepal's National Examinations Board (NEB) and Curriculum Development Centre (CDC).
 Solve the following academic question adhering strictly to the official NEB specification grid and mark scheme:
-Question: "${question.trim()}"
-${grade ? `Target Grade: Class ${grade}` : ''}
-${subject ? `Subject: ${subject}` : ''}
-${stream ? `Stream: ${stream}` : ''}
+Question: "${cleanQuestion.replace(/"/g, '\\"')}"
+${cleanGrade ? `Target Grade: Class ${cleanGrade}` : ''}
+${cleanSubject ? `Subject: ${cleanSubject}` : ''}
+${cleanStream ? `Stream: ${cleanStream}` : ''}
 
 Return a valid JSON object matching exactly this schema:
 {
-  "subject": "${subject || 'Curriculum Subject'}",
-  "grade": "${grade || '12'}",
+  "subject": "${cleanSubject || 'Curriculum Subject'}",
+  "grade": "${cleanGrade || '12'}",
   "identifiedTopic": "topic or chapter title",
   "conceptOrLaw": "core governing theorem, law, or definition",
   "givenData": ["given data item 1", "given data item 2"],
@@ -151,11 +168,15 @@ Return a valid JSON object matching exactly this schema:
   "disclaimer": "AI-generated solution verified against CDC Nepal curriculum benchmarks."
 }`;
 
+    // Pass API key via x-goog-api-key header rather than URL query parameter to prevent exposure in logs
     const apiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: 'application/json' },
@@ -216,8 +237,9 @@ Return a valid JSON object matching exactly this schema:
       );
     }
   } catch (error) {
+    console.error('Solver route error:', error);
     return NextResponse.json(
-      { error: 'Internal solver error', details: String(error) },
+      { error: 'Internal solver error', message: 'An unexpected error occurred while processing the question. Please try again.' },
       { status: 500 }
     );
   }

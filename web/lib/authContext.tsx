@@ -190,13 +190,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (docSnap.exists()) {
         const data = docSnap.data() as UserProfile;
         setProfile(data);
-        // Prompt for profile completion if date of birth is missing
-        setNeedsProfileCompletion(!data.dateOfBirth);
+        setNeedsProfileCompletion(false);
       } else {
         // Document does not exist yet (e.g. first-time Google sign-in)
         const fallbackProfile = createBaselineProfile(firebaseUser);
         setProfile(fallbackProfile);
-        setNeedsProfileCompletion(true);
+        setNeedsProfileCompletion(false);
       }
     } catch (err) {
       console.warn('Could not load profile from Firestore:', err);
@@ -388,7 +387,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         preferences: preferences || { targetGrade: '12', targetStream: 'science' },
       };
     });
-    setNeedsProfileCompletion(!cleanDob);
+    setNeedsProfileCompletion(false);
   };
 
   // 5. Update Phone Number in Profile
@@ -769,18 +768,39 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!currentUser) throw new Error('No user is currently signed in.');
     const uid = currentUser.uid;
 
-    // 1. Delete Firestore user profile document
+    // 1. Delete Firestore user profile document.
+    // Strictly do not swallow errors: if Firestore deletion fails, throw and do NOT delete auth user,
+    // ensuring no orphaned personal records remain and allowing the student to retry.
     try {
       await deleteDoc(doc(db, 'users', uid));
-    } catch (e) {
-      console.warn('Error deleting Firestore profile document:', e);
+    } catch (e: unknown) {
+      console.error('Error deleting Firestore profile document:', e);
+      throw new Error('Failed to delete student profile records. Deletion was halted to prevent orphaned data. Please retry.');
     }
 
     // 2. Delete Firebase Auth user
-    await deleteUser(currentUser);
+    try {
+      await deleteUser(currentUser);
+    } catch (authErr: unknown) {
+      console.error('Error deleting Firebase Auth user:', authErr);
+      throw authErr;
+    }
+
+    // 3. Clear local state and private browser cache on success
     setUser(null);
     setProfile(null);
     setNeedsProfileCompletion(false);
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem('neb_notes_user_bookmarks');
+        localStorage.removeItem('neb_notes_user_progress');
+        localStorage.removeItem('neb_notes_quiz_history');
+        localStorage.removeItem('neb_notes_error_reports');
+      } catch {
+        // Ignore local storage clearing error
+      }
+    }
   };
 
   // 9. Reload User State (useful after email verification click)

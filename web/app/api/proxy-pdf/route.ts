@@ -59,12 +59,16 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB
+
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000); // 15s timeout
 
-    const upstreamResponse = await fetch(targetUrl, {
+    let fetchTarget = targetUrl;
+    let upstreamResponse = await fetch(fetchTarget, {
       signal: controller.signal,
+      redirect: 'manual',
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'application/pdf,application/octet-stream,*/*',
@@ -72,12 +76,49 @@ export async function GET(req: NextRequest) {
       },
     });
 
+    // If redirected, ensure the redirection target is also strictly on the whitelist
+    if ([301, 302, 307, 308].includes(upstreamResponse.status)) {
+      const redirectLocation = upstreamResponse.headers.get('location');
+      if (!redirectLocation) {
+        clearTimeout(timeout);
+        return NextResponse.json({ error: 'Redirection location missing.' }, { status: 502 });
+      }
+
+      const redirectUrl = new URL(redirectLocation, fetchTarget);
+      if (!isHostAllowed(redirectUrl.hostname)) {
+        clearTimeout(timeout);
+        return NextResponse.json(
+          { error: 'Forbidden: Proxy redirect destination is outside authorized educational domains.' },
+          { status: 403 }
+        );
+      }
+
+      fetchTarget = redirectUrl.toString();
+      upstreamResponse = await fetch(fetchTarget, {
+        signal: controller.signal,
+        redirect: 'error', // do not allow second hop redirect
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          'Accept': 'application/pdf,application/octet-stream,*/*',
+          'Referer': 'https://moecdc.gov.np/',
+        },
+      });
+    }
+
     clearTimeout(timeout);
 
     if (!upstreamResponse.ok) {
       return NextResponse.json(
-        { error: `Upstream government repository returned status ${upstreamResponse.status}: ${upstreamResponse.statusText}` },
+        { error: `Upstream government repository returned status ${upstreamResponse.status}.` },
         { status: upstreamResponse.status }
+      );
+    }
+
+    const contentLength = upstreamResponse.headers.get('content-length');
+    if (contentLength && parseInt(contentLength, 10) > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: 'Requested document exceeds maximum allowable size of 25MB.' },
+        { status: 413 }
       );
     }
 
@@ -85,6 +126,12 @@ export async function GET(req: NextRequest) {
     const contentDisposition = upstreamResponse.headers.get('content-disposition') || 'inline; filename="document.pdf"';
 
     const pdfArrayBuffer = await upstreamResponse.arrayBuffer();
+    if (pdfArrayBuffer.byteLength > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: 'Document payload exceeds maximum allowable size of 25MB.' },
+        { status: 413 }
+      );
+    }
 
     return new NextResponse(pdfArrayBuffer, {
       status: 200,
@@ -96,14 +143,15 @@ export async function GET(req: NextRequest) {
         'Access-Control-Allow-Methods': 'GET, OPTIONS',
       },
     });
-  } catch (err: any) {
-    const isTimeout = err?.name === 'AbortError';
+  } catch (err: unknown) {
+    const errorObj = err as { name?: string };
+    const isTimeout = errorObj?.name === 'AbortError';
+    console.error('PDF proxy error:', err);
     return NextResponse.json(
       {
         error: isTimeout
-          ? 'Upstream PDF server timed out after 15 seconds. Please try direct download link.'
-          : 'Unable to stream remote PDF document.',
-        details: err?.message || String(err),
+          ? 'Upstream PDF server timed out after 15 seconds. Please try the direct download link.'
+          : 'Unable to stream remote PDF document. Please try direct download.',
       },
       { status: 502 }
     );

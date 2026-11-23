@@ -247,32 +247,30 @@ function ProfileContent() {
     setSaveError(null);
     setSaveSuccess(false);
 
-    // Validate Date of Birth (mandatory required field for student profile completion)
+    // Validate Date of Birth if entered (optional field for student profile)
     const dobTrimmed = dateOfBirth.trim();
-    if (!dobTrimmed) {
-      setSaveError('Date of Birth is required to complete and save your student profile.');
-      return;
-    }
-    const dobRegex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!dobRegex.test(dobTrimmed)) {
-      setSaveError('Please enter a valid Date of Birth in YYYY-MM-DD format.');
-      return;
-    }
-    const [dobYear, dobMonth, dobDay] = dobTrimmed.split('-').map(Number);
-    const parsedDob = new Date(Date.UTC(dobYear, dobMonth - 1, dobDay));
-    if (
-      isNaN(parsedDob.getTime()) ||
-      parsedDob.getUTCFullYear() !== dobYear ||
-      parsedDob.getUTCMonth() !== dobMonth - 1 ||
-      parsedDob.getUTCDate() !== dobDay
-    ) {
-      setSaveError('Please enter a valid calendar Date of Birth.');
-      return;
-    }
-    const todayStr = new Date().toISOString().split('T')[0];
-    if (dobTrimmed > todayStr) {
-      setSaveError('Date of Birth cannot be in the future. Please select a valid birth date.');
-      return;
+    if (dobTrimmed) {
+      const dobRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dobRegex.test(dobTrimmed)) {
+        setSaveError('Please enter a valid Date of Birth in YYYY-MM-DD format (or leave empty).');
+        return;
+      }
+      const [dobYear, dobMonth, dobDay] = dobTrimmed.split('-').map(Number);
+      const parsedDob = new Date(Date.UTC(dobYear, dobMonth - 1, dobDay));
+      if (
+        isNaN(parsedDob.getTime()) ||
+        parsedDob.getUTCFullYear() !== dobYear ||
+        parsedDob.getUTCMonth() !== dobMonth - 1 ||
+        parsedDob.getUTCDate() !== dobDay
+      ) {
+        setSaveError('Please enter a valid calendar Date of Birth.');
+        return;
+      }
+      const todayStr = new Date().toISOString().split('T')[0];
+      if (dobTrimmed > todayStr) {
+        setSaveError('Date of Birth cannot be in the future. Please select a valid birth date.');
+        return;
+      }
     }
 
     // Validate phone number if entered
@@ -547,19 +545,6 @@ function ProfileContent() {
         </div>
       )}
 
-      {/* Date of Birth Missing Warning Banner */}
-      {(!profile?.dateOfBirth || !dateOfBirth) && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start space-x-3">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <p className="font-semibold text-amber-950">Date of Birth is required</p>
-            <p className="text-amber-800">
-              Please enter and save your Date of Birth below to complete your student profile and ensure correct academic curriculum alignment.
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Main Profile Form */}
       <form onSubmit={handleSaveProfile} className="space-y-6">
         {/* Section 1: Basic Information */}
@@ -591,11 +576,10 @@ function ProfileContent() {
 
             <div>
               <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Date of Birth <span className="text-rose-500">*</span>
+                Date of Birth <span className="text-xs font-normal text-[#86868B]">(Optional)</span>
               </label>
               <input
                 type="date"
-                required
                 value={dateOfBirth}
                 max={new Date().toISOString().split('T')[0]}
                 onChange={(e) => {

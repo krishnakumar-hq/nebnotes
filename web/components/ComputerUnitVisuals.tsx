@@ -895,9 +895,11 @@ export function WebTechnologyVisual() {
               https://localhost:3000/preview
             </span>
           </div>
-          <div
-            className="flex-1 flex items-center justify-center p-2 min-h-[140px]"
-            dangerouslySetInnerHTML={{ __html: htmlCode }}
+          <iframe
+            sandbox="allow-scripts"
+            srcDoc={htmlCode}
+            className="w-full flex-1 min-h-[140px] border-0 rounded-md bg-white"
+            title="Interactive HTML and CSS Preview"
           />
         </div>
       </div>

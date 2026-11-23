@@ -35,6 +35,15 @@ function isRateLimited(ip: string): boolean {
   return false;
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export async function POST(req: NextRequest) {
   try {
     const clientIp =
@@ -90,8 +99,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Validate Subject
-    const cleanSubject = String(subject).trim();
+    // 3. Validate Subject (strip carriage returns and newlines to prevent email header injection)
+    const cleanSubject = String(subject).replace(/[\r\n]+/g, ' ').trim();
     if (cleanSubject.length < 3 || cleanSubject.length > 150) {
       return NextResponse.json(
         {
@@ -209,30 +218,30 @@ Delivered by NEB Notes Nepal feedback system (https://nebnotes.pages.dev)`;
       <p>Submitted from website contact form</p>
     </div>
     <div class="body">
-      <div class="badge">${cleanFeedbackType}</div>
+      <div class="badge">${escapeHtml(cleanFeedbackType)}</div>
       <div class="field">
         <strong>Subject</strong>
-        <div style="font-size: 15px; font-weight: 600;">${cleanSubject}</div>
+        <div style="font-size: 15px; font-weight: 600;">${escapeHtml(cleanSubject)}</div>
       </div>
       <div class="field">
         <strong>Sender Name</strong>
-        <div>${cleanName || '<em>Anonymous</em>'}</div>
+        <div>${cleanName ? escapeHtml(cleanName) : '<em>Anonymous</em>'}</div>
       </div>
       <div class="field">
         <strong>Sender Email</strong>
-        <div>${cleanEmail ? `<a href="mailto:${cleanEmail}">${cleanEmail}</a>` : '<em>Not provided</em>'}</div>
+        <div>${cleanEmail ? `<a href="mailto:${encodeURIComponent(cleanEmail)}">${escapeHtml(cleanEmail)}</a>` : '<em>Not provided</em>'}</div>
       </div>
       <div class="field">
         <strong>Submitted At</strong>
-        <div>${nepalTimestamp}</div>
+        <div>${escapeHtml(nepalTimestamp)}</div>
       </div>
       <div class="field">
         <strong>Response Requested?</strong>
-        <div>${wantsResponse ? '<strong>Yes</strong> (Reply to ' + cleanEmail + ')' : 'No'}</div>
+        <div>${wantsResponse ? '<strong>Yes</strong> (Reply to ' + escapeHtml(cleanEmail) + ')' : 'No'}</div>
       </div>
       <div class="field">
         <strong>Message / Suggestion</strong>
-        <div class="message-box">${cleanMessage.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+        <div class="message-box">${escapeHtml(cleanMessage)}</div>
       </div>
     </div>
     <div class="footer">
@@ -308,13 +317,12 @@ Delivered by NEB Notes Nepal feedback system (https://nebnotes.pages.dev)`;
       message: `Thank you! Your feedback has been delivered to ${RECIPIENT_EMAIL}.`,
     });
   } catch (error: unknown) {
-    const errorMsg = error instanceof Error ? error.message : 'Unknown error';
     console.error('Contact route error:', error);
     return NextResponse.json(
       {
         success: false,
         error: 'server_error',
-        message: `An unexpected server error occurred: ${errorMsg}`,
+        message: 'An unexpected server error occurred while processing your message. Please try again later.',
       },
       { status: 500 }
     );

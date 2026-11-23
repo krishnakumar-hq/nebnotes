@@ -43,27 +43,46 @@ export default function PrivacyPolicyPage() {
         {/* Section 2 */}
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-[#1D1D1F] border-b border-[#E5E5EA] pb-2">
-            2. Personal Information Collected Upon Registration
+            2. Personal Information Collected and Stored
           </h2>
           <p className="text-[16px] text-[#1D1D1F] leading-[1.8]">
-            When you register for an account (either via Google or email/password), we collect the following minimal student information:
+            When you register for an account (via Google sign-in or email/password) and manage your student profile, we collect the following student information:
           </p>
-          <ul className="space-y-2 text-sm text-[#1D1D1F] list-disc pl-5">
-            <li>
-              <strong>Full Name:</strong> Used to personalize your study dashboard and greeting.
-            </li>
-            <li>
-              <strong>Email Address:</strong> Used as your unique account credential, for email verification, and for self-service password recovery.
-            </li>
-            <li>
-              <strong>Mobile Phone Number:</strong> Collected as basic student contact information in your profile.
-            </li>
-            <li>
-              <strong>Academic Preferences:</strong> Selected grade level (e.g., Class 11, Class 12, SEE) and stream (e.g., Science, Management) to tailor study recommendations.
-            </li>
-          </ul>
-          <p className="text-xs text-[#86868B] bg-[#F5F5F7] p-3 rounded-xl border border-[#E5E5EA]">
-            We do NOT collect sensitive personal data such as date of birth, home address, school registration numbers, government national identity cards, or financial payment details.
+          <div className="space-y-3">
+            <h3 className="text-sm font-bold text-[#1D1D1F] uppercase tracking-wider text-xs">A. Required Registration Credentials</h3>
+            <ul className="space-y-1.5 text-sm text-[#1D1D1F] list-disc pl-5">
+              <li>
+                <strong>Full Name:</strong> Used to personalize your dashboard greeting and study records.
+              </li>
+              <li>
+                <strong>Email Address:</strong> Used as your unique account credential, for email verification, and for self-service password recovery.
+              </li>
+              <li>
+                <strong>Mobile Phone Number:</strong> Recorded in your profile as an unverified contact string (<code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">phoneVerified: false</code>).
+              </li>
+              <li>
+                <strong>Academic Target Focus:</strong> Selected grade level (e.g., Class 11, Class 12, SEE) and stream (e.g., Science, Management) to tailor study recommendations.
+              </li>
+            </ul>
+
+            <h3 className="text-sm font-bold text-[#1D1D1F] uppercase tracking-wider text-xs pt-2">B. Optional Student Profile Information</h3>
+            <ul className="space-y-1.5 text-sm text-[#1D1D1F] list-disc pl-5">
+              <li>
+                <strong>Date of Birth (Optional):</strong> Students may optionally provide their calendar birth date to tailor personalized academic timelines.
+              </li>
+              <li>
+                <strong>School and Education Details (Optional):</strong> Current school name, academic year, previous school, and board qualification.
+              </li>
+              <li>
+                <strong>General Location (Optional):</strong> Province, district, and municipality to help align regional curriculum schedules.
+              </li>
+              <li>
+                <strong>Study Progress and Streak:</strong> Daily active study dates recorded in Nepal Standard Time (UTC+5:45) to motivate continuous learning.
+              </li>
+            </ul>
+          </div>
+          <p className="text-xs text-[#86868B] bg-[#F5F5F7] p-3 rounded-xl border border-[#E5E5EA] mt-2">
+            We do NOT collect government national identity numbers (Citizenship/NID), financial or payment details, or precise GPS/residential street addresses.
           </p>
         </section>
 
@@ -88,20 +107,26 @@ export default function PrivacyPolicyPage() {
         {/* Section 4 */}
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-[#1D1D1F] border-b border-[#E5E5EA] pb-2">
-            4. Authentication & Storage Infrastructure
+            4. Third-Party Services & Technical Infrastructure
           </h2>
           <p className="text-[16px] text-[#1D1D1F] leading-[1.8]">
-            User authentication is managed securely by <strong>Firebase Authentication</strong> (Google Cloud Platform) on the Spark free plan.
+            To deliver verified study resources securely and reliably, NEB Notes Nepal utilizes the following vetted infrastructure providers:
           </p>
           <ul className="space-y-2 text-sm text-[#1D1D1F] list-disc pl-5">
             <li>
-              <strong>Passwords:</strong> We never store plain-text passwords or custom password hashes in our database. Passwords are encrypted and handled exclusively by Firebase Authentication.
+              <strong>Firebase Authentication & Cloud Firestore (Google Cloud Platform):</strong> Manages user accounts, encrypted password authentication, and student profile documents under strict owner-only database security rules.
             </li>
             <li>
-              <strong>Profile Documents:</strong> Basic student profile metadata is stored in Cloud Firestore under strict security rules restricting read and write permissions to the authenticated student owner only.
+              <strong>Cloudflare Pages & Turnstile:</strong> Delivers the website over encrypted global HTTPS and provides non-intrusive CAPTCHA challenge protection to prevent automated bot attacks on login and registration forms.
             </li>
             <li>
-              <strong>Bot Protection:</strong> Cloudflare Turnstile is utilized to protect authentication endpoints from abusive automated bot submissions without selling personal user data or tracking across third-party websites.
+              <strong>Google Gemini API (AI Question Solver):</strong> When a question is submitted to the AI Solver that is not answered from our verified curriculum cache, the question text is processed by Google&apos;s Generative Language API. We advise students never to enter personal names or sensitive private information in solver prompts.
+            </li>
+            <li>
+              <strong>Resend Email API:</strong> Processes suggestions and bug reports submitted through the contact page to deliver feedback directly to the editorial team (<code className="text-xs bg-slate-100 px-1 rounded">nebnotes1@gmail.com</code>).
+            </li>
+            <li>
+              <strong>Google Fonts:</strong> Devanagari typography assets (Noto Sans Devanagari) are loaded to render clear bilingual Nepali–English curriculum text.
             </li>
           </ul>
         </section>
@@ -123,7 +148,7 @@ export default function PrivacyPolicyPage() {
               Navigate to your <Link href="/profile" className="text-[#0071E3] font-semibold underline">Student Profile</Link>, scroll to the &quot;Delete Student Account&quot; section, and confirm deletion by typing DELETE.
             </p>
             <p className="text-[#6E6E73] leading-relaxed">
-              When confirmed, the system immediately deletes your Firestore profile record and permanently removes your credentials from Firebase Authentication.
+              When confirmed, the system immediately deletes your Firestore profile document, permanently removes your credentials from Firebase Authentication, and clears your private browser study cache. If the database deletion encounters any issue, account termination is safely halted so no orphaned records remain, allowing you to retry.
             </p>
           </div>
         </section>

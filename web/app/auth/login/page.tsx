@@ -12,7 +12,16 @@ import { Eye, EyeOff, Loader2, AlertCircle, Sparkles } from 'lucide-react';
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = searchParams.get('returnUrl') || '/profile';
+  const rawReturnUrl = searchParams.get('returnUrl');
+  // Enforce strictly relative URLs starting with a single '/' to prevent open redirect vulnerabilities
+  const returnUrl =
+    rawReturnUrl &&
+    rawReturnUrl.startsWith('/') &&
+    !rawReturnUrl.startsWith('//') &&
+    !rawReturnUrl.includes('\\') &&
+    !rawReturnUrl.includes(':')
+      ? rawReturnUrl
+      : '/profile';
 
   const { signInWithEmail, signInWithGoogle, isConfigured } = useAuth();
 
