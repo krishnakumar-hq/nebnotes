@@ -193,9 +193,15 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
       }
     }
 
-    // Find \[
-    const bracketIdx = remaining.indexOf('\\[');
-    if (bracketIdx !== -1) {
+    // Find \[ (skip LaTeX line-spacing arguments like \[8pt] or \[10pt])
+    let bSearch = 0;
+    while (bSearch < remaining.length) {
+      const bracketIdx = remaining.indexOf('\\[', bSearch);
+      if (bracketIdx === -1) break;
+      if (/^\[[0-9.]+(?:pt|em|px|ex|mm|cm)\]/.test(remaining.substring(bracketIdx + 1))) {
+        bSearch = bracketIdx + 2;
+        continue;
+      }
       const closingBracket = remaining.indexOf('\\]', bracketIdx + 2);
       if (closingBracket !== -1) {
         candidates.push({
@@ -206,6 +212,19 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
           leadText: remaining.substring(0, bracketIdx),
         });
       }
+      break;
+    }
+
+    // Find standalone \begin{aligned|align|align*|cases}...\end{...} without $$ delimiters
+    const envMatch = remaining.match(/\\begin\{(aligned|align\*?|cases)\}[\s\S]*?\\end\{\1\}/);
+    if (envMatch && envMatch.index !== undefined) {
+      candidates.push({
+        type: 'block',
+        startIdx: envMatch.index,
+        endIdx: envMatch.index + envMatch[0].length,
+        math: envMatch[0],
+        leadText: remaining.substring(0, envMatch.index),
+      });
     }
 
     // Find $ (single dollar inline, not $$)
@@ -318,6 +337,9 @@ function cleanMath(str: string): string {
   // Normalize LaTeX align environments to KaTeX-compatible aligned
   s = s.replace(/\\begin\{align\*?\}/g, '\\begin{aligned}');
   s = s.replace(/\\end\{align\*?\}/g, '\\end{aligned}');
+  // Repair accidental single-backslash \[8pt] row-spacing or literal \n inside aligned blocks
+  s = s.replace(/(?<!\\)\\(\[[0-9.]+(?:pt|em|px|ex)\])/g, '\\\\$1');
+  s = s.replace(/\\n(?=\\|[A-Za-z0-9(\s&=])/g, '\n');
   return s;
 }
 
@@ -449,12 +471,15 @@ export function ensureInlineMath(val: string): string {
 function renderMathToString(content: string, block: boolean = false): string {
   if (!content) return '';
 
+  // Defensive normalization for accidental literal \n sequences outside LaTeX commands (\neq, \nu, \nabla, \not, \newline, \noindent)
+  const normalizedInput = content.replace(/\\n(?!(?:eq|u|abla|ot|ewline|oindent|ormalsize)\b)/g, '\n');
+
   if (block) {
-    const stripped = cleanMath(content);
+    const stripped = cleanMath(normalizedInput);
     return `<div class="katex-display math-display-wrapper my-2 overflow-x-auto">${safeKatexRender(stripped, true)}</div>`;
   }
 
-  const { tokenizedText, mathItems } = tokenizeMath(content);
+  const { tokenizedText, mathItems } = tokenizeMath(normalizedInput);
   let html = renderMarkdownText(tokenizedText);
 
   for (const item of mathItems) {

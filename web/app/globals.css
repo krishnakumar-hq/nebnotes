@@ -92,6 +92,26 @@
   border: 1px solid #E5E5EA;
 }
 
+/* Continuous left-aligned multiline working inside MathSolutionLayout (no per-step card boxes) */
+.math-solution-area .math-display-wrapper {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0.2rem 0;
+  margin: 0.15rem 0;
+  text-align: left;
+}
+
+.math-solution-area .katex-display {
+  text-align: left;
+  margin: 0.15rem 0;
+  padding: 0.2rem 0;
+}
+
+.math-solution-area .katex-display > .katex {
+  text-align: left;
+}
+
 /* Question & Answer Card Base */
 .question-card {
   background-color: #FFFFFF;

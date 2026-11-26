@@ -315,11 +315,11 @@ export const MATH_CHAPTER15_WORKED_EXAMPLES: MathChapter15WorkedExample[] = [
     problem: 'Evaluate the limit: $\\lim_{x \\to 0} \\frac{\\sqrt{1 + 3x} - \\sqrt{1 - 2x}}{x}$.',
     concept: 'Rationalizing the numerator when direct substitution yields [0/0]',
     steps: [
-      'Direct substitution at $x = 0$ gives $\\frac{\\sqrt{1+0} - \\sqrt{1-0}}{0} = \\frac{1 - 1}{0} = \\left[\\frac{0}{0}\\right]$ (indeterminate form).',
+      'Direct substitution at $x = 0$ gives \n$$\n\\begin{aligned}\n\\frac{\\sqrt{1+0} - \\sqrt{1-0}}{0} &= \\frac{1 - 1}{0} \\\\[8pt]\n&= \\left[\\frac{0}{0}\\right]\n\\end{aligned}\n$$ (indeterminate form).',
       'Multiply the numerator and denominator by the conjugate radical factor $(\\sqrt{1 + 3x} + \\sqrt{1 - 2x})$:\n$$\\lim_{x \\to 0} \\frac{(\\sqrt{1 + 3x} - \\sqrt{1 - 2x})(\\sqrt{1 + 3x} + \\sqrt{1 - 2x})}{x(\\sqrt{1 + 3x} + \\sqrt{1 - 2x})}$$',
-      'Simplify the numerator using $(A - B)(A + B) = A^2 - B^2$:\n$$(\\sqrt{1 + 3x})^2 - (\\sqrt{1 - 2x})^2 = (1 + 3x) - (1 - 2x) = 1 + 3x - 1 + 2x = 5x$$',
+      'Simplify the numerator using $(A - B)(A + B) = A^2 - B^2$:\n$$\n\\begin{aligned}\n(\\sqrt{1 + 3x})^2 - (\\sqrt{1 - 2x})^2 &= (1 + 3x) - (1 - 2x) \\\\[8pt]\n&= 1 + 3x - 1 + 2x \\\\[8pt]\n&= 5x\n\\end{aligned}\n$$',
       'Substitute into the limit expression and cancel the non-zero factor $x$ ($x \\ne 0$ as $x \\to 0$):\n$$\\lim_{x \\to 0} \\frac{5x}{x(\\sqrt{1 + 3x} + \\sqrt{1 - 2x})} = \\lim_{x \\to 0} \\frac{5}{\\sqrt{1 + 3x} + \\sqrt{1 - 2x}}$$',
-      'Substitute $x = 0$ into the simplified expression:\n$$= \\frac{5}{\\sqrt{1 + 0} + \\sqrt{1 - 0}} = \\frac{5}{1 + 1} = \\frac{5}{2}$$'
+      'Substitute $x = 0$ into the simplified expression:\n$$\n\\begin{aligned}\n&= \\frac{5}{\\sqrt{1 + 0} + \\sqrt{1 - 0}} \\\\[8pt]\n&= \\frac{5}{1 + 1} \\\\[8pt]\n&= \\frac{5}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\lim_{x \\to 0} \\frac{\\sqrt{1 + 3x} - \\sqrt{1 - 2x}}{x} = \\frac{5}{2}$'
   },
@@ -332,9 +332,9 @@ export const MATH_CHAPTER15_WORKED_EXAMPLES: MathChapter15WorkedExample[] = [
     steps: [
       'Direct substitution as $x \\to \\infty$ yields $\\sqrt{\\infty} - \\infty = [\\infty - \\infty]$, which is indeterminate.',
       'Multiply and divide by the conjugate expression $(\\sqrt{x^2 + 5x} + x)$:\n$$\\lim_{x \\to \\infty} \\frac{(\\sqrt{x^2 + 5x} - x)(\\sqrt{x^2 + 5x} + x)}{\\sqrt{x^2 + 5x} + x}$$',
-      'Expand the numerator: $(x^2 + 5x) - x^2 = 5x$.\n$$= \\lim_{x \\to \\infty} \\frac{5x}{\\sqrt{x^2 + 5x} + x}$$',
-      'Factor out $x$ from the square root in the denominator ($x > 0$ for $x \\to \\infty$, so $\\sqrt{x^2} = x$):\n$$\\sqrt{x^2 + 5x} + x = x\\sqrt{1 + \\frac{5}{x}} + x = x\\left(\\sqrt{1 + \\frac{5}{x}} + 1\\right)$$',
-      'Cancel $x$ from numerator and denominator, then apply $x \\to \\infty$:\n$$= \\lim_{x \\to \\infty} \\frac{5}{\\sqrt{1 + \\frac{5}{x}} + 1} = \\frac{5}{\\sqrt{1 + 0} + 1} = \\frac{5}{1 + 1} = \\frac{5}{2}$$'
+      'Expand the numerator: $(x^2 + 5x) - x^2 = 5x$.\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\infty} \\frac{5x}{\\sqrt{x^2 + 5x} + x}\n\\end{aligned}\n$$',
+      'Factor out $x$ from the square root in the denominator ($x > 0$ for $x \\to \\infty$, so $\\sqrt{x^2} = x$):\n$$\n\\begin{aligned}\n\\sqrt{x^2 + 5x} + x &= x\\sqrt{1 + \\frac{5}{x}} + x \\\\[8pt]\n&= x\\left(\\sqrt{1 + \\frac{5}{x}} + 1\\right)\n\\end{aligned}\n$$',
+      'Cancel $x$ from numerator and denominator, then apply $x \\to \\infty$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\infty} \\frac{5}{\\sqrt{1 + \\frac{5}{x}} + 1} \\\\[8pt]\n&= \\frac{5}{\\sqrt{1 + 0} + 1} \\\\[8pt]\n&= \\frac{5}{1 + 1} \\\\[8pt]\n&= \\frac{5}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 5x} - x\\right) = \\frac{5}{2}$'
   },
@@ -347,8 +347,8 @@ export const MATH_CHAPTER15_WORKED_EXAMPLES: MathChapter15WorkedExample[] = [
     steps: [
       'Direct substitution gives $\\frac{1 - \\cos 0}{0 \\cdot \\sin 0} = \\left[\\frac{0}{0}\\right]$.',
       'Apply the standard trigonometric identity $1 - \\cos 4x = 2\\sin^2(2x)$:\n$$\\lim_{x \\to 0} \\frac{2\\sin^2 2x}{x \\sin 2x}$$',
-      'Cancel one $\\sin 2x$ factor (for $x \\ne 0$):\n$$= \\lim_{x \\to 0} \\frac{2\\sin 2x}{x}$$',
-      'Multiply and divide the denominator by $2$ to match the standard argument $2x \\to 0$:\n$$= 2 \\times 2 \\times \\lim_{2x \\to 0} \\frac{\\sin 2x}{2x} = 4 \\times 1 = 4$$'
+      'Cancel one $\\sin 2x$ factor (for $x \\\ne 0$):\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 0} \\frac{2\\sin 2x}{x}\n\\end{aligned}\n$$',
+      'Multiply and divide the denominator by $2$ to match the standard argument $2x \\to 0$:\n$$\n\\begin{aligned}\n&= 2 \\times 2 \\times \\lim_{2x \\to 0} \\frac{\\sin 2x}{2x} \\\\[8pt]\n&= 4 \\times 1 \\\\[8pt]\n&= 4\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\lim_{x \\to 0} \\frac{1 - \\cos 4x}{x \\sin 2x} = 4$'
   },
@@ -362,7 +362,7 @@ export const MATH_CHAPTER15_WORKED_EXAMPLES: MathChapter15WorkedExample[] = [
       'Direct substitution at $x = 0$ gives $\\frac{e^0 - e^0}{0} = \\left[\\frac{0}{0}\\right]$.',
       'Subtract and add $1$ in the numerator:\n$$e^{3x} - e^{-2x} = (e^{3x} - 1) - (e^{-2x} - 1)$$',
       'Split the fraction into two separate limits:\n$$\\lim_{x \\to 0} \\left[ \\frac{e^{3x} - 1}{x} - \\frac{e^{-2x} - 1}{x} \\right]$$',
-      'Standardize the denominators using $\\lim_{u \\to 0} \\frac{e^u - 1}{u} = 1$:\n$$\\lim_{x \\to 0} \\left[ 3 \\cdot \\frac{e^{3x} - 1}{3x} - (-2) \\cdot \\frac{e^{-2x} - 1}{-2x} \\right] = 3(1) - (-2)(1) = 3 + 2 = 5$$'
+      'Standardize the denominators using $\\lim_{u \\to 0} \\frac{e^u - 1}{u} = 1$:\n$$\n\\begin{aligned}\n\\lim_{x \\to 0} \\left[ 3 \\cdot \\frac{e^{3x} - 1}{3x} - (-2) \\cdot \\frac{e^{-2x} - 1}{-2x} \\right] &= 3(1) - (-2)(1) \\\\[8pt]\n&= 3 + 2 \\\\[8pt]\n&= 5\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\lim_{x \\to 0} \\frac{e^{3x} - e^{-2x}}{x} = 5$'
   },
@@ -373,11 +373,11 @@ export const MATH_CHAPTER15_WORKED_EXAMPLES: MathChapter15WorkedExample[] = [
     problem: 'Find the value of $m$ so that the function $f(x)$ is continuous at $x = 2$, where:\n$$f(x) = \\begin{cases} mx + 1 & \\text{for } x \\le 2 \\\\ 2x + m & \\text{for } x > 2 \\end{cases}$$',
     concept: 'Applying continuity criterion: LHL = RHL = f(2)',
     steps: [
-      'Evaluate the Left-Hand Limit (LHL) as $x \\to 2^-$ using the rule for $x \\le 2$:\n$$\\text{LHL} = \\lim_{x \\to 2^-} f(x) = \\lim_{x \\to 2^-} (mx + 1) = m(2) + 1 = 2m + 1$$',
-      'Evaluate the Right-Hand Limit (RHL) as $x \\to 2^+$ using the rule for $x > 2$:\n$$\\text{RHL} = \\lim_{x \\to 2^+} f(x) = \\lim_{x \\to 2^+} (2x + m) = 2(2) + m = 4 + m$$',
-      'Calculate the functional value at $x = 2$:\n$$f(2) = m(2) + 1 = 2m + 1$$',
+      'Evaluate the Left-Hand Limit (LHL) as $x \\to 2^-$ using the rule for $x \\le 2$:\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 2^-} f(x) \\\\[8pt]\n&= \\lim_{x \\to 2^-} (mx + 1) \\\\[8pt]\n&= m(2) + 1 \\\\[8pt]\n&= 2m + 1\n\\end{aligned}\n$$',
+      'Evaluate the Right-Hand Limit (RHL) as $x \\to 2^+$ using the rule for $x > 2$:\n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 2^+} f(x) \\\\[8pt]\n&= \\lim_{x \\to 2^+} (2x + m) \\\\[8pt]\n&= 2(2) + m \\\\[8pt]\n&= 4 + m\n\\end{aligned}\n$$',
+      'Calculate the functional value at $x = 2$:\n$$\n\\begin{aligned}\nf(2) &= m(2) + 1 \\\\[8pt]\n&= 2m + 1\n\\end{aligned}\n$$',
       'For $f(x)$ to be continuous at $x = 2$, the condition $\\text{LHL} = \\text{RHL} = f(2)$ must hold:\n$$2m + 1 = 4 + m$$',
-      'Solve the linear equation for $m$:\n$$2m - m = 4 - 1 \\implies m = 3$$'
+      'Solve the linear equation for $m$:\n$$\n\\begin{aligned}\n2m - m &= 4 - 1 \\implies m \\\\[8pt]\n&= 3\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$m = 3$'
   },
@@ -388,9 +388,9 @@ export const MATH_CHAPTER15_WORKED_EXAMPLES: MathChapter15WorkedExample[] = [
     problem: 'Determine whether $f(x) = \\frac{x^3 - 8}{x - 2}$ is continuous at $x = 2$. If discontinuous, state the type of discontinuity and redefine $f(2)$ to make $f(x)$ continuous.',
     concept: 'Evaluating limit of rational function and filling the hole discontinuity',
     steps: [
-      'Examine $f(2)$: $f(2) = \\frac{2^3 - 8}{2 - 2} = \\frac{0}{0}$, which is undefined. Hence condition 1 of continuity fails, so $f(x)$ is discontinuous at $x = 2$.',
+      'Examine $f(2)$: \n$$\n\\begin{aligned}\nf(2) &= \\frac{2^3 - 8}{2 - 2} \\\\[8pt]\n&= \\frac{0}{0}\n\\end{aligned}\n$$, which is undefined. Hence condition 1 of continuity fails, so $f(x)$ is discontinuous at $x = 2$.',
       'Compute the limit as $x \\to 2$ by factoring the difference of cubes $x^3 - 8 = (x - 2)(x^2 + 2x + 4)$:\n$$\\lim_{x \\to 2} f(x) = \\lim_{x \\to 2} \\frac{(x - 2)(x^2 + 2x + 4)}{x - 2}$$',
-      'Cancel the non-zero common factor $(x - 2)$:\n$$= \\lim_{x \\to 2} (x^2 + 2x + 4) = 2^2 + 2(2) + 4 = 4 + 4 + 4 = 12$$',
+      'Cancel the non-zero common factor $(x - 2)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 2} (x^2 + 2x + 4) \\\\[8pt]\n&= 2^2 + 2(2) + 4 \\\\[8pt]\n&= 4 + 4 + 4 \\\\[8pt]\n&= 12\n\\end{aligned}\n$$',
       'Since the limit exists finitely ($\\lim_{x \\to 2} f(x) = 12$) but $f(2)$ is undefined, the function has a **removable discontinuity** at $x = 2$.',
       'To make $f(x)$ continuous at $x = 2$, we redefine the function as:\n$$f(x) = \\begin{cases} \\frac{x^3 - 8}{x - 2} & \\text{if } x \\ne 2 \\\\ 12 & \\text{if } x = 2 \\end{cases}$$'
     ],
@@ -416,8 +416,8 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     method: 'Direct Substitution',
     steps: [
       'Given expression: $\\lim_{x \\to 2} (2x^2 + 3x - 14)$.',
-      'Substitute $x = 2$ directly into the polynomial function:\n$$= 2(2)^2 + 3(2) - 14$$',
-      'Calculate intermediate values:\n$$= 2(4) + 6 - 14 = 8 + 6 - 14 = 14 - 14 = 0$$'
+      'Substitute $x = 2$ directly into the polynomial function:\n$$\n\\begin{aligned}\n&= 2(2)^2 + 3(2) - 14\n\\end{aligned}\n$$',
+      'Calculate intermediate values:\n$$\n\\begin{aligned}\n&= 2(4) + 6 - 14 \\\\[8pt]\n&= 8 + 6 - 14 \\\\[8pt]\n&= 14 - 14 \\\\[8pt]\n&= 0\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$0$',
     difficulty: 'easy'
@@ -432,8 +432,8 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     method: 'Direct Substitution',
     steps: [
       'Given expression: $\\lim_{x \\to 5} (x^2 + 2x - 9)$.',
-      'Substitute $x = 5$ directly:\n$$= 5^2 + 2(5) - 9$$',
-      'Compute intermediate values:\n$$= 25 + 10 - 9 = 35 - 9 = 26$$'
+      'Substitute $x = 5$ directly:\n$$\n\\begin{aligned}\n&= 5^2 + 2(5) - 9\n\\end{aligned}\n$$',
+      'Compute intermediate values:\n$$\n\\begin{aligned}\n&= 25 + 10 - 9 \\\\[8pt]\n&= 35 - 9 \\\\[8pt]\n&= 26\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$26$',
     difficulty: 'easy'
@@ -448,8 +448,8 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     method: 'Direct Substitution',
     steps: [
       'Given expression: $\\lim_{x \\to 1} \\frac{3x^2 + 2x - 4}{x^2 + 5x - 4}$.',
-      'Substitute $x = 1$ into numerator and denominator:\nNumerator: $3(1)^2 + 2(1) - 4 = 3 + 2 - 4 = 1$\nDenominator: $1^2 + 5(1) - 4 = 1 + 5 - 4 = 2$',
-      'Since the denominator is non-zero ($2 \\ne 0$), direct substitution is valid:\n$$= \\frac{1}{2}$$'
+      'Substitute $x = 1$ into numerator and denominator:\nNumerator: \n$$\n\\begin{aligned}\n3(1)^2 + 2(1) - 4 &= 3 + 2 - 4 \\\\[8pt]\n&= 1\n\\end{aligned}\n$$\nDenominator: \n$$\n\\begin{aligned}\n1^2 + 5(1) - 4 &= 1 + 5 - 4 \\\\[8pt]\n&= 2\n\\end{aligned}\n$$',
+      'Since the denominator is non-zero ($2 \\\ne 0$), direct substitution is valid:\n$$\n\\begin{aligned}\n&= \\frac{1}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{1}{2}$',
     difficulty: 'easy'
@@ -464,8 +464,8 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     method: 'Direct Substitution',
     steps: [
       'Given expression: $\\lim_{x \\to 3} \\frac{6x^2 + 3x - 12}{2x^2 + x + 1}$.',
-      'Substitute $x = 3$ into numerator and denominator:\nNumerator: $6(3)^2 + 3(3) - 12 = 6(9) + 9 - 12 = 54 + 9 - 12 = 51$\nDenominator: $2(3)^2 + 3 + 1 = 2(9) + 3 + 1 = 18 + 3 + 1 = 22$',
-      'Since the denominator is non-zero ($22 \\ne 0$):\n$$= \\frac{51}{22}$$'
+      'Substitute $x = 3$ into numerator and denominator:\nNumerator: \n$$\n\\begin{aligned}\n6(3)^2 + 3(3) - 12 &= 6(9) + 9 - 12 \\\\[8pt]\n&= 54 + 9 - 12 \\\\[8pt]\n&= 51\n\\end{aligned}\n$$\nDenominator: \n$$\n\\begin{aligned}\n2(3)^2 + 3 + 1 &= 2(9) + 3 + 1 \\\\[8pt]\n&= 18 + 3 + 1 \\\\[8pt]\n&= 22\n\\end{aligned}\n$$',
+      'Since the denominator is non-zero ($22 \\\ne 0$):\n$$\n\\begin{aligned}\n&= \\frac{51}{22}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{51}{22}$',
     difficulty: 'easy'
@@ -486,8 +486,8 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'At $x = 0$, the function takes the indeterminate form $\\left[\\frac{0}{0}\\right]$.',
       'Factor out $x$ from both the numerator and denominator:\n$$\\lim_{x \\to 0} \\frac{x(4x^2 - x + 2)}{x(3x + 4)}$$',
-      'Cancel the non-zero common factor $x$ ($x \\ne 0$ as $x \\to 0$):\n$$= \\lim_{x \\to 0} \\frac{4x^2 - x + 2}{3x + 4}$$',
-      'Substitute $x = 0$:\n$$= \\frac{4(0)^2 - 0 + 2}{3(0) + 4} = \\frac{2}{4} = \\frac{1}{2}$$'
+      'Cancel the non-zero common factor $x$ ($x \\\ne 0$ as $x \\to 0$):\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 0} \\frac{4x^2 - x + 2}{3x + 4}\n\\end{aligned}\n$$',
+      'Substitute $x = 0$:\n$$\n\\begin{aligned}\n&= \\frac{4(0)^2 - 0 + 2}{3(0) + 4} \\\\[8pt]\n&= \\frac{2}{4} \\\\[8pt]\n&= \\frac{1}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{1}{2}$',
     difficulty: 'easy'
@@ -504,10 +504,10 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     relevantFormula: 'a^3 - b^3 = (a - b)(a^2 + ab + b^2), \\quad a^2 - b^2 = (a - b)(a + b)',
     steps: [
       'At $x = 4$, the expression gives $\\frac{4^3 - 64}{4^2 - 16} = \\frac{0}{0}$, which is indeterminate.',
-      'Factor numerator $x^3 - 64 = x^3 - 4^3 = (x - 4)(x^2 + 4x + 16)$.',
-      'Factor denominator $x^2 - 16 = x^2 - 4^2 = (x - 4)(x + 4)$.',
+      'Factor numerator \n$$\n\\begin{aligned}\nx^3 - 64 &= x^3 - 4^3 \\\\[8pt]\n&= (x - 4)(x^2 + 4x + 16)\n\\end{aligned}\n$',
+      'Factor denominator \n$$\n\\begin{aligned}\nx^2 - 16 &= x^2 - 4^2 \\\\[8pt]\n&= (x - 4)(x + 4)\n\\end{aligned}\n$',
       'Rewrite the limit and cancel the common factor $(x - 4)$:\n$$\\lim_{x \\to 4} \\frac{(x - 4)(x^2 + 4x + 16)}{(x - 4)(x + 4)} = \\lim_{x \\to 4} \\frac{x^2 + 4x + 16}{x + 4}$$',
-      'Substitute $x = 4$:\n$$= \\frac{4^2 + 4(4) + 16}{4 + 4} = \\frac{16 + 16 + 16}{8} = \\frac{48}{8} = 6$$'
+      'Substitute $x = 4$:\n$$\n\\begin{aligned}\n&= \\frac{4^2 + 4(4) + 16}{4 + 4} \\\\[8pt]\n&= \\frac{16 + 16 + 16}{8} \\\\[8pt]\n&= \\frac{48}{8} \\\\[8pt]\n&= 6\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$6$',
     difficulty: 'easy'
@@ -525,7 +525,7 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'At $x = a$, the function yields $\\frac{a^{2/3} - a^{2/3}}{a - a} = \\left[\\frac{0}{0}\\right]$.',
       'Applying the standard formula with $n = \\frac{2}{3}$:\n$$\\lim_{x \\to a} \\frac{x^{2/3} - a^{2/3}}{x - a} = \\frac{2}{3} a^{(2/3) - 1}$$',
-      'Simplify the exponent:\n$$= \\frac{2}{3} a^{-1/3} = \\frac{2}{3\\sqrt[3]{a}}$$'
+      'Simplify the exponent:\n$$\n\\begin{aligned}\n&= \\frac{2}{3} a^{-1/3} \\\\[8pt]\n&= \\frac{2}{3\\sqrt[3]{a}}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{2}{3} a^{-1/3}$',
     difficulty: 'medium'
@@ -541,9 +541,9 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     method: 'Factorization',
     steps: [
       'At $x = 1$, the function yields $\\frac{1 + 3 - 4}{1 - 1} = \\left[\\frac{0}{0}\\right]$.',
-      'Factor the quadratic numerator by splitting the middle term:\n$$x^2 + 3x - 4 = x^2 + 4x - x - 4 = x(x + 4) - 1(x + 4) = (x + 4)(x - 1)$$',
+      'Factor the quadratic numerator by splitting the middle term:\n$$\n\\begin{aligned}\nx^2 + 3x - 4 &= x^2 + 4x - x - 4 \\\\[8pt]\n&= x(x + 4) - 1(x + 4) \\\\[8pt]\n&= (x + 4)(x - 1)\n\\end{aligned}\n$$',
       'Substitute into the limit and cancel $(x - 1)$:\n$$\\lim_{x \\to 1} \\frac{(x + 4)(x - 1)}{x - 1} = \\lim_{x \\to 1} (x + 4)$$',
-      'Evaluate at $x = 1$:\n$$= 1 + 4 = 5$$'
+      'Evaluate at $x = 1$:\n$$\n\\begin{aligned}\n&= 1 + 4 \\\\[8pt]\n&= 5\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$5$',
     difficulty: 'easy'
@@ -558,11 +558,11 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Factorization',
     steps: [
-      'At $x = 2$, numerator is $2^2 - 5(2) + 6 = 4 - 10 + 6 = 0$; denominator is $2^2 - 2 - 2 = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
-      'Factor numerator: $x^2 - 3x - 2x + 6 = x(x - 3) - 2(x - 3) = (x - 3)(x - 2)$.',
-      'Factor denominator: $x^2 - 2x + x - 2 = x(x - 2) + 1(x - 2) = (x - 2)(x + 1)$.',
+      'At $x = 2$, numerator is \n$$\n\\begin{aligned}\n2^2 - 5(2) + 6 &= 4 - 10 + 6 \\\\[8pt]\n&= 0\n\\end{aligned}\n$$; denominator is $2^2 - 2 - 2 = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
+      'Factor numerator: \n$$\n\\begin{aligned}\nx^2 - 3x - 2x + 6 &= x(x - 3) - 2(x - 3) \\\\[8pt]\n&= (x - 3)(x - 2)\n\\end{aligned}\n$',
+      'Factor denominator: \n$$\n\\begin{aligned}\nx^2 - 2x + x - 2 &= x(x - 2) + 1(x - 2) \\\\[8pt]\n&= (x - 2)(x + 1)\n\\end{aligned}\n$',
       'Cancel common factor $(x - 2)$:\n$$\\lim_{x \\to 2} \\frac{(x - 3)(x - 2)}{(x - 2)(x + 1)} = \\lim_{x \\to 2} \\frac{x - 3}{x + 1}$$',
-      'Substitute $x = 2$:\n$$= \\frac{2 - 3}{2 + 1} = -\\frac{1}{3}$$'
+      'Substitute $x = 2$:\n$$\n\\begin{aligned}\n&= \\frac{2 - 3}{2 + 1} \\\\[8pt]\n&= -\\frac{1}{3}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$-\\frac{1}{3}$',
     difficulty: 'easy'
@@ -581,7 +581,7 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
       'Factor numerator: $x^2 - 4x + 4 = (x - 2)^2$.',
       'Factor denominator: $x^2 - 7x + 10 = (x - 2)(x - 5)$.',
       'Cancel $(x - 2)$:\n$$\\lim_{x \\to 2} \\frac{(x - 2)(x - 2)}{(x - 2)(x - 5)} = \\lim_{x \\to 2} \\frac{x - 2}{x - 5}$$',
-      'Substitute $x = 2$:\n$$= \\frac{2 - 2}{2 - 5} = \\frac{0}{-3} = 0$$'
+      'Substitute $x = 2$:\n$$\n\\begin{aligned}\n&= \\frac{2 - 2}{2 - 5} \\\\[8pt]\n&= \\frac{0}{-3} \\\\[8pt]\n&= 0\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$0$',
     difficulty: 'easy'
@@ -598,9 +598,9 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'At $x = a$, numerator is $\\sqrt{3a} - \\sqrt{2a + a} = 0$; denominator is $2(a - a) = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
       'Multiply numerator and denominator by $(\\sqrt{3x} + \\sqrt{2x + a})$:\n$$\\lim_{x \\to a} \\frac{(\\sqrt{3x} - \\sqrt{2x + a})(\\sqrt{3x} + \\sqrt{2x + a})}{2(x - a)(\\sqrt{3x} + \\sqrt{2x + a})}$$',
-      'Simplify numerator: $(\\sqrt{3x})^2 - (\\sqrt{2x + a})^2 = 3x - (2x + a) = x - a$.',
-      'Cancel $(x - a)$:\n$$= \\lim_{x \\to a} \\frac{x - a}{2(x - a)(\\sqrt{3x} + \\sqrt{2x + a})} = \\lim_{x \\to a} \\frac{1}{2(\\sqrt{3x} + \\sqrt{2x + a})}$$',
-      'Substitute $x = a$:\n$$= \\frac{1}{2(\\sqrt{3a} + \\sqrt{3a})} = \\frac{1}{2(2\\sqrt{3a})} = \\frac{1}{4\\sqrt{3a}}$$'
+      'Simplify numerator: \n$$\n\\begin{aligned}\n(\\sqrt{3x})^2 - (\\sqrt{2x + a})^2 &= 3x - (2x + a) \\\\[8pt]\n&= x - a\n\\end{aligned}\n$',
+      'Cancel $(x - a)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to a} \\frac{x - a}{2(x - a)(\\sqrt{3x} + \\sqrt{2x + a})} \\\\[8pt]\n&= \\lim_{x \\to a} \\frac{1}{2(\\sqrt{3x} + \\sqrt{2x + a})}\n\\end{aligned}\n$$',
+      'Substitute $x = a$:\n$$\n\\begin{aligned}\n&= \\frac{1}{2(\\sqrt{3a} + \\sqrt{3a})} \\\\[8pt]\n&= \\frac{1}{2(2\\sqrt{3a})} \\\\[8pt]\n&= \\frac{1}{4\\sqrt{3a}}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{1}{4\\sqrt{3a}}$',
     difficulty: 'medium'
@@ -617,9 +617,9 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'At $x = a$, numerator is $\\sqrt{2a} - \\sqrt{2a} = 0$; denominator is $\\sqrt{a} - \\sqrt{a} = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
       'Multiply numerator and denominator by $(\\sqrt{2x} + \\sqrt{3x - a})$ and $(\\sqrt{x} + \\sqrt{a})$:\n$$\\lim_{x \\to a} \\frac{(\\sqrt{2x} - \\sqrt{3x - a})(\\sqrt{2x} + \\sqrt{3x - a})(\\sqrt{x} + \\sqrt{a})}{(\\sqrt{x} - \\sqrt{a})(\\sqrt{x} + \\sqrt{a})(\\sqrt{2x} + \\sqrt{3x - a})}$$',
-      'Simplify products of conjugates:\nNumerator: $(2x - (3x - a))(\\sqrt{x} + \\sqrt{a}) = (a - x)(\\sqrt{x} + \\sqrt{a}) = -(x - a)(\\sqrt{x} + \\sqrt{a})$\nDenominator: $(x - a)(\\sqrt{2x} + \\sqrt{3x - a})$',
-      'Cancel $(x - a)$:\n$$= \\lim_{x \\to a} \\frac{-(\\sqrt{x} + \\sqrt{a})}{\\sqrt{2x} + \\sqrt{3x - a}}$$',
-      'Substitute $x = a$:\n$$= \\frac{-(\\sqrt{a} + \\sqrt{a})}{\\sqrt{2a} + \\sqrt{2a}} = \\frac{-2\\sqrt{a}}{2\\sqrt{2a}} = -\\frac{1}{\\sqrt{2}}$$'
+      'Simplify products of conjugates:\nNumerator: \n$$\n\\begin{aligned}\n(2x - (3x - a))(\\sqrt{x} + \\sqrt{a}) &= (a - x)(\\sqrt{x} + \\sqrt{a}) \\\\[8pt]\n&= -(x - a)(\\sqrt{x} + \\sqrt{a})\n\\end{aligned}\n$$\nDenominator: $(x - a)(\\sqrt{2x} + \\sqrt{3x - a})$',
+      'Cancel $(x - a)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to a} \\frac{-(\\sqrt{x} + \\sqrt{a})}{\\sqrt{2x} + \\sqrt{3x - a}}\n\\end{aligned}\n$$',
+      'Substitute $x = a$:\n$$\n\\begin{aligned}\n&= \\frac{-(\\sqrt{a} + \\sqrt{a})}{\\sqrt{2a} + \\sqrt{2a}} \\\\[8pt]\n&= \\frac{-2\\sqrt{a}}{2\\sqrt{2a}} \\\\[8pt]\n&= -\\frac{1}{\\sqrt{2}}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$-\\frac{1}{\\sqrt{2}}$',
     difficulty: 'medium'
@@ -637,8 +637,8 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
       'As presented in the textbook manual (page 244), the problem is evaluated via conjugate rationalization.',
       'Multiply numerator and denominator by $(2x + \\sqrt{3 - x^2})$:\n$$\\lim_{x \\to 1} \\frac{(2x - \\sqrt{3 - x^2})(2x + \\sqrt{3 - x^2})}{(x - 1)(2x + \\sqrt{3 - x^2})}$$',
       'Following the manual algebraic reduction:\nNumerator factors as $(x - 1)(x + 3)$.',
-      'Cancelling $(x - 1)$ leaves:\n$$= \\lim_{x \\to 1} \\frac{x + 3}{2x + \\sqrt{3 - x^2}}$$',
-      'Evaluating at $x = 1$:\n$$= \\frac{1 + 3}{2(1) + \\sqrt{3 - 1^2}} = \\frac{4}{2 + \\sqrt{2}}$$'
+      'Cancelling $(x - 1)$ leaves:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 1} \\frac{x + 3}{2x + \\sqrt{3 - x^2}}\n\\end{aligned}\n$$',
+      'Evaluating at $x = 1$:\n$$\n\\begin{aligned}\n&= \\frac{1 + 3}{2(1) + \\sqrt{3 - 1^2}} \\\\[8pt]\n&= \\frac{4}{2 + \\sqrt{2}}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{4}{2 + \\sqrt{2}}$',
     verifiedNotes: 'Textbook manual gives result with intermediate numerator factor (x - 1)(x + 3).',
@@ -656,8 +656,8 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'Multiply numerator and denominator by the conjugate $(x + \\sqrt{6 - x^2})$:\n$$\\lim_{x \\to 2} \\frac{(x - \\sqrt{6 - x^2})(x + \\sqrt{6 - x^2})}{(x - 2)(x + \\sqrt{6 - x^2})}$$',
       'Following the manual factoring of the algebraic numerator $(x - 2)(x + 3)$:',
-      'Cancel $(x - 2)$:\n$$= \\lim_{x \\to 2} \\frac{x + 3}{x + \\sqrt{6 - x^2}}$$',
-      'Substitute $x = 2$:\n$$= \\frac{2 + 3}{2 + \\sqrt{6 - 2^2}} = \\frac{5}{2 + \\sqrt{2}}$$'
+      'Cancel $(x - 2)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 2} \\frac{x + 3}{x + \\sqrt{6 - x^2}}\n\\end{aligned}\n$$',
+      'Substitute $x = 2$:\n$$\n\\begin{aligned}\n&= \\frac{2 + 3}{2 + \\sqrt{6 - 2^2}} \\\\[8pt]\n&= \\frac{5}{2 + \\sqrt{2}}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{5}{2 + \\sqrt{2}}$',
     difficulty: 'medium'
@@ -673,10 +673,10 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     method: 'Algebraic substitution & difference of squares',
     steps: [
       'At $x = 64$, $\\sqrt[6]{64} = 2$ and $\\sqrt[3]{64} = 4$. Form $\\left[\\frac{0}{0}\\right]$.',
-      'Notice that $\\sqrt[3]{x} = x^{1/3} = (x^{1/6})^2 = (\\sqrt[6]{x})^2$.',
-      'The denominator is a difference of squares:\n$$x^{1/3} - 4 = (x^{1/6})^2 - 2^2 = (x^{1/6} - 2)(x^{1/6} + 2)$$',
+      'Notice that \n$$\n\\begin{aligned}\n\\sqrt[3]{x} &= x^{1/3} \\\\[8pt]\n&= (x^{1/6})^2 \\\\[8pt]\n&= (\\sqrt[6]{x})^2\n\\end{aligned}\n$',
+      'The denominator is a difference of squares:\n$$\n\\begin{aligned}\nx^{1/3} - 4 &= (x^{1/6})^2 - 2^2 \\\\[8pt]\n&= (x^{1/6} - 2)(x^{1/6} + 2)\n\\end{aligned}\n$$',
       'Substitute and cancel the common factor $(x^{1/6} - 2)$:\n$$\\lim_{x \\to 64} \\frac{x^{1/6} - 2}{(x^{1/6} - 2)(x^{1/6} + 2)} = \\lim_{x \\to 64} \\frac{1}{x^{1/6} + 2}$$',
-      'Substitute $x = 64$:\n$$= \\frac{1}{64^{1/6} + 2} = \\frac{1}{2 + 2} = \\frac{1}{4}$$'
+      'Substitute $x = 64$:\n$$\n\\begin{aligned}\n&= \\frac{1}{64^{1/6} + 2} \\\\[8pt]\n&= \\frac{1}{2 + 2} \\\\[8pt]\n&= \\frac{1}{4}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{1}{4}$',
     difficulty: 'medium'
@@ -693,9 +693,9 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'At $x = a$, numerator is $\\sqrt{2a} - \\sqrt{2a} = 0$; denominator is $4(a - a) = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
       'Multiply numerator and denominator by $(\\sqrt{3a - x} + \\sqrt{x + a})$:\n$$\\lim_{x \\to a} \\frac{(\\sqrt{3a - x} - \\sqrt{x + a})(\\sqrt{3a - x} + \\sqrt{x + a})}{4(x - a)(\\sqrt{3a - x} + \\sqrt{x + a})}$$',
-      'Simplify numerator: $(3a - x) - (x + a) = 3a - x - x - a = 2a - 2x = -2(x - a)$.',
-      'Cancel $(x - a)$:\n$$= \\lim_{x \\to a} \\frac{-2(x - a)}{4(x - a)(\\sqrt{3a - x} + \\sqrt{x + a})} = \\lim_{x \\to a} \\frac{-1}{2(\\sqrt{3a - x} + \\sqrt{x + a})}$$',
-      'Substitute $x = a$:\n$$= \\frac{-1}{2(\\sqrt{3a - a} + \\sqrt{a + a})} = \\frac{-1}{2(\\sqrt{2a} + \\sqrt{2a})} = \\frac{-1}{2(2\\sqrt{2a})} = -\\frac{1}{4\\sqrt{2a}}$$'
+      'Simplify numerator: \n$$\n\\begin{aligned}\n(3a - x) - (x + a) &= 3a - x - x - a \\\\[8pt]\n&= 2a - 2x \\\\[8pt]\n&= -2(x - a)\n\\end{aligned}\n$',
+      'Cancel $(x - a)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to a} \\frac{-2(x - a)}{4(x - a)(\\sqrt{3a - x} + \\sqrt{x + a})} \\\\[8pt]\n&= \\lim_{x \\to a} \\frac{-1}{2(\\sqrt{3a - x} + \\sqrt{x + a})}\n\\end{aligned}\n$$',
+      'Substitute $x = a$:\n$$\n\\begin{aligned}\n&= \\frac{-1}{2(\\sqrt{3a - a} + \\sqrt{a + a})} \\\\[8pt]\n&= \\frac{-1}{2(\\sqrt{2a} + \\sqrt{2a})} \\\\[8pt]\n&= \\frac{-1}{2(2\\sqrt{2a})} \\\\[8pt]\n&= -\\frac{1}{4\\sqrt{2a}}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$-\\frac{1}{4\\sqrt{2a}}$',
     difficulty: 'medium'
@@ -716,7 +716,7 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'As $x \\to \\infty$, both numerator and denominator tend to $\\infty$. Form $\\left[\\frac{\\infty}{\\infty}\\right]$.',
       'Divide numerator and denominator by $x^2$:\n$$\\lim_{x \\to \\infty} \\frac{\\frac{2x^2}{x^2}}{\\frac{3x^2 + 2}{x^2}} = \\lim_{x \\to \\infty} \\frac{2}{3 + \\frac{2}{x^2}}$$',
-      'As $x \\to \\infty$, $\\frac{2}{x^2} \\to 0$:\n$$= \\frac{2}{3 + 0} = \\frac{2}{3}$$'
+      'As $x \\to \\infty$, $\\frac{2}{x^2} \\to 0$:\n$$\n\\begin{aligned}\n&= \\frac{2}{3 + 0} \\\\[8pt]\n&= \\frac{2}{3}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{2}{3}$',
     difficulty: 'easy'
@@ -733,7 +733,7 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'As $x \\to \\infty$, the expression takes the form $\\left[\\frac{\\infty}{\\infty}\\right]$.',
       'Divide numerator and denominator by $x^2$:\n$$\\lim_{x \\to \\infty} \\frac{3 - \\frac{4}{x^2}}{4}$$',
-      'Since $\\lim_{x \\to \\infty} \\frac{4}{x^2} = 0$:\n$$= \\frac{3 - 0}{4} = \\frac{3}{4}$$'
+      'Since $\\lim_{x \\to \\infty} \\frac{4}{x^2} = 0$:\n$$\n\\begin{aligned}\n&= \\frac{3 - 0}{4} \\\\[8pt]\n&= \\frac{3}{4}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{3}{4}$',
     difficulty: 'easy'
@@ -750,7 +750,7 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'Direct evaluation gives form $\\left[\\frac{\\infty}{\\infty}\\right]$.',
       'Divide each term in numerator and denominator by $x^2$:\n$$\\lim_{x \\to \\infty} \\frac{4 + \\frac{3}{x} + \\frac{2}{x^2}}{5 + \\frac{4}{x} - \\frac{3}{x^2}}$$',
-      'Apply $\\lim_{x \\to \\infty} \\frac{1}{x} = 0$ and $\\lim_{x \\to \\infty} \\frac{1}{x^2} = 0$:\n$$= \\frac{4 + 0 + 0}{5 + 0 - 0} = \\frac{4}{5}$$'
+      'Apply $\\lim_{x \\to \\infty} \\frac{1}{x} = 0$ and $\\lim_{x \\to \\infty} \\frac{1}{x^2} = 0$:\n$$\n\\begin{aligned}\n&= \\frac{4 + 0 + 0}{5 + 0 - 0} \\\\[8pt]\n&= \\frac{4}{5}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{4}{5}$',
     difficulty: 'easy'
@@ -767,7 +767,7 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'Direct substitution gives $\\left[\\frac{\\infty}{\\infty}\\right]$.',
       'Divide numerator and denominator by $x^2$:\n$$\\lim_{x \\to \\infty} \\frac{5 + \\frac{2}{x} - \\frac{7}{x^2}}{3 + \\frac{5}{x} + \\frac{2}{x^2}}$$',
-      'Apply limits as $x \\to \\infty$:\n$$= \\frac{5 + 0 - 0}{3 + 0 + 0} = \\frac{5}{3}$$'
+      'Apply limits as $x \\to \\infty$:\n$$\n\\begin{aligned}\n&= \\frac{5 + 0 - 0}{3 + 0 + 0} \\\\[8pt]\n&= \\frac{5}{3}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{5}{3}$',
     difficulty: 'easy'
@@ -788,8 +788,8 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'As $x \\to \\infty$, the expression takes the indeterminate form $[\\infty - \\infty]$.',
       'Multiply and divide by $(\\sqrt{x} + \\sqrt{x - 3})$:\n$$\\lim_{x \\to \\infty} \\frac{(\\sqrt{x} - \\sqrt{x - 3})(\\sqrt{x} + \\sqrt{x - 3})}{\\sqrt{x} + \\sqrt{x - 3}}$$',
-      'Simplify the numerator: $x - (x - 3) = x - x + 3 = 3$.\n$$= \\lim_{x \\to \\infty} \\frac{3}{\\sqrt{x} + \\sqrt{x - 3}}$$',
-      'Factor out $\\sqrt{x}$ from denominator:\n$$= \\lim_{x \\to \\infty} \\frac{3}{\\sqrt{x}\\left(1 + \\sqrt{1 - \\frac{3}{x}}\\right)} = \\frac{3}{\\infty} = 0$$'
+      'Simplify the numerator: $x - (x - 3) = x - x + 3 = 3$.\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\infty} \\frac{3}{\\sqrt{x} + \\sqrt{x - 3}}\n\\end{aligned}\n$$',
+      'Factor out $\\sqrt{x}$ from denominator:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\infty} \\frac{3}{\\sqrt{x}\\left(1 + \\sqrt{1 - \\frac{3}{x}}\\right)} \\\\[8pt]\n&= \\frac{3}{\\infty} \\\\[8pt]\n&= 0\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$0$',
     difficulty: 'medium'
@@ -806,8 +806,8 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     steps: [
       'Form is $[\\infty - \\infty]$ as $x \\to \\infty$.',
       'Multiply and divide by $(\\sqrt{x - a} + \\sqrt{x - b})$:\n$$\\lim_{x \\to \\infty} \\frac{(\\sqrt{x - a} - \\sqrt{x - b})(\\sqrt{x - a} + \\sqrt{x - b})}{\\sqrt{x - a} + \\sqrt{x - b}}$$',
-      'Simplify numerator: $(x - a) - (x - b) = x - a - x + b = b - a$.\n$$= \\lim_{x \\to \\infty} \\frac{b - a}{\\sqrt{x - a} + \\sqrt{x - b}}$$',
-      'As $x \\to \\infty$, the denominator $\\sqrt{x - a} + \\sqrt{x - b} \\to \\infty$:\n$$= \\frac{b - a}{\\infty} = 0$$'
+      'Simplify numerator: $(x - a) - (x - b) = x - a - x + b = b - a$.\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\infty} \\frac{b - a}{\\sqrt{x - a} + \\sqrt{x - b}}\n\\end{aligned}\n$$',
+      'As $x \\to \\infty$, the denominator $\\sqrt{x - a} + \\sqrt{x - b} \\to \\infty$:\n$$\n\\begin{aligned}\n&= \\frac{b - a}{\\infty} \\\\[8pt]\n&= 0\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$0$',
     difficulty: 'medium'
@@ -823,9 +823,9 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     method: 'Conjugate Multiplication & Order Analysis',
     steps: [
       'Form is $[\\infty - \\infty]$ as $x \\to \\infty$.',
-      'Multiply and divide by $(\\sqrt{3x} + \\sqrt{x - 5})$:\n$$\\lim_{x \\to \\infty} \\frac{(\\sqrt{3x} - \\sqrt{x - 5})(\\sqrt{3x} + \\sqrt{x - 5})}{\\sqrt{3x} + \\sqrt{x - 5}} = \\lim_{x \\to \\infty} \\frac{3x - (x - 5)}{\\sqrt{3x} + \\sqrt{x - 5}} = \\lim_{x \\to \\infty} \\frac{2x + 5}{\\sqrt{3x} + \\sqrt{x - 5}}$$',
-      'Divide numerator and denominator by $\\sqrt{x}$:\n$$= \\lim_{x \\to \\infty} \\frac{2\\sqrt{x} + \\frac{5}{\\sqrt{x}}}{\\sqrt{3} + \\sqrt{1 - \\frac{5}{x}}}$$',
-      'As $x \\to \\infty$, $2\\sqrt{x} \\to \\infty$ while denominator approaches $\\sqrt{3} + 1$:\n$$= \\frac{\\infty}{\\sqrt{3} + 1} = \\infty$$',
+      'Multiply and divide by $(\\sqrt{3x} + \\sqrt{x - 5})$:\n$$\n\\begin{aligned}\n\\lim_{x \\to \\infty} \\frac{(\\sqrt{3x} - \\sqrt{x - 5})(\\sqrt{3x} + \\sqrt{x - 5})}{\\sqrt{3x} + \\sqrt{x - 5}} &= \\lim_{x \\to \\infty} \\frac{3x - (x - 5)}{\\sqrt{3x} + \\sqrt{x - 5}} \\\\[8pt]\n&= \\lim_{x \\to \\infty} \\frac{2x + 5}{\\sqrt{3x} + \\sqrt{x - 5}}\n\\end{aligned}\n$$',
+      'Divide numerator and denominator by $\\sqrt{x}$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\infty} \\frac{2\\sqrt{x} + \\frac{5}{\\sqrt{x}}}{\\sqrt{3} + \\sqrt{1 - \\frac{5}{x}}}\n\\end{aligned}\n$$',
+      'As $x \\to \\infty$, $2\\sqrt{x} \\to \\infty$ while denominator approaches $\\sqrt{3} + 1$:\n$$\n\\begin{aligned}\n&= \\frac{\\infty}{\\sqrt{3} + 1} \\\\[8pt]\n&= \\infty\n\\end{aligned}\n$$',
       'Hence, the limit of the given function does not exist (diverges to $+\\infty$).'
     ],
     finalAnswer: '$\\infty$ (Limit does not exist)',
@@ -842,9 +842,9 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     method: 'Conjugate Rationalization of Radical Factor',
     steps: [
       'Multiply and divide the bracketed difference by $(\\sqrt{x} + \\sqrt{x - a})$:\n$$\\lim_{x \\to \\infty} \\frac{\\sqrt{x}(\\sqrt{x} - \\sqrt{x - a})(\\sqrt{x} + \\sqrt{x - a})}{\\sqrt{x} + \\sqrt{x - a}}$$',
-      'Simplify the numerator: $\\sqrt{x}[x - (x - a)] = \\sqrt{x}(a) = a\\sqrt{x}$.\n$$= \\lim_{x \\to \\infty} \\frac{a\\sqrt{x}}{\\sqrt{x} + \\sqrt{x - a}}$$',
-      'Divide numerator and denominator by $\\sqrt{x}$:\n$$= \\lim_{x \\to \\infty} \\frac{a}{1 + \\sqrt{1 - \\frac{a}{x}}}$$',
-      'Apply limit as $x \\to \\infty$ (since $\\frac{a}{x} \\to 0$):\n$$= \\frac{a}{1 + \\sqrt{1 - 0}} = \\frac{a}{1 + 1} = \\frac{a}{2}$$'
+      'Simplify the numerator: $\\sqrt{x}[x - (x - a)] = \\sqrt{x}(a) = a\\sqrt{x}$.\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\infty} \\frac{a\\sqrt{x}}{\\sqrt{x} + \\sqrt{x - a}}\n\\end{aligned}\n$$',
+      'Divide numerator and denominator by $\\sqrt{x}$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\infty} \\frac{a}{1 + \\sqrt{1 - \\frac{a}{x}}}\n\\end{aligned}\n$$',
+      'Apply limit as $x \\to \\infty$ (since $\\frac{a}{x} \\to 0$):\n$$\n\\begin{aligned}\n&= \\frac{a}{1 + \\sqrt{1 - 0}} \\\\[8pt]\n&= \\frac{a}{1 + 1} \\\\[8pt]\n&= \\frac{a}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{a}{2}$',
     difficulty: 'medium'
@@ -859,9 +859,9 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     indeterminateForm: 'infinity - infinity',
     method: 'Rationalization & Case Analysis for Parameter b',
     steps: [
-      'Multiply and divide by $(\\sqrt{x - a} + \\sqrt{bx})$:\n$$\\lim_{x \\to \\infty} \\frac{(\\sqrt{x - a} - \\sqrt{bx})(\\sqrt{x - a} + \\sqrt{bx})}{\\sqrt{x - a} + \\sqrt{bx}} = \\lim_{x \\to \\infty} \\frac{(x - a) - bx}{\\sqrt{x - a} + \\sqrt{bx}} = \\lim_{x \\to \\infty} \\frac{x(1 - b) - a}{\\sqrt{x - a} + \\sqrt{bx}}$$',
+      'Multiply and divide by $(\\sqrt{x - a} + \\sqrt{bx})$:\n$$\n\\begin{aligned}\n\\lim_{x \\to \\infty} \\frac{(\\sqrt{x - a} - \\sqrt{bx})(\\sqrt{x - a} + \\sqrt{bx})}{\\sqrt{x - a} + \\sqrt{bx}} &= \\lim_{x \\to \\infty} \\frac{(x - a) - bx}{\\sqrt{x - a} + \\sqrt{bx}} \\\\[8pt]\n&= \\lim_{x \\to \\infty} \\frac{x(1 - b) - a}{\\sqrt{x - a} + \\sqrt{bx}}\n\\end{aligned}\n$$',
       '**Case I: If $b \\ne 1$:**\nDividing numerator and denominator by $\\sqrt{x}$ shows the numerator grows at order $x/\\sqrt{x} = \\sqrt{x}$ while denominator is bounded, so the limit diverges to $\\infty$ (does not exist).',
-      '**Case II: If $b = 1$:**\nNumerator becomes $x(1 - 1) - a = -a$.\n$$= \\lim_{x \\to \\infty} \\frac{-a}{\\sqrt{x - a} + \\sqrt{x}} = \\frac{-a}{\\infty} = 0$$'
+      '**Case II: If $b = 1$:**\nNumerator becomes $x(1 - 1) - a = -a$.\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\infty} \\frac{-a}{\\sqrt{x - a} + \\sqrt{x}} \\\\[8pt]\n&= \\frac{-a}{\\infty} \\\\[8pt]\n&= 0\n\\end{aligned}\n$$'
     ],
     finalAnswer: 'If $b \\ne 1$, limit does not exist ($\\infty$); if $b = 1$, limit $= 0$.',
     difficulty: 'hard'
@@ -880,11 +880,11 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Simultaneous Double Rationalization',
     steps: [
-      'At $x = 2$, numerator is $2 - \\sqrt{8 - 4} = 2 - 2 = 0$; denominator is $\\sqrt{4 + 12} - 4 = 4 - 4 = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
+      'At $x = 2$, numerator is \n$$\n\\begin{aligned}\n2 - \\sqrt{8 - 4} &= 2 - 2 \\\\[8pt]\n&= 0\n\\end{aligned}\n$$; denominator is \n$$\n\\begin{aligned}\n\\sqrt{4 + 12} - 4 &= 4 - 4 \\\\[8pt]\n&= 0\n\\end{aligned}\n$ Form $\\left[\\frac{0}{0}\\right]$.',
       'Multiply numerator and denominator simultaneously by $(x + \\sqrt{8 - x^2})$ and $(\\sqrt{x^2 + 12} + 4)$:\n$$\\lim_{x \\to 2} \\frac{(x - \\sqrt{8 - x^2})(x + \\sqrt{8 - x^2})(\\sqrt{x^2 + 12} + 4)}{(\\sqrt{x^2 + 12} - 4)(\\sqrt{x^2 + 12} + 4)(x + \\sqrt{8 - x^2})}$$',
-      'Expand the difference of squares in numerator and denominator:\nNumerator factor: $x^2 - (8 - x^2) = x^2 - 8 + x^2 = 2x^2 - 8 = 2(x^2 - 4)$\nDenominator factor: $(x^2 + 12) - 16 = x^2 - 4$',
-      'Cancel the common factor $(x^2 - 4)$:\n$$= \\lim_{x \\to 2} \\frac{2(x^2 - 4)(\\sqrt{x^2 + 12} + 4)}{(x^2 - 4)(x + \\sqrt{8 - x^2})} = \\lim_{x \\to 2} \\frac{2(\\sqrt{x^2 + 12} + 4)}{x + \\sqrt{8 - x^2}}$$',
-      'Substitute $x = 2$:\n$$= \\frac{2(\\sqrt{4 + 12} + 4)}{2 + \\sqrt{8 - 4}} = \\frac{2(4 + 4)}{2 + 2} = \\frac{2(8)}{4} = \\frac{16}{4} = 4$$'
+      'Expand the difference of squares in numerator and denominator:\nNumerator factor: \n$$\n\\begin{aligned}\nx^2 - (8 - x^2) &= x^2 - 8 + x^2 \\\\[8pt]\n&= 2x^2 - 8 \\\\[8pt]\n&= 2(x^2 - 4)\n\\end{aligned}\n$$\nDenominator factor: $(x^2 + 12) - 16 = x^2 - 4$',
+      'Cancel the common factor $(x^2 - 4)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 2} \\frac{2(x^2 - 4)(\\sqrt{x^2 + 12} + 4)}{(x^2 - 4)(x + \\sqrt{8 - x^2})} \\\\[8pt]\n&= \\lim_{x \\to 2} \\frac{2(\\sqrt{x^2 + 12} + 4)}{x + \\sqrt{8 - x^2}}\n\\end{aligned}\n$$',
+      'Substitute $x = 2$:\n$$\n\\begin{aligned}\n&= \\frac{2(\\sqrt{4 + 12} + 4)}{2 + \\sqrt{8 - 4}} \\\\[8pt]\n&= \\frac{2(4 + 4)}{2 + 2} \\\\[8pt]\n&= \\frac{2(8)}{4} \\\\[8pt]\n&= \\frac{16}{4} \\\\[8pt]\n&= 4\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$4$',
     difficulty: 'hard'
@@ -899,11 +899,11 @@ export const MATH_CHAPTER15_EXERCISE_15_1: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Simultaneous Double Rationalization',
     steps: [
-      'At $x = 1$, numerator is $1 - \\sqrt{2 - 1} = 0$; denominator is $2(1) - \\sqrt{2 + 2} = 2 - 2 = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
+      'At $x = 1$, numerator is $1 - \\sqrt{2 - 1} = 0$; denominator is \n$$\n\\begin{aligned}\n2(1) - \\sqrt{2 + 2} &= 2 - 2 \\\\[8pt]\n&= 0\n\\end{aligned}\n$ Form $\\left[\\frac{0}{0}\\right]$.',
       'Multiply numerator and denominator simultaneously by $(x + \\sqrt{2 - x^2})$ and $(2x + \\sqrt{2 + 2x^2})$:\n$$\\lim_{x \\to 1} \\frac{(x - \\sqrt{2 - x^2})(x + \\sqrt{2 - x^2})(2x + \\sqrt{2 + 2x^2})}{(2x - \\sqrt{2 + 2x^2})(2x + \\sqrt{2 + 2x^2})(x + \\sqrt{2 - x^2})}$$',
-      'Expand the differences of squares:\nNumerator: $x^2 - (2 - x^2) = 2x^2 - 2 = 2(x^2 - 1)$\nDenominator: $(2x)^2 - (2 + 2x^2) = 4x^2 - 2 - 2x^2 = 2x^2 - 2 = 2(x^2 - 1)$',
-      'Cancel the non-zero common factor $2(x^2 - 1)$:\n$$= \\lim_{x \\to 1} \\frac{2x + \\sqrt{2 + 2x^2}}{x + \\sqrt{2 - x^2}}$$',
-      'Substitute $x = 1$:\n$$= \\frac{2(1) + \\sqrt{2 + 2(1^2)}}{1 + \\sqrt{2 - 1^2}} = \\frac{2 + \\sqrt{4}}{1 + \\sqrt{1}} = \\frac{2 + 2}{1 + 1} = \\frac{4}{2} = 2$$'
+      'Expand the differences of squares:\nNumerator: \n$$\n\\begin{aligned}\nx^2 - (2 - x^2) &= 2x^2 - 2 \\\\[8pt]\n&= 2(x^2 - 1)\n\\end{aligned}\n$$\nDenominator: \n$$\n\\begin{aligned}\n(2x)^2 - (2 + 2x^2) &= 4x^2 - 2 - 2x^2 \\\\[8pt]\n&= 2x^2 - 2 \\\\[8pt]\n&= 2(x^2 - 1)\n\\end{aligned}\n$$',
+      'Cancel the non-zero common factor $2(x^2 - 1)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 1} \\frac{2x + \\sqrt{2 + 2x^2}}{x + \\sqrt{2 - x^2}}\n\\end{aligned}\n$$',
+      'Substitute $x = 1$:\n$$\n\\begin{aligned}\n&= \\frac{2(1) + \\sqrt{2 + 2(1^2)}}{1 + \\sqrt{2 - 1^2}} \\\\[8pt]\n&= \\frac{2 + \\sqrt{4}}{1 + \\sqrt{1}} \\\\[8pt]\n&= \\frac{2 + 2}{1 + 1} \\\\[8pt]\n&= \\frac{4}{2} \\\\[8pt]\n&= 2\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$2$',
     difficulty: 'hard'
@@ -926,7 +926,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     steps: [
       'At $x = 0$, $\\frac{\\sin 0}{0} = \\left[\\frac{0}{0}\\right]$.',
       'Multiply and divide the denominator by $a$:\n$$\\lim_{x \\to 0} \\frac{\\sin ax}{ax} \\cdot a = a \\cdot \\lim_{ax \\to 0} \\frac{\\sin ax}{ax}$$',
-      'Since $\\lim_{u \\to 0} \\frac{\\sin u}{u} = 1$:\n$$= a \\cdot 1 = a$$'
+      'Since $\\lim_{u \\to 0} \\frac{\\sin u}{u} = 1$:\n$$\n\\begin{aligned}\n&= a \\cdot 1 \\\\[8pt]\n&= a\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$a$',
     difficulty: 'easy'
@@ -941,7 +941,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Standard Trigonometric Limit',
     steps: [
       'At $x = 0$, form is $\\left[\\frac{0}{0}\\right]$.',
-      'Multiply and divide by $b$:\n$$\\lim_{bx \\to 0} \\frac{\\tan bx}{bx} \\cdot b = b \\cdot 1 = b$$'
+      'Multiply and divide by $b$:\n$$\n\\begin{aligned}\n\\lim_{bx \\to 0} \\frac{\\tan bx}{bx} \\cdot b &= b \\cdot 1 \\\\[8pt]\n&= b\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$b$',
     difficulty: 'easy'
@@ -956,7 +956,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Standard Trigonometric Limits',
     steps: [
       'Divide numerator and denominator by $x$:\n$$\\lim_{x \\to 0} \\frac{\\frac{\\sin mx}{mx} \\cdot mx}{\\frac{\\sin nx}{nx} \\cdot nx} = \\frac{m \\cdot \\lim_{mx \\to 0} \\frac{\\sin mx}{mx}}{n \\cdot \\lim_{nx \\to 0} \\frac{\\sin nx}{nx}}$$',
-      'Applying the standard limit:\n$$= \\frac{m \\cdot 1}{n \\cdot 1} = \\frac{m}{n}$$'
+      'Applying the standard limit:\n$$\n\\begin{aligned}\n&= \\frac{m \\cdot 1}{n \\cdot 1} \\\\[8pt]\n&= \\frac{m}{n}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{m}{n}$',
     difficulty: 'easy'
@@ -970,7 +970,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Standard Trigonometric Limits',
     steps: [
-      'Divide numerator and denominator by $x$:\n$$\\lim_{x \\to 0} \\frac{\\frac{\\tan ax}{ax} \\cdot a}{\\frac{\\tan bx}{bx} \\cdot b} = \\frac{a \\cdot 1}{b \\cdot 1} = \\frac{a}{b}$$'
+      'Divide numerator and denominator by $x$:\n$$\n\\begin{aligned}\n\\lim_{x \\to 0} \\frac{\\frac{\\tan ax}{ax} \\cdot a}{\\frac{\\tan bx}{bx} \\cdot b} &= \\frac{a \\cdot 1}{b \\cdot 1} \\\\[8pt]\n&= \\frac{a}{b}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{a}{b}$',
     difficulty: 'easy'
@@ -984,7 +984,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Standard Trigonometric Limits',
     steps: [
-      'Divide numerator and denominator by $x$:\n$$\\lim_{x \\to 0} \\frac{\\frac{\\sin px}{px} \\cdot px}{\\frac{\\tan qx}{qx} \\cdot qx} = \\frac{p \\cdot 1}{q \\cdot 1} = \\frac{p}{q}$$'
+      'Divide numerator and denominator by $x$:\n$$\n\\begin{aligned}\n\\lim_{x \\to 0} \\frac{\\frac{\\sin px}{px} \\cdot px}{\\frac{\\tan qx}{qx} \\cdot qx} &= \\frac{p \\cdot 1}{q \\cdot 1} \\\\[8pt]\n&= \\frac{p}{q}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{p}{q}$',
     difficulty: 'easy'
@@ -1000,7 +1000,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     steps: [
       'At $x = a$, form is $\\left[\\frac{0}{0}\\right]$.',
       'Factor denominator: $x^2 - a^2 = (x - a)(x + a)$.\n$$\\lim_{x \\to a} \\left[ \\frac{\\sin(x - a)}{x - a} \\cdot \\frac{1}{x + a} \\right]$$',
-      'Let $u = x - a$; as $x \\to a$, $u \\to 0$:\n$$= \\left( \\lim_{u \\to 0} \\frac{\\sin u}{u} \\right) \\cdot \\left( \\lim_{x \\to a} \\frac{1}{x + a} \\right) = 1 \\cdot \\frac{1}{a + a} = \\frac{1}{2a}$$'
+      'Let $u = x - a$; as $x \\to a$, $u \\to 0$:\n$$\n\\begin{aligned}\n&= \\left( \\lim_{u \\to 0} \\frac{\\sin u}{u} \\right) \\cdot \\left( \\lim_{x \\to a} \\frac{1}{x + a} \\right) \\\\[8pt]\n&= 1 \\cdot \\frac{1}{a + a} \\\\[8pt]\n&= \\frac{1}{2a}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{1}{2a}$',
     difficulty: 'medium'
@@ -1016,7 +1016,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     steps: [
       'At $x = p$, form is $\\left[\\frac{0}{0}\\right]$.',
       'Factor numerator: $(x - p)(x + p)$:\n$$\\lim_{x \\to p} \\left[ \\frac{x - p}{\\tan(x - p)} \\cdot (x + p) \\right]$$',
-      'Since $\\lim_{u \\to 0} \\frac{u}{\\tan u} = 1$:\n$$= 1 \\cdot (p + p) = 2p$$'
+      'Since $\\lim_{u \\to 0} \\frac{u}{\\tan u} = 1$:\n$$\n\\begin{aligned}\n&= 1 \\cdot (p + p) \\\\[8pt]\n&= 2p\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$2p$',
     difficulty: 'medium'
@@ -1031,7 +1031,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Standard Trigonometric Limits',
     steps: [
       'Rewrite numerator and denominator by dividing by $x$:\n$$\\lim_{x \\to 0} \\frac{\\frac{\\sin ax}{ax} \\cdot a \\cdot \\cos bx}{\\frac{\\sin cx}{cx} \\cdot c}$$',
-      'Substitute limits as $x \\to 0$ (noting $\\cos 0 = 1$):\n$$= \\frac{1 \\cdot a \\cdot 1}{1 \\cdot c} = \\frac{a}{c}$$'
+      'Substitute limits as $x \\to 0$ (noting $\\cos 0 = 1$):\n$$\n\\begin{aligned}\n&= \\frac{1 \\cdot a \\cdot 1}{1 \\cdot c} \\\\[8pt]\n&= \\frac{a}{c}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{a}{c}$',
     difficulty: 'easy'
@@ -1046,8 +1046,8 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Half-Angle Formula / Conjugate',
     steps: [
       'At $x = 0$, $\\frac{1 - 1}{0} = \\left[\\frac{0}{0}\\right]$.',
-      '**Method 1 (Half-Angle Formula):**\nUse $1 - \\cos x = 2\\sin^2\\left(\\frac{x}{2}\\right)$:\n$$\\lim_{x \\to 0} \\frac{2\\sin^2(x/2)}{x^2} = 2 \\lim_{x \\to 0} \\left[ \\frac{\\sin(x/2)}{x/2} \\right]^2 \\cdot \\frac{1}{4} = 2 \\cdot (1)^2 \\cdot \\frac{1}{4} = \\frac{1}{2}$$',
-      '**Method 2 (Conjugate Multiplication):**\n$$\\lim_{x \\to 0} \\frac{1 - \\cos x}{x^2} \\cdot \\frac{1 + \\cos x}{1 + \\cos x} = \\lim_{x \\to 0} \\frac{\\sin^2 x}{x^2(1 + \\cos x)} = (1)^2 \\cdot \\frac{1}{1 + 1} = \\frac{1}{2}$$'
+      '**Method 1 (Half-Angle Formula):**\nUse $1 - \\cos x = 2\\sin^2\\left(\\frac{x}{2}\\right)$:\n$$\n\\begin{aligned}\n\\lim_{x \\to 0} \\frac{2\\sin^2(x/2)}{x^2} &= 2 \\lim_{x \\to 0} \\left[ \\frac{\\sin(x/2)}{x/2} \\right]^2 \\cdot \\frac{1}{4} \\\\[8pt]\n&= 2 \\cdot (1)^2 \\cdot \\frac{1}{4} \\\\[8pt]\n&= \\frac{1}{2}\n\\end{aligned}\n$$',
+      '**Method 2 (Conjugate Multiplication):**\n$$\n\\begin{aligned}\n\\lim_{x \\to 0} \\frac{1 - \\cos x}{x^2} \\cdot \\frac{1 + \\cos x}{1 + \\cos x} &= \\lim_{x \\to 0} \\frac{\\sin^2 x}{x^2(1 + \\cos x)} \\\\[8pt]\n&= (1)^2 \\cdot \\frac{1}{1 + 1} \\\\[8pt]\n&= \\frac{1}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{1}{2}$',
     difficulty: 'easy'
@@ -1062,7 +1062,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Conjugate / Half-Angle',
     steps: [
       'Multiply by conjugate $(1 + \\cos 6x)$:\n$$\\lim_{x \\to 0} \\frac{(1 - \\cos 6x)(1 + \\cos 6x)}{x^2(1 + \\cos 6x)} = \\lim_{x \\to 0} \\frac{\\sin^2 6x}{x^2(1 + \\cos 6x)}$$',
-      'Reorganize with standard limit:\n$$= \\lim_{x \\to 0} \\left[ \\frac{\\sin 6x}{6x} \\cdot 6 \\right]^2 \\cdot \\frac{1}{1 + \\cos 6x} = (1 \\cdot 6)^2 \\cdot \\frac{1}{1 + 1} = 36 \\cdot \\frac{1}{2} = 18$$'
+      'Reorganize with standard limit:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 0} \\left[ \\frac{\\sin 6x}{6x} \\cdot 6 \\right]^2 \\cdot \\frac{1}{1 + \\cos 6x} \\\\[8pt]\n&= (1 \\cdot 6)^2 \\cdot \\frac{1}{1 + 1} \\\\[8pt]\n&= 36 \\cdot \\frac{1}{2} \\\\[8pt]\n&= 18\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$18$',
     difficulty: 'easy'
@@ -1077,7 +1077,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Half-Angle Formula 1 - cos(9x) = 2 sin^2(9x/2)',
     steps: [
       'Apply $1 - \\cos 9x = 2\\sin^2\\left(\\frac{9x}{2}\\right)$:\n$$\\lim_{x \\to 0} \\frac{2\\sin^2(9x/2)}{x^2} = 2 \\lim_{x \\to 0} \\left[ \\frac{\\sin(9x/2)}{9x/2} \\right]^2 \\cdot \\left(\\frac{9}{2}\\right)^2$$',
-      'Compute:\n$$= 2 \\cdot (1)^2 \\cdot \\frac{81}{4} = \\frac{81}{2}$$'
+      'Compute:\n$$\n\\begin{aligned}\n&= 2 \\cdot (1)^2 \\cdot \\frac{81}{4} \\\\[8pt]\n&= \\frac{81}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{81}{2}$',
     difficulty: 'easy'
@@ -1092,8 +1092,8 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'C-D Trigonometric Transformation / Half-Angle Expansion',
     steps: [
       '**Method 1 (C-D Formula):**\nUse $\\cos C - \\cos D = 2\\sin\\left(\\frac{C+D}{2}\\right)\\sin\\left(\\frac{D-C}{2}\\right)$:\n$$\\cos ax - \\cos bx = 2\\sin\\left(\\frac{a+b}{2}x\\right)\\sin\\left(\\frac{b-a}{2}x\\right)$$',
-      'Substitute into limit and match denominators:\n$$= 2 \\lim_{x \\to 0} \\left[ \\frac{\\sin\\left(\\frac{a+b}{2}x\\right)}{\\frac{a+b}{2}x} \\cdot \\frac{\\sin\\left(\\frac{b-a}{2}x\\right)}{\\frac{b-a}{2}x} \\cdot \\left(\\frac{a+b}{2}\\right)\\left(\\frac{b-a}{2}\\right) \\right]$$',
-      'Evaluate:\n$$= 2 \\cdot 1 \\cdot 1 \\cdot \\frac{b^2 - a^2}{4} = \\frac{b^2 - a^2}{2}$$'
+      'Substitute into limit and match denominators:\n$$\n\\begin{aligned}\n&= 2 \\lim_{x \\to 0} \\left[ \\frac{\\sin\\left(\\frac{a+b}{2}x\\right)}{\\frac{a+b}{2}x} \\cdot \\frac{\\sin\\left(\\frac{b-a}{2}x\\right)}{\\frac{b-a}{2}x} \\cdot \\left(\\frac{a+b}{2}\\right)\\left(\\frac{b-a}{2}\\right) \\right]\n\\end{aligned}\n$$',
+      'Evaluate:\n$$\n\\begin{aligned}\n&= 2 \\cdot 1 \\cdot 1 \\cdot \\frac{b^2 - a^2}{4} \\\\[8pt]\n&= \\frac{b^2 - a^2}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{b^2 - a^2}{2}$',
     difficulty: 'medium'
@@ -1108,7 +1108,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Splitting Terms / C-D Formula',
     steps: [
       'Split into two standard limits:\n$$\\lim_{x \\to 0} \\left[ \\frac{\\sin ax}{x} - \\frac{\\sin bx}{x} \\right] = \\lim_{x \\to 0} \\frac{\\sin ax}{ax} \\cdot a - \\lim_{x \\to 0} \\frac{\\sin bx}{bx} \\cdot b$$',
-      'Evaluate:\n$$= 1 \\cdot a - 1 \\cdot b = a - b$$'
+      'Evaluate:\n$$\n\\begin{aligned}\n&= 1 \\cdot a - 1 \\cdot b \\\\[8pt]\n&= a - b\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$a - b$',
     difficulty: 'easy'
@@ -1123,7 +1123,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Half-Angle Expansion',
     steps: [
       'Apply $1 - \\cos \\theta = 2\\sin^2(\\theta/2)$:\n$$\\lim_{x \\to 0} \\frac{2\\sin^2(px/2)}{2\\sin^2(qx/2)} = \\lim_{x \\to 0} \\frac{\\left[ \\frac{\\sin(px/2)}{px/2} \\right]^2 \\cdot \\frac{p^2 x^2}{4}}{\\left[ \\frac{\\sin(qx/2)}{qx/2} \\right]^2 \\cdot \\frac{q^2 x^2}{4}}$$',
-      'Cancel $\\frac{x^2}{4}$ and apply standard limits:\n$$= \\frac{(1)^2 \\cdot p^2}{(1)^2 \\cdot q^2} = \\frac{p^2}{q^2}$$'
+      'Cancel $\\frac{x^2}{4}$ and apply standard limits:\n$$\n\\begin{aligned}\n&= \\frac{(1)^2 \\cdot p^2}{(1)^2 \\cdot q^2} \\\\[8pt]\n&= \\frac{p^2}{q^2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{p^2}{q^2}$',
     difficulty: 'medium'
@@ -1137,9 +1137,9 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Trigonometric Factoring',
     steps: [
-      'Express $\\tan x$ as $\\frac{\\sin x}{\\cos x}$:\n$$\\tan x - \\sin x = \\sin x\\left(\\frac{1}{\\cos x} - 1\\right) = \\frac{\\sin x(1 - \\cos x)}{\\cos x} = \\frac{\\sin x \\cdot 2\\sin^2(x/2)}{\\cos x}$$',
+      'Express $\\tan x$ as $\\frac{\\sin x}{\\cos x}$:\n$$\n\\begin{aligned}\n\\tan x - \\sin x &= \\sin x\\left(\\frac{1}{\\cos x} - 1\\right) \\\\[8pt]\n&= \\frac{\\sin x(1 - \\cos x)}{\\cos x} \\\\[8pt]\n&= \\frac{\\sin x \\cdot 2\\sin^2(x/2)}{\\cos x}\n\\end{aligned}\n$$',
       'Substitute into limit and distribute powers of $x$:\n$$\\lim_{x \\to 0} \\left[ \\frac{\\sin x}{x} \\cdot 2\\left(\\frac{\\sin(x/2)}{x/2}\\right)^2 \\cdot \\frac{1}{4} \\cdot \\frac{1}{\\cos x} \\right]$$',
-      'Evaluate each term:\n$$= 1 \\cdot 2(1)^2 \\cdot \\frac{1}{4} \\cdot \\frac{1}{1} = \\frac{1}{2}$$'
+      'Evaluate each term:\n$$\n\\begin{aligned}\n&= 1 \\cdot 2(1)^2 \\cdot \\frac{1}{4} \\cdot \\frac{1}{1} \\\\[8pt]\n&= \\frac{1}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{1}{2}$',
     difficulty: 'medium'
@@ -1153,10 +1153,10 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Trigonometric Factoring with 2x',
     steps: [
-      'Factor out $\\tan 2x$:\n$$\\tan 2x - \\sin 2x = \\tan 2x(1 - \\cos 2x) = \\tan 2x \\cdot 2\\sin^2 x$$',
+      'Factor out $\\tan 2x$:\n$$\n\\begin{aligned}\n\\tan 2x - \\sin 2x &= \\tan 2x(1 - \\cos 2x) \\\\[8pt]\n&= \\tan 2x \\cdot 2\\sin^2 x\n\\end{aligned}\n$$',
       'Substitute into the limit expression:\n$$\\lim_{x \\to 0} \\left[ \\frac{\\tan 2x}{x} \\cdot \\frac{2\\sin^2 x}{x^2} \\right]$$',
-      'Standardize the first fraction: $\\lim_{x \\to 0} \\frac{\\tan 2x}{2x} \\cdot 2 = 1 \\cdot 2 = 2$.\nThe second fraction: $2 \\lim_{x \\to 0} \\left(\\frac{\\sin x}{x}\\right)^2 = 2(1)^2 = 2$.',
-      'Multiply the limits:\n$$= 2 \\times 2 = 4$$'
+      'Standardize the first fraction: \n$$\n\\begin{aligned}\n\\lim_{x \\to 0} \\frac{\\tan 2x}{2x} \\cdot 2 &= 1 \\cdot 2 \\\\[8pt]\n&= 2\n\\end{aligned}\n$\nThe second fraction: \n$$\n\\begin{aligned}\n2 \\lim_{x \\to 0} \\left(\\frac{\\sin x}{x}\\right)^2 &= 2(1)^2 \\\\[8pt]\n&= 2\n\\end{aligned}\n$',
+      'Multiply the limits:\n$$\n\\begin{aligned}\n&= 2 \\times 2 \\\\[8pt]\n&= 4\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$4$',
     difficulty: 'medium'
@@ -1171,9 +1171,9 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Conversion to Sine/Cosine & Conjugate Multiplication',
     steps: [
       'As $x \\to \\frac{\\pi}{2}$, both $\\sec x$ and $\\tan x$ diverge to $\\infty$. Form $[\\infty - \\infty]$.',
-      'Convert to sine and cosine:\n$$\\sec x - \\tan x = \\frac{1}{\\cos x} - \\frac{\\sin x}{\\cos x} = \\frac{1 - \\sin x}{\\cos x}$$',
-      'Multiply numerator and denominator by $(1 + \\sin x)$:\n$$= \\lim_{x \\to \\pi/2} \\frac{(1 - \\sin x)(1 + \\sin x)}{\\cos x(1 + \\sin x)} = \\lim_{x \\to \\pi/2} \\frac{1 - \\sin^2 x}{\\cos x(1 + \\sin x)} = \\lim_{x \\to \\pi/2} \\frac{\\cos^2 x}{\\cos x(1 + \\sin x)}$$',
-      'Cancel $\\cos x$:\n$$= \\lim_{x \\to \\pi/2} \\frac{\\cos x}{1 + \\sin x} = \\frac{\\cos(\\pi/2)}{1 + \\sin(\\pi/2)} = \\frac{0}{1 + 1} = \\frac{0}{2} = 0$$'
+      'Convert to sine and cosine:\n$$\n\\begin{aligned}\n\\sec x - \\tan x &= \\frac{1}{\\cos x} - \\frac{\\sin x}{\\cos x} \\\\[8pt]\n&= \\frac{1 - \\sin x}{\\cos x}\n\\end{aligned}\n$$',
+      'Multiply numerator and denominator by $(1 + \\sin x)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\pi/2} \\frac{(1 - \\sin x)(1 + \\sin x)}{\\cos x(1 + \\sin x)} \\\\[8pt]\n&= \\lim_{x \\to \\pi/2} \\frac{1 - \\sin^2 x}{\\cos x(1 + \\sin x)} \\\\[8pt]\n&= \\lim_{x \\to \\pi/2} \\frac{\\cos^2 x}{\\cos x(1 + \\sin x)}\n\\end{aligned}\n$$',
+      'Cancel $\\cos x$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\pi/2} \\frac{\\cos x}{1 + \\sin x} \\\\[8pt]\n&= \\frac{\\cos(\\pi/2)}{1 + \\sin(\\pi/2)} \\\\[8pt]\n&= \\frac{0}{1 + 1} \\\\[8pt]\n&= \\frac{0}{2} \\\\[8pt]\n&= 0\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$0$',
     difficulty: 'medium'
@@ -1187,11 +1187,11 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Identity sec^2 x = 1 + tan^2 x',
     steps: [
-      'At $x = \\frac{\\pi}{4}$, $\\sec^2(\\pi/4) = (\\sqrt{2})^2 = 2$; $\\tan(\\pi/4) = 1$. Form $\\left[\\frac{0}{0}\\right]$.',
-      'Substitute $\\sec^2 x = 1 + \\tan^2 x$ into the numerator:\n$$\\sec^2 x - 2 = (1 + \\tan^2 x) - 2 = \\tan^2 x - 1$$',
+      'At $x = \\frac{\\pi}{4}$, \n$$\n\\begin{aligned}\n\\sec^2(\\pi/4) &= (\\sqrt{2})^2 \\\\[8pt]\n&= 2\n\\end{aligned}\n$$; $\\tan(\\pi/4) = 1$. Form $\\left[\\frac{0}{0}\\right]$.',
+      'Substitute $\\sec^2 x = 1 + \\tan^2 x$ into the numerator:\n$$\n\\begin{aligned}\n\\sec^2 x - 2 &= (1 + \\tan^2 x) - 2 \\\\[8pt]\n&= \\tan^2 x - 1\n\\end{aligned}\n$$',
       'Factor difference of squares: $\\tan^2 x - 1 = (\\tan x - 1)(\\tan x + 1)$.',
       'Cancel $(\\tan x - 1)$:\n$$\\lim_{x \\to \\pi/4} \\frac{(\\tan x - 1)(\\tan x + 1)}{\\tan x - 1} = \\lim_{x \\to \\pi/4} (\\tan x + 1)$$',
-      'Substitute $x = \\frac{\\pi}{4}$:\n$$= 1 + 1 = 2$$'
+      'Substitute $x = \\frac{\\pi}{4}$:\n$$\n\\begin{aligned}\n&= 1 + 1 \\\\[8pt]\n&= 2\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$2$',
     difficulty: 'easy'
@@ -1206,8 +1206,8 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Identity csc^2 x = 1 + cot^2 x',
     steps: [
       'At $x = \\frac{\\pi}{4}$, form is $\\left[\\frac{0}{0}\\right]$.',
-      'Substitute $\\csc^2 x = 1 + \\cot^2 x$:\n$$2 - \\csc^2 x = 2 - (1 + \\cot^2 x) = 1 - \\cot^2 x = (1 - \\cot x)(1 + \\cot x)$$',
-      'Cancel $(1 - \\cot x)$:\n$$= \\lim_{x \\to \\pi/4} (1 + \\cot x) = 1 + \\cot\\left(\\frac{\\pi}{4}\\right) = 1 + 1 = 2$$'
+      'Substitute $\\csc^2 x = 1 + \\cot^2 x$:\n$$\n\\begin{aligned}\n2 - \\csc^2 x &= 2 - (1 + \\cot^2 x) \\\\[8pt]\n&= 1 - \\cot^2 x \\\\[8pt]\n&= (1 - \\cot x)(1 + \\cot x)\n\\end{aligned}\n$$',
+      'Cancel $(1 - \\cot x)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to \\pi/4} (1 + \\cot x) \\\\[8pt]\n&= 1 + \\cot\\left(\\frac{\\pi}{4}\\right) \\\\[8pt]\n&= 1 + 1 \\\\[8pt]\n&= 2\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$2$',
     difficulty: 'easy'
@@ -1221,9 +1221,9 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Conversion to sin(x - y) / [cos x cos y]',
     steps: [
-      'Convert to sine and cosine:\n$$\\tan x - \\tan y = \\frac{\\sin x}{\\cos x} - \\frac{\\sin y}{\\cos y} = \\frac{\\sin x \\cos y - \\cos x \\sin y}{\\cos x \\cos y} = \\frac{\\sin(x - y)}{\\cos x \\cos y}$$',
+      'Convert to sine and cosine:\n$$\n\\begin{aligned}\n\\tan x - \\tan y &= \\frac{\\sin x}{\\cos x} - \\frac{\\sin y}{\\cos y} \\\\[8pt]\n&= \\frac{\\sin x \\cos y - \\cos x \\sin y}{\\cos x \\cos y} \\\\[8pt]\n&= \\frac{\\sin(x - y)}{\\cos x \\cos y}\n\\end{aligned}\n$$',
       'Substitute into limit:\n$$\\lim_{x \\to y} \\left[ \\frac{\\sin(x - y)}{x - y} \\cdot \\frac{1}{\\cos x \\cos y} \\right]$$',
-      'As $x \\to y$, $x - y \\to 0$, so $\\lim_{x - y \\to 0} \\frac{\\sin(x - y)}{x - y} = 1$:\n$$= 1 \\cdot \\frac{1}{\\cos y \\cos y} = \\frac{1}{\\cos^2 y} = \\sec^2 y$$'
+      'As $x \\to y$, $x - y \\to 0$, so $\\lim_{x - y \\to 0} \\frac{\\sin(x - y)}{x - y} = 1$:\n$$\n\\begin{aligned}\n&= 1 \\cdot \\frac{1}{\\cos y \\cos y} \\\\[8pt]\n&= \\frac{1}{\\cos^2 y} \\\\[8pt]\n&= \\sec^2 y\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\sec^2 y$',
     difficulty: 'medium'
@@ -1238,8 +1238,8 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'C-D Formula for Sines',
     steps: [
       'Apply $\\sin x - \\sin y = 2\\cos\\left(\\frac{x+y}{2}\\right)\\sin\\left(\\frac{x-y}{2}\\right)$:\n$$\\lim_{x \\to y} \\frac{2\\cos\\left(\\frac{x+y}{2}\\right)\\sin\\left(\\frac{x-y}{2}\\right)}{x - y}$$',
-      'Regroup with standard limit:\n$$= \\lim_{x \\to y} \\cos\\left(\\frac{x+y}{2}\\right) \\cdot \\lim_{x \\to y} \\frac{\\sin\\left(\\frac{x-y}{2}\\right)}{\\frac{x-y}{2}}$$',
-      'Substitute $x = y$:\n$$= \\cos\\left(\\frac{y+y}{2}\\right) \\cdot 1 = \\cos y$$'
+      'Regroup with standard limit:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to y} \\cos\\left(\\frac{x+y}{2}\\right) \\cdot \\lim_{x \\to y} \\frac{\\sin\\left(\\frac{x-y}{2}\\right)}{\\frac{x-y}{2}}\n\\end{aligned}\n$$',
+      'Substitute $x = y$:\n$$\n\\begin{aligned}\n&= \\cos\\left(\\frac{y+y}{2}\\right) \\cdot 1 \\\\[8pt]\n&= \\cos y\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\cos y$',
     difficulty: 'medium'
@@ -1254,7 +1254,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'C-D Formula for Cosines',
     steps: [
       'Apply $\\cos x - \\cos y = -2\\sin\\left(\\frac{x+y}{2}\\right)\\sin\\left(\\frac{x-y}{2}\\right)$:\n$$\\lim_{x \\to y} \\frac{-2\\sin\\left(\\frac{x+y}{2}\\right)\\sin\\left(\\frac{x-y}{2}\\right)}{x - y}$$',
-      'Regroup:\n$$= -\\lim_{x \\to y} \\sin\\left(\\frac{x+y}{2}\\right) \\cdot \\lim_{x \\to y} \\frac{\\sin\\left(\\frac{x-y}{2}\\right)}{\\frac{x-y}{2}} = -\\sin y \\cdot 1 = -\\sin y$$'
+      'Regroup:\n$$\n\\begin{aligned}\n&= -\\lim_{x \\to y} \\sin\\left(\\frac{x+y}{2}\\right) \\cdot \\lim_{x \\to y} \\frac{\\sin\\left(\\frac{x-y}{2}\\right)}{\\frac{x-y}{2}} \\\\[8pt]\n&= -\\sin y \\cdot 1 \\\\[8pt]\n&= -\\sin y\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$-\\sin y$',
     difficulty: 'medium'
@@ -1269,9 +1269,9 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Subtract and Add theta cot theta',
     steps: [
       'Subtract and add $\\theta \\cot\\theta$ in the numerator:\n$$\\lim_{x \\to \\theta} \\frac{(x - \\theta)\\cot\\theta + \\theta(\\cot\\theta - \\cot x)}{x - \\theta} = \\cot\\theta + \\lim_{x \\to \\theta} \\frac{\\theta(\\cot\\theta - \\cot x)}{x - \\theta}$$',
-      'Convert cotangents to sines and cosines:\n$$\\cot\\theta - \\cot x = \\frac{\\cos\\theta}{\\sin\\theta} - \\frac{\\cos x}{\\sin x} = \\frac{\\sin x \\cos\\theta - \\cos x \\sin\\theta}{\\sin\\theta \\sin x} = \\frac{\\sin(x - \\theta)}{\\sin\\theta \\sin x}$$',
-      'Substitute into the second term:\n$$= \\cot\\theta + \\theta \\cdot \\lim_{x \\to \\theta} \\left[ \\frac{1}{\\sin\\theta \\sin x} \\cdot \\frac{\\sin(x - \\theta)}{x - \\theta} \\right]$$',
-      'Evaluate limit as $x \\to \\theta$:\n$$= \\cot\\theta + \\theta \\cdot \\frac{1}{\\sin^2\\theta} \\cdot 1 = \\cot\\theta + \\theta \\csc^2\\theta$$'
+      'Convert cotangents to sines and cosines:\n$$\n\\begin{aligned}\n\\cot\\theta - \\cot x &= \\frac{\\cos\\theta}{\\sin\\theta} - \\frac{\\cos x}{\\sin x} \\\\[8pt]\n&= \\frac{\\sin x \\cos\\theta - \\cos x \\sin\\theta}{\\sin\\theta \\sin x} \\\\[8pt]\n&= \\frac{\\sin(x - \\theta)}{\\sin\\theta \\sin x}\n\\end{aligned}\n$$',
+      'Substitute into the second term:\n$$\n\\begin{aligned}\n&= \\cot\\theta + \\theta \\cdot \\lim_{x \\to \\theta} \\left[ \\frac{1}{\\sin\\theta \\sin x} \\cdot \\frac{\\sin(x - \\theta)}{x - \\theta} \\right]\n\\end{aligned}\n$$',
+      'Evaluate limit as $x \\to \\theta$:\n$$\n\\begin{aligned}\n&= \\cot\\theta + \\theta \\cdot \\frac{1}{\\sin^2\\theta} \\cdot 1 \\\\[8pt]\n&= \\cot\\theta + \\theta \\csc^2\\theta\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\cot\\theta + \\theta \\csc^2\\theta$',
     difficulty: 'hard'
@@ -1286,8 +1286,8 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Subtract and Add theta cos theta',
     steps: [
       'Rewrite numerator: $(x - \\theta)\\cos\\theta + \\theta(\\cos\\theta - \\cos x)$:\n$$\\lim_{x \\to \\theta} \\left[ \\frac{(x - \\theta)\\cos\\theta}{x - \\theta} + \\theta \\cdot \\frac{\\cos\\theta - \\cos x}{x - \\theta} \\right] = \\cos\\theta + \\theta \\lim_{x \\to \\theta} \\frac{\\cos\\theta - \\cos x}{x - \\theta}$$',
-      'Use C-D formula: $\\cos\\theta - \\cos x = 2\\sin\\left(\\frac{\\theta+x}{2}\\right)\\sin\\left(\\frac{x-\\theta}{2}\\right)$:\n$$= \\cos\\theta + \\theta \\lim_{x \\to \\theta} \\left[ \\sin\\left(\\frac{\\theta+x}{2}\\right) \\cdot \\frac{\\sin\\left(\\frac{x-\\theta}{2}\\right)}{\\frac{x-\\theta}{2}} \\right]$$',
-      'As $x \\to \\theta$, $\\sin\\left(\\frac{\\theta+x}{2}\\right) \\to \\sin\\theta$ and the standard limit is $1$:\n$$= \\cos\\theta + \\theta \\sin\\theta$$'
+      'Use C-D formula: $\\cos\\theta - \\cos x = 2\\sin\\left(\\frac{\\theta+x}{2}\\right)\\sin\\left(\\frac{x-\\theta}{2}\\right)$:\n$$\n\\begin{aligned}\n&= \\cos\\theta + \\theta \\lim_{x \\to \\theta} \\left[ \\sin\\left(\\frac{\\theta+x}{2}\\right) \\cdot \\frac{\\sin\\left(\\frac{x-\\theta}{2}\\right)}{\\frac{x-\\theta}{2}} \\right]\n\\end{aligned}\n$$',
+      'As $x \\to \\theta$, $\\sin\\left(\\frac{\\theta+x}{2}\\right) \\to \\sin\\theta$ and the standard limit is $1$:\n$$\n\\begin{aligned}\n&= \\cos\\theta + \\theta \\sin\\theta\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\cos\\theta + \\theta \\sin\\theta$',
     difficulty: 'hard'
@@ -1301,10 +1301,10 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Identity tan^2 u = sec^2 u - 1 and cos^2 u factoring',
     steps: [
-      'At $x = 1$, $\\cos\\pi = -1 \\implies 1 + (-1) = 0$; $\\tan\\pi = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
+      'At $x = 1$, \n$$\n\\begin{aligned}\n\\cos\\pi &= -1 \\implies 1 + (-1) \\\\[8pt]\n&= 0\n\\end{aligned}\n$$; $\\tan\\pi = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
       'Express $\\tan^2 \\pi x = \\frac{\\sin^2 \\pi x}{\\cos^2 \\pi x} = \\frac{1 - \\cos^2 \\pi x}{\\cos^2 \\pi x}$:\n$$\\frac{1 + \\cos \\pi x}{\\tan^2 \\pi x} = \\frac{(1 + \\cos \\pi x)\\cos^2 \\pi x}{1 - \\cos^2 \\pi x}$$',
-      'Factor $1 - \\cos^2 \\pi x = (1 - \\cos \\pi x)(1 + \\cos \\pi x)$ and cancel $(1 + \\cos \\pi x)$:\n$$= \\lim_{x \\to 1} \\frac{\\cos^2 \\pi x}{1 - \\cos \\pi x}$$',
-      'Substitute $x = 1$ (noting $\\cos\\pi = -1$):\n$$= \\frac{(-1)^2}{1 - (-1)} = \\frac{1}{1 + 1} = \\frac{1}{2}$$'
+      'Factor $1 - \\cos^2 \\pi x = (1 - \\cos \\pi x)(1 + \\cos \\pi x)$ and cancel $(1 + \\cos \\pi x)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 1} \\frac{\\cos^2 \\pi x}{1 - \\cos \\pi x}\n\\end{aligned}\n$$',
+      'Substitute $x = 1$ (noting $\\cos\\pi = -1$):\n$$\n\\begin{aligned}\n&= \\frac{(-1)^2}{1 - (-1)} \\\\[8pt]\n&= \\frac{1}{1 + 1} \\\\[8pt]\n&= \\frac{1}{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{1}{2}$',
     difficulty: 'medium'
@@ -1319,7 +1319,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Subtract and Add theta tan theta',
     steps: [
       'Subtract and add $\\theta \\tan\\theta$ in numerator:\n$$\\lim_{x \\to \\theta} \\frac{(x - \\theta)\\tan\\theta - \\theta(\\tan x - \\tan\\theta)}{x - \\theta} = \\tan\\theta - \\theta \\lim_{x \\to \\theta} \\frac{\\tan x - \\tan\\theta}{x - \\theta}$$',
-      'As shown in Question 20, $\\lim_{x \\to \\theta} \\frac{\\tan x - \\tan\\theta}{x - \\theta} = \\sec^2\\theta$:\n$$= \\tan\\theta - \\theta \\sec^2\\theta$$'
+      'As shown in Question 20, $\\lim_{x \\to \\theta} \\frac{\\tan x - \\tan\\theta}{x - \\theta} = \\sec^2\\theta$:\n$$\n\\begin{aligned}\n&= \\tan\\theta - \\theta \\sec^2\\theta\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\tan\\theta - \\theta \\sec^2\\theta$',
     difficulty: 'hard'
@@ -1333,9 +1333,9 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Substitution h = theta - pi/4 / C-D Formula',
     steps: [
-      'Let $\\theta - \\frac{\\pi}{4} = h \\implies \\theta = \\frac{\\pi}{4} + h$. As $\\theta \\to \\frac{\\pi}{4}$, $h \\to 0$.',
-      'Substitute into numerator:\n$$\\cos\\left(\\frac{\\pi}{4} + h\\right) - \\sin\\left(\\frac{\\pi}{4} + h\\right)$$\n$$= \\left(\\cos h \\cos\\frac{\\pi}{4} - \\sin h \\sin\\frac{\\pi}{4}\\right) - \\left(\\sin h \\cos\\frac{\\pi}{4} + \\cos h \\sin\\frac{\\pi}{4}\\right)$$\n$$= \\frac{\\cos h - \\sin h}{\\sqrt{2}} - \\frac{\\sin h + \\cos h}{\\sqrt{2}} = -\\frac{2\\sin h}{\\sqrt{2}} = -\\sqrt{2}\\sin h$$',
-      'Substitute back into limit:\n$$= \\lim_{h \\to 0} \\frac{-\\sqrt{2}\\sin h}{h} = -\\sqrt{2} \\cdot 1 = -\\sqrt{2}$$'
+      'Let \n$$\n\\begin{aligned}\n\\theta - \\frac{\\pi}{4} &= h \\implies \\theta \\\\[8pt]\n&= \\frac{\\pi}{4} + h\n\\end{aligned}\n$ As $\\theta \\to \\frac{\\pi}{4}$, $h \\to 0$.',
+      'Substitute into numerator:\n$$\\cos\\left(\\frac{\\pi}{4} + h\\right) - \\sin\\left(\\frac{\\pi}{4} + h\\right)$$\n$$\n\\begin{aligned}\n&= \\left(\\cos h \\cos\\frac{\\pi}{4} - \\sin h \\sin\\frac{\\pi}{4}\\right) - \\left(\\sin h \\cos\\frac{\\pi}{4} + \\cos h \\sin\\frac{\\pi}{4}\\right)\n\\end{aligned}\n$$\n$$\n\\begin{aligned}\n&= \\frac{\\cos h - \\sin h}{\\sqrt{2}} - \\frac{\\sin h + \\cos h}{\\sqrt{2}} \\\\[8pt]\n&= -\\frac{2\\sin h}{\\sqrt{2}} \\\\[8pt]\n&= -\\sqrt{2}\\sin h\n\\end{aligned}\n$$',
+      'Substitute back into limit:\n$$\n\\begin{aligned}\n&= \\lim_{h \\to 0} \\frac{-\\sqrt{2}\\sin h}{h} \\\\[8pt]\n&= -\\sqrt{2} \\cdot 1 \\\\[8pt]\n&= -\\sqrt{2}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$-\\sqrt{2}$',
     difficulty: 'medium'
@@ -1352,7 +1352,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
       'Multiply and divide numerator by $(\\sqrt{x} + \\sqrt{c})$:\n$$\\sqrt{x} - \\sqrt{c} = \\frac{x - c}{\\sqrt{x} + \\sqrt{c}}$$',
       'Expand denominator using C-D identity:\n$$\\sin x - \\sin c = 2\\cos\\left(\\frac{x+c}{2}\\right)\\sin\\left(\\frac{x-c}{2}\\right)$$',
       'Substitute and regroup:\n$$\\lim_{x \\to c} \\frac{x - c}{(\\sqrt{x} + \\sqrt{c}) \\cdot 2\\cos\\left(\\frac{x+c}{2}\\right)\\sin\\left(\\frac{x-c}{2}\\right)} = \\lim_{x \\to c} \\frac{\\frac{x - c}{2}}{\\sin\\left(\\frac{x-c}{2}\\right)} \\cdot \\frac{1}{(\\sqrt{x} + \\sqrt{c})\\cos\\left(\\frac{x+c}{2}\\right)}$$',
-      'Evaluate limit as $x \\to c$:\n$$= 1 \\cdot \\frac{1}{(\\sqrt{c} + \\sqrt{c})\\cos\\left(\\frac{c+c}{2}\\right)} = \\frac{1}{2\\sqrt{c}\\cos c} = \\frac{\\sec c}{2\\sqrt{c}}$$'
+      'Evaluate limit as $x \\to c$:\n$$\n\\begin{aligned}\n&= 1 \\cdot \\frac{1}{(\\sqrt{c} + \\sqrt{c})\\cos\\left(\\frac{c+c}{2}\\right)} \\\\[8pt]\n&= \\frac{1}{2\\sqrt{c}\\cos c} \\\\[8pt]\n&= \\frac{\\sec c}{2\\sqrt{c}}\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\frac{\\sec c}{2\\sqrt{c}}$',
     verifiedNotes: 'Source Discrepancy Note: In the printed question header of the Sukunda manual (p. 256), the square root radical symbols were dropped during typesetting as $\\lim_{x \\to c} \\frac{x - c}{\\sin x - \\sin c}$ (which evaluates to $\\sec c$). However, the author\'s actual solution steps explicitly introduce the conjugate $\\sqrt{x} + \\sqrt{c}$ to rationalize $(\\sqrt{x} - \\sqrt{c})(\\sqrt{x} + \\sqrt{c}) = x - c$ and report the textbook answer $\\frac{\\sec c}{2\\sqrt{c}}$. Therefore, the true intended mathematical problem is $\\lim_{x \\to c} \\frac{\\sqrt{x} - \\sqrt{c}}{\\sin x - \\sin c}$.',
@@ -1373,7 +1373,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Standard Exponential Limit',
     steps: [
       'At $x = 0$, form is $\\left[\\frac{0}{0}\\right]$.',
-      'Multiply and divide by $6$:\n$$\\lim_{x \\to 0} \\frac{e^{6x} - 1}{6x} \\cdot 6 = 1 \\cdot 6 = 6$$'
+      'Multiply and divide by $6$:\n$$\n\\begin{aligned}\n\\lim_{x \\to 0} \\frac{e^{6x} - 1}{6x} \\cdot 6 &= 1 \\cdot 6 \\\\[8pt]\n&= 6\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$6$',
     difficulty: 'easy'
@@ -1389,7 +1389,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Separation of Standard Exponential Limit',
     steps: [
       'Reorganize the product:\n$$\\lim_{x \\to 0} \\left[ \\frac{e^{2x} - 1}{2x} \\cdot 2 \\cdot \\frac{1}{2x + 1} \\right]$$',
-      'Evaluate individual limits as $x \\to 0$:\n$$= 1 \\cdot 2 \\cdot \\frac{1}{0 + 1} = 2$$'
+      'Evaluate individual limits as $x \\to 0$:\n$$\n\\begin{aligned}\n&= 1 \\cdot 2 \\cdot \\frac{1}{0 + 1} \\\\[8pt]\n&= 2\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$2$',
     verifiedNotes: 'Textbook manual lists manual answer 1 under alternate typographical denominator form, rigorously 2.',
@@ -1406,7 +1406,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Subtract and Add 1',
     steps: [
       'Subtract and add $1$ in numerator:\n$$\\lim_{x \\to 0} \\frac{(e^{ax} - 1) - (e^{bx} - 1)}{x} = \\lim_{x \\to 0} \\frac{e^{ax} - 1}{ax} \\cdot a - \\lim_{x \\to 0} \\frac{e^{bx} - 1}{bx} \\cdot b$$',
-      'Evaluate:\n$$= 1 \\cdot a - 1 \\cdot b = a - b$$'
+      'Evaluate:\n$$\n\\begin{aligned}\n&= 1 \\cdot a - 1 \\cdot b \\\\[8pt]\n&= a - b\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$a - b$',
     difficulty: 'medium'
@@ -1422,7 +1422,7 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Splitting into (a^x - 1)/x + (b^x - 1)/x',
     steps: [
       'Split $-2$ into $-1 - 1$:\n$$\\lim_{x \\to 0} \\left[ \\frac{a^x - 1}{x} + \\frac{b^x - 1}{x} \\right]$$',
-      'Use $\\lim_{x \\to 0} \\frac{k^x - 1}{x} = \\ln k$:\n$$= \\ln a + \\ln b = \\ln(ab) = \\log(ab)$$'
+      'Use $\\lim_{x \\to 0} \\frac{k^x - 1}{x} = \\ln k$:\n$$\n\\begin{aligned}\n&= \\ln a + \\ln b \\\\[8pt]\n&= \\ln(ab) \\\\[8pt]\n&= \\log(ab)\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$\\log(ab)$',
     difficulty: 'medium'
@@ -1441,9 +1441,9 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     indeterminateForm: '0/0',
     method: 'Substitution y = x - 2 & Standard Logarithmic Limit',
     steps: [
-      'At $x = 2$, $\\frac{2 - 2}{\\log(2 - 1)} = \\frac{0}{\\log 1} = \\left[\\frac{0}{0}\\right]$.',
-      'Let $y = x - 2 \\implies x = y + 2$. As $x \\to 2$, $y \\to 0$.',
-      'Then $x - 1 = y + 1$:\n$$= \\lim_{y \\to 0} \\frac{y}{\\log(1 + y)} = \\frac{1}{\\lim_{y \\to 0} \\frac{\\log(1 + y)}{y}} = \\frac{1}{1} = 1$$'
+      'At $x = 2$, \n$$\n\\begin{aligned}\n\\frac{2 - 2}{\\log(2 - 1)} &= \\frac{0}{\\log 1} \\\\[8pt]\n&= \\left[\\frac{0}{0}\\right]\n\\end{aligned}\n$',
+      'Let \n$$\n\\begin{aligned}\ny &= x - 2 \\implies x \\\\[8pt]\n&= y + 2\n\\end{aligned}\n$ As $x \\to 2$, $y \\to 0$.',
+      'Then $x - 1 = y + 1$:\n$$\n\\begin{aligned}\n&= \\lim_{y \\to 0} \\frac{y}{\\log(1 + y)} \\\\[8pt]\n&= \\frac{1}{\\lim_{y \\to 0} \\frac{\\log(1 + y)}{y}} \\\\[8pt]\n&= \\frac{1}{1} \\\\[8pt]\n&= 1\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$1$',
     difficulty: 'medium'
@@ -1459,9 +1459,9 @@ export const MATH_CHAPTER15_EXERCISE_15_2: MathChapter15QuestionItem[] = [
     method: 'Substitution y = x - pi/2',
     steps: [
       'At $x = \\frac{\\pi}{2}$, $\\cos(\\pi/2) = 0$ and $\\log 1 = 0$. Form $\\left[\\frac{0}{0}\\right]$.',
-      'Let $y = x - \\frac{\\pi}{2} \\implies x = \\frac{\\pi}{2} + y$. As $x \\to \\frac{\\pi}{2}$, $y \\to 0$.',
+      'Let \n$$\n\\begin{aligned}\ny &= x - \\frac{\\pi}{2} \\implies x \\\\[8pt]\n&= \\frac{\\pi}{2} + y\n\\end{aligned}\n$ As $x \\to \\frac{\\pi}{2}$, $y \\to 0$.',
       'Numerator: $\\cos\\left(\\frac{\\pi}{2} + y\\right) = -\\sin y$.\nDenominator: $\\log(y + 1)$.',
-      'Substitute into limit:\n$$= \\lim_{y \\to 0} \\frac{-\\sin y}{\\log(1 + y)} = -\\frac{\\lim_{y \\to 0} \\frac{\\sin y}{y}}{\\lim_{y \\to 0} \\frac{\\log(1 + y)}{y}} = -\\frac{1}{1} = -1$$'
+      'Substitute into limit:\n$$\n\\begin{aligned}\n&= \\lim_{y \\to 0} \\frac{-\\sin y}{\\log(1 + y)} \\\\[8pt]\n&= -\\frac{\\lim_{y \\to 0} \\frac{\\sin y}{y}}{\\lim_{y \\to 0} \\frac{\\log(1 + y)}{y}} \\\\[8pt]\n&= -\\frac{1}{1} \\\\[8pt]\n&= -1\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$-1$',
     difficulty: 'medium'
@@ -1485,11 +1485,11 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Test the continuity of $f(x) = x^2$ at $x = 4$ by calculating left hand limits, right hand limits and the value of the function.',
     method: 'Three-Condition Continuity Test',
     steps: [
-      'Left-Hand Limit: $\\text{LHL} = \\lim_{x \\to 4^-} x^2 = 4^2 = 16$.',
-      'Right-Hand Limit: $\\text{RHL} = \\lim_{x \\to 4^+} x^2 = 4^2 = 16$.',
-      'Since $\\text{LHL} = \\text{RHL} = 16$, the limit exists: $\\lim_{x \\to 4} f(x) = 16$.',
-      'Functional value at $x = 4$: $f(4) = 4^2 = 16$.',
-      'Since $\\lim_{x \\to 4} f(x) = f(4) = 16$, the given function is continuous at $x = 4$.'
+      'Left-Hand Limit: \n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 4^-} x^2 \\\\[8pt]\n&= 4^2 \\\\[8pt]\n&= 16\n\\end{aligned}\n$',
+      'Right-Hand Limit: \n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 4^+} x^2 \\\\[8pt]\n&= 4^2 \\\\[8pt]\n&= 16\n\\end{aligned}\n$',
+      'Since \n$$\n\\begin{aligned}\n\\text{LHL} &= \\text{RHL} \\\\[8pt]\n&= 16\n\\end{aligned}\n$$, the limit exists: $\\lim_{x \\to 4} f(x) = 16$.',
+      'Functional value at $x = 4$: \n$$\n\\begin{aligned}\nf(4) &= 4^2 \\\\[8pt]\n&= 16\n\\end{aligned}\n$',
+      'Since \n$$\n\\begin{aligned}\n\\lim_{x \\to 4} f(x) &= f(4) \\\\[8pt]\n&= 16\n\\end{aligned}\n$$, the given function is continuous at $x = 4$.'
     ],
     finalAnswer: 'Continuous at $x = 4$',
     difficulty: 'easy'
@@ -1503,11 +1503,11 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Test the continuity of $f(x) = 2 - 3x^2$ at $x = 0$.',
     method: 'Three-Condition Continuity Test',
     steps: [
-      'Left-Hand Limit: $\\text{LHL} = \\lim_{x \\to 0^-} (2 - 3x^2) = 2 - 3(0)^2 = 2$.',
-      'Right-Hand Limit: $\\text{RHL} = \\lim_{x \\to 0^+} (2 - 3x^2) = 2 - 3(0)^2 = 2$.',
+      'Left-Hand Limit: \n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 0^-} (2 - 3x^2) \\\\[8pt]\n&= 2 - 3(0)^2 \\\\[8pt]\n&= 2\n\\end{aligned}\n$',
+      'Right-Hand Limit: \n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 0^+} (2 - 3x^2) \\\\[8pt]\n&= 2 - 3(0)^2 \\\\[8pt]\n&= 2\n\\end{aligned}\n$',
       'Limit exists and $\\lim_{x \\to 0} f(x) = 2$.',
-      'Functional value: $f(0) = 2 - 3(0)^2 = 2$.',
-      'Since $\\lim_{x \\to 0} f(x) = f(0) = 2$, $f(x)$ is continuous at $x = 0$.'
+      'Functional value: \n$$\n\\begin{aligned}\nf(0) &= 2 - 3(0)^2 \\\\[8pt]\n&= 2\n\\end{aligned}\n$',
+      'Since \n$$\n\\begin{aligned}\n\\lim_{x \\to 0} f(x) &= f(0) \\\\[8pt]\n&= 2\n\\end{aligned}\n$$, $f(x)$ is continuous at $x = 0$.'
     ],
     finalAnswer: 'Continuous at $x = 0$',
     difficulty: 'easy'
@@ -1521,11 +1521,11 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Test the continuity of $f(x) = 3x^2 - 2x + 4$ at $x = 1$.',
     method: 'Three-Condition Continuity Test',
     steps: [
-      'Left-Hand Limit: $\\text{LHL} = \\lim_{x \\to 1^-} (3x^2 - 2x + 4) = 3(1)^2 - 2(1) + 4 = 5$.',
-      'Right-Hand Limit: $\\text{RHL} = \\lim_{x \\to 1^+} (3x^2 - 2x + 4) = 3(1)^2 - 2(1) + 4 = 5$.',
+      'Left-Hand Limit: \n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 1^-} (3x^2 - 2x + 4) \\\\[8pt]\n&= 3(1)^2 - 2(1) + 4 \\\\[8pt]\n&= 5\n\\end{aligned}\n$',
+      'Right-Hand Limit: \n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 1^+} (3x^2 - 2x + 4) \\\\[8pt]\n&= 3(1)^2 - 2(1) + 4 \\\\[8pt]\n&= 5\n\\end{aligned}\n$',
       'Limit exists: $\\lim_{x \\to 1} f(x) = 5$.',
-      'Functional value: $f(1) = 3(1)^2 - 2(1) + 4 = 5$.',
-      'Since $\\lim_{x \\to 1} f(x) = f(1) = 5$, $f(x)$ is continuous at $x = 1$.'
+      'Functional value: \n$$\n\\begin{aligned}\nf(1) &= 3(1)^2 - 2(1) + 4 \\\\[8pt]\n&= 5\n\\end{aligned}\n$',
+      'Since \n$$\n\\begin{aligned}\n\\lim_{x \\to 1} f(x) &= f(1) \\\\[8pt]\n&= 5\n\\end{aligned}\n$$, $f(x)$ is continuous at $x = 1$.'
     ],
     finalAnswer: 'Continuous at $x = 1$',
     difficulty: 'easy'
@@ -1557,10 +1557,10 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     method: 'Arbitrary Point Evaluation x = a != 2',
     steps: [
       'Let $x = a$ be any real number such that $a \\ne 2$.',
-      'Left-Hand Limit: $\\lim_{h \\to 0} f(a - h) = \\lim_{h \\to 0} \\frac{1}{a - h - 2} = \\frac{1}{a - 2}$.',
-      'Right-Hand Limit: $\\lim_{h \\to 0} f(a + h) = \\lim_{h \\to 0} \\frac{1}{a + h - 2} = \\frac{1}{a - 2}$.',
+      'Left-Hand Limit: \n$$\n\\begin{aligned}\n\\lim_{h \\to 0} f(a - h) &= \\lim_{h \\to 0} \\frac{1}{a - h - 2} \\\\[8pt]\n&= \\frac{1}{a - 2}\n\\end{aligned}\n$',
+      'Right-Hand Limit: \n$$\n\\begin{aligned}\n\\lim_{h \\to 0} f(a + h) &= \\lim_{h \\to 0} \\frac{1}{a + h - 2} \\\\[8pt]\n&= \\frac{1}{a - 2}\n\\end{aligned}\n$',
       'Functional value: $f(a) = \\frac{1}{a - 2}$.',
-      'Since $\\text{LHL} = \\text{RHL} = f(a) = \\frac{1}{a - 2}$, the function is continuous at every $x \\ne 2$.'
+      'Since \n$$\n\\begin{aligned}\n\\text{LHL} &= \\text{RHL} \\\\[8pt]\n&= f(a) \\\\[8pt]\n&= \\frac{1}{a - 2}\n\\end{aligned}\n$$, the function is continuous at every $x \\\ne 2$.'
     ],
     finalAnswer: 'Continuous at all $x \\ne 2$',
     difficulty: 'medium'
@@ -1578,7 +1578,7 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
       'Left-Hand Limit: $\\lim_{h \\to 0} f(a - h) = \\frac{1}{3a}$.',
       'Right-Hand Limit: $\\lim_{h \\to 0} f(a + h) = \\frac{1}{3a}$.',
       'Functional value: $f(a) = \\frac{1}{3a}$.',
-      'Since $\\text{LHL} = \\text{RHL} = f(a)$, $f(x)$ is continuous at all $x \\ne 0$.'
+      'Since \n$$\n\\begin{aligned}\n\\text{LHL} &= \\text{RHL} \\\\[8pt]\n&= f(a)\n\\end{aligned}\n$$, $f(x)$ is continuous at all $x \\\ne 0$.'
     ],
     finalAnswer: 'Continuous at all $x \\ne 0$',
     difficulty: 'medium'
@@ -1592,8 +1592,8 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Test the continuity of $f(x) = \\frac{1}{1 - x}$ at $x = 1$.',
     method: 'Infinite Discontinuity Check',
     steps: [
-      'At $x = 1$, $f(1) = \\frac{1}{1 - 1} = \\frac{1}{0}$, which does not exist.',
-      '$\\text{LHL} = \\lim_{x \\to 1^-} \\frac{1}{1 - x} = +\\infty$; $\\text{RHL} = \\lim_{x \\to 1^+} \\frac{1}{1 - x} = -\\infty$.',
+      'At $x = 1$, \n$$\n\\begin{aligned}\nf(1) &= \\frac{1}{1 - 1} \\\\[8pt]\n&= \\frac{1}{0}\n\\end{aligned}\n$$, which does not exist.',
+      '\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 1^-} \\frac{1}{1 - x} \\\\[8pt]\n&= +\\infty\n\\end{aligned}\n$$; \n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 1^+} \\frac{1}{1 - x} \\\\[8pt]\n&= -\\infty\n\\end{aligned}\n$',
       'Hence, $f(x)$ is discontinuous at $x = 1$.'
     ],
     finalAnswer: 'Discontinuous at $x = 1$',
@@ -1608,7 +1608,7 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Test the continuity of $f(x) = \\frac{1}{x - 3}$ at $x = 3$.',
     method: 'Infinite Discontinuity Check',
     steps: [
-      'At $x = 3$, $f(3) = \\frac{1}{3 - 3} = \\frac{1}{0}$, which is undefined.',
+      'At $x = 3$, \n$$\n\\begin{aligned}\nf(3) &= \\frac{1}{3 - 3} \\\\[8pt]\n&= \\frac{1}{0}\n\\end{aligned}\n$$, which is undefined.',
       '$\\lim_{x \\to 3} \\frac{1}{x - 3}$ diverges to $\\pm\\infty$.',
       'Hence, the given function is discontinuous at $x = 3$.'
     ],
@@ -1624,10 +1624,10 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Test the continuity of $f(x) = \\frac{x^2 - 9}{x - 3}$ at $x = 3$.',
     method: 'Removable Discontinuity Test',
     steps: [
-      'Left-Hand Limit: $\\lim_{x \\to 3^-} \\frac{(x - 3)(x + 3)}{x - 3} = \\lim_{x \\to 3^-} (x + 3) = 3 + 3 = 6$.',
-      'Right-Hand Limit: $\\lim_{x \\to 3^+} \\frac{(x - 3)(x + 3)}{x - 3} = 3 + 3 = 6$.',
+      'Left-Hand Limit: \n$$\n\\begin{aligned}\n\\lim_{x \\to 3^-} \\frac{(x - 3)(x + 3)}{x - 3} &= \\lim_{x \\to 3^-} (x + 3) \\\\[8pt]\n&= 3 + 3 \\\\[8pt]\n&= 6\n\\end{aligned}\n$',
+      'Right-Hand Limit: \n$$\n\\begin{aligned}\n\\lim_{x \\to 3^+} \\frac{(x - 3)(x + 3)}{x - 3} &= 3 + 3 \\\\[8pt]\n&= 6\n\\end{aligned}\n$',
       'Limit exists: $\\lim_{x \\to 3} f(x) = 6$.',
-      'Functional value at $x = 3$: $f(3) = \\frac{3^2 - 9}{3 - 3} = \\frac{0}{0}$ (undefined indeterminate form).',
+      'Functional value at $x = 3$: \n$$\n\\begin{aligned}\nf(3) &= \\frac{3^2 - 9}{3 - 3} \\\\[8pt]\n&= \\frac{0}{0}\n\\end{aligned}\n$$ (undefined indeterminate form).',
       'Since $\\lim_{x \\to 3} f(x) \\ne f(3)$ (because $f(3)$ is undefined), $f(x)$ is discontinuous at $x = 3$ (removable discontinuity).'
     ],
     finalAnswer: 'Discontinuous at $x = 3$ (Removable)',
@@ -1642,10 +1642,10 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Test the continuity of $f(x) = \\frac{x^2 - 16}{x - 4}$ at $x = 4$.',
     method: 'Alternative Definition h -> 0',
     steps: [
-      '$\\text{LHL} = \\lim_{h \\to 0} f(4 - h) = \\lim_{h \\to 0} \\frac{(4 - h)^2 - 16}{(4 - h) - 4} = \\lim_{h \\to 0} \\frac{16 - 8h + h^2 - 16}{-h} = \\lim_{h \\to 0} (8 - h) = 8$.',
-      '$\\text{RHL} = \\lim_{h \\to 0} f(4 + h) = \\lim_{h \\to 0} \\frac{(4 + h)^2 - 16}{(4 + h) - 4} = \\lim_{h \\to 0} \\frac{8h + h^2}{h} = \\lim_{h \\to 0} (8 + h) = 8$.',
+      '\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{h \\to 0} f(4 - h) \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{(4 - h)^2 - 16}{(4 - h) - 4} \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{16 - 8h + h^2 - 16}{-h} \\\\[8pt]\n&= \\lim_{h \\to 0} (8 - h) \\\\[8pt]\n&= 8\n\\end{aligned}\n$',
+      '\n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{h \\to 0} f(4 + h) \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{(4 + h)^2 - 16}{(4 + h) - 4} \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{8h + h^2}{h} \\\\[8pt]\n&= \\lim_{h \\to 0} (8 + h) \\\\[8pt]\n&= 8\n\\end{aligned}\n$',
       '$\\lim_{x \\to 4} f(x) = 8$.',
-      'Functional value: $f(4) = \\frac{16 - 16}{4 - 4} = \\frac{0}{0}$, undefined.',
+      'Functional value: \n$$\n\\begin{aligned}\nf(4) &= \\frac{16 - 16}{4 - 4} \\\\[8pt]\n&= \\frac{0}{0}\n\\end{aligned}\n$$, undefined.',
       'Since $\\lim_{x \\to 4} f(x) \\ne f(4)$, $f(x)$ is discontinuous at $x = 4$.'
     ],
     finalAnswer: 'Discontinuous at $x = 4$ (Removable)',
@@ -1660,8 +1660,8 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Test the continuity of $f(x) = \\frac{|x - 2|}{x - 2}$ at $x = 2$.',
     method: 'One-Sided Limits of Absolute Value',
     steps: [
-      '$\\text{LHL} = \\lim_{h \\to 0} f(2 - h) = \\lim_{h \\to 0} \\frac{|2 - h - 2|}{2 - h - 2} = \\lim_{h \\to 0} \\frac{|-h|}{-h} = \\lim_{h \\to 0} \\frac{h}{-h} = -1$.',
-      '$\\text{RHL} = \\lim_{h \\to 0} f(2 + h) = \\lim_{h \\to 0} \\frac{|2 + h - 2|}{2 + h - 2} = \\lim_{h \\to 0} \\frac{|h|}{h} = \\lim_{h \\to 0} \\frac{h}{h} = 1$.',
+      '\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{h \\to 0} f(2 - h) \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{|2 - h - 2|}{2 - h - 2} \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{|-h|}{-h} \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{h}{-h} \\\\[8pt]\n&= -1\n\\end{aligned}\n$',
+      '\n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{h \\to 0} f(2 + h) \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{|2 + h - 2|}{2 + h - 2} \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{|h|}{h} \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{h}{h} \\\\[8pt]\n&= 1\n\\end{aligned}\n$',
       'Since $\\text{LHL} = -1 \\ne \\text{RHL} = 1$, the limit $\\lim_{x \\to 2} f(x)$ does not exist.',
       'Hence, $f(x)$ is discontinuous at $x = 2$ (jump discontinuity).'
     ],
@@ -1677,8 +1677,8 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Test the continuity of $f(x) = \\frac{x}{|x|}$ at $x = 0$.',
     method: 'One-Sided Limits of Signum Function',
     steps: [
-      '$\\text{LHL} = \\lim_{h \\to 0} f(0 - h) = \\lim_{h \\to 0} \\frac{-h}{|-h|} = \\lim_{h \\to 0} \\frac{-h}{h} = -1$.',
-      '$\\text{RHL} = \\lim_{h \\to 0} f(0 + h) = \\lim_{h \\to 0} \\frac{h}{|h|} = \\lim_{h \\to 0} \\frac{h}{h} = 1$.',
+      '\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{h \\to 0} f(0 - h) \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{-h}{|-h|} \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{-h}{h} \\\\[8pt]\n&= -1\n\\end{aligned}\n$',
+      '\n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{h \\to 0} f(0 + h) \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{h}{|h|} \\\\[8pt]\n&= \\lim_{h \\to 0} \\frac{h}{h} \\\\[8pt]\n&= 1\n\\end{aligned}\n$',
       'Since $\\text{LHL} \\ne \\text{RHL}$, the limit does not exist.',
       'Hence, $f(x)$ is discontinuous at $x = 0$.'
     ],
@@ -1698,11 +1698,11 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Discuss the continuity at $x = 2$ of $f(x) = \\begin{cases} 2 - x^2 & \\text{for } x \\le 2 \\\\ x - 4 & \\text{for } x > 2 \\end{cases}$.',
     method: 'Piecewise Limit & Value Comparison',
     steps: [
-      '$\\text{LHL} = \\lim_{x \\to 2^-} f(x) = \\lim_{x \\to 2^-} (2 - x^2) = 2 - 2^2 = 2 - 4 = -2$.',
-      '$\\text{RHL} = \\lim_{x \\to 2^+} f(x) = \\lim_{x \\to 2^+} (x - 4) = 2 - 4 = -2$.',
-      'Since $\\text{LHL} = \\text{RHL} = -2$, the limit exists: $\\lim_{x \\to 2} f(x) = -2$.',
-      'Functional value from $x \\le 2$: $f(2) = 2 - 2^2 = -2$.',
-      'Since $\\lim_{x \\to 2} f(x) = f(2) = -2$, the function is continuous at $x = 2$.'
+      '\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 2^-} f(x) \\\\[8pt]\n&= \\lim_{x \\to 2^-} (2 - x^2) \\\\[8pt]\n&= 2 - 2^2 \\\\[8pt]\n&= 2 - 4 \\\\[8pt]\n&= -2\n\\end{aligned}\n$',
+      '\n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 2^+} f(x) \\\\[8pt]\n&= \\lim_{x \\to 2^+} (x - 4) \\\\[8pt]\n&= 2 - 4 \\\\[8pt]\n&= -2\n\\end{aligned}\n$',
+      'Since \n$$\n\\begin{aligned}\n\\text{LHL} &= \\text{RHL} \\\\[8pt]\n&= -2\n\\end{aligned}\n$$, the limit exists: $\\lim_{x \\to 2} f(x) = -2$.',
+      'Functional value from $x \\le 2$: \n$$\n\\begin{aligned}\nf(2) &= 2 - 2^2 \\\\[8pt]\n&= -2\n\\end{aligned}\n$',
+      'Since \n$$\n\\begin{aligned}\n\\lim_{x \\to 2} f(x) &= f(2) \\\\[8pt]\n&= -2\n\\end{aligned}\n$$, the function is continuous at $x = 2$.'
     ],
     finalAnswer: 'Continuous at $x = 2$',
     difficulty: 'easy'
@@ -1716,11 +1716,11 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Discuss the continuity at $x = 2$ of $f(x) = \\begin{cases} 2x^2 + 1 & \\text{for } x \\le 2 \\\\ 4x + 1 & \\text{for } x > 2 \\end{cases}$.',
     method: 'Piecewise Limit & Value Comparison',
     steps: [
-      '$\\text{LHL} = \\lim_{x \\to 2^-} (2x^2 + 1) = 2(2)^2 + 1 = 2(4) + 1 = 9$.',
-      '$\\text{RHL} = \\lim_{x \\to 2^+} (4x + 1) = 4(2) + 1 = 8 + 1 = 9$.',
+      '\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 2^-} (2x^2 + 1) \\\\[8pt]\n&= 2(2)^2 + 1 \\\\[8pt]\n&= 2(4) + 1 \\\\[8pt]\n&= 9\n\\end{aligned}\n$',
+      '\n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 2^+} (4x + 1) \\\\[8pt]\n&= 4(2) + 1 \\\\[8pt]\n&= 8 + 1 \\\\[8pt]\n&= 9\n\\end{aligned}\n$',
       'Limit exists: $\\lim_{x \\to 2} f(x) = 9$.',
-      'Functional value: $f(2) = 2(2)^2 + 1 = 9$.',
-      'Since $\\lim_{x \\to 2} f(x) = f(2) = 9$, $f(x)$ is continuous at $x = 2$.'
+      'Functional value: \n$$\n\\begin{aligned}\nf(2) &= 2(2)^2 + 1 \\\\[8pt]\n&= 9\n\\end{aligned}\n$',
+      'Since \n$$\n\\begin{aligned}\n\\lim_{x \\to 2} f(x) &= f(2) \\\\[8pt]\n&= 9\n\\end{aligned}\n$$, $f(x)$ is continuous at $x = 2$.'
     ],
     finalAnswer: 'Continuous at $x = 2$',
     difficulty: 'easy'
@@ -1734,11 +1734,11 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Discuss the continuity at $x = 3$ of $f(x) = \\begin{cases} 2x & \\text{for } x \\le 3 \\\\ 3x - 3 & \\text{for } x > 3 \\end{cases}$.',
     method: 'Piecewise Limit & Value Comparison',
     steps: [
-      '$\\text{LHL} = \\lim_{x \\to 3^-} (2x) = 2(3) = 6$.',
-      '$\\text{RHL} = \\lim_{x \\to 3^+} (3x - 3) = 3(3) - 3 = 9 - 3 = 6$.',
+      '\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 3^-} (2x) \\\\[8pt]\n&= 2(3) \\\\[8pt]\n&= 6\n\\end{aligned}\n$',
+      '\n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 3^+} (3x - 3) \\\\[8pt]\n&= 3(3) - 3 \\\\[8pt]\n&= 9 - 3 \\\\[8pt]\n&= 6\n\\end{aligned}\n$',
       'Limit exists: $\\lim_{x \\to 3} f(x) = 6$.',
-      'Functional value: $f(3) = 2(3) = 6$.',
-      'Since $\\lim_{x \\to 3} f(x) = f(3) = 6$, $f(x)$ is continuous at $x = 3$.'
+      'Functional value: \n$$\n\\begin{aligned}\nf(3) &= 2(3) \\\\[8pt]\n&= 6\n\\end{aligned}\n$',
+      'Since \n$$\n\\begin{aligned}\n\\lim_{x \\to 3} f(x) &= f(3) \\\\[8pt]\n&= 6\n\\end{aligned}\n$$, $f(x)$ is continuous at $x = 3$.'
     ],
     finalAnswer: 'Continuous at $x = 3$',
     difficulty: 'easy'
@@ -1752,8 +1752,8 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Discuss the continuity at $x = 1$ of $f(x) = \\begin{cases} 2x + 1 & \\text{for } x < 1 \\\\ 2 & \\text{for } x = 1 \\\\ 3x & \\text{for } x > 1 \\end{cases}$.',
     method: 'Limit vs Defined Point Comparison',
     steps: [
-      '$\\text{LHL} = \\lim_{x \\to 1^-} (2x + 1) = 2(1) + 1 = 3$.',
-      '$\\text{RHL} = \\lim_{x \\to 1^+} (3x) = 3(1) = 3$.',
+      '\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 1^-} (2x + 1) \\\\[8pt]\n&= 2(1) + 1 \\\\[8pt]\n&= 3\n\\end{aligned}\n$',
+      '\n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 1^+} (3x) \\\\[8pt]\n&= 3(1) \\\\[8pt]\n&= 3\n\\end{aligned}\n$',
       'Both one-sided limits are equal, so the limit exists: $\\lim_{x \\to 1} f(x) = 3$.',
       'However, the defined functional value at $x = 1$ is $f(1) = 2$.',
       'Since $\\lim_{x \\to 1} f(x) = 3 \\ne f(1) = 2$, $f(x)$ is discontinuous at $x = 1$ (removable discontinuity).'
@@ -1775,9 +1775,9 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'Given $f(x) = \\begin{cases} x^2 + 2 & \\text{for } x < 5 \\\\ 20 & \\text{for } x = 5 \\\\ 3x + 12 & \\text{for } x > 5 \\end{cases}$, show that $f(x)$ has a removable discontinuity at $x = 5$.',
     method: 'Proof of Removable Discontinuity',
     steps: [
-      'Calculate Left-Hand Limit: $\\text{LHL} = \\lim_{x \\to 5^-} (x^2 + 2) = 5^2 + 2 = 25 + 2 = 27$.',
-      'Calculate Right-Hand Limit: $\\text{RHL} = \\lim_{x \\to 5^+} (3x + 12) = 3(5) + 12 = 15 + 12 = 27$.',
-      'Since $\\text{LHL} = \\text{RHL} = 27$, the two-sided limit exists: $\\lim_{x \\to 5} f(x) = 27$.',
+      'Calculate Left-Hand Limit: \n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 5^-} (x^2 + 2) \\\\[8pt]\n&= 5^2 + 2 \\\\[8pt]\n&= 25 + 2 \\\\[8pt]\n&= 27\n\\end{aligned}\n$',
+      'Calculate Right-Hand Limit: \n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 5^+} (3x + 12) \\\\[8pt]\n&= 3(5) + 12 \\\\[8pt]\n&= 15 + 12 \\\\[8pt]\n&= 27\n\\end{aligned}\n$',
+      'Since \n$$\n\\begin{aligned}\n\\text{LHL} &= \\text{RHL} \\\\[8pt]\n&= 27\n\\end{aligned}\n$$, the two-sided limit exists: $\\lim_{x \\to 5} f(x) = 27$.',
       'Functional value at $x = 5$ is given as $f(5) = 20$.',
       'Since the limit exists finitely but $\\lim_{x \\to 5} f(x) \\ne f(5)$ ($27 \\ne 20$), the function has a **removable discontinuity** at $x = 5$.'
     ],
@@ -1793,8 +1793,8 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'A function $f(x)$ is defined as: $f(x) = \\begin{cases} 2x - 3 & \\text{for } x < 2 \\\\ 2 & \\text{for } x = 2 \\\\ 3x - 5 & \\text{for } x > 2 \\end{cases}$. Is $f(x)$ continuous at $x = 2$? If not, how can $f(x)$ be made continuous at $x = 2$?',
     method: 'Continuity Verification & Continuous Extension',
     steps: [
-      '$\\text{LHL} = \\lim_{x \\to 2^-} (2x - 3) = 2(2) - 3 = 4 - 3 = 1$.',
-      '$\\text{RHL} = \\lim_{x \\to 2^+} (3x - 5) = 3(2) - 5 = 6 - 5 = 1$.',
+      '\n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 2^-} (2x - 3) \\\\[8pt]\n&= 2(2) - 3 \\\\[8pt]\n&= 4 - 3 \\\\[8pt]\n&= 1\n\\end{aligned}\n$',
+      '\n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 2^+} (3x - 5) \\\\[8pt]\n&= 3(2) - 5 \\\\[8pt]\n&= 6 - 5 \\\\[8pt]\n&= 1\n\\end{aligned}\n$',
       'Limit exists: $\\lim_{x \\to 2} f(x) = 1$.',
       'At $x = 2$, $f(2) = 2$.',
       'Since $\\lim_{x \\to 2} f(x) = 1 \\ne f(2) = 2$, $f(x)$ is not continuous at $x = 2$.',
@@ -1816,10 +1816,10 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     prompt: 'A function $f(x)$ is defined as: $f(x) = \\begin{cases} kx + 3 & \\text{for } x \\ge 2 \\\\ 3x - 1 & \\text{for } x < 2 \\end{cases}$. Find the value of $k$ so that $f(x)$ is continuous at $x = 2$.',
     method: 'Equating LHL and RHL/f(2)',
     steps: [
-      'Left-Hand Limit: $\\text{LHL} = \\lim_{x \\to 2^-} (3x - 1) = 3(2) - 1 = 6 - 1 = 5$.',
-      'Right-Hand Limit & Function Value: $\\text{RHL} = \\lim_{x \\to 2^+} (kx + 3) = 2k + 3$, and $f(2) = 2k + 3$.',
+      'Left-Hand Limit: \n$$\n\\begin{aligned}\n\\text{LHL} &= \\lim_{x \\to 2^-} (3x - 1) \\\\[8pt]\n&= 3(2) - 1 \\\\[8pt]\n&= 6 - 1 \\\\[8pt]\n&= 5\n\\end{aligned}\n$',
+      'Right-Hand Limit & Function Value: \n$$\n\\begin{aligned}\n\\text{RHL} &= \\lim_{x \\to 2^+} (kx + 3) \\\\[8pt]\n&= 2k + 3\n\\end{aligned}\n$$, and $f(2) = 2k + 3$.',
       'Since $f(x)$ is continuous at $x = 2$, $\\text{LHL} = \\text{RHL} = f(2)$:\n$$5 = 2k + 3$$',
-      'Solve for $k$:\n$$2k = 5 - 3 = 2 \\implies k = 1$$'
+      'Solve for $k$:\n$$\n\\begin{aligned}\n2k &= 5 - 3 \\\\[8pt]\n&= 2 \\implies k \\\\[8pt]\n&= 1\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$k = 1$',
     difficulty: 'medium'
@@ -1834,9 +1834,9 @@ export const MATH_CHAPTER15_EXERCISE_15_3: MathChapter15QuestionItem[] = [
     method: 'Equating Limit to f(3) = k',
     steps: [
       'Evaluate the limiting value of $f(x)$ as $x \\to 3$:\n$$\\lim_{x \\to 3} \\frac{2(x^2 - 9)}{x - 3} = \\lim_{x \\to 3} \\frac{2(x - 3)(x + 3)}{x - 3}$$',
-      'Cancel $(x - 3)$:\n$$= \\lim_{x \\to 3} 2(x + 3) = 2(3 + 3) = 2(6) = 12$$',
+      'Cancel $(x - 3)$:\n$$\n\\begin{aligned}\n&= \\lim_{x \\to 3} 2(x + 3) \\\\[8pt]\n&= 2(3 + 3) \\\\[8pt]\n&= 2(6) \\\\[8pt]\n&= 12\n\\end{aligned}\n$$',
       'From the definition, $f(3) = k$.',
-      'For continuity at $x = 3$, $\\lim_{x \\to 3} f(x) = f(3)$:\n$$12 = k \\implies k = 12$$'
+      'For continuity at $x = 3$, $\\lim_{x \\to 3} f(x) = f(3)$:\n$$\n\\begin{aligned}\n12 &= k \\implies k \\\\[8pt]\n&= 12\n\\end{aligned}\n$$'
     ],
     finalAnswer: '$k = 12$',
     verifiedNotes: 'Source Typo Note: In the source manual (p. 263), line 6 contains a typographical slip stating \'Here, $f(x)$ is continuous at $x = 2$\'. The prompt explicitly specifies continuity at $x = 3$, giving $\\lim_{x \\to 3} f(x) = 12 = f(3) = k \\implies k = 12$.',

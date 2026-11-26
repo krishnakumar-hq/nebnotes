@@ -34,6 +34,7 @@ import {
   MathChapter15McqItem
 } from '../../shared/data/grade11MathChapter15Learning';
 import { MathRenderer } from './MathRenderer';
+import { MathSolutionLayout } from './MathSolutionLayout';
 import { Breadcrumb } from './Breadcrumb';
 import { BookmarkButton } from './BookmarkButton';
 import { ChapterProgressTracker } from './ChapterProgressTracker';
@@ -341,9 +342,6 @@ export function MathChapter15Hub() {
               <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
                 Class 11 Science & Management
               </span>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
-                100% Textbook Verified
-              </span>
             </div>
 
             <div className="flex items-center gap-2 text-xs text-[#86868B]">
@@ -640,40 +638,12 @@ export function MathChapter15Hub() {
 
                   {/* Connected Solution Area (Inside the Same Container) */}
                   {isExpanded && (
-                    <div className="pt-3 border-t border-slate-100 space-y-4 animate-fadeIn">
-                      <div className="text-sm font-bold text-slate-800">
-                        Solution:
-                      </div>
-
-                      {/* Continuous mathematical working, line by line */}
-                      <div className="space-y-3 text-[15px] sm:text-base text-[#1D1D1F] leading-relaxed">
-                        {q.steps.map((step, sIdx) => (
-                          <div key={sIdx} className="solution-step">
-                            <MathRenderer content={step} />
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Clearly Identified Final Answer Area */}
-                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 bg-emerald-50/70 border border-emerald-200/60 rounded-xl px-4 py-3">
-                        <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                          Answer:
-                        </span>
-                        <div className="text-emerald-950 font-bold text-base sm:text-lg">
-                          <MathRenderer content={formatBoxedAnswer(q.finalAnswer)} />
-                        </div>
-                      </div>
-
-                      {/* Verified Editorial / Source Discrepancy Note */}
-                      {q.verifiedNotes && (
-                        <div className="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2.5">
-                          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                          <div className="leading-relaxed">
-                            <strong className="font-semibold text-amber-950">Source Note:</strong>{' '}
-                            <MathRenderer content={q.verifiedNotes} inline />
-                          </div>
-                        </div>
-                      )}
+                    <div className="animate-fadeIn">
+                      <MathSolutionLayout
+                        steps={q.steps}
+                        finalAnswer={q.finalAnswer}
+                        formatBoxedAnswer={formatBoxedAnswer}
+                      />
                     </div>
                   )}
                 </article>
@@ -737,29 +707,11 @@ export function MathChapter15Hub() {
                 </div>
 
                 {/* Solution container inside same card */}
-                <div className="pt-3 border-t border-slate-100 space-y-4">
-                  <div className="text-sm font-bold text-slate-800">
-                    Solution:
-                  </div>
-
-                  <div className="space-y-3.5 text-[15px] sm:text-base text-[#1D1D1F] leading-relaxed">
-                    {we.steps.map((st, sIdx) => (
-                      <div key={sIdx} className="solution-step">
-                        <MathRenderer content={st} />
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Final answer area */}
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 bg-emerald-50/70 border border-emerald-200/60 rounded-xl px-4 py-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                      Answer:
-                    </span>
-                    <div className="text-emerald-950 font-bold text-base sm:text-lg">
-                      <MathRenderer content={formatBoxedAnswer(we.finalAnswer)} />
-                    </div>
-                  </div>
-                </div>
+                <MathSolutionLayout
+                  steps={we.steps}
+                  finalAnswer={we.finalAnswer}
+                  formatBoxedAnswer={formatBoxedAnswer}
+                />
               </article>
             ))}
           </div>
@@ -956,10 +908,10 @@ export function MathChapter15Hub() {
 
                 {/* Solution container inside same card */}
                 <div className="pt-3 border-t border-slate-100 space-y-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
-                    Authoritative Solution & Derivation:
-                  </span>
-                  <div className="text-[15px] sm:text-base text-slate-800 leading-relaxed font-sans space-y-3">
+                  <div className="text-sm font-bold text-slate-800">
+                    Solution
+                  </div>
+                  <div className="text-[15px] sm:text-base text-slate-800 leading-relaxed font-sans space-y-3 math-solution-area">
                     <MathRenderer content={iq.solution} />
                   </div>
                 </div>

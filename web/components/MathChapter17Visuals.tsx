@@ -145,7 +145,7 @@ export function MonotonicityVisualizer() {
         <div className="flex items-center gap-3">
           <Sliders className="w-4 h-4 text-sky-700 shrink-0" />
           <label htmlFor="mono-slider" className="text-xs font-semibold text-sky-900 shrink-0">
-            Probe Coordinate $x$: <span className="font-mono text-sky-950 font-bold">{xVal.toFixed(2)}</span>
+            Probe Coordinate <MathRenderer content="$x$" inline />: <span className="font-mono text-sky-950 font-bold">{xVal.toFixed(2)}</span>
           </label>
           <input
             id="mono-slider"
@@ -162,12 +162,16 @@ export function MonotonicityVisualizer() {
         {/* Dynamic Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div className="rounded-xl bg-white border border-sky-200 p-3">
-            <span className="text-[11px] font-semibold text-slate-500 block">Curve Value $f(x)$</span>
+            <span className="text-[11px] font-semibold text-slate-500 block">
+              Curve Value <MathRenderer content="$f(x)$" inline />
+            </span>
             <span className="text-base font-bold text-slate-900 font-mono">{fx.toFixed(3)}</span>
           </div>
 
           <div className="rounded-xl bg-white border border-sky-200 p-3">
-            <span className="text-[11px] font-semibold text-slate-500 block">Tangent Slope {'$f\'(x)$'}</span>
+            <span className="text-[11px] font-semibold text-slate-500 block">
+              Tangent Slope <MathRenderer content="$f'(x)$" inline />
+            </span>
             <span className={`text-base font-bold font-mono ${
               isStationary ? 'text-amber-600' : isIncreasing ? 'text-emerald-600' : 'text-rose-600'
             }`}>
@@ -317,7 +321,7 @@ export function ConcavityVisualizer() {
               activeTab === 'down' ? 'bg-rose-600 text-white' : 'bg-white text-rose-900 border border-rose-200'
             }`}
           >
-            Concave Downward Only ($x &lt; 1$)
+            Concave Downward Only (x &lt; 1)
           </button>
           <button
             onClick={() => setActiveTab('up')}
@@ -325,7 +329,7 @@ export function ConcavityVisualizer() {
               activeTab === 'up' ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-900 border border-emerald-200'
             }`}
           >
-            Concave Upward Only ($x &gt; 1$)
+            Concave Upward Only (x &gt; 1)
           </button>
         </div>
 
@@ -371,27 +375,29 @@ export function OptimizationVisualizer() {
       {/* Interactive Visual Display */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Dynamic Geometric Rectangle Sketch */}
-        <div className="bg-white rounded-xl border border-emerald-200 p-4 flex flex-col items-center justify-center min-h-[200px]">
-          <span className="text-xs font-semibold text-slate-500 mb-2">Geometric Enclosure Shape</span>
-          <div
-            className={`border-3 transition-all duration-200 flex items-center justify-center relative rounded-md ${
-              isOptimal ? 'border-emerald-600 bg-emerald-50/80 shadow-md' : 'border-slate-700 bg-slate-50'
-            }`}
-            style={{
-              width: `${Math.max(60, widthX * 13)}px`,
-              height: `${Math.max(40, lengthY * 13)}px`
-            }}
-          >
-            <span className="text-xs font-bold text-slate-800">
-              {area.toFixed(0)} m²
-            </span>
-            {/* Dimension badges */}
-            <span className="absolute -top-5 text-[11px] font-mono font-bold text-slate-600">
-              x = {widthX.toFixed(1)} m
-            </span>
-            <span className="absolute -right-14 text-[11px] font-mono font-bold text-slate-600">
-              y = {lengthY.toFixed(1)} m
-            </span>
+        <div className="bg-white rounded-xl border border-emerald-200 p-4 flex flex-col items-center justify-center min-h-[240px]">
+          <span className="text-xs font-semibold text-slate-500 mb-6">Geometric Enclosure Shape</span>
+          <div className="pr-14 py-2">
+            <div
+              className={`border-2 transition-all duration-200 flex items-center justify-center relative rounded-md ${
+                isOptimal ? 'border-emerald-600 bg-emerald-50/80 shadow-md' : 'border-slate-700 bg-slate-50'
+              }`}
+              style={{
+                width: `${Math.max(60, widthX * 12)}px`,
+                height: `${Math.max(40, lengthY * 10)}px`
+              }}
+            >
+              <span className="text-xs font-bold text-slate-800">
+                {area.toFixed(0)} m²
+              </span>
+              {/* Dimension badges */}
+              <span className="absolute -top-5 whitespace-nowrap text-[11px] font-mono font-bold text-slate-600">
+                x = {widthX.toFixed(1)} m
+              </span>
+              <span className="absolute -right-14 whitespace-nowrap text-[11px] font-mono font-bold text-slate-600">
+                y = {lengthY.toFixed(1)} m
+              </span>
+            </div>
           </div>
 
           <div className="mt-4 text-center">
@@ -411,7 +417,7 @@ export function OptimizationVisualizer() {
         <div className="bg-white rounded-xl border border-emerald-200 p-4 space-y-3 flex flex-col justify-between">
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
-              <span>Width ($x$)</span>
+              <span>Width (<MathRenderer content="$x$" inline />)</span>
               <span className="font-mono text-emerald-800 font-bold text-sm">{widthX.toFixed(1)} m</span>
             </div>
             <input
@@ -432,11 +438,11 @@ export function OptimizationVisualizer() {
 
           <div className="space-y-2 border-t border-slate-100 pt-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-600">Area Formula $A(x)$:</span>
+              <span className="text-xs font-semibold text-slate-600">Area Formula <MathRenderer content="$A(x)$" inline />:</span>
               <span className="text-xs font-mono font-bold text-slate-800">20x - x²</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-600">First Derivative {'$A\'(x)$'}:</span>
+              <span className="text-xs font-semibold text-slate-600">First Derivative <MathRenderer content="$A'(x)$" inline />:</span>
               <span className={`text-xs font-mono font-bold ${
                 isOptimal ? 'text-emerald-600' : widthX < 10 ? 'text-sky-600' : 'text-rose-600'
               }`}>
@@ -444,7 +450,7 @@ export function OptimizationVisualizer() {
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-600">Second Derivative {'$A\'\'(x)$'}:</span>
+              <span className="text-xs font-semibold text-slate-600">Second Derivative <MathRenderer content="$A''(x)$" inline />:</span>
               <span className="text-xs font-mono font-bold text-emerald-700">-2 &lt; 0 (Confirms Maximum)</span>
             </div>
           </div>

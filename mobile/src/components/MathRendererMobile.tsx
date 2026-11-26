@@ -55,6 +55,7 @@ const LATEX_SYMBOLS: Record<string, string> = {
   '\\ge': '≥',
   '\\geq': '≥',
   '\\neq': '≠',
+  '\\ne': '≠',
   '\\approx': '≈',
   '\\equiv': '≡',
   '\\propto': '∝',
@@ -69,6 +70,15 @@ const LATEX_SYMBOLS: Record<string, string> = {
   '\\leftarrow': '←',
   '\\leftrightarrow': '↔',
   '\\Rightarrow': '⇒',
+  '\\implies': '⇒',
+  '\\iff': '⇔',
+  '\\cup': '∪',
+  '\\cap': '∩',
+  '\\in': '∈',
+  '\\notin': '∉',
+  '\\subset': '⊂',
+  '\\dots': '…',
+  '\\cdots': '⋯',
   '\\lim': 'lim',
   '\\ln': 'ln',
   '\\log': 'log',
@@ -80,6 +90,7 @@ const LATEX_SYMBOLS: Record<string, string> = {
   '\\cot': 'cot',
   '\\left': '',
   '\\right': '',
+  '\\textbf': '',
   '\\text': '',
   '\\mathrm': '',
   '\\mathbf': '',
@@ -219,16 +230,19 @@ export function formatLatexToUnicode(latex: string): string {
     res = res.split(sym).join(val);
   }
 
-  // Handle aligned environments and boxed answers
+  // Handle aligned environments, row spacing \\[8pt], and boxed answers
   res = res.replace(/\\begin\{aligned\}/g, '').replace(/\\end\{aligned\}/g, '');
+  res = res.replace(/\\begin\{cases\}/g, '').replace(/\\end\{cases\}/g, '');
+  res = res.replace(/\\{1,2}\[[0-9.]+(?:pt|em|px|ex)\]/g, '\n');
   res = res.replace(/\\boxed\{([^{}]+)\}/g, '[$1]');
+  res = res.replace(/\\boxed\{([\s\S]+)\}/g, '[$1]');
   res = res.replace(/&/g, ' ');
   res = res.replace(/\\\\/g, '\n');
 
-  // Remove leftover LaTeX wrappers like \text{...}
-  res = res.replace(/\\text\{([^{}]+)\}/g, '$1');
-  res = res.replace(/\\mathrm\{([^{}]+)\}/g, '$1');
+  // Remove leftover LaTeX wrappers like \text{...} and braces
+  res = res.replace(/\\(?:text|textbf|mathrm|mathbf)\{([^{}]+)\}/g, '$1');
   res = res.replace(/\{([^{}]+)\}/g, '$1');
+  res = res.replace(/\n{3,}/g, '\n\n');
 
   return res.trim();
 }
@@ -254,119 +268,145 @@ export const MathRendererMobile: React.FC<MathRendererMobileProps> = ({
     );
   }
 
-  // Parse mixed content with inline math ($...$) and block math ($$...$$)
-  const lines = content.split('\n');
+  // Split into multi-line display math blocks ($$...$$ or \begin{aligned}...\end{aligned}) and text blocks first
+  const normalizedContent = content.replace(/\\n(?!(?:eq|u|abla|ot|ewline|oindent|ormalsize)\b)/g, '\n');
+  const segments: Array<{ type: 'block' | 'text'; value: string }> = [];
+  const blockRegex = /\$\$([\s\S]*?)\$\$|(\\begin\{(?:aligned|cases)\}[\s\S]*?\\end\{(?:aligned|cases)\})/g;
+  let lastEnd = 0;
+  let bMatch: RegExpExecArray | null;
+  while ((bMatch = blockRegex.exec(normalizedContent)) !== null) {
+    if (bMatch.index > lastEnd) {
+      segments.push({ type: 'text', value: normalizedContent.slice(lastEnd, bMatch.index) });
+    }
+    segments.push({ type: 'block', value: (bMatch[1] ?? bMatch[2] ?? '').trim() });
+    lastEnd = bMatch.index + bMatch[0].length;
+  }
+  if (lastEnd < normalizedContent.length) {
+    segments.push({ type: 'text', value: normalizedContent.slice(lastEnd) });
+  }
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {lines.map((line, lineIdx) => {
-        const trimmed = line.trim();
-
-        // Empty line
-        if (!trimmed) {
-          return <View key={lineIdx} style={styles.spacer} />;
-        }
-
-        // Headings: ###
-        if (trimmed.startsWith('### ')) {
+      {segments.map((seg, segIdx) => {
+        if (seg.type === 'block') {
+          const formatted = formatLatexToUnicode(seg.value);
           return (
-            <Text key={lineIdx} style={styles.h3}>
-              {trimmed.replace(/^###\s+/, '')}
-            </Text>
-          );
-        }
-        if (trimmed.startsWith('## ')) {
-          return (
-            <Text key={lineIdx} style={styles.h2}>
-              {trimmed.replace(/^##\s+/, '')}
-            </Text>
+            <View key={`blk-${segIdx}`} style={[styles.equationBox, containerStyle]}>
+              <Text style={[styles.equationText, style]}>{formatted}</Text>
+            </View>
           );
         }
 
-        // Bullet point
-        const isBullet = trimmed.startsWith('- ') || trimmed.startsWith('* ');
-        const textContent = isBullet ? trimmed.substring(2) : trimmed;
+        const lines = seg.value.split('\n');
+        return lines.map((line, lineIdx) => {
+          const trimmed = line.trim();
 
-        // Process bold tokens and inline math tokens in text
-        const tokens: Array<{ type: 'text' | 'bold' | 'math' | 'code'; value: string }> = [];
-        let remaining = textContent;
-
-        while (remaining.length > 0) {
-          // Check for bold: **text**
-          const boldMatch = remaining.match(/\*\*(.+?)\*\*/);
-          // Check for math: $math$
-          const mathMatch = remaining.match(/\$([^\$]+?)\$/);
-          // Check for code: `code`
-          const codeMatch = remaining.match(/`([^`]+?)`/);
-
-          let firstIdx = -1;
-          let matchType: 'bold' | 'math' | 'code' | null = null;
-          let matchedStr = '';
-          let innerVal = '';
-
-          if (boldMatch && boldMatch.index !== undefined) {
-            firstIdx = boldMatch.index;
-            matchType = 'bold';
-            matchedStr = boldMatch[0];
-            innerVal = boldMatch[1];
-          }
-          if (mathMatch && mathMatch.index !== undefined && (firstIdx === -1 || mathMatch.index < firstIdx)) {
-            firstIdx = mathMatch.index;
-            matchType = 'math';
-            matchedStr = mathMatch[0];
-            innerVal = mathMatch[1];
-          }
-          if (codeMatch && codeMatch.index !== undefined && (firstIdx === -1 || codeMatch.index < firstIdx)) {
-            firstIdx = codeMatch.index;
-            matchType = 'code';
-            matchedStr = codeMatch[0];
-            innerVal = codeMatch[1];
+          // Empty line
+          if (!trimmed) {
+            return <View key={`${segIdx}-${lineIdx}`} style={styles.spacer} />;
           }
 
-          if (matchType === null || firstIdx === -1) {
-            tokens.push({ type: 'text', value: remaining });
-            break;
+          // Headings: ###
+          if (trimmed.startsWith('### ')) {
+            return (
+              <Text key={`${segIdx}-${lineIdx}`} style={styles.h3}>
+                {trimmed.replace(/^###\s+/, '')}
+              </Text>
+            );
+          }
+          if (trimmed.startsWith('## ')) {
+            return (
+              <Text key={`${segIdx}-${lineIdx}`} style={styles.h2}>
+                {trimmed.replace(/^##\s+/, '')}
+              </Text>
+            );
           }
 
-          if (firstIdx > 0) {
-            tokens.push({ type: 'text', value: remaining.substring(0, firstIdx) });
+          // Bullet point
+          const isBullet = trimmed.startsWith('- ') || trimmed.startsWith('* ');
+          const textContent = isBullet ? trimmed.substring(2) : trimmed;
+
+          // Process bold tokens and inline math tokens in text
+          const tokens: Array<{ type: 'text' | 'bold' | 'math' | 'code'; value: string }> = [];
+          let remaining = textContent;
+
+          while (remaining.length > 0) {
+            // Check for bold: **text**
+            const boldMatch = remaining.match(/\*\*(.+?)\*\*/);
+            // Check for math: $math$
+            const mathMatch = remaining.match(/\$([^\$]+?)\$/);
+            // Check for code: `code`
+            const codeMatch = remaining.match(/`([^`]+?)`/);
+
+            let firstIdx = -1;
+            let matchType: 'bold' | 'math' | 'code' | null = null;
+            let matchedStr = '';
+            let innerVal = '';
+
+            if (boldMatch && boldMatch.index !== undefined) {
+              firstIdx = boldMatch.index;
+              matchType = 'bold';
+              matchedStr = boldMatch[0];
+              innerVal = boldMatch[1];
+            }
+            if (mathMatch && mathMatch.index !== undefined && (firstIdx === -1 || mathMatch.index < firstIdx)) {
+              firstIdx = mathMatch.index;
+              matchType = 'math';
+              matchedStr = mathMatch[0];
+              innerVal = mathMatch[1];
+            }
+            if (codeMatch && codeMatch.index !== undefined && (firstIdx === -1 || codeMatch.index < firstIdx)) {
+              firstIdx = codeMatch.index;
+              matchType = 'code';
+              matchedStr = codeMatch[0];
+              innerVal = codeMatch[1];
+            }
+
+            if (matchType === null || firstIdx === -1) {
+              tokens.push({ type: 'text', value: remaining });
+              break;
+            }
+
+            if (firstIdx > 0) {
+              tokens.push({ type: 'text', value: remaining.substring(0, firstIdx) });
+            }
+
+            tokens.push({ type: matchType, value: innerVal });
+            remaining = remaining.substring(firstIdx + matchedStr.length);
           }
 
-          tokens.push({ type: matchType, value: innerVal });
-          remaining = remaining.substring(firstIdx + matchedStr.length);
-        }
-
-        return (
-          <View key={lineIdx} style={[styles.lineRow, isBullet && styles.bulletRow]}>
-            {isBullet && <Text style={styles.bulletDot}>• </Text>}
-            <Text style={[styles.baseText, style]}>
-              {tokens.map((token, tIdx) => {
-                if (token.type === 'bold') {
-                  return (
-                    <Text key={tIdx} style={styles.boldText}>
-                      {token.value}
-                    </Text>
-                  );
-                }
-                if (token.type === 'math') {
-                  return (
-                    <Text key={tIdx} style={styles.mathInlineText}>
-                      {formatLatexToUnicode(token.value)}
-                    </Text>
-                  );
-                }
-                if (token.type === 'code') {
-                  return (
-                    <Text key={tIdx} style={styles.codeText}>
-                      {token.value}
-                    </Text>
-                  );
-                }
-                return <Text key={tIdx}>{token.value}</Text>;
-              })}
-            </Text>
-          </View>
-        );
+          return (
+            <View key={`${segIdx}-${lineIdx}`} style={[styles.lineRow, isBullet && styles.bulletRow]}>
+              {isBullet && <Text style={styles.bulletDot}>• </Text>}
+              <Text style={[styles.baseText, style]}>
+                {tokens.map((token, tIdx) => {
+                  if (token.type === 'bold') {
+                    return (
+                      <Text key={tIdx} style={styles.boldText}>
+                        {token.value}
+                      </Text>
+                    );
+                  }
+                  if (token.type === 'math') {
+                    return (
+                      <Text key={tIdx} style={styles.mathInlineText}>
+                        {formatLatexToUnicode(token.value)}
+                      </Text>
+                    );
+                  }
+                  if (token.type === 'code') {
+                    return (
+                      <Text key={tIdx} style={styles.codeText}>
+                        {token.value}
+                      </Text>
+                    );
+                  }
+                  return <Text key={tIdx}>{token.value}</Text>;
+                })}
+              </Text>
+            </View>
+          );
+        });
       })}
     </View>
   );
