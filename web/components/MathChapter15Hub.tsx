@@ -617,7 +617,7 @@ export function MathChapter15Hub() {
                       </span>
                       {q.indeterminateForm && (
                         <span className="text-xs px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-800 font-medium border border-rose-200">
-                          Form: ${q.indeterminateForm}$
+                          Form: <MathRenderer content={`$${q.indeterminateForm}$`} inline />
                         </span>
                       )}
                     </div>

@@ -377,7 +377,7 @@ export function OptimizationVisualizer() {
         {/* Dynamic Geometric Rectangle Sketch */}
         <div className="bg-white rounded-xl border border-emerald-200 p-4 flex flex-col items-center justify-center min-h-[240px]">
           <span className="text-xs font-semibold text-slate-500 mb-6">Geometric Enclosure Shape</span>
-          <div className="pr-14 py-2">
+          <div className="pr-20 py-2">
             <div
               className={`border-2 transition-all duration-200 flex items-center justify-center relative rounded-md ${
                 isOptimal ? 'border-emerald-600 bg-emerald-50/80 shadow-md' : 'border-slate-700 bg-slate-50'
@@ -394,7 +394,7 @@ export function OptimizationVisualizer() {
               <span className="absolute -top-5 whitespace-nowrap text-[11px] font-mono font-bold text-slate-600">
                 x = {widthX.toFixed(1)} m
               </span>
-              <span className="absolute -right-14 whitespace-nowrap text-[11px] font-mono font-bold text-slate-600">
+              <span className="absolute -right-18 whitespace-nowrap text-[11px] font-mono font-bold text-slate-600" style={{ right: '-4.5rem' }}>
                 y = {lengthY.toFixed(1)} m
               </span>
             </div>

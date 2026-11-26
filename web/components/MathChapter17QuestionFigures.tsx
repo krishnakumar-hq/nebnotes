@@ -8,7 +8,7 @@ interface CurveSpec {
   xMax: number;
   fn: (x: number) => number;
   /** Marked key points on the curve */
-  points?: { x: number; label: string; color: string; sub?: string }[];
+  points?: { x: number; label: string; color: string; sub?: string; labelPos?: 'top-left' | 'bottom' }[];
   /** Sign chart intervals to display below the graph */
   signIntervals?: { label: string; sign: '+' | '-' | '0'; behavior: string }[];
   /** Optional tangent line segments at specific x values */
@@ -36,9 +36,9 @@ const CURVE_SPECS: Record<string, CurveSpec> = {
     xMax: 3.6,
     fn: (x) => 2 * Math.pow(x, 3) - 24 * x + 15,
     points: [
-      { x: 1.5, label: 'x = 3/2', sub: "f'(3/2) = -21/2 < 0", color: '#DC2626' },
-      { x: 2, label: 'Min (2, -17)', color: '#D97706' },
-      { x: 3, label: 'x = 3', sub: "f'(3) = 30 > 0", color: '#059669' },
+      { x: 1.5, label: 'x = 3/2', color: '#DC2626', labelPos: 'top-left' },
+      { x: 2, label: 'Min (2, -17)', color: '#D97706', labelPos: 'bottom' },
+      { x: 3, label: 'x = 3', color: '#059669', labelPos: 'top-left' },
     ],
     tangents: [
       { x: 1.5, slope: -10.5, color: '#DC2626' },
@@ -320,13 +320,14 @@ function CurvePlotFigure({ spec }: { spec: CurveSpec }) {
           {spec.points?.map((pt, idx) => {
             const px = toX(pt.x);
             const py = toY(spec.fn(pt.x));
-            const labelAbove = py > H * 0.45;
+            const labelAbove = pt.labelPos === 'bottom' ? false : pt.labelPos === 'top-left' ? true : py > H * 0.45;
+            const tx = pt.labelPos === 'top-left' ? Math.max(px - 22, padL + 26) : Math.min(Math.max(px, padL + 28), W - padR - 28);
             return (
               <g key={`pt-${idx}`}>
                 <circle cx={px} cy={py} r="4.5" fill={pt.color} stroke="#FFFFFF" strokeWidth="1.5" />
                 <text
-                  x={Math.min(Math.max(px, padL + 28), W - padR - 28)}
-                  y={labelAbove ? py - 9 : py + 14}
+                  x={tx}
+                  y={labelAbove ? py - 10 : py + 15}
                   fontSize="9.5"
                   fontWeight="700"
                   fill={pt.color}
