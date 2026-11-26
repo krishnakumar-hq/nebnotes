@@ -337,9 +337,9 @@ function cleanMath(str: string): string {
   // Normalize LaTeX align environments to KaTeX-compatible aligned
   s = s.replace(/\\begin\{align\*?\}/g, '\\begin{aligned}');
   s = s.replace(/\\end\{align\*?\}/g, '\\end{aligned}');
-  // Repair accidental single-backslash \[8pt] row-spacing or literal \n inside aligned blocks
+  // Repair accidental single-backslash \[8pt] row-spacing or literal \n inside aligned blocks (never touch \ne, \neq, \nu, \nabla, \not)
   s = s.replace(/(?<!\\)\\(\[[0-9.]+(?:pt|em|px|ex)\])/g, '\\\\$1');
-  s = s.replace(/\\n(?=\\|[A-Za-z0-9(\s&=])/g, '\n');
+  s = s.replace(/\\n(?=\\(?:begin|end)|f\(|f'|&=|\s)/g, '\n');
   return s;
 }
 
@@ -471,8 +471,8 @@ export function ensureInlineMath(val: string): string {
 function renderMathToString(content: string, block: boolean = false): string {
   if (!content) return '';
 
-  // Defensive normalization for accidental literal \n sequences outside LaTeX commands (\neq, \nu, \nabla, \not, \newline, \noindent)
-  const normalizedInput = content.replace(/\\n(?!(?:eq|u|abla|ot|ewline|oindent|ormalsize)\b)/g, '\n');
+  // Defensive normalization for accidental literal \n sequences (never touch \ne, \neq, \nu, \nabla, \not, \newline, \noindent)
+  const normalizedInput = content.replace(/\\n(?=\\(?:begin|end)|[A-Z][a-z]|\*\*)/g, '\n');
 
   if (block) {
     const stripped = cleanMath(normalizedInput);
