@@ -27,6 +27,8 @@ import {
   preetiToUnicode,
   getGrade11MathTextbookChapterForRecord,
   getGrade11MathTextbookChapterId,
+  ALL_BACHELOR_COURSES,
+  BACHELOR_RESOURCES,
 } from '../../shared';
 import { supabase, isSupabaseConfigured } from './supabase';
 
@@ -478,7 +480,19 @@ export const dataStore = {
   getContentCoverage: () => getContentCoverageSummary(),
 
   // Unified Search
-  search: (query: string, filters?: { grade?: string; stream?: string; category?: string; subjectId?: string; chapterId?: string }) => {
+  search: (
+    query: string,
+    filters?: {
+      grade?: string;
+      stream?: string;
+      category?: string;
+      subjectId?: string;
+      chapterId?: string;
+      scope?: 'all' | 'school' | 'bachelors';
+      programmeId?: string;
+      semester?: string | number;
+    }
+  ) => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
 
@@ -494,123 +508,200 @@ export const dataStore = {
       id: string;
       title: string;
       snippet: string;
-      category: ResourceCategory;
+      category: ResourceCategory | 'bachelors_course';
+      learningSection: 'school' | 'bachelors';
       url: string;
       grade?: string;
       subjectName?: string;
       badgeText?: string;
+      programmeId?: string;
+      semesterNumber?: number;
+      courseCode?: string;
     }> = [];
 
-    // Search Notes (Title, Summary, Intro, Section Headings & Content)
-    CHAPTER_NOTES.forEach((note) => {
-      const subject = SUBJECTS.find((s) => s.id === note.subjectId);
-      if (filters?.grade && note.grade !== filters.grade) return;
-      if (filters?.subjectId && note.subjectId !== filters.subjectId) return;
-      if (filters?.chapterId && !matchesChapterFilter(note, filters.chapterId, filters.subjectId)) return;
-      if (filters?.category && filters.category !== 'notes') return;
+    const includeSchool =
+      filters?.scope !== 'bachelors' && !filters?.programmeId && !filters?.semester;
+    const includeBachelors =
+      filters?.scope !== 'school' && !filters?.grade && !filters?.stream && !filters?.chapterId;
 
-      const titleMatch = matchesQuery(note.title);
-      const summaryMatch = matchesQuery(note.summary);
-      const introMatch = matchesQuery(note.introduction);
-      const lessonTextMatch = note.lessonText ? matchesQuery(note.lessonText) : false;
-      const themeMatch = note.mainThemes ? note.mainThemes.some((th) => matchesQuery(th)) : false;
-      const sectionMatch = note.sections.some(
-        (sec) => matchesQuery(sec.heading) || matchesQuery(sec.content)
-      );
+    if (includeSchool) {
+      // Search Notes (Title, Summary, Intro, Section Headings & Content)
+      CHAPTER_NOTES.forEach((note) => {
+        const subject = SUBJECTS.find((s) => s.id === note.subjectId);
+        if (filters?.grade && note.grade !== filters.grade) return;
+        if (filters?.subjectId && note.subjectId !== filters.subjectId) return;
+        if (filters?.chapterId && !matchesChapterFilter(note, filters.chapterId, filters.subjectId)) return;
+        if (filters?.category && filters.category !== 'notes') return;
 
-      if (titleMatch || summaryMatch || introMatch || lessonTextMatch || themeMatch || sectionMatch) {
-        results.push({
-          id: note.id,
-          title: note.title,
-          snippet: note.summary.slice(0, 150) + '...',
-          category: 'notes',
-          url: `/subjects/${note.subjectId}/chapters/${note.chapterId}`,
-          grade: note.grade,
-          subjectName: subject?.name,
-          badgeText: 'Verified Notes',
-        });
-      }
-    });
+        const titleMatch = matchesQuery(note.title);
+        const summaryMatch = matchesQuery(note.summary);
+        const introMatch = matchesQuery(note.introduction);
+        const lessonTextMatch = note.lessonText ? matchesQuery(note.lessonText) : false;
+        const themeMatch = note.mainThemes ? note.mainThemes.some((th) => matchesQuery(th)) : false;
+        const sectionMatch = note.sections.some(
+          (sec) => matchesQuery(sec.heading) || matchesQuery(sec.content)
+        );
 
-    // Search Solved Questions (Question Prompt, Final Answer, Intermediate Solution Steps)
-    SOLVED_QUESTIONS.forEach((quest) => {
-      const subject = SUBJECTS.find((s) => s.id === quest.subjectId);
-      if (filters?.grade && quest.grade !== filters.grade) return;
-      if (filters?.subjectId && quest.subjectId !== filters.subjectId) return;
-      if (filters?.chapterId && !matchesChapterFilter(quest, filters.chapterId, filters.subjectId)) return;
-      if (filters?.category && filters.category !== 'solutions') return;
+        if (titleMatch || summaryMatch || introMatch || lessonTextMatch || themeMatch || sectionMatch) {
+          results.push({
+            id: note.id,
+            title: note.title,
+            snippet: note.summary.slice(0, 150) + '...',
+            category: 'notes',
+            learningSection: 'school',
+            url: `/subjects/${note.subjectId}/chapters/${note.chapterId}`,
+            grade: note.grade,
+            subjectName: subject?.name,
+            badgeText: 'School • Verified Notes',
+          });
+        }
+      });
 
-      const qMatch = matchesQuery(quest.questionText);
-      const ansMatch = matchesQuery(quest.finalAnswer);
-      const stepsMatch = quest.intermediateSteps.some((step) => matchesQuery(step));
+      // Search Solved Questions (Question Prompt, Final Answer, Intermediate Solution Steps)
+      SOLVED_QUESTIONS.forEach((quest) => {
+        const subject = SUBJECTS.find((s) => s.id === quest.subjectId);
+        if (filters?.grade && quest.grade !== filters.grade) return;
+        if (filters?.subjectId && quest.subjectId !== filters.subjectId) return;
+        if (filters?.chapterId && !matchesChapterFilter(quest, filters.chapterId, filters.subjectId)) return;
+        if (filters?.category && filters.category !== 'solutions') return;
 
-      if (qMatch || ansMatch || stepsMatch) {
-        results.push({
-          id: quest.id,
-          title: quest.questionText.slice(0, 85) + '...',
-          snippet: `Solution: ${quest.finalAnswer.slice(0, 140)}...`,
-          category: 'solutions',
-          url: `/solutions?id=${quest.id}`,
-          grade: quest.grade,
-          subjectName: subject?.name,
-          badgeText: `${quest.type.toUpperCase()} • ${quest.marks} Marks`,
-        });
-      }
-    });
+        const qMatch = matchesQuery(quest.questionText);
+        const ansMatch = matchesQuery(quest.finalAnswer);
+        const stepsMatch = quest.intermediateSteps.some((step) => matchesQuery(step));
 
-    // Search Assignments (Title, Instructions, Subquestions)
-    ASSIGNMENTS.forEach((asg) => {
-      const subject = SUBJECTS.find((s) => s.id === asg.subjectId);
-      if (filters?.grade && asg.grade !== filters.grade) return;
-      if (filters?.subjectId && asg.subjectId !== filters.subjectId) return;
-      if (filters?.chapterId && !matchesChapterFilter(asg, filters.chapterId, filters.subjectId)) return;
-      if (filters?.category && filters.category !== 'assignments') return;
+        if (qMatch || ansMatch || stepsMatch) {
+          results.push({
+            id: quest.id,
+            title: quest.questionText.slice(0, 85) + '...',
+            snippet: `Solution: ${quest.finalAnswer.slice(0, 140)}...`,
+            category: 'solutions',
+            learningSection: 'school',
+            url: `/solutions?id=${quest.id}`,
+            grade: quest.grade,
+            subjectName: subject?.name,
+            badgeText: `School • ${quest.type.toUpperCase()} • ${quest.marks} Marks`,
+          });
+        }
+      });
 
-      const titleMatch = matchesQuery(asg.title);
-      const instrMatch = matchesQuery(asg.instructions);
-      const subqMatch = asg.subQuestions.some(
-        (sq) => matchesQuery(sq.question) || matchesQuery(sq.fullSolution)
-      );
+      // Search Assignments (Title, Instructions, Subquestions)
+      ASSIGNMENTS.forEach((asg) => {
+        const subject = SUBJECTS.find((s) => s.id === asg.subjectId);
+        if (filters?.grade && asg.grade !== filters.grade) return;
+        if (filters?.subjectId && asg.subjectId !== filters.subjectId) return;
+        if (filters?.chapterId && !matchesChapterFilter(asg, filters.chapterId, filters.subjectId)) return;
+        if (filters?.category && filters.category !== 'assignments') return;
 
-      if (titleMatch || instrMatch || subqMatch) {
-        results.push({
-          id: asg.id,
-          title: asg.title,
-          snippet: `Assignment: ${asg.instructions.slice(0, 130)}...`,
-          category: 'assignments',
-          url: `/assignments?id=${asg.id}`,
-          grade: asg.grade,
-          subjectName: subject?.name,
-          badgeText: `Assignment • ${asg.totalMarks} Marks`,
-        });
-      }
-    });
+        const titleMatch = matchesQuery(asg.title);
+        const instrMatch = matchesQuery(asg.instructions);
+        const subqMatch = asg.subQuestions.some(
+          (sq) => matchesQuery(sq.question) || matchesQuery(sq.fullSolution)
+        );
 
-    // Search Important Questions (Prompt, Basis, Full Verified Answer)
-    IMPORTANT_QUESTIONS.forEach((iq) => {
-      const subject = SUBJECTS.find((s) => s.id === iq.subjectId);
-      if (filters?.grade && iq.grade !== filters.grade) return;
-      if (filters?.subjectId && iq.subjectId !== filters.subjectId) return;
-      if (filters?.chapterId && iq.chapterId !== filters.chapterId) return;
-      if (filters?.category && filters.category !== 'important_questions') return;
+        if (titleMatch || instrMatch || subqMatch) {
+          results.push({
+            id: asg.id,
+            title: asg.title,
+            snippet: `Assignment: ${asg.instructions.slice(0, 130)}...`,
+            category: 'assignments',
+            learningSection: 'school',
+            url: `/assignments?id=${asg.id}`,
+            grade: asg.grade,
+            subjectName: subject?.name,
+            badgeText: `School • Assignment • ${asg.totalMarks} Marks`,
+          });
+        }
+      });
 
-      const textMatch = matchesQuery(iq.questionText);
-      const basisMatch = matchesQuery(iq.defensibleBasis);
-      const ansMatch = matchesQuery(iq.fullVerifiedAnswer);
+      // Search Important Questions (Prompt, Basis, Full Verified Answer)
+      IMPORTANT_QUESTIONS.forEach((iq) => {
+        const subject = SUBJECTS.find((s) => s.id === iq.subjectId);
+        if (filters?.grade && iq.grade !== filters.grade) return;
+        if (filters?.subjectId && iq.subjectId !== filters.subjectId) return;
+        if (filters?.chapterId && iq.chapterId !== filters.chapterId) return;
+        if (filters?.category && filters.category !== 'important_questions') return;
 
-      if (textMatch || basisMatch || ansMatch) {
-        results.push({
-          id: iq.id,
-          title: iq.questionText.slice(0, 85) + '...',
-          snippet: iq.defensibleBasis,
-          category: 'important_questions',
-          url: `/important-questions?id=${iq.id}`,
-          grade: iq.grade,
-          subjectName: subject?.name,
-          badgeText: iq.frequencyLabel,
-        });
-      }
-    });
+        const textMatch = matchesQuery(iq.questionText);
+        const basisMatch = matchesQuery(iq.defensibleBasis);
+        const ansMatch = matchesQuery(iq.fullVerifiedAnswer);
+
+        if (textMatch || basisMatch || ansMatch) {
+          results.push({
+            id: iq.id,
+            title: iq.questionText.slice(0, 85) + '...',
+            snippet: iq.defensibleBasis,
+            category: 'important_questions',
+            learningSection: 'school',
+            url: `/important-questions?id=${iq.id}`,
+            grade: iq.grade,
+            subjectName: subject?.name,
+            badgeText: `School • ${iq.frequencyLabel}`,
+          });
+        }
+      });
+    }
+
+    if (includeBachelors && (!filters?.category || filters.category === 'bachelors_course')) {
+      const targetSem = filters?.semester ? Number(String(filters.semester).replace(/^semester-/i, '')) : undefined;
+
+      ALL_BACHELOR_COURSES.forEach((course) => {
+        if (filters?.programmeId && course.programmeId !== filters.programmeId) return;
+        if (targetSem && course.semesterNumber !== targetSem) return;
+        if (filters?.subjectId && course.id !== filters.subjectId && course.courseCode.toLowerCase() !== filters.subjectId.toLowerCase()) return;
+
+        const codeMatch =
+          matchesQuery(course.courseCode) ||
+          Boolean(course.alternateCourseCodes?.some((alt) => matchesQuery(alt)));
+        const titleMatch = matchesQuery(course.title);
+        const descMatch = matchesQuery(course.description);
+        const unitMatch = course.units.some(
+          (u) => matchesQuery(u.title) || matchesQuery(u.topicsRaw)
+        );
+        const labMatch = matchesQuery(course.laboratoryWork);
+        const bookMatch =
+          course.textBooks.some((b) => matchesQuery(b)) ||
+          course.referenceBooks.some((b) => matchesQuery(b));
+
+        if (codeMatch || titleMatch || descMatch || unitMatch || labMatch || bookMatch) {
+          results.push({
+            id: course.id,
+            title: `${course.courseCode}: ${course.title}`,
+            snippet: course.description.slice(0, 155) + (course.description.length > 155 ? '...' : ''),
+            category: 'bachelors_course',
+            learningSection: 'bachelors',
+            url: `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`,
+            subjectName: `B.Sc. CSIT • Semester ${course.semesterNumber}`,
+            badgeText: `Bachelor's • ${course.category === 'elective' ? course.electiveGroup : 'Compulsory'} • ${course.creditHours} Cr`,
+            programmeId: course.programmeId,
+            semesterNumber: course.semesterNumber,
+            courseCode: course.courseCode,
+          });
+        }
+      });
+
+      BACHELOR_RESOURCES.forEach((res) => {
+        if (res.status !== 'published' && res.status !== 'verified') return;
+        if (filters?.programmeId && res.programmeId !== filters.programmeId) return;
+        if (targetSem && res.semesterNumber !== targetSem) return;
+        const course = ALL_BACHELOR_COURSES.find((c) => c.id === res.courseId);
+        if (!course) return;
+        if (matchesQuery(res.title) || matchesQuery(res.summary) || matchesQuery(res.content)) {
+          results.push({
+            id: res.id,
+            title: `${course.courseCode}: ${res.title}`,
+            snippet: (res.summary || res.content).slice(0, 150) + '...',
+            category: 'bachelors_course',
+            learningSection: 'bachelors',
+            url: `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`,
+            subjectName: `B.Sc. CSIT • Semester ${course.semesterNumber}`,
+            badgeText: `Bachelor's • ${res.resourceType.replace('_', ' ')}`,
+            programmeId: res.programmeId,
+            semesterNumber: res.semesterNumber,
+            courseCode: course.courseCode,
+          });
+        }
+      });
+    }
 
     return results;
   },

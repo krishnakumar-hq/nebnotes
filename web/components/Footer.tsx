@@ -44,6 +44,16 @@ export const Footer: React.FC = () => {
                   All Grades (6–12) Directory →
                 </Link>
               </li>
+              <li>
+                <Link href="/bachelors" className="hover:text-[#2E7D32] transition-colors font-semibold text-[#1D1D1F]">
+                  Bachelor&apos;s Portal (B.Sc. CSIT)
+                </Link>
+              </li>
+              <li>
+                <Link href="/bachelors/csit" className="hover:text-[#2E7D32] transition-colors">
+                  CSIT 8-Semester Syllabus
+                </Link>
+              </li>
             </ul>
           </div>
 

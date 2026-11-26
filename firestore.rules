@@ -1,7 +1,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     // Student User Profiles
     match /users/{userId} {
       // 1. A student can only read their own profile
@@ -22,6 +27,17 @@ service cloud.firestore {
 
       // 4. A student can delete their own profile record (GDPR / Privacy compliance)
       allow delete: if request.auth != null && request.auth.uid == userId;
+
+      // 5. Separated Bachelor's learning progress & saved courses (owner only)
+      match /bachelor_state/{stateId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Bachelor's Published Study Materials (Admin-managed, Public-read when published/verified)
+    match /bachelor_content/{contentId} {
+      allow read: if resource.data.status in ['published', 'verified'] || isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     // Default deny for all other collections

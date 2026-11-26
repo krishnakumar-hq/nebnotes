@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import { GRADES, SUBJECTS, CHAPTERS } from '../../shared/data/curriculum';
 import { GRADE11_MATH_TEXTBOOK_EXERCISES } from '../../shared/data/grade11MathTextbookStructure';
 import { NOTICES } from '../../shared/data/notices';
+import { BACHELOR_SEMESTERS, ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Search-index URLs always describe production; preview builds must not leak their hostnames.
@@ -26,6 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/contact',
     '/privacy',
     '/dashboard',
+    '/bachelors',
+    '/bachelors/csit',
   ];
 
   const staticRoutes: MetadataRoute.Sitemap = staticPaths.map((route) => ({
@@ -76,6 +79,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     }));
 
+  const bachelorSemesterRoutes: MetadataRoute.Sitemap = BACHELOR_SEMESTERS.map((sem) => ({
+    url: `${baseUrl}/bachelors/csit/${sem.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
+  const bachelorCourseRoutes: MetadataRoute.Sitemap = ALL_BACHELOR_COURSES.map((course) => ({
+    url: `${baseUrl}/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.75,
+  }));
+
   return [
     ...staticRoutes,
     ...noticeRoutes,
@@ -83,5 +100,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...subjectRoutes,
     ...chapterRoutes,
     ...exerciseRoutes,
+    ...bachelorSemesterRoutes,
+    ...bachelorCourseRoutes,
   ];
 }

@@ -1,25 +1,44 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { dataStore } from '../../lib/dataStore';
-import { ResourceStatus } from '../../../shared';
+import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
+import { useAuth } from '../../lib/authContext';
+import {
+  ResourceStatus,
+  BachelorCourseResource,
+  BachelorResourceType,
+} from '../../../shared';
 import {
   ShieldAlert,
   BarChart3,
   FileCheck,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
   Upload,
-  Layers,
-  Database,
-  ExternalLink,
+  GraduationCap,
+  Lock,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  AlertTriangle,
+  Download,
 } from 'lucide-react';
 
-export default function AdminDashboardPage() {
-  const [activeTab, setActiveTab] = useState<'coverage' | 'reviews' | 'reports' | 'import'>('coverage');
+function AdminDashboardContent() {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'bachelors' ? 'bachelors' : 'coverage';
+  const initialCourseId = searchParams.get('courseId') || '';
+
+  const { user, profile, loading } = useAuth();
+  const isAdmin = Boolean(user && profile?.role === 'admin');
+
+  const [activeTab, setActiveTab] = useState<
+    'coverage' | 'bachelors' | 'reviews' | 'reports' | 'import'
+  >(initialTab);
+
   const coverageData = dataStore.getContentCoverage();
   const allNotes = dataStore.getAllNotes();
   const errorReports = dataStore.getErrorReports();
@@ -38,7 +57,58 @@ export default function AdminDashboardPage() {
   const [importJsonText, setImportJsonText] = useState('');
   const [importStatus, setImportStatus] = useState<string | null>(null);
 
+  // Bachelor's CSIT Admin Content State
+  const csitProfiles = bachelorStore.getProfilesForProgramme('csit');
+  const [selectedProfileId, setSelectedProfileId] = useState<string>(csitProfiles[0]?.id || 'csit-2079-grading');
+  const [selectedSem, setSelectedSem] = useState<number>(1);
+  const semCourses = useMemo(
+    () => bachelorStore.getCoursesForSemester(selectedSem, selectedProfileId),
+    [selectedSem, selectedProfileId]
+  );
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('');
+  const selectedCourse = useMemo(
+    () => bachelorStore.getCourseById(selectedCourseId) || semCourses[0],
+    [selectedCourseId, semCourses]
+  );
+
+  const [selectedUnitNumber, setSelectedUnitNumber] = useState<string>('all');
+  const [resType, setResType] = useState<BachelorResourceType>('notes');
+  const [resTitle, setResTitle] = useState('');
+  const [resSummary, setResSummary] = useState('');
+  const [resContent, setResContent] = useState('');
+  const [resAttachLabel, setResAttachLabel] = useState('');
+  const [resAttachUrl, setResAttachUrl] = useState('');
+  const [resStatus, setResStatus] = useState<'draft' | 'needs_review' | 'verified' | 'published'>('published');
+  const [bachelorResources, setBachelorResources] = useState<BachelorCourseResource[]>([]);
+  const [bachelorNotice, setBachelorNotice] = useState<string | null>(null);
+  const [bachelorError, setBachelorError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialCourseId) {
+      const c = bachelorStore.getCourseById(initialCourseId);
+      if (c) {
+        setSelectedSem(c.semesterNumber);
+        setSelectedCourseId(c.id);
+        setActiveTab('bachelors');
+      }
+    }
+  }, [initialCourseId]);
+
+  useEffect(() => {
+    if (semCourses.length > 0 && !semCourses.some((c) => c.id === selectedCourseId)) {
+      setSelectedCourseId(semCourses[0].id);
+      setSelectedUnitNumber('all');
+    }
+  }, [semCourses, selectedCourseId]);
+
+  useEffect(() => {
+    if (isAdmin) {
+      bachelorStore.getAllAdminResources().then(setBachelorResources);
+    }
+  }, [isAdmin]);
+
   const handleUpdateStatus = (id: string, newStatus: ResourceStatus) => {
+    if (!isAdmin) return;
     setReviewList((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
     );
@@ -46,6 +116,7 @@ export default function AdminDashboardPage() {
 
   const handleBulkImport = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAdmin) return;
     try {
       const parsed = JSON.parse(importJsonText);
       if (Array.isArray(parsed)) {
@@ -58,6 +129,137 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleCreateBachelorResource = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBachelorError(null);
+    setBachelorNotice(null);
+
+    if (!isAdmin || !selectedCourse) {
+      setBachelorError('Administrator authorization is required.');
+      return;
+    }
+
+    if (!resTitle.trim() || !resContent.trim()) {
+      setBachelorError('Please provide both a title and content.');
+      return;
+    }
+
+    const unitNum = selectedUnitNumber !== 'all' ? Number(selectedUnitNumber) : undefined;
+    const unitObj = unitNum
+      ? selectedCourse.units.find((u) => u.unitNumber === unitNum)
+      : undefined;
+
+    const newItem: BachelorCourseResource = {
+      id: `bch-${selectedCourse.courseCode.toLowerCase()}-${Date.now()}`,
+      programmeId: 'csit',
+      curriculumProfileId: selectedProfileId,
+      semesterNumber: selectedCourse.semesterNumber,
+      courseId: selectedCourse.id,
+      unitId: unitObj?.id,
+      unitNumber: unitNum,
+      resourceType: resType,
+      title: resTitle.trim(),
+      summary: resSummary.trim() || undefined,
+      content: resContent.trim(),
+      attachments:
+        resAttachLabel.trim() && resAttachUrl.trim()
+          ? [{ label: resAttachLabel.trim(), url: resAttachUrl.trim() }]
+          : undefined,
+      status: resStatus,
+      author: profile?.displayName || user?.email || 'Administrator',
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      const { savedRemotely } = await bachelorStore.saveAdminResource(newItem, isAdmin);
+      setBachelorResources((prev) => [newItem, ...prev.filter((r) => r.id !== newItem.id)]);
+      setResTitle('');
+      setResSummary('');
+      setResContent('');
+      setResAttachLabel('');
+      setResAttachUrl('');
+      setBachelorNotice(
+        savedRemotely
+          ? `Saved "${newItem.title}" to Firestore and updated live preview.`
+          : `Saved "${newItem.title}" locally for preview (remote Firestore write requires live admin rule & network).`
+      );
+    } catch (err: unknown) {
+      const eObj = err as { message?: string };
+      setBachelorError(eObj.message || 'Could not save Bachelor\'s content item.');
+    }
+  };
+
+  const handleDeleteBachelorResource = async (id: string) => {
+    if (!isAdmin) return;
+    await bachelorStore.deleteAdminResource(id, isAdmin);
+    setBachelorResources((prev) => prev.filter((r) => r.id !== id));
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-[#6E6E73]">
+        Verifying administrator session...
+      </div>
+    );
+  }
+
+  // Strict Role-Based Access Guard: Ordinary students and unauthenticated visitors cannot access Admin tools
+  if (!user) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 space-y-6">
+        <Breadcrumb items={[{ label: 'Administration' }]} />
+        <div className="bg-white rounded-3xl p-8 border border-[#E5E5EA] shadow-apple-sm text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#1D1D1F]/5 text-[#1D1D1F] flex items-center justify-center mx-auto">
+            <Lock className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl font-bold text-[#1D1D1F]">Administrator Sign-In Required</h1>
+          <p className="text-sm text-[#6E6E73] leading-relaxed">
+            Content management for Grades 6–12 and Bachelor&apos;s (CSIT) is restricted to authorized NEB Notes Nepal administrators. Sign in with your existing administrator account to continue.
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/auth/login?returnUrl=/admin"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold hover:bg-black"
+            >
+              <span>Sign In to Admin Portal</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 space-y-6">
+        <Breadcrumb items={[{ label: 'Administration' }]} />
+        <div className="bg-white rounded-3xl p-8 border border-rose-200 shadow-apple-sm text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl font-bold text-[#1D1D1F]">Administrator Permission Required</h1>
+          <p className="text-sm text-[#6E6E73] leading-relaxed">
+            You are currently signed in as <strong className="text-[#1D1D1F]">{user.email}</strong> with student read access (<code className="text-xs">role: {profile?.role || 'student'}</code>). Ordinary student accounts cannot alter published syllabus records or study materials.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              href="/bachelors"
+              className="px-4 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#1B5E20]"
+            >
+              Return to Bachelor&apos;s Portal
+            </Link>
+            <Link
+              href="/dashboard"
+              className="px-4 py-2 rounded-xl bg-[#F5F5F7] text-[#1D1D1F] text-xs font-semibold border border-[#E5E5EA]"
+            >
+              Student Dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <Breadcrumb items={[{ label: 'Administration & Curriculum Coverage' }]} />
@@ -68,13 +270,15 @@ export default function AdminDashboardPage() {
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white uppercase tracking-wider">
             Admin Portal
           </span>
-          <span className="text-xs text-gray-400 font-medium">Curriculum Quality & Provenance Control</span>
+          <span className="text-xs text-gray-500 font-medium">
+            Authenticated as {profile?.displayName || user.email}
+          </span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
-          Content Governance & Coverage Matrix
+          Content Governance &amp; Coverage Matrix
         </h1>
         <p className="text-xs sm:text-sm text-nepal-slate max-w-3xl leading-relaxed">
-          Monitor honest curriculum progress across Grades 6 through 12, verify newly generated solutions, enforce attribution licenses, and triage user-reported discrepancies.
+          Manage Grades 6–12 school learning and Bachelor&apos;s (B.Sc. CSIT) curriculum profiles, semesters, courses, unit notes, solved questions, labs, and assignments under unified role-based access control.
         </p>
 
         {/* Admin Tabs */}
@@ -88,7 +292,19 @@ export default function AdminDashboardPage() {
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
-            <span>Curriculum Coverage Matrix</span>
+            <span>School Coverage Matrix</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('bachelors')}
+            className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+              activeTab === 'bachelors'
+                ? 'bg-[#2E7D32] text-white shadow-soft'
+                : 'bg-cream-100 hover:bg-cream-200 text-nepal-slate'
+            }`}
+          >
+            <GraduationCap className="w-3.5 h-3.5" />
+            <span>Bachelor&apos;s (CSIT) Manager</span>
           </button>
 
           <button
@@ -136,12 +352,295 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* VIEW 2: EDITORIAL REVIEW QUEUE */}
+      {/* VIEW 2: BACHELOR'S (CSIT) CONTENT MANAGER */}
+      {activeTab === 'bachelors' && (
+        <div className="space-y-6">
+          {/* Curriculum Profile & Hierarchy Selector */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-soft space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-[#1D1D1F]">
+                  Bachelor&apos;s Content Publishing Workflow
+                </h2>
+                <p className="text-xs text-[#6E6E73]">
+                  Programme → Curriculum Profile → Semester → Course → Unit → Study Material
+                </p>
+              </div>
+              <Link
+                href={
+                  selectedCourse
+                    ? `/bachelors/csit/semester-${selectedCourse.semesterNumber}/${selectedCourse.slug}`
+                    : '/bachelors/csit'
+                }
+                className="text-xs font-semibold text-[#2E7D32] hover:underline"
+              >
+                Preview Selected Course →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Curriculum Profile</label>
+                <select
+                  value={selectedProfileId}
+                  onChange={(e) => setSelectedProfileId(e.target.value)}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                >
+                  {csitProfiles.map((cp) => (
+                    <option key={cp.id} value={cp.id}>
+                      {cp.displayLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Semester</label>
+                <select
+                  value={selectedSem}
+                  onChange={(e) => setSelectedSem(Number(e.target.value))}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                    <option key={s} value={s}>
+                      Semester {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Course</label>
+                <select
+                  value={selectedCourse?.id || ''}
+                  onChange={(e) => setSelectedCourseId(e.target.value)}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                >
+                  {semCourses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.courseCode} — {c.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Syllabus Unit</label>
+                <select
+                  value={selectedUnitNumber}
+                  onChange={(e) => setSelectedUnitNumber(e.target.value)}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                >
+                  <option value="all">Course-wide / All Units</option>
+                  {selectedCourse?.units.map((u) => (
+                    <option key={u.id} value={String(u.unitNumber)}>
+                      Unit {u.unitNumber}: {u.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {bachelorNotice && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{bachelorNotice}</span>
+              </div>
+            )}
+
+            {bachelorError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{bachelorError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleCreateBachelorResource} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label className="block font-semibold text-[#1D1D1F] mb-1">Content Category</label>
+                  <select
+                    value={resType}
+                    onChange={(e) => setResType(e.target.value as BachelorResourceType)}
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                  >
+                    {BACHELOR_RESOURCE_TYPE_META.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-[#1D1D1F] mb-1">Publication Status</label>
+                  <select
+                    value={resStatus}
+                    onChange={(e) =>
+                      setResStatus(e.target.value as 'draft' | 'needs_review' | 'verified' | 'published')
+                    }
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                  >
+                    <option value="published">Published (Visible to Students)</option>
+                    <option value="verified">Verified</option>
+                    <option value="needs_review">Needs Review</option>
+                    <option value="draft">Draft (Admin Only)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="text-xs">
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Title</label>
+                <input
+                  type="text"
+                  value={resTitle}
+                  onChange={(e) => setResTitle(e.target.value)}
+                  placeholder="e.g. Unit 1 Lecture Notes: Algorithms, Flowcharts & C Program Structure"
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs"
+                  required
+                />
+              </div>
+
+              <div className="text-xs">
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Short Summary (Optional)</label>
+                <input
+                  type="text"
+                  value={resSummary}
+                  onChange={(e) => setResSummary(e.target.value)}
+                  placeholder="Concise summary shown in course material listing..."
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs"
+                />
+              </div>
+
+              <div className="text-xs">
+                <label className="block font-semibold text-[#1D1D1F] mb-1">
+                  Content (Supports Markdown &amp; LaTeX math)
+                </label>
+                <textarea
+                  rows={6}
+                  value={resContent}
+                  onChange={(e) => setResContent(e.target.value)}
+                  placeholder="Enter verified class notes, worked solutions, lab instructions, or assignment questions..."
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs font-mono"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label className="block font-semibold text-[#1D1D1F] mb-1">Attachment Label (Optional)</label>
+                  <input
+                    type="text"
+                    value={resAttachLabel}
+                    onChange={(e) => setResAttachLabel(e.target.value)}
+                    placeholder="e.g. Lab Sheet 1 PDF"
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#1D1D1F] mb-1">Attachment URL (Optional)</label>
+                  <input
+                    type="url"
+                    value={resAttachUrl}
+                    onChange={(e) => setResAttachUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-bold"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Save &amp; Publish to Course</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Existing Published / Staged Bachelor's Items */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-soft space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E5E5EA] pb-3">
+              <h3 className="text-base font-bold text-[#1D1D1F]">
+                Bachelor&apos;s Course Materials Registry ({bachelorResources.length})
+              </h3>
+              {bachelorResources.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const blob = new Blob([JSON.stringify(bachelorResources, null, 2)], {
+                      type: 'application/json',
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'bachelors-csit-resources.json';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export JSON</span>
+                </button>
+              )}
+            </div>
+
+            {bachelorResources.length === 0 ? (
+              <p className="text-xs text-[#6E6E73]">
+                No custom Bachelor&apos;s notes, solved questions, or lab attachments published yet. Use the form above to add material to any CSIT course and unit.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {bachelorResources.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-3.5 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold px-2 py-0.5 rounded bg-[#1D1D1F] text-white text-[10px]">
+                          {item.courseId.toUpperCase()}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-[#2E7D32]/10 text-[#2E7D32] font-bold uppercase text-[10px]">
+                          {item.resourceType.replace('_', ' ')}
+                        </span>
+                        <span className="text-[#86868B]">Sem {item.semesterNumber}</span>
+                        {item.unitNumber && <span className="text-[#86868B]">Unit {item.unitNumber}</span>}
+                      </div>
+                      <div className="font-bold text-[#1D1D1F]">{item.title}</div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="px-2.5 py-1 rounded-full bg-white border border-[#E5E5EA] font-semibold capitalize">
+                        {item.status.replace('_', ' ')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteBachelorResource(item.id)}
+                        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                        title="Delete resource"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* VIEW 3: EDITORIAL REVIEW QUEUE */}
       {activeTab === 'reviews' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-4">
           <div className="border-b border-cream-200 pb-3">
             <h3 className="text-lg font-bold text-nepal-navy">
-              Academic Review & Publication Pipeline
+              Academic Review &amp; Publication Pipeline
             </h3>
             <p className="text-xs text-gray-500">
               State transitions: <code>Draft → Needs Review → Verified → Published</code>
@@ -199,12 +698,12 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* VIEW 3: DISCREPANCIES / USER REPORTS */}
+      {/* VIEW 4: DISCREPANCIES / USER REPORTS */}
       {activeTab === 'reports' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-4">
           <div className="border-b border-cream-200 pb-3">
             <h3 className="text-lg font-bold text-nepal-navy">
-              User-Reported Errors & Ambiguities ({errorReports.length})
+              User-Reported Errors &amp; Ambiguities ({errorReports.length})
             </h3>
             <p className="text-xs text-gray-500">
               Community feedback submitted via resource pages and AI question solver
@@ -238,7 +737,7 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* VIEW 4: BULK JSON / CSV INGESTION */}
+      {/* VIEW 5: BULK JSON / CSV INGESTION */}
       {activeTab === 'import' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-4">
           <div className="border-b border-cream-200 pb-3">
@@ -246,7 +745,7 @@ export default function AdminDashboardPage() {
               Curriculum Batch Ingestion (JSON Schema Validated)
             </h3>
             <p className="text-xs text-gray-500">
-              Paste structured JSON containing chapters, solved questions, or assignment items
+              Paste structured JSON containing chapters, CSIT course materials, solved questions, or assignment items
             </p>
           </div>
 
@@ -257,12 +756,11 @@ export default function AdminDashboardPage() {
               onChange={(e) => setImportJsonText(e.target.value)}
               placeholder='[
   {
-    "id": "q-sample-1",
-    "chapterId": "g12-phy-c01",
-    "type": "numerical",
-    "questionText": "Sample question text...",
-    "finalAnswer": "Result...",
-    "sourceReferences": [{"name": "CDC Nepal 2080", "url": "https://moecdc.gov.np", "license": "public_curriculum"}]
+    "id": "bch-csc115-note-1",
+    "courseId": "csit-2079-csc115",
+    "resourceType": "notes",
+    "title": "Unit 1: Algorithms and Flowcharts",
+    "content": "..."
   }
 ]'
               className="w-full p-4 rounded-2xl bg-cream-50 border border-cream-300 font-mono text-xs text-nepal-navy focus:outline-none focus:border-nepal-teal"
@@ -285,11 +783,25 @@ export default function AdminDashboardPage() {
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-nepal-teal text-white text-xs font-bold hover:bg-nepal-teal-dark shadow-soft"
             >
-              Validate & Stage Ingestion
+              Validate &amp; Stage Ingestion
             </button>
           </form>
         </div>
       )}
     </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-5xl mx-auto px-4 py-12 text-sm text-[#6E6E73]">
+          Loading administration portal...
+        </div>
+      }
+    >
+      <AdminDashboardContent />
+    </Suspense>
   );
 }

@@ -11,7 +11,20 @@ export async function GET(req: NextRequest) {
   const category = searchParams.get('category') || undefined;
   const subjectId = searchParams.get('subjectId') || undefined;
   const chapterId = searchParams.get('chapterId') || undefined;
+  const rawScope = searchParams.get('scope');
+  const scope = rawScope === 'school' || rawScope === 'bachelors' || rawScope === 'all' ? rawScope : undefined;
+  const programmeId = searchParams.get('programmeId') || undefined;
+  const semester = searchParams.get('semester') || undefined;
 
-  const results = dataStore.search(q, { grade, stream, category, subjectId, chapterId });
+  const results = dataStore.search(q, {
+    grade,
+    stream,
+    category,
+    subjectId,
+    chapterId,
+    scope,
+    programmeId,
+    semester,
+  });
   return NextResponse.json({ query: q, total: results.length, results });
 }

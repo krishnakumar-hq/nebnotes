@@ -1,28 +1,30 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Search,
   X,
-  BookOpen,
-  HelpCircle,
-  FileText,
   AlertCircle,
   ArrowRight,
-  Filter,
 } from 'lucide-react';
 import { dataStore } from '../lib/dataStore';
 
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultScope?: 'all' | 'school' | 'bachelors';
 }
 
-export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => {
+export const SearchModal: React.FC<SearchModalProps> = ({
+  isOpen,
+  onClose,
+  defaultScope = 'all',
+}) => {
   const [query, setQuery] = useState('');
+  const [scopeFilter, setScopeFilter] = useState<'all' | 'school' | 'bachelors'>(defaultScope);
   const [gradeFilter, setGradeFilter] = useState<string>('all');
+  const [semesterFilter, setSemesterFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [results, setResults] = useState<any[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -30,12 +32,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
 
   useEffect(() => {
     if (isOpen) {
+      setScopeFilter(defaultScope);
       setTimeout(() => inputRef.current?.focus(), 50);
     } else {
       setQuery('');
       setResults([]);
     }
-  }, [isOpen]);
+  }, [isOpen, defaultScope]);
 
   useEffect(() => {
     if (!query.trim()) {
@@ -44,16 +47,22 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     }
 
     const res = dataStore.search(query, {
-      grade: gradeFilter !== 'all' ? gradeFilter : undefined,
+      scope: scopeFilter,
+      grade: scopeFilter !== 'bachelors' && gradeFilter !== 'all' ? gradeFilter : undefined,
+      semester: scopeFilter !== 'school' && semesterFilter !== 'all' ? semesterFilter : undefined,
+      programmeId: scopeFilter === 'bachelors' ? 'csit' : undefined,
       category: categoryFilter !== 'all' ? categoryFilter : undefined,
     });
     setResults(res);
-  }, [query, gradeFilter, categoryFilter]);
+  }, [query, scopeFilter, gradeFilter, semesterFilter, categoryFilter]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150"
+      onClick={onClose}
+    >
       <div
         className="relative w-full max-w-2xl bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
@@ -66,13 +75,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search questions, formulas, chapters (e.g. 'torque', 'share capital')..."
+            placeholder="Search School (Grades 6–12) or Bachelor's CSIT courses (e.g. 'CSC115', 'Data Structures', 'torque')..."
             className="w-full bg-transparent border-none text-[#1D1D1F] placeholder:text-[#86868B] text-sm focus:outline-none focus:ring-0"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
               className="text-[#86868B] hover:text-[#1D1D1F] p-1"
+              aria-label="Clear search query"
             >
               <X className="w-4 h-4" />
             </button>
@@ -86,36 +96,88 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         </div>
 
         {/* Filter Bar */}
-        <div className="px-4 py-2 bg-[#F5F5F7] border-b border-[#E5E5EA] flex flex-wrap items-center gap-2 text-xs">
-          {/* Grade filter */}
+        <div className="px-4 py-2.5 bg-[#F5F5F7] border-b border-[#E5E5EA] flex flex-wrap items-center gap-2 text-xs">
+          {/* Learning Section Scope */}
           <select
-            value={gradeFilter}
-            onChange={(e) => setGradeFilter(e.target.value)}
-            className="bg-white border border-[#D2D2D7] text-[#1D1D1F] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#0071E3]"
+            aria-label="Learning section filter"
+            value={scopeFilter}
+            onChange={(e) => {
+              const val = e.target.value as 'all' | 'school' | 'bachelors';
+              setScopeFilter(val);
+              if (val === 'bachelors') {
+                setGradeFilter('all');
+                setCategoryFilter('all');
+              } else if (val === 'school') {
+                setSemesterFilter('all');
+              }
+            }}
+            className="bg-white border border-[#D2D2D7] text-[#1D1D1F] font-semibold rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#2E7D32]"
           >
-            <option value="all">All Grades</option>
-            <option value="12">Grade 12</option>
-            <option value="11">Grade 11</option>
-            <option value="10">Grade 10 (SEE)</option>
-            <option value="9">Grade 9</option>
-            <option value="8">Grade 8</option>
+            <option value="all">All Sections</option>
+            <option value="school">School (Grades 6–12)</option>
+            <option value="bachelors">Bachelor&apos;s (CSIT)</option>
           </select>
 
-          {/* Category filter */}
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-white border border-[#D2D2D7] text-[#1D1D1F] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#0071E3]"
-          >
-            <option value="all">All Resource Types</option>
-            <option value="notes">Chapter Notes</option>
-            <option value="solutions">Q&A Solutions</option>
-            <option value="assignments">Assignments</option>
-            <option value="important_questions">Important Questions</option>
-          </select>
+          {/* School Grade filter */}
+          {scopeFilter !== 'bachelors' && (
+            <select
+              aria-label="Grade filter"
+              value={gradeFilter}
+              onChange={(e) => setGradeFilter(e.target.value)}
+              className="bg-white border border-[#D2D2D7] text-[#1D1D1F] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#0071E3]"
+            >
+              <option value="all">All Grades</option>
+              <option value="12">Grade 12</option>
+              <option value="11">Grade 11</option>
+              <option value="10">Grade 10 (SEE)</option>
+              <option value="9">Grade 9</option>
+              <option value="8">Grade 8</option>
+              <option value="7">Grade 7</option>
+              <option value="6">Grade 6</option>
+            </select>
+          )}
+
+          {/* Bachelor's Semester filter */}
+          {scopeFilter !== 'school' && (
+            <select
+              aria-label="CSIT semester filter"
+              value={semesterFilter}
+              onChange={(e) => {
+                setSemesterFilter(e.target.value);
+                if (e.target.value !== 'all' && scopeFilter === 'all') {
+                  setScopeFilter('bachelors');
+                }
+              }}
+              className="bg-white border border-[#D2D2D7] text-[#1D1D1F] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#2E7D32]"
+            >
+              <option value="all">All CSIT Semesters</option>
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                <option key={s} value={String(s)}>
+                  CSIT Semester {s}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {/* Resource Category filter */}
+          {scopeFilter !== 'bachelors' && (
+            <select
+              aria-label="Resource type filter"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="bg-white border border-[#D2D2D7] text-[#1D1D1F] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#0071E3]"
+            >
+              <option value="all">All Resource Types</option>
+              <option value="notes">Chapter Notes</option>
+              <option value="solutions">Q&A Solutions</option>
+              <option value="assignments">Assignments</option>
+              <option value="important_questions">Important Questions</option>
+              <option value="bachelors_course">Bachelor&apos;s Courses</option>
+            </select>
+          )}
 
           {results.length > 0 && (
-            <span className="ml-auto text-[#0071E3] font-medium">
+            <span className="ml-auto text-[#2E7D32] font-semibold">
               {results.length} {results.length === 1 ? 'match' : 'matches'}
             </span>
           )}
@@ -131,8 +193,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
               <h4 className="text-sm font-semibold text-[#1D1D1F] mb-1">
                 Spotlight Curriculum Search
               </h4>
-              <p className="text-xs text-[#6E6E73] max-w-sm mx-auto leading-relaxed">
-                Type any curriculum topic, mathematical derivation, accounting term, or lesson title.
+              <p className="text-xs text-[#6E6E73] max-w-md mx-auto leading-relaxed">
+                Search across Grades 6–12 school chapters or B.Sc. CSIT courses by subject name, course code (e.g. CSC115, CSC264), or syllabus topic.
               </p>
             </div>
           ) : results.length === 0 ? (
@@ -142,42 +204,54 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                 No matching results found for &quot;{query}&quot;.
               </p>
               <p className="text-xs text-[#6E6E73]">
-                Try adjusting your search query or selecting &quot;All Grades&quot;.
+                Try switching the section filter to &quot;All Sections&quot; or searching by course code.
               </p>
             </div>
           ) : (
-            results.map((item, idx) => (
-              <div
-                key={idx}
-                onClick={() => {
-                  onClose();
-                  router.push(item.url);
-                }}
-                className="p-3.5 rounded-xl border border-[#E5E5EA] hover:border-[#D2D2D7] hover:bg-[#F5F5F7] cursor-pointer transition-colors space-y-1 group"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase">
-                      {item.category.replace('_', ' ')}
-                    </span>
-                    <span className="text-xs text-[#86868B]">
-                      Class {item.grade} • {item.subjectName}
-                    </span>
+            results.map((item, idx) => {
+              const isBachelor = item.learningSection === 'bachelors';
+              return (
+                <div
+                  key={`${item.id}-${idx}`}
+                  onClick={() => {
+                    onClose();
+                    router.push(item.url);
+                  }}
+                  className="p-3.5 rounded-xl border border-[#E5E5EA] hover:border-[#D2D2D7] hover:bg-[#F5F5F7] cursor-pointer transition-colors space-y-1 group"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                          isBachelor
+                            ? 'bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20'
+                            : 'bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20'
+                        }`}
+                      >
+                        {isBachelor ? "Bachelor's" : 'School 6–12'}
+                      </span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase">
+                        {item.badgeText || String(item.category).replace('_', ' ')}
+                      </span>
+                      <span className="text-xs text-[#6E6E73]">
+                        {isBachelor ? item.subjectName : `Class ${item.grade} • ${item.subjectName}`}
+                      </span>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#86868B] group-hover:text-[#2E7D32] group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#86868B] group-hover:text-[#0071E3] group-hover:translate-x-0.5 transition-all" />
-                </div>
 
-                <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors line-clamp-1">
-                  {item.title}
-                </div>
+                  <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#2E7D32] transition-colors line-clamp-1">
+                    {item.title}
+                  </div>
 
-                {item.preview && (
-                  <p className="text-xs text-[#6E6E73] line-clamp-2 leading-relaxed">
-                    {item.preview}
-                  </p>
-                )}
-              </div>
-            ))
+                  {(item.snippet || item.preview) && (
+                    <p className="text-xs text-[#6E6E73] line-clamp-2 leading-relaxed">
+                      {item.snippet || item.preview}
+                    </p>
+                  )}
+                </div>
+              );
+            })
           )}
         </div>
       </div>

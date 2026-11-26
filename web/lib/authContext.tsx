@@ -48,6 +48,10 @@ export interface UserPreferences {
   targetStream?: string;
   preferredSubjects?: string[];
   learningGoals?: string;
+  learningTrack?: 'school' | 'bachelors';
+  bachelorProgrammeId?: string;
+  bachelorCurriculumProfileId?: string;
+  bachelorSemester?: number;
 }
 
 export interface UserProfile {
@@ -144,6 +148,12 @@ interface AuthContextType {
   completeProfile: (phone: string, targetGrade?: string, targetStream?: string, dateOfBirth?: string) => Promise<void>;
   updatePhoneNumber: (phone: string) => Promise<void>;
   updateAcademicPreferences: (targetGrade: string, targetStream?: string) => Promise<void>;
+  updateBachelorPreferences: (prefs: {
+    bachelorProgrammeId?: string;
+    bachelorCurriculumProfileId?: string;
+    bachelorSemester?: number;
+    learningTrack?: 'school' | 'bachelors';
+  }) => Promise<void>;
   updateUserProfile: (updates: Partial<UserProfile>) => Promise<void>;
   recordStudyActivity: () => Promise<UserStudyStreak | null>;
   resendVerificationEmail: () => Promise<{ alreadyVerified: boolean }>;
@@ -470,6 +480,76 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
   };
 
+  // 6b. Update Bachelor's Academic Preferences (Programme, Curriculum Profile, Semester)
+  const updateBachelorPreferences = async (bachelorPrefs: {
+    bachelorProgrammeId?: string;
+    bachelorCurriculumProfileId?: string;
+    bachelorSemester?: number;
+    learningTrack?: 'school' | 'bachelors';
+  }) => {
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) throw new Error('You must be signed in to save your Bachelor\'s semester preference.');
+    const userDocRef = doc(db, 'users', currentUser.uid);
+
+    const sem =
+      typeof bachelorPrefs.bachelorSemester === 'number' &&
+      bachelorPrefs.bachelorSemester >= 1 &&
+      bachelorPrefs.bachelorSemester <= 8
+        ? bachelorPrefs.bachelorSemester
+        : profile?.preferences?.bachelorSemester;
+
+    const preferences: UserPreferences = removeUndefined({
+      ...(profile?.preferences || {}),
+      ...(bachelorPrefs.learningTrack ? { learningTrack: bachelorPrefs.learningTrack } : {}),
+      ...(bachelorPrefs.bachelorProgrammeId ? { bachelorProgrammeId: bachelorPrefs.bachelorProgrammeId.slice(0, 32) } : {}),
+      ...(bachelorPrefs.bachelorCurriculumProfileId
+        ? { bachelorCurriculumProfileId: bachelorPrefs.bachelorCurriculumProfileId.slice(0, 64) }
+        : {}),
+      ...(sem !== undefined ? { bachelorSemester: sem } : {}),
+    });
+    const nowIso = new Date().toISOString();
+
+    const docSnap = await getDoc(userDocRef).catch(() => null);
+    if (docSnap && docSnap.exists()) {
+      await updateDoc(userDocRef, { preferences, updatedAt: nowIso });
+    } else {
+      await setDoc(
+        userDocRef,
+        removeUndefined({
+          uid: currentUser.uid,
+          displayName: currentUser.displayName || 'Student',
+          email: currentUser.email || '',
+          phoneNumber: '',
+          phoneVerified: false,
+          role: 'student',
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          photoURL: currentUser.photoURL || undefined,
+          preferences,
+        }),
+        { merge: true }
+      );
+    }
+
+    setProfile((prev): UserProfile => {
+      if (prev) {
+        return { ...prev, preferences, updatedAt: nowIso };
+      }
+      return {
+        uid: currentUser.uid,
+        displayName: currentUser.displayName || 'Student',
+        email: currentUser.email || '',
+        phoneNumber: '',
+        phoneVerified: false,
+        role: 'student',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        photoURL: currentUser.photoURL || undefined,
+        preferences,
+      };
+    });
+  };
+
   // 7. Update Student Profile (Name, Phone, Education, Preferences, Location)
   const updateUserProfile = async (updates: Partial<UserProfile>) => {
     const currentUser = auth.currentUser || user;
@@ -542,6 +622,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
         if (typeof safeUpdates.preferences.learningGoals === 'string') {
           mergedPrefs.learningGoals = safeUpdates.preferences.learningGoals.trim().slice(0, 100);
+        }
+        if (safeUpdates.preferences.learningTrack === 'school' || safeUpdates.preferences.learningTrack === 'bachelors') {
+          mergedPrefs.learningTrack = safeUpdates.preferences.learningTrack;
+        }
+        if (typeof safeUpdates.preferences.bachelorProgrammeId === 'string' && safeUpdates.preferences.bachelorProgrammeId.trim()) {
+          mergedPrefs.bachelorProgrammeId = safeUpdates.preferences.bachelorProgrammeId.trim().slice(0, 32);
+        }
+        if (typeof safeUpdates.preferences.bachelorCurriculumProfileId === 'string' && safeUpdates.preferences.bachelorCurriculumProfileId.trim()) {
+          mergedPrefs.bachelorCurriculumProfileId = safeUpdates.preferences.bachelorCurriculumProfileId.trim().slice(0, 64);
+        }
+        if (
+          typeof safeUpdates.preferences.bachelorSemester === 'number' &&
+          safeUpdates.preferences.bachelorSemester >= 1 &&
+          safeUpdates.preferences.bachelorSemester <= 8
+        ) {
+          mergedPrefs.bachelorSemester = safeUpdates.preferences.bachelorSemester;
         }
         if (Array.isArray(safeUpdates.preferences.preferredSubjects)) {
           mergedPrefs.preferredSubjects = safeUpdates.preferences.preferredSubjects
@@ -797,6 +893,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         localStorage.removeItem('neb_notes_user_progress');
         localStorage.removeItem('neb_notes_quiz_history');
         localStorage.removeItem('neb_notes_error_reports');
+        localStorage.removeItem('neb_notes_bachelor_state');
       } catch {
         // Ignore local storage clearing error
       }
@@ -842,6 +939,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         completeProfile,
         updatePhoneNumber,
         updateAcademicPreferences,
+        updateBachelorPreferences,
         updateUserProfile,
         recordStudyActivity,
         resendVerificationEmail,

@@ -1,39 +1,68 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { useAuth } from '../../lib/authContext';
 import { getActiveStreakCount } from '../../lib/studyStreak';
 import { dataStore } from '../../lib/dataStore';
-import { UserBookmark, UserStudyProgress } from '../../../shared';
+import { bachelorStore } from '../../lib/bachelorStore';
+import { UserBookmark, UserStudyProgress, StudentBachelorState } from '../../../shared';
 import {
   Bookmark,
   CheckCircle2,
-  Clock,
   Flame,
-  Award,
-  BookOpen,
   ArrowRight,
   Trash2,
-  Sparkles,
   AlertTriangle,
+  GraduationCap,
+  Clock,
+  BookOpen,
 } from 'lucide-react';
 
-export default function StudentDashboardPage() {
+function DashboardContent() {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'bachelors' ? 'bachelors' : 'school';
+
   const { user, profile } = useAuth();
+  const [activeTab, setActiveTab] = useState<'school' | 'bachelors'>(initialTab);
   const [bookmarks, setBookmarks] = useState<UserBookmark[]>([]);
   const [progress, setProgress] = useState<Record<string, UserStudyProgress>>({});
-  const [dailyGoalMinutes, setDailyGoalMinutes] = useState(45);
+  const [bachelorState, setBachelorState] = useState<StudentBachelorState>(() =>
+    bachelorStore.getDefaultStudentState()
+  );
 
   const realStreak = getActiveStreakCount(profile?.streak);
 
   useEffect(() => {
     setBookmarks(dataStore.getBookmarks());
     setProgress(dataStore.getProgress());
+    setBachelorState(bachelorStore.getLocalStudentState());
   }, []);
 
+  useEffect(() => {
+    if (user?.uid) {
+      bachelorStore.loadRemoteStudentState(user.uid).then(setBachelorState);
+    }
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (searchParams.get('tab') === 'bachelors') {
+      setActiveTab('bachelors');
+    } else if (profile?.preferences?.learningTrack === 'bachelors' && !searchParams.get('tab')) {
+      setActiveTab('bachelors');
+    }
+  }, [searchParams, profile?.preferences?.learningTrack]);
+
   const completedChaptersCount = Object.values(progress).filter((p) => p.notesRead).length;
+  const activeBachelorSem = profile?.preferences?.bachelorSemester || bachelorState.currentSemester || 1;
+  const savedBachelorCourses = bachelorState.savedCourseIds
+    .map((id) => bachelorStore.getCourseById(id))
+    .filter(Boolean);
+  const recentBachelorCourses = bachelorState.recentCourseIds
+    .map((id) => bachelorStore.getCourseById(id))
+    .filter(Boolean);
 
   const handleRemoveBookmark = (resourceId: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -45,6 +74,11 @@ export default function StudentDashboardPage() {
       subjectId: '',
     });
     setBookmarks(dataStore.getBookmarks());
+  };
+
+  const handleRemoveBachelorCourse = async (courseId: string) => {
+    const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
+    setBachelorState(next);
   };
 
   return (
@@ -74,22 +108,24 @@ export default function StudentDashboardPage() {
       {/* Profile & Streak Overview */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
               Student Workspace
             </span>
-            <span className="text-xs text-gray-400 font-medium">
-              Class {profile?.preferences?.targetGrade || '12'}
+            <span className="text-xs text-gray-500 font-medium">
+              School: Class {profile?.preferences?.targetGrade || '12'}
               {profile?.preferences?.targetStream && profile.preferences.targetStream !== 'general'
-                ? ` • ${profile.preferences.targetStream.charAt(0).toUpperCase() + profile.preferences.targetStream.slice(1)} Stream`
+                ? ` (${profile.preferences.targetStream.charAt(0).toUpperCase() + profile.preferences.targetStream.slice(1)})`
                 : ''}
+              {' • '}
+              Bachelor&apos;s: B.Sc. CSIT Sem {activeBachelorSem}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
             Welcome back, {profile?.displayName || user?.displayName || 'Student'}
           </h1>
           <p className="text-xs sm:text-sm text-nepal-slate">
-            Track your chapter milestones, saved questions, and revision priorities for Class {profile?.preferences?.targetGrade || '12'}.
+            Your School Learning (Grades 6–12) and Bachelor&apos;s (CSIT) records are tracked separately under one shared account.
           </p>
         </div>
 
@@ -107,141 +143,291 @@ export default function StudentDashboardPage() {
           <div className="w-px h-8 bg-cream-300" />
           <div className="text-center">
             <div className="text-nepal-teal font-bold text-lg">
-              {completedChaptersCount}
+              {activeTab === 'bachelors' ? bachelorState.completedUnitIds.length : completedChaptersCount}
             </div>
             <span className="text-[10px] text-gray-400 uppercase font-semibold">
-              Units Mastered
+              {activeTab === 'bachelors' ? 'CSIT Units' : 'Units Mastered'}
             </span>
           </div>
           <div className="w-px h-8 bg-cream-300" />
           <div className="text-center">
             <div className="text-nepal-navy font-bold text-lg">
-              {bookmarks.length}
+              {activeTab === 'bachelors' ? savedBachelorCourses.length : bookmarks.length}
             </div>
             <span className="text-[10px] text-gray-400 uppercase font-semibold">
-              Saved Items
+              {activeTab === 'bachelors' ? 'Saved Courses' : 'Saved Items'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Bookmarked Questions & Resources */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-nepal-navy flex items-center gap-2">
-            <Bookmark className="w-4 h-4 text-nepal-teal fill-nepal-teal" />
-            <span>Saved Questions & Revision Notes ({bookmarks.length})</span>
-          </h2>
-          <span className="text-xs text-gray-400">
-            Click to reopen saved item
-          </span>
-        </div>
+      {/* Separated Workspace Switcher: School vs Bachelor's */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E5EA] pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab('school')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+            activeTab === 'school'
+              ? 'bg-[#0071E3] text-white'
+              : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
+          }`}
+        >
+          <BookOpen className="w-4 h-4" />
+          <span>School Learning (Grades 6–12)</span>
+        </button>
 
-        {bookmarks.length === 0 ? (
-          <div className="bg-white rounded-3xl p-8 border border-cream-200 text-center space-y-3">
-            <Bookmark className="w-10 h-10 text-gray-300 mx-auto" />
-            <h4 className="text-sm font-semibold text-nepal-navy">
-              No saved study items yet
-            </h4>
-            <p className="text-xs text-nepal-slate max-w-sm mx-auto">
-              Tap the Bookmark button while studying any chapter note, numerical solution, or assignment to save it for quick pre-exam review.
-            </p>
+        <button
+          type="button"
+          onClick={() => setActiveTab('bachelors')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+            activeTab === 'bachelors'
+              ? 'bg-[#2E7D32] text-white'
+              : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
+          }`}
+        >
+          <GraduationCap className="w-4 h-4" />
+          <span>Bachelor&apos;s (B.Sc. CSIT)</span>
+        </button>
+      </div>
+
+      {activeTab === 'school' ? (
+        <>
+          {/* Bookmarked Questions & Resources */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-nepal-navy flex items-center gap-2">
+                <Bookmark className="w-4 h-4 text-nepal-teal fill-nepal-teal" />
+                <span>Saved School Questions &amp; Notes ({bookmarks.length})</span>
+              </h2>
+              <span className="text-xs text-gray-400">Click to reopen saved item</span>
+            </div>
+
+            {bookmarks.length === 0 ? (
+              <div className="bg-white rounded-3xl p-8 border border-cream-200 text-center space-y-3">
+                <Bookmark className="w-10 h-10 text-gray-300 mx-auto" />
+                <h4 className="text-sm font-semibold text-nepal-navy">No saved study items yet</h4>
+                <p className="text-xs text-nepal-slate max-w-sm mx-auto">
+                  Tap the Bookmark button while studying any chapter note, numerical solution, or assignment to save it for quick pre-exam review.
+                </p>
+                <Link
+                  href="/subjects"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-nepal-teal text-white text-xs font-semibold hover:bg-nepal-teal-dark"
+                >
+                  <span>Explore Curriculum Notes</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {bookmarks.map((bm) => (
+                  <div
+                    key={bm.id}
+                    className="bg-white rounded-2xl p-4 border border-cream-200 shadow-soft hover:shadow-card transition-all flex flex-col justify-between"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cream-100 text-nepal-slate uppercase">
+                          {bm.resourceType.replace('_', ' ')}
+                        </span>
+                        <button
+                          onClick={(e) => handleRemoveBookmark(bm.resourceId, e)}
+                          className="text-gray-400 hover:text-rose-500 p-1"
+                          title="Remove Bookmark"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <h4 className="text-xs sm:text-sm font-bold text-nepal-navy line-clamp-2">
+                        {bm.title}
+                      </h4>
+                      <span className="text-[10px] text-gray-400 block">
+                        Saved on {new Date(bm.savedAt).toLocaleDateString()}
+                      </span>
+                    </div>
+
+                    <div className="pt-3 mt-3 border-t border-cream-100 flex justify-end">
+                      <Link
+                        href={
+                          bm.resourceType === 'notes' && bm.chapterId
+                            ? `/subjects/${bm.subjectId}/chapters/${bm.chapterId}`
+                            : `/${bm.resourceType.replace('_', '-')}`
+                        }
+                        className="text-xs font-bold text-nepal-teal hover:underline flex items-center gap-1"
+                      >
+                        <span>Open Resource</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Completed Chapters Matrix */}
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-nepal-navy flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>School Chapter Progress Checklist</span>
+            </h2>
+
+            {completedChaptersCount === 0 ? (
+              <div className="p-6 bg-cream-50 rounded-2xl border border-cream-200 text-xs text-nepal-slate">
+                You haven&apos;t marked any chapters as completed yet. As you finish reading units, toggle the &apos;Mark Completed&apos; badge at the top of the note to see your progress here!
+              </div>
+            ) : (
+              <div className="bg-white rounded-2xl p-5 border border-cream-200 shadow-soft space-y-2">
+                {Object.entries(progress)
+                  .filter(([_, p]) => p.notesRead)
+                  .map(([chapId, p]) => {
+                    const chap = dataStore.getChapterById(chapId);
+                    const sub = dataStore.getSubjectById(p.subjectId);
+                    return (
+                      <div
+                        key={chapId}
+                        className="flex items-center justify-between p-3 rounded-xl bg-cream-50/70 border border-cream-200 text-xs"
+                      >
+                        <div>
+                          <span className="font-bold text-nepal-navy block">
+                            {chap?.title || chapId}
+                          </span>
+                          <span className="text-gray-400 text-[11px]">
+                            {sub?.name} • Unit {chap?.number || 1}
+                          </span>
+                        </div>
+                        <span className="text-emerald-700 font-bold flex items-center gap-1 text-[11px]">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Completed
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="space-y-6">
+          {/* Bachelor's Active Semester Banner */}
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-xs font-bold text-[#2E7D32] uppercase tracking-wider">
+                Active Bachelor&apos;s Programme
+              </span>
+              <h2 className="text-lg font-bold text-[#1D1D1F]">
+                B.Sc. CSIT — Semester {activeBachelorSem}
+              </h2>
+              <p className="text-xs text-[#6E6E73]">
+                {bachelorState.completedUnitIds.length} syllabus units marked studied across CSIT courses.
+              </p>
+            </div>
             <Link
-              href="/subjects"
-              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-nepal-teal text-white text-xs font-semibold hover:bg-nepal-teal-dark"
+              href={`/bachelors/csit/semester-${activeBachelorSem}`}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-semibold shrink-0"
             >
-              <span>Explore Curriculum Notes</span>
+              <span>Open Semester {activeBachelorSem}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {bookmarks.map((bm) => (
-              <div
-                key={bm.id}
-                className="bg-white rounded-2xl p-4 border border-cream-200 shadow-soft hover:shadow-card transition-all flex flex-col justify-between"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cream-100 text-nepal-slate uppercase">
-                      {bm.resourceType.replace('_', ' ')}
-                    </span>
-                    <button
-                      onClick={(e) => handleRemoveBookmark(bm.resourceId, e)}
-                      className="text-gray-400 hover:text-rose-500 p-1"
-                      title="Remove Bookmark"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-nepal-navy line-clamp-2">
-                    {bm.title}
-                  </h4>
-                  <span className="text-[10px] text-gray-400 block">
-                    Saved on {new Date(bm.savedAt).toLocaleDateString()}
-                  </span>
-                </div>
 
-                <div className="pt-3 mt-3 border-t border-cream-100 flex justify-end">
-                  <Link
-                    href={
-                      bm.resourceType === 'notes' && bm.chapterId
-                        ? `/subjects/${bm.subjectId}/chapters/${bm.chapterId}`
-                        : `/${bm.resourceType.replace('_', '-')}`
-                    }
-                    className="text-xs font-bold text-nepal-teal hover:underline flex items-center gap-1"
-                  >
-                    <span>Open Resource</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
+          {/* Saved CSIT Courses */}
+          <div className="space-y-3">
+            <h3 className="text-base font-bold text-[#1D1D1F] flex items-center gap-2">
+              <Bookmark className="w-4 h-4 text-[#2E7D32]" />
+              <span>Saved CSIT Courses ({savedBachelorCourses.length})</span>
+            </h3>
+
+            {savedBachelorCourses.length === 0 ? (
+              <div className="bg-white rounded-2xl p-6 border border-[#E5E5EA] text-xs text-[#6E6E73] space-y-2">
+                <p>No CSIT courses saved yet. Open any semester and bookmark the courses you are taking.</p>
+                <Link href="/bachelors/csit" className="inline-flex items-center gap-1 text-[#2E7D32] font-semibold hover:underline">
+                  <span>Browse CSIT Courses</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Completed Chapters Matrix */}
-      <div className="space-y-4">
-        <h2 className="text-lg font-bold text-nepal-navy flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          <span>Chapter Progress Checklist</span>
-        </h2>
-
-        {completedChaptersCount === 0 ? (
-          <div className="p-6 bg-cream-50 rounded-2xl border border-cream-200 text-xs text-nepal-slate">
-            You haven&apos;t marked any chapters as completed yet. As you finish reading units, toggle the &apos;Mark Completed&apos; badge at the top of the note to see your progress here!
-          </div>
-        ) : (
-          <div className="bg-white rounded-2xl p-5 border border-cream-200 shadow-soft space-y-2">
-            {Object.entries(progress)
-              .filter(([_, p]) => p.notesRead)
-              .map(([chapId, p]) => {
-                const chap = dataStore.getChapterById(chapId);
-                const sub = dataStore.getSubjectById(p.subjectId);
-                return (
-                  <div
-                    key={chapId}
-                    className="flex items-center justify-between p-3 rounded-xl bg-cream-50/70 border border-cream-200 text-xs"
-                  >
-                    <div>
-                      <span className="font-bold text-nepal-navy block">
-                        {chap?.title || chapId}
-                      </span>
-                      <span className="text-gray-400 text-[11px]">
-                        {sub?.name} • Unit {chap?.number || 1}
-                      </span>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {savedBachelorCourses.map((course) =>
+                  course ? (
+                    <div
+                      key={course.id}
+                      className="bg-white rounded-2xl p-4 border border-[#E5E5EA] flex flex-col justify-between space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#1D1D1F] text-white">
+                            {course.courseCode}
+                          </span>
+                          <span className="text-xs text-[#6E6E73] ml-2">
+                            Semester {course.semesterNumber} • {course.creditHours} Cr
+                          </span>
+                          <h4 className="text-sm font-bold text-[#1D1D1F] mt-1.5">{course.title}</h4>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveBachelorCourse(course.id)}
+                          className="text-[#86868B] hover:text-rose-600 p-1"
+                          title="Remove saved course"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <Link
+                        href={`/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`}
+                        className="text-xs font-semibold text-[#2E7D32] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>Open Syllabus &amp; Materials</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </Link>
                     </div>
-                    <span className="text-emerald-700 font-bold flex items-center gap-1 text-[11px]">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Completed
-                    </span>
-                  </div>
-                );
-              })}
+                  ) : null
+                )}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+
+          {/* Recently Viewed Courses */}
+          {recentBachelorCourses.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-base font-bold text-[#1D1D1F] flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#0071E3]" />
+                <span>Recently Opened CSIT Courses</span>
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {recentBachelorCourses.map((course) =>
+                  course ? (
+                    <Link
+                      key={course.id}
+                      href={`/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`}
+                      className="bg-white hover:bg-[#FAF8F8] rounded-xl p-3.5 border border-[#E5E5EA] flex items-center justify-between text-xs transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-mono font-bold text-[#1D1D1F] mr-2">{course.courseCode}</span>
+                        <span className="font-semibold text-[#1D1D1F] truncate">{course.title}</span>
+                      </div>
+                      <span className="text-[#6E6E73] shrink-0 ml-2">Sem {course.semesterNumber}</span>
+                    </Link>
+                  ) : null
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function StudentDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-5xl mx-auto px-4 py-12 text-sm text-[#6E6E73]">
+          Loading personal workspace...
+        </div>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
   );
 }

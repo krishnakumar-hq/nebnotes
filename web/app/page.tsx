@@ -207,6 +207,56 @@ export default function HomePage() {
         <GradeExplorer3D />
       </section>
 
+      {/* 2B. BACHELOR'S ACADEMIC PORTAL ENTRY */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
+        <div className="bg-white rounded-2xl border border-[#E5E5EA] p-6 sm:p-8 shadow-apple-sm space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#2E7D32] uppercase tracking-wider">
+                <GraduationCap className="w-4 h-4" />
+                <span>Undergraduate Learning • Bachelor&apos;s Portal</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#1D1D1F] tracking-tight">
+                Bachelor&apos;s: Computer Science &amp; Information Technology (B.Sc. CSIT)
+              </h2>
+              <p className="text-sm text-[#6E6E73] leading-relaxed">
+                Dedicated undergraduate workspace covering all eight semesters (126 credits, 66 verified courses, unit-wise syllabus, electives, project work, and internship) integrated with your existing NEB Notes Nepal account.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/bachelors"
+                className="inline-flex items-center space-x-2 bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors shadow-apple-sm"
+              >
+                <span>Open Bachelor&apos;s Portal</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/bachelors/csit"
+                className="inline-flex items-center space-x-1.5 bg-[#FAF8F8] hover:bg-[#F5F5F7] text-[#1D1D1F] border border-[#D2D2D7] px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors"
+              >
+                <span>CSIT Dashboard</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#E5E5EA] flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-[#86868B] mr-1">Semesters:</span>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
+              <Link
+                key={sem}
+                href={`/bachelors/csit/semester-${sem}`}
+                className="px-3 py-1.5 rounded-lg bg-[#FAF8F8] hover:bg-[#2E7D32] text-[#1D1D1F] hover:text-white border border-[#E5E5EA] text-xs font-semibold transition-colors"
+              >
+                Semester {sem}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 3. GRADE 11–12 STREAM SELECTION — All 5 Prescribed Categories */}
       <section className="bg-[#FAF8F8] py-16 sm:py-20 border-y border-[#E5E5EA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

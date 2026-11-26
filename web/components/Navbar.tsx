@@ -22,6 +22,7 @@ import {
   Calendar,
   Layers,
   MessageSquare,
+  GraduationCap,
 } from 'lucide-react';
 import { SearchModal } from './SearchModal';
 import { SocialLinks } from './SocialLinks';
@@ -59,6 +60,7 @@ export const Navbar: React.FC = () => {
   }, [pathname]);
 
   const isGradesActive = pathname.startsWith('/grades');
+  const isBachelorsActive = pathname.startsWith('/bachelors');
   const isResourcesActive =
     pathname.startsWith('/solutions') ||
     pathname.startsWith('/assignments') ||
@@ -75,9 +77,9 @@ export const Navbar: React.FC = () => {
     <>
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-[#E5E5EA] transition-all shadow-apple-sm">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4 lg:gap-6">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3 2xl:gap-6">
             {/* Brand Logo - Official Authoritative Emblem */}
-            <div className="flex shrink-0 items-center space-x-2 sm:space-x-4 2xl:space-x-6">
+            <div className="flex shrink-0 items-center space-x-2 sm:space-x-3 2xl:space-x-6">
               <Link href="/" className="flex shrink-0 items-center space-x-2 sm:space-x-2.5 group" title="Return to Homepage">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -88,10 +90,10 @@ export const Navbar: React.FC = () => {
                   height={36}
                 />
                 <div className="flex shrink-0 items-center space-x-1.5">
-                  <span className="whitespace-nowrap text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#2E7D32] transition-colors">
+                  <span className="whitespace-nowrap text-[16px] 2xl:text-[17px] font-bold tracking-tight text-[#1D1D1F] group-hover:text-[#2E7D32] transition-colors">
                     NEB Notes
                   </span>
-                  <span className="hidden sm:inline-block shrink-0 whitespace-nowrap text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20">
+                  <span className="hidden sm:inline-block xl:hidden 2xl:inline-block shrink-0 whitespace-nowrap text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20">
                     Nepal
                   </span>
                 </div>
@@ -108,7 +110,7 @@ export const Navbar: React.FC = () => {
                   <button
                     onClick={() => setGradesDropdownOpen(!gradesDropdownOpen)}
                     aria-expanded={gradesDropdownOpen}
-                    className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2.5 2xl:px-3 py-1.5 text-[13px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
+                    className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2 2xl:px-3 py-1.5 text-[12.5px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
                       isGradesActive
                         ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
                         : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
@@ -173,6 +175,19 @@ export const Navbar: React.FC = () => {
                   )}
                 </div>
 
+                {/* 1b. Bachelor's Top-Level Link */}
+                <Link
+                  href="/bachelors"
+                  className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2.5 2xl:px-3.5 py-1.5 text-[12.5px] 2xl:text-[14px] font-semibold rounded-full border transition-colors ${
+                    isBachelorsActive
+                      ? 'bg-[#2E7D32] text-white border-[#2E7D32] shadow-apple-sm'
+                      : 'bg-[#2E7D32]/10 text-[#2E7D32] border-[#2E7D32]/25 hover:bg-[#2E7D32] hover:text-white'
+                  }`}
+                >
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  <span>Bachelor&apos;s</span>
+                </Link>
+
                 {/* 2. Study Resources Dropdown */}
                 <div
                   className="relative shrink-0"
@@ -182,7 +197,7 @@ export const Navbar: React.FC = () => {
                   <button
                     onClick={() => setResourcesDropdownOpen(!resourcesDropdownOpen)}
                     aria-expanded={resourcesDropdownOpen}
-                    className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2.5 2xl:px-3 py-1.5 text-[13px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
+                    className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2 2xl:px-3 py-1.5 text-[12.5px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
                       isResourcesActive
                         ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
                         : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
@@ -274,7 +289,7 @@ export const Navbar: React.FC = () => {
                   <button
                     onClick={() => setExamDropdownOpen(!examDropdownOpen)}
                     aria-expanded={examDropdownOpen}
-                    className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2.5 2xl:px-3 py-1.5 text-[13px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
+                    className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2 2xl:px-3 py-1.5 text-[12.5px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
                       isExamActive
                         ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
                         : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
@@ -307,7 +322,7 @@ export const Navbar: React.FC = () => {
                 {/* 4. Notices (Dedicated Section) */}
                 <Link
                   href="/notices"
-                  className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2.5 2xl:px-3 py-1.5 text-[13px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
+                  className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2 2xl:px-3 py-1.5 text-[12.5px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
                     isNoticesActive
                       ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
                       : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
@@ -320,7 +335,7 @@ export const Navbar: React.FC = () => {
                 {/* 5. Results (Dedicated Section) */}
                 <Link
                   href="/results"
-                  className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2.5 2xl:px-3 py-1.5 text-[13px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
+                  className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2 2xl:px-3 py-1.5 text-[12.5px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
                     isResultsActive
                       ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
                       : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
@@ -333,7 +348,7 @@ export const Navbar: React.FC = () => {
                 {/* 6. Academic Calendar (Dedicated Section) */}
                 <Link
                   href="/calendar"
-                  className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2.5 2xl:px-3 py-1.5 text-[13px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
+                  className={`flex shrink-0 whitespace-nowrap items-center space-x-1 px-2 2xl:px-3 py-1.5 text-[12.5px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
                     isCalendarActive
                       ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
                       : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
@@ -346,7 +361,7 @@ export const Navbar: React.FC = () => {
                 {/* 7. About */}
                 <Link
                   href="/about"
-                  className={`shrink-0 whitespace-nowrap px-2.5 2xl:px-3 py-1.5 text-[13px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
+                  className={`shrink-0 whitespace-nowrap px-2 2xl:px-3 py-1.5 text-[12.5px] 2xl:text-[14px] font-medium rounded-full transition-colors ${
                     isAboutActive
                       ? 'text-[#2E7D32] bg-[#2E7D32]/10 font-semibold'
                       : 'text-[#1D1D1F] hover:text-[#2E7D32] hover:bg-[#F5F5F7]'
@@ -357,8 +372,20 @@ export const Navbar: React.FC = () => {
               </nav>
             </div>
 
-            {/* Right Side: Search, Community, Bookmarks, Account, Mobile Toggle */}
+            {/* Right Side: Bachelor's quick pill (tablet/mobile), Search, Community, Bookmarks, Account, Mobile Toggle */}
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+              <Link
+                href="/bachelors"
+                className={`xl:hidden hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                  isBachelorsActive
+                    ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
+                    : 'bg-[#2E7D32]/10 text-[#2E7D32] border-[#2E7D32]/25 hover:bg-[#2E7D32] hover:text-white'
+                }`}
+              >
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>Bachelor&apos;s</span>
+              </Link>
+
               {/* Spotlight Search Button */}
               <button
                 onClick={() => setSearchModalOpen(true)}
@@ -375,11 +402,11 @@ export const Navbar: React.FC = () => {
               {/* Community Q&A Pill */}
               <Link
                 href="/community"
-                className="hidden md:inline-flex shrink-0 whitespace-nowrap items-center space-x-1.5 bg-[#FAF8F8] hover:bg-[#F5F5F7] text-[#1D1D1F] px-3 py-1.5 rounded-full text-xs font-semibold border border-[#E5E5EA] transition-all"
+                className="hidden md:inline-flex shrink-0 whitespace-nowrap items-center space-x-1 bg-[#FAF8F8] hover:bg-[#F5F5F7] text-[#1D1D1F] px-2.5 py-1.5 rounded-full text-xs font-semibold border border-[#E5E5EA] transition-all"
                 title="Student Doubt Clearing Q&A"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-[#2E7D32]" />
-                <span>Q&A</span>
+                <span>Q&amp;A</span>
               </Link>
 
               {/* Dashboard / Saved Notes */}
@@ -494,6 +521,36 @@ export const Navbar: React.FC = () => {
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <div className="xl:hidden bg-white border-b border-[#E5E5EA] px-5 py-5 space-y-4 animate-in slide-in-from-top-1 duration-200">
+            {/* Bachelor's Portal Entry */}
+            <div className="p-3 rounded-2xl bg-[#2E7D32]/5 border border-[#2E7D32]/25 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-[#2E7D32] uppercase tracking-wider flex items-center gap-1.5">
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  <span>Undergraduate Portal</span>
+                </span>
+                <Link
+                  href="/bachelors"
+                  className="text-xs font-bold text-[#2E7D32] hover:underline"
+                >
+                  Open Bachelor&apos;s →
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <Link
+                  href="/bachelors/csit"
+                  className="px-2.5 py-1 rounded-lg bg-[#2E7D32] text-white text-xs font-semibold"
+                >
+                  B.Sc. CSIT (All 8 Semesters)
+                </Link>
+                <Link
+                  href="/bachelors/csit/semester-1"
+                  className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E5EA] text-[#1D1D1F] text-xs font-medium"
+                >
+                  Sem 1
+                </Link>
+              </div>
+            </div>
+
             {/* Quick Grades Selector */}
             <div>
               <div className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider mb-2">

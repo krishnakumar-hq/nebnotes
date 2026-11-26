@@ -1,0 +1,218 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import {
+  GRADES,
+  SUBJECTS,
+  CHAPTERS,
+  BACHELOR_PROGRAMMES,
+  CURRICULUM_PROFILES,
+  BACHELOR_SEMESTERS,
+  ALL_BACHELOR_COURSES,
+  getSemestersForProfile,
+  getCoursesForSemester,
+  getBachelorCourseBySlugOrCode,
+} from '../shared';
+import { dataStore } from '../web/lib/dataStore';
+
+function runVerification() {
+  console.log('====================================================');
+  console.log("NEB NOTES NEPAL - BACHELOR'S (CSIT) VERIFICATION");
+  console.log('====================================================');
+
+  let passed = 0;
+  let failed = 0;
+
+  function assert(condition: boolean, msg: string) {
+    if (condition) {
+      console.log(`PASS: ${msg}`);
+      passed++;
+    } else {
+      console.error(`FAIL: ${msg}`);
+      failed++;
+    }
+  }
+
+  // 1. Route files existence
+  const expectedRoutes = [
+    '../web/app/bachelors/page.tsx',
+    '../web/app/bachelors/csit/page.tsx',
+    '../web/app/bachelors/csit/[semester]/page.tsx',
+    '../web/app/bachelors/csit/[semester]/[course]/page.tsx',
+    '../web/app/bachelors/csit/[semester]/[course]/[unit]/page.tsx',
+  ];
+  expectedRoutes.forEach((rel) => {
+    assert(fs.existsSync(path.join(__dirname, rel)), `Route exists: ${rel}`);
+  });
+
+  // 2. Navigation & Homepage entry
+  const navbarCode = fs.readFileSync(path.join(__dirname, '../web/components/Navbar.tsx'), 'utf8');
+  assert(
+    navbarCode.includes('href="/bachelors"') && navbarCode.includes("Bachelor&apos;s"),
+    'Navbar includes prominent top-level Bachelor\'s link'
+  );
+  const homeCode = fs.readFileSync(path.join(__dirname, '../web/app/page.tsx'), 'utf8');
+  assert(
+    homeCode.includes('href="/bachelors"') && homeCode.includes('href="/bachelors/csit"'),
+    'Homepage includes Bachelor\'s and CSIT portal entry'
+  );
+
+  // 3. Programmes & Curriculum Profile
+  const implementedProgrammes = BACHELOR_PROGRAMMES.filter((p) => p.isImplemented);
+  assert(implementedProgrammes.length === 1, `Exactly 1 implemented programme (found ${implementedProgrammes.length})`);
+  assert(implementedProgrammes[0]?.id === 'csit', 'Implemented programme is CSIT');
+  assert(CURRICULUM_PROFILES.length >= 1, 'At least 1 curriculum profile registered');
+
+  const activeProfile = CURRICULUM_PROFILES.find((p) => p.id === 'csit-2079-grading');
+  assert(Boolean(activeProfile), 'Active CSIT 2079 Grading System profile exists');
+  assert(
+    Boolean(
+      activeProfile?.provenance.sourceDocument &&
+        activeProfile?.provenance.sourceUrl &&
+        activeProfile?.provenance.verificationDate
+    ),
+    'Curriculum profile preserves internal source provenance metadata'
+  );
+
+  // 4. University-neutral public identity check
+  const publicUiFiles = [
+    '../web/app/bachelors/page.tsx',
+    '../web/app/bachelors/csit/page.tsx',
+    '../web/app/bachelors/csit/[semester]/page.tsx',
+    '../web/app/bachelors/csit/[semester]/[course]/page.tsx',
+    '../web/components/bachelors/BachelorSubnav.tsx',
+    '../web/components/bachelors/CsitSemesterDashboard.tsx',
+    '../web/components/bachelors/CsitCourseDetailView.tsx',
+  ];
+  const forbiddenUniTerms = ['tribhuvan', 'iost', 'cdcsit'];
+  publicUiFiles.forEach((rel) => {
+    const content = fs.readFileSync(path.join(__dirname, rel), 'utf8').toLowerCase();
+    const leak = forbiddenUniTerms.find((kw) => content.includes(kw));
+    assert(!leak, `No university name leak in public UI file ${rel} (found: ${leak || 'none'})`);
+  });
+
+  ALL_BACHELOR_COURSES.forEach((course) => {
+    const publicText = `${course.title} ${course.description} ${course.objectives.join(' ')} ${course.laboratoryWork || ''} ${course.units.map((u) => u.title + ' ' + u.topicsRaw).join(' ')}`.toLowerCase();
+    const leak = forbiddenUniTerms.find((kw) => publicText.includes(kw));
+    assert(!leak, `University-neutral course data for ${course.courseCode} (leak: ${leak || 'none'})`);
+  });
+
+  // 5. All 8 semesters present & totals verified
+  const sems = getSemestersForProfile('csit-2079-grading');
+  assert(sems.length === 8, `All 8 semesters present (found ${sems.length})`);
+
+  const expectedSemCredits: Record<number, number> = {
+    1: 15,
+    2: 15,
+    3: 15,
+    4: 15,
+    5: 18,
+    6: 18,
+    7: 15,
+    8: 15,
+  };
+  let sumCredits = 0;
+  let sumMarks = 0;
+  sems.forEach((sem) => {
+    const courses = getCoursesForSemester('csit-2079-grading', sem.semesterNumber);
+    const compulsory = sem.compulsoryCourseIds
+      .map((id) => courses.find((c) => c.id === id))
+      .filter(Boolean);
+    assert(
+      compulsory.length === sem.compulsoryCourseIds.length,
+      `Sem ${sem.semesterNumber}: all ${sem.compulsoryCourseIds.length} compulsory courses resolve`
+    );
+
+    const compCredits = compulsory.reduce((s, c) => s + (c?.creditHours || 0), 0);
+    const elecCredits = sem.electiveGroups.reduce(
+      (s, g) => s + g.chooseCount * g.creditsPerElective,
+      0
+    );
+    assert(
+      compCredits + elecCredits === expectedSemCredits[sem.semesterNumber] &&
+        sem.totalCredits === expectedSemCredits[sem.semesterNumber],
+      `Sem ${sem.semesterNumber}: credits total matches ${expectedSemCredits[sem.semesterNumber]} (computed ${compCredits + elecCredits})`
+    );
+    sumCredits += sem.totalCredits;
+    sumMarks += sem.totalFullMarks;
+
+    sem.electiveGroups.forEach((g) => {
+      g.courseIds.forEach((eid) => {
+        const ec = courses.find((c) => c.id === eid);
+        assert(
+          Boolean(ec && ec.category === 'elective'),
+          `Sem ${sem.semesterNumber}: elective ${eid} exists and is classified as elective`
+        );
+      });
+    });
+  });
+
+  assert(sumCredits === 126, `Total CSIT credits across 8 semesters equals 126 (got ${sumCredits})`);
+  assert(sumMarks === 4200, `Total CSIT full marks across 8 semesters equals 4200 (got ${sumMarks})`);
+
+  // 6. Course integrity, uniqueness, units, codes
+  assert(ALL_BACHELOR_COURSES.length === 66, `Total CSIT 2079 course entries = 66 (got ${ALL_BACHELOR_COURSES.length})`);
+  const ids = new Set(ALL_BACHELOR_COURSES.map((c) => c.id));
+  const codes = new Set(ALL_BACHELOR_COURSES.map((c) => c.courseCode));
+  const slugs = new Set(ALL_BACHELOR_COURSES.map((c) => c.slug));
+  assert(ids.size === ALL_BACHELOR_COURSES.length, 'No duplicate course IDs');
+  assert(codes.size === ALL_BACHELOR_COURSES.length, 'No duplicate course codes');
+  assert(slugs.size === ALL_BACHELOR_COURSES.length, 'No duplicate course slugs');
+
+  ALL_BACHELOR_COURSES.forEach((course) => {
+    assert(
+      course.curriculumProfileId === 'csit-2079-grading',
+      `${course.courseCode} isolated to csit-2079-grading`
+    );
+    assert(/^[A-Z]{3}\d{3}$/.test(course.courseCode), `${course.courseCode} valid format`);
+    if (course.nature === 'Theory' || course.nature === 'Theory + Lab') {
+      assert(course.units.length > 0, `${course.courseCode} has unit-wise syllabus (${course.units.length} units)`);
+    } else {
+      assert(
+        Boolean(course.structuredGuidelines && course.structuredGuidelines.length > 0),
+        `${course.courseCode} (${course.nature}) has structured guidelines`
+      );
+    }
+    course.units.forEach((u) => {
+      assert(u.courseId === course.id, `${course.courseCode} unit ${u.unitNumber} connected to ${course.id}`);
+    });
+  });
+
+  // Lookup by Sem 7 alternate code CSC409 -> CSC419
+  const sem7JavaByAlt = getBachelorCourseBySlugOrCode('csit-2079-grading', 'CSC409', 7);
+  assert(sem7JavaByAlt?.courseCode === 'CSC419', 'Sem 7 lookup resolves alternate code CSC409 to CSC419');
+
+  // 7. Existing Grades 6-12 intact
+  assert(GRADES.length === 7, `Existing Grades 6-12 intact (found ${GRADES.length})`);
+  assert(SUBJECTS.length > 30, `Existing School subjects intact (found ${SUBJECTS.length})`);
+  assert(CHAPTERS.length > 100, `Existing School chapters intact (found ${CHAPTERS.length})`);
+
+  // 8. Global search integration & separation
+  const cscSearch = dataStore.search('CSC115', { scope: 'bachelors' });
+  assert(
+    cscSearch.some((r) => r.courseCode === 'CSC115' && r.learningSection === 'bachelors'),
+    'Search finds CSC115 under Bachelor\'s scope'
+  );
+  const schoolOnlyCsc = dataStore.search('CSC115', { scope: 'school' });
+  assert(schoolOnlyCsc.length === 0, 'School-only search excludes Bachelor\'s CSC115');
+  const schoolTorque = dataStore.search('torque', { scope: 'school' });
+  assert(
+    schoolTorque.length > 0 && schoolTorque.every((r) => r.learningSection === 'school'),
+    'School search continues working for existing physics topics'
+  );
+
+  // 9. Security & Admin permission checks
+  const rules = fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf8');
+  assert(rules.includes('bachelor_state') && rules.includes('isAdmin()'), 'Firestore rules protect Bachelor\'s user state and admin content');
+  const adminPage = fs.readFileSync(path.join(__dirname, '../web/app/admin/page.tsx'), 'utf8');
+  assert(
+    adminPage.includes("profile?.role === 'admin'") && adminPage.includes('Administrator Permission Required'),
+    'Admin page enforces role-based access control'
+  );
+
+  console.log('====================================================');
+  console.log(`TOTAL CHECKS: ${passed + failed} (${passed} PASSED, ${failed} FAILED)`);
+  console.log('====================================================');
+  if (failed > 0) process.exit(1);
+}
+
+runVerification();

@@ -111,6 +111,8 @@ function ProfileContent() {
   // Learning preferences
   const [preferredSubjects, setPreferredSubjects] = useState<string[]>([]);
   const [learningGoals, setLearningGoals] = useState('');
+  const [learningTrack, setLearningTrack] = useState<'school' | 'bachelors'>('school');
+  const [bachelorSemester, setBachelorSemester] = useState<number>(1);
 
   // Location
   const [province, setProvince] = useState('');
@@ -135,6 +137,8 @@ function ProfileContent() {
       setCompletionYear(profile.education?.completionYear || '');
       setPreferredSubjects(profile.preferences?.preferredSubjects || []);
       setLearningGoals(profile.preferences?.learningGoals || '');
+      setLearningTrack(profile.preferences?.learningTrack || 'school');
+      setBachelorSemester(profile.preferences?.bachelorSemester || 1);
       setProvince(profile.location?.province || '');
       setDistrict(profile.location?.district || '');
       setMunicipality(profile.location?.municipality || '');
@@ -235,6 +239,8 @@ function ProfileContent() {
       setCompletionYear(profile.education?.completionYear || '');
       setPreferredSubjects(profile.preferences?.preferredSubjects || []);
       setLearningGoals(profile.preferences?.learningGoals || '');
+      setLearningTrack(profile.preferences?.learningTrack || 'school');
+      setBachelorSemester(profile.preferences?.bachelorSemester || 1);
       setProvince(profile.location?.province || '');
       setDistrict(profile.location?.district || '');
       setMunicipality(profile.location?.municipality || '');
@@ -308,6 +314,10 @@ function ProfileContent() {
           targetStream: normalizedStream,
           preferredSubjects: validPreferredSubjects,
           learningGoals: learningGoals.trim(),
+          learningTrack,
+          bachelorProgrammeId: 'csit',
+          bachelorCurriculumProfileId: 'csit-2079-grading',
+          bachelorSemester,
         },
         education: {
           currentSchool: currentSchool.trim(),
@@ -725,6 +735,57 @@ function ProfileContent() {
                 <option value="completed">Completed / Graduated Grade</option>
                 <option value="gap_year">Gap Year / Exam Preparation / Self Study</option>
               </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                Primary Learning Track
+              </label>
+              <select
+                value={learningTrack}
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setLearningTrack(e.target.value as 'school' | 'bachelors');
+                }}
+                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
+              >
+                <option value="school">School Learning (Grades 6–12)</option>
+                <option value="bachelors">Bachelor&apos;s (B.Sc. CSIT)</option>
+              </select>
+            </div>
+
+            <div className="md:col-span-2 p-4 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-xs font-bold text-[#2E7D32] uppercase tracking-wider">
+                  Bachelor&apos;s Programme Preference (B.Sc. CSIT)
+                </div>
+                <p className="text-xs text-[#6E6E73]">
+                  Select your active CSIT semester so the Bachelor&apos;s dashboard opens directly to your courses.
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5 shrink-0">
+                <select
+                  aria-label="Bachelor's CSIT Semester"
+                  value={bachelorSemester}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setBachelorSemester(Number(e.target.value));
+                  }}
+                  className="bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-semibold text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
+                    <option key={sem} value={sem}>
+                      Semester {sem}
+                    </option>
+                  ))}
+                </select>
+                <Link
+                  href={`/bachelors/csit/semester-${bachelorSemester}`}
+                  className="px-3 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#1B5E20] transition-colors"
+                >
+                  Open Sem {bachelorSemester}
+                </Link>
+              </div>
             </div>
 
             <div>
