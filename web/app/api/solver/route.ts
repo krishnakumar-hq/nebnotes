@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SOLVED_QUESTIONS } from '../../../../shared';
+import { SOLVED_QUESTIONS } from '../../../../shared/data/questions';
 
 export const runtime = 'edge';
 
