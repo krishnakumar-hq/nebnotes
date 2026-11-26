@@ -23,7 +23,7 @@ import {
   BachelorSemester,
   BachelorCourse,
   StudentBachelorState,
-} from '../../../shared';
+} from '../../../shared/types/bachelors';
 import { bachelorStore } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
 import { BachelorSubnav } from './BachelorSubnav';

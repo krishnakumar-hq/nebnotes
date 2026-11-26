@@ -1,27 +1,45 @@
-'use client';
-
-export const runtime = 'edge';
-
 import React from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { bachelorStore } from '../../../../../../lib/bachelorStore';
+import {
+  BACHELOR_PROGRAMMES,
+  CURRICULUM_PROFILES,
+  ALL_BACHELOR_COURSES,
+  getSemesterByNumberOrSlug,
+  getCoursesForSemester,
+  getBachelorCourseBySlugOrCode,
+} from '../../../../../../../shared/data/bachelors';
 import { CsitCourseDetailView } from '../../../../../../components/bachelors/CsitCourseDetailView';
 
-export default function CsitCourseUnitPage() {
-  const params = useParams();
-  const semesterSlug = String(params?.semester || 'semester-1');
-  const courseSlug = String(params?.course || '');
-  const unitSlug = String(params?.unit || '');
+export function generateStaticParams() {
+  const params: { semester: string; course: string; unit: string }[] = [];
+  ALL_BACHELOR_COURSES.forEach((c) => {
+    const sem = `semester-${c.semesterNumber}`;
+    c.units.forEach((u) => {
+      params.push({ semester: sem, course: c.slug, unit: u.slug });
+    });
+  });
+  return params;
+}
 
-  const programme = bachelorStore.getProgrammeById('csit')!;
-  const profileData = bachelorStore.getProfileById(programme.activeCurriculumProfileId)!;
-  const semesterObj = bachelorStore.getSemester(semesterSlug, profileData.id);
-  const course = bachelorStore.getCourseBySlugOrCode(
+export default function CsitCourseUnitPage({
+  params,
+}: {
+  params: { semester: string; course: string; unit: string };
+}) {
+  const semesterSlug = params?.semester || 'semester-1';
+  const courseSlug = params?.course || '';
+  const unitSlug = params?.unit || '';
+
+  const programme = BACHELOR_PROGRAMMES.find((p) => p.id === 'csit')!;
+  const profileData = CURRICULUM_PROFILES.find(
+    (cp) => cp.id === programme.activeCurriculumProfileId
+  )!;
+  const semesterObj = getSemesterByNumberOrSlug(profileData.id, semesterSlug);
+  const course = getBachelorCourseBySlugOrCode(
+    profileData.id,
     courseSlug,
-    semesterObj?.semesterNumber,
-    profileData.id
+    semesterObj?.semesterNumber
   );
 
   if (!semesterObj || !course) {
@@ -42,9 +60,9 @@ export default function CsitCourseUnitPage() {
     );
   }
 
-  const semesterCourses = bachelorStore.getCoursesForSemester(
-    semesterObj.semesterNumber,
-    profileData.id
+  const semesterCourses = getCoursesForSemester(
+    profileData.id,
+    semesterObj.semesterNumber
   );
 
   return (

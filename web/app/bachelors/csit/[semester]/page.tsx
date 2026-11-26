@@ -1,22 +1,32 @@
-'use client';
-
-export const runtime = 'edge';
-
 import React from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { bachelorStore } from '../../../../lib/bachelorStore';
+import {
+  BACHELOR_PROGRAMMES,
+  CURRICULUM_PROFILES,
+  BACHELOR_SEMESTERS,
+  getSemestersForProfile,
+  getSemesterByNumberOrSlug,
+} from '../../../../../shared/data/bachelors';
 import { CsitSemesterDashboard } from '../../../../components/bachelors/CsitSemesterDashboard';
 
-export default function CsitSemesterPage() {
-  const params = useParams();
-  const semesterSlug = String(params?.semester || 'semester-1');
+export function generateStaticParams() {
+  return BACHELOR_SEMESTERS.map((s) => ({ semester: s.slug }));
+}
 
-  const programme = bachelorStore.getProgrammeById('csit')!;
-  const profileData = bachelorStore.getProfileById(programme.activeCurriculumProfileId)!;
-  const semesters = bachelorStore.getSemesters(profileData.id);
-  const semesterObj = bachelorStore.getSemester(semesterSlug, profileData.id);
+export default function CsitSemesterPage({
+  params,
+}: {
+  params: { semester: string };
+}) {
+  const semesterSlug = params?.semester || 'semester-1';
+
+  const programme = BACHELOR_PROGRAMMES.find((p) => p.id === 'csit')!;
+  const profileData = CURRICULUM_PROFILES.find(
+    (cp) => cp.id === programme.activeCurriculumProfileId
+  )!;
+  const semesters = getSemestersForProfile(profileData.id);
+  const semesterObj = getSemesterByNumberOrSlug(profileData.id, semesterSlug);
 
   if (!semesterObj) {
     return (

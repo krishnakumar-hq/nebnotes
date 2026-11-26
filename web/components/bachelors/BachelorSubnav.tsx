@@ -10,7 +10,7 @@ import {
   Bookmark,
   ArrowLeft,
 } from 'lucide-react';
-import { SearchModal } from '../SearchModal';
+import { BachelorSearchModal } from './BachelorSearchModal';
 import { useAuth } from '../../lib/authContext';
 
 interface BreadcrumbItem {
@@ -105,10 +105,9 @@ export const BachelorSubnav: React.FC<BachelorSubnavProps> = ({
         </div>
       </div>
 
-      <SearchModal
+      <BachelorSearchModal
         isOpen={searchOpen}
         onClose={() => setSearchOpen(false)}
-        defaultScope="bachelors"
       />
     </>
   );

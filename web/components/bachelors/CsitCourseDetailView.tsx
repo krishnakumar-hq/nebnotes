@@ -24,7 +24,7 @@ import {
   BachelorResourceType,
   CurriculumProfile,
   StudentBachelorState,
-} from '../../../shared';
+} from '../../../shared/types/bachelors';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
 import { MathRenderer } from '../MathRenderer';

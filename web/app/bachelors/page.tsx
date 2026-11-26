@@ -17,8 +17,8 @@ import {
 import { bachelorStore } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
 import { BachelorSubnav } from '../../components/bachelors/BachelorSubnav';
-import { SearchModal } from '../../components/SearchModal';
-import { StudentBachelorState } from '../../../shared';
+import { BachelorSearchModal } from '../../components/bachelors/BachelorSearchModal';
+import { StudentBachelorState } from '../../../shared/types/bachelors';
 
 export default function BachelorsLandingPage() {
   const { user, profile } = useAuth();
@@ -329,10 +329,9 @@ export default function BachelorsLandingPage() {
         </section>
       </div>
 
-      <SearchModal
+      <BachelorSearchModal
         isOpen={searchOpen}
         onClose={() => setSearchOpen(false)}
-        defaultScope="bachelors"
       />
     </div>
   );

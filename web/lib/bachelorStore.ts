@@ -13,7 +13,6 @@ import { removeUndefined } from './authContext';
 import {
   BACHELOR_PROGRAMMES,
   CURRICULUM_PROFILES,
-  BACHELOR_SEMESTERS,
   ALL_BACHELOR_COURSES,
   BACHELOR_RESOURCES,
   getBachelorProgrammeById,
@@ -24,10 +23,12 @@ import {
   getCoursesForSemester,
   getBachelorCourseBySlugOrCode,
   getBachelorResourcesForCourse,
+} from '../../shared/data/bachelors';
+import {
   BachelorCourseResource,
   BachelorResourceType,
   StudentBachelorState,
-} from '../../shared';
+} from '../../shared/types/bachelors';
 
 const BACHELOR_STATE_KEY = 'neb_notes_bachelor_state';
 const BACHELOR_ADMIN_LOCAL_CONTENT_KEY = 'neb_notes_bachelor_admin_content';
