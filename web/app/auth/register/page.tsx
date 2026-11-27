@@ -21,6 +21,7 @@ function RegisterContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
 
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -65,11 +66,11 @@ function RegisterContent() {
       const verifyRes = await fetch('/api/auth/verify-turnstile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: turnstileToken }),
+        body: JSON.stringify({ token: turnstileToken, action: 'register' }),
       });
-      const verifyData = await verifyRes.json();
-      if (!verifyData.success) {
-        throw new Error(verifyData.error || 'Security verification failed.');
+      const verifyData = await verifyRes.json().catch(() => null);
+      if (!verifyRes.ok || !verifyData?.success) {
+        throw new Error(verifyData?.error || 'Security verification failed.');
       }
 
       // 2. Create student account with Firebase & Firestore profile
@@ -78,6 +79,9 @@ function RegisterContent() {
       // 3. Redirect to email verification instruction screen
       router.push(`/auth/verify-email?email=${encodeURIComponent(email.trim())}`);
     } catch (err: unknown) {
+      // Turnstile tokens are single-use; reset widget so user gets a fresh token on retry
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
       console.error('Registration error:', err);
       const e = err as { code?: string; message?: string };
       if (e.code === 'auth/email-already-in-use') {
@@ -286,6 +290,8 @@ function RegisterContent() {
 
             {/* Turnstile Bot Protection */}
             <TurnstileWidget
+              action="register"
+              resetKey={turnstileResetKey}
               onVerify={(token) => setTurnstileToken(token)}
               onError={(err) => setError(`Bot check error: ${err}`)}
             />
@@ -293,8 +299,8 @@ function RegisterContent() {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={loading || googleLoading}
-              className="w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all disabled:opacity-50 flex items-center justify-center space-x-2 shadow-apple-sm"
+              disabled={loading || googleLoading || !turnstileToken}
+              className="w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-apple-sm"
             >
               {loading ? (
                 <>
@@ -305,6 +311,12 @@ function RegisterContent() {
                 <span>Register Student Account</span>
               )}
             </button>
+
+            {!turnstileToken && !loading && (
+              <p className="text-center text-[11px] text-[#86868B]">
+                Complete the security verification above to enable registration.
+              </p>
+            )}
           </form>
 
           {/* Already have account */}

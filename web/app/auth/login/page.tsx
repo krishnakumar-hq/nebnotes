@@ -32,6 +32,7 @@ function LoginContent() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const isGoogleSigningInRef = React.useRef(false);
   const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
 
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -39,7 +40,7 @@ function LoginContent() {
     setError(null);
 
     if (!turnstileToken) {
-      setError('Please complete the security check.');
+      setError('Please complete the security bot check.');
       return;
     }
 
@@ -50,17 +51,20 @@ function LoginContent() {
       const verifyRes = await fetch('/api/auth/verify-turnstile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: turnstileToken }),
+        body: JSON.stringify({ token: turnstileToken, action: 'login' }),
       });
-      const verifyData = await verifyRes.json();
-      if (!verifyData.success) {
-        throw new Error(verifyData.error || 'Security check failed. Please refresh and try again.');
+      const verifyData = await verifyRes.json().catch(() => null);
+      if (!verifyRes.ok || !verifyData?.success) {
+        throw new Error(verifyData?.error || 'Security check failed. Please verify again.');
       }
 
       // 2. Sign in with Firebase
       await signInWithEmail(email.trim(), password);
       router.push(returnUrl);
     } catch (err: unknown) {
+      // Turnstile tokens are single-use; reset widget so user gets a fresh token on retry
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
       console.error('Sign-in error:', err);
       const e = err as { code?: string; message?: string };
       if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found') {
@@ -238,14 +242,16 @@ function LoginContent() {
 
             {/* Cloudflare Turnstile Bot Protection */}
             <TurnstileWidget
+              action="login"
+              resetKey={turnstileResetKey}
               onVerify={(token) => setTurnstileToken(token)}
               onError={(err) => setError(`Bot check error: ${err}`)}
             />
 
             <button
               type="submit"
-              disabled={loading || googleLoading}
-              className="w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all disabled:opacity-50 flex items-center justify-center space-x-2 shadow-apple-sm"
+              disabled={loading || googleLoading || !turnstileToken}
+              className="w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-apple-sm"
             >
               {loading ? (
                 <>
@@ -256,6 +262,12 @@ function LoginContent() {
                 <span>Sign In to Account</span>
               )}
             </button>
+
+            {!turnstileToken && !loading && (
+              <p className="text-center text-[11px] text-[#86868B]">
+                Complete the security verification above to enable sign in.
+              </p>
+            )}
           </form>
 
           {/* Register Link */}
