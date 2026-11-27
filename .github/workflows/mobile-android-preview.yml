@@ -1,0 +1,61 @@
+name: NEB Notes Nepal — Android Cloud Preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mobile-cloud-build
+    paths:
+      - "mobile/**"
+      - "shared/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nebnotes-android-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-submit:
+    name: Verify mobile and submit cloud APK build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Check out mobile deployment branch
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Configure Expo and EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install mobile dependencies on GitHub cloud runner
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript verification
+        run: npm run typecheck
+
+      - name: Expo Doctor verification
+        run: npx expo-doctor
+
+      - name: Verify EAS project is linked
+        shell: bash
+        run: |
+          node -e "const app = require('./app.json').expo; if (!app.extra?.eas?.projectId) { console.error('Missing expo.extra.eas.projectId. Link this mobile app to the correct Expo account/project and commit mobile/app.json before building.'); process.exit(1); }"
+
+      - name: Submit Android APK to Expo cloud builder
+        run: eas build --platform android --profile preview --non-interactive --no-wait
