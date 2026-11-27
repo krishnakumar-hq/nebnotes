@@ -31,6 +31,12 @@
     "plugins": [
       "expo-secure-store",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e178a78e-9288-436b-988a-2622807479aa"
+      }
+    },
+    "owner": "nebnotess-team"
   }
 }
