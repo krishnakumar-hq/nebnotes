@@ -47,6 +47,13 @@ jobs:
       - name: Install mobile dependencies on GitHub cloud runner
         run: npm ci --no-audit --no-fund
 
+      - name: Expose mobile calendar packages to shared TypeScript sources
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/node_modules"
+          ln -sfn "$GITHUB_WORKSPACE/mobile/node_modules/nepdate-core" "$GITHUB_WORKSPACE/node_modules/nepdate-core"
+          ln -sfn "$GITHUB_WORKSPACE/mobile/node_modules/nepdate-patro" "$GITHUB_WORKSPACE/node_modules/nepdate-patro"
+
       - name: TypeScript verification
         run: npm run typecheck
 
