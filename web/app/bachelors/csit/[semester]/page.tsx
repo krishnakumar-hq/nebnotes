@@ -10,6 +10,8 @@ import {
 } from '../../../../../shared/data/bachelors';
 import { CsitSemesterDashboard } from '../../../../components/bachelors/CsitSemesterDashboard';
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return BACHELOR_SEMESTERS.map((s) => ({ semester: s.slug }));
 }

@@ -7,8 +7,8 @@ import {
   X,
   AlertCircle,
   ArrowRight,
+  Loader2,
 } from 'lucide-react';
-import { dataStore } from '../lib/dataStore';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -27,6 +27,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [semesterFilter, setSemesterFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [results, setResults] = useState<any[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -37,23 +38,62 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     } else {
       setQuery('');
       setResults([]);
+      setIsSearching(false);
     }
   }, [isOpen, defaultScope]);
 
   useEffect(() => {
-    if (!query.trim()) {
+    const trimmed = query.trim();
+    if (!trimmed) {
       setResults([]);
+      setIsSearching(false);
       return;
     }
 
-    const res = dataStore.search(query, {
-      scope: scopeFilter,
-      grade: scopeFilter !== 'bachelors' && gradeFilter !== 'all' ? gradeFilter : undefined,
-      semester: scopeFilter !== 'school' && semesterFilter !== 'all' ? semesterFilter : undefined,
-      programmeId: scopeFilter === 'bachelors' ? 'csit' : undefined,
-      category: categoryFilter !== 'all' ? categoryFilter : undefined,
-    });
-    setResults(res);
+    const controller = new AbortController();
+    setIsSearching(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams();
+        params.set('q', trimmed);
+        params.set('scope', scopeFilter);
+        if (scopeFilter !== 'bachelors' && gradeFilter !== 'all') {
+          params.set('grade', gradeFilter);
+        }
+        if (scopeFilter !== 'school' && semesterFilter !== 'all') {
+          params.set('semester', semesterFilter);
+        }
+        if (scopeFilter === 'bachelors') {
+          params.set('programmeId', 'csit');
+        }
+        if (categoryFilter !== 'all') {
+          params.set('category', categoryFilter);
+        }
+
+        const response = await fetch(`/api/search?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error(`Search failed (${response.status})`);
+        }
+        const payload = await response.json();
+        setResults(Array.isArray(payload?.results) ? payload.results : []);
+      } catch (err) {
+        if ((err as Error)?.name !== 'AbortError') {
+          setResults([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsSearching(false);
+        }
+      }
+    }, 80);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query, scopeFilter, gradeFilter, semesterFilter, categoryFilter]);
 
   if (!isOpen) return null;
@@ -195,6 +235,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               </h4>
               <p className="text-xs text-[#6E6E73] max-w-md mx-auto leading-relaxed">
                 Search across Grades 6–12 school chapters or B.Sc. CSIT courses by subject name, course code (e.g. CSC115, CSC264), or syllabus topic.
+              </p>
+            </div>
+          ) : isSearching ? (
+            <div className="py-10 text-center space-y-2">
+              <Loader2 className="w-6 h-6 text-[#2E7D32] animate-spin mx-auto" />
+              <p className="text-xs font-medium text-[#6E6E73]">
+                Searching curriculum...
               </p>
             </div>
           ) : results.length === 0 ? (

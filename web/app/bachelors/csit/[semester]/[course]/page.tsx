@@ -11,6 +11,8 @@ import {
 } from '../../../../../../shared/data/bachelors';
 import { CsitCourseDetailView } from '../../../../../components/bachelors/CsitCourseDetailView';
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   const params: { semester: string; course: string }[] = [];
   ALL_BACHELOR_COURSES.forEach((c) => {

@@ -258,7 +258,7 @@ console.log('6. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
 const pageFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
-assert.ok(pageFile.includes("import { PhysicsChapter3Hub } from '../../../../../components/PhysicsChapter3Hub';"), 'page.tsx must import PhysicsChapter3Hub');
+assert.ok(pageFile.includes("components/PhysicsChapter3Hub"), 'page.tsx must import PhysicsChapter3Hub');
 assert.ok(pageFile.includes("PhysicsChapter3Hub"), 'page.tsx must reference PhysicsChapter3Hub');
 assert.ok(pageFile.includes("g11-phy-c03"), 'page.tsx must match g11-phy-c03');
 

@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import { Download, FileDown, Check, Loader2 } from 'lucide-react';
-import { ChapterNote, AssignmentItem, Subject, Chapter } from '../../shared';
-import { exportChapterNotesToPdf, exportAssignmentToPdf } from '../lib/pdfGenerator';
+import type { ChapterNote, AssignmentItem, Subject, Chapter } from '../../shared/types';
 
 interface PdfDownloadButtonProps {
   type: 'note' | 'assignment';
@@ -25,23 +24,22 @@ export const PdfDownloadButton: React.FC<PdfDownloadButtonProps> = ({
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     setDownloading(true);
-    setTimeout(() => {
-      try {
-        if (type === 'note' && note) {
-          exportChapterNotesToPdf(note, subject, chapter);
-        } else if (type === 'assignment' && assignment) {
-          exportAssignmentToPdf(assignment, subject, chapter);
-        }
-        setDownloaded(true);
-        setTimeout(() => setDownloaded(false), 2500);
-      } catch (err) {
-        console.error('PDF export error:', err);
-      } finally {
-        setDownloading(false);
+    try {
+      const { exportChapterNotesToPdf, exportAssignmentToPdf } = await import('../lib/pdfGenerator');
+      if (type === 'note' && note) {
+        exportChapterNotesToPdf(note, subject, chapter);
+      } else if (type === 'assignment' && assignment) {
+        exportAssignmentToPdf(assignment, subject, chapter);
       }
-    }, 400);
+      setDownloaded(true);
+      setTimeout(() => setDownloaded(false), 2500);
+    } catch (err) {
+      console.error('PDF export error:', err);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (

@@ -1,10 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SOLVED_QUESTIONS } from '../../../../shared/data/questions';
+import { CORE_SOLVED_QUESTIONS } from '../../../../shared/data/coreSolvedQuestions';
+import { GRADE12_SCIENCE_QUESTIONS } from '../../../../shared/data/grade12ScienceQuestions';
+import { GRADE12_MANAGEMENT_QUESTIONS } from '../../../../shared/data/grade12ManagementQuestions';
+import { SEE_GRADE10_QUESTIONS } from '../../../../shared/data/seeGrade10Questions';
+import { GRADE11_SCIENCE_QUESTIONS } from '../../../../shared/data/grade11ScienceQuestions';
+import { GRADE11_MANAGEMENT_QUESTIONS } from '../../../../shared/data/grade11ManagementQuestions';
+import { BASIC_SECONDARY_QUESTIONS } from '../../../../shared/data/basicSecondaryQuestions';
+
+const SOLVED_QUESTIONS = [
+  ...GRADE12_SCIENCE_QUESTIONS,
+  ...GRADE12_MANAGEMENT_QUESTIONS,
+  ...SEE_GRADE10_QUESTIONS,
+  ...GRADE11_SCIENCE_QUESTIONS,
+  ...GRADE11_MANAGEMENT_QUESTIONS,
+  ...BASIC_SECONDARY_QUESTIONS,
+  ...CORE_SOLVED_QUESTIONS,
+];
 
 export const runtime = 'edge';
 
-// Supported stable Gemini model
+// Supported Gemini model configured for NEB Notes Nepal
 const GEMINI_MODEL = 'gemini-3.8-flash';
+
+// Lightweight per-isolate rate limiter to protect against public abuse
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 20;
+const ipRequests = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(clientKey: string): boolean {
+  const now = Date.now();
+  const entry = ipRequests.get(clientKey);
+  if (!entry || now > entry.resetAt) {
+    ipRequests.set(clientKey, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= RATE_MAX_REQUESTS) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
 
 /**
  * Strict high-precision match against verified curriculum database.
@@ -51,20 +86,10 @@ function findCuratedMatch(query: string, targetGrade?: string) {
     }
     const cleanQ = q.questionText.toLowerCase().replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
 
-    // 1. Exact match
-    if (cleanQ === cleanQuery) {
-      return q;
-    }
+    if (cleanQ === cleanQuery) return q;
+    if (cleanQuery.length >= 30 && cleanQ.includes(cleanQuery)) return q;
+    if (cleanQ.length >= 30 && cleanQuery.includes(cleanQ)) return q;
 
-    // 2. High-overlap containment for substantial query strings
-    if (cleanQuery.length >= 30 && cleanQ.includes(cleanQuery)) {
-      return q;
-    }
-    if (cleanQ.length >= 30 && cleanQuery.includes(cleanQ)) {
-      return q;
-    }
-
-    // 3. Strict token overlap: query must match at least 80% of distinctive tokens AND at least 4 tokens
     if (queryTokens.length >= 4) {
       const matchCount = queryTokens.filter((token) => cleanQ.includes(token)).length;
       const ratio = matchCount / queryTokens.length;
@@ -77,60 +102,110 @@ function findCuratedMatch(query: string, targetGrade?: string) {
   return null;
 }
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+function jsonResponse(data: unknown, init?: { status?: number }) {
+  return NextResponse.json(data, {
+    status: init?.status ?? 200,
+    headers: CORS_HEADERS,
+  });
+}
+
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    const clientIp =
+      req.headers.get('cf-connecting-ip') ||
+      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      'anonymous';
+
+    if (!checkRateLimit(clientIp)) {
+      return jsonResponse(
+        {
+          error: 'rate_limited',
+          message: 'Too many requests in a short window. Please wait a minute before asking again.',
+        },
+        { status: 429 }
+      );
     }
 
-    const { question, grade, subject, stream } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return jsonResponse({ error: 'Invalid request body.' }, { status: 400 });
+    }
+
+    const {
+      question,
+      grade,
+      subject,
+      stream,
+      mode,
+      language,
+      chapterTitle,
+      additionalContext,
+      studentAnswer,
+    } = body as Record<string, unknown>;
 
     if (!question || typeof question !== 'string' || !question.trim()) {
-      return NextResponse.json({ error: 'Question text is required.' }, { status: 400 });
+      return jsonResponse({ error: 'Question text is required.' }, { status: 400 });
     }
 
     const cleanQuestion = question.trim();
-    if (cleanQuestion.length < 3 || cleanQuestion.length > 500) {
-      return NextResponse.json(
-        { error: 'Question must be between 3 and 500 characters.' },
+    if (cleanQuestion.length < 3 || cleanQuestion.length > 600) {
+      return jsonResponse(
+        { error: 'Question must be between 3 and 600 characters.' },
         { status: 400 }
       );
     }
 
     const cleanGrade = typeof grade === 'string' ? grade.slice(0, 10).replace(/[^\w\s]/g, '') : undefined;
-    const cleanSubject = typeof subject === 'string' ? subject.slice(0, 50).replace(/[^\w\s-]/g, '') : undefined;
+    const cleanSubject = typeof subject === 'string' ? subject.slice(0, 60).replace(/[^\w\s&-]/g, '') : undefined;
     const cleanStream = typeof stream === 'string' ? stream.slice(0, 30).replace(/[^\w\s]/g, '') : undefined;
+    const cleanMode = typeof mode === 'string' ? mode.slice(0, 24) : 'solve';
+    const cleanLanguage = language === 'ne' ? 'Nepali (Devanagari)' : 'English';
+    const cleanChapter = typeof chapterTitle === 'string' ? chapterTitle.slice(0, 120) : undefined;
+    const cleanContext = typeof additionalContext === 'string' ? additionalContext.slice(0, 1200) : undefined;
+    const cleanStudentAnswer = typeof studentAnswer === 'string' ? studentAnswer.slice(0, 500) : undefined;
 
-    // 1. Check strict curated match in curriculum database
-    const curatedMatch = findCuratedMatch(cleanQuestion, cleanGrade);
-    if (curatedMatch) {
-      return NextResponse.json({
-        subject: curatedMatch.subjectId.toUpperCase(),
-        grade: curatedMatch.grade,
-        identifiedTopic: curatedMatch.topicTitle || 'NEB Curriculum Question',
-        conceptOrLaw: 'Curated Official NEB Verified Solution',
-        givenData: curatedMatch.givenData || [],
-        toFindOrProve: curatedMatch.toCalculateOrProve,
-        relevantFormula: curatedMatch.relevantFormula,
-        stepByStepWorking: curatedMatch.intermediateSteps || [curatedMatch.finalAnswer],
-        finalAnswer: curatedMatch.finalAnswer,
-        unit: curatedMatch.unit,
-        explanationNote: curatedMatch.conclusionOrNote || 'Aligned directly with official NEB examination marking criteria.',
-        isAiAssisted: false,
-        confidenceScore: 1.0,
-        disclaimer: 'Curated verified solution from NEB Notes Nepal syllabus database.',
-      });
+    // 1. Check strict curated match in curriculum database (only for direct solve/explain)
+    if (cleanMode === 'solve' || cleanMode === 'explain') {
+      const curatedMatch = findCuratedMatch(cleanQuestion, cleanGrade);
+      if (curatedMatch) {
+        return jsonResponse({
+          subject: curatedMatch.subjectId.toUpperCase(),
+          grade: curatedMatch.grade,
+          identifiedTopic: curatedMatch.topicTitle || 'NEB Curriculum Question',
+          conceptOrLaw: 'Curated Official NEB Verified Solution',
+          givenData: curatedMatch.givenData || [],
+          toFindOrProve: curatedMatch.toCalculateOrProve,
+          relevantFormula: curatedMatch.relevantFormula,
+          stepByStepWorking: curatedMatch.intermediateSteps || [curatedMatch.finalAnswer],
+          finalAnswer: curatedMatch.finalAnswer,
+          unit: curatedMatch.unit,
+          explanationNote: curatedMatch.conclusionOrNote || 'Aligned directly with official NEB examination marking criteria.',
+          isAiAssisted: false,
+          confidenceScore: 1.0,
+          disclaimer: 'Curated verified solution from NEB Notes Nepal syllabus database.',
+        });
+      }
     }
 
     // 2. Server-side only API key access (never exposed to client bundles)
-    // Supports standard process.env (Node.js/Cloudflare nodejs_compat) and globalThis runtime binding fallback
     const apiKey =
       process.env.GEMINI_API_KEY ||
-      (typeof globalThis !== 'undefined' ? (globalThis as unknown as Record<string, string>).GEMINI_API_KEY : undefined);
+      (typeof globalThis !== 'undefined'
+        ? (globalThis as unknown as Record<string, string>).GEMINI_API_KEY
+        : undefined);
 
     if (!apiKey) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: 'config_missing',
           message:
@@ -141,34 +216,46 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Generative AI Request to Google Gemini using supported gemini-3.8-flash
-    // Sanitized prompt with structured input values
-    const prompt = `You are a master educator and official curriculum expert for Nepal's National Examinations Board (NEB) and Curriculum Development Centre (CDC).
-Solve the following academic question adhering strictly to the official NEB specification grid and mark scheme:
-Question: "${cleanQuestion.replace(/"/g, '\\"')}"
+    // 3. Generative AI Request to Google Gemini with strict output token cap & timeout
+    const prompt = `You are a master educator and curriculum tutor for Nepal's National Examinations Board (NEB) and Curriculum Development Centre (CDC).
+Tutoring Mode: ${cleanMode}
+Preferred Output Language: ${cleanLanguage}
 ${cleanGrade ? `Target Grade: Class ${cleanGrade}` : ''}
 ${cleanSubject ? `Subject: ${cleanSubject}` : ''}
 ${cleanStream ? `Stream: ${cleanStream}` : ''}
+${cleanChapter ? `Current Chapter: ${cleanChapter}` : ''}
+${cleanContext ? `Verified Chapter Context:\n${cleanContext}` : ''}
+${cleanStudentAnswer ? `Student's Submitted Answer to Evaluate:\n"${cleanStudentAnswer.replace(/"/g, '\\"')}"` : ''}
 
-Return a valid JSON object matching exactly this schema:
+Student Request: "${cleanQuestion.replace(/"/g, '\\"')}"
+
+Instructions:
+- Ground your answer in the provided Verified Chapter Context when relevant; never invent source citations.
+- If the question is outside the provided chapter context, clearly answer using accurate CDC/NEB academic principles.
+- Return a valid JSON object matching this schema:
 {
   "subject": "${cleanSubject || 'Curriculum Subject'}",
   "grade": "${cleanGrade || '12'}",
   "identifiedTopic": "topic or chapter title",
   "conceptOrLaw": "core governing theorem, law, or definition",
-  "givenData": ["given data item 1", "given data item 2"],
-  "toFindOrProve": "target quantity or proposition",
+  "givenData": ["given item 1"],
+  "toFindOrProve": "target quantity or learning goal",
   "relevantFormula": "formula in LaTeX if applicable",
   "stepByStepWorking": ["Step 1: ...", "Step 2: ..."],
-  "finalAnswer": "concise final answer with units or conclusion",
-  "unit": "unit if applicable",
-  "explanationNote": "key tip for securing full marks in NEB examination",
+  "finalAnswer": "clear summary, explanation, or final numerical answer with units",
+  "unit": "SI unit if applicable",
+  "explanationNote": "exam tip or conceptual takeaway",
+  "practiceQuestions": ["optional 2-3 practice questions when mode is practice"],
+  "quizItems": [{"question": "...", "options": ["A", "B", "C", "D"], "correctIndex": 0, "explanation": "..."}],
+  "answerFeedback": "feedback when checking a student answer",
   "isAiAssisted": true,
   "confidenceScore": 0.95,
-  "disclaimer": "AI-generated solution verified against CDC Nepal curriculum benchmarks."
+  "disclaimer": "AI-generated study assistance aligned with CDC Nepal guidelines."
 }`;
 
-    // Pass API key via x-goog-api-key header rather than URL query parameter to prevent exposure in logs
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 16_000);
+
     const apiRes = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
       {
@@ -179,10 +266,16 @@ Return a valid JSON object matching exactly this schema:
         },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json' },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            maxOutputTokens: 1600,
+            temperature: 0.35,
+          },
         }),
+        signal: controller.signal,
       }
     );
+    clearTimeout(timer);
 
     if (!apiRes.ok) {
       const status = apiRes.status;
@@ -201,7 +294,7 @@ Return a valid JSON object matching exactly this schema:
         errorCode = 'upstream_server_error';
         errorDetail = 'Upstream Google Gemini service error. Please try again later.';
       }
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: errorCode,
           message: errorDetail,
@@ -215,7 +308,7 @@ Return a valid JSON object matching exactly this schema:
     const responseText = apiData.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!responseText) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: 'empty_response',
           message: 'The model returned an empty response. Please try rephrasing your question.',
@@ -226,9 +319,9 @@ Return a valid JSON object matching exactly this schema:
 
     try {
       const parsed = JSON.parse(responseText);
-      return NextResponse.json(parsed);
+      return jsonResponse(parsed);
     } catch {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: 'invalid_json',
           message: 'The model response could not be parsed as valid JSON. Please try again.',
@@ -238,7 +331,7 @@ Return a valid JSON object matching exactly this schema:
     }
   } catch (error) {
     console.error('Solver route error:', error);
-    return NextResponse.json(
+    return jsonResponse(
       { error: 'Internal solver error', message: 'An unexpected error occurred while processing the question. Please try again.' },
       { status: 500 }
     );

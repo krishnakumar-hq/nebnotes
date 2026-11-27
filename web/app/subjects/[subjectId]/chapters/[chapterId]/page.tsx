@@ -12,9 +12,9 @@ import { MathRenderer } from '../../../../../components/MathRenderer';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
-import { MathChapter15Hub } from '../../../../../components/MathChapter15Hub';
-import { MathChapter17Hub } from '../../../../../components/MathChapter17Hub';
-import { PhysicsChapter3Hub } from '../../../../../components/PhysicsChapter3Hub';
+const MathChapter15Hub = dynamic(() => import('../../../../../components/MathChapter15Hub').then((m) => m.MathChapter15Hub), { ssr: false });
+const MathChapter17Hub = dynamic(() => import('../../../../../components/MathChapter17Hub').then((m) => m.MathChapter17Hub), { ssr: false });
+const PhysicsChapter3Hub = dynamic(() => import('../../../../../components/PhysicsChapter3Hub').then((m) => m.PhysicsChapter3Hub), { ssr: false });
 
 const ChemistryReferenceLessonVisual = dynamic(() => import('../../../../../components/ChemistryReferenceLessonVisual').then((m) => m.ChemistryReferenceLessonVisual), { ssr: false });
 const LessonContentVisual = dynamic(() => import('../../../../../components/LessonContentVisual').then((m) => m.LessonContentVisual), { ssr: false });
