@@ -8,6 +8,7 @@ on:
     paths:
       - "mobile/**"
       - "shared/**"
+      - ".github/workflows/mobile-android-preview.yml"
 
 permissions:
   contents: write
@@ -33,7 +34,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: mobile/package-lock.json
 
