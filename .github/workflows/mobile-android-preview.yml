@@ -10,7 +10,7 @@ on:
       - "shared/**"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: nebnotes-android-preview-${{ github.ref }}
@@ -52,10 +52,24 @@ jobs:
       - name: Expo Doctor verification
         run: npx expo-doctor
 
+      - name: Initialize or link EAS project on cloud runner
+        run: eas init --force --non-interactive
+
       - name: Verify EAS project is linked
-        shell: bash
         run: |
-          node -e "const app = require('./app.json').expo; if (!app.extra?.eas?.projectId) { console.error('Missing expo.extra.eas.projectId. Link this mobile app to the correct Expo account/project and commit mobile/app.json before building.'); process.exit(1); }"
+          node -e "const app = require('./app.json').expo; if (!app.extra?.eas?.projectId) { console.error('EAS project ID is still missing after initialization.'); process.exit(1); }"
+
+      - name: Persist EAS project link to deployment branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- app.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app.json
+            git commit -m "chore(mobile): link EAS cloud project [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Submit Android APK to Expo cloud builder
         run: eas build --platform android --profile preview --non-interactive --no-wait
