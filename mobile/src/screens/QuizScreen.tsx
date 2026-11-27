@@ -8,168 +8,134 @@ import {
 } from 'react-native';
 import { THEME } from '../theme';
 import { mobileStore } from '../store';
+import { PageHeader, InteractiveMcqCard, EmptyState } from '../components/StudioUI';
+import { MathRendererMobile } from '../components/MathRendererMobile';
 
-export const QuizScreen: React.FC = () => {
+interface QuizScreenProps {
+  onBack: () => void;
+}
+
+export const QuizScreen: React.FC<QuizScreenProps> = ({ onBack }) => {
   const [mode, setMode] = useState<'quiz' | 'flashcards'>('quiz');
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [score, setScore] = useState(0);
-  const [answered, setAnswered] = useState(false);
   const [fcIndex, setFcIndex] = useState(0);
   const [fcFlipped, setFcFlipped] = useState(false);
 
-  const questions = mobileStore.getQuestions().filter((q) => q.type === 'mcq' && q.options);
-  const currentQ = questions[0];
-
+  const mcqQuestions = mobileStore
+    .getQuestions()
+    .filter((q) => q.type === 'mcq' && q.options && q.options.length > 0)
+    .slice(0, 15);
   const flashcards = mobileStore.getFlashcards();
   const currentFc = flashcards[fcIndex];
 
-  const handleSelectOption = (key: string) => {
-    if (answered || !currentQ) return;
-    setSelectedOption(key);
-    setAnswered(true);
-    if (key === currentQ.correctOptionKey) {
-      setScore((s) => s + 1);
-    }
-  };
-
-  const handleNextFc = () => {
-    setFcFlipped(false);
-    setFcIndex((prev) => (prev + 1) % flashcards.length);
-  };
-
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Mode Switcher */}
-      <View style={styles.modeTabs}>
-        <TouchableOpacity
-          onPress={() => setMode('quiz')}
-          style={[styles.modeTab, mode === 'quiz' && styles.modeTabActive]}
-        >
-          <Text style={[styles.modeTabText, mode === 'quiz' && styles.modeTabTextActive]}>
-            Practice Quiz
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => setMode('flashcards')}
-          style={[styles.modeTab, mode === 'flashcards' && styles.modeTabActive]}
-        >
-          <Text style={[styles.modeTabText, mode === 'flashcards' && styles.modeTabTextActive]}>
-            Flashcard Deck ({flashcards.length})
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* MODE 1: PRACTICE QUIZ */}
-      {mode === 'quiz' && (
-        <View style={styles.card}>
-          <View style={styles.quizHeader}>
-            <Text style={styles.quizTag}>MCQ Practice • 1 Mark</Text>
-            <Text style={styles.scoreText}>Score: {score}</Text>
-          </View>
-
-          {currentQ ? (
-            <>
-              <Text style={styles.questionText}>
-                {currentQ.questionText.replace(/\$/g, '')}
-              </Text>
-
-              {/* Options */}
-              <View style={styles.optionsList}>
-                {currentQ.options?.map((opt) => {
-                  const isSelected = selectedOption === opt.key;
-                  const isCorrect = opt.key === currentQ.correctOptionKey;
-
-                  let optStyle: any = styles.optionItem;
-                  let optTextStyle: any = styles.optionItemText;
-
-                  if (answered) {
-                    if (isCorrect) {
-                      optStyle = [styles.optionItem, styles.optionCorrect];
-                      optTextStyle = [styles.optionItemText, styles.optionTextCorrect];
-                    } else if (isSelected) {
-                      optStyle = [styles.optionItem, styles.optionWrong];
-                      optTextStyle = [styles.optionItemText, styles.optionTextWrong];
-                    }
-                  }
-
-                  return (
-                    <TouchableOpacity
-                      key={opt.key}
-                      disabled={answered}
-                      onPress={() => handleSelectOption(opt.key)}
-                      style={optStyle}
-                      activeOpacity={0.7}
-                    >
-                      <View style={styles.keyBadge}>
-                        <Text style={styles.keyBadgeText}>{opt.key}</Text>
-                      </View>
-                      <Text style={optTextStyle}>{opt.text.replace(/\$/g, '')}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              {/* Explanation after answering */}
-              {answered && (
-                <View style={styles.explanationBox}>
-                  <Text style={styles.explanationTitle}>✓ Conceptual Reason:</Text>
-                  <Text style={styles.explanationText}>
-                    {currentQ.mcqExplanation?.replace(/\$/g, '') || currentQ.finalAnswer}
-                  </Text>
-                </View>
-              )}
-            </>
-          ) : (
-            <Text style={styles.emptyText}>No quiz items available.</Text>
-          )}
-        </View>
-      )}
-
-      {/* MODE 2: ACTIVE RECALL FLASHCARDS */}
-      {mode === 'flashcards' && currentFc && (
-        <View style={styles.card}>
-          <View style={styles.fcHeader}>
-            <Text style={styles.fcCategory}>{currentFc.category.toUpperCase()}</Text>
-            <Text style={styles.fcCounter}>
-              Card {fcIndex + 1} of {flashcards.length}
-            </Text>
-          </View>
-
+    <View style={styles.container}>
+      <PageHeader
+        eyebrow="ACTIVE PRACTICE"
+        title="Quiz & Flashcards"
+        onBack={onBack}
+      />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.modeTabs}>
           <TouchableOpacity
-            style={styles.fcBody}
-            onPress={() => setFcFlipped(!fcFlipped)}
-            activeOpacity={0.9}
+            onPress={() => setMode('quiz')}
+            style={[styles.modeTab, mode === 'quiz' && styles.modeTabActive]}
           >
-            <Text style={styles.fcInstruction}>
-              {fcFlipped ? 'REVEALED ANSWER' : 'TAP CARD TO FLIP'}
+            <Text style={[styles.modeTabText, mode === 'quiz' && styles.modeTabTextActive]}>
+              Practice MCQs ({mcqQuestions.length})
             </Text>
-            <Text style={styles.fcText}>
-              {fcFlipped
-                ? currentFc.back.replace(/\$/g, '')
-                : currentFc.front.replace(/\$/g, '')}
-            </Text>
-            {!fcFlipped && currentFc.hint && (
-              <Text style={styles.hintText}>💡 Hint: {currentFc.hint}</Text>
-            )}
           </TouchableOpacity>
-
-          <View style={styles.fcNavRow}>
-            <TouchableOpacity
-              style={styles.fcFlipBtn}
-              onPress={() => setFcFlipped(!fcFlipped)}
+          <TouchableOpacity
+            onPress={() => setMode('flashcards')}
+            style={[styles.modeTab, mode === 'flashcards' && styles.modeTabActive]}
+          >
+            <Text
+              style={[
+                styles.modeTabText,
+                mode === 'flashcards' && styles.modeTabTextActive,
+              ]}
             >
-              <Text style={styles.fcFlipBtnText}>
-                {fcFlipped ? 'Show Question' : 'Flip to Answer'}
+              Flashcards ({flashcards.length})
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {mode === 'quiz' ? (
+          mcqQuestions.length === 0 ? (
+            <EmptyState
+              title="No quiz questions available"
+              description="Open any chapter in Explore to practice chapter-specific MCQs."
+            />
+          ) : (
+            <View style={styles.card}>
+              {mcqQuestions.map((q, idx) => {
+                const correctIdx =
+                  q.options?.findIndex((o) => o.key === q.correctOptionKey) ?? 0;
+                return (
+                  <InteractiveMcqCard
+                    key={q.id}
+                    numberLabel={`Question ${idx + 1}`}
+                    question={q.questionText}
+                    choices={q.options?.map((o) => o.text) || []}
+                    acceptedAnswers={[correctIdx >= 0 ? correctIdx : 0]}
+                    explanation={q.mcqExplanation || q.finalAnswer}
+                  />
+                );
+              })}
+            </View>
+          )
+        ) : currentFc ? (
+          <View style={styles.card}>
+            <View style={styles.fcHeader}>
+              <Text style={styles.fcCategory}>{currentFc.category.toUpperCase()}</Text>
+              <Text style={styles.fcCounter}>
+                Card {fcIndex + 1} of {flashcards.length}
               </Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.fcBody}
+              onPress={() => setFcFlipped((f) => !f)}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.fcInstruction}>
+                {fcFlipped ? 'ANSWER' : 'TAP TO REVEAL ANSWER'}
+              </Text>
+              <MathRendererMobile
+                content={fcFlipped ? currentFc.back : currentFc.front}
+                fontSize={16}
+              />
+              {!fcFlipped && currentFc.hint ? (
+                <Text style={styles.hintText}>Hint: {currentFc.hint}</Text>
+              ) : null}
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.fcNextBtn} onPress={handleNextFc}>
-              <Text style={styles.fcNextBtnText}>Next Card ›</Text>
-            </TouchableOpacity>
+            <View style={styles.fcNavRow}>
+              <TouchableOpacity
+                style={styles.fcFlipBtn}
+                onPress={() => setFcFlipped((f) => !f)}
+              >
+                <Text style={styles.fcFlipBtnText}>
+                  {fcFlipped ? 'Show Prompt' : 'Reveal Answer'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.fcNextBtn}
+                onPress={() => {
+                  setFcFlipped(false);
+                  setFcIndex((i) => (i + 1) % flashcards.length);
+                }}
+              >
+                <Text style={styles.fcNextBtnText}>Next Card</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-      )}
-    </ScrollView>
+        ) : null}
+      </ScrollView>
+    </View>
   );
 };
 
@@ -179,182 +145,78 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.background,
   },
   content: {
-    padding: 16,
+    padding: THEME.spacing.screenMargin,
     paddingBottom: 40,
   },
   modeTabs: {
     flexDirection: 'row',
-    backgroundColor: THEME.colors.borderLight,
+    backgroundColor: THEME.colors.surfaceMuted,
     padding: 4,
-    borderRadius: THEME.borderRadius.md,
+    borderRadius: THEME.borderRadius.sm,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
     marginBottom: 16,
   },
   modeTab: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 9,
     alignItems: 'center',
-    borderRadius: THEME.borderRadius.sm,
+    borderRadius: THEME.borderRadius.xs,
   },
   modeTabActive: {
-    backgroundColor: THEME.colors.card,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    backgroundColor: THEME.colors.primary,
   },
   modeTabText: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 13,
     fontWeight: '600',
     color: THEME.colors.textSecondary,
   },
   modeTabTextActive: {
-    color: THEME.colors.teal,
+    color: THEME.colors.textInverse,
     fontWeight: '700',
   },
   card: {
-    backgroundColor: THEME.colors.card,
-    borderRadius: THEME.borderRadius.lg,
-    padding: 18,
+    backgroundColor: THEME.colors.canvas,
+    borderRadius: THEME.borderRadius.md,
+    padding: 16,
     borderWidth: 1,
     borderColor: THEME.colors.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  quizHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  quizTag: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: THEME.colors.teal,
-    textTransform: 'uppercase',
-  },
-  scoreText: {
-    fontSize: 11,
-    fontWeight: 'bold',
-    color: THEME.colors.textPrimary,
-  },
-  questionText: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    lineHeight: 22,
-    marginBottom: 16,
-  },
-  optionsList: {
-    gap: 8,
-  },
-  optionItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    borderRadius: THEME.borderRadius.md,
-    backgroundColor: THEME.colors.borderLight,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-  },
-  optionCorrect: {
-    backgroundColor: THEME.colors.emeraldSoft,
-    borderColor: THEME.colors.emerald,
-  },
-  optionWrong: {
-    backgroundColor: THEME.colors.coralSoft,
-    borderColor: THEME.colors.coral,
-  },
-  keyBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    backgroundColor: '#FFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-  },
-  keyBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  optionItemText: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textPrimary,
-    flex: 1,
-  },
-  optionTextCorrect: {
-    fontWeight: '700',
-    color: THEME.colors.emerald,
-  },
-  optionTextWrong: {
-    color: THEME.colors.coral,
-  },
-  explanationBox: {
-    marginTop: 14,
-    backgroundColor: THEME.colors.tealSoft,
-    padding: 12,
-    borderRadius: THEME.borderRadius.md,
-    borderLeftWidth: 3,
-    borderLeftColor: THEME.colors.teal,
-  },
-  explanationTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: THEME.colors.tealDark,
-    marginBottom: 2,
-  },
-  explanationText: {
-    fontSize: 11,
-    color: THEME.colors.textSecondary,
-    lineHeight: 16,
-  },
-  emptyText: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
   },
   fcHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   fcCategory: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: THEME.colors.teal,
+    fontSize: 11,
+    fontWeight: '700',
+    color: THEME.colors.primary,
   },
   fcCounter: {
-    fontSize: 10,
+    fontSize: 12,
     color: THEME.colors.textMuted,
-    fontWeight: 'bold',
+    fontWeight: '600',
   },
   fcBody: {
-    backgroundColor: THEME.colors.borderLight,
-    borderRadius: THEME.borderRadius.md,
+    backgroundColor: THEME.colors.background,
+    borderRadius: THEME.borderRadius.sm,
     padding: 20,
-    minHeight: 180,
+    minHeight: 170,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: THEME.colors.border,
   },
   fcInstruction: {
-    fontSize: 9,
+    fontSize: 10.5,
     fontWeight: '700',
-    color: THEME.colors.textMuted,
+    color: THEME.colors.saffronDeep,
+    letterSpacing: 0.7,
     marginBottom: 10,
   },
-  fcText: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    textAlign: 'center',
-    lineHeight: 22,
-  },
   hintText: {
-    fontSize: 10,
-    color: '#B45309',
+    fontSize: 12,
+    color: THEME.colors.textMuted,
     marginTop: 12,
     textAlign: 'center',
   },
@@ -365,26 +227,30 @@ const styles = StyleSheet.create({
   },
   fcFlipBtn: {
     flex: 1,
-    paddingVertical: 10,
-    backgroundColor: THEME.colors.borderLight,
-    borderRadius: THEME.borderRadius.md,
+    height: 42,
+    backgroundColor: THEME.colors.background,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    borderRadius: THEME.borderRadius.sm,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   fcFlipBtnText: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 13.5,
     fontWeight: '700',
     color: THEME.colors.textPrimary,
   },
   fcNextBtn: {
     flex: 1,
-    paddingVertical: 10,
-    backgroundColor: THEME.colors.teal,
-    borderRadius: THEME.borderRadius.md,
+    height: 42,
+    backgroundColor: THEME.colors.primary,
+    borderRadius: THEME.borderRadius.sm,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   fcNextBtnText: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 13.5,
     fontWeight: '700',
-    color: '#FFF',
+    color: THEME.colors.textInverse,
   },
 });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   StyleSheet,
   View,
@@ -6,94 +6,172 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import { THEME } from '../theme';
-import { mobileStore, MobileBookmark } from '../store';
+import { Feather } from '@expo/vector-icons';
+import { THEME, ReadingTextSize } from '../theme';
+import { mobileStore } from '../store';
+import { useStoreHydrated } from '../hooks/useStoreState';
+import { BrandHeader, SectionHeader, EmptyState } from '../components/StudioUI';
 
 interface SavedScreenProps {
-  onOpenResource: (resourceId: string, type: string) => void;
+  onOpenSearch: () => void;
+  onOpenChapter: (subjectId: string, chapterId: string) => void;
+  onOpenExplore: () => void;
 }
 
-export const SavedScreen: React.FC<SavedScreenProps> = ({ onOpenResource }) => {
-  const [bookmarks, setBookmarks] = useState<MobileBookmark[]>(mobileStore.getBookmarks());
-  const completedCount = mobileStore.getCompletedCount();
+const SIZE_OPTIONS: Array<{ id: ReadingTextSize; label: string }> = [
+  { id: 'small', label: 'Small' },
+  { id: 'standard', label: 'Standard' },
+  { id: 'large', label: 'Large' },
+  { id: 'xlarge', label: 'XL' },
+];
 
-  const handleRemove = (item: MobileBookmark) => {
-    mobileStore.toggleBookmark({
-      resourceId: item.resourceId,
-      title: item.title,
-      type: item.type,
-    });
-    setBookmarks([...mobileStore.getBookmarks()]);
-  };
+export const SavedScreen: React.FC<SavedScreenProps> = ({
+  onOpenSearch,
+  onOpenChapter,
+  onOpenExplore,
+}) => {
+  useStoreHydrated();
+  const bookmarks = mobileStore.getBookmarks();
+  const history = mobileStore.getHistory();
+  const completedCount = mobileStore.getCompletedCount();
+  const textSize = mobileStore.getReadingTextSize();
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>Offline Study Vault</Text>
-        </View>
-        <Text style={styles.title}>Saved Items & Progress</Text>
-        <Text style={styles.subtitle}>
-          Study your bookmarked formulas, solutions, and chapter notes without needing an internet connection.
-        </Text>
-      </View>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <BrandHeader
+        subtitle="Saved Lessons, History & Reading Preferences"
+        onPressSearch={onOpenSearch}
+      />
 
-      {/* Progress Card */}
-      <View style={styles.progressCard}>
-        <View style={styles.progressRow}>
-          <View>
-            <Text style={styles.progressLabel}>COMPLETED CHAPTERS</Text>
-            <Text style={styles.progressValue}>{completedCount} Syllabus Units</Text>
-          </View>
-          <View style={styles.progressBadge}>
-            <Text style={styles.progressBadgeText}>Active Goal: 45 min/day</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Bookmarks List */}
+      {/* Honest Local Study Summary (Only calculated from actual local actions) */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Bookmarked Items ({bookmarks.length})</Text>
+        <View style={styles.summaryRow}>
+          <View style={styles.statCell}>
+            <Text style={styles.statValue}>{bookmarks.length}</Text>
+            <Text style={styles.statLabel}>Saved Lessons</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statCell}>
+            <Text style={styles.statValue}>{history.length}</Text>
+            <Text style={styles.statLabel}>Opened Chapters</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statCell}>
+            <Text style={styles.statValue}>{completedCount}</Text>
+            <Text style={styles.statLabel}>Marked Done</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Persistent Reading Text Size Preference */}
+      <View style={styles.section}>
+        <SectionHeader eyebrow="PREFERENCES" title="Reading Text Size" />
+        <View style={styles.sizeRow}>
+          {SIZE_OPTIONS.map((opt) => {
+            const active = textSize === opt.id;
+            return (
+              <TouchableOpacity
+                key={opt.id}
+                onPress={() => mobileStore.setReadingTextSize(opt.id)}
+                style={[styles.sizeBtn, active && styles.sizeBtnActive]}
+                activeOpacity={0.75}
+              >
+                <Text style={[styles.sizeBtnText, active && styles.sizeBtnTextActive]}>
+                  {opt.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Saved Bookmarks */}
+      <View style={styles.section}>
+        <SectionHeader
+          eyebrow="BOOKMARKS"
+          title={`Saved for Offline Reading (${bookmarks.length})`}
+        />
 
         {bookmarks.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>No saved items yet</Text>
-            <Text style={styles.emptyText}>
-              Bookmark questions or chapter notes while studying to access them offline anytime.
-            </Text>
-          </View>
+          <EmptyState
+            title="No saved lessons yet"
+            description="Tap the bookmark icon while reading any chapter to keep it handy here—saved locally across app restarts."
+            actionLabel="Explore Chapters"
+            onAction={onOpenExplore}
+          />
         ) : (
-          <View style={styles.list}>
-            {bookmarks.map((bm) => (
-              <View key={bm.id} style={styles.bookmarkItem}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.bookmarkType}>{bm.type.toUpperCase()}</Text>
-                  <Text style={styles.bookmarkTitle}>{bm.title}</Text>
-                  <Text style={styles.bookmarkDate}>
-                    Saved {new Date(bm.savedAt).toLocaleDateString()}
+          <View style={styles.listCard}>
+            {bookmarks.map((bm, idx) => (
+              <View
+                key={bm.id}
+                style={[styles.row, idx === bookmarks.length - 1 && styles.rowLast]}
+              >
+                <TouchableOpacity
+                  onPress={() => onOpenChapter(bm.subjectId, bm.chapterId)}
+                  style={{ flex: 1 }}
+                  activeOpacity={0.75}
+                >
+                  <Text style={styles.rowEyebrow}>{bm.subtitle}</Text>
+                  <Text style={styles.rowTitle} numberOfLines={2}>
+                    {bm.title}
                   </Text>
-                </View>
-
-                <View style={styles.actionsRow}>
-                  <TouchableOpacity
-                    style={styles.openBtn}
-                    onPress={() => onOpenResource(bm.resourceId, bm.type)}
-                  >
-                    <Text style={styles.openBtnText}>Open ›</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.removeBtn}
-                    onPress={() => handleRemove(bm)}
-                  >
-                    <Text style={styles.removeBtnText}>✕</Text>
-                  </TouchableOpacity>
-                </View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() =>
+                    mobileStore.toggleBookmark({
+                      resourceId: bm.resourceId,
+                      chapterId: bm.chapterId,
+                      subjectId: bm.subjectId,
+                      grade: bm.grade,
+                      title: bm.title,
+                      subtitle: bm.subtitle,
+                    })
+                  }
+                  style={styles.removeBtn}
+                  accessibilityLabel={`Remove bookmark ${bm.title}`}
+                >
+                  <Feather name="trash-2" size={15} color={THEME.colors.textMuted} />
+                </TouchableOpacity>
               </View>
             ))}
           </View>
         )}
       </View>
+
+      {/* Recently Accessed Lessons */}
+      {history.length > 0 ? (
+        <View style={styles.section}>
+          <SectionHeader eyebrow="LEARNING HISTORY" title="Recently Accessed" />
+          <View style={styles.listCard}>
+            {history.slice(0, 8).map((item, idx) => (
+              <TouchableOpacity
+                key={`${item.subjectId}:${item.chapterId}`}
+                onPress={() => onOpenChapter(item.subjectId, item.chapterId)}
+                style={[
+                  styles.row,
+                  idx === Math.min(history.length, 8) - 1 && styles.rowLast,
+                ]}
+                activeOpacity={0.75}
+              >
+                <Feather name="clock" size={15} color={THEME.colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.rowEyebrow}>
+                    Grade {item.grade} • {item.subjectName}
+                  </Text>
+                  <Text style={styles.rowTitle} numberOfLines={1}>
+                    {item.chapterTitle}
+                  </Text>
+                </View>
+                <Feather name="chevron-right" size={16} color={THEME.colors.textMuted} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      ) : null}
     </ScrollView>
   );
 };
@@ -104,155 +182,102 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.background,
   },
   content: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  header: {
-    marginBottom: 16,
-  },
-  badge: {
-    alignSelf: 'flex-start',
-    backgroundColor: THEME.colors.tealSoft,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: THEME.borderRadius.full,
-    marginBottom: 6,
-  },
-  badgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: THEME.colors.teal,
-    textTransform: 'uppercase',
-  },
-  title: {
-    fontSize: THEME.typography.sizes.xl,
-    fontWeight: '800',
-    color: THEME.colors.textPrimary,
-  },
-  subtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textSecondary,
-    marginTop: 2,
-    lineHeight: 16,
-  },
-  progressCard: {
-    backgroundColor: '#0F172A',
-    borderRadius: THEME.borderRadius.lg,
-    padding: 16,
-    marginBottom: 20,
-  },
-  progressRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  progressLabel: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: '#94A3B8',
-  },
-  progressValue: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '800',
-    color: '#FFF',
-    marginTop: 2,
-  },
-  progressBadge: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: THEME.borderRadius.sm,
-  },
-  progressBadgeText: {
-    fontSize: 10,
-    color: '#FFF',
-    fontWeight: '600',
+    paddingBottom: 44,
   },
   section: {
-    marginTop: 4,
+    paddingHorizontal: THEME.spacing.screenMargin,
+    paddingTop: 22,
   },
-  sectionTitle: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    marginBottom: 10,
-  },
-  list: {
-    gap: 10,
-  },
-  bookmarkItem: {
-    backgroundColor: THEME.colors.card,
-    borderRadius: THEME.borderRadius.md,
-    padding: 14,
+  summaryRow: {
+    flexDirection: 'row',
+    backgroundColor: THEME.colors.canvas,
     borderWidth: 1,
     borderColor: THEME.colors.border,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    borderRadius: THEME.borderRadius.md,
+    paddingVertical: 14,
+  },
+  statCell: {
+    flex: 1,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.03,
-    shadowRadius: 4,
-    elevation: 1,
   },
-  bookmarkType: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: THEME.colors.teal,
-    marginBottom: 2,
+  statDivider: {
+    width: 1,
+    backgroundColor: THEME.colors.borderLight,
   },
-  bookmarkTitle: {
-    fontSize: THEME.typography.sizes.xs,
+  statValue: {
+    fontSize: 21,
+    fontWeight: '700',
+    color: THEME.colors.primary,
+  },
+  statLabel: {
+    fontSize: 11.5,
+    color: THEME.colors.textMuted,
+    marginTop: 2,
+  },
+
+  sizeRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  sizeBtn: {
+    flex: 1,
+    height: 40,
+    borderRadius: THEME.borderRadius.sm,
+    backgroundColor: THEME.colors.canvas,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sizeBtnActive: {
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
+  },
+  sizeBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: THEME.colors.textPrimary,
+  },
+  sizeBtnTextActive: {
+    color: THEME.colors.textInverse,
+    fontWeight: '700',
+  },
+
+  listCard: {
+    backgroundColor: THEME.colors.canvas,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    borderRadius: THEME.borderRadius.md,
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: THEME.colors.borderLight,
+  },
+  rowLast: {
+    borderBottomWidth: 0,
+  },
+  rowEyebrow: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: THEME.colors.primary,
+  },
+  rowTitle: {
+    fontSize: 14.5,
+    lineHeight: 20,
     fontWeight: '700',
     color: THEME.colors.textPrimary,
-    lineHeight: 16,
-  },
-  bookmarkDate: {
-    fontSize: 9,
-    color: THEME.colors.textMuted,
-    marginTop: 4,
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginLeft: 8,
-  },
-  openBtn: {
-    backgroundColor: THEME.colors.tealSoft,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
-  },
-  openBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: THEME.colors.tealDark,
+    marginTop: 2,
   },
   removeBtn: {
-    padding: 6,
-  },
-  removeBtnText: {
-    fontSize: 12,
-    color: THEME.colors.textMuted,
-  },
-  emptyCard: {
-    backgroundColor: THEME.colors.card,
-    borderRadius: THEME.borderRadius.md,
-    padding: 24,
+    width: 36,
+    height: 36,
+    borderRadius: THEME.borderRadius.xs,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-  },
-  emptyTitle: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    marginBottom: 4,
-  },
-  emptyText: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 16,
+    justifyContent: 'center',
   },
 });

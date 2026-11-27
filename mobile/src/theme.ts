@@ -1,117 +1,149 @@
-// NEB Notes Nepal — Mobile Theme
-// Synchronized with the website's Apple-inspired design system (tailwind.config.ts)
+import { Platform } from 'react-native';
+
+/**
+ * NEB Notes Nepal — Modern Learning Studio Design System
+ *
+ * Brand Palette:
+ * - Deep Forest Green (#1B5E20 / #2E7D32) for primary brand elements
+ * - Warm White & Soft Ivory (#FAF8F4 / #FFFFFF / #F3F0E8) for calm paper-like surfaces
+ * - Dark Charcoal (#1A1D1A) for high-contrast reading typography
+ * - Muted Saffron / Warm Gold (#B78637) for selective editorial accents
+ * - Soft Neutral Grey/Stone (#E0DBD0 / #717A73) for hairlines & supporting metadata
+ *
+ * Strictly zero decorative animations, zero heavy shadows, zero rainbow subject colors.
+ */
 export const THEME = {
   colors: {
-    // Surfaces
-    background: '#F5F5F7',    // surface.subtle
-    canvas: '#FFFFFF',        // canvas / surface.card
+    // Primary Brand — Deep Forest Green
+    primary: '#1B5E20',
+    primaryMid: '#2E7D32',
+    primaryDark: '#124116',
+    primarySoft: '#EAF4EC',
+    primaryBorder: '#C3DBC7',
+
+    // Selective Accent — Muted Saffron / Warm Gold
+    saffron: '#B78637',
+    saffronDeep: '#8A621E',
+    saffronSoft: '#FBF5E8',
+    saffronBorder: '#E7D5B0',
+
+    // Surfaces — Warm White & Soft Ivory
+    background: '#FAF8F4',
+    canvas: '#FFFFFF',
+    surfaceMuted: '#F3F0E8',
+    surfaceSubtle: '#ECE8DF',
+    inkSurface: '#18241B',
+
+    // Ink / Typography
+    textPrimary: '#1A1D1A',
+    textSecondary: '#4A524C',
+    textMuted: '#717A73',
+    textInverse: '#FAF8F4',
+
+    // Dividers & Hairlines
+    border: '#E0DBD0',
+    borderLight: '#ECE8DF',
+
+    // Semantic Status (restrained)
+    success: '#1F6E3D',
+    successSoft: '#EAF4EC',
+    successBorder: '#B9DEC1',
+    warning: '#9A6012',
+    warningSoft: '#FDF5E6',
+    warningBorder: '#EBD3A3',
+    error: '#B42318',
+    errorSoft: '#FDF2F2',
+    errorBorder: '#F2C6C2',
+
+    // Compatibility aliases mapped cleanly to Studio tokens
     card: '#FFFFFF',
-    cardDark: '#1C1C1E',
-    elevated: '#242426',
-
-    // Text
-    textPrimary: '#1D1D1F',   // content.primary
-    textSecondary: '#6E6E73', // content.secondary
-    textMuted: '#86868B',     // content.tertiary
-
-    // Borders / lines
-    border: '#D2D2D7',        // line.DEFAULT
-    borderLight: '#E5E5EA',   // line.subtle
-
-    // Accent — Apple Blue (replaces old teal)
-    accent: '#0071E3',
-    accentHover: '#0077ED',
-    accentDark: '#0062C4',
-    accentSoft: '#F0F6FE',
-    accentRing: 'rgba(0,113,227,0.25)',
-
-    // Legacy aliases (screens still reference these)
-    teal: '#0071E3',
-    tealLight: '#0077ED',
-    tealSoft: '#F0F6FE',
-    tealDark: '#0062C4',
-    emerald: '#059669',
-    emeraldSoft: '#ECFDF5',
-    coral: '#F43F5E',
-    coralSoft: '#FFF1F2',
-    amber: '#F59E0B',
-    amberSoft: '#FFFBEB',
-
-    // Stream badges
-    scienceBadge: '#0071E3',
-    managementBadge: '#F59E0B',
-    generalBadge: '#6E6E73',
+    accent: '#1B5E20',
+    accentSoft: '#EAF4EC',
+    teal: '#1B5E20',
+    tealDark: '#124116',
+    tealSoft: '#EAF4EC',
+    emerald: '#1F6E3D',
+    emeraldSoft: '#EAF4EC',
+    amber: '#B78637',
+    amberSoft: '#FBF5E8',
+    coral: '#B42318',
+    coralSoft: '#FDF2F2',
   },
+
   typography: {
-    fontFamily: 'System', // fallback; loaded fonts via expo-font override
+    fonts: {
+      sans: Platform.select({
+        ios: 'System',
+        android: 'sans-serif',
+        default: 'System',
+      }),
+      serif: Platform.select({
+        ios: 'Georgia',
+        android: 'serif',
+        default: 'serif',
+      }),
+      mono: Platform.select({
+        ios: 'Menlo',
+        android: 'monospace',
+        default: 'monospace',
+      }),
+    },
     sizes: {
-      xs: 11,
-      sm: 13,
-      base: 15,
-      body: 17,    // body-apple
+      eyebrow: 11,
+      xs: 12,
+      sm: 13.5,
+      base: 15.5,
+      body: 16.5,
       lg: 18,
-      xl: 22,
-      xxl: 28,
-      xxxl: 34,
-      hero: 40,
+      xl: 21,
+      xxl: 25,
+      hero: 29,
     },
     lineHeights: {
-      tight: 1.12,
-      snug: 1.25,
-      normal: 1.65,
-      reading: 1.8,
-    },
-    letterSpacing: {
-      tight: -0.8,
-      normal: -0.4,
-      wide: 0,
+      tight: 1.2,
+      snug: 1.35,
+      normal: 1.6,
+      reading: 1.75, // Generous vertical room for English + Devanagari matras
     },
     weights: {
       regular: '400' as const,
       medium: '500' as const,
       semibold: '600' as const,
       bold: '700' as const,
-      heavy: '800' as const,
     },
   },
+
   spacing: {
-    xs: 4,
-    sm: 8,
-    md: 14,
+    xxs: 4,
+    xs: 8,
+    sm: 12,
+    md: 16,
     lg: 20,
     xl: 28,
-    xxl: 40,
+    xxl: 36,
+    screenMargin: 18,
   },
+
   borderRadius: {
-    xs: 6,
-    sm: 10,
-    md: 14,
-    lg: 18,
-    xl: 24,
-    xxl: 32,
-    full: 9999,
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    pill: 999,
   },
-  shadows: {
-    card: {
-      shadowColor: '#000',
-      shadowOpacity: 0.04,
-      shadowRadius: 12,
-      shadowOffset: { width: 0, height: 4 },
-      elevation: 2,
-    },
-    hover: {
-      shadowColor: '#000',
-      shadowOpacity: 0.08,
-      shadowRadius: 20,
-      shadowOffset: { width: 0, height: 8 },
-      elevation: 4,
-    },
-    elevated: {
-      shadowColor: '#000',
-      shadowOpacity: 0.12,
-      shadowRadius: 28,
-      shadowOffset: { width: 0, height: 12 },
-      elevation: 6,
-    },
+
+  touchTarget: {
+    minHeight: 44,
+    buttonHeight: 46,
+    compactHeight: 38,
   },
 } as const;
+
+export type ReadingTextSize = 'small' | 'standard' | 'large' | 'xlarge';
+
+export const READING_FONT_SCALE: Record<ReadingTextSize, number> = {
+  small: 14,
+  standard: 15.5,
+  large: 17.5,
+  xlarge: 19.5,
+};

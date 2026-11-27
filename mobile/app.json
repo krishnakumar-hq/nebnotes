@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
-      "backgroundColor": "#FAF9F6",
+      "backgroundColor": "#FAF8F4",
       "resizeMode": "contain"
     },
     "assetBundlePatterns": [
@@ -22,7 +22,7 @@
       "package": "com.nebnotes.nepal",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0D9488"
+        "backgroundColor": "#1B5E20"
       }
     },
     "web": {

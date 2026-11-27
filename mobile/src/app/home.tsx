@@ -1,26 +1,42 @@
+import { useRouter } from 'expo-router';
+import { HomeScreen } from '../screens/HomeScreen';
 
-
-import { useRouter } from "expo-router";
-import { HomeScreen } from "../screens/HomeScreen";
-
-export default function Home() {
+export default function HomeRoute() {
   const router = useRouter();
-
-  const handleSelectGrade = (gradeId: string) => {
-    router.push({ pathname: "/notes", params: { gradeId } });
-  };
-  const handleSelectSubject = (subjectId: string) => {
-    router.push({ pathname: "/notes", params: { subjectId } });
-  };
-  const handleNavigateToTab = (tab: string) => {
-    router.push(`/${tab}`);
-  };
 
   return (
     <HomeScreen
-      onSelectGrade={handleSelectGrade}
-      onSelectSubject={handleSelectSubject}
-      onNavigateToTab={handleNavigateToTab}
+      onOpenSearch={() => router.push('/search')}
+      onOpenExplore={(gradeId, streamId) =>
+        router.push({
+          pathname: '/explore',
+          params: {
+            ...(gradeId ? { gradeId } : {}),
+            ...(streamId ? { streamId } : {}),
+          },
+        })
+      }
+      onOpenGrade={(gradeId, streamId) =>
+        router.push({
+          pathname: '/grade',
+          params: {
+            gradeId,
+            ...(streamId ? { streamId } : {}),
+          },
+        })
+      }
+      onOpenSubject={(subjectId) =>
+        router.push({ pathname: '/subject', params: { subjectId } })
+      }
+      onOpenChapter={(subjectId, chapterId) =>
+        router.push({ pathname: '/chapter', params: { subjectId, chapterId } })
+      }
+      onOpenTutor={(preset) =>
+        router.push({
+          pathname: '/tutor',
+          params: preset?.mode ? { mode: preset.mode } : {},
+        })
+      }
     />
   );
 }

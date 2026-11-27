@@ -1,5 +1,11 @@
-// Route wrapper for QuizScreen
-import { QuizScreen } from "../screens/QuizScreen";
-export default function Quiz() {
-  return <QuizScreen />;
+import { useRouter } from 'expo-router';
+import { QuizScreen } from '../screens/QuizScreen';
+
+export default function QuizRoute() {
+  const router = useRouter();
+  return (
+    <QuizScreen
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/explore'))}
+    />
+  );
 }
