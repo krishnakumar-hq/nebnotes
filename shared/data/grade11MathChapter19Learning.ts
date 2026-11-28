@@ -126,7 +126,7 @@ After $n$ bisection steps (or $n$ midpoints), the maximum possible error satisfi
 
 $$|c_n - x^*| \\le \\frac{b_0 - a_0}{2^{n+1}}$$
 
-For an interval halved $n$ times to length $\\frac{b - a}{2^n} < \\varepsilon$, the required number of iterations satisfies:
+For an interval halved $n$ times to length $b - a}{2^n} < \\varepsilon$, the required number of iterations satisfies:
 
 $$n > \\frac{\\ln\\left(\\frac{b - a}{\\varepsilon}\\right)}{\\ln 2}$$
 
@@ -181,9 +181,9 @@ export const MATH_CHAPTER19_WORKED_EXAMPLES: MathChapter19WorkedExample[] = [
     concept: 'Bisection Method for Radicals',
     steps: [
       'Let $f(x) = x^2 - 7$. Then $f(2) = 4 - 7 = -3 < 0$ and $f(3) = 9 - 7 = 2 > 0$, so a root lies in $(2, 3)$.',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $\\frac{2$ | $f(2.5) = -0.75 < 0 \\implies (2.5, 3)$ |\n| $1$ | $\\frac{2.5$ | $f(2.75) = 0.5625 > 0 \\implies (2.5, 2.75)$ |\n| $2$ | $\\frac{2.5$ | $f(2.625) = -0.1094 < 0 \\implies (2.625, 2.75)$ |',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $3$ | $\\frac{2.625$ | $f(2.6875) = 0.2227 > 0 \\implies (2.625, 2.6875)$ |\n| $4$ | $\\frac{2.625$ | $f(2.65625) = 0.0557 > 0 \\implies (2.625, 2.65625)$ |\n| $5$ | $\\frac{2.625$ | $f(2.640625) = -0.0271 < 0 \\implies (2.640625, 2.65625)$ |',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $6$ | $\\frac{2.640625$ | $f(2.6484375) = 0.0142 > 0$ |\n| $7$ | $\\frac{2.640625$ | $f(2.64453125) = -0.0065 < 0$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $2.5$ | $f(2.5) = -0.75 < 0 \\implies (2.5, 3)$ |\n| $1$ | $2.75$ | $f(2.75) = 0.5625 > 0 \\implies (2.5, 2.75)$ |\n| $2$ | $2.625$ | $f(2.625) = -0.1094 < 0 \\implies (2.625, 2.75)$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $3$ | $2.6875$ | $f(2.6875) = 0.2227 > 0 \\implies (2.625, 2.6875)$ |\n| $4$ | $2.65625$ | $f(2.65625) = 0.0557 > 0 \\implies (2.625, 2.65625)$ |\n| $5$ | $2.640625$ | $f(2.640625) = -0.0271 < 0 \\implies (2.640625, 2.65625)$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $6$ | $2.6484375$ | $f(2.6484375) = 0.0142 > 0$ |\n| $7$ | $2.64453125$ | $f(2.64453125) = -0.0065 < 0$ |',
       'Since $c_6 \\approx 2.65$ and $c_7 \\approx 2.645$ bracket the root within $(2.6445, 2.6484)$, rounding to 2 decimal places gives $2.65$.',
     ],
     finalAnswer: '$$\\sqrt{7} \\approx 2.65$$',
@@ -255,7 +255,7 @@ export const MATH_CHAPTER19_WORKED_EXAMPLES: MathChapter19WorkedExample[] = [
       'Let $f(x) = x e^x - 2$.',
       '$$\\begin{aligned} f(0) &= 0 \\cdot e^0 - 2 = -2 < 0 \\\\[8pt] f(1) &= 1 \\cdot e^1 - 2 \\approx 2.7183 - 2 = 0.7183 > 0 \\end{aligned}$$',
       'Since $f(0)f(1) < 0$, a root lies in $(0, 1)$.',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $\\frac{0$ | $f(0.5) = 0.5 e^{0.5} - 2 \\approx -1.1756 < 0 \\implies (0.5, 1)$ |\n| $1$ | $\\frac{0.5$ | $f(0.75) = 0.75 e^{0.75} - 2 \\approx -0.4122 < 0$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $0.5$ | $f(0.5) = 0.5 e^{0.5} - 2 \\approx -1.1756 < 0 \\implies (0.5, 1)$ |\n| $1$ | $0.75$ | $f(0.75) = 0.75 e^{0.75} - 2 \\approx -0.4122 < 0$ |',
     ],
     finalAnswer: '$$(0, 1);\\quad c_0 = 0.5,\\; c_1 = 0.75$$',
     conclusion: 'Thus, for Root Bracketing for Transcendental Equations, the numerical approximation satisfies the required accuracy.',
@@ -274,9 +274,9 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     relevantFormula: '$$c_n = \\frac{a_n + b_n}{2}, \\quad f(x) = x^2 - 3$$',
     steps: [
       'Set $f(x) = x^2 - 3$. Since $f(1) = 1 - 3 = -2 < 0$ and $f(2) = 4 - 3 = 1 > 0$, the root lies in $(1, 2)$.',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $\\frac{1$ | $f(1.5) = (1.5)^2 - 3 = -0.75 < 0 \\implies (1.5, 2)$ |\n| $1$ | $\\frac{1.5$ | $f(1.75) = (1.75)^2 - 3 = 0.0625 > 0 \\implies (1.5, 1.75)$ |\n| $2$ | $\\frac{1.5$ | $f(1.625) = (1.625)^2 - 3 = -0.359375 < 0 \\implies (1.625, 1.75)$ |',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $3$ | $\\frac{1.625$ | $f(1.6875) = (1.6875)^2 - 3 = -0.152344 < 0 \\implies (1.6875, 1.75)$ |\n| $4$ | $\\frac{1.6875$ | $f(1.71875) = (1.71875)^2 - 3 = -0.045898 < 0 \\implies (1.71875, 1.75)$ |\n| $5$ | $\\frac{1.71875$ | $f(1.734375) = (1.734375)^2 - 3 = 0.008057 > 0 \\implies (1.71875, 1.734375)$ |',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $6$ | $\\frac{1.71875$ | $f(1.7265625) = -0.01898 < 0 \\implies (1.7265625, 1.734375)$ |\n| $7$ | $\\frac{1.7265625$ | $f(1.73046875) = -0.00548 < 0$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $1.5$ | $f(1.5) = (1.5)^2 - 3 = -0.75 < 0 \\implies (1.5, 2)$ |\n| $1$ | $1.75$ | $f(1.75) = (1.75)^2 - 3 = 0.0625 > 0 \\implies (1.5, 1.75)$ |\n| $2$ | $1.625$ | $f(1.625) = (1.625)^2 - 3 = -0.359375 < 0 \\implies (1.625, 1.75)$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $3$ | $1.6875$ | $f(1.6875) = (1.6875)^2 - 3 = -0.152344 < 0 \\implies (1.6875, 1.75)$ |\n| $4$ | $1.71875$ | $f(1.71875) = (1.71875)^2 - 3 = -0.045898 < 0 \\implies (1.71875, 1.75)$ |\n| $5$ | $1.734375$ | $f(1.734375) = (1.734375)^2 - 3 = 0.008057 > 0 \\implies (1.71875, 1.734375)$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $6$ | $1.7265625$ | $f(1.7265625) = -0.01898 < 0 \\implies (1.7265625, 1.734375)$ |\n| $7$ | $1.73046875$ | $f(1.73046875) = -0.00548 < 0$ |',
       'Both endpoints $1.7305$ and $1.7344$ round to $1.73$ at 2 decimal places.',
     ],
     finalAnswer: '$$\\sqrt{3} \\approx 1.73$$',
@@ -295,9 +295,9 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     relevantFormula: '$$f(x) = x^2 - 123$$',
     steps: [
       'Since $11^2 = 121 < 123$ and $12^2 = 144 > 123$, we have $f(11) = -2 < 0$ and $f(12) = 21 > 0$, so the root lies in $(11, 12)$.',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $\\frac{11$ | $f(11.5) = 132.25 - 123 = 9.25 > 0 \\implies (11, 11.5)$ |\n| $1$ | $\\frac{11$ | $f(11.25) = 126.5625 - 123 = 3.5625 > 0 \\implies (11, 11.25)$ |\n| $2$ | $\\frac{11$ | $f(11.125) = 123.7656 - 123 = 0.7656 > 0 \\implies (11, 11.125)$ |',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $3$ | $\\frac{11$ | $f(11.0625) = 122.3789 - 123 = -0.6211 < 0 \\implies (11.0625, 11.125)$ |\n| $4$ | $\\frac{11.0625$ | $f(11.09375) = 123.0713 - 123 = 0.0713 > 0 \\implies (11.0625, 11.09375)$ |\n| $5$ | $\\frac{11.0625$ | $f(11.078125) = -0.2752 < 0 \\implies (11.078125, 11.09375)$ |',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $6$ | $\\frac{11.078125$ | $f(11.0859375) = -0.1020 < 0 \\implies (11.0859375, 11.09375)$ |\n| $7$ | $\\frac{11.0859375$ | $f(11.08984375) = -0.0154 < 0$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $11.5$ | $f(11.5) = 132.25 - 123 = 9.25 > 0 \\implies (11, 11.5)$ |\n| $1$ | $11.25$ | $f(11.25) = 126.5625 - 123 = 3.5625 > 0 \\implies (11, 11.25)$ |\n| $2$ | $11.125$ | $f(11.125) = 123.7656 - 123 = 0.7656 > 0 \\implies (11, 11.125)$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $3$ | $11.0625$ | $f(11.0625) = 122.3789 - 123 = -0.6211 < 0 \\implies (11.0625, 11.125)$ |\n| $4$ | $11.09375$ | $f(11.09375) = 123.0713 - 123 = 0.0713 > 0 \\implies (11.0625, 11.09375)$ |\n| $5$ | $11.078125$ | $f(11.078125) = -0.2752 < 0 \\implies (11.078125, 11.09375)$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $6$ | $11.0859375$ | $f(11.0859375) = -0.1020 < 0 \\implies (11.0859375, 11.09375)$ |\n| $7$ | $11.08984375$ | $f(11.08984375) = -0.0154 < 0$ |',
       'With the root bracketed in $(11.0898, 11.0938)$, rounding to 2 decimal places yields $11.09$.',
     ],
     finalAnswer: '$$\\sqrt{123} \\approx 11.09$$',
@@ -316,9 +316,9 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     relevantFormula: '$$f(x) = x^2 - 2$$',
     steps: [
       'Let $f(x) = x^2 - 2$. Then $f(1) = -1 < 0$ and $f(2) = 2 > 0$, so the root lies in $(1, 2)$.',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $\\frac{1$ | $f(1.5) = 0.25 > 0 \\implies (1, 1.5)$ |\n| $1$ | $\\frac{1$ | $f(1.25) = -0.4375 < 0 \\implies (1.25, 1.5)$ |\n| $2$ | $\\frac{1.25$ | $f(1.375) = -0.109375 < 0 \\implies (1.375, 1.5)$ |',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $3$ | $\\frac{1.375$ | $f(1.4375) = 0.066406 > 0 \\implies (1.375, 1.4375)$ |\n| $4$ | $\\frac{1.375$ | $f(1.40625) = -0.022461 < 0 \\implies (1.40625, 1.4375)$ |\n| $5$ | $\\frac{1.40625$ | $f(1.421875) = 0.021729 > 0 \\implies (1.40625, 1.421875)$ |',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $6$ | $\\frac{1.40625$ | $f(1.4140625) = -0.000427 < 0$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $1.5$ | $f(1.5) = 0.25 > 0 \\implies (1, 1.5)$ |\n| $1$ | $1.25$ | $f(1.25) = -0.4375 < 0 \\implies (1.25, 1.5)$ |\n| $2$ | $1.375$ | $f(1.375) = -0.109375 < 0 \\implies (1.375, 1.5)$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $3$ | $1.4375$ | $f(1.4375) = 0.066406 > 0 \\implies (1.375, 1.4375)$ |\n| $4$ | $1.40625$ | $f(1.40625) = -0.022461 < 0 \\implies (1.40625, 1.4375)$ |\n| $5$ | $1.421875$ | $f(1.421875) = 0.021729 > 0 \\implies (1.40625, 1.421875)$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $6$ | $1.4140625$ | $f(1.4140625) = -0.000427 < 0$ |',
       'Rounding $1.4141$ to 2 decimal places gives $1.41$.',
     ],
     finalAnswer: '$$\\sqrt{2} \\approx 1.41$$',
@@ -378,9 +378,9 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     steps: [
       'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(1) = 2 - 1 - 5 = -4 < 0$$\n$$f(2) = 8 - 2 - 5 = 1 > 0$$',
       'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $1.5$ | $f(1.5) = -2.0 < 0 \\implies (1.5, 2)$ |\n| $1$ | $1.75$ | $f(1.75) = -0.625 < 0 \\implies (1.75, 2)$ |\n| $2$ | $1.875$ | $f(1.875) = 0.15625 > 0 \\implies (1.75, 1.875)$ |\n| $3$ | $1.8125$ | $f(1.8125) = -0.2421875 < 0 \\implies (1.8125, 1.875)$ |\n| $4$ | $1.84375$ | $f(1.84375) = -0.0449219 < 0 \\implies (1.84375, 1.875)$ |',
-      'Continuing bisection to achieve 4-decimal-place accuracy ($\\frac{1}{2^{n+1}} < 0.00005$):',
+      'Continuing bisection to achieve 4-decimal-place accuracy ($1}{2^{n+1}} < 0.00005$):',
       'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $5$ | $1.859375$ | $c_6 = 1.8515625 \\; (+), c_7 = 1.84765625 \\; (-)$ |\n| $8$ | $1.84960938$ | $c_9 = 1.85058594 \\; (-), c_{10} = 1.85107422 \\; (+)$ |\n| $11$ | $1.85083008$ | $c_{12} = 1.85070801 \\; (-), c_{13} = 1.85076904 \\; (-0.000077)$ |',
-      'The true root is $\\frac{1 + \\sqrt{41}}{4} \\approx 1.850781$, so to 4 decimal places $x \\approx 1.8508$.',
+      'The true root is $1 + \\sqrt{41}}{4} \\approx 1.850781$, so to 4 decimal places $x \\approx 1.8508$.',
     ],
     finalAnswer: '$$x \\approx 1.8508$$',
     conclusion: 'Thus, for Root of 2x² - x - 5 = 0 in (1, 2), the numerical approximation satisfies the required accuracy.',
@@ -477,7 +477,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     steps: [
       'Evaluate at integers: $f(0) = -1 < 0$ and $f(1) = 1 + 2 - 1 = 2 > 0$.',
       'Since $f(0) \\cdot f(1) < 0$, a root lies in the unit interval $(0, 1)$.',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $\\frac{0$ | $f(0.5) = 0.125 + 1 - 1 = 0.125 > 0 \\implies (0, 0.5)$ |\n| $1$ | $\\frac{0$ | $f(0.25) = 0.015625 + 0.5 - 1 = -0.484375 < 0 \\implies (0.25, 0.5)$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $0.5$ | $f(0.5) = 0.125 + 1 - 1 = 0.125 > 0 \\implies (0, 0.5)$ |\n| $1$ | $0.25$ | $f(0.25) = 0.015625 + 0.5 - 1 = -0.484375 < 0 \\implies (0.25, 0.5)$ |',
     ],
     finalAnswer: '$$\\text{Interval: } (0, 1);\\quad c_0 = 0.5,\\; c_1 = 0.25$$',
     conclusion: 'Thus, for Root Interval & First Approximations of x³ + 2x - 1 = 0, the numerical approximation satisfies the required accuracy.',
@@ -495,7 +495,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     steps: [
       'Test positive integers: $f(0) = 1 > 0$, $f(1) = 1 - 3 + 1 = -1 < 0$, $f(2) = 8 - 6 + 1 = 3 > 0$.',
       'Thus there is a root in $(0, 1)$ and another positive root in $(1, 2)$. Taking $(1, 2)$:',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $\\frac{1$ | $f(1.5) = 3.375 - 4.5 + 1 = -0.125 < 0 \\implies (1.5, 2)$ |\n| $1$ | $\\frac{1.5$ | $f(1.75) = 5.359375 - 5.25 + 1 = 1.109375 > 0$ |',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $1.5$ | $f(1.5) = 3.375 - 4.5 + 1 = -0.125 < 0 \\implies (1.5, 2)$ |\n| $1$ | $1.75$ | $f(1.75) = 5.359375 - 5.25 + 1 = 1.109375 > 0$ |',
       'Similarly, on $(0, 1)$: $c_0 = 0.5$ ($f(0.5) = -0.375 < 0 \\implies (0, 0.5)$) and $c_1 = 0.25$.',
     ],
     finalAnswer: '$$\\text{On } (1, 2): c_0 = 1.5,\\; c_1 = 1.75 \\quad (\\text{or on } (0, 1): c_0 = 0.5,\\; c_1 = 0.25)$$',
@@ -514,8 +514,8 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     relevantFormula: '$$f(x) = x \\tan x - 1$$',
     steps: [
       'In radians, $f(0) = 0 - 1 = -1 < 0$ and $f(1) = 1 \\cdot \\tan(1) - 1 \\approx 1.5574 - 1 = 0.5574 > 0$.',
-      'Since $f$ is continuous on $[0, 1]$ (as $\\frac{\\pi}{2} \\approx 1.5708 > 1$) and $f(0)f(1) < 0$, a root lies in $(0, 1)$.',
-      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $\\frac{0$ | $f(0.5) = 0.5 \\tan(0.5) - 1 \\approx -0.7268 < 0 \\implies (0.5, 1)$ |\n| $1$ | $\\frac{0.5$ | $f(0.75) = 0.75 \\tan(0.75) - 1 \\approx -0.3013 < 0 \\implies (0.75, 1)$ |',
+      'Since $f$ is continuous on $[0, 1]$ (as $\\pi}{2} \\approx 1.5708 > 1$) and $f(0)f(1) < 0$, a root lies in $(0, 1)$.',
+      'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $0.5$ | $f(0.5) = 0.5 \\tan(0.5) - 1 \\approx -0.7268 < 0 \\implies (0.5, 1)$ |\n| $1$ | $0.75$ | $f(0.75) = 0.75 \\tan(0.75) - 1 \\approx -0.3013 < 0 \\implies (0.75, 1)$ |',
     ],
     finalAnswer: '$$\\text{Interval: } (0, 1);\\quad c_0 = 0.5,\\; c_1 = 0.75$$',
     conclusion: 'Thus, for Root Interval & First Approximations of x tan x - 1 = 0, the numerical approximation satisfies the required accuracy.',
@@ -529,7 +529,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     title: 'Iterations Needed for [1, 2] with ε = 10⁻³',
     prompt: 'How many iterations of the bisection method are needed to find a root in $[1, 2]$ with error less than $\\varepsilon = 10^{-3}$?',
     method: 'Bisection Error Bound Formula',
-    relevantFormula: '$$\\frac{b - a}{2^n} < \\varepsilon$$',
+    relevantFormula: '$$b - a}{2^n} < \\varepsilon$$',
     steps: [
       'Given $a = 1$, $b = 2$, and $\\varepsilon = 10^{-3} = 0.001$.',
       '$$\\begin{aligned} \\frac{2 - 1}{2^n} &< 10^{-3} \\\\[8pt] 2^n &> 1000 \\\\[8pt] n &> \\frac{\\ln 1000}{\\ln 2} \\approx 9.9658 \\end{aligned}$$',
@@ -547,11 +547,11 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     title: 'Iterations Needed for [0, 8] with ε = 0.25',
     prompt: 'How many bisection iterations are needed on $[0, 8]$ so that the interval width (or error bound) is less than $0.25$?',
     method: 'Bisection Error Bound Formula',
-    relevantFormula: '$$\\frac{b - a}{2^n} < \\varepsilon$$',
+    relevantFormula: '$$b - a}{2^n} < \\varepsilon$$',
     steps: [
       'Given $a = 0$, $b = 8$, and $\\varepsilon = 0.25 = \\frac{1}{4}$.',
       '$$\\begin{aligned} \\frac{8 - 0}{2^n} &< 0.25 \\\\[8pt] 2^n &> \\frac{8}{0.25} = 32 \\\\[8pt] 2^n &> 2^5 \\implies n > 5 \\end{aligned}$$',
-      'For strict inequality ($< 0.25$), $n = 6$ iterations are required (after $5$ iterations, $\\frac{8}{2^5} = 0.25 \\le 0.25$).',
+      'For strict inequality ($< 0.25$), $n = 6$ iterations are required (after $5$ iterations, $8}{2^5} = 0.25 \\le 0.25$).',
     ],
     finalAnswer: '$$n = 6 \\text{ iterations (for } < 0.25\\text{; or } 5 \\text{ for } \\le 0.25\\text{)}$$',
     conclusion: 'Thus, for Iterations Needed for [0, 8] with ε = 0.25, the numerical approximation satisfies the required accuracy.',
@@ -566,7 +566,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     title: 'Iterations Needed for [1, 2] with ε = 0.0005',
     prompt: 'Find the minimum number of bisection iterations required on $[1, 2]$ to achieve an error less than $0.0005$.',
     method: 'Bisection Error Bound Formula',
-    relevantFormula: '$$\\frac{b - a}{2^n} < 0.0005$$',
+    relevantFormula: '$$b - a}{2^n} < 0.0005$$',
     steps: [
       'Given $a = 1$, $b = 2$, and $\\varepsilon = 0.0005 = 5 \\times 10^{-4}$.',
       '$$\\begin{aligned} \\frac{2 - 1}{2^n} &< 0.0005 \\\\[8pt] 2^n &> 2000 \\\\[8pt] n &> \\frac{\\ln 2000}{\\ln 2} \\approx 10.9658 \\end{aligned}$$',
@@ -1009,10 +1009,10 @@ export const MATH_CHAPTER19_MCQS: MathChapter19McqItem[] = [
     questionNumber: 2,
     questionText: 'In the bisection method, the first approximation $c_0$ on $[a, b]$ is given by:',
     options: [
-      { key: 'A', text: '$\\frac{a - b}{2}$' },
-      { key: 'B', text: '$\\frac{a + b}{2}$' },
+      { key: 'A', text: '$a - b}{2}$' },
+      { key: 'B', text: '$a + b}{2}$' },
       { key: 'C', text: '$\\sqrt{ab}$' },
-      { key: 'D', text: '$\\frac{a f(b) - b f(a)}{f(b) - f(a)}$' },
+      { key: 'D', text: '$a f(b) - b f(a)}{f(b) - f(a)}$' },
     ],
     correctOptionKey: 'B',
     explanation: 'Bisection always takes the arithmetic midpoint $c_0 = \\frac{a + b}{2}$.',
@@ -1045,7 +1045,7 @@ export const MATH_CHAPTER19_MCQS: MathChapter19McqItem[] = [
       { key: 'D', text: '$2$ (quadratic)' },
     ],
     correctOptionKey: 'B',
-    explanation: 'Each bisection step halves the interval width, so the error shrinks by a constant factor $\\frac{1}{2}$, giving linear convergence ($p = 1$).',
+    explanation: 'Each bisection step halves the interval width, so the error shrinks by a constant factor $1}{2}$, giving linear convergence ($p = 1$).',
     conceptTag: 'Convergence Rate',
   },
   {
@@ -1060,7 +1060,7 @@ export const MATH_CHAPTER19_MCQS: MathChapter19McqItem[] = [
       { key: 'D', text: '$0.0625$' },
     ],
     correctOptionKey: 'C',
-    explanation: 'After $n = 3$ steps, the width is $\\frac{3 - 2}{2^3} = \\frac{1}{8} = 0.125$.',
+    explanation: 'After $n = 3$ steps, the width is $3 - 2}{2^3} = \\frac{1}{8} = 0.125$.',
     conceptTag: 'Error Bound',
   },
   {
@@ -1270,7 +1270,7 @@ export const MATH_CHAPTER19_MCQS: MathChapter19McqItem[] = [
       { key: 'D', text: '$1 + \\cos x$' },
     ],
     correctOptionKey: 'B',
-    explanation: '$\\frac{d}{dx}(x - \\cos x) = 1 - (-\\sin x) = 1 + \\sin x$.',
+    explanation: '$d}{dx}(x - \\cos x) = 1 - (-\\sin x) = 1 + \\sin x$.',
     conceptTag: 'Derivative Calculation',
   },
   {
@@ -1308,7 +1308,7 @@ export const MATH_CHAPTER19_IMPORTANT_QUESTIONS: MathChapter19ImportantQuestion[
     type: 'short_analytical',
     question: 'State the stopping criterion and derive the minimum number of bisection iterations needed on $[a, b]$ to guarantee error $< \\varepsilon$.',
     marks: 4,
-    solution: 'After $n$ halvings, the interval width is $\\frac{b - a}{2^n}$. Requiring $\\frac{b - a}{2^n} < \\varepsilon$ gives $2^n > \\frac{b - a}{\\varepsilon}$, so $n > \\log_2\\left(\\frac{b - a}{\\varepsilon}\\right) = \\frac{\\ln((b - a)/\\varepsilon)}{\\ln 2}$.',
+    solution: 'After $n$ halvings, the interval width is $b - a}{2^n}$. Requiring $b - a}{2^n} < \\varepsilon$ gives $2^n > \\frac{b - a}{\\varepsilon}$, so $n > \\log_2\\left(\\frac{b - a}{\\varepsilon}\\right) = \\frac{\\ln((b - a)/\\varepsilon)}{\\ln 2}$.',
     nebRelevance: 'Core theoretical and numerical question in NEB exams.',
   },
   {

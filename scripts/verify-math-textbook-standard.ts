@@ -57,6 +57,9 @@ for (const item of [
   assert.ok(item.steps.length > 0, `${item.id} must have non-empty steps.`);
   assert.ok(Boolean(item.finalAnswer), `${item.id} must have finalAnswer.`);
   assert.ok(Boolean(item.conclusion), `${item.id} must have conclusion.`);
+  for (const step of item.steps) {
+    assert.ok(!/\$\\frac\{[^}]*\$/.test(step), `${item.id} contains truncated \\frac inside step.`);
+  }
 }
 
 // 6. All 324 Grade 11 Math SolvedQuestions must have intermediateSteps and finalAnswer
