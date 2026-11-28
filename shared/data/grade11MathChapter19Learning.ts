@@ -380,7 +380,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $1.5$ | $f(1.5) = -2.0 < 0 \\implies (1.5, 2)$ |\n| $1$ | $1.75$ | $f(1.75) = -0.625 < 0 \\implies (1.75, 2)$ |\n| $2$ | $1.875$ | $f(1.875) = 0.15625 > 0 \\implies (1.75, 1.875)$ |\n| $3$ | $1.8125$ | $f(1.8125) = -0.2421875 < 0 \\implies (1.8125, 1.875)$ |\n| $4$ | $1.84375$ | $f(1.84375) = -0.0449219 < 0 \\implies (1.84375, 1.875)$ |',
       'Continuing bisection to achieve 4-decimal-place accuracy ($\\frac{1}{2^{n+1}} < 0.00005$):',
       'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $5$ | $1.859375$ | $c_6 = 1.8515625 \\; (+), c_7 = 1.84765625 \\; (-)$ |\n| $8$ | $1.84960938$ | $c_9 = 1.85058594 \\; (-), c_{10} = 1.85107422 \\; (+)$ |\n| $11$ | $1.85083008$ | $c_{12} = 1.85070801 \\; (-), c_{13} = 1.85076904 \\; (-0.000077)$ |',
-      'The true root is $1 + \\sqrt{41}}{4} \\approx 1.850781$, so to 4 decimal places $x \\approx 1.8508$.',
+      'The true root is $\\frac{1 + \\sqrt{41}}{4} \\approx 1.850781$, so to 4 decimal places $x \\approx 1.8508$.',
     ],
     finalAnswer: '$$x \\approx 1.8508$$',
     conclusion: 'Thus, for Root of 2x² - x - 5 = 0 in (1, 2), the numerical approximation satisfies the required accuracy.',
