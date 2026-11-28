@@ -574,21 +574,6 @@ export function MathChapter15Hub() {
                   className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 text-sm text-[#1D1D1F]"
                 />
               </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={expandAllFiltered}
-                  className="px-3.5 py-2 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] border border-[#E5E5EA] transition-colors cursor-pointer"
-                >
-                  Expand All
-                </button>
-                <button
-                  onClick={collapseAllFiltered}
-                  className="px-3.5 py-2 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] border border-[#E5E5EA] transition-colors cursor-pointer"
-                >
-                  Collapse All
-                </button>
-              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between text-xs text-[#86868B] pt-1">
@@ -597,58 +582,40 @@ export function MathChapter15Hub() {
             </div>
           </div>
 
-          {/* Exercise Questions List — ONE QUESTION = ONE QUESTION CONTAINER */}
-          <div className="space-y-5">
-            {filteredExerciseQuestions.map((q) => {
-              const isExpanded = expandedQuestions[q.id] !== false; // default expanded
-              return (
-                <article
-                  key={q.id}
-                  className="rounded-2xl border border-[#E5E5EA] bg-white p-6 sm:p-7 shadow-xs space-y-4"
-                >
-                  {/* Question Header & Toggle Button */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-3 py-1 rounded-full bg-[#1D1D1F] text-white text-xs font-bold font-mono">
-                        Question {q.questionNumber}{q.subQuestionNumber || ''}
-                      </span>
-                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#424245] font-medium border border-[#E5E5EA]">
-                        {q.method}
-                      </span>
-                      {q.indeterminateForm && (
-                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-800 font-medium border border-rose-200">
-                          Form: <MathRenderer content={`$${q.indeterminateForm}$`} inline />
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      onClick={() => toggleQuestion(q.id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
-                    >
-                      <span>{isExpanded ? 'Hide Solution' : 'Show Solution'}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
-
-                  {/* Question Statement */}
-                  <div className="text-[16px] sm:text-[17px] font-semibold text-[#1D1D1F] leading-relaxed pt-0.5">
-                    <MathRenderer content={q.prompt} />
-                  </div>
-
-                  {/* Connected Solution Area (Inside the Same Container) */}
-                  {isExpanded && (
-                    <div className="animate-fadeIn">
-                      <MathSolutionLayout
-                        steps={q.steps}
-                        finalAnswer={q.finalAnswer}
-                        formatBoxedAnswer={formatBoxedAnswer}
-                      />
-                    </div>
+          {/* Exercise Questions List — Textbook Flow (No Question/Solution Cards, Always Visible) */}
+          <div className="divide-y divide-[#E5E5EA]">
+            {filteredExerciseQuestions.map((q) => (
+              <article
+                key={q.id}
+                className="py-6 space-y-4"
+              >
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-bold text-[#1D1D1F]">
+                    Question {q.questionNumber}{q.subQuestionNumber || ''}
+                  </span>
+                  <span className="text-xs px-2 py-0.5 rounded bg-[#F5F5F7] text-[#424245] font-medium">
+                    {q.method}
+                  </span>
+                  {q.indeterminateForm && (
+                    <span className="text-xs px-2 py-0.5 rounded bg-rose-50 text-rose-800 font-medium">
+                      Form: <MathRenderer content={`$${q.indeterminateForm}$`} inline />
+                    </span>
                   )}
-                </article>
-              );
-            })}
+                </div>
+
+                {/* Question Statement */}
+                <div className="text-[16px] sm:text-[17px] font-semibold text-[#1D1D1F] leading-relaxed">
+                  <MathRenderer content={q.prompt} />
+                </div>
+
+                {/* Always-visible Stepwise Textbook Solution */}
+                <MathSolutionLayout
+                  steps={q.steps}
+                  finalAnswer={q.finalAnswer}
+                  formatBoxedAnswer={formatBoxedAnswer}
+                />
+              </article>
+            ))}
 
             {filteredExerciseQuestions.length === 0 && (
               <div className="p-12 text-center rounded-3xl border border-[#E5E5EA] bg-white space-y-3">

@@ -121,11 +121,11 @@ export const GRADE11_MATH_SOLUTIONS_CALCULUS: SolvedQuestion[] = [
     toCalculateOrProve: 'Find equation of tangent y - y₁ = m(x - x₁) and normal y - y₁ = (-1/m)(x - x₁)',
     relevantFormula: 'm = \\left. \\frac{dy}{dx} \\right|_{(x_1, y_1)}; \\quad m_{\\text{normal}} = -\\frac{1}{m}',
     intermediateSteps: [
-      'Step 1: Check point on curve: When $x = 2$, $y = 2^3 - 3(2) + 2 = 8 - 6 + 2 = 4$. Point $P(2, 4)$ lies on the curve.',
-      'Step 2: Differentiate $y = x^3 - 3x + 2$ with respect to $x$:\n$$\\frac{dy}{dx} = 3x^2 - 3$$',
-      'Step 3: Evaluate slope of the tangent $m$ at $x = 2$:\n$$m = 3(2)^2 - 3 = 3(4) - 3 = 12 - 3 = 9$$',
-      'Step 4: Write equation of the tangent line through $P(2, 4)$ with slope $m = 9$:\n$$y - 4 = 9(x - 2)$$\n$$y - 4 = 9x - 18$$\n$$9x - y - 14 = 0$$',
-      'Step 5: Slope of normal line: $m_{\\text{normal}} = -\\frac{1}{m} = -\\frac{1}{9}$.',
+      'Step 1: Verify that the point $P(2, 4)$ lies on the curve.\n$$y = 2^3 - 3(2) + 2$$\n$$y = 8 - 6 + 2 = 4$$',
+      'Step 2: Differentiate $y = x^3 - 3x + 2$ with respect to $x$.\n$$\\frac{dy}{dx} = 3x^2 - 3$$',
+      'Step 3: Evaluate the slope of the tangent $m$ at $x = 2$.\n$$m = 3(2)^2 - 3$$\n$$m = 12 - 3 = 9$$',
+      'Step 4: Write the equation of the tangent line through $P(2, 4)$ with slope $m = 9$.\n$$y - 4 = 9(x - 2)$$\n$$y - 4 = 9x - 18$$\n$$9x - y - 14 = 0$$',
+      'Step 5: Find the slope of the normal line.\n$$m_{\\text{normal}} = -\\frac{1}{m}$$\n$$m_{\\text{normal}} = -\\frac{1}{9}$$',
       'Step 6: Write equation of normal line through $P(2, 4)$:\n$$y - 4 = -\\frac{1}{9}(x - 2)$$\n$$9(y - 4) = -(x - 2)$$\n$$9y - 36 = -x + 2$$\n$$x + 9y - 38 = 0$$'
     ],
     finalAnswer: 'Tangent equation: $9x - y - 14 = 0$; Normal equation: $x + 9y - 38 = 0$.',
@@ -237,7 +237,7 @@ export const GRADE11_MATH_SOLUTIONS_CALCULUS: SolvedQuestion[] = [
     toCalculateOrProve: 'Evaluate using ILATE integration by parts formula',
     relevantFormula: '\\int u v \\, dx = u \\int v \\, dx - \\int \\left( u\' \\int v \\, dx \\right) dx',
     intermediateSteps: [
-      'Step 1: Choose $u$ and $v$ using the ILATE rule (Algebraic before Trigonometric):\nLet $u = x$ (algebraic) and $v = \\sin(2x)$ (trigonometric).',
+      'Step 1: Choose $u$ and $v$ using the ILATE rule (Algebraic before Trigonometric).\n$$u = x$$\n$$v = \\sin(2x)$$',
       'Step 2: Compute $u\'$ and $\\int v dx$:\n$$u\' = \\frac{d}{dx}(x) = 1$$\n$$\\int v \\, dx = \\int \\sin(2x) \\, dx = -\\frac{\\cos(2x)}{2}$$',
       'Step 3: Apply the integration by parts formula:\n$$\\int x \\sin(2x) \\, dx = (x)\\left(-\\frac{\\cos(2x)}{2}\\right) - \\int (1)\\left(-\\frac{\\cos(2x)}{2}\\right) dx$$\n$$= -\\frac{x\\cos(2x)}{2} + \\frac{1}{2} \\int \\cos(2x) \\, dx$$',
       'Step 4: Integrate the remaining cosine term:\n$$\\int \\cos(2x) \\, dx = \\frac{\\sin(2x)}{2}$$',

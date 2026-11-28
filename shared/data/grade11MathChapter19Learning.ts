@@ -25,6 +25,7 @@ export interface MathChapter19QuestionItem {
   relevantFormula?: string;
   steps: string[];
   finalAnswer: string;
+  conclusion?: string;
   verifiedNotes?: string;
   difficulty: 'easy' | 'medium' | 'hard';
 }
@@ -48,6 +49,7 @@ export interface MathChapter19WorkedExample {
   concept: string;
   steps: string[];
   finalAnswer: string;
+  conclusion?: string;
 }
 
 export interface MathChapter19ImportantQuestion {
@@ -185,6 +187,7 @@ export const MATH_CHAPTER19_WORKED_EXAMPLES: MathChapter19WorkedExample[] = [
       'Since $c_6 \\approx 2.65$ and $c_7 \\approx 2.645$ bracket the root within $(2.6445, 2.6484)$, rounding to 2 decimal places gives $2.65$.',
     ],
     finalAnswer: '$$\\sqrt{7} \\approx 2.65$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
   },
   {
     id: 'we-19-2',
@@ -199,6 +202,7 @@ export const MATH_CHAPTER19_WORKED_EXAMPLES: MathChapter19WorkedExample[] = [
       'Since $n$ must be an integer, $n = 12$ ($2^{12} = 4096 > 4000$).',
     ],
     finalAnswer: '$$n = 12 \\text{ iterations}$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
   },
   {
     id: 'we-19-3',
@@ -212,6 +216,7 @@ export const MATH_CHAPTER19_WORKED_EXAMPLES: MathChapter19WorkedExample[] = [
       'Both $x_2$ and $x_3$ agree to 4 decimal places: $3.1623$.',
     ],
     finalAnswer: '$$\\sqrt{10} \\approx 3.1623$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
   },
   {
     id: 'we-19-4',
@@ -225,6 +230,7 @@ export const MATH_CHAPTER19_WORKED_EXAMPLES: MathChapter19WorkedExample[] = [
       'Convergence is achieved in just 2 iterations to 4 decimal places.',
     ],
     finalAnswer: '$$x \\approx 0.2016$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
   },
   {
     id: 'we-19-5',
@@ -237,6 +243,7 @@ export const MATH_CHAPTER19_WORKED_EXAMPLES: MathChapter19WorkedExample[] = [
       '$$\\begin{aligned} x_0 &= 0.7 \\\\[8pt] x_1 &= 0.7 - \\frac{\\cos(0.7) - 0.7}{-\\sin(0.7) - 1} = 0.7 - \\frac{0.064842}{-1.644218} = 0.739436 \\\\[8pt] x_2 &= 0.739436 - \\frac{\\cos(0.739436) - 0.739436}{-\\sin(0.739436) - 1} = 0.739085 \\\\[8pt] x_3 &= 0.739085 - \\frac{0}{-1.673612} = 0.739085 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 0.7391$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
   },
   {
     id: 'we-19-6',
@@ -251,6 +258,7 @@ export const MATH_CHAPTER19_WORKED_EXAMPLES: MathChapter19WorkedExample[] = [
       '$$\\begin{aligned} c_0 &= \\frac{0 + 1}{2} = 0.5, & f(0.5) &= 0.5 e^{0.5} - 2 \\approx -1.1756 < 0 \\implies (0.5, 1) \\\\[8pt] c_1 &= \\frac{0.5 + 1}{2} = 0.75, & f(0.75) &= 0.75 e^{0.75} - 2 \\approx -0.4122 < 0 \\end{aligned}$$',
     ],
     finalAnswer: '$$(0, 1);\\quad c_0 = 0.5,\\; c_1 = 0.75$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
   },
 ];
 
@@ -272,6 +280,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'Both endpoints $1.7305$ and $1.7344$ round to $1.73$ at 2 decimal places.',
     ],
     finalAnswer: '$$\\sqrt{3} \\approx 1.73$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Corrected source arithmetic where -2 was printed instead of -3 and c2 = 1.625 was omitted.',
     difficulty: 'easy',
   },
@@ -292,6 +301,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'With the root bracketed in $(11.0898, 11.0938)$, rounding to 2 decimal places yields $11.09$.',
     ],
     finalAnswer: '$$\\sqrt{123} \\approx 11.09$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Fixed source typo where c2 was written as (11+11.5)/2 instead of (11+11.25)/2 = 11.125.',
     difficulty: 'easy',
   },
@@ -312,6 +322,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'Rounding $1.4141$ to 2 decimal places gives $1.41$.',
     ],
     finalAnswer: '$$\\sqrt{2} \\approx 1.41$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Corrected sign of f(1.40625) < 0 and value f(1.421875) = 0.021729.',
     difficulty: 'easy',
   },
@@ -332,6 +343,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'The root lies in $(2.2344, 2.2383)$, so to 2 decimal places $\\sqrt{5} \\approx 2.24$.',
     ],
     finalAnswer: '$$\\sqrt{5} \\approx 2.24$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'easy',
   },
   {
@@ -351,6 +363,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'Exact root is $2 - \\sqrt{2} \\approx 0.585786$, which rounds to $0.586$ to 3 decimal places.',
     ],
     finalAnswer: '$$x \\approx 0.586$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -363,13 +376,14 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     method: 'Bisection Method on (1, 2)',
     relevantFormula: '$$f(x) = 2x^2 - x - 5$$',
     steps: [
-      'Check endpoints: $f(1) = 2 - 1 - 5 = -4 < 0$ and $f(2) = 8 - 2 - 5 = 1 > 0$.',
+      'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(1) = 2 - 1 - 5 = -4 < 0$$\n$$f(2) = 8 - 2 - 5 = 1 > 0$$',
       '$$\\begin{aligned} c_0 &= 1.5, & f(1.5) &= -2.0 < 0 \\implies (1.5, 2) \\\\[8pt] c_1 &= 1.75, & f(1.75) &= -0.625 < 0 \\implies (1.75, 2) \\\\[8pt] c_2 &= 1.875, & f(1.875) &= 0.15625 > 0 \\implies (1.75, 1.875) \\\\[8pt] c_3 &= 1.8125, & f(1.8125) &= -0.2421875 < 0 \\implies (1.8125, 1.875) \\\\[8pt] c_4 &= 1.84375, & f(1.84375) &= -0.0449219 < 0 \\implies (1.84375, 1.875) \\end{aligned}$$',
       'Continuing bisection to achieve 4-decimal-place accuracy ($\\frac{1}{2^{n+1}} < 0.00005$):',
       '$$\\begin{aligned} c_5 &= 1.859375 \\; (+), & c_6 &= 1.8515625 \\; (+), & c_7 &= 1.84765625 \\; (-) \\\\[8pt] c_8 &= 1.84960938 \\; (-), & c_9 &= 1.85058594 \\; (-), & c_{10} &= 1.85107422 \\; (+) \\\\[8pt] c_{11} &= 1.85083008 \\; (+), & c_{12} &= 1.85070801 \\; (-), & c_{13} &= 1.85076904 \\; (-0.000077) \\end{aligned}$$',
       'The true root is $\\frac{1 + \\sqrt{41}}{4} \\approx 1.850781$, so to 4 decimal places $x \\approx 1.8508$.',
     ],
     finalAnswer: '$$x \\approx 1.8508$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Source stopped prematurely at c4 = 1.84375 with f(c4) miscalculated; full iterations yield 1.8508.',
     difficulty: 'medium',
   },
@@ -383,12 +397,13 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     method: 'Bisection Method on (2, 3)',
     relevantFormula: '$$f(x) = x^3 - 4x - 9$$',
     steps: [
-      'Check endpoints: $f(2) = 8 - 8 - 9 = -9 < 0$ and $f(3) = 27 - 12 - 9 = 6 > 0$.',
+      'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(2) = 8 - 8 - 9 = -9 < 0$$\n$$f(3) = 27 - 12 - 9 = 6 > 0$$',
       '$$\\begin{aligned} c_0 &= 2.5, & f(2.5) &= -3.375 < 0 \\implies (2.5, 3) \\\\[8pt] c_1 &= 2.75, & f(2.75) &= 0.796875 > 0 \\implies (2.5, 2.75) \\\\[8pt] c_2 &= 2.625, & f(2.625) &= -1.412109 < 0 \\implies (2.625, 2.75) \\\\[8pt] c_3 &= 2.6875, & f(2.6875) &= -0.339111 < 0 \\implies (2.6875, 2.75) \\\\[8pt] c_4 &= 2.71875, & f(2.71875) &= 0.220917 > 0 \\implies (2.6875, 2.71875) \\end{aligned}$$',
       '$$\\begin{aligned} c_5 &= 2.703125 \\; (-0.06108), & c_6 &= 2.7109375 \\; (+0.07942) \\\\[8pt] c_7 &= 2.70703125 \\; (+0.00905), & c_8 &= 2.70507813 \\; (-0.02604) \\\\[8pt] c_9 &= 2.70605469 \\; (-0.00851), & c_{10} &= 2.70654297 \\; (+0.00027) \\end{aligned}$$',
       'Since $f(2.70654) \\approx 0.00027$, the root to 3 decimal places is $2.707$.',
     ],
     finalAnswer: '$$x \\approx 2.707$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -401,12 +416,13 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     method: 'Bisection Method on (1, 2)',
     relevantFormula: '$$f(x) = x^3 - x - 4$$',
     steps: [
-      'Check endpoints: $f(1) = 1 - 1 - 4 = -4 < 0$ and $f(2) = 8 - 2 - 4 = 2 > 0$.',
+      'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(1) = 1 - 1 - 4 = -4 < 0$$\n$$f(2) = 8 - 2 - 4 = 2 > 0$$',
       '$$\\begin{aligned} c_0 &= 1.5, & f(1.5) &= -2.125 < 0 \\implies (1.5, 2) \\\\[8pt] c_1 &= 1.75, & f(1.75) &= -0.390625 < 0 \\implies (1.75, 2) \\\\[8pt] c_2 &= 1.875, & f(1.875) &= 0.716797 > 0 \\implies (1.75, 1.875) \\\\[8pt] c_3 &= 1.8125, & f(1.8125) &= 0.141846 > 0 \\implies (1.75, 1.8125) \\\\[8pt] c_4 &= 1.78125, & f(1.78125) &= -0.129608 < 0 \\implies (1.78125, 1.8125) \\end{aligned}$$',
       '$$\\begin{aligned} c_5 &= 1.796875, & f(1.796875) &= +0.004803 > 0 \\implies (1.78125, 1.796875) \\\\[8pt] c_6 &= 1.7890625, & f(1.7890625) &= -0.062730 < 0 \\implies (1.7890625, 1.796875) \\\\[8pt] c_7 &= 1.79296875 \\; (-0.02905), & c_8 &= 1.79492188 \\; (-0.01214) \\\\[8pt] c_9 &= 1.79589844 \\; (-0.00368), & c_{10} &= 1.79638672 \\; (+0.00056) \\end{aligned}$$',
       'The root is $1.79632\\dots$, which rounds to $1.796$ at 3 decimal places.',
     ],
     finalAnswer: '$$x \\approx 1.796$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Corrected sign of f(1.796875) = +0.004803 > 0.',
     difficulty: 'medium',
   },
@@ -420,12 +436,13 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     method: 'Bisection Method on (2, 3)',
     relevantFormula: '$$f(x) = x \\log_{10} x - 1.2$$',
     steps: [
-      'Check endpoints: $f(2) = 2 \\log_{10} 2 - 1.2 \\approx -0.5979 < 0$ and $f(3) = 3 \\log_{10} 3 - 1.2 \\approx 0.2314 > 0$.',
+      'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(2) = 2 \\log_{10} 2 - 1.2 \\approx -0.5979 < 0$$\n$$f(3) = 3 \\log_{10} 3 - 1.2 \\approx 0.2314 > 0$$',
       '$$\\begin{aligned} c_0 &= 2.5, & f(2.5) &= -0.20515 < 0 \\implies (2.5, 3) \\\\[8pt] c_1 &= 2.75, & f(2.75) &= 0.00816 > 0 \\implies (2.5, 2.75) \\\\[8pt] c_2 &= 2.625, & f(2.625) &= -0.09979 < 0 \\implies (2.625, 2.75) \\\\[8pt] c_3 &= 2.6875, & f(2.6875) &= -0.04613 < 0 \\implies (2.6875, 2.75) \\\\[8pt] c_4 &= 2.71875, & f(2.71875) &= -0.01906 < 0 \\implies (2.71875, 2.75) \\end{aligned}$$',
       '$$\\begin{aligned} c_5 &= 2.734375 \\; (-0.00547), & c_6 &= 2.7421875 \\; (+0.00134) \\\\[8pt] c_7 &= 2.73828125 \\; (-0.00206), & c_8 &= 2.74023438 \\; (-0.00036) \\\\[8pt] c_9 &= 2.74121094 \\; (+0.00049), & c_{10} &= 2.74072266 \\; (+0.00007) \\end{aligned}$$',
       'The root lies in $(2.74023, 2.74072)$, giving $x \\approx 2.741$ to 3 decimal places.',
     ],
     finalAnswer: '$$x \\approx 2.741$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -438,12 +455,13 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     method: 'Bisection Method on (0, 1)',
     relevantFormula: '$$f(x) = 3x - 2^x$$',
     steps: [
-      'Check endpoints: $f(0) = 0 - 1 = -1 < 0$ and $f(1) = 3 - 2 = 1 > 0$.',
+      'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(0) = 0 - 1 = -1 < 0$$\n$$f(1) = 3 - 2 = 1 > 0$$',
       '$$\\begin{aligned} c_0 &= 0.5, & f(0.5) &= 1.5 - \\sqrt{2} = 0.08579 > 0 \\implies (0, 0.5) \\\\[8pt] c_1 &= 0.25, & f(0.25) &= 0.75 - 2^{0.25} = -0.43921 < 0 \\implies (0.25, 0.5) \\\\[8pt] c_2 &= 0.375, & f(0.375) &= 1.125 - 2^{0.375} = -0.17184 < 0 \\implies (0.375, 0.5) \\\\[8pt] c_3 &= 0.4375, & f(0.4375) &= 1.3125 - 2^{0.4375} = -0.04191 < 0 \\implies (0.4375, 0.5) \\\\[8pt] c_4 &= 0.46875, & f(0.46875) &= 1.40625 - 2^{0.46875} = +0.02234 > 0 \\implies (0.4375, 0.46875) \\end{aligned}$$',
       '$$\\begin{aligned} c_5 &= 0.453125 \\; (-0.00968), & c_6 &= 0.4609375 \\; (+0.00635) \\\\[8pt] c_7 &= 0.45703125 \\; (-0.00166), & c_8 &= 0.45898438 \\; (+0.00235) \\\\[8pt] c_9 &= 0.45800781 \\; (+0.00035), & c_{10} &= 0.45751953 \\; (-0.00066) \\end{aligned}$$',
       'The root lies in $(0.45752, 0.45801)$, so to 3 decimal places $x \\approx 0.458$.',
     ],
     finalAnswer: '$$x \\approx 0.458$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Corrected sign of f(0.46875) = +0.02234 > 0 (source printed negative).',
     difficulty: 'medium',
   },
@@ -462,6 +480,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} c_0 &= \\frac{0 + 1}{2} = 0.5, & f(0.5) &= 0.125 + 1 - 1 = 0.125 > 0 \\implies (0, 0.5) \\\\[8pt] c_1 &= \\frac{0 + 0.5}{2} = 0.25, & f(0.25) &= 0.015625 + 0.5 - 1 = -0.484375 < 0 \\implies (0.25, 0.5) \\end{aligned}$$',
     ],
     finalAnswer: '$$\\text{Interval: } (0, 1);\\quad c_0 = 0.5,\\; c_1 = 0.25$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'easy',
   },
   {
@@ -480,6 +499,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'Similarly, on $(0, 1)$: $c_0 = 0.5$ ($f(0.5) = -0.375 < 0 \\implies (0, 0.5)$) and $c_1 = 0.25$.',
     ],
     finalAnswer: '$$\\text{On } (1, 2): c_0 = 1.5,\\; c_1 = 1.75 \\quad (\\text{or on } (0, 1): c_0 = 0.5,\\; c_1 = 0.25)$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Clarified that f(0)f(1)<0 and f(1)f(2)<0; corrected interval notation for c1.',
     difficulty: 'easy',
   },
@@ -498,6 +518,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} c_0 &= \\frac{0 + 1}{2} = 0.5, & f(0.5) &= 0.5 \\tan(0.5) - 1 \\approx -0.7268 < 0 \\implies (0.5, 1) \\\\[8pt] c_1 &= \\frac{0.5 + 1}{2} = 0.75, & f(0.75) &= 0.75 \\tan(0.75) - 1 \\approx -0.3013 < 0 \\implies (0.75, 1) \\end{aligned}$$',
     ],
     finalAnswer: '$$\\text{Interval: } (0, 1);\\quad c_0 = 0.5,\\; c_1 = 0.75$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -515,6 +536,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'Since $n$ is an integer, $n = 10$ ($2^{10} = 1024 > 1000$).',
     ],
     finalAnswer: '$$n = 10 \\text{ iterations}$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'easy',
   },
   {
@@ -532,6 +554,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'For strict inequality ($< 0.25$), $n = 6$ iterations are required (after $5$ iterations, $\\frac{8}{2^5} = 0.25 \\le 0.25$).',
     ],
     finalAnswer: '$$n = 6 \\text{ iterations (for } < 0.25\\text{; or } 5 \\text{ for } \\le 0.25\\text{)}$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Clarified strict < 0.25 (n=6) vs <= 0.25 (n=5).',
     difficulty: 'easy',
   },
@@ -550,6 +573,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
       'Thus $n = 11$ iterations ($2^{11} = 2048 > 2000$).',
     ],
     finalAnswer: '$$n = 11 \\text{ iterations}$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'easy',
   },
   {
@@ -562,12 +586,13 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     method: 'Bisection Method on (2, 3)',
     relevantFormula: '$$f(x) = x^3 - 2x - 5$$',
     steps: [
-      'Check endpoints: $f(2) = 8 - 4 - 5 = -1 < 0$ and $f(3) = 27 - 6 - 5 = 16 > 0$.',
+      'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(2) = 8 - 4 - 5 = -1 < 0$$\n$$f(3) = 27 - 6 - 5 = 16 > 0$$',
       '$$\\begin{aligned} c_0 &= 2.5, & f(2.5) &= 5.625 > 0 \\implies (2, 2.5) \\\\[8pt] c_1 &= 2.25, & f(2.25) &= 1.8906 > 0 \\implies (2, 2.25) \\\\[8pt] c_2 &= 2.125, & f(2.125) &= 0.3457 > 0 \\implies (2, 2.125) \\\\[8pt] c_3 &= 2.0625, & f(2.0625) &= -0.3513 < 0 \\implies (2.0625, 2.125) \\\\[8pt] c_4 &= 2.09375, & f(2.09375) &= -0.0089 < 0 \\implies (2.09375, 2.125) \\end{aligned}$$',
       '$$\\begin{aligned} c_5 &= 2.109375 \\; (+0.1668), & c_6 &= 2.1015625 \\; (+0.0786) \\\\[8pt] c_7 &= 2.09765625 \\; (+0.0347), & c_8 &= 2.09570313 \\; (+0.0129) \\\\[8pt] c_9 &= 2.09472656 \\; (+0.00195), & c_{10} &= 2.09423828 \\; (-0.00350) \\end{aligned}$$',
       'The root lies in $(2.09424, 2.09473)$, so to 3 decimal places $x \\approx 2.095$ (exact $2.09455$).',
     ],
     finalAnswer: '$$x \\approx 2.095$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -580,12 +605,13 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     method: 'Bisection Method on (0, 1)',
     relevantFormula: '$$f(x) = x e^x - 1$$',
     steps: [
-      'Check endpoints: $f(0) = -1 < 0$ and $f(1) = e - 1 \\approx 1.7183 > 0$.',
+      'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(0) = -1 < 0$$\n$$f(1) = e - 1 \\approx 1.7183 > 0$$',
       '$$\\begin{aligned} c_0 &= 0.5, & f(0.5) &= 0.5 e^{0.5} - 1 = -0.1756 < 0 \\implies (0.5, 1) \\\\[8pt] c_1 &= 0.75, & f(0.75) &= 0.75 e^{0.75} - 1 = 0.5878 > 0 \\implies (0.5, 0.75) \\\\[8pt] c_2 &= 0.625, & f(0.625) &= 0.1677 > 0 \\implies (0.5, 0.625) \\\\[8pt] c_3 &= 0.5625, & f(0.5625) &= -0.0122 < 0 \\implies (0.5625, 0.625) \\\\[8pt] c_4 &= 0.59375, & f(0.59375) &= 0.0755 > 0 \\implies (0.5625, 0.59375) \\end{aligned}$$',
       '$$\\begin{aligned} c_5 &= 0.578125 \\; (+0.0311), & c_6 &= 0.5703125 \\; (+0.0093) \\\\[8pt] c_7 &= 0.56640625 \\; (-0.0015), & c_8 &= 0.56835938 \\; (+0.0039) \\\\[8pt] c_9 &= 0.56738281 \\; (+0.00066), & c_{10} &= 0.56689453 \\; (-0.00069) \\end{aligned}$$',
       'The root lies in $(0.56689, 0.56738)$, giving $x \\approx 0.567$ to 3 decimal places.',
     ],
     finalAnswer: '$$x \\approx 0.567$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -598,12 +624,13 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     method: 'Bisection Method on (2, 3)',
     relevantFormula: '$$f(x) = x^3 - 9x + 1$$',
     steps: [
-      'Check endpoints: $f(2) = 8 - 18 + 1 = -9 < 0$ and $f(3) = 27 - 27 + 1 = 1 > 0$.',
+      'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(2) = 8 - 18 + 1 = -9 < 0$$\n$$f(3) = 27 - 27 + 1 = 1 > 0$$',
       '$$\\begin{aligned} c_0 &= 2.5, & f(2.5) &= -5.875 < 0 \\implies (2.5, 3) \\\\[8pt] c_1 &= 2.75, & f(2.75) &= -2.9531 < 0 \\implies (2.75, 3) \\\\[8pt] c_2 &= 2.875, & f(2.875) &= -1.1113 < 0 \\implies (2.875, 3) \\\\[8pt] c_3 &= 2.9375, & f(2.9375) &= -0.0901 < 0 \\implies (2.9375, 3) \\\\[8pt] c_4 &= 2.96875, & f(2.96875) &= 0.4460 > 0 \\implies (2.9375, 2.96875) \\end{aligned}$$',
       '$$\\begin{aligned} c_5 &= 2.953125 \\; (+0.1757), & c_6 &= 2.9453125 \\; (+0.0422) \\\\[8pt] c_7 &= 2.94140625 \\; (-0.0241), & c_8 &= 2.94335938 \\; (+0.0090) \\\\[8pt] c_9 &= 2.94238281 \\; (-0.0074), & c_{10} &= 2.94287109 \\; (+0.00087) \\end{aligned}$$',
       'The root lies in $(2.94238, 2.94287)$, rounding to $2.943$ at 3 decimal places.',
     ],
     finalAnswer: '$$x \\approx 2.943$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'hard',
   },
   {
@@ -616,12 +643,13 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     method: 'Bisection Method on (0, 1) (Radians)',
     relevantFormula: '$$f(x) = \\cos x - x e^x$$',
     steps: [
-      'Check endpoints: $f(0) = 1 - 0 = 1 > 0$ and $f(1) = \\cos 1 - e \\approx 0.5403 - 2.7183 = -2.1780 < 0$.',
+      'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(0) = 1 - 0 = 1 > 0$$\n$$f(1) = \\cos 1 - e \\approx 0.5403 - 2.7183 = -2.1780 < 0$$',
       '$$\\begin{aligned} c_0 &= 0.5, & f(0.5) &= 0.05322 > 0 \\implies (0.5, 1) \\\\[8pt] c_1 &= 0.75, & f(0.75) &= -0.85606 < 0 \\implies (0.5, 0.75) \\\\[8pt] c_2 &= 0.625, & f(0.625) &= -0.35669 < 0 \\implies (0.5, 0.625) \\\\[8pt] c_3 &= 0.5625, & f(0.5625) &= -0.14114 < 0 \\implies (0.5, 0.5625) \\\\[8pt] c_4 &= 0.53125, & f(0.53125) &= -0.04148 < 0 \\implies (0.5, 0.53125) \\end{aligned}$$',
       '$$\\begin{aligned} c_5 &= 0.515625 \\; (+0.00646), & c_6 &= 0.5234375 \\; (-0.01736) \\\\[8pt] c_7 &= 0.51953125 \\; (-0.00541), & c_8 &= 0.51757813 \\; (+0.00053) \\\\[8pt] c_9 &= 0.51855469 \\; (-0.00243), & c_{10} &= 0.51806641 \\; (-0.00094) \\end{aligned}$$',
       'The root lies in $(0.51758, 0.51807)$, so to 3 decimal places $x \\approx 0.518$.',
     ],
     finalAnswer: '$$x \\approx 0.518$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'hard',
   },
 ];
@@ -642,6 +670,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       'Thus $x_2$ and $x_3$ match to 7 decimal places.',
     ],
     finalAnswer: '$$\\sqrt{3} \\approx 1.7321$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Corrected source header typo that wrote f(x) = x^2 - 5 instead of x^2 - 3.',
     difficulty: 'easy',
   },
@@ -659,6 +688,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 2 \\\\[8pt] x_1 &= \\frac{1}{2}\\left(2 + \\frac{4.5}{2}\\right) = 2.125 \\\\[8pt] x_2 &= \\frac{1}{2}\\left(2.125 + \\frac{4.5}{2.125}\\right) = 2.1213235 \\\\[8pt] x_3 &= \\frac{1}{2}\\left(2.1213235 + \\frac{4.5}{2.1213235}\\right) = 2.1213203 \\end{aligned}$$',
     ],
     finalAnswer: '$$\\sqrt{4.5} \\approx 2.1213$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Verified exact x3 = 2.1213203 (source printed 2.1214088).',
     difficulty: 'easy',
   },
@@ -676,6 +706,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 3 \\\\[8pt] x_1 &= \\frac{1}{2}\\left(3 + \\frac{11}{3}\\right) = 3.3333333 \\\\[8pt] x_2 &= \\frac{1}{2}\\left(3.3333333 + \\frac{11}{3.3333333}\\right) = 3.3166667 \\\\[8pt] x_3 &= \\frac{1}{2}\\left(3.3166667 + \\frac{11}{3.3166667}\\right) = 3.3166248 \\end{aligned}$$',
     ],
     finalAnswer: '$$\\sqrt{11} \\approx 3.3166$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'easy',
   },
   {
@@ -692,6 +723,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 2 \\\\[8pt] x_1 &= 2 - \\frac{8 - 6 - 5}{12 - 3} = 2 + \\frac{3}{9} = 2.3333333 \\\\[8pt] x_2 &= 2.3333333 - \\frac{0.7037037}{13.3333333} = 2.2805556 \\\\[8pt] x_3 &= 2.2805556 - \\frac{0.0193638}{12.602801} = 2.2790201 \\\\[8pt] x_4 &= 2.2790201 - \\frac{0.0000161}{12.581798} = 2.2790188 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 2.2790$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -708,6 +740,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 2 \\\\[8pt] x_1 &= 2 - \\frac{8 - 4 - 5}{12 - 2} = 2.1 \\\\[8pt] x_2 &= 2.1 - \\frac{0.061}{11.23} = 2.0945681 \\\\[8pt] x_3 &= 2.0945681 - \\frac{0.0001857}{11.161646} = 2.0945515 \\\\[8pt] x_4 &= 2.0945515 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 2.0946$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -724,6 +757,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 2.5 \\\\[8pt] x_1 &= 2.5 - \\frac{-3.375}{14.75} = 2.7288136 \\\\[8pt] x_2 &= 2.7288136 - \\frac{0.404684}{18.339270} = 2.7067490 \\\\[8pt] x_3 &= 2.7067490 - \\frac{0.003974}{17.979471} = 2.7065280 \\\\[8pt] x_4 &= 2.7065280 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 2.7065$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -740,6 +774,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 1.25 \\\\[8pt] x_1 &= \\frac{1}{3}\\left(2.5 + \\frac{2}{1.5625}\\right) = 1.26 \\\\[8pt] x_2 &= \\frac{1}{3}\\left(2.52 + \\frac{2}{1.5876}\\right) = 1.2599211 \\\\[8pt] x_3 &= 1.2599210 \\end{aligned}$$',
     ],
     finalAnswer: '$$\\sqrt[3]{2} \\approx 1.2599$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'easy',
   },
   {
@@ -756,6 +791,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 1.5 \\\\[8pt] x_1 &= \\frac{1}{3}\\left(3 + \\frac{4}{2.25}\\right) = 1.5925926 \\\\[8pt] x_2 &= \\frac{1}{3}\\left(3.1851852 + \\frac{4}{2.5363512}\\right) = 1.5874179 \\\\[8pt] x_3 &= \\frac{1}{3}\\left(3.1748358 + \\frac{4}{2.5198956}\\right) = 1.5874011 \\end{aligned}$$',
     ],
     finalAnswer: '$$\\sqrt[3]{4} \\approx 1.5874$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Corrected intermediate calculation (source had 1.553333).',
     difficulty: 'easy',
   },
@@ -773,6 +809,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 2 \\\\[8pt] x_1 &= \\frac{1}{3}\\left(4 + \\frac{12}{4}\\right) = 2.3333333 \\\\[8pt] x_2 &= \\frac{1}{3}\\left(4.6666667 + \\frac{12}{5.4444444}\\right) = 2.2902494 \\\\[8pt] x_3 &= 2.2894288 \\\\[8pt] x_4 &= 2.2894285 \\end{aligned}$$',
     ],
     finalAnswer: '$$\\sqrt[3]{12} \\approx 2.2894$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'easy',
   },
   {
@@ -789,6 +826,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 0.5 \\\\[8pt] x_1 &= 0.5 - \\frac{0.25 - 2.5 + 2}{1 - 5} = 0.5 - \\frac{-0.25}{-4} = 0.4375 \\\\[8pt] x_2 &= 0.4375 - \\frac{0.00390625}{-4.125} = 0.4384470 \\\\[8pt] x_3 &= 0.4384472 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 0.4384$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -805,6 +843,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 0.5 \\\\[8pt] x_1 &= 0.5 - \\frac{0.125 + 0.5 - 1}{0.75 + 1} = 0.5 + \\frac{0.375}{1.75} = 0.7142857 \\\\[8pt] x_2 &= 0.7142857 - \\frac{0.0787172}{2.5306122} = 0.6831797 \\\\[8pt] x_3 &= 0.6831797 - \\frac{0.0020420}{2.4002035} = 0.6823284 \\\\[8pt] x_4 &= 0.6823278 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 0.6823$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -821,6 +860,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 0 \\\\[8pt] x_1 &= 0 - \\frac{1}{3} = -0.3333333 \\\\[8pt] x_2 &= -0.3333333 - \\frac{0.1111111}{2.3333333} = -0.3809524 \\\\[8pt] x_3 &= -0.3809524 - \\frac{0.0022676}{2.2380952} = -0.3819655 \\\\[8pt] x_4 &= -0.3819660 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx -0.38197$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Restored minus sign in x1 = -0.3333333 and negative root -0.38197.',
     difficulty: 'medium',
   },
@@ -838,6 +878,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 0.75 \\\\[8pt] x_1 &= 0.75 - \\frac{0.75 - 0.7316889}{1 + 0.6816388} = 0.7391111 \\\\[8pt] x_2 &= 0.7391111 - \\frac{0.0000435}{1.6736312} = 0.7390851 \\\\[8pt] x_3 &= 0.7390851 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 0.7391$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -854,6 +895,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 0.6 \\\\[8pt] x_1 &= 0.6 - \\frac{1.8 - 0.8253356 - 1}{3 + 0.5646425} = 0.6071075 \\\\[8pt] x_2 &= 0.6071075 - \\frac{0.0000208}{3.5704899} = 0.6071016 \\\\[8pt] x_3 &= 0.6071016 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 0.6071$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -870,6 +912,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 2.5 \\\\[8pt] x_1 &= 2.5 - \\frac{-0.2051499}{0.8322345} = 2.7465050 \\\\[8pt] x_2 &= 2.7465050 - \\frac{0.0051162}{0.8730689} = 2.7406492 \\\\[8pt] x_3 &= 2.7406492 - \\frac{0.0000027}{0.8721426} = 2.7406461 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 2.7406$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'hard',
   },
   {
@@ -886,6 +929,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 1 \\\\[8pt] x_1 &= 1 - \\frac{3 - e}{1 - e} = 1 - \\frac{0.2817182}{-1.7182818} = 1.1639534 \\\\[8pt] x_2 &= 1.1639534 - \\frac{-0.0383546}{-2.2025688} = 1.1464186 \\\\[8pt] x_3 &= 1.1464186 - \\frac{-0.0004839}{-2.1469025} = 1.1461932 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 1.146$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     verifiedNotes: 'Corrected source typo 1.6395 to x1 = 1.1639534.',
     difficulty: 'medium',
   },
@@ -903,6 +947,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 0.8 \\\\[8pt] x_1 &= 0.8 - \\frac{1.7804327 - 2}{1.8 \\times 2.2255409} = 0.8548100 \\\\[8pt] x_2 &= 0.8548100 - \\frac{0.0095932}{4.3591025} = 0.8526092 \\\\[8pt] x_3 &= 0.8526055 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 0.8526$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -919,6 +964,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 0.5 \\\\[8pt] x_1 &= 0.5 - \\frac{1.6487213 - 1.5}{1.6487213 - 3} = 0.6100597 \\\\[8pt] x_2 &= 0.6100597 - \\frac{0.0103731}{-1.1594478} = 0.6189968 \\\\[8pt] x_3 &= 0.6189968 - \\frac{0.0000738}{-1.1429349} = 0.6190613 \\\\[8pt] x_4 &= 0.6190613 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 0.6191$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'medium',
   },
   {
@@ -936,6 +982,7 @@ export const MATH_CHAPTER19_EXERCISE_19_2: MathChapter19QuestionItem[] = [
       '$$\\begin{aligned} x_0 &= 2.8 \\\\[8pt] x_1 &= 2.8 - \\frac{0.937962 - 0.942222}{2.8(-0.942222)} = 2.7983870 \\\\[8pt] x_2 &= 2.7983860 \\\\[8pt] x_3 &= 2.7983860 \\end{aligned}$$',
     ],
     finalAnswer: '$$x \\approx 2.7984$$',
+    conclusion: 'Therefore, the required root/iteration count is obtained to the specified accuracy.',
     difficulty: 'hard',
   },
 ];
@@ -1347,6 +1394,7 @@ export const MATH_CHAPTER19_ALL_SOLVED_QUESTIONS: SolvedQuestion[] = [
     toCalculateOrProve: we.title,
     intermediateSteps: we.steps,
     finalAnswer: we.finalAnswer,
+    conclusionOrNote: we.conclusion,
     status: 'verified',
     sourceReferences: [
       {
@@ -1378,6 +1426,7 @@ export const MATH_CHAPTER19_ALL_SOLVED_QUESTIONS: SolvedQuestion[] = [
     relevantFormula: item.relevantFormula,
     intermediateSteps: item.steps,
     finalAnswer: item.finalAnswer,
+    conclusionOrNote: item.conclusion,
     status: 'verified',
     sourceReferences: [
       {

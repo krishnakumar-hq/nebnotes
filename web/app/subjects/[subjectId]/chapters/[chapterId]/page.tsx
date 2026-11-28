@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../components/MathRenderer';
+import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
@@ -1222,7 +1223,11 @@ function ChapterNotesReaderContent() {
                       return (
                         <article
                           key={q.id}
-                          className={`lesson-question-card lesson-question-${questionKind} bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-5`}
+                          className={
+                            subject.id === 'g11-sci-math'
+                              ? 'py-6 border-b border-[#E5E5EA] space-y-4'
+                              : `lesson-question-card lesson-question-${questionKind} bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-5`
+                          }
                         >
                           {chemistryReferenceVariant && (
                             <LessonContentVisual
@@ -1231,8 +1236,8 @@ function ChapterNotesReaderContent() {
                               label={q.sectionName || (isNepaliSubject ? 'अभ्यास' : 'Exercise')}
                             />
                           )}
-                          {/* Distinct Question Card */}
-                          <div className="bg-[#F5F5F7] rounded-2xl p-5 sm:p-6 border-l-4 border-l-[#0071E3] border border-[#E5E5EA] space-y-3">
+                          {/* Question Header & Statement */}
+                          <div className={subject.id === 'g11-sci-math' ? 'space-y-2' : 'bg-[#F5F5F7] rounded-2xl p-5 sm:p-6 border-l-4 border-l-[#0071E3] border border-[#E5E5EA] space-y-3'}>
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-2">
                                 {q.sectionName && (
@@ -1273,15 +1278,17 @@ function ChapterNotesReaderContent() {
                             </div>
                           </div>
 
-                          {/* Distinct Answer Card */}
+                          {/* Solution Area */}
                           {hasAnswer ? (
-                            <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-4">
-                              <div className="flex items-center space-x-2 text-[#0071E3] border-b border-[#E5E5EA] pb-3">
-                                <CheckCircle2 className="w-4 h-4 text-[#34C759]" />
-                                <span className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
-                                  {isNepaliSubject ? 'उत्तर तथा समाधान' : isLanguageSubject ? 'Model Answer' : 'Detailed Solution'}
-                                </span>
-                              </div>
+                            <div className={subject.id === 'g11-sci-math' ? 'space-y-4' : 'bg-white rounded-2xl p-5 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-4'}>
+                              {subject.id !== 'g11-sci-math' && (
+                                <div className="flex items-center space-x-2 text-[#0071E3] border-b border-[#E5E5EA] pb-3">
+                                  <CheckCircle2 className="w-4 h-4 text-[#34C759]" />
+                                  <span className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+                                    {isNepaliSubject ? 'उत्तर तथा समाधान' : isLanguageSubject ? 'Model Answer' : 'Detailed Solution'}
+                                  </span>
+                                </div>
+                              )}
 
                               {isLanguageSubject ? (
                                 /* LANGUAGE SUBJECT ANSWER FORMAT (Readable textbook style) */
@@ -1290,6 +1297,14 @@ function ChapterNotesReaderContent() {
                                     <MathRenderer content={q.finalAnswer} />
                                   )}
                                 </div>
+                              ) : subject.id === 'g11-sci-math' ? (
+                                /* GRADE 11 MATHEMATICS TEXTBOOK STEPWISE FORMAT (No Step Cards) */
+                                <MathSolutionLayout
+                                  steps={q.intermediateSteps || []}
+                                  finalAnswer={q.finalAnswer || ''}
+                                  conclusion={q.conclusionOrNote}
+                                  formatBoxedAnswer={(ans) => ans}
+                                />
                               ) : (
                                 /* SCIENCE / NUMERICAL SUBJECT ANSWER FORMAT */
                                 <div className="space-y-4">
