@@ -14,6 +14,8 @@ import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 const MathChapter15Hub = dynamic(() => import('../../../../../components/MathChapter15Hub').then((m) => m.MathChapter15Hub), { ssr: false });
 const MathChapter17Hub = dynamic(() => import('../../../../../components/MathChapter17Hub').then((m) => m.MathChapter17Hub), { ssr: false });
+const MathChapter19Hub = dynamic(() => import('../../../../../components/MathChapter19Hub').then((m) => m.MathChapter19Hub), { ssr: false });
+const MathChapter20Hub = dynamic(() => import('../../../../../components/MathChapter20Hub').then((m) => m.MathChapter20Hub), { ssr: false });
 const PhysicsChapter3Hub = dynamic(() => import('../../../../../components/PhysicsChapter3Hub').then((m) => m.PhysicsChapter3Hub), { ssr: false });
 
 const ChemistryReferenceLessonVisual = dynamic(() => import('../../../../../components/ChemistryReferenceLessonVisual').then((m) => m.ChemistryReferenceLessonVisual), { ssr: false });
@@ -527,6 +529,16 @@ function ChapterNotesReaderContent() {
   // Grade 11 Mathematics Chapter 17: Application of Derivatives Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c17' || chapterId === 'chapter-17')) {
     return <MathChapter17Hub />;
+  }
+
+  // Grade 11 Mathematics Chapter 19: Numerical Computation Hub
+  if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c19' || chapterId === 'chapter-19')) {
+    return <MathChapter19Hub />;
+  }
+
+  // Grade 11 Mathematics Chapter 20: Numerical Integration Hub
+  if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c20' || chapterId === 'chapter-20')) {
+    return <MathChapter20Hub />;
   }
 
 

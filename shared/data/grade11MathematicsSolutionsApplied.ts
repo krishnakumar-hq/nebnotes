@@ -1,4 +1,6 @@
 import { SolvedQuestion } from '../types';
+import { MATH_CHAPTER19_ALL_SOLVED_QUESTIONS } from './grade11MathChapter19Learning';
+import { MATH_CHAPTER20_ALL_SOLVED_QUESTIONS } from './grade11MathChapter20Learning';
 
 /**
  * Grade 11 Mathematics Solution Manual — Applied Mathematics, Statistics & Mechanics (COMPLETE CURRICULUM IMPORT)
@@ -763,5 +765,7 @@ export const GRADE11_MATH_SOLUTIONS_APPLIED: SolvedQuestion[] = [
         retrievedAt: '2026-10-23'
       }
     ]
-  }
+  },
+  ...MATH_CHAPTER19_ALL_SOLVED_QUESTIONS,
+  ...MATH_CHAPTER20_ALL_SOLVED_QUESTIONS,
 ];

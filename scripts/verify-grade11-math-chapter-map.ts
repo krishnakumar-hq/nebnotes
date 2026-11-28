@@ -54,7 +54,7 @@ GRADE11_MATH_TEXTBOOK_CHAPTERS.forEach((chapter, index) => {
 });
 
 const mathQuestions = SOLVED_QUESTIONS.filter((question) => question.subjectId === 'g11-sci-math');
-assert(mathQuestions.length === 234, `Expected all 234 Mathematics question records present in source (including complete Lesson 15 Limits & Continuity and Lesson 17 Application of Derivatives); found ${mathQuestions.length}.`);
+assert(mathQuestions.length === 324, `Expected all 324 Mathematics question records present in source (including Lessons 15, 17, 19, and 20); found ${mathQuestions.length}.`);
 assert(new Set(mathQuestions.map((question) => question.id)).size === mathQuestions.length, 'Mathematics question IDs must remain unique.');
 const unverifiedMathRecordIds = new Set([
   'q-g11-mat-ex2_1-q01',

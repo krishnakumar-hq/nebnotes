@@ -1249,6 +1249,136 @@ Optimization problems require translating verbal geometric or physical condition
   },
 
   // =========================================================================
+  // 4c. MATHEMATICS - Numerical Computation (g11-mat-text-c19)
+  // =========================================================================
+  {
+    id: 'note-g11-mat-c19',
+    chapterId: 'g11-mat-text-c19',
+    subjectId: 'g11-sci-math',
+    grade: '11',
+    stream: 'science',
+    unitNumber: 7,
+    unitTitle: 'Computational Methods',
+    lessonNumber: 19,
+    lessonTitle: 'Numerical Computation',
+    title: 'Numerical Computation: Root Finding by Bisection and Newton-Raphson Methods',
+    summary:
+      'Master iterative root-finding methods for algebraic and transcendental equations: Intermediate Value Theorem bracketing, Bisection error bounds, and Newton-Raphson quadratic convergence.',
+    introduction:
+      'Numerical computation enables accurate approximation of roots for equations that cannot be solved in closed algebraic form.',
+    lessonText: `### 1. Bisection Method\nIf $f$ is continuous on $[a, b]$ with $f(a)f(b) < 0$, repeatedly halve the interval using $c_n = \\frac{a_n + b_n}{2}$ until $|c_n - x^*| < \\varepsilon$.\n\n### 2. Newton-Raphson Method\nUsing tangent lines, $x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}$ converges quadratically near a simple root when $f'(x_n) \\neq 0$.`,
+    sections: [
+      {
+        heading: 'Bisection Method & Error Bound',
+        content: 'After $n$ halvings, the interval width is $(b - a)/2^n$, guaranteeing linear convergence.'
+      },
+      {
+        heading: 'Newton-Raphson Iteration',
+        content: 'Tangent-based iteration $x_{n+1} = x_n - f(x_n)/f\'(x_n)$ doubles significant digits per step near simple roots.'
+      }
+    ],
+    definitions: [
+      {
+        term: 'Root Bracketing',
+        nepaliTerm: 'मूल घेराबन्दी',
+        definition: 'Finding [a, b] where f(a) and f(b) have opposite signs.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Newton-Raphson Formula',
+        latex: 'x_{n+1} = x_n - \\frac{f(x_n)}{f\'(x_n)}',
+        explanation: 'Computes the next root estimate from the tangent x-intercept.'
+      }
+    ],
+    stepByStepExamples: [],
+    quickRevisionPoints: [
+      'Bisection always converges when f is continuous and f(a)f(b) < 0.',
+      'Newton-Raphson fails when f\'(x_n) = 0.'
+    ],
+    commonMistakesToAvoid: [],
+    keyGlossary: [],
+    sourceReferences: [
+      {
+        name: 'CDC Nepal Grade 11 Mathematics Curriculum',
+        url: 'https://nebnotes.pages.dev/subjects/g11-sci-math/chapters/g11-mat-text-c19',
+        license: 'public_curriculum',
+        retrievedAt: '2026-11-28'
+      }
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Mathematics Subject Specialist',
+    lastUpdated: '2026-11-28',
+    readTimeMinutes: 25,
+  },
+
+  // =========================================================================
+  // 4d. MATHEMATICS - Numerical Integration (g11-mat-text-c20)
+  // =========================================================================
+  {
+    id: 'note-g11-mat-c20',
+    chapterId: 'g11-mat-text-c20',
+    subjectId: 'g11-sci-math',
+    grade: '11',
+    stream: 'science',
+    unitNumber: 7,
+    unitTitle: 'Computational Methods',
+    lessonNumber: 20,
+    lessonTitle: 'Numerical Integration',
+    title: 'Numerical Integration: Trapezoidal Rule, Simpson’s 1/3 Rule & Error Bounds',
+    summary:
+      'Approximate definite integrals of tabulated data and non-elementary functions using the Composite Trapezoidal Rule and Simpson’s 1/3 Rule.',
+    introduction:
+      'Numerical quadrature evaluates definite integrals when an antiderivative is unavailable or only discrete data points are known.',
+    lessonText: `### 1. Trapezoidal Rule\n$$\\int_a^b f(x)\\,dx \\approx \\frac{h}{2}\\left[(y_0 + y_n) + 2(y_1 + \\cdots + y_{n-1})\\right]$$\n\n### 2. Simpson’s 1/3 Rule ($n$ even)\n$$\\int_a^b f(x)\\,dx \\approx \\frac{h}{3}\\left[(y_0 + y_n) + 4(y_1 + y_3 + \\cdots) + 2(y_2 + y_4 + \\cdots)\\right]$$`,
+    sections: [
+      {
+        heading: 'Trapezoidal Rule',
+        content: 'Approximates sub-intervals by linear chords with $O(h^2)$ error for any $n \\ge 1$.'
+      },
+      {
+        heading: 'Simpson’s 1/3 Rule',
+        content: 'Approximates pairs of sub-intervals by parabolas with $O(h^4)$ error for even $n$.'
+      }
+    ],
+    definitions: [
+      {
+        term: 'Step Size (h)',
+        nepaliTerm: 'चरण चौडाइ',
+        definition: 'Uniform sub-interval width h = (b - a)/n.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Simpson’s 1/3 Rule',
+        latex: 'I_S = \\frac{h}{3}\\left[(y_0 + y_n) + 4\\sum y_{\\text{odd}} + 2\\sum y_{\\text{even}}\\right]',
+        explanation: 'Exact for polynomials up to degree 3 when n is even.'
+      }
+    ],
+    stepByStepExamples: [],
+    quickRevisionPoints: [
+      'Simpson’s 1/3 Rule requires n to be even.',
+      'Simpson’s 1/3 Rule is exact for cubics.'
+    ],
+    commonMistakesToAvoid: [],
+    keyGlossary: [],
+    sourceReferences: [
+      {
+        name: 'CDC Nepal Grade 11 Mathematics Curriculum',
+        url: 'https://nebnotes.pages.dev/subjects/g11-sci-math/chapters/g11-mat-text-c20',
+        license: 'public_curriculum',
+        retrievedAt: '2026-11-28'
+      }
+    ],
+    status: 'verified',
+    version: 1,
+    author: 'NEB Mathematics Subject Specialist',
+    lastUpdated: '2026-11-28',
+    readTimeMinutes: 25,
+  },
+
+  // =========================================================================
   // 5. CHEMISTRY - Hydrocarbons & Markovnikov Rule (g11-chem-c12)
   // =========================================================================
   {
