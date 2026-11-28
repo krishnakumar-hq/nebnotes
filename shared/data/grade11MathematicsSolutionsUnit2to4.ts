@@ -39,7 +39,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT2TO4: SolvedQuestion[] = [
     intermediateSteps: [
       'Step 1: Check the applicability condition: Here $x = \\frac{1}{2}$ and $y = \\frac{1}{3}$. The product $xy = \\frac{1}{2} \\times \\frac{1}{3} = \\frac{1}{6} < 1$. Thus the principal formula applies without adding $\\pi$.',
       'Step 2: Substitute $x$ and $y$ into the identity:\n$$\\tan^{-1}\\left(\\frac{1}{2}\\right) + \\tan^{-1}\\left(\\frac{1}{3}\\right) = \\tan^{-1}\\left(\\frac{\\frac{1}{2} + \\frac{1}{3}}{1 - \\frac{1}{2} \\times \\frac{1}{3}}\\right)$$',
-      'Step 3: Simplify numerator and denominator:\nNumerator: $\\frac{1}{2} + \\frac{1}{3} = \\frac{3 + 2}{6} = \\frac{5}{6}$\nDenominator: $1 - \\frac{1}{6} = \\frac{5}{6}$',
+      'Step 3: Simplify numerator and denominator:\n$$\\text{Numerator: } \\frac{1}{2} + \\frac{1}{3} = \\frac{3 + 2}{6} = \\frac{5}{6}$$\n$$\\text{Denominator: } 1 - \\frac{1}{6} = \\frac{5}{6}$$',
       'Step 4: Compute the quotient:\n$$\\frac{5/6}{5/6} = 1$$',
       'Step 5: Evaluate the inverse tangent:\n$$\\tan^{-1}(1) = \\frac{\\pi}{4}$$',
       'Step 6: Therefore, $\\text{LHS} = \\frac{\\pi}{4} = \\text{RHS}$. Hence proved.'
@@ -78,7 +78,7 @@ export const GRADE11_MATH_SOLUTIONS_UNIT2TO4: SolvedQuestion[] = [
       'Step 1: Compute $2\\tan^{-1}\\left(\\frac{1}{5}\\right)$:\n$$2\\tan^{-1}\\left(\\frac{1}{5}\\right) = \\tan^{-1}\\left(\\frac{2(1/5)}{1 - (1/5)^2}\\right) = \\tan^{-1}\\left(\\frac{2/5}{24/25}\\right) = \\tan^{-1}\\left(\\frac{2}{5} \\times \\frac{25}{24}\\right) = \\tan^{-1}\\left(\\frac{5}{12}\\right)$$',
       'Step 2: Double again to obtain $4\\tan^{-1}\\left(\\frac{1}{5}\\right) = 2\\left[2\\tan^{-1}\\left(\\frac{1}{5}\\right)\\right] = 2\\tan^{-1}\\left(\\frac{5}{12}\\right)$:\n$$2\\tan^{-1}\\left(\\frac{5}{12}\\right) = \\tan^{-1}\\left(\\frac{2(5/12)}{1 - (5/12)^2}\\right) = \\tan^{-1}\\left(\\frac{5/6}{1 - 25/144}\\right) = \\tan^{-1}\\left(\\frac{5/6}{119/144}\\right)$$\n$$= \\tan^{-1}\\left(\\frac{5}{6} \\times \\frac{144}{119}\\right) = \\tan^{-1}\\left(\\frac{120}{119}\\right)$$',
       'Step 3: Now evaluate $4\\tan^{-1}\\left(\\frac{1}{5}\\right) - \\tan^{-1}\\left(\\frac{1}{239}\\right) = \\tan^{-1}\\left(\\frac{120}{119}\\right) - \\tan^{-1}\\left(\\frac{1}{239}\\right)$:\n$$= \\tan^{-1}\\left(\\frac{\\frac{120}{119} - \\frac{1}{239}}{1 + \\frac{120}{119} \\times \\frac{1}{239}}\\right)$$',
-      'Step 4: Simplify the fraction:\nNumerator: $120 \\times 239 - 119 = 28680 - 119 = 28561$\nDenominator: $119 \\times 239 + 120 = 28441 + 120 = 28561$\n$$\\frac{28561}{28561} = 1$$',
+      'Step 4: Simplify the fraction:\n$$\\text{Numerator: } 120 \\times 239 - 119 = 28680 - 119 = 28561$$\n$$\\text{Denominator: } 119 \\times 239 + 120 = 28441 + 120 = 28561$$\n$$\\frac{28561}{28561} = 1$$',
       'Step 5: Hence, $\\tan^{-1}(1) = \\frac{\\pi}{4}$. Machin\'s identity is proven.'
     ],
     finalAnswer: 'Proved: $4\\tan^{-1}\\left(\\frac{1}{5}\\right) - \\tan^{-1}\\left(\\frac{1}{239}\\right) = \\frac{\\pi}{4}$.',

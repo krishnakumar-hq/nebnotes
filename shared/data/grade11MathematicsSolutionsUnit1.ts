@@ -41,9 +41,9 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     relevantFormula: 'Conditional: p \\to q \\text{ is False if and only if } p = T \\text{ and } q = F; \\text{ Conjunction: } A \\land B = T \\iff A = T \\text{ and } B = T',
     intermediateSteps: [
       'Step 1: Determine the number of rows: Since there are 2 propositional variables ($p$ and $q$), the truth table requires $2^2 = 4$ rows representing $(T, T), (T, F), (F, T), (F, F)$.',
-      'Step 2: Evaluate the conditional column $p \\to q$:\n- Row 1 ($p=T, q=T$): $T \\to T = T$\n- Row 2 ($p=T, q=F$): $T \\to F = F$\n- Row 3 ($p=F, q=T$): $F \\to T = T$\n- Row 4 ($p=F, q=F$): $F \\to F = T$',
-      'Step 3: Evaluate the conjunction $[(p \\to q) \\land p]$:\n- Row 1: $T \\land T = T$\n- Row 2: $F \\land T = F$\n- Row 3: $T \\land F = F$\n- Row 4: $T \\land F = F$',
-      'Step 4: Evaluate the final conditional $[(p \\to q) \\land p] \\to q$:\n- Row 1: $T \\to T = T$\n- Row 2: $F \\to F = T$\n- Row 3: $F \\to T = T$\n- Row 4: $F \\to F = T$',
+      'Step 2: Evaluate the conditional column $p \\to q$.\n\n| Row | Evaluation |\n| :--- | :--- |\n| Row 1 ($p=T, q=T$) | $T \\to T = T$ |\n| Row 2 ($p=T, q=F$) | $T \\to F = F$ |\n| Row 3 ($p=F, q=T$) | $F \\to T = T$ |\n| Row 4 ($p=F, q=F$) | $F \\to F = T$ |',
+      'Step 3: Evaluate the conjunction $[(p \\to q) \\land p]$.\n\n| Row | Evaluation |\n| :--- | :--- |\n| Row 1 | $T \\land T = T$ |\n| Row 2 | $F \\land T = F$ |\n| Row 3 | $T \\land F = F$ |\n| Row 4 | $T \\land F = F$ |',
+      'Step 4: Evaluate the final conditional $[(p \\to q) \\land p] \\to q$.\n\n| Row | Evaluation |\n| :--- | :--- |\n| Row 1 | $T \\to T = T$ |\n| Row 2 | $F \\to F = T$ |\n| Row 3 | $F \\to T = T$ |\n| Row 4 | $F \\to F = T$ |',
       'Step 5: Analysis of the final column: Every single entry in the final column is True ($T$). By definition, a compound statement whose truth value is True under every possible interpretation of its components is a tautology (known as Modus Ponens).'
     ],
     finalAnswer: 'The proposition $[(p \\to q) \\land p] \\to q$ is a **tautology** (Modus Ponens rule of inference).',
@@ -78,9 +78,9 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     relevantFormula: '\\sim A \\text{ negates truth value; } A \\equiv B \\iff \\text{truth values of } A \\text{ and } B \\text{ are identical in every row}',
     intermediateSteps: [
       'Step 1: Set up columns for $p, q, \\sim p, \\sim q, p \\land q, \\sim(p \\land q)$, and $(\\sim p \\lor \\sim q)$.',
-      'Step 2: Fill rows for primitive variables:\n- Row 1: $p=T, q=T \\implies \\sim p = F, \\sim q = F$\n- Row 2: $p=T, q=F \\implies \\sim p = F, \\sim q = T$\n- Row 3: $p=F, q=T \\implies \\sim p = T, \\sim q = F$\n- Row 4: $p=F, q=F \\implies \\sim p = T, \\sim q = T$',
-      'Step 3: Compute $p \\land q$ and LHS $\\sim(p \\land q)$:\n- Row 1: $p \\land q = T \\implies \\sim(p \\land q) = F$\n- Row 2: $p \\land q = F \\implies \\sim(p \\land q) = T$\n- Row 3: $p \\land q = F \\implies \\sim(p \\land q) = T$\n- Row 4: $p \\land q = F \\implies \\sim(p \\land q) = T$',
-      'Step 4: Compute RHS $(\\sim p \\lor \\sim q)$:\n- Row 1: $F \\lor F = F$\n- Row 2: $F \\lor T = T$\n- Row 3: $T \\lor F = T$\n- Row 4: $T \\lor T = T$',
+      'Step 2: Fill rows for primitive variables.\n\n| Row | Evaluation |\n| :--- | :--- |\n| Row 1 | $p=T, q=T \\implies \\sim p = F, \\sim q = F$ |\n| Row 2 | $p=T, q=F \\implies \\sim p = F, \\sim q = T$ |\n| Row 3 | $p=F, q=T \\implies \\sim p = T, \\sim q = F$ |\n| Row 4 | $p=F, q=F \\implies \\sim p = T, \\sim q = T$ |',
+      'Step 3: Compute $p \\land q$ and LHS $\\sim(p \\land q)$.\n\n| Row | Evaluation |\n| :--- | :--- |\n| Row 1 | $p \\land q = T \\implies \\sim(p \\land q) = F$ |\n| Row 2 | $p \\land q = F \\implies \\sim(p \\land q) = T$ |\n| Row 3 | $p \\land q = F \\implies \\sim(p \\land q) = T$ |\n| Row 4 | $p \\land q = F \\implies \\sim(p \\land q) = T$ |',
+      'Step 4: Compute RHS $(\\sim p \\lor \\sim q)$.\n\n| Row | Evaluation |\n| :--- | :--- |\n| Row 1 | $F \\lor F = F$ |\n| Row 2 | $F \\lor T = T$ |\n| Row 3 | $T \\lor F = T$ |\n| Row 4 | $T \\lor T = T$ |',
       'Step 5: Compare column 6 [$\\sim(p \\land q)$] and column 7 [$\\sim p \\lor \\sim q$]: Both columns have identical truth values $(F, T, T, T)$ across all four rows. Hence, $\\sim (p \\land q) \\equiv \\sim p \\lor \\sim q$.'
     ],
     finalAnswer: 'Both columns produce $(F, T, T, T)$, proving De Morgan\'s Law: $\\sim (p \\land q) \\equiv \\sim p \\lor \\sim q$.',

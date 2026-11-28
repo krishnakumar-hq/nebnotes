@@ -176,7 +176,7 @@ export const MATH_CHAPTER20_WORKED_EXAMPLES: MathChapter20WorkedExample[] = [
       'Exact value is $\\ln 2 \\approx 0.6931$, so the error is $0.0039$.',
     ],
     finalAnswer: '$$I_T \\approx 0.6970$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Need for Numerical Integration (Quadrature) is evaluated to the stated approximation.',
   },
   {
     id: 'we-20-2',
@@ -190,7 +190,7 @@ export const MATH_CHAPTER20_WORKED_EXAMPLES: MathChapter20WorkedExample[] = [
       'Notice $0.69325$ is within $0.0001$ of $\\ln 2 \\approx 0.69315$!',
     ],
     finalAnswer: '$$I_S \\approx 0.6933$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule on the Same Integral is evaluated to the stated approximation.',
   },
   {
     id: 'we-20-3',
@@ -200,12 +200,12 @@ export const MATH_CHAPTER20_WORKED_EXAMPLES: MathChapter20WorkedExample[] = [
     concept: 'Exactness for Degree ≤ 3',
     steps: [
       'Here $h = \\frac{2 - 0}{2} = 1$, with $x_0 = 0, x_1 = 1, x_2 = 2$.',
-      '$$\\begin{aligned} y_0 &= 1, & y_1 &= 1^3 + 1 = 2, & y_2 &= 2^3 + 1 = 9 \\end{aligned}$$',
+      'Step: Tabulate the ordinates $y_i = f(x_i)$.\n\n| $i$ | $y_i = f(x_i)$ |\n| :---: | :---: |\n| 0 | $1$ |\n| & y_1 | $1^3 + 1$ |\n| & y_2 | $2^3 + 1$ |',
       '$$\\begin{aligned} I_S &= \\frac{1}{3}\\left[(1 + 9) + 4(2)\\right] = \\frac{18}{3} = 6 \\end{aligned}$$',
       'Exact value: $\\left[\\frac{x^4}{4} + x\\right]_0^2 = 4 + 2 = 6$. Exact match!',
     ],
     finalAnswer: '$$I_S = 6$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule Exactness on Cubics is evaluated to the stated approximation.',
   },
   {
     id: 'we-20-4',
@@ -215,12 +215,12 @@ export const MATH_CHAPTER20_WORKED_EXAMPLES: MathChapter20WorkedExample[] = [
     concept: 'Approximating Constants',
     steps: [
       'With $h = 0.25$, $y(x) = \\frac{1}{1 + x^2}$ gives:',
-      '$$\\begin{aligned} y_0 &= 1.00000, & y_1 &= 0.94118, & y_2 &= 0.80000, & y_3 &= 0.64000, & y_4 &= 0.50000 \\end{aligned}$$',
+      'Step: Tabulate the ordinates $y_i = f(x_i)$.\n\n| $i$ | $y_i = f(x_i)$ |\n| :---: | :---: |\n| 0 | $1.00000$ |\n| & y_1 | $0.94118$ |\n| & y_2 | $0.80000$ |\n| & y_3 | $0.64000$ |\n| & y_4 | $0.50000$ |',
       '$$\\begin{aligned} I_S &= \\frac{0.25}{3}\\left[(1 + 0.5) + 4(0.94118 + 0.64000) + 2(0.80000)\\right] = 0.78539 \\end{aligned}$$',
       'Since $\\int_0^1 \\frac{dx}{1+x^2} = \\frac{\\pi}{4}$, we get $\\pi \\approx 4 \\times 0.78539 = 3.14157$.',
     ],
     finalAnswer: '$$I_S \\approx 0.7854,\\quad \\pi \\approx 3.1416$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Approximating π via Numerical Integration is evaluated to the stated approximation.',
   },
   {
     id: 'we-20-5',
@@ -233,7 +233,7 @@ export const MATH_CHAPTER20_WORKED_EXAMPLES: MathChapter20WorkedExample[] = [
       '$$\\begin{aligned} \\text{Distance} &= \\int_0^8 v(t)\\,dt \\approx \\frac{2}{3}\\left[(0 + 4) + 4(6 + 8) + 2(10)\\right] \\\\[8pt] &= \\frac{2}{3}(4 + 56 + 20) = \\frac{160}{3} \\approx 53.33\\text{ m} \\end{aligned}$$',
     ],
     finalAnswer: '$$53.33\\text{ m}$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Distance from Velocity Table is evaluated to the stated approximation.',
   },
   {
     id: 'we-20-6',
@@ -272,7 +272,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{0.5}{2}\\left[(4 + 16) + 2(15 + 28 + 39 + 44 + 37)\\right] \\\\[8pt] &= 0.25\\left[20 + 2(163)\\right] \\\\[8pt] &= 0.25 \\times 346 = 86.5 \\end{aligned}$$',
     ],
     finalAnswer: '$$86.5$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Minimum Sub-intervals for Trapezoidal Error Bound is evaluated to the stated approximation.',
     verifiedNotes: 'Exact sum inside brackets is 20 + 326 = 346, giving 86.5.',
     difficulty: 'easy',
   },
@@ -290,7 +290,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{1}{2}\\left[(0 + 8) + 2(4 + 9 + 13 + 15 + 12)\\right] \\\\[8pt] &= 0.5\\left[8 + 2(53)\\right] = 0.5 \\times 114 = 57 \\end{aligned}$$',
     ],
     finalAnswer: '$$57$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Distance from Velocity-Time Table is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -307,7 +307,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{1}{2}\\left[(2.1 + 2.5) + 2(3.4 + 4.2 + 3.8)\\right] \\\\[8pt] &= 0.5\\left[4.6 + 2(11.4)\\right] = 0.5 \\times 27.4 = 13.7 \\end{aligned}$$',
     ],
     finalAnswer: '$$13.7$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Area Under Tabulated Curve (h = 1) is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -324,7 +324,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= 0.1\\left[(1.00 + 2.44) + 2(1.04 + 1.16 + 1.36 + 1.64 + 2.00)\\right] \\\\[8pt] &= 0.1\\left[3.44 + 2(7.20)\\right] = 0.1 \\times 17.84 = 1.784 \\end{aligned}$$',
     ],
     finalAnswer: '$$1.784$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule with h = 0.2 is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -341,7 +341,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{1}{2}\\left[(1 + 17) + 2(2 + 5 + 10)\\right] \\\\[8pt] &= 0.5\\left[18 + 34\\right] = 26 \\end{aligned}$$',
     ],
     finalAnswer: '$$26$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀⁴ (x² + 1) dx is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -359,7 +359,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       'Exact value is $[x^2 - x]_1^5 = 20 - 0 = 20$.',
     ],
     finalAnswer: '$$20$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₁⁵ (2x - 1) dx is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -376,7 +376,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{1}{2}\\left[(1 + 10) + 2(2 + 5)\\right] \\\\[8pt] &= 0.5(11 + 14) = 12.5 \\end{aligned}$$',
     ],
     finalAnswer: '$$12.5$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀³ (x² + 1) dx is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -389,11 +389,11 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
     method: 'Trapezoidal Rule',
     relevantFormula: '$$h = \\frac{2 - 0}{4} = 0.5$$',
     steps: [
-      'At $x = 0, 0.5, 1.0, 1.5, 2.0$: $y_0 = 0, y_1 = 0.125, y_2 = 1, y_3 = 3.375, y_4 = 8$.',
+      'Step: Tabulate the function values (x = 0, 0.5, 1.0, 1.5, 2.0).\n\n| $i$ | $y_i = f(x_i)$ |\n| :---: | :---: |\n| 0 | $0$ |\n| 1 | $0.125$ |\n| 2 | $1$ |\n| 3 | $3.375$ |\n| 4 | $8$ |',
       '$$\\begin{aligned} I_T &= \\frac{0.5}{2}\\left[(0 + 8) + 2(0.125 + 1 + 3.375)\\right] \\\\[8pt] &= 0.25\\left[8 + 9\\right] = 4.25 \\end{aligned}$$',
     ],
     finalAnswer: '$$4.25$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀² x³ dx is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -410,7 +410,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{0.25}{2}\\left[(1 + 0.5) + 2(0.8 + 0.66667 + 0.57143)\\right] \\\\[8pt] &= 0.125(1.5 + 4.07619) = 0.69702 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.6970$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀¹ dx/(1 + x) is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -427,7 +427,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{0.25}{2}\\left[(1 + 0.5) + 2(0.94118 + 0.8 + 0.64)\\right] \\\\[8pt] &= 0.125(1.5 + 4.76235) = 0.78279 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.7828$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀¹ dx/(1 + x²) is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -444,7 +444,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{0.25}{2}\\left[(1 + 0.5) + 2(0.8 + 0.66667 + 0.57143)\\right] = 0.69702 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.6970$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₁² dx/x is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -457,11 +457,11 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
     method: 'Trapezoidal Rule',
     relevantFormula: '$$h = 0.5$$',
     steps: [
-      'At $x = 0, 0.5, 1.0, 1.5, 2.0$: $y_0 = 1, y_1 = 1.11803, y_2 = 1.41421, y_3 = 1.80278, y_4 = 2.23607$.',
+      'Step: Tabulate the function values (x = 0, 0.5, 1.0, 1.5, 2.0).\n\n| $i$ | $y_i = f(x_i)$ |\n| :---: | :---: |\n| 0 | $1$ |\n| 1 | $1.11803$ |\n| 2 | $1.41421$ |\n| 3 | $1.80278$ |\n| 4 | $2.23607$ |',
       '$$\\begin{aligned} I_T &= \\frac{0.5}{2}\\left[(1 + 2.23607) + 2(1.11803 + 1.41421 + 1.80278)\\right] \\\\[8pt] &= 0.25(3.23607 + 8.67005) = 2.97653 \\end{aligned}$$',
     ],
     finalAnswer: '$$2.9765$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀² √(1 + x²) dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -478,7 +478,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{0.25}{2}\\left[(1 + 2.71828) + 2(1.28403 + 1.64872 + 2.11700)\\right] = 1.72722 \\end{aligned}$$',
     ],
     finalAnswer: '$$1.7272$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀¹ eˣ dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -495,7 +495,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= 0.125\\left[(1 + 0.36788) + 2(0.93941 + 0.77880 + 0.56978)\\right] = 0.74298 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.7430$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀¹ e⁻ˣ² dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -508,11 +508,11 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
     method: 'Trapezoidal Rule',
     relevantFormula: '$$h = \\frac{3 - 1}{4} = 0.5$$',
     steps: [
-      'At $x = 1, 1.5, 2, 2.5, 3$: $y_0 = 0, y_1 = 0.40547, y_2 = 0.69315, y_3 = 0.91629, y_4 = 1.09861$.',
+      'Step: Tabulate the function values (x = 1, 1.5, 2, 2.5, 3).\n\n| $i$ | $y_i = f(x_i)$ |\n| :---: | :---: |\n| 0 | $0$ |\n| 1 | $0.40547$ |\n| 2 | $0.69315$ |\n| 3 | $0.91629$ |\n| 4 | $1.09861$ |',
       '$$\\begin{aligned} I_T &= 0.25\\left[(0 + 1.09861) + 2(0.40547 + 0.69315 + 0.91629)\\right] = 1.28210 \\end{aligned}$$',
     ],
     finalAnswer: '$$1.2821$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₁³ ln x dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -525,11 +525,11 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
     method: 'Trapezoidal Rule (Radians)',
     relevantFormula: '$$h = \\frac{\\pi}{4}$$',
     steps: [
-      'At $x = 0, \\frac{\\pi}{4}, \\frac{\\pi}{2}, \\frac{3\\pi}{4}, \\pi$: $y_0 = 0, y_1 = 0.70711, y_2 = 1, y_3 = 0.70711, y_4 = 0$.',
+      'Step: Tabulate the function values (x = 0, \\frac{\\pi}{4}, \\frac{\\pi}{2}, \\frac{3\\pi}{4}, \\pi).\n\n| $i$ | $y_i = f(x_i)$ |\n| :---: | :---: |\n| 0 | $0$ |\n| 1 | $0.70711$ |\n| 2 | $1$ |\n| 3 | $0.70711$ |\n| 4 | $0$ |',
       '$$\\begin{aligned} I_T &= \\frac{\\pi}{8}\\left[(0 + 0) + 2(0.70711 + 1 + 0.70711)\\right] = 1.89612 \\end{aligned}$$',
     ],
     finalAnswer: '$$1.8961$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀^π sin x dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -546,7 +546,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{\\pi}{8}\\left[(0 + 1) + 2(0.70711)\\right] \\\\[8pt] &= \\frac{\\pi}{8}(2.41421) = 0.94806 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.9481$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀^(π/2) sin x dx is evaluated to the stated approximation.',
     verifiedNotes: 'Corrected source substitution where sqrt(sin(pi/4)) = 0.8409 was mistakenly used instead of sin(pi/4) = 0.707107.',
     difficulty: 'medium',
   },
@@ -564,7 +564,7 @@ export const MATH_CHAPTER20_EXERCISE_20_1: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= \\frac{\\pi}{32}\\left[(1 + 1.41421) + 2(1.01959 + 1.08239 + 1.20269)\\right] = 0.88589 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.8859$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Trapezoidal Rule for ∫₀^(π/4) sec x dx is evaluated to the stated approximation.',
     difficulty: 'hard',
   },
 ];
@@ -584,7 +584,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{1}{3}\\left[(0 + 16) + 4(1 + 9) + 2(4)\\right] \\\\[8pt] &= \\frac{1}{3}(16 + 40 + 8) = \\frac{64}{3} = 21.3333 \\end{aligned}$$',
     ],
     finalAnswer: '$$\\frac{64}{3} \\approx 21.3333$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀⁴ x² dx is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -601,7 +601,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{0.5}{3}\\left[(0 + 8) + 4(0.125 + 3.375) + 2(1)\\right] \\\\[8pt] &= \\frac{0.5}{3}(8 + 14 + 2) = 4 \\end{aligned}$$',
     ],
     finalAnswer: '$$4$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀² x³ dx is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -614,11 +614,11 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
     method: 'Simpson’s 1/3 Rule',
     relevantFormula: '$$h = 0.5$$',
     steps: [
-      'At $x = 1, 1.5, 2, 2.5, 3$: $y_0 = 3, y_1 = 6.375, y_2 = 12, y_3 = 20.625, y_4 = 33$.',
+      'Step: Tabulate the function values (x = 1, 1.5, 2, 2.5, 3).\n\n| $i$ | $y_i = f(x_i)$ |\n| :---: | :---: |\n| 0 | $3$ |\n| 1 | $6.375$ |\n| 2 | $12$ |\n| 3 | $20.625$ |\n| 4 | $33$ |',
       '$$\\begin{aligned} I_S &= \\frac{0.5}{3}\\left[(3 + 33) + 4(6.375 + 20.625) + 2(12)\\right] \\\\[8pt] &= \\frac{0.5}{3}(36 + 108 + 24) = 28 \\end{aligned}$$',
     ],
     finalAnswer: '$$28$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₁³ (x³ + 2x) dx is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -635,7 +635,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{0.25}{3}\\left[(1 + 0.5) + 4(0.8 + 0.57143) + 2(0.66667)\\right] = 0.69325 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.6933$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀¹ dx/(1 + x) is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -652,7 +652,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{0.25}{3}\\left[(1 + 0.5) + 4(0.94118 + 0.64) + 2(0.8)\\right] = 0.78539 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.7854$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀¹ dx/(1 + x²) is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -669,7 +669,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{0.25}{3}\\left[(1 + 0.5) + 4(0.8 + 0.57143) + 2(0.66667)\\right] = 0.69325 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.6933$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₁² dx/x is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -686,7 +686,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{1}{3}\\left[(0 + 2) + 4(1 + 1.73205) + 2(1.41421)\\right] = 5.25221 \\end{aligned}$$',
     ],
     finalAnswer: '$$5.2522$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀⁴ √x dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -703,7 +703,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{0.25}{3}\\left[(1 + 0) + 4(0.96825 + 0.66144) + 2(0.86603)\\right] = 0.77090 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.7709$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀¹ √(1 - x²) dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -720,7 +720,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{2}{3}\\left[(0 + 0) + 4(10 + 25 + 14) + 2(18 + 22)\\right] \\\\[8pt] &= \\frac{2}{3}(0 + 196 + 80) = \\frac{552}{3} = 184 \\end{aligned}$$',
     ],
     finalAnswer: '$$184$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule on Speed Table is evaluated to the stated approximation.',
     difficulty: 'easy',
   },
   {
@@ -737,7 +737,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{0.25}{3}\\left[(1 + 2.71828) + 4(1.28403 + 2.11700) + 2(1.64872)\\right] = 1.71832 \\end{aligned}$$',
     ],
     finalAnswer: '$$1.7183$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀¹ eˣ dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -754,7 +754,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{0.25}{3}\\left[(0 + 0.34657) + 4(0.17851 + 0.31978) + 2(0.27031)\\right] = 0.24003 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.2400$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₁² (ln x)/x dx is evaluated to the stated approximation.',
     verifiedNotes: 'Corrected table entry y(2) = ln(2)/2 = 0.3466 (source table printed 0.4566).',
     difficulty: 'medium',
   },
@@ -772,7 +772,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{0.25}{3}\\left[(1 + 0.36788) + 4(0.93941 + 0.56978) + 2(0.77880)\\right] = 0.74686 \\end{aligned}$$',
     ],
     finalAnswer: '$$0.7469$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀¹ e⁻ˣ² dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -789,7 +789,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{\\pi}{12}\\left[(0 + 0) + 4(0.70711 + 0.70711) + 2(1)\\right] = 2.00456 \\end{aligned}$$',
     ],
     finalAnswer: '$$2.0046$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀^π sin x dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -806,7 +806,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{\\pi}{24}\\left[(1 + 0) + 4(0.92388 + 0.38268) + 2(0.70711)\\right] = 1.00013 \\end{aligned}$$',
     ],
     finalAnswer: '$$1.0001$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀^(π/2) cos x dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -819,11 +819,11 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
     method: 'Simpson’s 1/3 Rule (Radians)',
     relevantFormula: '$$h = \\frac{\\pi}{4}$$',
     steps: [
-      'At $x = 0, \\frac{\\pi}{4}, \\frac{\\pi}{2}, \\frac{3\\pi}{4}, \\pi$: $y_0 = 0, y_1 = 0.5, y_2 = 1, y_3 = 0.5, y_4 = 0$.',
+      'Step: Tabulate the function values (x = 0, \\frac{\\pi}{4}, \\frac{\\pi}{2}, \\frac{3\\pi}{4}, \\pi).\n\n| $i$ | $y_i = f(x_i)$ |\n| :---: | :---: |\n| 0 | $0$ |\n| 1 | $0.5$ |\n| 2 | $1$ |\n| 3 | $0.5$ |\n| 4 | $0$ |',
       '$$\\begin{aligned} I_S &= \\frac{\\pi}{12}\\left[(0 + 0) + 4(0.5 + 0.5) + 2(1)\\right] = \\frac{\\pi}{12}(6) = \\frac{\\pi}{2} \\approx 1.5708 \\end{aligned}$$',
     ],
     finalAnswer: '$$\\frac{\\pi}{2} \\approx 1.5708$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀^π sin² x dx is evaluated to the stated approximation.',
     verifiedNotes: 'Aligned header to n = 4 (h = pi/4) matching the 5 ordinates.',
     difficulty: 'medium',
   },
@@ -843,7 +843,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       'Exact value: $\\left[\\frac{x^3}{3}\\right]_0^4 = \\frac{64}{3} \\approx 21.3333$. Simpson’s 1/3 Rule is exact.',
     ],
     finalAnswer: '$$I_T = 22,\\quad I_S = \\text{Exact} = 21.3333$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Compare Trapezoidal, Simpson’s 1/3, and Exact for ∫₀⁴ x² dx is evaluated to the stated approximation.',
     verifiedNotes: 'Corrected Trapezoidal formula to h/2 (source mistakenly used h/3).',
     difficulty: 'medium',
   },
@@ -861,7 +861,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       'Simpson’s 1/3: $I_S = \\frac{0.25}{3}\\left[(1 + 0.5) + 4(0.8 + 0.57143) + 2(0.66667)\\right] = 0.69325$ (error $= 0.00010$).',
     ],
     finalAnswer: '$$I_T \\approx 0.69702,\\quad I_S \\approx 0.69325$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Compare Trapezoidal and Simpson’s 1/3 for ∫₀¹ dx/(1 + x) is evaluated to the stated approximation.',
     verifiedNotes: 'Fixed source factor typo 8(...) to 2(...) in Trapezoidal formula.',
     difficulty: 'medium',
   },
@@ -879,7 +879,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_T &= 0.25\\left[(1 + 7.38906) + 2(1.64872 + 2.71828 + 4.48169)\\right] = 6.52161 \\\\[8pt] I_S &= \\frac{0.5}{3}\\left[(1 + 7.38906) + 4(1.64872 + 4.48169) + 2(2.71828)\\right] = 6.39121 \\end{aligned}$$',
     ],
     finalAnswer: '$$I_T \\approx 6.5216,\\quad I_S \\approx 6.3912,\\quad \\text{Exact} \\approx 6.3891$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Compare Trapezoidal and Simpson’s 1/3 for ∫₀² eˣ dx is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -897,7 +897,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       'Therefore $n = 8$ sub-intervals ($9$ partition points) are required.',
     ],
     finalAnswer: '$$n = 8 \\text{ sub-intervals (9 partition points)}$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Minimum Sub-intervals for Trapezoidal Error Bound on ∫₁³ (2/x) dx is evaluated to the stated approximation.',
     verifiedNotes: 'Explicitly verified error bound numerator (3-1)^3 * 4 / 12 = 8/3.',
     difficulty: 'hard',
   },
@@ -915,7 +915,7 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
       '$$\\begin{aligned} I_S &= \\frac{1}{3}\\left[(1 + 0.02703) + 4(0.5 + 0.1 + 0.03846) + 2(0.2 + 0.05882)\\right] \\\\[8pt] &= \\frac{1}{3}(1.02703 + 2.55385 + 0.51765) = 1.36617 \\end{aligned}$$',
     ],
     finalAnswer: '$$1.3662$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀⁶ dx/(1 + x²) is evaluated to the stated approximation.',
     difficulty: 'medium',
   },
   {
@@ -928,11 +928,11 @@ export const MATH_CHAPTER20_EXERCISE_20_2: MathChapter20QuestionItem[] = [
     method: 'Simpson’s 1/3 Rule (Radians)',
     relevantFormula: '$$h = \\frac{\\pi}{8}$$',
     steps: [
-      'At $x = 0, \\frac{\\pi}{8}, \\frac{\\pi}{4}, \\frac{3\\pi}{8}, \\frac{\\pi}{2}$: $y_0 = 0, y_1 = 0.61862, y_2 = 0.84090, y_3 = 0.96119, y_4 = 1.00000$.',
+      'Step: Tabulate the function values (x = 0, \\frac{\\pi}{8}, \\frac{\\pi}{4}, \\frac{3\\pi}{8}, \\frac{\\pi}{2}).\n\n| $i$ | $y_i = f(x_i)$ |\n| :---: | :---: |\n| 0 | $0$ |\n| 1 | $0.61862$ |\n| 2 | $0.84090$ |\n| 3 | $0.96119$ |\n| 4 | $1.00000$ |',
       '$$\\begin{aligned} I_S &= \\frac{\\pi}{24}\\left[(0 + 1) + 4(0.61862 + 0.96119) + 2(0.84090)\\right] = 1.17823 \\end{aligned}$$',
     ],
     finalAnswer: '$$1.1782$$',
-    conclusion: 'Thus, the definite integral is approximated accurately using the specified numerical quadrature rule.',
+    conclusion: 'Thus, Simpson’s 1/3 Rule for ∫₀^(π/2) √(sin x) dx is evaluated to the stated approximation.',
     verifiedNotes: 'Corrected integrand header to sqrt(sin x) matching the tabulated values.',
     difficulty: 'hard',
   },
