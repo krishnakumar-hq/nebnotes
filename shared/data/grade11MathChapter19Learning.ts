@@ -126,7 +126,7 @@ After $n$ bisection steps (or $n$ midpoints), the maximum possible error satisfi
 
 $$|c_n - x^*| \\le \\frac{b_0 - a_0}{2^{n+1}}$$
 
-For an interval halved $n$ times to length $b - a}{2^n} < \\varepsilon$, the required number of iterations satisfies:
+For an interval halved $n$ times to length $\\frac{b - a}{2^n} < \\varepsilon$, the required number of iterations satisfies:
 
 $$n > \\frac{\\ln\\left(\\frac{b - a}{\\varepsilon}\\right)}{\\ln 2}$$
 
@@ -378,7 +378,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     steps: [
       'Step 1: Evaluate the function at the endpoints of the interval.\n$$f(1) = 2 - 1 - 5 = -4 < 0$$\n$$f(2) = 8 - 2 - 5 = 1 > 0$$',
       'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $1.5$ | $f(1.5) = -2.0 < 0 \\implies (1.5, 2)$ |\n| $1$ | $1.75$ | $f(1.75) = -0.625 < 0 \\implies (1.75, 2)$ |\n| $2$ | $1.875$ | $f(1.875) = 0.15625 > 0 \\implies (1.75, 1.875)$ |\n| $3$ | $1.8125$ | $f(1.8125) = -0.2421875 < 0 \\implies (1.8125, 1.875)$ |\n| $4$ | $1.84375$ | $f(1.84375) = -0.0449219 < 0 \\implies (1.84375, 1.875)$ |',
-      'Continuing bisection to achieve 4-decimal-place accuracy ($1}{2^{n+1}} < 0.00005$):',
+      'Continuing bisection to achieve 4-decimal-place accuracy ($\\frac{1}{2^{n+1}} < 0.00005$):',
       'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $5$ | $1.859375$ | $c_6 = 1.8515625 \\; (+), c_7 = 1.84765625 \\; (-)$ |\n| $8$ | $1.84960938$ | $c_9 = 1.85058594 \\; (-), c_{10} = 1.85107422 \\; (+)$ |\n| $11$ | $1.85083008$ | $c_{12} = 1.85070801 \\; (-), c_{13} = 1.85076904 \\; (-0.000077)$ |',
       'The true root is $1 + \\sqrt{41}}{4} \\approx 1.850781$, so to 4 decimal places $x \\approx 1.8508$.',
     ],
@@ -514,7 +514,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     relevantFormula: '$$f(x) = x \\tan x - 1$$',
     steps: [
       'In radians, $f(0) = 0 - 1 = -1 < 0$ and $f(1) = 1 \\cdot \\tan(1) - 1 \\approx 1.5574 - 1 = 0.5574 > 0$.',
-      'Since $f$ is continuous on $[0, 1]$ (as $\\pi}{2} \\approx 1.5708 > 1$) and $f(0)f(1) < 0$, a root lies in $(0, 1)$.',
+      'Since $f$ is continuous on $[0, 1]$ (as $\\frac{\\pi}{2} \\approx 1.5708 > 1$) and $f(0)f(1) < 0$, a root lies in $(0, 1)$.',
       'Step: Perform bisection iterations and record the midpoint and function sign.\n\n| $n$ | Midpoint $c_n$ | $f(c_n)$ & Next Interval |\n| :---: | :---: | :--- |\n| $0$ | $0.5$ | $f(0.5) = 0.5 \\tan(0.5) - 1 \\approx -0.7268 < 0 \\implies (0.5, 1)$ |\n| $1$ | $0.75$ | $f(0.75) = 0.75 \\tan(0.75) - 1 \\approx -0.3013 < 0 \\implies (0.75, 1)$ |',
     ],
     finalAnswer: '$$\\text{Interval: } (0, 1);\\quad c_0 = 0.5,\\; c_1 = 0.75$$',
@@ -529,7 +529,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     title: 'Iterations Needed for [1, 2] with ε = 10⁻³',
     prompt: 'How many iterations of the bisection method are needed to find a root in $[1, 2]$ with error less than $\\varepsilon = 10^{-3}$?',
     method: 'Bisection Error Bound Formula',
-    relevantFormula: '$$b - a}{2^n} < \\varepsilon$$',
+    relevantFormula: '$$\\frac{b - a}{2^n} < \\varepsilon$$',
     steps: [
       'Given $a = 1$, $b = 2$, and $\\varepsilon = 10^{-3} = 0.001$.',
       '$$\\begin{aligned} \\frac{2 - 1}{2^n} &< 10^{-3} \\\\[8pt] 2^n &> 1000 \\\\[8pt] n &> \\frac{\\ln 1000}{\\ln 2} \\approx 9.9658 \\end{aligned}$$',
@@ -547,11 +547,11 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     title: 'Iterations Needed for [0, 8] with ε = 0.25',
     prompt: 'How many bisection iterations are needed on $[0, 8]$ so that the interval width (or error bound) is less than $0.25$?',
     method: 'Bisection Error Bound Formula',
-    relevantFormula: '$$b - a}{2^n} < \\varepsilon$$',
+    relevantFormula: '$$\\frac{b - a}{2^n} < \\varepsilon$$',
     steps: [
       'Given $a = 0$, $b = 8$, and $\\varepsilon = 0.25 = \\frac{1}{4}$.',
       '$$\\begin{aligned} \\frac{8 - 0}{2^n} &< 0.25 \\\\[8pt] 2^n &> \\frac{8}{0.25} = 32 \\\\[8pt] 2^n &> 2^5 \\implies n > 5 \\end{aligned}$$',
-      'For strict inequality ($< 0.25$), $n = 6$ iterations are required (after $5$ iterations, $8}{2^5} = 0.25 \\le 0.25$).',
+      'For strict inequality ($< 0.25$), $n = 6$ iterations are required (after $5$ iterations, $\\frac{8}{2^5} = 0.25 \\le 0.25$).',
     ],
     finalAnswer: '$$n = 6 \\text{ iterations (for } < 0.25\\text{; or } 5 \\text{ for } \\le 0.25\\text{)}$$',
     conclusion: 'Thus, for Iterations Needed for [0, 8] with ε = 0.25, the numerical approximation satisfies the required accuracy.',
@@ -566,7 +566,7 @@ export const MATH_CHAPTER19_EXERCISE_19_1: MathChapter19QuestionItem[] = [
     title: 'Iterations Needed for [1, 2] with ε = 0.0005',
     prompt: 'Find the minimum number of bisection iterations required on $[1, 2]$ to achieve an error less than $0.0005$.',
     method: 'Bisection Error Bound Formula',
-    relevantFormula: '$$b - a}{2^n} < 0.0005$$',
+    relevantFormula: '$$\\frac{b - a}{2^n} < 0.0005$$',
     steps: [
       'Given $a = 1$, $b = 2$, and $\\varepsilon = 0.0005 = 5 \\times 10^{-4}$.',
       '$$\\begin{aligned} \\frac{2 - 1}{2^n} &< 0.0005 \\\\[8pt] 2^n &> 2000 \\\\[8pt] n &> \\frac{\\ln 2000}{\\ln 2} \\approx 10.9658 \\end{aligned}$$',
@@ -1009,10 +1009,10 @@ export const MATH_CHAPTER19_MCQS: MathChapter19McqItem[] = [
     questionNumber: 2,
     questionText: 'In the bisection method, the first approximation $c_0$ on $[a, b]$ is given by:',
     options: [
-      { key: 'A', text: '$a - b}{2}$' },
-      { key: 'B', text: '$a + b}{2}$' },
+      { key: 'A', text: '$\\frac{a - b}{2}$' },
+      { key: 'B', text: '$\\frac{a + b}{2}$' },
       { key: 'C', text: '$\\sqrt{ab}$' },
-      { key: 'D', text: '$a f(b) - b f(a)}{f(b) - f(a)}$' },
+      { key: 'D', text: '$\\frac{a f(b) - b f(a)}{f(b) - f(a)}$' },
     ],
     correctOptionKey: 'B',
     explanation: 'Bisection always takes the arithmetic midpoint $c_0 = \\frac{a + b}{2}$.',
@@ -1045,7 +1045,7 @@ export const MATH_CHAPTER19_MCQS: MathChapter19McqItem[] = [
       { key: 'D', text: '$2$ (quadratic)' },
     ],
     correctOptionKey: 'B',
-    explanation: 'Each bisection step halves the interval width, so the error shrinks by a constant factor $1}{2}$, giving linear convergence ($p = 1$).',
+    explanation: 'Each bisection step halves the interval width, so the error shrinks by a constant factor $\\frac{1}{2}$, giving linear convergence ($p = 1$).',
     conceptTag: 'Convergence Rate',
   },
   {
@@ -1060,7 +1060,7 @@ export const MATH_CHAPTER19_MCQS: MathChapter19McqItem[] = [
       { key: 'D', text: '$0.0625$' },
     ],
     correctOptionKey: 'C',
-    explanation: 'After $n = 3$ steps, the width is $3 - 2}{2^3} = \\frac{1}{8} = 0.125$.',
+    explanation: 'After $n = 3$ steps, the width is $\\frac{3 - 2}{2^3} = \\frac{1}{8} = 0.125$.',
     conceptTag: 'Error Bound',
   },
   {
@@ -1270,7 +1270,7 @@ export const MATH_CHAPTER19_MCQS: MathChapter19McqItem[] = [
       { key: 'D', text: '$1 + \\cos x$' },
     ],
     correctOptionKey: 'B',
-    explanation: '$d}{dx}(x - \\cos x) = 1 - (-\\sin x) = 1 + \\sin x$.',
+    explanation: '$\\frac{d}{dx}(x - \\cos x) = 1 - (-\\sin x) = 1 + \\sin x$.',
     conceptTag: 'Derivative Calculation',
   },
   {
@@ -1308,7 +1308,7 @@ export const MATH_CHAPTER19_IMPORTANT_QUESTIONS: MathChapter19ImportantQuestion[
     type: 'short_analytical',
     question: 'State the stopping criterion and derive the minimum number of bisection iterations needed on $[a, b]$ to guarantee error $< \\varepsilon$.',
     marks: 4,
-    solution: 'After $n$ halvings, the interval width is $b - a}{2^n}$. Requiring $b - a}{2^n} < \\varepsilon$ gives $2^n > \\frac{b - a}{\\varepsilon}$, so $n > \\log_2\\left(\\frac{b - a}{\\varepsilon}\\right) = \\frac{\\ln((b - a)/\\varepsilon)}{\\ln 2}$.',
+    solution: 'After $n$ halvings, the interval width is $\\frac{b - a}{2^n}$. Requiring $\\frac{b - a}{2^n} < \\varepsilon$ gives $2^n > \\frac{b - a}{\\varepsilon}$, so $n > \\log_2\\left(\\frac{b - a}{\\varepsilon}\\right) = \\frac{\\ln((b - a)/\\varepsilon)}{\\ln 2}$.',
     nebRelevance: 'Core theoretical and numerical question in NEB exams.',
   },
   {
