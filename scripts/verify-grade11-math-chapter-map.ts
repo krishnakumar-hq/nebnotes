@@ -54,7 +54,7 @@ GRADE11_MATH_TEXTBOOK_CHAPTERS.forEach((chapter, index) => {
 });
 
 const mathQuestions = SOLVED_QUESTIONS.filter((question) => question.subjectId === 'g11-sci-math');
-assert(mathQuestions.length === 324, `Expected all 324 Mathematics question records present in source (including Lessons 15, 17, 19, and 20); found ${mathQuestions.length}.`);
+assert(mathQuestions.length === 437, `Expected all 437 Mathematics question records present in source (including Lessons 1, 15, 17, 19, and 20); found ${mathQuestions.length}.`);
 assert(new Set(mathQuestions.map((question) => question.id)).size === mathQuestions.length, 'Mathematics question IDs must remain unique.');
 const unverifiedMathRecordIds = new Set([
   'q-g11-mat-ex2_1-q01',
@@ -207,14 +207,14 @@ assert(
   'Curve Sketching Exercise 3.1 records remain stored but explicitly require source review.',
 );
 assert(
-  dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter1Id }).every((question) => ['1.1', '1.2', '1.3'].includes(question.exerciseNumber || '')),
-  'Chapter 1 source records must remain limited to Exercises 1.1, 1.2, and 1.3.',
+  dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter1Id }).every((question) => ['1.1', '1.2', '1.3', 'Worked Examples'].includes(question.exerciseNumber || '')),
+  'Chapter 1 source records must remain limited to Exercises 1.1, 1.2, 1.3, and Worked Examples.',
 );
 
 const chapterPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx');
 const chapterPage = fs.readFileSync(chapterPagePath, 'utf8');
-assert(chapterPage.includes("getGrade11MathExerciseHref('1-1')"), 'Opening canonical Chapter 1 resolves the Exercise 1.1 default route.');
-assert(chapterPage.includes('router.replace(defaultMathExerciseHref)'), 'Canonical Chapter 1 opens Exercise 1.1 by default.');
+assert(chapterPage.includes("getGrade11MathExerciseHref('1-1')"), 'Opening canonical Chapter 1 resolves the Exercise 1.1 route.');
+assert(chapterPage.includes('<MathChapter1Hub />'), 'Canonical Chapter 1 renders MathChapter1Hub directly.');
 assert(chapterPage.includes("searchParams.get('overview') === '1'"), 'The Chapter 1 overview remains directly accessible for back navigation.');
 assert(chapterPage.includes('!isGrade11MathChapter1 && ('), 'Chapter 1 does not display the editorial-preparation banner.');
 assert(chapterPage.includes('Curve Sketching content in editorial preparation'), 'Unverified Curve Sketching content shows a dedicated preparation notice.');

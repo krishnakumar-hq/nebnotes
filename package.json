@@ -8,8 +8,9 @@
     "dev": "npm --prefix web run dev",
     "start": "npm --prefix web run start",
     "lint": "npm --prefix web run lint",
-    "test": "node scripts/verify-chemistry-content.mjs && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-english.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-chapter-map.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-lesson15.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-lesson17.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-unit7.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-math-textbook-standard.ts && node scripts/verify-all-physics.mjs && node ./web/node_modules/tsx/dist/cli.mjs scripts/audit_duplicates.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-calendar.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-bachelors-csit.ts",
+    "test": "node scripts/verify-chemistry-content.mjs && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-english.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-chapter-map.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-lesson1.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-lesson15.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-lesson17.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-unit7.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-math-textbook-standard.ts && node scripts/verify-all-physics.mjs && node ./web/node_modules/tsx/dist/cli.mjs scripts/audit_duplicates.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-calendar.ts && node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-bachelors-csit.ts",
     "test:bachelors": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-bachelors-csit.ts",
+    "test:math-lesson1": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-lesson1.ts",
     "test:math-lesson15": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-lesson15.ts",
     "test:math-lesson17": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-lesson17.ts",
     "test:math-unit7": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-grade11-math-unit7.ts",
@@ -31,7 +32,7 @@
     "test:physics": "node scripts/verify-all-physics.mjs",
     "typecheck:mobile": "npm --prefix mobile run typecheck",
     "test:redesign": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-redesign-and-separation.ts",
-    "test:security": "node -e \"process.env.NODE_PATH=require('path').resolve('web/node_modules'); require('module').Module._initPaths(); require('./web/node_modules/tsx/dist/cli.mjs');\" scripts/verify-security.ts",
+    "test:security": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('web/node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-security.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "pages:build": "npm --prefix web run pages:build"
   },
   "keywords": [
