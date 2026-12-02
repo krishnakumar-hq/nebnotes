@@ -671,7 +671,7 @@
 }
 
 .chemistry-reference-pilot .editorial-main {
-  max-width: 900px;
+  max-width: none;
 }
 
 .chemistry-reference-pilot .editorial-main > section > div,

@@ -151,7 +151,7 @@ export function PhysicsChapter5Hub() {
     <div className="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-900 pb-20">
       {/* Top Header / Breadcrumb Bar */}
       <div className="border-b border-sky-100 bg-white/80 backdrop-blur-md sticky top-0 z-30">
-        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+        <div className="mx-auto w-full px-3.5 py-3 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
           <Breadcrumb items={breadcrumbItems} />
           <div className="flex items-center gap-2">
             <button
@@ -178,7 +178,7 @@ export function PhysicsChapter5Hub() {
         <div className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-sky-200/40 blur-3xl pointer-events-none" />
         <div className="absolute right-1/3 -bottom-20 h-64 w-64 rounded-full bg-blue-100/30 blur-2xl pointer-events-none" />
 
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="mx-auto w-full px-3.5 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 border border-sky-300 px-3 py-1 text-xs font-bold text-sky-900 shadow-2xs">
               <Zap size={13} className="text-sky-700" />
@@ -224,7 +224,7 @@ export function PhysicsChapter5Hub() {
       </div>
 
       {/* Main Container */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-8">
+      <div className="mx-auto w-full px-3.5 sm:px-6 lg:px-8 mt-8">
         {/* Four-Module Tabs Navigation */}
         <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Learning Modules">
           {MODULE_TABS.map((tab) => {

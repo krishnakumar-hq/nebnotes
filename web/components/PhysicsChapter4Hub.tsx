@@ -120,7 +120,7 @@ export function PhysicsChapter4Hub() {
 
   return (
     <main className="min-h-screen bg-[#f4f9fd] pb-20">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full px-3.5 py-6 sm:px-6 lg:px-8">
         {/* Navigation & Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link

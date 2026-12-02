@@ -148,7 +148,7 @@ export function PhysicsChapter6Hub() {
     <div className="min-h-screen bg-slate-50/50 pb-20 font-sans text-slate-800">
       {/* Top Header / Breadcrumb navigation */}
       <div className="border-b border-sky-100 bg-white/90 backdrop-blur-md sticky top-0 z-30">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full items-center justify-between px-3.5 py-3 sm:px-6 lg:px-8">
           <Breadcrumb items={breadcrumbItems} />
           <div className="flex items-center gap-3">
             {/* Font sizing controller */}
@@ -185,7 +185,7 @@ export function PhysicsChapter6Hub() {
 
       {/* Chapter Hero Banner */}
       <div className="relative overflow-hidden border-b border-sky-100 bg-gradient-to-b from-sky-50/80 via-white to-slate-50/50 py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full px-3.5 sm:px-6 lg:px-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-100/60 px-3 py-1 text-xs font-bold text-sky-900">
             <span className="flex h-2 w-2 rounded-full bg-sky-600 animate-pulse"></span>
             Grade 11 Physics • Chapter 6
@@ -220,7 +220,7 @@ export function PhysicsChapter6Hub() {
       </div>
 
       {/* Main Container */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-8">
+      <div className="mx-auto w-full px-3.5 sm:px-6 lg:px-8 mt-8">
         {/* Four-Module Tabs Navigation */}
         <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Learning Modules">
           {MODULE_TABS.map((tab) => {

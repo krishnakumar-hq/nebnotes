@@ -74,7 +74,7 @@ export function ChemistryUnit4Hub() {
   const setFilter = (key: keyof PeriodicFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const resetQuiz = () => { setAnswers({}); setChecked({}); };
 
-  return <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-20 text-slate-800"><div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+  return <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-20 text-slate-800"><div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
     <Link href="/subjects/g11-sci-chem" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"><ArrowLeft className="h-4 w-4" aria-hidden="true"/>Back to Chemistry units</Link>
     <header className="mt-5 rounded-[2rem] border border-emerald-100 bg-[linear-gradient(118deg,#f1fbf5_0%,#f8fbf8_54%,#fff7e9_100%)] p-5 shadow-sm sm:p-8 lg:p-10">
       <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[1fr_.9fr]"><div className="min-w-0"><div className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wider"><span className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-emerald-900">Grade 11 Chemistry</span><span className="rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-orange-900">Unit 4</span></div>

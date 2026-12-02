@@ -560,7 +560,7 @@ function ChapterNotesReaderContent() {
     <div className={`min-h-screen bg-white pb-24 ${chemistryReferenceVariant ? `chemistry-reference-pilot chemistry-reference-pilot-${chemistryReferenceVariant}` : ''} ${isG12NepaliLesson1 ? 'g12-nepali' : ''}`}>
       {/* Top Breadcrumb & Mobile Lesson Switcher Bar */}
       <div className="bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+        <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 overflow-x-auto min-w-0">
             <Link
               href={`/subjects/${subject.id}`}
@@ -619,7 +619,7 @@ function ChapterNotesReaderContent() {
       </div>
 
       {/* Main Study Container: Sidebar + Content */}
-      <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+      <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8">
         <div className="flex gap-8 items-start">
           {/* ============================================================ */}
           {/* DESKTOP STICKY COLLAPSIBLE SIDEBAR                           */}

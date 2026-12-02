@@ -112,7 +112,7 @@ export function ChemistryUnit11Hub() {
 
   return (
     <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-16 text-slate-800">
-      <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
         <Link
           href="/subjects/g11-sci-chem"
           className="inline-flex items-center gap-2 text-sm font-semibold text-sky-800 hover:text-sky-900 transition-colors"

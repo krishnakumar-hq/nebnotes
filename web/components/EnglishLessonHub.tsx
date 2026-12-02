@@ -503,7 +503,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
     <div className="g12-english min-h-screen bg-[#F8F8F5] text-[#263238] font-sans pb-24 selection:bg-[#EAF2F1] selection:text-[#244A50]">
       {/* Top Breadcrumb & Control Bar */}
       <div className="sticky top-0 z-40 bg-[#F8F8F5]/95 backdrop-blur border-b border-[#DCE5E4] px-3.5 sm:px-6 lg:px-8 py-3">
-        <div className="w-full max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="w-full mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2 overflow-hidden text-xs sm:text-sm">
             <Link
               href="/subjects/g12-eng"
@@ -536,7 +536,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
         </div>
       </div>
 
-      <main className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+      <main className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
         {/* =====================================================================
             LESSON HEADER CARD
             ===================================================================== */}

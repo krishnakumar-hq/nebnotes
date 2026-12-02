@@ -139,7 +139,7 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
     <div className="min-h-screen bg-[#FFFCF8] text-[#29252A] pb-24 font-nepali">
       {/* Top Breadcrumb & Reading Settings Bar */}
       <div className="bg-white/95 backdrop-blur-md border-b border-[#E9DDDF] sticky top-14 sm:top-16 z-30 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+        <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 overflow-x-auto min-w-0">
             <Link
               href="/subjects/g11-nep"
@@ -194,7 +194,7 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
       </div>
 
       {/* Main Single Continuous Reading Container */}
-      <main className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-8">
+      <main className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-8">
         {/* ========================================================================= */}
         {/* 1. LESSON TITLE & HERO HEADER                                             */}
         {/* ========================================================================= */}

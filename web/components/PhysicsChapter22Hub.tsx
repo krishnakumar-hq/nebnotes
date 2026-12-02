@@ -143,7 +143,7 @@ export function PhysicsChapter22Hub() {
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* Header Banner */}
       <header className="border-b border-sky-100 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full px-3.5 py-6 sm:px-6 lg:px-8">
           <Breadcrumb
             items={[
               { label: 'Grade 11 Physics', href: '/subjects/g11-sci-physics' },
@@ -196,7 +196,7 @@ export function PhysicsChapter22Hub() {
       </header>
 
       {/* Main Content Area */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full px-3.5 py-8 sm:px-6 lg:px-8">
         {/* TAB 1: NOTES & THEORY */}
         {activeTab === 'notes' && (
           <div className="space-y-6">

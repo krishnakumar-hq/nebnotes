@@ -116,7 +116,7 @@ export function PhysicsChapter13Hub() {
   return (
     <div className={`min-h-screen bg-[#F8FAFC] text-slate-800 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
       <header className="sticky top-0 z-40 border-b border-sky-100 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
+        <div className="mx-auto w-full px-3.5 py-3 sm:px-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <Breadcrumb items={breadcrumbItems} />
             <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export function PhysicsChapter13Hub() {
 
       {/* Hero Header */}
       <section className="border-b border-sky-100 bg-gradient-to-b from-sky-50/80 via-white to-[#F8FAFC] py-8 sm:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full px-3.5 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1 text-xs font-semibold text-sky-800 shadow-sm">
@@ -200,7 +200,7 @@ export function PhysicsChapter13Hub() {
       </section>
 
       {/* Main Content Area */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full px-3.5 py-8 sm:px-6">
         {/* MODULE 1: NOTES & THEORY */}
         {activeModule === 'notes' && (
           <div className="space-y-8">

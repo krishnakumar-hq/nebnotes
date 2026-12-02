@@ -259,7 +259,7 @@ export function MathChapter15Hub() {
     <div className="min-h-screen bg-[#FAF8F5] pb-24 text-[#1D1D1F]">
       {/* Top Header & Breadcrumb (Normal page flow - scrolls away, NOT permanently sticky) */}
       <header className="border-b border-[#E5E5EA] bg-white/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+        <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 overflow-x-auto min-w-0">
             <Link
               href="/subjects/g11-sci-math"
@@ -301,7 +301,7 @@ export function MathChapter15Hub() {
           showNav ? 'translate-y-0 opacity-100 pointer-events-auto' : '-translate-y-28 opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-1.5 shrink-0">
             {MODULES.map((m) => {
               const Icon = m.icon;
@@ -331,7 +331,7 @@ export function MathChapter15Hub() {
       </aside>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-10">
+      <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 space-y-10">
         {/* Lesson Master Header Card */}
         <section className="rounded-3xl border border-[#E5E5EA] bg-white p-7 sm:p-9 shadow-apple-card relative overflow-hidden space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">

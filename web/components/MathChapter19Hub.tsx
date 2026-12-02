@@ -126,7 +126,7 @@ export function MathChapter19Hub() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] pb-24">
       <div className="bg-white/90 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <div className="w-full mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-3">
           <Link
             href="/subjects/g11-sci-math"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
@@ -147,7 +147,7 @@ export function MathChapter19Hub() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-10">
+      <div className="w-full mx-auto px-3.5 sm:px-6 pt-6 space-y-10">
         <Breadcrumb
           items={[
             { label: 'Subjects', href: '/subjects' },

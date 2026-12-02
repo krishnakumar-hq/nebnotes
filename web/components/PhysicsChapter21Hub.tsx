@@ -128,14 +128,14 @@ export function PhysicsChapter21Hub() {
     <div className={`min-h-screen bg-slate-50 text-slate-800 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
       {/* Top Breadcrumb Bar */}
       <div className="border-b border-sky-100 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
+        <div className="mx-auto w-full px-3.5 py-3 sm:px-6">
           <Breadcrumb items={breadcrumbItems} />
         </div>
       </div>
 
       {/* Hero Banner with Sky-Blue Design System */}
       <section className="border-b border-sky-100 bg-gradient-to-br from-sky-50 via-white to-sky-50/40">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto w-full px-3.5 py-8 sm:px-6 sm:py-12">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-100/70 px-3 py-1 text-xs font-semibold text-sky-800">
@@ -196,7 +196,7 @@ export function PhysicsChapter21Hub() {
       </section>
 
       {/* Main Content Area */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full px-3.5 py-8 sm:px-6">
         {/* MODULE 1: NOTES & THEORY */}
         {activeModule === 'notes' && (
           <div className="space-y-8">

@@ -406,7 +406,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
     <div className={`min-h-screen bg-[#F8F7FF] pb-20 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
       {/* Top Header & Breadcrumb */}
       <div className="border-b border-[#E5E1EF] bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4">
+        <div className="mx-auto w-full px-3.5 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
               href="/subjects/g11-sci-cs"
@@ -442,7 +442,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4">
+      <div className="mx-auto w-full px-3.5 sm:px-6 lg:px-8 pt-4">
         <Breadcrumb
           items={[
             { label: 'Grade 11', href: '/grades/11' },
@@ -453,7 +453,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
       </div>
 
       {/* Unit Hero Banner */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="mx-auto w-full px-3.5 sm:px-6 lg:px-8 pt-6">
         <header className="relative overflow-hidden rounded-3xl border border-[#E5E1EF] bg-gradient-to-br from-[#40359B] via-[#5B4BCE] to-[#19A7B5] p-6 sm:p-10 text-white shadow-md">
           <div className="relative z-10 max-w-4xl space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">

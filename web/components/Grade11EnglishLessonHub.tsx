@@ -331,7 +331,7 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
     <div className="g11-english min-h-screen bg-[#FAF8F8] text-[#302A30] pb-24 antialiased selection:bg-[#F4E9E5] selection:text-[#554052]">
       {/* Top Header Sticky Bar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E6DDE4] shadow-xs">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+        <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/subjects/g11-eng"
@@ -396,7 +396,7 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
       </header>
 
       {/* Main Reading Container */}
-      <main className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+      <main className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
         {/* Lesson Hero Banner */}
         <section className="rounded-2xl border border-[#E6DDE4] bg-white p-4 sm:p-7 shadow-xs space-y-4">
           <div className="flex items-center gap-2 flex-wrap">

@@ -54,7 +54,7 @@ export function ChemistryUnit2Hub() {
   const count=Object.values(checked).filter(Boolean).length;
   const reset=()=>{setAnswers({});setChecked({});};
   return <main className="min-h-screen bg-[#fbfaf5] pb-20 text-slate-800">
-    <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
       <Link href="/subjects/g11-sci-chem" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"><ArrowLeft className="h-4 w-4" aria-hidden="true"/> Back to Chemistry units</Link>
       <header className="relative mt-5 overflow-hidden rounded-[2rem] border border-emerald-100 bg-[linear-gradient(118deg,#f1fbf5_0%,#f8fbf8_52%,#fff7e9_100%)] p-5 shadow-sm sm:p-8 lg:p-10">
         <div className="grid items-center gap-7 lg:grid-cols-[1.05fr_.95fr]">
