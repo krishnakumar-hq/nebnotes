@@ -91,14 +91,14 @@ function QuestionCard({
   );
 
   return (
-    <div
+    <article
       id={question.id}
-      className="rounded-2xl border border-[#E6DDE4] bg-white p-6 sm:p-8 space-y-5 shadow-xs scroll-mt-24 transition-all hover:border-[#C7ACBE]"
+      className="py-5 first:pt-2 border-b border-[#E6DDE4] last:border-b-0 space-y-3.5 scroll-mt-24"
     >
       {/* Question Header & Meta */}
-      <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#F2ECF1]">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded-md text-xs font-bold border bg-[#F2ECF1] text-[#554052] border-[#E6DDE4]">
+          <span className="px-2.5 py-0.5 rounded-md text-xs font-bold border bg-[#F2ECF1] text-[#554052] border-[#E6DDE4]">
             {categoryLabel} {index + 1}
           </span>
           {question.sectionName && (
@@ -130,17 +130,17 @@ function QuestionCard({
 
       {/* Subquestions (a, b, c, d...) Rendered as Individual Distinct Items */}
       {subQuestions.length > 0 && (
-        <div className="space-y-2.5 pt-1 pl-1 sm:pl-2">
+        <div className="space-y-2 pt-0.5">
           {subQuestions.map((sq, sqIdx) => (
             <div
               key={sqIdx}
-              className="flex items-start gap-3 p-3.5 rounded-xl bg-[#FAF8F8] border border-[#E6DDE4] hover:bg-[#F2ECF1] transition-colors"
+              className="flex items-start gap-2.5 p-2.5 sm:p-3 rounded-lg bg-white border border-[#E6DDE4]"
             >
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#795D73] text-white font-bold text-xs shrink-0 mt-0.5 shadow-2xs">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#795D73] text-white font-bold text-xs shrink-0 mt-0.5">
                 {sq.label}
               </span>
-              <span className={`text-[#302A30] font-medium leading-relaxed ${fontSize === 'large' ? 'text-base' : 'text-sm sm:text-[15px]'}`}>
-                {sq.text}
+              <span className={`text-[#302A30] font-medium leading-relaxed min-w-0 flex-1 ${fontSize === 'large' ? 'text-base' : 'text-sm sm:text-[15px]'}`}>
+                <MathRenderer content={sq.text} inline />
               </span>
             </div>
           ))}
@@ -149,21 +149,23 @@ function QuestionCard({
 
       {/* Intermediate Steps / Rules / Guiding Principles */}
       {question.intermediateSteps && question.intermediateSteps.length > 0 && (
-        <div className="rounded-xl bg-[#F7F0E8] p-4 border border-[#E6DDE4] space-y-1.5">
+        <div className="pl-3 sm:pl-4 border-l-2 border-[#B77B58]/60 space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-[#B77B58] flex items-center gap-1.5">
             <Lightbulb className="w-3.5 h-3.5 text-[#B77B58]" />
             <span>Key Principles & Analytical Working</span>
           </span>
           <ul className="text-xs sm:text-[13px] text-[#625A62] space-y-1 list-disc list-inside">
             {question.intermediateSteps.map((st, sIdx) => (
-              <li key={sIdx}>{st}</li>
+              <li key={sIdx}>
+                <MathRenderer content={st} inline />
+              </li>
             ))}
           </ul>
         </div>
       )}
 
-      {/* Model Answer / Solution Block */}
-      <div className="rounded-xl border border-[#E6DDE4] bg-[#FAF8F8] p-5 sm:p-6 space-y-3">
+      {/* Model Answer / Solution Block — Full Width Clean Flow */}
+      <div className="pt-1 pl-3 sm:pl-4 border-l-2 border-[#795D73]/70 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-[#554052] flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-[#795D73]" />
@@ -174,7 +176,7 @@ function QuestionCard({
           <MathRenderer content={question.finalAnswer} />
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -394,9 +396,9 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
       </header>
 
       {/* Main Reading Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <main className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
         {/* Lesson Hero Banner */}
-        <section className="rounded-3xl border border-[#E6DDE4] bg-white p-6 sm:p-9 shadow-xs space-y-4">
+        <section className="rounded-2xl border border-[#E6DDE4] bg-white p-4 sm:p-7 shadow-xs space-y-4">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4] uppercase tracking-wider">
               {isLiterature
@@ -464,18 +466,6 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
 
         {/* In-Page Quick Navigation Tabs */}
         <nav className="flex items-center gap-2 overflow-x-auto pb-1 text-xs sm:text-sm font-semibold border-b border-[#E6DDE4]">
-          {note && (
-            <a
-              href="#notes"
-              className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                activeSection === 'notes'
-                  ? 'bg-[#554052] text-white shadow-xs'
-                  : 'text-[#625A62] hover:bg-[#F2ECF1] hover:text-[#554052]'
-              }`}
-            >
-              Lesson Notes & Analysis
-            </a>
-          )}
           <a
             href="#visual"
             className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
@@ -524,6 +514,18 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
                   Critical Thinking ({criticalThinkingQuestions.length})
                 </a>
               )}
+              {grammarQuestions.length > 0 && (
+                <a
+                  href="#grammar"
+                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                    activeSection === 'grammar'
+                      ? 'bg-[#554052] text-white shadow-xs'
+                      : 'text-[#625A62] hover:bg-[#F2ECF1] hover:text-[#554052]'
+                  }`}
+                >
+                  Grammar ({grammarQuestions.length})
+                </a>
+              )}
               {writingQuestions.length > 0 && (
                 <a
                   href="#writing"
@@ -534,18 +536,6 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
                   }`}
                 >
                   Writing Activities ({writingQuestions.length})
-                </a>
-              )}
-              {grammarQuestions.length > 0 && (
-                <a
-                  href="#grammar"
-                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                    activeSection === 'grammar'
-                      ? 'bg-[#554052] text-white shadow-xs'
-                      : 'text-[#625A62] hover:bg-[#F2ECF1] hover:text-[#554052]'
-                  }`}
-                >
-                  Grammar in Context ({grammarQuestions.length})
                 </a>
               )}
             </>
@@ -563,6 +553,18 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
               </a>
             )
           )}
+          {note && (
+            <a
+              href="#notes"
+              className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                activeSection === 'notes'
+                  ? 'bg-[#554052] text-white shadow-xs'
+                  : 'text-[#625A62] hover:bg-[#F2ECF1] hover:text-[#554052]'
+              }`}
+            >
+              Lesson Analysis
+            </a>
+          )}
           {importantQs.length > 0 && (
             <a
               href="#important-questions"
@@ -575,6 +577,18 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
               Important Questions ({importantQs.length})
             </a>
           )}
+          {note?.summary && (
+            <a
+              href="#summary"
+              className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                activeSection === 'summary'
+                  ? 'bg-[#554052] text-white shadow-xs'
+                  : 'text-[#625A62] hover:bg-[#F2ECF1] hover:text-[#554052]'
+              }`}
+            >
+              Summary
+            </a>
+          )}
         </nav>
 
         {/* SECTION 1: EDUCATIONAL ANIMATION & VISUAL */}
@@ -582,9 +596,194 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
           <Grade11EnglishLessonVisual chapterId={chapter.id} />
         </section>
 
-        {/* SECTION 2: COMPREHENSIVE CHAPTER NOTES & READING TEXT */}
+        {/* SECTION 2: SOLVED EXERCISES (AUTHENTIC CDC CATEGORIES) */}
+        {!isLiterature ? (
+          <div className="space-y-10">
+            {/* 1. Vocabulary */}
+            {vocabularyQuestions.length > 0 && (
+              <section id="vocabulary" className="space-y-4 scroll-mt-20">
+                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
+                      1. Ways with Words (Vocabulary & Dictionary Skills)
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
+                      Word origins, antonyms, homographs, contextual definitions, and phonetic classifications.
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4] shrink-0">
+                    {vocabularyQuestions.length} Items
+                  </span>
+                </div>
+                <div>
+                  {vocabularyQuestions.map((q, idx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={idx}
+                      categoryLabel="Vocabulary Question"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 2. Reading Comprehension */}
+            {comprehensionQuestions.length > 0 && (
+              <section id="comprehension" className="space-y-4 scroll-mt-20">
+                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
+                      2. Reading Comprehension
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
+                      Direct textual questions, event chronologies, and inferential understanding.
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4] shrink-0">
+                    {comprehensionQuestions.length} Items
+                  </span>
+                </div>
+                <div>
+                  {comprehensionQuestions.map((q, idx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={idx}
+                      categoryLabel="Comprehension Question"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 3. Critical Thinking */}
+            {criticalThinkingQuestions.length > 0 && (
+              <section id="critical-thinking" className="space-y-4 scroll-mt-20">
+                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
+                      3. Critical Thinking & Thematic Evaluation
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
+                      Higher-order analytical essays, evaluating societal implications, ethics, and philosophical claims.
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4] shrink-0">
+                    {criticalThinkingQuestions.length} Items
+                  </span>
+                </div>
+                <div>
+                  {criticalThinkingQuestions.map((q, idx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={idx}
+                      categoryLabel="Critical Thinking"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 4. Grammar */}
+            {grammarQuestions.length > 0 && (
+              <section id="grammar" className="space-y-4 scroll-mt-20">
+                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
+                      4. Grammar in Context
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
+                      Prescribed CDC grammatical structures, transformation drills, and sentence synthesis.
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4] shrink-0">
+                    {grammarQuestions.length} Items
+                  </span>
+                </div>
+                <div>
+                  {grammarQuestions.map((q, idx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={idx}
+                      categoryLabel="Grammar Item"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 5. Writing */}
+            {writingQuestions.length > 0 && (
+              <section id="writing" className="space-y-4 scroll-mt-20">
+                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
+                      5. Creative & Expository Writing
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
+                      Official letters, formal emails, analytical essays, news reports, and structured paragraphs.
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4] shrink-0">
+                    {writingQuestions.length} Items
+                  </span>
+                </div>
+                <div>
+                  {writingQuestions.map((q, idx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={idx}
+                      categoryLabel="Writing Activity"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        ) : (
+          /* Literature Questions (Short Stories, Poems, Essays, Plays) */
+          literatureQuestions.length > 0 && (
+            <section id="literature-exercises" className="space-y-4 scroll-mt-20">
+              <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
+                    Textual Questions & Literary Analysis
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
+                    Detailed comprehension, thematic analysis, literary devices, and character evaluations.
+                  </p>
+                </div>
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4] shrink-0">
+                  {literatureQuestions.length} Questions
+                </span>
+              </div>
+              <div>
+                {literatureQuestions.map((q, idx) => (
+                  <QuestionCard
+                    key={q.id}
+                    question={q}
+                    index={idx}
+                    categoryLabel="Literature Question"
+                    fontSize={fontSize}
+                  />
+                ))}
+              </div>
+            </section>
+          )
+        )}
+
+        {/* SECTION 3: COMPREHENSIVE CHAPTER NOTES & READING TEXT */}
         {note && (
-          <section id="notes" className="space-y-6 scroll-mt-20">
+          <section id="notes" className="space-y-6 scroll-mt-20 pt-4 border-t border-[#E6DDE4]">
             <div className="flex items-center gap-2 border-b border-[#E6DDE4] pb-3">
               <BookOpen className="w-5 h-5 text-[#795D73]" />
               <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
@@ -594,14 +793,14 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
 
             {/* Main Themes Callout */}
             {note.mainThemes && note.mainThemes.length > 0 && (
-              <div className="rounded-2xl border border-[#E6DDE4] bg-white p-5 sm:p-7 shadow-xs space-y-3">
+              <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#B77B58] flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-[#B77B58]" />
                   <span>Core Thematic Pillars</span>
                 </span>
-                <ul className="grid sm:grid-cols-2 gap-2 text-sm text-[#302A30]">
+                <ul className="grid sm:grid-cols-2 gap-2.5 text-sm text-[#302A30]">
                   {note.mainThemes.map((th, tIdx) => (
-                    <li key={tIdx} className="flex items-start gap-2 bg-[#FAF8F8] p-2.5 rounded-lg border border-[#E6DDE4]">
+                    <li key={tIdx} className="flex items-start gap-2 bg-white p-3 rounded-lg border border-[#E6DDE4]">
                       <span className="text-[#795D73] font-bold">•</span>
                       <span>{th}</span>
                     </li>
@@ -610,20 +809,10 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
               </div>
             )}
 
-            {/* Detailed Summary */}
-            {note.summary && (
-              <div className="rounded-2xl border border-[#E6DDE4] bg-white p-6 sm:p-8 shadow-xs space-y-3">
-                <h3 className="text-lg font-bold text-[#554052]">Summary & Thematic Exposition</h3>
-                <div className={`text-[#302A30] leading-relaxed space-y-3 ${fontSize === 'large' ? 'text-lg' : 'text-base sm:text-[17px]'}`}>
-                  <MathRenderer content={note.summary} />
-                </div>
-              </div>
-            )}
-
             {/* Prescribed / Source Reading Text if present */}
             {note.lessonText && (
-              <div className="rounded-2xl border border-[#E6DDE4] bg-white p-6 sm:p-8 shadow-xs space-y-4">
-                <div className="flex items-center justify-between border-b border-[#F2ECF1] pb-3">
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between border-b border-[#F2ECF1] pb-2">
                   <h3 className="text-lg font-bold text-[#554052] flex items-center gap-2">
                     <Feather className="w-4 h-4 text-[#795D73]" />
                     <span>Prescribed Reading Text</span>
@@ -638,9 +827,9 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
 
             {/* Detailed Subsection Explanations */}
             {note.sections && note.sections.length > 0 && (
-              <div className="space-y-4">
+              <div className="divide-y divide-[#E6DDE4]">
                 {note.sections.map((sec, sIdx) => (
-                  <div key={sIdx} className="rounded-2xl border border-[#E6DDE4] bg-white p-6 sm:p-8 shadow-xs space-y-3">
+                  <div key={sIdx} className="py-4 first:pt-1 space-y-2.5">
                     <h3 className="text-lg font-bold text-[#554052]">{sec.heading}</h3>
                     <div className={`text-[#302A30] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base sm:text-[17px]'}`}>
                       <MathRenderer content={sec.content} />
@@ -652,13 +841,13 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
 
             {/* Definitions & Terminology */}
             {note.definitions && note.definitions.length > 0 && (
-              <div className="rounded-2xl border border-[#E6DDE4] bg-white p-6 shadow-xs space-y-3">
+              <div className="space-y-3 pt-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#554052] block">
                   Essential Definitions & Concepts
                 </span>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {note.definitions.map((df, dIdx) => (
-                    <div key={dIdx} className="p-3.5 rounded-xl bg-[#FAF8F8] border border-[#E6DDE4] space-y-1">
+                    <div key={dIdx} className="p-3.5 rounded-xl bg-white border border-[#E6DDE4] space-y-1">
                       <strong className="text-sm font-bold text-[#554052] block">{df.term}</strong>
                       <p className="text-xs sm:text-sm text-[#625A62]">{df.definition}</p>
                     </div>
@@ -669,7 +858,7 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
 
             {/* Common Mistakes to Avoid */}
             {note.commonMistakesToAvoid && note.commonMistakesToAvoid.length > 0 && (
-              <div className="rounded-2xl border border-[#E6DDE4] bg-[#F7F0E8]/70 p-6 shadow-xs space-y-3">
+              <div className="space-y-3 pt-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#B77B58] flex items-center gap-1.5">
                   <AlertCircle className="w-4 h-4 text-[#B77B58]" />
                   <span>Frequent Grammatical & Analytical Pitfalls to Avoid</span>
@@ -702,194 +891,9 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
           </section>
         )}
 
-        {/* SECTION 3: SOLVED EXERCISES (AUTHENTIC CDC CATEGORIES) */}
-        {!isLiterature ? (
-          <div className="space-y-12">
-            {/* 1. Vocabulary */}
-            {vocabularyQuestions.length > 0 && (
-              <section id="vocabulary" className="space-y-5 scroll-mt-20">
-                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
-                      1. Ways with Words (Vocabulary & Dictionary Skills)
-                    </h2>
-                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
-                      Word origins, antonyms, homographs, contextual definitions, and phonetic classifications.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4]">
-                    {vocabularyQuestions.length} Items
-                  </span>
-                </div>
-                <div className="space-y-6">
-                  {vocabularyQuestions.map((q, idx) => (
-                    <QuestionCard
-                      key={q.id}
-                      question={q}
-                      index={idx}
-                      categoryLabel="Vocabulary Question"
-                      fontSize={fontSize}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* 2. Reading Comprehension */}
-            {comprehensionQuestions.length > 0 && (
-              <section id="comprehension" className="space-y-5 scroll-mt-20">
-                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
-                      2. Reading Comprehension
-                    </h2>
-                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
-                      Direct textual questions, event chronologies, and inferential understanding.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4]">
-                    {comprehensionQuestions.length} Items
-                  </span>
-                </div>
-                <div className="space-y-6">
-                  {comprehensionQuestions.map((q, idx) => (
-                    <QuestionCard
-                      key={q.id}
-                      question={q}
-                      index={idx}
-                      categoryLabel="Comprehension Question"
-                      fontSize={fontSize}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* 3. Critical Thinking */}
-            {criticalThinkingQuestions.length > 0 && (
-              <section id="critical-thinking" className="space-y-5 scroll-mt-20">
-                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
-                      3. Critical Thinking & Thematic Evaluation
-                    </h2>
-                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
-                      Higher-order analytical essays, evaluating societal implications, ethics, and philosophical claims.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4]">
-                    {criticalThinkingQuestions.length} Items
-                  </span>
-                </div>
-                <div className="space-y-6">
-                  {criticalThinkingQuestions.map((q, idx) => (
-                    <QuestionCard
-                      key={q.id}
-                      question={q}
-                      index={idx}
-                      categoryLabel="Critical Thinking"
-                      fontSize={fontSize}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* 4. Writing */}
-            {writingQuestions.length > 0 && (
-              <section id="writing" className="space-y-5 scroll-mt-20">
-                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
-                      4. Creative & Expository Writing
-                    </h2>
-                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
-                      Official letters, formal emails, analytical essays, news reports, and structured paragraphs.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4]">
-                    {writingQuestions.length} Items
-                  </span>
-                </div>
-                <div className="space-y-6">
-                  {writingQuestions.map((q, idx) => (
-                    <QuestionCard
-                      key={q.id}
-                      question={q}
-                      index={idx}
-                      categoryLabel="Writing Activity"
-                      fontSize={fontSize}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* 5. Grammar */}
-            {grammarQuestions.length > 0 && (
-              <section id="grammar" className="space-y-5 scroll-mt-20">
-                <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
-                      5. Grammar in Context
-                    </h2>
-                    <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
-                      Prescribed CDC grammatical structures, transformation drills, and sentence synthesis.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4]">
-                    {grammarQuestions.length} Items
-                  </span>
-                </div>
-                <div className="space-y-6">
-                  {grammarQuestions.map((q, idx) => (
-                    <QuestionCard
-                      key={q.id}
-                      question={q}
-                      index={idx}
-                      categoryLabel="Grammar Item"
-                      fontSize={fontSize}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
-        ) : (
-          /* Literature Questions (Short Stories, Poems, Essays, Plays) */
-          literatureQuestions.length > 0 && (
-            <section id="literature-exercises" className="space-y-5 scroll-mt-20">
-              <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
-                    Textual Questions & Literary Analysis
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#625A62] mt-0.5">
-                    Detailed comprehension, thematic analysis, literary devices, and character evaluations.
-                  </p>
-                </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F2ECF1] text-[#554052] border border-[#E6DDE4]">
-                  {literatureQuestions.length} Questions
-                </span>
-              </div>
-              <div className="space-y-6">
-                {literatureQuestions.map((q, idx) => (
-                  <QuestionCard
-                    key={q.id}
-                    question={q}
-                    index={idx}
-                    categoryLabel="Literature Question"
-                    fontSize={fontSize}
-                  />
-                ))}
-              </div>
-            </section>
-          )
-        )}
-
         {/* SECTION 4: IMPORTANT & MODEL EXAMINATION QUESTIONS */}
         {importantQs.length > 0 && (
-          <section id="important-questions" className="space-y-6 scroll-mt-20 pt-4 border-t border-[#E6DDE4]">
+          <section id="important-questions" className="space-y-4 scroll-mt-20 pt-4 border-t border-[#E6DDE4]">
             <div className="flex items-center justify-between border-b border-[#E6DDE4] pb-3">
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-[#554052] flex items-center gap-2">
@@ -900,21 +904,21 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
                   Frequently tested questions with high exam probability and model marking criteria.
                 </p>
               </div>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F7F0E8] text-[#B77B58] border border-[#E6DDE4]">
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F7F0E8] text-[#B77B58] border border-[#E6DDE4] shrink-0">
                 {importantQs.length} Model Question{importantQs.length > 1 ? 's' : ''}
               </span>
             </div>
 
-            <div className="space-y-6">
+            <div className="divide-y divide-[#E6DDE4]">
               {importantQs.map((iq, iqIdx) => (
-                <div
+                <article
                   key={iq.id}
                   id={iq.id}
-                  className="rounded-2xl border border-[#E6DDE4] bg-white p-6 sm:p-8 space-y-4 shadow-xs hover:border-[#C7ACBE] transition-all"
+                  className="py-5 first:pt-2 space-y-3.5"
                 >
-                  <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[#F2ECF1]">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-[#F7F0E8] text-[#B77B58] border border-[#E6DDE4]">
+                      <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#F7F0E8] text-[#B77B58] border border-[#E6DDE4]">
                         Important Question {iqIdx + 1}
                       </span>
                       {iq.category && (
@@ -935,7 +939,7 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
                   </div>
 
                   {iq.solutionSummary && (
-                    <div className="rounded-xl bg-[#F7F0E8] p-3.5 border border-[#E6DDE4] text-xs sm:text-sm text-[#B77B58] font-medium flex items-start gap-2">
+                    <div className="pl-3 border-l-2 border-[#B77B58]/60 text-xs sm:text-sm text-[#B77B58] font-medium flex items-start gap-2">
                       <Sparkles className="w-4 h-4 text-[#B77B58] shrink-0 mt-0.5" />
                       <div>
                         <strong className="block text-xs uppercase tracking-wider">Exam Summary Pointer</strong>
@@ -945,7 +949,7 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
                   )}
 
                   {iq.fullVerifiedAnswer && (
-                    <div className="rounded-xl border border-[#E6DDE4] bg-[#FAF8F8] p-5 sm:p-6 space-y-2">
+                    <div className="pt-1 pl-3 sm:pl-4 border-l-2 border-[#795D73]/70 space-y-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#554052] flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-[#795D73]" />
                         <span>Comprehensive Model Board Solution</span>
@@ -955,8 +959,25 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
                       </div>
                     </div>
                   )}
-                </div>
+                </article>
               ))}
+            </div>
+          </section>
+        )}
+
+        {/* SECTION 5: SUMMARY & THEMATIC EXPOSITION (AT THE VERY END) */}
+        {note?.summary && (
+          <section id="summary" className="space-y-4 scroll-mt-20 pt-4 border-t border-[#E6DDE4]">
+            <div className="flex items-center gap-2 border-b border-[#E6DDE4] pb-3">
+              <Lightbulb className="w-5 h-5 text-[#B77B58]" />
+              <h2 className="text-xl sm:text-2xl font-bold text-[#554052]">
+                Summary & Thematic Exposition
+              </h2>
+            </div>
+            <div className="rounded-xl border border-[#E6DDE4] bg-white p-4 sm:p-6">
+              <div className={`text-[#302A30] leading-relaxed space-y-3 ${fontSize === 'large' ? 'text-lg' : 'text-base sm:text-[17px]'}`}>
+                <MathRenderer content={note.summary} />
+              </div>
             </div>
           </section>
         )}

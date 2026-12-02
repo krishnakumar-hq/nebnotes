@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import katex from 'katex';
+import { escapeHtml } from '../lib/securityUtils';
 
 interface MathRendererProps {
   content?: string;
@@ -27,12 +28,16 @@ function parseMarkdownTables(text: string): string {
     const renderCell = (cell: string) => {
       let rendered = cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
         try {
-          return `<span class="inline-katex inline-block whitespace-nowrap">${katex.renderToString(formula, { throwOnError: false, output: 'html' })}</span>`;
+          return `<span class="inline-katex inline-block whitespace-nowrap">${katex.renderToString(formula, { throwOnError: false, output: 'html', trust: false, maxSize: 500, maxExpand: 1000 })}</span>`;
         } catch {
-          return formula;
+          return escapeHtml(formula);
         }
       });
+      rendered = rendered.replace(/\\\*/g, '&#42;').replace(/\\_/g, '&#95;');
+      rendered = rendered.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
       rendered = rendered.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      rendered = rendered.replace(/\*([^*]+?)\*/g, '<em>$1</em>');
+      rendered = rendered.replace(/`([^`]+?)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3]">$1</code>');
       rendered = rendered.replace(/&lt;br\s*\/?&gt;/gi, '<br/>');
       rendered = rendered.replace(/&lt;sub&gt;(.*?)&lt;\/sub&gt;/gi, '<sub>$1</sub>');
       rendered = rendered.replace(/&lt;sup&gt;(.*?)&lt;\/sup&gt;/gi, '<sup>$1</sup>');
@@ -133,25 +138,31 @@ function renderMarkdownText(text: string): string {
   // Horizontal rules: --- or ***
   html = html.replace(/^(?:---|___|\*\*\*)\s*$/gim, '<hr class="my-4 border-[#E5E5EA]" />');
 
-  // Bold: **text** or __text__
-  html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
-  html = html.replace(/__(.+?)__/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
+  // Protect escaped markdown characters (e.g. \* in grammar ungrammaticality markers)
+  html = html.replace(/\\\*/g, '&#42;').replace(/\\_/g, '&#95;');
 
-  // Italic: *text* or _text_
-  html = html.replace(/\*([^*]+?)\*/g, '<em class="italic">$1</em>');
-  html = html.replace(/_([^_]+?)_/g, '<em class="italic">$1</em>');
-
-  // Inline code: `code`
-  html = html.replace(/`([^`]+?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3] font-medium">$1</code>');
-
-  // Same-page links provide working lesson table-of-contents navigation.
-  html = html.replace(/\[([^\]]+)\]\(#([a-z0-9-]+)\)/gi, '<a href="#$2" class="text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950">$1</a>');
-
-  // Bullet points: lines starting with - or * or •
+  // Bullet points: lines starting with - or * or • (parse BEFORE italic so '* item' never collides with *italic*)
   html = html.replace(/^\s*[-*•]\s+(.*$)/gim, '<li class="ml-4 list-disc text-[#1D1D1F]">$1</li>');
 
   // Numbered lists: 1. 2. etc
   html = html.replace(/^\s*(\d+)\.\s+(.*$)/gim, '<li class="ml-4 list-decimal text-[#1D1D1F]"><span class="font-semibold">$1.</span> $2</li>');
+
+  // Bold + Italic: ***text*** (standalone)
+  html = html.replace(/(?<!\*)\*\*\*([^*\n]+?)\*\*\*(?!\*)/g, '<strong class="font-semibold text-[#1D1D1F]"><em class="italic">$1</em></strong>');
+
+  // Bold: **text** or __text__ (within a line so unclosed ** never swallows paragraphs)
+  html = html.replace(/\*\*([^\n]+?)\*\*/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
+  html = html.replace(/__([^\n]+?)__/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
+
+  // Italic: *text* or _text_ (within a line; _text_ respects word boundaries)
+  html = html.replace(/\*([^*\n]+?)\*/g, '<em class="italic">$1</em>');
+  html = html.replace(/(?<![a-zA-Z0-9])_([^_\n]+?)_(?![a-zA-Z0-9])/g, '<em class="italic">$1</em>');
+
+  // Inline code: `code`
+  html = html.replace(/`([^`\n]+?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3] font-medium">$1</code>');
+
+  // Same-page links provide working lesson table-of-contents navigation.
+  html = html.replace(/\[([^\]]+)\]\(#([a-z0-9-]+)\)/gi, '<a href="#$2" class="text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950">$1</a>');
 
   // Parse Markdown Tables before replacing line breaks
   html = parseMarkdownTables(html);
@@ -427,15 +438,20 @@ function safeKatexRender(math: string, displayMode: boolean): string {
       throwOnError: false,
       output: 'htmlAndMathml',
       strict: false,
+      trust: false,
+      maxSize: 500,
+      maxExpand: 1000,
     });
   } catch {
-    const fallbackText = cleaned
-      .replace(/\\mathrm\{([^{}]+)\}/g, '$1')
-      .replace(/\\text\{([^{}]+)\}/g, '$1')
-      .replace(/\\[a-zA-Z]+/g, ' ')
-      .replace(/[{}\\]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const fallbackText = escapeHtml(
+      cleaned
+        .replace(/\\mathrm\{([^{}]+)\}/g, '$1')
+        .replace(/\\text\{([^{}]+)\}/g, '$1')
+        .replace(/\\[a-zA-Z]+/g, ' ')
+        .replace(/[{}\\]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    );
     return displayMode
       ? `<div class="katex-display math-display-wrapper my-3 font-medium">${fallbackText}</div>`
       : `<span class="inline-katex inline-block px-0.5 font-medium">${fallbackText}</span>`;

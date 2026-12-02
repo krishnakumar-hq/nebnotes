@@ -100,14 +100,14 @@ function QuestionCard({
   }[badgeTheme];
 
   return (
-    <div
+    <article
       id={question.id}
-      className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-5 shadow-sm scroll-mt-24 transition-all hover:border-[#A8C7C7]"
+      className="py-5 first:pt-2 border-b border-[#DCE5E4] last:border-b-0 space-y-3.5 scroll-mt-24"
     >
       {/* Question Header & Meta */}
-      <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#F0F4F4]">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <span className={`px-2.5 py-1 rounded-md text-xs font-bold border ${badgeStyles}`}>
+          <span className={`px-2.5 py-0.5 rounded-md text-xs font-bold border ${badgeStyles}`}>
             {categoryLabel} {index + 1}
           </span>
           {question.sectionName && (
@@ -139,17 +139,17 @@ function QuestionCard({
 
       {/* Subquestions (a, b, c, d...) Rendered as Individual Distinct Items */}
       {subQuestions.length > 0 && (
-        <div className="space-y-2.5 pt-1 pl-1 sm:pl-2">
+        <div className="space-y-2 pt-0.5">
           {subQuestions.map((sq, sqIdx) => (
             <div
               key={sqIdx}
-              className="flex items-start gap-3 p-3 rounded-xl bg-[#F8F8F5] border border-[#E5E9E8] hover:bg-[#F2F5F4] transition-colors"
+              className="flex items-start gap-2.5 p-2.5 sm:p-3 rounded-lg bg-white border border-[#E5E9E8]"
             >
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#35636A] text-white font-bold text-xs shrink-0 mt-0.5 shadow-xs">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#35636A] text-white font-bold text-xs shrink-0 mt-0.5">
                 {sq.label}
               </span>
-              <span className={`text-[#263238] font-medium leading-relaxed ${fontSize === 'large' ? 'text-base' : 'text-sm'}`}>
-                {sq.text}
+              <span className={`text-[#263238] font-medium leading-relaxed min-w-0 flex-1 ${fontSize === 'large' ? 'text-base' : 'text-sm'}`}>
+                <MathRenderer content={sq.text} inline />
               </span>
             </div>
           ))}
@@ -158,32 +158,34 @@ function QuestionCard({
 
       {/* Intermediate Steps / Rules / Guiding Principles */}
       {question.intermediateSteps && question.intermediateSteps.length > 0 && (
-        <div className="rounded-xl bg-[#F8F8F5] p-4 border border-[#DCE5E4] space-y-1.5">
+        <div className="pl-3 sm:pl-4 border-l-2 border-[#B88746]/60 space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-[#59666B] flex items-center gap-1.5">
             <Lightbulb className="w-3.5 h-3.5 text-[#B88746]" />
             <span>Key Principles & Analytical Steps</span>
           </span>
-          <ul className="text-xs text-[#59666B] space-y-1 list-disc list-inside">
+          <ul className="text-xs sm:text-sm text-[#59666B] space-y-1 list-disc list-inside">
             {question.intermediateSteps.map((st, sIdx) => (
-              <li key={sIdx}>{st}</li>
+              <li key={sIdx}>
+                <MathRenderer content={st} inline />
+              </li>
             ))}
           </ul>
         </div>
       )}
 
-      {/* Model Answer / Solution Block */}
-      <div className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5]/80 p-5 sm:p-6 space-y-3">
+      {/* Model Answer / Solution Block — Full Width Clean Flow */}
+      <div className="pt-1 pl-3 sm:pl-4 border-l-2 border-emerald-600/70 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-[#35636A] flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span>Complete Model Answer & Solution</span>
           </span>
         </div>
-        <div className={`text-[#263238] leading-relaxed overflow-x-auto ${fontSize === 'large' ? 'text-base' : 'text-sm'}`}>
+        <div className={`text-[#263238] leading-relaxed overflow-x-auto ${fontSize === 'large' ? 'text-base' : 'text-sm sm:text-[15px]'}`}>
           <MathRenderer content={question.finalAnswer} />
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -298,10 +300,16 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
     );
   }, [questions, isLiterature]);
 
-  // Dynamically assemble active sections in strictly authentic textbook order:
-  // Textbook exercises FIRST, followed by Supplementary Notes, Visual, and Exam Questions.
+  // Dynamically assemble active sections in consistent English lesson order:
+  // Introductory educational animation FIRST, followed by textbook exercises, analysis, exam questions, and summary last.
   const renderedSections = useMemo(() => {
-    const list: { id: string; title: string; icon: any; count?: number }[] = [];
+    const list: { id: string; title: string; icon: any; count?: number }[] = [
+      {
+        id: 'sec-visual',
+        title: isLiterature ? 'Concept Flow & Literary Visual' : 'Educational Visual & Concept Flow',
+        icon: Sparkles,
+      },
+    ];
 
     if (!isLiterature) {
       if (vocabularyQuestions.length > 0) {
@@ -328,20 +336,20 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
           count: criticalQuestions.length,
         });
       }
-      if (writingQuestions.length > 0) {
-        list.push({
-          id: 'sec-writing',
-          title: 'Writing Tasks',
-          icon: FileText,
-          count: writingQuestions.length,
-        });
-      }
       if (grammarQuestions.length > 0) {
         list.push({
           id: 'sec-grammar',
           title: 'Grammar',
           icon: Layers,
           count: grammarQuestions.length,
+        });
+      }
+      if (writingQuestions.length > 0) {
+        list.push({
+          id: 'sec-writing',
+          title: 'Writing Tasks',
+          icon: FileText,
+          count: writingQuestions.length,
         });
       }
     } else {
@@ -375,16 +383,10 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
     if (note) {
       list.push({
         id: 'sec-notes',
-        title: isLiterature ? 'Literary Notes & Thematic Summary' : 'Reading Text Notes & Summary',
+        title: isLiterature ? 'Literary Notes & Analysis' : 'Comprehensive Lesson Analysis',
         icon: BookOpen,
       });
     }
-
-    list.push({
-      id: 'sec-visual',
-      title: isLiterature ? 'Concept Flow & Literary Visual' : 'Educational Visual & Concept Flow',
-      icon: Sparkles,
-    });
 
     if (importantQs.length > 0) {
       list.push({
@@ -392,6 +394,14 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
         title: 'Important Examination Questions',
         icon: Award,
         count: importantQs.length,
+      });
+    }
+
+    if (note?.summary) {
+      list.push({
+        id: 'sec-summary',
+        title: 'Summary & Authorial Vision',
+        icon: Lightbulb,
       });
     }
 
@@ -492,8 +502,8 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
   return (
     <div className="g12-english min-h-screen bg-[#F8F8F5] text-[#263238] font-sans pb-24 selection:bg-[#EAF2F1] selection:text-[#244A50]">
       {/* Top Breadcrumb & Control Bar */}
-      <div className="sticky top-0 z-40 bg-[#F8F8F5]/95 backdrop-blur border-b border-[#DCE5E4] px-4 sm:px-6 lg:px-8 py-3">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="sticky top-0 z-40 bg-[#F8F8F5]/95 backdrop-blur border-b border-[#DCE5E4] px-3.5 sm:px-6 lg:px-8 py-3">
+        <div className="w-full max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2 overflow-hidden text-xs sm:text-sm">
             <Link
               href="/subjects/g12-eng"
@@ -526,11 +536,11 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
         </div>
       </div>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <main className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
         {/* =====================================================================
             LESSON HEADER CARD
             ===================================================================== */}
-        <header className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm">
+        <header className="rounded-2xl border border-[#DCE5E4] bg-white p-4 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="px-3 py-1 rounded-full font-bold bg-[#EAF2F1] text-[#244A50] border border-[#A8C7C7]">
               {isLiterature ? (chapter.categoryTitle || 'Literature') : `Unit ${chapter.unitNumber}: ${chapter.unitTitle}`}
@@ -621,6 +631,27 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
               })}
             </div>
           )}
+        </section>
+
+        {/* =====================================================================
+            SECTION 1: INTRODUCTORY EDUCATIONAL ANIMATION & VISUAL (FIRST)
+            ===================================================================== */}
+        <section id="sec-visual" className="space-y-4 scroll-mt-28">
+          <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+            <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+              {getSectionIndex('sec-visual')}
+            </span>
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                {isLiterature ? 'Concept Flow & Dramatic Structure' : 'Interactive Educational Visual & Concept Flow'}
+              </h2>
+              <p className="text-xs text-[#78858A] mt-0.5">
+                Visualizing thematic progression, linguistic frameworks, and character dynamics
+              </p>
+            </div>
+          </div>
+
+          <EnglishLessonVisual chapterId={chapter.id} />
         </section>
 
         {/* =====================================================================
@@ -724,41 +755,9 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
               </section>
             )}
 
-            {/* 4. WRITING TASKS */}
-            {writingQuestions.length > 0 && (
-              <section id="sec-writing" className="space-y-6 scroll-mt-28">
-                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
-                    {getSectionIndex('sec-writing')}
-                  </span>
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
-                      Composition & Applied Writing
-                    </h2>
-                    <p className="text-xs text-[#78858A] mt-0.5">
-                      Prescribed authentic essays, official letters, emails, reviews, and reports
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-6">
-                  {writingQuestions.map((q, qIdx) => (
-                    <QuestionCard
-                      key={q.id}
-                      question={q}
-                      index={qIdx}
-                      categoryLabel="Writing Task"
-                      badgeTheme="amber"
-                      fontSize={fontSize}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* 5. GRAMMAR */}
+            {/* 4. GRAMMAR */}
             {grammarQuestions.length > 0 && (
-              <section id="sec-grammar" className="space-y-6 scroll-mt-28">
+              <section id="sec-grammar" className="space-y-4 scroll-mt-28">
                 <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
                   <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
                     {getSectionIndex('sec-grammar')}
@@ -773,7 +772,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
                   </div>
                 </div>
 
-                <div className="space-y-6">
+                <div>
                   {grammarQuestions.map((q, qIdx) => (
                     <QuestionCard
                       key={q.id}
@@ -781,6 +780,38 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
                       index={qIdx}
                       categoryLabel="Grammar Exercise"
                       badgeTheme="teal"
+                      fontSize={fontSize}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 5. WRITING TASKS */}
+            {writingQuestions.length > 0 && (
+              <section id="sec-writing" className="space-y-4 scroll-mt-28">
+                <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                    {getSectionIndex('sec-writing')}
+                  </span>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                      Composition & Applied Writing
+                    </h2>
+                    <p className="text-xs text-[#78858A] mt-0.5">
+                      Prescribed authentic essays, official letters, emails, reviews, and reports
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  {writingQuestions.map((q, qIdx) => (
+                    <QuestionCard
+                      key={q.id}
+                      question={q}
+                      index={qIdx}
+                      categoryLabel="Writing Task"
+                      badgeTheme="amber"
                       fontSize={fontSize}
                     />
                   ))}
@@ -894,8 +925,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
         )}
 
         {/* =====================================================================
-            SUPPLEMENTARY SECTION: DETAILED STUDY NOTES & THEMATIC SUMMARY
-            (Positioned after primary textbook exercises)
+            SUPPLEMENTARY SECTION: DETAILED STUDY NOTES & ANALYSIS
             ===================================================================== */}
         {note && (
           <section id="sec-notes" className="space-y-6 scroll-mt-28">
@@ -905,7 +935,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
               </span>
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
-                  {isLiterature ? 'Literary Text Notes & Thematic Summary' : 'Reading Text Notes & Summary'}
+                  {isLiterature ? 'Literary Text Notes & Analysis' : 'Comprehensive Lesson Analysis'}
                 </h2>
                 <p className="text-xs text-[#78858A] mt-0.5">
                   Academic overview, contextual background, thematic pillars, and authorial vision
@@ -913,27 +943,14 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-6 shadow-sm">
+            <div className="space-y-6">
               {/* Introduction & Context */}
               {note.introduction && (
                 <div className="space-y-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#35636A]">Context & Background</h3>
-                  <p className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
-                    {note.introduction}
-                  </p>
-                </div>
-              )}
-
-              {/* Central Theme & Summary */}
-              {note.summary && (
-                <div className="rounded-xl border border-[#A8C7C7] bg-[#EAF2F1]/50 p-5 space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#244A50] flex items-center gap-1.5">
-                    <Lightbulb className="w-4 h-4 text-[#B88746]" />
-                    <span>Central Theme & Authorial Vision</span>
-                  </h3>
-                  <p className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
-                    {note.summary}
-                  </p>
+                  <div className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
+                    <MathRenderer content={note.introduction} />
+                  </div>
                 </div>
               )}
 
@@ -943,10 +960,10 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#35636A]">Key Dramatis Personae & Figures</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {note.keyCharactersOrFigures.map((char, cIdx) => (
-                      <div key={cIdx} className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-4 space-y-1">
+                      <div key={cIdx} className="rounded-xl border border-[#DCE5E4] bg-white p-4 space-y-1">
                         <div className="font-bold text-[#244A50] text-sm sm:text-base">{char.name}</div>
                         <div className="text-xs font-semibold text-[#B88746]">{char.role}</div>
-                        <p className="text-xs text-[#59666B] mt-1">{char.significance}</p>
+                        <p className="text-xs sm:text-sm text-[#59666B] mt-1">{char.significance}</p>
                       </div>
                     ))}
                   </div>
@@ -957,9 +974,9 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
               {note.mainThemes && note.mainThemes.length > 0 && (
                 <div className="space-y-3 pt-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#35636A]">Core Thematic Pillars</h3>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-[#263238]">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-[#263238]">
                     {note.mainThemes.map((th, tIdx) => (
-                      <li key={tIdx} className="flex items-start gap-2 bg-[#F8F8F5] p-3 rounded-lg border border-[#DCE5E4]">
+                      <li key={tIdx} className="flex items-start gap-2 bg-white p-3 rounded-lg border border-[#DCE5E4]">
                         <CheckCircle2 className="w-4 h-4 text-[#35636A] shrink-0 mt-0.5" />
                         <span>{th}</span>
                       </li>
@@ -974,14 +991,14 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#35636A]">
                     {isLiterature ? 'Scene-by-Scene & Textual Analysis' : 'Detailed Reading Analysis'}
                   </h3>
-                  <div className="space-y-4">
+                  <div className="divide-y divide-[#DCE5E4]">
                     {note.sections.map((sec, sIdx) => (
-                      <div key={sIdx} className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-5 space-y-2">
-                        <h4 className="font-bold text-[#244A50] text-sm sm:text-base flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-[#35636A]" />
+                      <div key={sIdx} className="py-4 first:pt-1 space-y-2">
+                        <h4 className="font-bold text-[#244A50] text-base sm:text-lg flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-[#35636A] shrink-0" />
                           <span>{sec.heading}</span>
                         </h4>
-                        <div className="text-xs sm:text-sm text-[#263238] leading-relaxed">
+                        <div className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-base' : 'text-sm sm:text-[15px]'}`}>
                           <MathRenderer content={sec.content} />
                         </div>
                       </div>
@@ -994,31 +1011,10 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
         )}
 
         {/* =====================================================================
-            SUPPLEMENTARY SECTION: MANDATORY INTERACTIVE VISUAL & CONCEPT FLOW
-            ===================================================================== */}
-        <section id="sec-visual" className="space-y-4 scroll-mt-28">
-          <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-            <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
-              {getSectionIndex('sec-visual')}
-            </span>
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
-                {isLiterature ? 'Concept Flow & Dramatic Structure' : 'Interactive Educational Visual & Concept Flow'}
-              </h2>
-              <p className="text-xs text-[#78858A] mt-0.5">
-                Visualizing thematic progression, linguistic frameworks, and character dynamics
-              </p>
-            </div>
-          </div>
-
-          <EnglishLessonVisual chapterId={chapter.id} />
-        </section>
-
-        {/* =====================================================================
             SUPPLEMENTARY SECTION: IMPORTANT EXAMINATION QUESTIONS & REVISION
             ===================================================================== */}
         {importantQs.length > 0 && (
-          <section id="sec-important" className="space-y-6 scroll-mt-28">
+          <section id="sec-important" className="space-y-4 scroll-mt-28">
             <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
               <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#B88746] text-white text-xs font-bold">
                 {getSectionIndex('sec-important')}
@@ -1033,42 +1029,73 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
               </div>
             </div>
 
-            <div className="space-y-6">
+            <div className="divide-y divide-[#DCE5E4]">
               {importantQs.map((iq, idx) => (
-                <div
+                <article
                   key={iq.id}
-                  className="rounded-2xl border-2 border-[#DCE5E4] bg-white p-6 sm:p-8 space-y-4 shadow-sm hover:border-[#A8C7C7] transition-colors"
+                  className="py-5 first:pt-2 space-y-3.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#F5F0E8] text-[#B88746] border border-[#DCE5E4]">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F5F0E8] text-[#B88746] border border-[#DCE5E4]">
                       Exam Question {idx + 1} • {iq.frequencyLabel || 'High Probability'}
                     </span>
-                    <span className="text-xs font-bold text-[#35636A] bg-[#EAF2F1] px-2.5 py-1 rounded-md">
+                    <span className="text-xs font-bold text-[#35636A] bg-[#EAF2F1] px-2.5 py-0.5 rounded-md">
                       Marks: {iq.marks || 5}
                     </span>
                   </div>
 
                   <h3 className="text-base sm:text-lg font-bold text-[#244A50] leading-snug">
-                    {iq.questionText}
+                    <MathRenderer content={iq.questionText} inline />
                   </h3>
 
                   {iq.defensibleBasis && (
-                    <div className="text-xs text-[#59666B] bg-[#F8F8F5] p-3 rounded-lg border border-[#DCE5E4] flex items-start gap-2">
+                    <div className="text-xs sm:text-sm text-[#59666B] pl-3 border-l-2 border-[#B88746]/60 flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 text-[#B88746] shrink-0 mt-0.5" />
                       <span><strong>Curriculum Alignment:</strong> {iq.defensibleBasis}</span>
                     </div>
                   )}
 
-                  <div className="rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-5 space-y-2">
+                  <div className="pt-1 pl-3 sm:pl-4 border-l-2 border-emerald-600/70 space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#35636A] block">
                       Model Verified Examination Solution:
                     </span>
-                    <div className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-base' : 'text-xs sm:text-sm'}`}>
+                    <div className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-base' : 'text-sm sm:text-[15px]'}`}>
                       <MathRenderer content={iq.fullVerifiedAnswer || iq.solutionSummary} />
                     </div>
                   </div>
-                </div>
+                </article>
               ))}
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================================
+            FINAL SECTION: SUMMARY & AUTHORIAL VISION (AT THE VERY END)
+            ===================================================================== */}
+        {note?.summary && (
+          <section id="sec-summary" className="space-y-4 scroll-mt-28">
+            <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
+              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#35636A] text-white text-xs font-bold">
+                {getSectionIndex('sec-summary')}
+              </span>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-bold text-[#244A50]">
+                  Lesson Summary & Authorial Vision
+                </h2>
+                <p className="text-xs text-[#78858A] mt-0.5">
+                  Core takeaway and consolidated overview of the lesson
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#A8C7C7] bg-[#EAF2F1]/50 p-4 sm:p-6 space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#244A50] flex items-center gap-1.5">
+                <Lightbulb className="w-4 h-4 text-[#B88746]" />
+                <span>Central Theme & Summary</span>
+              </h3>
+              <div className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
+                <MathRenderer content={note.summary} />
+              </div>
             </div>
           </section>
         )}

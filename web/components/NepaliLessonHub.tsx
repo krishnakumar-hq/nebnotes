@@ -32,11 +32,11 @@ interface NepaliLessonHubProps {
 
 export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
   const [fontSize, setFontSize] = useState<'normal' | 'large'>('normal');
-  const [activeSection, setActiveSection] = useState<string>('sec-intro');
+  const [activeSection, setActiveSection] = useState<string>('sec-exercises');
 
   useEffect(() => {
     const handleScroll = () => {
-      const sectionIds = ['sec-intro', 'sec-reading', 'sec-visual', 'sec-exercises', 'sec-important', 'sec-revision'];
+      const sectionIds = ['sec-exercises', 'sec-important', 'sec-intro', 'sec-reading', 'sec-visual', 'sec-revision', 'sec-summary'];
       const scrollPos = window.scrollY + 160;
       for (let i = sectionIds.length - 1; i >= 0; i--) {
         const el = document.getElementById(sectionIds[i]);
@@ -194,12 +194,12 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
       </div>
 
       {/* Main Single Continuous Reading Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-10">
+      <main className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-8">
         {/* ========================================================================= */}
         {/* 1. LESSON TITLE & HERO HEADER                                             */}
         {/* ========================================================================= */}
-        <header className="rounded-3xl border border-[#E9DDDF] bg-linear-to-br from-[#FFFDFC] via-white to-[#FFF6EA] p-6 sm:p-9 shadow-sm relative overflow-hidden">
-          <div className="relative z-10 max-w-4xl space-y-4">
+        <header className="rounded-2xl border border-[#E9DDDF] bg-linear-to-br from-[#FFFDFC] via-white to-[#FFF6EA] p-4 sm:p-7 shadow-xs relative overflow-hidden">
+          <div className="relative z-10 w-full space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F1] px-3.5 py-1 text-xs font-extrabold text-[#B42332] border border-[#F3EAEA]">
                 <span>पाठ {lessonNumber}</span>
@@ -253,9 +253,9 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
         {/* ========================================================================= */}
         <section
           aria-label="पाठको विषयसूची"
-          className="rounded-3xl border-2 border-[#E9DDDF] bg-[#FFFCF8] p-5 sm:p-7 shadow-xs space-y-4"
+          className="rounded-2xl border border-[#E9DDDF] bg-[#FFFCF8] p-4 sm:p-6 shadow-xs space-y-3.5"
         >
-          <div className="flex items-center justify-between border-b border-[#E9DDDF] pb-3.5">
+          <div className="flex items-center justify-between border-b border-[#E9DDDF] pb-3">
             <div className="flex items-center gap-2.5 text-[#891C2B]">
               <div className="w-8 h-8 rounded-xl bg-[#FFF0F1] grid place-items-center text-[#B42332]">
                 <ListOrdered className="w-4 h-4" />
@@ -265,12 +265,12 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
                   पाठ विषयसूची (द्रुत अवलोकन तथा सिधा पहुँच)
                 </h2>
                 <span className="text-[11px] font-semibold text-[#D69A35]">
-                  एकै निरन्तर पृष्ठमा सम्पूर्ण सामग्री उपलब्ध
+                  पाठ्यपुस्तक अभ्यास र पूर्ण उत्तरहरू सुरुमै उपलब्ध
                 </span>
               </div>
             </div>
             <span className="text-xs font-bold text-[#891C2B] hidden sm:inline-block px-3 py-1 rounded-full bg-[#FFF0F1] border border-[#E9DDDF]">
-              ६ मुख्य खण्डहरू
+              ७ मुख्य खण्डहरू
             </span>
           </div>
 
@@ -278,14 +278,15 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
             यो सम्पूर्ण पाठ एउटै निरन्तर पृष्ठमा उपलब्ध छ । तल दिइएका शीर्षकहरूमा क्लिक गरी सोझै सम्बन्धित खण्डमा पुग्न सक्नुहुन्छ :
           </p>
 
-          <nav className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pt-1">
+          <nav className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
             {[
-              { id: 'sec-intro', num: '१', title: 'पाठ परिचय तथा पृष्ठभूमि', badge: 'bg-[#FFF0F1] text-[#B42332]' },
-              { id: 'sec-reading', num: '२', title: 'मूल पाठ तथा विस्तृत व्याख्या', badge: 'bg-[#FFF6EA] text-[#D69A35]' },
-              { id: 'sec-visual', num: '३', title: 'शैक्षिक दृश्य तथा एनिमेसन', badge: 'bg-[#FFF0F1] text-[#B42332]' },
-              { id: 'sec-exercises', num: '४', title: `पाठ्यपुस्तकका सम्पूर्ण अभ्यास (${questions.length})`, badge: 'bg-[#FFF6EA] text-[#D69A35]' },
-              { id: 'sec-important', num: '५', title: `महत्वपूर्ण बोर्ड प्रश्नोत्तर (${importantQuestions.length})`, badge: 'bg-[#FFF0F1] text-[#B42332]' },
+              { id: 'sec-exercises', num: '१', title: `पाठ्यपुस्तकका सम्पूर्ण अभ्यास (${questions.length})`, badge: 'bg-[#FFF0F1] text-[#B42332]' },
+              { id: 'sec-important', num: '२', title: `महत्वपूर्ण बोर्ड प्रश्नोत्तर (${importantQuestions.length})`, badge: 'bg-[#FFF6EA] text-[#D69A35]' },
+              { id: 'sec-intro', num: '३', title: 'पाठ परिचय तथा पृष्ठभूमि', badge: 'bg-[#FFF0F1] text-[#B42332]' },
+              { id: 'sec-reading', num: '४', title: 'मूल पाठ तथा विस्तृत व्याख्या', badge: 'bg-[#FFF6EA] text-[#D69A35]' },
+              { id: 'sec-visual', num: '५', title: 'शैक्षिक दृश्य तथा एनिमेसन', badge: 'bg-[#FFF0F1] text-[#B42332]' },
               { id: 'sec-revision', num: '६', title: 'द्रुत पुनरावृत्ति र सचेतना', badge: 'bg-[#FFF6EA] text-[#D69A35]' },
+              ...(note?.summary ? [{ id: 'sec-summary', num: '७', title: 'पाठको सारांश (Summary)', badge: 'bg-[#FFF0F1] text-[#B42332]' }] : []),
             ].map((sec) => {
               const isActive = activeSection === sec.id;
               return (
@@ -314,205 +315,36 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
         </section>
 
         {/* ========================================================================= */}
-        {/* 3. SECTION: पाठ परिचय तथा पृष्ठभूमि                                      */}
-        {/* ========================================================================= */}
-        <section
-          id="sec-intro"
-          className="rounded-3xl border border-[#E9DDDF] bg-white p-6 sm:p-9 shadow-xs space-y-6 scroll-mt-24"
-        >
-          <div className="flex items-center gap-3 border-b border-[#E9DDDF] pb-4">
-            <div className="w-10 h-10 rounded-2xl bg-[#FFF0F1] grid place-items-center text-[#B42332]">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="text-xs font-bold text-[#891C2B] uppercase tracking-wider block">
-                खण्ड १
-              </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#29252A]">
-                पाठ परिचय, पृष्ठभूमि तथा साहित्यिक सन्दर्भ
-              </h2>
-            </div>
-          </div>
-
-          {/* Introduction Text */}
-          {note?.introduction && (
-            <div className="rounded-2xl border border-[#E9DDDF] bg-[#FFFDFC] p-5 sm:p-6 text-[#29252A]">
-              <h3 className="text-base sm:text-lg font-bold text-[#891C2B] mb-2 flex items-center gap-2">
-                <Lightbulb className="w-4 h-4 text-[#D69A35]" />
-                <span>परिचय तथा रचनाको उठान :</span>
-              </h3>
-              <p className={`${bodyClass} font-normal`}>{note.introduction}</p>
-            </div>
-          )}
-
-          {/* Key Figures / Author / Characters Cards */}
-          {note?.keyCharactersOrFigures && note.keyCharactersOrFigures.length > 0 && (
-            <div className="space-y-3 pt-2">
-              <h3 className="text-lg sm:text-xl font-bold text-[#29252A]">
-                प्रमुख पात्र तथा स्रष्टा परिचय :
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {note.keyCharactersOrFigures.map((fig, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-2xl border border-[#E9DDDF] bg-white p-5 space-y-2 shadow-2xs hover:border-[#D69A35] transition-colors"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-base sm:text-lg font-bold text-[#891C2B]">{fig.name}</span>
-                      <span className="text-xs px-3 py-1 rounded-full bg-[#FFF6EA] text-[#D69A35] font-semibold border border-[#E9DDDF]">
-                        {fig.role}
-                      </span>
-                    </div>
-                    <p className="text-sm sm:text-base text-[#625A5D] leading-relaxed pt-1">
-                      {fig.significance}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Core Themes */}
-          {note?.mainThemes && note.mainThemes.length > 0 && (
-            <div className="space-y-3 pt-2">
-              <h3 className="text-lg sm:text-xl font-bold text-[#29252A]">
-                पाठका मुख्य भाव तथा केन्द्रीय विचार :
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {note.mainThemes.map((theme, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-2xl border border-[#E9DDDF] bg-[#FFFDFC] p-4 flex items-start gap-3.5"
-                  >
-                    <span className="w-7 h-7 rounded-full bg-[#B42332] text-white grid place-items-center text-xs font-bold shrink-0 mt-0.5">
-                      {idx + 1}
-                    </span>
-                    <p className="text-sm sm:text-base text-[#29252A] leading-relaxed">
-                      {theme}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* ========================================================================= */}
-        {/* 4. SECTION: मूल पाठ तथा विस्तृत व्याख्या                                  */}
-        {/* ========================================================================= */}
-        <section
-          id="sec-reading"
-          className="rounded-3xl border border-[#E9DDDF] bg-white p-6 sm:p-9 shadow-xs space-y-6 scroll-mt-24"
-        >
-          <div className="flex items-center gap-3 border-b border-[#E9DDDF] pb-4">
-            <div className="w-10 h-10 rounded-2xl bg-[#FFF6EA] grid place-items-center text-[#D69A35]">
-              <FileText className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="text-xs font-bold text-[#891C2B] uppercase tracking-wider block">
-                खण्ड २
-              </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#29252A]">
-                मूल पाठ तथा विस्तृत अध्ययन सामग्री
-              </h2>
-            </div>
-          </div>
-
-          {/* Prescribed Lesson Text */}
-          {note?.lessonText && (
-            <article className="prose prose-slate max-w-none text-[#29252A] bg-[#FFFCF8] rounded-2xl p-6 sm:p-8 border border-[#E9DDDF] font-nepali">
-              <div className={bodyClass}>
-                <MathRenderer content={note.lessonText} />
-              </div>
-            </article>
-          )}
-
-          {/* Summary Card */}
-          {note?.summary && (
-            <div className="rounded-2xl border border-[#E9DDDF] bg-[#FFF6EA] p-6 sm:p-8 space-y-3">
-              <div className="flex items-center gap-2 text-[#891C2B]">
-                <Lightbulb className="w-5 h-5 text-[#D69A35]" />
-                <h3 className="text-base sm:text-lg font-bold">
-                  पाठको संक्षिप्त सारांश तथा मूल निष्कर्ष
-                </h3>
-              </div>
-              <p className={`${bodyClass} text-[#29252A]`}>
-                {note.summary}
-              </p>
-            </div>
-          )}
-
-          {/* Detailed Subsections & Content Tables */}
-          {note?.sections && note.sections.length > 0 && (
-            <div className="space-y-6 pt-2">
-              {note.sections.map((sec, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-[#E9DDDF] bg-white p-6 sm:p-8 shadow-xs space-y-4"
-                >
-                  <h3 className="text-xl sm:text-2xl font-bold text-[#891C2B] border-b border-[#E9DDDF] pb-3">
-                    {sec.heading}
-                  </h3>
-                  <div className={`prose prose-slate max-w-none text-[#29252A] font-nepali ${bodyClass}`}>
-                    <MathRenderer content={sec.content} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* ========================================================================= */}
-        {/* 5. SECTION: शैक्षिक अन्तरक्रियात्मक दृश्य तथा एनिमेसन                      */}
-        {/* ========================================================================= */}
-        <section id="sec-visual" className="space-y-4 scroll-mt-24">
-          <div className="flex items-center justify-between border-b border-[#E9DDDF] pb-3">
-            <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 grid place-items-center text-xs font-bold">
-                ३
-              </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#29252A] flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#D69A35]" />
-                <span>शैक्षिक अन्तरक्रियात्मक दृश्य तथा एनिमेसन</span>
-              </h2>
-            </div>
-            <span className="text-xs text-[#81777A]">सिकाइ सहजीकरण</span>
-          </div>
-
-          <NepaliLessonVisual lessonNumber={lessonNumber} />
-        </section>
-
-        {/* ========================================================================= */}
-        {/* 6. SECTION: पाठ्यपुस्तकका सम्पूर्ण अभ्यास प्रश्न तथा पूर्ण उत्तर          */}
+        {/* 3. SECTION: पाठ्यपुस्तकका सम्पूर्ण अभ्यास प्रश्न तथा पूर्ण उत्तर (FIRST!) */}
         {/* ========================================================================= */}
         <section
           id="sec-exercises"
-          className="rounded-3xl border border-[#E9DDDF] bg-white p-6 sm:p-9 shadow-xs space-y-8 scroll-mt-24"
+          className="pt-4 space-y-6 scroll-mt-24"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9DDDF] pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#B42332]/25 pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#FFF0F1] grid place-items-center text-[#B42332]">
+              <div className="w-9 h-9 rounded-xl bg-[#FFF0F1] grid place-items-center text-[#B42332] shrink-0">
                 <BookCheck className="w-5 h-5" />
               </div>
               <div>
                 <span className="text-xs font-bold text-[#891C2B] uppercase tracking-wider block">
-                  खण्ड ४
+                  खण्ड १ • मुख्य अभ्यास समाधान
                 </span>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[#29252A]">
                   पाठ्यपुस्तकका सम्पूर्ण अभ्यास प्रश्न तथा प्रमाणित समाधान
                 </h2>
               </div>
             </div>
-            <span className="rounded-full bg-[#FFF6EA] px-3.5 py-1 text-xs font-bold text-[#D69A35] border border-[#E9DDDF]">
-              कुल {questions.length} अभ्यास प्रश्नहरू (सम्पूर्ण उत्तर तुरुन्तै देखिने)
+            <span className="rounded-full bg-[#FFF6EA] px-3 py-1 text-xs font-bold text-[#D69A35] border border-[#E9DDDF]">
+              कुल {questions.length} अभ्यास प्रश्नहरू
             </span>
           </div>
 
-          {/* Sequential Question Display (Categorized by Section with Fully Visible Answers) */}
-          <div className="space-y-10">
+          {/* Sequential Question Display (Full-Width Clean Document Flow) */}
+          <div className="space-y-8">
             {groupedQuestions.map((group, gIdx) => (
-              <div key={gIdx} className="space-y-6">
-                <div className="flex items-center gap-2 border-b-2 border-[#B42332]/40 pb-2.5">
+              <div key={gIdx} className="space-y-4">
+                <div className="flex items-center gap-2 border-b border-[#B42332]/30 pb-2">
                   <span className="text-base sm:text-lg font-extrabold text-[#B42332]">
                     ● {group.sectionName}
                   </span>
@@ -521,22 +353,22 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
                   </span>
                 </div>
 
-                <div className="space-y-6">
+                <div className="divide-y divide-[#E9DDDF]">
                   {group.questions.map((q, qIdx) => (
                     <article
                       key={q.id || `${gIdx}-${qIdx}`}
                       id={`question-${q.questionNumber || qIdx + 1}`}
-                      className="rounded-2xl border border-[#E9DDDF] bg-[#FFFDFC] p-6 sm:p-7 shadow-xs space-y-4 hover:border-[#E6A0A7] transition-colors"
+                      className="py-5 first:pt-2 space-y-3.5"
                     >
                       {/* Question Header */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9DDDF] pb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="px-3 py-1 rounded-lg bg-[#FFF0F1] text-[#B42332] font-extrabold text-xs sm:text-sm border border-[#F3EAEA]">
+                          <span className="px-2.5 py-0.5 rounded-md bg-[#FFF0F1] text-[#B42332] font-extrabold text-xs sm:text-sm border border-[#F3EAEA]">
                             प्रश्न {q.questionNumber || qIdx + 1}
                           </span>
                           {q.sectionName && (
-                            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FFF6EA] text-[#D69A35]">
-                              {q.sectionName}
+                            <span className="text-xs font-semibold text-[#D69A35]">
+                              • {q.sectionName}
                             </span>
                           )}
                         </div>
@@ -555,7 +387,7 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
 
                       {/* Intermediate Steps / Guidance (if present) */}
                       {q.intermediateSteps && q.intermediateSteps.length > 0 && (
-                        <div className="rounded-xl border border-[#E9DDDF] bg-white p-4 text-xs sm:text-sm text-[#625A5D] space-y-1.5">
+                        <div className="pl-3 sm:pl-4 border-l-2 border-[#D69A35]/60 text-xs sm:text-sm text-[#625A5D] space-y-1">
                           <span className="text-xs font-bold text-[#B42332] block">
                             समाधान प्रक्रिया तथा विचार बुँदाहरू :
                           </span>
@@ -574,11 +406,11 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
                         </div>
                       )}
 
-                      {/* Final Answer Block — FULLY VISIBLE INLINE (NEVER COLLAPSED) */}
-                      <div className="rounded-2xl border border-[#E9DDDF] bg-[#FFFBF5] p-5 sm:p-7 space-y-3">
-                        <div className="flex items-center gap-2 text-[#891C2B]">
-                          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                          <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#891C2B]">
+                      {/* Final Answer Block — FULL WIDTH INLINE (NO NARROW BOXES) */}
+                      <div className="pt-1 pl-3 sm:pl-4 border-l-2 border-emerald-600/70 space-y-2">
+                        <div className="flex items-center gap-1.5 text-[#891C2B]">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="text-xs font-extrabold uppercase tracking-wider text-[#891C2B]">
                             उत्तर (मानक पूर्ण समाधान) :
                           </span>
                         </div>
@@ -589,7 +421,7 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
 
                       {/* Conclusion or Linguistic Note */}
                       {q.conclusionOrNote && (
-                        <div className="text-xs sm:text-sm text-[#625A5D] bg-white rounded-xl p-3.5 border border-[#E9DDDF] flex items-start gap-2.5">
+                        <div className="text-xs sm:text-sm text-[#625A5D] pt-1 flex items-start gap-2">
                           <Lightbulb className="w-4 h-4 text-[#D69A35] shrink-0 mt-0.5" />
                           <div>
                             <strong className="text-[#891C2B]">भाषिक तथा व्याकरणिक टिप्पणी: </strong>
@@ -606,19 +438,19 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
         </section>
 
         {/* ========================================================================= */}
-        {/* 7. SECTION: बोर्ड परीक्षाका उच्च-प्राथमिकता प्रश्न तथा प्रमाणित उत्तर       */}
+        {/* 4. SECTION: बोर्ड परीक्षाका उच्च-प्राथमिकता प्रश्न तथा प्रमाणित उत्तर       */}
         {/* ========================================================================= */}
         <section
           id="sec-important"
-          className="rounded-3xl border border-[#E9DDDF] bg-white p-6 sm:p-9 shadow-xs space-y-6 scroll-mt-24"
+          className="pt-6 border-t border-[#E9DDDF] space-y-6 scroll-mt-24"
         >
           <div className="flex items-center gap-3 border-b border-[#E9DDDF] pb-4">
-            <div className="w-10 h-10 rounded-2xl bg-[#FFF0F1] grid place-items-center text-[#B42332]">
+            <div className="w-9 h-9 rounded-xl bg-[#FFF0F1] grid place-items-center text-[#B42332] shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <span className="text-xs font-bold text-[#891C2B] uppercase tracking-wider block">
-                खण्ड ५
+                खण्ड २
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold text-[#29252A]">
                 बोर्ड परीक्षाका सम्भावित तथा उच्च प्राथमिकता प्रश्नहरू
@@ -626,15 +458,15 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
             </div>
           </div>
 
-          <div className="space-y-6">
+          <div className="divide-y divide-[#E9DDDF]">
             {importantQuestions.map((iq, iqIdx) => (
               <article
                 key={iq.id || iqIdx}
-                className="rounded-2xl border border-[#E9DDDF] bg-[#FFFDFC] p-6 sm:p-7 shadow-xs space-y-4"
+                className="py-5 first:pt-2 space-y-3.5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9DDDF] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="px-3 py-1 rounded-lg bg-[#B42332] text-white font-bold text-xs sm:text-sm">
+                    <span className="px-2.5 py-0.5 rounded-md bg-[#B42332] text-white font-bold text-xs sm:text-sm">
                       महत्वपूर्ण प्रश्न {iqIdx + 1}
                     </span>
                     <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FFF6EA] text-[#D69A35] border border-[#F3EAEA]">
@@ -649,13 +481,13 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
                 </h3>
 
                 {iq.solutionSummary && (
-                  <div className="rounded-xl bg-[#FFF0F1] p-3.5 border border-[#F3EAEA] text-xs sm:text-sm text-[#891C2B]">
+                  <div className="pl-3 border-l-2 border-[#B42332]/40 text-xs sm:text-sm text-[#891C2B]">
                     <strong>संक्षिप्त दृष्टिकोण: </strong>
                     <span>{iq.solutionSummary}</span>
                   </div>
                 )}
 
-                <div className="rounded-2xl border border-[#E9DDDF] bg-white p-5 sm:p-7 space-y-2">
+                <div className="pt-1 pl-3 sm:pl-4 border-l-2 border-emerald-600/70 space-y-2">
                   <span className="text-xs font-bold text-[#B42332] uppercase tracking-wider block">
                     पूर्ण प्रमाणित उत्तर (Detailed Model Answer) :
                   </span>
@@ -665,7 +497,7 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
                 </div>
 
                 {iq.keyPointsNeededForFullMarks && iq.keyPointsNeededForFullMarks.length > 0 && (
-                  <div className="rounded-xl border border-[#E9DDDF] bg-[#FFFBF5] p-4 text-xs sm:text-sm space-y-1.5">
+                  <div className="pt-1 pl-3 border-l-2 border-[#D69A35]/60 text-xs sm:text-sm space-y-1">
                     <span className="text-xs font-bold text-[#D69A35] block">
                       पूर्ण अङ्कका लागि उत्तरमा हुनैपर्ने मुख्य बुँदाहरू :
                     </span>
@@ -682,14 +514,168 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
         </section>
 
         {/* ========================================================================= */}
+        {/* 5. SECTION: पाठ परिचय तथा पृष्ठभूमि                                      */}
+        {/* ========================================================================= */}
+        <section
+          id="sec-intro"
+          className="pt-6 border-t border-[#E9DDDF] space-y-6 scroll-mt-24"
+        >
+          <div className="flex items-center gap-3 border-b border-[#E9DDDF] pb-4">
+            <div className="w-9 h-9 rounded-xl bg-[#FFF0F1] grid place-items-center text-[#B42332] shrink-0">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-xs font-bold text-[#891C2B] uppercase tracking-wider block">
+                खण्ड ३
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#29252A]">
+                पाठ परिचय, पृष्ठभूमि तथा साहित्यिक सन्दर्भ
+              </h2>
+            </div>
+          </div>
+
+          {/* Introduction Text */}
+          {note?.introduction && (
+            <div className="space-y-2 text-[#29252A]">
+              <h3 className="text-base sm:text-lg font-bold text-[#891C2B] flex items-center gap-2">
+                <Lightbulb className="w-4 h-4 text-[#D69A35]" />
+                <span>परिचय तथा रचनाको उठान :</span>
+              </h3>
+              <p className={`${bodyClass} font-normal`}>{note.introduction}</p>
+            </div>
+          )}
+
+          {/* Key Figures / Author / Characters Cards */}
+          {note?.keyCharactersOrFigures && note.keyCharactersOrFigures.length > 0 && (
+            <div className="space-y-3 pt-2">
+              <h3 className="text-lg sm:text-xl font-bold text-[#29252A]">
+                प्रमुख पात्र तथा स्रष्टा परिचय :
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {note.keyCharactersOrFigures.map((fig, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-[#E9DDDF] bg-white p-4 sm:p-5 space-y-2 shadow-2xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-base sm:text-lg font-bold text-[#891C2B]">{fig.name}</span>
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#FFF6EA] text-[#D69A35] font-semibold border border-[#E9DDDF]">
+                        {fig.role}
+                      </span>
+                    </div>
+                    <p className="text-sm sm:text-base text-[#625A5D] leading-relaxed">
+                      {fig.significance}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Core Themes */}
+          {note?.mainThemes && note.mainThemes.length > 0 && (
+            <div className="space-y-3 pt-2">
+              <h3 className="text-lg sm:text-xl font-bold text-[#29252A]">
+                पाठका मुख्य भाव तथा केन्द्रीय विचार :
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {note.mainThemes.map((theme, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-[#E9DDDF] bg-white p-3.5 sm:p-4 flex items-start gap-3"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-[#B42332] text-white grid place-items-center text-xs font-bold shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    <p className="text-sm sm:text-base text-[#29252A] leading-relaxed">
+                      {theme}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ========================================================================= */}
+        {/* 6. SECTION: मूल पाठ तथा विस्तृत व्याख्या                                  */}
+        {/* ========================================================================= */}
+        <section
+          id="sec-reading"
+          className="pt-6 border-t border-[#E9DDDF] space-y-6 scroll-mt-24"
+        >
+          <div className="flex items-center gap-3 border-b border-[#E9DDDF] pb-4">
+            <div className="w-9 h-9 rounded-xl bg-[#FFF6EA] grid place-items-center text-[#D69A35] shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-xs font-bold text-[#891C2B] uppercase tracking-wider block">
+                खण्ड ४
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#29252A]">
+                मूल पाठ तथा विस्तृत अध्ययन सामग्री
+              </h2>
+            </div>
+          </div>
+
+          {/* Prescribed Lesson Text */}
+          {note?.lessonText && (
+            <article className="prose prose-slate max-w-none text-[#29252A] font-nepali">
+              <div className={bodyClass}>
+                <MathRenderer content={note.lessonText} />
+              </div>
+            </article>
+          )}
+
+          {/* Detailed Subsections & Content Tables */}
+          {note?.sections && note.sections.length > 0 && (
+            <div className="divide-y divide-[#E9DDDF]">
+              {note.sections.map((sec, idx) => (
+                <div
+                  key={idx}
+                  className="py-5 first:pt-2 space-y-3"
+                >
+                  <h3 className="text-xl sm:text-2xl font-bold text-[#891C2B]">
+                    {sec.heading}
+                  </h3>
+                  <div className={`prose prose-slate max-w-none text-[#29252A] font-nepali ${bodyClass}`}>
+                    <MathRenderer content={sec.content} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* ========================================================================= */}
+        {/* 7. SECTION: शैक्षिक अन्तरक्रियात्मक दृश्य तथा एनिमेसन                      */}
+        {/* ========================================================================= */}
+        <section id="sec-visual" className="pt-6 border-t border-[#E9DDDF] space-y-4 scroll-mt-24">
+          <div className="flex items-center justify-between border-b border-[#E9DDDF] pb-3">
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 grid place-items-center text-xs font-bold">
+                ५
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#29252A] flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#D69A35]" />
+                <span>शैक्षिक अन्तरक्रियात्मक दृश्य तथा एनिमेसन</span>
+              </h2>
+            </div>
+            <span className="text-xs text-[#81777A]">सिकाइ सहजीकरण</span>
+          </div>
+
+          <NepaliLessonVisual lessonNumber={lessonNumber} />
+        </section>
+
+        {/* ========================================================================= */}
         {/* 8. SECTION: द्रुत पुनरावृत्ति बुँदाहरू र परीक्षा सचेतना                     */}
         {/* ========================================================================= */}
         <section
           id="sec-revision"
-          className="rounded-3xl border border-[#E9DDDF] bg-white p-6 sm:p-9 shadow-xs space-y-8 scroll-mt-24"
+          className="pt-6 border-t border-[#E9DDDF] space-y-6 scroll-mt-24"
         >
           <div className="flex items-center gap-3 border-b border-[#E9DDDF] pb-4">
-            <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-800 grid place-items-center">
+            <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-800 grid place-items-center shrink-0">
               <Lightbulb className="w-5 h-5 text-[#D69A35]" />
             </div>
             <div>
@@ -704,18 +690,18 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
 
           {/* Quick Revision Checklist */}
           {note?.quickRevisionPoints && note.quickRevisionPoints.length > 0 && (
-            <div className="rounded-2xl border border-[#E9DDDF] bg-[#FFF6EA] p-6 sm:p-8 space-y-4">
+            <div className="space-y-3">
               <div className="flex items-center gap-2 text-[#891C2B]">
                 <Lightbulb className="w-5 h-5 text-[#D69A35]" />
                 <h3 className="text-lg sm:text-xl font-bold">
                   द्रुत पुनरावृत्ति बुँदाहरू (Quick Revision Points)
                 </h3>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {note.quickRevisionPoints.map((point, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-[#E9DDDF] bg-white p-4 flex items-start gap-3 shadow-2xs"
+                    className="rounded-xl border border-[#E9DDDF] bg-white p-3.5 sm:p-4 flex items-start gap-3 shadow-2xs"
                   >
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-1" />
                     <p className="text-sm sm:text-base text-[#29252A] leading-relaxed">
@@ -729,18 +715,18 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
 
           {/* Common Pitfalls / Mistakes to Avoid */}
           {note?.commonMistakesToAvoid && note.commonMistakesToAvoid.length > 0 && (
-            <div className="rounded-2xl border border-[#E9DDDF] bg-white p-6 sm:p-8 shadow-xs space-y-4">
+            <div className="space-y-3 pt-2">
               <div className="flex items-center gap-2 text-[#B42332]">
                 <AlertCircle className="w-5 h-5" />
                 <h3 className="text-lg sm:text-xl font-bold">
                   परीक्षामा विद्यार्थीहरूले झुक्किन नहुने सामान्य गल्तीहरू
                 </h3>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {note.commonMistakesToAvoid.map((m, idx) => (
                   <div
                     key={idx}
-                    className="rounded-2xl border border-[#E9DDDF] bg-[#FFFDFC] p-5 space-y-2.5"
+                    className="rounded-xl border border-[#E9DDDF] bg-white p-4 space-y-2"
                   >
                     <div className="text-xs sm:text-sm font-bold text-[#B42332]">
                       <span>❌ सामान्य गल्ती: </span>
@@ -759,6 +745,28 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
             </div>
           )}
         </section>
+
+        {/* ========================================================================= */}
+        {/* 9. SECTION: सारांश (SUMMARY — LAST)                                      */}
+        {/* ========================================================================= */}
+        {note?.summary && (
+          <section
+            id="sec-summary"
+            className="pt-6 border-t border-[#E9DDDF] space-y-3 scroll-mt-24"
+          >
+            <div className="flex items-center gap-2 text-[#891C2B]">
+              <Lightbulb className="w-5 h-5 text-[#D69A35]" />
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#29252A]">
+                पाठको संक्षिप्त सारांश तथा मूल निष्कर्ष (Summary)
+              </h2>
+            </div>
+            <div className="rounded-xl border border-[#E9DDDF] bg-[#FFF6EA]/70 p-4 sm:p-6">
+              <p className={`${bodyClass} text-[#29252A]`}>
+                {note.summary}
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* ========================================================================= */}
         {/* 9. PREV / NEXT LESSON FOOTER NAVIGATION                                   */}

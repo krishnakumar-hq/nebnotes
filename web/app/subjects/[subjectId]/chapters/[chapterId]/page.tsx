@@ -619,7 +619,7 @@ function ChapterNotesReaderContent() {
       </div>
 
       {/* Main Study Container: Sidebar + Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8">
         <div className="flex gap-8 items-start">
           {/* ============================================================ */}
           {/* DESKTOP STICKY COLLAPSIBLE SIDEBAR                           */}
@@ -780,11 +780,11 @@ function ChapterNotesReaderContent() {
           </aside>
 
           {/* ============================================================ */}
-          {/* MAIN LESSON STUDY COLUMN (Width ~760-820px for optimal reading) */}
+          {/* MAIN LESSON STUDY COLUMN (Fluid width for comfortable reading) */}
           {/* ============================================================ */}
-          <main className="flex-1 max-w-[820px] mx-auto space-y-8 w-full editorial-main">
+          <main className="flex-1 min-w-0 max-w-none mx-auto space-y-8 w-full editorial-main">
             {/* Lesson Master Header Card */}
-            <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+            <div className="bg-white rounded-2xl p-4 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
@@ -1226,7 +1226,7 @@ function ChapterNotesReaderContent() {
                           className={
                             subject.id === 'g11-sci-math'
                               ? 'py-6 border-b border-[#E5E5EA] space-y-4'
-                              : `lesson-question-card lesson-question-${questionKind} bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-5`
+                              : `lesson-question-card lesson-question-${questionKind} py-5 border-b border-[#E5E5EA] last:border-b-0 space-y-4`
                           }
                         >
                           {chemistryReferenceVariant && (
@@ -1237,7 +1237,7 @@ function ChapterNotesReaderContent() {
                             />
                           )}
                           {/* Question Header & Statement */}
-                          <div className={subject.id === 'g11-sci-math' ? 'space-y-2' : 'bg-[#F5F5F7] rounded-2xl p-5 sm:p-6 border-l-4 border-l-[#0071E3] border border-[#E5E5EA] space-y-3'}>
+                          <div className={subject.id === 'g11-sci-math' ? 'space-y-2' : 'space-y-2.5'}>
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-2">
                                 {q.sectionName && (
@@ -1280,9 +1280,9 @@ function ChapterNotesReaderContent() {
 
                           {/* Solution Area */}
                           {hasAnswer ? (
-                            <div className={subject.id === 'g11-sci-math' ? 'space-y-4' : 'bg-white rounded-2xl p-5 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-4'}>
+                            <div className={subject.id === 'g11-sci-math' ? 'space-y-4' : 'pt-1 pl-3 sm:pl-4 border-l-2 border-[#34C759]/70 space-y-3'}>
                               {subject.id !== 'g11-sci-math' && (
-                                <div className="flex items-center space-x-2 text-[#0071E3] border-b border-[#E5E5EA] pb-3">
+                                <div className="flex items-center space-x-2 text-[#0071E3] pb-1">
                                   <CheckCircle2 className="w-4 h-4 text-[#34C759]" />
                                   <span className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
                                     {isNepaliSubject ? 'उत्तर तथा समाधान' : isLanguageSubject ? 'Model Answer' : 'Detailed Solution'}
