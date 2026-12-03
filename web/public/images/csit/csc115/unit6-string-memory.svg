@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="720" height="350" fill="#ffffff"/>
+  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">Character Array vs C String (Null Terminator '\0')</text>
+
+  <!-- Non-string char array -->
+  <text x="50" y="68" font-size="13" font-weight="700" fill="#B45309">1. Plain Character Array (NOT a valid C string):</text>
+  <text x="410" y="68" font-size="12.5" font-family="monospace" fill="#475569">char a[3] = {'C', 'A', 'T'};</text>
+
+  <rect x="50" y="84" width="80" height="48" fill="#FFF8E1" stroke="#B45309" stroke-width="1.8"/>
+  <text x="90" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">'C'</text>
+  <rect x="130" y="84" width="80" height="48" fill="#FFF8E1" stroke="#B45309" stroke-width="1.8"/>
+  <text x="170" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">'A'</text>
+  <rect x="210" y="84" width="80" height="48" fill="#FFF8E1" stroke="#B45309" stroke-width="1.8"/>
+  <text x="250" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">'T'</text>
+  <text x="320" y="113" font-size="12.5" fill="#B45309" font-weight="600">No '\0' terminator → unsafe for printf("%s") or strlen()</text>
+
+  <!-- Valid C String -->
+  <text x="50" y="176" font-size="13" font-weight="700" fill="#2E7D32">2. Valid C String (Null-terminated):</text>
+  <text x="340" y="176" font-size="12.5" font-family="monospace" fill="#475569">char s[8] = "Hello";</text>
+
+  <rect x="50" y="192" width="76" height="50" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="88" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">'H'</text>
+  <rect x="126" y="192" width="76" height="50" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="164" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">'e'</text>
+  <rect x="202" y="192" width="76" height="50" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="240" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">'l'</text>
+  <rect x="278" y="192" width="76" height="50" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="316" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">'l'</text>
+  <rect x="354" y="192" width="76" height="50" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="392" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">'o'</text>
+
+  <!-- Null terminator highlighted -->
+  <rect x="430" y="192" width="76" height="50" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+  <text x="468" y="222" text-anchor="middle" font-size="15" font-weight="700" fill="#B71C1C">'\0'</text>
+
+  <!-- Unused slots -->
+  <rect x="506" y="192" width="76" height="50" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="544" y="222" text-anchor="middle" font-size="14" fill="#64748B">0</text>
+  <rect x="582" y="192" width="76" height="50" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="620" y="222" text-anchor="middle" font-size="14" fill="#64748B">0</text>
+
+  <!-- Index labels -->
+  <text x="88" y="262" text-anchor="middle" font-size="11.5" fill="#475569">s[0]</text>
+  <text x="164" y="262" text-anchor="middle" font-size="11.5" fill="#475569">s[1]</text>
+  <text x="240" y="262" text-anchor="middle" font-size="11.5" fill="#475569">s[2]</text>
+  <text x="316" y="262" text-anchor="middle" font-size="11.5" fill="#475569">s[3]</text>
+  <text x="392" y="262" text-anchor="middle" font-size="11.5" fill="#475569">s[4]</text>
+  <text x="468" y="262" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B71C1C">s[5]</text>
+  <text x="544" y="262" text-anchor="middle" font-size="11.5" fill="#64748B">s[6]</text>
+  <text x="620" y="262" text-anchor="middle" font-size="11.5" fill="#64748B">s[7]</text>
+
+  <rect x="50" y="280" width="608" height="50" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="354" y="302" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0D47A1">strlen(s) = 5  (counts characters BEFORE '\0')</text>
+  <text x="354" y="320" text-anchor="middle" font-size="12" fill="#1E293B">sizeof(s) = 8  (total bytes allocated for the array)</text>
+</svg>

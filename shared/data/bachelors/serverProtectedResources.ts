@@ -3,6 +3,7 @@ import { CSC115_UNIT2_RESOURCES } from './csitCsc115Unit2';
 import { CSC115_UNIT3_RESOURCES } from './csitCsc115Unit3';
 import { CSC115_UNIT4_RESOURCES } from './csitCsc115Unit4';
 import { CSC115_UNIT5_RESOURCES } from './csitCsc115Unit5';
+import { CSC115_UNIT6_RESOURCES } from './csitCsc115Unit6';
 
 /**
  * Server-only protected Bachelor's learning resources (Unit 2 and onward).
@@ -15,4 +16,5 @@ export const SERVER_PROTECTED_BACHELOR_RESOURCES: BachelorCourseResource[] = [
   ...CSC115_UNIT3_RESOURCES,
   ...CSC115_UNIT4_RESOURCES,
   ...CSC115_UNIT5_RESOURCES,
+  ...CSC115_UNIT6_RESOURCES,
 ];

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+  </defs>
+  <rect width="720" height="340" fill="#ffffff"/>
+  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">1D Array: Zero-Based Indexing &amp; Contiguous Memory (int a[5])</text>
+  <text x="360" y="50" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#475569">int a[5] = {10, 20, 30, 40, 50};   // illustrative 4-byte int, Base = 1000</text>
+
+  <!-- Index labels -->
+  <text x="120" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2E7D32">a[0]</text>
+  <text x="240" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2E7D32">a[1]</text>
+  <text x="360" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2E7D32">a[2]</text>
+  <text x="480" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2E7D32">a[3]</text>
+  <text x="600" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2E7D32">a[4]</text>
+
+  <!-- Contiguous Array Cells -->
+  <rect x="60" y="100" width="120" height="64" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <rect x="180" y="100" width="120" height="64" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <rect x="300" y="100" width="120" height="64" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <rect x="420" y="100" width="120" height="64" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <rect x="540" y="100" width="120" height="64" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+
+  <!-- Values -->
+  <text x="120" y="138" text-anchor="middle" font-size="18" font-weight="700" fill="#1D1D1F">10</text>
+  <text x="240" y="138" text-anchor="middle" font-size="18" font-weight="700" fill="#1D1D1F">20</text>
+  <text x="360" y="138" text-anchor="middle" font-size="18" font-weight="700" fill="#1D1D1F">30</text>
+  <text x="480" y="138" text-anchor="middle" font-size="18" font-weight="700" fill="#1D1D1F">40</text>
+  <text x="600" y="138" text-anchor="middle" font-size="18" font-weight="700" fill="#1D1D1F">50</text>
+
+  <!-- Subscript indices -->
+  <text x="120" y="186" text-anchor="middle" font-size="12" fill="#475569">Index 0</text>
+  <text x="240" y="186" text-anchor="middle" font-size="12" fill="#475569">Index 1</text>
+  <text x="360" y="186" text-anchor="middle" font-size="12" fill="#475569">Index 2</text>
+  <text x="480" y="186" text-anchor="middle" font-size="12" fill="#475569">Index 3</text>
+  <text x="600" y="186" text-anchor="middle" font-size="12" fill="#475569">Index 4</text>
+
+  <!-- Example Addresses -->
+  <rect x="65" y="200" width="110" height="28" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="120" y="218" text-anchor="middle" font-size="12" font-family="monospace" font-weight="600" fill="#0D47A1">1000</text>
+  <rect x="185" y="200" width="110" height="28" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="240" y="218" text-anchor="middle" font-size="12" font-family="monospace" font-weight="600" fill="#0D47A1">1004</text>
+  <rect x="305" y="200" width="110" height="28" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="360" y="218" text-anchor="middle" font-size="12" font-family="monospace" font-weight="600" fill="#0D47A1">1008</text>
+  <rect x="425" y="200" width="110" height="28" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="480" y="218" text-anchor="middle" font-size="12" font-family="monospace" font-weight="600" fill="#0D47A1">1012</text>
+  <rect x="545" y="200" width="110" height="28" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="600" y="218" text-anchor="middle" font-size="12" font-family="monospace" font-weight="600" fill="#0D47A1">1016</text>
+
+  <!-- Formula box -->
+  <rect x="90" y="252" width="540" height="62" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="360" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Address Formula: LOC(a[i]) = Base(a) + i × w</text>
+  <text x="360" y="298" text-anchor="middle" font-size="12" fill="#475569">Example: LOC(a[3]) = 1000 + 3 × 4 = 1012  (valid indices: 0 to size - 1)</text>
+</svg>
