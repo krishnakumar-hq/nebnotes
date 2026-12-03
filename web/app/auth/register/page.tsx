@@ -77,6 +77,7 @@ function RegisterContent() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const isGoogleSigningInRef = React.useRef(false);
+  const isSubmittingRef = React.useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   const handlePictureSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -107,7 +108,7 @@ function RegisterContent() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading) return;
+    if (isSubmittingRef.current || loading) return;
     setError(null);
 
     const nameCheck = validateFullName(fullName);
@@ -164,6 +165,7 @@ function RegisterContent() {
       return;
     }
 
+    isSubmittingRef.current = true;
     setLoading(true);
 
     try {
@@ -215,6 +217,7 @@ function RegisterContent() {
       }
     } finally {
       setLoading(false);
+      isSubmittingRef.current = false;
     }
   };
 

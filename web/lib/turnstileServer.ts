@@ -244,9 +244,10 @@ export async function verifyTurnstileToken({
   // Never permit Cloudflare's dummy testing key result on production/preview Pages domains
   if (isTestingKeyResult) {
     const isLocalTestHost =
-      !normalizedReqHost ||
-      normalizedReqHost === 'localhost' ||
-      normalizedReqHost === '127.0.0.1';
+      nodeEnv !== 'production' &&
+      (!normalizedReqHost ||
+        normalizedReqHost === 'localhost' ||
+        normalizedReqHost === '127.0.0.1');
     if (!isLocalTestHost) {
       return {
         success: false,

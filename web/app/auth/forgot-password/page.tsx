@@ -15,11 +15,13 @@ function ForgotPasswordContent() {
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
   const [loading, setLoading] = useState(false);
+  const isSubmittingRef = React.useRef(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current || loading) return;
     setError(null);
 
     if (!email.trim()) {
@@ -32,6 +34,7 @@ function ForgotPasswordContent() {
       return;
     }
 
+    isSubmittingRef.current = true;
     setLoading(true);
 
     try {
@@ -65,6 +68,7 @@ function ForgotPasswordContent() {
       }
     } finally {
       setLoading(false);
+      isSubmittingRef.current = false;
     }
   };
 

@@ -1,7 +1,16 @@
-name = "neb-notes-nepal"
+name = "nebnotes"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = ".vercel/output/static"
+
+[vars]
+NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaSyAENLq9pi3E6RezBdkIGwEAUAfwvOz3Vk"
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "nebnotes-nepal.firebaseapp.com"
+NEXT_PUBLIC_FIREBASE_PROJECT_ID = "nebnotes-nepal"
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = "nebnotes-nepal.firebasestorage.app"
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID = "505598000315"
+NEXT_PUBLIC_FIREBASE_APP_ID = "1:505598000315:web:2a97733d436307c1aabd9e"
+NEXT_PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGVdqi2qmEou1VEk"
 
 # Cloudflare D1 Free-Tier Learning Analytics Database
 # Replace database_id with your created Cloudflare D1 database ID in the Cloudflare Dashboard or via:

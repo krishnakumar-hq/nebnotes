@@ -1,48 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getOptionalRequestContext } from '@cloudflare/next-on-pages';
+import { readEnvVar } from '../../../../lib/edgeEnv';
+import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { verifyTurnstileToken } from '../../../../lib/turnstileServer';
 
 export const runtime = 'edge';
 
-function readEnvVar(name: string): string | undefined {
-  try {
-    const ctx = getOptionalRequestContext();
-    const envObj = ctx?.env as unknown as Record<string, unknown> | undefined;
-    const val = envObj?.[name];
-    if (typeof val === 'string' && val.trim().length > 0) {
-      return val;
-    }
-  } catch {
-    // getOptionalRequestContext throws in Node.js runtime (local dev/tests)
-  }
-
-  if (typeof process !== 'undefined' && process.env?.[name]) {
-    return process.env[name];
-  }
-
-  if (typeof globalThis !== 'undefined') {
-    const gVal = (globalThis as unknown as Record<string, unknown>)[name];
-    if (typeof gVal === 'string') return gVal;
-  }
-
-  return undefined;
-}
+const turnstileLimiter = new BoundedRateLimiter(60_000, 20);
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+};
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
+    const clientIp = getClientIp(req.headers);
+    if (!turnstileLimiter.check(clientIp)) {
       return NextResponse.json(
-        { success: false, error: 'Invalid verification request.' },
-        { status: 400 }
+        {
+          success: false,
+          error: 'Too many security verification attempts. Please wait a minute and try again.',
+        },
+        { status: 429, headers: NO_STORE_HEADERS }
       );
     }
 
-    const { token, action } = body as { token?: unknown; action?: unknown };
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid verification request.' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
 
-    const clientIp =
-      req.headers.get('cf-connecting-ip') ||
-      req.headers.get('x-forwarded-for');
+    const bodyObj = body as Record<string, unknown>;
+    const token = bodyObj.token ?? bodyObj['cf-turnstile-response'];
+    const action = bodyObj.action;
+
     const requestHost =
       req.headers.get('x-forwarded-host') ||
       req.headers.get('host') ||
@@ -65,7 +57,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (result.success) {
-      return NextResponse.json({ success: true });
+      return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });
     }
 
     return NextResponse.json(
@@ -74,7 +66,7 @@ export async function POST(req: NextRequest) {
         error: result.error || 'Bot verification failed. Please try again.',
         ...(result.errorCodes ? { errorCodes: result.errorCodes } : {}),
       },
-      { status: result.status }
+      { status: result.status, headers: NO_STORE_HEADERS }
     );
   } catch {
     return NextResponse.json(
@@ -82,7 +74,7 @@ export async function POST(req: NextRequest) {
         success: false,
         error: 'Security verification request encountered an error.',
       },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

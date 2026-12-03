@@ -1,3 +1,35 @@
+const fs = require('fs');
+const path = require('path');
+
+/**
+ * Reads public [vars] from wrangler.toml so Next.js inlines NEXT_PUBLIC_*
+ * at build time in Cloudflare Pages Git CI as well as local builds.
+ */
+function loadWranglerPublicVars() {
+  const vars = {};
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, 'wrangler.toml'), 'utf8');
+    let inVars = false;
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      if (trimmed.startsWith('[')) {
+        inVars = trimmed === '[vars]';
+        continue;
+      }
+      if (!inVars) continue;
+      const match = trimmed.match(/^(NEXT_PUBLIC_[A-Z0-9_]+)\s*=\s*"([^"]*)"/);
+      if (match) {
+        const [, key, val] = match;
+        vars[key] = process.env[key] || val;
+      }
+    }
+  } catch {
+    // Fallback to process.env if wrangler.toml is unavailable
+  }
+  return vars;
+}
+
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -5,6 +37,7 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  env: loadWranglerPublicVars(),
   async headers() {
     const scriptSrc = isProd
       ? "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://apis.google.com https://www.googletagmanager.com"
