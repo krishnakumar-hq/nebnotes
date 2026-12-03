@@ -16,6 +16,7 @@ import {
   FileText,
   FlaskConical,
   ListChecks,
+  Lock,
   ExternalLink,
   PlusCircle,
   Terminal,
@@ -34,6 +35,7 @@ import { useAuth } from '../../lib/authContext';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { MathRenderer } from '../MathRenderer';
 import { BachelorSubnav } from './BachelorSubnav';
+import { BachelorUnitAccessGate } from './BachelorUnitAccessGate';
 
 function CsitCodeBlock({ code, language = 'c' }: { code: string; language?: string }) {
   const [copied, setCopied] = useState(false);
@@ -200,10 +202,19 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
     [course.id, course.curriculumProfileId]
   );
 
+  const isVerifiedStudent = Boolean(user && user.emailVerified);
+  const isRestrictedUnitFocused = Boolean(focusedUnit && focusedUnit.unitNumber >= 2);
+  const currentCoursePath = `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`;
+  const currentUnitPath = focusedUnit ? `${currentCoursePath}/${focusedUnit.slug}` : currentCoursePath;
+  const unit1Url = course.units[0] ? `${currentCoursePath}/${course.units[0].slug}` : currentCoursePath;
+
   const [resources, setResources] = useState<BachelorCourseResource[]>(initialStaticResources);
-  const [loadingResources, setLoadingResources] = useState(initialStaticResources.length === 0);
+  const [loadingResources, setLoadingResources] = useState(
+    !(isRestrictedUnitFocused && !isVerifiedStudent) && initialStaticResources.length === 0
+  );
   const [activeTab, setActiveTab] = useState<'syllabus' | 'materials'>(() => {
     if (focusedUnit) {
+      if (focusedUnit.unitNumber >= 2) return 'materials';
       const hasFocusedMaterials = initialStaticResources.some(
         (r) => r.unitId === focusedUnit.id || r.unitNumber === focusedUnit.unitNumber
       );
@@ -220,15 +231,45 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
     bachelorStore.recordRecentCourse(course.id, user?.uid).then((next) => {
       if (active) setStudentState(next);
     });
-    bachelorStore.getCourseResources(course.id, course.curriculumProfileId).then((items) => {
+
+    if (isRestrictedUnitFocused && !isVerifiedStudent) {
+      setResources([]);
+      setLoadingResources(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    setLoadingResources(true);
+    const loadResources = async () => {
+      let idToken: string | undefined;
+      if (user && user.emailVerified) {
+        idToken = await user.getIdToken().catch(() => undefined);
+      }
+      const items = await bachelorStore.getCourseResources(
+        course.id,
+        course.curriculumProfileId,
+        { idToken, unitNumber: focusedUnit?.unitNumber }
+      );
       if (!active) return;
       setResources(items);
       setLoadingResources(false);
-    });
+    };
+
+    loadResources();
     return () => {
       active = false;
     };
-  }, [course.id, course.curriculumProfileId, user?.uid]);
+  }, [
+    course.id,
+    course.curriculumProfileId,
+    user,
+    user?.uid,
+    user?.emailVerified,
+    focusedUnit?.unitNumber,
+    isRestrictedUnitFocused,
+    isVerifiedStudent,
+  ]);
 
   useEffect(() => {
     if (user?.uid) {
@@ -543,6 +584,22 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32]">
                                 Unit {unit.unitNumber}
                               </span>
+                              {unit.unitNumber === 1 ? (
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34C759]/10 text-[#248A3D] border border-[#34C759]/20">
+                                  Free • Open
+                                </span>
+                              ) : (
+                                <span
+                                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                                    isVerifiedStudent
+                                      ? 'bg-[#2E7D32]/10 text-[#2E7D32] border-[#2E7D32]/20'
+                                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                                  }`}
+                                >
+                                  {!isVerifiedStudent && <Lock className="w-3 h-3" />}
+                                  <span>{isVerifiedStudent ? 'Unlocked' : 'Verified Account'}</span>
+                                </span>
+                              )}
                               {unit.lectureHours !== undefined && unit.lectureHours !== null && (
                                 <span className="inline-flex items-center gap-1 text-xs font-medium text-[#6E6E73]">
                                   <Clock className="w-3.5 h-3.5" />
@@ -708,7 +765,16 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
               })}
             </div>
 
-            {loadingResources ? (
+            {isRestrictedUnitFocused && !isVerifiedStudent ? (
+              <BachelorUnitAccessGate
+                unitNumber={focusedUnit!.unitNumber}
+                unitTitle={focusedUnit!.title}
+                courseCode={course.courseCode}
+                courseTitle={course.title}
+                returnUrl={currentUnitPath}
+                unit1Url={unit1Url}
+              />
+            ) : loadingResources ? (
               <div className="bg-white rounded-2xl border border-[#E5E5EA] p-8 text-center text-xs text-[#6E6E73]">
                 Loading study materials...
               </div>
@@ -813,9 +879,18 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                               className="p-4 rounded-xl bg-[#FAF8F8] border border-[#E5E5EA] space-y-2.5"
                             >
                               <div className="flex items-start justify-between gap-2">
-                                <div className="text-sm font-semibold text-[#1D1D1F] whitespace-pre-line">
-                                  Q{qIdx + 1}. <MathRenderer content={q.question} inline />
-                                </div>
+                                {q.question.includes('```') ? (
+                                  <div className="text-sm font-semibold text-[#1D1D1F] w-full min-w-0 space-y-2">
+                                    <div>Q{qIdx + 1}.</div>
+                                    <div className="font-normal">
+                                      <CsitRichContent content={q.question} />
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="text-sm font-semibold text-[#1D1D1F] whitespace-pre-line">
+                                    Q{qIdx + 1}. <MathRenderer content={q.question} inline />
+                                  </div>
+                                )}
                                 {q.marks && (
                                   <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-[#E5E5EA] shrink-0">
                                     {q.marks} Marks
