@@ -5,6 +5,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
+import { sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { Mail, CheckCircle2, AlertCircle, Loader2, RefreshCw, ArrowRight } from 'lucide-react';
 
@@ -13,6 +14,7 @@ function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const emailParam = searchParams.get('email');
   const verifiedParam = searchParams.get('verified');
+  const returnUrl = sanitizeReturnUrl(searchParams.get('returnUrl'), '/profile');
 
   const { user, resendVerificationEmail, reloadUser } = useAuth();
 
@@ -118,6 +120,7 @@ function VerifyEmailContent() {
     try {
       const freshUser = await reloadUser();
       if (freshUser?.emailVerified) {
+        await freshUser.getIdToken(true).catch(() => {});
         setIsVerified(true);
       } else {
         setError('Your email is still unverified. If you just clicked the verification link, please wait a moment and check again.');
@@ -179,10 +182,14 @@ function VerifyEmailContent() {
           {/* Actions */}
           {isVerified ? (
             <button
-              onClick={() => router.push('/profile')}
+              onClick={() => router.push(returnUrl)}
               className="w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all flex items-center justify-center space-x-2 shadow-apple-sm"
             >
-              <span>Continue to Student Profile</span>
+              <span>
+                {returnUrl.startsWith('/bachelors')
+                  ? 'Continue to Bachelor\'s Unit'
+                  : 'Continue to Student Profile'}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
@@ -228,11 +235,17 @@ function VerifyEmailContent() {
 
           {/* Return Links */}
           <div className="pt-2 border-t border-[#E5E5EA] flex justify-between text-xs text-[#6E6E73]">
-            <Link href="/auth/login" className="hover:text-[#1D1D1F] transition-colors">
+            <Link
+              href={returnUrl !== '/profile' ? `/auth/login?returnUrl=${encodeURIComponent(returnUrl)}` : '/auth/login'}
+              className="hover:text-[#1D1D1F] transition-colors"
+            >
               ← Return to Sign In
             </Link>
-            <Link href="/" className="hover:text-[#1D1D1F] transition-colors">
-              Browse Notes as Guest →
+            <Link
+              href={returnUrl.startsWith('/bachelors') ? '/bachelors' : '/'}
+              className="hover:text-[#1D1D1F] transition-colors"
+            >
+              {returnUrl.startsWith('/bachelors') ? 'Browse Unit 1 Free →' : 'Browse Notes as Guest →'}
             </Link>
           </div>
         </div>

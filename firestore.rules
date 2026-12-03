@@ -1,43 +1,231 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // Student User Profiles
-    match /users/{userId} {
-      // 1. A student can only read their own profile
-      allow read: if request.auth != null && request.auth.uid == userId;
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
 
-      // 2. A student can only create their own profile with role 'student' and phoneVerified == false
-      allow create: if request.auth != null 
+    function isAdmin() {
+      return isEmailVerified()
+        && (
+          request.auth.token.admin == true
+          || request.auth.token.role == 'admin'
+          || (
+            exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+          )
+        );
+    }
+
+    function hasOnlyAllowedUserKeys(data) {
+      return data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'fullName',
+        'email',
+        'phoneNumber',
+        'phoneVerified',
+        'role',
+        'createdAt',
+        'updatedAt',
+        'photoURL',
+        'profileImagePath',
+        'currentCollege',
+        'previousEducation',
+        'previousCollege',
+        'selectedSemester',
+        'programme',
+        'bachelorProfileCompleted',
+        'dateOfBirth',
+        'preferences',
+        'education',
+        'location',
+        'streak'
+      ]);
+    }
+
+    function isValidOptionalUserFields(data) {
+      return (!('fullName' in data)
+          || (data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 100))
+        && (!('currentCollege' in data)
+          || (data.currentCollege is string && data.currentCollege.size() <= 160))
+        && (!('previousEducation' in data)
+          || (data.previousEducation is string && data.previousEducation.size() <= 120))
+        && (!('previousCollege' in data)
+          || (data.previousCollege is string && data.previousCollege.size() <= 160))
+        && (!('selectedSemester' in data)
+          || (data.selectedSemester is int && data.selectedSemester >= 1 && data.selectedSemester <= 8))
+        && (!('programme' in data)
+          || (data.programme is string && data.programme.size() <= 32))
+        && (!('profileImagePath' in data)
+          || (data.profileImagePath is string && data.profileImagePath.size() <= 300))
+        && (!('bachelorProfileCompleted' in data)
+          || data.bachelorProfileCompleted is bool);
+    }
+
+    function isValidUserCreate(userId) {
+      return isSignedIn()
         && request.auth.uid == userId
+        && hasOnlyAllowedUserKeys(request.resource.data)
+        && request.resource.data.uid == userId
         && request.resource.data.role == 'student'
-        && request.resource.data.phoneVerified == false;
+        && request.resource.data.phoneVerified == false
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 200
+        && (
+          request.auth.token.email == null
+          || request.resource.data.email == request.auth.token.email
+        )
+        && request.resource.data.phoneNumber is string
+        && request.resource.data.phoneNumber.size() <= 30
+        && request.resource.data.createdAt is string
+        && request.resource.data.updatedAt is string
+        && isValidOptionalUserFields(request.resource.data);
+    }
 
-      // 3. A student can only update their own profile and CANNOT escalate privileges to 'admin'
-      // nor mark their phone as verified (no SMS verification mechanism)
-      allow update: if request.auth != null 
+    function isValidUserUpdate(userId) {
+      return isSignedIn()
         && request.auth.uid == userId
+        && hasOnlyAllowedUserKeys(request.resource.data)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'uid',
+          'role',
+          'phoneVerified',
+          'email',
+          'createdAt'
+        ])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.uid == userId
         && request.resource.data.role == resource.data.role
-        && request.resource.data.phoneVerified == resource.data.phoneVerified;
+        && request.resource.data.phoneVerified == resource.data.phoneVerified
+        && (!('displayName' in request.resource.data)
+          || (request.resource.data.displayName is string
+            && request.resource.data.displayName.size() > 0
+            && request.resource.data.displayName.size() <= 100))
+        && (!('phoneNumber' in request.resource.data)
+          || (request.resource.data.phoneNumber is string
+            && request.resource.data.phoneNumber.size() <= 30))
+        && (!('dateOfBirth' in request.resource.data)
+          || (request.resource.data.dateOfBirth is string
+            && request.resource.data.dateOfBirth.size() <= 16))
+        && isValidOptionalUserFields(request.resource.data);
+    }
 
-      // 4. A student can delete their own profile record (GDPR / Privacy compliance)
-      allow delete: if request.auth != null && request.auth.uid == userId;
+    function isValidBachelorState(data) {
+      return data.keys().hasOnly([
+        'programmeId',
+        'curriculumProfileId',
+        'currentSemester',
+        'savedCourseIds',
+        'savedResourceIds',
+        'completedUnitIds',
+        'recentCourseIds',
+        'updatedAt'
+      ])
+      && data.programmeId is string
+      && data.programmeId.size() <= 32
+      && data.curriculumProfileId is string
+      && data.curriculumProfileId.size() <= 64
+      && data.currentSemester is int
+      && data.currentSemester >= 1
+      && data.currentSemester <= 8
+      && data.savedCourseIds is list
+      && data.savedCourseIds.size() <= 100
+      && data.savedResourceIds is list
+      && data.savedResourceIds.size() <= 200
+      && data.completedUnitIds is list
+      && data.completedUnitIds.size() <= 1000
+      && data.recentCourseIds is list
+      && data.recentCourseIds.size() <= 20;
+    }
 
-      // 5. Separated Bachelor's learning progress & saved courses (owner only)
+    function isValidBachelorContent(data) {
+      return data.keys().hasOnly([
+        'id',
+        'programmeId',
+        'curriculumProfileId',
+        'semesterNumber',
+        'courseId',
+        'unitId',
+        'unitNumber',
+        'resourceType',
+        'title',
+        'summary',
+        'content',
+        'questions',
+        'attachments',
+        'status',
+        'author',
+        'updatedAt'
+      ])
+      && data.id is string
+      && data.id.size() > 0
+      && data.id.size() <= 128
+      && data.programmeId is string
+      && data.curriculumProfileId is string
+      && data.semesterNumber is int
+      && data.semesterNumber >= 1
+      && data.semesterNumber <= 8
+      && data.courseId is string
+      && data.resourceType in [
+        'notes',
+        'textbook_questions',
+        'solved_questions',
+        'practical_lab',
+        'assignments',
+        'mcqs',
+        'important_questions',
+        'past_questions',
+        'resources'
+      ]
+      && data.status in ['draft', 'needs_review', 'verified', 'published']
+      && data.title is string
+      && data.title.size() > 0
+      && data.title.size() <= 300
+      && data.content is string
+      && data.content.size() > 0
+      && data.content.size() <= 100000;
+    }
+
+    // Student User Profiles — strict owner-only access, zero self-privilege escalation
+    match /users/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isValidUserCreate(userId);
+      allow update: if isValidUserUpdate(userId);
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+
+      // Separated Bachelor's learning progress & saved courses (owner only, validated schema)
       match /bachelor_state/{stateId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read: if isSignedIn() && request.auth.uid == userId && stateId == 'default';
+        allow create, update: if isSignedIn()
+          && request.auth.uid == userId
+          && stateId == 'default'
+          && isValidBachelorState(request.resource.data);
+        allow delete: if isSignedIn() && request.auth.uid == userId && stateId == 'default';
       }
     }
 
-    // Bachelor's Published Study Materials (Admin-managed, Public-read when published/verified)
+    // Bachelor's Study Materials:
+    // - Unit 1 is free and publicly readable when published/verified
+    // - Unit 2 and onward strictly require authenticated user with email_verified == true (or admin)
     match /bachelor_content/{contentId} {
-      allow read: if resource.data.status in ['published', 'verified'] || isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow read: if isAdmin()
+        || (
+          resource.data.status in ['published', 'verified']
+          && (
+            resource.data.unitNumber == 1
+            || (isEmailVerified() && resource.data.unitNumber is int && resource.data.unitNumber >= 2)
+          )
+        );
+      allow create, update: if isAdmin() && isValidBachelorContent(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     // Default deny for all other collections

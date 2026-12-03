@@ -59,7 +59,10 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
     const local = bachelorStore.getLocalStudentState();
     setStudentState(local);
     if (!initialSemesterNumber) {
-      const prefSem = profile?.preferences?.bachelorSemester || local.currentSemester;
+      const prefSem =
+        profile?.selectedSemester ||
+        profile?.preferences?.bachelorSemester ||
+        local.currentSemester;
       if (prefSem >= 1 && prefSem <= 8) {
         setSelectedSem(prefSem);
       }
@@ -69,7 +72,10 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
         if (!active) return;
         setStudentState(merged);
         if (!initialSemesterNumber) {
-          const prefSem = profile?.preferences?.bachelorSemester || merged.currentSemester;
+          const prefSem =
+            profile?.selectedSemester ||
+            profile?.preferences?.bachelorSemester ||
+            merged.currentSemester;
           if (prefSem >= 1 && prefSem <= 8) {
             setSelectedSem(prefSem);
           }
@@ -79,7 +85,12 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
     return () => {
       active = false;
     };
-  }, [user?.uid, profile?.preferences?.bachelorSemester, initialSemesterNumber]);
+  }, [
+    user?.uid,
+    profile?.selectedSemester,
+    profile?.preferences?.bachelorSemester,
+    initialSemesterNumber,
+  ]);
 
   useEffect(() => {
     if (initialSemesterNumber && initialSemesterNumber >= 1 && initialSemesterNumber <= 8) {

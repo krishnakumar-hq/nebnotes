@@ -1,0 +1,53 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified()
+        && (
+          request.auth.token.admin == true
+          || request.auth.token.role == 'admin'
+        );
+    }
+
+    function isValidProfileImage() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+    }
+
+    // Unit 1 public Bachelor's learning resources (PDFs, diagrams, attachments)
+    match /bachelors/public/unit-1/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Unit 2 and onward protected Bachelor's learning resources
+    match /bachelors/protected/{allPaths=**} {
+      allow read: if isEmailVerified() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Student profile pictures: strict owner-only upload, replace, delete, and SDK read
+    match /profile-pictures/{userId}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidProfileImage();
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Default deny for all other storage paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

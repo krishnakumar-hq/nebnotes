@@ -5,6 +5,8 @@ import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
+import { auth } from '../../../lib/firebase';
+import { sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { TurnstileWidget } from '../../../components/TurnstileWidget';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { Eye, EyeOff, Loader2, AlertCircle, Sparkles } from 'lucide-react';
@@ -14,14 +16,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const rawReturnUrl = searchParams.get('returnUrl');
   // Enforce strictly relative URLs starting with a single '/' to prevent open redirect vulnerabilities
-  const returnUrl =
-    rawReturnUrl &&
-    rawReturnUrl.startsWith('/') &&
-    !rawReturnUrl.startsWith('//') &&
-    !rawReturnUrl.includes('\\') &&
-    !rawReturnUrl.includes(':')
-      ? rawReturnUrl
-      : '/profile';
+  const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/profile');
 
   const { signInWithEmail, signInWithGoogle, isConfigured } = useAuth();
 
@@ -60,7 +55,11 @@ function LoginContent() {
 
       // 2. Sign in with Firebase
       await signInWithEmail(email.trim(), password);
-      router.push(returnUrl);
+      if (returnUrl.startsWith('/bachelors') && auth.currentUser && !auth.currentUser.emailVerified) {
+        router.push(`/auth/verify-email?returnUrl=${encodeURIComponent(returnUrl)}`);
+      } else {
+        router.push(returnUrl);
+      }
     } catch (err: unknown) {
       // Turnstile tokens are single-use; reset widget so user gets a fresh token on retry
       setTurnstileToken('');
@@ -88,8 +87,14 @@ function LoginContent() {
     setGoogleLoading(true);
 
     try {
-      await signInWithGoogle();
-      router.push(returnUrl);
+      const result = await signInWithGoogle();
+      if (returnUrl.startsWith('/bachelors') && result.isNewUser) {
+        router.push(
+          `/auth/complete-profile?track=bachelors&returnUrl=${encodeURIComponent(returnUrl)}`
+        );
+      } else {
+        router.push(returnUrl);
+      }
     } catch (err: unknown) {
       console.error('Google sign-in error:', err);
       const e = err as { code?: string; message?: string };
@@ -274,7 +279,11 @@ function LoginContent() {
           <div className="pt-2 text-center text-xs text-[#6E6E73]">
             <span>Don&apos;t have an account yet? </span>
             <Link
-              href="/auth/register"
+              href={
+                returnUrl !== '/profile'
+                  ? `/auth/register?returnUrl=${encodeURIComponent(returnUrl)}`
+                  : '/auth/register'
+              }
               className="text-[#0071E3] font-semibold hover:underline"
             >
               Create Account for Free

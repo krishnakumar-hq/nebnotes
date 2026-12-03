@@ -1,19 +1,62 @@
 'use client';
 
-
-import React, { useState, Suspense } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, Suspense, useMemo } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
+import { sanitizeReturnUrl } from '../../../lib/securityUtils';
+import { bachelorStore } from '../../../lib/bachelorStore';
+import {
+  NEPAL_BACHELOR_COLLEGES,
+  PREVIOUS_EDUCATION_SUGGESTIONS,
+  deriveAcademicYearFromSemester,
+  validateFullName,
+  validateEmailAddress,
+  validateAndNormalizePhoneNumber,
+  validateCurrentCollege,
+  validateSelectedSemester,
+  validateProfileImageFile,
+} from '../../../lib/bachelorAuthValidation';
 import { PhoneInput } from '../../../components/PhoneInput';
 import { TurnstileWidget } from '../../../components/TurnstileWidget';
 import { Breadcrumb } from '../../../components/Breadcrumb';
-import { Eye, EyeOff, Loader2, AlertCircle, Sparkles, CheckCircle2 } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  Loader2,
+  AlertCircle,
+  Sparkles,
+  GraduationCap,
+  Camera,
+  X,
+} from 'lucide-react';
 
 function RegisterContent() {
   const router = useRouter();
-  const { signUpWithEmail, signInWithGoogle, isConfigured } = useAuth();
+  const searchParams = useSearchParams();
+  const rawReturnUrl = searchParams.get('returnUrl');
+  const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/profile');
+  const trackParam = searchParams.get('track');
+  const isBachelorsFlow =
+    trackParam === 'bachelors' || returnUrl.startsWith('/bachelors');
 
+  const {
+    signUpWithEmail,
+    signUpBachelorWithEmail,
+    signInWithGoogle,
+    isConfigured,
+  } = useAuth();
+
+  const csitSemesters = useMemo(
+    () => bachelorStore.getSemesters('csit-2079-grading'),
+    []
+  );
+  const availableSemesterNumbers = useMemo(
+    () => csitSemesters.map((s) => s.semesterNumber),
+    [csitSemesters]
+  );
+
+  // Common required fields
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,33 +66,95 @@ function RegisterContent() {
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
 
+  // Bachelor's specific fields (only shown in Bachelor's flow)
+  const [currentCollege, setCurrentCollege] = useState('');
+  const [selectedSemester, setSelectedSemester] = useState<number>(1);
+  const [previousEducation, setPreviousEducation] = useState('');
+  const [previousCollege, setPreviousCollege] = useState('');
+  const [profilePictureFile, setProfilePictureFile] = useState<File | null>(null);
+  const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const isGoogleSigningInRef = React.useRef(false);
   const [error, setError] = useState<string | null>(null);
 
+  const handlePictureSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const check = validateProfileImageFile(file);
+    if (!check.valid) {
+      setError(check.error || 'Invalid profile picture.');
+      e.target.value = '';
+      return;
+    }
+    setProfilePictureFile(file);
+    const objectUrl = URL.createObjectURL(file);
+    setProfilePicturePreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return objectUrl;
+    });
+  };
+
+  const clearSelectedPicture = () => {
+    setProfilePictureFile(null);
+    setProfilePicturePreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+  };
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError(null);
 
-    // Validation
-    if (!fullName.trim()) {
-      setError('Please enter your full name.');
+    const nameCheck = validateFullName(fullName);
+    if (!nameCheck.valid || !nameCheck.value) {
+      setError(nameCheck.error || 'Please enter your full name.');
       return;
     }
-    if (!email.trim()) {
-      setError('Please enter a valid email address.');
+
+    const emailCheck = validateEmailAddress(email);
+    if (!emailCheck.valid || !emailCheck.value) {
+      setError(emailCheck.error || 'Please enter a valid email address.');
       return;
     }
+
     if (password.length < 6) {
       setError('Password must be at least 6 characters long.');
       return;
     }
-    const digitsOnly = phoneNumber.replace(/\D/g, '');
-    if (digitsOnly.length < 7) {
-      setError('Please provide a complete and valid mobile number.');
-      return;
+
+    let normalizedPhone = phoneNumber.trim();
+    if (isBachelorsFlow) {
+      const phoneCheck = validateAndNormalizePhoneNumber(phoneNumber);
+      if (!phoneCheck.valid || !phoneCheck.value) {
+        setError(phoneCheck.error || 'Please provide a complete and valid mobile number.');
+        return;
+      }
+      normalizedPhone = phoneCheck.value;
+
+      const collegeCheck = validateCurrentCollege(currentCollege);
+      if (!collegeCheck.valid || !collegeCheck.value) {
+        setError(collegeCheck.error || 'Please enter your currently studying college.');
+        return;
+      }
+
+      const semCheck = validateSelectedSemester(selectedSemester, availableSemesterNumbers);
+      if (!semCheck.valid || !semCheck.value) {
+        setError(semCheck.error || 'Please select your current semester.');
+        return;
+      }
+    } else {
+      const digitsOnly = phoneNumber.replace(/\D/g, '');
+      if (digitsOnly.length < 7) {
+        setError('Please provide a complete and valid mobile number.');
+        return;
+      }
     }
+
     if (!agreePrivacy) {
       setError('Please read and agree to the Privacy Policy to create your account.');
       return;
@@ -74,15 +179,30 @@ function RegisterContent() {
       }
 
       // 2. Create student account with Firebase & Firestore profile
-      await signUpWithEmail(email.trim(), password, fullName.trim(), phoneNumber.trim());
-
-      // 3. Redirect to email verification instruction screen
-      router.push(`/auth/verify-email?email=${encodeURIComponent(email.trim())}`);
+      if (isBachelorsFlow) {
+        await signUpBachelorWithEmail({
+          fullName: nameCheck.value,
+          email: emailCheck.value,
+          password,
+          phoneNumber: normalizedPhone,
+          currentCollege: currentCollege.trim(),
+          selectedSemester,
+          programme: 'csit',
+          previousEducation: previousEducation.trim() || undefined,
+          previousCollege: previousCollege.trim() || undefined,
+          profilePictureFile,
+        });
+        router.push(
+          `/auth/verify-email?email=${encodeURIComponent(emailCheck.value)}&returnUrl=${encodeURIComponent(returnUrl)}`
+        );
+      } else {
+        await signUpWithEmail(emailCheck.value, password, nameCheck.value, normalizedPhone);
+        router.push(`/auth/verify-email?email=${encodeURIComponent(emailCheck.value)}`);
+      }
     } catch (err: unknown) {
       // Turnstile tokens are single-use; reset widget so user gets a fresh token on retry
       setTurnstileToken('');
       setTurnstileResetKey((k) => k + 1);
-      console.error('Registration error:', err);
       const e = err as { code?: string; message?: string };
       if (e.code === 'auth/email-already-in-use') {
         setError('An account with this email address already exists. Please sign in instead.');
@@ -106,9 +226,14 @@ function RegisterContent() {
 
     try {
       await signInWithGoogle();
-      router.push('/profile');
+      if (isBachelorsFlow) {
+        router.push(
+          `/auth/complete-profile?track=bachelors&returnUrl=${encodeURIComponent(returnUrl)}`
+        );
+      } else {
+        router.push('/profile');
+      }
     } catch (err: unknown) {
-      console.error('Google registration error:', err);
       const e = err as { code?: string; message?: string };
       if (e.code === 'auth/popup-closed-by-user') {
         setError('Registration was cancelled. The Google popup window was closed before finishing.');
@@ -134,19 +259,38 @@ function RegisterContent() {
   return (
     <div className="min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto space-y-8">
-        <Breadcrumb items={[{ label: 'Create Student Account' }]} />
+        <Breadcrumb
+          items={[{ label: isBachelorsFlow ? "Bachelor's Registration" : 'Create Student Account' }]}
+        />
 
         {/* Heading */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>100% Free Forever • $0 Cost Guarantee</span>
+          <div
+            className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+              isBachelorsFlow
+                ? 'bg-[#2E7D32]/10 text-[#2E7D32]'
+                : 'bg-[#0071E3]/10 text-[#0071E3]'
+            }`}
+          >
+            {isBachelorsFlow ? (
+              <>
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>NEB Notes Nepal • Bachelor&apos;s Portal</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>100% Free Forever • $0 Cost Guarantee</span>
+              </>
+            )}
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-[#1D1D1F]">
-            Create Student Account
+            {isBachelorsFlow ? "Bachelor's Student Account" : 'Create Student Account'}
           </h1>
           <p className="text-sm text-[#6E6E73] max-w-sm mx-auto leading-relaxed">
-            Save notes, bookmark examination questions, and track curriculum progress across Grades 6–12.
+            {isBachelorsFlow
+              ? 'Register with a verified email to unlock Unit 2 and subsequent study materials across B.Sc. CSIT.'
+              : 'Save notes, bookmark examination questions, and track curriculum progress across Grades 6–12.'}
           </p>
         </div>
 
@@ -155,7 +299,8 @@ function RegisterContent() {
           <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 space-y-1">
             <span className="font-semibold block">⚠️ Firebase Setup Required</span>
             <p>
-              Firebase Authentication keys have not been added to your environment yet. Add your free Firebase Spark keys in <code className="font-mono bg-amber-100 px-1 py-0.5 rounded">.env.local</code> to activate live account creation.
+              Firebase Authentication keys have not been added to your environment yet. Add your free Firebase Spark keys in{' '}
+              <code className="font-mono bg-amber-100 px-1 py-0.5 rounded">.env.local</code> to activate live account creation.
             </p>
           </div>
         )}
@@ -212,6 +357,50 @@ function RegisterContent() {
 
           {/* Form */}
           <form onSubmit={handleRegister} className="space-y-4">
+            {/* Optional Profile Picture (Bachelor's flow) */}
+            {isBachelorsFlow && (
+              <div className="flex items-center gap-4 p-3 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA]">
+                <div className="relative w-14 h-14 rounded-full bg-white border border-[#D2D2D7] overflow-hidden flex items-center justify-center shrink-0">
+                  {profilePicturePreview ? (
+                    <img
+                      src={profilePicturePreview}
+                      alt="Profile preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <Camera className="w-5 h-5 text-[#86868B]" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#1D1D1F]">
+                      Profile Picture <span className="text-[#86868B] font-normal">(Optional)</span>
+                    </span>
+                    {profilePicturePreview && (
+                      <button
+                        type="button"
+                        onClick={clearSelectedPicture}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700"
+                      >
+                        <X className="w-3 h-3" />
+                        <span>Remove</span>
+                      </button>
+                    )}
+                  </div>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D2D2D7] hover:bg-[#FAF8F8] text-xs font-medium text-[#1D1D1F] cursor-pointer transition-colors">
+                    <span>{profilePicturePreview ? 'Change Photo' : 'Upload Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/jpg,image/png,image/webp"
+                      onChange={handlePictureSelect}
+                      className="hidden"
+                    />
+                  </label>
+                  <p className="text-[10px] text-[#86868B]">JPG, PNG, or WebP up to 5 MB.</p>
+                </div>
+              </div>
+            )}
+
             <div>
               <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                 Full Name <span className="text-rose-500">*</span>
@@ -256,6 +445,7 @@ function RegisterContent() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   className="absolute right-3 top-2.5 text-[#86868B] hover:text-[#1D1D1F] transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -269,6 +459,85 @@ function RegisterContent() {
               onChange={(val) => setPhoneNumber(val)}
               required
             />
+
+            {/* Bachelor's Required & Optional Academic Fields */}
+            {isBachelorsFlow && (
+              <>
+                <div>
+                  <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                    Currently Studying College <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    list="nepal-bachelor-colleges"
+                    value={currentCollege}
+                    onChange={(e) => setCurrentCollege(e.target.value)}
+                    placeholder="Search or enter your college name"
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#2E7D32] transition-colors"
+                  />
+                  <datalist id="nepal-bachelor-colleges">
+                    {NEPAL_BACHELOR_COLLEGES.map((college) => (
+                      <option key={college} value={college} />
+                    ))}
+                  </datalist>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                    Current Semester (B.Sc. CSIT) <span className="text-rose-500">*</span>
+                  </label>
+                  <select
+                    required
+                    value={selectedSemester}
+                    onChange={(e) => setSelectedSemester(Number(e.target.value))}
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32] transition-colors"
+                  >
+                    {csitSemesters.map((sem) => (
+                      <option key={sem.id} value={sem.semesterNumber}>
+                        {sem.title} (Year {deriveAcademicYearFromSemester(sem.semesterNumber)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="pt-2 border-t border-[#E5E5EA] space-y-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+                    Previous Education (Optional)
+                  </p>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                      Previous Education
+                    </label>
+                    <input
+                      type="text"
+                      list="prev-edu-suggestions"
+                      value={previousEducation}
+                      onChange={(e) => setPreviousEducation(e.target.value)}
+                      placeholder="e.g. +2 Science (NEB)"
+                      className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#2E7D32] transition-colors"
+                    />
+                    <datalist id="prev-edu-suggestions">
+                      {PREVIOUS_EDUCATION_SUGGESTIONS.map((item) => (
+                        <option key={item} value={item} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                      Previous College
+                    </label>
+                    <input
+                      type="text"
+                      value={previousCollege}
+                      onChange={(e) => setPreviousCollege(e.target.value)}
+                      placeholder="e.g. St. Xavier's College / Global College"
+                      className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#2E7D32] transition-colors"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* Privacy Agreement Checkbox */}
             <div className="flex items-start space-x-2.5 pt-1">
@@ -300,7 +569,11 @@ function RegisterContent() {
             <button
               type="submit"
               disabled={loading || googleLoading || !turnstileToken}
-              className="w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-apple-sm"
+              className={`w-full py-3 px-4 rounded-full text-white text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-apple-sm ${
+                isBachelorsFlow
+                  ? 'bg-[#2E7D32] hover:bg-[#256628]'
+                  : 'bg-[#0071E3] hover:bg-[#0077ED]'
+              }`}
             >
               {loading ? (
                 <>
@@ -308,7 +581,9 @@ function RegisterContent() {
                   <span>Creating Account...</span>
                 </>
               ) : (
-                <span>Register Student Account</span>
+                <span>
+                  {isBachelorsFlow ? "Create Bachelor's Account" : 'Register Student Account'}
+                </span>
               )}
             </button>
 
@@ -323,7 +598,11 @@ function RegisterContent() {
           <div className="pt-2 text-center text-xs text-[#6E6E73]">
             <span>Already have an account? </span>
             <Link
-              href="/auth/login"
+              href={
+                isBachelorsFlow
+                  ? `/auth/login?returnUrl=${encodeURIComponent(returnUrl)}`
+                  : '/auth/login'
+              }
               className="text-[#0071E3] font-semibold hover:underline"
             >
               Sign In Instead
@@ -333,7 +612,9 @@ function RegisterContent() {
 
         {/* Public access guarantee */}
         <p className="text-center text-xs text-[#86868B] leading-relaxed">
-          Creating an account is optional. All public lessons, solutions, and formulas remain 100% readable without signing in.
+          {isBachelorsFlow
+            ? 'Unit 1 of every subject in every semester is completely free without signing in.'
+            : 'Creating an account is optional. All public lessons, solutions, and formulas remain 100% readable without signing in.'}
         </p>
       </div>
     </div>

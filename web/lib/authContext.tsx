@@ -15,8 +15,10 @@ import {
   onIdTokenChanged,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { auth, db, isFirebaseConfigured } from './firebase';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { auth, db, storage, isFirebaseConfigured } from './firebase';
 import { calculateStreakUpdate } from './studyStreak';
+import { validateProfileImageFile } from './bachelorAuthValidation';
 
 export interface UserStudyStreak {
   currentStreak: number;
@@ -57,6 +59,7 @@ export interface UserPreferences {
 export interface UserProfile {
   uid: string;
   displayName: string;
+  fullName?: string;
   email: string;
   phoneNumber: string;
   phoneVerified: boolean; // STRICTLY false per specification: No SMS OTP, recorded as unverified contact
@@ -64,11 +67,52 @@ export interface UserProfile {
   createdAt: string;
   updatedAt: string;
   photoURL?: string;
-  dateOfBirth?: string; // Required for complete student record (YYYY-MM-DD)
+  profileImagePath?: string;
+  currentCollege?: string;
+  previousEducation?: string;
+  previousCollege?: string;
+  selectedSemester?: number;
+  programme?: string;
+  bachelorProfileCompleted?: boolean;
+  dateOfBirth?: string; // School profile only; never requested for Bachelor's registration
   preferences?: UserPreferences;
   education?: UserEducation;
   location?: UserLocation;
   streak?: UserStudyStreak;
+}
+
+export interface BachelorRegistrationInput {
+  fullName: string;
+  email: string;
+  password: string;
+  phoneNumber: string;
+  currentCollege: string;
+  selectedSemester: number;
+  programme?: string;
+  previousEducation?: string;
+  previousCollege?: string;
+  profilePictureFile?: File | null;
+}
+
+export interface BachelorProfileCompletionInput {
+  fullName: string;
+  phoneNumber: string;
+  currentCollege: string;
+  selectedSemester: number;
+  programme?: string;
+  previousEducation?: string;
+  previousCollege?: string;
+  profilePictureFile?: File | null;
+}
+
+export function isBachelorProfileComplete(profile: UserProfile | null | undefined): boolean {
+  if (!profile) return false;
+  const hasName = Boolean((profile.fullName || profile.displayName || '').trim());
+  const hasPhone = Boolean((profile.phoneNumber || '').trim());
+  const hasCollege = Boolean((profile.currentCollege || profile.education?.currentSchool || '').trim());
+  const sem = profile.selectedSemester ?? profile.preferences?.bachelorSemester;
+  const hasSem = typeof sem === 'number' && Number.isInteger(sem) && sem >= 1 && sem <= 8;
+  return hasName && hasPhone && hasCollege && hasSem;
 }
 
 /**
@@ -143,9 +187,13 @@ interface AuthContextType {
   needsProfileCompletion: boolean;
   isConfigured: boolean;
   signUpWithEmail: (email: string, pass: string, name: string, phone: string, dateOfBirth?: string) => Promise<void>;
+  signUpBachelorWithEmail: (input: BachelorRegistrationInput) => Promise<void>;
   signInWithEmail: (email: string, pass: string) => Promise<void>;
   signInWithGoogle: () => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
   completeProfile: (phone: string, targetGrade?: string, targetStream?: string, dateOfBirth?: string) => Promise<void>;
+  completeBachelorProfile: (input: BachelorProfileCompletionInput) => Promise<void>;
+  uploadProfilePicture: (file: File) => Promise<{ photoURL: string; profileImagePath: string }>;
+  removeProfilePicture: () => Promise<void>;
   updatePhoneNumber: (phone: string) => Promise<void>;
   updateAcademicPreferences: (targetGrade: string, targetStream?: string) => Promise<void>;
   updateBachelorPreferences: (prefs: {
@@ -164,6 +212,35 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const ACTIVE_UID_KEY = 'neb_notes_active_uid';
+const USER_SCOPED_STORAGE_KEYS = [
+  'neb_notes_user_bookmarks',
+  'neb_notes_user_progress',
+  'neb_notes_quiz_history',
+  'neb_notes_error_reports',
+  'neb_notes_bachelor_state',
+  'neb_notes_bachelor_admin_content',
+];
+
+export const clearPrivateStudyCache = (nextUid?: string | null) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const prevUid = localStorage.getItem(ACTIVE_UID_KEY);
+    if (!nextUid || (prevUid && prevUid !== nextUid)) {
+      for (const k of USER_SCOPED_STORAGE_KEYS) {
+        localStorage.removeItem(k);
+      }
+    }
+    if (nextUid) {
+      localStorage.setItem(ACTIVE_UID_KEY, nextUid);
+    } else {
+      localStorage.removeItem(ACTIVE_UID_KEY);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+};
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -214,10 +291,44 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  // Safely create or update user profile fields in accordance with strict Firestore security rules
+  const upsertProfileFields = async (
+    targetUser: User,
+    fields: Record<string, unknown>
+  ): Promise<void> => {
+    const userDocRef = doc(db, 'users', targetUser.uid);
+    const snap = await getDoc(userDocRef).catch(() => null);
+    if (snap && snap.exists()) {
+      const {
+        uid: _u,
+        role: _r,
+        phoneVerified: _pv,
+        createdAt: _ca,
+        email: _em,
+        ...safeFields
+      } = fields;
+      await updateDoc(userDocRef, removeUndefined(safeFields));
+    } else {
+      const baseline = createBaselineProfile(targetUser);
+      await setDoc(
+        userDocRef,
+        removeUndefined({
+          ...baseline,
+          ...fields,
+          uid: targetUser.uid,
+          role: 'student' as const,
+          phoneVerified: false,
+          createdAt: baseline.createdAt,
+        })
+      );
+    }
+  };
+
   useEffect(() => {
     // onIdTokenChanged fires on sign-in, sign-out, token refresh, and after user.reload()
     const unsubscribe = onIdTokenChanged(auth, (currentUser) => {
       if (currentUser) {
+        clearPrivateStudyCache(currentUser.uid);
         const cloned = cloneFirebaseUser(currentUser);
         setUser(cloned);
         // 1. Immediately provide baseline profile so user info is displayed without delay
@@ -276,6 +387,147 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     await setDoc(doc(db, 'users', newUser.uid), newProfile, { merge: true });
+    setProfile(newProfile);
+    setNeedsProfileCompletion(false);
+  };
+
+  // Upload optional profile picture to Firebase Storage (validated: JPG/JPEG/PNG/WebP, <= 5 MB)
+  const uploadProfilePictureForUser = async (
+    targetUser: User,
+    file: File
+  ): Promise<{ photoURL: string; profileImagePath: string }> => {
+    const check = validateProfileImageFile(file);
+    if (!check.valid || !check.value) {
+      throw new Error(check.error || 'Invalid profile picture file.');
+    }
+    const storagePath = `profile-pictures/${targetUser.uid}/avatar.${check.value.extension}`;
+    const storageRef = ref(storage, storagePath);
+    await uploadBytes(storageRef, file, {
+      contentType: check.value.contentType,
+      cacheControl: 'private, max-age=3600',
+    });
+    const photoURL = await getDownloadURL(storageRef);
+    await updateProfile(targetUser, { photoURL });
+    return { photoURL, profileImagePath: storagePath };
+  };
+
+  const uploadProfilePicture = async (file: File) => {
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) throw new Error('You must be signed in to upload a profile picture.');
+    const { photoURL, profileImagePath } = await uploadProfilePictureForUser(currentUser, file);
+    const nowIso = new Date().toISOString();
+    await upsertProfileFields(currentUser, {
+      photoURL,
+      profileImagePath,
+      updatedAt: nowIso,
+    });
+    setProfile((prev) =>
+      prev ? { ...prev, photoURL, profileImagePath, updatedAt: nowIso } : prev
+    );
+    return { photoURL, profileImagePath };
+  };
+
+  const removeProfilePicture = async () => {
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) throw new Error('You must be signed in to remove your profile picture.');
+    const existingPath = profile?.profileImagePath;
+    if (existingPath && existingPath.startsWith(`profile-pictures/${currentUser.uid}/`)) {
+      try {
+        await deleteObject(ref(storage, existingPath));
+      } catch {
+        // Ignore if file already removed in Storage
+      }
+    }
+    try {
+      await updateProfile(currentUser, { photoURL: '' });
+    } catch {
+      // Ignore if auth photoURL clear fails
+    }
+    const nowIso = new Date().toISOString();
+    await upsertProfileFields(currentUser, {
+      photoURL: '',
+      profileImagePath: '',
+      updatedAt: nowIso,
+    });
+    setProfile((prev) =>
+      prev ? { ...prev, photoURL: undefined, profileImagePath: '', updatedAt: nowIso } : prev
+    );
+  };
+
+  // 1b. Bachelor's Portal Registration (strictly collects only required Bachelor's fields)
+  const signUpBachelorWithEmail = async (input: BachelorRegistrationInput) => {
+    const cleanName = input.fullName.trim().replace(/\s+/g, ' ');
+    const cleanEmail = input.email.trim();
+    const cleanPhone = input.phoneNumber.trim();
+    const cleanCollege = input.currentCollege.trim().replace(/\s+/g, ' ');
+    const cleanPrevEdu = input.previousEducation?.trim().replace(/\s+/g, ' ') || undefined;
+    const cleanPrevCollege = input.previousCollege?.trim().replace(/\s+/g, ' ') || undefined;
+    const programme = input.programme || 'csit';
+    const selectedSemester = input.selectedSemester;
+
+    // 1. Create auth user
+    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, input.password);
+    const newUser = cred.user;
+
+    // 2. Update display name in Firebase Auth
+    await updateProfile(newUser, { displayName: cleanName });
+
+    // 3. Optional profile picture upload (non-blocking if omitted)
+    let uploadedPhoto: { photoURL: string; profileImagePath: string } | null = null;
+    if (input.profilePictureFile) {
+      uploadedPhoto = await uploadProfilePictureForUser(newUser, input.profilePictureFile);
+    }
+
+    // 4. Send Firebase email verification
+    try {
+      await dispatchEmailVerification(newUser);
+    } catch (e) {
+      console.warn('Initial email verification send warning:', e);
+    }
+
+    // 5. Save Bachelor's student profile in Firestore (NO excluded fields)
+    const nowIso = new Date().toISOString();
+    const newProfile: UserProfile = removeUndefined({
+      uid: newUser.uid,
+      displayName: cleanName,
+      fullName: cleanName,
+      email: newUser.email || cleanEmail,
+      phoneNumber: cleanPhone,
+      phoneVerified: false,
+      role: 'student',
+      currentCollege: cleanCollege,
+      ...(cleanPrevEdu ? { previousEducation: cleanPrevEdu } : {}),
+      ...(cleanPrevCollege ? { previousCollege: cleanPrevCollege } : {}),
+      selectedSemester,
+      programme,
+      bachelorProfileCompleted: true,
+      ...(uploadedPhoto ? { photoURL: uploadedPhoto.photoURL, profileImagePath: uploadedPhoto.profileImagePath } : {}),
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      preferences: {
+        learningTrack: 'bachelors',
+        bachelorProgrammeId: programme,
+        bachelorCurriculumProfileId: 'csit-2079-grading',
+        bachelorSemester: selectedSemester,
+      },
+    });
+
+    await setDoc(doc(db, 'users', newUser.uid), newProfile, { merge: true });
+    await setDoc(
+      doc(db, 'users', newUser.uid, 'bachelor_state', 'default'),
+      {
+        programmeId: programme,
+        curriculumProfileId: 'csit-2079-grading',
+        currentSemester: selectedSemester,
+        savedCourseIds: [],
+        savedResourceIds: [],
+        completedUnitIds: [],
+        recentCourseIds: [],
+        updatedAt: nowIso,
+      },
+      { merge: true }
+    ).catch(() => {});
+
     setProfile(newProfile);
     setNeedsProfileCompletion(false);
   };
@@ -361,17 +613,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       ? { targetGrade, targetStream: normalizedStream }
       : undefined;
 
-    await setDoc(
-      userDocRef,
-      {
-        phoneNumber: cleanPhone,
-        phoneVerified: false,
-        updatedAt: nowIso,
-        ...(cleanDob ? { dateOfBirth: cleanDob } : {}),
-        ...(preferences ? { preferences } : {}),
-      },
-      { merge: true }
-    );
+    await upsertProfileFields(user, {
+      phoneNumber: cleanPhone,
+      updatedAt: nowIso,
+      ...(cleanDob ? { dateOfBirth: cleanDob } : {}),
+      ...(preferences ? { preferences } : {}),
+    });
 
     setProfile((prev): UserProfile => {
       if (prev) {
@@ -400,21 +647,100 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setNeedsProfileCompletion(false);
   };
 
-  // 5. Update Phone Number in Profile
-  const updatePhoneNumber = async (phone: string) => {
-    if (!user) throw new Error('You must be signed in to update your phone number.');
-    const userDocRef = doc(db, 'users', user.uid);
-    const cleanPhone = phone.trim();
-    const nowIso = new Date().toISOString();
+  // 4b. Complete Bachelor's Profile (e.g. after Google Sign-In or existing incomplete account)
+  const completeBachelorProfile = async (input: BachelorProfileCompletionInput) => {
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) throw new Error('You must be signed in to complete your profile.');
 
+    const cleanName = input.fullName.trim().replace(/\s+/g, ' ');
+    const cleanPhone = input.phoneNumber.trim();
+    const cleanCollege = input.currentCollege.trim().replace(/\s+/g, ' ');
+    const cleanPrevEdu = input.previousEducation?.trim().replace(/\s+/g, ' ') || undefined;
+    const cleanPrevCollege = input.previousCollege?.trim().replace(/\s+/g, ' ') || undefined;
+    const programme = input.programme || 'csit';
+    const selectedSemester = input.selectedSemester;
+
+    if (cleanName && currentUser.displayName !== cleanName) {
+      await updateProfile(currentUser, { displayName: cleanName }).catch(() => {});
+    }
+
+    let uploadedPhoto: { photoURL: string; profileImagePath: string } | null = null;
+    if (input.profilePictureFile) {
+      uploadedPhoto = await uploadProfilePictureForUser(currentUser, input.profilePictureFile);
+    }
+
+    const nowIso = new Date().toISOString();
+    const nextPrefs: UserPreferences = removeUndefined({
+      ...(profile?.preferences || {}),
+      learningTrack: 'bachelors',
+      bachelorProgrammeId: programme,
+      bachelorCurriculumProfileId: 'csit-2079-grading',
+      bachelorSemester: selectedSemester,
+    });
+
+    const fieldsToSave: Record<string, unknown> = {
+      displayName: cleanName,
+      fullName: cleanName,
+      phoneNumber: cleanPhone,
+      currentCollege: cleanCollege,
+      selectedSemester,
+      programme,
+      bachelorProfileCompleted: true,
+      preferences: nextPrefs,
+      updatedAt: nowIso,
+      ...(cleanPrevEdu ? { previousEducation: cleanPrevEdu } : {}),
+      ...(cleanPrevCollege ? { previousCollege: cleanPrevCollege } : {}),
+      ...(uploadedPhoto ? { photoURL: uploadedPhoto.photoURL, profileImagePath: uploadedPhoto.profileImagePath } : {}),
+    };
+
+    await upsertProfileFields(currentUser, fieldsToSave);
     await setDoc(
-      userDocRef,
+      doc(db, 'users', currentUser.uid, 'bachelor_state', 'default'),
       {
-        phoneNumber: cleanPhone,
+        programmeId: programme,
+        curriculumProfileId: 'csit-2079-grading',
+        currentSemester: selectedSemester,
+        savedCourseIds: [],
+        savedResourceIds: [],
+        completedUnitIds: [],
+        recentCourseIds: [],
         updatedAt: nowIso,
       },
       { merge: true }
-    );
+    ).catch(() => {});
+
+    setProfile((prev): UserProfile => {
+      const base: UserProfile = prev || createBaselineProfile(currentUser);
+      return removeUndefined({
+        ...base,
+        displayName: cleanName,
+        fullName: cleanName,
+        phoneNumber: cleanPhone,
+        currentCollege: cleanCollege,
+        selectedSemester,
+        programme,
+        bachelorProfileCompleted: true,
+        ...(cleanPrevEdu ? { previousEducation: cleanPrevEdu } : {}),
+        ...(cleanPrevCollege ? { previousCollege: cleanPrevCollege } : {}),
+        ...(uploadedPhoto ? { photoURL: uploadedPhoto.photoURL, profileImagePath: uploadedPhoto.profileImagePath } : {}),
+        preferences: nextPrefs,
+        updatedAt: nowIso,
+      });
+    });
+    setNeedsProfileCompletion(false);
+  };
+
+  // 5. Update Phone Number in Profile
+  const updatePhoneNumber = async (phone: string) => {
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) throw new Error('You must be signed in to update your phone number.');
+    const cleanPhone = phone.trim().slice(0, 25);
+    const nowIso = new Date().toISOString();
+
+    await upsertProfileFields(currentUser, {
+      phoneNumber: cleanPhone,
+      updatedAt: nowIso,
+    });
 
     setProfile((prev): UserProfile => {
       if (prev) {
@@ -425,9 +751,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         };
       }
       return {
-        uid: user.uid,
-        displayName: user.displayName || 'Student',
-        email: user.email || '',
+        uid: currentUser.uid,
+        displayName: currentUser.displayName || 'Student',
+        email: currentUser.email || '',
         phoneNumber: cleanPhone,
         phoneVerified: false,
         role: 'student',
@@ -442,21 +768,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const updateAcademicPreferences = async (targetGrade: string, targetStream?: string) => {
     const currentUser = auth.currentUser || user;
     if (!currentUser) throw new Error('You must be signed in to update your academic focus.');
-    const userDocRef = doc(db, 'users', currentUser.uid);
+
+    const allowedGrades = ['6', '7', '8', '9', '10', '11', '12'];
+    const safeGrade = allowedGrades.includes(targetGrade) ? targetGrade : '12';
 
     // Single-track general curriculum for Grades 6-10; streams apply to Grades 11-12
-    const normalizedStream = (targetGrade === '11' || targetGrade === '12')
+    const normalizedStream = (safeGrade === '11' || safeGrade === '12')
       ? (targetStream === 'management' ? 'management' : 'science')
       : 'general';
 
     const preferences: UserPreferences = {
       ...(profile?.preferences || {}),
-      targetGrade,
+      targetGrade: safeGrade,
       targetStream: normalizedStream,
     };
     const nowIso = new Date().toISOString();
 
-    await setDoc(userDocRef, { preferences, updatedAt: nowIso }, { merge: true });
+    await upsertProfileFields(currentUser, { preferences, updatedAt: nowIso });
     setProfile((prev): UserProfile => {
       if (prev) {
         return {
@@ -493,47 +821,44 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const sem =
       typeof bachelorPrefs.bachelorSemester === 'number' &&
+      Number.isInteger(bachelorPrefs.bachelorSemester) &&
       bachelorPrefs.bachelorSemester >= 1 &&
       bachelorPrefs.bachelorSemester <= 8
         ? bachelorPrefs.bachelorSemester
         : profile?.preferences?.bachelorSemester;
 
+    const safeTrack =
+      bachelorPrefs.learningTrack === 'school' || bachelorPrefs.learningTrack === 'bachelors'
+        ? bachelorPrefs.learningTrack
+        : undefined;
+
     const preferences: UserPreferences = removeUndefined({
       ...(profile?.preferences || {}),
-      ...(bachelorPrefs.learningTrack ? { learningTrack: bachelorPrefs.learningTrack } : {}),
-      ...(bachelorPrefs.bachelorProgrammeId ? { bachelorProgrammeId: bachelorPrefs.bachelorProgrammeId.slice(0, 32) } : {}),
-      ...(bachelorPrefs.bachelorCurriculumProfileId
-        ? { bachelorCurriculumProfileId: bachelorPrefs.bachelorCurriculumProfileId.slice(0, 64) }
+      ...(safeTrack ? { learningTrack: safeTrack } : {}),
+      ...(bachelorPrefs.bachelorProgrammeId === 'csit' ? { bachelorProgrammeId: 'csit' } : {}),
+      ...(bachelorPrefs.bachelorCurriculumProfileId === 'csit-2079-grading'
+        ? { bachelorCurriculumProfileId: 'csit-2079-grading' }
         : {}),
       ...(sem !== undefined ? { bachelorSemester: sem } : {}),
     });
     const nowIso = new Date().toISOString();
 
-    const docSnap = await getDoc(userDocRef).catch(() => null);
-    if (docSnap && docSnap.exists()) {
-      await updateDoc(userDocRef, { preferences, updatedAt: nowIso });
-    } else {
-      await setDoc(
-        userDocRef,
-        removeUndefined({
-          uid: currentUser.uid,
-          displayName: currentUser.displayName || 'Student',
-          email: currentUser.email || '',
-          phoneNumber: '',
-          phoneVerified: false,
-          role: 'student',
-          createdAt: nowIso,
-          updatedAt: nowIso,
-          photoURL: currentUser.photoURL || undefined,
-          preferences,
-        }),
-        { merge: true }
-      );
-    }
+    await upsertProfileFields(currentUser, {
+      preferences,
+      ...(sem !== undefined ? { selectedSemester: sem } : {}),
+      ...(bachelorPrefs.bachelorProgrammeId === 'csit' ? { programme: 'csit' } : {}),
+      updatedAt: nowIso,
+    });
 
     setProfile((prev): UserProfile => {
       if (prev) {
-        return { ...prev, preferences, updatedAt: nowIso };
+        return {
+          ...prev,
+          preferences,
+          ...(sem !== undefined ? { selectedSemester: sem } : {}),
+          ...(bachelorPrefs.bachelorProgrammeId === 'csit' ? { programme: 'csit' } : {}),
+          updatedAt: nowIso,
+        };
       }
       return {
         uid: currentUser.uid,
@@ -554,17 +879,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const updateUserProfile = async (updates: Partial<UserProfile>) => {
     const currentUser = auth.currentUser || user;
     if (!currentUser) throw new Error('You must be signed in to update your profile.');
-    const userDocRef = doc(db, 'users', currentUser.uid);
 
-    // 1. Sanitize updates - NEVER allow modifying protected security attributes
+    // 1. Sanitize updates - NEVER allow modifying protected security or billing attributes
     const {
       uid: _stripUid,
       role: _stripRole,
       phoneVerified: _stripPhoneVerified,
       createdAt: _stripCreatedAt,
       email: _stripEmail,
+      isAdmin: _stripIsAdmin,
+      balance: _stripBalance,
+      plan: _stripPlan,
+      subscription: _stripSub,
+      permissions: _stripPerms,
+      accountStatus: _stripStatus,
+      verified: _stripVerified,
+      streak: _stripStreak,
       ...safeUpdates
-    } = updates as any;
+    } = updates as Record<string, any>;
 
     // 2. Validate input types, trim whitespace, and enforce reasonable limits
     // Do not allow an empty display name to overwrite a valid name
@@ -614,11 +946,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         ...(profile?.preferences || {}),
       };
       if (safeUpdates.preferences) {
-        if (typeof safeUpdates.preferences.targetGrade === 'string' && safeUpdates.preferences.targetGrade.trim()) {
-          mergedPrefs.targetGrade = safeUpdates.preferences.targetGrade.trim().slice(0, 20);
+        const allowedGrades = ['6', '7', '8', '9', '10', '11', '12'];
+        if (typeof safeUpdates.preferences.targetGrade === 'string' && allowedGrades.includes(safeUpdates.preferences.targetGrade.trim())) {
+          mergedPrefs.targetGrade = safeUpdates.preferences.targetGrade.trim();
         }
-        if (typeof safeUpdates.preferences.targetStream === 'string' && safeUpdates.preferences.targetStream.trim()) {
-          mergedPrefs.targetStream = safeUpdates.preferences.targetStream.trim().slice(0, 30);
+        const allowedStreams = ['science', 'management', 'general'];
+        if (typeof safeUpdates.preferences.targetStream === 'string' && allowedStreams.includes(safeUpdates.preferences.targetStream.trim())) {
+          mergedPrefs.targetStream = safeUpdates.preferences.targetStream.trim();
         }
         if (typeof safeUpdates.preferences.learningGoals === 'string') {
           mergedPrefs.learningGoals = safeUpdates.preferences.learningGoals.trim().slice(0, 100);
@@ -626,14 +960,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (safeUpdates.preferences.learningTrack === 'school' || safeUpdates.preferences.learningTrack === 'bachelors') {
           mergedPrefs.learningTrack = safeUpdates.preferences.learningTrack;
         }
-        if (typeof safeUpdates.preferences.bachelorProgrammeId === 'string' && safeUpdates.preferences.bachelorProgrammeId.trim()) {
-          mergedPrefs.bachelorProgrammeId = safeUpdates.preferences.bachelorProgrammeId.trim().slice(0, 32);
+        if (safeUpdates.preferences.bachelorProgrammeId === 'csit') {
+          mergedPrefs.bachelorProgrammeId = 'csit';
         }
-        if (typeof safeUpdates.preferences.bachelorCurriculumProfileId === 'string' && safeUpdates.preferences.bachelorCurriculumProfileId.trim()) {
-          mergedPrefs.bachelorCurriculumProfileId = safeUpdates.preferences.bachelorCurriculumProfileId.trim().slice(0, 64);
+        if (safeUpdates.preferences.bachelorCurriculumProfileId === 'csit-2079-grading') {
+          mergedPrefs.bachelorCurriculumProfileId = 'csit-2079-grading';
         }
         if (
           typeof safeUpdates.preferences.bachelorSemester === 'number' &&
+          Number.isInteger(safeUpdates.preferences.bachelorSemester) &&
           safeUpdates.preferences.bachelorSemester >= 1 &&
           safeUpdates.preferences.bachelorSemester <= 8
         ) {
@@ -727,8 +1062,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // Sanitize the entire payload recursively before passing to Firestore setDoc
     const sanitizedPayload = removeUndefined(payload);
 
-    // 6. Update in Firestore with merge: true (keeps role, phoneVerified, uid untouched)
-    await setDoc(userDocRef, sanitizedPayload, { merge: true });
+    // 6. Update in Firestore safely (creates baseline student doc if missing, or updates allowed keys)
+    await upsertProfileFields(currentUser, sanitizedPayload);
 
     // 7. Update Firebase Auth displayName if changed
     if (cleanDisplayName && cleanDisplayName !== currentUser.displayName) {
@@ -777,7 +1112,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const recordStudyActivity = async (): Promise<UserStudyStreak | null> => {
     const currentUser = auth.currentUser || user;
     if (!currentUser) return null;
-    const userDocRef = doc(db, 'users', currentUser.uid);
 
     const updateRes = calculateStreakUpdate(profile?.streak);
     if (!updateRes.updated) {
@@ -788,7 +1122,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const nowIso = new Date().toISOString();
 
     try {
-      await setDoc(userDocRef, { streak: newStreak, updatedAt: nowIso }, { merge: true });
+      await upsertProfileFields(currentUser, { streak: newStreak, updatedAt: nowIso });
       setProfile((prev) => (prev ? { ...prev, streak: newStreak, updatedAt: nowIso } : null));
       return newStreak;
     } catch (err) {
@@ -856,18 +1190,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setUser(null);
     setProfile(null);
     setNeedsProfileCompletion(false);
+    clearPrivateStudyCache(null);
   };
 
-  // 8. Delete Account (Auth + Firestore Data)
+  // 8. Delete Account (Auth + Firestore Data + Subcollections)
   const deleteAccount = async () => {
     const currentUser = auth.currentUser || user;
     if (!currentUser) throw new Error('No user is currently signed in.');
     const uid = currentUser.uid;
 
-    // 1. Delete Firestore user profile document.
-    // Strictly do not swallow errors: if Firestore deletion fails, throw and do NOT delete auth user,
+    // 1. Delete Firestore subcollections and user profile document.
+    // Strictly do not swallow profile deletion errors: if Firestore deletion fails, throw and do NOT delete auth user,
     // ensuring no orphaned personal records remain and allowing the student to retry.
     try {
+      await deleteDoc(doc(db, 'users', uid, 'bachelor_state', 'default')).catch(() => {});
       await deleteDoc(doc(db, 'users', uid));
     } catch (e: unknown) {
       console.error('Error deleting Firestore profile document:', e);
@@ -886,18 +1222,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setUser(null);
     setProfile(null);
     setNeedsProfileCompletion(false);
-
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.removeItem('neb_notes_user_bookmarks');
-        localStorage.removeItem('neb_notes_user_progress');
-        localStorage.removeItem('neb_notes_quiz_history');
-        localStorage.removeItem('neb_notes_error_reports');
-        localStorage.removeItem('neb_notes_bachelor_state');
-      } catch {
-        // Ignore local storage clearing error
-      }
-    }
+    clearPrivateStudyCache(null);
   };
 
   // 9. Reload User State (useful after email verification click)
@@ -934,9 +1259,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         needsProfileCompletion,
         isConfigured: configured,
         signUpWithEmail,
+        signUpBachelorWithEmail,
         signInWithEmail,
         signInWithGoogle,
         completeProfile,
+        completeBachelorProfile,
+        uploadProfilePicture,
+        removeProfilePicture,
         updatePhoneNumber,
         updateAcademicPreferences,
         updateBachelorPreferences,

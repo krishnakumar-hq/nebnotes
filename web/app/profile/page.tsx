@@ -9,6 +9,15 @@ import { PhoneInput } from '../../components/PhoneInput';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { dataStore } from '../../lib/dataStore';
 import {
+  NEPAL_BACHELOR_COLLEGES,
+  PREVIOUS_EDUCATION_SUGGESTIONS,
+  deriveAcademicYearFromSemester,
+  validateFullName,
+  validateAndNormalizePhoneNumber,
+  validateCurrentCollege,
+  validateProfileImageFile,
+} from '../../lib/bachelorAuthValidation';
+import {
   User,
   Mail,
   Phone,
@@ -29,6 +38,8 @@ import {
   ChevronRight,
   RotateCcw,
   Check,
+  Camera,
+  X,
 } from 'lucide-react';
 
 const NEPAL_PROVINCES = [
@@ -70,6 +81,8 @@ function ProfileContent() {
     resendVerificationEmail,
     reloadUser,
     updateUserProfile,
+    uploadProfilePicture,
+    removeProfilePicture,
   } = useAuth();
 
   // Verification & action state
@@ -113,6 +126,10 @@ function ProfileContent() {
   const [learningGoals, setLearningGoals] = useState('');
   const [learningTrack, setLearningTrack] = useState<'school' | 'bachelors'>('school');
   const [bachelorSemester, setBachelorSemester] = useState<number>(1);
+  const [currentCollege, setCurrentCollege] = useState('');
+  const [previousEducation, setPreviousEducation] = useState('');
+  const [previousCollege, setPreviousCollege] = useState('');
+  const [photoUploading, setPhotoUploading] = useState(false);
 
   // Location
   const [province, setProvince] = useState('');
@@ -137,8 +154,17 @@ function ProfileContent() {
       setCompletionYear(profile.education?.completionYear || '');
       setPreferredSubjects(profile.preferences?.preferredSubjects || []);
       setLearningGoals(profile.preferences?.learningGoals || '');
-      setLearningTrack(profile.preferences?.learningTrack || 'school');
-      setBachelorSemester(profile.preferences?.bachelorSemester || 1);
+      setLearningTrack(
+        profile.bachelorProfileCompleted
+          ? 'bachelors'
+          : profile.preferences?.learningTrack || 'school'
+      );
+      setBachelorSemester(
+        profile.selectedSemester ?? profile.preferences?.bachelorSemester ?? 1
+      );
+      setCurrentCollege(profile.currentCollege || '');
+      setPreviousEducation(profile.previousEducation || '');
+      setPreviousCollege(profile.previousCollege || '');
       setProvince(profile.location?.province || '');
       setDistrict(profile.location?.district || '');
       setMunicipality(profile.location?.municipality || '');
@@ -239,11 +265,56 @@ function ProfileContent() {
       setCompletionYear(profile.education?.completionYear || '');
       setPreferredSubjects(profile.preferences?.preferredSubjects || []);
       setLearningGoals(profile.preferences?.learningGoals || '');
-      setLearningTrack(profile.preferences?.learningTrack || 'school');
-      setBachelorSemester(profile.preferences?.bachelorSemester || 1);
+      setLearningTrack(
+        profile.bachelorProfileCompleted
+          ? 'bachelors'
+          : profile.preferences?.learningTrack || 'school'
+      );
+      setBachelorSemester(
+        profile.selectedSemester ?? profile.preferences?.bachelorSemester ?? 1
+      );
+      setCurrentCollege(profile.currentCollege || '');
+      setPreviousEducation(profile.previousEducation || '');
+      setPreviousCollege(profile.previousCollege || '');
       setProvince(profile.location?.province || '');
       setDistrict(profile.location?.district || '');
       setMunicipality(profile.location?.municipality || '');
+    }
+  };
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setActionError(null);
+    const check = validateProfileImageFile(file);
+    if (!check.valid) {
+      setActionError(check.error || 'Invalid profile picture.');
+      return;
+    }
+    setPhotoUploading(true);
+    try {
+      await uploadProfilePicture(file);
+      setSaveSuccess(true);
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      setActionError(errObj.message || 'Could not upload profile picture.');
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
+  const handlePhotoRemove = async () => {
+    setActionError(null);
+    setPhotoUploading(true);
+    try {
+      await removeProfilePicture();
+      setSaveSuccess(true);
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      setActionError(errObj.message || 'Could not remove profile picture.');
+    } finally {
+      setPhotoUploading(false);
     }
   };
 
@@ -252,6 +323,57 @@ function ProfileContent() {
     if (e) e.preventDefault();
     setSaveError(null);
     setSaveSuccess(false);
+
+    if (learningTrack === 'bachelors') {
+      const nameCheck = validateFullName(displayName);
+      if (!nameCheck.valid || !nameCheck.value) {
+        setSaveError(nameCheck.error || 'Please enter your full name.');
+        return;
+      }
+      const phoneCheck = validateAndNormalizePhoneNumber(phoneInput);
+      if (!phoneCheck.valid || !phoneCheck.value) {
+        setSaveError(phoneCheck.error || 'Please enter a valid mobile number.');
+        return;
+      }
+      const collegeCheck = validateCurrentCollege(currentCollege);
+      if (!collegeCheck.valid || !collegeCheck.value) {
+        setSaveError(collegeCheck.error || 'Please enter your currently studying college.');
+        return;
+      }
+
+      setSaving(true);
+      try {
+        await updateUserProfile({
+          displayName: nameCheck.value,
+          fullName: nameCheck.value,
+          phoneNumber: phoneCheck.value,
+          currentCollege: collegeCheck.value,
+          previousEducation: previousEducation.trim() || undefined,
+          previousCollege: previousCollege.trim() || undefined,
+          selectedSemester: bachelorSemester,
+          programme: 'csit',
+          bachelorProfileCompleted: true,
+          preferences: {
+            ...(profile?.preferences || {}),
+            learningTrack: 'bachelors',
+            bachelorProgrammeId: 'csit',
+            bachelorCurriculumProfileId: 'csit-2079-grading',
+            bachelorSemester,
+          },
+        });
+        setDisplayName(nameCheck.value);
+        setPhoneInput(phoneCheck.value);
+        setCurrentCollege(collegeCheck.value);
+        setSaveSuccess(true);
+        setIsDirty(false);
+      } catch (err: unknown) {
+        const errorObj = err as { message?: string };
+        setSaveError(errorObj.message || 'Could not save Bachelor\'s profile changes.');
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
 
     // Validate Date of Birth if entered (optional field for student profile)
     const dobTrimmed = dateOfBirth.trim();
@@ -482,27 +604,66 @@ function ProfileContent() {
       {/* Header Profile Identity Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="flex items-center space-x-4 sm:space-x-5">
-          {/* Avatar with Google photo or clean gradient initials fallback */}
-          {avatarUrl ? (
-            <img
-              src={avatarUrl}
-              alt={currentDisplayName}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white shadow-apple-sm shrink-0"
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#0071E3] to-[#42A5F5] text-white flex items-center justify-center font-bold text-xl sm:text-2xl shadow-apple-sm shrink-0">
-              {getInitials(currentDisplayName)}
+          {/* Avatar with photo upload/remove controls */}
+          <div className="relative shrink-0 flex flex-col items-center gap-2">
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt={currentDisplayName}
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white shadow-apple-sm shrink-0"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#0071E3] to-[#42A5F5] text-white flex items-center justify-center font-bold text-xl sm:text-2xl shadow-apple-sm shrink-0">
+                {getInitials(currentDisplayName)}
+              </div>
+            )}
+            <div className="flex items-center gap-1.5">
+              <label className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-[#D2D2D7] text-[10px] font-semibold text-[#1D1D1F] cursor-pointer transition-colors">
+                {photoUploading ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Camera className="w-3 h-3" />
+                )}
+                <span>{avatarUrl ? 'Change' : 'Photo'}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  onChange={handlePhotoChange}
+                  disabled={photoUploading}
+                  className="hidden"
+                />
+              </label>
+              {avatarUrl && (
+                <button
+                  type="button"
+                  onClick={handlePhotoRemove}
+                  disabled={photoUploading}
+                  className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-semibold text-rose-700 transition-colors"
+                  title="Remove profile picture"
+                >
+                  <X className="w-3 h-3" />
+                  <span>Remove</span>
+                </button>
+              )}
             </div>
-          )}
+          </div>
 
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] uppercase tracking-wider">
-                Student Profile
+              <span
+                className={`text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                  learningTrack === 'bachelors'
+                    ? 'bg-[#2E7D32]/10 text-[#2E7D32]'
+                    : 'bg-[#0071E3]/10 text-[#0071E3]'
+                }`}
+              >
+                {learningTrack === 'bachelors' ? "Bachelor's Profile" : 'Student Profile'}
               </span>
               <span className="text-xs text-[#86868B]">
-                {formatGradeName(selectedGrade)}
+                {learningTrack === 'bachelors'
+                  ? `B.Sc. CSIT • Semester ${bachelorSemester} (Year ${deriveAcademicYearFromSemester(bachelorSemester)})`
+                  : formatGradeName(selectedGrade)}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1D1D1F] tracking-tight">
@@ -584,24 +745,26 @@ function ProfileContent() {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Date of Birth <span className="text-xs font-normal text-[#86868B]">(Optional)</span>
-              </label>
-              <input
-                type="date"
-                value={dateOfBirth}
-                max={new Date().toISOString().split('T')[0]}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setDateOfBirth(e.target.value);
-                }}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
-              <span className="text-[11px] text-[#86868B] block mt-1">
-                Required for student identity verification (YYYY-MM-DD).
-              </span>
-            </div>
+            {learningTrack !== 'bachelors' && (
+              <div>
+                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                  Date of Birth <span className="text-xs font-normal text-[#86868B]">(Optional)</span>
+                </label>
+                <input
+                  type="date"
+                  value={dateOfBirth}
+                  max={new Date().toISOString().split('T')[0]}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setDateOfBirth(e.target.value);
+                  }}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+                />
+                <span className="text-[11px] text-[#86868B] block mt-1">
+                  Required for student identity verification (YYYY-MM-DD).
+                </span>
+              </div>
+            )}
 
             <div className="md:col-span-2">
               <PhoneInput
@@ -664,19 +827,133 @@ function ProfileContent() {
             <div className="flex items-center space-x-2">
               <BookOpen className="w-4 h-4 text-[#0071E3]" />
               <h2 className="text-sm font-bold text-[#1D1D1F]">
-                Current Education & Curriculum Focus
+                {learningTrack === 'bachelors'
+                  ? "Bachelor's Academic Profile (B.Sc. CSIT)"
+                  : 'Current Education & Curriculum Focus'}
               </h2>
             </div>
             <Link
-              href={getGradeHref(selectedGrade)}
+              href={
+                learningTrack === 'bachelors'
+                  ? `/bachelors/csit/semester-${bachelorSemester}`
+                  : getGradeHref(selectedGrade)
+              }
               className="text-xs text-[#0071E3] hover:underline font-medium inline-flex items-center space-x-1"
             >
-              <span>Browse Class {selectedGrade} Notes</span>
+              <span>
+                {learningTrack === 'bachelors'
+                  ? `Open Semester ${bachelorSemester}`
+                  : `Browse Class ${selectedGrade} Notes`}
+              </span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {learningTrack === 'bachelors' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                  Primary Learning Track
+                </label>
+                <select
+                  value={learningTrack}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setLearningTrack(e.target.value as 'school' | 'bachelors');
+                  }}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
+                >
+                  <option value="school">School Learning (Grades 6–12)</option>
+                  <option value="bachelors">Bachelor&apos;s (B.Sc. CSIT)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                  Current Semester (B.Sc. CSIT) <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  aria-label="Bachelor's CSIT Semester"
+                  value={bachelorSemester}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setBachelorSemester(Number(e.target.value));
+                  }}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-semibold text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
+                    <option key={sem} value={sem}>
+                      Semester {sem} (Year {deriveAcademicYearFromSemester(sem)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                  Currently Studying College <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  list="profile-bachelor-colleges"
+                  value={currentCollege}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setCurrentCollege(e.target.value);
+                  }}
+                  placeholder="Search or enter your college name"
+                  maxLength={160}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
+                />
+                <datalist id="profile-bachelor-colleges">
+                  {NEPAL_BACHELOR_COLLEGES.map((college) => (
+                    <option key={college} value={college} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                  Previous Education <span className="text-[#86868B] font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  list="profile-prev-edu"
+                  value={previousEducation}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setPreviousEducation(e.target.value);
+                  }}
+                  placeholder="e.g. +2 Science (NEB)"
+                  maxLength={120}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
+                />
+                <datalist id="profile-prev-edu">
+                  {PREVIOUS_EDUCATION_SUGGESTIONS.map((item) => (
+                    <option key={item} value={item} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
+                  Previous College <span className="text-[#86868B] font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={previousCollege}
+                  onChange={(e) => {
+                    setIsDirty(true);
+                    setPreviousCollege(e.target.value);
+                  }}
+                  placeholder="e.g. St. Xavier's College"
+                  maxLength={160}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
                 Grade Level
@@ -821,9 +1098,12 @@ function ProfileContent() {
                 className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
               />
             </div>
-          </div>
+            </div>
+          )}
         </div>
 
+        {learningTrack !== 'bachelors' && (
+          <>
         {/* Section 3: Previous Education (Optional) */}
         <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-5">
           <div className="flex items-center space-x-2 border-b border-[#E5E5EA] pb-3">
@@ -1065,6 +1345,8 @@ function ProfileContent() {
             Broad demographic region only. Precise residential addresses or GPS locations are never requested or stored.
           </span>
         </div>
+          </>
+        )}
 
         {/* Section 6: Action Bar (Save & Discard) */}
         <div className="bg-white rounded-3xl p-5 border border-[#E5E5EA] shadow-apple-sm flex flex-col sm:flex-row items-center justify-between gap-4">

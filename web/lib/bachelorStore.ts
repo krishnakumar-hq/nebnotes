@@ -10,6 +10,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { removeUndefined } from './authContext';
+import { sanitizeSafeUrl } from './securityUtils';
 import {
   BACHELOR_PROGRAMMES,
   CURRICULUM_PROFILES,
@@ -31,7 +32,7 @@ import {
 } from '../../shared/types/bachelors';
 
 const BACHELOR_STATE_KEY = 'neb_notes_bachelor_state';
-const BACHELOR_ADMIN_LOCAL_CONTENT_KEY = 'neb_notes_bachelor_admin_content';
+const ACTIVE_UID_KEY = 'neb_notes_active_uid';
 
 const DEFAULT_BACHELOR_STATE: StudentBachelorState = {
   programmeId: 'csit',
@@ -104,7 +105,13 @@ export const bachelorStore = {
   },
 
   async loadRemoteStudentState(uid: string): Promise<StudentBachelorState> {
-    const local = bachelorStore.getLocalStudentState();
+    if (!uid) return DEFAULT_BACHELOR_STATE;
+    const sameLocalOwner =
+      typeof window !== 'undefined' &&
+      localStorage.getItem(ACTIVE_UID_KEY) === uid;
+    const local = sameLocalOwner
+      ? bachelorStore.getLocalStudentState()
+      : DEFAULT_BACHELOR_STATE;
     try {
       const ref = doc(db, 'users', uid, 'bachelor_state', 'default');
       const snap = await getDoc(ref);
@@ -176,6 +183,9 @@ export const bachelorStore = {
   },
 
   async setCurrentSemester(semesterNumber: number, uid?: string): Promise<StudentBachelorState> {
+    if (!Number.isInteger(semesterNumber) || semesterNumber < 1 || semesterNumber > 8) {
+      throw new Error('Semester must be an integer between 1 and 8.');
+    }
     const current = bachelorStore.getLocalStudentState();
     const next: StudentBachelorState = {
       ...current,
@@ -185,91 +195,140 @@ export const bachelorStore = {
     return next;
   },
 
-  // Dynamic Course Study Resources (Static verified + Firestore published + Admin draft preview)
-  getLocalAdminDrafts(): BachelorCourseResource[] {
-    if (typeof window === 'undefined') return [];
+  // Dynamic Course Study Resources (Unit 1 public; Unit 2+ server-gated via verified ID token)
+  async getCourseResources(
+    courseId: string,
+    profileId = 'csit-2079-grading',
+    options?: { idToken?: string; unitNumber?: number }
+  ): Promise<BachelorCourseResource[]> {
+    const cleanCourseId = typeof courseId === 'string' ? courseId.trim() : '';
+    if (!cleanCourseId) return [];
+
+    const unitNumber = options?.unitNumber;
+    const params = new URLSearchParams({
+      courseId: cleanCourseId,
+      profileId,
+    });
+    if (unitNumber !== undefined) {
+      params.set('unitNumber', String(unitNumber));
+    }
+
+    const headers: Record<string, string> = {};
+    if (options?.idToken) {
+      headers.Authorization = `Bearer ${options.idToken}`;
+    }
+
     try {
-      const raw = localStorage.getItem(BACHELOR_ADMIN_LOCAL_CONTENT_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const res = await fetch(`/api/bachelors/resources?${params.toString()}`, {
+        method: 'GET',
+        headers,
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { resources?: BachelorCourseResource[] };
+        if (Array.isArray(data?.resources)) {
+          return data.resources.map((item) => {
+            const safeAttachments = Array.isArray(item.attachments)
+              ? item.attachments
+                  .map((att) => {
+                    const url = sanitizeSafeUrl(att?.url, { allowRelative: true });
+                    return url ? { ...att, url } : null;
+                  })
+                  .filter((att): att is NonNullable<typeof att> => att !== null)
+              : undefined;
+            return {
+              ...item,
+              ...(safeAttachments ? { attachments: safeAttachments } : { attachments: undefined }),
+            };
+          });
+        }
+      }
     } catch {
+      // Fallback to Unit 1 public static resources only (never expose Unit 2+ unauthenticated)
+    }
+
+    if (unitNumber !== undefined && unitNumber >= 2) {
       return [];
     }
+    return getBachelorResourcesForCourse(cleanCourseId, profileId).filter(
+      (r) => r.unitNumber === 1
+    );
   },
 
-  saveLocalAdminDrafts(items: BachelorCourseResource[]) {
-    if (typeof window === 'undefined') return;
-    try {
-      localStorage.setItem(BACHELOR_ADMIN_LOCAL_CONTENT_KEY, JSON.stringify(items));
-    } catch {
-      // ignore
-    }
-  },
-
-  async getCourseResources(courseId: string, profileId = 'csit-2079-grading'): Promise<BachelorCourseResource[]> {
-    const staticItems = getBachelorResourcesForCourse(courseId, profileId);
-    const localPublished = bachelorStore
-      .getLocalAdminDrafts()
-      .filter((r) => r.courseId === courseId && (r.status === 'published' || r.status === 'verified'));
-
+  async getAllAdminResources(idToken?: string): Promise<BachelorCourseResource[]> {
     let remoteItems: BachelorCourseResource[] = [];
-    try {
-      const q = query(
-        collection(db, 'bachelor_content'),
-        where('courseId', '==', courseId),
-        where('status', 'in', ['published', 'verified'])
-      );
-      const snap = await getDocs(q);
-      remoteItems = snap.docs.map((d) => d.data() as BachelorCourseResource);
-    } catch {
-      // Firestore may not be configured or offline; static + local fallback handles cleanly
-    }
-
-    const byId = new Map<string, BachelorCourseResource>();
-    [...staticItems, ...localPublished, ...remoteItems].forEach((item) => {
-      byId.set(item.id, item);
-    });
-    return Array.from(byId.values());
-  },
-
-  async getAllAdminResources(): Promise<BachelorCourseResource[]> {
-    const localItems = bachelorStore.getLocalAdminDrafts();
-    let remoteItems: BachelorCourseResource[] = [];
+    let serverSeededItems: BachelorCourseResource[] = [];
     try {
       const snap = await getDocs(collection(db, 'bachelor_content'));
       remoteItems = snap.docs.map((d) => d.data() as BachelorCourseResource);
     } catch {
       // ignore if not admin or offline
     }
+    if (idToken) {
+      try {
+        const res = await fetch('/api/admin/bachelor-resources', {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${idToken}` },
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { resources?: BachelorCourseResource[] };
+          if (Array.isArray(data?.resources)) {
+            serverSeededItems = data.resources;
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
     const byId = new Map<string, BachelorCourseResource>();
-    [...BACHELOR_RESOURCES, ...localItems, ...remoteItems].forEach((item) => byId.set(item.id, item));
+    [...BACHELOR_RESOURCES, ...serverSeededItems, ...remoteItems].forEach((item) =>
+      byId.set(item.id, item)
+    );
     return Array.from(byId.values());
   },
 
-  async saveAdminResource(resource: BachelorCourseResource, isAdminUser: boolean): Promise<{ savedRemotely: boolean }> {
-    if (!isAdminUser) {
-      throw new Error('Unauthorized: Only signed-in administrators can publish or modify Bachelor\'s content.');
+  async saveAdminResource(
+    resource: BachelorCourseResource,
+    isAdminUser: boolean,
+    idToken?: string
+  ): Promise<{ savedRemotely: boolean; resource?: BachelorCourseResource }> {
+    if (!isAdminUser || !idToken) {
+      throw new Error('Unauthorized: Server-verified administrator session is required.');
     }
-    const local = bachelorStore.getLocalAdminDrafts().filter((r) => r.id !== resource.id);
-    bachelorStore.saveLocalAdminDrafts([resource, ...local]);
 
-    try {
-      await setDoc(doc(db, 'bachelor_content', resource.id), removeUndefined(resource), { merge: true });
-      return { savedRemotely: true };
-    } catch {
-      return { savedRemotely: false };
+    const res = await fetch('/api/admin/bachelor-resources', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify(resource),
+    });
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(data?.error || 'Could not save Bachelor\'s content item.');
     }
+
+    return { savedRemotely: true, resource: data?.resource || resource };
   },
 
-  async deleteAdminResource(resourceId: string, isAdminUser: boolean): Promise<void> {
-    if (!isAdminUser) {
-      throw new Error('Unauthorized: Only signed-in administrators can delete Bachelor\'s content.');
+  async deleteAdminResource(resourceId: string, isAdminUser: boolean, idToken?: string): Promise<void> {
+    if (!isAdminUser || !idToken) {
+      throw new Error('Unauthorized: Server-verified administrator session is required.');
     }
-    const local = bachelorStore.getLocalAdminDrafts().filter((r) => r.id !== resourceId);
-    bachelorStore.saveLocalAdminDrafts(local);
-    try {
-      await deleteDoc(doc(db, 'bachelor_content', resourceId));
-    } catch {
-      // ignore if local-only
+
+    const res = await fetch(`/api/admin/bachelor-resources?id=${encodeURIComponent(resourceId)}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+      },
+    });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => null);
+      throw new Error(data?.error || 'Could not delete Bachelor\'s content item.');
     }
   },
 };

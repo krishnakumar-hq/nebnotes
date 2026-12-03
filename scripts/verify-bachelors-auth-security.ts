@@ -1,0 +1,258 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { NextRequest } from 'next/server';
+import { verifyVerifiedStudentRequest } from '../web/lib/firebaseServerAuth';
+import { GET as bachelorResourcesGet } from '../web/app/api/bachelors/resources/route';
+import { BACHELOR_RESOURCES } from '../shared/data/bachelors';
+import {
+  validateFullName,
+  validateEmailAddress,
+  validateAndNormalizePhoneNumber,
+  validateCurrentCollege,
+  validateSelectedSemester,
+  deriveAcademicYearFromSemester,
+  validateProfileImageFile,
+  MAX_PROFILE_IMAGE_BYTES,
+} from '../web/lib/bachelorAuthValidation';
+
+function toBase64Url(input: Buffer | Uint8Array | string): string {
+  const buf = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
+  return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function createSignedTestJwt(
+  privateKey: CryptoKey,
+  kid: string,
+  payload: Record<string, unknown>
+): Promise<string> {
+  const header = { alg: 'RS256', typ: 'JWT', kid };
+  const headerB64 = toBase64Url(JSON.stringify(header));
+  const payloadB64 = toBase64Url(JSON.stringify(payload));
+  const data = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', privateKey, data);
+  return `${headerB64}.${payloadB64}.${toBase64Url(new Uint8Array(sig))}`;
+}
+
+async function runTests() {
+  console.log('==========================================================');
+  console.log("NEB NOTES NEPAL — BACHELOR'S AUTH & ACCESS CONTROL TESTS");
+  console.log('==========================================================');
+
+  const rootDir = path.resolve(__dirname, '..');
+
+  // 1. Cryptographic token verification & email_verified gating
+  const keyPair = await crypto.subtle.generateKey(
+    {
+      name: 'RSASSA-PKCS1-v1_5',
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: 'SHA-256',
+    },
+    true,
+    ['sign', 'verify']
+  );
+  const publicJwk = (await crypto.subtle.exportKey('jwk', keyPair.publicKey)) as JsonWebKey & {
+    kid?: string;
+  };
+  const testKid = 'test-bachelor-kid';
+  publicJwk.kid = testKid;
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const projectId = 'nebnotes-nepal';
+
+  const unverifiedToken = await createSignedTestJwt(keyPair.privateKey, testKid, {
+    iss: `https://securetoken.google.com/${projectId}`,
+    aud: projectId,
+    sub: 'unverified-student-uid',
+    email: 'unverified@example.com',
+    email_verified: false,
+    iat: nowSec - 60,
+    auth_time: nowSec - 60,
+    exp: nowSec + 3600,
+  });
+
+  const verifiedToken = await createSignedTestJwt(keyPair.privateKey, testKid, {
+    iss: `https://securetoken.google.com/${projectId}`,
+    aud: projectId,
+    sub: 'verified-student-uid',
+    email: 'verified@example.com',
+    email_verified: true,
+    iat: nowSec - 60,
+    auth_time: nowSec - 60,
+    exp: nowSec + 3600,
+  });
+
+  const unauthRes = await verifyVerifiedStudentRequest(new Headers());
+  assert.equal(unauthRes.authorized, false);
+  assert.equal(unauthRes.status, 401);
+
+  // Mock global fetch for Google JWKS during verifyVerifiedStudentRequest
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.includes('securetoken@system.gserviceaccount.com')) {
+      return new Response(JSON.stringify({ keys: [publicJwk] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=3600' },
+      });
+    }
+    if (url.includes('firestore.googleapis.com')) {
+      return new Response(JSON.stringify([]), { status: 200 });
+    }
+    return originalFetch(input, init);
+  }) as typeof fetch;
+
+  try {
+    const unverifiedCheck = await verifyVerifiedStudentRequest(
+      new Headers({ Authorization: `Bearer ${unverifiedToken}` })
+    );
+    assert.equal(unverifiedCheck.authorized, false);
+    assert.equal(unverifiedCheck.status, 403);
+    assert.equal(unverifiedCheck.code, 'EMAIL_NOT_VERIFIED');
+
+    const verifiedCheck = await verifyVerifiedStudentRequest(
+      new Headers({ Authorization: `Bearer ${verifiedToken}` })
+    );
+    assert.equal(verifiedCheck.authorized, true);
+    assert.equal(verifiedCheck.status, 200);
+    assert.equal(verifiedCheck.uid, 'verified-student-uid');
+    console.log('PASS [1]: Verified student token enforcement rejects unauthenticated (401) & unverified (403)');
+
+    // 2. /api/bachelors/resources access policy tests
+    // Sem 1 Unit 1 (visitor) -> 200
+    const sem1u1 = await bachelorResourcesGet(
+      new NextRequest('https://nebnotes.pages.dev/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=1')
+    );
+    assert.equal(sem1u1.status, 200);
+
+    // Sem 8 Unit 1 (visitor) -> 200
+    const sem8u1 = await bachelorResourcesGet(
+      new NextRequest('https://nebnotes.pages.dev/api/bachelors/resources?courseId=csit-2079-csc478&unitNumber=1')
+    );
+    assert.equal(sem8u1.status, 200);
+
+    // Visitor Unit 2 -> 401
+    const visitorU2 = await bachelorResourcesGet(
+      new NextRequest('https://nebnotes.pages.dev/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=2')
+    );
+    assert.equal(visitorU2.status, 401);
+
+    // Visitor Unit 5 -> 401
+    const visitorU5 = await bachelorResourcesGet(
+      new NextRequest('https://nebnotes.pages.dev/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=5')
+    );
+    assert.equal(visitorU5.status, 401);
+
+    // Unverified user Unit 5 -> 403
+    const unverifiedU5 = await bachelorResourcesGet(
+      new NextRequest('https://nebnotes.pages.dev/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=5', {
+        headers: { Authorization: `Bearer ${unverifiedToken}` },
+      })
+    );
+    assert.equal(unverifiedU5.status, 403);
+    const unverifiedBody = (await unverifiedU5.json()) as { code?: string };
+    assert.equal(unverifiedBody.code, 'EMAIL_NOT_VERIFIED');
+
+    // Course-wide fetch without auth -> Unit 1 only, restrictedUnitsLocked: true
+    const courseWideVisitor = await bachelorResourcesGet(
+      new NextRequest('https://nebnotes.pages.dev/api/bachelors/resources?courseId=csit-2079-csc115')
+    );
+    assert.equal(courseWideVisitor.status, 200);
+    const cwBody = (await courseWideVisitor.json()) as {
+      resources: Array<{ unitNumber?: number }>;
+      restrictedUnitsLocked: boolean;
+    };
+    assert.equal(cwBody.restrictedUnitsLocked, true);
+    assert.ok(cwBody.resources.every((r) => r.unitNumber === 1));
+
+    // Verified student Unit 5 -> 200 with Unit 5 content
+    const verifiedU5 = await bachelorResourcesGet(
+      new NextRequest('https://nebnotes.pages.dev/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=5', {
+        headers: { Authorization: `Bearer ${verifiedToken}` },
+      })
+    );
+    assert.equal(verifiedU5.status, 200);
+    const verifiedBody = (await verifiedU5.json()) as {
+      resources: Array<{ unitNumber?: number; id: string }>;
+      restrictedUnitsLocked: boolean;
+    };
+    assert.equal(verifiedBody.restrictedUnitsLocked, false);
+    assert.ok(verifiedBody.resources.length > 0);
+    assert.ok(verifiedBody.resources.every((r) => r.unitNumber === 5));
+    console.log('PASS [2]: /api/bachelors/resources allows Unit 1 publicly and gates Unit 2+ to verified students');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  // 3. Static bundle & public asset hygiene
+  assert.ok(
+    BACHELOR_RESOURCES.every((r) => r.unitNumber === 1),
+    'Client-exported BACHELOR_RESOURCES must never contain Unit 2+ items'
+  );
+  const bachelorsIndexSrc = fs.readFileSync(
+    path.join(rootDir, 'shared/data/bachelors/index.ts'),
+    'utf8'
+  );
+  assert.ok(!bachelorsIndexSrc.includes('csitCsc115Unit5'), 'index.ts must not export Unit 5');
+  assert.ok(
+    !bachelorsIndexSrc.includes('serverProtectedResources'),
+    'index.ts must not import serverProtectedResources'
+  );
+  const publicCsc115Dir = path.join(rootDir, 'web/public/images/csit/csc115');
+  if (fs.existsSync(publicCsc115Dir)) {
+    const publicFiles = fs.readdirSync(publicCsc115Dir);
+    assert.ok(
+      publicFiles.every((f) => !f.startsWith('unit5-')),
+      'Public images folder must not contain Unit 2+ assets'
+    );
+  }
+  console.log('PASS [3]: Client bundle & public asset hygiene verified (zero Unit 2+ leaks)');
+
+  // 4. Firestore & Storage rules verification
+  const firestoreRules = fs.readFileSync(path.join(rootDir, 'firestore.rules'), 'utf8');
+  assert.ok(firestoreRules.includes('resource.data.unitNumber == 1'));
+  assert.ok(
+    firestoreRules.includes('isEmailVerified() && resource.data.unitNumber is int && resource.data.unitNumber >= 2')
+  );
+  assert.ok(firestoreRules.includes('selectedSemester'));
+
+  const storageRules = fs.readFileSync(path.join(rootDir, 'storage.rules'), 'utf8');
+  assert.ok(storageRules.includes('match /bachelors/public/unit-1/{allPaths=**}'));
+  assert.ok(storageRules.includes('match /bachelors/protected/{allPaths=**}'));
+  assert.ok(storageRules.includes('match /profile-pictures/{userId}/{fileName}'));
+  assert.ok(storageRules.includes('request.auth.uid == userId'));
+  assert.ok(storageRules.includes('5 * 1024 * 1024'));
+  console.log('PASS [4]: Firestore & Storage rules enforce Unit 1 public, Unit 2+ verified, owner-only profile & 5MB image');
+
+  // 5. Registration validation & normalization tests
+  assert.equal(validateFullName('   ').valid, false);
+  assert.equal(validateFullName('  Aayush Sharma  ').value, 'Aayush Sharma');
+  assert.equal(validateEmailAddress('bad-email').valid, false);
+  assert.equal(validateEmailAddress('student@example.com').valid, true);
+  assert.equal(validateAndNormalizePhoneNumber('+977 12345').valid, false);
+  assert.equal(validateAndNormalizePhoneNumber('+977 9841234567').value, '+977 9841234567');
+  assert.equal(validateAndNormalizePhoneNumber('+91 98765-43210').value, '+91 9876543210');
+  assert.equal(validateCurrentCollege('  ').valid, false);
+  assert.equal(validateCurrentCollege('  ASCOL  ').value, 'ASCOL');
+  assert.equal(validateSelectedSemester(0).valid, false);
+  assert.equal(validateSelectedSemester(9).valid, false);
+  assert.equal(validateSelectedSemester(5).value, 5);
+  assert.equal(deriveAcademicYearFromSemester(5), 3);
+  assert.equal(validateProfileImageFile({ type: 'application/pdf', size: 1024 }).valid, false);
+  assert.equal(
+    validateProfileImageFile({ type: 'image/png', size: MAX_PROFILE_IMAGE_BYTES + 1 }).valid,
+    false
+  );
+  assert.equal(validateProfileImageFile({ type: 'image/webp', size: 512000 }).valid, true);
+  console.log('PASS [5]: Registration validation, phone normalization, and profile image checks verified');
+
+  console.log('==========================================================');
+  console.log("ALL BACHELOR'S AUTH & ACCESS CONTROL TESTS PASSED.");
+  console.log('==========================================================');
+}
+
+runTests().catch((err) => {
+  console.error('TEST FAILURE:', err);
+  process.exit(1);
+});

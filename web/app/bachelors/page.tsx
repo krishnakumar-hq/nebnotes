@@ -41,7 +41,10 @@ export default function BachelorsLandingPage() {
   const allCourses = bachelorStore.getAllCourses(csitProfile.id);
 
   const activeSemester =
-    profile?.preferences?.bachelorSemester || studentState.currentSemester || 1;
+    profile?.selectedSemester ||
+    profile?.preferences?.bachelorSemester ||
+    studentState.currentSemester ||
+    1;
 
   const savedCourses = useMemo(
     () =>
