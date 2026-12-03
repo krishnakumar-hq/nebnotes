@@ -7,15 +7,18 @@ import {
   ArrowRight,
   Bookmark,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronRight,
   Clock,
+  Copy,
+  FileCode,
   FileText,
   FlaskConical,
-  Layers,
   ListChecks,
   ExternalLink,
   PlusCircle,
+  Terminal,
 } from 'lucide-react';
 import {
   BachelorCourse,
@@ -25,10 +28,118 @@ import {
   CurriculumProfile,
   StudentBachelorState,
 } from '../../../shared/types/bachelors';
+import { getBachelorResourcesForCourse } from '../../../shared/data/bachelors';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
+import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { MathRenderer } from '../MathRenderer';
 import { BachelorSubnav } from './BachelorSubnav';
+
+function CsitCodeBlock({ code, language = 'c' }: { code: string; language?: string }) {
+  const [copied, setCopied] = useState(false);
+  const isOutput = language === 'text' || language === 'output' || language === 'txt';
+
+  const handleCopy = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(code.trim());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  if (isOutput) {
+    return (
+      <div className="my-3 rounded-xl border border-[#D2D2D7] bg-[#F5F5F7] overflow-hidden">
+        <div className="flex items-center gap-2 px-3.5 py-2 border-b border-[#E5E5EA] bg-[#FAF8F8]">
+          <Terminal className="w-3.5 h-3.5 text-[#2E7D32]" />
+          <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-[#6E6E73]">
+            Output / Diagram
+          </span>
+        </div>
+        <div className="overflow-x-auto p-3.5 text-xs sm:text-sm font-mono leading-relaxed text-[#1D1D1F]">
+          <pre className="m-0 p-0 whitespace-pre">{code.trimEnd()}</pre>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="my-3 rounded-xl border border-slate-800 bg-[#1e1e2e] overflow-hidden shadow-sm">
+      <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-700/80 bg-[#181825]">
+        <div className="flex items-center gap-2">
+          <FileCode className="w-3.5 h-3.5 text-emerald-400" />
+          <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-slate-300">
+            {language ? `${language.toUpperCase()} Program` : 'Code'}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+          title="Copy code"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3 h-3 text-emerald-400" />
+              <span className="text-emerald-400">Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-3 h-3" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
+      <div className="overflow-x-auto p-3.5 text-xs sm:text-sm font-mono leading-relaxed text-[#cdd6f4]">
+        <pre className="m-0 p-0 whitespace-pre">
+          <code>{code.trim()}</code>
+        </pre>
+      </div>
+    </div>
+  );
+}
+
+function CsitRichContent({ content }: { content: string }) {
+  const segments = useMemo(() => {
+    const result: { type: 'code' | 'prose'; text: string; lang?: string }[] = [];
+    const codeRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+
+    while ((match = codeRegex.exec(content)) !== null) {
+      if (match.index > lastIndex) {
+        const prose = content.slice(lastIndex, match.index).trim();
+        if (prose) result.push({ type: 'prose', text: prose });
+      }
+      result.push({
+        type: 'code',
+        lang: (match[1] || 'c').toLowerCase(),
+        text: match[2],
+      });
+      lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < content.length) {
+      const prose = content.slice(lastIndex).trim();
+      if (prose) result.push({ type: 'prose', text: prose });
+    }
+
+    return result;
+  }, [content]);
+
+  return (
+    <div className="space-y-3">
+      {segments.map((seg, idx) =>
+        seg.type === 'code' ? (
+          <CsitCodeBlock key={idx} code={seg.text} language={seg.lang} />
+        ) : (
+          <MathRenderer key={idx} content={seg.text} />
+        )
+      )}
+    </div>
+  );
+}
 
 interface CsitCourseDetailViewProps {
   course: BachelorCourse;
@@ -47,19 +158,32 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const [studentState, setStudentState] = useState<StudentBachelorState>(() =>
     bachelorStore.getDefaultStudentState()
   );
-  const [resources, setResources] = useState<BachelorCourseResource[]>([]);
-  const [loadingResources, setLoadingResources] = useState(true);
-  const [activeTab, setActiveTab] = useState<'syllabus' | 'materials'>('syllabus');
-  const [selectedResourceType, setSelectedResourceType] = useState<BachelorResourceType | 'all'>('all');
-  const [mcqSelections, setMcqSelections] = useState<Record<string, number>>({});
-  const [mcqChecked, setMcqChecked] = useState<Record<string, boolean>>({});
-
   const focusedUnit: BachelorCourseUnit | undefined = useMemo(() => {
     if (!focusedUnitSlug) return undefined;
     return course.units.find(
       (u) => u.slug === focusedUnitSlug || String(u.unitNumber) === focusedUnitSlug
     );
   }, [course.units, focusedUnitSlug]);
+
+  const initialStaticResources = useMemo(
+    () => getBachelorResourcesForCourse(course.id, course.curriculumProfileId),
+    [course.id, course.curriculumProfileId]
+  );
+
+  const [resources, setResources] = useState<BachelorCourseResource[]>(initialStaticResources);
+  const [loadingResources, setLoadingResources] = useState(initialStaticResources.length === 0);
+  const [activeTab, setActiveTab] = useState<'syllabus' | 'materials'>(() => {
+    if (focusedUnit) {
+      const hasFocusedMaterials = initialStaticResources.some(
+        (r) => r.unitId === focusedUnit.id || r.unitNumber === focusedUnit.unitNumber
+      );
+      if (hasFocusedMaterials) return 'materials';
+    }
+    return 'syllabus';
+  });
+  const [selectedResourceType, setSelectedResourceType] = useState<BachelorResourceType | 'all'>('all');
+  const [mcqSelections, setMcqSelections] = useState<Record<string, number>>({});
+  const [mcqChecked, setMcqChecked] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -577,10 +701,38 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
               </div>
             ) : (
               <div className="space-y-4">
+                {filteredResources.length > 1 && (
+                  <nav
+                    aria-label="Lesson table of contents"
+                    className="bg-white rounded-2xl border border-[#E5E5EA] p-4 space-y-2.5"
+                  >
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#86868B] block">
+                      Lesson Contents ({filteredResources.length} Sections)
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {filteredResources.map((res) => (
+                        <a
+                          key={res.id}
+                          href={`#resource-${res.id}`}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF8F8] hover:bg-[#2E7D32]/10 border border-[#E5E5EA] hover:border-[#2E7D32]/30 text-xs font-semibold text-[#1D1D1F] hover:text-[#2E7D32] transition-colors"
+                        >
+                          <span>{res.title}</span>
+                          {res.questions && res.questions.length > 0 && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-[#E5E5EA] text-[#6E6E73]">
+                              {res.questions.length} Qs
+                            </span>
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  </nav>
+                )}
+
                 {filteredResources.map((res) => (
                   <article
                     key={res.id}
-                    className="bg-white rounded-2xl border border-[#E5E5EA] p-5 sm:p-6 space-y-4"
+                    id={`resource-${res.id}`}
+                    className="bg-white rounded-2xl border border-[#E5E5EA] p-5 sm:p-6 space-y-4 scroll-mt-24"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3">
                       <div className="space-y-1">
@@ -606,8 +758,8 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                     )}
 
                     {res.content && (
-                      <div className="text-sm text-[#1D1D1F] leading-relaxed whitespace-pre-wrap">
-                        <MathRenderer content={res.content} />
+                      <div className="text-sm text-[#1D1D1F] leading-relaxed">
+                        <CsitRichContent content={res.content} />
                       </div>
                     )}
 
@@ -626,8 +778,8 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                               className="p-4 rounded-xl bg-[#FAF8F8] border border-[#E5E5EA] space-y-2.5"
                             >
                               <div className="flex items-start justify-between gap-2">
-                                <div className="text-sm font-semibold text-[#1D1D1F]">
-                                  Q{qIdx + 1}. <MathRenderer content={q.question} />
+                                <div className="text-sm font-semibold text-[#1D1D1F] whitespace-pre-line">
+                                  Q{qIdx + 1}. <MathRenderer content={q.question} inline />
                                 </div>
                                 {q.marks && (
                                   <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-[#E5E5EA] shrink-0">
@@ -700,7 +852,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                               {q.answer && (!isMcq || checked) && (
                                 <div className="pt-2 border-t border-[#E5E5EA] text-xs sm:text-sm text-[#1D1D1F]">
                                   <span className="font-bold text-[#2E7D32] block mb-1">Answer:</span>
-                                  <MathRenderer content={q.answer} />
+                                  <CsitRichContent content={q.answer} />
                                 </div>
                               )}
                             </div>
@@ -712,19 +864,23 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                     {/* Attachments */}
                     {res.attachments && res.attachments.length > 0 && (
                       <div className="flex flex-wrap gap-2 pt-2">
-                        {res.attachments.map((att, aIdx) => (
-                          <a
-                            key={aIdx}
-                            href={att.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF8F8] hover:bg-[#F5F5F7] border border-[#E5E5EA] text-xs font-semibold text-[#0071E3]"
-                          >
-                            <FileText className="w-3.5 h-3.5" />
-                            <span>{att.label}</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        ))}
+                        {res.attachments.map((att, aIdx) => {
+                          const safeHref = sanitizeSafeUrl(att.url, { allowRelative: true });
+                          if (!safeHref) return null;
+                          return (
+                            <a
+                              key={aIdx}
+                              href={safeHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF8F8] hover:bg-[#F5F5F7] border border-[#E5E5EA] text-xs font-semibold text-[#0071E3]"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>{att.label}</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          );
+                        })}
                       </div>
                     )}
                   </article>
