@@ -191,10 +191,10 @@ export function EvenSymmetryGraph() {
         <text x={mapX(0, -3, 3) + 6} y={mapY(4, -1, 5) - 5} fontSize="8.5" fontWeight="700" fill="#1e3a8a">
           (0, 4)
         </text>
-        <text x={mapX(-2, -3, 3) - 6} y={mapY(0, -1, 5) + 12} fontSize="8" fill="#1e3a8a">
+        <text x={mapX(-2, -3, 3) - 24} y={mapY(0, -1, 5) - 6} fontSize="8" fill="#1e3a8a">
           (-2, 0)
         </text>
-        <text x={mapX(2, -3, 3) + 4} y={mapY(0, -1, 5) + 12} fontSize="8" fill="#1e3a8a">
+        <text x={mapX(2, -3, 3) + 4} y={mapY(0, -1, 5) - 6} fontSize="8" fill="#1e3a8a">
           (2, 0)
         </text>
       </svg>
@@ -230,7 +230,7 @@ export function OddSymmetryGraph() {
         <text x={mapX(-1, -2, 2) - 24} y={mapY(0, -2.5, 2.5) - 6} fontSize="8" fontWeight="700" fill="#4c1d95">
           (-1, 0)
         </text>
-        <text x={mapX(1, -2, 2) + 4} y={mapY(0, -2.5, 2.5) + 12} fontSize="8" fontWeight="700" fill="#4c1d95">
+        <text x={mapX(1, -2, 2) + 3} y={mapY(0, -2.5, 2.5) - 6} fontSize="8" fontWeight="700" fill="#4c1d95">
           (1, 0)
         </text>
       </svg>

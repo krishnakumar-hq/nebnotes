@@ -170,10 +170,10 @@ export function MathChapter3Hub() {
           </h1>
           <p className="text-sm sm:text-base text-[#424245] max-w-3xl leading-relaxed">
             Complete NEB Grade 11 Mathematics lesson covering <strong>Curve Sketching</strong> — even &amp; odd functions,
-            symmetry about axes and origin, periodicity, monotonicity, quadratic, cubic, rational $1/(ax+b)$, trigonometric,
-            exponential ($e^x$), and logarithmic ($\\ln x$) curves with static textbook graphs, coordinate tables,{' '}
-            {MATH_CHAPTER3_WORKED_EXAMPLES.length} worked examples, all {MATH_CHAPTER3_EXERCISE_3_1.length} Exercise 3.1
-            subparts, and {MATH_CHAPTER3_MCQS.length} interactive MCQs.
+            symmetry about axes and origin, periodicity, monotonicity, quadratic, cubic, rational <code>1/(ax + b)</code>,
+            trigonometric, exponential (<em>e</em><sup>x</sup>), and logarithmic (ln <em>x</em>) curves with static textbook
+            graphs, coordinate tables, {MATH_CHAPTER3_WORKED_EXAMPLES.length} worked examples, all{' '}
+            {MATH_CHAPTER3_EXERCISE_3_1.length} Exercise 3.1 subparts, and {MATH_CHAPTER3_MCQS.length} interactive MCQs.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             {MODULES.map((m) => {

@@ -83,11 +83,11 @@ export const MATH_CHAPTER3_NOTES: MathChapter3Section[] = [
     content: `**Curve sketching** is the systematic process of drawing the graph of a function $y = f(x)$ by analysing its algebraic properties rather than plotting dozens of arbitrary points.
 
 When we examine the algebraic form of $f(x)$, five core features immediately reveal the global shape of the curve:
-1. **Domain and Range:** The set of permissible $x$-values and resulting $y$-values.
-2. **Intercepts:** Where the curve meets the $X$-axis ($y = 0$) and the $Y$-axis ($x = 0$).
-3. **Parity & Symmetry:** Whether the graph repeats identically across an axis or the origin.
-4. **Asymptotes & End Behaviour:** Boundary lines that the curve approaches as $x$ or $y$ grows without bound.
-5. **Monotonicity & Periodicity:** Intervals where the curve rises or falls, and whether it repeats after a fixed interval $T$.`,
+- **Domain and Range:** The set of permissible $x$-values and resulting $y$-values.
+- **Intercepts:** Where the curve meets the $X$-axis ($y = 0$) and the $Y$-axis ($x = 0$).
+- **Parity & Symmetry:** Whether the graph repeats identically across an axis or the origin.
+- **Asymptotes & End Behaviour:** Boundary lines that the curve approaches as $x$ or $y$ grows without bound.
+- **Monotonicity & Periodicity:** Intervals where the curve rises or falls, and whether it repeats after a fixed interval $T$.`,
   },
   {
     id: 'sec-3-2',
@@ -1487,7 +1487,7 @@ export const MATH_CHAPTER3_IMPORTANT_QUESTIONS: MathChapter3ImportantQuestion[] 
     title: 'Rational Function Asymptotes & Graph',
     question: 'Sketch $y = \\frac{1}{x - 3}$ by stating its asymptotes, intercepts, domain, and range.',
     solution: 'Vertical asymptote $x = 3$; horizontal asymptote $y = 0$; $Y$-intercept $(0, -1/3)$; Domain $\\mathbb{R} - \\{3\\}$; Range $\\mathbb{R} - \\{0\\}$. Branches lie in $(3, \\infty) \\times (0, \\infty)$ and $(-\\infty, 3) \\times (-\\infty, 0)$.',
-    nebRelevance: 'Direct match to CDC 1.4 rational function $1/(ax + b)$ requirement.',
+    nebRelevance: 'Direct match to CDC 1.4 rational function 1/(ax + b) requirement.',
   },
   {
     id: 'imp-3-6',
