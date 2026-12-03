@@ -35,6 +35,7 @@
     "typecheck:mobile": "npm --prefix mobile run typecheck",
     "test:redesign": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-redesign-and-separation.ts",
     "test:security": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('web/node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-security.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
+    "test:analytics": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('web/node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-analytics.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "pages:build": "npm --prefix web run pages:build"
   },
   "keywords": [

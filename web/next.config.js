@@ -70,7 +70,7 @@ const nextConfig = {
         ],
       },
       {
-        source: '/api/(admin|auth|contact|solver)(.*)',
+        source: '/api/(admin|auth|contact|solver|analytics)(.*)',
         headers: [
           {
             key: 'Cache-Control',

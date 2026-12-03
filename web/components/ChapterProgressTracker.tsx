@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircle2, Circle } from 'lucide-react';
 import { dataStore } from '../lib/dataStore';
 import { useAuth } from '../lib/authContext';
+import { analyticsTracker } from '../lib/analytics/tracker';
 
 interface ChapterProgressTrackerProps {
   chapterId: string;
@@ -25,6 +26,19 @@ export const ChapterProgressTracker: React.FC<ChapterProgressTrackerProps> = ({
   const handleToggle = () => {
     const newState = dataStore.toggleChapterCompleted(chapterId, subjectId);
     setCompleted(newState);
+
+    if (newState) {
+      analyticsTracker.trackEvent('lesson_completed', {
+        progressPercent: 100,
+        immediate: true,
+        context: {
+          subjectId,
+          unitId: chapterId,
+          lessonId: chapterId,
+          educationLevel: 'school',
+        },
+      });
+    }
 
     if (newState && user) {
       recordStudyActivity().catch((err) => {

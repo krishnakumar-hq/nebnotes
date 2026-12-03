@@ -11,6 +11,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { mobileStore } from '../store';
 import { ChapterNote } from '../../../shared';
 import { MathRendererMobile } from '../components/MathRendererMobile';
+import { trackMobileEvent } from '../lib/analytics';
 
 interface NotesScreenProps {
   initialSubjectId?: string;
@@ -56,6 +57,16 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
     if (!selectedChapterId) return;
     const newState = mobileStore.toggleChapterCompleted(selectedChapterId);
     setDoneState(newState);
+    if (newState) {
+      void trackMobileEvent({
+        eventType: 'lesson_completed',
+        subjectId: selectedSubjectId,
+        unitId: selectedChapterId,
+        lessonId: selectedChapterId,
+        grade: activeGrade,
+        progressPercent: 100,
+      });
+    }
   };
 
   return (

@@ -3,6 +3,7 @@ import './globals.css';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { AuthProvider } from '../lib/authContext';
+import { AnalyticsTrackerProvider } from '../components/AnalyticsTrackerProvider';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nebnotes.pages.dev'),
@@ -57,9 +58,11 @@ export default function RootLayout({
     <html lang="en">
       <body className="bg-cream-50 text-nepal-navy">
         <AuthProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <AnalyticsTrackerProvider>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </AnalyticsTrackerProvider>
         </AuthProvider>
       </body>
     </html>

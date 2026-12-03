@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -24,6 +24,7 @@ import {
 
 import { Breadcrumb } from './Breadcrumb';
 import { MathRenderer } from './MathRenderer';
+import { analyticsTracker } from '../lib/analytics/tracker';
 
 // Visual Components
 import {
@@ -353,13 +354,35 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
     return { correct, attempted, total: mcqs.length };
   }, [mcqs, mcqSelected, mcqChecked]);
 
+  const mcqSelectTimeRef = useRef<Record<string, number>>({});
+
   const handleMcqSelect = (id: string, index: number) => {
     setMcqSelected((prev) => ({ ...prev, [id]: index }));
     setMcqChecked((prev) => ({ ...prev, [id]: false }));
+    mcqSelectTimeRef.current[id] = Date.now();
   };
 
   const handleMcqCheck = (id: string) => {
     setMcqChecked((prev) => ({ ...prev, [id]: true }));
+    const chosen = mcqSelected[id];
+    const mcq = mcqs.find((m) => m.id === id);
+    if (chosen !== undefined && mcq) {
+      const startedAt = mcqSelectTimeRef.current[id] ?? Date.now();
+      analyticsTracker.trackMcqAttempt({
+        questionId: `comp-u${unitNumber}-${id}`,
+        selectedOption: String(chosen),
+        timeTakenMs: Math.max(0, Date.now() - startedAt),
+        isCorrect: chosen === mcq.correctIndex,
+        context: {
+          educationLevel: 'school',
+          gradeOrProgramme: '11',
+          subjectId: 'g11-sci-cs',
+          unitId: `g11-cs-c0${unitNumber}`,
+          lessonId: `g11-cs-c0${unitNumber}`,
+          topicId: `unit-${unitNumber}`,
+        },
+      });
+    }
   };
 
   const handleMcqResetAll = () => {

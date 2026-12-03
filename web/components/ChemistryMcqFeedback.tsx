@@ -1,8 +1,10 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { CircleHelp, CheckCircle2, XCircle } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
 import { getChemistryMcqOptionTone, getChemistryMcqOutcome, type ChemistryMcqOutcome } from '../lib/chemistryMcqFeedback';
+import { analyticsTracker } from '../lib/analytics/tracker';
 
 export { getChemistryMcqOutcome };
 
@@ -27,6 +29,37 @@ export function ChemistryMcqOption({
   onChange: () => void;
 }) {
   const tone = getChemistryMcqOptionTone(checked, selected, isCorrect, hasUniqueAnswer);
+  const trackedRef = useRef(false);
+  const selectedAtRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    if (selected && !checked) {
+      selectedAtRef.current = Date.now();
+      trackedRef.current = false;
+    }
+  }, [selected, checked]);
+
+  useEffect(() => {
+    if (checked && selected && !trackedRef.current) {
+      trackedRef.current = true;
+      const ctx = analyticsTracker.getCurrentContext();
+      const unitMatch = (ctx.lessonId || ctx.unitId || '').match(/c0*(\d+)/i);
+      const qNumMatch = name.match(/(\d+)$/);
+      const canonicalQid =
+        unitMatch && qNumMatch ? `chem-u${unitMatch[1]}-mcq-${qNumMatch[1]}` : name;
+
+      analyticsTracker.trackMcqAttempt({
+        questionId: canonicalQid,
+        selectedOption: value,
+        timeTakenMs: Math.max(0, Date.now() - selectedAtRef.current),
+        isCorrect,
+        context: ctx,
+      });
+    } else if (!checked) {
+      trackedRef.current = false;
+    }
+  }, [checked, selected, isCorrect, name, value]);
+
   return <label className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm leading-6 transition-colors ${toneClasses[tone]}`}>
     <input type="radio" name={name} value={value} checked={selected} onChange={onChange} className="mt-1 h-4 w-4 shrink-0 accent-emerald-700" />
     <span className="shrink-0 font-bold text-slate-500">{letter}.</span>

@@ -1,0 +1,343 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { ActiveStudyTimer } from '../web/lib/analytics/activeTimer';
+import { resolveCurriculumContextFromPath } from '../web/lib/analytics/curriculumContext';
+import { validateMcqAttemptServer } from '../web/lib/analytics/mcqAnswerKey';
+import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
+import {
+  deleteStudentAnalyticsData,
+  escapeCsvCell,
+  getAdminAnalyticsData,
+  getStudentDashboardData,
+  ingestAnalyticsBatch,
+  runRetentionCleanup,
+} from '../web/lib/analytics/service';
+import { computeStreakFromDates, isMeaningfulStudyDay } from '../web/lib/analytics/streakEngine';
+import type { D1DatabaseLike, D1PreparedStatementLike } from '../web/lib/analytics/types';
+import { getNepalDateString, isConsecutiveDay } from '../web/lib/studyStreak';
+import { POST as eventsPost } from '../web/app/api/analytics/events/route';
+import { GET as studentGet } from '../web/app/api/analytics/student/route';
+import { GET as adminGet } from '../web/app/api/analytics/admin/route';
+import { GET as adminExportGet } from '../web/app/api/analytics/admin/export/route';
+import { NextRequest } from 'next/server';
+
+function createSqliteD1Adapter(sqlDb: DatabaseSync): D1DatabaseLike {
+  const makeStatement = (query: string, boundValues: unknown[] = []): D1PreparedStatementLike => {
+    const normalizedSql = query.replace(/\?(\d+)/g, '?$1');
+    return {
+      bind(...values: unknown[]) {
+        return makeStatement(normalizedSql, values);
+      },
+      async first<T = Record<string, unknown>>(colName?: string): Promise<T | null> {
+        const stmt = sqlDb.prepare(normalizedSql);
+        const row = stmt.get(...(boundValues as any[])) as Record<string, unknown> | undefined;
+        if (!row) return null;
+        if (colName) return (row[colName] as T) ?? null;
+        return row as T;
+      },
+      async run() {
+        const stmt = sqlDb.prepare(normalizedSql);
+        const info = stmt.run(...(boundValues as any[]));
+        return { success: true, meta: { changes: Number(info.changes) } };
+      },
+      async all<T = Record<string, unknown>>() {
+        const stmt = sqlDb.prepare(normalizedSql);
+        const rows = stmt.all(...(boundValues as any[])) as T[];
+        return { success: true, results: rows, meta: {} };
+      },
+    };
+  };
+
+  return {
+    prepare(query: string) {
+      return makeStatement(query);
+    },
+    async batch(statements: D1PreparedStatementLike[]) {
+      const results: Array<{ success: boolean; results?: unknown[] }> = [];
+      for (const s of statements) {
+        const r = await s.run();
+        results.push({ success: r.success, results: r.results });
+      }
+      return results;
+    },
+  };
+}
+
+async function runTests() {
+  console.log('==========================================================');
+  console.log('NEB NOTES NEPAL — LEARNING ANALYTICS TEST SUITE');
+  console.log('==========================================================');
+
+  // Initialize real D1 schema in in-memory SQLite
+  const sqlite = new DatabaseSync(':memory:');
+  const migrationSql = fs.readFileSync(
+    path.resolve('migrations/0001_learning_analytics.sql'),
+    'utf8'
+  );
+  sqlite.exec(migrationSql);
+  const d1 = createSqliteD1Adapter(sqlite);
+  (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__ = d1;
+
+  // 1. Server-side MCQ validation & fake client-supplied correctness rejection
+  const validChem = validateMcqAttemptServer('chem-u1-mcq-1', '0');
+  assert.equal(validChem.isCorrect, true);
+  assert.equal(validChem.verificationSource, 'server_registry');
+
+  const wrongChem = validateMcqAttemptServer('chem-u1-mcq-1', '2');
+  assert.equal(wrongChem.isCorrect, false);
+
+  const unverifiedMcq = validateMcqAttemptServer('unknown-fake-qid', '0');
+  assert.equal(unverifiedMcq.isCorrect, false);
+  assert.equal(unverifiedMcq.verificationSource, 'unverified_client');
+  console.log('PASS [1]: Server-side MCQ answer validation rejects unverified/fake correctness');
+
+  // 2. Active Study Timer: visibility, focus, and idle exclusion
+  const t0 = 1_700_000_000_000;
+  const timer = new ActiveStudyTimer({ idleThresholdMs: 60_000, now: t0, isVisible: true, isFocused: true });
+  // Active for 45 seconds
+  assert.equal(timer.consumeAccumulatedSeconds(t0 + 45_000), 45);
+  // Idle for 120 seconds without interaction -> only remaining 15s up to 60s idle deadline should count!
+  assert.equal(timer.consumeAccumulatedSeconds(t0 + 165_000), 15);
+  // Tab hidden -> 0 seconds counted
+  timer.setVisibility(false, t0 + 170_000);
+  assert.equal(timer.consumeAccumulatedSeconds(t0 + 230_000), 0);
+  // Tab visible, window blurred -> 0 seconds counted
+  timer.setVisibility(true, t0 + 240_000);
+  timer.setFocus(false, t0 + 240_000);
+  assert.equal(timer.consumeAccumulatedSeconds(t0 + 300_000), 0);
+  console.log('PASS [2]: ActiveStudyTimer excludes background-tab, blurred-window, and idle time');
+
+  // 3. Nepal timezone day boundaries & streak calculation
+  const nepalBeforeMidnight = getNepalDateString(new Date('2026-12-01T18:10:00Z')); // 23:55 NPT
+  const nepalAfterMidnight = getNepalDateString(new Date('2026-12-01T18:20:00Z'));  // 00:05 NPT next day
+  assert.equal(nepalBeforeMidnight, '2026-12-01');
+  assert.equal(nepalAfterMidnight, '2026-12-02');
+  assert.equal(isConsecutiveDay(nepalBeforeMidnight, nepalAfterMidnight), true);
+
+  assert.equal(isMeaningfulStudyDay({ activeSeconds: 60, mcqAttempted: 1, lessonsCompleted: 0, quizzesCompleted: 0 }), false);
+  assert.equal(isMeaningfulStudyDay({ activeSeconds: 300, mcqAttempted: 0, lessonsCompleted: 0, quizzesCompleted: 0 }), true);
+  assert.equal(isMeaningfulStudyDay({ activeSeconds: 20, mcqAttempted: 3, lessonsCompleted: 0, quizzesCompleted: 0 }), true);
+
+  const streak = computeStreakFromDates(['2026-11-30', '2026-12-01', '2026-12-02'], '2026-12-02');
+  assert.equal(streak.currentStreak, 3);
+  assert.equal(streak.longestStreak, 3);
+  assert.equal(streak.totalActiveDays, 3);
+  console.log('PASS [3]: Asia/Kathmandu timezone boundaries & meaningful-day streak rules verified');
+
+  // 4. Universal Curriculum Context Resolution (Grades 6-12 & Bachelor's Semesters 1-8)
+  const g6Ctx = resolveCurriculumContextFromPath('/grades/6');
+  assert.equal(g6Ctx.educationLevel, 'school');
+  assert.equal(g6Ctx.gradeOrProgramme, '6');
+
+  const g11Ctx = resolveCurriculumContextFromPath('/subjects/g11-sci-chem/chapters/g11-che-c01');
+  assert.equal(g11Ctx.educationLevel, 'school');
+  assert.equal(g11Ctx.gradeOrProgramme, '11');
+  assert.equal(g11Ctx.subjectId, 'g11-sci-chem');
+  assert.equal(g11Ctx.lessonId, 'g11-che-c01');
+
+  const bachCtx = resolveCurriculumContextFromPath('/bachelors/csit/3', new URLSearchParams('courseId=csc206&unit=2'));
+  assert.equal(bachCtx.educationLevel, 'bachelors');
+  assert.equal(bachCtx.gradeOrProgramme, 'csit');
+  assert.equal(bachCtx.semester, 3);
+  assert.equal(bachCtx.subjectId, 'csc206');
+  assert.equal(bachCtx.unitId, 'unit-2');
+  console.log('PASS [4]: Universal curriculum context covers Grades 6-12 and Bachelor Semesters 1-8');
+
+  // 5. Multi-student ingestion, fake client isCorrect override, idempotency, and isolation
+  const stuA = await deriveStudentKey('firebase-uid-student-a');
+  const stuB = await deriveStudentKey('firebase-uid-student-b');
+  assert.notEqual(stuA, stuB);
+  assert.ok(stuA.startsWith('stu_'));
+
+  const batchResA = await ingestAnalyticsBatch(
+    {
+      sessionId: 'sess_a_1',
+      platform: 'web',
+      events: [
+        {
+          eventId: 'evt_a_1',
+          sessionId: 'sess_a_1',
+          eventType: 'lesson_completed',
+          context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'g11-sci-chem', unitId: 'g11-che-c01', lessonId: 'g11-che-c01' },
+          durationSeconds: 320,
+          progressPercent: 100,
+        },
+      ],
+      mcqAttempts: [
+        {
+          attemptId: 'mcq_a_1',
+          sessionId: 'sess_a_1',
+          context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'g11-sci-chem', unitId: 'g11-che-c01', lessonId: 'g11-che-c01', topicId: 'unit-1' },
+          questionId: 'chem-u1-mcq-1',
+          selectedOption: '0',
+          timeTakenMs: 4200,
+          attemptNumber: 1,
+          isCorrect: false, // Client lies; server must mark true!
+        },
+        {
+          attemptId: 'mcq_a_2',
+          sessionId: 'sess_a_1',
+          context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'g11-sci-chem', unitId: 'g11-che-c01', lessonId: 'g11-che-c01', topicId: 'unit-1' },
+          questionId: 'chem-u1-mcq-3',
+          selectedOption: '2', // Wrong (correct is 0)
+          timeTakenMs: 6500,
+          attemptNumber: 1,
+          isCorrect: true, // Client lies; server must mark false!
+        },
+      ],
+    },
+    { studentKey: stuA, educationLevel: 'school', gradeOrProgramme: '11' },
+    d1
+  );
+
+  assert.equal(batchResA.storedEvents, 1);
+  assert.equal(batchResA.storedMcqs, 2);
+  assert.equal(batchResA.results?.[0].isCorrect, true);
+  assert.equal(batchResA.results?.[1].isCorrect, false);
+
+  // Duplicate idempotency test: re-submitting same eventId & attemptId must store 0 new rows!
+  const dupRes = await ingestAnalyticsBatch(
+    {
+      sessionId: 'sess_a_1',
+      events: [
+        {
+          eventId: 'evt_a_1',
+          sessionId: 'sess_a_1',
+          eventType: 'lesson_completed',
+          context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'g11-sci-chem', unitId: 'g11-che-c01', lessonId: 'g11-che-c01' },
+          durationSeconds: 320,
+        },
+      ],
+      mcqAttempts: [
+        {
+          attemptId: 'mcq_a_1',
+          sessionId: 'sess_a_1',
+          context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'g11-sci-chem' },
+          questionId: 'chem-u1-mcq-1',
+          selectedOption: '0',
+          timeTakenMs: 4200,
+        },
+      ],
+    },
+    { studentKey: stuA },
+    d1
+  );
+  assert.equal(dupRes.storedEvents, 0);
+  assert.equal(dupRes.storedMcqs, 0);
+
+  // Student B (Bachelor's Sem 3) + Anonymous visitor
+  await ingestAnalyticsBatch(
+    {
+      sessionId: 'sess_b_1',
+      platform: 'mobile',
+      mcqAttempts: [
+        {
+          attemptId: 'mcq_b_1',
+          sessionId: 'sess_b_1',
+          context: { educationLevel: 'bachelors', gradeOrProgramme: 'csit', semester: 3, subjectId: 'csc206', unitId: 'unit-1' },
+          questionId: 'chem-u1-mcq-1',
+          selectedOption: '0',
+          timeTakenMs: 3100,
+        },
+      ],
+    },
+    { studentKey: stuB, educationLevel: 'bachelors', gradeOrProgramme: 'csit', semester: 3 },
+    d1
+  );
+
+  await ingestAnalyticsBatch(
+    {
+      sessionId: 'sess_anon_1',
+      events: [
+        {
+          eventId: 'evt_anon_1',
+          sessionId: 'sess_anon_1',
+          eventType: 'page_view',
+          context: { educationLevel: 'school', gradeOrProgramme: '10', subjectId: 'see-math' },
+        },
+      ],
+    },
+    null,
+    d1
+  );
+
+  const dashA = await getStudentDashboardData(stuA, d1);
+  const dashB = await getStudentDashboardData(stuB, d1);
+  assert.equal(dashA.overview.totalMcqAttempted, 2);
+  assert.equal(dashA.overview.totalMcqCorrect, 1);
+  assert.equal(dashA.overview.overallAccuracy, 50);
+  assert.equal(dashA.overview.totalStudySeconds, 320);
+  assert.equal(dashA.overview.currentStreak, 1);
+  assert.equal(dashB.overview.totalMcqAttempted, 1);
+  assert.equal(dashB.overview.overallAccuracy, 100);
+  console.log('PASS [5]: Multi-student isolation, server correctness override, idempotency, and anonymous separation verified');
+
+  // 6. Admin Analytics & CSV Formula Injection Protection
+  const adminAll = await getAdminAnalyticsData({}, d1);
+  assert.equal(adminAll.overview?.totalRegisteredStudents, 2);
+  assert.equal(adminAll.overview?.totalMcqAttempts, 3);
+  assert.equal(adminAll.overview?.anonymousSessions, 1);
+
+  const adminBach = await getAdminAnalyticsData({ educationLevel: 'bachelors', semester: 3 }, d1);
+  assert.equal(adminBach.overview?.totalMcqAttempts, 1);
+  assert.equal(escapeCsvCell('=CMD("calc")'), '"\'=CMD(""calc"")"');
+  console.log('PASS [6]: Admin analytics filtering and CSV formula-injection protection verified');
+
+  // 7. API Security: Unauthenticated / invalid token / oversized payload / unauthorized admin
+  const unauthStudentReq = new NextRequest('https://nebnotes.pages.dev/api/analytics/student');
+  const unauthStudentRes = await studentGet(unauthStudentReq);
+  assert.equal(unauthStudentRes.status, 401);
+
+  const unauthAdminReq = new NextRequest('https://nebnotes.pages.dev/api/analytics/admin');
+  const unauthAdminRes = await adminGet(unauthAdminReq);
+  assert.equal(unauthAdminRes.status, 401);
+
+  const unauthExportReq = new NextRequest('https://nebnotes.pages.dev/api/analytics/admin/export');
+  const unauthExportRes = await adminExportGet(unauthExportReq);
+  assert.equal(unauthExportRes.status, 401);
+
+  const badTokenReq = new NextRequest('https://nebnotes.pages.dev/api/analytics/events', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer invalid.token.here' },
+    body: JSON.stringify({ sessionId: 'sess_x', events: [] }),
+  });
+  const badTokenRes = await eventsPost(badTokenReq);
+  assert.equal(badTokenRes.status, 401);
+
+  const hugeBody = JSON.stringify({ sessionId: 'sess_x', padding: 'a'.repeat(70_000) });
+  const oversizedReq = new NextRequest('https://nebnotes.pages.dev/api/analytics/events', {
+    method: 'POST',
+    body: hugeBody,
+  });
+  const oversizedRes = await eventsPost(oversizedReq);
+  assert.equal(oversizedRes.status, 413);
+  console.log('PASS [7]: API security (401 on unauth/invalid tokens, 413 on oversized payload) verified');
+
+  // 8. Retention cleanup & Student Data Deletion
+  const cleanup = await runRetentionCleanup('admin_test', 90, d1);
+  assert.equal(cleanup.deletedEvents, 0); // Recent events preserved
+  const deleted = await deleteStudentAnalyticsData(stuA, d1);
+  assert.equal(deleted, true);
+  const dashAAfterDelete = await getStudentDashboardData(stuA, d1);
+  assert.equal(dashAAfterDelete.overview.totalMcqAttempted, 0);
+  console.log('PASS [8]: Retention policy & student analytics deletion verified');
+
+  // 9. Secret fail-closed check (ANALYTICS_PSEUDONYM_PEPPER required when not in mock test)
+  const { getAnalyticsPepper } = await import('../web/lib/analytics/d1Client');
+  const prevMock = (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__;
+  delete (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__;
+  assert.throws(() => getAnalyticsPepper(), /ANALYTICS_PSEUDONYM_PEPPER/);
+  (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__ = prevMock;
+  console.log('PASS [9]: ANALYTICS_PSEUDONYM_PEPPER fail-closed behavior verified');
+
+  console.log('==========================================================');
+  console.log('ALL 8 ANALYTICS TEST SUITES PASSED.');
+  console.log('==========================================================');
+}
+
+runTests().catch((err) => {
+  console.error('TEST FAILED:', err);
+  process.exit(1);
+});

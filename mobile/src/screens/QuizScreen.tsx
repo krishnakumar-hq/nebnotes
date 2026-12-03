@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   StyleSheet,
   View,
@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { THEME } from '../theme';
 import { mobileStore } from '../store';
+import { trackMobileMcqAttempt } from '../lib/analytics';
 
 export const QuizScreen: React.FC = () => {
   const [mode, setMode] = useState<'quiz' | 'flashcards'>('quiz');
@@ -16,6 +17,7 @@ export const QuizScreen: React.FC = () => {
   const [answered, setAnswered] = useState(false);
   const [fcIndex, setFcIndex] = useState(0);
   const [fcFlipped, setFcFlipped] = useState(false);
+  const questionStartRef = useRef<number>(Date.now());
 
   const questions = mobileStore.getQuestions().filter((q) => q.type === 'mcq' && q.options);
   const currentQ = questions[0];
@@ -30,6 +32,15 @@ export const QuizScreen: React.FC = () => {
     if (key === currentQ.correctOptionKey) {
       setScore((s) => s + 1);
     }
+    void trackMobileMcqAttempt({
+      questionId: currentQ.id,
+      selectedOption: key,
+      timeTakenMs: Date.now() - questionStartRef.current,
+      subjectId: currentQ.subjectId,
+      chapterId: currentQ.chapterId,
+      grade: currentQ.grade,
+      topicTitle: currentQ.topicTitle,
+    });
   };
 
   const handleNextFc = () => {

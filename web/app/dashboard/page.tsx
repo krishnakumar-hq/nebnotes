@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { StudentAnalyticsSection } from '../../components/StudentAnalyticsSection';
 import { useAuth } from '../../lib/authContext';
 import { getActiveStreakCount } from '../../lib/studyStreak';
 import { dataStore } from '../../lib/dataStore';
@@ -414,6 +415,9 @@ function DashboardContent() {
           )}
         </div>
       )}
+
+      {/* Universal Cloud Learning Analytics, Study Streaks & MCQ History */}
+      <StudentAnalyticsSection />
     </div>
   );
 }

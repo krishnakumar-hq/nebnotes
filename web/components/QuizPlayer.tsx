@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { CheckCircle, XCircle, RotateCcw, Award, ArrowRight, HelpCircle } from 'lucide-react';
 import { SolvedQuestion } from '../../shared';
 import { MathRenderer } from './MathRenderer';
+import { analyticsTracker } from '../lib/analytics/tracker';
 
 interface QuizPlayerProps {
   questions: SolvedQuestion[];
@@ -18,6 +19,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle }) 
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [quizCompleted, setQuizCompleted] = useState(false);
+  const questionStartRef = useRef<number>(Date.now());
+  const quizStartRef = useRef<number>(Date.now());
+  const quizSessionIdRef = useRef<string>(`qs_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+  const attemptedCountRef = useRef<number>(0);
 
   if (mcqQuestions.length === 0) {
     return (
@@ -37,9 +42,29 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle }) 
     setSelectedOption(key);
     setIsAnswered(true);
 
-    if (key === currentQ.correctOptionKey) {
+    const timeTakenMs = Math.max(0, Date.now() - questionStartRef.current);
+    const isCorrect = key === currentQ.correctOptionKey;
+    attemptedCountRef.current += 1;
+
+    if (isCorrect) {
       setScore((prev) => prev + 1);
     }
+
+    analyticsTracker.trackMcqAttempt({
+      questionId: currentQ.id,
+      selectedOption: key,
+      timeTakenMs,
+      quizSessionId: quizSessionIdRef.current,
+      isCorrect,
+      context: {
+        subjectId: currentQ.subjectId,
+        unitId: currentQ.chapterId,
+        lessonId: currentQ.chapterId,
+        topicId: currentQ.topicTitle || currentQ.chapterId,
+        gradeOrProgramme: currentQ.grade,
+        educationLevel: 'school',
+      },
+    });
   };
 
   const handleNext = () => {
@@ -47,8 +72,26 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle }) 
       setCurrentIndex((prev) => prev + 1);
       setSelectedOption(null);
       setIsAnswered(false);
+      questionStartRef.current = Date.now();
     } else {
       setQuizCompleted(true);
+      const durationSeconds = Math.max(1, Math.round((Date.now() - quizStartRef.current) / 1000));
+      analyticsTracker.trackQuizAttempt({
+        totalQuestions: mcqQuestions.length,
+        attemptedQuestions: attemptedCountRef.current,
+        skippedQuestions: Math.max(0, mcqQuestions.length - attemptedCountRef.current),
+        correctAnswers: score,
+        incorrectAnswers: Math.max(0, attemptedCountRef.current - score),
+        durationSeconds,
+        status: 'completed',
+        context: {
+          subjectId: mcqQuestions[0]?.subjectId,
+          unitId: mcqQuestions[0]?.chapterId,
+          lessonId: mcqQuestions[0]?.chapterId,
+          gradeOrProgramme: mcqQuestions[0]?.grade,
+          educationLevel: 'school',
+        },
+      });
       try {
         confetti({
           particleCount: 100,
@@ -67,6 +110,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle }) 
     setIsAnswered(false);
     setScore(0);
     setQuizCompleted(false);
+    questionStartRef.current = Date.now();
+    quizStartRef.current = Date.now();
+    attemptedCountRef.current = 0;
+    quizSessionIdRef.current = `qs_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   };
 
   if (quizCompleted) {

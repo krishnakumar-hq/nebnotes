@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Download, FileDown, Check, Loader2 } from 'lucide-react';
 import type { ChapterNote, AssignmentItem, Subject, Chapter } from '../../shared/types';
+import { analyticsTracker } from '../lib/analytics/tracker';
 
 interface PdfDownloadButtonProps {
   type: 'note' | 'assignment';
@@ -33,6 +34,14 @@ export const PdfDownloadButton: React.FC<PdfDownloadButtonProps> = ({
       } else if (type === 'assignment' && assignment) {
         exportAssignmentToPdf(assignment, subject, chapter);
       }
+      analyticsTracker.trackEvent('pdf_downloaded', {
+        context: {
+          subjectId: subject?.id ?? null,
+          unitId: chapter?.id ?? null,
+          lessonId: chapter?.id ?? null,
+          resourceId: note?.id ?? assignment?.id ?? null,
+        },
+      });
       setDownloaded(true);
       setTimeout(() => setDownloaded(false), 2500);
     } catch (err) {

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Bookmark } from 'lucide-react';
 import { dataStore } from '../lib/dataStore';
 import { ResourceCategory } from '../../shared';
+import { analyticsTracker } from '../lib/analytics/tracker';
 
 interface BookmarkButtonProps {
   resourceId: string;
@@ -39,6 +40,16 @@ export const BookmarkButton: React.FC<BookmarkButtonProps> = ({
       chapterId,
     });
     setIsSaved(newState);
+    if (newState) {
+      analyticsTracker.trackEvent('lesson_bookmarked', {
+        context: {
+          subjectId,
+          unitId: chapterId ?? null,
+          lessonId: chapterId ?? null,
+          resourceId,
+        },
+      });
+    }
     setTimeout(() => setAnimating(false), 300);
   };
 

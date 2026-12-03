@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
+import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
+import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import {
   ResourceStatus,
   BachelorCourseResource,
@@ -33,11 +35,13 @@ function AdminDashboardContent() {
   const initialCourseId = searchParams.get('courseId') || '';
 
   const { user, profile, loading } = useAuth();
-  const isAdmin = Boolean(user && profile?.role === 'admin');
+  const [serverAdminVerified, setServerAdminVerified] = useState<boolean>(false);
+  const [serverVerifyLoading, setServerVerifyLoading] = useState<boolean>(true);
+  const isAdmin = Boolean(user && profile?.role === 'admin' && serverAdminVerified);
 
   const [activeTab, setActiveTab] = useState<
-    'coverage' | 'bachelors' | 'reviews' | 'reports' | 'import'
-  >(initialTab);
+    'analytics' | 'coverage' | 'bachelors' | 'reviews' | 'reports' | 'import'
+  >(initialTab === 'bachelors' ? 'bachelors' : 'analytics');
 
   const coverageData = dataStore.getContentCoverage();
   const allNotes = dataStore.getAllNotes();
@@ -102,6 +106,40 @@ function AdminDashboardContent() {
   }, [semCourses, selectedCourseId]);
 
   useEffect(() => {
+    let active = true;
+    if (loading) return;
+    if (!user || profile?.role !== 'admin') {
+      setServerAdminVerified(false);
+      setServerVerifyLoading(false);
+      return;
+    }
+
+    setServerVerifyLoading(true);
+    user
+      .getIdToken()
+      .then((token) =>
+        fetch('/api/admin/verify', {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${token}` },
+        })
+      )
+      .then((res) => {
+        if (!active) return;
+        setServerAdminVerified(res.ok);
+        setServerVerifyLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setServerAdminVerified(false);
+        setServerVerifyLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user, profile?.role, loading]);
+
+  useEffect(() => {
     if (isAdmin) {
       bachelorStore.getAllAdminResources().then(setBachelorResources);
     }
@@ -118,12 +156,29 @@ function AdminDashboardContent() {
     e.preventDefault();
     if (!isAdmin) return;
     try {
-      const parsed = JSON.parse(importJsonText);
-      if (Array.isArray(parsed)) {
-        setImportStatus(`Successfully validated ${parsed.length} curriculum records! Ready for staging database ingestion.`);
-      } else {
-        setImportStatus('Validated 1 curriculum resource item successfully!');
+      if (/__proto__|constructor|prototype/i.test(importJsonText)) {
+        setImportStatus('Error: Disallowed prototype keys detected in JSON payload.');
+        return;
       }
+      const parsed = JSON.parse(importJsonText);
+      const items = Array.isArray(parsed) ? parsed : [parsed];
+      if (items.length === 0 || items.length > 200) {
+        setImportStatus('Error: Provide between 1 and 200 valid curriculum records.');
+        return;
+      }
+      const allValid = items.every(
+        (rec) =>
+          rec &&
+          typeof rec === 'object' &&
+          typeof rec.id === 'string' &&
+          typeof rec.title === 'string' &&
+          typeof rec.content === 'string'
+      );
+      if (!allValid) {
+        setImportStatus('Error: Each curriculum record must contain string id, title, and content fields.');
+        return;
+      }
+      setImportStatus(`Successfully validated ${items.length} curriculum record${items.length === 1 ? '' : 's'}! Ready for staging database ingestion.`);
     } catch {
       setImportStatus('Error: Invalid JSON payload. Please ensure syntax is valid JSON.');
     }
@@ -134,14 +189,24 @@ function AdminDashboardContent() {
     setBachelorError(null);
     setBachelorNotice(null);
 
-    if (!isAdmin || !selectedCourse) {
-      setBachelorError('Administrator authorization is required.');
+    if (!isAdmin || !user || !selectedCourse) {
+      setBachelorError('Server-verified administrator authorization is required.');
       return;
     }
 
     if (!resTitle.trim() || !resContent.trim()) {
       setBachelorError('Please provide both a title and content.');
       return;
+    }
+
+    let safeAttachment: { label: string; url: string } | undefined;
+    if (resAttachLabel.trim() || resAttachUrl.trim()) {
+      const validatedUrl = sanitizeSafeUrl(resAttachUrl, { allowRelative: true });
+      if (!resAttachLabel.trim() || !validatedUrl) {
+        setBachelorError('Attachment requires both a label and a valid http(s) or relative URL.');
+        return;
+      }
+      safeAttachment = { label: resAttachLabel.trim(), url: validatedUrl };
     }
 
     const unitNum = selectedUnitNumber !== 'all' ? Number(selectedUnitNumber) : undefined;
@@ -161,28 +226,23 @@ function AdminDashboardContent() {
       title: resTitle.trim(),
       summary: resSummary.trim() || undefined,
       content: resContent.trim(),
-      attachments:
-        resAttachLabel.trim() && resAttachUrl.trim()
-          ? [{ label: resAttachLabel.trim(), url: resAttachUrl.trim() }]
-          : undefined,
+      attachments: safeAttachment ? [safeAttachment] : undefined,
       status: resStatus,
       author: profile?.displayName || user?.email || 'Administrator',
       updatedAt: new Date().toISOString(),
     };
 
     try {
-      const { savedRemotely } = await bachelorStore.saveAdminResource(newItem, isAdmin);
-      setBachelorResources((prev) => [newItem, ...prev.filter((r) => r.id !== newItem.id)]);
+      const idToken = await user.getIdToken();
+      const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken);
+      const finalItem = savedItem || newItem;
+      setBachelorResources((prev) => [finalItem, ...prev.filter((r) => r.id !== finalItem.id)]);
       setResTitle('');
       setResSummary('');
       setResContent('');
       setResAttachLabel('');
       setResAttachUrl('');
-      setBachelorNotice(
-        savedRemotely
-          ? `Saved "${newItem.title}" to Firestore and updated live preview.`
-          : `Saved "${newItem.title}" locally for preview (remote Firestore write requires live admin rule & network).`
-      );
+      setBachelorNotice(`Saved "${finalItem.title}" to Firestore via verified admin endpoint.`);
     } catch (err: unknown) {
       const eObj = err as { message?: string };
       setBachelorError(eObj.message || 'Could not save Bachelor\'s content item.');
@@ -190,12 +250,18 @@ function AdminDashboardContent() {
   };
 
   const handleDeleteBachelorResource = async (id: string) => {
-    if (!isAdmin) return;
-    await bachelorStore.deleteAdminResource(id, isAdmin);
-    setBachelorResources((prev) => prev.filter((r) => r.id !== id));
+    if (!isAdmin || !user) return;
+    try {
+      const idToken = await user.getIdToken();
+      await bachelorStore.deleteAdminResource(id, isAdmin, idToken);
+      setBachelorResources((prev) => prev.filter((r) => r.id !== id));
+    } catch (err: unknown) {
+      const eObj = err as { message?: string };
+      setBachelorError(eObj.message || 'Could not delete Bachelor\'s content item.');
+    }
   };
 
-  if (loading) {
+  if (loading || (user && profile?.role === 'admin' && serverVerifyLoading)) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-[#6E6E73]">
         Verifying administrator session...
@@ -284,6 +350,18 @@ function AdminDashboardContent() {
         {/* Admin Tabs */}
         <div className="pt-4 border-t border-cream-200 flex flex-wrap gap-2 text-xs">
           <button
+            onClick={() => setActiveTab('analytics')}
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+              activeTab === 'analytics'
+                ? 'bg-nepal-navy text-white shadow-soft'
+                : 'text-nepal-slate hover:bg-cream-100'
+            }`}
+          >
+            <BarChart3 className="w-3.5 h-3.5" />
+            <span>Learning Analytics</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('coverage')}
             className={`px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'coverage'
@@ -346,6 +424,8 @@ function AdminDashboardContent() {
       </div>
 
       {/* VIEW 1: COVERAGE MATRIX */}
+      {activeTab === 'analytics' && <AdminAnalyticsTab />}
+
       {activeTab === 'coverage' && (
         <div className="space-y-4">
           <CoverageMatrix coverageData={coverageData} />
