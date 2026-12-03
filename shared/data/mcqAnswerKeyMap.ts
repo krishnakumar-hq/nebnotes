@@ -418,6 +418,675 @@ export const MCQ_ANSWER_KEY_MAP: Record<string, readonly string[]> = {
   "csc115-u6-csit-2079-csc115-u6-mcqs-5": [
     "1"
   ],
+  "math-c1-mcq-1-l1": [
+    "b"
+  ],
+  "math-c1-mcq-1-l10": [
+    "b"
+  ],
+  "math-c1-mcq-1-l11": [
+    "c"
+  ],
+  "math-c1-mcq-1-l12": [
+    "a"
+  ],
+  "math-c1-mcq-1-l13": [
+    "b"
+  ],
+  "math-c1-mcq-1-l14": [
+    "b"
+  ],
+  "math-c1-mcq-1-l2": [
+    "c"
+  ],
+  "math-c1-mcq-1-l3": [
+    "b"
+  ],
+  "math-c1-mcq-1-l4": [
+    "a"
+  ],
+  "math-c1-mcq-1-l5": [
+    "b"
+  ],
+  "math-c1-mcq-1-l6": [
+    "b"
+  ],
+  "math-c1-mcq-1-l7": [
+    "b"
+  ],
+  "math-c1-mcq-1-l8": [
+    "b"
+  ],
+  "math-c1-mcq-1-l9": [
+    "c"
+  ],
+  "math-c1-mcq-1-r1": [
+    "b"
+  ],
+  "math-c1-mcq-1-r10": [
+    "a"
+  ],
+  "math-c1-mcq-1-r11": [
+    "a"
+  ],
+  "math-c1-mcq-1-r12": [
+    "b"
+  ],
+  "math-c1-mcq-1-r13": [
+    "a"
+  ],
+  "math-c1-mcq-1-r14": [
+    "b"
+  ],
+  "math-c1-mcq-1-r15": [
+    "c"
+  ],
+  "math-c1-mcq-1-r2": [
+    "b"
+  ],
+  "math-c1-mcq-1-r3": [
+    "b"
+  ],
+  "math-c1-mcq-1-r4": [
+    "b"
+  ],
+  "math-c1-mcq-1-r5": [
+    "a"
+  ],
+  "math-c1-mcq-1-r6": [
+    "b"
+  ],
+  "math-c1-mcq-1-r7": [
+    "a"
+  ],
+  "math-c1-mcq-1-r8": [
+    "b"
+  ],
+  "math-c1-mcq-1-r9": [
+    "b"
+  ],
+  "math-c1-mcq-1-s1": [
+    "b"
+  ],
+  "math-c1-mcq-1-s10": [
+    "b"
+  ],
+  "math-c1-mcq-1-s11": [
+    "b"
+  ],
+  "math-c1-mcq-1-s2": [
+    "a"
+  ],
+  "math-c1-mcq-1-s3": [
+    "b"
+  ],
+  "math-c1-mcq-1-s4": [
+    "b"
+  ],
+  "math-c1-mcq-1-s5": [
+    "b"
+  ],
+  "math-c1-mcq-1-s6": [
+    "b"
+  ],
+  "math-c1-mcq-1-s7": [
+    "a"
+  ],
+  "math-c1-mcq-1-s8": [
+    "b"
+  ],
+  "math-c1-mcq-1-s9": [
+    "b"
+  ],
+  "math-c15-mcq-alg-01": [
+    "c"
+  ],
+  "math-c15-mcq-alg-02": [
+    "a"
+  ],
+  "math-c15-mcq-alg-03": [
+    "b"
+  ],
+  "math-c15-mcq-alg-04": [
+    "b"
+  ],
+  "math-c15-mcq-alg-05": [
+    "b"
+  ],
+  "math-c15-mcq-alg-06": [
+    "c"
+  ],
+  "math-c15-mcq-alg-07": [
+    "d"
+  ],
+  "math-c15-mcq-alg-08": [
+    "b"
+  ],
+  "math-c15-mcq-alg-09": [
+    "c"
+  ],
+  "math-c15-mcq-alg-10": [
+    "b"
+  ],
+  "math-c15-mcq-alg-11": [
+    "b"
+  ],
+  "math-c15-mcq-alg-12": [
+    "b"
+  ],
+  "math-c15-mcq-alg-13": [
+    "c"
+  ],
+  "math-c15-mcq-cont-01": [
+    "d"
+  ],
+  "math-c15-mcq-cont-02": [
+    "d"
+  ],
+  "math-c15-mcq-cont-03": [
+    "a"
+  ],
+  "math-c15-mcq-cont-04": [
+    "b"
+  ],
+  "math-c15-mcq-cont-05": [
+    "d"
+  ],
+  "math-c15-mcq-cont-06": [
+    "c"
+  ],
+  "math-c15-mcq-cont-07": [
+    "a"
+  ],
+  "math-c15-mcq-cont-08": [
+    "b"
+  ],
+  "math-c15-mcq-cont-09": [
+    "d"
+  ],
+  "math-c15-mcq-cont-10": [
+    "b"
+  ],
+  "math-c15-mcq-cont-11": [
+    "c"
+  ],
+  "math-c15-mcq-cont-12": [
+    "a"
+  ],
+  "math-c15-mcq-nonalg-01": [
+    "b"
+  ],
+  "math-c15-mcq-nonalg-02": [
+    "b"
+  ],
+  "math-c15-mcq-nonalg-03": [
+    "c"
+  ],
+  "math-c15-mcq-nonalg-04": [
+    "d"
+  ],
+  "math-c15-mcq-nonalg-05": [
+    "b"
+  ],
+  "math-c15-mcq-nonalg-06": [
+    "b"
+  ],
+  "math-c15-mcq-nonalg-07": [
+    "b"
+  ],
+  "math-c15-mcq-nonalg-08": [
+    "c"
+  ],
+  "math-c15-mcq-nonalg-09": [
+    "b"
+  ],
+  "math-c15-mcq-nonalg-10": [
+    "a"
+  ],
+  "math-c15-mcq-nonalg-11": [
+    "b"
+  ],
+  "math-c17-mcq-17-01": [
+    "b"
+  ],
+  "math-c17-mcq-17-02": [
+    "c"
+  ],
+  "math-c17-mcq-17-03": [
+    "c"
+  ],
+  "math-c17-mcq-17-04": [
+    "b"
+  ],
+  "math-c17-mcq-17-05": [
+    "c"
+  ],
+  "math-c17-mcq-17-06": [
+    "b"
+  ],
+  "math-c17-mcq-17-07": [
+    "b"
+  ],
+  "math-c17-mcq-17-08": [
+    "b"
+  ],
+  "math-c17-mcq-17-09": [
+    "b"
+  ],
+  "math-c17-mcq-17-10": [
+    "c"
+  ],
+  "math-c17-mcq-17-11": [
+    "b"
+  ],
+  "math-c17-mcq-17-12": [
+    "b"
+  ],
+  "math-c17-mcq-17-13": [
+    "b"
+  ],
+  "math-c17-mcq-17-14": [
+    "b"
+  ],
+  "math-c17-mcq-17-15": [
+    "c"
+  ],
+  "math-c17-mcq-17-16": [
+    "c"
+  ],
+  "math-c17-mcq-17-17": [
+    "c"
+  ],
+  "math-c17-mcq-17-18": [
+    "b"
+  ],
+  "math-c17-mcq-17-19": [
+    "c"
+  ],
+  "math-c17-mcq-17-20": [
+    "b"
+  ],
+  "math-c17-mcq-17-21": [
+    "c"
+  ],
+  "math-c17-mcq-17-22": [
+    "c"
+  ],
+  "math-c17-mcq-17-23": [
+    "c"
+  ],
+  "math-c17-mcq-17-24": [
+    "c"
+  ],
+  "math-c19-mcq-19-1": [
+    "b"
+  ],
+  "math-c19-mcq-19-10": [
+    "c"
+  ],
+  "math-c19-mcq-19-11": [
+    "c"
+  ],
+  "math-c19-mcq-19-12": [
+    "b"
+  ],
+  "math-c19-mcq-19-13": [
+    "a"
+  ],
+  "math-c19-mcq-19-14": [
+    "b"
+  ],
+  "math-c19-mcq-19-15": [
+    "b"
+  ],
+  "math-c19-mcq-19-16": [
+    "b"
+  ],
+  "math-c19-mcq-19-17": [
+    "b"
+  ],
+  "math-c19-mcq-19-18": [
+    "b"
+  ],
+  "math-c19-mcq-19-19": [
+    "b"
+  ],
+  "math-c19-mcq-19-2": [
+    "b"
+  ],
+  "math-c19-mcq-19-20": [
+    "b"
+  ],
+  "math-c19-mcq-19-3": [
+    "b"
+  ],
+  "math-c19-mcq-19-4": [
+    "b"
+  ],
+  "math-c19-mcq-19-5": [
+    "c"
+  ],
+  "math-c19-mcq-19-6": [
+    "c"
+  ],
+  "math-c19-mcq-19-7": [
+    "b"
+  ],
+  "math-c19-mcq-19-8": [
+    "b"
+  ],
+  "math-c19-mcq-19-9": [
+    "b"
+  ],
+  "math-c2-mcq-2-f1": [
+    "b"
+  ],
+  "math-c2-mcq-2-f2": [
+    "b"
+  ],
+  "math-c2-mcq-2-f3": [
+    "a"
+  ],
+  "math-c2-mcq-2-f4": [
+    "b"
+  ],
+  "math-c2-mcq-2-f5": [
+    "a"
+  ],
+  "math-c2-mcq-2-f6": [
+    "d"
+  ],
+  "math-c2-mcq-2-f7": [
+    "b"
+  ],
+  "math-c2-mcq-2-ic1": [
+    "a"
+  ],
+  "math-c2-mcq-2-ic10": [
+    "b"
+  ],
+  "math-c2-mcq-2-ic11": [
+    "b"
+  ],
+  "math-c2-mcq-2-ic12": [
+    "a"
+  ],
+  "math-c2-mcq-2-ic13": [
+    "c"
+  ],
+  "math-c2-mcq-2-ic14": [
+    "a"
+  ],
+  "math-c2-mcq-2-ic2": [
+    "b"
+  ],
+  "math-c2-mcq-2-ic3": [
+    "a"
+  ],
+  "math-c2-mcq-2-ic4": [
+    "b"
+  ],
+  "math-c2-mcq-2-ic5": [
+    "b"
+  ],
+  "math-c2-mcq-2-ic6": [
+    "b"
+  ],
+  "math-c2-mcq-2-ic7": [
+    "a"
+  ],
+  "math-c2-mcq-2-ic8": [
+    "b"
+  ],
+  "math-c2-mcq-2-ic9": [
+    "b"
+  ],
+  "math-c2-mcq-2-log1": [
+    "b"
+  ],
+  "math-c2-mcq-2-log2": [
+    "b"
+  ],
+  "math-c2-mcq-2-log3": [
+    "b"
+  ],
+  "math-c2-mcq-2-log4": [
+    "b"
+  ],
+  "math-c2-mcq-2-log5": [
+    "b"
+  ],
+  "math-c2-mcq-2-log6": [
+    "b"
+  ],
+  "math-c2-mcq-2-log7": [
+    "b"
+  ],
+  "math-c2-mcq-2-log8": [
+    "b"
+  ],
+  "math-c2-mcq-2-log9": [
+    "b"
+  ],
+  "math-c20-mcq-20-1": [
+    "b"
+  ],
+  "math-c20-mcq-20-10": [
+    "b"
+  ],
+  "math-c20-mcq-20-11": [
+    "a"
+  ],
+  "math-c20-mcq-20-12": [
+    "d"
+  ],
+  "math-c20-mcq-20-13": [
+    "b"
+  ],
+  "math-c20-mcq-20-14": [
+    "b"
+  ],
+  "math-c20-mcq-20-15": [
+    "a"
+  ],
+  "math-c20-mcq-20-16": [
+    "a"
+  ],
+  "math-c20-mcq-20-17": [
+    "b"
+  ],
+  "math-c20-mcq-20-2": [
+    "b"
+  ],
+  "math-c20-mcq-20-3": [
+    "b"
+  ],
+  "math-c20-mcq-20-4": [
+    "b"
+  ],
+  "math-c20-mcq-20-5": [
+    "c"
+  ],
+  "math-c20-mcq-20-6": [
+    "b"
+  ],
+  "math-c20-mcq-20-7": [
+    "b"
+  ],
+  "math-c20-mcq-20-8": [
+    "b"
+  ],
+  "math-c20-mcq-20-9": [
+    "c"
+  ],
+  "math-c3-mcq-3-1": [
+    "b"
+  ],
+  "math-c3-mcq-3-10": [
+    "b"
+  ],
+  "math-c3-mcq-3-11": [
+    "a"
+  ],
+  "math-c3-mcq-3-12": [
+    "c"
+  ],
+  "math-c3-mcq-3-13": [
+    "b"
+  ],
+  "math-c3-mcq-3-14": [
+    "c"
+  ],
+  "math-c3-mcq-3-15": [
+    "a"
+  ],
+  "math-c3-mcq-3-16": [
+    "b"
+  ],
+  "math-c3-mcq-3-17": [
+    "c"
+  ],
+  "math-c3-mcq-3-18": [
+    "b"
+  ],
+  "math-c3-mcq-3-19": [
+    "a"
+  ],
+  "math-c3-mcq-3-2": [
+    "c"
+  ],
+  "math-c3-mcq-3-20": [
+    "c"
+  ],
+  "math-c3-mcq-3-3": [
+    "b"
+  ],
+  "math-c3-mcq-3-4": [
+    "b"
+  ],
+  "math-c3-mcq-3-5": [
+    "a"
+  ],
+  "math-c3-mcq-3-6": [
+    "d"
+  ],
+  "math-c3-mcq-3-7": [
+    "b"
+  ],
+  "math-c3-mcq-3-8": [
+    "c"
+  ],
+  "math-c3-mcq-3-9": [
+    "a"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-0": [
+    "1"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-1": [
+    "0"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-10": [
+    "2"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-11": [
+    "1"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-2": [
+    "2"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-3": [
+    "2"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-4": [
+    "1"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-5": [
+    "2"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-6": [
+    "2"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-7": [
+    "1"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-8": [
+    "2"
+  ],
+  "mth117-u4-csit-2079-mth117-u4-mcqs-9": [
+    "0"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-0": [
+    "1"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-1": [
+    "1"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-10": [
+    "2"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-11": [
+    "0"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-2": [
+    "2"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-3": [
+    "2"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-4": [
+    "0"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-5": [
+    "2"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-6": [
+    "2"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-7": [
+    "1"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-8": [
+    "1"
+  ],
+  "mth117-u5-csit-2079-mth117-u5-mcqs-9": [
+    "1"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-0": [
+    "1"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-1": [
+    "2"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-10": [
+    "2"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-11": [
+    "2"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-2": [
+    "1"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-3": [
+    "2"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-4": [
+    "2"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-5": [
+    "1"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-6": [
+    "1"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-7": [
+    "1"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-8": [
+    "1"
+  ],
+  "mth117-u6-csit-2079-mth117-u6-mcqs-9": [
+    "2"
+  ],
   "phy-c1-mcq-1": [
     "3"
   ],
