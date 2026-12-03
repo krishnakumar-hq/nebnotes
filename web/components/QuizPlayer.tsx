@@ -10,9 +10,10 @@ import { analyticsTracker } from '../lib/analytics/tracker';
 interface QuizPlayerProps {
   questions: SolvedQuestion[];
   quizTitle: string;
+  assessmentId?: string;
 }
 
-export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle }) => {
+export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, assessmentId }) => {
   const mcqQuestions = questions.filter((q) => q.type === 'mcq' && q.options && q.options.length > 0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -77,6 +78,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle }) 
       setQuizCompleted(true);
       const durationSeconds = Math.max(1, Math.round((Date.now() - quizStartRef.current) / 1000));
       analyticsTracker.trackQuizAttempt({
+        assessmentId,
         quizTitle,
         quizSessionId: quizSessionIdRef.current,
         totalQuestions: mcqQuestions.length,

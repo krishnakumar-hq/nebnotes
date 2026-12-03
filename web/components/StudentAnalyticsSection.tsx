@@ -817,7 +817,20 @@ export const StudentAnalyticsSection: React.FC = () => {
                             {q.maxMarks > 0 ? `${q.marksObtained} / ${q.maxMarks}` : 'Unverified'}
                           </td>
                           <td className="py-2 px-2 font-bold text-nepal-teal">
-                            {q.maxMarks > 0 ? `${q.accuracyPercent}%` : '—'}
+                            {q.maxMarks > 0 ? (
+                              <div>
+                                <span>{q.assessmentPercentage ?? q.accuracyPercent}%</span>
+                                {q.verifiedAnswerAccuracy !== null &&
+                                  q.verifiedAnswerAccuracy !== undefined &&
+                                  q.verifiedAnswerAccuracy !== (q.assessmentPercentage ?? q.accuracyPercent) && (
+                                    <span className="block text-[10px] font-medium text-nepal-slate">
+                                      Verified acc: {q.verifiedAnswerAccuracy}%
+                                    </span>
+                                  )}
+                              </div>
+                            ) : (
+                              '—'
+                            )}
                           </td>
                           <td className="py-2 px-2">
                             {isVerified ? (

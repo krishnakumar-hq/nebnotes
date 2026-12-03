@@ -1,4 +1,5 @@
 import { getNepalDateString } from '../studyStreak';
+import { resolveAssessmentDefinition } from './assessmentManifest';
 import { checkAndIncrementUsage, getAnalyticsDb } from './d1Client';
 import { validateMcqAttemptServer } from './mcqAnswerKey';
 import { buildStreakBadges, computeStreakFromDates, isMeaningfulStudyDay } from './streakEngine';
@@ -252,12 +253,19 @@ export async function ingestAnalyticsBatch(
     if (studentKey && lessonId && subjectId) {
       const progressKey = `${studentKey}:${lessonId}`;
       const isCompletion = ev.eventType === 'lesson_completed';
+      const isUncompletion = ev.eventType === 'lesson_uncompleted';
       const isBookmark = ev.eventType === 'lesson_bookmarked' ? 1 : 0;
       const isRevisit = ev.eventType === 'lesson_opened' || ev.eventType === 'notes_opened' ? 1 : 0;
       const milestone = progressPct ?? (isCompletion ? 100 : 0);
 
       if (isCompletion) {
-        deltaLessonsCompleted += 1;
+        const existingRow = await db
+          .prepare(`SELECT completed FROM lesson_progress WHERE progress_key = ?1`)
+          .bind(progressKey)
+          .first<{ completed: number }>();
+        if (!existingRow || existingRow.completed !== 1) {
+          deltaLessonsCompleted += 1;
+        }
       }
 
       await db
@@ -269,12 +277,20 @@ export async function ingestAnalyticsBatch(
            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 1, ?12, ?13, ?14)
            ON CONFLICT(progress_key) DO UPDATE SET
              max_milestone = MAX(lesson_progress.max_milestone, excluded.max_milestone),
-             completed = MAX(lesson_progress.completed, excluded.completed),
+             completed = CASE
+               WHEN ?16 = 1 THEN 1
+               WHEN ?17 = 1 THEN 0
+               ELSE lesson_progress.completed
+             END,
              bookmarked = MAX(lesson_progress.bookmarked, excluded.bookmarked),
              revisit_count = lesson_progress.revisit_count + ?15,
              active_seconds = lesson_progress.active_seconds + excluded.active_seconds,
              last_accessed_at = excluded.last_accessed_at,
-             completed_at = COALESCE(lesson_progress.completed_at, excluded.completed_at)`
+             completed_at = CASE
+               WHEN ?16 = 1 THEN COALESCE(lesson_progress.completed_at, excluded.completed_at)
+               WHEN ?17 = 1 THEN NULL
+               ELSE lesson_progress.completed_at
+             END`
         )
         .bind(
           progressKey,
@@ -291,7 +307,9 @@ export async function ingestAnalyticsBatch(
           durationSec,
           nowIso,
           isCompletion ? nowIso : null,
-          isRevisit
+          isRevisit,
+          isCompletion ? 1 : 0,
+          isUncompletion ? 1 : 0
         )
         .run();
     }
@@ -350,18 +368,21 @@ export async function ingestAnalyticsBatch(
     }
   }
 
-  // 3. Process quiz attempts (authenticated students only; marks calculated strictly from server-validated mcq_attempts)
+  // 3. Process quiz attempts (authenticated students only; marks calculated strictly from server assessment manifest & server-validated mcq_attempts)
   if (studentKey) {
     for (const q of quizzes) {
       const quizAttemptId = safeId(q.quizAttemptId);
       if (!quizAttemptId) continue;
       const quizSessionId = safeId(q.quizSessionId);
-      const quizTitle = safeShortText(q.quizTitle, 120) || 'Practice Quiz';
-      const totalQ = clampInt(q.totalQuestions, 1, 500, 1);
-      const attemptedQ = clampInt(q.attemptedQuestions, 0, totalQ, 0);
-      const skippedQ = clampInt(q.skippedQuestions, 0, totalQ, Math.max(0, totalQ - attemptedQ));
+      const assessmentDef = resolveAssessmentDefinition(q.assessmentId);
+      const quizTitle = safeShortText(q.quizTitle, 120) || assessmentDef?.title || 'Practice Quiz';
       const durationSec = clampInt(q.durationSeconds, 0, 7200, 0);
       const status = q.status === 'started' || q.status === 'abandoned' ? q.status : 'completed';
+
+      // Authoritative totalQuestions comes from server manifest when available; client totals cannot inflate or shrink maxMarks
+      let totalQ = assessmentDef ? assessmentDef.totalQuestions : clampInt(q.totalQuestions, 1, 500, 1);
+      let attemptedQ = clampInt(q.attemptedQuestions, 0, totalQ, 0);
+      let skippedQ = clampInt(q.skippedQuestions, 0, totalQ, Math.max(0, totalQ - attemptedQ));
 
       // Never trust client-submitted correctAnswers/incorrectAnswers for verified marks
       let verifiedQuestions = 0;
@@ -373,7 +394,7 @@ export async function ingestAnalyticsBatch(
       let accuracy = 0;
       let verificationStatus = 'unverified_self_reported';
 
-      if (quizSessionId && status === 'completed') {
+      if (assessmentDef && quizSessionId && status === 'completed') {
         const qRows = await db
           .prepare(
             `SELECT question_id, verification_source, is_correct
@@ -384,38 +405,39 @@ export async function ingestAnalyticsBatch(
           .bind(studentKey, quizSessionId)
           .all<{ question_id: string; verification_source: string; is_correct: number }>();
 
-        // Deduplicate by question_id (first attempt in session) and cap at totalQ so duplicates cannot inflate marks
+        // Filter strictly to questions belonging to this authoritative assessment and deduplicate (first attempt per question_id)
         const seenQuestions = new Set<string>();
         const uniqueAttempts: Array<{ verification_source: string; is_correct: number }> = [];
         for (const a of qRows.results || []) {
+          if (!assessmentDef.expectedQuestionSet.has(a.question_id)) continue;
           if (seenQuestions.has(a.question_id)) continue;
           seenQuestions.add(a.question_id);
           uniqueAttempts.push(a);
-          if (uniqueAttempts.length >= totalQ) break;
         }
 
-        if (uniqueAttempts.length > 0) {
-          for (const a of uniqueAttempts) {
-            if (a.verification_source === 'server_registry') {
-              verifiedQuestions += 1;
-              if (a.is_correct === 1) verifiedCorrect += 1;
-              else verifiedIncorrect += 1;
-            } else {
-              unverifiedQuestions += 1;
-            }
+        attemptedQ = uniqueAttempts.length;
+        skippedQ = Math.max(0, totalQ - attemptedQ);
+        maxMarks = assessmentDef.maxMarks;
+
+        for (const a of uniqueAttempts) {
+          if (a.verification_source === 'server_registry') {
+            verifiedQuestions += 1;
+            if (a.is_correct === 1) verifiedCorrect += 1;
+            else verifiedIncorrect += 1;
+          } else {
+            unverifiedQuestions += 1;
           }
-          if (verifiedQuestions > 0) {
-            marksObtained = verifiedCorrect;
-            const fullyVerified = unverifiedQuestions === 0 && verifiedQuestions === totalQ;
-            maxMarks = totalQ;
-            accuracy = fullyVerified
-              ? Math.round((verifiedCorrect / totalQ) * 1000) / 10
-              : Math.round((verifiedCorrect / verifiedQuestions) * 1000) / 10;
-            verificationStatus =
-              unverifiedQuestions === 0 && verifiedQuestions === totalQ
-                ? 'server_verified'
-                : 'partial_verified';
-          }
+        }
+
+        marksObtained = verifiedCorrect * assessmentDef.marksPerCorrect;
+        accuracy = maxMarks > 0 ? Math.round((marksObtained / maxMarks) * 1000) / 10 : 0;
+
+        if (unverifiedQuestions === 0 && verifiedQuestions === totalQ && verifiedQuestions > 0) {
+          verificationStatus = 'server_verified';
+        } else if (verifiedQuestions > 0) {
+          verificationStatus = 'partial_verified';
+        } else {
+          verificationStatus = 'unverified_self_reported';
         }
       }
 
@@ -1119,30 +1141,42 @@ export async function getStudentDashboardData(
 
   const quizResults: NonNullable<StudentDashboardData['quizResults']> = (
     quizResultRows.results || []
-  ).map((q) => ({
-    quizAttemptId: q.quiz_attempt_id,
-    quizTitle: q.quiz_title || `${q.subject_id} Quiz`,
-    quizSessionId: q.quiz_session_id,
-    educationLevel: q.education_level,
-    gradeOrProgramme: q.grade_or_programme,
-    semester: q.semester,
-    subjectId: q.subject_id,
-    unitId: q.unit_id,
-    totalQuestions: q.total_questions,
-    attemptedQuestions: q.attempted_questions,
-    skippedQuestions: q.skipped_questions,
-    correctAnswers: q.correct_answers,
-    incorrectAnswers: q.incorrect_answers,
-    verifiedQuestions: q.verified_questions ?? 0,
-    unverifiedQuestions: q.unverified_questions ?? 0,
-    marksObtained: q.marks_obtained ?? 0,
-    maxMarks: q.max_marks ?? 0,
-    accuracyPercent: q.accuracy_percent ?? 0,
-    verificationStatus: q.verification_status || 'unverified_self_reported',
-    durationSeconds: q.duration_seconds,
-    createdAt: q.created_at,
-    questions: q.quiz_session_id ? quizQuestionsBySession.get(q.quiz_session_id) || [] : [],
-  }));
+  ).map((q) => {
+    const verifiedQ = q.verified_questions ?? 0;
+    const marksObt = q.marks_obtained ?? 0;
+    const maxM = q.max_marks ?? 0;
+    const assessmentPercentage =
+      maxM > 0 ? Math.round((marksObt / maxM) * 1000) / 10 : null;
+    const verifiedAnswerAccuracy =
+      verifiedQ > 0 ? Math.round(((q.correct_answers ?? 0) / verifiedQ) * 1000) / 10 : null;
+
+    return {
+      quizAttemptId: q.quiz_attempt_id,
+      quizTitle: q.quiz_title || `${q.subject_id} Quiz`,
+      quizSessionId: q.quiz_session_id,
+      educationLevel: q.education_level,
+      gradeOrProgramme: q.grade_or_programme,
+      semester: q.semester,
+      subjectId: q.subject_id,
+      unitId: q.unit_id,
+      totalQuestions: q.total_questions,
+      attemptedQuestions: q.attempted_questions,
+      skippedQuestions: q.skipped_questions,
+      correctAnswers: q.correct_answers,
+      incorrectAnswers: q.incorrect_answers,
+      verifiedQuestions: verifiedQ,
+      unverifiedQuestions: q.unverified_questions ?? 0,
+      marksObtained: marksObt,
+      maxMarks: maxM,
+      accuracyPercent: q.accuracy_percent ?? 0,
+      assessmentPercentage,
+      verifiedAnswerAccuracy,
+      verificationStatus: q.verification_status || 'unverified_self_reported',
+      durationSeconds: q.duration_seconds,
+      createdAt: q.created_at,
+      questions: q.quiz_session_id ? quizQuestionsBySession.get(q.quiz_session_id) || [] : [],
+    };
+  });
 
   const verifiedQuizzes = quizResults.filter(
     (q) =>

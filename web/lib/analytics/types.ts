@@ -15,6 +15,7 @@ export type LearningEventType =
   | 'notes_opened'
   | 'lesson_milestone'
   | 'lesson_completed'
+  | 'lesson_uncompleted'
   | 'lesson_bookmarked'
   | 'exercise_opened'
   | 'question_viewed'
@@ -76,6 +77,7 @@ export interface IncomingQuizAttempt {
   sessionId: string;
   platform?: PlatformType;
   context: CurriculumContext;
+  assessmentId?: string;
   quizTitle?: string;
   quizSessionId?: string;
   totalQuestions: number;
@@ -196,6 +198,7 @@ export interface StudentDashboardData {
   }>;
   quizResults?: Array<{
     quizAttemptId: string;
+    assessmentId?: string | null;
     quizTitle: string;
     quizSessionId: string | null;
     educationLevel: string;
@@ -213,6 +216,8 @@ export interface StudentDashboardData {
     marksObtained: number;
     maxMarks: number;
     accuracyPercent: number;
+    assessmentPercentage?: number | null;
+    verifiedAnswerAccuracy?: number | null;
     verificationStatus: 'server_verified' | 'partial_verified' | 'unverified_self_reported' | string;
     durationSeconds: number;
     createdAt: string;

@@ -12,7 +12,7 @@ import type {
 
 const SESSION_STORAGE_KEY = 'neb_analytics_session_id';
 const OPT_OUT_STORAGE_KEY = 'neb_analytics_opt_out';
-const MAX_IN_MEMORY_QUEUE = 50;
+const MAX_IN_MEMORY_QUEUE = 120;
 
 interface PendingQueueState {
   events: IncomingLearningEvent[];
@@ -191,15 +191,20 @@ class UniversalAnalyticsTracker {
       IncomingQuizAttempt,
       'quizAttemptId' | 'sessionId' | 'platform' | 'context' | 'timestamp'
     > & {
+      quizAttemptId?: string;
       context?: Partial<CurriculumContext>;
     }
   ): void {
     if (typeof window === 'undefined' || this.isOptedOut()) return;
+    const quizAttemptId =
+      params.quizAttemptId ||
+      (params.quizSessionId ? `quiz_${params.quizSessionId}` : generateId('quiz'));
     const quiz: IncomingQuizAttempt = {
-      quizAttemptId: generateId('quiz'),
+      quizAttemptId,
       sessionId: this.getSessionId(),
       platform: 'web',
       context: this.getCurrentContext(params.context),
+      assessmentId: params.assessmentId,
       quizTitle: params.quizTitle,
       quizSessionId: params.quizSessionId,
       totalQuestions: params.totalQuestions,
@@ -213,28 +218,38 @@ class UniversalAnalyticsTracker {
     };
 
     this.queue.quizAttempts = [...this.queue.quizAttempts.slice(-(MAX_IN_MEMORY_QUEUE - 1)), quiz];
-    this.scheduleFlush(300);
+    void this.flushAll();
   }
 
   private scheduleFlush(delayMs: number): void {
     if (this.flushTimer) clearTimeout(this.flushTimer);
     this.flushTimer = setTimeout(() => {
-      void this.flush();
+      void this.flushAll();
     }, delayMs);
   }
 
-  public async flush(useKeepalive = false): Promise<void> {
-    if (typeof window === 'undefined' || this.flushing || this.isOptedOut()) return;
+  public async flushAll(useKeepalive = false): Promise<void> {
+    if (typeof window === 'undefined' || this.isOptedOut()) return;
+    while (this.getPendingCount() > 0 && !this.flushing) {
+      const ok = await this.flush(useKeepalive);
+      if (!ok) break;
+    }
+  }
+
+  public async flush(useKeepalive = false): Promise<boolean> {
+    if (typeof window === 'undefined' || this.flushing || this.isOptedOut()) return false;
     if (this.getPendingCount() === 0) {
       this.syncStatus = 'idle';
-      return;
+      return true;
     }
 
     this.flushing = true;
     this.syncStatus = 'syncing';
     const batchEvents = this.queue.events.slice(0, 30);
     const batchMcqs = this.queue.mcqAttempts.slice(0, 20);
-    const batchQuizzes = this.queue.quizAttempts.slice(0, 5);
+    // Wait until all queued MCQ attempts fit in this batch before sending quiz finalization
+    const batchQuizzes =
+      this.queue.mcqAttempts.length <= 20 ? this.queue.quizAttempts.slice(0, 5) : [];
 
     const payload: AnalyticsBatchPayload = {
       sessionId: this.getSessionId(),
@@ -266,11 +281,14 @@ class UniversalAnalyticsTracker {
           quizAttempts: this.queue.quizAttempts.slice(batchQuizzes.length),
         };
         this.syncStatus = 'idle';
+        return true;
       } else {
         this.syncStatus = 'unavailable';
+        return false;
       }
     } catch {
       this.syncStatus = 'unavailable';
+      return false;
     } finally {
       this.flushing = false;
     }

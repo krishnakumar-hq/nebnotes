@@ -116,6 +116,8 @@ export default function StudyToolsPage() {
       {activeTool === 'quiz' && (
         <div className="space-y-4">
           <QuizPlayer
+            key={selectedSubject}
+            assessmentId={`study-tools:${selectedSubject}`}
             questions={questions}
             quizTitle={`${subjectObj?.name || 'Subject'} Unit Quiz`}
           />

@@ -38,6 +38,17 @@ export const ChapterProgressTracker: React.FC<ChapterProgressTrackerProps> = ({
           educationLevel: 'school',
         },
       });
+    } else {
+      analyticsTracker.trackEvent('lesson_uncompleted', {
+        progressPercent: 0,
+        immediate: true,
+        context: {
+          subjectId,
+          unitId: chapterId,
+          lessonId: chapterId,
+          educationLevel: 'school',
+        },
+      });
     }
 
     if (newState && user) {

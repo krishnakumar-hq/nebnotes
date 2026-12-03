@@ -3,8 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { ActiveStudyTimer } from '../web/lib/analytics/activeTimer';
+import { listAssessmentIds, resolveAssessmentDefinition } from '../web/lib/analytics/assessmentManifest';
 import { resolveCurriculumContextFromPath } from '../web/lib/analytics/curriculumContext';
 import { validateMcqAttemptServer } from '../web/lib/analytics/mcqAnswerKey';
+import { MCQ_ANSWER_KEY_MAP } from '../shared/data/mcqAnswerKeyMap';
 import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
 import {
   deleteStudentAnalyticsData,
@@ -404,32 +406,40 @@ async function runTests() {
     // 10b. Server-validated quiz marks & unverified MCQ separation
     const stuKey = await deriveStudentKey('firebase-uid-quiz-test');
     const qSessId = 'qs_verified_test_1';
+    const candidateAssessments = listAssessmentIds()
+      .map((id) => resolveAssessmentDefinition(id)!)
+      .filter((d) => d && d.totalQuestions >= 2)
+      .sort((a, b) => a.totalQuestions - b.totalQuestions);
+    const quiz10Def = candidateAssessments[0];
+    assert.ok(quiz10Def, 'Expected an authoritative assessment with >= 2 questions');
+    const quiz10Mcqs = quiz10Def.expectedQuestionIds.map((qId, idx) => {
+      const k = MCQ_ANSWER_KEY_MAP[qId];
+      assert.ok(k && k.length > 0, `Missing key for ${qId}`);
+      const correctOpt = k[0];
+      const wrongOpt = ['0', '1', '2', '3'].find((opt) => !k.includes(opt)) || '9';
+      return {
+        attemptId: `mcq_q_${idx}`,
+        sessionId: 'sess_quiz_stu',
+        quizSessionId: qSessId,
+        context: { educationLevel: 'school' as const, gradeOrProgramme: '11', subjectId: quiz10Def.subjectId, unitId: quiz10Def.chapterId || 'unit-1', topicId: 'stoichiometry' },
+        questionId: qId,
+        selectedOption: idx === 0 ? correctOpt : wrongOpt,
+        timeTakenMs: 1500,
+      };
+    });
+    const expectedWrongCount = quiz10Def.totalQuestions - 1;
+    const expectedOverviewAcc = Math.round((1 / quiz10Def.totalQuestions) * 100);
+    const expectedAcc = Math.round((1 / quiz10Def.totalQuestions) * 1000) / 10;
+
     await ingestAnalyticsBatch(
       {
         sessionId: 'sess_quiz_stu',
         mcqAttempts: [
-          {
-            attemptId: 'mcq_q_1',
-            sessionId: 'sess_quiz_stu',
-            quizSessionId: qSessId,
-            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'unit-1', topicId: 'stoichiometry' },
-            questionId: 'chem-u1-mcq-1', // correct is '0'
-            selectedOption: '0',
-            timeTakenMs: 1500,
-          },
-          {
-            attemptId: 'mcq_q_2',
-            sessionId: 'sess_quiz_stu',
-            quizSessionId: qSessId,
-            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'unit-1', topicId: 'stoichiometry' },
-            questionId: 'chem-u1-mcq-3', // correct is '0'
-            selectedOption: '2', // wrong!
-            timeTakenMs: 2000,
-          },
+          ...quiz10Mcqs,
           {
             attemptId: 'mcq_unverified_1',
             sessionId: 'sess_quiz_stu',
-            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'unit-1' },
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: quiz10Def.subjectId, unitId: quiz10Def.chapterId || 'unit-1' },
             questionId: 'nonexistent-unverified-q',
             selectedOption: '1',
             timeTakenMs: 1200,
@@ -439,13 +449,14 @@ async function runTests() {
           {
             quizAttemptId: 'quiz_verified_1',
             sessionId: 'sess_quiz_stu',
+            assessmentId: quiz10Def.assessmentId,
             quizSessionId: qSessId,
             quizTitle: 'Unit 1 Check',
-            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'unit-1' },
-            totalQuestions: 2,
-            attemptedQuestions: 2,
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: quiz10Def.subjectId, unitId: quiz10Def.chapterId || 'unit-1' },
+            totalQuestions: quiz10Def.totalQuestions,
+            attemptedQuestions: quiz10Def.totalQuestions,
             skippedQuestions: 0,
-            correctAnswers: 2, // Fabricated client score; server must calculate 1/2!
+            correctAnswers: quiz10Def.totalQuestions, // Fabricated client score; server must calculate 1/maxMarks!
             incorrectAnswers: 0,
             durationSeconds: 45,
             status: 'completed',
@@ -454,11 +465,11 @@ async function runTests() {
             quizAttemptId: 'quiz_unverified_agg',
             sessionId: 'sess_quiz_stu',
             quizTitle: 'Self-Reported Quiz',
-            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry' },
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: quiz10Def.subjectId },
             totalQuestions: 5,
             attemptedQuestions: 5,
             skippedQuestions: 0,
-            correctAnswers: 5, // No quizSessionId -> must be unverified_self_reported with 0 verified marks
+            correctAnswers: 5, // No assessmentId/quizSessionId -> must be unverified_self_reported with 0 verified marks
             incorrectAnswers: 0,
             durationSeconds: 20,
             status: 'completed',
@@ -470,23 +481,21 @@ async function runTests() {
     );
 
     const stuDash = await getStudentDashboardData(stuKey, d1);
-    assert.equal(stuDash.overview.totalMcqAttempted, 3);
+    assert.equal(stuDash.overview.totalMcqAttempted, quiz10Def.totalQuestions + 1);
     assert.equal(stuDash.overview.totalMcqCorrect, 1);
-    assert.equal(stuDash.overview.totalMcqIncorrect, 1, 'Unverified MCQ must NOT count as incorrect');
+    assert.equal(stuDash.overview.totalMcqIncorrect, expectedWrongCount, 'Unverified MCQ must NOT count as incorrect');
     assert.equal(stuDash.overview.unverifiedMcqAttempted, 1);
-    assert.equal(stuDash.overview.overallAccuracy, 50, 'Accuracy must be 1/2 = 50% excluding unverified');
-    assert.equal(stuDash.mistakeHistory?.length, 1);
-    assert.equal(stuDash.mistakeHistory?.[0]?.questionId, 'chem-u1-mcq-3');
-    assert.equal(stuDash.mistakeHistory?.[0]?.correctOption, '0');
+    assert.equal(stuDash.overview.overallAccuracy, expectedOverviewAcc, 'Accuracy must exclude unverified MCQs');
+    assert.equal(stuDash.mistakeHistory?.length, expectedWrongCount);
     assert.equal(stuDash.unitPerformance?.length, 1);
 
     const verifiedQuiz = stuDash.quizResults?.find((q) => q.quizAttemptId === 'quiz_verified_1');
     assert.ok(verifiedQuiz);
-    assert.equal(verifiedQuiz.marksObtained, 1, 'Server must override fabricated score 2 -> 1');
-    assert.equal(verifiedQuiz.maxMarks, 2);
-    assert.equal(verifiedQuiz.accuracyPercent, 50);
+    assert.equal(verifiedQuiz.marksObtained, 1, 'Server must override fabricated score -> 1');
+    assert.equal(verifiedQuiz.maxMarks, quiz10Def.maxMarks);
+    assert.equal(verifiedQuiz.accuracyPercent, expectedAcc);
     assert.equal(verifiedQuiz.verificationStatus, 'server_verified');
-    assert.equal(verifiedQuiz.questions.length, 2);
+    assert.equal(verifiedQuiz.questions.length, quiz10Def.totalQuestions);
 
     const unverifiedQuiz = stuDash.quizResults?.find((q) => q.quizAttemptId === 'quiz_unverified_agg');
     assert.ok(unverifiedQuiz);
@@ -515,7 +524,7 @@ async function runTests() {
     assert.equal(optedOutRes.storedMcqs, 0, 'Opt-out must stop future MCQ writes');
     const dashAfterOptOut = await getStudentDashboardData(stuKey, d1);
     assert.equal(dashAfterOptOut.overview.analyticsOptOut, true);
-    assert.equal(dashAfterOptOut.overview.totalMcqAttempted, 3, 'Existing history must remain readable');
+    assert.equal(dashAfterOptOut.overview.totalMcqAttempted, quiz10Def.totalQuestions + 1, 'Existing history must remain readable');
 
     // 10d. Verify answer-key mappings across Physics, Math, Chemistry, Computer, CSIT
     assert.equal(validateMcqAttemptServer('math-c1-mcq-1-l1', 'b').verificationSource, 'server_registry');
@@ -610,9 +619,9 @@ async function runTests() {
       const dash2 = await getStudentDashboardData(stuKey2, d1);
       const dupQuiz = dash2.quizResults?.find((q) => q.quizAttemptId === 'quiz_dup_skip_1');
       assert.ok(dupQuiz);
-      assert.equal(dupQuiz.marksObtained, 1, 'Duplicate question in same quizSessionId must only count once');
-      assert.equal(dupQuiz.maxMarks, 4);
-      assert.equal(dupQuiz.verificationStatus, 'partial_verified');
+      assert.equal(dupQuiz.marksObtained, 0, 'Quiz without authoritative assessmentId must be unverified');
+      assert.equal(dupQuiz.maxMarks, 0);
+      assert.equal(dupQuiz.verificationStatus, 'unverified_self_reported');
 
       // 11c. Curriculum & Mistake Lookup deep-link + question content resolution
       assert.ok(getSubjectDisplayName('csc115').includes('C Programming'));
@@ -624,12 +633,255 @@ async function runTests() {
       const resolvedPhy = await loadQuestionDetailAsync('phy-c1-mcq-1', '1', '0');
       assert.ok(resolvedPhy && resolvedPhy.questionText.length > 5, 'Should resolve Physics question text');
 
-      console.log('PASS [11]: Anonymous allowlist, quiz dedup/skips, and mistake/curriculum lookup verified');
+      console.log('PASS [11]: Anonymous allowlist, unverified quiz fallback, and mistake/curriculum lookup verified');
+    }
+
+    // 12. Mobile anonymous rejection, authoritative assessment manifest, multi-batching, and reversible completion
+    {
+      // 12a. Mobile anonymous MCQ attempt must be rejected (storedMcqs === 0)
+      const mobileAnonRes = await ingestAnalyticsBatch(
+        {
+          sessionId: 'sess_mobile_anon',
+          platform: 'mobile',
+          mcqAttempts: [
+            {
+              attemptId: 'mcq_mobile_anon_1',
+              sessionId: 'sess_mobile_anon',
+              platform: 'mobile',
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'physics' },
+              questionId: 'phy-c1-mcq-1',
+              selectedOption: '0',
+              timeTakenMs: 1200,
+            },
+          ],
+        },
+        null,
+        d1
+      );
+      assert.equal(mobileAnonRes.storedMcqs, 0, 'Anonymous mobile MCQs must not be stored');
+
+      // 12b. Authoritative assessment manifest validation: fabricated totalQuestions & outside questions rejected, dual percentages computed
+      const stuKeyAuth = await deriveStudentKey('firebase-uid-auth-manifest');
+      const validIds = listAssessmentIds().filter((id) => id.startsWith('unit-quiz:'));
+      assert.ok(validIds.length > 0, 'Authoritative assessment manifest must contain unit-quiz assessments');
+      const targetDef = resolveAssessmentDefinition(
+        validIds.find((id) => (resolveAssessmentDefinition(id)?.totalQuestions ?? 0) >= 2) || validIds[0]
+      );
+      assert.ok(targetDef && targetDef.expectedQuestionIds.length >= 2);
+      const q0 = targetDef.expectedQuestionIds[0];
+      const q0Key = MCQ_ANSWER_KEY_MAP[q0];
+      assert.ok(q0Key && q0Key.length > 0, `Expected ${q0} in MCQ_ANSWER_KEY_MAP`);
+
+      const authQuizSession = 'qs_auth_manifest_1';
+      await ingestAnalyticsBatch(
+        {
+          sessionId: 'sess_auth_manifest',
+          mcqAttempts: [
+            {
+              attemptId: 'mcq_auth_q0_1',
+              sessionId: 'sess_auth_manifest',
+              quizSessionId: authQuizSession,
+              context: { educationLevel: 'school', gradeOrProgramme: '12', subjectId: targetDef.subjectId },
+              questionId: q0,
+              selectedOption: q0Key[0],
+              timeTakenMs: 1500,
+            },
+            {
+              attemptId: 'mcq_auth_q0_dup',
+              sessionId: 'sess_auth_manifest',
+              quizSessionId: authQuizSession,
+              context: { educationLevel: 'school', gradeOrProgramme: '12', subjectId: targetDef.subjectId },
+              questionId: q0,
+              selectedOption: q0Key[0],
+              timeTakenMs: 900,
+            },
+            {
+              attemptId: 'mcq_auth_outside',
+              sessionId: 'sess_auth_manifest',
+              quizSessionId: authQuizSession,
+              context: { educationLevel: 'school', gradeOrProgramme: '12', subjectId: targetDef.subjectId },
+              questionId: 'outside-fabricated-q-999',
+              selectedOption: '0',
+              timeTakenMs: 500,
+            },
+          ],
+          quizAttempts: [
+            {
+              quizAttemptId: 'quiz_auth_manifest_1',
+              sessionId: 'sess_auth_manifest',
+              assessmentId: targetDef.assessmentId,
+              quizSessionId: authQuizSession,
+              quizTitle: 'Authoritative Quiz Test',
+              context: { educationLevel: 'school', gradeOrProgramme: '12', subjectId: targetDef.subjectId },
+              totalQuestions: 1, // fabricated client total (smaller than manifest)
+              attemptedQuestions: 3,
+              skippedQuestions: 0,
+              correctAnswers: 3,
+              incorrectAnswers: 0,
+              durationSeconds: 45,
+              status: 'completed',
+            },
+          ],
+        },
+        { studentKey: stuKeyAuth },
+        d1
+      );
+
+      const authDash = await getStudentDashboardData(stuKeyAuth, d1);
+      const authQuiz = authDash.quizResults?.find((q) => q.quizAttemptId === 'quiz_auth_manifest_1');
+      assert.ok(authQuiz);
+      assert.equal(authQuiz.maxMarks, targetDef.maxMarks, 'maxMarks must come from server manifest, not client totalQuestions');
+      assert.equal(authQuiz.marksObtained, 1, 'Duplicates & outside questions must not earn marks');
+      assert.equal(authQuiz.verifiedQuestions, 1);
+      assert.equal(authQuiz.verificationStatus, 'partial_verified');
+      assert.equal(authQuiz.verifiedAnswerAccuracy, 100);
+      assert.equal(
+        authQuiz.assessmentPercentage,
+        Math.round((1 / targetDef.maxMarks) * 1000) / 10
+      );
+
+      // 12c. Multi-batch 25 MCQ ingestion + idempotent quiz finalization retry
+      const batchQuizSession = 'qs_batch_25_test';
+      const batch1Mcqs = Array.from({ length: 20 }, (_, i) => ({
+        attemptId: `mcq_batch_${i}`,
+        sessionId: 'sess_batch_25',
+        quizSessionId: batchQuizSession,
+        context: { educationLevel: 'school' as const, gradeOrProgramme: '11', subjectId: 'physics' },
+        questionId: `batch-q-${i}`,
+        selectedOption: '0',
+        timeTakenMs: 800,
+      }));
+      const batch2Mcqs = Array.from({ length: 5 }, (_, i) => ({
+        attemptId: `mcq_batch_${20 + i}`,
+        sessionId: 'sess_batch_25',
+        quizSessionId: batchQuizSession,
+        context: { educationLevel: 'school' as const, gradeOrProgramme: '11', subjectId: 'physics' },
+        questionId: `batch-q-${20 + i}`,
+        selectedOption: '0',
+        timeTakenMs: 800,
+      }));
+      const b1 = await ingestAnalyticsBatch({ sessionId: 'sess_batch_25', mcqAttempts: batch1Mcqs }, { studentKey: stuKeyAuth }, d1);
+      const b2 = await ingestAnalyticsBatch(
+        {
+          sessionId: 'sess_batch_25',
+          mcqAttempts: batch2Mcqs,
+          quizAttempts: [
+            {
+              quizAttemptId: 'quiz_batch_25_1',
+              sessionId: 'sess_batch_25',
+              quizSessionId: batchQuizSession,
+              quizTitle: 'Batch 25 Quiz',
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'physics' },
+              totalQuestions: 25,
+              attemptedQuestions: 25,
+              skippedQuestions: 0,
+              correctAnswers: 25,
+              incorrectAnswers: 0,
+              durationSeconds: 90,
+              status: 'completed',
+            },
+          ],
+        },
+        { studentKey: stuKeyAuth },
+        d1
+      );
+      const bRetry = await ingestAnalyticsBatch(
+        {
+          sessionId: 'sess_batch_25',
+          quizAttempts: [
+            {
+              quizAttemptId: 'quiz_batch_25_1',
+              sessionId: 'sess_batch_25',
+              quizSessionId: batchQuizSession,
+              quizTitle: 'Batch 25 Quiz',
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'physics' },
+              totalQuestions: 25,
+              attemptedQuestions: 25,
+              skippedQuestions: 0,
+              correctAnswers: 25,
+              incorrectAnswers: 0,
+              durationSeconds: 90,
+              status: 'completed',
+            },
+          ],
+        },
+        { studentKey: stuKeyAuth },
+        d1
+      );
+      assert.equal(b1.storedMcqs, 20);
+      assert.equal(b2.storedMcqs, 5);
+      assert.equal(b2.storedQuizzes, 1);
+      assert.equal(bRetry.storedQuizzes, 0, 'Idempotent quiz retry must not duplicate quiz record');
+
+      // 12d. Reversible lesson completion preserves historical MCQs and prevents daily_activity inflation
+      const stuKeyRev = await deriveStudentKey('firebase-uid-reversible');
+      await ingestAnalyticsBatch(
+        {
+          sessionId: 'sess_rev_1',
+          events: [
+            {
+              eventId: 'evt_rev_complete_1',
+              sessionId: 'sess_rev_1',
+              eventType: 'lesson_completed',
+              progressPercent: 100,
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'ch1', lessonId: 'ch1' },
+            },
+            {
+              eventId: 'evt_rev_complete_dup',
+              sessionId: 'sess_rev_1',
+              eventType: 'lesson_completed',
+              progressPercent: 100,
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'ch1', lessonId: 'ch1' },
+            },
+          ],
+          mcqAttempts: [
+            {
+              attemptId: 'mcq_rev_hist_1',
+              sessionId: 'sess_rev_1',
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'ch1', lessonId: 'ch1' },
+              questionId: 'chem-u1-mcq-1',
+              selectedOption: '0',
+              timeTakenMs: 1000,
+            },
+          ],
+        },
+        { studentKey: stuKeyRev },
+        d1
+      );
+      let revDash = await getStudentDashboardData(stuKeyRev, d1);
+      assert.equal(revDash.overview.lessonsCompleted, 1);
+      const revDailyBefore = await d1
+        .prepare(`SELECT lessons_completed FROM daily_activity WHERE student_key = ?1`)
+        .bind(stuKeyRev)
+        .first<{ lessons_completed: number }>();
+      assert.equal(revDailyBefore?.lessons_completed, 1, 'Duplicate lesson_completed must not inflate daily_activity');
+
+      await ingestAnalyticsBatch(
+        {
+          sessionId: 'sess_rev_1',
+          events: [
+            {
+              eventId: 'evt_rev_uncomplete_1',
+              sessionId: 'sess_rev_1',
+              eventType: 'lesson_uncompleted',
+              progressPercent: 0,
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'ch1', lessonId: 'ch1' },
+            },
+          ],
+        },
+        { studentKey: stuKeyRev },
+        d1
+      );
+      revDash = await getStudentDashboardData(stuKeyRev, d1);
+      assert.equal(revDash.overview.lessonsCompleted, 0, 'Uncompleting a lesson must revert completedLessons to 0');
+      assert.equal(revDash.overview.totalMcqAttempted, 1, 'Uncompleting a lesson must preserve historical MCQ attempts');
+
+      console.log('PASS [12]: Mobile anon block, authoritative manifest, multi-batching, and reversible completion verified');
     }
   }
 
   console.log('==========================================================');
-  console.log('ALL 10 ANALYTICS TEST SUITES PASSED.');
+  console.log('ALL 12 ANALYTICS TEST SUITES PASSED.');
   console.log('==========================================================');
 }
 
