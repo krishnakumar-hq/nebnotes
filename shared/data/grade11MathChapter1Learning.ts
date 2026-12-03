@@ -1157,7 +1157,7 @@ export const MATH_CHAPTER1_EXERCISE_1_1: MathChapter1QuestionItem[] = [
     exerciseNumber: '1.1',
     questionNumber: '10',
     subQuestionNumber: '(f)',
-    title: 'Prove [(p ⇒ q) ∧ p] ⇒ (q ∧ ~q) is a Contingency? Wait: [(p∧q)∨p] ∧ (q∧~q) is a Contradiction',
+    title: 'Prove [(p ∧ q) ∨ p] ∧ (q ∧ ~q) is a Contradiction',
     prompt: 'Prove that $[(p \\land q) \\lor p] \\land (q \\land \\sim q)$ is a contradiction.',
     method: 'Truth Table Proof',
     steps: [

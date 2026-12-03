@@ -13,7 +13,7 @@ import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
-const MathChapter1Hub = dynamic(() => import('../../../../../components/MathChapter1Hub').then((m) => m.MathChapter1Hub), { ssr: false });
+const MathChapter1Hub = dynamic(() => import('../../../../../components/MathChapter1Hub').then((m) => m.MathChapter1Hub));
 const MathChapter15Hub = dynamic(() => import('../../../../../components/MathChapter15Hub').then((m) => m.MathChapter15Hub), { ssr: false });
 const MathChapter17Hub = dynamic(() => import('../../../../../components/MathChapter17Hub').then((m) => m.MathChapter17Hub), { ssr: false });
 const MathChapter19Hub = dynamic(() => import('../../../../../components/MathChapter19Hub').then((m) => m.MathChapter19Hub), { ssr: false });
