@@ -46,6 +46,12 @@ export async function GET(req: NextRequest) {
       );
     }
     const detail = await getStudentDashboardData(inspectStudentKey);
+    if (!detail.configured) {
+      return NextResponse.json(
+        { error: 'Analytics database binding (ANALYTICS_DB) is not available.' },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
     await logAdminAuditAction(adminKey, 'view_student_detail', inspectStudentKey);
     return NextResponse.json({ studentDetail: detail }, { status: 200, headers: NO_STORE_HEADERS });
   }
@@ -64,6 +70,13 @@ export async function GET(req: NextRequest) {
     dateFrom: searchParams.get('dateFrom') || undefined,
     dateTo: searchParams.get('dateTo') || undefined,
   });
+
+  if (!data.configured) {
+    return NextResponse.json(
+      { error: 'Analytics database binding (ANALYTICS_DB) is not available.' },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
 
   return NextResponse.json(data, { status: 200, headers: NO_STORE_HEADERS });
 }

@@ -62,6 +62,12 @@ export async function GET(req: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const data = await getStudentDashboardData(auth.studentKey);
+  if (!data.configured) {
+    return NextResponse.json(
+      { error: 'Analytics database binding (ANALYTICS_DB) is not available.' },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
   return NextResponse.json(data, { status: 200, headers: NO_STORE_HEADERS });
 }
 
@@ -97,6 +103,13 @@ export async function PATCH(req: NextRequest) {
       typeof body.leaderboardOptIn === 'boolean' ? body.leaderboardOptIn : undefined,
   });
 
+  if (!updated) {
+    return NextResponse.json(
+      { ok: false, error: 'Analytics database binding (ANALYTICS_DB) is not available.' },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
+
   return NextResponse.json({ ok: updated }, { status: 200, headers: NO_STORE_HEADERS });
 }
 
@@ -113,5 +126,11 @@ export async function DELETE(req: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const deleted = await deleteStudentAnalyticsData(auth.studentKey);
+  if (!deleted) {
+    return NextResponse.json(
+      { ok: false, error: 'Analytics database binding (ANALYTICS_DB) is not available.' },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
   return NextResponse.json({ ok: deleted }, { status: 200, headers: NO_STORE_HEADERS });
 }

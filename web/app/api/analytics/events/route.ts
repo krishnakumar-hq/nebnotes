@@ -93,10 +93,11 @@ export async function POST(req: NextRequest) {
     const result = await ingestAnalyticsBatch(body, authStudent);
     return NextResponse.json(result, { status: 200, headers: NO_STORE_HEADERS });
   } catch (err: unknown) {
+    const isDbMissing = err instanceof Error && err.name === 'AnalyticsDatabaseUnavailableError';
     const msg = err instanceof Error ? err.message : 'Analytics ingestion failed.';
     return NextResponse.json(
       { ok: false, error: msg },
-      { status: 400, headers: NO_STORE_HEADERS }
+      { status: isDbMissing ? 503 : 400, headers: NO_STORE_HEADERS }
     );
   }
 }

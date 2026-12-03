@@ -324,13 +324,24 @@ async function runTests() {
   assert.equal(dashAAfterDelete.overview.totalMcqAttempted, 0);
   console.log('PASS [8]: Retention policy & student analytics deletion verified');
 
-  // 9. Secret fail-closed check (ANALYTICS_PSEUDONYM_PEPPER required when not in mock test)
+  // 9. Secret fail-closed & missing ANALYTICS_DB 503 check
   const { getAnalyticsPepper } = await import('../web/lib/analytics/d1Client');
   const prevMock = (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__;
   delete (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__;
   assert.throws(() => getAnalyticsPepper(), /ANALYTICS_PSEUDONYM_PEPPER/);
+
+  const missingDbReq = new NextRequest('https://nebnotes.pages.dev/api/analytics/events', {
+    method: 'POST',
+    body: JSON.stringify({
+      sessionId: 'sess_no_db',
+      events: [{ eventId: 'evt_no_db', sessionId: 'sess_no_db', eventType: 'page_view', context: { educationLevel: 'school', gradeOrProgramme: '10' } }],
+    }),
+  });
+  const missingDbRes = await eventsPost(missingDbReq);
+  assert.equal(missingDbRes.status, 503);
+
   (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__ = prevMock;
-  console.log('PASS [9]: ANALYTICS_PSEUDONYM_PEPPER fail-closed behavior verified');
+  console.log('PASS [9]: ANALYTICS_PSEUDONYM_PEPPER fail-closed & missing ANALYTICS_DB 503 verified');
 
   console.log('==========================================================');
   console.log('ALL 8 ANALYTICS TEST SUITES PASSED.');

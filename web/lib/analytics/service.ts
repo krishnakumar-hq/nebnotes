@@ -85,18 +85,9 @@ export async function ingestAnalyticsBatch(
     .filter((item): item is NonNullable<typeof item> => item !== null);
 
   if (!db) {
-    return {
-      ok: true,
-      storedEvents: 0,
-      storedMcqs: 0,
-      storedQuizzes: 0,
-      degradedMode: false,
-      results: validatedMcqs.map((v) => ({
-        attemptId: v.attemptId,
-        isCorrect: v.check.isCorrect,
-        correctOption: v.check.correctOption,
-      })),
-    };
+    const err = new Error('Analytics database binding (ANALYTICS_DB) is not available.');
+    err.name = 'AnalyticsDatabaseUnavailableError';
+    throw err;
   }
 
   const estimatedWrites = events.length + validatedMcqs.length * 2 + quizzes.length * 2 + 2;

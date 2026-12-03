@@ -47,6 +47,13 @@ export async function GET(req: NextRequest) {
     dateTo,
   });
 
+  if (!data.configured) {
+    return NextResponse.json(
+      { error: 'Analytics database binding (ANALYTICS_DB) is not available.' },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
+
   await logAdminAuditAction(adminKey, 'export_csv', reportType, { dateFrom, dateTo });
 
   const lines: string[] = [];
