@@ -11,6 +11,7 @@ import type {
 } from './types';
 
 const SESSION_STORAGE_KEY = 'neb_analytics_session_id';
+const OPT_OUT_STORAGE_KEY = 'neb_analytics_opt_out';
 const MAX_IN_MEMORY_QUEUE = 50;
 
 interface PendingQueueState {
@@ -63,6 +64,33 @@ class UniversalAnalyticsTracker {
     }
   }
 
+  public isOptedOut(): boolean {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(OPT_OUT_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  public setOptedOut(optOut: boolean): void {
+    if (typeof window === 'undefined') return;
+    try {
+      if (optOut) {
+        window.localStorage.setItem(OPT_OUT_STORAGE_KEY, '1');
+        this.queue = { events: [], mcqAttempts: [], quizAttempts: [] };
+        if (this.flushTimer) {
+          clearTimeout(this.flushTimer);
+          this.flushTimer = null;
+        }
+      } else {
+        window.localStorage.removeItem(OPT_OUT_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
   public getSyncStatus(): AnalyticsSyncStatus {
     return this.syncStatus;
   }
@@ -99,7 +127,7 @@ class UniversalAnalyticsTracker {
       immediate?: boolean;
     }
   ): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || this.isOptedOut()) return;
     const context = this.getCurrentContext(options?.context);
     const ev: IncomingLearningEvent = {
       eventId: generateId('evt'),
@@ -129,7 +157,7 @@ class UniversalAnalyticsTracker {
     quizSessionId?: string;
     isCorrect?: boolean;
   }): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || this.isOptedOut()) return;
     const prevCount = this.mcqAttemptCounts.get(params.questionId) ?? 0;
     const attemptNumber = prevCount + 1;
     this.mcqAttemptCounts.set(params.questionId, attemptNumber);
@@ -160,7 +188,7 @@ class UniversalAnalyticsTracker {
       context?: Partial<CurriculumContext>;
     }
   ): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || this.isOptedOut()) return;
     const quiz: IncomingQuizAttempt = {
       quizAttemptId: generateId('quiz'),
       sessionId: this.getSessionId(),
@@ -188,7 +216,7 @@ class UniversalAnalyticsTracker {
   }
 
   public async flush(useKeepalive = false): Promise<void> {
-    if (typeof window === 'undefined' || this.flushing) return;
+    if (typeof window === 'undefined' || this.flushing || this.isOptedOut()) return;
     if (this.getPendingCount() === 0) {
       this.syncStatus = 'idle';
       return;

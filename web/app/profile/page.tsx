@@ -21,10 +21,7 @@ import {
   User,
   Mail,
   Phone,
-  ShieldCheck,
-  Calendar,
   LogOut,
-  Trash2,
   AlertTriangle,
   CheckCircle2,
   BookOpen,
@@ -77,7 +74,6 @@ function ProfileContent() {
     profile,
     loading,
     signOutUser,
-    deleteAccount,
     resendVerificationEmail,
     reloadUser,
     updateUserProfile,
@@ -96,11 +92,6 @@ function ProfileContent() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
-
-  // Delete modal state
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [confirmDeleteText, setConfirmDeleteText] = useState('');
-  const [deleting, setDeleting] = useState(false);
 
   // Form inputs
   const [displayName, setDisplayName] = useState('');
@@ -482,32 +473,6 @@ function ProfileContent() {
     } catch (e: unknown) {
       const err = e as { message?: string };
       setActionError(err.message || 'Error signing out.');
-    }
-  };
-
-  // Delete account
-  const handleDeleteAccount = async () => {
-    if (confirmDeleteText !== 'DELETE') {
-      setActionError('Please type DELETE in capital letters to confirm.');
-      return;
-    }
-
-    setDeleting(true);
-    setActionError(null);
-
-    try {
-      await deleteAccount();
-      router.push('/');
-    } catch (e: unknown) {
-      console.error('Account deletion error:', e);
-      const err = e as { code?: string; message?: string };
-      if (err.code === 'auth/requires-recent-login') {
-        setActionError('Security requires a recent login. Please sign out and sign in again before deleting your account.');
-      } else {
-        setActionError(err.message || 'Account deletion failed. Please try again.');
-      }
-    } finally {
-      setDeleting(false);
     }
   };
 
@@ -1395,114 +1360,24 @@ function ProfileContent() {
         </div>
       </form>
 
-      {/* Section 7: Account Security & UID */}
-      <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-4">
-        <div className="flex items-center space-x-2 border-b border-[#E5E5EA] pb-3">
-          <ShieldCheck className="w-4 h-4 text-[#0071E3]" />
-          <h2 className="text-sm font-bold text-[#1D1D1F]">
-            Security & Student UID
-          </h2>
-        </div>
-
-        <div className="space-y-1.5 text-xs text-[#6E6E73]">
-          <div>
-            <span className="text-[10px] uppercase font-bold text-[#86868B] block">Unique Identifier:</span>
-            <code className="font-mono text-[11px] text-[#1D1D1F] bg-[#F5F5F7] px-2 py-0.5 rounded border border-[#E5E5EA] block truncate mt-0.5">
-              {user.uid}
-            </code>
-          </div>
-          {profile?.createdAt && (
-            <div className="pt-1 flex items-center space-x-1.5 text-xs text-[#86868B]">
-              <Calendar className="w-3.5 h-3.5" />
-              <span>Joined on {new Date(profile.createdAt).toLocaleDateString()}</span>
-            </div>
-          )}
-        </div>
+      {/* Section 7: Account Privacy & Support */}
+      <div className="bg-[#F5F5F7] rounded-3xl p-6 border border-[#E5E5EA] space-y-2">
+        <h2 className="text-sm font-bold text-[#1D1D1F]">
+          Account Privacy & Support
+        </h2>
+        <p className="text-xs text-[#6E6E73] leading-relaxed">
+          Your student account and learning records are protected under NEB Notes Nepal privacy standards. For verified account or data deletion requests by a student, guardian, or administrator, please contact us via the{' '}
+          <Link href="/contact" className="text-[#0071E3] font-semibold hover:underline">
+            Support & Contact page
+          </Link>
+          .
+        </p>
+        {profile?.createdAt && (
+          <p className="text-xs text-[#86868B] pt-1">
+            Joined on {new Date(profile.createdAt).toLocaleDateString()}
+          </p>
+        )}
       </div>
-
-      {/* Section 8: Account Deletion (GDPR & Privacy Compliance) */}
-      <div className="bg-[#F5F5F7] rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <h3 className="text-sm font-bold text-[#1D1D1F]">
-              Delete Student Account
-            </h3>
-            <p className="text-xs text-[#6E6E73] max-w-xl leading-relaxed">
-              Permanently remove your authentication record, phone number, and all associated personal data from Firebase and Firestore. This action is irreversible.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setDeleteModalOpen(true)}
-            className="px-4 py-2 rounded-full border border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors flex items-center space-x-1.5"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>Delete Account</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Delete Confirmation Modal */}
-      {deleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-apple-elevated border border-[#E5E5EA] space-y-5">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-
-            <div className="text-center space-y-2">
-              <h4 className="text-lg font-bold text-[#1D1D1F]">
-                Are you absolutely sure?
-              </h4>
-              <p className="text-xs text-[#6E6E73] leading-relaxed">
-                This will delete your student account (<strong className="text-[#1D1D1F]">{user.email}</strong>) and erase your profile contact information from the database.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold text-[#1D1D1F]">
-                Type <strong className="text-rose-600">DELETE</strong> to confirm:
-              </label>
-              <input
-                type="text"
-                value={confirmDeleteText}
-                onChange={(e) => setConfirmDeleteText(e.target.value)}
-                placeholder="DELETE"
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-rose-500"
-              />
-            </div>
-
-            {actionError && (
-              <p className="text-xs text-rose-600 font-medium">
-                {actionError}
-              </p>
-            )}
-
-            <div className="flex space-x-3 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setDeleteModalOpen(false);
-                  setConfirmDeleteText('');
-                  setActionError(null);
-                }}
-                className="flex-1 py-2.5 rounded-full border border-[#D2D2D7] text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteAccount}
-                disabled={confirmDeleteText !== 'DELETE' || deleting}
-                className="flex-1 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
-              >
-                {deleting ? 'Deleting...' : 'Confirm Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

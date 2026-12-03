@@ -10,11 +10,10 @@ import {
   signOut,
   sendEmailVerification,
   sendPasswordResetEmail,
-  deleteUser,
   updateProfile,
   onIdTokenChanged,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { auth, db, storage, isFirebaseConfigured } from './firebase';
 import { calculateStreakUpdate } from './studyStreak';
@@ -207,7 +206,6 @@ interface AuthContextType {
   resendVerificationEmail: () => Promise<{ alreadyVerified: boolean }>;
   sendPasswordReset: (email: string) => Promise<void>;
   signOutUser: () => Promise<void>;
-  deleteAccount: () => Promise<void>;
   reloadUser: () => Promise<User | null>;
 }
 
@@ -1193,39 +1191,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     clearPrivateStudyCache(null);
   };
 
-  // 8. Delete Account (Auth + Firestore Data + Subcollections)
-  const deleteAccount = async () => {
-    const currentUser = auth.currentUser || user;
-    if (!currentUser) throw new Error('No user is currently signed in.');
-    const uid = currentUser.uid;
-
-    // 1. Delete Firestore subcollections and user profile document.
-    // Strictly do not swallow profile deletion errors: if Firestore deletion fails, throw and do NOT delete auth user,
-    // ensuring no orphaned personal records remain and allowing the student to retry.
-    try {
-      await deleteDoc(doc(db, 'users', uid, 'bachelor_state', 'default')).catch(() => {});
-      await deleteDoc(doc(db, 'users', uid));
-    } catch (e: unknown) {
-      console.error('Error deleting Firestore profile document:', e);
-      throw new Error('Failed to delete student profile records. Deletion was halted to prevent orphaned data. Please retry.');
-    }
-
-    // 2. Delete Firebase Auth user
-    try {
-      await deleteUser(currentUser);
-    } catch (authErr: unknown) {
-      console.error('Error deleting Firebase Auth user:', authErr);
-      throw authErr;
-    }
-
-    // 3. Clear local state and private browser cache on success
-    setUser(null);
-    setProfile(null);
-    setNeedsProfileCompletion(false);
-    clearPrivateStudyCache(null);
-  };
-
-  // 9. Reload User State (useful after email verification click)
+  // 8. Reload User State (useful after email verification click)
   const reloadUser = async (): Promise<User | null> => {
     const currentUser = auth.currentUser || user;
     if (!currentUser) {
@@ -1274,7 +1240,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         resendVerificationEmail,
         sendPasswordReset,
         signOutUser,
-        deleteAccount,
         reloadUser,
       }}
     >

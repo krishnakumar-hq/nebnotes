@@ -116,7 +116,20 @@ export const AdminAnalyticsTab: React.FC = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (res.status === 503) {
+          setData({
+            configured: false,
+            overview: null,
+            mcqStats: [],
+            subjectStats: [],
+            dailyTrends: [],
+            popularPages: [],
+            quota: null,
+          });
+          return;
+        }
+        throw new Error(errBody?.error || `HTTP ${res.status}`);
       }
       const json = (await res.json()) as AdminAnalyticsResponse;
       setData(json);

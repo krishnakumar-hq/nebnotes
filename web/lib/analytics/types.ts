@@ -118,7 +118,7 @@ export interface StreakBadge {
 }
 
 export interface StudentDashboardData {
-  studentKey: string;
+  studentKey?: string;
   configured: boolean;
   degradedMode: boolean;
   overview: {
@@ -130,6 +130,7 @@ export interface StudentDashboardData {
     totalMcqAttempted: number;
     totalMcqCorrect: number;
     totalMcqIncorrect: number;
+    unverifiedMcqAttempted?: number;
     overallAccuracy: number;
     lessonsCompleted: number;
     subjectsStudied: number;
@@ -188,6 +189,7 @@ export interface StudentDashboardData {
     selectedOption: string;
     correctOption: string | null;
     isCorrect: boolean;
+    verificationSource?: 'server_registry' | 'unverified_client' | string;
     timeTakenMs: number;
     attemptNumber: number;
     createdAt: string;

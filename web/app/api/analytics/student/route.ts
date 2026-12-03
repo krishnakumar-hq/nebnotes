@@ -68,7 +68,9 @@ export async function GET(req: NextRequest) {
       { status: 503, headers: NO_STORE_HEADERS }
     );
   }
-  return NextResponse.json(data, { status: 200, headers: NO_STORE_HEADERS });
+  const { studentKey: _omittedStudentKey, ...publicDashboardData } = data;
+  void _omittedStudentKey;
+  return NextResponse.json(publicDashboardData, { status: 200, headers: NO_STORE_HEADERS });
 }
 
 export async function PATCH(req: NextRequest) {

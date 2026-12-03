@@ -313,7 +313,9 @@ export async function ingestAnalyticsBatch(
 
     storedMcqs += 1;
     deltaMcqAttempted += 1;
-    if (check.isCorrect) deltaMcqCorrect += 1;
+    if (check.verificationSource === 'server_registry' && check.isCorrect) {
+      deltaMcqCorrect += 1;
+    }
   }
 
   // 3. Process quiz attempts
@@ -515,6 +517,7 @@ export async function ingestAnalyticsBatch(
       attemptId: v.attemptId,
       isCorrect: v.check.isCorrect,
       correctOption: v.check.correctOption,
+      verificationSource: v.check.verificationSource,
     })),
   };
 }
@@ -615,10 +618,28 @@ export async function getStudentDashboardData(
     .bind(studentKey)
     .first<{ cnt: number; avg_sec: number }>();
 
+  const mcqTotalsRow = await db
+    .prepare(
+      `SELECT COUNT(*) AS total_attempted,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' THEN 1 ELSE 0 END), 0) AS verified_attempted,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' AND is_correct = 1 THEN 1 ELSE 0 END), 0) AS verified_correct,
+              COALESCE(SUM(CASE WHEN verification_source != 'server_registry' THEN 1 ELSE 0 END), 0) AS unverified_attempted
+       FROM mcq_attempts WHERE student_key = ?1`
+    )
+    .bind(studentKey)
+    .first<{
+      total_attempted: number;
+      verified_attempted: number;
+      verified_correct: number;
+      unverified_attempted: number;
+    }>();
+
   const subjectMcqRows = await db
     .prepare(
       `SELECT subject_id, education_level, grade_or_programme, semester,
-              COUNT(*) AS attempted, SUM(is_correct) AS correct
+              COUNT(*) AS attempted,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' THEN 1 ELSE 0 END), 0) AS verified_attempted,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' AND is_correct = 1 THEN 1 ELSE 0 END), 0) AS correct
        FROM mcq_attempts
        WHERE student_key = ?1
        GROUP BY subject_id, education_level, grade_or_programme, semester`
@@ -630,6 +651,7 @@ export async function getStudentDashboardData(
       grade_or_programme: string;
       semester: number | null;
       attempted: number;
+      verified_attempted: number;
       correct: number;
     }>();
 
@@ -654,9 +676,11 @@ export async function getStudentDashboardData(
 
   const topicRows = await db
     .prepare(
-      `SELECT topic_id, subject_id, COUNT(*) AS attempted, SUM(is_correct) AS correct
+      `SELECT topic_id, subject_id,
+              COUNT(*) AS attempted,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' AND is_correct = 1 THEN 1 ELSE 0 END), 0) AS correct
        FROM mcq_attempts
-       WHERE student_key = ?1 AND topic_id IS NOT NULL
+       WHERE student_key = ?1 AND topic_id IS NOT NULL AND verification_source = 'server_registry'
        GROUP BY topic_id, subject_id
        HAVING COUNT(*) >= 2`
     )
@@ -686,7 +710,7 @@ export async function getStudentDashboardData(
 
   const recentMcqRows = await db
     .prepare(
-      `SELECT attempt_id, question_id, subject_id, topic_id, selected_option, correct_option, is_correct, time_taken_ms, attempt_number, created_at
+      `SELECT attempt_id, question_id, subject_id, topic_id, selected_option, correct_option, is_correct, verification_source, time_taken_ms, attempt_number, created_at
        FROM mcq_attempts
        WHERE student_key = ?1
        ORDER BY created_at DESC
@@ -701,6 +725,7 @@ export async function getStudentDashboardData(
       selected_option: string;
       correct_option: string | null;
       is_correct: number;
+      verification_source: string;
       time_taken_ms: number;
       attempt_number: number;
       created_at: string;
@@ -735,6 +760,7 @@ export async function getStudentDashboardData(
   for (const row of subjectMcqRows.results || []) {
     const key = row.subject_id;
     const attempted = row.attempted || 0;
+    const verifiedAttempted = row.verified_attempted || 0;
     const correct = row.correct || 0;
     subjectMap.set(key, {
       subjectId: key,
@@ -743,8 +769,8 @@ export async function getStudentDashboardData(
       semester: row.semester,
       mcqAttempted: attempted,
       mcqCorrect: correct,
-      mcqIncorrect: Math.max(0, attempted - correct),
-      accuracy: attempted > 0 ? Math.round((correct / attempted) * 100) : 0,
+      mcqIncorrect: Math.max(0, verifiedAttempted - correct),
+      accuracy: verifiedAttempted > 0 ? Math.round((correct / verifiedAttempted) * 100) : 0,
       activeSeconds: 0,
       lessonsStarted: 0,
       lessonsCompleted: 0,
@@ -824,10 +850,12 @@ export async function getStudentDashboardData(
       href: `/subjects/${incompleteLesson.subject_id}/chapters/${incompleteLesson.lesson_id}`,
     });
   }
-  const incorrectCount = Math.max(
-    0,
-    (allTimeTotals?.total_mcq ?? 0) - (allTimeTotals?.total_correct ?? 0)
-  );
+  const totalMcq = mcqTotalsRow?.total_attempted ?? (allTimeTotals?.total_mcq ?? 0);
+  const verifiedMcqAttempted = mcqTotalsRow?.verified_attempted ?? 0;
+  const totalCorrect = mcqTotalsRow?.verified_correct ?? (allTimeTotals?.total_correct ?? 0);
+  const totalIncorrect = Math.max(0, verifiedMcqAttempted - totalCorrect);
+  const unverifiedMcqAttempted = mcqTotalsRow?.unverified_attempted ?? 0;
+  const incorrectCount = totalIncorrect;
   if (incorrectCount >= 3) {
     recommendations.push({
       id: 'retry-incorrect',
@@ -837,8 +865,6 @@ export async function getStudentDashboardData(
     });
   }
 
-  const totalMcq = allTimeTotals?.total_mcq ?? 0;
-  const totalCorrect = allTimeTotals?.total_correct ?? 0;
   const longestStreak = Math.max(userRow?.longest_streak ?? 0, computedStreak.longestStreak);
   const totalActiveDays = Math.max(userRow?.total_active_days ?? 0, computedStreak.totalActiveDays);
 
@@ -854,8 +880,9 @@ export async function getStudentDashboardData(
       avgSessionSeconds: Math.round(sessionStats?.avg_sec ?? 0),
       totalMcqAttempted: totalMcq,
       totalMcqCorrect: totalCorrect,
-      totalMcqIncorrect: Math.max(0, totalMcq - totalCorrect),
-      overallAccuracy: totalMcq > 0 ? Math.round((totalCorrect / totalMcq) * 100) : 0,
+      totalMcqIncorrect: totalIncorrect,
+      unverifiedMcqAttempted,
+      overallAccuracy: verifiedMcqAttempted > 0 ? Math.round((totalCorrect / verifiedMcqAttempted) * 100) : 0,
       lessonsCompleted: totalLessonsCompleted,
       subjectsStudied: subjectPerformance.length,
       currentStreak: computedStreak.currentStreak,
@@ -889,6 +916,7 @@ export async function getStudentDashboardData(
       selectedOption: m.selected_option,
       correctOption: m.correct_option,
       isCorrect: m.is_correct === 1,
+      verificationSource: m.verification_source,
       timeTakenMs: m.time_taken_ms,
       attemptNumber: m.attempt_number,
       createdAt: m.created_at,
@@ -1072,14 +1100,17 @@ export async function getAdminAnalyticsData(
       avg_session_seconds: number;
     }>(),
     db.prepare(
-      `SELECT COUNT(*) AS total_attempts, COALESCE(SUM(is_correct), 0) AS total_correct
+      `SELECT COUNT(*) AS total_attempts,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' THEN 1 ELSE 0 END), 0) AS verified_attempts,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' AND is_correct = 1 THEN 1 ELSE 0 END), 0) AS total_correct
        FROM mcq_attempts WHERE ${mcqWhereSql}`
-    ).bind(...mcqParams).first<{ total_attempts: number; total_correct: number }>(),
+    ).bind(...mcqParams).first<{ total_attempts: number; verified_attempts: number; total_correct: number }>(),
     db.prepare(
       `SELECT question_id, subject_id, topic_id,
               COUNT(DISTINCT COALESCE(student_key, session_id)) AS unique_students,
               COUNT(*) AS total_attempts,
-              SUM(is_correct) AS correct_attempts,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' THEN 1 ELSE 0 END), 0) AS verified_attempts,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' AND is_correct = 1 THEN 1 ELSE 0 END), 0) AS correct_attempts,
               SUM(CASE WHEN attempt_number > 1 THEN 1 ELSE 0 END) AS repeated_attempts,
               AVG(time_taken_ms) AS avg_time_ms
        FROM mcq_attempts
@@ -1093,6 +1124,7 @@ export async function getAdminAnalyticsData(
       topic_id: string | null;
       unique_students: number;
       total_attempts: number;
+      verified_attempts: number;
       correct_attempts: number;
       repeated_attempts: number;
       avg_time_ms: number;
@@ -1100,7 +1132,8 @@ export async function getAdminAnalyticsData(
     db.prepare(
       `SELECT subject_id, education_level, grade_or_programme, semester,
               COUNT(*) AS total_attempts,
-              SUM(is_correct) AS correct_attempts,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' THEN 1 ELSE 0 END), 0) AS verified_attempts,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' AND is_correct = 1 THEN 1 ELSE 0 END), 0) AS correct_attempts,
               AVG(time_taken_ms) AS avg_time_ms
        FROM mcq_attempts
        WHERE ${mcqWhereSql}
@@ -1113,6 +1146,7 @@ export async function getAdminAnalyticsData(
       grade_or_programme: string;
       semester: number | null;
       total_attempts: number;
+      verified_attempts: number;
       correct_attempts: number;
       avg_time_ms: number;
     }>(),
@@ -1161,6 +1195,7 @@ export async function getAdminAnalyticsData(
   ]);
 
   const totalAttempts = mcqOverallRow?.total_attempts ?? 0;
+  const verifiedAttempts = mcqOverallRow?.verified_attempts ?? 0;
   const totalCorrect = mcqOverallRow?.total_correct ?? 0;
 
   return {
@@ -1177,10 +1212,11 @@ export async function getAdminAnalyticsData(
       totalActiveHours: Math.round(((sessionSummaryRow?.total_active_seconds ?? 0) / 3600) * 10) / 10,
       avgSessionSeconds: Math.round(sessionSummaryRow?.avg_session_seconds ?? 0),
       totalMcqAttempts: totalAttempts,
-      overallAccuracy: totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0,
+      overallAccuracy: verifiedAttempts > 0 ? Math.round((totalCorrect / verifiedAttempts) * 100) : 0,
     },
     mcqStats: (mcqPerQuestionRows.results || []).map((q) => {
-      const acc = q.total_attempts > 0 ? Math.round((q.correct_attempts / q.total_attempts) * 100) : 0;
+      const verified = q.verified_attempts || 0;
+      const acc = verified > 0 ? Math.round((q.correct_attempts / verified) * 100) : 0;
       return {
         questionId: q.question_id,
         subjectId: q.subject_id,
@@ -1188,12 +1224,12 @@ export async function getAdminAnalyticsData(
         uniqueStudents: q.unique_students,
         totalAttempts: q.total_attempts,
         correctAttempts: q.correct_attempts,
-        incorrectAttempts: Math.max(0, q.total_attempts - q.correct_attempts),
+        incorrectAttempts: Math.max(0, verified - q.correct_attempts),
         accuracyPercent: acc,
         repeatedAttempts: q.repeated_attempts,
         avgTimeMs: Math.round(q.avg_time_ms || 0),
-        // Require minimum sample size of 3 before labeling a question as hard
-        difficultyFlag: q.total_attempts >= 3 && acc < 50 ? 'hard' : q.total_attempts < 3 ? 'insufficient_data' : 'normal',
+        // Require minimum sample size of 3 verified attempts before labeling a question as hard
+        difficultyFlag: verified >= 3 && acc < 50 ? 'hard' : verified < 3 ? 'insufficient_data' : 'normal',
       };
     }),
     subjectStats: (subjectStatsRows.results || []).map((s) => ({
@@ -1203,7 +1239,10 @@ export async function getAdminAnalyticsData(
       semester: s.semester,
       totalAttempts: s.total_attempts,
       correctAttempts: s.correct_attempts,
-      accuracyPercent: s.total_attempts > 0 ? Math.round((s.correct_attempts / s.total_attempts) * 100) : 0,
+      accuracyPercent:
+        (s.verified_attempts || 0) > 0
+          ? Math.round((s.correct_attempts / s.verified_attempts) * 100)
+          : 0,
       avgTimeMs: Math.round(s.avg_time_ms || 0),
     })),
     dailyTrends: dailyTrendRows.results || [],

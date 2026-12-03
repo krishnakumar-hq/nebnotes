@@ -18,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAuth } from '../lib/authContext';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import type { StudentDashboardData } from '../lib/analytics/types';
 
 function formatDuration(seconds: number): string {
@@ -38,6 +39,7 @@ export const StudentAnalyticsSection: React.FC = () => {
   const [savingGoal, setSavingGoal] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [optedOut, setOptedOut] = useState<boolean>(() => analyticsTracker.isOptedOut());
 
   const loadAnalytics = useCallback(async () => {
     if (!user) return;
@@ -79,7 +81,6 @@ export const StudentAnalyticsSection: React.FC = () => {
         },
         body: JSON.stringify({
           weeklyGoalMinutes: goalInput,
-          acceptConsent: true,
         }),
       });
       if (res.ok) {
@@ -88,6 +89,34 @@ export const StudentAnalyticsSection: React.FC = () => {
       }
     } finally {
       setSavingGoal(false);
+    }
+  };
+
+  const handleToggleConsent = async (accept: boolean) => {
+    if (!user) return;
+    setStatusMsg(null);
+    if (accept) {
+      analyticsTracker.setOptedOut(false);
+      setOptedOut(false);
+      try {
+        const token = await user.getIdToken();
+        await fetch('/api/analytics/student', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ acceptConsent: true }),
+        });
+        setStatusMsg('Learning analytics enabled for your student account.');
+        await loadAnalytics();
+      } catch {
+        setError('Could not update analytics consent right now.');
+      }
+    } else {
+      analyticsTracker.setOptedOut(true);
+      setOptedOut(true);
+      setStatusMsg('Optional learning analytics paused on this device.');
     }
   };
 
@@ -164,7 +193,7 @@ export const StudentAnalyticsSection: React.FC = () => {
           <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
           <div className="text-xs text-nepal-slate">
             <p className="font-bold text-nepal-navy">
-              Privacy-Protected Learning Analytics (Pseudonymous ID: {data.studentKey.slice(0, 12)}…)
+              Your learning activity is securely linked to your student account.
             </p>
             <p className="mt-0.5 leading-relaxed">
               We record only your active study time, lesson progress, and MCQ/quiz attempts to help you improve. No keystrokes, mouse recordings, or personal contact details are stored in analytics.
@@ -176,7 +205,24 @@ export const StudentAnalyticsSection: React.FC = () => {
             )}
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {optedOut ? (
+            <button
+              type="button"
+              onClick={() => void handleToggleConsent(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors"
+            >
+              <span>Enable Learning Analytics</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handleToggleConsent(false)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cream-300 text-nepal-slate text-xs font-semibold hover:bg-cream-50 transition-colors"
+            >
+              <span>Pause Analytics</span>
+            </button>
+          )}
           {!confirmDelete ? (
             <button
               type="button"
@@ -184,24 +230,29 @@ export const StudentAnalyticsSection: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Delete Analytics</span>
+              <span>Delete My Learning Analytics</span>
             </button>
           ) : (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleDeleteAnalytics}
-                className="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700"
-              >
-                Confirm Delete
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="px-3 py-1.5 rounded-xl border border-cream-300 text-xs font-semibold"
-              >
-                Cancel
-              </button>
+            <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2">
+              <span className="text-[11px] text-rose-800 font-medium">
+                Deletes analytics history only (your login account and profile remain intact).
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDeleteAnalytics}
+                  className="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700"
+                >
+                  Confirm Delete
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="px-3 py-1.5 rounded-xl border border-cream-300 text-xs font-semibold"
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -457,7 +508,11 @@ export const StudentAnalyticsSection: React.FC = () => {
                     <td className="py-2 px-2">{m.subjectId}</td>
                     <td className="py-2 px-2 font-semibold">{m.selectedOption}</td>
                     <td className="py-2 px-2">
-                      {m.isCorrect ? (
+                      {m.verificationSource && m.verificationSource !== 'server_registry' ? (
+                        <span className="inline-flex items-center gap-1 text-slate-600 font-semibold">
+                          Unverified
+                        </span>
+                      ) : m.isCorrect ? (
                         <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Correct
                         </span>

@@ -32,6 +32,7 @@ import {
 import { getBachelorResourcesForCourse } from '../../../shared/data/bachelors';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
+import { analyticsTracker } from '../../lib/analytics/tracker';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { MathRenderer } from '../MathRenderer';
 import { BachelorSubnav } from './BachelorSubnav';
@@ -932,9 +933,22 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                                       <button
                                         type="button"
                                         disabled={selected === undefined}
-                                        onClick={() =>
-                                          setMcqChecked((prev) => ({ ...prev, [key]: true }))
-                                        }
+                                        onClick={() => {
+                                          setMcqChecked((prev) => ({ ...prev, [key]: true }));
+                                          analyticsTracker.trackMcqAttempt({
+                                            questionId: `${course.courseCode.toLowerCase()}-u${res.unitNumber || 1}-${key}`,
+                                            selectedOption: String(selected),
+                                            timeTakenMs: 0,
+                                            context: {
+                                              educationLevel: 'bachelors',
+                                              gradeOrProgramme: course.programmeId || 'csit',
+                                              semester: course.semesterNumber,
+                                              subjectId: course.courseCode.toLowerCase(),
+                                              unitId: res.unitNumber ? `unit-${res.unitNumber}` : undefined,
+                                              topicId: res.unitNumber ? `unit-${res.unitNumber}` : undefined,
+                                            },
+                                          });
+                                        }}
                                         className="px-3 py-1.5 rounded-lg bg-[#2E7D32] disabled:opacity-40 text-white text-xs font-semibold"
                                       >
                                         Check Answer
