@@ -54,7 +54,7 @@ GRADE11_MATH_TEXTBOOK_CHAPTERS.forEach((chapter, index) => {
 });
 
 const mathQuestions = SOLVED_QUESTIONS.filter((question) => question.subjectId === 'g11-sci-math');
-assert(mathQuestions.length === 544, `Expected all 544 Mathematics question records present in source (including Lessons 1, 2, 15, 17, 19, and 20); found ${mathQuestions.length}.`);
+assert(mathQuestions.length === 595, `Expected all 595 Mathematics question records present in source (including Lessons 1, 2, 3, 15, 17, 19, and 20); found ${mathQuestions.length}.`);
 assert(new Set(mathQuestions.map((question) => question.id)).size === mathQuestions.length, 'Mathematics question IDs must remain unique.');
 const unverifiedMathRecordIds = new Set([
   'q-g11-mat-ex2_1-q01',
@@ -210,13 +210,20 @@ assert(
     && dataStore.getQuestionById('q-g11-mat-ex2_3-q02')?.exerciseNumber === '2.3',
   'The excluded Exercise 2.3 source record must remain intact and retrievable by its original ID.',
 );
+const curveSketchingQuestions = dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter3Id });
 assert(
-  dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter3Id }).length === 0,
-  'Curve Sketching must not display unverified Exercise 3.1 records.',
+  curveSketchingQuestions.length === 51,
+  `Canonical Curve Sketching chapter (${chapter3Id}) must expose all 51 verified records (6 worked examples + 45 Exercise 3.1 subparts); found ${curveSketchingQuestions.length}.`,
 );
 assert(
-  mathQuestions.filter((question) => question.exerciseNumber === '3.1').every((question) => question.status === 'needs_review'),
-  'Curve Sketching Exercise 3.1 records remain stored but explicitly require source review.',
+  curveSketchingQuestions.every((question) => !unverifiedMathRecordIds.has(question.id)),
+  'Legacy unverified Exercise 3.1 records must not appear in the canonical verified Curve Sketching listing.',
+);
+assert(
+  mathQuestions
+    .filter((question) => question.exerciseNumber === '3.1' && unverifiedMathRecordIds.has(question.id))
+    .every((question) => question.status === 'needs_review'),
+  'Legacy unverified Exercise 3.1 records remain stored as needs_review.',
 );
 assert(
   dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter1Id }).every((question) => ['1.1', '1.2', '1.3', 'Worked Examples'].includes(question.exerciseNumber || '')),

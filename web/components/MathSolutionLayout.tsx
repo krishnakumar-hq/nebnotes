@@ -44,7 +44,7 @@ function ensureDisplayMath(eq: string): string {
  */
 export function parseRawStepToSolutionStep(rawStep: string, index: number): SolutionStep {
   const normalized = (rawStep || '')
-    .replace(/\\n(?!(?:eq|u|abla|ot|ewline|oindent|ormalsize)\b)/g, '\n')
+    .replace(/\\n(?!(?:eq|u|abla|otin|ot|ewline|oindent|ormalsize)\b)/g, '\n')
     .trim();
 
   const equations: string[] = [];

@@ -38,3 +38,8 @@ This standard governs all Grade 11 and Grade 12 Mathematics lessons (Lessons 1â€
 - Use the starter template in `shared/data/mathLessonTemplate.ts` when authoring new chapters.
 - Import new chapter hubs dynamically via `next/dynamic(..., { ssr: false })` in `web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx` to keep the Cloudflare Pages Edge Worker bundle safely below 25 MiB (target `<= 23 MiB`).
 - Run `npm run test:math-standard` before committing any Mathematics lesson.
+
+## 6. Continuous Exercise Anchors, Static Graphs & LaTeX Safety
+- **Continuous exercise visibility:** Keep all exercise sections (e.g., Exercise 1.1 / 1.2 / 1.3, Exercise 2.1 / 2.2 / 2.3 / Additional, Exercise 3.1 groups) continuously visible on one scrollable page with clickable in-page anchor buttons (`<a href="#ex-...">`) at the top of the Exercises section â€” never hide exercises behind tabs or accordions.
+- **Static textbook graphs:** Place static SVG graphs with labelled axes, intercepts, dashed asymptotes, and real coordinate tables immediately below the concept they explain; do not use continuous animations as substitutes for textbook diagrams.
+- **LaTeX escaping safety:** Never break `\notin`, `\neq`, `\nu`, `\nabla`, or `\not` during newline normalization in `MathSolutionLayout.tsx` or `MathRenderer.tsx`.

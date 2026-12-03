@@ -15,6 +15,7 @@ import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 const MathChapter1Hub = dynamic(() => import('../../../../../components/MathChapter1Hub').then((m) => m.MathChapter1Hub));
 const MathChapter2Hub = dynamic(() => import('../../../../../components/MathChapter2Hub').then((m) => m.MathChapter2Hub));
+const MathChapter3Hub = dynamic(() => import('../../../../../components/MathChapter3Hub').then((m) => m.MathChapter3Hub));
 const MathChapter15Hub = dynamic(() => import('../../../../../components/MathChapter15Hub').then((m) => m.MathChapter15Hub), { ssr: false });
 const MathChapter17Hub = dynamic(() => import('../../../../../components/MathChapter17Hub').then((m) => m.MathChapter17Hub), { ssr: false });
 const MathChapter19Hub = dynamic(() => import('../../../../../components/MathChapter19Hub').then((m) => m.MathChapter19Hub), { ssr: false });
@@ -528,6 +529,11 @@ function ChapterNotesReaderContent() {
   // Grade 11 Mathematics Chapter 2: Unit 2 — Functions Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c02' || chapterId === 'chapter-2')) {
     return <MathChapter2Hub />;
+  }
+
+  // Grade 11 Mathematics Chapter 3: Curve Sketching Hub
+  if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c03' || chapterId === 'chapter-3')) {
+    return <MathChapter3Hub />;
   }
 
   // Grade 11 Mathematics Chapter 15: Limits and Continuity Hub

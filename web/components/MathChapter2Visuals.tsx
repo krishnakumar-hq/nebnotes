@@ -546,7 +546,7 @@ export function FunctionGraphsGrid() {
             strokeWidth="2.2"
             points={buildPolyline((x) => Math.log2(x), 0.25, 4.8, 40, -2, 5, -2, 5)}
           />
-          <text x={mapX(1.7, -2, 5)} y={mapY(4.2, -2, 5)} fontSize="8.5" fontWeight="700" fill="#1d4ed8">
+          <text x={mapX(0.35, -2, 5)} y={mapY(4.2, -2, 5)} fontSize="8.5" fontWeight="700" fill="#1d4ed8">
             y = 2ˣ
           </text>
           <text x={mapX(3.3, -2, 5)} y={mapY(1.3, -2, 5)} fontSize="8.5" fontWeight="700" fill="#15803d">
