@@ -39,6 +39,7 @@ import {
 } from '../../shared/data/physicsChapter1Learning';
 import { MathRenderer, ensureDisplayMath, ensureInlineMath } from './MathRenderer';
 import { Breadcrumb } from './Breadcrumb';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   PhysicalQuantityVisual,
   AccuracyPrecisionVisual,
@@ -104,6 +105,15 @@ export function PhysicsChapter1Hub() {
 
   const handleMcqCheck = (mcqId: string) => {
     setMcqChecked((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = mcqSelected[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c1-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-1', topicId: 'chapter-1' },
+      });
+    }
   };
 
   const handleMcqResetAll = () => {

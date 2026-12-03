@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   PHYSICS_CHAPTER6_METADATA,
   PHYSICS_CHAPTER6_NOTES,
@@ -109,6 +110,15 @@ export function PhysicsChapter6Hub() {
 
   const handleMcqCheck = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c6-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-6', topicId: 'chapter-6' },
+      });
+    }
   };
 
   const handleMcqReset = (mcqId: string) => {

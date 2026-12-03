@@ -265,6 +265,159 @@ export const MCQ_ANSWER_KEY_MAP: Record<string, readonly string[]> = {
   "comp-u8-u8-mcq-10": [
     "1"
   ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-0": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-1": [
+    "2"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-10": [
+    "2"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-11": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-12": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-13": [
+    "2"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-14": [
+    "0"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-15": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-16": [
+    "2"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-17": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-18": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-19": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-2": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-3": [
+    "2"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-4": [
+    "3"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-5": [
+    "0"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-6": [
+    "2"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-7": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-8": [
+    "1"
+  ],
+  "csc114-u4-csit-2079-csc114-u4-mcqs-9": [
+    "2"
+  ],
+  "csc115-u1-csit-2079-csc115-u1-mcqs-0": [
+    "3"
+  ],
+  "csc115-u1-csit-2079-csc115-u1-mcqs-1": [
+    "1"
+  ],
+  "csc115-u1-csit-2079-csc115-u1-mcqs-2": [
+    "1"
+  ],
+  "csc115-u1-csit-2079-csc115-u1-mcqs-3": [
+    "2"
+  ],
+  "csc115-u1-csit-2079-csc115-u1-mcqs-4": [
+    "2"
+  ],
+  "csc115-u2-csit-2079-csc115-u2-mcqs-0": [
+    "2"
+  ],
+  "csc115-u2-csit-2079-csc115-u2-mcqs-1": [
+    "0"
+  ],
+  "csc115-u2-csit-2079-csc115-u2-mcqs-2": [
+    "1"
+  ],
+  "csc115-u2-csit-2079-csc115-u2-mcqs-3": [
+    "2"
+  ],
+  "csc115-u2-csit-2079-csc115-u2-mcqs-4": [
+    "2"
+  ],
+  "csc115-u3-csit-2079-csc115-u3-mcqs-0": [
+    "1"
+  ],
+  "csc115-u3-csit-2079-csc115-u3-mcqs-1": [
+    "2"
+  ],
+  "csc115-u3-csit-2079-csc115-u3-mcqs-2": [
+    "3"
+  ],
+  "csc115-u3-csit-2079-csc115-u3-mcqs-3": [
+    "1"
+  ],
+  "csc115-u3-csit-2079-csc115-u3-mcqs-4": [
+    "2"
+  ],
+  "csc115-u4-csit-2079-csc115-u4-mcqs-0": [
+    "2"
+  ],
+  "csc115-u4-csit-2079-csc115-u4-mcqs-1": [
+    "1"
+  ],
+  "csc115-u4-csit-2079-csc115-u4-mcqs-2": [
+    "1"
+  ],
+  "csc115-u4-csit-2079-csc115-u4-mcqs-3": [
+    "1"
+  ],
+  "csc115-u4-csit-2079-csc115-u4-mcqs-4": [
+    "1"
+  ],
+  "csc115-u5-csit-2079-csc115-u5-mcqs-0": [
+    "2"
+  ],
+  "csc115-u5-csit-2079-csc115-u5-mcqs-1": [
+    "1"
+  ],
+  "csc115-u5-csit-2079-csc115-u5-mcqs-2": [
+    "2"
+  ],
+  "csc115-u5-csit-2079-csc115-u5-mcqs-3": [
+    "1"
+  ],
+  "csc115-u5-csit-2079-csc115-u5-mcqs-4": [
+    "2"
+  ],
+  "csc115-u6-csit-2079-csc115-u6-mcqs-0": [
+    "2"
+  ],
+  "csc115-u6-csit-2079-csc115-u6-mcqs-1": [
+    "1"
+  ],
+  "csc115-u6-csit-2079-csc115-u6-mcqs-2": [
+    "1"
+  ],
+  "csc115-u6-csit-2079-csc115-u6-mcqs-3": [
+    "1"
+  ],
+  "csc115-u6-csit-2079-csc115-u6-mcqs-4": [
+    "1"
+  ],
+  "csc115-u6-csit-2079-csc115-u6-mcqs-5": [
+    "1"
+  ],
   "phy-c1-mcq-1": [
     "3"
   ],

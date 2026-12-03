@@ -20,6 +20,7 @@ import {
   NewtonsLawCoolingGraphSVG,
   PhaseDiagramWaterSVG,
 } from './PhysicsChapter11Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -97,6 +98,15 @@ export function PhysicsChapter11Hub() {
 
   const handleCheckAnswer = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c11-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-11', topicId: 'chapter-11' },
+      });
+    }
   };
 
   const handleResetMcqs = () => {

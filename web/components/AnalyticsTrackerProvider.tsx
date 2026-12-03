@@ -37,6 +37,10 @@ export const AnalyticsTrackerProvider: React.FC<{ children: React.ReactNode }> =
     timerRef.current = timer;
 
     const onVisibility = () => {
+      if (analyticsTracker.isOptedOut()) {
+        timer.setVisibility(false);
+        return;
+      }
       const visible = document.visibilityState === 'visible';
       timer.setVisibility(visible);
       if (!visible) {
@@ -48,9 +52,16 @@ export const AnalyticsTrackerProvider: React.FC<{ children: React.ReactNode }> =
       }
     };
 
-    const onFocus = () => timer.setFocus(true);
+    const onFocus = () => {
+      if (analyticsTracker.isOptedOut()) return;
+      timer.setFocus(true);
+    };
     const onBlur = () => {
       timer.setFocus(false);
+      if (analyticsTracker.isOptedOut()) {
+        timer.consumeAccumulatedSeconds();
+        return;
+      }
       const secs = timer.consumeAccumulatedSeconds();
       if (secs > 0) {
         analyticsTracker.trackEvent('study_time_ping', { durationSeconds: secs });
@@ -58,10 +69,15 @@ export const AnalyticsTrackerProvider: React.FC<{ children: React.ReactNode }> =
     };
 
     const onInteraction = () => {
+      if (analyticsTracker.isOptedOut()) return;
       timer.recordInteraction();
     };
 
     const onPageHide = () => {
+      if (analyticsTracker.isOptedOut()) {
+        timer.consumeAccumulatedSeconds();
+        return;
+      }
       const secs = timer.consumeAccumulatedSeconds();
       if (secs > 0) {
         analyticsTracker.trackEvent('study_time_ping', { durationSeconds: secs });
@@ -70,6 +86,7 @@ export const AnalyticsTrackerProvider: React.FC<{ children: React.ReactNode }> =
     };
 
     const onScroll = () => {
+      if (analyticsTracker.isOptedOut()) return;
       timer.recordInteraction();
       const ctx = analyticsTracker.getCurrentContext();
       if (!ctx.lessonId && !ctx.subjectId) return;
@@ -96,6 +113,10 @@ export const AnalyticsTrackerProvider: React.FC<{ children: React.ReactNode }> =
     window.addEventListener('scroll', onScroll, { passive: true });
 
     const interval = setInterval(() => {
+      if (analyticsTracker.isOptedOut()) {
+        timer.consumeAccumulatedSeconds();
+        return;
+      }
       const secs = timer.consumeAccumulatedSeconds();
       if (secs > 0) {
         analyticsTracker.trackEvent('study_time_ping', { durationSeconds: secs });
@@ -120,6 +141,11 @@ export const AnalyticsTrackerProvider: React.FC<{ children: React.ReactNode }> =
   useEffect(() => {
     if (!pathname) return;
     reachedMilestonesRef.current = new Set();
+
+    if (analyticsTracker.isOptedOut()) {
+      timerRef.current?.consumeAccumulatedSeconds();
+      return;
+    }
 
     if (timerRef.current) {
       const secs = timerRef.current.consumeAccumulatedSeconds();

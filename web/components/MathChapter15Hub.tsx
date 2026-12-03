@@ -38,6 +38,7 @@ import { MathSolutionLayout } from './MathSolutionLayout';
 import { Breadcrumb } from './Breadcrumb';
 import { BookmarkButton } from './BookmarkButton';
 import { ChapterProgressTracker } from './ChapterProgressTracker';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   LimitApproachVisualizer,
   DiscontinuityTypesVisualizer,
@@ -246,8 +247,17 @@ export function MathChapter15Hub() {
   };
 
   const handleSelectOption = (mcqId: string, optionKey: 'A' | 'B' | 'C' | 'D') => {
+    const alreadyRevealed = Boolean(showMcqResults[mcqId]);
     setUserMcqAnswers((prev) => ({ ...prev, [mcqId]: optionKey }));
     setShowMcqResults((prev) => ({ ...prev, [mcqId]: true }));
+    if (!alreadyRevealed) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `math-c15-${mcqId}`,
+        selectedOption: optionKey.toLowerCase(),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'mathematics', unitId: 'chapter-15', topicId: 'chapter-15' },
+      });
+    }
   };
 
   const resetAllMcqs = () => {

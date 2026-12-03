@@ -19,6 +19,7 @@ import {
   PotentialVsDistanceGraphSVG,
   ChargedSphericalConductorPotentialSVG,
 } from './PhysicsChapter21Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -91,6 +92,15 @@ export function PhysicsChapter21Hub() {
 
   const handleCheckAnswer = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c21-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-21', topicId: 'chapter-21' },
+      });
+    }
   };
 
   const handleResetMcqs = () => {

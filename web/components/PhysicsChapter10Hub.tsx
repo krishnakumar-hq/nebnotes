@@ -20,6 +20,7 @@ import {
   DulongPetitApparatusSVG,
   AnomalousWaterExpansionGraphSVG,
 } from './PhysicsChapter10Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -97,6 +98,15 @@ export function PhysicsChapter10Hub() {
 
   const handleCheckAnswer = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c10-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-10', topicId: 'chapter-10' },
+      });
+    }
   };
 
   const handleResetMcqs = () => {

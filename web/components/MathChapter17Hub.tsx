@@ -37,6 +37,7 @@ import { MathChapter17QuestionFigure } from './MathChapter17QuestionFigures';
 import { Breadcrumb } from './Breadcrumb';
 import { BookmarkButton } from './BookmarkButton';
 import { ChapterProgressTracker } from './ChapterProgressTracker';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   MonotonicityVisualizer,
   ConcavityVisualizer,
@@ -229,8 +230,17 @@ export function MathChapter17Hub() {
   };
 
   const handleSelectOption = (mcqId: string, optionKey: 'A' | 'B' | 'C' | 'D') => {
+    const alreadyRevealed = Boolean(showMcqResults[mcqId]);
     setUserMcqAnswers((prev) => ({ ...prev, [mcqId]: optionKey }));
     setShowMcqResults((prev) => ({ ...prev, [mcqId]: true }));
+    if (!alreadyRevealed) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `math-c17-${mcqId}`,
+        selectedOption: optionKey.toLowerCase(),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'mathematics', unitId: 'chapter-17', topicId: 'chapter-17' },
+      });
+    }
   };
 
   const resetAllMcqs = () => {

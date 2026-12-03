@@ -28,6 +28,7 @@ import {
   ElevatorCasesStaticDiagram,
   ExerciseFigureVisual,
 } from './PhysicsChapter4Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -99,6 +100,15 @@ export function PhysicsChapter4Hub() {
 
   const handleMcqCheck = (mcqId: string) => {
     setMcqChecked((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = mcqSelected[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c4-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-4', topicId: 'chapter-4' },
+      });
+    }
   };
 
   const handleMcqResetAll = () => {

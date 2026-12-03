@@ -24,6 +24,7 @@ import {
   CrossProductVisual,
   SpelunkerCaveVisual,
 } from './PhysicsChapter2Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -95,6 +96,15 @@ export function PhysicsChapter2Hub() {
 
   const handleMcqCheck = (mcqId: string) => {
     setMcqChecked((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = mcqSelected[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c2-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-2', topicId: 'chapter-2' },
+      });
+    }
   };
 
   const handleMcqResetAll = () => {

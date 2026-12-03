@@ -26,6 +26,7 @@ import {
   ProjectileMotionVisual,
   ExerciseGraphVisual,
 } from './PhysicsChapter3Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -97,6 +98,15 @@ export function PhysicsChapter3Hub() {
 
   const handleMcqCheck = (mcqId: string) => {
     setMcqChecked((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = mcqSelected[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c3-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-3', topicId: 'chapter-3' },
+      });
+    }
   };
 
   const handleMcqResetAll = () => {

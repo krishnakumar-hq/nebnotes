@@ -20,6 +20,7 @@ import {
   DisplacementMethodOpticalBenchSVG,
   CombinationOfThinLensesSVG,
 } from './PhysicsChapter17Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -91,6 +92,15 @@ export function PhysicsChapter17Hub() {
 
   const handleCheckAnswer = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c17-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-17', topicId: 'chapter-17' },
+      });
+    }
   };
 
   const handleResetMcqs = () => {

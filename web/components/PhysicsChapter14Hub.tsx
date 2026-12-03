@@ -19,6 +19,7 @@ import {
   PoleConvexMirrorExerciseSVG,
   PlaneMirrorRealImageRayDiagramSVG,
 } from './PhysicsChapter14Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -96,6 +97,15 @@ export function PhysicsChapter14Hub() {
 
   const handleCheckAnswer = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c14-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-14', topicId: 'chapter-14' },
+      });
+    }
   };
 
   const handleResetMcqs = () => {

@@ -23,6 +23,7 @@ import {
   PoissonsRatioSVG,
   ElasticHysteresisSVG,
 } from './PhysicsChapter8Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -109,6 +110,15 @@ export function PhysicsChapter8Hub() {
 
   const handleCheckAnswer = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c8-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-8', topicId: 'chapter-8' },
+      });
+    }
   };
 
   const handleResetMcqs = () => {

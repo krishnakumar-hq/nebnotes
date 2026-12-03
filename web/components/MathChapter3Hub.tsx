@@ -30,6 +30,7 @@ import { Breadcrumb } from './Breadcrumb';
 import { BookmarkButton } from './BookmarkButton';
 import { ChapterProgressTracker } from './ChapterProgressTracker';
 import { CurveGraphBySection } from './MathChapter3Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 
 function formatBoxedAnswer(ans: string): string {
   if (!ans) return '';
@@ -448,7 +449,17 @@ export function MathChapter3Hub() {
                       <button
                         type="button"
                         disabled={!selected}
-                        onClick={() => setMcqChecked((prev) => ({ ...prev, [m.id]: true }))}
+                        onClick={() => {
+                          setMcqChecked((prev) => ({ ...prev, [m.id]: true }));
+                          if (selected) {
+                            analyticsTracker.trackMcqAttempt({
+                              questionId: `math-c3-${m.id}`,
+                              selectedOption: selected.toLowerCase(),
+                              timeTakenMs: 0,
+                              context: { educationLevel: 'school', subjectId: 'mathematics', unitId: 'chapter-3', topicId: 'chapter-3' },
+                            });
+                          }
+                        }}
                         className="px-3.5 py-1.5 rounded-lg bg-[#1D1D1F] text-white text-xs font-semibold disabled:opacity-40"
                       >
                         Check Answer

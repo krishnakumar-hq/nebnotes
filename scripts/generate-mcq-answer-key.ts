@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SOLVED_QUESTIONS } from '../shared/data/questions';
+import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../shared/data/bachelors';
+import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../shared/data/bachelors/serverProtectedResources';
 
 const root = path.resolve(process.cwd());
 const dataDir = path.join(root, 'shared', 'data');
@@ -72,6 +74,37 @@ async function extractModuleMcqs() {
         }
       }
     }
+
+    // Math Chapters (1, 2, 3, 15, 17, 19, 20, ...)
+    const mathMatch = file.match(/^mathChapter(\d+)Learning\.ts$/);
+    if (mathMatch) {
+      const chNum = Number(mathMatch[1]);
+      const mod = await import(pathToFileURL(path.join(dataDir, file)).href);
+      const mcqs = mod[`MATH_CHAPTER${chNum}_MCQS`];
+      if (Array.isArray(mcqs)) {
+        for (const m of mcqs) {
+          if (m.id && typeof m.correctOptionKey === 'string') {
+            keyMap[`math-c${chNum}-${m.id}`] = [m.correctOptionKey.trim().toLowerCase()];
+          }
+        }
+      }
+    }
+  }
+
+  // Bachelor's CSIT MCQs (public + protected units)
+  const courseCodeById = new Map<string, string>();
+  for (const c of ALL_BACHELOR_COURSES) {
+    courseCodeById.set(c.id, c.courseCode.toLowerCase());
+  }
+  for (const res of [...BACHELOR_RESOURCES, ...SERVER_PROTECTED_BACHELOR_RESOURCES]) {
+    const code = courseCodeById.get(res.courseId);
+    if (!code || !Array.isArray(res.questions)) continue;
+    res.questions.forEach((q, qIdx) => {
+      if (Array.isArray(q.options) && q.options.length > 0 && typeof q.correctIndex === 'number') {
+        const key = `${code}-u${res.unitNumber || 1}-${res.id}-${qIdx}`;
+        keyMap[key] = [String(q.correctIndex)];
+      }
+    });
   }
 }
 

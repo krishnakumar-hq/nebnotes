@@ -18,6 +18,7 @@ import {
   StandardModelParticleTableSVG,
   BlackHoleEventHorizonSVG,
 } from './PhysicsChapter26Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -111,6 +112,15 @@ export function PhysicsChapter26Hub() {
   const handleSubmitMCQ = (mcqId: string) => {
     if (selectedAnswers[mcqId] !== undefined) {
       setSubmittedAnswers((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c26-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-26', topicId: 'chapter-26' },
+      });
+    }
     }
   };
 

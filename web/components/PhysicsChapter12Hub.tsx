@@ -20,6 +20,7 @@ import {
   FerryBlackBodyCavitySVG,
   SeaAndLandBreezeSVG,
 } from './PhysicsChapter12Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -97,6 +98,15 @@ export function PhysicsChapter12Hub() {
 
   const handleCheckAnswer = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c12-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-12', topicId: 'chapter-12' },
+      });
+    }
   };
 
   const handleResetMcqs = () => {

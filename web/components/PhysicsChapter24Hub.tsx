@@ -18,6 +18,7 @@ import {
   BindingEnergyPerNucleonCurveSVG,
   NuclearFissionChainReactionSVG,
 } from './PhysicsChapter24Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -110,6 +111,15 @@ export function PhysicsChapter24Hub() {
   const handleSubmitMCQ = (mcqId: string) => {
     if (selectedAnswers[mcqId] !== undefined) {
       setSubmittedAnswers((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c24-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-24', topicId: 'chapter-24' },
+      });
+    }
     }
   };
 

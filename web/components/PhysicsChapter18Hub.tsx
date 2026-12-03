@@ -20,6 +20,7 @@ import {
   AchromaticDoubletSVG,
   DirectVisionAndAchromaticPrismsSVG,
 } from './PhysicsChapter18Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -91,6 +92,15 @@ export function PhysicsChapter18Hub() {
 
   const handleCheckAnswer = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c18-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-18', topicId: 'chapter-18' },
+      });
+    }
   };
 
   const handleResetMcqs = () => {

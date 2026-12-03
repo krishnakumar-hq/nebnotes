@@ -34,6 +34,7 @@ import { Breadcrumb } from './Breadcrumb';
 import { BookmarkButton } from './BookmarkButton';
 import { ChapterProgressTracker } from './ChapterProgressTracker';
 import { QuadratureVisualizer } from './MathChapter20Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 
 function formatBoxedAnswer(ans: string): string {
   if (!ans) return '';
@@ -436,7 +437,17 @@ export function MathChapter20Hub() {
                       <button
                         type="button"
                         disabled={!selected}
-                        onClick={() => setMcqChecked((prev) => ({ ...prev, [m.id]: true }))}
+                        onClick={() => {
+                          setMcqChecked((prev) => ({ ...prev, [m.id]: true }));
+                          if (selected) {
+                            analyticsTracker.trackMcqAttempt({
+                              questionId: `math-c20-${m.id}`,
+                              selectedOption: selected.toLowerCase(),
+                              timeTakenMs: 0,
+                              context: { educationLevel: 'school', subjectId: 'mathematics', unitId: 'chapter-20', topicId: 'chapter-20' },
+                            });
+                          }
+                        }}
                         className="px-3.5 py-1.5 rounded-lg bg-[#1D1D1F] text-white text-xs font-semibold disabled:opacity-40"
                       >
                         Check Answer

@@ -19,6 +19,7 @@ import {
   ZerothLawDiagramSVG,
   ThermometerBulbGeometrySVG,
 } from './PhysicsChapter9Visuals';
+import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
   Calculator,
@@ -96,6 +97,15 @@ export function PhysicsChapter9Hub() {
 
   const handleCheckAnswer = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
+    const sel = selectedAnswers[mcqId];
+    if (sel !== undefined) {
+      analyticsTracker.trackMcqAttempt({
+        questionId: `phy-c9-${mcqId}`,
+        selectedOption: String(sel),
+        timeTakenMs: 0,
+        context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-9', topicId: 'chapter-9' },
+      });
+    }
   };
 
   const handleResetMcqs = () => {

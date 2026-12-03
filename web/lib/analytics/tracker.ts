@@ -46,7 +46,7 @@ class UniversalAnalyticsTracker {
 
   public init(getToken: () => Promise<string | null>): void {
     this.tokenGetter = getToken;
-    if (this.initialized || typeof window === 'undefined') return;
+    if (this.initialized || typeof window === 'undefined' || this.isOptedOut()) return;
     this.initialized = true;
 
     try {
@@ -79,12 +79,18 @@ class UniversalAnalyticsTracker {
       if (optOut) {
         window.localStorage.setItem(OPT_OUT_STORAGE_KEY, '1');
         this.queue = { events: [], mcqAttempts: [], quizAttempts: [] };
+        this.initialized = false;
+        this.sessionId = '';
+        window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
         if (this.flushTimer) {
           clearTimeout(this.flushTimer);
           this.flushTimer = null;
         }
       } else {
         window.localStorage.removeItem(OPT_OUT_STORAGE_KEY);
+        if (this.tokenGetter) {
+          this.init(this.tokenGetter);
+        }
       }
     } catch {
       // Ignore storage restrictions
