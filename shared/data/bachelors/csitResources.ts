@@ -1,5 +1,6 @@
 import { BachelorCourseResource } from '../../types/bachelors';
 import { CSC115_UNIT1_RESOURCES } from './csitCsc115Unit1';
+import { MTH117_UNIT1_RESOURCES } from './csitMth117Unit1';
 
 /**
  * Public Unit 1 Bachelor's learning resources registry.
@@ -9,4 +10,5 @@ import { CSC115_UNIT1_RESOURCES } from './csitCsc115Unit1';
  */
 export const BACHELOR_RESOURCES: BachelorCourseResource[] = [
   ...CSC115_UNIT1_RESOURCES,
+  ...MTH117_UNIT1_RESOURCES,
 ];

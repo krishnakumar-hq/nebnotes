@@ -979,6 +979,114 @@ export const MCQ_ANSWER_KEY_MAP: Record<string, readonly string[]> = {
   "math-c3-mcq-3-9": [
     "a"
   ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-0": [
+    "1"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-1": [
+    "2"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-10": [
+    "1"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-11": [
+    "1"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-2": [
+    "1"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-3": [
+    "1"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-4": [
+    "3"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-5": [
+    "1"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-6": [
+    "1"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-7": [
+    "2"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-8": [
+    "1"
+  ],
+  "mth117-u1-csit-2079-mth117-u1-mcqs-9": [
+    "1"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-0": [
+    "1"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-1": [
+    "3"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-10": [
+    "1"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-11": [
+    "2"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-2": [
+    "1"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-3": [
+    "0"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-4": [
+    "2"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-5": [
+    "1"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-6": [
+    "2"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-7": [
+    "2"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-8": [
+    "1"
+  ],
+  "mth117-u2-csit-2079-mth117-u2-mcqs-9": [
+    "1"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-0": [
+    "1"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-1": [
+    "1"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-10": [
+    "1"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-11": [
+    "1"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-2": [
+    "2"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-3": [
+    "1"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-4": [
+    "2"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-5": [
+    "1"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-6": [
+    "2"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-7": [
+    "3"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-8": [
+    "2"
+  ],
+  "mth117-u3-csit-2079-mth117-u3-mcqs-9": [
+    "1"
+  ],
   "mth117-u4-csit-2079-mth117-u4-mcqs-0": [
     "1"
   ],
