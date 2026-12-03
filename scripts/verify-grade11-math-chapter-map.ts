@@ -54,7 +54,7 @@ GRADE11_MATH_TEXTBOOK_CHAPTERS.forEach((chapter, index) => {
 });
 
 const mathQuestions = SOLVED_QUESTIONS.filter((question) => question.subjectId === 'g11-sci-math');
-assert(mathQuestions.length === 437, `Expected all 437 Mathematics question records present in source (including Lessons 1, 15, 17, 19, and 20); found ${mathQuestions.length}.`);
+assert(mathQuestions.length === 544, `Expected all 544 Mathematics question records present in source (including Lessons 1, 2, 15, 17, 19, and 20); found ${mathQuestions.length}.`);
 assert(new Set(mathQuestions.map((question) => question.id)).size === mathQuestions.length, 'Mathematics question IDs must remain unique.');
 const unverifiedMathRecordIds = new Set([
   'q-g11-mat-ex2_1-q01',
@@ -95,10 +95,18 @@ for (const [exerciseNumber, chapterNumber] of Object.entries(expectedExerciseCha
       `Verified Exercise ${exerciseNumber} records must map to canonical Chapter ${chapterNumber}.`,
     );
   } else {
+    const verifiedRecords = records.filter((record) => !unverifiedMathRecordIds.has(record.id));
+    const legacyUnverifiedRecords = records.filter((record) => unverifiedMathRecordIds.has(record.id));
     assert(
-      records.every((record) => record.status === 'needs_review'
+      verifiedRecords.length > 0 &&
+        verifiedRecords.every((record) => record.status === 'verified'
+          && getGrade11MathTextbookChapterForRecord(record) === getGrade11MathTextbookChapterId(chapterNumber)),
+      `Verified Exercise ${exerciseNumber} records must map to canonical Chapter ${chapterNumber}.`,
+    );
+    assert(
+      legacyUnverifiedRecords.every((record) => record.status === 'needs_review'
         && getGrade11MathTextbookChapterForRecord(record) === undefined),
-      `Unconfirmed Exercise ${exerciseNumber} records must remain stored but unmapped until source review.`,
+      `Unconfirmed legacy Exercise ${exerciseNumber} records must remain stored but unmapped until source review.`,
     );
   }
 }
@@ -186,12 +194,16 @@ for (const exerciseNumber of ['2.1', '2.2']) {
 }
 const functionsQuestions = dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter2Id });
 assert(
-  functionsQuestions.length === 0,
-  'Unverified Functions records must not appear in the canonical verified chapter listing.',
+  functionsQuestions.length === 107,
+  `Canonical Functions chapter (${chapter2Id}) must expose all 107 verified records (6 worked examples + 101 exercise subparts); found ${functionsQuestions.length}.`,
 );
 assert(
-  !dataStore.getQuestions({ subjectId: 'g11-sci-math', chapterId: chapter2Id }).some((question) => question.exerciseNumber === '2.3'),
-  'Unverified Exercise 2.3 must not appear in the Functions chapter listing.',
+  functionsQuestions.some((question) => question.exerciseNumber === '2.3'),
+  'Verified Exercise 2.3 must appear in the canonical Functions chapter listing.',
+);
+assert(
+  functionsQuestions.every((question) => !unverifiedMathRecordIds.has(question.id)),
+  'Legacy unverified Functions records must not appear in the canonical verified Functions chapter listing.',
 );
 assert(
   dataStore.getQuestionById('q-g11-mat-ex2_3-q02')?.status === 'needs_review'

@@ -61,7 +61,6 @@ const MODULES: { id: MathChapter1Module; label: string; icon: React.ElementType;
 ];
 
 export function MathChapter1Hub() {
-  const [activeExercise, setActiveExercise] = useState<'all' | '1.1' | '1.2' | '1.3'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | 'easy' | 'medium' | 'hard'>('all');
   const [mcqCategory, setMcqCategory] = useState<'all' | MathChapter1McqItem['category']>('all');
@@ -69,14 +68,13 @@ export function MathChapter1Hub() {
   const [mcqChecked, setMcqChecked] = useState<Record<string, boolean>>({});
 
   const exerciseSections = useMemo(() => {
-    const sections: { ex: '1.1' | '1.2' | '1.3'; title: string; items: MathChapter1QuestionItem[] }[] = [
-      { ex: '1.1', title: 'Exercise 1.1 — Mathematical Logic', items: MATH_CHAPTER1_EXERCISE_1_1 },
-      { ex: '1.2', title: 'Exercise 1.2 — Sets & Set Identities', items: MATH_CHAPTER1_EXERCISE_1_2 },
-      { ex: '1.3', title: 'Exercise 1.3 — Real Number System, Intervals & Absolute Value', items: MATH_CHAPTER1_EXERCISE_1_3 },
+    const sections: { ex: '1.1' | '1.2' | '1.3'; anchorId: string; title: string; items: MathChapter1QuestionItem[] }[] = [
+      { ex: '1.1', anchorId: 'ex-1-1', title: 'Exercise 1.1 — Mathematical Logic', items: MATH_CHAPTER1_EXERCISE_1_1 },
+      { ex: '1.2', anchorId: 'ex-1-2', title: 'Exercise 1.2 — Sets & Set Identities', items: MATH_CHAPTER1_EXERCISE_1_2 },
+      { ex: '1.3', anchorId: 'ex-1-3', title: 'Exercise 1.3 — Real Number System, Intervals & Absolute Value', items: MATH_CHAPTER1_EXERCISE_1_3 },
     ];
     const q = searchQuery.trim().toLowerCase();
     return sections
-      .filter((sec) => activeExercise === 'all' || activeExercise === sec.ex)
       .map((sec) => ({
         ...sec,
         items: sec.items.filter((item) => {
@@ -91,7 +89,7 @@ export function MathChapter1Hub() {
         }),
       }))
       .filter((sec) => sec.items.length > 0);
-  }, [activeExercise, searchQuery, difficultyFilter]);
+  }, [searchQuery, difficultyFilter]);
 
   const filteredMcqs = useMemo(() => {
     if (mcqCategory === 'all') return MATH_CHAPTER1_MCQS;
@@ -272,22 +270,25 @@ export function MathChapter1Hub() {
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(['all', '1.1', '1.2', '1.3'] as const).map((ex) => (
-                <button
-                  key={ex}
-                  type="button"
-                  onClick={() => setActiveExercise(ex)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                    activeExercise === ex
-                      ? 'bg-[#1D1D1F] text-white'
-                      : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
-                  }`}
+            <nav aria-label="Jump to exercise section" className="flex flex-wrap items-center gap-1.5">
+              {[
+                { ex: '1.1', anchorId: 'ex-1-1', count: MATH_CHAPTER1_EXERCISE_1_1.length },
+                { ex: '1.2', anchorId: 'ex-1-2', count: MATH_CHAPTER1_EXERCISE_1_2.length },
+                { ex: '1.3', anchorId: 'ex-1-3', count: MATH_CHAPTER1_EXERCISE_1_3.length },
+              ].map((anchor) => (
+                <a
+                  key={anchor.ex}
+                  href={`#${anchor.anchorId}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById(anchor.anchorId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#1D1D1F] hover:text-white transition-colors"
                 >
-                  {ex === 'all' ? `All (${totalExerciseCount})` : `Ex ${ex}`}
-                </button>
+                  Exercise {anchor.ex} ({anchor.count})
+                </a>
               ))}
-            </div>
+            </nav>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2">
@@ -319,7 +320,7 @@ export function MathChapter1Hub() {
 
           <div className="space-y-10">
             {exerciseSections.map((sec) => (
-              <div key={sec.ex} className="space-y-2">
+              <div key={sec.ex} id={sec.anchorId} className="scroll-mt-28 space-y-2">
                 <h3 className="text-xl font-bold text-[#1D1D1F] border-b border-[#D2D2D7] pb-2">{sec.title}</h3>
                 <div className="divide-y divide-[#E5E5EA]">
                   {sec.items.map((item) => (

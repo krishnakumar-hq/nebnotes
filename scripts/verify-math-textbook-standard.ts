@@ -15,6 +15,7 @@ import {
 // 1. Ensure NO Show Solution / Hide Solution / Expand All / Collapse All toggles remain in Math Hubs
 for (const hubFile of [
   'web/components/MathChapter1Hub.tsx',
+  'web/components/MathChapter2Hub.tsx',
   'web/components/MathChapter15Hub.tsx',
   'web/components/MathChapter17Hub.tsx',
   'web/components/MathChapter19Hub.tsx',
@@ -65,7 +66,7 @@ for (const item of [
 
 // 6. All 324 Grade 11 Math SolvedQuestions must have intermediateSteps and finalAnswer
 const mathQs = SOLVED_QUESTIONS.filter((q) => q.subjectId === 'g11-sci-math');
-assert.equal(mathQs.length, 437, `Expected 437 Grade 11 Math questions, found ${mathQs.length}.`);
+assert.equal(mathQs.length, 544, `Expected 544 Grade 11 Math questions, found ${mathQs.length}.`);
 for (const q of mathQs) {
   assert.ok(Array.isArray(q.intermediateSteps) && q.intermediateSteps.length > 0, `${q.id} missing intermediateSteps.`);
   assert.ok(Boolean(q.finalAnswer), `${q.id} missing finalAnswer.`);

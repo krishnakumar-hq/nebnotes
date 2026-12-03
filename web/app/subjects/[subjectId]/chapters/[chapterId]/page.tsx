@@ -14,6 +14,7 @@ import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 const MathChapter1Hub = dynamic(() => import('../../../../../components/MathChapter1Hub').then((m) => m.MathChapter1Hub));
+const MathChapter2Hub = dynamic(() => import('../../../../../components/MathChapter2Hub').then((m) => m.MathChapter2Hub));
 const MathChapter15Hub = dynamic(() => import('../../../../../components/MathChapter15Hub').then((m) => m.MathChapter15Hub), { ssr: false });
 const MathChapter17Hub = dynamic(() => import('../../../../../components/MathChapter17Hub').then((m) => m.MathChapter17Hub), { ssr: false });
 const MathChapter19Hub = dynamic(() => import('../../../../../components/MathChapter19Hub').then((m) => m.MathChapter19Hub), { ssr: false });
@@ -522,6 +523,11 @@ function ChapterNotesReaderContent() {
   // Grade 11 Mathematics Chapter 1: Logic, Sets and Real Number System Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c01' || chapterId === 'g11-mat-c01' || chapterId === 'chapter-1')) {
     return <MathChapter1Hub />;
+  }
+
+  // Grade 11 Mathematics Chapter 2: Unit 2 — Functions Hub
+  if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c02' || chapterId === 'chapter-2')) {
+    return <MathChapter2Hub />;
   }
 
   // Grade 11 Mathematics Chapter 15: Limits and Continuity Hub

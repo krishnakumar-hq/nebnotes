@@ -1,5 +1,6 @@
 import { SolvedQuestion } from '../types';
 import { MATH_CHAPTER1_ALL_SOLVED_QUESTIONS } from './grade11MathChapter1Learning';
+import { MATH_CHAPTER2_ALL_SOLVED_QUESTIONS } from './grade11MathChapter2Learning';
 
 /**
  * Grade 11 Mathematics Solution Manual — Unit 1: Algebra (source records)
@@ -1552,4 +1553,5 @@ export const GRADE11_MATH_SOLUTIONS_UNIT1: SolvedQuestion[] = [
     ]
   },
   ...MATH_CHAPTER1_ALL_SOLVED_QUESTIONS,
+  ...MATH_CHAPTER2_ALL_SOLVED_QUESTIONS,
 ];
