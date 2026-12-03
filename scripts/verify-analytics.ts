@@ -16,6 +16,12 @@ import {
   updateStudentPreferences,
 } from '../web/lib/analytics/service';
 import { computeStreakFromDates, isMeaningfulStudyDay } from '../web/lib/analytics/streakEngine';
+import {
+  getSubjectDisplayName,
+  getUnitDisplayName,
+  loadQuestionDetailAsync,
+  resolveLessonHref,
+} from '../web/lib/analytics/curriculumLookup';
 import type { D1DatabaseLike, D1PreparedStatementLike } from '../web/lib/analytics/types';
 import { getNepalDateString, isConsecutiveDay } from '../web/lib/studyStreak';
 import { POST as eventsPost } from '../web/app/api/analytics/events/route';
@@ -526,6 +532,100 @@ async function runTests() {
     assert.ok(!uiSrc.includes('user.uid'));
 
     console.log('PASS [10]: Anonymous isolation, quiz scoring, unverified separation, opt-out, answer keys & UI verified');
+
+    // 11. Anonymous Event Allowlist, Duplicate Quiz Question Protection, Skipped Questions & Mistake Lookup
+    {
+      // 11a. Anonymous fabricated study_time_ping & lesson_completed must be blocked
+      const anonFakeRes = await ingestAnalyticsBatch(
+        {
+          sessionId: 'sess_anon_fake_events',
+          events: [
+            {
+              eventId: 'evt_anon_fake_time',
+              sessionId: 'sess_anon_fake_events',
+              eventType: 'study_time_ping',
+              durationSeconds: 300,
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'physics' },
+            },
+            {
+              eventId: 'evt_anon_fake_lesson',
+              sessionId: 'sess_anon_fake_events',
+              eventType: 'lesson_completed',
+              progressPercent: 100,
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'physics', lessonId: 'g11-phy-c01' },
+            },
+          ],
+        },
+        null,
+        d1
+      );
+      assert.equal(anonFakeRes.storedEvents, 0, 'Anonymous study_time_ping & lesson_completed must be blocked');
+
+      // 11b. Duplicate quiz question submissions cannot inflate marks; skipped questions handled accurately
+      const stuKey2 = await deriveStudentKey('firebase-uid-quiz-dedup');
+      const dupSessionId = 'qs_dup_and_skip_test';
+      await ingestAnalyticsBatch(
+        {
+          sessionId: 'sess_dup_quiz',
+          mcqAttempts: [
+            {
+              attemptId: 'mcq_dup_1a',
+              sessionId: 'sess_dup_quiz',
+              quizSessionId: dupSessionId,
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry' },
+              questionId: 'chem-u1-mcq-1', // correct '0'
+              selectedOption: '0',
+              timeTakenMs: 1000,
+            },
+            {
+              attemptId: 'mcq_dup_1b',
+              sessionId: 'sess_dup_quiz',
+              quizSessionId: dupSessionId,
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry' },
+              questionId: 'chem-u1-mcq-1', // duplicate question in same quiz session
+              selectedOption: '0',
+              timeTakenMs: 500,
+            },
+          ],
+          quizAttempts: [
+            {
+              quizAttemptId: 'quiz_dup_skip_1',
+              sessionId: 'sess_dup_quiz',
+              quizSessionId: dupSessionId,
+              quizTitle: 'Dedup & Skip Quiz',
+              context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry' },
+              totalQuestions: 4,
+              attemptedQuestions: 1,
+              skippedQuestions: 3,
+              correctAnswers: 4, // fabricated
+              incorrectAnswers: 0,
+              durationSeconds: 30,
+              status: 'completed',
+            },
+          ],
+        },
+        { studentKey: stuKey2 },
+        d1
+      );
+      const dash2 = await getStudentDashboardData(stuKey2, d1);
+      const dupQuiz = dash2.quizResults?.find((q) => q.quizAttemptId === 'quiz_dup_skip_1');
+      assert.ok(dupQuiz);
+      assert.equal(dupQuiz.marksObtained, 1, 'Duplicate question in same quizSessionId must only count once');
+      assert.equal(dupQuiz.maxMarks, 4);
+      assert.equal(dupQuiz.verificationStatus, 'partial_verified');
+
+      // 11c. Curriculum & Mistake Lookup deep-link + question content resolution
+      assert.ok(getSubjectDisplayName('csc115').includes('C Programming'));
+      assert.ok(getUnitDisplayName('csc115', 'unit-6').includes('Arrays'));
+      assert.equal(
+        resolveLessonHref({ educationLevel: 'bachelors', subjectId: 'csc115', unitId: 'unit-6', semester: 1 }),
+        '/bachelors/csit/semester-1/csc115-c-programming/unit-6'
+      );
+      const resolvedPhy = await loadQuestionDetailAsync('phy-c1-mcq-1', '1', '0');
+      assert.ok(resolvedPhy && resolvedPhy.questionText.length > 5, 'Should resolve Physics question text');
+
+      console.log('PASS [11]: Anonymous allowlist, quiz dedup/skips, and mistake/curriculum lookup verified');
+    }
   }
 
   console.log('==========================================================');

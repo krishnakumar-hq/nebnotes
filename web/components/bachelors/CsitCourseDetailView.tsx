@@ -323,6 +323,21 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const handleToggleUnitDone = async (unitId: string) => {
     const next = await bachelorStore.toggleUnitCompleted(unitId, user?.uid);
     setStudentState(next);
+    if (next.completedUnitIds.includes(unitId)) {
+      const unitObj = course.units.find((u) => u.id === unitId);
+      analyticsTracker.trackEvent('lesson_completed', {
+        immediate: true,
+        progressPercent: 100,
+        context: {
+          educationLevel: 'bachelors',
+          gradeOrProgramme: course.programmeId || 'csit',
+          semester: course.semesterNumber,
+          subjectId: course.courseCode.toLowerCase(),
+          unitId: unitObj ? `unit-${unitObj.unitNumber}` : unitId,
+          lessonId: unitId,
+        },
+      });
+    }
   };
 
   return (

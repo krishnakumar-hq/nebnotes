@@ -229,6 +229,9 @@ export interface StudentDashboardData {
   mistakeHistory?: Array<{
     attemptId: string;
     questionId: string;
+    educationLevel: string;
+    gradeOrProgramme: string;
+    semester: number | null;
     subjectId: string;
     unitId: string | null;
     topicId: string | null;
@@ -246,6 +249,18 @@ export interface StudentDashboardData {
     lessonId: string;
     subjectId: string;
     unitId: string | null;
+    gradeOrProgramme: string;
+    semester: number | null;
+    maxMilestone: number;
+    completed: boolean;
+    activeSeconds: number;
+    lastAccessedAt: string;
+  }>;
+  lessonProgress?: Array<{
+    lessonId: string;
+    subjectId: string;
+    unitId: string | null;
+    educationLevel: string;
     gradeOrProgramme: string;
     semester: number | null;
     maxMilestone: number;

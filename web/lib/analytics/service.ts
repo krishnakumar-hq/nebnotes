@@ -24,6 +24,12 @@ const LOW_PRIORITY_EVENTS = new Set([
   'search_used',
 ]);
 
+const ANONYMOUS_ALLOWED_EVENTS = new Set([
+  'page_view',
+  'website_visit',
+  'search_used',
+]);
+
 function clampInt(val: unknown, min: number, max: number, fallback = 0): number {
   if (typeof val !== 'number' || !Number.isFinite(val)) return fallback;
   return Math.max(min, Math.min(max, Math.round(val)));
@@ -184,11 +190,18 @@ export async function ingestAnalyticsBatch(
     const eventId = safeId(ev.eventId);
     if (!eventId) continue;
 
+    // Anonymous visitors may only record explicitly permitted traffic/search events with 0 study duration
+    if (!studentKey && !ANONYMOUS_ALLOWED_EVENTS.has(ev.eventType)) {
+      continue;
+    }
+
     if (quota.degradedMode && LOW_PRIORITY_EVENTS.has(ev.eventType)) {
       continue;
     }
 
-    const durationSec = clampInt(ev.durationSeconds, 0, MAX_DURATION_SECONDS_PER_PING, 0);
+    const durationSec = studentKey
+      ? clampInt(ev.durationSeconds, 0, MAX_DURATION_SECONDS_PER_PING, 0)
+      : 0;
     const progressPct =
       ev.progressPercent !== undefined && ev.progressPercent !== null
         ? clampInt(ev.progressPercent, 0, 100, 0)
@@ -363,16 +376,26 @@ export async function ingestAnalyticsBatch(
       if (quizSessionId && status === 'completed') {
         const qRows = await db
           .prepare(
-            `SELECT verification_source, is_correct
+            `SELECT question_id, verification_source, is_correct
              FROM mcq_attempts
-             WHERE student_key = ?1 AND quiz_session_id = ?2`
+             WHERE student_key = ?1 AND quiz_session_id = ?2
+             ORDER BY created_at ASC`
           )
           .bind(studentKey, quizSessionId)
-          .all<{ verification_source: string; is_correct: number }>();
+          .all<{ question_id: string; verification_source: string; is_correct: number }>();
 
-        const attempts = qRows.results || [];
-        if (attempts.length > 0) {
-          for (const a of attempts) {
+        // Deduplicate by question_id (first attempt in session) and cap at totalQ so duplicates cannot inflate marks
+        const seenQuestions = new Set<string>();
+        const uniqueAttempts: Array<{ verification_source: string; is_correct: number }> = [];
+        for (const a of qRows.results || []) {
+          if (seenQuestions.has(a.question_id)) continue;
+          seenQuestions.add(a.question_id);
+          uniqueAttempts.push(a);
+          if (uniqueAttempts.length >= totalQ) break;
+        }
+
+        if (uniqueAttempts.length > 0) {
+          for (const a of uniqueAttempts) {
             if (a.verification_source === 'server_registry') {
               verifiedQuestions += 1;
               if (a.is_correct === 1) verifiedCorrect += 1;
@@ -383,9 +406,15 @@ export async function ingestAnalyticsBatch(
           }
           if (verifiedQuestions > 0) {
             marksObtained = verifiedCorrect;
-            maxMarks = unverifiedQuestions === 0 ? totalQ : verifiedQuestions;
-            accuracy = Math.round((verifiedCorrect / verifiedQuestions) * 1000) / 10;
-            verificationStatus = unverifiedQuestions === 0 ? 'server_verified' : 'partial_verified';
+            const fullyVerified = unverifiedQuestions === 0 && verifiedQuestions === totalQ;
+            maxMarks = totalQ;
+            accuracy = fullyVerified
+              ? Math.round((verifiedCorrect / totalQ) * 1000) / 10
+              : Math.round((verifiedCorrect / verifiedQuestions) * 1000) / 10;
+            verificationStatus =
+              unverifiedQuestions === 0 && verifiedQuestions === totalQ
+                ? 'server_verified'
+                : 'partial_verified';
           }
         }
       }
@@ -761,17 +790,18 @@ export async function getStudentDashboardData(
 
   const recentLessonsRows = await db
     .prepare(
-      `SELECT lesson_id, subject_id, unit_id, grade_or_programme, semester, max_milestone, completed, active_seconds, last_accessed_at
+      `SELECT lesson_id, subject_id, unit_id, education_level, grade_or_programme, semester, max_milestone, completed, active_seconds, last_accessed_at
        FROM lesson_progress
        WHERE student_key = ?1
        ORDER BY last_accessed_at DESC
-       LIMIT 10`
+       LIMIT 500`
     )
     .bind(studentKey)
     .all<{
       lesson_id: string;
       subject_id: string;
       unit_id: string | null;
+      education_level: string;
       grade_or_programme: string;
       semester: number | null;
       max_milestone: number;
@@ -806,16 +836,19 @@ export async function getStudentDashboardData(
 
   const mistakeRows = await db
     .prepare(
-      `SELECT attempt_id, question_id, subject_id, unit_id, topic_id, selected_option, correct_option, time_taken_ms, attempt_number, created_at
+      `SELECT attempt_id, question_id, education_level, grade_or_programme, semester, subject_id, unit_id, topic_id, selected_option, correct_option, time_taken_ms, attempt_number, created_at
        FROM mcq_attempts
        WHERE student_key = ?1 AND verification_source = 'server_registry' AND is_correct = 0
        ORDER BY created_at DESC
-       LIMIT 100`
+       LIMIT 250`
     )
     .bind(studentKey)
     .all<{
       attempt_id: string;
       question_id: string;
+      education_level: string;
+      grade_or_programme: string;
+      semester: number | null;
       subject_id: string;
       unit_id: string | null;
       topic_id: string | null;
@@ -1239,6 +1272,9 @@ export async function getStudentDashboardData(
     mistakeHistory: (mistakeRows.results || []).map((m) => ({
       attemptId: m.attempt_id,
       questionId: m.question_id,
+      educationLevel: m.education_level,
+      gradeOrProgramme: m.grade_or_programme,
+      semester: m.semester,
       subjectId: m.subject_id,
       unitId: m.unit_id,
       topicId: m.topic_id,
@@ -1249,10 +1285,22 @@ export async function getStudentDashboardData(
       createdAt: m.created_at,
     })),
     topicPerformance: { strongTopics, weakTopics },
-    recentLessons: (recentLessonsRows.results || []).map((l) => ({
+    recentLessons: (recentLessonsRows.results || []).slice(0, 10).map((l) => ({
       lessonId: l.lesson_id,
       subjectId: l.subject_id,
       unitId: l.unit_id,
+      gradeOrProgramme: l.grade_or_programme,
+      semester: l.semester,
+      maxMilestone: l.max_milestone,
+      completed: l.completed === 1,
+      activeSeconds: l.active_seconds,
+      lastAccessedAt: l.last_accessed_at,
+    })),
+    lessonProgress: (recentLessonsRows.results || []).map((l) => ({
+      lessonId: l.lesson_id,
+      subjectId: l.subject_id,
+      unitId: l.unit_id,
+      educationLevel: l.education_level,
       gradeOrProgramme: l.grade_or_programme,
       semester: l.semester,
       maxMilestone: l.max_milestone,

@@ -9,11 +9,35 @@ const root = path.resolve(process.cwd());
 const dataDir = path.join(root, 'shared', 'data');
 
 const keyMap: Record<string, string[]> = {};
+const keySources: Record<string, string> = {};
+
+function registerKey(id: string, accepted: string[], source: string) {
+  const normalized = Array.from(
+    new Set(accepted.map((a) => String(a).trim().toLowerCase()).filter(Boolean))
+  ).sort();
+  if (normalized.length === 0) return;
+
+  const existing = keyMap[id];
+  if (existing) {
+    const existingSorted = [...existing].sort();
+    const identical =
+      existingSorted.length === normalized.length &&
+      existingSorted.every((v, idx) => v === normalized[idx]);
+    if (!identical) {
+      throw new Error(
+        `MCQ answer-key collision for "${id}": ${keySources[id]} (${existingSorted.join(',')}) vs ${source} (${normalized.join(',')})`
+      );
+    }
+    return;
+  }
+  keyMap[id] = normalized;
+  keySources[id] = source;
+}
 
 // 1. SOLVED_QUESTIONS (Grades 6-12)
 for (const q of SOLVED_QUESTIONS) {
   if (q.type === 'mcq' && q.correctOptionKey) {
-    keyMap[q.id] = [String(q.correctOptionKey).toLowerCase()];
+    registerKey(q.id, [String(q.correctOptionKey)], 'SOLVED_QUESTIONS');
   }
 }
 
@@ -37,7 +61,7 @@ async function extractModuleMcqs() {
               : [];
           if (accepted.length > 0 && (m.number !== undefined || m.id)) {
             const qNum = m.number ?? m.id;
-            keyMap[`chem-u${unitNum}-mcq-${qNum}`] = accepted;
+            registerKey(`chem-u${unitNum}-mcq-${qNum}`, accepted, file);
           }
         }
       }
@@ -53,7 +77,7 @@ async function extractModuleMcqs() {
         for (const m of mcqs) {
           if (typeof m.correctIndex === 'number') {
             const idPart = m.id || `mcq-${m.questionNumber}`;
-            keyMap[`phy-c${chNum}-${idPart}`] = [String(m.correctIndex)];
+            registerKey(`phy-c${chNum}-${idPart}`, [String(m.correctIndex)], file);
           }
         }
       }
@@ -69,7 +93,7 @@ async function extractModuleMcqs() {
         for (const m of mcqs) {
           if (typeof m.correctIndex === 'number') {
             const idPart = m.id || `mcq-${m.questionNumber}`;
-            keyMap[`comp-u${unitNum}-${idPart}`] = [String(m.correctIndex)];
+            registerKey(`comp-u${unitNum}-${idPart}`, [String(m.correctIndex)], file);
           }
         }
       }
@@ -84,7 +108,7 @@ async function extractModuleMcqs() {
       if (Array.isArray(mcqs)) {
         for (const m of mcqs) {
           if (m.id && typeof m.correctOptionKey === 'string') {
-            keyMap[`math-c${chNum}-${m.id}`] = [m.correctOptionKey.trim().toLowerCase()];
+            registerKey(`math-c${chNum}-${m.id}`, [m.correctOptionKey], file);
           }
         }
       }
@@ -102,7 +126,7 @@ async function extractModuleMcqs() {
     res.questions.forEach((q, qIdx) => {
       if (Array.isArray(q.options) && q.options.length > 0 && typeof q.correctIndex === 'number') {
         const key = `${code}-u${res.unitNumber || 1}-${res.id}-${qIdx}`;
-        keyMap[key] = [String(q.correctIndex)];
+        registerKey(key, [String(q.correctIndex)], `bachelors:${res.id}`);
       }
     });
   }

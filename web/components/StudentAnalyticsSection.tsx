@@ -21,6 +21,13 @@ import { useAuth } from '../lib/authContext';
 import { analyticsTracker } from '../lib/analytics/tracker';
 import { SUBJECTS, CHAPTERS } from '../../shared/data/curriculum';
 import { ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
+import {
+  getSubjectDisplayName,
+  getUnitDisplayName,
+  loadQuestionDetailAsync,
+  resolveLessonHref,
+  type ResolvedQuestionDetail,
+} from '../lib/analytics/curriculumLookup';
 import type { StudentDashboardData } from '../lib/analytics/types';
 
 function formatDuration(seconds: number): string {
@@ -43,11 +50,17 @@ export const StudentAnalyticsSection: React.FC = () => {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [optedOut, setOptedOut] = useState<boolean>(() => analyticsTracker.isOptedOut());
   const [levelFilter, setLevelFilter] = useState<'all' | 'school' | 'bachelors'>('all');
+  const [gradeOrSemFilter, setGradeOrSemFilter] = useState<string>('all');
   const [subjectFilter, setSubjectFilter] = useState<string>('all');
   const [expandedQuizId, setExpandedQuizId] = useState<string | null>(null);
   const [expandedSubjectId, setExpandedSubjectId] = useState<string | null>(null);
   const [mistakeSubjectFilter, setMistakeSubjectFilter] = useState<string>('all');
   const [repeatedMistakesOnly, setRepeatedMistakesOnly] = useState<boolean>(false);
+  const [mistakesLimit, setMistakesLimit] = useState<number>(25);
+  const [expandedMistakeId, setExpandedMistakeId] = useState<string | null>(null);
+  const [questionCache, setQuestionCache] = useState<Record<string, ResolvedQuestionDetail | 'unavailable'>>({});
+  const [curriculumStatusFilter, setCurriculumStatusFilter] = useState<'all' | 'completed' | 'in_progress' | 'not_started'>('all');
+  const [curriculumLimit, setCurriculumLimit] = useState<number>(20);
 
   const loadAnalytics = useCallback(async () => {
     if (!user) return;
@@ -149,6 +162,26 @@ export const StudentAnalyticsSection: React.FC = () => {
       }
     } catch {
       setError('Could not delete analytics records right now.');
+    }
+  };
+
+  const handleInspectQuestion = async (
+    attemptId: string,
+    questionId: string,
+    selectedOption: string,
+    correctOption: string | null
+  ) => {
+    if (expandedMistakeId === attemptId) {
+      setExpandedMistakeId(null);
+      return;
+    }
+    setExpandedMistakeId(attemptId);
+    if (!questionCache[attemptId]) {
+      const resolved = await loadQuestionDetailAsync(questionId, selectedOption, correctOption);
+      setQuestionCache((prev) => ({
+        ...prev,
+        [attemptId]: resolved || 'unavailable',
+      }));
     }
   };
 
@@ -279,104 +312,221 @@ export const StudentAnalyticsSection: React.FC = () => {
       )}
 
       {/* Dashboard Filters */}
-      <div className="bg-white rounded-3xl p-4 border border-cream-200 shadow-card flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-bold text-nepal-navy">Filter Academic Report</span>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <select
-            value={levelFilter}
-            onChange={(e) => {
-              setLevelFilter(e.target.value as 'all' | 'school' | 'bachelors');
-              setSubjectFilter('all');
-            }}
-            aria-label="Filter by education level"
-            className="px-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50 text-nepal-navy font-semibold"
-          >
-            <option value="all">All Levels (School &amp; Bachelor&apos;s)</option>
-            <option value="school">School (Grades 6–12)</option>
-            <option value="bachelors">Bachelor&apos;s (B.Sc. CSIT)</option>
-          </select>
-          <select
-            value={subjectFilter}
-            onChange={(e) => setSubjectFilter(e.target.value)}
-            aria-label="Filter by subject"
-            className="px-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50 text-nepal-navy font-semibold"
-          >
-            <option value="all">All Subjects</option>
-            {data.subjectPerformance
-              .filter((s) => levelFilter === 'all' || s.educationLevel === levelFilter)
-              .map((s) => (
-                <option key={s.subjectId} value={s.subjectId}>
-                  {s.subjectId}
-                </option>
-              ))}
-          </select>
-        </div>
-      </div>
+      {(() => {
+        const isFiltered =
+          levelFilter !== 'all' || gradeOrSemFilter !== 'all' || subjectFilter !== 'all';
+        const matchesFilter = (item: {
+          educationLevel?: string;
+          gradeOrProgramme?: string;
+          semester?: number | null;
+          subjectId?: string;
+        }) => {
+          if (levelFilter !== 'all' && item.educationLevel !== levelFilter) return false;
+          if (gradeOrSemFilter !== 'all') {
+            if (levelFilter === 'bachelors') {
+              if (String(item.semester ?? '') !== gradeOrSemFilter) return false;
+            } else {
+              if (String(item.gradeOrProgramme ?? '') !== gradeOrSemFilter) return false;
+            }
+          }
+          if (subjectFilter !== 'all' && item.subjectId !== subjectFilter) return false;
+          return true;
+        };
 
-      {/* Overview KPI Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
-          <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
-            <Clock className="w-4 h-4 text-sky-600" />
-            <span>Active Study Time</span>
-          </div>
-          <p className="text-2xl font-extrabold text-nepal-navy mt-2">
-            {formatDuration(ov.totalStudySeconds)}
-          </p>
-          <p className="text-[11px] text-nepal-slate mt-1">
-            Today: {formatDuration(ov.todayStudySeconds)} · Wk: {formatDuration(ov.weeklyStudySeconds)} · Mo: {formatDuration(ov.monthlyStudySeconds)}
-          </p>
-        </div>
+        const filteredSubjects = data.subjectPerformance.filter(matchesFilter);
+        const filteredQuizzes = (data.quizResults || []).filter(matchesFilter);
+        const filteredVerifiedQuizzes = filteredQuizzes.filter(
+          (q) =>
+            (q.verificationStatus === 'server_verified' ||
+              q.verificationStatus === 'partial_verified') &&
+            q.verifiedQuestions > 0
+        );
 
-        <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
-          <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
-            <Target className="w-4 h-4 text-emerald-600" />
-            <span>Verified MCQ Accuracy</span>
-          </div>
-          <p className="text-2xl font-extrabold text-nepal-navy mt-2">{ov.overallAccuracy}%</p>
-          <p className="text-[11px] text-nepal-slate mt-1">
-            {ov.totalMcqCorrect} correct · {ov.totalMcqIncorrect} wrong · {ov.totalMcqAttempted} total
-            {(ov.unverifiedMcqAttempted ?? 0) > 0 ? ` (${ov.unverifiedMcqAttempted} unverified)` : ''}
-          </p>
-        </div>
+        const kpiStudySeconds = isFiltered
+          ? filteredSubjects.reduce((s, r) => s + r.activeSeconds, 0)
+          : ov.totalStudySeconds;
+        const kpiAttempted = isFiltered
+          ? filteredSubjects.reduce((s, r) => s + r.mcqAttempted, 0)
+          : ov.totalMcqAttempted;
+        const kpiCorrect = isFiltered
+          ? filteredSubjects.reduce((s, r) => s + r.mcqCorrect, 0)
+          : ov.totalMcqCorrect;
+        const kpiIncorrect = isFiltered
+          ? filteredSubjects.reduce((s, r) => s + r.mcqIncorrect, 0)
+          : ov.totalMcqIncorrect;
+        const kpiVerifiedTotal = kpiCorrect + kpiIncorrect;
+        const kpiUnverified = Math.max(0, kpiAttempted - kpiVerifiedTotal);
+        const kpiAccuracy =
+          kpiVerifiedTotal > 0 ? Math.round((kpiCorrect / kpiVerifiedTotal) * 100) : 0;
+        const kpiQuizAvg =
+          filteredVerifiedQuizzes.length > 0
+            ? Math.round(
+                (filteredVerifiedQuizzes.reduce((s, q) => s + q.accuracyPercent, 0) /
+                  filteredVerifiedQuizzes.length) *
+                  10
+              ) / 10
+            : null;
+        const kpiLessonsCompleted = isFiltered
+          ? filteredSubjects.reduce((s, r) => s + r.lessonsCompleted, 0)
+          : ov.lessonsCompleted;
+        const kpiLessonsInProgress = isFiltered
+          ? filteredSubjects.reduce(
+              (s, r) => s + Math.max(0, r.lessonsStarted - r.lessonsCompleted),
+              0
+            )
+          : ov.lessonsInProgress ?? 0;
 
-        <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
-          <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
-            <Award className="w-4 h-4 text-indigo-600" />
-            <span>Quiz Marks &amp; Avg</span>
-          </div>
-          <p className="text-2xl font-extrabold text-nepal-navy mt-2">
-            {ov.averageQuizPercentage !== null && ov.averageQuizPercentage !== undefined
-              ? `${ov.averageQuizPercentage}%`
-              : '—'}
-          </p>
-          <p className="text-[11px] text-nepal-slate mt-1">
-            {ov.verifiedQuizAttempts ?? 0} verified / {ov.totalQuizAttempts ?? 0} quizzes
-          </p>
-        </div>
+        return (
+          <>
+            <div className="bg-white rounded-3xl p-4 border border-cream-200 shadow-card flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-bold text-nepal-navy">Filter Academic Report</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <select
+                  value={levelFilter}
+                  onChange={(e) => {
+                    setLevelFilter(e.target.value as 'all' | 'school' | 'bachelors');
+                    setGradeOrSemFilter('all');
+                    setSubjectFilter('all');
+                  }}
+                  aria-label="Filter by education level"
+                  className="px-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50 text-nepal-navy font-semibold"
+                >
+                  <option value="all">All Levels (School &amp; Bachelor&apos;s)</option>
+                  <option value="school">School (Grades 6–12)</option>
+                  <option value="bachelors">Bachelor&apos;s (B.Sc. CSIT)</option>
+                </select>
+                {levelFilter === 'school' && (
+                  <select
+                    value={gradeOrSemFilter}
+                    onChange={(e) => {
+                      setGradeOrSemFilter(e.target.value);
+                      setSubjectFilter('all');
+                    }}
+                    aria-label="Filter by grade"
+                    className="px-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50 text-nepal-navy font-semibold"
+                  >
+                    <option value="all">All Grades (6–12)</option>
+                    {['6', '7', '8', '9', '10', '11', '12'].map((g) => (
+                      <option key={g} value={g}>
+                        Class {g}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {levelFilter === 'bachelors' && (
+                  <select
+                    value={gradeOrSemFilter}
+                    onChange={(e) => {
+                      setGradeOrSemFilter(e.target.value);
+                      setSubjectFilter('all');
+                    }}
+                    aria-label="Filter by semester"
+                    className="px-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50 text-nepal-navy font-semibold"
+                  >
+                    <option value="all">All Semesters (1–8)</option>
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
+                      <option key={sem} value={String(sem)}>
+                        Semester {sem}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <select
+                  value={subjectFilter}
+                  onChange={(e) => setSubjectFilter(e.target.value)}
+                  aria-label="Filter by subject"
+                  className="px-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50 text-nepal-navy font-semibold"
+                >
+                  <option value="all">All Subjects</option>
+                  {data.subjectPerformance
+                    .filter((s) => levelFilter === 'all' || s.educationLevel === levelFilter)
+                    .map((s) => (
+                      <option key={s.subjectId} value={s.subjectId}>
+                        {getSubjectDisplayName(s.subjectId)}
+                      </option>
+                    ))}
+                </select>
+                {isFiltered && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLevelFilter('all');
+                      setGradeOrSemFilter('all');
+                      setSubjectFilter('all');
+                    }}
+                    className="px-3 py-1.5 rounded-xl border border-cream-300 text-nepal-slate hover:text-nepal-navy font-semibold"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
 
-        <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
-          <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
-            <Flame className="w-4 h-4 text-orange-500" />
-            <span>Daily Study Streak</span>
-          </div>
-          <p className="text-2xl font-extrabold text-nepal-navy mt-2">{ov.currentStreak} days</p>
-          <p className="text-[11px] text-nepal-slate mt-1">
-            Best: {ov.longestStreak}d · {ov.totalActiveDays} meaningful days
-          </p>
-        </div>
+            {/* Overview KPI Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
+                <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
+                  <Clock className="w-4 h-4 text-sky-600" />
+                  <span>Active Study Time</span>
+                </div>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2">
+                  {formatDuration(kpiStudySeconds)}
+                </p>
+                <p className="text-[11px] text-nepal-slate mt-1">
+                  Today: {formatDuration(ov.todayStudySeconds)} · Wk: {formatDuration(ov.weeklyStudySeconds)}
+                </p>
+              </div>
 
-        <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card col-span-2 lg:col-span-1">
-          <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
-            <BookOpen className="w-4 h-4 text-violet-600" />
-            <span>Lessons Progress</span>
-          </div>
-          <p className="text-2xl font-extrabold text-nepal-navy mt-2">{ov.lessonsCompleted}</p>
-          <p className="text-[11px] text-nepal-slate mt-1">
-            Completed · {ov.lessonsInProgress ?? 0} in progress · {ov.subjectsStudied} subjects
-          </p>
-        </div>
-      </div>
+              <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
+                <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
+                  <Target className="w-4 h-4 text-emerald-600" />
+                  <span>Verified MCQ Accuracy</span>
+                </div>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2">{kpiAccuracy}%</p>
+                <p className="text-[11px] text-nepal-slate mt-1">
+                  {kpiCorrect}✓ · {kpiIncorrect}✗ · {kpiAttempted} total
+                  {kpiUnverified > 0 ? ` (${kpiUnverified} unverified)` : ''}
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
+                <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
+                  <Award className="w-4 h-4 text-indigo-600" />
+                  <span>Quiz Marks &amp; Avg</span>
+                </div>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2">
+                  {kpiQuizAvg !== null ? `${kpiQuizAvg}%` : '—'}
+                </p>
+                <p className="text-[11px] text-nepal-slate mt-1">
+                  {filteredVerifiedQuizzes.length} verified / {filteredQuizzes.length} quizzes
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
+                <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
+                  <Flame className="w-4 h-4 text-orange-500" />
+                  <span>Daily Study Streak</span>
+                </div>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2">{ov.currentStreak} days</p>
+                <p className="text-[11px] text-nepal-slate mt-1">
+                  Best: {ov.longestStreak}d · {ov.totalActiveDays} meaningful days
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card col-span-2 lg:col-span-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
+                  <BookOpen className="w-4 h-4 text-violet-600" />
+                  <span>Lessons Progress</span>
+                </div>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2">{kpiLessonsCompleted}</p>
+                <p className="text-[11px] text-nepal-slate mt-1">
+                  Completed · {kpiLessonsInProgress} in progress
+                </p>
+              </div>
+            </div>
+          </>
+        );
+      })()}
 
       {/* Weekly Goal + Streak Heatmap + Badges */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -764,7 +914,7 @@ export const StudentAnalyticsSection: React.FC = () => {
               {Array.from(new Set((data.mistakeHistory || []).map((m) => m.subjectId))).map(
                 (sid) => (
                   <option key={sid} value={sid}>
-                    {sid}
+                    {getSubjectDisplayName(sid)}
                   </option>
                 )
               )}
@@ -782,6 +932,12 @@ export const StudentAnalyticsSection: React.FC = () => {
         {(() => {
           const mistakes = (data.mistakeHistory || []).filter(
             (m) =>
+              (levelFilter === 'all' || m.educationLevel === levelFilter) &&
+              (gradeOrSemFilter === 'all' ||
+                (levelFilter === 'bachelors'
+                  ? String(m.semester ?? '') === gradeOrSemFilter
+                  : String(m.gradeOrProgramme ?? '') === gradeOrSemFilter)) &&
+              (subjectFilter === 'all' || m.subjectId === subjectFilter) &&
               (mistakeSubjectFilter === 'all' || m.subjectId === mistakeSubjectFilter) &&
               (!repeatedMistakesOnly || m.attemptNumber > 1)
           );
@@ -792,78 +948,255 @@ export const StudentAnalyticsSection: React.FC = () => {
               </p>
             );
           }
+          const visibleMistakes = mistakes.slice(0, mistakesLimit);
           return (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-cream-200 text-nepal-slate">
-                    <th className="py-2 pr-3 font-semibold">Question</th>
-                    <th className="py-2 px-2 font-semibold">Subject / Unit</th>
-                    <th className="py-2 px-2 font-semibold">Your Answer</th>
-                    <th className="py-2 px-2 font-semibold">Correct Answer</th>
-                    <th className="py-2 px-2 font-semibold">Attempt #</th>
-                    <th className="py-2 pl-2 font-semibold">Revise</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-cream-100">
-                  {mistakes.slice(0, 25).map((m) => (
-                    <tr key={m.attemptId}>
-                      <td className="py-2 pr-3 font-mono text-[11px] text-nepal-navy">
-                        {m.questionId}
-                      </td>
-                      <td className="py-2 px-2">
-                        {m.subjectId}
-                        {m.unitId ? ` · ${m.unitId}` : ''}
-                      </td>
-                      <td className="py-2 px-2 text-rose-700 font-semibold">{m.selectedOption}</td>
-                      <td className="py-2 px-2 text-emerald-700 font-bold">
-                        {m.correctOption || '—'}
-                      </td>
-                      <td className="py-2 px-2">#{m.attemptNumber}</td>
-                      <td className="py-2 pl-2">
-                        <Link
-                          href={
-                            m.subjectId.startsWith('csc')
-                              ? `/bachelors/csit`
-                              : `/subjects/${m.subjectId}`
-                          }
-                          className="text-nepal-teal font-semibold hover:underline"
-                        >
-                          Practise Again →
-                        </Link>
-                      </td>
+            <div className="space-y-3">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-cream-200 text-nepal-slate">
+                      <th className="py-2 pr-3 font-semibold">Question</th>
+                      <th className="py-2 px-2 font-semibold">Subject / Unit</th>
+                      <th className="py-2 px-2 font-semibold">Your Answer</th>
+                      <th className="py-2 px-2 font-semibold">Correct Answer</th>
+                      <th className="py-2 px-2 font-semibold">Attempt #</th>
+                      <th className="py-2 pl-2 font-semibold">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-cream-100">
+                    {visibleMistakes.map((m) => {
+                      const isExpanded = expandedMistakeId === m.attemptId;
+                      const detail = questionCache[m.attemptId];
+                      const practiseHref = resolveLessonHref({
+                        educationLevel: m.educationLevel,
+                        subjectId: m.subjectId,
+                        unitId: m.unitId,
+                        semester: m.semester,
+                      });
+                      return (
+                        <React.Fragment key={m.attemptId}>
+                          <tr>
+                            <td className="py-2 pr-3 font-mono text-[11px] text-nepal-navy">
+                              {m.questionId}
+                              <span className="block font-sans text-[10px] text-nepal-slate">
+                                {new Date(m.createdAt).toLocaleDateString()}
+                              </span>
+                            </td>
+                            <td className="py-2 px-2">
+                              <span className="font-semibold text-nepal-navy block">
+                                {getSubjectDisplayName(m.subjectId)}
+                              </span>
+                              {m.unitId && (
+                                <span className="text-[10px] text-nepal-slate">
+                                  {getUnitDisplayName(m.subjectId, m.unitId)}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-2 px-2 text-rose-700 font-semibold">
+                              {m.selectedOption}
+                            </td>
+                            <td className="py-2 px-2 text-emerald-700 font-bold">
+                              {m.correctOption || '—'}
+                            </td>
+                            <td className="py-2 px-2">#{m.attemptNumber}</td>
+                            <td className="py-2 pl-2 space-x-2 whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleInspectQuestion(
+                                    m.attemptId,
+                                    m.questionId,
+                                    m.selectedOption,
+                                    m.correctOption
+                                  )
+                                }
+                                className="text-indigo-700 font-semibold hover:underline"
+                              >
+                                {isExpanded ? 'Hide' : 'Inspect'}
+                              </button>
+                              <Link
+                                href={practiseHref}
+                                className="text-nepal-teal font-semibold hover:underline"
+                              >
+                                Practise Again →
+                              </Link>
+                            </td>
+                          </tr>
+                          {isExpanded && (
+                            <tr className="bg-cream-50/70">
+                              <td colSpan={6} className="p-3 text-xs space-y-1.5">
+                                {!detail ? (
+                                  <p className="text-nepal-slate">Loading question content…</p>
+                                ) : detail === 'unavailable' ? (
+                                  <p className="text-nepal-slate">
+                                    Full question statement is unavailable in static preview for this protected/unindexed item. Use <strong>Practise Again →</strong> to review it in its lesson.
+                                  </p>
+                                ) : (
+                                  <>
+                                    <p className="font-semibold text-nepal-navy">
+                                      {detail.questionText}
+                                    </p>
+                                    <p className="text-rose-700">
+                                      Your answer: <strong>{detail.selectedOptionText}</strong>
+                                    </p>
+                                    {detail.correctOptionText && (
+                                      <p className="text-emerald-700">
+                                        Correct answer: <strong>{detail.correctOptionText}</strong>
+                                      </p>
+                                    )}
+                                    {detail.explanation && (
+                                      <p className="text-nepal-slate">
+                                        <strong>Explanation:</strong> {detail.explanation}
+                                      </p>
+                                    )}
+                                  </>
+                                )}
+                              </td>
+                            </tr>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {mistakes.length > mistakesLimit && (
+                <button
+                  type="button"
+                  onClick={() => setMistakesLimit((n) => n + 25)}
+                  className="px-4 py-1.5 rounded-xl border border-cream-300 text-xs font-semibold text-nepal-navy hover:bg-cream-50"
+                >
+                  Load More Mistakes ({mistakes.length - mistakesLimit} remaining)
+                </button>
+              )}
             </div>
           );
         })()}
       </div>
 
       {/* My Curriculum Progress */}
-      <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-card space-y-3">
-        <h3 className="text-sm font-bold text-nepal-navy flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-violet-600" />
-          <span>My Curriculum Progress (Completed, In Progress &amp; Remaining)</span>
-        </h3>
+      <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-nepal-navy flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-violet-600" />
+            <span>My Curriculum Progress (Completed, In Progress &amp; Not Started)</span>
+          </h3>
+          <select
+            value={curriculumStatusFilter}
+            onChange={(e) =>
+              setCurriculumStatusFilter(
+                e.target.value as 'all' | 'completed' | 'in_progress' | 'not_started'
+              )
+            }
+            aria-label="Filter curriculum items by status"
+            className="px-2.5 py-1 rounded-xl border border-cream-300 bg-cream-50 text-xs text-nepal-navy font-semibold"
+          >
+            <option value="all">All Statuses</option>
+            <option value="completed">Completed</option>
+            <option value="in_progress">In Progress</option>
+            <option value="not_started">Not Started</option>
+          </select>
+        </div>
         {(() => {
-          const totalSchoolChapters = CHAPTERS.length;
-          const totalCsitUnits = ALL_BACHELOR_COURSES.reduce((sum, c) => sum + c.units.length, 0);
-          const completedCount = ov.lessonsCompleted;
-          const inProgressCount = ov.lessonsInProgress ?? 0;
-          const totalAvailable =
-            levelFilter === 'school'
-              ? totalSchoolChapters
-              : levelFilter === 'bachelors'
-              ? totalCsitUnits
-              : totalSchoolChapters + totalCsitUnits;
-          const remainingCount = Math.max(0, totalAvailable - completedCount - inProgressCount);
-          const pct =
-            totalAvailable > 0 ? Math.round((completedCount / totalAvailable) * 100) : 0;
+          const progressRows = data.lessonProgress || data.recentLessons || [];
+          const progressByLesson = new Map<string, (typeof progressRows)[number]>();
+          for (const lp of progressRows) {
+            progressByLesson.set(lp.lessonId, lp);
+            if (lp.unitId) progressByLesson.set(`${lp.subjectId}:${lp.unitId}`, lp);
+          }
+
+          type CurriculumItem = {
+            id: string;
+            title: string;
+            levelLabel: string;
+            subjectName: string;
+            status: 'completed' | 'in_progress' | 'not_started';
+            progressPct: number;
+            lastAccessedAt: string | null;
+            href: string;
+          };
+
+          const items: CurriculumItem[] = [];
+
+          if (levelFilter === 'all' || levelFilter === 'school') {
+            const schoolSubjectsById = new Map(SUBJECTS.map((s) => [s.id, s]));
+            for (const ch of CHAPTERS) {
+              const subj = schoolSubjectsById.get(ch.subjectId);
+              if (!subj) continue;
+              if (gradeOrSemFilter !== 'all' && levelFilter === 'school' && subj.grade !== gradeOrSemFilter) continue;
+              if (subjectFilter !== 'all' && subj.id !== subjectFilter) continue;
+              const lp = progressByLesson.get(ch.id) || progressByLesson.get(`${subj.id}:${ch.id}`);
+              const status: CurriculumItem['status'] = lp?.completed
+                ? 'completed'
+                : lp
+                ? 'in_progress'
+                : 'not_started';
+              items.push({
+                id: ch.id,
+                title: `Ch. ${ch.number}: ${ch.title}`,
+                levelLabel: `Class ${subj.grade}`,
+                subjectName: subj.name,
+                status,
+                progressPct: lp?.completed ? 100 : lp?.maxMilestone ?? 0,
+                lastAccessedAt: lp?.lastAccessedAt ?? null,
+                href: `/subjects/${subj.id}/chapters/${ch.id}`,
+              });
+            }
+          }
+
+          if (levelFilter === 'all' || levelFilter === 'bachelors') {
+            for (const course of ALL_BACHELOR_COURSES) {
+              if (
+                gradeOrSemFilter !== 'all' &&
+                levelFilter === 'bachelors' &&
+                String(course.semesterNumber) !== gradeOrSemFilter
+              ) {
+                continue;
+              }
+              if (
+                subjectFilter !== 'all' &&
+                course.id !== subjectFilter &&
+                course.courseCode.toLowerCase() !== subjectFilter.toLowerCase()
+              ) {
+                continue;
+              }
+              for (const u of course.units) {
+                const lp =
+                  progressByLesson.get(u.id) ||
+                  progressByLesson.get(`${course.courseCode.toLowerCase()}:unit-${u.unitNumber}`) ||
+                  progressByLesson.get(`${course.id}:${u.id}`);
+                const status: CurriculumItem['status'] = lp?.completed
+                  ? 'completed'
+                  : lp
+                  ? 'in_progress'
+                  : 'not_started';
+                items.push({
+                  id: u.id,
+                  title: `Unit ${u.unitNumber}: ${u.title}`,
+                  levelLabel: `CSIT Sem ${course.semesterNumber}`,
+                  subjectName: `${course.courseCode}: ${course.title}`,
+                  status,
+                  progressPct: lp?.completed ? 100 : lp?.maxMilestone ?? 0,
+                  lastAccessedAt: lp?.lastAccessedAt ?? null,
+                  href: `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}/${u.slug}`,
+                });
+              }
+            }
+          }
+
+          const totalAvailable = items.length;
+          const completedCount = items.filter((i) => i.status === 'completed').length;
+          const inProgressCount = items.filter((i) => i.status === 'in_progress').length;
+          const notStartedCount = items.filter((i) => i.status === 'not_started').length;
+          const pct = totalAvailable > 0 ? Math.round((completedCount / totalAvailable) * 100) : 0;
+
+          const filteredItems =
+            curriculumStatusFilter === 'all'
+              ? items
+              : items.filter((i) => i.status === curriculumStatusFilter);
 
           return (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="p-3 rounded-2xl bg-cream-50 border border-cream-200">
                   <span className="text-nepal-slate block">Available Units/Chapters</span>
@@ -879,12 +1212,73 @@ export const StudentAnalyticsSection: React.FC = () => {
                 </div>
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
                   <span className="text-slate-600 block">Not Started ({pct}% done)</span>
-                  <strong className="text-base text-slate-900">{remainingCount}</strong>
+                  <strong className="text-base text-slate-900">{notStartedCount}</strong>
                 </div>
               </div>
-              <p className="text-[11px] text-nepal-slate">
-                Covering {SUBJECTS.length} school subjects across Grades 6–12 and {ALL_BACHELOR_COURSES.length} B.Sc. CSIT courses across Semesters 1–8.
-              </p>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-cream-200 text-nepal-slate">
+                      <th className="py-2 pr-3 font-semibold">Chapter / Unit</th>
+                      <th className="py-2 px-2 font-semibold">Subject / Level</th>
+                      <th className="py-2 px-2 font-semibold">Status</th>
+                      <th className="py-2 px-2 font-semibold">Progress</th>
+                      <th className="py-2 pl-2 font-semibold">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-cream-100">
+                    {filteredItems.slice(0, curriculumLimit).map((item) => (
+                      <tr key={item.id}>
+                        <td className="py-2 pr-3 font-semibold text-nepal-navy">{item.title}</td>
+                        <td className="py-2 px-2 text-nepal-slate">
+                          {item.subjectName} · {item.levelLabel}
+                        </td>
+                        <td className="py-2 px-2">
+                          {item.status === 'completed' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[10px]">
+                              Completed
+                            </span>
+                          ) : item.status === 'in_progress' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold text-[10px]">
+                              In Progress
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px]">
+                              Not Started
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2 px-2">
+                          {item.progressPct}%
+                          {item.lastAccessedAt && (
+                            <span className="block text-[10px] text-nepal-slate">
+                              {new Date(item.lastAccessedAt).toLocaleDateString()}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2 pl-2">
+                          <Link
+                            href={item.href}
+                            className="text-nepal-teal font-semibold hover:underline"
+                          >
+                            {item.status === 'not_started' ? 'Start →' : 'Continue →'}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {filteredItems.length > curriculumLimit && (
+                <button
+                  type="button"
+                  onClick={() => setCurriculumLimit((n) => n + 25)}
+                  className="px-4 py-1.5 rounded-xl border border-cream-300 text-xs font-semibold text-nepal-navy hover:bg-cream-50"
+                >
+                  Show More Curriculum Items ({filteredItems.length - curriculumLimit} remaining)
+                </button>
+              )}
             </div>
           );
         })()}
