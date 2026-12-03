@@ -102,21 +102,33 @@ function CsitCodeBlock({ code, language = 'c' }: { code: string; language?: stri
 
 function CsitRichContent({ content }: { content: string }) {
   const segments = useMemo(() => {
-    const result: { type: 'code' | 'prose'; text: string; lang?: string }[] = [];
-    const codeRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+    const result: { type: 'code' | 'image' | 'prose'; text: string; lang?: string; alt?: string; src?: string }[] = [];
+    const blockRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```|!\[([^\]]*)\]\((\/[^)\s]+)\)/g;
     let lastIndex = 0;
     let match: RegExpExecArray | null;
 
-    while ((match = codeRegex.exec(content)) !== null) {
+    while ((match = blockRegex.exec(content)) !== null) {
       if (match.index > lastIndex) {
         const prose = content.slice(lastIndex, match.index).trim();
         if (prose) result.push({ type: 'prose', text: prose });
       }
-      result.push({
-        type: 'code',
-        lang: (match[1] || 'c').toLowerCase(),
-        text: match[2],
-      });
+      if (match[0].startsWith('![')) {
+        const safeSrc = sanitizeSafeUrl(match[4], { allowRelative: true });
+        if (safeSrc) {
+          result.push({
+            type: 'image',
+            text: match[0],
+            alt: match[3] || 'Diagram',
+            src: safeSrc,
+          });
+        }
+      } else {
+        result.push({
+          type: 'code',
+          lang: (match[1] || 'c').toLowerCase(),
+          text: match[2],
+        });
+      }
       lastIndex = match.index + match[0].length;
     }
 
@@ -133,6 +145,24 @@ function CsitRichContent({ content }: { content: string }) {
       {segments.map((seg, idx) =>
         seg.type === 'code' ? (
           <CsitCodeBlock key={idx} code={seg.text} language={seg.lang} />
+        ) : seg.type === 'image' && seg.src ? (
+          <figure
+            key={idx}
+            className="my-4 rounded-xl border border-[#E5E5EA] bg-[#FAF8F8] p-3 sm:p-4 text-center"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={seg.src}
+              alt={seg.alt || 'Flowchart diagram'}
+              className="mx-auto w-full max-w-2xl h-auto rounded-lg bg-white border border-[#E5E5EA]"
+              loading="lazy"
+            />
+            {seg.alt && (
+              <figcaption className="mt-2 text-xs text-[#6E6E73] font-medium">
+                {seg.alt}
+              </figcaption>
+            )}
+          </figure>
         ) : (
           <MathRenderer key={idx} content={seg.text} />
         )
@@ -219,25 +249,29 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
       ? semesterCourses[courseIdx + 1]
       : undefined;
 
+  const unitScopedResources = useMemo(() => {
+    if (!focusedUnit) return resources;
+    return resources.filter(
+      (r) => !r.unitId || r.unitId === focusedUnit.id || r.unitNumber === focusedUnit.unitNumber
+    );
+  }, [resources, focusedUnit]);
+
   const filteredResources = useMemo(() => {
-    return resources.filter((r) => {
-      if (focusedUnit && r.unitId && r.unitId !== focusedUnit.id && r.unitNumber !== focusedUnit.unitNumber) {
-        return false;
-      }
+    return unitScopedResources.filter((r) => {
       if (selectedResourceType !== 'all' && r.resourceType !== selectedResourceType) {
         return false;
       }
       return true;
     });
-  }, [resources, focusedUnit, selectedResourceType]);
+  }, [unitScopedResources, selectedResourceType]);
 
   const availableTypes = useMemo(() => {
     const counts = new Map<BachelorResourceType, number>();
-    resources.forEach((r) => {
+    unitScopedResources.forEach((r) => {
       counts.set(r.resourceType, (counts.get(r.resourceType) || 0) + 1);
     });
     return counts;
-  }, [resources]);
+  }, [unitScopedResources]);
 
   const handleToggleSave = async () => {
     const next = await bachelorStore.toggleSavedCourse(course.id, user?.uid);
@@ -436,13 +470,13 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
             >
               <BookOpen className="w-4 h-4" />
               <span>Notes &amp; Practice</span>
-              {resources.length > 0 && (
+              {unitScopedResources.length > 0 && (
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                     activeTab === 'materials' ? 'bg-white/20 text-white' : 'bg-[#2E7D32]/10 text-[#2E7D32]'
                   }`}
                 >
-                  {resources.length}
+                  {unitScopedResources.length}
                 </span>
               )}
             </button>
@@ -652,10 +686,11 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                     : 'bg-white text-[#6E6E73] border-[#E5E5EA] hover:text-[#1D1D1F]'
                 }`}
               >
-                All Categories ({resources.length})
+                All Categories ({unitScopedResources.length})
               </button>
               {BACHELOR_RESOURCE_TYPE_META.map((meta) => {
                 const count = availableTypes.get(meta.id) || 0;
+                if (unitScopedResources.length > 0 && count === 0) return null;
                 return (
                   <button
                     key={meta.id}

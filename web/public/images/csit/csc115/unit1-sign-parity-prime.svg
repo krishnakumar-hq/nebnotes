@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 760" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="680" height="760" fill="#ffffff"/>
+  <text x="340" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">Flowchart: Sign, Parity (Odd/Even), and Primality of an Integer n</text>
+
+  <!-- START -->
+  <ellipse cx="340" cy="70" rx="68" ry="22" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="340" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#1B5E20">START</text>
+  <line x1="340" y1="92" x2="340" y2="118" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- INPUT n -->
+  <polygon points="245,120 455,120 435,164 225,164" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="340" y="147" text-anchor="middle" font-size="13" font-weight="600" fill="#0D47A1">Read integer n</text>
+  <line x1="340" y1="164" x2="340" y2="190" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- PROCESS: Sign & Parity -->
+  <rect x="130" y="192" width="420" height="72" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+  <text x="340" y="216" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E293B">Check Sign: n &gt; 0 (Positive), n &lt; 0 (Negative), else Zero</text>
+  <text x="340" y="242" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E293B">Check Parity: n % 2 == 0 (Even), else Odd</text>
+  <line x1="340" y1="264" x2="340" y2="290" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- OUTPUT Sign & Parity -->
+  <polygon points="210,292 490,292 470,336 190,336" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="340" y="319" text-anchor="middle" font-size="13" font-weight="600" fill="#0D47A1">Display Sign and Parity</text>
+  <line x1="340" y1="336" x2="340" y2="362" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- DECISION: n < 2? -->
+  <polygon points="340,364 430,404 340,444 250,404" fill="#FFF8E1" stroke="#B45309" stroke-width="2"/>
+  <text x="340" y="408" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">Is n &lt; 2 ?</text>
+
+  <!-- Yes branch (left) -->
+  <polyline points="250,404 125,404 125,606" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="190" y="396" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">Yes</text>
+
+  <!-- No branch (down) -->
+  <line x1="340" y1="444" x2="340" y2="472" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="358" y="462" font-size="12" font-weight="700" fill="#1B5E20">No</text>
+
+  <!-- PROCESS: Prime loop -->
+  <rect x="175" y="474" width="330" height="58" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+  <text x="340" y="498" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E293B">Test divisors i = 2 while i &lt;= n / i:</text>
+  <text x="340" y="518" text-anchor="middle" font-size="12" fill="#475569">If n % i == 0, mark Not Prime and stop</text>
+  <line x1="340" y1="532" x2="340" y2="554" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- DECISION: Divisor found? -->
+  <polygon points="340,556 455,596 340,636 225,596" fill="#FFF8E1" stroke="#B45309" stroke-width="2"/>
+  <text x="340" y="600" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Divisor found?</text>
+
+  <!-- Yes -> Not Prime -->
+  <line x1="225" y1="596" x2="185" y2="618" stroke="#334155" stroke-width="1.8"/>
+  <text x="200" y="590" font-size="12" font-weight="700" fill="#B45309">Yes</text>
+  <polygon points="45,608 215,608 195,652 25,652" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="120" y="635" text-anchor="middle" font-size="13" font-weight="600" fill="#0D47A1">Display Not Prime</text>
+
+  <!-- No -> Prime -->
+  <polyline points="455,596 555,596 555,606" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="502" y="590" text-anchor="middle" font-size="12" font-weight="700" fill="#1B5E20">No</text>
+  <polygon points="475,608 645,608 625,652 455,652" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="550" y="635" text-anchor="middle" font-size="13" font-weight="600" fill="#0D47A1">Display Prime</text>
+
+  <!-- Merge to END -->
+  <polyline points="120,652 120,710 270,710" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <polyline points="550,652 550,710 410,710" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <ellipse cx="340" cy="710" rx="68" ry="22" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+  <text x="340" y="715" text-anchor="middle" font-size="13" font-weight="700" fill="#B71C1C">END</text>
+</svg>
