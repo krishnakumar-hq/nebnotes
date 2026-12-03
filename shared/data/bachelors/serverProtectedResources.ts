@@ -1,4 +1,5 @@
 import { BachelorCourseResource } from '../../types/bachelors';
+import { CSC114_UNIT4_RESOURCES } from './csitCsc114Unit4';
 import { CSC115_UNIT2_RESOURCES } from './csitCsc115Unit2';
 import { CSC115_UNIT3_RESOURCES } from './csitCsc115Unit3';
 import { CSC115_UNIT4_RESOURCES } from './csitCsc115Unit4';
@@ -12,6 +13,7 @@ import { CSC115_UNIT6_RESOURCES } from './csitCsc115Unit6';
  * Firebase ID token verification and email_verified === true.
  */
 export const SERVER_PROTECTED_BACHELOR_RESOURCES: BachelorCourseResource[] = [
+  ...CSC114_UNIT4_RESOURCES,
   ...CSC115_UNIT2_RESOURCES,
   ...CSC115_UNIT3_RESOURCES,
   ...CSC115_UNIT4_RESOURCES,

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+  <rect width="760" height="280" fill="#ffffff"/>
+  <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">Plotter Mechanisms: Flatbed Plotter vs Drum Plotter</text>
+
+  <!-- Flatbed Plotter -->
+  <rect x="30" y="54" width="335" height="202" rx="10" fill="#F8FAFC" stroke="#2E7D32" stroke-width="2"/>
+  <text x="197" y="78" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1B5E20">Flatbed Plotter</text>
+  <!-- Flat bed + paper -->
+  <rect x="74" y="96" width="246" height="96" rx="4" fill="#ffffff" stroke="#94A3B8" stroke-width="1.6"/>
+  <text x="197" y="182" text-anchor="middle" font-size="10.5" fill="#64748B">Stationary Paper on Flat Surface</text>
+  <!-- Gantry arm -->
+  <rect x="178" y="92" width="12" height="104" fill="#CBD5E1" stroke="#475569" stroke-width="1"/>
+  <!-- Pen carriage -->
+  <rect x="172" y="128" width="24" height="18" rx="3" fill="#2E7D32"/>
+  <line x1="130" y1="137" x2="164" y2="137" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="238" y1="137" x2="204" y2="137" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="184" y1="100" x2="184" y2="122" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="197" y="216" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E293B">Paper stays fixed; pen moves in X and Y axes</text>
+  <text x="197" y="236" text-anchor="middle" font-size="11" fill="#475569">High precision for fixed-size CAD blueprints</text>
+
+  <!-- Drum Plotter -->
+  <rect x="395" y="54" width="335" height="202" rx="10" fill="#F8FAFC" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="562" y="78" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E3A8A">Drum Plotter</text>
+  <!-- Cylinder drum -->
+  <rect x="448" y="114" width="228" height="48" rx="20" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <!-- Paper wrap -->
+  <rect x="478" y="106" width="168" height="64" rx="4" fill="#ffffff" stroke="#64748B" stroke-width="1.4"/>
+  <!-- Pen bar above -->
+  <line x1="458" y1="98" x2="666" y2="98" stroke="#475569" stroke-width="3"/>
+  <rect x="550" y="90" width="22" height="16" rx="3" fill="#B45309"/>
+  <line x1="510" y1="98" x2="544" y2="98" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="614" y1="98" x2="580" y2="98" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="562" y="142" text-anchor="middle" font-size="10.5" fill="#475569">Drum rotates paper (Y-axis)</text>
+  <text x="562" y="216" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E293B">Drum rotates paper; pen moves along X-axis</text>
+  <text x="562" y="236" text-anchor="middle" font-size="11" fill="#475569">Compact footprint; ideal for long maps &amp; banners</text>
+</svg>

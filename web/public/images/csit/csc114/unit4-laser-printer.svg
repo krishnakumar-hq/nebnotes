@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="760" height="300" fill="#ffffff"/>
+  <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">Laser Printer: Six-Step Electrophotographic Process</text>
+
+  <!-- Step 1 -->
+  <rect x="26" y="56" width="218" height="84" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <text x="135" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">1. Charging</text>
+  <text x="135" y="100" text-anchor="middle" font-size="11" fill="#334155">Charging roller applies a</text>
+  <text x="135" y="116" text-anchor="middle" font-size="11" fill="#334155">uniform electrostatic charge</text>
+  <text x="135" y="132" text-anchor="middle" font-size="10.5" fill="#475569">to the photosensitive drum</text>
+
+  <line x1="244" y1="98" x2="269" y2="98" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 2 -->
+  <rect x="271" y="56" width="218" height="84" rx="8" fill="#FFF8E1" stroke="#B45309" stroke-width="1.8"/>
+  <text x="380" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">2. Exposing</text>
+  <text x="380" y="100" text-anchor="middle" font-size="11" fill="#334155">Laser beam scans the drum</text>
+  <text x="380" y="116" text-anchor="middle" font-size="11" fill="#334155">to write the page pattern as</text>
+  <text x="380" y="132" text-anchor="middle" font-size="10.5" fill="#475569">an electrostatic latent image</text>
+
+  <line x1="489" y1="98" x2="514" y2="98" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 3 -->
+  <rect x="516" y="56" width="218" height="84" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+  <text x="625" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">3. Developing</text>
+  <text x="625" y="100" text-anchor="middle" font-size="11" fill="#334155">Fine dry toner powder is</text>
+  <text x="625" y="116" text-anchor="middle" font-size="11" fill="#334155">attracted to the exposed</text>
+  <text x="625" y="132" text-anchor="middle" font-size="10.5" fill="#475569">image areas on the drum</text>
+
+  <!-- Arrow down from 3 to 4 -->
+  <polyline points="625,140 625,168" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 6 -->
+  <rect x="26" y="170" width="218" height="84" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.8"/>
+  <text x="135" y="194" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">6. Cleaning</text>
+  <text x="135" y="214" text-anchor="middle" font-size="11" fill="#334155">Scraper blade removes</text>
+  <text x="135" y="230" text-anchor="middle" font-size="11" fill="#334155">residual toner so drum is</text>
+  <text x="135" y="246" text-anchor="middle" font-size="10.5" fill="#475569">ready for the next page</text>
+
+  <line x1="271" y1="212" x2="246" y2="212" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 5 -->
+  <rect x="271" y="170" width="218" height="84" rx="8" fill="#FFEBEE" stroke="#C62828" stroke-width="1.8"/>
+  <text x="380" y="194" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B71C1C">5. Fusing</text>
+  <text x="380" y="214" text-anchor="middle" font-size="11" fill="#334155">Heated fuser rollers apply</text>
+  <text x="380" y="230" text-anchor="middle" font-size="11" fill="#334155">heat &amp; pressure to bond</text>
+  <text x="380" y="246" text-anchor="middle" font-size="10.5" fill="#475569">toner permanently to paper</text>
+
+  <line x1="516" y1="212" x2="491" y2="212" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 4 -->
+  <rect x="516" y="170" width="218" height="84" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="625" y="194" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1B5E20">4. Transferring</text>
+  <text x="625" y="214" text-anchor="middle" font-size="11" fill="#334155">Charged paper pulls the</text>
+  <text x="625" y="230" text-anchor="middle" font-size="11" fill="#334155">toner image off the drum</text>
+  <text x="625" y="246" text-anchor="middle" font-size="10.5" fill="#475569">onto the paper sheet</text>
+
+  <text x="380" y="280" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">Key distinction: Non-impact, fast, quiet, sharp text, uses dry toner powder + heat fusing</text>
+</svg>

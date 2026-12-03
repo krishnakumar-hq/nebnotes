@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="760" height="340" fill="#ffffff"/>
+  <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1D1D1F">Common Computer I/O Ports: Legacy vs Modern Interfaces</text>
+
+  <!-- Legacy Column -->
+  <rect x="26" y="48" width="342" height="270" rx="10" fill="#FFF8E1" stroke="#B45309" stroke-width="1.8"/>
+  <text x="197" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400E">Legacy / Traditional Ports</text>
+
+  <rect x="42" y="88" width="310" height="46" rx="6" fill="#ffffff" stroke="#FCD34D"/>
+  <text x="56" y="108" font-size="12" font-weight="700" fill="#1E293B">Serial Port (COM / RS-232, 9-pin)</text>
+  <text x="56" y="124" font-size="11" fill="#475569">1 bit at a time; older modems &amp; industrial gear</text>
+
+  <rect x="42" y="144" width="310" height="46" rx="6" fill="#ffffff" stroke="#FCD34D"/>
+  <text x="56" y="164" font-size="12" font-weight="700" fill="#1E293B">Parallel Port (LPT, 25-pin)</text>
+  <text x="56" y="180" font-size="11" fill="#475569">Multiple bits simultaneously; older printers</text>
+
+  <rect x="42" y="200" width="310" height="46" rx="6" fill="#ffffff" stroke="#FCD34D"/>
+  <text x="56" y="220" font-size="12" font-weight="700" fill="#1E293B">PS/2 Port (6-pin Mini-DIN)</text>
+  <text x="56" y="236" font-size="11" fill="#475569">Purple (keyboard) &amp; Green (mouse); non-hot-swap</text>
+
+  <rect x="42" y="256" width="310" height="46" rx="6" fill="#ffffff" stroke="#FCD34D"/>
+  <text x="56" y="276" font-size="12" font-weight="700" fill="#1E293B">VGA (15-pin Analog) &amp; FireWire / SCSI</text>
+  <text x="56" y="292" font-size="11" fill="#475569">Analog video (VGA); legacy high-speed bus (1394/SCSI)</text>
+
+  <!-- Modern Column -->
+  <rect x="392" y="48" width="342" height="270" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="563" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1B5E20">Modern Standard Ports</text>
+
+  <rect x="408" y="88" width="310" height="46" rx="6" fill="#ffffff" stroke="#86EFAC"/>
+  <text x="422" y="108" font-size="12" font-weight="700" fill="#1E293B">USB (Type-A / Type-C)</text>
+  <text x="422" y="124" font-size="11" fill="#475569">Plug-and-play, hot-swappable, data + power</text>
+
+  <rect x="408" y="144" width="310" height="46" rx="6" fill="#ffffff" stroke="#86EFAC"/>
+  <text x="422" y="164" font-size="12" font-weight="700" fill="#1E293B">HDMI &amp; DisplayPort</text>
+  <text x="422" y="180" font-size="11" fill="#475569">High-definition digital audio &amp; video output</text>
+
+  <rect x="408" y="200" width="310" height="46" rx="6" fill="#ffffff" stroke="#86EFAC"/>
+  <text x="422" y="220" font-size="12" font-weight="700" fill="#1E293B">Thunderbolt (over USB-C)</text>
+  <text x="422" y="236" font-size="11" fill="#475569">Ultra-fast data, external displays &amp; power delivery</text>
+
+  <rect x="408" y="256" width="310" height="46" rx="6" fill="#ffffff" stroke="#86EFAC"/>
+  <text x="422" y="276" font-size="12" font-weight="700" fill="#1E293B">Ethernet (RJ-45) &amp; 3.5 mm Audio Jack</text>
+  <text x="422" y="292" font-size="11" fill="#475569">Wired LAN networking &amp; analog speakers/mic</text>
+</svg>
