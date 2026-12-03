@@ -101,6 +101,8 @@ export async function PATCH(req: NextRequest) {
     monthlyGoalMinutes:
       typeof body.monthlyGoalMinutes === 'number' ? body.monthlyGoalMinutes : undefined,
     acceptConsent: body.acceptConsent === true,
+    analyticsOptOut:
+      typeof body.analyticsOptOut === 'boolean' ? body.analyticsOptOut : undefined,
     leaderboardOptIn:
       typeof body.leaderboardOptIn === 'boolean' ? body.leaderboardOptIn : undefined,
   });

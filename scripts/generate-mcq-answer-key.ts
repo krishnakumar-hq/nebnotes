@@ -75,8 +75,8 @@ async function extractModuleMcqs() {
       }
     }
 
-    // Math Chapters (1, 2, 3, 15, 17, 19, 20, ...)
-    const mathMatch = file.match(/^mathChapter(\d+)Learning\.ts$/);
+    // Math Chapters (grade11MathChapter1Learning.ts, etc.)
+    const mathMatch = file.match(/^grade\d+MathChapter(\d+)Learning\.ts$/);
     if (mathMatch) {
       const chNum = Number(mathMatch[1]);
       const mod = await import(pathToFileURL(path.join(dataDir, file)).href);

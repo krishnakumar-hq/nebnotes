@@ -13,6 +13,7 @@ import {
   getStudentDashboardData,
   ingestAnalyticsBatch,
   runRetentionCleanup,
+  updateStudentPreferences,
 } from '../web/lib/analytics/service';
 import { computeStreakFromDates, isMeaningfulStudyDay } from '../web/lib/analytics/streakEngine';
 import type { D1DatabaseLike, D1PreparedStatementLike } from '../web/lib/analytics/types';
@@ -76,7 +77,12 @@ async function runTests() {
     path.resolve('migrations/0001_learning_analytics.sql'),
     'utf8'
   );
+  const migration2Sql = fs.readFileSync(
+    path.resolve('migrations/0002_quiz_verification_and_optout.sql'),
+    'utf8'
+  );
   sqlite.exec(migrationSql);
+  sqlite.exec(migration2Sql);
   const d1 = createSqliteD1Adapter(sqlite);
   (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__ = d1;
 
@@ -343,8 +349,187 @@ async function runTests() {
   (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__ = prevMock;
   console.log('PASS [9]: ANALYTICS_PSEUDONYM_PEPPER fail-closed & missing ANALYTICS_DB 503 verified');
 
+  // 10. Anonymous Isolation, Unverified MCQ Separation, Server Quiz Marks, Mistake History, Opt-Out & UI Checks
+  {
+    // 10a. Anonymous MCQ & quiz submissions must NOT create student records
+    const anonRes = await ingestAnalyticsBatch(
+      {
+        sessionId: 'sess_anon_block_test',
+        events: [
+          {
+            eventId: 'evt_anon_pv',
+            sessionId: 'sess_anon_block_test',
+            eventType: 'page_view',
+            context: { educationLevel: 'platform', gradeOrProgramme: 'general' },
+          },
+        ],
+        mcqAttempts: [
+          {
+            attemptId: 'mcq_anon_1',
+            sessionId: 'sess_anon_block_test',
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry' },
+            questionId: 'chem-u1-mcq-1',
+            selectedOption: '0',
+            timeTakenMs: 1000,
+          },
+        ],
+        quizAttempts: [
+          {
+            quizAttemptId: 'quiz_anon_1',
+            sessionId: 'sess_anon_block_test',
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry' },
+            totalQuestions: 5,
+            attemptedQuestions: 5,
+            skippedQuestions: 0,
+            correctAnswers: 5,
+            incorrectAnswers: 0,
+            durationSeconds: 30,
+            status: 'completed',
+          },
+        ],
+      },
+      null,
+      d1
+    );
+    assert.equal(anonRes.storedEvents, 1);
+    assert.equal(anonRes.storedMcqs, 0, 'Anonymous MCQ must not be stored');
+    assert.equal(anonRes.storedQuizzes, 0, 'Anonymous quiz must not be stored');
+
+    // 10b. Server-validated quiz marks & unverified MCQ separation
+    const stuKey = await deriveStudentKey('firebase-uid-quiz-test');
+    const qSessId = 'qs_verified_test_1';
+    await ingestAnalyticsBatch(
+      {
+        sessionId: 'sess_quiz_stu',
+        mcqAttempts: [
+          {
+            attemptId: 'mcq_q_1',
+            sessionId: 'sess_quiz_stu',
+            quizSessionId: qSessId,
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'unit-1', topicId: 'stoichiometry' },
+            questionId: 'chem-u1-mcq-1', // correct is '0'
+            selectedOption: '0',
+            timeTakenMs: 1500,
+          },
+          {
+            attemptId: 'mcq_q_2',
+            sessionId: 'sess_quiz_stu',
+            quizSessionId: qSessId,
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'unit-1', topicId: 'stoichiometry' },
+            questionId: 'chem-u1-mcq-3', // correct is '0'
+            selectedOption: '2', // wrong!
+            timeTakenMs: 2000,
+          },
+          {
+            attemptId: 'mcq_unverified_1',
+            sessionId: 'sess_quiz_stu',
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'unit-1' },
+            questionId: 'nonexistent-unverified-q',
+            selectedOption: '1',
+            timeTakenMs: 1200,
+          },
+        ],
+        quizAttempts: [
+          {
+            quizAttemptId: 'quiz_verified_1',
+            sessionId: 'sess_quiz_stu',
+            quizSessionId: qSessId,
+            quizTitle: 'Unit 1 Check',
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry', unitId: 'unit-1' },
+            totalQuestions: 2,
+            attemptedQuestions: 2,
+            skippedQuestions: 0,
+            correctAnswers: 2, // Fabricated client score; server must calculate 1/2!
+            incorrectAnswers: 0,
+            durationSeconds: 45,
+            status: 'completed',
+          },
+          {
+            quizAttemptId: 'quiz_unverified_agg',
+            sessionId: 'sess_quiz_stu',
+            quizTitle: 'Self-Reported Quiz',
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry' },
+            totalQuestions: 5,
+            attemptedQuestions: 5,
+            skippedQuestions: 0,
+            correctAnswers: 5, // No quizSessionId -> must be unverified_self_reported with 0 verified marks
+            incorrectAnswers: 0,
+            durationSeconds: 20,
+            status: 'completed',
+          },
+        ],
+      },
+      { studentKey: stuKey },
+      d1
+    );
+
+    const stuDash = await getStudentDashboardData(stuKey, d1);
+    assert.equal(stuDash.overview.totalMcqAttempted, 3);
+    assert.equal(stuDash.overview.totalMcqCorrect, 1);
+    assert.equal(stuDash.overview.totalMcqIncorrect, 1, 'Unverified MCQ must NOT count as incorrect');
+    assert.equal(stuDash.overview.unverifiedMcqAttempted, 1);
+    assert.equal(stuDash.overview.overallAccuracy, 50, 'Accuracy must be 1/2 = 50% excluding unverified');
+    assert.equal(stuDash.mistakeHistory?.length, 1);
+    assert.equal(stuDash.mistakeHistory?.[0]?.questionId, 'chem-u1-mcq-3');
+    assert.equal(stuDash.mistakeHistory?.[0]?.correctOption, '0');
+    assert.equal(stuDash.unitPerformance?.length, 1);
+
+    const verifiedQuiz = stuDash.quizResults?.find((q) => q.quizAttemptId === 'quiz_verified_1');
+    assert.ok(verifiedQuiz);
+    assert.equal(verifiedQuiz.marksObtained, 1, 'Server must override fabricated score 2 -> 1');
+    assert.equal(verifiedQuiz.maxMarks, 2);
+    assert.equal(verifiedQuiz.accuracyPercent, 50);
+    assert.equal(verifiedQuiz.verificationStatus, 'server_verified');
+    assert.equal(verifiedQuiz.questions.length, 2);
+
+    const unverifiedQuiz = stuDash.quizResults?.find((q) => q.quizAttemptId === 'quiz_unverified_agg');
+    assert.ok(unverifiedQuiz);
+    assert.equal(unverifiedQuiz.verificationStatus, 'unverified_self_reported');
+    assert.equal(unverifiedQuiz.marksObtained, 0);
+
+    // 10c. Server-persisted opt-out stops future writes while preserving existing history
+    await updateStudentPreferences(stuKey, { analyticsOptOut: true }, d1);
+    const optedOutRes = await ingestAnalyticsBatch(
+      {
+        sessionId: 'sess_quiz_stu',
+        mcqAttempts: [
+          {
+            attemptId: 'mcq_blocked_optout',
+            sessionId: 'sess_quiz_stu',
+            context: { educationLevel: 'school', gradeOrProgramme: '11', subjectId: 'chemistry' },
+            questionId: 'chem-u1-mcq-1',
+            selectedOption: '0',
+            timeTakenMs: 500,
+          },
+        ],
+      },
+      { studentKey: stuKey },
+      d1
+    );
+    assert.equal(optedOutRes.storedMcqs, 0, 'Opt-out must stop future MCQ writes');
+    const dashAfterOptOut = await getStudentDashboardData(stuKey, d1);
+    assert.equal(dashAfterOptOut.overview.analyticsOptOut, true);
+    assert.equal(dashAfterOptOut.overview.totalMcqAttempted, 3, 'Existing history must remain readable');
+
+    // 10d. Verify answer-key mappings across Physics, Math, Chemistry, Computer, CSIT
+    assert.equal(validateMcqAttemptServer('math-c1-mcq-1-l1', 'b').verificationSource, 'server_registry');
+    assert.equal(validateMcqAttemptServer('phy-c1-mcq-1', '0').verificationSource, 'server_registry');
+    assert.equal(validateMcqAttemptServer('csc115-u6-csit-2079-csc115-u6-mcqs-0', '2').isCorrect, true);
+
+    // 10e. UI component verification for StudentAnalyticsSection
+    const uiSrc = fs.readFileSync(path.resolve('web/components/StudentAnalyticsSection.tsx'), 'utf8');
+    assert.ok(uiSrc.includes('My Quiz Results &amp; Marks'));
+    assert.ok(uiSrc.includes('My Mistakes &amp; Revision'));
+    assert.ok(uiSrc.includes('My Curriculum Progress'));
+    assert.ok(uiSrc.includes('My Subject Performance'));
+    assert.ok(!uiSrc.includes('Pseudonymous ID:'));
+    assert.ok(!uiSrc.includes('user.uid'));
+
+    console.log('PASS [10]: Anonymous isolation, quiz scoring, unverified separation, opt-out, answer keys & UI verified');
+  }
+
   console.log('==========================================================');
-  console.log('ALL 8 ANALYTICS TEST SUITES PASSED.');
+  console.log('ALL 10 ANALYTICS TEST SUITES PASSED.');
   console.log('==========================================================');
 }
 

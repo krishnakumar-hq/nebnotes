@@ -77,6 +77,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle }) 
       setQuizCompleted(true);
       const durationSeconds = Math.max(1, Math.round((Date.now() - quizStartRef.current) / 1000));
       analyticsTracker.trackQuizAttempt({
+        quizTitle,
+        quizSessionId: quizSessionIdRef.current,
         totalQuestions: mcqQuestions.length,
         attemptedQuestions: attemptedCountRef.current,
         skippedQuestions: Math.max(0, mcqQuestions.length - attemptedCountRef.current),

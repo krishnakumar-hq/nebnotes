@@ -103,7 +103,7 @@ export async function ingestAnalyticsBatch(
   const actorType = studentKey ? 'student' : 'anonymous';
   const platform = payload.platform === 'mobile' ? 'mobile' : 'web';
 
-  // Ensure analytics_users row exists for authenticated student
+  // Ensure analytics_users row exists for authenticated student & check server-persisted opt-out
   if (studentKey) {
     await db
       .prepare(
@@ -124,6 +124,23 @@ export async function ingestAnalyticsBatch(
         nowIso
       )
       .run();
+
+    const optOutRow = await db
+      .prepare(`SELECT analytics_opt_out FROM analytics_users WHERE student_key = ?1`)
+      .bind(studentKey)
+      .first<{ analytics_opt_out: number }>()
+      .catch(() => null);
+
+    if (optOutRow?.analytics_opt_out === 1) {
+      return {
+        ok: true,
+        storedEvents: 0,
+        storedMcqs: 0,
+        storedQuizzes: 0,
+        degradedMode: quota.degradedMode,
+        results: [],
+      };
+    }
   }
 
   // Upsert learning session; only link anonymous session if explicitly requested and unowned
@@ -267,104 +284,158 @@ export async function ingestAnalyticsBatch(
     }
   }
 
-  // 2. Process server-validated MCQ attempts
-  for (const item of validatedMcqs) {
-    const { raw, attemptId, questionId, selectedOption, subjectId, check } = item;
-    const timeTakenMs = clampInt(raw.timeTakenMs, 0, MAX_MCQ_TIME_MS, 0);
-    const attemptNumber = clampInt(raw.attemptNumber, 1, 50, 1);
+  // 2. Process server-validated MCQ attempts (authenticated students only — never persist anonymous MCQ records)
+  if (studentKey) {
+    for (const item of validatedMcqs) {
+      const { raw, attemptId, questionId, selectedOption, subjectId, check } = item;
+      const timeTakenMs = clampInt(raw.timeTakenMs, 0, MAX_MCQ_TIME_MS, 0);
+      const attemptNumber = clampInt(raw.attemptNumber, 1, 50, 1);
 
-    const insertRes = await db
-      .prepare(
-        `INSERT OR IGNORE INTO mcq_attempts (
-           attempt_id, session_id, student_key, actor_type, platform,
-           education_level, grade_or_programme, semester, subject_id, unit_id, lesson_id, topic_id,
-           question_id, selected_option, correct_option, is_correct, verification_source,
-           time_taken_ms, attempt_number, quiz_session_id, nepal_date, created_at
-         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)`
-      )
-      .bind(
-        attemptId,
-        sessionId,
-        studentKey,
-        actorType,
-        raw.platform === 'mobile' ? 'mobile' : platform,
-        raw.context?.educationLevel || 'school',
-        safeShortText(raw.context?.gradeOrProgramme, 32) || 'general',
-        raw.context?.semester ?? null,
-        subjectId,
-        safeId(raw.context?.unitId),
-        safeId(raw.context?.lessonId),
-        safeId(raw.context?.topicId) || safeId(raw.context?.unitId),
-        questionId,
-        selectedOption,
-        check.correctOption,
-        check.isCorrect ? 1 : 0,
-        check.verificationSource,
-        timeTakenMs,
-        attemptNumber,
-        safeId(raw.quizSessionId),
-        todayNepal,
-        nowIso
-      )
-      .run();
+      const insertRes = await db
+        .prepare(
+          `INSERT OR IGNORE INTO mcq_attempts (
+             attempt_id, session_id, student_key, actor_type, platform,
+             education_level, grade_or_programme, semester, subject_id, unit_id, lesson_id, topic_id,
+             question_id, selected_option, correct_option, is_correct, verification_source,
+             time_taken_ms, attempt_number, quiz_session_id, nepal_date, created_at
+           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)`
+        )
+        .bind(
+          attemptId,
+          sessionId,
+          studentKey,
+          actorType,
+          raw.platform === 'mobile' ? 'mobile' : platform,
+          raw.context?.educationLevel || 'school',
+          safeShortText(raw.context?.gradeOrProgramme, 32) || 'general',
+          raw.context?.semester ?? null,
+          subjectId,
+          safeId(raw.context?.unitId),
+          safeId(raw.context?.lessonId),
+          safeId(raw.context?.topicId) || safeId(raw.context?.unitId),
+          questionId,
+          selectedOption,
+          check.correctOption,
+          check.isCorrect ? 1 : 0,
+          check.verificationSource,
+          timeTakenMs,
+          attemptNumber,
+          safeId(raw.quizSessionId),
+          todayNepal,
+          nowIso
+        )
+        .run();
 
-    const inserted = (insertRes.meta?.changes as number | undefined) ?? 1;
-    if (inserted <= 0) continue;
+      const inserted = (insertRes.meta?.changes as number | undefined) ?? 1;
+      if (inserted <= 0) continue;
 
-    storedMcqs += 1;
-    deltaMcqAttempted += 1;
-    if (check.verificationSource === 'server_registry' && check.isCorrect) {
-      deltaMcqCorrect += 1;
+      storedMcqs += 1;
+      deltaMcqAttempted += 1;
+      if (check.verificationSource === 'server_registry' && check.isCorrect) {
+        deltaMcqCorrect += 1;
+      }
     }
   }
 
-  // 3. Process quiz attempts
-  for (const q of quizzes) {
-    const quizAttemptId = safeId(q.quizAttemptId);
-    if (!quizAttemptId) continue;
-    const totalQ = clampInt(q.totalQuestions, 1, 500, 1);
-    const attemptedQ = clampInt(q.attemptedQuestions, 0, totalQ, 0);
-    const skippedQ = clampInt(q.skippedQuestions, 0, totalQ, Math.max(0, totalQ - attemptedQ));
-    const correctA = clampInt(q.correctAnswers, 0, totalQ, 0);
-    const incorrectA = clampInt(q.incorrectAnswers, 0, totalQ, Math.max(0, attemptedQ - correctA));
-    const accuracy = totalQ > 0 ? Math.round((correctA / totalQ) * 1000) / 10 : 0;
-    const durationSec = clampInt(q.durationSeconds, 0, 7200, 0);
+  // 3. Process quiz attempts (authenticated students only; marks calculated strictly from server-validated mcq_attempts)
+  if (studentKey) {
+    for (const q of quizzes) {
+      const quizAttemptId = safeId(q.quizAttemptId);
+      if (!quizAttemptId) continue;
+      const quizSessionId = safeId(q.quizSessionId);
+      const quizTitle = safeShortText(q.quizTitle, 120) || 'Practice Quiz';
+      const totalQ = clampInt(q.totalQuestions, 1, 500, 1);
+      const attemptedQ = clampInt(q.attemptedQuestions, 0, totalQ, 0);
+      const skippedQ = clampInt(q.skippedQuestions, 0, totalQ, Math.max(0, totalQ - attemptedQ));
+      const durationSec = clampInt(q.durationSeconds, 0, 7200, 0);
+      const status = q.status === 'started' || q.status === 'abandoned' ? q.status : 'completed';
 
-    const insertRes = await db
-      .prepare(
-        `INSERT OR IGNORE INTO quiz_attempts (
-           quiz_attempt_id, session_id, student_key, education_level, grade_or_programme, semester,
-           subject_id, unit_id, lesson_id, total_questions, attempted_questions, skipped_questions,
-           correct_answers, incorrect_answers, accuracy_percent, duration_seconds, status, nepal_date, created_at
-         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)`
-      )
-      .bind(
-        quizAttemptId,
-        sessionId,
-        studentKey,
-        q.context?.educationLevel || 'school',
-        safeShortText(q.context?.gradeOrProgramme, 32) || 'general',
-        q.context?.semester ?? null,
-        safeId(q.context?.subjectId) || 'general',
-        safeId(q.context?.unitId),
-        safeId(q.context?.lessonId),
-        totalQ,
-        attemptedQ,
-        skippedQ,
-        correctA,
-        incorrectA,
-        accuracy,
-        durationSec,
-        q.status === 'started' || q.status === 'abandoned' ? q.status : 'completed',
-        todayNepal,
-        nowIso
-      )
-      .run();
+      // Never trust client-submitted correctAnswers/incorrectAnswers for verified marks
+      let verifiedQuestions = 0;
+      let unverifiedQuestions = 0;
+      let verifiedCorrect = 0;
+      let verifiedIncorrect = 0;
+      let marksObtained = 0;
+      let maxMarks = 0;
+      let accuracy = 0;
+      let verificationStatus = 'unverified_self_reported';
 
-    const inserted = (insertRes.meta?.changes as number | undefined) ?? 1;
-    if (inserted > 0 && q.status === 'completed') {
-      storedQuizzes += 1;
-      deltaQuizzesCompleted += 1;
+      if (quizSessionId && status === 'completed') {
+        const qRows = await db
+          .prepare(
+            `SELECT verification_source, is_correct
+             FROM mcq_attempts
+             WHERE student_key = ?1 AND quiz_session_id = ?2`
+          )
+          .bind(studentKey, quizSessionId)
+          .all<{ verification_source: string; is_correct: number }>();
+
+        const attempts = qRows.results || [];
+        if (attempts.length > 0) {
+          for (const a of attempts) {
+            if (a.verification_source === 'server_registry') {
+              verifiedQuestions += 1;
+              if (a.is_correct === 1) verifiedCorrect += 1;
+              else verifiedIncorrect += 1;
+            } else {
+              unverifiedQuestions += 1;
+            }
+          }
+          if (verifiedQuestions > 0) {
+            marksObtained = verifiedCorrect;
+            maxMarks = unverifiedQuestions === 0 ? totalQ : verifiedQuestions;
+            accuracy = Math.round((verifiedCorrect / verifiedQuestions) * 1000) / 10;
+            verificationStatus = unverifiedQuestions === 0 ? 'server_verified' : 'partial_verified';
+          }
+        }
+      }
+
+      const insertRes = await db
+        .prepare(
+          `INSERT OR IGNORE INTO quiz_attempts (
+             quiz_attempt_id, session_id, student_key, education_level, grade_or_programme, semester,
+             subject_id, unit_id, lesson_id, quiz_title, quiz_session_id,
+             total_questions, attempted_questions, skipped_questions,
+             correct_answers, incorrect_answers, accuracy_percent,
+             marks_obtained, max_marks, verification_status, verified_questions, unverified_questions,
+             duration_seconds, status, nepal_date, created_at
+           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26)`
+        )
+        .bind(
+          quizAttemptId,
+          sessionId,
+          studentKey,
+          q.context?.educationLevel || 'school',
+          safeShortText(q.context?.gradeOrProgramme, 32) || 'general',
+          q.context?.semester ?? null,
+          safeId(q.context?.subjectId) || 'general',
+          safeId(q.context?.unitId),
+          safeId(q.context?.lessonId),
+          quizTitle,
+          quizSessionId,
+          totalQ,
+          attemptedQ,
+          skippedQ,
+          verifiedCorrect,
+          verifiedIncorrect,
+          accuracy,
+          marksObtained,
+          maxMarks,
+          verificationStatus,
+          verifiedQuestions,
+          unverifiedQuestions,
+          durationSec,
+          status,
+          todayNepal,
+          nowIso
+        )
+        .run();
+
+      const inserted = (insertRes.meta?.changes as number | undefined) ?? 1;
+      if (inserted > 0 && status === 'completed') {
+        storedQuizzes += 1;
+        deltaQuizzesCompleted += 1;
+      }
     }
   }
 
@@ -568,7 +639,7 @@ export async function getStudentDashboardData(
 
   const userRow = await db
     .prepare(
-      `SELECT current_streak, longest_streak, total_active_days, weekly_goal_minutes, monthly_goal_minutes, consent_accepted_at, leaderboard_opt_in
+      `SELECT current_streak, longest_streak, total_active_days, weekly_goal_minutes, monthly_goal_minutes, consent_accepted_at, analytics_opt_out, leaderboard_opt_in
        FROM analytics_users WHERE student_key = ?1`
     )
     .bind(studentKey)
@@ -579,6 +650,7 @@ export async function getStudentDashboardData(
       weekly_goal_minutes: number;
       monthly_goal_minutes: number;
       consent_accepted_at: string | null;
+      analytics_opt_out: number;
       leaderboard_opt_in: number;
     }>();
 
@@ -710,17 +782,18 @@ export async function getStudentDashboardData(
 
   const recentMcqRows = await db
     .prepare(
-      `SELECT attempt_id, question_id, subject_id, topic_id, selected_option, correct_option, is_correct, verification_source, time_taken_ms, attempt_number, created_at
+      `SELECT attempt_id, question_id, subject_id, unit_id, topic_id, selected_option, correct_option, is_correct, verification_source, time_taken_ms, attempt_number, created_at
        FROM mcq_attempts
        WHERE student_key = ?1
        ORDER BY created_at DESC
-       LIMIT 25`
+       LIMIT 50`
     )
     .bind(studentKey)
     .all<{
       attempt_id: string;
       question_id: string;
       subject_id: string;
+      unit_id: string | null;
       topic_id: string | null;
       selected_option: string;
       correct_option: string | null;
@@ -729,6 +802,132 @@ export async function getStudentDashboardData(
       time_taken_ms: number;
       attempt_number: number;
       created_at: string;
+    }>();
+
+  const mistakeRows = await db
+    .prepare(
+      `SELECT attempt_id, question_id, subject_id, unit_id, topic_id, selected_option, correct_option, time_taken_ms, attempt_number, created_at
+       FROM mcq_attempts
+       WHERE student_key = ?1 AND verification_source = 'server_registry' AND is_correct = 0
+       ORDER BY created_at DESC
+       LIMIT 100`
+    )
+    .bind(studentKey)
+    .all<{
+      attempt_id: string;
+      question_id: string;
+      subject_id: string;
+      unit_id: string | null;
+      topic_id: string | null;
+      selected_option: string;
+      correct_option: string | null;
+      time_taken_ms: number;
+      attempt_number: number;
+      created_at: string;
+    }>();
+
+  const unitMcqRows = await db
+    .prepare(
+      `SELECT subject_id, COALESCE(unit_id, 'general') AS unit_id, education_level, grade_or_programme, semester,
+              COUNT(*) AS attempted,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' THEN 1 ELSE 0 END), 0) AS verified_attempted,
+              COALESCE(SUM(CASE WHEN verification_source = 'server_registry' AND is_correct = 1 THEN 1 ELSE 0 END), 0) AS correct,
+              COALESCE(SUM(CASE WHEN verification_source != 'server_registry' THEN 1 ELSE 0 END), 0) AS unverified_attempted
+       FROM mcq_attempts
+       WHERE student_key = ?1
+       GROUP BY subject_id, COALESCE(unit_id, 'general'), education_level, grade_or_programme, semester`
+    )
+    .bind(studentKey)
+    .all<{
+      subject_id: string;
+      unit_id: string;
+      education_level: string;
+      grade_or_programme: string;
+      semester: number | null;
+      attempted: number;
+      verified_attempted: number;
+      correct: number;
+      unverified_attempted: number;
+    }>();
+
+  const unitLessonRows = await db
+    .prepare(
+      `SELECT subject_id, COALESCE(unit_id, lesson_id) AS unit_id, education_level, grade_or_programme, semester,
+              COUNT(*) AS started, SUM(completed) AS completed,
+              COALESCE(SUM(active_seconds), 0) AS active_seconds,
+              MAX(last_accessed_at) AS last_accessed_at
+       FROM lesson_progress
+       WHERE student_key = ?1
+       GROUP BY subject_id, COALESCE(unit_id, lesson_id), education_level, grade_or_programme, semester`
+    )
+    .bind(studentKey)
+    .all<{
+      subject_id: string;
+      unit_id: string;
+      education_level: string;
+      grade_or_programme: string;
+      semester: number | null;
+      started: number;
+      completed: number;
+      active_seconds: number;
+      last_accessed_at: string | null;
+    }>();
+
+  const quizResultRows = await db
+    .prepare(
+      `SELECT quiz_attempt_id, quiz_title, quiz_session_id, education_level, grade_or_programme, semester,
+              subject_id, unit_id, total_questions, attempted_questions, skipped_questions,
+              correct_answers, incorrect_answers, accuracy_percent,
+              marks_obtained, max_marks, verification_status, verified_questions, unverified_questions,
+              duration_seconds, created_at
+       FROM quiz_attempts
+       WHERE student_key = ?1 AND status = 'completed'
+       ORDER BY created_at DESC
+       LIMIT 30`
+    )
+    .bind(studentKey)
+    .all<{
+      quiz_attempt_id: string;
+      quiz_title: string | null;
+      quiz_session_id: string | null;
+      education_level: string;
+      grade_or_programme: string;
+      semester: number | null;
+      subject_id: string;
+      unit_id: string | null;
+      total_questions: number;
+      attempted_questions: number;
+      skipped_questions: number;
+      correct_answers: number;
+      incorrect_answers: number;
+      accuracy_percent: number;
+      marks_obtained: number;
+      max_marks: number;
+      verification_status: string;
+      verified_questions: number;
+      unverified_questions: number;
+      duration_seconds: number;
+      created_at: string;
+    }>();
+
+  const quizSessionMcqRows = await db
+    .prepare(
+      `SELECT attempt_id, quiz_session_id, question_id, selected_option, correct_option, is_correct, verification_source, time_taken_ms
+       FROM mcq_attempts
+       WHERE student_key = ?1 AND quiz_session_id IS NOT NULL
+       ORDER BY created_at ASC
+       LIMIT 500`
+    )
+    .bind(studentKey)
+    .all<{
+      attempt_id: string;
+      quiz_session_id: string;
+      question_id: string;
+      selected_option: string;
+      correct_option: string | null;
+      is_correct: number;
+      verification_source: string;
+      time_taken_ms: number;
     }>();
 
   const dailyList = (dailyRows.results || []).map((r) => ({
@@ -865,6 +1064,140 @@ export async function getStudentDashboardData(
     });
   }
 
+  // Group quiz session MCQs for question-by-question breakdown
+  const quizQuestionsBySession = new Map<
+    string,
+    NonNullable<StudentDashboardData['quizResults']>[number]['questions']
+  >();
+  for (const row of quizSessionMcqRows.results || []) {
+    if (!row.quiz_session_id) continue;
+    const list = quizQuestionsBySession.get(row.quiz_session_id) || [];
+    list.push({
+      attemptId: row.attempt_id,
+      questionId: row.question_id,
+      selectedOption: row.selected_option,
+      correctOption: row.correct_option,
+      isCorrect: row.is_correct === 1,
+      verificationSource: row.verification_source,
+      timeTakenMs: row.time_taken_ms,
+    });
+    quizQuestionsBySession.set(row.quiz_session_id, list);
+  }
+
+  const quizResults: NonNullable<StudentDashboardData['quizResults']> = (
+    quizResultRows.results || []
+  ).map((q) => ({
+    quizAttemptId: q.quiz_attempt_id,
+    quizTitle: q.quiz_title || `${q.subject_id} Quiz`,
+    quizSessionId: q.quiz_session_id,
+    educationLevel: q.education_level,
+    gradeOrProgramme: q.grade_or_programme,
+    semester: q.semester,
+    subjectId: q.subject_id,
+    unitId: q.unit_id,
+    totalQuestions: q.total_questions,
+    attemptedQuestions: q.attempted_questions,
+    skippedQuestions: q.skipped_questions,
+    correctAnswers: q.correct_answers,
+    incorrectAnswers: q.incorrect_answers,
+    verifiedQuestions: q.verified_questions ?? 0,
+    unverifiedQuestions: q.unverified_questions ?? 0,
+    marksObtained: q.marks_obtained ?? 0,
+    maxMarks: q.max_marks ?? 0,
+    accuracyPercent: q.accuracy_percent ?? 0,
+    verificationStatus: q.verification_status || 'unverified_self_reported',
+    durationSeconds: q.duration_seconds,
+    createdAt: q.created_at,
+    questions: q.quiz_session_id ? quizQuestionsBySession.get(q.quiz_session_id) || [] : [],
+  }));
+
+  const verifiedQuizzes = quizResults.filter(
+    (q) =>
+      (q.verificationStatus === 'server_verified' || q.verificationStatus === 'partial_verified') &&
+      q.verifiedQuestions > 0
+  );
+  const averageQuizPercentage =
+    verifiedQuizzes.length > 0
+      ? Math.round(
+          (verifiedQuizzes.reduce((s, q) => s + q.accuracyPercent, 0) / verifiedQuizzes.length) * 10
+        ) / 10
+      : null;
+
+  // Enrich subjectPerformance with quiz stats
+  for (const subj of subjectPerformance) {
+    const subjQuizzes = quizResults.filter((q) => q.subjectId === subj.subjectId);
+    const subjVerifiedQuizzes = verifiedQuizzes.filter((q) => q.subjectId === subj.subjectId);
+    subj.quizzesCompleted = subjQuizzes.length;
+    subj.avgQuizPercent =
+      subjVerifiedQuizzes.length > 0
+        ? Math.round(
+            (subjVerifiedQuizzes.reduce((s, q) => s + q.accuracyPercent, 0) /
+              subjVerifiedQuizzes.length) *
+              10
+          ) / 10
+        : null;
+  }
+
+  // Build chapter/unit performance map
+  const unitMap = new Map<
+    string,
+    NonNullable<StudentDashboardData['unitPerformance']>[number]
+  >();
+  for (const row of unitMcqRows.results || []) {
+    const key = `${row.subject_id}:${row.unit_id}`;
+    const verified = row.verified_attempted || 0;
+    const correct = row.correct || 0;
+    unitMap.set(key, {
+      subjectId: row.subject_id,
+      unitId: row.unit_id,
+      educationLevel: row.education_level,
+      gradeOrProgramme: row.grade_or_programme,
+      semester: row.semester,
+      mcqAttempted: row.attempted || 0,
+      mcqCorrect: correct,
+      mcqIncorrect: Math.max(0, verified - correct),
+      unverifiedMcqAttempted: row.unverified_attempted || 0,
+      accuracy: verified > 0 ? Math.round((correct / verified) * 100) : 0,
+      activeSeconds: 0,
+      lessonsStarted: 0,
+      lessonsCompleted: 0,
+      completionPercent: 0,
+      lastAccessedAt: null,
+    });
+  }
+  for (const row of unitLessonRows.results || []) {
+    const key = `${row.subject_id}:${row.unit_id}`;
+    const existing = unitMap.get(key) || {
+      subjectId: row.subject_id,
+      unitId: row.unit_id,
+      educationLevel: row.education_level,
+      gradeOrProgramme: row.grade_or_programme,
+      semester: row.semester,
+      mcqAttempted: 0,
+      mcqCorrect: 0,
+      mcqIncorrect: 0,
+      unverifiedMcqAttempted: 0,
+      accuracy: 0,
+      activeSeconds: 0,
+      lessonsStarted: 0,
+      lessonsCompleted: 0,
+      completionPercent: 0,
+      lastAccessedAt: null,
+    };
+    existing.activeSeconds = row.active_seconds || 0;
+    existing.lessonsStarted = row.started || 0;
+    existing.lessonsCompleted = row.completed || 0;
+    existing.completionPercent =
+      row.started > 0 ? Math.round(((row.completed || 0) / row.started) * 100) : 0;
+    existing.lastAccessedAt = row.last_accessed_at;
+    unitMap.set(key, existing);
+  }
+  const unitPerformance = Array.from(unitMap.values());
+  const lessonsInProgress = subjectPerformance.reduce(
+    (s, r) => s + Math.max(0, r.lessonsStarted - r.lessonsCompleted),
+    0
+  );
+
   const longestStreak = Math.max(userRow?.longest_streak ?? 0, computedStreak.longestStreak);
   const totalActiveDays = Math.max(userRow?.total_active_days ?? 0, computedStreak.totalActiveDays);
 
@@ -883,7 +1216,11 @@ export async function getStudentDashboardData(
       totalMcqIncorrect: totalIncorrect,
       unverifiedMcqAttempted,
       overallAccuracy: verifiedMcqAttempted > 0 ? Math.round((totalCorrect / verifiedMcqAttempted) * 100) : 0,
+      totalQuizAttempts: quizResults.length,
+      verifiedQuizAttempts: verifiedQuizzes.length,
+      averageQuizPercentage,
       lessonsCompleted: totalLessonsCompleted,
+      lessonsInProgress,
       subjectsStudied: subjectPerformance.length,
       currentStreak: computedStreak.currentStreak,
       longestStreak,
@@ -891,11 +1228,26 @@ export async function getStudentDashboardData(
       weeklyGoalMinutes: userRow?.weekly_goal_minutes ?? 150,
       monthlyGoalMinutes: userRow?.monthly_goal_minutes ?? 600,
       consentAcceptedAt: userRow?.consent_accepted_at ?? null,
+      analyticsOptOut: userRow?.analytics_opt_out === 1,
       leaderboardOptIn: userRow?.leaderboard_opt_in === 1,
     },
     dailyActivity: dailyList,
     badges: buildStreakBadges(longestStreak, totalActiveDays),
     subjectPerformance,
+    unitPerformance,
+    quizResults,
+    mistakeHistory: (mistakeRows.results || []).map((m) => ({
+      attemptId: m.attempt_id,
+      questionId: m.question_id,
+      subjectId: m.subject_id,
+      unitId: m.unit_id,
+      topicId: m.topic_id,
+      selectedOption: m.selected_option,
+      correctOption: m.correct_option,
+      timeTakenMs: m.time_taken_ms,
+      attemptNumber: m.attempt_number,
+      createdAt: m.created_at,
+    })),
     topicPerformance: { strongTopics, weakTopics },
     recentLessons: (recentLessonsRows.results || []).map((l) => ({
       lessonId: l.lesson_id,
@@ -931,6 +1283,7 @@ export async function updateStudentPreferences(
     weeklyGoalMinutes?: number;
     monthlyGoalMinutes?: number;
     acceptConsent?: boolean;
+    analyticsOptOut?: boolean;
     leaderboardOptIn?: boolean;
   },
   dbOverride?: D1DatabaseLike | null
@@ -966,6 +1319,12 @@ export async function updateStudentPreferences(
     await db
       .prepare(`UPDATE analytics_users SET consent_accepted_at = COALESCE(consent_accepted_at, ?1), updated_at = ?1 WHERE student_key = ?2`)
       .bind(nowIso, studentKey)
+      .run();
+  }
+  if (updates.analyticsOptOut !== undefined) {
+    await db
+      .prepare(`UPDATE analytics_users SET analytics_opt_out = ?1, updated_at = ?2 WHERE student_key = ?3`)
+      .bind(updates.analyticsOptOut ? 1 : 0, nowIso, studentKey)
       .run();
   }
   if (updates.leaderboardOptIn !== undefined) {
@@ -1036,8 +1395,8 @@ export async function getAdminAnalyticsData(
   const weekAgo = getNepalDateDaysAgo(6);
   const monthAgo = getNepalDateDaysAgo(29);
 
-  // Build dynamic WHERE clause for MCQ attempts
-  const mcqWhere: string[] = ['nepal_date >= ?1', 'nepal_date <= ?2'];
+  // Build dynamic WHERE clause for MCQ attempts (registered students only)
+  const mcqWhere: string[] = ['student_key IS NOT NULL', 'nepal_date >= ?1', 'nepal_date <= ?2'];
   const mcqParams: unknown[] = [dateFrom, dateTo];
   let idx = 3;
   if (filters.educationLevel) {

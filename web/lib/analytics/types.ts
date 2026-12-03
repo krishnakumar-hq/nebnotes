@@ -76,6 +76,8 @@ export interface IncomingQuizAttempt {
   sessionId: string;
   platform?: PlatformType;
   context: CurriculumContext;
+  quizTitle?: string;
+  quizSessionId?: string;
   totalQuestions: number;
   attemptedQuestions: number;
   skippedQuestions: number;
@@ -132,7 +134,11 @@ export interface StudentDashboardData {
     totalMcqIncorrect: number;
     unverifiedMcqAttempted?: number;
     overallAccuracy: number;
+    totalQuizAttempts?: number;
+    verifiedQuizAttempts?: number;
+    averageQuizPercentage?: number | null;
     lessonsCompleted: number;
+    lessonsInProgress?: number;
     subjectsStudied: number;
     currentStreak: number;
     longestStreak: number;
@@ -140,6 +146,7 @@ export interface StudentDashboardData {
     weeklyGoalMinutes: number;
     monthlyGoalMinutes: number;
     consentAcceptedAt: string | null;
+    analyticsOptOut?: boolean;
     leaderboardOptIn: boolean;
   };
   dailyActivity: Array<{
@@ -160,11 +167,76 @@ export interface StudentDashboardData {
     mcqAttempted: number;
     mcqCorrect: number;
     mcqIncorrect: number;
+    unverifiedMcqAttempted?: number;
+    accuracy: number;
+    quizzesCompleted?: number;
+    avgQuizPercent?: number | null;
+    activeSeconds: number;
+    lessonsStarted: number;
+    lessonsCompleted: number;
+    completionPercent: number;
+    lastStudiedAt?: string | null;
+  }>;
+  unitPerformance?: Array<{
+    subjectId: string;
+    unitId: string;
+    educationLevel: string;
+    gradeOrProgramme: string;
+    semester: number | null;
+    mcqAttempted: number;
+    mcqCorrect: number;
+    mcqIncorrect: number;
+    unverifiedMcqAttempted: number;
     accuracy: number;
     activeSeconds: number;
     lessonsStarted: number;
     lessonsCompleted: number;
     completionPercent: number;
+    lastAccessedAt: string | null;
+  }>;
+  quizResults?: Array<{
+    quizAttemptId: string;
+    quizTitle: string;
+    quizSessionId: string | null;
+    educationLevel: string;
+    gradeOrProgramme: string;
+    semester: number | null;
+    subjectId: string;
+    unitId: string | null;
+    totalQuestions: number;
+    attemptedQuestions: number;
+    skippedQuestions: number;
+    correctAnswers: number;
+    incorrectAnswers: number;
+    verifiedQuestions: number;
+    unverifiedQuestions: number;
+    marksObtained: number;
+    maxMarks: number;
+    accuracyPercent: number;
+    verificationStatus: 'server_verified' | 'partial_verified' | 'unverified_self_reported' | string;
+    durationSeconds: number;
+    createdAt: string;
+    questions: Array<{
+      attemptId: string;
+      questionId: string;
+      selectedOption: string;
+      correctOption: string | null;
+      isCorrect: boolean;
+      verificationSource: string;
+      timeTakenMs: number;
+    }>;
+  }>;
+  mistakeHistory?: Array<{
+    attemptId: string;
+    questionId: string;
+    subjectId: string;
+    unitId: string | null;
+    topicId: string | null;
+    selectedOption: string;
+    correctOption: string | null;
+    timeTakenMs: number;
+    attemptNumber: number;
+    createdAt: string;
   }>;
   topicPerformance: {
     strongTopics: Array<{ topicId: string; subjectId: string; attempted: number; accuracy: number }>;

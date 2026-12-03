@@ -200,6 +200,8 @@ class UniversalAnalyticsTracker {
       sessionId: this.getSessionId(),
       platform: 'web',
       context: this.getCurrentContext(params.context),
+      quizTitle: params.quizTitle,
+      quizSessionId: params.quizSessionId,
       totalQuestions: params.totalQuestions,
       attemptedQuestions: params.attemptedQuestions,
       skippedQuestions: params.skippedQuestions,

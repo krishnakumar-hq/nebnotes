@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../lib/authContext';
 import { analyticsTracker } from '../lib/analytics/tracker';
+import { SUBJECTS, CHAPTERS } from '../../shared/data/curriculum';
+import { ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
 import type { StudentDashboardData } from '../lib/analytics/types';
 
 function formatDuration(seconds: number): string {
@@ -40,6 +42,12 @@ export const StudentAnalyticsSection: React.FC = () => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [optedOut, setOptedOut] = useState<boolean>(() => analyticsTracker.isOptedOut());
+  const [levelFilter, setLevelFilter] = useState<'all' | 'school' | 'bachelors'>('all');
+  const [subjectFilter, setSubjectFilter] = useState<string>('all');
+  const [expandedQuizId, setExpandedQuizId] = useState<string | null>(null);
+  const [expandedSubjectId, setExpandedSubjectId] = useState<string | null>(null);
+  const [mistakeSubjectFilter, setMistakeSubjectFilter] = useState<string>('all');
+  const [repeatedMistakesOnly, setRepeatedMistakesOnly] = useState<boolean>(false);
 
   const loadAnalytics = useCallback(async () => {
     if (!user) return;
@@ -56,6 +64,10 @@ export const StudentAnalyticsSection: React.FC = () => {
       const json = (await res.json()) as StudentDashboardData;
       setData(json);
       setGoalInput(json.overview.weeklyGoalMinutes || 150);
+      if (typeof json.overview.analyticsOptOut === 'boolean') {
+        setOptedOut(json.overview.analyticsOptOut);
+        analyticsTracker.setOptedOut(json.overview.analyticsOptOut);
+      }
     } catch {
       setError('Unable to load cloud analytics right now. Your local study tools remain available.');
     } finally {
@@ -95,28 +107,30 @@ export const StudentAnalyticsSection: React.FC = () => {
   const handleToggleConsent = async (accept: boolean) => {
     if (!user) return;
     setStatusMsg(null);
-    if (accept) {
-      analyticsTracker.setOptedOut(false);
-      setOptedOut(false);
-      try {
-        const token = await user.getIdToken();
-        await fetch('/api/analytics/student', {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ acceptConsent: true }),
-        });
-        setStatusMsg('Learning analytics enabled for your student account.');
-        await loadAnalytics();
-      } catch {
-        setError('Could not update analytics consent right now.');
-      }
-    } else {
-      analyticsTracker.setOptedOut(true);
-      setOptedOut(true);
-      setStatusMsg('Optional learning analytics paused on this device.');
+    analyticsTracker.setOptedOut(!accept);
+    setOptedOut(!accept);
+    try {
+      const token = await user.getIdToken();
+      await fetch('/api/analytics/student', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(
+          accept
+            ? { acceptConsent: true, analyticsOptOut: false }
+            : { analyticsOptOut: true }
+        ),
+      });
+      setStatusMsg(
+        accept
+          ? 'Learning analytics enabled for your student account.'
+          : 'Optional learning analytics paused. Your existing history remains visible below.'
+      );
+      await loadAnalytics();
+    } catch {
+      setError('Could not update analytics preference right now.');
     }
   };
 
@@ -264,8 +278,43 @@ export const StudentAnalyticsSection: React.FC = () => {
         </div>
       )}
 
+      {/* Dashboard Filters */}
+      <div className="bg-white rounded-3xl p-4 border border-cream-200 shadow-card flex flex-wrap items-center justify-between gap-3">
+        <span className="text-xs font-bold text-nepal-navy">Filter Academic Report</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <select
+            value={levelFilter}
+            onChange={(e) => {
+              setLevelFilter(e.target.value as 'all' | 'school' | 'bachelors');
+              setSubjectFilter('all');
+            }}
+            aria-label="Filter by education level"
+            className="px-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50 text-nepal-navy font-semibold"
+          >
+            <option value="all">All Levels (School &amp; Bachelor&apos;s)</option>
+            <option value="school">School (Grades 6–12)</option>
+            <option value="bachelors">Bachelor&apos;s (B.Sc. CSIT)</option>
+          </select>
+          <select
+            value={subjectFilter}
+            onChange={(e) => setSubjectFilter(e.target.value)}
+            aria-label="Filter by subject"
+            className="px-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50 text-nepal-navy font-semibold"
+          >
+            <option value="all">All Subjects</option>
+            {data.subjectPerformance
+              .filter((s) => levelFilter === 'all' || s.educationLevel === levelFilter)
+              .map((s) => (
+                <option key={s.subjectId} value={s.subjectId}>
+                  {s.subjectId}
+                </option>
+              ))}
+          </select>
+        </div>
+      </div>
+
       {/* Overview KPI Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
           <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
             <Clock className="w-4 h-4 text-sky-600" />
@@ -275,18 +324,34 @@ export const StudentAnalyticsSection: React.FC = () => {
             {formatDuration(ov.totalStudySeconds)}
           </p>
           <p className="text-[11px] text-nepal-slate mt-1">
-            Today: {formatDuration(ov.todayStudySeconds)} · Week: {formatDuration(ov.weeklyStudySeconds)}
+            Today: {formatDuration(ov.todayStudySeconds)} · Wk: {formatDuration(ov.weeklyStudySeconds)} · Mo: {formatDuration(ov.monthlyStudySeconds)}
           </p>
         </div>
 
         <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
           <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
             <Target className="w-4 h-4 text-emerald-600" />
-            <span>MCQ Accuracy</span>
+            <span>Verified MCQ Accuracy</span>
           </div>
           <p className="text-2xl font-extrabold text-nepal-navy mt-2">{ov.overallAccuracy}%</p>
           <p className="text-[11px] text-nepal-slate mt-1">
-            {ov.totalMcqCorrect} correct / {ov.totalMcqAttempted} attempted
+            {ov.totalMcqCorrect} correct · {ov.totalMcqIncorrect} wrong · {ov.totalMcqAttempted} total
+            {(ov.unverifiedMcqAttempted ?? 0) > 0 ? ` (${ov.unverifiedMcqAttempted} unverified)` : ''}
+          </p>
+        </div>
+
+        <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
+          <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
+            <Award className="w-4 h-4 text-indigo-600" />
+            <span>Quiz Marks &amp; Avg</span>
+          </div>
+          <p className="text-2xl font-extrabold text-nepal-navy mt-2">
+            {ov.averageQuizPercentage !== null && ov.averageQuizPercentage !== undefined
+              ? `${ov.averageQuizPercentage}%`
+              : '—'}
+          </p>
+          <p className="text-[11px] text-nepal-slate mt-1">
+            {ov.verifiedQuizAttempts ?? 0} verified / {ov.totalQuizAttempts ?? 0} quizzes
           </p>
         </div>
 
@@ -297,18 +362,18 @@ export const StudentAnalyticsSection: React.FC = () => {
           </div>
           <p className="text-2xl font-extrabold text-nepal-navy mt-2">{ov.currentStreak} days</p>
           <p className="text-[11px] text-nepal-slate mt-1">
-            Best: {ov.longestStreak}d · Total: {ov.totalActiveDays} active days
+            Best: {ov.longestStreak}d · {ov.totalActiveDays} meaningful days
           </p>
         </div>
 
-        <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card">
+        <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-card col-span-2 lg:col-span-1">
           <div className="flex items-center gap-2 text-xs font-semibold text-nepal-slate">
             <BookOpen className="w-4 h-4 text-violet-600" />
-            <span>Lessons & Subjects</span>
+            <span>Lessons Progress</span>
           </div>
           <p className="text-2xl font-extrabold text-nepal-navy mt-2">{ov.lessonsCompleted}</p>
           <p className="text-[11px] text-nepal-slate mt-1">
-            Completed across {ov.subjectsStudied} subjects
+            Completed · {ov.lessonsInProgress ?? 0} in progress · {ov.subjectsStudied} subjects
           </p>
         </div>
       </div>
@@ -448,37 +513,381 @@ export const StudentAnalyticsSection: React.FC = () => {
         <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-card space-y-3">
           <h3 className="text-sm font-bold text-nepal-navy flex items-center gap-2">
             <Activity className="w-4 h-4 text-nepal-teal" />
-            <span>Subject Performance</span>
+            <span>My Subject Performance &amp; Chapter Breakdown</span>
           </h3>
-          {data.subjectPerformance.length === 0 ? (
-            <p className="text-xs text-nepal-slate">No subject activity recorded yet.</p>
+          {data.subjectPerformance.filter(
+            (s) =>
+              (levelFilter === 'all' || s.educationLevel === levelFilter) &&
+              (subjectFilter === 'all' || s.subjectId === subjectFilter)
+          ).length === 0 ? (
+            <p className="text-xs text-nepal-slate">No subject activity recorded yet for this filter.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-cream-200 text-nepal-slate">
                     <th className="py-2 pr-3 font-semibold">Subject</th>
-                    <th className="py-2 px-2 font-semibold">MCQs</th>
+                    <th className="py-2 px-2 font-semibold">Correct / Wrong</th>
                     <th className="py-2 px-2 font-semibold">Accuracy</th>
+                    <th className="py-2 px-2 font-semibold">Quizzes</th>
+                    <th className="py-2 px-2 font-semibold">Lessons</th>
                     <th className="py-2 pl-2 font-semibold">Time</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cream-100">
-                  {data.subjectPerformance.map((s) => (
-                    <tr key={s.subjectId}>
-                      <td className="py-2 pr-3 font-semibold text-nepal-navy">{s.subjectId}</td>
-                      <td className="py-2 px-2">
-                        {s.mcqCorrect}/{s.mcqAttempted}
-                      </td>
-                      <td className="py-2 px-2 font-bold text-nepal-teal">{s.accuracy}%</td>
-                      <td className="py-2 pl-2 text-nepal-slate">{formatDuration(s.activeSeconds)}</td>
-                    </tr>
-                  ))}
+                  {data.subjectPerformance
+                    .filter(
+                      (s) =>
+                        (levelFilter === 'all' || s.educationLevel === levelFilter) &&
+                        (subjectFilter === 'all' || s.subjectId === subjectFilter)
+                    )
+                    .map((s) => {
+                      const units = (data.unitPerformance || []).filter(
+                        (u) => u.subjectId === s.subjectId
+                      );
+                      const isExpanded = expandedSubjectId === s.subjectId;
+                      return (
+                        <React.Fragment key={s.subjectId}>
+                          <tr>
+                            <td className="py-2 pr-3 font-semibold text-nepal-navy">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedSubjectId(isExpanded ? null : s.subjectId)
+                                }
+                                className="text-left hover:text-nepal-teal underline-offset-2 hover:underline"
+                              >
+                                {s.subjectId} {units.length > 0 ? (isExpanded ? '▾' : '▸') : ''}
+                              </button>
+                            </td>
+                            <td className="py-2 px-2">
+                              <span className="text-emerald-700 font-semibold">{s.mcqCorrect}</span>
+                              {' / '}
+                              <span className="text-rose-700 font-semibold">{s.mcqIncorrect}</span>
+                              <span className="text-nepal-slate"> ({s.mcqAttempted})</span>
+                            </td>
+                            <td className="py-2 px-2 font-bold text-nepal-teal">{s.accuracy}%</td>
+                            <td className="py-2 px-2">
+                              {s.quizzesCompleted ?? 0}
+                              {s.avgQuizPercent !== null && s.avgQuizPercent !== undefined
+                                ? ` (${s.avgQuizPercent}%)`
+                                : ''}
+                            </td>
+                            <td className="py-2 px-2">
+                              {s.lessonsCompleted}/{s.lessonsStarted}
+                            </td>
+                            <td className="py-2 pl-2 text-nepal-slate">
+                              {formatDuration(s.activeSeconds)}
+                            </td>
+                          </tr>
+                          {isExpanded && units.length > 0 && (
+                            <tr className="bg-cream-50/70">
+                              <td colSpan={6} className="p-3">
+                                <p className="text-[11px] font-bold text-nepal-navy mb-1.5">
+                                  Chapter / Unit Breakdown — {s.subjectId}
+                                </p>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  {units.map((u) => (
+                                    <div
+                                      key={`${u.subjectId}-${u.unitId}`}
+                                      className="p-2.5 rounded-xl bg-white border border-cream-200 text-[11px]"
+                                    >
+                                      <div className="flex justify-between font-bold text-nepal-navy">
+                                        <span>{u.unitId}</span>
+                                        <span className="text-nepal-teal">{u.accuracy}% acc</span>
+                                      </div>
+                                      <p className="text-nepal-slate mt-0.5">
+                                        MCQs: {u.mcqCorrect}✓ / {u.mcqIncorrect}✗ ({u.mcqAttempted} total) · Time: {formatDuration(u.activeSeconds)} · Lessons: {u.completionPercent}%
+                                      </p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
                 </tbody>
               </table>
             </div>
           )}
         </div>
+      </div>
+
+      {/* My Quiz Results & Marks */}
+      <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-card space-y-3">
+        <h3 className="text-sm font-bold text-nepal-navy flex items-center gap-2">
+          <Award className="w-4 h-4 text-indigo-600" />
+          <span>My Quiz Results &amp; Marks</span>
+        </h3>
+        {(data.quizResults || []).filter(
+          (q) =>
+            (levelFilter === 'all' || q.educationLevel === levelFilter) &&
+            (subjectFilter === 'all' || q.subjectId === subjectFilter)
+        ).length === 0 ? (
+          <p className="text-xs text-nepal-slate">
+            Complete a practice quiz to see your server-verified marks, percentage, and question-by-question breakdown here.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-cream-200 text-nepal-slate">
+                  <th className="py-2 pr-3 font-semibold">Assessment</th>
+                  <th className="py-2 px-2 font-semibold">Subject</th>
+                  <th className="py-2 px-2 font-semibold">Marks</th>
+                  <th className="py-2 px-2 font-semibold">Percentage</th>
+                  <th className="py-2 px-2 font-semibold">Status</th>
+                  <th className="py-2 pl-2 font-semibold">Breakdown</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-cream-100">
+                {(data.quizResults || [])
+                  .filter(
+                    (q) =>
+                      (levelFilter === 'all' || q.educationLevel === levelFilter) &&
+                      (subjectFilter === 'all' || q.subjectId === subjectFilter)
+                  )
+                  .map((q) => {
+                    const isOpen = expandedQuizId === q.quizAttemptId;
+                    const isVerified = q.verificationStatus === 'server_verified';
+                    const isPartial = q.verificationStatus === 'partial_verified';
+                    return (
+                      <React.Fragment key={q.quizAttemptId}>
+                        <tr>
+                          <td className="py-2 pr-3 font-semibold text-nepal-navy">
+                            {q.quizTitle}
+                            <span className="block text-[10px] text-nepal-slate font-normal">
+                              {new Date(q.createdAt).toLocaleDateString()} · {formatDuration(q.durationSeconds)}
+                            </span>
+                          </td>
+                          <td className="py-2 px-2">{q.subjectId}</td>
+                          <td className="py-2 px-2 font-bold">
+                            {q.maxMarks > 0 ? `${q.marksObtained} / ${q.maxMarks}` : 'Unverified'}
+                          </td>
+                          <td className="py-2 px-2 font-bold text-nepal-teal">
+                            {q.maxMarks > 0 ? `${q.accuracyPercent}%` : '—'}
+                          </td>
+                          <td className="py-2 px-2">
+                            {isVerified ? (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[10px]">
+                                Server Verified
+                              </span>
+                            ) : isPartial ? (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold text-[10px]">
+                                Partial ({q.verifiedQuestions}/{q.totalQuestions})
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[10px]">
+                                Unverified / Self-reported
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2 pl-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedQuizId(isOpen ? null : q.quizAttemptId)
+                              }
+                              className="text-nepal-teal font-semibold hover:underline"
+                            >
+                              {isOpen ? 'Hide' : `View (${q.questions.length})`}
+                            </button>
+                          </td>
+                        </tr>
+                        {isOpen && (
+                          <tr className="bg-cream-50/70">
+                            <td colSpan={6} className="p-3 space-y-1.5">
+                              {q.questions.length === 0 ? (
+                                <p className="text-[11px] text-nepal-slate">
+                                  No individual question records linked to this quiz session.
+                                </p>
+                              ) : (
+                                q.questions.map((item, idx) => (
+                                  <div
+                                    key={item.attemptId}
+                                    className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-white border border-cream-200 text-[11px]"
+                                  >
+                                    <span className="font-mono text-nepal-navy">
+                                      Q{idx + 1}: {item.questionId}
+                                    </span>
+                                    <span>
+                                      Selected: <strong>{item.selectedOption}</strong>
+                                      {item.correctOption ? ` · Correct: ${item.correctOption}` : ''}
+                                    </span>
+                                    <span
+                                      className={
+                                        item.verificationSource !== 'server_registry'
+                                          ? 'text-slate-600 font-semibold'
+                                          : item.isCorrect
+                                          ? 'text-emerald-700 font-bold'
+                                          : 'text-rose-700 font-bold'
+                                      }
+                                    >
+                                      {item.verificationSource !== 'server_registry'
+                                        ? 'Unverified'
+                                        : item.isCorrect
+                                        ? 'Correct (+1)'
+                                        : 'Incorrect (0)'}
+                                    </span>
+                                  </div>
+                                ))
+                              )}
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* My Mistakes & Revision */}
+      <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-card space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-nepal-navy flex items-center gap-2">
+            <XCircle className="w-4 h-4 text-rose-600" />
+            <span>My Mistakes &amp; Revision</span>
+          </h3>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <select
+              value={mistakeSubjectFilter}
+              onChange={(e) => setMistakeSubjectFilter(e.target.value)}
+              aria-label="Filter mistakes by subject"
+              className="px-2.5 py-1 rounded-xl border border-cream-300 bg-cream-50 text-nepal-navy"
+            >
+              <option value="all">All Subjects</option>
+              {Array.from(new Set((data.mistakeHistory || []).map((m) => m.subjectId))).map(
+                (sid) => (
+                  <option key={sid} value={sid}>
+                    {sid}
+                  </option>
+                )
+              )}
+            </select>
+            <label className="inline-flex items-center gap-1.5 text-nepal-slate cursor-pointer">
+              <input
+                type="checkbox"
+                checked={repeatedMistakesOnly}
+                onChange={(e) => setRepeatedMistakesOnly(e.target.checked)}
+              />
+              <span>Repeatedly wrong only</span>
+            </label>
+          </div>
+        </div>
+        {(() => {
+          const mistakes = (data.mistakeHistory || []).filter(
+            (m) =>
+              (mistakeSubjectFilter === 'all' || m.subjectId === mistakeSubjectFilter) &&
+              (!repeatedMistakesOnly || m.attemptNumber > 1)
+          );
+          if (mistakes.length === 0) {
+            return (
+              <p className="text-xs text-nepal-slate">
+                No verified incorrect MCQ answers recorded for this filter.
+              </p>
+            );
+          }
+          return (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-cream-200 text-nepal-slate">
+                    <th className="py-2 pr-3 font-semibold">Question</th>
+                    <th className="py-2 px-2 font-semibold">Subject / Unit</th>
+                    <th className="py-2 px-2 font-semibold">Your Answer</th>
+                    <th className="py-2 px-2 font-semibold">Correct Answer</th>
+                    <th className="py-2 px-2 font-semibold">Attempt #</th>
+                    <th className="py-2 pl-2 font-semibold">Revise</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-cream-100">
+                  {mistakes.slice(0, 25).map((m) => (
+                    <tr key={m.attemptId}>
+                      <td className="py-2 pr-3 font-mono text-[11px] text-nepal-navy">
+                        {m.questionId}
+                      </td>
+                      <td className="py-2 px-2">
+                        {m.subjectId}
+                        {m.unitId ? ` · ${m.unitId}` : ''}
+                      </td>
+                      <td className="py-2 px-2 text-rose-700 font-semibold">{m.selectedOption}</td>
+                      <td className="py-2 px-2 text-emerald-700 font-bold">
+                        {m.correctOption || '—'}
+                      </td>
+                      <td className="py-2 px-2">#{m.attemptNumber}</td>
+                      <td className="py-2 pl-2">
+                        <Link
+                          href={
+                            m.subjectId.startsWith('csc')
+                              ? `/bachelors/csit`
+                              : `/subjects/${m.subjectId}`
+                          }
+                          className="text-nepal-teal font-semibold hover:underline"
+                        >
+                          Practise Again →
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
+      </div>
+
+      {/* My Curriculum Progress */}
+      <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-card space-y-3">
+        <h3 className="text-sm font-bold text-nepal-navy flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-violet-600" />
+          <span>My Curriculum Progress (Completed, In Progress &amp; Remaining)</span>
+        </h3>
+        {(() => {
+          const totalSchoolChapters = CHAPTERS.length;
+          const totalCsitUnits = ALL_BACHELOR_COURSES.reduce((sum, c) => sum + c.units.length, 0);
+          const completedCount = ov.lessonsCompleted;
+          const inProgressCount = ov.lessonsInProgress ?? 0;
+          const totalAvailable =
+            levelFilter === 'school'
+              ? totalSchoolChapters
+              : levelFilter === 'bachelors'
+              ? totalCsitUnits
+              : totalSchoolChapters + totalCsitUnits;
+          const remainingCount = Math.max(0, totalAvailable - completedCount - inProgressCount);
+          const pct =
+            totalAvailable > 0 ? Math.round((completedCount / totalAvailable) * 100) : 0;
+
+          return (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="p-3 rounded-2xl bg-cream-50 border border-cream-200">
+                  <span className="text-nepal-slate block">Available Units/Chapters</span>
+                  <strong className="text-base text-nepal-navy">{totalAvailable}</strong>
+                </div>
+                <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <span className="text-emerald-800 block">Completed</span>
+                  <strong className="text-base text-emerald-900">{completedCount}</strong>
+                </div>
+                <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                  <span className="text-amber-800 block">In Progress</span>
+                  <strong className="text-base text-amber-900">{inProgressCount}</strong>
+                </div>
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <span className="text-slate-600 block">Not Started ({pct}% done)</span>
+                  <strong className="text-base text-slate-900">{remainingCount}</strong>
+                </div>
+              </div>
+              <p className="text-[11px] text-nepal-slate">
+                Covering {SUBJECTS.length} school subjects across Grades 6–12 and {ALL_BACHELOR_COURSES.length} B.Sc. CSIT courses across Semesters 1–8.
+              </p>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Recent MCQ Attempt History */}
