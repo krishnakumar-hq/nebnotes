@@ -21,6 +21,9 @@ export const metadata: Metadata = {
     'AI Physics Solver Nepal'
   ],
   authors: [{ name: 'NEB Notes Nepal Editorial Committee' }],
+  verification: {
+    google: 'yxNFtgCrawLBw9keLv6ge5MG6ORCW6rJJq_0CwSDiRw',
+  },
   icons: {
     icon: [
       { url: '/neb-notes-logo.png', type: 'image/png' },
