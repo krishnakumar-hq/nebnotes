@@ -200,7 +200,37 @@ function runVerification() {
     'School search continues working for existing physics topics'
   );
 
-  // 9. Security & Admin permission checks
+  // 9. CSC115 Units 7 and 8 implementation integrity
+  const csc115 = getBachelorCourseBySlugOrCode('csit-2079-grading', 'CSC115', 1);
+  assert(csc115?.units.some((u) => u.unitNumber === 7 && u.title === 'Functions'), 'CSC115 Unit 7 title is Functions');
+  assert(
+    csc115?.units.some((u) => u.unitNumber === 8 && u.title === 'Structure and Union'),
+    'CSC115 Unit 8 title is Structure and Union'
+  );
+  for (const unitNumber of [7, 8]) {
+    const file = path.join(__dirname, `../shared/data/bachelors/csitCsc115Unit${unitNumber}.ts`);
+    assert(fs.existsSync(file), `CSC115 Unit ${unitNumber} data module exists`);
+    if (fs.existsSync(file)) {
+      const text = fs.readFileSync(file, 'utf8');
+      const expectedTypes = ["'notes'", "'solved_questions'", "'important_questions'", "'mcqs'"];
+      expectedTypes.forEach((type) => {
+        assert(text.includes(`resourceType: ${type}`), `CSC115 Unit ${unitNumber} includes ${type} resource`);
+      });
+      assert(text.indexOf("'notes'") < text.indexOf("'solved_questions'"), `CSC115 Unit ${unitNumber} notes precede solved questions`);
+      assert(text.indexOf("'solved_questions'") < text.indexOf("'important_questions'"), `CSC115 Unit ${unitNumber} supplied questions precede additional questions`);
+      assert(text.indexOf("'important_questions'") < text.indexOf("'mcqs'"), `CSC115 Unit ${unitNumber} solved questions precede MCQs`);
+    }
+  }
+  assert(
+    fs.existsSync(path.join(__dirname, '../public/images/csit/csc115/unit7-function-flow.svg')),
+    'CSC115 Unit 7 SVG diagram exists'
+  );
+  assert(
+    fs.existsSync(path.join(__dirname, '../public/images/csit/csc115/unit8-structure-union.svg')),
+    'CSC115 Unit 8 SVG diagram exists'
+  );
+
+  // 10. Security & Admin permission checks
   const rules = fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf8');
   assert(rules.includes('bachelor_state') && rules.includes('isAdmin()'), 'Firestore rules protect Bachelor\'s user state and admin content');
   const adminPage = fs.readFileSync(path.join(__dirname, '../web/app/admin/page.tsx'), 'utf8');
