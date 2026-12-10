@@ -289,7 +289,7 @@ function runVerification() {
     'unit10-file-position.svg',
     'unit11-graphics-coordinates.svg',
   ].forEach((asset) => {
-    const assetPath = path.join(__dirname, `../public/images/csit/csc115/${asset}`);
+    const assetPath = path.join(__dirname, `../web/public/images/csit/csc115/${asset}`);
     assert(fs.existsSync(assetPath), `CSC115 diagram exists: ${asset}`);
     if (fs.existsSync(assetPath)) {
       const svg = fs.readFileSync(assetPath, 'utf8');
