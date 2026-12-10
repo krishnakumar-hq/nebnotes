@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { createRequire } from 'module';
 import {
   GRADES,
   SUBJECTS,
@@ -13,6 +14,7 @@ import {
   getBachelorCourseBySlugOrCode,
 } from '../shared';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../shared/data/bachelors/serverProtectedResources';
+import { MathRenderer } from '../web/components/MathRenderer';
 import { dataStore } from '../web/lib/dataStore';
 
 function runVerification() {
@@ -296,6 +298,19 @@ function runVerification() {
       assert(svg.includes('<title') && svg.includes('<desc'), `CSC115 diagram has accessible title and description: ${asset}`);
     }
   });
+  const webRequire = createRequire(path.join(__dirname, '../web/package.json'));
+  const { createElement } = webRequire('react');
+  const { renderToStaticMarkup } = webRequire('react-dom/server');
+  const pointerInlineHtml = renderToStaticMarkup(
+    createElement(MathRenderer, { content: 'Keep `int *p`, `*p`, and `int (*rows)[5]` literal.' })
+  );
+  assert(
+    pointerInlineHtml.includes('int *p') &&
+      pointerInlineHtml.includes('*p') &&
+      pointerInlineHtml.includes('int (*rows)[5]') &&
+      !pointerInlineHtml.includes('<em'),
+    'Inline C pointer syntax remains literal instead of becoming Markdown emphasis'
+  );
 
   // 11. Security & Admin permission checks
   const rules = fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf8');
