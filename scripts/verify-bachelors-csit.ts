@@ -12,6 +12,7 @@ import {
   getCoursesForSemester,
   getBachelorCourseBySlugOrCode,
 } from '../shared';
+import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../shared/data/bachelors/serverProtectedResources';
 import { dataStore } from '../web/lib/dataStore';
 
 function runVerification() {
@@ -230,7 +231,73 @@ function runVerification() {
     'CSC115 Unit 8 SVG diagram exists'
   );
 
-  // 10. Security & Admin permission checks
+  // 10. CSC115 Units 9–11 content integrity
+  const expectedNewUnits = [
+    { number: 9, title: 'Pointers', supplied: 13, additional: 19, mcqs: 12, topics: ['pointer arithmetic', 'dynamic memory allocation', 'function returning pointers'] },
+    { number: 10, title: 'File Handling in C', supplied: 10, additional: 33, mcqs: 12, topics: ['random access in file', 'error handling in files', 'input output operations in file'] },
+    { number: 11, title: 'Introduction to Graphics', supplied: 7, additional: 30, mcqs: 12, topics: ['graphics initialization and modes', 'graphics function', 'concepts of graphics'] },
+  ];
+  const protectedResourceTypes = ["'notes'", "'solved_questions'", "'important_questions'", "'mcqs'"];
+  expectedNewUnits.forEach(({ number, title, supplied, additional, mcqs, topics }) => {
+    assert(
+      csc115?.units.some((unit) => unit.unitNumber === number && unit.title === title),
+      `CSC115 Unit ${number} curriculum title is ${title}`
+    );
+    const modulePath = path.join(__dirname, `../shared/data/bachelors/csitCsc115Unit${number}.ts`);
+    assert(fs.existsSync(modulePath), `CSC115 Unit ${number} data module exists`);
+    if (!fs.existsSync(modulePath)) return;
+    const moduleText = fs.readFileSync(modulePath, 'utf8').toLowerCase();
+    protectedResourceTypes.forEach((type) => {
+      assert(moduleText.includes(`resourcetype: ${type}`), `CSC115 Unit ${number} includes ${type} resource`);
+    });
+    const notesIndex = moduleText.indexOf("resourcetype: 'notes'");
+    const suppliedIndex = moduleText.indexOf("resourcetype: 'solved_questions'");
+    const additionalIndex = moduleText.indexOf("resourcetype: 'important_questions'");
+    const mcqIndex = moduleText.indexOf("resourcetype: 'mcqs'");
+    assert(notesIndex < suppliedIndex && suppliedIndex < additionalIndex && additionalIndex < mcqIndex, `CSC115 Unit ${number} follows notes → supplied questions → additional questions → MCQs`);
+    topics.forEach((topic) => {
+      assert(moduleText.includes(topic), `CSC115 Unit ${number} notes cover ${topic}`);
+    });
+    assert(!/krishna|aarav|ram sharma/i.test(moduleText), `CSC115 Unit ${number} does not expose source example names`);
+    const resources = SERVER_PROTECTED_BACHELOR_RESOURCES.filter((resource) => resource.courseId === 'csit-2079-csc115' && resource.unitNumber === number);
+    assert(resources.length === 4, `CSC115 Unit ${number} is registered as four protected resources`);
+    assert(resources[1]?.questions?.length === supplied, `CSC115 Unit ${number} includes all ${supplied} supplied original questions`);
+    assert(resources[2]?.questions?.length === additional, `CSC115 Unit ${number} includes all ${additional} further and authored questions`);
+    assert(resources[3]?.questions?.length === mcqs, `CSC115 Unit ${number} includes ${mcqs} MCQs`);
+    resources.forEach((resource) => {
+      assert(
+        (resource.questions ?? []).every((question) => typeof question.answer === 'string' && question.answer.trim().length > 0),
+        `CSC115 Unit ${number} ${resource.resourceType} questions all have answers`
+      );
+    });
+    assert(
+      (resources[3]?.questions ?? []).every((question) =>
+        Boolean(
+          question.options &&
+            question.options.length >= 2 &&
+            question.correctIndex !== undefined &&
+            question.correctIndex >= 0 &&
+            question.correctIndex < question.options.length
+        )
+      ),
+      `CSC115 Unit ${number} MCQ options and correct-answer indices are valid`
+    );
+  });
+  [
+    'unit9-pointer-memory.svg',
+    'unit10-file-stream.svg',
+    'unit10-file-position.svg',
+    'unit11-graphics-coordinates.svg',
+  ].forEach((asset) => {
+    const assetPath = path.join(__dirname, `../public/images/csit/csc115/${asset}`);
+    assert(fs.existsSync(assetPath), `CSC115 diagram exists: ${asset}`);
+    if (fs.existsSync(assetPath)) {
+      const svg = fs.readFileSync(assetPath, 'utf8');
+      assert(svg.includes('<title') && svg.includes('<desc'), `CSC115 diagram has accessible title and description: ${asset}`);
+    }
+  });
+
+  // 11. Security & Admin permission checks
   const rules = fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf8');
   assert(rules.includes('bachelor_state') && rules.includes('isAdmin()'), 'Firestore rules protect Bachelor\'s user state and admin content');
   const adminPage = fs.readFileSync(path.join(__dirname, '../web/app/admin/page.tsx'), 'utf8');
