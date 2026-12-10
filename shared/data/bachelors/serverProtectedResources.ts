@@ -5,6 +5,8 @@ import { CSC115_UNIT3_RESOURCES } from './csitCsc115Unit3';
 import { CSC115_UNIT4_RESOURCES } from './csitCsc115Unit4';
 import { CSC115_UNIT5_RESOURCES } from './csitCsc115Unit5';
 import { CSC115_UNIT6_RESOURCES } from './csitCsc115Unit6';
+import { CSC115_UNIT7_RESOURCES } from './csitCsc115Unit7';
+import { CSC115_UNIT8_RESOURCES } from './csitCsc115Unit8';
 import { MTH117_UNIT2_RESOURCES } from './csitMth117Unit2';
 import { MTH117_UNIT3_RESOURCES } from './csitMth117Unit3';
 import { MTH117_UNIT4_RESOURCES } from './csitMth117Unit4';
@@ -24,6 +26,8 @@ export const SERVER_PROTECTED_BACHELOR_RESOURCES: BachelorCourseResource[] = [
   ...CSC115_UNIT4_RESOURCES,
   ...CSC115_UNIT5_RESOURCES,
   ...CSC115_UNIT6_RESOURCES,
+  ...CSC115_UNIT7_RESOURCES,
+  ...CSC115_UNIT8_RESOURCES,
   ...MTH117_UNIT2_RESOURCES,
   ...MTH117_UNIT3_RESOURCES,
   ...MTH117_UNIT4_RESOURCES,
