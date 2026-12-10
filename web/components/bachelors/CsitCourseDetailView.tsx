@@ -205,6 +205,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
 
   const isVerifiedStudent = Boolean(user && user.emailVerified);
   const isRestrictedUnitFocused = Boolean(focusedUnit && focusedUnit.unitNumber >= 2);
+  const isCsc115 = course.courseCode === 'CSC115';
   const currentCoursePath = `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`;
   const currentUnitPath = focusedUnit ? `${currentCoursePath}/${focusedUnit.slug}` : currentCoursePath;
   const unit1Url = course.units[0] ? `${currentCoursePath}/${course.units[0].slug}` : currentCoursePath;
@@ -213,7 +214,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const [loadingResources, setLoadingResources] = useState(
     !(isRestrictedUnitFocused && !isVerifiedStudent) && initialStaticResources.length === 0
   );
-  const [activeTab, setActiveTab] = useState<'syllabus' | 'materials'>(() => {
+  const [activeTab, setActiveTab] = useState<'syllabus' | 'materials' | 'practicals'>(() => {
     if (focusedUnit) {
       if (focusedUnit.unitNumber >= 2) return 'materials';
       const hasFocusedMaterials = initialStaticResources.some(
@@ -226,6 +227,33 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const [selectedResourceType, setSelectedResourceType] = useState<BachelorResourceType | 'all'>('all');
   const [mcqSelections, setMcqSelections] = useState<Record<string, number>>({});
   const [mcqChecked, setMcqChecked] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!isCsc115 || focusedUnit) return;
+
+    const selectPracticalTabFromHash = () => {
+      if (window.location.hash === '#practicals') {
+        setActiveTab('practicals');
+      }
+    };
+
+    selectPracticalTabFromHash();
+    window.addEventListener('hashchange', selectPracticalTabFromHash);
+    return () => window.removeEventListener('hashchange', selectPracticalTabFromHash);
+  }, [isCsc115, focusedUnit]);
+
+  useEffect(() => {
+    if (
+      activeTab === 'practicals' &&
+      isCsc115 &&
+      !focusedUnit &&
+      window.location.hash === '#practicals'
+    ) {
+      window.requestAnimationFrame(() => {
+        document.getElementById('practicals')?.scrollIntoView();
+      });
+    }
+  }, [activeTab, isCsc115, focusedUnit]);
 
   useEffect(() => {
     let active = true;
@@ -298,22 +326,33 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
     );
   }, [resources, focusedUnit]);
 
+  const practicalResources = useMemo(
+    () => unitScopedResources.filter((r) => r.resourceType === 'practical_lab'),
+    [unitScopedResources]
+  );
+  const studyResources = useMemo(
+    () => unitScopedResources.filter((r) => r.resourceType !== 'practical_lab'),
+    [unitScopedResources]
+  );
+
   const filteredResources = useMemo(() => {
-    return unitScopedResources.filter((r) => {
+    return studyResources.filter((r) => {
       if (selectedResourceType !== 'all' && r.resourceType !== selectedResourceType) {
         return false;
       }
       return true;
     });
-  }, [unitScopedResources, selectedResourceType]);
+  }, [studyResources, selectedResourceType]);
 
   const availableTypes = useMemo(() => {
     const counts = new Map<BachelorResourceType, number>();
-    unitScopedResources.forEach((r) => {
+    studyResources.forEach((r) => {
       counts.set(r.resourceType, (counts.get(r.resourceType) || 0) + 1);
     });
     return counts;
-  }, [unitScopedResources]);
+  }, [studyResources]);
+
+  const visibleResources = activeTab === 'practicals' ? practicalResources : filteredResources;
 
   const handleToggleSave = async () => {
     const next = await bachelorStore.toggleSavedCourse(course.id, user?.uid);
@@ -429,6 +468,26 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                   <strong className="text-[#1D1D1F]">Prerequisites:</strong> {course.prerequisites}
                 </div>
               )}
+
+              {!focusedUnit && isCsc115 && (
+                <section className="mt-4 flex flex-col gap-3 rounded-xl border border-[#E5E5EA] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="space-y-1">
+                    <h2 className="text-base font-bold text-[#1D1D1F]">
+                      C Programming Practical Lab Reports
+                    </h2>
+                    <p className="max-w-3xl text-sm leading-relaxed text-[#3A3A3C]">
+                      Practise C programming through laboratory experiments, programming exercises and complete solutions covering the practical concepts of the CSC115 course.
+                    </p>
+                  </div>
+                  <Link
+                    href={`${currentCoursePath}#practicals`}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#2E7D32] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1B5E20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  >
+                    <span>Open Practical / Lab Reports</span>
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </section>
+              )}
             </div>
 
             {/* Metadata & Save Action */}
@@ -501,10 +560,11 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
 
         {/* Tabs: Syllabus vs Study Material */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Course sections">
             <button
               type="button"
               onClick={() => setActiveTab('syllabus')}
+              aria-pressed={activeTab === 'syllabus'}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 ${
                 activeTab === 'syllabus'
                   ? 'bg-[#2E7D32] text-white'
@@ -518,6 +578,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('materials')}
+              aria-pressed={activeTab === 'materials'}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 ${
                 activeTab === 'materials'
                   ? 'bg-[#2E7D32] text-white'
@@ -526,16 +587,41 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
             >
               <BookOpen className="w-4 h-4" />
               <span>Notes &amp; Practice</span>
-              {unitScopedResources.length > 0 && (
+              {studyResources.length > 0 && (
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                     activeTab === 'materials' ? 'bg-white/20 text-white' : 'bg-[#2E7D32]/10 text-[#2E7D32]'
                   }`}
                 >
-                  {unitScopedResources.length}
+                  {studyResources.length}
                 </span>
               )}
             </button>
+
+            {isCsc115 && !focusedUnit && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('practicals')}
+                aria-pressed={activeTab === 'practicals'}
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 ${
+                  activeTab === 'practicals'
+                    ? 'bg-[#2E7D32] text-white'
+                    : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                }`}
+              >
+                <FlaskConical className="w-4 h-4" aria-hidden="true" />
+                <span>Practical / Lab Reports</span>
+                {practicalResources.length > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      activeTab === 'practicals' ? 'bg-white/20 text-white' : 'bg-[#2E7D32]/10 text-[#2E7D32]'
+                    }`}
+                  >
+                    {practicalResources.length}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
 
           <a
@@ -744,41 +830,46 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
           </div>
         )}
 
-        {/* TAB 2: STUDY MATERIAL & PRACTICE */}
-        {activeTab === 'materials' && (
-          <div className="space-y-5">
+        {/* TAB 2: STUDY MATERIAL & PRACTICE; CSC115 practicals stay in their own section. */}
+        {(activeTab === 'materials' || activeTab === 'practicals') && (
+          <div
+            id={activeTab === 'practicals' ? 'practicals' : undefined}
+            className="space-y-5 scroll-mt-24"
+          >
             {/* Compact Category Filter Strip */}
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedResourceType('all')}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                  selectedResourceType === 'all'
-                    ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]'
-                    : 'bg-white text-[#6E6E73] border-[#E5E5EA] hover:text-[#1D1D1F]'
-                }`}
-              >
-                All Categories ({unitScopedResources.length})
-              </button>
-              {BACHELOR_RESOURCE_TYPE_META.map((meta) => {
-                const count = availableTypes.get(meta.id) || 0;
-                if (unitScopedResources.length > 0 && count === 0) return null;
-                return (
-                  <button
-                    key={meta.id}
-                    type="button"
-                    onClick={() => setSelectedResourceType(meta.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                      selectedResourceType === meta.id
-                        ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
-                        : 'bg-white text-[#6E6E73] border-[#E5E5EA] hover:text-[#1D1D1F]'
-                    }`}
-                  >
-                    {meta.shortLabel} ({count})
-                  </button>
-                );
-              })}
-            </div>
+            {activeTab === 'materials' && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedResourceType('all')}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                    selectedResourceType === 'all'
+                      ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]'
+                      : 'bg-white text-[#6E6E73] border-[#E5E5EA] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  All Categories ({studyResources.length})
+                </button>
+                {BACHELOR_RESOURCE_TYPE_META.map((meta) => {
+                  const count = availableTypes.get(meta.id) || 0;
+                  if (studyResources.length > 0 && count === 0) return null;
+                  return (
+                    <button
+                      key={meta.id}
+                      type="button"
+                      onClick={() => setSelectedResourceType(meta.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                        selectedResourceType === meta.id
+                          ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
+                          : 'bg-white text-[#6E6E73] border-[#E5E5EA] hover:text-[#1D1D1F]'
+                      }`}
+                    >
+                      {meta.shortLabel} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {isRestrictedUnitFocused && !isVerifiedStudent ? (
               <BachelorUnitAccessGate
@@ -791,20 +882,24 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
               />
             ) : loadingResources ? (
               <div className="bg-white rounded-2xl border border-[#E5E5EA] p-8 text-center text-xs text-[#6E6E73]">
-                Loading study materials...
+                Loading {activeTab === 'practicals' ? 'practical reports' : 'study materials'}...
               </div>
-            ) : filteredResources.length === 0 ? (
+            ) : visibleResources.length === 0 ? (
               <div className="bg-white rounded-2xl border border-[#E5E5EA] p-6 sm:p-8 space-y-3">
                 <div className="flex items-start justify-between gap-4 flex-col sm:flex-row">
                   <div className="space-y-1">
                     <h2 className="text-base font-bold text-[#1D1D1F]">
-                      No Published Study Material Yet
+                      {activeTab === 'practicals'
+                        ? 'Practical Lab Reports Are Unavailable'
+                        : 'No Published Study Material Yet'}
                     </h2>
                     <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed max-w-2xl">
-                      This course&apos;s verified syllabus and book references are ready in the Syllabus tab. Notes, textbook exercises, solved questions, lab sheets, assignments, MCQs, and past exam papers appear here as you publish them.
+                      {activeTab === 'practicals'
+                        ? 'The CSC115 practical collection could not be loaded. Please try again later.'
+                        : "This course's verified syllabus and book references are ready in the Syllabus tab. Notes, textbook exercises, solved questions, assignments, MCQs, and past exam papers appear here as you publish them."}
                     </p>
                   </div>
-                  {profile?.role === 'admin' && (
+                  {activeTab === 'materials' && profile?.role === 'admin' && (
                     <Link
                       href={`/admin?tab=bachelors&courseId=${course.id}`}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#1B5E20] shrink-0"
@@ -817,16 +912,16 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
               </div>
             ) : (
               <div className="space-y-4">
-                {filteredResources.length > 1 && (
+                {visibleResources.length > 1 && (
                   <nav
-                    aria-label="Lesson table of contents"
+                    aria-label={activeTab === 'practicals' ? 'Practical index' : 'Lesson table of contents'}
                     className="bg-white rounded-2xl border border-[#E5E5EA] p-4 space-y-2.5"
                   >
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#86868B] block">
-                      Lesson Contents ({filteredResources.length} Sections)
+                      {activeTab === 'practicals' ? 'Practical sections' : 'Lesson Contents'} ({visibleResources.length})
                     </span>
                     <div className="flex flex-wrap gap-2">
-                      {filteredResources.map((res) => (
+                      {visibleResources.map((res) => (
                         <a
                           key={res.id}
                           href={`#resource-${res.id}`}
@@ -844,7 +939,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                   </nav>
                 )}
 
-                {filteredResources.map((res) => (
+                {visibleResources.map((res) => (
                   <article
                     key={res.id}
                     id={`resource-${res.id}`}
