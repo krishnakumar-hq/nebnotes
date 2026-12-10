@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readEnvVar } from '../../../../lib/edgeEnv';
-import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { getClientIp } from '../../../../lib/securityUtils';
+import { checkSharedRateLimit } from '../../../../lib/sharedRateLimit';
 import { verifyTurnstileToken } from '../../../../lib/turnstileServer';
 
 export const runtime = 'edge';
 
-const turnstileLimiter = new BoundedRateLimiter(60_000, 20);
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 20;
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, private',
 };
@@ -13,13 +15,35 @@ const NO_STORE_HEADERS = {
 export async function POST(req: NextRequest) {
   try {
     const clientIp = getClientIp(req.headers);
-    if (!turnstileLimiter.check(clientIp)) {
+    let rateLimit;
+    try {
+      rateLimit = await checkSharedRateLimit({
+        scope: 'turnstile-verification',
+        identity: clientIp,
+        limit: RATE_MAX_REQUESTS,
+        windowMs: RATE_WINDOW_MS,
+      });
+    } catch (error) {
+      console.error('Turnstile shared rate limiter unavailable:', error);
+      return NextResponse.json(
+        { success: false, error: 'Security verification is temporarily unavailable.' },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    if (!rateLimit.allowed) {
       return NextResponse.json(
         {
           success: false,
           error: 'Too many security verification attempts. Please wait a minute and try again.',
         },
-        { status: 429, headers: NO_STORE_HEADERS }
+        {
+          status: 429,
+          headers: {
+            ...NO_STORE_HEADERS,
+            'Retry-After': String(rateLimit.retryAfterSeconds),
+          },
+        }
       );
     }
 

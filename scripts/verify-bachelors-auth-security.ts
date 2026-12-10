@@ -15,6 +15,13 @@ import {
   validateProfileImageFile,
   MAX_PROFILE_IMAGE_BYTES,
 } from '../web/lib/bachelorAuthValidation';
+import {
+  DISPOSABLE_EMAIL_ERROR,
+  getRegistrationEmailError,
+  getRegistrationPasswordError,
+  isDisposableEmailAddress,
+  MIN_NEW_ACCOUNT_PASSWORD_LENGTH,
+} from '../web/lib/registrationSecurity';
 
 function toBase64Url(input: Buffer | Uint8Array | string): string {
   const buf = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
@@ -230,6 +237,23 @@ async function runTests() {
   assert.equal(validateFullName('  Aayush Sharma  ').value, 'Aayush Sharma');
   assert.equal(validateEmailAddress('bad-email').valid, false);
   assert.equal(validateEmailAddress('student@example.com').valid, true);
+  assert.equal(isDisposableEmailAddress(' Student@YOPMAIL.COM '), true);
+  assert.equal(isDisposableEmailAddress('student@child.mailinator.com'), true);
+  assert.equal(isDisposableEmailAddress('student@mailinator.com.'), true);
+  assert.equal(getRegistrationEmailError('student@10minutemail.com'), DISPOSABLE_EMAIL_ERROR);
+  assert.equal(isDisposableEmailAddress('student+school@gmail.com'), false);
+  assert.equal(isDisposableEmailAddress('student@outlook.com'), false);
+  assert.equal(isDisposableEmailAddress('student@yahoo.com'), false);
+  assert.equal(isDisposableEmailAddress('student@college.edu.np'), false);
+  assert.equal(isDisposableEmailAddress('student@simplelogin.com'), false);
+  assert.equal(getRegistrationPasswordError('short'), 'Password must be at least 15 characters long.');
+  assert.equal(
+    getRegistrationPasswordError('a'.repeat(MIN_NEW_ACCOUNT_PASSWORD_LENGTH - 1)),
+    'Password must be at least 15 characters long.'
+  );
+  assert.equal(getRegistrationPasswordError('a'.repeat(MIN_NEW_ACCOUNT_PASSWORD_LENGTH)), null);
+  assert.equal(getRegistrationPasswordError(' pass phrase with spaces '), null);
+  assert.equal(getRegistrationPasswordError('A1!'.repeat(100)), null);
   assert.equal(validateAndNormalizePhoneNumber('+977 12345').valid, false);
   assert.equal(validateAndNormalizePhoneNumber('+977 9841234567').value, '+977 9841234567');
   assert.equal(validateAndNormalizePhoneNumber('+91 98765-43210').value, '+91 9876543210');

@@ -6,6 +6,7 @@ import { SEE_GRADE10_QUESTIONS } from '../../../../shared/data/seeGrade10Questio
 import { GRADE11_SCIENCE_QUESTIONS } from '../../../../shared/data/grade11ScienceQuestions';
 import { GRADE11_MANAGEMENT_QUESTIONS } from '../../../../shared/data/grade11ManagementQuestions';
 import { BASIC_SECONDARY_QUESTIONS } from '../../../../shared/data/basicSecondaryQuestions';
+import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
 
 const SOLVED_QUESTIONS = [
   ...GRADE12_SCIENCE_QUESTIONS,
@@ -22,24 +23,8 @@ export const runtime = 'edge';
 // Supported Gemini model configured for NEB Notes Nepal
 const GEMINI_MODEL = 'gemini-3.8-flash';
 
-// Lightweight per-isolate rate limiter to protect against public abuse
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 20;
-const ipRequests = new Map<string, { count: number; resetAt: number }>();
-
-function checkRateLimit(clientKey: string): boolean {
-  const now = Date.now();
-  const entry = ipRequests.get(clientKey);
-  if (!entry || now > entry.resetAt) {
-    ipRequests.set(clientKey, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return true;
-  }
-  if (entry.count >= RATE_MAX_REQUESTS) {
-    return false;
-  }
-  entry.count += 1;
-  return true;
-}
 
 /**
  * Strict high-precision match against verified curriculum database.
@@ -106,12 +91,13 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Expose-Headers': 'Retry-After',
 };
 
-function jsonResponse(data: unknown, init?: { status?: number }) {
+function jsonResponse(data: unknown, init?: { status?: number; headers?: Record<string, string> }) {
   return NextResponse.json(data, {
     status: init?.status ?? 200,
-    headers: CORS_HEADERS,
+    headers: { ...CORS_HEADERS, ...init?.headers },
   });
 }
 
@@ -126,13 +112,32 @@ export async function POST(req: NextRequest) {
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       'anonymous';
 
-    if (!checkRateLimit(clientIp)) {
+    let rateLimit;
+    try {
+      rateLimit = await checkSharedRateLimit({
+        scope: 'solver',
+        identity: clientIp,
+        limit: RATE_MAX_REQUESTS,
+        windowMs: RATE_WINDOW_MS,
+      });
+    } catch (error) {
+      console.error('Solver shared rate limiter unavailable:', error);
+      return jsonResponse(
+        { error: 'rate_limit_unavailable', message: 'The solver is temporarily unavailable.' },
+        { status: 503 }
+      );
+    }
+
+    if (!rateLimit.allowed) {
       return jsonResponse(
         {
           error: 'rate_limited',
           message: 'Too many requests in a short window. Please wait a minute before asking again.',
         },
-        { status: 429 }
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+        }
       );
     }
 

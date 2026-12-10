@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
 
 export const runtime = 'edge';
-
-// Rate limiting cache in Edge memory: IP -> timestamps array
-const rateLimitMap = new Map<string, number[]>();
 
 const ALLOWED_FEEDBACK_TYPES = [
   'Website suggestion',
@@ -17,23 +15,6 @@ const ALLOWED_FEEDBACK_TYPES = [
 type FeedbackType = (typeof ALLOWED_FEEDBACK_TYPES)[number];
 
 const RECIPIENT_EMAIL = 'nebnotes1@gmail.com';
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const windowMs = 10 * 60 * 1000; // 10 minutes
-  const maxRequests = 5;
-
-  const timestamps = rateLimitMap.get(ip) || [];
-  const validTimestamps = timestamps.filter((t) => now - t < windowMs);
-
-  if (validTimestamps.length >= maxRequests) {
-    return true;
-  }
-
-  validTimestamps.push(now);
-  rateLimitMap.set(ip, validTimestamps);
-  return false;
-}
 
 function escapeHtml(str: string): string {
   return str
@@ -51,14 +32,30 @@ export async function POST(req: NextRequest) {
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       'unknown-client';
 
-    if (isRateLimited(clientIp)) {
+    let rateLimit;
+    try {
+      rateLimit = await checkSharedRateLimit({
+        scope: 'contact',
+        identity: clientIp,
+        limit: 5,
+        windowMs: 10 * 60 * 1000,
+      });
+    } catch (error) {
+      console.error('Contact shared rate limiter unavailable:', error);
+      return NextResponse.json(
+        { success: false, error: 'rate_limit_unavailable', message: 'Feedback is temporarily unavailable.' },
+        { status: 503 }
+      );
+    }
+
+    if (!rateLimit.allowed) {
       return NextResponse.json(
         {
           success: false,
           error: 'rate_limited',
           message: 'Too many submissions received from this device. Please wait a few minutes before submitting again.',
         },
-        { status: 429 }
+        { status: 429, headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) } }
       );
     }
 
