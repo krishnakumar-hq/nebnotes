@@ -9,12 +9,15 @@ import {
   CURRICULUM_PROFILES,
   BACHELOR_SEMESTERS,
   ALL_BACHELOR_COURSES,
+  BACHELOR_RESOURCES,
   getSemestersForProfile,
   getCoursesForSemester,
   getBachelorCourseBySlugOrCode,
+  getBachelorResourcesForCourse,
 } from '../shared';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../shared/data/bachelors/serverProtectedResources';
 import { MathRenderer } from '../web/components/MathRenderer';
+import { CSC115_ADDITIONAL_PRACTICALS } from '../shared/data/bachelors/csitCsc115AdditionalPracticals';
 import { dataStore } from '../web/lib/dataStore';
 
 function runVerification() {
@@ -312,7 +315,70 @@ function runVerification() {
     'Inline C pointer syntax remains literal instead of becoming Markdown emphasis'
   );
 
-  // 11. Security & Admin permission checks
+  // 11. CSC115 practical collection: counts, completeness, and server-only registration
+  const practicalId = 'csit-2079-csc115-practical-lab-reports';
+  const practicalResource = SERVER_PROTECTED_BACHELOR_RESOURCES.find(
+    (resource) => resource.id === practicalId
+  );
+  assert(Boolean(practicalResource), 'CSC115 practical collection is registered server-side');
+  assert(
+    practicalResource?.resourceType === 'practical_lab' &&
+      practicalResource.status === 'published' &&
+      practicalResource.unitNumber === undefined &&
+      practicalResource.unitId === undefined,
+    'CSC115 practical collection is published and separate from theory units'
+  );
+  assert(
+    !BACHELOR_RESOURCES.some((resource) => resource.id === practicalId) &&
+      !getBachelorResourcesForCourse('csit-2079-csc115', 'csit-2079-grading').some(
+        (resource) => resource.id === practicalId
+      ),
+    'CSC115 practical collection is not exposed through the public static resource index'
+  );
+  const practicalHeadings =
+    practicalResource?.content.match(/^### Practical \d+(?:[–-]\d+)?: /gm) ?? [];
+  assert(
+    practicalHeadings.length === 121,
+    `CSC115 practical resource contains 121 practicals (found ${practicalHeadings.length})`
+  );
+  assert(
+    practicalResource?.content.includes('### Practical 1:') &&
+      practicalResource.content.includes('### Practical 120:') &&
+      practicalResource.content.includes('### Practical 121:') &&
+      practicalResource.content.includes('### Practical 122:') &&
+      practicalResource.content.includes('### Practical 22–23:') &&
+      !practicalResource.content.includes('Practical 22?23'),
+    'CSC115 resource contains the original, authored, and supplementary number ranges'
+  );
+  assert(
+    practicalResource?.content.includes('## Using VS Code and GCC') &&
+      practicalResource.content.includes('## Practical Index') &&
+      !practicalResource.content.includes('END OF DOCUMENT'),
+    'CSC115 resource includes setup/index content without source-document delimiters'
+  );
+  assert(
+    CSC115_ADDITIONAL_PRACTICALS.length === 20 &&
+      CSC115_ADDITIONAL_PRACTICALS.every(
+        (practical, index) =>
+          practical.number === 101 + index &&
+          practical.algorithm.length > 0 &&
+          practical.code.includes('int main') &&
+          practical.sampleOutput.trim().length > 0
+      ),
+    'CSC115 practicals 101–120 are sequential and include complete programs and examples'
+  );
+  const resourceRoute = fs.readFileSync(
+    path.join(__dirname, '../web/app/api/bachelors/resources/route.ts'),
+    'utf8'
+  );
+  assert(
+    resourceRoute.includes(`r.id === '${practicalId}'`) &&
+      resourceRoute.includes("r.resourceType === 'practical_lab'") &&
+      resourceRoute.includes('r.curriculumProfileId === profileId'),
+    'Public course-wide API access is limited to the exact CSC115 practical resource and profile'
+  );
+
+  // 12. Security & Admin permission checks
   const rules = fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf8');
   assert(rules.includes('bachelor_state') && rules.includes('isAdmin()'), 'Firestore rules protect Bachelor\'s user state and admin content');
   const adminPage = fs.readFileSync(path.join(__dirname, '../web/app/admin/page.tsx'), 'utf8');
