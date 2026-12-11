@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS staff_role_history (
 
 CREATE INDEX IF NOT EXISTS idx_staff_role_history_target ON staff_role_history(target_uid, created_at DESC);
 
-CREATE TABLE IF NOT EXISTS admin_audit_logs (
+CREATE TABLE IF NOT EXISTS security_audit_logs (
   id TEXT PRIMARY KEY,
   actor_uid TEXT NOT NULL,
   actor_role TEXT NOT NULL,
@@ -54,9 +54,9 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
   created_at TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_admin_audit_logs_created ON admin_audit_logs(created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_admin_audit_logs_actor ON admin_audit_logs(actor_uid, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_admin_audit_logs_action ON admin_audit_logs(action, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_security_audit_logs_created ON security_audit_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_security_audit_logs_actor ON security_audit_logs(actor_uid, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_security_audit_logs_action ON security_audit_logs(action, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS content_submissions (
   id TEXT PRIMARY KEY,

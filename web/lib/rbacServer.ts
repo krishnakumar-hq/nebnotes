@@ -114,7 +114,7 @@ export async function logSecurityAudit(params: {
 
     await db
       .prepare(
-        `INSERT INTO admin_audit_logs (
+        `INSERT INTO security_audit_logs (
           id, actor_uid, actor_role, action, target_resource, result, context_json, ip_hash, created_at
         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`
       )

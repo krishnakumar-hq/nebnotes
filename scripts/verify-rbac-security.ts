@@ -101,7 +101,7 @@ function createStatefulMockD1() {
           if (sql.includes('FROM staff_role_history')) {
             return { results: roleHistory as unknown as T[] };
           }
-          if (sql.includes('FROM admin_audit_logs')) {
+          if (sql.includes('FROM security_audit_logs')) {
             return { results: auditLogs as unknown as T[] };
           }
           return { results: [] as T[] };
@@ -143,7 +143,7 @@ function createStatefulMockD1() {
               reason,
               created_at: createdAt,
             });
-          } else if (sql.includes('INSERT INTO admin_audit_logs')) {
+          } else if (sql.includes('INSERT INTO security_audit_logs')) {
             const [id, actorUid, actorRole, action, targetResource, result, contextJson, ipHash, createdAt] = args;
             auditLogs.unshift({
               id,

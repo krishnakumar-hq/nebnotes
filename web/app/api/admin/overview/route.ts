@@ -93,7 +93,7 @@ export async function GET(req: NextRequest) {
           `SELECT
              COUNT(*) as total_24h,
              SUM(CASE WHEN result = 'denied' THEN 1 ELSE 0 END) as denied_24h
-           FROM admin_audit_logs WHERE created_at >= datetime('now', '-1 day')`
+           FROM security_audit_logs WHERE created_at >= datetime('now', '-1 day')`
         )
         .first<{ total_24h: number; denied_24h: number }>();
       recentAuditCount = audRow?.total_24h ?? 0;

@@ -47,13 +47,13 @@ export async function GET(req: NextRequest) {
         ? db
             .prepare(
               `SELECT id, actor_uid, actor_role, action, target_resource, result, context_json, ip_hash, created_at
-               FROM admin_audit_logs WHERE result = ?1 ORDER BY created_at DESC LIMIT ?2`
+               FROM security_audit_logs WHERE result = ?1 ORDER BY created_at DESC LIMIT ?2`
             )
             .bind(resultFilter, limit)
         : db
             .prepare(
               `SELECT id, actor_uid, actor_role, action, target_resource, result, context_json, ip_hash, created_at
-               FROM admin_audit_logs ORDER BY created_at DESC LIMIT ?1`
+               FROM security_audit_logs ORDER BY created_at DESC LIMIT ?1`
             )
             .bind(limit);
 

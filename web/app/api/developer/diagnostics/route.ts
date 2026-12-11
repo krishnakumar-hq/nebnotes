@@ -92,7 +92,7 @@ export async function GET(req: NextRequest) {
         const auditSummary = await db
           .prepare(
             `SELECT action, result, COUNT(*) as total
-             FROM admin_audit_logs
+             FROM security_audit_logs
              WHERE created_at >= datetime('now', '-1 day')
              GROUP BY action, result
              ORDER BY total DESC LIMIT 20`
