@@ -9,6 +9,7 @@ import { auth } from '../../../lib/firebase';
 import { sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { TurnstileWidget } from '../../../components/TurnstileWidget';
 import { Breadcrumb } from '../../../components/Breadcrumb';
+import { PostLoginWelcomeOverlay } from '../../../components/auth/PostLoginWelcomeOverlay';
 import { Eye, EyeOff, Loader2, AlertCircle, Sparkles } from 'lucide-react';
 
 function LoginContent() {
@@ -30,6 +31,53 @@ function LoginContent() {
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
+  const [welcomeState, setWelcomeState] = useState<{
+    visible: boolean;
+    variant: 'student' | 'admin';
+    userName?: string | null;
+  }>({ visible: false, variant: 'student' });
+
+  const completeLoginNavigation = async (targetPath: string, isNewBachelorUser = false) => {
+    const currentUser = auth.currentUser;
+    if (isNewBachelorUser) {
+      router.push(targetPath);
+      return;
+    }
+
+    let destination = targetPath;
+    let variant: 'student' | 'admin' = 'student';
+
+    if (currentUser?.emailVerified && !rawReturnUrl) {
+      try {
+        const token = await currentUser.getIdToken();
+        const adminRes = await fetch('/api/admin/verify', {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        });
+        const adminData = (await adminRes.json().catch(() => null)) as { authorized?: boolean } | null;
+        if (adminRes.ok && adminData?.authorized) {
+          destination = '/admin';
+          variant = 'admin';
+        }
+      } catch {
+        // Default to student destination
+      }
+    }
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    setWelcomeState({
+      visible: true,
+      variant,
+      userName: currentUser?.displayName || null,
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, prefersReduced ? 120 : 720));
+    router.push(destination);
+  };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +109,7 @@ function LoginContent() {
       if (returnUrl.startsWith('/bachelors') && auth.currentUser && !auth.currentUser.emailVerified) {
         router.push(`/auth/verify-email?returnUrl=${encodeURIComponent(returnUrl)}`);
       } else {
-        router.push(returnUrl);
+        await completeLoginNavigation(returnUrl);
       }
     } catch (err: unknown) {
       // Turnstile tokens are single-use; reset widget so user gets a fresh token on retry
@@ -93,11 +141,12 @@ function LoginContent() {
     try {
       const result = await signInWithGoogle();
       if (returnUrl.startsWith('/bachelors') && result.isNewUser) {
-        router.push(
-          `/auth/complete-profile?track=bachelors&returnUrl=${encodeURIComponent(returnUrl)}`
+        await completeLoginNavigation(
+          `/auth/complete-profile?track=bachelors&returnUrl=${encodeURIComponent(returnUrl)}`,
+          true
         );
       } else {
-        router.push(returnUrl);
+        await completeLoginNavigation(returnUrl);
       }
     } catch (err: unknown) {
       console.error('Google sign-in error:', err);
@@ -125,6 +174,11 @@ function LoginContent() {
 
   return (
     <div className="min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+      <PostLoginWelcomeOverlay
+        visible={welcomeState.visible}
+        variant={welcomeState.variant}
+        userName={welcomeState.userName}
+      />
       <div className="max-w-md w-full mx-auto space-y-8">
         <Breadcrumb items={[{ label: 'Sign In' }]} />
 

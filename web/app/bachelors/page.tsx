@@ -13,6 +13,8 @@ import {
   Search,
   User as UserIcon,
   CheckCircle2,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 import { bachelorStore } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
@@ -118,6 +120,66 @@ export default function BachelorsLandingPage() {
                 </Link>
               )}
             </div>
+          </div>
+        </section>
+
+        {/* Beginner-Friendly Study Hierarchy & Access Guide */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5E5EA] p-5 sm:p-6 space-y-3">
+            <h2 className="text-sm font-bold text-[#1D1D1F] uppercase tracking-wider">
+              How B.Sc. CSIT Study Materials Are Organized
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              {[
+                { step: '1. Semester', desc: 'Pick Semester 1–8' },
+                { step: '2. Subject', desc: 'Select course code' },
+                { step: '3. Unit', desc: 'Open unit topic' },
+                { step: '4. Practice', desc: 'Notes, Examples & MCQs' },
+              ].map((item) => (
+                <div
+                  key={item.step}
+                  className="p-3 rounded-xl bg-[#FAF8F8] border border-[#E5E5EA] space-y-0.5"
+                >
+                  <div className="font-bold text-[#1D1D1F]">{item.step}</div>
+                  <div className="text-[11px] text-[#6E6E73]">{item.desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#E5E5EA] p-5 sm:p-6 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#1D1D1F]">Unit Access Policy</h2>
+              {user?.emailVerified ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                  <Unlock className="w-3 h-3" />
+                  <span>All Units Unlocked</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold">
+                  <Lock className="w-3 h-3" />
+                  <span>Unit 1 Free</span>
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-[#6E6E73] leading-relaxed">
+              <strong>Unit 1</strong> of every subject is free and public. <strong>Unit 2 and onward</strong> require a signed-in student account with a verified email address.
+            </p>
+            {!user ? (
+              <Link
+                href="/auth/login?returnUrl=/bachelors"
+                className="inline-block text-xs font-semibold text-[#2E7D32] hover:underline"
+              >
+                Sign in to unlock Unit 2+ →
+              </Link>
+            ) : !user.emailVerified ? (
+              <Link
+                href="/auth/verify-email?returnUrl=/bachelors"
+                className="inline-block text-xs font-semibold text-amber-700 hover:underline"
+              >
+                Verify email to unlock Unit 2+ →
+              </Link>
+            ) : null}
           </div>
         </section>
 

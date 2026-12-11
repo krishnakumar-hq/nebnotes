@@ -121,6 +121,9 @@ function AdminDashboardContent() {
   const [resAttachUrl, setResAttachUrl] = useState('');
   const [resStatus, setResStatus] = useState<'draft' | 'needs_review' | 'verified' | 'published'>('published');
   const [bachelorResources, setBachelorResources] = useState<BachelorCourseResource[]>([]);
+  const [bachelorSearch, setBachelorSearch] = useState('');
+  const [bachelorSemFilter, setBachelorSemFilter] = useState<string>('all');
+  const [bachelorStatusFilter, setBachelorStatusFilter] = useState<string>('all');
   const [bachelorNotice, setBachelorNotice] = useState<string | null>(null);
   const [bachelorError, setBachelorError] = useState<string | null>(null);
 
@@ -472,6 +475,12 @@ function AdminDashboardContent() {
             </span>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/admin/profile"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Admin Profile
+            </Link>
             {hasPerm('system.monitor') && (
               <Link
                 href="/developer"
@@ -942,30 +951,60 @@ function AdminDashboardContent() {
 
           {/* Existing Published / Staged Bachelor's Items */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-soft space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E5EA] pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
               <h3 className="text-base font-bold text-[#1D1D1F]">
                 Bachelor&apos;s Course Materials Registry ({bachelorResources.length})
               </h3>
-              {bachelorResources.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const blob = new Blob([JSON.stringify(bachelorResources, null, 2)], {
-                      type: 'application/json',
-                    });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'bachelors-csit-resources.json';
-                    a.click();
-                    URL.revokeObjectURL(url);
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline"
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={bachelorSearch}
+                  onChange={(e) => setBachelorSearch(e.target.value)}
+                  placeholder="Search title or course..."
+                  className="px-3 py-1.5 rounded-xl border border-[#D2D2D7] bg-[#F5F5F7] text-xs"
+                />
+                <select
+                  value={bachelorSemFilter}
+                  onChange={(e) => setBachelorSemFilter(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-xl border border-[#D2D2D7] bg-[#F5F5F7] text-xs"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Export JSON</span>
-                </button>
-              )}
+                  <option value="all">All Semesters</option>
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                    <option key={s} value={String(s)}>Sem {s}</option>
+                  ))}
+                </select>
+                <select
+                  value={bachelorStatusFilter}
+                  onChange={(e) => setBachelorStatusFilter(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-xl border border-[#D2D2D7] bg-[#F5F5F7] text-xs"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="published">Published</option>
+                  <option value="verified">Verified</option>
+                  <option value="needs_review">Needs Review</option>
+                  <option value="draft">Draft</option>
+                </select>
+                {bachelorResources.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const blob = new Blob([JSON.stringify(bachelorResources, null, 2)], {
+                        type: 'application/json',
+                      });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'bachelors-csit-resources.json';
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export JSON</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {bachelorResources.length === 0 ? (
@@ -974,7 +1013,25 @@ function AdminDashboardContent() {
               </p>
             ) : (
               <div className="space-y-2.5">
-                {bachelorResources.map((item) => (
+                {bachelorResources
+                  .filter((item) => {
+                    if (bachelorSemFilter !== 'all' && String(item.semesterNumber) !== bachelorSemFilter) {
+                      return false;
+                    }
+                    if (bachelorStatusFilter !== 'all' && item.status !== bachelorStatusFilter) {
+                      return false;
+                    }
+                    if (bachelorSearch.trim()) {
+                      const q = bachelorSearch.trim().toLowerCase();
+                      return (
+                        item.title.toLowerCase().includes(q) ||
+                        item.courseId.toLowerCase().includes(q)
+                      );
+                    }
+                    return true;
+                  })
+                  .slice(0, 80)
+                  .map((item) => (
                   <div
                     key={item.id}
                     className="p-3.5 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"

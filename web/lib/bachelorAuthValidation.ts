@@ -161,7 +161,13 @@ export function validateProfileImageFile(file: {
   size: number;
   name?: string;
 }): ValidationResult<{ contentType: string; extension: string }> {
-  const type = (file.type || '').toLowerCase();
+  let type = (file.type || '').toLowerCase().trim();
+  if (!type && file.name) {
+    const lowerName = file.name.toLowerCase();
+    if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) type = 'image/jpeg';
+    else if (lowerName.endsWith('.png')) type = 'image/png';
+    else if (lowerName.endsWith('.webp')) type = 'image/webp';
+  }
   if (!ALLOWED_PROFILE_IMAGE_TYPES.has(type)) {
     return {
       valid: false,

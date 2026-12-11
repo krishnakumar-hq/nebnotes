@@ -7,6 +7,7 @@ import { useAuth } from '../../../lib/authContext';
 import { auth } from '../../../lib/firebase';
 import { sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { TurnstileWidget } from '../../../components/TurnstileWidget';
+import { PostLoginWelcomeOverlay } from '../../../components/auth/PostLoginWelcomeOverlay';
 import {
   ShieldCheck,
   Eye,
@@ -37,6 +38,7 @@ function AdminLoginContent() {
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
+  const [welcomeVisible, setWelcomeVisible] = useState(false);
 
   const verifyServerAdminSession = async () => {
     const currentUser = auth.currentUser;
@@ -61,6 +63,11 @@ function AdminLoginContent() {
 
     if (res.ok && data?.authorized) {
       setStatusNote('Server authorization confirmed. Redirecting to administration portal...');
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setWelcomeVisible(true);
+      await new Promise((resolve) => setTimeout(resolve, prefersReduced ? 120 : 750));
       router.push(safeReturn);
       return true;
     }
@@ -166,6 +173,7 @@ function AdminLoginContent() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+      <PostLoginWelcomeOverlay visible={welcomeVisible} variant="admin" />
       <div className="max-w-md w-full mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <Link
