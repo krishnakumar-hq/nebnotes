@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
 import { sanitizeReturnUrl } from '../../../lib/securityUtils';
+import { getRegistrationEmailError, getRegistrationPasswordError } from '../../../lib/registrationSecurity';
 import { bachelorStore } from '../../../lib/bachelorStore';
 import {
   NEPAL_BACHELOR_COLLEGES,
@@ -123,8 +124,15 @@ function RegisterContent() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long.');
+    const registrationEmailError = getRegistrationEmailError(emailCheck.value);
+    if (registrationEmailError) {
+      setError(registrationEmailError);
+      return;
+    }
+
+    const passwordError = getRegistrationPasswordError(password);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
 
@@ -211,7 +219,7 @@ function RegisterContent() {
       } else if (e.code === 'auth/invalid-email') {
         setError('The email address provided is not properly formatted.');
       } else if (e.code === 'auth/weak-password') {
-        setError('Password is too weak. Please use at least 6 characters with mixed letters and numbers.');
+        setError('Password is too weak. Please use at least 15 characters.');
       } else {
         setError(e.message || 'Could not complete registration. Please try again.');
       }

@@ -6,6 +6,8 @@ import { SEE_GRADE10_QUESTIONS } from '../../../../shared/data/seeGrade10Questio
 import { GRADE11_SCIENCE_QUESTIONS } from '../../../../shared/data/grade11ScienceQuestions';
 import { GRADE11_MANAGEMENT_QUESTIONS } from '../../../../shared/data/grade11ManagementQuestions';
 import { BASIC_SECONDARY_QUESTIONS } from '../../../../shared/data/basicSecondaryQuestions';
+import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
+import { getClientIp, isAllowedCorsOrigin } from '../../../lib/securityUtils';
 
 const SOLVED_QUESTIONS = [
   ...GRADE12_SCIENCE_QUESTIONS,
@@ -22,24 +24,8 @@ export const runtime = 'edge';
 // Supported Gemini model configured for NEB Notes Nepal
 const GEMINI_MODEL = 'gemini-3.8-flash';
 
-// Lightweight per-isolate rate limiter to protect against public abuse
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 20;
-const ipRequests = new Map<string, { count: number; resetAt: number }>();
-
-function checkRateLimit(clientKey: string): boolean {
-  const now = Date.now();
-  const entry = ipRequests.get(clientKey);
-  if (!entry || now > entry.resetAt) {
-    ipRequests.set(clientKey, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return true;
-  }
-  if (entry.count >= RATE_MAX_REQUESTS) {
-    return false;
-  }
-  entry.count += 1;
-  return true;
-}
 
 /**
  * Strict high-precision match against verified curriculum database.
@@ -106,12 +92,13 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Expose-Headers': 'Retry-After',
 };
 
-function jsonResponse(data: unknown, init?: { status?: number }) {
+function jsonResponse(data: unknown, init?: { status?: number; headers?: Record<string, string> }) {
   return NextResponse.json(data, {
     status: init?.status ?? 200,
-    headers: CORS_HEADERS,
+    headers: { ...CORS_HEADERS, ...init?.headers },
   });
 }
 
@@ -121,18 +108,42 @@ export async function OPTIONS() {
 
 export async function POST(req: NextRequest) {
   try {
-    const clientIp =
-      req.headers.get('cf-connecting-ip') ||
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      'anonymous';
+    const origin = req.headers.get('origin');
+    if (origin && !isAllowedCorsOrigin(origin)) {
+      return jsonResponse(
+        { error: 'forbidden_origin', message: 'Cross-origin requests are not permitted.' },
+        { status: 403 }
+      );
+    }
 
-    if (!checkRateLimit(clientIp)) {
+    const clientIp = getClientIp(req.headers);
+
+    let rateLimit;
+    try {
+      rateLimit = await checkSharedRateLimit({
+        scope: 'solver',
+        identity: clientIp,
+        limit: RATE_MAX_REQUESTS,
+        windowMs: RATE_WINDOW_MS,
+      });
+    } catch (error) {
+      console.error('Solver shared rate limiter unavailable:', error);
+      return jsonResponse(
+        { error: 'rate_limit_unavailable', message: 'The solver is temporarily unavailable.' },
+        { status: 503 }
+      );
+    }
+
+    if (!rateLimit.allowed) {
       return jsonResponse(
         {
           error: 'rate_limited',
           message: 'Too many requests in a short window. Please wait a minute before asking again.',
         },
-        { status: 429 }
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+        }
       );
     }
 
@@ -209,7 +220,7 @@ export async function POST(req: NextRequest) {
         {
           error: 'config_missing',
           message:
-            'AI Solver configuration: GEMINI_API_KEY is not configured on this environment. To enable real-time AI solutions, add GEMINI_API_KEY to your environment variables or Cloudflare Pages project settings.',
+            'The AI solver service is not configured on this environment. Please try curated examples.',
           isConfigured: false,
         },
         { status: 200 }
@@ -283,7 +294,7 @@ Instructions:
       let errorDetail = `Gemini API returned HTTP status ${status}.`;
       if (status === 401 || status === 403) {
         errorCode = 'upstream_auth_failed';
-        errorDetail = 'Gemini API authentication failed: The configured GEMINI_API_KEY is invalid or unauthorized.';
+        errorDetail = 'The AI solver service is currently unavailable. Please try curated examples.';
       } else if (status === 404) {
         errorCode = 'model_not_found';
         errorDetail = `The configured model '${GEMINI_MODEL}' is unavailable or unsupported on this API endpoint.`;

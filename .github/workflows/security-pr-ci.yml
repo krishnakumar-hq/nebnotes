@@ -1,0 +1,53 @@
+name: Security & Cloudflare Pages CI
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - krishnakumar-hq-security-hardening
+
+jobs:
+  verify:
+    name: Security, TypeScript & Cloudflare Pages Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install poppler-utils for PDF text verification
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run combined security test suites
+        run: npm run test:security
+
+      - name: Run Bachelor auth security tests
+        run: npm run test:bachelors-auth
+
+      - name: Run shared D1 rate-limit tests
+        run: npm run test:rate-limit
+
+      - name: Run analytics tests
+        run: npm run test:analytics
+
+      - name: Run PDF export tests
+        run: npm run test:pdf
+
+      - name: Run TypeScript typecheck
+        run: npx tsc -p web/tsconfig.json --noEmit
+
+      - name: Run standard Next.js build
+        run: npm run build
+
+      - name: Run Cloudflare Pages build (next-on-pages)
+        run: npm run pages:build

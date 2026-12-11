@@ -37,6 +37,9 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  images: {
+    unoptimized: true,
+  },
   env: loadWranglerPublicVars(),
   async headers() {
     const scriptSrc = isProd

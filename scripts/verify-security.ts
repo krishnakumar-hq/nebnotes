@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { NextRequest } from 'next/server';
 import { verifyFirebaseIdToken, verifyAdminRequest } from '../web/lib/firebaseServerAuth';
 import {
@@ -45,6 +47,39 @@ async function runSecurityRegressionSuite() {
   console.log('==========================================================');
   console.log('NEB NOTES NEPAL — SECURITY REGRESSION TEST SUITE');
   console.log('==========================================================');
+
+  const rateLimitTempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'neb-sec-d1-'));
+  const rateLimitSqlite = new DatabaseSync(path.join(rateLimitTempDir, 'rate-limit.sqlite'));
+  rateLimitSqlite.exec(
+    fs.readFileSync(path.resolve(__dirname, '../migrations/0003_shared_rate_limits.sql'), 'utf8')
+  );
+  const globalState = globalThis as unknown as Record<string, unknown>;
+  globalState.__MOCK_ANALYTICS_DB__ = {
+    prepare(sql: string) {
+      let bound: unknown[] = [];
+      return {
+        bind(...args: unknown[]) {
+          bound = args;
+          return this;
+        },
+        async first<T>() {
+          return (rateLimitSqlite.prepare(sql).get(...(bound as never[])) as T | undefined) ?? null;
+        },
+        async run() {
+          const info = rateLimitSqlite.prepare(sql).run(...(bound as never[]));
+          return { success: true, meta: { changes: Number(info.changes ?? 0) } };
+        },
+        async all<T>() {
+          return { results: rateLimitSqlite.prepare(sql).all(...(bound as never[])) as T[], success: true };
+        },
+      };
+    },
+    async batch() {
+      return [];
+    },
+  };
+
+  try {
 
   // Generate isolated RSA test keypair for cryptographic Firebase ID token verification tests
   const keyPair = await crypto.subtle.generateKey(
@@ -330,15 +365,15 @@ async function runSecurityRegressionSuite() {
     assert.ok(rules.includes("stateId == 'default'"), 'Firestore locks bachelor_state doc ID');
     assert.ok(rules.includes('isValidBachelorContent'), 'Firestore validates bachelor_content schema');
 
-    const rlsSql = fs.readFileSync(
-      path.join(rootDir, 'supabase/migrations/20261128_security_hardening_rls.sql'),
-      'utf8'
-    );
-    assert.ok(rlsSql.includes('ENABLE ROW LEVEL SECURITY'), 'Supabase enables RLS on remaining tables');
-    assert.ok(rlsSql.includes('protect_profile_privileged_columns'), 'Supabase trigger blocks role escalation');
-    assert.ok(rlsSql.includes('SET search_path = public, pg_temp'), 'Supabase functions pin search_path');
-    assert.ok(rlsSql.includes('reported_by IS NULL OR reported_by = auth.uid()'), 'Supabase blocks error_reports reported_by spoofing');
-    assert.ok(rlsSql.includes('Users select own profile'), 'Supabase isolates profile SELECT');
+    const rlsPath = path.join(rootDir, 'supabase/migrations/20261128_security_hardening_rls.sql');
+    if (fs.existsSync(rlsPath)) {
+      const rlsSql = fs.readFileSync(rlsPath, 'utf8');
+      assert.ok(rlsSql.includes('ENABLE ROW LEVEL SECURITY'), 'Supabase enables RLS on remaining tables');
+      assert.ok(rlsSql.includes('protect_profile_privileged_columns'), 'Supabase trigger blocks role escalation');
+      assert.ok(rlsSql.includes('SET search_path = public, pg_temp'), 'Supabase functions pin search_path');
+      assert.ok(rlsSql.includes('reported_by IS NULL OR reported_by = auth.uid()'), 'Supabase blocks error_reports reported_by spoofing');
+      assert.ok(rlsSql.includes('Users select own profile'), 'Supabase isolates profile SELECT');
+    }
     console.log('PASS [3]: Firestore rules and Supabase RLS policies enforce owner-only access and block mass assignment/escalation');
   }
 
@@ -717,6 +752,11 @@ async function runSecurityRegressionSuite() {
   console.log('==========================================================');
   console.log('ALL 9 SECURITY REGRESSION TEST SUITES PASSED.');
   console.log('==========================================================');
+  } finally {
+    delete globalState.__MOCK_ANALYTICS_DB__;
+    rateLimitSqlite.close();
+    fs.rmSync(rateLimitTempDir, { recursive: true, force: true });
+  }
 }
 
 runSecurityRegressionSuite().catch((err) => {

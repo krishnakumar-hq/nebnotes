@@ -18,6 +18,7 @@ import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage
 import { auth, db, storage, isFirebaseConfigured } from './firebase';
 import { calculateStreakUpdate } from './studyStreak';
 import { validateProfileImageFile } from './bachelorAuthValidation';
+import { getRegistrationEmailError, getRegistrationPasswordError } from './registrationSecurity';
 
 export interface UserStudyStreak {
   currentStreak: number;
@@ -354,6 +355,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     name: string,
     phone: string
   ) => {
+    const emailError = getRegistrationEmailError(email);
+    if (emailError) throw new Error(emailError);
+    const passwordError = getRegistrationPasswordError(pass);
+    if (passwordError) throw new Error(passwordError);
+
     // 1. Create auth user
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     const newUser = cred.user;
@@ -462,6 +468,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const cleanPrevCollege = input.previousCollege?.trim().replace(/\s+/g, ' ') || undefined;
     const programme = input.programme || 'csit';
     const selectedSemester = input.selectedSemester;
+
+    const emailError = getRegistrationEmailError(cleanEmail);
+    if (emailError) throw new Error(emailError);
+    const passwordError = getRegistrationPasswordError(input.password);
+    if (passwordError) throw new Error(passwordError);
 
     // 1. Create auth user
     const cred = await createUserWithEmailAndPassword(auth, cleanEmail, input.password);
