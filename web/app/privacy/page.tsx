@@ -1,11 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
-import { ShieldCheck, Lock, Trash2, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Lock, CheckCircle2 } from 'lucide-react';
 
 export const metadata = {
   title: 'Privacy Policy | NEB Notes Nepal',
-  description: 'Official student privacy policy for NEB Notes Nepal account registration, authentication, data storage, and account deletion.',
+  description: 'Official student privacy policy for NEB Notes Nepal account registration, authentication, personal data, and verified support requests.',
 };
 
 export default function PrivacyPolicyPage() {
@@ -137,18 +137,23 @@ export default function PrivacyPolicyPage() {
             5. Right to Erasure & Account Deletion
           </h2>
           <p className="text-[16px] text-[#1D1D1F] leading-[1.8]">
-            Students retain complete ownership over their account data and have the unrestricted right to delete their profile at any time.
+            Students may request account or personal-data deletion through the{' '}
+            <Link href="/contact" className="text-[#0071E3] font-semibold underline">
+              Support &amp; Contact page
+            </Link>
+            . Requests are subject to identity verification, review by an authorized administrator,
+            and any applicable data-retention requirements. Account deletion is not a self-service
+            action, and students cannot directly delete their profile or stored learning-progress
+            records from the website.
           </p>
           <div className="bg-[#F5F5F7] p-5 rounded-2xl border border-[#E5E5EA] space-y-2 text-xs sm:text-sm">
             <span className="font-bold text-[#1D1D1F] flex items-center space-x-1.5">
-              <Trash2 className="w-4 h-4 text-rose-600" />
-              <span>Self-Service Deletion Process:</span>
+              <Lock className="w-4 h-4 text-[#0071E3]" />
+              <span>Verified Support Requests:</span>
             </span>
             <p className="text-[#6E6E73] leading-relaxed">
-              Navigate to your <Link href="/profile" className="text-[#0071E3] font-semibold underline">Student Profile</Link>, scroll to the &quot;Delete Student Account&quot; section, and confirm deletion by typing DELETE.
-            </p>
-            <p className="text-[#6E6E73] leading-relaxed">
-              When confirmed, the system immediately deletes your Firestore profile document, permanently removes your credentials from Firebase Authentication, and clears your private browser study cache. If the database deletion encounters any issue, account termination is safely halted so no orphaned records remain, allowing you to retry.
+              Contact support using the email associated with your account and describe the data
+              action you are requesting. Never send your password, one-time codes, or sign-in links.
             </p>
           </div>
         </section>
