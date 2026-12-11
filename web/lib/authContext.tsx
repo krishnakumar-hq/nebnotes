@@ -14,7 +14,7 @@ import {
   onIdTokenChanged,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { auth, db, storage, isFirebaseConfigured } from './firebase';
 import { calculateStreakUpdate } from './studyStreak';
 import { validateProfileImageFile } from './bachelorAuthValidation';
@@ -192,7 +192,10 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
   completeProfile: (phone: string, targetGrade?: string, targetStream?: string, dateOfBirth?: string) => Promise<void>;
   completeBachelorProfile: (input: BachelorProfileCompletionInput) => Promise<void>;
-  uploadProfilePicture: (file: File) => Promise<{ photoURL: string; profileImagePath: string }>;
+  uploadProfilePicture: (
+    file: File,
+    onProgress?: (percent: number) => void
+  ) => Promise<{ photoURL: string; profileImagePath: string }>;
   removeProfilePicture: () => Promise<void>;
   updatePhoneNumber: (phone: string) => Promise<void>;
   updateAcademicPreferences: (targetGrade: string, targetStream?: string) => Promise<void>;
@@ -396,9 +399,30 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // Upload optional profile picture to Firebase Storage (validated: JPG/JPEG/PNG/WebP, <= 5 MB)
+  const mapStorageUploadError = (err: unknown): Error => {
+    const e = err as { code?: string; message?: string };
+    switch (e?.code) {
+      case 'storage/unauthorized':
+        return new Error('Permission denied by Firebase Storage rules. Please sign in again and retry.');
+      case 'storage/canceled':
+        return new Error('Profile photo upload was cancelled.');
+      case 'storage/quota-exceeded':
+        return new Error('Storage quota exceeded. Please try again later.');
+      case 'storage/retry-limit-exceeded':
+        return new Error('Network timeout while uploading photo. Please check your connection and retry.');
+      case 'storage/unknown':
+        return new Error(
+          'Unable to reach Firebase Storage. Please verify your connection and ensure Firebase Storage is enabled for this project.'
+        );
+      default:
+        return new Error(e?.message || 'Could not upload profile picture. Please try again.');
+    }
+  };
+
   const uploadProfilePictureForUser = async (
     targetUser: User,
-    file: File
+    file: File,
+    onProgress?: (percent: number) => void
   ): Promise<{ photoURL: string; profileImagePath: string }> => {
     const check = validateProfileImageFile(file);
     if (!check.valid || !check.value) {
@@ -406,25 +430,67 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
     const storagePath = `profile-pictures/${targetUser.uid}/avatar.${check.value.extension}`;
     const storageRef = ref(storage, storagePath);
-    await uploadBytes(storageRef, file, {
-      contentType: check.value.contentType,
-      cacheControl: 'private, max-age=3600',
-    });
-    const photoURL = await getDownloadURL(storageRef);
-    await updateProfile(targetUser, { photoURL });
-    return { photoURL, profileImagePath: storagePath };
+
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const task = uploadBytesResumable(storageRef, file, {
+          contentType: check.value!.contentType,
+          cacheControl: 'private, max-age=3600',
+        });
+        task.on(
+          'state_changed',
+          (snapshot) => {
+            if (onProgress && snapshot.totalBytes > 0) {
+              const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+              onProgress(Math.max(1, Math.min(99, pct)));
+            }
+          },
+          (uploadErr) => reject(uploadErr),
+          () => resolve()
+        );
+      });
+
+      const photoURL = await getDownloadURL(storageRef);
+      await updateProfile(targetUser, { photoURL });
+      if (onProgress) onProgress(100);
+      return { photoURL, profileImagePath: storagePath };
+    } catch (err) {
+      throw mapStorageUploadError(err);
+    }
   };
 
-  const uploadProfilePicture = async (file: File) => {
+  const uploadProfilePicture = async (
+    file: File,
+    onProgress?: (percent: number) => void
+  ) => {
     const currentUser = auth.currentUser || user;
     if (!currentUser) throw new Error('You must be signed in to upload a profile picture.');
-    const { photoURL, profileImagePath } = await uploadProfilePictureForUser(currentUser, file);
+    const previousPath = profile?.profileImagePath;
+    const { photoURL, profileImagePath } = await uploadProfilePictureForUser(
+      currentUser,
+      file,
+      onProgress
+    );
+
+    if (
+      previousPath &&
+      previousPath !== profileImagePath &&
+      previousPath.startsWith(`profile-pictures/${currentUser.uid}/`)
+    ) {
+      try {
+        await deleteObject(ref(storage, previousPath));
+      } catch {
+        // Ignore cleanup failure for previous extension
+      }
+    }
+
     const nowIso = new Date().toISOString();
     await upsertProfileFields(currentUser, {
       photoURL,
       profileImagePath,
       updatedAt: nowIso,
     });
+    setUser(cloneFirebaseUser(currentUser));
     setProfile((prev) =>
       prev ? { ...prev, photoURL, profileImagePath, updatedAt: nowIso } : prev
     );

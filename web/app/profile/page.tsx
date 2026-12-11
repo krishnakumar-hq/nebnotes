@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../../lib/authContext';
 import { PhoneInput } from '../../components/PhoneInput';
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { ProfilePhotoUploader } from '../../components/ProfilePhotoUploader';
 import { dataStore } from '../../lib/dataStore';
 import {
   NEPAL_BACHELOR_COLLEGES,
@@ -559,7 +560,7 @@ function ProfileContent() {
     );
   }
 
-  const avatarUrl = user?.photoURL || profile?.photoURL;
+  const avatarUrl = profile?.photoURL || user?.photoURL;
   const currentDisplayName = profile?.displayName || user.displayName || 'Student';
 
   return (
@@ -568,51 +569,14 @@ function ProfileContent() {
 
       {/* Header Profile Identity Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="flex items-center space-x-4 sm:space-x-5">
-          {/* Avatar with photo upload/remove controls */}
-          <div className="relative shrink-0 flex flex-col items-center gap-2">
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt={currentDisplayName}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white shadow-apple-sm shrink-0"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#0071E3] to-[#42A5F5] text-white flex items-center justify-center font-bold text-xl sm:text-2xl shadow-apple-sm shrink-0">
-                {getInitials(currentDisplayName)}
-              </div>
-            )}
-            <div className="flex items-center gap-1.5">
-              <label className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-[#D2D2D7] text-[10px] font-semibold text-[#1D1D1F] cursor-pointer transition-colors">
-                {photoUploading ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                ) : (
-                  <Camera className="w-3 h-3" />
-                )}
-                <span>{avatarUrl ? 'Change' : 'Photo'}</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/jpg,image/png,image/webp"
-                  onChange={handlePhotoChange}
-                  disabled={photoUploading}
-                  className="hidden"
-                />
-              </label>
-              {avatarUrl && (
-                <button
-                  type="button"
-                  onClick={handlePhotoRemove}
-                  disabled={photoUploading}
-                  className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-semibold text-rose-700 transition-colors"
-                  title="Remove profile picture"
-                >
-                  <X className="w-3 h-3" />
-                  <span>Remove</span>
-                </button>
-              )}
-            </div>
-          </div>
+        <div className="flex items-start space-x-4 sm:space-x-5">
+          <ProfilePhotoUploader
+            avatarUrl={avatarUrl}
+            displayName={currentDisplayName}
+            onUpload={uploadProfilePicture}
+            onRemove={removeProfilePicture}
+            accent="blue"
+          />
 
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -726,7 +690,7 @@ function ProfileContent() {
                   className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
                 />
                 <span className="text-[11px] text-[#86868B] block mt-1">
-                  Required for student identity verification (YYYY-MM-DD).
+                  Optional. Used only to personalize your school profile (YYYY-MM-DD).
                 </span>
               </div>
             )}
