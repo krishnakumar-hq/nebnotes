@@ -43,12 +43,22 @@ async function runTests() {
   };
 
   const originalCwd = process.cwd();
+  const originalFetch = globalThis.fetch;
+  const rootDir = originalCwd;
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'neb-pdf-export-'));
   let devanagariVerified = false;
   try {
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const requestUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      const filename = path.basename(new URL(requestUrl, 'http://localhost').pathname);
+      if (filename === 'Mukta-Regular.ttf' || filename === 'Mukta-Bold.ttf') {
+        return new Response(fs.readFileSync(path.join(rootDir, 'web', 'public', 'fonts', filename)));
+      }
+      return originalFetch(input, init);
+    }) as typeof fetch;
     process.chdir(tempDir);
-    exportChapterNotesToPdf(note);
-    exportAssignmentToPdf(assignment);
+    await exportChapterNotesToPdf(note);
+    await exportAssignmentToPdf(assignment);
 
     const notePath = path.join(tempDir, 'NEB_Ch1_Notes.pdf');
     const assignmentPath = path.join(tempDir, `Assignment_${assignment.assignmentNumber}_NEB.pdf`);
@@ -56,23 +66,31 @@ async function runTests() {
     const assignmentPdf = fs.readFileSync(assignmentPath);
     assert.ok(notePdf.subarray(0, 5).toString('ascii') === '%PDF-');
     assert.ok(assignmentPdf.subarray(0, 5).toString('ascii') === '%PDF-');
+    assert.ok(notePdf.toString('latin1').includes('Mukta'));
+    assert.ok(assignmentPdf.toString('latin1').includes('Mukta'));
 
     const noteText = extractPdfText(notePath);
     const assignmentText = extractPdfText(assignmentPath);
     if (noteText !== null && assignmentText !== null) {
-      assert.ok(noteText.includes('NOTE_EXPORT_END_MARKER'));
+      assert.ok(noteText.includes('NOTE_EXPORT_END_MARKER'), `Notes text did not reach the ending marker: ${noteText.slice(-500)}`);
       assert.ok(assignmentText.includes('E = mc^2'));
       assert.ok(assignmentText.includes('PDF_EXPORT_END_MARKER'));
       assert.ok(noteText.includes('\f'));
       assert.ok(assignmentText.includes('\f'));
       devanagariVerified = noteText.includes('नेपाली') && assignmentText.includes('नेपाली');
+      assert.ok(devanagariVerified, 'Generated PDFs must preserve actual Devanagari text.');
     }
   } finally {
     process.chdir(originalCwd);
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    globalThis.fetch = originalFetch;
+    if (process.env.KEEP_PDF_EXPORT_TEST_FILES === '1') {
+      console.log(`PDF test files retained at ${tempDir}`);
+    } else {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
   }
   if (devanagariVerified) {
-    console.log('PASS: chapter notes and assignment exports preserve long solutions, formulas, multiple pages, and Nepali Unicode.');
+    console.log('PASS: generated PDFs preserve Devanagari and English text, formulas, complete long content, and multi-page pagination.');
   } else {
     console.log('PARTIAL: PDF generation, long solutions, formulas, and pagination passed; the current jsPDF standard-font output does not preserve Nepali Unicode glyphs.');
   }

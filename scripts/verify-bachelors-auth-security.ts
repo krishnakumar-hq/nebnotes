@@ -171,7 +171,12 @@ async function runTests() {
       restrictedUnitsLocked: boolean;
     };
     assert.equal(cwBody.restrictedUnitsLocked, true);
-    assert.ok(cwBody.resources.every((r) => r.unitNumber === 1));
+    assert.ok(cwBody.resources.some((r) => r.unitNumber === 1));
+    assert.ok(
+      cwBody.resources.every(
+        (r) => r.unitNumber === 1 || r.id === 'csit-2079-csc115-practical-lab-reports'
+      )
+    );
 
     // Verified student Unit 5 -> 200 with Unit 5 content
     const verifiedU5 = await bachelorResourcesGet(

@@ -24,15 +24,17 @@ export const PdfDownloadButton: React.FC<PdfDownloadButtonProps> = ({
 }) => {
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [downloadError, setDownloadError] = useState(false);
 
   const handleDownload = async () => {
     setDownloading(true);
+    setDownloadError(false);
     try {
       const { exportChapterNotesToPdf, exportAssignmentToPdf } = await import('../lib/pdfGenerator');
       if (type === 'note' && note) {
-        exportChapterNotesToPdf(note, subject, chapter);
+        await exportChapterNotesToPdf(note, subject, chapter);
       } else if (type === 'assignment' && assignment) {
-        exportAssignmentToPdf(assignment, subject, chapter);
+        await exportAssignmentToPdf(assignment, subject, chapter);
       }
       analyticsTracker.trackEvent('pdf_downloaded', {
         context: {
@@ -46,6 +48,7 @@ export const PdfDownloadButton: React.FC<PdfDownloadButtonProps> = ({
       setTimeout(() => setDownloaded(false), 2500);
     } catch (err) {
       console.error('PDF export error:', err);
+      setDownloadError(true);
     } finally {
       setDownloading(false);
     }
@@ -58,9 +61,12 @@ export const PdfDownloadButton: React.FC<PdfDownloadButtonProps> = ({
       className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-soft transition-all ${
         downloaded
           ? 'bg-emerald-600 text-white'
+          : downloadError
+            ? 'bg-rose-700 text-white'
           : 'bg-nepal-navy hover:bg-slate-800 text-white'
       } ${className}`}
-      title="Download clean formatted PDF with formulas and steps"
+      title={downloadError ? 'PDF export failed. Please try again.' : 'Download clean formatted PDF with formulas and steps'}
+      aria-live="polite"
     >
       {downloading ? (
         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -69,7 +75,7 @@ export const PdfDownloadButton: React.FC<PdfDownloadButtonProps> = ({
       ) : (
         <FileDown className="w-3.5 h-3.5" />
       )}
-      <span>{downloading ? 'Generating PDF...' : downloaded ? 'Downloaded!' : 'Download PDF'}</span>
+      <span>{downloading ? 'Generating PDF...' : downloaded ? 'Downloaded!' : downloadError ? 'PDF unavailable - try again' : 'Download PDF'}</span>
     </button>
   );
 };

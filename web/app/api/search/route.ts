@@ -43,11 +43,19 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ query: q, total: 0, results: [] });
   }
 
+  let targetSem: number | undefined;
+  if (semester) {
+    const parsedSem = Number(String(semester).replace(/^semester-/i, ''));
+    if (!Number.isInteger(parsedSem) || parsedSem < 1 || parsedSem > 12) {
+      return NextResponse.json({ error: 'Invalid semester parameter.' }, { status: 400 });
+    }
+    targetSem = parsedSem;
+  }
+
   const unicodeCandidate = preetiToUnicode(q.trim()).toLowerCase();
   const hasUnicodeAlt = unicodeCandidate !== trimmed;
   const includeSchool = scope !== 'bachelors' && !programmeId && !semester;
   const includeBachelors = scope !== 'school' && !grade && !stream && !chapterId;
-  const targetSem = semester ? Number(String(semester).replace(/^semester-/i, '')) : undefined;
 
   const results = [];
   for (const item of SEARCH_INDEX) {

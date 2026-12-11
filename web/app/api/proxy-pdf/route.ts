@@ -40,12 +40,18 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required "url" parameter.' }, { status: 400 });
   }
 
-  // Validate URL protocol and hostname
+  // Validate URL protocol, credentials, port, and hostname
   let parsed: URL;
   try {
     parsed = new URL(targetUrl);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       return NextResponse.json({ error: 'Invalid URL protocol. Only HTTP and HTTPS supported.' }, { status: 400 });
+    }
+    if (parsed.username || parsed.password) {
+      return NextResponse.json({ error: 'Embedded URL credentials are not permitted.' }, { status: 400 });
+    }
+    if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
+      return NextResponse.json({ error: 'Non-standard ports are not permitted.' }, { status: 403 });
     }
   } catch {
     return NextResponse.json({ error: 'Malformed URL provided.' }, { status: 400 });

@@ -7,6 +7,7 @@ import { GRADE11_SCIENCE_QUESTIONS } from '../../../../shared/data/grade11Scienc
 import { GRADE11_MANAGEMENT_QUESTIONS } from '../../../../shared/data/grade11ManagementQuestions';
 import { BASIC_SECONDARY_QUESTIONS } from '../../../../shared/data/basicSecondaryQuestions';
 import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
+import { getClientIp, isAllowedCorsOrigin } from '../../../lib/securityUtils';
 
 const SOLVED_QUESTIONS = [
   ...GRADE12_SCIENCE_QUESTIONS,
@@ -107,10 +108,15 @@ export async function OPTIONS() {
 
 export async function POST(req: NextRequest) {
   try {
-    const clientIp =
-      req.headers.get('cf-connecting-ip') ||
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      'anonymous';
+    const origin = req.headers.get('origin');
+    if (origin && !isAllowedCorsOrigin(origin)) {
+      return jsonResponse(
+        { error: 'forbidden_origin', message: 'Cross-origin requests are not permitted.' },
+        { status: 403 }
+      );
+    }
+
+    const clientIp = getClientIp(req.headers);
 
     let rateLimit;
     try {
@@ -214,7 +220,7 @@ export async function POST(req: NextRequest) {
         {
           error: 'config_missing',
           message:
-            'AI Solver configuration: GEMINI_API_KEY is not configured on this environment. To enable real-time AI solutions, add GEMINI_API_KEY to your environment variables or Cloudflare Pages project settings.',
+            'The AI solver service is not configured on this environment. Please try curated examples.',
           isConfigured: false,
         },
         { status: 200 }
@@ -288,7 +294,7 @@ Instructions:
       let errorDetail = `Gemini API returned HTTP status ${status}.`;
       if (status === 401 || status === 403) {
         errorCode = 'upstream_auth_failed';
-        errorDetail = 'Gemini API authentication failed: The configured GEMINI_API_KEY is invalid or unauthorized.';
+        errorDetail = 'The AI solver service is currently unavailable. Please try curated examples.';
       } else if (status === 404) {
         errorCode = 'model_not_found';
         errorDetail = `The configured model '${GEMINI_MODEL}' is unavailable or unsupported on this API endpoint.`;

@@ -44,11 +44,13 @@ async function runTests() {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'neb-rate-limit-'));
   const firstSqlite = new DatabaseSync(path.join(tempDir, 'analytics.sqlite'));
   const secondSqlite = new DatabaseSync(path.join(tempDir, 'analytics.sqlite'));
+  const unmigratedSqlite = new DatabaseSync(path.join(tempDir, 'unmigrated.sqlite'));
   const migration = fs.readFileSync(path.resolve('migrations/0003_shared_rate_limits.sql'), 'utf8');
   firstSqlite.exec(migration);
 
   const firstDb = createD1Adapter(firstSqlite);
   const secondDb = createD1Adapter(secondSqlite);
+  const unmigratedDb = createD1Adapter(unmigratedSqlite);
   const globalState = globalThis as unknown as Record<string, unknown>;
 
   try {
@@ -122,11 +124,24 @@ async function runTests() {
       /ANALYTICS_DB binding is unavailable/
     );
 
-    console.log('PASS: shared rate limits are atomic across simulated instances with separate SQLite connections, reset on window boundaries, hash identities, clean expired records, and fail closed without D1.');
+    globalState.__MOCK_ANALYTICS_DB__ = unmigratedDb;
+    await assert.rejects(
+      () =>
+        checkSharedRateLimit({
+          scope: 'missing-migration-test',
+          identity: '203.0.113.10',
+          limit: 1,
+          windowMs: 60_000,
+        }),
+      /no such table: api_rate_limit_windows/
+    );
+
+    console.log('PASS: shared rate limits use isolated SQLite, reject concurrent over-limit requests, reset windows, clean expired records, and fail closed without D1 or migration 0003.');
   } finally {
     delete globalState.__MOCK_ANALYTICS_DB__;
     firstSqlite.close();
     secondSqlite.close();
+    unmigratedSqlite.close();
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
 }

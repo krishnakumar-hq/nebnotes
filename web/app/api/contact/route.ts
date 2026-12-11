@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
+import { getClientIp } from '../../../lib/securityUtils';
 
 export const runtime = 'edge';
 
@@ -27,10 +28,7 @@ function escapeHtml(str: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const clientIp =
-      req.headers.get('cf-connecting-ip') ||
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      'unknown-client';
+    const clientIp = getClientIp(req.headers);
 
     let rateLimit;
     try {
@@ -60,22 +58,21 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return NextResponse.json(
         { success: false, error: 'invalid_json', message: 'Invalid request body.' },
         { status: 400 }
       );
     }
 
-    const {
-      name = '',
-      email = '',
-      feedbackType = '',
-      subject = '',
-      message = '',
-      wantsResponse = false,
-      honeypot = '',
-    } = body;
+    const raw = body as Record<string, unknown>;
+    const name = typeof raw.name === 'string' ? raw.name : '';
+    const email = typeof raw.email === 'string' ? raw.email : '';
+    const feedbackType = typeof raw.feedbackType === 'string' ? raw.feedbackType : '';
+    const subject = typeof raw.subject === 'string' ? raw.subject : '';
+    const message = typeof raw.message === 'string' ? raw.message : '';
+    const wantsResponse = raw.wantsResponse === true;
+    const honeypot = typeof raw.honeypot === 'string' ? raw.honeypot : '';
 
     // 1. Honeypot check (Spam bots automatically fill hidden fields)
     if (typeof honeypot === 'string' && honeypot.trim().length > 0) {
@@ -255,7 +252,7 @@ Delivered by NEB Notes Nepal feedback system (https://nebnotes.pages.dev)`;
           success: false,
           error: 'config_missing',
           message:
-            'Email delivery provider (RESEND_API_KEY) is not yet configured on this environment. To deliver directly, add RESEND_API_KEY to your Cloudflare Pages environment variables.',
+            'Email delivery provider is not configured on this environment. Please try again later.',
           recipient: RECIPIENT_EMAIL,
           fallbackMailto: {
             to: RECIPIENT_EMAIL,
