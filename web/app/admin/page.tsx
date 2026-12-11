@@ -27,6 +27,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Download,
+  RefreshCw,
 } from 'lucide-react';
 
 function AdminDashboardContent() {
@@ -34,9 +35,12 @@ function AdminDashboardContent() {
   const initialTab = searchParams.get('tab') === 'bachelors' ? 'bachelors' : 'coverage';
   const initialCourseId = searchParams.get('courseId') || '';
 
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, profileLoading, reloadUser } = useAuth();
   const [serverAdminVerified, setServerAdminVerified] = useState<boolean>(false);
   const [serverVerifyLoading, setServerVerifyLoading] = useState<boolean>(true);
+  const [serverVerifyError, setServerVerifyError] = useState<string | null>(null);
+  const [serverVerifyStatus, setServerVerifyStatus] = useState<number | null>(null);
+  const [verifyNonce, setVerifyNonce] = useState<number>(0);
   const isAdmin = Boolean(user && profile?.role === 'admin' && serverAdminVerified);
 
   const [activeTab, setActiveTab] = useState<
@@ -107,37 +111,86 @@ function AdminDashboardContent() {
 
   useEffect(() => {
     let active = true;
-    if (loading) return;
-    if (!user || profile?.role !== 'admin') {
+    if (loading || profileLoading) {
+      setServerVerifyLoading(true);
+      return;
+    }
+    if (!user) {
       setServerAdminVerified(false);
+      setServerVerifyError(null);
+      setServerVerifyStatus(null);
+      setServerVerifyLoading(false);
+      return;
+    }
+    if (profile?.role !== 'admin') {
+      setServerAdminVerified(false);
+      setServerVerifyStatus(403);
+      setServerVerifyError(
+        `Your account (${profile?.role || 'student'}) does not have administrator privileges.`
+      );
       setServerVerifyLoading(false);
       return;
     }
 
-    setServerVerifyLoading(true);
-    user
-      .getIdToken()
-      .then((token) =>
-        fetch('/api/admin/verify', {
+    const verifyAdminSession = async () => {
+      setServerVerifyLoading(true);
+      setServerVerifyError(null);
+      try {
+        let token = await user.getIdToken();
+        let res = await fetch('/api/admin/verify', {
           method: 'GET',
           headers: { Authorization: `Bearer ${token}` },
-        })
-      )
-      .then((res) => {
+          cache: 'no-store',
+        });
+
+        // If the cached ID token was rejected (e.g. expired or recently updated claims/email verification),
+        // force-refresh the Firebase ID token once and retry server verification.
+        if (res.status === 401) {
+          token = await user.getIdToken(true);
+          res = await fetch('/api/admin/verify', {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store',
+          });
+        }
+
+        let payload: { authorized?: boolean; error?: string } | null = null;
+        try {
+          payload = (await res.json()) as { authorized?: boolean; error?: string };
+        } catch {
+          payload = null;
+        }
+
         if (!active) return;
-        setServerAdminVerified(res.ok);
-        setServerVerifyLoading(false);
-      })
-      .catch(() => {
+        const ok = res.ok && payload?.authorized === true;
+        setServerAdminVerified(ok);
+        setServerVerifyStatus(res.status);
+        setServerVerifyError(
+          ok
+            ? null
+            : payload?.error ||
+                `Server-side administrator verification failed (HTTP ${res.status}).`
+        );
+      } catch {
         if (!active) return;
         setServerAdminVerified(false);
-        setServerVerifyLoading(false);
-      });
+        setServerVerifyStatus(null);
+        setServerVerifyError(
+          'Unable to reach the server-side administrator verification endpoint. Please check your connection and try again.'
+        );
+      } finally {
+        if (active) {
+          setServerVerifyLoading(false);
+        }
+      }
+    };
+
+    void verifyAdminSession();
 
     return () => {
       active = false;
     };
-  }, [user, profile?.role, loading]);
+  }, [user, profile?.role, loading, profileLoading, verifyNonce]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -261,7 +314,18 @@ function AdminDashboardContent() {
     }
   };
 
-  if (loading || (user && profile?.role === 'admin' && serverVerifyLoading)) {
+  const handleRetryVerification = async () => {
+    setServerVerifyLoading(true);
+    try {
+      await reloadUser();
+    } catch {
+      // reloadUser handles expired session sign-out if needed
+    } finally {
+      setVerifyNonce((n) => n + 1);
+    }
+  };
+
+  if (loading || (user && (profileLoading || (profile?.role === 'admin' && serverVerifyLoading)))) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-[#6E6E73]">
         Verifying administrator session...
@@ -296,6 +360,7 @@ function AdminDashboardContent() {
   }
 
   if (!isAdmin) {
+    const hasAdminRole = profile?.role === 'admin';
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 space-y-6">
         <Breadcrumb items={[{ label: 'Administration' }]} />
@@ -304,10 +369,40 @@ function AdminDashboardContent() {
             <ShieldAlert className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-bold text-[#1D1D1F]">Administrator Permission Required</h1>
-          <p className="text-sm text-[#6E6E73] leading-relaxed">
-            You are currently signed in as <strong className="text-[#1D1D1F]">{user.email}</strong> with student read access (<code className="text-xs">role: {profile?.role || 'student'}</code>). Ordinary student accounts cannot alter published syllabus records or study materials.
-          </p>
+          {hasAdminRole ? (
+            <div className="space-y-2 text-sm text-[#6E6E73] leading-relaxed">
+              <p>
+                Signed in as <strong className="text-[#1D1D1F]">{user.email}</strong> (<code className="text-xs">role: admin</code>), but server-side administrator verification failed
+                {serverVerifyStatus ? ` (HTTP ${serverVerifyStatus})` : ''}.
+              </p>
+              <p className="text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5 text-xs font-medium">
+                {serverVerifyError || 'Server-side administrator verification could not be completed.'}
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-[#6E6E73] leading-relaxed">
+              You are currently signed in as <strong className="text-[#1D1D1F]">{user.email}</strong> (<code className="text-xs">role: {profile?.role || 'student'}</code>). Ordinary student accounts cannot alter published syllabus records or study materials.
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {hasAdminRole && (
+              <button
+                type="button"
+                onClick={handleRetryVerification}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D1D1F] text-white text-xs font-semibold hover:bg-black"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Refresh &amp; Retry Verification</span>
+              </button>
+            )}
+            {hasAdminRole && !user.emailVerified && (
+              <Link
+                href="/auth/verify-email?returnUrl=/admin"
+                className="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700"
+              >
+                Verify Email Address
+              </Link>
+            )}
             <Link
               href="/bachelors"
               className="px-4 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#1B5E20]"

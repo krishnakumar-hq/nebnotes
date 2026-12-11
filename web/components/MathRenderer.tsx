@@ -120,6 +120,14 @@ function renderMarkdownText(text: string): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+  const inlineCode: string[] = [];
+  html = html.replace(/`([^`\n]+?)`/g, (_match, code: string) => {
+    const marker = `\uE000INLINECODE${inlineCode.length}END\uE001`;
+    inlineCode.push(
+      `<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3] font-medium">${code}</code>`
+    );
+    return marker;
+  });
 
   // Format chemical reaction arrows outside math blocks
   html = html.replace(/\s+-&gt;\s+/g, ' &rarr; ');
@@ -158,9 +166,6 @@ function renderMarkdownText(text: string): string {
   html = html.replace(/\*([^*\n]+?)\*/g, '<em class="italic">$1</em>');
   html = html.replace(/(?<![a-zA-Z0-9])_([^_\n]+?)_(?![a-zA-Z0-9])/g, '<em class="italic">$1</em>');
 
-  // Inline code: `code`
-  html = html.replace(/`([^`\n]+?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3] font-medium">$1</code>');
-
   // Same-page links provide working lesson table-of-contents navigation.
   html = html.replace(/\[([^\]]+)\]\(#([a-z0-9-]+)\)/gi, '<a href="#$2" class="text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950">$1</a>');
 
@@ -171,7 +176,10 @@ function renderMarkdownText(text: string): string {
   html = html.replace(/\n\n/g, '<div class="h-2.5"></div>');
   html = html.replace(/\n/g, '<br/>');
 
-  return html;
+  return inlineCode.reduce(
+    (rendered, code, index) => rendered.split(`\uE000INLINECODE${index}END\uE001`).join(code),
+    html
+  );
 }
 
 interface MathItem {
