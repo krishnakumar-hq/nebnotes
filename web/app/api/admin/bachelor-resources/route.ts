@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminRequest } from '../../../../lib/firebaseServerAuth';
+import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
 import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
@@ -59,7 +59,10 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const auth = await verifyAdminRequest(req.headers);
+  const auth = await requirePermission(req.headers, 'content.read', {
+    auditAction: 'bachelor_resources_list',
+    auditTarget: '/api/admin/bachelor-resources',
+  });
   if (!auth.authorized || !auth.idToken) {
     return NextResponse.json(
       { error: auth.error || 'Unauthorized' },
@@ -87,14 +90,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const auth = await verifyAdminRequest(req.headers);
-  if (!auth.authorized || !auth.idToken) {
-    return NextResponse.json(
-      { error: auth.error || 'Unauthorized' },
-      { status: auth.status, headers: NO_STORE_HEADERS }
-    );
-  }
-
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== 'object') {
     return NextResponse.json(
@@ -104,6 +99,22 @@ export async function POST(req: NextRequest) {
   }
 
   const raw = body as Record<string, unknown>;
+  const requestedStatus = typeof raw.status === 'string' ? raw.status : '';
+  const requiredPerm =
+    requestedStatus === 'published' || requestedStatus === 'verified'
+      ? 'content.publish'
+      : 'content.create';
+
+  const auth = await requirePermission(req.headers, requiredPerm, {
+    auditAction: 'bachelor_resources_upsert',
+    auditTarget: '/api/admin/bachelor-resources',
+  });
+  if (!auth.authorized || !auth.idToken || !auth.uid || !auth.role) {
+    return NextResponse.json(
+      { error: auth.error || 'Unauthorized', code: auth.code },
+      { status: auth.status, headers: NO_STORE_HEADERS }
+    );
+  }
   const courseId = typeof raw.courseId === 'string' ? raw.courseId.trim() : '';
   const course = ALL_BACHELOR_COURSES.find((c) => c.id === courseId);
   if (!course) {
@@ -242,6 +253,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  await logSecurityAudit({
+    actorUid: auth.uid,
+    actorRole: auth.role,
+    action: status === 'published' ? 'content_publish' : 'content_save',
+    targetResource: `bachelor_content/${sanitizedResource.id}`,
+    result: 'success',
+    context: { courseId, resourceType, status },
+    ip,
+  });
+
   return NextResponse.json(
     { success: true, resource: sanitizedResource },
     { status: 200, headers: NO_STORE_HEADERS }
@@ -257,10 +278,14 @@ export async function DELETE(req: NextRequest) {
     );
   }
 
-  const auth = await verifyAdminRequest(req.headers);
-  if (!auth.authorized || !auth.idToken) {
+  const auth = await requirePermission(req.headers, 'content.delete', {
+    requireReauth: true,
+    auditAction: 'bachelor_resources_delete',
+    auditTarget: '/api/admin/bachelor-resources',
+  });
+  if (!auth.authorized || !auth.idToken || !auth.uid || !auth.role) {
     return NextResponse.json(
-      { error: auth.error || 'Unauthorized' },
+      { error: auth.error || 'Unauthorized', code: auth.code },
       { status: auth.status, headers: NO_STORE_HEADERS }
     );
   }
@@ -292,6 +317,15 @@ export async function DELETE(req: NextRequest) {
       { status: fsRes.status === 403 ? 403 : 502, headers: NO_STORE_HEADERS }
     );
   }
+
+  await logSecurityAudit({
+    actorUid: auth.uid,
+    actorRole: auth.role,
+    action: 'content_delete',
+    targetResource: `bachelor_content/${id}`,
+    result: 'success',
+    ip,
+  });
 
   return NextResponse.json({ success: true, id }, { status: 200, headers: NO_STORE_HEADERS });
 }

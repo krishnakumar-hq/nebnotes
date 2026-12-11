@@ -296,12 +296,19 @@ function LoginContent() {
         </div>
 
         {/* Privacy Note */}
-        <p className="text-center text-xs text-[#86868B] leading-relaxed">
-          Public lesson notes, questions, and model answers remain freely available without logging in. By signing in you agree to our{' '}
-          <Link href="/privacy" className="underline hover:text-[#1D1D1F]">
-            Privacy Policy
-          </Link>.
-        </p>
+        <div className="space-y-2 text-center">
+          <p className="text-xs text-[#86868B] leading-relaxed">
+            Public lesson notes, questions, and model answers remain freely available without logging in. By signing in you agree to our{' '}
+            <Link href="/privacy" className="underline hover:text-[#1D1D1F]">
+              Privacy Policy
+            </Link>.
+          </p>
+          <p className="text-[11px] text-[#86868B]">
+            <Link href="/admin/login" className="hover:text-[#1D1D1F] transition-colors">
+              Staff &amp; Administration Sign In
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

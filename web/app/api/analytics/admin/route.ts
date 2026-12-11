@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminRequest } from '../../../../lib/firebaseServerAuth';
+import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { deriveStudentKey } from '../../../../lib/analytics/pseudonym';
 import {
@@ -26,7 +26,10 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const auth = await verifyAdminRequest(req.headers);
+  const auth = await requirePermission(req.headers, 'analytics.read', {
+    auditAction: 'analytics_admin_read',
+    auditTarget: '/api/analytics/admin',
+  });
   if (!auth.authorized || !auth.uid) {
     return NextResponse.json(
       { error: auth.error || 'Forbidden' },
@@ -90,10 +93,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const auth = await verifyAdminRequest(req.headers);
-  if (!auth.authorized || !auth.uid) {
+  const auth = await requirePermission(req.headers, 'settings.manage', {
+    requireReauth: true,
+    auditAction: 'analytics_retention_cleanup',
+    auditTarget: '/api/analytics/admin',
+  });
+  if (!auth.authorized || !auth.uid || !auth.role) {
     return NextResponse.json(
-      { error: auth.error || 'Forbidden' },
+      { error: auth.error || 'Forbidden', code: auth.code },
       { status: auth.status, headers: NO_STORE_HEADERS }
     );
   }
@@ -109,6 +116,15 @@ export async function POST(req: NextRequest) {
   if (body.action === 'retention_cleanup') {
     const days = typeof body.retentionDays === 'number' ? Math.max(30, Math.min(365, body.retentionDays)) : 90;
     const res = await runRetentionCleanup(adminKey, days);
+    await logSecurityAudit({
+      actorUid: auth.uid,
+      actorRole: auth.role,
+      action: 'analytics_retention_cleanup',
+      targetResource: 'analytics_db',
+      result: 'success',
+      context: { retentionDays: days },
+      ip,
+    });
     return NextResponse.json({ ok: true, ...res }, { status: 200, headers: NO_STORE_HEADERS });
   }
 

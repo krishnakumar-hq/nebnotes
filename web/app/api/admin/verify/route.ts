@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminRequest } from '../../../../lib/firebaseServerAuth';
+import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
+import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 export const runtime = 'edge';
@@ -19,20 +20,47 @@ async function handleVerify(req: NextRequest) {
     );
   }
 
-  const auth = await verifyAdminRequest(req.headers);
-  if (!auth.authorized) {
+  const auth = await requirePermission(req.headers, 'dashboard.view', {
+    auditAction: 'admin_verify',
+    auditTarget: '/api/admin/verify',
+  });
+  if (!auth.authorized || !auth.uid || !auth.role) {
     return NextResponse.json(
-      { authorized: false, error: auth.error || 'Unauthorized' },
+      { authorized: false, code: auth.code, error: auth.error || 'Unauthorized' },
       { status: auth.status, headers: NO_STORE_HEADERS }
     );
   }
+
+  const db = getAnalyticsDb();
+  if (db) {
+    try {
+      await db
+        .prepare(`UPDATE staff_roles SET last_verified_at = ?1 WHERE uid = ?2`)
+        .bind(new Date().toISOString(), auth.uid)
+        .run();
+    } catch {
+      // Ignore if migration 0004 is pending
+    }
+  }
+
+  await logSecurityAudit({
+    actorUid: auth.uid,
+    actorRole: auth.role,
+    action: 'admin_verify',
+    targetResource: '/api/admin/verify',
+    result: 'success',
+    ip,
+  });
 
   return NextResponse.json(
     {
       authorized: true,
       uid: auth.uid,
       email: auth.email,
-      role: 'admin',
+      role: auth.role,
+      permissions: auth.permissions ?? [],
+      isPrimarySuperAdmin: Boolean(auth.isPrimarySuperAdmin),
+      authTime: auth.authTime ?? 0,
     },
     { status: 200, headers: NO_STORE_HEADERS }
   );

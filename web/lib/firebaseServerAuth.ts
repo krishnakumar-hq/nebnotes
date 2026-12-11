@@ -1,4 +1,6 @@
 import { readEnvVar } from './edgeEnv';
+import { requirePermission } from './rbacServer';
+import type { Permission, StaffRole } from './rbac';
 
 const FIREBASE_JWK_URL =
   'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -27,6 +29,9 @@ export interface AdminAuthResult {
   status: 200 | 401 | 403;
   uid?: string;
   email?: string;
+  role?: StaffRole;
+  permissions?: Permission[];
+  isPrimarySuperAdmin?: boolean;
   error?: string;
   idToken?: string;
 }
@@ -202,36 +207,9 @@ export async function verifyFirebaseIdToken(
 }
 
 /**
- * Fetches the verified user's authoritative role from Firestore REST API using their verified token.
- * Because firestore.rules forbids users from writing role='admin', this value is server-controlled.
- */
-async function fetchAuthoritativeFirestoreRole(
-  uid: string,
-  idToken: string,
-  projectId: string,
-  fetchImpl: typeof fetch = fetch
-): Promise<string | null> {
-  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-    projectId
-  )}/databases/(default)/documents/users/${encodeURIComponent(uid)}`;
-
-  const res = await fetchImpl(url, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${idToken}`,
-    },
-  });
-
-  if (!res.ok) return null;
-  const doc = (await res.json()) as {
-    fields?: { role?: { stringValue?: string } };
-  };
-  return doc?.fields?.role?.stringValue || null;
-}
-
-/**
  * Extracts and verifies an administrator session from a Request's Authorization Bearer header.
- * Never trusts client-supplied role/isAdmin body fields, cookies, or localStorage.
+ * Delegates to `requirePermission(headers, 'dashboard.view')` so Developers and revoked staff
+ * are excluded and all legacy admin fallbacks remain backward-compatible.
  */
 export async function verifyAdminRequest(
   headers: Headers,
@@ -243,112 +221,23 @@ export async function verifyAdminRequest(
     verifyTokenOverride?: (token: string) => Promise<VerifiedFirebaseToken>;
   }
 ): Promise<AdminAuthResult> {
-  const authHeader = headers.get('authorization') || headers.get('Authorization') || '';
-  const match = authHeader.match(/^Bearer\s+([A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+)$/);
-  if (!match) {
+  const res = await requirePermission(headers, 'dashboard.view', options);
+  if (!res.authorized) {
     return {
       authorized: false,
-      status: 401,
-      error: 'Authentication required. Please sign in with an administrator account.',
+      status: res.status,
+      error: res.error || 'Forbidden: Administrator privileges are required.',
     };
   }
-
-  const idToken = match[1];
-  const projectId =
-    options?.projectId ||
-    readEnvVar('NEXT_PUBLIC_FIREBASE_PROJECT_ID') ||
-    DEFAULT_PROJECT_ID;
-  const fetchImpl = options?.fetchImpl ?? fetch;
-
-  let verified: VerifiedFirebaseToken;
-  try {
-    verified = options?.verifyTokenOverride
-      ? await options.verifyTokenOverride(idToken)
-      : await verifyFirebaseIdToken(idToken, { projectId, fetchImpl });
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Invalid authentication session.';
-    return {
-      authorized: false,
-      status: 401,
-      error: msg,
-    };
-  }
-
-  if (!verified.emailVerified) {
-    return {
-      authorized: false,
-      status: 403,
-      error: 'Verified email address is required for administrator access.',
-    };
-  }
-
-  // 1. Check Firebase Custom Claims (signed inside JWT by Firebase Admin SDK)
-  if (verified.adminClaim || verified.roleClaim === 'admin') {
-    return {
-      authorized: true,
-      status: 200,
-      uid: verified.uid,
-      email: verified.email,
-      idToken,
-    };
-  }
-
-  // 2. Check server-side environment allowlists (ADMIN_UIDS / ADMIN_EMAILS)
-  const adminUidsRaw = options?.adminUidsEnv ?? readEnvVar('ADMIN_UIDS') ?? '';
-  const allowedUids = adminUidsRaw
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (allowedUids.includes(verified.uid)) {
-    return {
-      authorized: true,
-      status: 200,
-      uid: verified.uid,
-      email: verified.email,
-      idToken,
-    };
-  }
-
-  const adminEmailsRaw = options?.adminEmailsEnv ?? readEnvVar('ADMIN_EMAILS') ?? '';
-  const allowedEmails = adminEmailsRaw
-    .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (verified.email && allowedEmails.includes(verified.email.toLowerCase())) {
-    return {
-      authorized: true,
-      status: 200,
-      uid: verified.uid,
-      email: verified.email,
-      idToken,
-    };
-  }
-
-  // 3. Check locked Firestore users/{uid}.role field (cannot be self-written by students)
-  try {
-    const role = await fetchAuthoritativeFirestoreRole(
-      verified.uid,
-      idToken,
-      projectId,
-      fetchImpl
-    );
-    if (role === 'admin') {
-      return {
-        authorized: true,
-        status: 200,
-        uid: verified.uid,
-        email: verified.email,
-        idToken,
-      };
-    }
-  } catch {
-    // Fall through to 403 deny
-  }
-
   return {
-    authorized: false,
-    status: 403,
-    error: 'Forbidden: Administrator privileges are required.',
+    authorized: true,
+    status: 200,
+    uid: res.uid,
+    email: res.email,
+    role: res.role,
+    permissions: res.permissions,
+    isPrimarySuperAdmin: res.isPrimarySuperAdmin,
+    idToken: res.idToken,
   };
 }
 

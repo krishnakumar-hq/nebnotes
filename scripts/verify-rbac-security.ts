@@ -1,0 +1,582 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { NextRequest } from 'next/server';
+
+import { verifyFirebaseIdToken } from '../web/lib/firebaseServerAuth';
+import {
+  PRIMARY_SUPER_ADMIN_EMAIL,
+  PRIMARY_SUPER_ADMIN_UID,
+  requirePermission,
+  resolveStaffRole,
+} from '../web/lib/rbacServer';
+import { GET as adminVerifyGet } from '../web/app/api/admin/verify/route';
+import { GET as devVerifyGet } from '../web/app/api/developer/verify/route';
+import { GET as devDiagnosticsGet } from '../web/app/api/developer/diagnostics/route';
+import {
+  GET as adminRolesGet,
+  POST as adminRolesPost,
+  DELETE as adminRolesDelete,
+} from '../web/app/api/admin/roles/route';
+import { GET as auditLogsGet } from '../web/app/api/admin/audit-logs/route';
+import { GET as studentsGet } from '../web/app/api/admin/students/route';
+import { POST as bachelorPost, DELETE as bachelorDelete } from '../web/app/api/admin/bachelor-resources/route';
+
+function base64UrlEncode(input: string | Uint8Array): string {
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function createSignedTestJwt(
+  privateKey: CryptoKey,
+  kid: string,
+  payload: Record<string, unknown>
+): Promise<string> {
+  const headerB64 = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid }));
+  const payloadB64 = base64UrlEncode(JSON.stringify(payload));
+  const signingInput = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
+  const signature = await crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    privateKey,
+    signingInput
+  );
+  const sigB64 = base64UrlEncode(new Uint8Array(signature));
+  return `${headerB64}.${payloadB64}.${sigB64}`;
+}
+
+interface StaffRow {
+  uid: string;
+  email: string;
+  display_name: string | null;
+  role: string;
+  status: string;
+  assigned_by_uid: string | null;
+  assigned_at: string;
+  updated_at: string;
+  last_verified_at: string | null;
+  notes: string | null;
+}
+
+function createStatefulMockD1() {
+  const staffRoles = new Map<string, StaffRow>();
+  const roleHistory: Array<Record<string, unknown>> = [];
+  const auditLogs: Array<Record<string, unknown>> = [];
+
+  return {
+    staffRoles,
+    roleHistory,
+    auditLogs,
+    prepare(sql: string) {
+      let args: unknown[] = [];
+      const stmt = {
+        bind(...params: unknown[]) {
+          args = params;
+          return stmt;
+        },
+        async first<T>() {
+          if (sql.includes('FROM staff_roles WHERE uid = ?1')) {
+            const row = staffRoles.get(String(args[0]));
+            return (row ?? null) as T | null;
+          }
+          if (sql.includes('FROM staff_roles WHERE LOWER(email) = LOWER(?1)')) {
+            const target = String(args[0]).toLowerCase();
+            for (const row of staffRoles.values()) {
+              if (row.email.toLowerCase() === target) return row as unknown as T;
+            }
+            return null;
+          }
+          if (sql.includes('SELECT COUNT(*) as c FROM')) {
+            return { c: staffRoles.size } as unknown as T;
+          }
+          return null;
+        },
+        async all<T>() {
+          if (sql.includes('FROM staff_roles ORDER BY')) {
+            return { results: Array.from(staffRoles.values()) as unknown as T[] };
+          }
+          if (sql.includes('FROM staff_role_history')) {
+            return { results: roleHistory as unknown as T[] };
+          }
+          if (sql.includes('FROM admin_audit_logs')) {
+            return { results: auditLogs as unknown as T[] };
+          }
+          return { results: [] as T[] };
+        },
+        async run() {
+          if (sql.includes('INSERT INTO staff_roles')) {
+            const [uid, email, displayName, role, assignedBy, nowIso, notes] = args;
+            const existing = staffRoles.get(String(uid));
+            staffRoles.set(String(uid), {
+              uid: String(uid),
+              email: String(email),
+              display_name: displayName ? String(displayName) : existing?.display_name ?? null,
+              role: String(role),
+              status: 'active',
+              assigned_by_uid: String(assignedBy),
+              assigned_at: existing?.assigned_at ?? String(nowIso),
+              updated_at: String(nowIso),
+              last_verified_at: existing?.last_verified_at ?? null,
+              notes: notes ? String(notes) : existing?.notes ?? null,
+            });
+          } else if (sql.includes("UPDATE staff_roles SET status = 'revoked'")) {
+            const [nowIso, uid] = args;
+            const existing = staffRoles.get(String(uid));
+            if (existing) {
+              existing.status = 'revoked';
+              existing.updated_at = String(nowIso);
+            }
+          } else if (sql.includes('INSERT INTO staff_role_history')) {
+            const [id, targetUid, targetEmail, prevRole, newRole, action, actorUid, actorRole, reason, createdAt] = args;
+            roleHistory.unshift({
+              id,
+              target_uid: targetUid,
+              target_email: targetEmail,
+              previous_role: prevRole,
+              new_role: newRole,
+              action,
+              actor_uid: actorUid,
+              actor_role: actorRole,
+              reason,
+              created_at: createdAt,
+            });
+          } else if (sql.includes('INSERT INTO admin_audit_logs')) {
+            const [id, actorUid, actorRole, action, targetResource, result, contextJson, ipHash, createdAt] = args;
+            auditLogs.unshift({
+              id,
+              actor_uid: actorUid,
+              actor_role: actorRole,
+              action,
+              target_resource: targetResource,
+              result,
+              context_json: contextJson,
+              ip_hash: ipHash,
+              created_at: createdAt,
+            });
+          }
+          return { success: true };
+        },
+      };
+      return stmt;
+    },
+    async batch() {
+      return [];
+    },
+  };
+}
+
+async function runTests() {
+  console.log('==========================================================');
+  console.log('NEB NOTES NEPAL — ENTERPRISE RBAC & SECURITY TEST SUITE');
+  console.log('==========================================================');
+
+  const keyPair = await crypto.subtle.generateKey(
+    {
+      name: 'RSASSA-PKCS1-v1_5',
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: 'SHA-256',
+    },
+    true,
+    ['sign', 'verify']
+  );
+  const publicJwk = (await crypto.subtle.exportKey('jwk', keyPair.publicKey)) as JsonWebKey & {
+    kid?: string;
+  };
+  const testKid = 'rbac-test-key';
+  publicJwk.kid = testKid;
+
+  const projectId = 'nebnotes-nepal';
+  const nowSec = Math.floor(Date.now() / 1000);
+  const mockDb = createStatefulMockD1();
+  const g = globalThis as unknown as Record<string, unknown>;
+  const prevMockDb = g.__MOCK_ANALYTICS_DB__;
+  g.__MOCK_ANALYTICS_DB__ = mockDb;
+
+  const signToken = (claims: Record<string, unknown>) =>
+    createSignedTestJwt(keyPair.privateKey, testKid, {
+      iss: `https://securetoken.google.com/${projectId}`,
+      aud: projectId,
+      iat: nowSec - 30,
+      auth_time: nowSec - 30,
+      exp: nowSec + 3600,
+      email_verified: true,
+      ...claims,
+    });
+
+  // Seed D1 staff roles for each role type
+  const nowIso = new Date().toISOString();
+  const seededStaff: Array<[string, string, string]> = [
+    ['content-admin-uid', 'cadmin@nebnotes.example', 'CONTENT_ADMIN'],
+    ['content-editor-uid', 'editor@nebnotes.example', 'CONTENT_EDITOR'],
+    ['reviewer-uid', 'reviewer@nebnotes.example', 'REVIEWER'],
+    ['analytics-admin-uid', 'analytics@nebnotes.example', 'ANALYTICS_ADMIN'],
+    ['support-admin-uid', 'support@nebnotes.example', 'SUPPORT_ADMIN'],
+    ['developer-uid', 'dev@nebnotes.example', 'DEVELOPER'],
+  ];
+  for (const [uid, email, role] of seededStaff) {
+    mockDb.staffRoles.set(uid, {
+      uid,
+      email,
+      display_name: role,
+      role,
+      status: 'active',
+      assigned_by_uid: PRIMARY_SUPER_ADMIN_UID,
+      assigned_at: nowIso,
+      updated_at: nowIso,
+      last_verified_at: null,
+      notes: null,
+    });
+  }
+
+  const primarySuperAdminToken = await signToken({
+    sub: PRIMARY_SUPER_ADMIN_UID,
+    email: PRIMARY_SUPER_ADMIN_EMAIL,
+  });
+  const staleSuperAdminToken = await signToken({
+    sub: PRIMARY_SUPER_ADMIN_UID,
+    email: PRIMARY_SUPER_ADMIN_EMAIL,
+    auth_time: nowSec - 3600,
+  });
+  const studentToken = await signToken({
+    sub: 'student-1',
+    email: 'student1@example.com',
+  });
+  const legacyAdminToken = await signToken({
+    sub: 'legacy-admin-uid',
+    email: 'legacy@nebnotes.example',
+    admin: true,
+  });
+  const contentAdminToken = await signToken({
+    sub: 'content-admin-uid',
+    email: 'cadmin@nebnotes.example',
+  });
+  const contentEditorToken = await signToken({
+    sub: 'content-editor-uid',
+    email: 'editor@nebnotes.example',
+  });
+  const reviewerToken = await signToken({
+    sub: 'reviewer-uid',
+    email: 'reviewer@nebnotes.example',
+  });
+  const analyticsAdminToken = await signToken({
+    sub: 'analytics-admin-uid',
+    email: 'analytics@nebnotes.example',
+  });
+  const supportAdminToken = await signToken({
+    sub: 'support-admin-uid',
+    email: 'support@nebnotes.example',
+  });
+  const developerToken = await signToken({
+    sub: 'developer-uid',
+    email: 'dev@nebnotes.example',
+  });
+  const unverifiedStaffToken = await signToken({
+    sub: 'content-admin-uid',
+    email: 'cadmin@nebnotes.example',
+    email_verified: false,
+  });
+
+  const verifyOverride = (tok: string) =>
+    verifyFirebaseIdToken(tok, { projectId, jwksOverride: [publicJwk] });
+
+  // Also test route handlers by temporarily stubbing fetch only for JWKS if needed,
+  // or testing requirePermission directly + route handlers with unauthenticated/malformed requests.
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.includes('securetoken@system.gserviceaccount.com')) {
+      return new Response(JSON.stringify({ keys: [publicJwk] }), {
+        status: 200,
+        headers: { 'content-type': 'application/json', 'cache-control': 'max-age=3600' },
+      });
+    }
+    return originalFetch(input, init);
+  }) as typeof fetch;
+
+  try {
+    // 1. Primary Super Admin protection (even without D1 row)
+    {
+      const auth = await requirePermission(
+        new Headers({ Authorization: `Bearer ${primarySuperAdminToken}` }),
+        'admins.manage',
+        { verifyTokenOverride: verifyOverride, dbOverride: null, skipFirestoreFallback: true }
+      );
+      assert.equal(auth.authorized, true);
+      assert.equal(auth.role, 'SUPER_ADMIN');
+      assert.equal(auth.isPrimarySuperAdmin, true);
+      console.log('PASS [1]: Primary Super Admin retains SUPER_ADMIN access even without D1 row');
+    }
+
+    // 2. Legacy generic admin does NOT auto-promote to SUPER_ADMIN
+    {
+      const verified = await verifyOverride(legacyAdminToken);
+      const resolved = await resolveStaffRole(verified, legacyAdminToken, {
+        dbOverride: mockDb,
+        skipFirestoreFallback: true,
+      });
+      assert.equal(resolved.role, 'CONTENT_ADMIN');
+      assert.equal(resolved.isPrimarySuperAdmin, false);
+      console.log('PASS [2]: Legacy admin maps to CONTENT_ADMIN, never auto-promoted to SUPER_ADMIN');
+    }
+
+    // 3. Student rejected across all admin and developer endpoints
+    {
+      const reqs = [
+        adminVerifyGet(new NextRequest('http://localhost/api/admin/verify', { headers: { Authorization: `Bearer ${studentToken}` } })),
+        devVerifyGet(new NextRequest('http://localhost/api/developer/verify', { headers: { Authorization: `Bearer ${studentToken}` } })),
+        devDiagnosticsGet(new NextRequest('http://localhost/api/developer/diagnostics', { headers: { Authorization: `Bearer ${studentToken}` } })),
+        adminRolesGet(new NextRequest('http://localhost/api/admin/roles', { headers: { Authorization: `Bearer ${studentToken}` } })),
+        auditLogsGet(new NextRequest('http://localhost/api/admin/audit-logs', { headers: { Authorization: `Bearer ${studentToken}` } })),
+        studentsGet(new NextRequest('http://localhost/api/admin/students', { headers: { Authorization: `Bearer ${studentToken}` } })),
+      ];
+      const responses = await Promise.all(reqs);
+      for (const res of responses) {
+        assert.equal(res.status, 403);
+      }
+      console.log('PASS [3]: Ordinary student rejected (403) from all admin & developer endpoints');
+    }
+
+    // 4. Granular RBAC boundaries across all staff roles
+    {
+      // Content Editor can create, CANNOT publish or delete
+      const edCreate = await requirePermission(
+        new Headers({ Authorization: `Bearer ${contentEditorToken}` }),
+        'content.create',
+        { verifyTokenOverride: verifyOverride, dbOverride: mockDb, skipFirestoreFallback: true }
+      );
+      assert.equal(edCreate.authorized, true);
+
+      const edPublishRes = await bachelorPost(
+        new NextRequest('http://localhost/api/admin/bachelor-resources', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${contentEditorToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ courseId: 'csit-sem1-csc114', resourceType: 'notes', status: 'published', title: 'T', content: 'C' }),
+        })
+      );
+      assert.equal(edPublishRes.status, 403);
+
+      // Reviewer can review, CANNOT assign roles
+      const revCheck = await requirePermission(
+        new Headers({ Authorization: `Bearer ${reviewerToken}` }),
+        'content.review',
+        { verifyTokenOverride: verifyOverride, dbOverride: mockDb, skipFirestoreFallback: true }
+      );
+      assert.equal(revCheck.authorized, true);
+      const revAdminRes = await adminRolesPost(
+        new NextRequest('http://localhost/api/admin/roles', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${reviewerToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: 'x-uid-1234', email: 'x@example.com', role: 'CONTENT_ADMIN' }),
+        })
+      );
+      assert.equal(revAdminRes.status, 403);
+
+      // Analytics Admin can read analytics, CANNOT delete content or read students
+      const anRead = await requirePermission(
+        new Headers({ Authorization: `Bearer ${analyticsAdminToken}` }),
+        'analytics.read',
+        { verifyTokenOverride: verifyOverride, dbOverride: mockDb, skipFirestoreFallback: true }
+      );
+      assert.equal(anRead.authorized, true);
+      const anDelRes = await bachelorDelete(
+        new NextRequest('http://localhost/api/admin/bachelor-resources?id=test-1', {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${analyticsAdminToken}` },
+        })
+      );
+      assert.equal(anDelRes.status, 403);
+
+      // Support Admin can read students, CANNOT assign admin roles
+      const supRes = await studentsGet(
+        new NextRequest('http://localhost/api/admin/students', {
+          headers: { Authorization: `Bearer ${supportAdminToken}` },
+        })
+      );
+      assert.equal(supRes.status, 200);
+      const supPromoteRes = await adminRolesPost(
+        new NextRequest('http://localhost/api/admin/roles', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${supportAdminToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: 'student-1', email: 'student1@example.com', role: 'SUPER_ADMIN' }),
+        })
+      );
+      assert.equal(supPromoteRes.status, 403);
+
+      // Content Admin cannot manage admins
+      const caRolesRes = await adminRolesGet(
+        new NextRequest('http://localhost/api/admin/roles', {
+          headers: { Authorization: `Bearer ${contentAdminToken}` },
+        })
+      );
+      assert.equal(caRolesRes.status, 403);
+
+      console.log('PASS [4]: Granular RBAC boundaries enforced for Content Admin, Editor, Reviewer, Analytics, and Support');
+    }
+
+    // 5. Developer isolation: can access /developer/*, CANNOT access /admin/* or student records
+    {
+      const devOk = await devVerifyGet(
+        new NextRequest('http://localhost/api/developer/verify', {
+          headers: { Authorization: `Bearer ${developerToken}` },
+        })
+      );
+      assert.equal(devOk.status, 200);
+
+      const devDiag = await devDiagnosticsGet(
+        new NextRequest('http://localhost/api/developer/diagnostics', {
+          headers: { Authorization: `Bearer ${developerToken}` },
+        })
+      );
+      assert.equal(devDiag.status, 200);
+
+      const devAdminVerify = await adminVerifyGet(
+        new NextRequest('http://localhost/api/admin/verify', {
+          headers: { Authorization: `Bearer ${developerToken}` },
+        })
+      );
+      assert.equal(devAdminVerify.status, 403);
+
+      const devStudents = await studentsGet(
+        new NextRequest('http://localhost/api/admin/students', {
+          headers: { Authorization: `Bearer ${developerToken}` },
+        })
+      );
+      assert.equal(devStudents.status, 403);
+
+      const devRoles = await adminRolesPost(
+        new NextRequest('http://localhost/api/admin/roles', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${developerToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: 'developer-uid', email: 'dev@nebnotes.example', role: 'SUPER_ADMIN' }),
+        })
+      );
+      assert.equal(devRoles.status, 403);
+
+      console.log('PASS [5]: Developer Portal strictly isolated from Admin Portal, student records, and role management');
+    }
+
+    // 6. Reauthentication enforcement & Primary Super Admin immutability
+    {
+      const staleRes = await adminRolesPost(
+        new NextRequest('http://localhost/api/admin/roles', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${staleSuperAdminToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: 'new-staff-1', email: 'newstaff@nebnotes.example', role: 'REVIEWER' }),
+        })
+      );
+      assert.equal(staleRes.status, 403);
+      const staleJson = (await staleRes.json()) as { code?: string };
+      assert.equal(staleJson.code, 'REAUTH_REQUIRED');
+
+      const downgradeRes = await adminRolesPost(
+        new NextRequest('http://localhost/api/admin/roles', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${primarySuperAdminToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: PRIMARY_SUPER_ADMIN_UID, email: PRIMARY_SUPER_ADMIN_EMAIL, role: 'CONTENT_EDITOR' }),
+        })
+      );
+      assert.equal(downgradeRes.status, 403);
+
+      const revokePrimaryRes = await adminRolesDelete(
+        new NextRequest(`http://localhost/api/admin/roles?uid=${PRIMARY_SUPER_ADMIN_UID}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${primarySuperAdminToken}` },
+        })
+      );
+      assert.equal(revokePrimaryRes.status, 403);
+
+      console.log('PASS [6]: Reauthentication enforced on sensitive ops & Primary Super Admin protected from downgrade/revocation');
+    }
+
+    // 7. Role assignment + revocation immediately stops authorization
+    {
+      const assignRes = await adminRolesPost(
+        new NextRequest('http://localhost/api/admin/roles', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${primarySuperAdminToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: 'temp-reviewer-uid', email: 'temp@nebnotes.example', role: 'REVIEWER' }),
+        })
+      );
+      assert.equal(assignRes.status, 200);
+
+      const tempToken = await signToken({ sub: 'temp-reviewer-uid', email: 'temp@nebnotes.example' });
+      const activeVerify = await adminVerifyGet(
+        new NextRequest('http://localhost/api/admin/verify', {
+          headers: { Authorization: `Bearer ${tempToken}` },
+        })
+      );
+      assert.equal(activeVerify.status, 200);
+
+      const revokeRes = await adminRolesDelete(
+        new NextRequest('http://localhost/api/admin/roles?uid=temp-reviewer-uid', {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${primarySuperAdminToken}` },
+        })
+      );
+      assert.equal(revokeRes.status, 200);
+
+      const revokedVerify = await adminVerifyGet(
+        new NextRequest('http://localhost/api/admin/verify', {
+          headers: { Authorization: `Bearer ${tempToken}` },
+        })
+      );
+      assert.equal(revokedVerify.status, 403);
+      console.log('PASS [7]: Role assignment and immediate revocation verified');
+    }
+
+    // 8. Unverified email staff account rejected & audit logs populated without secrets
+    {
+      const unverifiedRes = await adminVerifyGet(
+        new NextRequest('http://localhost/api/admin/verify', {
+          headers: { Authorization: `Bearer ${unverifiedStaffToken}` },
+        })
+      );
+      assert.equal(unverifiedRes.status, 403);
+
+      const auditRes = await auditLogsGet(
+        new NextRequest('http://localhost/api/admin/audit-logs', {
+          headers: { Authorization: `Bearer ${primarySuperAdminToken}` },
+        })
+      );
+      assert.equal(auditRes.status, 200);
+      const auditJson = (await auditRes.json()) as { logs: Array<Record<string, unknown>> };
+      assert.ok(auditJson.logs.length > 0);
+      assert.equal(JSON.stringify(auditJson.logs).includes(primarySuperAdminToken), false);
+      console.log('PASS [8]: Unverified staff rejected & tamper-resistant audit logs verified');
+    }
+
+    // 9. Route existence and robots.ts isolation
+    {
+      const requiredFiles = [
+        'web/app/auth/login/page.tsx',
+        'web/app/admin/login/page.tsx',
+        'web/app/admin/page.tsx',
+        'web/app/developer/login/page.tsx',
+        'web/app/developer/page.tsx',
+        'migrations/0004_rbac_and_audit_logs.sql',
+      ];
+      for (const rel of requiredFiles) {
+        assert.ok(fs.existsSync(path.resolve(process.cwd(), rel)), `Missing file: ${rel}`);
+      }
+      const robotsText = fs.readFileSync(path.resolve(process.cwd(), 'web/app/robots.ts'), 'utf8');
+      assert.ok(robotsText.includes("'/admin'") && robotsText.includes("'/developer'"));
+      console.log('PASS [9]: Separate login/portal routes and robots.ts isolation verified');
+    }
+
+    console.log('==========================================================');
+    console.log('ALL 9 ENTERPRISE RBAC & SECURITY TEST SUITES PASSED.');
+    console.log('==========================================================');
+  } finally {
+    globalThis.fetch = originalFetch;
+    g.__MOCK_ANALYTICS_DB__ = prevMockDb;
+  }
+}
+
+runTests().catch((err) => {
+  console.error('RBAC SECURITY TEST FAILED:', err);
+  process.exit(1);
+});

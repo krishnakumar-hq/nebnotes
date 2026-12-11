@@ -1,0 +1,459 @@
+import { readEnvVar } from './edgeEnv';
+import { getAnalyticsDb } from './analytics/d1Client';
+import type { D1DatabaseLike } from './analytics/types';
+import {
+  verifyFirebaseIdToken,
+  type VerifiedFirebaseToken,
+} from './firebaseServerAuth';
+import {
+  getPermissionsForRole,
+  hasPermission,
+  isValidStaffRole,
+  type Permission,
+  type StaffRole,
+} from './rbac';
+
+const DEFAULT_PROJECT_ID = 'nebnotes-nepal';
+export const REAUTH_MAX_AGE_SECONDS = 900; // 15 minutes
+
+/**
+ * Primary Super Administrator identity (server-only).
+ * Must never be downgraded, revoked, or locked out during role migrations.
+ */
+export const PRIMARY_SUPER_ADMIN_UID = 'EOEsG9lRroa5NjqAnGLSOU8VWi93';
+export const PRIMARY_SUPER_ADMIN_EMAIL = 'thisiskrishnashah@gmail.com';
+
+export interface StaffAuthResult {
+  authorized: boolean;
+  status: 200 | 401 | 403;
+  code?:
+    | 'UNAUTHENTICATED'
+    | 'INVALID_TOKEN'
+    | 'EMAIL_NOT_VERIFIED'
+    | 'FORBIDDEN'
+    | 'ROLE_REVOKED'
+    | 'REAUTH_REQUIRED';
+  uid?: string;
+  email?: string;
+  role?: StaffRole;
+  permissions?: Permission[];
+  isPrimarySuperAdmin?: boolean;
+  authTime?: number;
+  idToken?: string;
+  error?: string;
+}
+
+export interface StaffRoleRecord {
+  uid: string;
+  email: string;
+  display_name: string | null;
+  role: StaffRole;
+  status: 'active' | 'suspended' | 'revoked';
+  assigned_by_uid: string | null;
+  assigned_at: string;
+  updated_at: string;
+  last_verified_at: string | null;
+  notes: string | null;
+}
+
+const SENSITIVE_KEY_PATTERN = /(token|password|secret|key|authorization|cookie|credential)/i;
+
+function sanitizeAuditContext(ctx?: Record<string, unknown>): string | null {
+  if (!ctx) return null;
+  const clean: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(ctx)) {
+    if (SENSITIVE_KEY_PATTERN.test(k)) continue;
+    if (typeof v === 'string') {
+      clean[k] = v.slice(0, 240);
+    } else if (typeof v === 'number' || typeof v === 'boolean' || v === null) {
+      clean[k] = v;
+    }
+  }
+  try {
+    return JSON.stringify(clean).slice(0, 1000);
+  } catch {
+    return null;
+  }
+}
+
+async function hashIp(ip: string): Promise<string | null> {
+  if (!ip || ip === 'unknown') return null;
+  try {
+    const bytes = new TextEncoder().encode(ip);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest))
+      .slice(0, 8)
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  } catch {
+    return null;
+  }
+}
+
+export async function logSecurityAudit(params: {
+  actorUid: string;
+  actorRole: string;
+  action: string;
+  targetResource: string;
+  result: 'success' | 'denied' | 'error';
+  context?: Record<string, unknown>;
+  ip?: string;
+  dbOverride?: D1DatabaseLike | null;
+}): Promise<void> {
+  const db = params.dbOverride !== undefined ? params.dbOverride : getAnalyticsDb();
+  if (!db) return;
+
+  try {
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `aud_${crypto.randomUUID()}`
+        : `aud_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    const ipHash = params.ip ? await hashIp(params.ip) : null;
+    const contextJson = sanitizeAuditContext(params.context);
+    const createdAt = new Date().toISOString();
+
+    await db
+      .prepare(
+        `INSERT INTO admin_audit_logs (
+          id, actor_uid, actor_role, action, target_resource, result, context_json, ip_hash, created_at
+        ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`
+      )
+      .bind(
+        id,
+        params.actorUid.slice(0, 128),
+        params.actorRole.slice(0, 64),
+        params.action.slice(0, 120),
+        params.targetResource.slice(0, 200),
+        params.result,
+        contextJson,
+        ipHash,
+        createdAt
+      )
+      .run();
+  } catch {
+    // Audit logging must be resilient if migration 0004 is pending
+  }
+}
+
+async function fetchAuthoritativeFirestoreRole(
+  uid: string,
+  idToken: string,
+  projectId: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<string | null> {
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/(default)/documents/users/${encodeURIComponent(uid)}`;
+
+  const res = await fetchImpl(url, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+    },
+  });
+
+  if (!res.ok) return null;
+  const doc = (await res.json()) as {
+    fields?: { role?: { stringValue?: string } };
+  };
+  return doc?.fields?.role?.stringValue || null;
+}
+
+async function lookupD1StaffRole(
+  db: D1DatabaseLike | null,
+  uid: string,
+  email?: string
+): Promise<{ found: boolean; record?: StaffRoleRecord; tableMissing?: boolean }> {
+  if (!db) return { found: false };
+  try {
+    const byUid = await db
+      .prepare(
+        `SELECT uid, email, display_name, role, status, assigned_by_uid, assigned_at, updated_at, last_verified_at, notes
+         FROM staff_roles WHERE uid = ?1 LIMIT 1`
+      )
+      .bind(uid)
+      .first<StaffRoleRecord>();
+
+    if (byUid) {
+      return { found: true, record: byUid };
+    }
+
+    if (email) {
+      const byEmail = await db
+        .prepare(
+          `SELECT uid, email, display_name, role, status, assigned_by_uid, assigned_at, updated_at, last_verified_at, notes
+           FROM staff_roles WHERE LOWER(email) = LOWER(?1) LIMIT 1`
+        )
+        .bind(email)
+        .first<StaffRoleRecord>();
+      if (byEmail) {
+        return { found: true, record: byEmail };
+      }
+    }
+
+    return { found: false };
+  } catch {
+    return { found: false, tableMissing: true };
+  }
+}
+
+function parseCsvEnv(raw: string | undefined): string[] {
+  if (!raw) return [];
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export function isPrimarySuperAdminIdentity(uid: string, email?: string): boolean {
+  if (uid === PRIMARY_SUPER_ADMIN_UID) {
+    if (!email) return true;
+    return email.trim().toLowerCase() === PRIMARY_SUPER_ADMIN_EMAIL;
+  }
+  return false;
+}
+
+/**
+ * Resolves the authoritative StaffRole for an already-verified Firebase user.
+ * Never trusts client-supplied role fields.
+ */
+export async function resolveStaffRole(
+  verified: VerifiedFirebaseToken,
+  idToken: string,
+  options?: {
+    projectId?: string;
+    adminUidsEnv?: string;
+    adminEmailsEnv?: string;
+    developerUidsEnv?: string;
+    developerEmailsEnv?: string;
+    dbOverride?: D1DatabaseLike | null;
+    fetchImpl?: typeof fetch;
+    skipFirestoreFallback?: boolean;
+  }
+): Promise<{
+  role: StaffRole | null;
+  revoked?: boolean;
+  isPrimarySuperAdmin: boolean;
+}> {
+  const projectId =
+    options?.projectId ||
+    readEnvVar('NEXT_PUBLIC_FIREBASE_PROJECT_ID') ||
+    DEFAULT_PROJECT_ID;
+  const fetchImpl = options?.fetchImpl ?? fetch;
+  const db = options?.dbOverride !== undefined ? options.dbOverride : getAnalyticsDb();
+
+  // 1. Primary Super Admin protection (cannot be revoked or downgraded)
+  if (isPrimarySuperAdminIdentity(verified.uid, verified.email)) {
+    return { role: 'SUPER_ADMIN', isPrimarySuperAdmin: true };
+  }
+
+  // 2. Trusted server-controlled D1 staff_roles registry
+  const d1Lookup = await lookupD1StaffRole(db, verified.uid, verified.email);
+  if (d1Lookup.found && d1Lookup.record) {
+    if (d1Lookup.record.status !== 'active') {
+      return { role: null, revoked: true, isPrimarySuperAdmin: false };
+    }
+    if (isValidStaffRole(d1Lookup.record.role)) {
+      return { role: d1Lookup.record.role, isPrimarySuperAdmin: false };
+    }
+  }
+
+  // 3. Trusted Firebase Custom Claims (signed inside JWT by Firebase Admin SDK)
+  if (verified.roleClaim && isValidStaffRole(verified.roleClaim)) {
+    return { role: verified.roleClaim, isPrimarySuperAdmin: false };
+  }
+
+  // 4. Dedicated Developer allowlists (isolated from Admin allowlists)
+  const devUids = parseCsvEnv(options?.developerUidsEnv ?? readEnvVar('DEVELOPER_UIDS'));
+  if (devUids.includes(verified.uid)) {
+    return { role: 'DEVELOPER', isPrimarySuperAdmin: false };
+  }
+  const devEmails = parseCsvEnv(options?.developerEmailsEnv ?? readEnvVar('DEVELOPER_EMAILS')).map(
+    (e) => e.toLowerCase()
+  );
+  if (verified.email && devEmails.includes(verified.email.toLowerCase())) {
+    return { role: 'DEVELOPER', isPrimarySuperAdmin: false };
+  }
+
+  // 5. Legacy admin fallback (migration bridge) -> maps to CONTENT_ADMIN, never SUPER_ADMIN
+  if (verified.adminClaim || verified.roleClaim === 'admin') {
+    return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
+  }
+
+  const adminUids = parseCsvEnv(options?.adminUidsEnv ?? readEnvVar('ADMIN_UIDS'));
+  if (adminUids.includes(verified.uid)) {
+    return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
+  }
+
+  const adminEmails = parseCsvEnv(options?.adminEmailsEnv ?? readEnvVar('ADMIN_EMAILS')).map((e) =>
+    e.toLowerCase()
+  );
+  if (verified.email && adminEmails.includes(verified.email.toLowerCase())) {
+    return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
+  }
+
+  // 6. Locked Firestore users/{uid}.role === 'admin' fallback -> maps to CONTENT_ADMIN
+  if (!options?.skipFirestoreFallback) {
+    try {
+      const fsRole = await fetchAuthoritativeFirestoreRole(
+        verified.uid,
+        idToken,
+        projectId,
+        fetchImpl
+      );
+      if (fsRole === 'admin') {
+        return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
+      }
+    } catch {
+      // Ignore network errors and fall through to deny
+    }
+  }
+
+  return { role: null, isPrimarySuperAdmin: false };
+}
+
+/**
+ * Central server-side RBAC authorization guard.
+ * Independently validates the Firebase RS256 ID token, email verification,
+ * authoritative role, exact required permission, and optional reauthentication freshness.
+ */
+export async function requirePermission(
+  headers: Headers,
+  permission: Permission,
+  options?: {
+    projectId?: string;
+    adminUidsEnv?: string;
+    adminEmailsEnv?: string;
+    developerUidsEnv?: string;
+    developerEmailsEnv?: string;
+    dbOverride?: D1DatabaseLike | null;
+    fetchImpl?: typeof fetch;
+    verifyTokenOverride?: (token: string) => Promise<VerifiedFirebaseToken>;
+    skipFirestoreFallback?: boolean;
+    requireReauth?: boolean;
+    nowSeconds?: number;
+    auditAction?: string;
+    auditTarget?: string;
+  }
+): Promise<StaffAuthResult> {
+  const authHeader = headers.get('authorization') || headers.get('Authorization') || '';
+  const match = authHeader.match(/^Bearer\s+([A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+)$/);
+  if (!match) {
+    return {
+      authorized: false,
+      status: 401,
+      code: 'UNAUTHENTICATED',
+      error: 'Authentication required. Please sign in with an authorized account.',
+    };
+  }
+
+  const idToken = match[1];
+  const projectId =
+    options?.projectId ||
+    readEnvVar('NEXT_PUBLIC_FIREBASE_PROJECT_ID') ||
+    DEFAULT_PROJECT_ID;
+  const fetchImpl = options?.fetchImpl ?? fetch;
+
+  let verified: VerifiedFirebaseToken;
+  try {
+    verified = options?.verifyTokenOverride
+      ? await options.verifyTokenOverride(idToken)
+      : await verifyFirebaseIdToken(idToken, {
+          projectId,
+          fetchImpl,
+          nowSeconds: options?.nowSeconds,
+        });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Invalid authentication session.';
+    return {
+      authorized: false,
+      status: 401,
+      code: 'INVALID_TOKEN',
+      error: msg,
+    };
+  }
+
+  if (!verified.emailVerified) {
+    return {
+      authorized: false,
+      status: 403,
+      code: 'EMAIL_NOT_VERIFIED',
+      uid: verified.uid,
+      email: verified.email,
+      error: 'Verified email address is required for staff access.',
+    };
+  }
+
+  const resolved = await resolveStaffRole(verified, idToken, options);
+  if (resolved.revoked) {
+    await logSecurityAudit({
+      actorUid: verified.uid,
+      actorRole: 'REVOKED',
+      action: options?.auditAction || `permission_check:${permission}`,
+      targetResource: options?.auditTarget || permission,
+      result: 'denied',
+      context: { reason: 'role_revoked' },
+      dbOverride: options?.dbOverride,
+    });
+    return {
+      authorized: false,
+      status: 403,
+      code: 'ROLE_REVOKED',
+      uid: verified.uid,
+      email: verified.email,
+      error: 'Access revoked: This staff account is no longer active.',
+    };
+  }
+
+  if (!resolved.role || !hasPermission(resolved.role, permission)) {
+    await logSecurityAudit({
+      actorUid: verified.uid,
+      actorRole: resolved.role || 'STUDENT',
+      action: options?.auditAction || `permission_check:${permission}`,
+      targetResource: options?.auditTarget || permission,
+      result: 'denied',
+      context: { requiredPermission: permission },
+      dbOverride: options?.dbOverride,
+    });
+    return {
+      authorized: false,
+      status: 403,
+      code: 'FORBIDDEN',
+      uid: verified.uid,
+      email: verified.email,
+      role: resolved.role ?? undefined,
+      error: `Forbidden: Missing required permission (${permission}).`,
+    };
+  }
+
+  const authTime =
+    typeof verified.claims.auth_time === 'number' ? verified.claims.auth_time : 0;
+  const nowSec = options?.nowSeconds ?? Math.floor(Date.now() / 1000);
+  if (options?.requireReauth && (!authTime || nowSec - authTime > REAUTH_MAX_AGE_SECONDS)) {
+    return {
+      authorized: false,
+      status: 403,
+      code: 'REAUTH_REQUIRED',
+      uid: verified.uid,
+      email: verified.email,
+      role: resolved.role,
+      permissions: getPermissionsForRole(resolved.role),
+      isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+      authTime,
+      idToken,
+      error: 'Recent reauthentication is required for this sensitive operation.',
+    };
+  }
+
+  return {
+    authorized: true,
+    status: 200,
+    uid: verified.uid,
+    email: verified.email,
+    role: resolved.role,
+    permissions: getPermissionsForRole(resolved.role),
+    isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+    authTime,
+    idToken,
+  };
+}

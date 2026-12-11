@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminRequest } from '../../../../../lib/firebaseServerAuth';
+import { requirePermission } from '../../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../../lib/securityUtils';
 import { deriveStudentKey } from '../../../../../lib/analytics/pseudonym';
 import {
@@ -25,7 +25,10 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const auth = await verifyAdminRequest(req.headers);
+  const auth = await requirePermission(req.headers, 'analytics.read', {
+    auditAction: 'analytics_export_csv',
+    auditTarget: '/api/analytics/admin/export',
+  });
   if (!auth.authorized || !auth.uid) {
     return NextResponse.json(
       { error: auth.error || 'Forbidden' },
