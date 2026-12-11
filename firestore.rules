@@ -199,7 +199,8 @@ service cloud.firestore {
       allow read: if isSignedIn() && request.auth.uid == userId;
       allow create: if isValidUserCreate(userId);
       allow update: if isValidUserUpdate(userId);
-      allow delete: if isSignedIn() && request.auth.uid == userId;
+      // Student profiles cannot be deleted through client-side Firestore access.
+      allow delete: if false;
 
       // Separated Bachelor's learning progress & saved courses (owner only, validated schema)
       match /bachelor_state/{stateId} {
@@ -208,7 +209,8 @@ service cloud.firestore {
           && request.auth.uid == userId
           && stateId == 'default'
           && isValidBachelorState(request.resource.data);
-        allow delete: if isSignedIn() && request.auth.uid == userId && stateId == 'default';
+        // Preserve student learning-progress records; clients cannot delete this state.
+        allow delete: if false;
       }
     }
 
