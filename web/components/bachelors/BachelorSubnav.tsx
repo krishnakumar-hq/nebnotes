@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { BachelorSearchModal } from './BachelorSearchModal';
 import { useAuth } from '../../lib/authContext';
+import { useServerAdminCheck } from '../../lib/useServerAdminCheck';
 
 interface BreadcrumbItem {
   label: string;
@@ -31,6 +32,7 @@ export const BachelorSubnav: React.FC<BachelorSubnavProps> = ({
 }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const { user, profile } = useAuth();
+  const isServerAdmin = useServerAdminCheck(user);
 
   return (
     <>
@@ -92,7 +94,7 @@ export const BachelorSubnav: React.FC<BachelorSubnavProps> = ({
               </span>
             </Link>
 
-            {profile?.role === 'admin' && (
+            {isServerAdmin && (
               <Link
                 href="/admin?tab=bachelors"
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#1D1D1F] text-white text-[11px] font-semibold hover:bg-black transition-colors"

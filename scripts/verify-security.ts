@@ -329,6 +329,63 @@ async function runSecurityRegressionSuite() {
     assert.equal(unverifiedFirestoreAdminAuth.authorized, false);
     assert.equal(unverifiedFirestoreAdminAuth.status, 403);
 
+    // Server-side admin APIs reject client-claimed admin fields without a valid admin token
+    const spoofedPostRes = await adminBachelorPost(
+      new NextRequest('http://localhost:3000/api/admin/bachelor-resources', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${userAToken}`,
+        },
+        body: JSON.stringify({ isAdmin: true, role: 'admin', title: 'Spoof', content: 'Spoof' }),
+      })
+    );
+    assert.ok(spoofedPostRes.status === 401 || spoofedPostRes.status === 403);
+
+    const spoofedDelRes = await adminBachelorDelete(
+      new NextRequest('http://localhost:3000/api/admin/bachelor-resources?id=test-1', {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${userAToken}`,
+        },
+      })
+    );
+    assert.ok(spoofedDelRes.status === 401 || spoofedDelRes.status === 403);
+
+    // Admin UI relies on serverAdminVerified rather than client profile?.role
+    const rootDir = path.resolve(__dirname, '..');
+    const adminPageSrc = fs.readFileSync(path.join(rootDir, 'web/app/admin/page.tsx'), 'utf8');
+    assert.ok(
+      adminPageSrc.includes('const isAdmin = Boolean(user && serverAdminVerified);'),
+      'Admin page must derive isAdmin from user && serverAdminVerified'
+    );
+    assert.ok(
+      !adminPageSrc.includes("if (profile?.role !== 'admin')"),
+      'Admin page must not early-return before /api/admin/verify when profile.role is student'
+    );
+    assert.ok(
+      adminPageSrc.includes('if (loading || (user && (profileLoading || serverVerifyLoading)))'),
+      'Admin page loading state must wait for serverVerifyLoading regardless of profile.role'
+    );
+    assert.ok(
+      adminPageSrc.includes('onClick={handleRetryVerification}') &&
+        adminPageSrc.includes('/auth/verify-email?returnUrl=/admin'),
+      'Admin unauthorized screen must preserve retry button and email verification link'
+    );
+
+    const subnavSrc = fs.readFileSync(
+      path.join(rootDir, 'web/components/bachelors/BachelorSubnav.tsx'),
+      'utf8'
+    );
+    const courseViewSrc = fs.readFileSync(
+      path.join(rootDir, 'web/components/bachelors/CsitCourseDetailView.tsx'),
+      'utf8'
+    );
+    assert.ok(
+      subnavSrc.includes('useServerAdminCheck(user)') && courseViewSrc.includes('useServerAdminCheck(user)'),
+      'Admin navigation links must use server-verified admin check'
+    );
+
     // Client store refuses admin writes without server token
     await assert.rejects(
       () =>

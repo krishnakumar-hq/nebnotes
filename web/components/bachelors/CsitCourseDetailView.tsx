@@ -32,6 +32,7 @@ import {
 import { getBachelorResourcesForCourse } from '../../../shared/data/bachelors';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
+import { useServerAdminCheck } from '../../lib/useServerAdminCheck';
 import { analyticsTracker } from '../../lib/analytics/tracker';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { MathRenderer } from '../MathRenderer';
@@ -187,7 +188,8 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   semesterCourses,
   focusedUnitSlug,
 }) => {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
+  const isServerAdmin = useServerAdminCheck(user);
   const [studentState, setStudentState] = useState<StudentBachelorState>(() =>
     bachelorStore.getDefaultStudentState()
   );
@@ -899,7 +901,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                         : "This course's verified syllabus and book references are ready in the Syllabus tab. Notes, textbook exercises, solved questions, assignments, MCQs, and past exam papers appear here as you publish them."}
                     </p>
                   </div>
-                  {activeTab === 'materials' && profile?.role === 'admin' && (
+                  {activeTab === 'materials' && isServerAdmin && (
                     <Link
                       href={`/admin?tab=bachelors&courseId=${course.id}`}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#1B5E20] shrink-0"

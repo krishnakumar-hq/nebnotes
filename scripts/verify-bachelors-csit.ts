@@ -383,8 +383,10 @@ function runVerification() {
   assert(rules.includes('bachelor_state') && rules.includes('isAdmin()'), 'Firestore rules protect Bachelor\'s user state and admin content');
   const adminPage = fs.readFileSync(path.join(__dirname, '../web/app/admin/page.tsx'), 'utf8');
   assert(
-    adminPage.includes("profile?.role === 'admin'") && adminPage.includes('Administrator Permission Required'),
-    'Admin page enforces role-based access control'
+    adminPage.includes('Boolean(user && serverAdminVerified)') &&
+      adminPage.includes('/api/admin/verify') &&
+      adminPage.includes('Administrator Permission Required'),
+    'Admin page enforces server-verified administrator access control'
   );
 
   console.log('====================================================');
