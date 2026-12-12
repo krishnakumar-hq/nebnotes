@@ -993,14 +993,14 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                               <div className="flex items-start justify-between gap-2">
                                 {(q.question.includes('```') || q.question.includes('![')) ? (
                                   <div className="text-sm font-semibold text-[#1D1D1F] w-full min-w-0 space-y-2">
-                                    <div>Q{qIdx + 1}.</div>
+                                    <div>{isMcq ? `MCQ {qIdx + 1}.` : `Question {qIdx + 1}.`}</div>
                                     <div className="font-normal">
                                       <CsitRichContent content={q.question} />
                                     </div>
                                   </div>
                                 ) : (
                                   <div className="text-sm font-semibold text-[#1D1D1F] whitespace-pre-line">
-                                    Q{qIdx + 1}. <MathRenderer content={q.question} inline />
+                                    {isMcq ? `MCQ {qIdx + 1}. ` : `Question {qIdx + 1}. `}<MathRenderer content={q.question} inline />
                                   </div>
                                 )}
                                 {q.marks && (
