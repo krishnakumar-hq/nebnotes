@@ -6,6 +6,7 @@ import { GRADE11_SCIENCE_ASSIGNMENTS } from './grade11ScienceAssignments';
 import { GRADE11_MANAGEMENT_ASSIGNMENTS } from './grade11ManagementAssignments';
 import { BASIC_SECONDARY_ASSIGNMENTS } from './basicSecondaryAssignments';
 import { EDITOR_STUDIO_SCHOOL_ASSIGNMENTS } from './editorGeneratedStudioSchoolAssignments';
+import { EDITOR_STUDIO_SCHOOL_ASSIGNMENTS } from './editorGeneratedStudioSchoolAssignments';
 
 export { GRADE12_SCIENCE_ASSIGNMENTS } from './grade12ScienceAssignments';
 export { GRADE12_MANAGEMENT_ASSIGNMENTS } from './grade12ManagementAssignments';
@@ -21,6 +22,7 @@ export const ASSIGNMENTS: AssignmentItem[] = [
   ...GRADE11_SCIENCE_ASSIGNMENTS,
   ...GRADE11_MANAGEMENT_ASSIGNMENTS,
   ...BASIC_SECONDARY_ASSIGNMENTS,
+  ...EDITOR_STUDIO_SCHOOL_ASSIGNMENTS,
   ...EDITOR_STUDIO_SCHOOL_ASSIGNMENTS,
   {
     id: 'asg-g12-phy-01',
