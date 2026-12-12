@@ -394,12 +394,13 @@ class SchoolNotesEditor(tk.Tk):
             if len(ahead_behind) == 2 and int(ahead_behind[1]) > 0:
                 raise RuntimeError("Your local master is behind GitHub. Run git pull origin master, then publish again.")
 
+            refs = self.validate_images(content, subject, chapter)
             note = self.build_note(subject, chapter, title, content)
             relative = self.target_path()
             save_json(ROOT / relative, note)
             self.create_registry()
             stage = [relative.as_posix(), INDEX.as_posix()]
-            for ref in self.validate_images(content, subject, chapter):
+            for ref in refs:
                 stage.append((Path("web/public") / ref.lstrip("/")).as_posix())
             git("add", "--", *stage)
             git("diff", "--cached", "--check")
