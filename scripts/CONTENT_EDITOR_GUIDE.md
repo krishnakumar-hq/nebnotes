@@ -30,7 +30,7 @@ No extra Python packages or AI services are required.
 1. Select the semester, course and unit.
 2. Select a material type and give the resource a title.
 3. Write lesson content in the Notes tab, add written questions in the Written Questions tab, or create a dedicated MCQ Practice resource in the MCQ Bank tab.
-4. Use Preview to inspect the Markdown content and numbering.
+4. Use **Preview text and numbering** to inspect the Markdown source and sequential labels. This is a text preview, not a pixel-perfect preview of the final website layout; verify the rendered result after deployment.
 5. Save Draft to keep unfinished work on this computer.
 6. Use Publish to Website when the content is ready. The script validates the content, updates the generated registries, commits only the managed content and referenced figures, and pushes to `origin master`.
 
