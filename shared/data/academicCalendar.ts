@@ -48,10 +48,8 @@ export interface CalendarEvent {
 import { EDITOR_STUDIO_PLATFORM_CALENDAR } from './editorGeneratedStudioPlatformCalendar';
 
 
-import { EDITOR_STUDIO_PLATFORM_CALENDAR } from './editorGeneratedStudioPlatformCalendar';
 
 export const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [
-  ...EDITOR_STUDIO_PLATFORM_CALENDAR,
   ...EDITOR_STUDIO_PLATFORM_CALENDAR,
   // ==========================================
   // MOHA OFFICIAL PUBLIC HOLIDAYS (2083 B.S.)
