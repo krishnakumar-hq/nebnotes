@@ -991,7 +991,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                               className="p-4 rounded-xl bg-[#FAF8F8] border border-[#E5E5EA] space-y-2.5"
                             >
                               <div className="flex items-start justify-between gap-2">
-                                {q.question.includes('```') ? (
+                                {(q.question.includes('```') || q.question.includes('![')) ? (
                                   <div className="text-sm font-semibold text-[#1D1D1F] w-full min-w-0 space-y-2">
                                     <div>Q{qIdx + 1}.</div>
                                     <div className="font-normal">
@@ -1020,6 +1020,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                                       <button
                                         key={optIdx}
                                         type="button"
+                                        aria-pressed={isSel}
                                         disabled={checked}
                                         onClick={() =>
                                           setMcqSelections((prev) => ({ ...prev, [key]: optIdx }))
@@ -1038,6 +1039,22 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                                       </button>
                                     );
                                   })}
+
+                                  {checked && typeof q.correctIndex === 'number' && q.correctIndex >= 0 && q.correctIndex < q.options.length && (
+                                    <div
+                                      role="status"
+                                      aria-live="polite"
+                                      className={`rounded-lg px-3 py-2 text-xs font-semibold ${
+                                        selected === q.correctIndex
+                                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                          : 'bg-rose-50 text-rose-800 border border-rose-200'
+                                      }`}
+                                    >
+                                      {selected === q.correctIndex
+                                        ? 'Correct. Your answer is right.'
+                                        : `Not quite. The correct answer is ${String.fromCharCode(65 + q.correctIndex)}. Review the explanation below.`}
+                                    </div>
+                                  )}
 
                                   <div className="flex items-center gap-2 pt-1">
                                     {!checked ? (
@@ -1086,7 +1103,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
 
                               {q.answer && (!isMcq || checked) && (
                                 <div className="pt-2 border-t border-[#E5E5EA] text-xs sm:text-sm text-[#1D1D1F]">
-                                  <span className="font-bold text-[#2E7D32] block mb-1">Answer:</span>
+                                  <span className="font-bold text-[#2E7D32] block mb-1">{isMcq ? 'Explanation:' : 'Answer:'}</span>
                                   <CsitRichContent content={q.answer} />
                                 </div>
                               )}
