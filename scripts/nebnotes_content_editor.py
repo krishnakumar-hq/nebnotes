@@ -166,7 +166,7 @@ class Editor(tk.Tk):
         ttk.Label(r, text="Type").pack(side="left"); self.kind = tk.StringVar(value="Notes & Concepts"); self.kb = ttk.Combobox(r, textvariable=self.kind, values=[x[1] for x in TYPES], state="readonly", width=34); self.kb.pack(side="left", padx=5); self.kb.bind("<<ComboboxSelected>>", lambda e: self.focus_kind())
         r = ttk.Frame(box); r.pack(fill="x", pady=(5, 0)); ttk.Label(r, text="Short description").pack(side="left"); self.summary = tk.StringVar(); ttk.Entry(r, textvariable=self.summary).pack(side="left", fill="x", expand=True, padx=5)
         self.tabs = ttk.Notebook(outer); self.tabs.pack(fill="both", expand=True); self.make_notes_tab(); self.make_questions_tab(); self.make_mcq_tab(); self.make_figures_tab()
-        r = ttk.Frame(outer); r.pack(fill="x", pady=(9, 0)); ttk.Button(r, text="Preview", command=self.preview).pack(side="left"); ttk.Button(r, text="Add figure to selected editor…", command=self.add_figure).pack(side="left", padx=5); ttk.Button(r, text="Save draft on this computer", command=self.save_draft).pack(side="right", padx=5); ttk.Button(r, text="Publish to website", style="Accent.TButton", command=self.publish).pack(side="right")
+        r = ttk.Frame(outer); r.pack(fill="x", pady=(9, 0)); ttk.Button(r, text="Preview text and numbering", command=self.preview).pack(side="left"); ttk.Button(r, text="Add figure to selected editor…", command=self.add_figure).pack(side="left", padx=5); ttk.Button(r, text="Save draft on this computer", command=self.save_draft).pack(side="right", padx=5); ttk.Button(r, text="Publish to website", style="Accent.TButton", command=self.publish).pack(side="right")
         self.status = tk.StringVar(); ttk.Label(outer, textvariable=self.status, foreground="#286B35", wraplength=1080).pack(anchor="w", pady=(6, 0))
     def make_notes_tab(self):
         f = ttk.Frame(self.tabs, padding=9); self.tabs.add(f, text="Notes and content"); toolbar = ttk.Frame(f); toolbar.pack(fill="x", pady=(0, 5))
@@ -324,7 +324,7 @@ class Editor(tk.Tk):
             for i, q in enumerate(d.get("questions", []), 1):
                 if "options" in q: lines += [f"MCQ {i}. {q['question']}"] + [f"{x}. {y}" for x, y in zip("ABCD", q["options"])] + ["Correct: " + "ABCD"[q["correctIndex"]], "Explanation:", q["answer"], ""]
                 else: lines += [f"Question {i}. {q['question']}", "Answer:", q["answer"], ""]
-            win = tk.Toplevel(self); win.title("Preview — content and numbering"); win.geometry("780x650"); box = tk.Text(win, wrap="word", font=("Segoe UI", 10), padx=12, pady=12); box.pack(fill="both", expand=True); box.insert("1.0", "\n".join(lines)); box.configure(state="disabled")
+            win = tk.Toplevel(self); win.title("Markdown preview — not the final website design"); win.geometry("780x650"); box = tk.Text(win, wrap="word", font=("Segoe UI", 10), padx=12, pady=12); box.pack(fill="both", expand=True); box.insert("1.0", "\n".join(lines)); box.configure(state="disabled")
         except Exception as exc: messagebox.showerror("Preview unavailable", str(exc))
     def resources(self):
         base = ROOT / CONTENT
