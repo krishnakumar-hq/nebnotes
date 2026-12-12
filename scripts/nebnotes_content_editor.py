@@ -281,7 +281,14 @@ class Editor(tk.Tk):
         if not content and not qs: raise ValueError("Enter content or add at least one question.")
         for q in qs:
             if not q.get("question", "").strip() or not q.get("answer", "").strip(): raise ValueError("Every question needs a complete answer/explanation.")
-            if "options" in q and (len(q["options"]) != 4 or q.get("correctIndex") not in (0, 1, 2, 3)): raise ValueError("Every MCQ needs four options and one correct key.")
+            if "options" in q:
+                options = q.get("options")
+                if not isinstance(options, list) or len(options) != 4 or not all(isinstance(x, str) and x.strip() for x in options):
+                    raise ValueError("Every MCQ must have exactly four non-empty options.")
+                if len({x.strip().casefold() for x in options}) != 4:
+                    raise ValueError("Every MCQ must have four different options.")
+                if type(q.get("correctIndex")) is not int or q.get("correctIndex") not in (0, 1, 2, 3):
+                    raise ValueError("Every MCQ needs exactly one correct option (A–D).")
         if self.draft_file:
             expected = Path.home() / ".nebnotes-content-editor" / "drafts" / c["id"] / f"unit-{u['unitNumber']}"
             if self.draft_file.parent != expected: raise ValueError("This draft belongs to another course/unit.")
@@ -291,8 +298,14 @@ class Editor(tk.Tk):
         if qs: data["questions"] = qs
         prefix = f"/images/csit/{c['courseCode'].lower()}/"
         for ref in image_refs(data):
-            if not ref.startswith(prefix): raise ValueError(f"Figure path must be inside {prefix}")
-            path = ROOT / "web/public" / ref.lstrip("/")
+            if not ref.startswith(prefix) or "\\" in ref or ".." in Path(ref).parts:
+                raise ValueError(f"Figure path must be a safe file inside {prefix}")
+            asset_root = (ROOT / "web/public/images/csit" / c["courseCode"].lower()).resolve()
+            path = (ROOT / "web/public" / ref.lstrip("/")).resolve()
+            try:
+                path.relative_to(asset_root)
+            except ValueError as exc:
+                raise ValueError(f"Figure path escapes the approved course image folder: {ref}") from exc
             if not path.is_file(): raise ValueError(f"Missing image file {ref}; add it again using the Figure button.")
             validate_image(path)
         return data
