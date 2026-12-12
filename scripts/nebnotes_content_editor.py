@@ -148,12 +148,12 @@ class Editor(tk.Tk):
         if not (ROOT / ".git").exists() or not (ROOT / "web").is_dir(): raise RuntimeError("Put this file in the scripts folder of your nebnotes repository.")
         self.courses = load_courses(); self.current_file = None; self.draft_file = None; self.resource_id = "editor-" + uuid.uuid4().hex[:12]; self.questions = []; self.mcqs = []
         self.title("NEB Notes Nepal — Content Editor (No AI)"); self.geometry("1120x780"); self.minsize(900, 650); self.configure(bg="#F7F7F5")
-        self.make_ui(); self.sem.set("1"); self.sem_changed(); self.course.set("CSC116 — Digital Logic"); self.course_changed(); self.unit.set("Unit 1 — Binary Systems"); self.refresh_list(); self.status.set("Ready. Start with CSC116 Digital Logic, Unit 1.")
+        self.make_ui(); self.bind_all("<Control-s>", lambda event: self.save_draft()); self.sem.set("1"); self.sem_changed(); self.course.set("CSC116 — Digital Logic"); self.course_changed(); self.unit.set("Unit 1 — Binary Systems"); self.refresh_list(); self.status.set("Ready. Start with CSC116 Digital Logic, Unit 1.")
     def make_ui(self):
         st = ttk.Style(self)
         try: st.theme_use("clam")
         except tk.TclError: pass
-        st.configure("TFrame", background="#F7F7F5"); st.configure("TLabel", background="#F7F7F5", foreground="#1D1D1F", font=("Segoe UI", 9)); st.configure("TLabelframe", background="white"); st.configure("TLabelframe.Label", background="#F7F7F5", font=("Segoe UI", 9, "bold")); st.configure("TButton", padding=7); st.configure("Accent.TButton", background="#2E7D32", foreground="white")
+        st.configure("TFrame", background="#F7F7F5"); st.configure("TLabel", background="#F7F7F5", foreground="#1D1D1F", font=("Segoe UI", 9)); st.configure("TLabelframe", background="white"); st.configure("TLabelframe.Label", background="#F7F7F5", font=("Segoe UI", 9, "bold")); st.configure("TButton", padding=7); st.configure("Accent.TButton", background="#2E7D32", foreground="white"); st.configure("Save.TButton", background="#2E7D32", foreground="white", padding=(14, 9), font=("Segoe UI", 10, "bold"))
         outer = ttk.Frame(self, padding=14); outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="NEB Notes Nepal", font=("Segoe UI", 19, "bold")).pack(anchor="w"); ttk.Label(outer, text="Python content editor • No AI • Local drafts • Git publishing", foreground="#555").pack(anchor="w", pady=(0, 9))
         box = ttk.LabelFrame(outer, text="1. Course and unit", padding=8); box.pack(fill="x", pady=(0, 8)); r = ttk.Frame(box); r.pack(fill="x")
@@ -166,8 +166,9 @@ class Editor(tk.Tk):
         ttk.Label(r, text="Title").pack(side="left"); self.heading = tk.StringVar(); ttk.Entry(r, textvariable=self.heading).pack(side="left", fill="x", expand=True, padx=5)
         ttk.Label(r, text="Type").pack(side="left"); self.kind = tk.StringVar(value="Notes & Concepts"); self.kb = ttk.Combobox(r, textvariable=self.kind, values=[x[1] for x in TYPES], state="readonly", width=34); self.kb.pack(side="left", padx=5); self.kb.bind("<<ComboboxSelected>>", lambda e: self.focus_kind())
         r = ttk.Frame(box); r.pack(fill="x", pady=(5, 0)); ttk.Label(r, text="Short description").pack(side="left"); self.summary = tk.StringVar(); ttk.Entry(r, textvariable=self.summary).pack(side="left", fill="x", expand=True, padx=5)
+        actions = ttk.LabelFrame(outer, text="4. Save and preview your material", padding=8); actions.pack(fill="x", pady=(0, 8)); r = ttk.Frame(actions); r.pack(fill="x")
+        ttk.Button(r, text="Preview text and numbering", command=self.preview).pack(side="left"); ttk.Button(r, text="Add figure to selected editor…", command=self.add_figure).pack(side="left", padx=5); ttk.Button(r, text="Publish to website", command=self.publish).pack(side="right"); ttk.Button(r, text="SAVE DRAFT — LOCAL ONLY", style="Save.TButton", command=self.save_draft).pack(side="right", padx=5)
         self.tabs = ttk.Notebook(outer); self.tabs.pack(fill="both", expand=True); self.make_notes_tab(); self.make_questions_tab(); self.make_mcq_tab(); self.make_figures_tab()
-        r = ttk.Frame(outer); r.pack(fill="x", pady=(9, 0)); ttk.Button(r, text="Preview text and numbering", command=self.preview).pack(side="left"); ttk.Button(r, text="Add figure to selected editor…", command=self.add_figure).pack(side="left", padx=5); ttk.Button(r, text="Save draft on this computer", command=self.save_draft).pack(side="right", padx=5); ttk.Button(r, text="Publish to website", style="Accent.TButton", command=self.publish).pack(side="right")
         self.status = tk.StringVar(); ttk.Label(outer, textvariable=self.status, foreground="#286B35", wraplength=1080).pack(anchor="w", pady=(6, 0))
     def make_notes_tab(self):
         f = ttk.Frame(self.tabs, padding=9); self.tabs.add(f, text="Notes and content"); toolbar = ttk.Frame(f); toolbar.pack(fill="x", pady=(0, 5))
