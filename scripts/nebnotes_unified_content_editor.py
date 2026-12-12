@@ -14,7 +14,8 @@ import uuid
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
+from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHOOL_CATALOG_FILE = Path.home() / ".nebnotes-notes-editor-catalog.json"
@@ -372,6 +373,7 @@ class UnifiedContentEditor(tk.Tk):
         ]:
             ttk.Button(toolbar, text=label, command=lambda text=value: self.insert_text(text)).pack(side="left", padx=(0, 4))
         ttk.Button(toolbar, text="Insert image at cursor…", command=self.add_image).pack(side="left", padx=4)
+        ttk.Button(toolbar, text="Insert YouTube / Vimeo video…", command=self.add_video).pack(side="left", padx=4)
         self.notes = tk.Text(content, wrap="word", undo=True, font=("Segoe UI", 10), padx=10, pady=9)
         self.notes.pack(fill="both", expand=True)
         ttk.Label(content, text="Use Markdown headings, explanations, worked examples, numericals, tables, formulas, diagrams and image references in this one document.", foreground="#555").pack(anchor="w", pady=(5, 0))
@@ -665,6 +667,49 @@ class UnifiedContentEditor(tk.Tk):
             self.status.set("Image inserted at the cursor. It will be included when you publish.")
         except Exception as exc:
             messagebox.showerror("Image error", str(exc))
+
+    def add_video(self):
+        raw_url = simpledialog.askstring(
+            "Insert educational video",
+            "Paste a YouTube or Vimeo video URL (HTTPS):",
+            parent=self,
+        )
+        if not raw_url:
+            return
+        try:
+            parsed = urlparse(raw_url.strip())
+            host = (parsed.hostname or "").lower()
+            if parsed.scheme.lower() != "https" or parsed.username or parsed.password or (parsed.port not in (None, 443)):
+                raise ValueError("Use a normal HTTPS YouTube or Vimeo video URL.")
+
+            video_url = ""
+            if host in ("youtube.com", "www.youtube.com", "m.youtube.com"):
+                parts = [part for part in parsed.path.split("/") if part]
+                if parsed.path == "/watch":
+                    video_id = parse_qs(parsed.query).get("v", [""])[0]
+                elif len(parts) >= 2 and parts[0] in ("shorts", "embed"):
+                    video_id = parts[1]
+                else:
+                    video_id = ""
+                if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+                    raise ValueError("That YouTube URL does not contain a valid video ID.")
+                video_url = "https://www.youtube.com/watch?v=" + video_id
+            elif host in ("youtu.be", "www.youtu.be"):
+                video_id = next((part for part in parsed.path.split("/") if part), "")
+                if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+                    raise ValueError("That YouTube URL does not contain a valid video ID.")
+                video_url = "https://www.youtube.com/watch?v=" + video_id
+            elif host in ("vimeo.com", "www.vimeo.com"):
+                video_id = next((part for part in parsed.path.split("/") if part), "")
+                if not re.fullmatch(r"[0-9]{1,20}", video_id):
+                    raise ValueError("That Vimeo URL does not contain a valid video ID.")
+                video_url = "https://vimeo.com/" + video_id
+            else:
+                raise ValueError("Only YouTube and Vimeo video links are supported.")
+            self.insert_text("\n\n@[video](" + video_url + ")\n\n")
+            self.status.set("A safe video link was inserted. Students can open it from the lesson.")
+        except ValueError as exc:
+            messagebox.showerror("Video link not accepted", str(exc), parent=self)
 
     def ask_alt(self, default: str):
         window = tk.Toplevel(self)
