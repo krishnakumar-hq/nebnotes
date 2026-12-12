@@ -9,7 +9,7 @@ The programme selector switches between:
 - **School — Grades 6–12:** Grade → Subject → Chapter.
 - **Bachelor's — TU B.Sc. CSIT:** Semester → Course → Unit.
 
-Both programmes use the same Notes & Content box. Write or paste one complete Markdown document. Use the toolbar for headings, bold text, equations, tables, code/truth tables and images. The editor does not call an AI service.
+Both programmes use the same Notes & Content box. Write or paste one complete Markdown document. Use the toolbar for headings, bold text, equations, tables, code/truth tables, images and safe YouTube/Vimeo video links. Video links open externally; raw HTML and arbitrary embeds are not accepted. The editor does not call an AI service.
 
 ## Save and publish
 
