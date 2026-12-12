@@ -45,7 +45,10 @@ export interface CalendarEvent {
   description: string;
 }
 
+import { EDITOR_STUDIO_PLATFORM_CALENDAR } from './editorGeneratedStudioPlatformCalendar';
+
 export const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [
+  ...EDITOR_STUDIO_PLATFORM_CALENDAR,
   // ==========================================
   // MOHA OFFICIAL PUBLIC HOLIDAYS (2083 B.S.)
   // Verified from Ministry of Home Affairs Gazette & NPNS
