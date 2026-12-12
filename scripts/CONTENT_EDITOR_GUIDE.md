@@ -22,7 +22,7 @@ Both use one complete **Notes & Content** box. There are no separate school and 
 
 Enter a title and paste/write one complete Markdown document. Put theory, definitions, formulas, worked examples, solved numericals, textbook explanations, important points and any other material in the same document in the order students should read it.
 
-The toolbar inserts headings, bold text, equations, tables, code/truth tables and images. Images are inserted directly at the cursor and copied to the correct school or CSIT image folder. Use meaningful alternative text and only publish images you are allowed to use.
+The toolbar inserts headings, bold text, equations, tables, code/truth tables and images. Images are copied to the correct school or CSIT folder, and YouTube/Vimeo links become safe video links in the lesson. Use meaningful image descriptions and only publish media you are allowed to use.
 
 ## Save or publish
 
