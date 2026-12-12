@@ -350,9 +350,13 @@ class Editor(tk.Tk):
             if not re.search(r"github\.com[:/]krishnakumar-hq/nebnotes(?:\.git)?$", remote, re.I): raise RuntimeError("Git origin is not krishnakumar-hq/nebnotes; publish stopped.")
             if git("branch", "--show-current").stdout.strip() != "master": raise RuntimeError("Switch to the master branch and sync it before publishing.")
             if git("diff", "--cached", "--name-only").stdout.strip(): raise RuntimeError("There are staged Git changes. Commit or unstage them before publishing.")
-            data = self.build_data("published"); managed = [str(CONTENT), str(PUBLIC_INDEX), str(PROTECTED_INDEX)]
+            data = self.build_data("published")
+            # Git reports repository paths with forward slashes on every OS.
+            # Normalize pathlib paths the same way so Windows does not flag our
+            # own managed files as unexpected during the staging allow-list check.
+            managed = [CONTENT.as_posix(), PUBLIC_INDEX.as_posix(), PROTECTED_INDEX.as_posix()]
             for line in git("status", "--porcelain").stdout.splitlines():
-                changed = line[3:].strip().strip('"')
+                changed = line[3:].strip().strip('"').replace(chr(92), "/")
                 if any(changed == p or changed.startswith(p + "/") for p in managed): raise RuntimeError(f"Uncommitted changes in editor-managed path: {changed}. Save/commit or back them up first.")
             target = self.current_file or (self.folder() / f"{data['id']}.json"); save_json(target, data)
             public, protected = [], []; courses = {x["id"]: x for x in self.courses}
@@ -363,12 +367,12 @@ class Editor(tk.Tk):
                 if not unit or unit["id"] != item.get("unitId"): raise RuntimeError(f"Course/unit ID mismatch in {path}")
                 (public if item["unitNumber"] == 1 else protected).append((path, item))
             self.registry(ROOT / PUBLIC_INDEX, public, "EDITOR_PUBLIC_BACHELOR_RESOURCES"); self.registry(ROOT / PROTECTED_INDEX, protected, "EDITOR_PROTECTED_BACHELOR_RESOURCES")
-            paths = [str(target.relative_to(ROOT)), str(PUBLIC_INDEX), str(PROTECTED_INDEX)]
+            paths = [target.relative_to(ROOT).as_posix(), PUBLIC_INDEX.as_posix(), PROTECTED_INDEX.as_posix()]
             for ref in image_refs(data):
                 # Explicitly stage only images referenced by this resource. Newly added
                 # images are expected to be untracked until this publish step.
-                paths.append(str(Path("web/public") / ref.lstrip("/")))
-            git("add", "--", *paths); staged = git("diff", "--cached", "--name-only").stdout.splitlines(); allowed = (str(CONTENT), str(PUBLIC_INDEX), str(PROTECTED_INDEX), "web/public/images/csit/")
+                paths.append((Path("web/public") / ref.lstrip("/")).as_posix())
+            git("add", "--", *paths); staged = git("diff", "--cached", "--name-only").stdout.splitlines(); allowed = (CONTENT.as_posix(), PUBLIC_INDEX.as_posix(), PROTECTED_INDEX.as_posix(), "web/public/images/csit/")
             if any(not any(p == a or p.startswith(a) for a in allowed) for p in staged): git("reset", "--", *paths, check=False); raise RuntimeError("Unexpected files were staged; no commit made.")
             git("diff", "--cached", "--check")
             if not staged: self.status.set("No changes to publish."); return
