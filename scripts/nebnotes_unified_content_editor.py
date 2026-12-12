@@ -854,7 +854,7 @@ class UnifiedContentEditor(tk.Tk):
                 "Commit: " + commit_sha[:8] + "\n\n"
                 "Important: the current Cloudflare Pages configuration is deploying master as a Preview, not Production. "
                 "Until its Production branch is set to master, this content will not replace https://nebnotes.pages.dev.\n\n"
-                "One-time Cloudflare change: Workers & Pages → nebnotes → Settings → Builds & deployments → Production branch → master.",
+                "One-time Cloudflare change: Workers & Pages → nebnotes → Settings → Build → Branch control → Production branch → master. Enable automatic production branch deployments and save.",
                 parent=self,
             )
         except Exception as exc:
