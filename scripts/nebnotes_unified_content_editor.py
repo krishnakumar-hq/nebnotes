@@ -125,12 +125,18 @@ def check_image(path: Path) -> None:
         for node in root.iter():
             if node.tag.rsplit("}", 1)[-1].lower() in ("script", "foreignobject", "iframe", "object", "embed"):
                 raise ValueError("The SVG contains an unsafe element.")
-            for key, value in node.attrib.items():
-                value = str(value).lower()
-                if key.rsplit("}", 1)[-1].lower().startswith("on") or any(
-                    token in value for token in ("javascript:", "http:", "https:", "data:")
+            values = [str(value).lower() for value in node.attrib.values()]
+            if node.text:
+                values.append(node.text.lower())
+            if any(key.rsplit("}", 1)[-1].lower().startswith("on") for key in node.attrib):
+                raise ValueError("The SVG contains an event handler.")
+            for value in values:
+                if (
+                    "javascript:" in value or "data:" in value
+                    or "http://" in value or "https://" in value or "@import" in value
+                    or ("url(" in value and not re.search(r"url\(\s*#[\w.:-]+\s*\)", value))
                 ):
-                    raise ValueError("The SVG contains an unsafe event or external reference.")
+                    raise ValueError("The SVG contains an unsafe or external reference.")
 
 
 def summary_text(content: str, title: str) -> str:
@@ -847,14 +853,14 @@ class UnifiedContentEditor(tk.Tk):
             git(ROOT, "fetch", "origin", "master", check=False)
             self.current_resource_rel = relative if current["kind"] == "bachelor" else None
             self.refresh_existing()
-            self.status.set("Published to GitHub master: " + commit_sha[:8])
+            self.status.set("Pushed to GitHub master: " + commit_sha[:8] + " — Cloudflare deployment pending.")
             messagebox.showinfo(
                 "Published to GitHub",
-                "Your content was committed and pushed directly to GitHub master.\n\n"
+                "GitHub accepted your content and the connected Cloudflare Pages build has been triggered.\n\n"
                 "Commit: " + commit_sha[:8] + "\n\n"
-                "Important: the current Cloudflare Pages configuration is deploying master as a Preview, not Production. "
-                "Until its Production branch is set to master, this content will not replace https://nebnotes.pages.dev.\n\n"
-                "One-time Cloudflare change: Workers & Pages → nebnotes → Settings → Build → Branch control → Production branch → master. Enable automatic production branch deployments and save.",
+                "The live website updates only when Cloudflare completes a Production deployment. "
+                "Check the deployment status for this commit. If Cloudflare labels it Preview, set master as the Production branch under "
+                "Workers & Pages → nebnotes → Settings → Build → Branch control, enable automatic production deployments, and save.",
                 parent=self,
             )
         except Exception as exc:
