@@ -127,7 +127,7 @@ class McqDialog(tk.Toplevel):
             r = ttk.Frame(box); r.pack(fill="x", pady=3); ttk.Label(r, text=letter + ".", width=3).pack(side="left")
             var = tk.StringVar(value=opts[i] if i < len(opts) else ""); ttk.Entry(r, textvariable=var).pack(side="left", fill="x", expand=True); self.opts.append(var)
         ttk.Label(box, text="Correct option", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(8, 2))
-        idx = initial.get("correctIndex", 0); self.correct = tk.StringVar(value="ABCD"[idx] if isinstance(idx, int) and 0 <= idx < 4 else "A")
+        idx = initial.get("correctIndex"); self.correct = tk.StringVar(value="ABCD"[idx] if isinstance(idx, int) and 0 <= idx < 4 else "")
         ttk.Combobox(box, textvariable=self.correct, values=list("ABCD"), state="readonly", width=8).pack(anchor="w")
         ttk.Label(box, text="Explanation shown after a student checks their answer", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(8, 2))
         self.explain = tk.Text(box, height=9, wrap="word", font=("Segoe UI", 10)); self.explain.pack(fill="both", expand=True); self.explain.insert("1.0", initial.get("answer", ""))
@@ -138,6 +138,7 @@ class McqDialog(tk.Toplevel):
         q, options, explanation = self.q.get("1.0", "end-1c").strip(), [v.get().strip() for v in self.opts], self.explain.get("1.0", "end-1c").strip()
         if not q or not all(options) or not explanation: messagebox.showerror("Incomplete MCQ", "Enter the question, all four options and a complete explanation.", parent=self); return
         if len({x.casefold() for x in options}) != 4: messagebox.showerror("Duplicate options", "All four MCQ options must be different.", parent=self); return
+        if self.correct.get() not in "ABCD": messagebox.showerror("Correct option required", "Select the correct option A, B, C or D.", parent=self); return
         self.result = {"question": q, "options": options, "correctIndex": "ABCD".index(self.correct.get()), "answer": explanation}; self.destroy()
 
 
