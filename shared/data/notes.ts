@@ -1,4 +1,5 @@
 import { ChapterNote } from '../types';
+import { EDITOR_SCHOOL_NOTES } from './editorSchoolNotes';
 import { GRADE12_SCIENCE_NOTES } from './grade12ScienceNotes';
 import { GRADE12_MANAGEMENT_NOTES } from './grade12ManagementNotes';
 import { SEE_GRADE10_NOTES } from './seeGrade10Notes';
@@ -22,6 +23,7 @@ export { GRADE11_NEPALI_NOTES } from './grade11NepaliNotes';
 export { GRADE12_NEPALI_NOTES } from './grade12NepaliNotes';
 
 export const CHAPTER_NOTES: ChapterNote[] = [
+  ...EDITOR_SCHOOL_NOTES,
   ...GRADE12_SCIENCE_NOTES,
   ...GRADE12_MANAGEMENT_NOTES,
   ...SEE_GRADE10_NOTES,
