@@ -107,6 +107,8 @@ class SchoolNotesEditor(tk.Tk):
         self.chapter = tk.StringVar()
         self.title_text = tk.StringVar()
         self.subject_map, self.chapter_map = {}, {}
+        self._last_selection = None
+        self._restoring_selection = False
         self.status = tk.StringVar(value="Choose the grade, subject and chapter. Paste one complete Notes & Content document below.")
         self.title("NEB Notes Nepal — School Notes & Content")
         self.geometry("1140x790")
@@ -203,8 +205,44 @@ class SchoolNotesEditor(tk.Tk):
 
     def chapter_changed(self):
         item = self.chapter_map.get(self.chapter.get())
-        if item:
+        if not item:
+            return
+        selection = (self.grade.get(), self.subject.get(), self.chapter.get())
+        if self._restoring_selection:
+            self._last_selection = selection
             self.title_text.set(item.get("title", ""))
+            return
+        if self._last_selection is not None and selection != self._last_selection:
+            existing_text = self.notes.get("1.0", "end-1c").strip()
+            if existing_text:
+                keep_switching = messagebox.askyesno(
+                    "Unsaved Notes & Content",
+                    "The current editor contains text. Save a draft first if you need it. "
+                    "Switch chapter and clear this text?"
+                )
+                if not keep_switching:
+                    old_grade, old_subject, old_chapter = self._last_selection
+                    self._restoring_selection = True
+                    self.grade.set(old_grade)
+                    self.change_grade()
+                    self.subject.set(old_subject)
+                    self.change_subject()
+                    self.chapter.set(old_chapter)
+                    self.chapter_changed()
+                    self._restoring_selection = False
+                    return
+            self.notes.delete("1.0", "end")
+        self.title_text.set(item.get("title", ""))
+        published = ROOT / self.target_path()
+        if published.is_file() and not self.notes.get("1.0", "end-1c").strip():
+            try:
+                data = json.loads(published.read_text(encoding="utf-8"))
+                self.title_text.set(data.get("title", self.title_text.get()))
+                self.notes.insert("1.0", data.get("lessonText", ""))
+                self.status.set("Loaded the editor's latest published Notes & Content. You can revise it here.")
+            except Exception as exc:
+                self.status.set("Could not load the saved published note: " + str(exc))
+        self._last_selection = selection
 
     def context(self):
         subject = self.subject_map.get(self.subject.get())
