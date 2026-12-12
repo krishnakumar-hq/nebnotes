@@ -1,5 +1,4 @@
 import { ChapterNote } from '../types';
-import { EDITOR_SCHOOL_NOTES } from './editorSchoolNotes';
 import { GRADE12_SCIENCE_NOTES } from './grade12ScienceNotes';
 import { GRADE12_MANAGEMENT_NOTES } from './grade12ManagementNotes';
 import { SEE_GRADE10_NOTES } from './seeGrade10Notes';
