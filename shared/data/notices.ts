@@ -31,13 +31,9 @@ export interface NoticeItem {
 
 import { EDITOR_STUDIO_PLATFORM_NOTICES } from './editorGeneratedStudioPlatformNotices';
 
-import { EDITOR_STUDIO_PLATFORM_NOTICES } from './editorGeneratedStudioPlatformNotices';
 
-import { EDITOR_STUDIO_PLATFORM_NOTICES } from './editorGeneratedStudioPlatformNotices';
 
 export const NOTICES: NoticeItem[] = [
-  ...EDITOR_STUDIO_PLATFORM_NOTICES,
-  ...EDITOR_STUDIO_PLATFORM_NOTICES,
   ...EDITOR_STUDIO_PLATFORM_NOTICES,
   {
     id: 'notice-2083-08-07-website-coming-soon',
