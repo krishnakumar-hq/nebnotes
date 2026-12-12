@@ -203,8 +203,51 @@ class SchoolNotesEditor(tk.Tk):
 
     def chapter_changed(self):
         item = self.chapter_map.get(self.chapter.get())
-        if item:
-            self.title_text.set(item.get("title", ""))
+        if not item:
+            return
+
+        selection_key = (
+            self.grade.get()
+            + "-"
+            + slug(self.subject_map.get(self.subject.get(), {}).get("id", ""))
+            + "-"
+            + slug(item.get("id", ""))
+        )
+
+        if selection_key == self._last_selection_key:
+            return
+
+        # Preserve the previous chapter's unsaved text locally before switching.
+        previous_content = self.notes.get("1.0", "end-1c").strip()
+        if self._last_selection_key and previous_content:
+            draft_folder = DRAFTS / self._last_selection_key
+            draft_folder.mkdir(parents=True, exist_ok=True)
+            save_json(
+                draft_folder / "latest.json",
+                {
+                    "title": self.title_text.get().strip(),
+                    "content": previous_content,
+                    "savedAt": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+
+        self.notes.delete("1.0", "end")
+        self.title_text.set(item.get("title", ""))
+
+        # Load this chapter's currently published editor note, when one exists.
+        published_path = ROOT / self.target_path()
+        if published_path.is_file():
+            try:
+                published_note = json.loads(published_path.read_text(encoding="utf-8"))
+                self.title_text.set(published_note.get("title", self.title_text.get()))
+                self.notes.insert("1.0", published_note.get("lessonText", ""))
+                self.status.set("Loaded this chapter's published Notes & Content.")
+            except Exception as exc:
+                self.status.set("Could not load the published note: " + str(exc))
+        else:
+            self.status.set("Previous chapter text was kept in a local draft. This chapter is ready for new Notes & Content.")
+
+        self._last_selection_key = selection_key
 
     def context(self):
         subject = self.subject_map.get(self.subject.get())
