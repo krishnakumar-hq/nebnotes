@@ -14,7 +14,8 @@ if errorlevel 1 goto SCHOOL
 goto END
 
 :SCHOOL
-if exist "%SystemRoot%\py.exe" (
+where py >nul 2>nul
+if not errorlevel 1 (
   py -3 scripts\nebnotes_school_notes_editor.py
 ) else (
   python scripts\nebnotes_school_notes_editor.py
@@ -22,7 +23,8 @@ if exist "%SystemRoot%\py.exe" (
 goto CHECK
 
 :BACHELOR
-if exist "%SystemRoot%\py.exe" (
+where py >nul 2>nul
+if not errorlevel 1 (
   py -3 scripts\nebnotes_content_editor.py
 ) else (
   python scripts\nebnotes_content_editor.py
