@@ -99,35 +99,35 @@ Write each transformation on a separate line. Explain the operation or identity 
 
 For example:
 
-[
+$$
 2x+5=15
-]
+$$
 
 Subtract 5 from both sides:
 
-[
+$$
 2x+5-5=15-5
-]
+$$
 
-[
+$$
 2x=10
-]
+$$
 
 Divide both sides by 2:
 
-[
-rac{2x}{2}=rac{10}{2}
-]
+$$
+\frac{2x}{2}=\frac{10}{2}
+$$
 
-[
+$$
 x=5
-]
+$$
 
 **Final answer:**
 
-[
-oxed{x=5}
-]
+$$
+\boxed{x=5}
+$$
 
 Apply this vertical, step-by-step approach to algebra, trigonometry, calculus, coordinate geometry, statistics, discrete mathematics and every other relevant calculation.
 
