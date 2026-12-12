@@ -29,7 +29,10 @@ export interface NoticeItem {
   badgeLabel?: string;
 }
 
+import { EDITOR_STUDIO_PLATFORM_NOTICES } from './editorGeneratedStudioPlatformNotices';
+
 export const NOTICES: NoticeItem[] = [
+  ...EDITOR_STUDIO_PLATFORM_NOTICES,
   {
     id: 'notice-2083-08-07-website-coming-soon',
     slug: 'website-coming-soon',
