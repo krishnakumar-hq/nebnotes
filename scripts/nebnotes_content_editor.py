@@ -158,7 +158,7 @@ class Editor(tk.Tk):
         box = ttk.LabelFrame(outer, text="1. Course and unit", padding=8); box.pack(fill="x", pady=(0, 8)); r = ttk.Frame(box); r.pack(fill="x")
         ttk.Label(r, text="Semester").pack(side="left"); self.sem = tk.StringVar(); sc = ttk.Combobox(r, textvariable=self.sem, values=[str(i) for i in range(1, 9)], state="readonly", width=6); sc.pack(side="left", padx=5); sc.bind("<<ComboboxSelected>>", lambda e: self.sem_changed())
         ttk.Label(r, text="Course").pack(side="left"); self.course = tk.StringVar(); self.cb = ttk.Combobox(r, textvariable=self.course, state="readonly", width=42); self.cb.pack(side="left", padx=5); self.cb.bind("<<ComboboxSelected>>", lambda e: self.course_changed())
-        ttk.Label(r, text="Unit").pack(side="left"); self.unit = tk.StringVar(); self.ub = ttk.Combobox(r, textvariable=self.unit, state="readonly"); self.ub.pack(side="left", fill="x", expand=True, padx=5); self.ub.bind("<<ComboboxSelected>>", lambda e: self.refresh_list())
+        ttk.Label(r, text="Unit").pack(side="left"); self.unit = tk.StringVar(); self.ub = ttk.Combobox(r, textvariable=self.unit, state="readonly"); self.ub.pack(side="left", fill="x", expand=True, padx=5); self.ub.bind("<<ComboboxSelected>>", lambda e: self.unit_changed())
         box = ttk.LabelFrame(outer, text="2. Existing materials and local drafts", padding=8); box.pack(fill="x", pady=(0, 8)); r = ttk.Frame(box); r.pack(fill="x")
         self.existing = tk.StringVar(); self.eb = ttk.Combobox(r, textvariable=self.existing, state="readonly"); self.eb.pack(side="left", fill="x", expand=True); ttk.Button(r, text="Load selected", command=self.load_selected).pack(side="left", padx=5); ttk.Button(r, text="New material", command=self.new_material).pack(side="left")
         box = ttk.LabelFrame(outer, text="3. Material information", padding=8); box.pack(fill="x", pady=(0, 8)); r = ttk.Frame(box); r.pack(fill="x")
@@ -191,6 +191,11 @@ class Editor(tk.Tk):
     def course_changed(self):
         if not self.course.get(): return
         c = self.current_course(); labels = [f"Unit {u['unitNumber']} — {u['title']}" for u in c["units"]]; self.ub["values"] = labels; self.unit.set(labels[0] if labels else ""); self.new_material(); self.refresh_list()
+    def unit_changed(self):
+        # Clear any loaded resource when the unit changes, preventing accidental cross-unit edits.
+        self.new_material()
+        self.refresh_list()
+        self.status.set("Unit changed. Start a new resource or load an existing one for this unit.")
     def folder(self): return ROOT / CONTENT / self.current_course()["id"] / f"unit-{self.current_unit()['unitNumber']}"
     def focus_kind(self):
         if self.kind.get() == "MCQ Practice": self.tabs.select(2)
