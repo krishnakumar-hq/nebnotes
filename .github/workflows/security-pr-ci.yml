@@ -29,8 +29,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate school Notes editor Python syntax
-        run: python -m py_compile scripts/nebnotes_school_notes_editor.py
+      - name: Validate unified content editor Python syntax
+        run: python -m py_compile scripts/nebnotes_unified_content_editor.py scripts/nebnotes_school_notes_editor.py scripts/nebnotes_content_editor.py
 
       - name: Generate Grade 6–12 editor catalogue
         run: node ./web/node_modules/tsx/dist/cli.mjs scripts/generate_notes_editor_catalog.ts
