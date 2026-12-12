@@ -129,6 +129,13 @@ function renderMarkdownText(text: string): string {
     return '<figure class="my-5 w-full"><img src="' + src + '" alt="' + alt + '" loading="lazy" decoding="async" class="mx-auto block h-auto max-h-[560px] max-w-full rounded-xl object-contain" /></figure>';
   });
 
+  // Only allow the editor's strict YouTube/Vimeo token. Never render arbitrary iframe or HTML from lesson text.
+  html = html.replace(
+    /@\[(?:video)\]\((https:\/\/(?:www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}|youtu\.be\/[A-Za-z0-9_-]{11}|vimeo\.com\/[0-9]{1,20}))\)/g,
+    (_match, videoUrl: string) =>
+      '<div class="my-4"><a href="' + videoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="Open educational video in a new tab" class="inline-flex items-center gap-2 rounded-xl border border-[#D8E4DA] bg-[#F5F9F5] px-4 py-3 font-semibold text-[#176B36] underline underline-offset-2 hover:bg-[#EAF3EA]">▶ Watch educational video <span class="text-xs font-normal text-[#5B6B5E]">(opens in a new tab)</span></a></div>'
+  );
+
   const inlineCode: string[] = [];
   html = html.replace(/`([^`\n]+?)`/g, (_match, code: string) => {
     const marker = `\uE000INLINECODE${inlineCode.length}END\uE001`;
