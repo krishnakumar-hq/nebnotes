@@ -25,6 +25,8 @@ export { GRADE12_NEPALI_QUESTIONS_LESSON1 } from './grade12NepaliQuestionsLesson
 
 export { CORE_SOLVED_QUESTIONS } from './coreSolvedQuestions';
 
+import { EDITOR_SCHOOL_QUESTIONS } from './editorGeneratedSchoolQuestions';
+
 export const SOLVED_QUESTIONS: SolvedQuestion[] = [
   ...GRADE12_SCIENCE_QUESTIONS,
   ...GRADE12_MANAGEMENT_QUESTIONS,
