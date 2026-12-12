@@ -35,6 +35,9 @@ jobs:
       - name: Generate Grade 6–12 editor catalogue
         run: node ./web/node_modules/tsx/dist/cli.mjs scripts/generate_notes_editor_catalog.ts
 
+      - name: Check generated registry integration uniqueness
+        run: python -m unittest discover -s tests -p "test_generated_registry_uniqueness.py" -v
+
       - name: Run combined security test suites
         run: npm run test:security
 

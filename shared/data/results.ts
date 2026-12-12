@@ -39,13 +39,9 @@ export interface ResultItem {
 
 import { EDITOR_STUDIO_PLATFORM_RESULTS } from './editorGeneratedStudioPlatformResults';
 
-import { EDITOR_STUDIO_PLATFORM_RESULTS } from './editorGeneratedStudioPlatformResults';
 
-import { EDITOR_STUDIO_PLATFORM_RESULTS } from './editorGeneratedStudioPlatformResults';
 
 export const OFFICIAL_RESULTS: ResultItem[] = [
-  ...EDITOR_STUDIO_PLATFORM_RESULTS,
-  ...EDITOR_STUDIO_PLATFORM_RESULTS,
   ...EDITOR_STUDIO_PLATFORM_RESULTS,
   {
     id: 'res-g12-annual-2083',

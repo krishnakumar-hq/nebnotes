@@ -10,7 +10,6 @@ import { BASIC_SECONDARY_IMPORTANT_QUESTIONS } from './basicSecondaryImportantQu
 import { GRADE11_NEPALI_IMPORTANT_QUESTIONS } from './grade11NepaliImportantQuestions';
 import { GRADE12_NEPALI_IMPORTANT_QUESTIONS } from './grade12NepaliImportantQuestions';
 import { EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS } from './editorGeneratedStudioSchoolImportantQuestions';
-import { EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS } from './editorGeneratedStudioSchoolImportantQuestions';
 
 export { GRADE12_SCIENCE_IMPORTANT_QUESTIONS } from './grade12ScienceImportantQuestions';
 export { GRADE12_MANAGEMENT_IMPORTANT_QUESTIONS } from './grade12ManagementImportantQuestions';
@@ -32,7 +31,6 @@ export const IMPORTANT_QUESTIONS: ImportantQuestion[] = [
   ...GRADE12_ENGLISH_IMPORTANT_QUESTIONS,
   ...GRADE11_NEPALI_IMPORTANT_QUESTIONS,
   ...GRADE12_NEPALI_IMPORTANT_QUESTIONS,
-  ...EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS,
   ...EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS,
   ...GRADE11_MANAGEMENT_IMPORTANT_QUESTIONS,
   ...BASIC_SECONDARY_IMPORTANT_QUESTIONS,
