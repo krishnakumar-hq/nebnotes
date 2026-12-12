@@ -332,7 +332,7 @@ class SchoolNotesEditor(tk.Tk):
             "sections": [], "definitions": [], "formulas": [], "stepByStepExamples": [],
             "quickRevisionPoints": [], "commonMistakesToAvoid": [], "keyGlossary": [],
             "sourceReferences": [], "status": "published", "version": version,
-            "author": "NEB Notes Nepal Editorial Team",
+            "author": "NEB Notes Nepal",
             "lastUpdated": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "readTimeMinutes": max(1, round(len(content.split()) / 200)),
         }
