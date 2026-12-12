@@ -1,32 +1,24 @@
-# NEB Notes Nepal — Notes Only Editor
+# NEB Notes Nepal — Unified Content Editor
 
-This launcher opens the Notes & Content workflow only. It does not ask you to create separate written-question, MCQ or figure-register records.
+Open one application for both school and Bachelor's content:
 
-## Open the editor
+`scripts\Launch_NEbNotes_Content_Editor.bat`
 
-Double-click:
+The programme selector switches between:
 
-`scripts\Launch_NEbNotes_Notes_Only.bat`
+- **School — Grades 6–12:** Grade → Subject → Chapter.
+- **Bachelor's — TU B.Sc. CSIT:** Semester → Course → Unit.
 
-Choose:
-- **1 — School Grades 6–12:** select Grade → Subject → Chapter. Paste the complete Markdown notes into the single Notes & Content box.
-- **2 — Bachelor's TU B.Sc. CSIT:** opens the existing CSIT content editor. Use its Notes & Concepts tab for one complete set of notes.
+Both programmes use the same Notes & Content box. Write or paste one complete Markdown document. Use the toolbar for headings, bold text, equations, tables, code/truth tables, images and safe YouTube/Vimeo video links. Video links open externally; raw HTML and arbitrary embeds are not accepted. The editor does not call an AI service.
 
-## Use the source-based master prompt
+## Save and publish
 
-Open `scripts\NEB_NOTES_UNIVERSAL_NOTES_PROMPT.md`, copy the complete prompt, attach the primary source in ChatGPT and request one finished Notes & Content document. Paste that one document into the editor. Do not paste separate question banks or figure registers.
+- **Save Draft — local only** saves privately on this computer. It does not change GitHub or the website.
+- **Publish Directly to Website** creates the correct content record and generated registry, commits only that content and its referenced images, then pushes directly to the latest GitHub `master`. It uses a clean temporary Git worktree so unrelated local file changes do not need to be merged or staged.
+- The editor loads the current curriculum from GitHub before opening. Publishing preserves content already in the repository and updates an existing note when it is loaded first.
 
-## Images inside notes
+## Production deployment
 
-In the school editor, put the cursor at the required location and select **Insert image at cursor**. The editor stores the picture in the selected chapter's image folder and inserts its Markdown reference at that exact position. The website lesson renderer supports repository-hosted note images.
+A successful Git push does not itself prove that the live website changed. The Cloudflare Pages project must have `master` selected as its **Production branch**. In Cloudflare, open Workers & Pages → `nebnotes` → Settings → Build → Branch control → Production branch, select `master`, enable automatic production deployments, and save. Cloudflare then deploys future commits to the production URL rather than only to a preview URL.
 
-The existing CSIT editor has its own Add Figure control in the Notes tab.
-
-## Draft and publish
-
-- **Save Draft** stores the school draft on this computer. It is not visible to students and is not pushed to GitHub.
-- **PUBLISH TO WEBSITE** commits the selected notes and referenced images and pushes to `origin master`.
-- The publisher checks the repository remote, branch and GitHub sync state before pushing.
-- A successful push is not proof that Cloudflare Pages deployed. Check the production deployment and open the chapter on the live site.
-
-The school publisher writes one `ChapterNote` using the repository's existing school-notes data structure and places the complete Markdown in `lessonText`. It leaves the existing manually authored notes and Bachelor's CSIT content files in place.
+The existing CSIT and school data structures remain in use; this editor does not require manual registry merging or separate content entry screens.
