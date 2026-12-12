@@ -22,6 +22,8 @@ export { BASIC_SECONDARY_NOTES } from './basicSecondaryNotes';
 export { GRADE11_NEPALI_NOTES } from './grade11NepaliNotes';
 export { GRADE12_NEPALI_NOTES } from './grade12NepaliNotes';
 
+import { EDITOR_SCHOOL_NOTES } from './editorGeneratedSchoolNotes';
+
 export const CHAPTER_NOTES: ChapterNote[] = [
   ...EDITOR_SCHOOL_NOTES,
   ...GRADE12_SCIENCE_NOTES,
