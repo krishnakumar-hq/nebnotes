@@ -41,6 +41,9 @@ jobs:
       - name: Verify stored LaTeX normalization
         run: node ./web/node_modules/tsx/dist/cli.mjs scripts/test_latex_normalization.ts
 
+      - name: Verify Functions note and question classification
+        run: python -m unittest discover -s tests -p "test_functions_note_question_classification.py" -v
+
       - name: Run combined security test suites
         run: npm run test:security
 
