@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../components/MathRenderer';
+import { ChapterNoteContent } from '../../../../../components/ChapterNoteContent';
 import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
@@ -991,7 +992,7 @@ function ChapterNotesReaderContent() {
                         />
                       )}
                       {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01' && <ChemistryUnit1Diagram />}
-                      <MathRenderer content={note.lessonText} />
+                      <ChapterNoteContent note={note} />
                     </article>
                   )}
                   {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-unit-7-gaseous-state' && (
