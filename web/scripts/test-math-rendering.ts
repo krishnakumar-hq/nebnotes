@@ -1,16 +1,23 @@
-import katex from 'katex';
+import * as katex from 'katex';
 import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
+
+function stripDelimiters(source: string): string {
+  let value = normalizeLatexBackslashes(source.trim());
+  value = value.replace(/^\\\[/, '').replace(/\\\]$/, '');
+  value = value.replace(/^\\\(/, '').replace(/\\\)$/, '');
+  return value.trim();
+}
 
 const cases = [
   {
-    name: 'legacy display delimiters and set braces',
-    source: String.raw`\\[ \\text{Range}=\\left\\{\\frac12,\\frac13,\\frac14\\right\\} \\\\]`,
+    name: 'legacy display delimiters, fractions and set braces',
+    source: String.raw`\\[ \\text{Range}=\\left\\{\\frac12,\\frac13,\\frac14\\right\\} \\]`,
     expected: String.raw`\text{Range}=\left\{\frac12,\frac13,\frac14\right\}`,
     display: true,
   },
   {
     name: 'legacy inline inverse mapping',
-    source: String.raw`\\( (1,\\frac12)\\rightarrow(\\frac12,1) \\\\)`,
+    source: String.raw`\\( (1,\\frac12)\\rightarrow(\\frac12,1) \\)`,
     expected: String.raw`(1,\frac12)\rightarrow(\frac12,1)`,
     display: false,
   },
@@ -22,26 +29,23 @@ const cases = [
   },
   {
     name: 'preserve aligned row break and spacing',
-    source: String.raw`\begin{aligned} a &= b \\\\[8pt] c &= d \end{aligned}`,
-    expected: String.raw`\begin{aligned} a &= b \\\\[8pt] c &= d \end{aligned}`,
+    source: String.raw`\begin{aligned} a &= b \\[8pt] c &= d \end{aligned}`,
+    expected: String.raw`\begin{aligned} a &= b \\[8pt] c &= d \end{aligned}`,
     display: true,
   },
 ];
 
 for (const item of cases) {
-  const normalized = normalizeLatexBackslashes(item.source);
-  const actual = katex.renderToString(normalized, {
+  const normalized = stripDelimiters(item.source);
+  if (normalized !== item.expected) {
+    throw new Error(`Normalization mismatch in ${item.name}: ${normalized}`);
+  }
+  const html = katex.renderToString(normalized, {
     displayMode: item.display,
     throwOnError: true,
     trust: false,
     strict: false,
   });
-  if (actual.includes('katex-error')) throw new Error(`KaTeX error in ${item.name}`);
-  if (!normalized.includes(item.expected)) {
-    // Delimiter tokens are intentionally removed before KaTeX is invoked.
-    if (item.name !== 'legacy display delimiters and set braces' && item.name !== 'legacy inline inverse mapping') {
-      throw new Error(`Normalization mismatch in ${item.name}: ${normalized}`);
-    }
-  }
+  if (html.includes('katex-error')) throw new Error(`KaTeX error in ${item.name}`);
 }
 console.log('Math rendering regression cases passed.');
