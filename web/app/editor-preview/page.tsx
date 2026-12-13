@@ -69,8 +69,9 @@ function RenderAttachments({ attachments, attachmentUrl }: { attachments?: Previ
     <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">Attachments</h3>
     {safe.map((item,index) => <div key={item.url+index} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
       <div><p className="font-semibold text-slate-900">{item.label || 'Learning resource'}</p><p className="text-xs text-slate-500">{item.fileType || 'Attached file'}</p></div>
-      <a href={item.url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800">Open attachment</a>
+      <a href={item.url} target="_blank" rel="noopener noreferrer" download={/\.pptx$/i.test(item.url)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800">{/\.pptx$/i.test(item.url) ? 'Download slides' : 'Open attachment'}</a>
       {/\.pdf$/i.test(item.url) ? <iframe src={item.url} title={item.label || 'PDF attachment'} className="mt-3 h-[620px] min-h-[420px] w-full rounded-lg border border-slate-200 bg-white" loading="lazy" /> : null}
+      {/\.pptx$/i.test(item.url) ? <p className="mt-2 w-full text-xs text-slate-500">PowerPoint slide deck (.pptx)</p> : null}
     </div>)}
   </section>;
 }
