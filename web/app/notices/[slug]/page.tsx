@@ -125,7 +125,7 @@ export default function NoticeDetailPage() {
             </div>
           )}
 
-          {notice.attachmentUrl && !(notice.details || '').includes('@[pdf](' + notice.attachmentUrl) && /^\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf$/i.test(notice.attachmentUrl) && !notice.attachmentUrl.includes('..') && !notice.attachmentUrl.includes('//') && (
+          {notice.attachmentUrl && !(notice.details || '').includes('@[pdf](' + notice.attachmentUrl + '|') && /^\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf$/i.test(notice.attachmentUrl) && !notice.attachmentUrl.includes('..') && !notice.attachmentUrl.includes('//') && (
             <section className="space-y-3 rounded-2xl border border-[#E5E5EA] bg-white p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
