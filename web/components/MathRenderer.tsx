@@ -543,12 +543,13 @@ function safeKatexRender(math: string, displayMode: boolean): string {
 export function ensureDisplayMath(formula: string): string {
   if (!formula) return '';
   const trimmed = formula.trim();
-  if (trimmed.startsWith('$$') || /^\\+\[/.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('$$')) return trimmed;
+  const bracket = trimmed.match(/^\\+\[([\s\S]*)\\+\]$/);
+  if (bracket) return `$$${bracket[1]}$$`;
+  const paren = trimmed.match(/^\\+\(([\s\S]*)\\+\)$/);
+  if (paren) return `$$${paren[1]}$$`;
   if (trimmed.startsWith('$') && trimmed.endsWith('$') && !trimmed.slice(1, -1).includes('$')) {
     return `$$${trimmed.slice(1, -1)}$$`;
-  }
-  if (/^\\+\(.+\\+\)$/.test(trimmed)) {
-    return `$$${trimmed.slice(2, -2)}$$`;
   }
   return `$$${trimmed}$$`;
 }
