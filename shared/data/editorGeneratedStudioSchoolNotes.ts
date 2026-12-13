@@ -6,10 +6,25 @@ import item2 from './editor-content/universal-studio/school/notes/grade-12/g12-n
 import item3 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-a26a3986c806.note.json';
 import item4 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-b1debaceddcb.note.json';
 
+import item5 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-e231c416bb05.note.json';
+
+import item6 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-cbd9875bfad9.note.json';
+
+import item7 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-7c14bea086c6.note.json';
+
+import item8 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-214e1e189e82.note.json';
+
+import item9 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-e8394535b7d7.note.json';
+
 export const EDITOR_STUDIO_SCHOOL_NOTES: ChapterNote[] = [
   item0 as ChapterNote,
   item1 as ChapterNote,
   item2 as ChapterNote,
   item3 as ChapterNote,
   item4 as ChapterNote,
+  item5 as ChapterNote,
+  item6 as ChapterNote,
+  item7 as ChapterNote,
+  item8 as ChapterNote,
+  item9 as ChapterNote,
 ]
