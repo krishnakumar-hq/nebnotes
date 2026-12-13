@@ -49,6 +49,7 @@ export interface CalendarEvent {
 
 
 
+
 import { EDITOR_STUDIO_PLATFORM_CALENDAR } from './editorGeneratedStudioPlatformCalendar';
 
 export const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [
