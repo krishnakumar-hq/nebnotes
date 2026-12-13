@@ -124,7 +124,7 @@ function renderMarkdownText(text: string): string {
 
   // Render only repository-hosted educational images. External image URLs and
   // arbitrary HTML are intentionally not accepted from lesson Markdown.
-  html = html.replace(/!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+)\)/g, (_match, rawAlt: string, src: string) => {
+  html = html.replace(/!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+|\/notices\/[A-Za-z0-9._/-]+)\)/g, (_match, rawAlt: string, src: string) => {
     if (src.includes('..') || src.includes('//')) return _match;
     const alt = rawAlt.replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
     return '<figure class="my-5 w-full"><img src="' + src + '" alt="' + alt + '" loading="lazy" decoding="async" class="mx-auto block h-auto max-h-[560px] max-w-full rounded-xl object-contain" /></figure>';
