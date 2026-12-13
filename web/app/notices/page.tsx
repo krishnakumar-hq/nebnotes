@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { PublishedContentFeed } from '../../components/PublishedContentFeed';
-import { NOTICES, NoticeCategory, NoticeItem } from '../../../shared/data/notices';
+import { NOTICES, NoticeAudience, NoticeCategory } from '../../../shared/data/notices';
 import {
   Bell,
   Calendar,
@@ -30,13 +30,24 @@ const CATEGORIES: ('All' | NoticeCategory)[] = [
   'General Student Notices',
 ];
 
+const AUDIENCES: Array<'all' | NoticeAudience> = ['all', 'everyone', 'students', 'teachers', 'parents', 'school-staff'];
+const AUDIENCE_LABELS: Record<NoticeAudience, string> = {
+  everyone: 'Everyone',
+  students: 'Students',
+  teachers: 'Teachers',
+  parents: 'Parents / guardians',
+  'school-staff': 'School staff',
+};
+
 export default function NoticesPage() {
   const [selectedCategory, setSelectedCategory] = useState<'All' | NoticeCategory>('All');
+  const [selectedAudience, setSelectedAudience] = useState<'all' | NoticeAudience>('all');
   const [previewImage, setPreviewImage] = useState<{ src: string; title: string } | null>(null);
 
   const filteredNotices = NOTICES.filter((n) => {
-    if (selectedCategory === 'All') return true;
-    return n.category === selectedCategory;
+    const categoryMatches = selectedCategory === 'All' || n.category === selectedCategory;
+    const audienceMatches = selectedAudience === 'all' || (n.audience || 'everyone') === selectedAudience;
+    return categoryMatches && audienceMatches;
   }).sort((a, b) => {
     if (a.pinned && !b.pinned) return -1;
     if (!a.pinned && b.pinned) return 1;
@@ -73,6 +84,7 @@ export default function NoticesPage() {
         <p className="text-[17px] sm:text-[18px] text-[#6E6E73] max-w-3xl leading-relaxed">
           Stay informed with verified notifications from the National Examinations Board (NEB), SEE Controller, Ministry of Education, and official platform announcements.
         </p>
+        <p className="text-xs text-[#86868B]">Audience filters identify the intended readers. This is a public notice board; notices remain accessible to everyone.</p>
       </div>
 
       {/* Category Filter Pills */}
@@ -91,6 +103,28 @@ export default function NoticesPage() {
             {cat}
           </button>
         ))}
+      </div>
+
+      {/* Intended audience filter */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-[#86868B]">Audience</span>
+        {AUDIENCES.map((audience) => {
+          const label = audience === 'all' ? 'All audiences' : AUDIENCE_LABELS[audience];
+          return (
+            <button
+              key={audience}
+              type="button"
+              onClick={() => setSelectedAudience(audience)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                selectedAudience === audience
+                  ? 'bg-[#0071E3] text-white'
+                  : 'bg-[#F5F5F7] text-[#6E6E73] border border-[#E5E5EA] hover:text-[#1D1D1F]'
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Notices List */}
@@ -148,6 +182,9 @@ export default function NoticesPage() {
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
                       {notice.category}
                     </span>
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+                      For: {AUDIENCE_LABELS[notice.audience || 'everyone']}
+                    </span>
                     {notice.badgeLabel && (
                       <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#D97706]/10 text-[#D97706] border border-[#D97706]/20">
                         {notice.badgeLabel}
@@ -178,19 +215,13 @@ export default function NoticesPage() {
                     {notice.summary}
                   </p>
 
-                  {/* Details excerpt if present */}
-                  {notice.details && (
-                    <div className="bg-[#F5F5F7] p-4 rounded-xl text-xs sm:text-sm text-[#3A3A3C] whitespace-pre-line border border-[#E5E5EA] leading-relaxed max-h-48 overflow-y-auto">
-                      {notice.details}
-                    </div>
-                  )}
                 </div>
 
                 {/* Footer Action Links */}
                 <div className="pt-4 border-t border-[#E5E5EA] flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="text-[#86868B]">
+                  {notice.source && <div className="text-[#86868B]">
                     Source: <span className="font-semibold text-[#1D1D1F]">{notice.source}</span>
-                  </div>
+                  </div>}
 
                   <div className="flex items-center space-x-3">
                     {notice.sourceUrl && (
@@ -222,7 +253,7 @@ export default function NoticesPage() {
           <div className="p-12 text-center rounded-2xl border border-dashed border-[#E5E5EA] space-y-2">
             <Bell className="w-8 h-8 text-[#86868B] mx-auto" />
             <h3 className="text-base font-bold text-[#1D1D1F]">No notices in this category</h3>
-            <p className="text-xs text-[#6E6E73]">Please select &quot;All&quot; to view all announcements.</p>
+            <p className="text-xs text-[#6E6E73]">Adjust the category or audience filters to see other notices.</p>
           </div>
         )}
       </div>

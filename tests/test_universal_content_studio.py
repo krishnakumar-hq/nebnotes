@@ -1,0 +1,859 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "nebnotes_universal_content_studio.py"
+spec = importlib.util.spec_from_file_location("nebnotes_universal_content_studio", SCRIPT)
+studio = importlib.util.module_from_spec(spec)
+assert spec and spec.loader
+spec.loader.exec_module(studio)
+
+
+def base_draft(kind: str, **overrides):
+    data = {
+        "schemaVersion": 1,
+        "id": "draft-test0001",
+        "contentType": kind,
+        "contentLabel": "Test",
+        "title": "Test resource",
+        "summary": "Test summary",
+        "question": "Explain the principle.",
+        "body": "A detailed answer.\n\n$$x = y$$",
+        "fields": {},
+        "context": {"programme": "school", "grade": "12", "subjectId": "g12-sci-physics", "chapterId": "g12-phy-c01"},
+    }
+    data.update(overrides)
+    return data
+
+
+COURSES = [{
+    "id": "csit-2079-csc116",
+    "programmeId": "csit",
+    "curriculumProfileId": "csit-2079-grading",
+    "semesterNumber": 1,
+    "courseCode": "CSC116",
+    "title": "Digital Logic",
+    "units": [
+        {"id": "csc116-unit-1", "unitNumber": 1, "title": "Number Systems"},
+        {"id": "csc116-unit-2", "unitNumber": 2, "title": "Boolean Algebra"},
+    ],
+}]
+
+
+class ContentModelTests(unittest.TestCase):
+    def test_note_maps_to_chapter_note_without_question_or_answer_fields(self):
+        kind, row = studio.validate_draft(base_draft("school-notes", question="", body="# Introduction\nConcepts.\n\n## Formula\n$$E=mc^2$$"))
+        self.assertEqual(kind, "notes")
+        self.assertEqual(row["status"], "published")
+        self.assertGreaterEqual(len(row["sections"]), 2)
+        self.assertTrue(row["sections"][1]["content"])
+        self.assertFalse(row["isPrescribedText"])
+
+    def test_literal_zero_is_valid_note_content_and_numeric_answer(self):
+        kind, row = studio.validate_draft(base_draft("school-notes", question="", body="0"))
+        self.assertEqual(kind, "notes")
+        self.assertEqual(row["lessonText"], "0")
+        draft = base_draft("school-numerical", question="Find the value.", body="0",
+                           fields={"type":"numerical", "difficulty":"medium", "finalAnswer":"0", "givenData":[], "intermediateSteps":[], "sourceReferences":[]})
+        kind, row = studio.validate_draft(draft)
+        self.assertEqual(kind, "questions")
+        self.assertEqual(row["finalAnswer"], "0")
+
+    def test_short_answer_contract(self):
+        kind, row = studio.validate_draft(base_draft("school-question", fields={"type": "sa", "difficulty": "medium", "marks": 5, "intermediateSteps": ["Step one"], "finalAnswer": "Answer", "sourceReferences": []}))
+        self.assertEqual(kind, "questions")
+        self.assertEqual(row["type"], "sa")
+        self.assertEqual(row["intermediateSteps"], ["Step one"])
+
+    def test_numerical_contract(self):
+        kind, row = studio.validate_draft(base_draft("school-numerical", question="Calculate velocity.", fields={"type": "numerical", "difficulty": "hard", "marks": 5, "givenData": ["u=0"], "intermediateSteps": ["v=u+at"], "finalAnswer": "10 m/s", "sourceReferences": []}))
+        self.assertEqual(kind, "questions")
+        self.assertEqual(row["type"], "numerical")
+        self.assertEqual(row["givenData"], ["u=0"])
+
+    def test_question_preserves_exercise_and_topic_hierarchy_metadata(self):
+        draft = base_draft("school-question", context={"programme":"school", "grade":"10", "subjectId":"g10-optmath", "chapterId":"g10-optmath-c01", "chapterTitle":"Algebra", "topicTitle":"Functions", "subtopicTitle":"Inverse Functions and Mapping"}, question="Question 3(a). Find the inverse.", fields={"type":"derivation", "difficulty":"medium", "exerciseNumber":"1.1", "exerciseId":"ex1_1", "questionNumber":"3", "subQuestionNumber":"(a)", "sectionName":"Exercise 1.1", "intermediateSteps":["Step 1"], "finalAnswer":"Answer", "sourceReferences":[]})
+        kind, row = studio.validate_draft(draft)
+        self.assertEqual(kind, "questions")
+        self.assertEqual(row["exerciseNumber"], "1.1")
+        self.assertEqual(row["questionNumber"], "3")
+        self.assertEqual(row["subQuestionNumber"], "(a)")
+        self.assertEqual(row["topicTitle"], "Functions")
+        self.assertEqual(row["subtopicTitle"], "Inverse Functions and Mapping")
+
+    def test_important_question_contract(self):
+        fields = {"category": "high_priority", "frequencyLabel": "Editorial priority", "importanceRating": 4, "defensibleBasis": "Core learning outcome", "marks": 5, "solutionSummary": "Key points", "keyPointsNeededForFullMarks": ["Definition"], "sourceReferences": []}
+        kind, row = studio.validate_draft(base_draft("school-important", fields=fields))
+        self.assertEqual(kind, "important")
+        self.assertEqual(row["importanceRating"], 4)
+
+    def test_assignment_contract(self):
+        fields = {"assignmentNumber": 1, "totalMarks": 5, "suggestedDurationMinutes": 30, "subQuestions": [{"number": "1.a", "marks": 5, "question": "Find x.", "fullSolution": "x=2"}], "sourceReferences": []}
+        kind, row = studio.validate_draft(base_draft("school-assignment", body="", question="", fields=fields))
+        self.assertEqual(kind, "assignments")
+        self.assertEqual(row["subQuestions"][0]["number"], "1.a")
+
+    def test_model_paper_requires_real_questions(self):
+        fields = {"examinationType": "practice_model_set", "academicYear": "2083", "fullMarks": 75, "passMarks": 27, "timeAllowedHours": 3, "sections": [{"sectionName": "Section A", "instructions": "Answer all", "totalMarks": 75, "questions": [{"qNumber": 1, "marks": 5, "question": "Define force."}]}]}
+        kind, row = studio.validate_draft(base_draft("school-model-paper", body="", question="", fields=fields))
+        self.assertEqual(kind, "model-papers")
+        self.assertEqual(row["sections"][0]["questions"][0]["qNumber"], 1)
+        fields["sections"][0]["questions"] = []
+        with self.assertRaisesRegex(ValueError, "zero questions"):
+            studio.validate_draft(base_draft("school-model-paper", fields=fields))
+
+    def test_bachelor_resource_unit_one_and_unit_two_keep_correct_unit_ids(self):
+        for unit_number, unit_id in ((1, "csc116-unit-1"), (2, "csc116-unit-2")):
+            draft = base_draft("bachelor-resource", context={"programme": "csit", "courseId": "csit-2079-csc116", "courseCode": "CSC116", "semesterNumber": 1, "unitId": unit_id, "unitNumber": unit_number}, fields={"resourceType": "notes", "author": "NEB Notes Nepal", "questions": [], "attachments": []})
+            kind, row = studio.validate_draft(draft, COURSES)
+            self.assertEqual(kind, "bachelor")
+            self.assertEqual(row["unitNumber"], unit_number)
+            self.assertEqual(row["unitId"], unit_id)
+
+    def test_bachelor_attachment_only_resource_does_not_need_an_answer_box(self):
+        draft = base_draft("bachelor-resource", body="", question="", context={"programme":"csit", "courseId":"csit-2079-csc116", "courseCode":"CSC116", "semesterNumber":1, "unitId":"csc116-unit-1", "unitNumber":1}, fields={"resourceType":"resources", "questions":[], "attachments":[{"label":"Reference PDF", "url":"/documents/editor-content/reference.pdf"}]})
+        kind, row = studio.validate_draft(draft, COURSES)
+        self.assertEqual(kind, "bachelor")
+        self.assertEqual(row["attachments"][0]["label"], "Reference PDF")
+
+    def test_bachelor_mcq_resources_are_blocked_because_correct_index_is_client_visible(self):
+        draft = base_draft("bachelor-resource", context={"programme": "csit", "courseId": "csit-2079-csc116", "courseCode": "CSC116", "semesterNumber": 1, "unitId": "csc116-unit-1", "unitNumber": 1}, fields={"resourceType": "mcqs", "questions": [{"question": "1+1?", "options": ["1", "2"], "correctIndex": 1}]})
+        with self.assertRaisesRegex(ValueError, "correctIndex in client-side resources"):
+            studio.validate_draft(draft, COURSES)
+
+    def test_school_curriculum_location_is_checked_against_latest_catalogue(self):
+        catalog = {
+            "subjects": [{"id": "g12-sci-physics", "grade": "12"}],
+            "chapters": [{"id": "g12-phy-c01", "subjectId": "g12-sci-physics"}],
+        }
+        studio.validate_draft(base_draft("school-notes"), school_catalog=catalog)
+        with self.assertRaisesRegex(ValueError, "latest generated school curriculum"):
+            studio.validate_draft(base_draft("school-notes", context={"programme": "school", "grade": "11", "subjectId": "g12-sci-physics", "chapterId": "g12-phy-c01"}), school_catalog=catalog)
+
+    def test_notice_model_contract(self):
+        fields = {"slug": "test-notice", "category": "NEB Notices", "publishedAtBS": "२०८३ मंसिर २७", "publishedAtAD": "December 12, 2026", "publishedAtISO": "2026-12-12T00:00:00+05:45", "source": "National Examinations Board", "pinned": False}
+        kind, row = studio.validate_draft(base_draft("notice", fields=fields))
+        self.assertEqual(kind, "notice")
+        self.assertEqual(row["slug"], "test-notice")
+
+    def test_notice_without_source_or_source_url_is_publishable_and_omits_blanks(self):
+        fields = {"slug": "self-authored-notice", "category": "Platform Announcements", "publishedAtBS": "२०८३ मंसिर २७", "publishedAtAD": "December 12, 2026", "publishedAtISO": "2026-12-12T00:00:00+05:45", "source": "", "sourceUrl": ""}
+        kind, row = studio.validate_draft(base_draft("notice", fields=fields))
+        self.assertEqual(kind, "notice")
+        self.assertNotIn("source", row)
+        self.assertNotIn("sourceUrl", row)
+
+    def test_notice_preserves_optional_source_and_reference_when_supplied(self):
+        fields = {"slug": "cited-notice", "category": "NEB Notices", "publishedAtBS": "२०८३ मंसिर २७", "publishedAtAD": "December 12, 2026", "publishedAtISO": "2026-12-12T00:00:00+05:45", "source": "National Examinations Board", "sourceUrl": "https://neb.gov.np/notices/1"}
+        _kind, row = studio.validate_draft(base_draft("notice", fields=fields))
+        self.assertEqual(row["source"], fields["source"])
+        self.assertEqual(row["sourceUrl"], fields["sourceUrl"])
+
+    def test_notice_rejects_non_web_source_reference_urls(self):
+        fields = {"slug": "bad-source-url", "category": "NEB Notices", "publishedAtBS": "२०८३ मंसिर २७", "publishedAtAD": "December 12, 2026", "publishedAtISO": "2026-12-12T00:00:00+05:45", "sourceUrl": "javascript:alert(1)"}
+        with self.assertRaisesRegex(ValueError, r"HTTP\(S\)"):
+            studio.validate_draft(base_draft("notice", fields=fields))
+
+    def test_notice_rejects_http_reference_without_a_host(self):
+        fields = {"slug": "bad-source-host", "category": "NEB Notices", "publishedAtBS": "२०८३ मंसिर २७", "publishedAtAD": "December 12, 2026", "publishedAtISO": "2026-12-12T00:00:00+05:45", "sourceUrl": "https://"}
+        with self.assertRaisesRegex(ValueError, r"HTTP\(S\)"):
+            studio.validate_draft(base_draft("notice", fields=fields))
+
+    def test_notice_accepts_legacy_published_at_alias(self):
+        fields = {"slug": "legacy-notice", "category": "NEB Notices", "publishedAtBS": "२०८३ मंसिर २७", "publishedAtAD": "December 12, 2026", "publishedAt": "2026-12-12T12:00:00+05:45", "source": "National Examinations Board"}
+        kind, row = studio.validate_draft(base_draft("notice", fields=fields))
+        self.assertEqual(kind, "notice")
+        self.assertEqual(row["publishedAtISO"], "2026-12-12T12:00:00+05:45")
+
+    def test_notice_date_is_automatically_completed_from_visible_date_control(self):
+        draft = base_draft("notice", dateInput="2026-12-13", dateSystem="AD", fields={"slug":"auto-date", "category":"NEB Notices", "source":"National Examinations Board"})
+        converted = {"dateBS":"२०८३ पुष २८", "dateAD":"December 13, 2026", "isoDate":"2026-12-13T12:00:00+05:45"}
+        with mock.patch.object(studio, "convert_repository_date", return_value=converted) as converter:
+            normalized = studio.normalize_notice_publication_fields(draft, Path("/repo"))
+        converter.assert_called_once_with(Path("/repo"), "AD", "2026-12-13")
+        self.assertEqual(normalized["fields"]["publishedAtBS"], converted["dateBS"])
+        self.assertEqual(normalized["fields"]["publishedAtAD"], converted["dateAD"])
+        self.assertEqual(normalized["fields"]["publishedAtISO"], converted["isoDate"])
+        kind, row = studio.validate_draft(normalized)
+        self.assertEqual(kind, "notice")
+        self.assertEqual(row["publishedAtISO"], converted["isoDate"])
+
+    def test_notice_record_preserves_feature_image_and_pdf_attachment(self):
+        fields = {"slug":"notice-with-media", "category":"NEB Notices", "publishedAtBS":"२०८३ मंसिर २७", "publishedAtAD":"December 12, 2026", "publishedAtISO":"2026-12-12T12:00:00+05:45", "source":"National Examinations Board", "image":"/notices/poster.png", "attachmentUrl":"/documents/editor-content/notice.pdf"}
+        _kind, row = studio.validate_draft(base_draft("notice", fields=fields))
+        self.assertEqual(row["image"], "/notices/poster.png")
+        self.assertEqual(row["attachmentUrl"], "/documents/editor-content/notice.pdf")
+
+    def test_result_model_contract(self):
+        fields = {"examination": "NEB Grade 12", "grade": "12", "academicYearBS": "2083", "academicYearAD": "2026", "publicationStatus": "Awaited", "publishedDateBS": "२०८३ मंसिर २७", "publishedDateAD": "December 12, 2026", "officialPortals": [{"name": "NEB", "url": "https://neb.gov.np", "description": "Official board portal", "isOfficialGov": True}], "smsInstructions": [], "instructions": ["Check the official portal."], "gradingSystemSummary": "Letter grading."}
+        kind, row = studio.validate_draft(base_draft("result", body="", question="", summary="", fields=fields))
+        self.assertEqual(kind, "result")
+        self.assertEqual(row["officialPortals"][0]["isOfficialGov"], True)
+        self.assertEqual(row["summary"], "Letter grading.")
+
+    def test_calendar_event_model_contract(self):
+        fields = {"category": "Academic Deadlines", "applicableGrade": "All", "scope": "Nationwide", "dateBS": "२०८३ मंसिर २७", "dateAD": "December 12, 2026", "isoDate": "2026-12-12", "monthBS": 8, "yearBS": 2083, "dayBS": 27, "status": "Tentative", "officialSource": "NEB", "lastVerifiedDate": "2026-12-12"}
+        kind, row = studio.validate_draft(base_draft("calendar-event", fields=fields))
+        self.assertEqual(kind, "calendar")
+        self.assertEqual(row["isoDate"], "2026-12-12")
+
+    def test_mcq_is_not_production_supported(self):
+        draft = base_draft("school-mcq-draft", fields={"correctOptionKey": "A"})
+        with self.assertRaisesRegex(ValueError, "not production-publishable"):
+            studio.validate_draft(draft)
+
+    def test_invalid_source_reference_is_rejected(self):
+        draft = base_draft("school-notes", fields={"sourceReferences": [{"name": "bad", "url": "file:///etc/passwd", "retrievedAt": "2026-12-12", "license": "citation_only"}]})
+        with self.assertRaisesRegex(ValueError, r"HTTP\(S\)"):
+            studio.validate_draft(draft)
+
+    def test_invalid_calendar_date_is_rejected(self):
+        fields = {"category": "Academic Deadlines", "applicableGrade": "All", "scope": "Nationwide", "dateBS": "bad", "dateAD": "bad", "isoDate": "2026-02-30", "monthBS": 11, "yearBS": 2083, "status": "Tentative", "officialSource": "NEB", "lastVerifiedDate": "2026-12-12"}
+        with self.assertRaises(ValueError):
+            studio.validate_draft(base_draft("calendar-event", fields=fields))
+
+
+class MediaAndDraftTests(unittest.TestCase):
+    def test_notice_image_upload_copies_poster_and_sets_first_class_image_field(self):
+        import types
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); source = base / "notice-poster.png"
+            source.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + b"\x00" * 13 + b"IEND\xaeB`\x82")
+            fake = studio.ContentStudio.__new__(studio.ContentStudio)
+            fake.content_label = types.SimpleNamespace(get=lambda: "Notice / announcement")
+            metadata = {"slug":"test-notice"}; fake._read_fields = lambda: dict(metadata)
+            fake._write_fields = lambda value: metadata.update(value)
+            fake._show_image_preview = lambda *_args: None
+            fake.status = types.SimpleNamespace(set=lambda _value: None)
+            inserted = []; fake._insert_media = lambda value: inserted.append(value)
+            with mock.patch.object(studio, "ROOT", base), \
+                 mock.patch.object(studio.filedialog, "askopenfilename", return_value=str(source)), \
+                 mock.patch.object(studio.simpledialog, "askstring", return_value="Official examination notice poster"), \
+                 mock.patch.object(studio.messagebox, "askyesnocancel", return_value=True):
+                fake._add_image()
+            self.assertEqual(metadata.get("image", ""), "")
+            self.assertTrue(any("![Official examination notice poster](/images/editor-content/" in value for value in inserted))
+            self.assertTrue(list((base / "web/public/images/editor-content").glob("*.png")))
+
+    def test_notice_image_can_be_explicitly_selected_as_poster(self):
+        import types
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp); source=base/"poster.png"
+            source.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\x0dIHDR" + b"\x00"*13 + b"IEND\xaeB`\x82")
+            fake=studio.ContentStudio.__new__(studio.ContentStudio)
+            fake.content_label=types.SimpleNamespace(get=lambda:"Notice / announcement")
+            fields={}; fake._read_fields=lambda:dict(fields); fake._write_fields=lambda value:fields.update(value)
+            fake._show_image_preview=lambda *_args:None; fake.status=types.SimpleNamespace(set=lambda _value:None)
+            with mock.patch.object(studio,"ROOT",base), mock.patch.object(studio.filedialog,"askopenfilename",return_value=str(source)), \
+                 mock.patch.object(studio.simpledialog,"askstring",return_value="Notice poster"), mock.patch.object(studio.messagebox,"askyesnocancel",return_value=False):
+                fake._add_image()
+            self.assertTrue(fields["image"].startswith("/notices/"))
+            self.assertTrue((base/"web/public"/fields["image"].lstrip("/")).is_file())
+
+    def test_notice_pdf_upload_sets_attachment_url_and_inserts_inline_marker(self):
+        import types
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); source = base / "notice-attachment.pdf"
+            source.write_bytes(b"%PDF-1.4\n" + b"/Catalog /Pages /Page " + b"x" * 32 + b"\n%%EOF")
+            fake = studio.ContentStudio.__new__(studio.ContentStudio)
+            fake.content_label = types.SimpleNamespace(get=lambda: "Notice / announcement")
+            metadata = {"slug":"test-notice"}; inserted = []
+            fake._read_fields = lambda: dict(metadata)
+            fake._write_fields = lambda value: metadata.update(value)
+            fake._insert_media = lambda value: inserted.append(value)
+            fake._show_pdf_preview = lambda *_args: None
+            fake.status = types.SimpleNamespace(set=lambda _value: None)
+            with mock.patch.object(studio, "ROOT", base), \
+                 mock.patch.object(studio.filedialog, "askopenfilename", return_value=str(source)):
+                fake._add_pdf()
+            self.assertTrue(str(metadata.get("attachmentUrl", "")).startswith("/documents/editor-content/"))
+            self.assertTrue((base / "web/public" / metadata["attachmentUrl"].lstrip("/")).is_file())
+            self.assertTrue(any("@[pdf](" in value for value in inserted))
+
+    def test_png_signature_and_invalid_image(self):
+        with tempfile.TemporaryDirectory() as temp:
+            good = Path(temp) / "good.png"
+            good.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\x0dIHDR" + b"\x00" * 13 + b"IEND\xaeB`\x82")
+            studio.validate_image(good)
+            bad = Path(temp) / "bad.png"
+            bad.write_bytes(b"not a png")
+            with self.assertRaisesRegex(ValueError, "Invalid .png"):
+                studio.validate_image(bad)
+
+    def test_svg_rejects_script_and_external_references(self):
+        with tempfile.TemporaryDirectory() as temp:
+            unsafe = Path(temp) / "unsafe.svg"
+            unsafe.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', encoding="utf-8")
+            with self.assertRaises(ValueError): studio.validate_image(unsafe)
+            external = Path(temp) / "external.svg"
+            external.write_text('<svg xmlns="http://www.w3.org/2000/svg"><image href="https://evil.example/a.png" /></svg>', encoding="utf-8")
+            with self.assertRaises(ValueError): studio.validate_image(external)
+
+    def test_pdf_rejects_incomplete_and_active_documents(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "unsafe.pdf"
+            path.write_bytes(b"%PDF-1.7\n1 0 obj\n<< /OpenAction 2 0 R /EmbeddedFile /RichMedia >>\nendobj\n%%EOF")
+            studio.validate_pdf(path)
+            path.write_bytes(b"%PDF-1.7\n1 0 obj\n<< /JavaScript (alert) >>\nendobj\n%%EOF")
+            with self.assertRaisesRegex(ValueError, "executable or remote-launch"):
+                studio.validate_pdf(path)
+            path.write_bytes(b"%PDF-1.7\n1 0 obj\n<< /JS 2 0 R >>\nendobj\n%%EOF")
+            with self.assertRaisesRegex(ValueError, "executable or remote-launch"):
+                studio.validate_pdf(path)
+            path.write_bytes(b"%PDF-1.7\n1 0 obj\n<< /JS 2 0 R >>\nendobj\n%%EOF")
+            with self.assertRaisesRegex(ValueError, "executable or remote-launch"):
+                studio.validate_pdf(path)
+            path.write_bytes(b"%PDF-1.7\n1 0 obj\n<<>>\nendobj")
+            with self.assertRaises(ValueError):
+                studio.validate_pdf(path)
+
+    def test_programme_change_keeps_context_and_content_type_compatible(self):
+        self.assertEqual(studio.compatible_content_label("TU B.Sc. CSIT", "Chapter notes"), "Bachelor course resource")
+        self.assertEqual(studio.compatible_content_label("School Grades 6–12", "Bachelor course resource"), "Chapter notes")
+        self.assertEqual(studio.compatible_content_label("TU B.Sc. CSIT", "Notice / announcement"), "Notice / announcement")
+
+    def test_notice_video_upload_copies_and_inserts_inline_video_marker(self):
+        import types
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); source = base / "notice-video.mp4"
+            source.write_bytes(b"\x00\x00\x00\x18ftypisom" + b"\x00" * 40)
+            fake = studio.ContentStudio.__new__(studio.ContentStudio)
+            fake.content_label = types.SimpleNamespace(get=lambda: "Notice / announcement")
+            fake._read_fields = lambda: {}
+            inserted = []
+            fake._insert_media = lambda value: inserted.append(value)
+            with mock.patch.object(studio, "ROOT", base), \
+                 mock.patch.object(studio.filedialog, "askopenfilename", return_value=str(source)), \
+                 mock.patch.object(studio.simpledialog, "askstring", return_value="Notice video"):
+                fake._add_video_file()
+            target = base / "web/public/videos/editor-content"
+            self.assertEqual(len(list(target.glob("*.mp4"))), 1)
+            self.assertTrue(any("@[video](/videos/editor-content/" in value for value in inserted))
+
+    def test_pdf_signature_validation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "file.pdf"
+            path.write_bytes(b"%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF")
+            studio.validate_pdf(path)
+            path.write_bytes(b"not pdf")
+            with self.assertRaises(ValueError): studio.validate_pdf(path)
+
+    def test_powerpoint_validation_accepts_valid_macro_free_pptx_and_rejects_invalid_or_macro_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            good=Path(temp)/"slides.pptx"
+            with studio.zipfile.ZipFile(good,"w") as archive:
+                archive.writestr("[Content_Types].xml", "<Types><Override ContentType='application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml'/></Types>")
+                archive.writestr("ppt/presentation.xml", "<p:presentation xmlns:p='urn:presentation'/>")
+                archive.writestr("ppt/slides/slide1.xml", "<p:sld xmlns:p='urn:slide'/>")
+            studio.validate_powerpoint(good)
+            bad=Path(temp)/"bad.pptx"; bad.write_bytes(b"not a powerpoint package")
+            with self.assertRaisesRegex(ValueError,"not a valid .pptx"):
+                studio.validate_powerpoint(bad)
+            macro=Path(temp)/"macro.pptx"
+            with studio.zipfile.ZipFile(macro,"w") as archive:
+                archive.writestr("[Content_Types].xml", "<Types><Override ContentType='macroEnabled'/></Types>")
+                archive.writestr("ppt/presentation.xml", "<p:presentation/>")
+                archive.writestr("ppt/vbaProject.bin", b"macro")
+            with self.assertRaisesRegex(ValueError,"Macro-enabled"):
+                studio.validate_powerpoint(macro)
+
+    def test_powerpoint_upload_inserts_deck_at_the_current_cursor(self):
+        import types
+        with tempfile.TemporaryDirectory() as temp:
+            base=Path(temp); source=base/"lecture-slides.pptx"
+            with studio.zipfile.ZipFile(source,"w") as archive:
+                archive.writestr("[Content_Types].xml", "<Types><Override ContentType='application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml'/></Types>")
+                archive.writestr("ppt/presentation.xml", "<p:presentation xmlns:p='urn:presentation'/>")
+                archive.writestr("ppt/slides/slide1.xml", "<p:sld xmlns:p='urn:slide'/>")
+            fake=studio.ContentStudio.__new__(studio.ContentStudio)
+            fake.content_label=types.SimpleNamespace(get=lambda:"Chapter notes")
+            fake._read_fields=lambda:{}
+            inserted=[]; fake._insert_media=lambda value:inserted.append(value)
+            fake._show_document_preview=lambda *_args:None
+            fake.status=types.SimpleNamespace(set=lambda _value:None)
+            with mock.patch.object(studio,"ROOT",base), \
+                 mock.patch.object(studio.filedialog,"askopenfilename",return_value=str(source)), \
+                 mock.patch.object(studio.simpledialog,"askstring",return_value="Lecture slides"):
+                fake._add_slides()
+            target_dir=base/"web/public/documents/editor-content"
+            self.assertEqual(len(list(target_dir.glob("*.pptx"))),1)
+            self.assertTrue(any("@[slides](/documents/editor-content/" in value and "|Lecture slides)" in value for value in inserted))
+
+    def test_media_paths_are_confined_and_external_https_is_not_copied(self):
+        draft = base_draft("school-notes", body='![diagram](/images/notes/12/physics/c1/fig.png)')
+        refs = studio.referenced_public_assets(draft, {"attachments": [{"label": "remote", "url": "https://example.org/handout.pdf"}]})
+        self.assertEqual(refs, ["/images/notes/12/physics/c1/fig.png"])
+        with self.assertRaises(ValueError):
+            studio.referenced_public_assets(draft, {"attachmentUrl": "/images/notes/../secret.png"})
+
+    def test_note_record_and_publishing_asset_copy_preserve_inline_images(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base=Path(temp); url="/images/notes/12/physics/chapter-1-diagram.png"
+            source=base/"web/public"/url.lstrip("/"); source.parent.mkdir(parents=True)
+            source.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\x0dIHDR" + b"\x00"*13 + b"IEND\xaeB`\x82")
+            draft=base_draft("school-notes", body=f"# Chapter\nOpening text.\n\n![Energy diagram]({url})\n\nClosing explanation.")
+            kind,row=studio.validate_draft(draft)
+            self.assertIn(f"![Energy diagram]({url})", row["lessonText"])
+            self.assertIn(f"![Energy diagram]({url})", row["sections"][0]["content"])
+            refs=studio.referenced_public_assets(draft,row)
+            worktree=base/"worktree"
+            copied=studio.copy_public_assets(base,worktree,refs)
+            self.assertEqual(copied,["web/public"+url])
+            self.assertEqual((worktree/copied[0]).read_bytes(),source.read_bytes())
+
+    def test_publishing_stage_allowlist_is_specific_to_selected_content(self):
+        self.assertEqual(studio.publication_registry_paths("notice"), [
+            "shared/data/editorGeneratedStudioPlatformNotices.ts", "shared/data/notices.ts"
+        ])
+        self.assertEqual(studio.publication_registry_paths("school-notes"), [
+            "shared/data/editorGeneratedStudioSchoolNotes.ts", "shared/data/notes.ts"
+        ])
+        self.assertNotIn("shared/data/editor-content/universal-studio", studio.publication_registry_paths("notice"))
+        with self.assertRaises(ValueError): studio.publication_registry_paths("not-supported")
+
+    def test_local_draft_and_recovery_persistence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            payload = {"id": "draft-a", "title": "Recovery test", "status": "draft"}
+            with mock.patch.object(studio, "DRAFT_ROOT", root):
+                studio.atomic_json(root / "draft-a.json", payload)
+                studio.atomic_json(root / "recovery.json", payload)
+                self.assertEqual(json.loads((root / "draft-a.json").read_text())["status"], "draft")
+                self.assertEqual(json.loads((root / "recovery.json").read_text())["id"], "draft-a")
+
+    def test_existing_record_path_is_preserved_when_editing(self):
+        draft = base_draft("school-notes", sourcePath="shared/data/editor-content/school/grade-12/note.note.json")
+        self.assertEqual(studio.target_for(draft).as_posix(), draft["sourcePath"])
+        draft["sourcePath"] = "../../outside.json"
+        with self.assertRaises(ValueError): studio.target_for(draft)
+
+    def test_platform_record_source_path_is_tied_to_selected_type(self):
+        notice = base_draft("notice", context={"programme": "platform"}, sourcePath="shared/data/editor-content/universal-studio/platform/notices/notice.json")
+        self.assertEqual(studio.target_for(notice).as_posix(), notice["sourcePath"])
+        notice["sourcePath"] = "shared/data/editor-content/universal-studio/platform/results/notice.json"
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            studio.target_for(notice)
+
+    def test_website_preview_uses_shared_renderer_and_structured_renderers(self):
+        repo_root = SCRIPT.parents[1]
+        candidates = [
+            repo_root / "web/app/editor-preview/page.tsx",
+            repo_root / "website-integration/web/app/editor-preview/page.tsx",
+            SCRIPT.parents[2] / "website-integration/web/app/editor-preview/page.tsx",
+        ]
+        preview = next((path for path in candidates if path.is_file()), None)
+        if preview is None:
+            self.skipTest("Website preview route is supplied by the website integration PR and is not installed in this checkout yet.")
+        source = preview.read_text(encoding="utf-8")
+        self.assertIn("import { MathRenderer } from '../../components/MathRenderer'", source)
+        self.assertIn("function RenderAssignment", source)
+        self.assertIn("function RenderModelPaper", source)
+        self.assertIn("attachments", source)
+        self.assertIn("fields.image", source)
+        self.assertIn("fields.attachmentUrl", source)
+        self.assertIn("InlinePdfViewer", (repo_root / "web/components/InlinePdfViewer.tsx").read_text(encoding="utf-8"))
+        renderer = (repo_root / "web/components/MathRenderer.tsx").read_text(encoding="utf-8")
+        self.assertIn("data-inline-pdf-src", renderer)
+        self.assertNotIn("Open PDF", renderer)
+        self.assertNotIn("<iframe src=\"' + pdfPath", renderer)
+
+    def test_date_converter_uses_repository_nepali_date_implementation(self):
+        converter = SCRIPT.parents[1] / "scripts/nebnotes_editor_date.ts"
+        source = converter.read_text(encoding="utf-8")
+        self.assertIn("from 'nepdate-core'", source)
+        self.assertIn("getDailyCalendarInfoFromAD", source)
+        self.assertIn("getDailyCalendarInfo(year, month, day)", source)
+        self.assertNotIn("fixedOffset", source)
+
+
+class RegistryIntegrationTests(unittest.TestCase):
+    def fixture_repo(self, root: Path):
+        data = root / "shared/data"
+        (data / "bachelors").mkdir(parents=True, exist_ok=True)
+        for filename in ("csitCoursesSem1to4.ts", "csitCoursesSem5to6.ts", "csitCoursesSem7to8.ts"):
+            (data / "bachelors" / filename).write_text("export const COURSES = [];", encoding="utf-8")
+        rows = COURSES
+        (data / "bachelors/csitCoursesSem1to4.ts").write_text("export const COURSES = " + json.dumps(rows) + ";", encoding="utf-8")
+        old_notes = "// legacy module must be preserved\nexport const EDITOR_SCHOOL_NOTES = [];\n"
+        (data / "editorGeneratedSchoolNotes.ts").write_text(old_notes, encoding="utf-8")
+        (data / "editorGeneratedSchoolQuestions.ts").write_text("export const EDITOR_SCHOOL_QUESTIONS = [];\n", encoding="utf-8")
+        (data / "notes.ts").write_text("import { EDITOR_SCHOOL_NOTES } from './editorGeneratedSchoolNotes';\nexport const CHAPTER_NOTES = [\n  ...EDITOR_SCHOOL_NOTES,\n];\n", encoding="utf-8")
+        (data / "questions.ts").write_text("import { EDITOR_SCHOOL_QUESTIONS } from './editorGeneratedSchoolQuestions';\nimport { CORE_SOLVED_QUESTIONS } from './core';\nexport const SOLVED_QUESTIONS = [\n  ...CORE_SOLVED_QUESTIONS,\n];\n", encoding="utf-8")
+        (data / "assignments.ts").write_text("import { BASIC_SECONDARY_ASSIGNMENTS } from './basicSecondaryAssignments';\nexport const ASSIGNMENTS = [\n  ...BASIC_SECONDARY_ASSIGNMENTS,\n];\n", encoding="utf-8")
+        (data / "importantQuestions.ts").write_text("import { GRADE12_NEPALI_IMPORTANT_QUESTIONS } from './grade12NepaliImportantQuestions';\nexport const IMPORTANT_QUESTIONS = [\n  ...GRADE12_NEPALI_IMPORTANT_QUESTIONS,\n];\n", encoding="utf-8")
+        (data / "modelPapers.ts").write_text("import { BASIC_SECONDARY_MODEL_PAPERS } from './basicSecondaryModelPapers';\nexport const MODEL_PAPERS = [\n  ...BASIC_SECONDARY_MODEL_PAPERS,\n];\n", encoding="utf-8")
+        (data / "notices.ts").write_text("export interface NoticeItem { id: string }\nexport const NOTICES: NoticeItem[] = [\n];\n", encoding="utf-8")
+        (data / "results.ts").write_text("export interface ResultItem { id: string }\nexport const OFFICIAL_RESULTS: ResultItem[] = [\n];\n", encoding="utf-8")
+        (data / "academicCalendar.ts").write_text("export interface CalendarEvent { id: string }\nexport const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [\n];\n", encoding="utf-8")
+        # Existing + new public/protected Bachelor resources must be partitioned correctly.
+        old_content = data / "bachelors/editor-content/existing"
+        old_content.mkdir(parents=True, exist_ok=True)
+        for uid, un in (("csc116-unit-1", 1), ("csc116-unit-2", 2)):
+            payload = {"id": f"old-u{un}", "courseId": "csit-2079-csc116", "unitId": uid, "unitNumber": un, "status": "published"}
+            (old_content / f"u{un}.json").write_text(json.dumps(payload), encoding="utf-8")
+        school = data / "editor-content/universal-studio/school/notes"
+        school.mkdir(parents=True, exist_ok=True)
+        (school / "one.note.json").write_text(json.dumps({"id": "note-one"}), encoding="utf-8")
+        return data
+
+    def test_generated_school_registries_are_isolated_and_bachelors_units_partitioned(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = self.fixture_repo(root)
+            old_legacy = (data / "editorGeneratedSchoolNotes.ts").read_text(encoding="utf-8")
+            studio.integrate_registries(root)
+
+            # Simulate the duplicate imports/spreads produced by older Studio
+            # versions after publishing the same category more than once.
+            managed = {
+                "notes.ts": [
+                    "import { EDITOR_STUDIO_SCHOOL_NOTES } from './editorGeneratedStudioSchoolNotes';",
+                    "  ...EDITOR_STUDIO_SCHOOL_NOTES,",
+                ],
+                "questions.ts": [
+                    "import { EDITOR_STUDIO_SCHOOL_QUESTIONS } from './editorGeneratedStudioSchoolQuestions';",
+                    "  ...EDITOR_SCHOOL_QUESTIONS,",
+                    "  ...EDITOR_STUDIO_SCHOOL_QUESTIONS,",
+                ],
+                "assignments.ts": [
+                    "import { EDITOR_STUDIO_SCHOOL_ASSIGNMENTS } from './editorGeneratedStudioSchoolAssignments';",
+                    "  ...EDITOR_STUDIO_SCHOOL_ASSIGNMENTS,",
+                ],
+                "importantQuestions.ts": [
+                    "import { EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS } from './editorGeneratedStudioSchoolImportantQuestions';",
+                    "  ...EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS,",
+                ],
+                "modelPapers.ts": [
+                    "import { EDITOR_STUDIO_SCHOOL_MODEL_PAPERS } from './editorGeneratedStudioSchoolModelPapers';",
+                    "  ...EDITOR_STUDIO_SCHOOL_MODEL_PAPERS,",
+                ],
+                "notices.ts": [
+                    "import { EDITOR_STUDIO_PLATFORM_NOTICES } from './editorGeneratedStudioPlatformNotices';",
+                    "  ...EDITOR_STUDIO_PLATFORM_NOTICES,",
+                ],
+                "results.ts": [
+                    "import { EDITOR_STUDIO_PLATFORM_RESULTS } from './editorGeneratedStudioPlatformResults';",
+                    "  ...EDITOR_STUDIO_PLATFORM_RESULTS,",
+                ],
+                "academicCalendar.ts": [
+                    "import { EDITOR_STUDIO_PLATFORM_CALENDAR } from './editorGeneratedStudioPlatformCalendar';",
+                    "  ...EDITOR_STUDIO_PLATFORM_CALENDAR,",
+                ],
+            }
+            for filename, lines in managed.items():
+                path = data / filename
+                content = path.read_text(encoding="utf-8")
+                for line in lines:
+                    if line not in content:
+                        raise AssertionError(f"Expected registry line missing before duplicate simulation: {filename}: {line}")
+                    content = content.replace(line, line + "\n" + line, 1)
+                path.write_text(content, encoding="utf-8")
+
+            # Re-running publication must both repair old duplicate lines and
+            # remain idempotent on all future runs.
+            studio.integrate_registries(root)
+            studio.integrate_registries(root)
+
+            self.assertEqual((data / "editorGeneratedSchoolNotes.ts").read_text(encoding="utf-8"), old_legacy)
+            for filename, lines in managed.items():
+                content = (data / filename).read_text(encoding="utf-8").splitlines()
+                for line in lines:
+                    self.assertEqual(content.count(line), 1, f"{filename} must contain exactly one: {line}")
+            questions = (data / "questions.ts").read_text(encoding="utf-8")
+            self.assertIn("...EDITOR_SCHOOL_QUESTIONS", questions)
+            self.assertIn("...EDITOR_STUDIO_SCHOOL_QUESTIONS", questions)
+            public = (data / "bachelors/editorGeneratedPublic.ts").read_text(encoding="utf-8")
+            protected = (data / "bachelors/editorGeneratedProtected.ts").read_text(encoding="utf-8")
+            self.assertIn("u1.json", public)
+            self.assertNotIn("u2.json", public)
+            self.assertIn("u2.json", protected)
+            self.assertNotIn("u1.json", protected)
+
+
+class PublishingPreflightTests(unittest.TestCase):
+    def test_missing_github_auth_fails_before_any_git_or_worktree_operation(self):
+        draft = base_draft("school-notes")
+        with mock.patch.object(studio, "get_github_token", side_effect=RuntimeError("GitHub CLI authentication required")), \
+             mock.patch.object(studio, "run_git") as run_git:
+            with self.assertRaisesRegex(RuntimeError, "authentication required"):
+                studio.publish_draft(draft, Path(tempfile.gettempdir()))
+        run_git.assert_not_called()
+
+    def test_retry_reuses_existing_pr_for_same_unchanged_draft(self):
+        draft = base_draft("school-notes", id="draft-retry-12345678")
+        remote_pr = {
+            "number": 84,
+            "html_url": "https://github.com/krishnakumar-hq/nebnotes/pull/84",
+            "state": "open",
+            "head": {"sha": "abc123"},
+        }
+        completed = lambda stdout="": subprocess.CompletedProcess(args=["git"], returncode=0, stdout=stdout, stderr="")
+        with mock.patch.object(studio, "get_github_token", return_value="test-token"), \
+             mock.patch.object(studio, "run_git", side_effect=[
+                 completed("https://github.com/krishnakumar-hq/nebnotes.git"),
+                 completed(),
+                 completed("deadbeef\trefs/heads/content-studio/test"),
+             ]) as run_git, \
+             mock.patch.object(studio, "github_find_pr_by_branch", return_value=remote_pr) as find_pr, \
+             mock.patch.object(studio.tempfile, "gettempdir", return_value=tempfile.gettempdir()):
+            result = studio.publish_draft(draft, Path(tempfile.gettempdir()))
+        self.assertTrue(result["existing"])
+        self.assertEqual(result["pr_number"], 84)
+        self.assertEqual(result["commit"], "abc123")
+        find_pr.assert_called_once()
+        self.assertEqual(run_git.call_count, 3)
+        self.assertFalse(any("worktree" in call.args for call in run_git.call_args_list))
+
+    def test_orphaned_existing_branch_is_not_force_overwritten(self):
+        draft = base_draft("school-notes", id="draft-orphan-12345678")
+        completed = lambda stdout="": subprocess.CompletedProcess(args=["git"], returncode=0, stdout=stdout, stderr="")
+        with mock.patch.object(studio, "get_github_token", return_value="test-token"), \
+             mock.patch.object(studio, "run_git", side_effect=[
+                 completed("https://github.com/krishnakumar-hq/nebnotes.git"),
+                 completed(),
+                 completed("deadbeef\trefs/heads/content-studio/test"),
+             ]) as run_git, \
+             mock.patch.object(studio, "github_find_pr_by_branch", return_value=None):
+            with self.assertRaisesRegex(RuntimeError, "no matching PR was found"):
+                studio.publish_draft(draft, Path(tempfile.gettempdir()))
+        self.assertEqual(run_git.call_count, 3)
+        self.assertFalse(any("push" in call.args for call in run_git.call_args_list))
+
+
+
+
+class DraftRecoveryAndContextTests(unittest.TestCase):
+    def test_invalid_json_text_can_be_saved_without_being_discarded(self):
+        raw = '{"sections": [ { "questions": [ '
+        fields, saved_text = studio.decode_structured_fields(raw, preserve_invalid=True)
+        self.assertEqual(fields, {})
+        self.assertEqual(saved_text, raw)
+        with self.assertRaisesRegex(ValueError, "line 1"):
+            studio.decode_structured_fields(raw)
+
+    def test_valid_non_object_json_is_preserved_during_draft_editing(self):
+        raw = '[{"question":"unfinished"}]'
+        fields, saved_text = studio.decode_structured_fields(raw, preserve_invalid=True)
+        self.assertEqual(fields, {})
+        self.assertEqual(saved_text, raw)
+        with self.assertRaisesRegex(ValueError, "JSON object"):
+            studio.decode_structured_fields(raw)
+
+    def test_structured_only_recovery_is_detected(self):
+        self.assertTrue(studio.has_recoverable_draft_content({"title":"Model paper", "fields":{"sections":[{}]}}))
+        self.assertTrue(studio.has_recoverable_draft_content({"fieldsText":"{ invalid"}))
+        self.assertFalse(studio.has_recoverable_draft_content({"fields":{}, "body":"", "title":""}))
+
+    def test_ui_hides_question_and_date_for_chapter_notes(self):
+        flags = studio.content_type_ui_flags("school-notes")
+        self.assertFalse(flags["show_prompt"])
+        self.assertFalse(flags["show_date"])
+        self.assertTrue(flags["show_curriculum_location"])
+
+    def test_inline_media_controls_only_show_for_records_that_preserve_body_content(self):
+        for kind in ("school-notes", "school-question", "school-numerical", "school-important", "bachelor-resource", "notice", "calendar-event"):
+            with self.subTest(kind=kind):
+                self.assertTrue(studio.content_type_ui_flags(kind)["show_media"])
+        self.assertFalse(studio.content_type_ui_flags("school-assignment")["show_media"])
+        self.assertFalse(studio.content_type_ui_flags("school-assignment", None)["show_media"])
+        self.assertTrue(studio.content_type_ui_flags("school-assignment", {"subQuestions": []})["show_media"])
+        self.assertFalse(studio.content_type_ui_flags("school-assignment", {"subQuestions": [{"question":"Q"}]})["show_media"])
+        self.assertFalse(studio.content_type_ui_flags("school-model-paper")["show_media"])
+        self.assertFalse(studio.content_type_ui_flags("result")["show_media"])
+
+    def test_platform_content_hides_curriculum_selector(self):
+        for kind in ("notice", "result", "calendar-event"):
+            with self.subTest(kind=kind):
+                self.assertFalse(studio.content_type_ui_flags(kind)["show_curriculum_location"])
+        self.assertTrue(studio.content_type_ui_flags("bachelor-resource")["show_curriculum_location"])
+
+    def test_ui_shows_question_only_for_question_like_types(self):
+        for kind in ("school-question", "school-numerical", "school-important", "school-assignment"):
+            with self.subTest(kind=kind):
+                self.assertTrue(studio.content_type_ui_flags(kind)["show_prompt"])
+                self.assertFalse(studio.content_type_ui_flags(kind)["show_date"])
+
+    def test_ui_shows_date_only_for_platform_date_types(self):
+        for kind in ("notice", "result", "calendar-event"):
+            with self.subTest(kind=kind):
+                self.assertFalse(studio.content_type_ui_flags(kind)["show_prompt"])
+                self.assertTrue(studio.content_type_ui_flags(kind)["show_date"])
+
+
+class StructuredContentRegressionTests(unittest.TestCase):
+    def test_legacy_double_escaped_math_is_normalized(self):
+        legacy = r"\\[ \text{Range}=\left\\{\frac12,\frac13,\frac14\right\\} \\]"
+        expected = r"\[ \text{Range}=\left\{\frac12,\frac13,\frac14\right\} \]"
+        self.assertEqual(studio.normalize_math_markdown(legacy), expected)
+
+    def test_inline_legacy_math_is_normalized(self):
+        legacy = r"\\( (1,\frac12)\\rightarrow(\frac12,1) \\)"
+        expected = r"\( (1,\frac12)\rightarrow(\frac12,1) \)"
+        self.assertEqual(studio.normalize_math_markdown(legacy), expected)
+
+    def test_math_inside_code_fence_is_not_rewritten(self):
+        source = "```tex\n" + r"\\[ x \\]" + "\n```"
+        self.assertEqual(studio.normalize_math_markdown(source), source)
+
+    def test_markdown_sections_create_nested_topic_and_subtopic_tree(self):
+        source = "# Algebra\n\n## Functions\nIntro\n\n### Domain and range\nDefinition\n\n#### Range\nFormula\n\n### Inverse functions\nInverse definition"
+        sections = studio.markdown_sections(source)
+        self.assertEqual(len(sections), 1)
+        self.assertEqual(sections[0]["heading"], "Functions")
+        self.assertEqual(sections[0]["subsections"][0]["title"], "Domain and range")
+        self.assertEqual(sections[0]["subsections"][0]["subsections"][0]["title"], "Range")
+        self.assertEqual(sections[0]["subsections"][1]["title"], "Inverse functions")
+
+    def test_note_title_uses_canonical_chapter_and_selected_topic(self):
+        draft = base_draft("school-notes", title="Chapter 1: Functions", summary="Functions notes",
+                            context={"programme":"school","grade":"10","subjectId":"g10-optmath","chapterId":"g10-optmath-c01",
+                                     "chapterTitle":"Algebra","topicTitle":"Functions","subtopicTitle":"Domain and range"},
+                            question="", body="# Functions\n\n## Domain and range\nThe range is the set of second elements.")
+        kind, row = studio.validate_draft(draft)
+        self.assertEqual(kind, "notes")
+        self.assertEqual(row["title"], "Algebra")
+        self.assertEqual(row["topicTitle"], "Functions")
+        self.assertEqual(row["subtopicTitle"], "Domain and range")
+        self.assertEqual(row["contentSchemaVersion"], 2)
+        self.assertEqual(row["outlinePath"], ["Algebra", "Functions", "Domain and range"])
+
+    def test_bulk_question_bank_cannot_be_published_as_chapter_notes(self):
+        body = "# Functions\n\n## Exercise\n\n### Question 1. Define a function.\nAnswer.\n\n### Question 2. Find range.\nAnswer.\n\n### Question 3. Find inverse.\nAnswer.\n\n### Question 4. Composite function.\nAnswer."
+        with self.assertRaisesRegex(ValueError, "bulk set of solved questions"):
+            studio.validate_draft(base_draft("school-notes", question="", body=body))
+
+    def test_animated_gif_signature_is_accepted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            gif = Path(temp) / "animation.gif"
+            gif.write_bytes(b"GIF89a" + b"\x01\x00\x01\x00" + b"\x80\x00\x00" + b"\x00\x00\x00" + b"\xff\xff\xff" + b";" )
+            studio.validate_image(gif)
+
+    def test_mp4_and_webm_signatures_are_accepted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            mp4 = Path(temp) / "clip.mp4"
+            mp4.write_bytes(b"\x00\x00\x00\x18ftypisom" + b"\x00" * 40)
+            studio.validate_video(mp4)
+            webm = Path(temp) / "clip.webm"
+            webm.write_bytes(b"\x1a\x45\xdf\xa3" + b"\x00" * 40)
+            studio.validate_video(webm)
+
+    def test_notice_defaults_to_public_everyone_and_accepts_audience_label(self):
+        fields={"slug":"audience-test","category":"NEB Notices","publishedAtBS":"२०८३ मंसिर २७","publishedAtAD":"December 12, 2026","publishedAtISO":"2026-12-12T12:00:00+05:45","source":"NEB","audience":"students"}
+        _kind,row=studio.validate_draft(base_draft("notice",fields=fields))
+        self.assertEqual(row["audience"],"students")
+        fields["audience"]="private-users-only"
+        with self.assertRaisesRegex(ValueError,"Notice audience"):
+            studio.validate_draft(base_draft("notice",fields=fields))
+
+    def test_pdf_video_pptx_and_gif_asset_refs_are_recognized(self):
+        body = (
+            "![Diagram](/images/notes/10/math/ch1/diagram.gif)\n\n"
+            "@[pdf](/documents/editor-content/reference.pdf|Reference PDF)\n\n"
+            "@[video](/videos/editor-content/example.mp4|Example video)\n\n"
+            "@[slides](/documents/editor-content/lesson-slides.pptx|Lesson slides)"
+        )
+        references = studio.referenced_public_assets({"body": body}, {})
+        self.assertEqual(set(references), {
+            "/images/notes/10/math/ch1/diagram.gif",
+            "/documents/editor-content/reference.pdf",
+            "/videos/editor-content/example.mp4",
+            "/documents/editor-content/lesson-slides.pptx",
+        })
+
+    def test_json_export_detection_blocks_missing_media_bytes(self):
+        self.assertTrue(studio.has_local_media_references("![Figure](/images/notes/10/math/c1/a.gif)"))
+        self.assertTrue(studio.has_local_media_references("@[pdf](/documents/editor-content/book.pdf|Book)"))
+        self.assertTrue(studio.has_local_media_references("@[video](/videos/editor-content/clip.mp4|Clip)"))
+        self.assertFalse(studio.has_local_media_references("A text-only note with $x^2$."))
+
+    def test_json_export_detection_blocks_media_in_nested_fields(self):
+        draft = {
+            "body": "Short text only.",
+            "question": "Question with no attachment.",
+            "fields": {"subQuestions": [
+                {"question": "Part (a)", "fullSolution": "![Diagram](/images/notes/10/math/c1/a.gif)"},
+                {"question": "Part (b)", "fullSolution": "@[pdf](/documents/editor-content/source.pdf|Source)"},
+            ]},
+        }
+        self.assertTrue(studio.has_local_media_references(draft))
+
+    def test_media_references_are_collected_from_all_nested_content_fields(self):
+        draft = {
+            "body": "Body video: @[video](/videos/editor-content/lesson.mp4|Lesson)",
+            "fields": {"subQuestions": [{
+                "fullSolution": "![Diagram](/images/notes/10/math/c1/diagram.gif)",
+            }]},
+        }
+        refs = studio.referenced_public_assets(draft, {})
+        self.assertEqual(set(refs), {
+            "/videos/editor-content/lesson.mp4",
+            "/images/notes/10/math/c1/diagram.gif",
+        })
+
+    def test_package_asset_placeholders_are_replaced_in_nested_fields(self):
+        record = {
+            "body": "Body text.",
+            "fields": {"subQuestions": [{"fullSolution": "{{asset:diagram}}"}]},
+        }
+        replaced = studio.map_nested_strings(
+            record,
+            lambda value: value.replace("{{asset:diagram}}", "![Diagram](/images/notes/10/math/c1/diagram.svg)"),
+        )
+        self.assertIn("![Diagram](/images/notes/10/math/c1/diagram.svg)", replaced["fields"]["subQuestions"][0]["fullSolution"])
+
+class ProtectedAutoMergeTests(unittest.TestCase):
+    def test_auto_merge_refuses_to_queue_without_required_checks(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"required_status_checks": null}'
+        with mock.patch.object(studio.urllib.request, "urlopen", return_value=response), \
+             mock.patch.object(studio.shutil, "which", return_value="gh") as which, \
+             mock.patch.object(studio.subprocess, "run") as run:
+            result = studio.protected_auto_merge_status("token", 123, Path(tempfile.gettempdir()))
+        self.assertIn("no required CI status checks", result)
+        which.assert_not_called()
+        run.assert_not_called()
+
+    def test_auto_merge_requires_both_main_build_and_cloudflare_checks(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"required_status_checks":{"contexts":["Security, TypeScript & Cloudflare Pages Build"]}}'
+        with mock.patch.object(studio.urllib.request, "urlopen", return_value=response), \
+             mock.patch.object(studio.shutil, "which", return_value="gh") as which, \
+             mock.patch.object(studio.subprocess, "run") as run:
+            result = studio.protected_auto_merge_status("token", 123, Path(tempfile.gettempdir()))
+        self.assertIn("Cloudflare Pages", result)
+        self.assertIn("Missing required checks", result)
+        which.assert_not_called()
+        run.assert_not_called()
+
+    def test_auto_merge_refuses_when_github_cli_is_unavailable(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"required_status_checks":{"contexts":["Security, TypeScript & Cloudflare Pages Build","Cloudflare Pages"]}}'
+        with mock.patch.object(studio.urllib.request, "urlopen", return_value=response), \
+             mock.patch.object(studio.shutil, "which", return_value=None), \
+             mock.patch.object(studio.subprocess, "run") as run:
+            result = studio.protected_auto_merge_status("token", 123, Path(tempfile.gettempdir()))
+        self.assertIn("GitHub CLI is unavailable", result)
+        run.assert_not_called()
+
+    def test_auto_merge_uses_github_auto_mode_not_a_direct_merge(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"required_status_checks":{"contexts":["Security, TypeScript & Cloudflare Pages Build","Cloudflare Pages"]}}'
+        completed = subprocess.CompletedProcess(args=["gh"], returncode=0, stdout="Auto-merge enabled", stderr="")
+        with mock.patch.object(studio.urllib.request, "urlopen", return_value=response), \
+             mock.patch.object(studio.shutil, "which", return_value="gh"), \
+             mock.patch.object(studio.subprocess, "run", return_value=completed) as run:
+            result = studio.protected_auto_merge_status("token", 123, Path(tempfile.gettempdir()))
+        self.assertIn("GitHub auto-merge requested", result)
+        args = run.call_args.args[0]
+        self.assertIn("--auto", args)
+        self.assertIn("--squash", args)
+        self.assertNotIn("--admin", args)
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

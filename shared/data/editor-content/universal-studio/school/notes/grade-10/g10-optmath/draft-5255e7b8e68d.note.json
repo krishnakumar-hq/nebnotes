@@ -1,0 +1,53 @@
+{
+  "id": "draft-5255e7b8e68d",
+  "subjectId": "g10-optmath",
+  "chapterId": "g10-optmath-c01",
+  "grade": "10",
+  "status": "published",
+  "title": "Algebra",
+  "summary": "Functions: inverse functions, domain and range, composite functions, and the key conditions for inverse mappings.",
+  "introduction": "A function maps inputs to outputs. This topic explains how to reverse a function, identify domain and range, and combine functions.",
+  "lessonText": "## Functions\n\n### Inverse Functions and Mapping\n\nThe inverse of a function is a function that reverses the mapping of the original function.\n\nIf a function \\(f\\) maps an element \\(x\\) to an element \\(y\\), then its inverse \\(f^{-1}\\) maps \\(y\\) back to \\(x\\).\n\nMathematically,\n\n\\[ f(x)=y \\iff f^{-1}(y)=x \\]\n\n**Important properties**\n\n- The domain of the inverse is the range of the original function.\n- The range of the inverse is the domain of the original function.\n- An inverse function exists when the original function is one-to-one and its inverse relation is also a function.\n\n\\[f^{-1}(x)\\ne\\frac{1}{f(x)}\\]\n\nThe inverse function and reciprocal of a function are different concepts.\n\n### Domain and Range\n\nThe range consists of all second elements of the ordered pairs.\n\n\\[ \\text{Range}=\\left\\{\\frac12,\\frac13,\\frac14\\right\\} \\]\n\nFor an ordered pair \\((a,b)\\), the first element belongs to the domain and the second element belongs to the range.\n\n### Composite Functions\n\nA composite function is a function obtained by applying one function to the output of another function.\n\nIn other words, a composite function is formed by combining two functions.\n\nIf \\(f\\) and \\(g\\) are two functions, the composite function of \\(f\\) and \\(g\\) is written as:\n\n\\[ (f\\circ g)(x)=f(g(x)) \\]\n\nHere:\n\n- \\(g(x)\\) is the inner function.\n- \\(f(x)\\) is the outer function.\n- The function \\(g\\) is applied first.\n- The function \\(f\\) is applied afterwards.\n\n**Example:**\n\nLet,\n\n\\[ f(x)=2x+1 \\]\n\nand\n\n\\[ g(x)=x+3 \\]\n\nWe have,\n\n\\[ (f\\circ g)(x)=f(g(x)) \\]\n\nSubstituting \\(g(x)=x+3\\),\n\n\\[ =f(x+3) \\]\n\nSince \\(f(x)=2x+1\\),\n\n\\[ =2(x+3)+1 \\]\n\n\\[ =2x+6+1 \\]\n\n\\[ =2x+7 \\]\n\nTherefore,\n\n\\[ \\boxed{(f\\circ g)(x)=2x+7} \\]\n\n### Important Revision Concepts\n\nThese are the main rules used throughout this exercise.\n\n| Concept              | Mathematical rule                                                 |\n| -------------------- | ----------------------------------------------------------------- |\n| Inverse function     | Interchange \\(x\\) and \\(y\\), then solve for \\(y\\).          |\n| Ordered-pair inverse | \\((a,b)\\rightarrow(b,a)\\)                                       |\n| Composite function   | \\((f\\circ g)(x)=f(g(x))\\)                                       |\n| Reverse composition  | \\((g\\circ f)(x)=g(f(x))\\)                                       |\n| Identity function    | \\(I(x)=x\\)                                                      |\n| Inverse composition  | \\(f\\circ f^{-1}=I\\)                                             |\n| Inverse composition  | \\(f^{-1}\\circ f=I\\)                                             |\n| Existence of inverse | Original function must be one-to-one for an inverse on its range. |\n\n**Important examination points:**\n\n1. Always interchange \\(x\\) and \\(y\\) when finding the inverse algebraically.\n2. In composite functions, solve the inner function first.\n3. Do not assume that \\(f\\circ g=g\\circ f\\). Function composition is generally not commutative.\n4. Show all algebraic steps in inverse-function problems.\n5. Check the denominator before accepting a rational-function inverse.\n6. In arrow diagrams, check whether two different inputs have the same output when determining whether an inverse function exists.\n",
+  "isPrescribedText": false,
+  "sections": [
+    {
+      "heading": "Functions",
+      "content": "",
+      "subsections": [
+        {
+          "title": "Inverse Functions and Mapping",
+          "content": "The inverse of a function is a function that reverses the mapping of the original function.\n\nIf a function \\(f\\) maps an element \\(x\\) to an element \\(y\\), then its inverse \\(f^{-1}\\) maps \\(y\\) back to \\(x\\).\n\nMathematically,\n\n\\[ f(x)=y \\iff f^{-1}(y)=x \\]\n\n**Important properties**\n\n- The domain of the inverse is the range of the original function.\n- The range of the inverse is the domain of the original function.\n- An inverse function exists when the original function is one-to-one and its inverse relation is also a function.\n\n\\[f^{-1}(x)\\ne\\frac{1}{f(x)}\\]\n\nThe inverse function and reciprocal of a function are different concepts."
+        },
+        {
+          "title": "Domain and Range",
+          "content": "The range consists of all second elements of the ordered pairs.\n\n\\[ \\text{Range}=\\left\\{\\frac12,\\frac13,\\frac14\\right\\} \\]\n\nFor an ordered pair \\((a,b)\\), the first element belongs to the domain and the second element belongs to the range."
+        },
+        {
+          "title": "Composite Functions",
+          "content": "A composite function is a function obtained by applying one function to the output of another function.\n\nIn other words, a composite function is formed by combining two functions.\n\nIf \\(f\\) and \\(g\\) are two functions, the composite function of \\(f\\) and \\(g\\) is written as:\n\n\\[ (f\\circ g)(x)=f(g(x)) \\]\n\nHere:\n\n- \\(g(x)\\) is the inner function.\n- \\(f(x)\\) is the outer function.\n- The function \\(g\\) is applied first.\n- The function \\(f\\) is applied afterwards.\n\n**Example:**\n\nLet,\n\n\\[ f(x)=2x+1 \\]\n\nand\n\n\\[ g(x)=x+3 \\]\n\nWe have,\n\n\\[ (f\\circ g)(x)=f(g(x)) \\]\n\nSubstituting \\(g(x)=x+3\\),\n\n\\[ =f(x+3) \\]\n\nSince \\(f(x)=2x+1\\),\n\n\\[ =2(x+3)+1 \\]\n\n\\[ =2x+6+1 \\]\n\n\\[ =2x+7 \\]\n\nTherefore,\n\n\\[ \\boxed{(f\\circ g)(x)=2x+7} \\]"
+        },
+        {
+          "title": "Important Revision Concepts",
+          "content": "These are the main rules used throughout this exercise.\n\n| Concept              | Mathematical rule                                                 |\n| -------------------- | ----------------------------------------------------------------- |\n| Inverse function     | Interchange \\(x\\) and \\(y\\), then solve for \\(y\\).          |\n| Ordered-pair inverse | \\((a,b)\\rightarrow(b,a)\\)                                       |\n| Composite function   | \\((f\\circ g)(x)=f(g(x))\\)                                       |\n| Reverse composition  | \\((g\\circ f)(x)=g(f(x))\\)                                       |\n| Identity function    | \\(I(x)=x\\)                                                      |\n| Inverse composition  | \\(f\\circ f^{-1}=I\\)                                             |\n| Inverse composition  | \\(f^{-1}\\circ f=I\\)                                             |\n| Existence of inverse | Original function must be one-to-one for an inverse on its range. |\n\n**Important examination points:**\n\n1. Always interchange \\(x\\) and \\(y\\) when finding the inverse algebraically.\n2. In composite functions, solve the inner function first.\n3. Do not assume that \\(f\\circ g=g\\circ f\\). Function composition is generally not commutative.\n4. Show all algebraic steps in inverse-function problems.\n5. Check the denominator before accepting a rational-function inverse.\n6. In arrow diagrams, check whether two different inputs have the same output when determining whether an inverse function exists."
+        }
+      ]
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-13",
+  "readTimeMinutes": 19,
+  "contentSchemaVersion": 2,
+  "topicTitle": "Functions",
+  "outlinePath": [
+    "Algebra",
+    "Functions"
+  ]
+}

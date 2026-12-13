@@ -7,6 +7,8 @@ export type NoticeCategory =
   | 'Important Educational Announcements'
   | 'General Student Notices';
 
+export type NoticeAudience = 'everyone' | 'students' | 'teachers' | 'parents' | 'school-staff';
+
 export interface NoticeItem {
   id: string;
   slug: string;
@@ -15,13 +17,15 @@ export interface NoticeItem {
   summary: string;
   details?: string;
   category: NoticeCategory;
+  /** Intended readers only; the public notice board remains publicly accessible. */
+  audience?: NoticeAudience;
   publishedAtBS: string;
   publishedAtAD: string;
   publishedAtISO: string;
   updatedAtBS?: string;
   updatedAtAD?: string;
   image?: string;
-  source: string;
+  source?: string;
   sourceUrl?: string;
   attachmentUrl?: string;
   pinned: boolean;
@@ -29,7 +33,16 @@ export interface NoticeItem {
   badgeLabel?: string;
 }
 
+
+
+
+
+
+
+import { EDITOR_STUDIO_PLATFORM_NOTICES } from './editorGeneratedStudioPlatformNotices';
+
 export const NOTICES: NoticeItem[] = [
+  ...EDITOR_STUDIO_PLATFORM_NOTICES,
   {
     id: 'notice-2083-08-07-website-coming-soon',
     slug: 'website-coming-soon',

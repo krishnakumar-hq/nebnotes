@@ -37,7 +37,16 @@ export interface ResultItem {
   gradingSystemSummary: string;
 }
 
+
+
+
+
+
+
+import { EDITOR_STUDIO_PLATFORM_RESULTS } from './editorGeneratedStudioPlatformResults';
+
 export const OFFICIAL_RESULTS: ResultItem[] = [
+  ...EDITOR_STUDIO_PLATFORM_RESULTS,
   {
     id: 'res-g12-annual-2083',
     title: 'NEB Grade 12 Annual Examination Results (2083 / 2084)',

@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import katex from 'katex';
 import { escapeHtml } from '../lib/securityUtils';
+import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
+import { InlinePdfMarkerHydrator } from './InlinePdfMarkerHydrator';
 
 interface MathRendererProps {
   content?: string;
@@ -28,7 +30,7 @@ function parseMarkdownTables(text: string): string {
     const renderCell = (cell: string) => {
       let rendered = cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
         try {
-          return `<span class="inline-katex inline-block whitespace-nowrap">${katex.renderToString(formula, { throwOnError: false, output: 'html', trust: false, maxSize: 500, maxExpand: 1000 })}</span>`;
+          return `<span class="inline-katex inline-block whitespace-nowrap">${safeKatexRender(formula, false)}</span>`;
         } catch {
           return escapeHtml(formula);
         }
@@ -120,6 +122,62 @@ function renderMarkdownText(text: string): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+
+  // Render only repository-hosted educational images. External image URLs and
+  // arbitrary HTML are intentionally not accepted from lesson Markdown.
+  html = html.replace(/!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+|\/notices\/[A-Za-z0-9._/-]+)\)/g, (_match, rawAlt: string, src: string) => {
+    if (src.includes('..') || src.includes('//')) return _match;
+    const alt = rawAlt.replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
+    return '<figure class="my-5 w-full"><img src="' + src + '" alt="' + alt + '" loading="lazy" decoding="async" class="mx-auto block h-auto max-h-[560px] max-w-full rounded-xl object-contain" /></figure>';
+  });
+
+  // Render local educational videos only from the managed media directory.
+  html = html.replace(
+    /@\[(?:video)\]\((\/videos\/editor-content\/[A-Za-z0-9._/-]+\.(?:mp4|webm))(?:\|([^\)\n]*))?\)/g,
+    (_match, videoPath: string, rawCaption: string) => {
+      if (videoPath.includes('..') || videoPath.includes('//')) return _match;
+      const caption = escapeHtml((rawCaption || 'Educational video').trim());
+      const mime = videoPath.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4';
+      return '<figure class="my-5 w-full"><video controls playsinline preload="metadata" class="w-full max-h-[560px] rounded-xl bg-black"><source src="' + videoPath + '" type="' + mime + '" /></video><figcaption class="mt-2 text-sm text-slate-600">' + caption + '</figcaption></figure>';
+    }
+  );
+
+  // Render only validated YouTube and Vimeo IDs as privacy-aware external embeds.
+  html = html.replace(
+    /@\[(?:video)\]\((https:\/\/(?:www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}|youtu\.be\/[A-Za-z0-9_-]{11}|vimeo\.com\/[0-9]{1,20}))\)/g,
+    (_match, videoUrl: string) => {
+      const youtube = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      const vimeo = videoUrl.match(/vimeo\.com\/([0-9]{1,20})/);
+      const embedUrl = youtube
+        ? 'https://www.youtube-nocookie.com/embed/' + youtube[1]
+        : vimeo ? 'https://player.vimeo.com/video/' + vimeo[1] : '';
+      if (!embedUrl) return '<a href="' + videoUrl + '" target="_blank" rel="noopener noreferrer">Open educational video</a>';
+      return '<div class="my-5 w-full overflow-hidden rounded-xl bg-black" style="aspect-ratio:16/9"><iframe src="' + embedUrl + '" title="Educational video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen class="h-full w-full border-0"></iframe></div>';
+    }
+  );
+
+  // Inline PDFs are local validated files. Hydrate this placeholder with the
+  // same canvas-based reader used by the local Studio preview.
+  html = html.replace(
+    /@\[(?:pdf)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf)(?:\|([^\)\n]*))?\)/gi,
+    (_match, pdfPath: string, rawCaption: string) => {
+      if (pdfPath.includes('..') || pdfPath.includes('//')) return _match;
+      const caption = escapeHtml((rawCaption || 'PDF document').trim());
+      return '<div data-inline-pdf-src="' + pdfPath + '" data-inline-pdf-title="' + caption + '" class="my-4 w-full" aria-label="' + caption + '"></div>';
+    }
+  );
+
+  // PowerPoint slide decks are stored as macro-free .pptx assets and rendered as
+  // an ordered download block in the lesson/notice body.
+  html = html.replace(
+    /@\[(?:slides)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pptx)(?:\|([^\)\n]*))?\)/gi,
+    (_match, slidesPath: string, rawCaption: string) => {
+      if (slidesPath.includes('..') || slidesPath.includes('//')) return _match;
+      const caption = escapeHtml((rawCaption || 'PowerPoint slides').trim());
+      return '<div class="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + caption + '</p><p class="text-xs text-slate-600">PowerPoint slide deck (.pptx)</p></div><a href="' + slidesPath + '" download class="inline-flex shrink-0 items-center rounded-lg border border-indigo-300 bg-white px-4 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-50">Download slides</a></div>';
+    }
+  );
+
   const inlineCode: string[] = [];
   html = html.replace(/`([^`\n]+?)`/g, (_match, code: string) => {
     const marker = `\uE000INLINECODE${inlineCode.length}END\uE001`;
@@ -182,6 +240,28 @@ function renderMarkdownText(text: string): string {
   );
 }
 
+function findBackslashDelimiter(
+  text: string,
+  delimiter: '[' | ']' | '(' | ')',
+  from = 0,
+): { start: number; end: number } | null {
+  let cursor = from;
+  while (cursor < text.length) {
+    const start = text.indexOf('\\', cursor);
+    if (start === -1) return null;
+    let end = start;
+    while (end < text.length && text[end] === '\\') end++;
+    if (text[end] === delimiter) {
+      const after = text.slice(end);
+      if (!(delimiter === '[' && /^\[[0-9.]+(?:pt|em|px|ex|mm|cm)\]/.test(after))) {
+        return { start, end: end + 1 };
+      }
+    }
+    cursor = end + 1;
+  }
+  return null;
+}
+
 interface MathItem {
   id: string;
   type: 'inline' | 'block';
@@ -212,26 +292,19 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
       }
     }
 
-    // Find \[ (skip LaTeX line-spacing arguments like \[8pt] or \[10pt])
-    let bSearch = 0;
-    while (bSearch < remaining.length) {
-      const bracketIdx = remaining.indexOf('\\[', bSearch);
-      if (bracketIdx === -1) break;
-      if (/^\[[0-9.]+(?:pt|em|px|ex|mm|cm)\]/.test(remaining.substring(bracketIdx + 1))) {
-        bSearch = bracketIdx + 2;
-        continue;
-      }
-      const closingBracket = remaining.indexOf('\\]', bracketIdx + 2);
-      if (closingBracket !== -1) {
+    // Find canonical or legacy over-escaped \[...\] display delimiters.
+    const bracketOpen = findBackslashDelimiter(remaining, '[');
+    if (bracketOpen) {
+      const bracketClose = findBackslashDelimiter(remaining, ']', bracketOpen.end);
+      if (bracketClose) {
         candidates.push({
           type: 'block',
-          startIdx: bracketIdx,
-          endIdx: closingBracket + 2,
-          math: remaining.substring(bracketIdx + 2, closingBracket),
-          leadText: remaining.substring(0, bracketIdx),
+          startIdx: bracketOpen.start,
+          endIdx: bracketClose.end,
+          math: remaining.substring(bracketOpen.end, bracketClose.start),
+          leadText: remaining.substring(0, bracketOpen.start),
         });
       }
-      break;
     }
 
     // Find standalone \begin{aligned|align|align*|cases}...\end{...} without $$ delimiters
@@ -282,17 +355,17 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
       sIdx = dollar + 1;
     }
 
-    // Find \(
-    const parenIdx = remaining.indexOf('\\(');
-    if (parenIdx !== -1) {
-      const closingParen = remaining.indexOf('\\)', parenIdx + 2);
-      if (closingParen !== -1) {
+    // Find canonical or legacy over-escaped \( ... \) inline delimiters.
+    const parenOpen = findBackslashDelimiter(remaining, '(');
+    if (parenOpen) {
+      const parenClose = findBackslashDelimiter(remaining, ')', parenOpen.end);
+      if (parenClose) {
         candidates.push({
           type: 'inline',
-          startIdx: parenIdx,
-          endIdx: closingParen + 2,
-          math: remaining.substring(parenIdx + 2, closingParen),
-          leadText: remaining.substring(0, parenIdx),
+          startIdx: parenOpen.start,
+          endIdx: parenClose.end,
+          math: remaining.substring(parenOpen.end, parenClose.start),
+          leadText: remaining.substring(0, parenOpen.start),
         });
       }
     }
@@ -334,7 +407,7 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
 }
 
 function cleanMath(str: string): string {
-  let s = str.trim();
+  let s = normalizeLatexBackslashes(str.trim());
   // Strip outer delimiters if present so KaTeX never receives redundant nested delimiters
   s = s.replace(/^\$\$+/, '').replace(/\$\$+$/, '').trim();
   s = s.replace(/^\\\[/, '').replace(/\\\]$/, '').trim();
@@ -435,15 +508,34 @@ function alignDisplayMath(s: string): string {
   return '\\begin{aligned}\n' + lines.join(' \\\\[8pt]\n') + '\n\\end{aligned}';
 }
 
+function latexFallbackText(source: string): string {
+  return source
+    .replace(/\\(?:left|right|displaystyle|textstyle)\b/g, '')
+    .replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, '$1')
+    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)')
+    .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
+    .replace(/\\(?:rightarrow|to)\b/g, '→')
+    .replace(/\\(?:neq|ne)\b/g, '≠')
+    .replace(/\\(?:le|leq)\b/g, '≤')
+    .replace(/\\(?:ge|geq)\b/g, '≥')
+    .replace(/\\cdot\b/g, '·')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\infty\b/g, '∞')
+    .replace(/\\([{}])/g, '$1')
+    .replace(/\\[a-zA-Z]+/g, '')
+    .replace(/[{}]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function safeKatexRender(math: string, displayMode: boolean): string {
   let cleaned = cleanMath(math);
-  if (displayMode) {
-    cleaned = alignDisplayMath(cleaned);
-  }
+  if (displayMode) cleaned = alignDisplayMath(cleaned);
   try {
     return katex.renderToString(cleaned, {
       displayMode,
-      throwOnError: false,
+      throwOnError: true,
       output: 'htmlAndMathml',
       strict: false,
       trust: false,
@@ -451,18 +543,10 @@ function safeKatexRender(math: string, displayMode: boolean): string {
       maxExpand: 1000,
     });
   } catch {
-    const fallbackText = escapeHtml(
-      cleaned
-        .replace(/\\mathrm\{([^{}]+)\}/g, '$1')
-        .replace(/\\text\{([^{}]+)\}/g, '$1')
-        .replace(/\\[a-zA-Z]+/g, ' ')
-        .replace(/[{}\\]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-    );
+    const fallbackText = escapeHtml(latexFallbackText(cleaned));
     return displayMode
-      ? `<div class="katex-display math-display-wrapper my-3 font-medium">${fallbackText}</div>`
-      : `<span class="inline-katex inline-block px-0.5 font-medium">${fallbackText}</span>`;
+      ? '<div class="katex-display math-display-wrapper my-3 font-medium" role="note">' + fallbackText + '</div>'
+      : '<span class="inline-katex inline-block px-0.5 font-medium" role="note">' + fallbackText + '</span>';
   }
 }
 
@@ -472,7 +556,11 @@ function safeKatexRender(math: string, displayMode: boolean): string {
 export function ensureDisplayMath(formula: string): string {
   if (!formula) return '';
   const trimmed = formula.trim();
-  if (trimmed.startsWith('$$') || trimmed.startsWith('\\[')) return trimmed;
+  if (trimmed.startsWith('$$')) return trimmed;
+  const bracket = trimmed.match(/^\\+\[([\s\S]*)\\+\]$/);
+  if (bracket) return `$$${bracket[1]}$$`;
+  const paren = trimmed.match(/^\\+\(([\s\S]*)\\+\)$/);
+  if (paren) return `$$${paren[1]}$$`;
   if (trimmed.startsWith('$') && trimmed.endsWith('$') && !trimmed.slice(1, -1).includes('$')) {
     return `$$${trimmed.slice(1, -1)}$$`;
   }
@@ -485,7 +573,7 @@ export function ensureDisplayMath(formula: string): string {
 export function ensureInlineMath(val: string): string {
   if (!val) return '';
   const trimmed = val.trim();
-  if (trimmed.startsWith('$') || trimmed.startsWith('\\(') || trimmed.startsWith('\\[')) return trimmed;
+  if (trimmed.startsWith('$') || /^\\+[([]/.test(trimmed)) return trimmed;
   if (/\\(?:text|times|cdot|frac|sqrt|vec|hat|theta|tau|mu|Delta|alpha|beta|gamma|omega|approx|implies|le|ge|pm)\b|[=><]/.test(trimmed)) {
     return `$${trimmed}$`;
   }
@@ -532,7 +620,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
 }) => {
   const rawText = content ?? math ?? '';
   // Check if formula is a raw LaTeX expression missing standard dollar/bracket delimiters
-  const hasDelimiters = rawText.includes('$') || rawText.includes('\\(') || rawText.includes('\\[');
+  const hasDelimiters = rawText.includes('$') || /\\+[([]/.test(rawText);
   const isPureLatexFormula = !hasDelimiters && (
     rawText.startsWith('\\') ||
     /\\(?:lim|frac|dfrac|sqrt|sum|int|begin|left|alpha|beta|theta|pi|sin|cos|tan|log|ln)\b/.test(rawText)
@@ -543,20 +631,21 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
     : rawText;
 
   const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   if (inline) {
     return (
-      <span
-        className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}
-        dangerouslySetInnerHTML={{ __html: renderedHtml }}
-      />
+      <span className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}>
+        <span ref={containerRef as React.RefObject<HTMLSpanElement>} dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+        <InlinePdfMarkerHydrator key={renderedHtml} containerRef={containerRef} />
+      </span>
     );
   }
 
   return (
-    <div
-      className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}
-      dangerouslySetInnerHTML={{ __html: renderedHtml }}
-    />
+    <div className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}>
+      <div ref={containerRef} dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+      <InlinePdfMarkerHydrator key={renderedHtml} containerRef={containerRef} />
+    </div>
   );
 };

@@ -9,6 +9,8 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../components/MathRenderer';
+import { StructuredNoteReader } from '../../../../../components/StructuredNoteReader';
+import { ChapterNoteContent } from '../../../../../components/ChapterNoteContent';
 import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
@@ -916,15 +918,23 @@ function ChapterNotesReaderContent() {
                       <div>
                         <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
                           {isNepaliSubject
-                            ? (note.isPrescribedText ? 'पाठको मूल पाठ (Prescribed Lesson Text)' : 'पाठको अध्ययन सामग्री')
-                            : (note.isPrescribedText
-                              ? 'Prescribed Lesson Text'
-                              : 'Supplementary Study Guide — Not the Verbatim Textbook Passage')}
+                            ? ((note.id.startsWith('editor-note-') || note.id.startsWith('school-'))
+                              ? 'पाठका नोटहरू'
+                              : note.isPrescribedText ? 'पाठको मूल पाठ (Prescribed Lesson Text)' : 'पाठको अध्ययन सामग्री')
+                            : ((note.id.startsWith('editor-note-') || note.id.startsWith('school-'))
+                              ? 'Notes & Content'
+                              : note.isPrescribedText
+                                ? 'Prescribed Lesson Text'
+                                : 'Supplementary Study Guide — Not the Verbatim Textbook Passage')}
                         </h2>
                         <span className="text-xs text-[#86868B] font-medium">
                           {isNepaliSubject
-                            ? (note.isPrescribedText ? 'पाठ्यक्रम विकास केन्द्र (CDC) आधिकारिक पाठ' : 'पाठ्यक्रम अध्ययन सामग्री')
-                            : (note.isPrescribedText ? 'Official Prescribed Text' : 'Curriculum Study Guide')} • ~{readingTimeMinutes} min read
+                            ? ((note.id.startsWith('editor-note-') || note.id.startsWith('school-'))
+                              ? 'NEB Notes Nepal अध्ययन सामग्री'
+                              : note.isPrescribedText ? 'पाठ्यक्रम विकास केन्द्र (CDC) आधिकारिक पाठ' : 'पाठ्यक्रम अध्ययन सामग्री')
+                            : ((note.id.startsWith('editor-note-') || note.id.startsWith('school-'))
+                              ? 'NEB Notes Nepal study notes'
+                              : note.isPrescribedText ? 'Official Prescribed Text' : 'Curriculum Study Guide')} • ~{readingTimeMinutes} min read
                         </span>
                       </div>
                     </div>
@@ -959,7 +969,7 @@ function ChapterNotesReaderContent() {
                     </div>
                   </div>
 
-                  {!note.isPrescribedText && (
+                  {!note.isPrescribedText && !(note.id.startsWith('editor-note-') || note.id.startsWith('school-')) && (
                     <div className="bg-[#FFF9EB] border border-[#FFE8A3] rounded-xl px-4 py-2.5 text-xs text-[#8A6100] flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0 text-[#D97706]" />
                       <span>
@@ -984,7 +994,11 @@ function ChapterNotesReaderContent() {
                         />
                       )}
                       {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01' && <ChemistryUnit1Diagram />}
-                      <MathRenderer content={note.lessonText} />
+                      {note.contentSchemaVersion === 2 && note.sections?.length ? (
+                        <StructuredNoteReader sections={note.sections} topicTitle={note.topicTitle} subtopicTitle={note.subtopicTitle} />
+                      ) : (
+                        <ChapterNoteContent note={note} />
+                      )}
                     </article>
                   )}
                   {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-unit-7-gaseous-state' && (

@@ -1,200 +1,1427 @@
 # NEB Notes Nepal
-> **Brand Concept:** Your complete study companion for Nepal's school curriculum.  
-> **Tagline:** Learn Clearly. Practice Smartly. Achieve More.
+
+> **Your complete study companion for Nepal's school curriculum.**  
+> **Learn Clearly. Practice Smartly. Achieve More.**
+
+**Website:** [https://nebnotes.pages.dev](https://nebnotes.pages.dev)  
+**GitHub repository:** `krishnakumar-hq/nebnotes`  
+**Primary audience:** Students following Nepal's school curriculum (Grades 6–12) and TU B.Sc. CSIT students.
 
 ---
 
-## 1. Project Overview & Mission
+## 1. About the Project
 
-**NEB Notes Nepal** is a comprehensive educational platform designed specifically for students following Nepal's school curriculum from **Grade 6 through Grade 12**.
+**NEB Notes Nepal** is an independent educational technology project designed to make curriculum-based learning clearer, more structured, and easier to access for students in Nepal.
 
-The platform is built as a complete, production-ready educational system featuring both a **Next.js web application** and an **Android-compatible mobile application (Expo / React Native)** sharing a unified curriculum database and design system.
+It brings together chapter notes, explanations, solved questions, examination practice, revision resources, and academic information in one digital learning environment.
 
-### Key Highlights
-- **Curriculum Alignment:** Fully aligned with Nepal's **Curriculum Development Centre (CDC)** National Curriculum Framework and **National Examinations Board (NEB)** specification grids.
-- **Grades Supported:** Complete curriculum structure for **Grades 6, 7, 8 (BLE), 9, 10 (SEE), 11, and 12**.
-- **Higher Secondary Streams:** Dedicated hubs for **Grade 11 & 12 Science** (Physics, Chemistry, Biology, Mathematics, Computer Science, English, Nepali) and **Grade 11 & 12 Management** (Principles of Accounting, Economics, Business Studies, Business Mathematics).
-- **Safe & Legal Content Provenance:** 100% original pedagogical explanations and newly composed problem sets. No copied commercial guidebooks. Complete source citations linking directly to official government portals (`moecdc.gov.np`, `neb.gov.np`).
-- **Honest Content Coverage Dashboard:** A live administrative dashboard tracking genuine publication percentages, verified sources, and missing chapters queued in the pipeline—never displaying fake 100% metrics.
+The project has two educational tracks:
+
+1. **School Education — Grades 6–12:** A curriculum explorer covering basic education, BLE, SEE, and higher secondary subjects and streams.
+2. **Bachelor's Education — TU B.Sc. CSIT:** A separate undergraduate learning portal organised by semester, course, and unit.
+
+The platform is delivered through a Next.js website, with an Expo/React Native mobile application being developed as a companion experience. Both projects use shared TypeScript curriculum and educational data where applicable.
+
+NEB Notes Nepal is not intended to be just another collection of downloadable notes. Its larger purpose is to connect the different stages of studying:
+
+- Understanding a topic before memorising it.
+- Reading clear, structured explanations.
+- Seeing how formulas, theories, and concepts are applied.
+- Practising questions with complete solutions.
+- Revising important information before examinations.
+- Finding reliable curriculum and examination references.
+- Identifying which learning materials are available and which still need work.
+
+The long-term objective is to build a dependable, continuously maintained digital study resource for Nepal's learners.
+
+## 2. Our Mission, Vision, and Educational Principles
+
+### Our mission
+
+To make high-quality, understandable, curriculum-aware educational support more accessible to students across Nepal, regardless of where they study or which school-level subject they choose.
+
+We aim to reduce the difficulty students face when they have to search across multiple books, websites, documents, and practice resources to understand a single topic.
+
+### Our vision
+
+To develop NEB Notes Nepal into a structured learning ecosystem that supports students throughout their academic journey:
+
+- Basic education and foundational learning.
+- BLE and secondary-level preparation.
+- SEE examination preparation.
+- Grade 11 and Grade 12 Science, Management, and other available streams.
+- Undergraduate learning through TU B.Sc. CSIT.
+- Future expansion into additional verified programmes and educational resources.
+
+### Our educational principles
+
+**Understand before memorising.** Notes should explain concepts, terminology, formulas, and reasoning rather than simply provide material to memorise.
+
+**Show the working.** Mathematical, scientific, and accounting problems should contain understandable steps, not just final answers.
+
+**Connect study with examinations.** Practice resources should help students understand question types, marks, expected answer structure, and examination requirements.
+
+**Use evidence, not unsupported claims.** Curriculum structures, question patterns, important-question selections, and official notices should be connected to identifiable sources.
+
+**Be transparent about coverage.** A subject appearing in the curriculum directory does not mean every chapter has complete notes, questions, or verified solutions.
+
+**Respect educational ownership.** Educational explanations and practice material should be independently prepared. Copyrighted textbooks and commercial guidebooks must not be reproduced as if they were original project content.
+
+**Improve continuously.** Incorrect, incomplete, outdated, or unclear material should be identified and corrected.
+
+## 3. Who Is NEB Notes Nepal For?
+
+| Learner | How the platform helps |
+|---|---|
+| Grades 6–8 students | Build foundational understanding and revise basic-level subjects. |
+| Grade 9 students | Study secondary-level concepts and prepare for progression to SEE-level learning. |
+| Grade 10 students | Revise SEE subjects, practise questions, and use examination-oriented resources. |
+| Grade 11 Science students | Study Physics, Chemistry, Mathematics, Biology, Computer Science, and available compulsory subjects. |
+| Grade 12 Science students | Revise higher-secondary concepts, solve problems, and practise board-style questions. |
+| Grade 11–12 Management students | Study Accounting, Economics, Business Studies, Business Mathematics, and available compulsory subjects. |
+| Humanities, Education, and Law students | Explore the curriculum and subject structures represented in the platform. |
+| TU B.Sc. CSIT students | Navigate the eight-semester course structure and access available course and unit resources. |
+
+The curriculum directory is broader than the material currently published. Resource availability varies by grade, subject, chapter, course, and unit.
+
+## 4. Educational Coverage
+
+### A. School Education — Grades 6–12
+
+The school learning structure is organised as:
+
+**Grade → Stream (where applicable) → Subject → Chapter or Lesson → Learning Resources**
+
+The curriculum data includes the following levels:
+
+- Grade 6, Grade 7, and Grade 8 — Basic Education, including BLE-related learning.
+- Grade 9 and Grade 10 — Secondary Education, including SEE-related learning.
+- Grade 11 and Grade 12 — Higher Secondary Education.
+
+### B. Grade 11 and Grade 12 streams
+
+The curriculum data includes subject structures for the following areas, with resource coverage varying between subjects.
+
+**Science**
+
+- Physics
+- Chemistry
+- Mathematics
+- Biology
+- Computer Science
+- English
+- Nepali
+- Other applicable compulsory subjects
+
+**Management**
+
+- Principles of Accounting
+- Economics
+- Business Studies
+- Business Mathematics
+- English
+- Nepali
+- Other applicable compulsory subjects
+
+**Other available curriculum areas**
+
+The repository also contains curriculum structures for selected Humanities, Education, and Law subjects. Their presence in the curriculum data must not be interpreted as proof that every subject has complete published lessons and solutions.
+
+### C. Bachelor's Education — TU B.Sc. CSIT
+
+The Bachelor's portal is a separate part of the platform. It provides a programme, semester, course, and unit-based structure for Tribhuvan University's B.Sc. Computer Science and Information Technology programme.
+
+The current repository contains **66 CSIT course records across eight semesters**:
+
+| Academic year | Semesters |
+|---|---|
+| First Year | Semester 1 and Semester 2 |
+| Second Year | Semester 3 and Semester 4 |
+| Third Year | Semester 5 and Semester 6 |
+| Fourth Year | Semester 7 and Semester 8 |
+
+The course catalogue represents curriculum structure and course metadata. It does not mean that complete notes, practicals, textbook solutions, or examination resources are already available for all 66 courses.
+
+The Bachelor's data includes course codes, credit hours, marks information, course objectives, unit titles, topics, and curriculum references. Additional learning resources are published separately.
+
+The CSIT curriculum source should be checked against the applicable TU curriculum edition. The Central Department of Computer Science and Information Technology lists the B.Sc. CSIT new course (2079) among its official downloads:
+
+[Official TU CDCSIT Downloads](https://cdcsit.tu.edu.np/downloads)
 
 ---
 
-## 2. Platform Architecture
+## 5. Main Student Features and Their Uses
 
-```
+### A. Curriculum Explorer and Subject Directory
+
+**Purpose:** Help students find their actual grade, stream, subject, and chapter without searching through unrelated resources.
+
+Students can start from the grade directory, select a subject, and navigate through its available chapters or lessons.
+
+The curriculum structure helps organise resources consistently and makes it easier to identify missing learning materials.
+
+**Student benefit:** A clear route from the student's academic level to the relevant learning material.
+
+### B. Chapter Notes and Learning Materials
+
+**Purpose:** Explain syllabus topics in a structured, readable, and examination-aware format.
+
+Depending on the subject and the published resource, notes may include:
+
+- Chapter introductions and learning objectives.
+- Definitions and important terminology.
+- Detailed conceptual explanations.
+- English and Nepali terminology where provided.
+- Headings, subheadings, and organised sections.
+- Mathematical equations and scientific formulas.
+- Derivations and proofs.
+- Worked examples and solved numericals.
+- Tables, diagrams, and illustrations.
+- Quick revision points.
+- Important concepts and summaries.
+- Common mistakes and their corrections.
+- References to relevant curriculum or source material.
+
+Mathematics and science material can use LaTeX-style mathematical notation rendered through KaTeX.
+
+For numerical problems, the intended presentation is to show the given information, required quantity, relevant formula, substitution, intermediate calculations, final answer, and units where appropriate.
+
+**Student benefit:** Students can learn a topic in sequence instead of relying only on scattered answers.
+
+### C. Questions and Solutions
+
+**Purpose:** Help students practise different examination and textbook question formats.
+
+The educational data models support question types such as:
+
+- Very Short Answer (VSA).
+- Short Answer (SA).
+- Long Answer (LA).
+- Conceptual questions.
+- Numerical problems.
+- Derivations and proofs.
+- Definitions.
+- Diagram-based questions.
+- Multiple Choice Questions (MCQs).
+
+Solutions are intended to explain the reasoning behind an answer.
+
+For example, a Physics numerical should show the relevant law, given quantities, formula, substitution, calculations, and final unit—not simply display a number.
+
+For Mathematics, each solution should show the algebraic or mathematical steps in a logical order.
+
+For Management and Accounting, the answer should use the appropriate subject format, calculations, and accounting presentation.
+
+**Student benefit:** Students can understand how to construct an answer and how to show their working.
+
+### D. Assignments and Assignment Solutions
+
+**Purpose:** Organise assignment questions and their solutions in one place.
+
+The assignment data structure supports:
+
+- Assignment number and title.
+- Instructions.
+- Total marks.
+- Suggested completion time.
+- Multiple subquestions.
+- Subquestion numbering, such as 1.a and 1.b.
+- Marks for individual questions.
+- Complete or structured solutions.
+- Source references and review status.
+
+Subject-specific presentation can include accounting entries, scientific calculations, mathematical working, and explanatory answers.
+
+Where supported, students can use the PDF export functionality to save or print learning material.
+
+**Student benefit:** Easier assignment revision, better organisation, and access to worked solutions where published.
+
+### E. Important Questions and Examination Revision
+
+**Purpose:** Help students prioritise revision without pretending that an examination prediction is guaranteed.
+
+Important questions can be organised into categories such as:
+
+- High-priority revision.
+- Conceptual mastery.
+- Examination-style questions.
+- Past-paper trends.
+
+The data model supports information such as:
+
+- Question and marks.
+- Topic and chapter.
+- Importance rating.
+- Frequency label.
+- Reason for selecting the question.
+- Specification-grid or learning-objective basis.
+- Solution summary.
+- Full answer.
+- Key points required for a strong answer.
+- Source references and review status.
+
+**Important distinction:** An internally selected important question is not an official guarantee that the question will appear in an examination. An editorial answer rubric must not be described as an official NEB marking scheme unless it is directly supported by an official published document.
+
+**Student benefit:** More organised revision and a clearer understanding of why a question is worth practising.
+
+### F. Model Question Papers and Past Papers
+
+**Purpose:** Give students opportunities to practise examination-style questions and understand paper structure.
+
+The project distinguishes between:
+
+1. **Official sample question papers:** Papers identified as official only when their source has been verified.
+2. **Official past examination papers:** Historical papers whose examination year and source are identifiable.
+3. **Practice model sets:** Independently prepared practice papers designed for revision.
+
+The model-paper data structure supports:
+
+- Grade and subject.
+- Examination type.
+- Academic year.
+- Full marks.
+- Pass marks.
+- Time allowed.
+- Sections and instructions.
+- Question numbering.
+- Marks per question.
+- Answer hints.
+- Full solutions where available.
+- Specification-grid notes.
+- Official source links where applicable.
+
+**Student benefit:** Students can practise time management, question selection, and answer presentation.
+
+Do not assume that the platform currently contains a complete archive of every NEB, SEE, or BLE question paper.
+
+### G. Practice Quizzes and MCQs
+
+**Purpose:** Strengthen understanding through active recall and immediate practice.
+
+The quiz functionality supports multiple-choice questions, answer selection, scoring, and feedback.
+
+The question data can include:
+
+- Question text.
+- Four answer options.
+- Correct answer.
+- Explanation.
+- Grade, subject, and chapter references.
+
+Some learning screens also record question attempts and time taken for analytics.
+
+**Student benefit:** Students can test their understanding instead of only rereading notes.
+
+### H. Flashcards
+
+**Purpose:** Help students remember definitions, formulas, concepts, rules, and important facts.
+
+The flashcard data supports categories such as:
+
+- Formula.
+- Definition.
+- Rule.
+- Concept.
+
+Students can use the flip interaction to test recall before revealing the answer.
+
+**Student benefit:** Short revision sessions and repeated recall of important information.
+
+### I. Formula Sheets and Revision Resources
+
+**Purpose:** Make important information easier to review before examinations.
+
+The study-tools area is intended to bring together concise revision resources, formula references, and checklists.
+
+These tools should support the notes and solutions rather than replace the full explanation of a topic.
+
+### J. AI Question Solver
+
+**Purpose:** Provide structured help when a student needs assistance understanding a question.
+
+The website includes a text-based question solver where students can enter a question and select relevant academic context such as grade, subject, and stream.
+
+The web solver follows two paths:
+
+1. It first attempts to match the question with the project's curated solved-question material.
+2. When there is no suitable curated match, it can use the optional server-side Google Gemini integration if `GEMINI_API_KEY` is configured.
+
+The intended response format depends on the subject.
+
+**Physics and Chemistry**
+
+- Relevant concept, law, or principle.
+- Given data.
+- Required quantity.
+- Formula.
+- Substitution and calculations.
+- Final answer and units.
+- Explanation or examination tip.
+
+**Mathematics**
+
+- Relevant mathematical concept.
+- Formula or theorem.
+- Step-by-step solution.
+- Final result.
+
+**Management and Accounting**
+
+- Subject-appropriate explanation.
+- Relevant calculation or accounting format.
+- Structured final answer.
+
+The solver also includes a mechanism for reporting an answer that appears incorrect or incomplete.
+
+**Important limitations:**
+
+- The current website solver is a typed-question interface. Do not assume that document or image upload is supported.
+- Curated matches can be returned without generative AI.
+- Generative answers require the server-side Gemini API key.
+- If the key is unavailable, unmatched questions cannot be treated as fully AI-powered responses.
+- AI-generated answers may contain errors. Students should cross-check important answers with textbooks, teachers, and authoritative sources.
+- The mobile solver currently uses a separate deterministic solution function. It should not be represented as identical to the website's Gemini-backed solver.
+
+### K. Notices and Educational Announcements
+
+**Purpose:** Give students one place to find important educational information maintained by the project.
+
+The notice data structure supports categories such as:
+
+- Platform announcements.
+- NEB notices.
+- SEE notices.
+- Examination updates.
+- Scholarship notices.
+- Important educational announcements.
+- General student notices.
+
+Each notice can contain a title, summary, details, publication dates in Bikram Sambat and Gregorian formats, source, source link, attachment link, and status.
+
+**Student benefit:** Easier access to educational announcements and relevant official references.
+
+**Important limitation:** The notices section is based on project-maintained data. It should not be described as a live, automatic feed from NEB or other government websites.
+
+Students should always verify deadlines, examination notices, and official instructions on the originating government website.
+
+### L. Results Information and Official Portals
+
+**Purpose:** Help students understand where and how official examination results are published.
+
+The results section can provide:
+
+- Examination category.
+- Academic year.
+- Publication status or scheduled window.
+- Relevant official result portals.
+- General instructions.
+- Available SMS or result-access guidance.
+- Rechecking or retotaling information where verified.
+- Grading-system explanations.
+
+**Important limitation:** NEB Notes Nepal is not the official result publication system. It does not independently retrieve or verify an individual student's marksheet using their symbol number.
+
+The final result must be checked through the official portal or service announced by the responsible authority.
+
+### M. Academic Calendar
+
+**Purpose:** Help students understand important academic dates and public holidays.
+
+Calendar events can include:
+
+- Board examination periods.
+- Academic deadlines.
+- Results-related dates.
+- Public holidays.
+- School events.
+- Relevant examination schedules.
+
+Calendar records support both Bikram Sambat (B.S.) and Anno Domini (A.D.) dates.
+
+Events can also include:
+
+- Applicable grade.
+- Geographic or community scope.
+- Event status.
+- Official source.
+- Verification date.
+- Description.
+
+The calendar uses government and official educational references where available. Public holidays and examination schedules can change, so they must be checked again when new official notices are issued.
+
+### N. Search and Navigation
+
+**Purpose:** Reduce the effort required to find a relevant learning resource.
+
+The website includes reusable navigation and search components intended to help students move between grades, subjects, notes, questions, and other sections.
+
+A well-maintained search index should include meaningful subject, chapter, and resource information so that students can find material using familiar terms.
+
+### O. Student Accounts, Profile, and Dashboard
+
+**Purpose:** Provide an account-based area for student-related features.
+
+The website contains registration, login, verification, profile, and dashboard areas.
+
+The web authentication code uses Firebase Authentication. The profile system also uses Firebase-related services for account information and profile data.
+
+The educational platform includes features and data models for:
+
+- Student profile information.
+- Study activity.
+- Study streaks.
+- Saved learning resources.
+- Chapter progress.
+- Recent learning activity.
+- Student analytics.
+
+**Important storage distinction:**
+
+- Web bookmarks and chapter progress currently use browser `localStorage`; they are not automatically synchronised across browsers and devices.
+- Study streak/profile information is handled separately through the Firebase account-related code.
+- Cloud learning analytics are handled by the Cloudflare D1 analytics implementation.
+
+These are separate storage mechanisms. A student's locally saved bookmark should not be described as a cloud-synchronised bookmark unless that feature is implemented and verified.
+
+### P. Community, Contact, and Feedback
+
+**Purpose:** Give students a way to reach the project and report issues with learning content.
+
+The website contains Community and Contact areas, along with feedback/reporting interfaces for educational material.
+
+These are intended to support:
+
+- Reporting incorrect answers.
+- Identifying missing explanations.
+- Suggesting improvements.
+- Contacting the project.
+- Supporting content quality improvement.
+
+The implementation and delivery method of each feedback form should be checked before promising that every submitted report is automatically delivered to a central editorial inbox.
+
+---
+
+## 6. The Content Quality and Verification System
+
+Educational accuracy is one of the most important responsibilities of NEB Notes Nepal.
+
+A large quantity of content is not useful if the explanations are inaccurate, the syllabus is outdated, or the question structure is misleading.
+
+### A. Curriculum source policy
+
+Curriculum structures and examination references should be checked against the relevant official material, including:
+
+- Curriculum Development Centre (CDC).
+- National Examinations Board (NEB).
+- Tribhuvan University and the Central Department of Computer Science and Information Technology for B.Sc. CSIT.
+- Other government bodies responsible for official notices, public holidays, and examination information.
+
+A reference to an official website is not enough on its own. Editors should identify the exact document, edition, year, or applicable specification whenever possible.
+
+### B. Content provenance
+
+The project data supports source references containing information such as:
+
+- Source name.
+- Source URL.
+- Publisher.
+- Retrieval date.
+- Licence or permission category.
+- Additional notes.
+
+The source categories include:
+
+- `public_curriculum`
+- `open_educational`
+- `permission_granted`
+- `citation_only`
+
+These categories help maintain a distinction between public curriculum references, openly licensed resources, authorised materials, and sources that may only be cited.
+
+### C. Editorial review statuses
+
+The school content model supports the following statuses:
+
+| Status | Meaning |
+|---|---|
+| `draft` | Content is being prepared and is not ready for publication. |
+| `needs_review` | Content requires editorial or subject review. |
+| `verified` | Content has passed the applicable verification process. |
+| `published` | Content is approved for publication through the relevant content system. |
+| `rejected` | Content has been rejected during review. |
+| `needs_correction` | Content requires correction before it can be approved. |
+
+Bachelor's resources currently use their own related status model: `draft`, `needs_review`, `verified`, and `published`.
+
+A status label should reflect a real editorial action. It must not be assigned merely because a document exists or has been uploaded.
+
+### D. Subject-specific accuracy checks
+
+**Mathematics**
+
+- Verify formulas and notation.
+- Check every algebraic transformation.
+- Validate final results.
+- Use consistent mathematical symbols.
+- Keep each solution logically ordered.
+- Check that diagrams and tables support the question.
+
+**Physics**
+
+- Check the underlying physical law.
+- Verify the formula and assumptions.
+- Check SI units and conversions.
+- Validate numerical substitutions.
+- Confirm that the final answer is physically meaningful.
+
+**Chemistry**
+
+- Check chemical formulae and equations.
+- Balance reactions where required.
+- Verify units, conditions, and calculations.
+- Check structures, diagrams, and terminology.
+
+**Biology**
+
+- Check scientific terminology.
+- Validate biological processes and diagrams.
+- Ensure that definitions and classifications are accurate.
+
+**Computer Science**
+
+- Check algorithms and programming logic.
+- Verify syntax where a language is specified.
+- Distinguish source code from sample output.
+- Test examples when practical.
+- Ensure that diagrams, tables, and truth tables are logically correct.
+
+**Management and Accounting**
+
+- Verify accounting treatment and calculations.
+- Check journal-entry format and debit/credit logic.
+- Keep assumptions and working notes visible.
+- Check that numerical totals agree.
+
+### E. Avoiding misleading examination claims
+
+NEB Notes Nepal must not:
+
+- Claim that an internally written practice paper is an official NEB paper.
+- Claim that a question is guaranteed to appear in an examination.
+- Present editorial suggestions as an official marking scheme.
+- Claim full syllabus coverage when only the chapter structure exists.
+- Show a resource as verified without a real review.
+- Present an old examination schedule as current.
+
+---
+
+## 7. Curriculum and Official Reference Links
+
+The following websites are important sources for maintaining the educational content.
+
+| Organisation | Purpose | Official reference |
+|---|---|---|
+| Curriculum Development Centre | Curriculum, textbooks, guidelines, and educational publications | [moecdc.gov.np](https://moecdc.gov.np/) |
+| CDC Curriculum Catalogue | Published curriculum documents | [CDC Curriculum](https://moecdc.gov.np/category/course--g-/) |
+| CDC Guidelines | Curriculum frameworks and educational guidelines | [CDC Guidelines](https://www.moecdc.gov.np/category/77/) |
+| National Examinations Board | Examination notices, results, model questions, and assessment documents | [neb.gov.np](https://neb.gov.np/) |
+| NEB Model Questions | Official model-question access point | [NEB Model Questions](https://neb.gov.np/model-questions) |
+| TU Central Department of CSIT | B.Sc. CSIT curriculum and official downloads | [cdcsit.tu.edu.np/downloads](https://cdcsit.tu.edu.np/downloads) |
+| TU Institute of Science and Technology | University-level information and downloads | [iost.tu.edu.np](https://www.iost.tu.edu.np/) |
+| Ministry of Home Affairs | Government and public holiday notices | [moha.gov.np](https://moha.gov.np/) |
+| Nepal Panchanga Nirnayak Bikas Samiti | Calendar and Panchanga references | [npns.gov.np](https://npns.gov.np/) |
+
+Official curricula and examination frameworks can be revised. For example, CDC's publication catalogue includes updated curriculum documents, while NEB publishes separate assessment frameworks for BLE, SEE, and Grade 12.
+
+For that reason, the applicable curriculum version and verification date must be recorded when maintaining the platform.
+
+---
+
+## 8. Honest Content Coverage
+
+NEB Notes Nepal aims to show what is actually available rather than presenting a misleading picture of completeness.
+
+There are three different things that must not be confused:
+
+1. **Curriculum coverage:** A grade, subject, chapter, course, or unit exists in the curriculum directory.
+2. **Resource availability:** Learning material, solutions, or practice questions exist for that item.
+3. **Verified publication:** The resource has passed the required review and is approved for student use.
+
+A chapter appearing in the curriculum directory does not automatically satisfy the other two conditions.
+
+### Coverage dashboard
+
+The repository contains a content-coverage calculation and a coverage matrix component.
+
+The intended purpose is to show information such as:
+
+- Total chapters in a subject.
+- Chapters with notes.
+- Chapters with solved questions.
+- Chapters with assignments.
+- Chapters with important questions.
+- Number of questions.
+- Source-reference counts.
+- Pending review counts.
+- Missing chapters or content still needed.
+
+### Current accuracy limitation
+
+The coverage calculation needs further correction before its percentages can be treated as final verified-publication metrics.
+
+In the current implementation, some resource counts include records from different review statuses, while the missing-chapter calculation checks for verified notes. The `lastUpdated` date is also hard-coded.
+
+Therefore, the current percentage should not be advertised as a fully dynamic, status-aware measure of verified content.
+
+The required improvement is to make the calculation status-aware, use genuine update timestamps, define exactly what counts as complete, and calculate verification only from resources that satisfy the relevant quality checks.
+
+**The project's principle is simple: report the real state of educational content, including missing work.**
+
+---
+
+## 9. Website Architecture
+
+The website is the primary student-facing learning platform.
+
+### Main student-facing routes
+
+| Route | Purpose |
+|---|---|
+| `/` | Homepage and entry point to the learning platform. |
+| `/grades` | Grade directory. |
+| `/grades/[grade]` | Grade-specific learning area. |
+| `/subjects` | Subject and curriculum discovery. |
+| `/solutions` | Questions and solution directory. |
+| `/assignments` | Assignment resources and solutions. |
+| `/important-questions` | Examination-focused revision questions. |
+| `/model-papers` | Model papers and practice sets. |
+| `/study-tools` | Quizzes, flashcards, and revision tools. |
+| `/ai-solver` | Text-based question-solving interface. |
+| `/bachelors` | Bachelor's programme directory. |
+| `/notices` | Educational announcements. |
+| `/results` | Examination-result information and official links. |
+| `/calendar` | Academic dates and public holidays. |
+| `/community` | Student community area. |
+| `/contact` | Contact and feedback. |
+| `/profile` | Student profile. |
+| `/dashboard` | Student learning dashboard. |
+| `/about` | Project mission and educational policy. |
+| `/privacy` | Privacy information. |
+
+Authentication routes include login, registration, email verification, password reset, and profile completion.
+
+### Administrative routes
+
+The repository contains separate administrative and developer areas.
+
+- `/admin` — administrative content and governance area.
+- `/admin/login` — administrator login.
+- `/developer` — developer-facing technical area.
+- `/developer/login` — developer login.
+
+These are not ordinary student destinations. Access must be controlled through server-side authentication and permission checks. Hiding a link or button is not a substitute for backend authorisation.
+
+---
+
+## 10. Repository Structure
+
+The following is a practical overview of the current repository structure. It focuses on the main application and maintenance areas rather than listing every individual lesson file.
+
+```text
 EduAPP/
-├── web/                       # Next.js 14 App Router Web Application
-│   ├── app/                   # App Router pages and API routes
-│   │   ├── page.tsx           # Homepage (Hero, Search, Grades, Streams, Featured Notes)
-│   │   ├── grades/            # Grade catalogs (Grades 6–12)
-│   │   ├── subjects/          # Subject guides & chapter readers
-│   │   ├── solutions/         # Q&A Solutions directory (VSA, SA, LA, Numericals)
-│   │   ├── assignments/       # Multi-part assignment solutions with PDF export
-│   │   ├── important-questions/ # High-yield exam questions with defensible basis
-│   │   ├── model-papers/      # Official NEB model sets & specification grids
-│   │   ├── study-tools/       # Flashcards, formula cheat sheets, revision checklists
-│   │   ├── ai-solver/         # Step-by-step AI Question Solver
-│   │   ├── dashboard/         # Personal student study dashboard & bookmarks
-│   │   ├── admin/             # Content governance & coverage matrix
-│   │   ├── about/             # Mission, provenance policy & CDC compliance
-│   │   └── api/               # Server-side search & AI solver endpoints
-│   ├── components/            # Reusable components (MathRenderer, SearchModal, QuizPlayer)
-│   └── lib/                   # Data store, Supabase client, PDF generator, AI solver
 │
-├── mobile/                    # Android-compatible Expo / React Native App
-│   ├── App.tsx                # Master app controller with native bottom tab navigation
-│   ├── app.json               # Expo configuration (com.nebnotes.nepal)
-│   └── src/
-│       ├── screens/           # Home, Notes, Solver, Quiz, and Saved Screens
-│       ├── store.ts           # Shared data bridge and offline storage
-│       └── theme.ts           # Warm cream & Nepal teal design tokens
+├── web/
+│   ├── app/
+│   │   ├── about/
+│   │   ├── admin/
+│   │   ├── ai-solver/
+│   │   ├── api/
+│   │   │   ├── admin/
+│   │   │   ├── analytics/
+│   │   │   ├── auth/
+│   │   │   ├── bachelors/
+│   │   │   ├── contact/
+│   │   │   ├── developer/
+│   │   │   ├── proxy-pdf/
+│   │   │   ├── search/
+│   │   │   └── solver/
+│   │   ├── assignments/
+│   │   ├── auth/
+│   │   ├── bachelors/
+│   │   ├── calendar/
+│   │   ├── community/
+│   │   ├── contact/
+│   │   ├── dashboard/
+│   │   ├── developer/
+│   │   ├── grades/
+│   │   ├── important-questions/
+│   │   ├── model-papers/
+│   │   ├── notices/
+│   │   ├── profile/
+│   │   ├── questions/
+│   │   ├── results/
+│   │   ├── solutions/
+│   │   ├── study-tools/
+│   │   └── subjects/
+│   │
+│   ├── components/          # Reusable website interface components
+│   ├── lib/                  # Firebase, authentication, analytics,
+│   │                         # data access, search, PDF and solver logic
+│   ├── public/               # Public images and static assets
+│   └── wrangler.toml         # Cloudflare Pages and D1 configuration
 │
-├── shared/                    # Shared TypeScript Types & Educational Content
-│   ├── types.ts               # Core domain models (Grade, Subject, Chapter, Resource)
+├── mobile/
+│   ├── src/
+│   │   ├── app/              # Expo Router routes
+│   │   ├── components/       # Reusable mobile components
+│   │   ├── lib/              # Mobile service integrations
+│   │   ├── screens/          # Mobile screens
+│   │   ├── store.ts          # Mobile data/state container
+│   │   └── theme.ts          # Mobile design tokens
+│   ├── App.tsx
+│   └── app.json
+│
+├── shared/
+│   ├── types.ts              # School and shared content models
+│   ├── types/
+│   │   └── bachelors.ts      # Bachelor's curriculum and resource models
 │   └── data/
-│       ├── curriculum.ts      # Official CDC syllabus & subject specifications
-│       ├── notes.ts           # Authentic chapter notes with KaTeX math steps
-│       ├── questions.ts       # Categorized solved questions (VSA, SA, LA, MCQ)
-│       ├── assignments.ts     # Multi-part assignment sets with working notes
-│       ├── importantQuestions.ts # High-yield questions with marking schemes
-│       ├── modelPapers.ts     # Official NEB sample question papers
-│       ├── flashcards.ts      # Active recall flashcard deck
-│       └── coverage.ts        # Content coverage audit & calculation engine
+│       ├── curriculum.ts
+│       ├── notes.ts
+│       ├── questions.ts
+│       ├── assignments.ts
+│       ├── importantQuestions.ts
+│       ├── modelPapers.ts
+│       ├── flashcards.ts
+│       ├── notices.ts
+│       ├── results.ts
+│       ├── academicCalendar.ts
+│       └── bachelors/
 │
-└── supabase/                  # Database Schema & Migrations
-    └── migrations/
-        └── 20261023_init_schema.sql # Complete PostgreSQL schema with RLS policies
+├── scripts/
+│   ├── nebnotes_unified_content_editor.py
+│   ├── nebnotes_content_editor.py
+│   ├── nebnotes_school_notes_editor.py
+│   ├── Launch_NEbNotes_Unified_Editor.bat
+│   ├── CONTENT_EDITOR_GUIDE.md
+│   ├── verification scripts
+│   └── content and curriculum audit scripts
+│
+├── docs/
+│   ├── MATHEMATICS_CONTENT_STANDARD.md
+│   └── calendar-sources.md
+│
+├── migrations/               # Cloudflare D1 SQL migrations
+├── firestore.rules           # Firestore security rules
+├── storage.rules             # Firebase Storage security rules
+├── supabase/                 # Retained Supabase SQL migrations
+├── package.json
+├── package-lock.json
+├── .node-version
+└── README.md
 ```
 
----
+### Why the `shared/` directory matters
 
-## 3. Technology Stack
+The `shared/` directory contains the central TypeScript models and much of the educational curriculum data.
 
-### Website
-- **Framework:** Next.js 14+ (App Router, Server-Side Static Optimization).
-- **Language:** TypeScript (Strict type safety).
-- **Styling:** Tailwind CSS with warm cream (`#FAF8F5`), Nepal teal (`#0D9488`), and coral accents.
-- **Mathematical Rendering:** KaTeX (`$$...$$` block and `$...$` inline formulas).
-- **PDF Generation:** jsPDF for offline/downloadable notes and assignment solutions.
-- **Icons & Animation:** Lucide Icons, Canvas Confetti for quiz completion.
+This reduces the need to maintain entirely separate copies of school curriculum information for the web and mobile code.
 
-### Mobile Application
-- **Framework:** React Native with Expo SDK.
-- **Language:** TypeScript.
-- **Navigation:** Native touch-friendly tab and stack navigation.
-- **Offline Storage:** Local study vault for bookmarked notes and completed chapters.
-- **Shared Data:** Directly imports the shared curriculum database and AI solver logic.
+It also gives the project a common structure for grades, subjects, chapters, questions, assignments, model papers, and Bachelor's resources.
 
-### Database & Backend
-- **Database:** Supabase PostgreSQL with Row Level Security (RLS).
-- **Authentication:** Email-based registration/login, user study profiles.
-- **Dual Mode (Zero-Config Fallback):** Works seamlessly immediately out-of-the-box using the structured local store; automatically activates cloud PostgreSQL when Supabase credentials are configured.
+However, the shared data layer does not automatically mean that every feature is implemented identically on both platforms. The web and mobile applications still have separate interfaces, service integrations, and state-management code.
 
 ---
 
-## 4. Key Features
+## 11. Technology Stack and System Architecture
 
-### A. Authentic Chapter Notes
-- Chapter-wise comprehensive notes.
-- KaTeX-rendered mathematical equations, derivations, and physics relations.
-- Step-by-step solved numerical examples with Given, To Find, Formulas, and Tips.
-- Definitions with official English and Nepali terminology.
-- Quick revision sheets with high-yield takeaways.
-- Common exam mistakes to avoid with explanations of *why* examiners deduct marks.
-- One-click PDF download with branded headers, footers, and page numbers.
+### A. Website
 
-### B. Q&A and Assignment Solutions
-- Categorized questions: Very Short Answer (VSA), Short Answer (SA), Long Answer (LA), Conceptual, Numerical, Derivations, and Multiple Choice (MCQs).
-- Detailed assignment sets featuring multi-part subquestions (1.a, 1.b, etc.) with accounting journal entries and scientific calculations.
-- Clean PDF export for each assignment.
+| Technology | Role |
+|---|---|
+| Next.js 14 | Web framework and App Router. |
+| React 18 | User-interface components. |
+| TypeScript | Type-safe application and content models. |
+| Tailwind CSS | Website styling and responsive layouts. |
+| KaTeX | Mathematical expression rendering. |
+| jsPDF | PDF generation and export functionality. |
+| Lucide React | Interface icons. |
+| Framer Motion | Selected interface animations. |
+| Canvas Confetti | Quiz-completion feedback. |
 
-### C. High-Yield Important Questions
-- Categorized into High Priority Revision, Conceptual Mastery, and Past Board Exam Trends.
-- Defensible basis citing CDC Specification Grid learning objectives.
-- Full official NEB marking scheme rubrics (how marks are allocated per step).
+### B. Mobile application
 
-### D. Official Model Question Sets
-- Complete board sample papers structured by Group A (MCQs), Group B (Short), and Group C (Long).
-- Pass marks, full marks, time limits, and official source links to `neb.gov.np`.
+| Technology | Role |
+|---|---|
+| Expo SDK 51 | React Native application framework. |
+| React Native 0.74 | Native mobile interface. |
+| TypeScript | Mobile application and data types. |
+| Expo Router | Mobile route structure. |
+| React Navigation | Tab and screen navigation. |
+| Expo SecureStore | Secure storage integration used by the mobile Supabase client. |
 
-### E. AI Question Solver
-- Accepts typed questions or uploaded documents/images.
-- Formats solutions according to subject requirements:
-  - **Physics/Chemistry:** Relevant law, given data, formulas, substitutions, final answer with SI units.
-  - **Mathematics:** Formulas, algebraic steps, final boxed result.
-  - **Management/Accountancy:** Journal entries format compliant with Nepal Accounting Standards (NAS).
-- Works out-of-the-box with built-in pedagogical reasoning; connects to Gemini 1.5 Flash when `GEMINI_API_KEY` is provided.
-- Discrepancy reporting modal for community quality control.
+The mobile application has its own screens, components, and theme. Its current state and authentication limitations are explained in the Mobile Application section below.
 
-### F. Active Recall Study Tools
-- Interactive Practice Quizzes with immediate correct/wrong feedback and confetti celebrations.
-- Flashcard Decks with category pills (Formula, Rule, Definition, Concept), hints, and flip interaction.
-- Printable formula cheat sheets.
-- Pre-exam revision checklist.
-- Personal study dashboard with streak counter, completed chapters checklist, and saved bookmarks.
+### C. Website authentication and user data
 
-### G. Content Coverage Dashboard
-- Internal administrative matrix showing verified coverage per grade and subject.
-- Tracks published notes, solved questions, assignments, and verified references.
-- Identifies missing chapters queued in the pipeline.
-- Publication review workflow: `Draft → Needs Review → Verified → Published`.
-- Bulk JSON/CSV validator for staged curriculum ingestion.
+The current website authentication code uses **Firebase Authentication**.
+
+The repository also contains Firebase integrations for:
+
+- Firestore.
+- Firebase Storage.
+- User profile data.
+- Profile-image handling.
+- Server-side Firebase token verification.
+
+The repository includes `firestore.rules` and `storage.rules` for access control.
+
+Firebase is the primary authentication integration represented by the current web authentication implementation.
+
+### D. Cloudflare Pages
+
+The website is configured for Cloudflare Pages deployment.
+
+Cloudflare is responsible for hosting the deployed website and executing the application's supported deployment/runtime configuration.
+
+The project uses:
+
+- Cloudflare Pages.
+- `@cloudflare/next-on-pages`.
+- Wrangler configuration.
+- Cloudflare D1 for learning analytics and shared rate-limit functionality.
+
+### E. Cloudflare D1 analytics
+
+The project includes a Cloudflare D1 database integration using the `ANALYTICS_DB` binding.
+
+The analytics code is designed to record learning activity such as:
+
+- Learning events.
+- Page and resource activity.
+- Subject and lesson context.
+- Quiz activity.
+- MCQ attempts.
+- Correct and incorrect answer information where available.
+- Time taken for question attempts.
+- Student learning streak calculations.
+- Administrative analytics.
+
+Authenticated student analytics use a pseudonymous student identifier derived from a verified Firebase identity and a server-side secret.
+
+The intention is to avoid storing raw Firebase UIDs, email addresses, or names as the student key in analytics tables.
+
+The SQL migration files for this system are located in the root `migrations/` directory.
+
+### F. Google Gemini integration
+
+The website's generative solver can connect to Google's Gemini API through a server-side `GEMINI_API_KEY`.
+
+The key must remain on the server or in the appropriate encrypted hosting secret configuration. It must never be exposed in a public client-side bundle or committed to the repository.
+
+The curated question database remains useful even when generative AI is not configured.
+
+### G. Supabase: retained integration and migration files
+
+The repository also contains:
+
+- A Supabase JavaScript client.
+- Supabase dependencies.
+- Supabase PostgreSQL migration files.
+- A mobile Supabase client implementation.
+
+These files are part of the codebase, but their presence alone does not prove that Supabase currently powers the primary website authentication, content database, or student synchronisation.
+
+The current web authentication implementation uses Firebase, and the web analytics implementation uses Cloudflare D1.
+
+Supabase-specific functionality should be described as active only after its runtime configuration, data flow, security policies, and end-to-end behaviour have been verified.
 
 ---
 
-## 5. Getting Started & Running the Apps
+## 12. Mobile Application: Current Scope and Limitations
+
+The repository includes an Android-compatible Expo / React Native application with the package identity:
+
+`com.nebnotes.nepal`
+
+The current mobile source contains screens for:
+
+- Home.
+- Notes.
+- Quiz and flashcards.
+- Saved resources.
+- Profile.
+- Question solver.
+- Mathematical testing.
+
+The mobile application is intended to make learning material easier to access on Android devices.
+
+### What is already represented in the source
+
+- Expo-based application structure.
+- Mobile navigation.
+- Shared curriculum imports.
+- Notes and question access.
+- Quiz and flashcard interfaces.
+- A saved-resource screen.
+- A profile screen.
+- A separate deterministic solver interface.
+- Mobile analytics event integration.
+
+### What must not be overstated
+
+The current mobile implementation is not yet equivalent to a fully synchronised, production-ready offline learning application.
+
+In particular:
+
+- The current mobile store uses in-memory state for bookmarks and completed chapters.
+- That state is not a durable offline database and may be lost when the app restarts.
+- The profile screen displays a guest account and sign-in/register controls, but those controls are not yet connected to functioning authentication actions.
+- The mobile Supabase client exists, but the presence of the client does not establish working account synchronisation.
+- The mobile solver is a separate deterministic implementation, not proof that the website's Gemini-based solver is running on mobile.
+
+These areas need implementation and end-to-end testing before the project claims persistent offline storage or working cross-device student synchronisation.
+
+---
+
+## 13. Admin Portal, Developer Area, and Content Governance
+
+NEB Notes Nepal contains separate administrative and developer areas.
+
+Their purposes should remain distinct.
+
+### Admin portal
+
+The administration area is intended for authorised operations such as:
+
+- Educational content governance.
+- Content review and approval.
+- Publication oversight.
+- Coverage monitoring.
+- Student and learning analytics.
+- Administrative management.
+
+The repository contains role-based access-control models and administrative components.
+
+### Developer area
+
+The developer area is for authorised technical and maintenance operations.
+
+It should not automatically provide access to all student information simply because a user has developer-level technical access.
+
+### Server-side permissions
+
+Administrative access must be verified on the server.
+
+A frontend check that hides an administrative button is not sufficient security.
+
+The repository includes:
+
+- Firebase token verification.
+- Server-side role and permission checks.
+- Firestore and Storage security rules.
+- Rate-limit implementation.
+- Security and role-based-access verification scripts.
+- D1 migrations for staff roles and security audit records.
+
+Every production access rule must still be deployed and verified in the actual hosting and database environments.
+
+---
+
+## 14. Content Authoring and Maintenance
+
+Educational content is stored in structured TypeScript data files and the Bachelor's resource directories.
+
+The repository also contains Python-based content-editing tools.
+
+### Current Python editor
+
+The current unified content-editor documentation describes a Notes & Content workflow for:
+
+- School — Grade → Subject → Chapter.
+- Bachelor's — Semester → Course → Unit.
+
+The editor supports writing or pasting a structured Markdown lesson and inserting formatting, mathematical expressions, tables, code, figures, and safe video links.
+
+Its documented workflow currently saves drafts locally and publishes selected content by committing and pushing it to GitHub `master`.
+
+The current editor should not be described as a completed, dedicated multi-workspace editor for every content type. Separate structured forms for all questions, MCQs, papers, notices, and other resources remain a distinct enhancement unless implemented and tested.
+
+See:
+
+- `scripts/CONTENT_EDITOR_GUIDE.md`
+- `scripts/NOTES_ONLY_EDITOR_GUIDE.md`
+- `scripts/nebnotes_unified_content_editor.py`
+
+### Recommended editorial workflow
+
+1. Select the correct grade, subject, chapter, programme, course, or unit.
+2. Check the applicable curriculum and source edition.
+3. Prepare the learning resource.
+4. Verify equations, facts, answers, diagrams, and references.
+5. Assign an honest review status.
+6. Run the relevant content and validation tests.
+7. Publish only the approved resource.
+8. Confirm the production deployment and inspect the live result.
+
+Draft material must not appear in public student-facing resource registries.
+
+---
+
+## 15. Security and Student Data Protection
+
+The project contains several security mechanisms intended to protect student accounts, private content, and administrative operations.
+
+These include:
+
+- Firebase Authentication.
+- Email verification workflows.
+- Cloudflare Turnstile integration for selected authentication flows.
+- Server-side Firebase ID-token verification.
+- Role-based administrative permissions.
+- Firestore security rules.
+- Firebase Storage rules.
+- Protected Bachelor's resource endpoints.
+- Request validation.
+- Rate limiting.
+- Safe URL validation for selected resource endpoints.
+- Pseudonymous learning analytics.
+- Database audit and role-history structures.
+
+The Bachelor's resource API uses a server-side verified-student authentication path for protected content. The current editorial guide describes CSIT Unit 1 as public and later units as protected.
+
+Security is not established merely because a test script exists. Before describing any security control as operational, the project must pass the relevant tests and confirm that its production Firebase rules, Cloudflare secrets, and database settings are correctly deployed.
+
+### Handling secrets
+
+Never commit:
+
+- Gemini API keys.
+- Firebase administrative credentials.
+- Turnstile secret keys.
+- Analytics pseudonym secrets.
+- Email-provider API keys.
+- Database passwords or privileged access tokens.
+
+Only public configuration values intended for client-side use should be exposed as public environment variables.
+
+---
+
+## 16. Local Development Setup
 
 ### Prerequisites
-- Node.js (v18 or higher)
-- npm or pnpm
 
-### Running the Web Application
+The repository pins its Node.js version in `.node-version`.
+
+Current pinned version:
+
+`24.12.0`
+
+Install the matching Node.js version and npm before running the project.
+
+### A. Website development
+
+Run these commands from the repository root:
+
 ```bash
-# Navigate to web directory
-cd web
+# Install root and web workspace dependencies
+npm install
 
-# Run development server
+# Start the Next.js development server
 npm run dev
-# The website will be available at http://localhost:3000
-
-# Build for production
-npm run build
-npm start
 ```
 
-### Running the Mobile Application
+The development website is available at:
+
+```text
+http://localhost:3000
+```
+
+### B. Production build
+
+From the repository root:
+
 ```bash
-# Navigate to mobile directory
+npm run build
+```
+
+### C. Lint
+
+```bash
+npm run lint
+```
+
+### D. Run the repository verification suite
+
+```bash
+npm test
+```
+
+The root test command executes a collection of educational-content, mathematics, Physics, calendar, and Bachelor's verification scripts.
+
+### E. Run targeted tests
+
+Examples:
+
+```bash
+npm run test:bachelors
+npm run test:calendar
+npm run test:physics
+npm run test:math-standard
+npm run test:security
+npm run test:analytics
+npm run test:rate-limit
+npm run test:pdf
+npm run typecheck:mobile
+```
+
+These commands cover selected test suites, not every possible manual acceptance test.
+
+### F. Mobile development
+
+Open a separate terminal:
+
+```bash
 cd mobile
 
-# Start Expo development server
+# Install mobile dependencies
+npm install
+
+# Start the Expo development server
 npm run start
-# Press 'a' for Android emulator, or scan the QR code using Expo Go on an Android device
+```
+
+Use an Android emulator or a compatible Expo Go setup to inspect the mobile application.
+
+Run the mobile TypeScript check with:
+
+```bash
+npm run typecheck
 ```
 
 ---
 
-## 6. Environment Variables
+## 17. Environment Configuration
 
-Create `.env.local` in the `web/` directory (or use `.env.example` as a template):
+The application uses different configuration values for the website, Cloudflare, Firebase, the optional AI service, and other integrations.
+
+Do not copy real secrets into GitHub.
+
+### Website and Firebase configuration
+
+The web application reads Firebase settings such as:
 
 ```env
-# Supabase PostgreSQL (Optional — App falls back to built-in reactive store if omitted)
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-
-# Google Gemini API (Optional — for real-time generative responses in AI Solver)
-GEMINI_API_KEY=your_gemini_api_key
-
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
 ```
+
+Firebase public web configuration values are not substitutes for Firebase security rules or server-side authorisation.
+
+### Cloudflare Turnstile
+
+```env
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+ALLOWED_TURNSTILE_HOSTNAMES=
+```
+
+The secret key must be stored using the encrypted secret configuration provided by the deployment environment.
+
+### Optional Gemini integration
+
+```env
+GEMINI_API_KEY=
+```
+
+Without this key, the website can still return suitable curated question matches, but unmatched generative requests cannot be treated as available AI responses.
+
+### Optional contact email delivery
+
+```env
+RESEND_API_KEY=
+CONTACT_FROM_EMAIL=
+```
+
+These values are relevant only when the optional email-delivery integration is configured.
+
+### Application URL
+
+```env
+NEXT_PUBLIC_APP_URL=
+```
+
+### Analytics secret
+
+The authenticated analytics implementation also requires a server-side pseudonym secret:
+
+```env
+ANALYTICS_PSEUDONYM_PEPPER=
+```
+
+Configure it securely in the Cloudflare deployment environment. Do not commit it.
+
+### Supabase configuration
+
+Supabase variables are relevant only to the specific Supabase integration being used:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
+
+They should not be mistaken for the primary website Firebase authentication configuration.
+
+### Configuration maintenance warning
+
+The existing `.env.example` contains older Supabase-oriented comments and does not fully document the current Firebase and analytics configuration. It should be reconciled with the actual runtime requirements before being treated as a complete setup guide.
 
 ---
 
-## 7. Curriculum Compliance & Provenance Statement
+## 18. Production Hosting and Deployment
 
-All syllabus structures, chapter numbers, and subject codes correspond directly to:
-1. **Curriculum Development Centre (CDC), Sanothimi, Bhaktapur** — Secondary Curriculum Framework (Grade 9–10) and Higher Secondary Curriculum Framework (Grade 11–12).
-2. **National Examinations Board (NEB), Sanothimi, Bhaktapur** — Specification Grids and Model Question Sets.
+The website repository is connected to the Cloudflare Pages deployment configuration.
 
-*NEB Notes Nepal is an independent educational initiative. All educational content is written independently to ensure rigorous copyright compliance.*
+The production branch is:
+
+`master`
+
+For an automatic production deployment, the Cloudflare Pages project must be connected to the correct GitHub repository and configured to use `master` as its production branch.
+
+The expected release flow is:
+
+1. Make a reviewed change.
+2. Commit the intended files.
+3. Push the commit to `master`.
+4. Cloudflare Pages starts the configured production build.
+5. Check the build and deployment result.
+6. Open the production website and verify the change.
+
+A successful Git push does not, by itself, prove that the live website has been updated.
+
+Cloudflare supports automatic deployments from connected Git branches and provides separate preview deployments for non-production branches. Production-branch behaviour depends on the project's branch-control settings.
+
+Official deployment documentation:
+
+- [Cloudflare Pages Git Integration](https://developers.cloudflare.com/pages/configuration/git-integration/)
+- [Cloudflare Pages Branch Deployment Controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
+
+---
+
+## 19. Current Limitations and Development Priorities
+
+A transparent project should state what still needs work.
+
+The following priorities reflect the current repository implementation and the areas that must be improved before stronger product claims are made.
+
+### 1. Verified content coverage
+
+- Make the coverage engine status-aware.
+- Replace hard-coded update dates with real update metadata.
+- Define meaningful completeness criteria.
+- Distinguish curriculum structure from actual published learning resources.
+- Count verified resources accurately.
+
+### 2. Mobile authentication and persistent storage
+
+- Connect the mobile sign-in and registration controls to real authentication actions.
+- Decide on and implement one supported account and synchronisation architecture.
+- Replace temporary in-memory bookmarks and progress with durable local persistence.
+- Provide proper offline resource handling.
+- Test data restoration after app restarts.
+- Verify account synchronisation before advertising it.
+
+### 3. Content-authoring experience
+
+- Expand the current notes-focused editor into a complete editorial application.
+- Provide independent structured workspaces for notes, written questions, MCQs, assignments, model papers, past papers, notices, results, and calendar events.
+- Provide safe image, figure, table, code, and output handling.
+- Keep drafts separate from public student-facing data.
+- Preserve the existing content models and access-control rules.
+
+### 4. Curriculum and source maintenance
+
+- Check new CDC curriculum publications.
+- Check NEB assessment framework revisions.
+- Maintain the correct TU B.Sc. CSIT curriculum edition.
+- Record source document, edition, retrieval date, and verification date.
+- Review notices, examination windows, results guidance, and holidays regularly.
+
+### 5. Consistent design system
+
+- Consolidate common visual tokens across web and mobile.
+- Use consistent typography, spacing, colours, and component behaviour.
+- Keep educational reading pages comfortable on both small and large screens.
+- Avoid unnecessary animation and visual clutter.
+
+### 6. Feedback and quality-control workflow
+
+- Ensure student reports reach an authorised review queue.
+- Track report status and correction history.
+- Prevent a locally stored report from being described as a centrally received report.
+- Maintain an auditable content correction process.
+
+### 7. Documentation and configuration
+
+- Keep `README.md`, `.env.example`, editor guides, and deployment instructions consistent with the actual code.
+- Document which services are active and which integrations are retained or experimental.
+- Keep setup steps reproducible.
+- Verify all production environment variables and security rules.
+
+---
+
+## 20. Copyright, Independence, and Disclaimer
+
+NEB Notes Nepal is an independent educational initiative.
+
+It is not the official website of:
+
+- Curriculum Development Centre.
+- National Examinations Board.
+- Tribhuvan University.
+- Any school, college, or government examination authority.
+
+The project is not intended to replace official government publications, prescribed textbooks, teachers, or institutional instructions.
+
+The educational explanations and independently prepared practice questions should be written and reviewed by the project editorial team.
+
+Official syllabus documents, assessment frameworks, notices, and other source materials should be referenced with appropriate attribution. Copyrighted textbooks, protected commercial guidebooks, and third-party materials must not be reproduced without the required permission or legal basis.
+
+Official examination schedules, admission requirements, results, and academic notices must always be verified with the responsible institution.
+
+**No examination result, important-question selection, or predicted question should be presented as guaranteed.**
+
+### Repository licensing
+
+The current repository is marked `UNLICENSED` and is private. Unless a clear licence is added by the project owner, visitors should not assume they have permission to reuse, redistribute, or commercially use the source code or project content.
+
+---
+
+## 21. Contact and Project Identity
+
+**Project:** NEB Notes Nepal  
+**Tagline:** Learn Clearly. Practice Smartly. Achieve More.  
+**Website:** [https://nebnotes.pages.dev](https://nebnotes.pages.dev)  
+For educational questions, content corrections, or project feedback, use the contact options provided on the website.
+
+---
+
+## 22. The Long-Term Goal
+
+The long-term goal of NEB Notes Nepal is to build a reliable and organised learning environment that connects curriculum, explanations, practice, revision, and academic information.
+
+The project should help students answer five basic questions:
+
+1. **What should I study?** — Curriculum and subject structure.
+2. **How do I understand it?** — Chapter notes, explanations, examples, and figures.
+3. **How do I practise it?** — Questions, MCQs, assignments, and solved problems.
+4. **How should I prepare for examinations?** — Important questions, model papers, revision resources, and official assessment references.
+5. **How do I know the material is reliable?** — Sources, editorial review, verification status, and transparent coverage.
+
+The purpose is not to claim that every resource is already complete. It is to build a platform where students can find useful material, understand how it is prepared, and see the difference between available, reviewed, and verified content.
+
+**NEB Notes Nepal — Learn Clearly. Practice Smartly. Achieve More.**
