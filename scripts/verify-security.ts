@@ -354,7 +354,7 @@ async function runSecurityRegressionSuite() {
 
     // Admin UI relies on serverAdminVerified rather than client profile?.role
     const rootDir = path.resolve(__dirname, '..');
-    const adminPageSrc = fs.readFileSync(path.join(rootDir, 'web/app/admin/page.tsx'), 'utf8');
+    const adminPageSrc = fs.readFileSync(path.join(rootDir, 'web/app/admin/AdminDashboardClient.tsx'), 'utf8');
     assert.ok(
       adminPageSrc.includes('const isAdmin = Boolean(user && serverAdminVerified);'),
       'Admin page must derive isAdmin from user && serverAdminVerified'

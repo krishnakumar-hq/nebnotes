@@ -4,6 +4,7 @@ import path from 'node:path';
 import { NextRequest } from 'next/server';
 
 import { verifyFirebaseIdToken } from '../web/lib/firebaseServerAuth';
+import { verifyPrimaryAdminToken } from '../web/lib/adminPageAuth';
 import {
   PRIMARY_SUPER_ADMIN_EMAIL,
   PRIMARY_SUPER_ADMIN_UID,
@@ -21,6 +22,7 @@ import {
 import { GET as auditLogsGet } from '../web/app/api/admin/audit-logs/route';
 import { GET as studentsGet } from '../web/app/api/admin/students/route';
 import { POST as bachelorPost, DELETE as bachelorDelete } from '../web/app/api/admin/bachelor-resources/route';
+import { POST as adminSessionPost } from '../web/app/api/admin/session/route';
 
 function base64UrlEncode(input: string | Uint8Array): string {
   const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
@@ -47,6 +49,16 @@ function assertEveryAdminApiIsOwnerOnly() {
   }
   assert.match(fs.readFileSync(path.resolve(__dirname, '../web/app/admin/layout.tsx'), 'utf8'), /index:\s*false/);
   assert.match(fs.readFileSync(path.resolve(__dirname, '../web/app/dashboard/layout.tsx'), 'utf8'), /index:\s*false/);
+  const sessionRoute = fs.readFileSync(path.resolve(__dirname, '../web/app/api/admin/session/route.ts'), 'utf8');
+  assert.match(sessionRoute, /PRIMARY_SUPER_ADMIN_UID/);
+  assert.match(sessionRoute, /httpOnly:\s*true/);
+  assert.match(sessionRoute, /secure:\s*true/);
+  assert.match(sessionRoute, /sameSite:\s*'strict'/);
+  for (const page of ['web/app/admin/page.tsx', 'web/app/admin/profile/page.tsx']) {
+    const source = fs.readFileSync(path.resolve(__dirname, '..', page), 'utf8');
+    assert.doesNotMatch(source, /^['"]use client['"]/);
+    assert.match(source, /requirePrimaryAdminPage\(\)/, `${page} must perform server owner verification`);
+  }
 }
 
 async function createSignedTestJwt(
@@ -317,6 +329,26 @@ async function runTests() {
   }) as typeof fetch;
 
   try {
+    // Server page tokens and HTTP-only cookie issuance are bound to the immutable owner UID.
+    {
+      assert.equal(await verifyPrimaryAdminToken(primarySuperAdminToken, verifyOverride), true);
+      assert.equal(await verifyPrimaryAdminToken(contentAdminToken, verifyOverride), false);
+      const ownerSession = await adminSessionPost(new NextRequest('http://localhost/api/admin/session', {
+        method: 'POST', headers: { Authorization: `Bearer ${primarySuperAdminToken}` },
+      }));
+      assert.equal(ownerSession.status, 200);
+      const setCookie = ownerSession.headers.get('set-cookie') || '';
+      assert.match(setCookie, /HttpOnly/i);
+      assert.match(setCookie, /Secure/i);
+      assert.match(setCookie, /SameSite=strict/i);
+      assert.match(setCookie, /Path=\/admin/i);
+      const staffSession = await adminSessionPost(new NextRequest('http://localhost/api/admin/session', {
+        method: 'POST', headers: { Authorization: `Bearer ${contentAdminToken}` },
+      }));
+      assert.equal(staffSession.status, 403);
+      console.log('PASS [1]: Admin pages require server owner verification and secure HTTP-only sessions reject other users');
+    }
+
     // 1. Primary Super Admin protection (even without D1 row)
     {
       const auth = await requirePermission(

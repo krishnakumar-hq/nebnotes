@@ -10,7 +10,7 @@ Production origin: `https://nebnotes.pages.dev`
 - PR [#55](https://github.com/krishnakumar-hq/nebnotes/pull/55) merged at `05d1764a7172a9a3580c0f8cd3d9612a2ed07c93`.
 - PR [#56](https://github.com/krishnakumar-hq/nebnotes/pull/56) fixed the Cloudflare Pages Worker bundle-size failure and merged at `7bf82df8a3d9349e4457a3c174b3569f70a83c50`.
 - The GitHub Actions workflow and the Cloudflare Pages check on PR #56 both succeeded. The Cloudflare check linked deployment `47515990-0bec-49c9-b870-b227fbc3d08f`.
-- Follow-up edits are being prepared on `codex/website-audit-final-2026-12-13`; they are not yet merged or deployed.
+- Consolidated follow-up PR [#57](https://github.com/krishnakumar-hq/nebnotes/pull/57) is open as a draft from branch `codex/website-audit-final-2026-12-13`. Its initial head `97add8b60526688c7f1958ad90a4ae9a306c6906` passed both GitHub Actions and Cloudflare Pages; additional server-gated admin-session changes are being added and require fresh checks.
 
 ## Website changes in the follow-up branch
 
@@ -28,10 +28,10 @@ Production origin: `https://nebnotes.pages.dev`
 ## Security and implementation limits
 
 - The Admin API tests deny ordinary students, stale legacy admin claims, D1 staff role entries and `ADMIN_UIDS`/`ADMIN_EMAILS` allowlists. The immutable owner UID is still authorized when no D1 role record exists.
-- The Admin UI is client-rendered and verifies with `/api/admin/verify`; the API and returned records are owner-only. The current Firebase client architecture does not issue an HTTP-only server session cookie, so the `/admin` HTML shell itself is not server-session-gated. It contains no server-rendered student data; converting to server-authorized page delivery requires adding and maintaining a secure Firebase session-cookie flow.
+- `/admin` and `/admin/profile` are server-rendered route wrappers that require a signed Firebase ID token in a short-lived `HttpOnly`, `Secure`, `SameSite=Strict` cookie. The cookie is issued only after server verification of the immutable primary UID and verified email, expires no later than the ID token, and is refreshed while an authorized admin page is open. Logout clears it. The routes redirect to admin login when verification fails; Admin APIs independently require a verified bearer token and the same primary UID.
 - The registered student view is based on available analytics/profile records, not a complete Firebase Authentication directory. A Firebase Admin service-account integration is not configured; do not interpret analytics records as every registered user.
 - The phone field remains explicitly unverified because no phone verification provider is configured. No MFA setup is advertised as active.
-- `npm audit` reported 25 total dependency advisories (including 1 critical and 16 high across the complete dependency graph). `npm audit --omit=dev` reported 7 production dependency findings (1 critical, 5 high and 1 low), involving Next.js, Firebase/Firestore gRPC and KaTeX. The available Next remediation is a major-version upgrade; it was not applied because it would invalidate the current Cloudflare adapter compatibility without a separate migration and full verification.
+- `npm audit` reported 25 total dependency advisories (including 1 critical and 16 high across the complete dependency graph). `npm audit --omit=dev` reported 7 production dependency findings (1 critical, 5 high and 1 low), involving Next.js, Firebase/Firestore gRPC and KaTeX. The available Next remediation is a major-version upgrade; it was not applied because it would invalidate the current Cloudflare adapter compatibility without a separate migration and full verification. A semver-safe audit-fix dry run stalled on registry access and was stopped without changing files.
 - Gitleaks is not installed in this environment. A complete Git-history secret scan and credential rotation were not performed; no secret value is included in this report.
 
 ## Database, Cloudflare and live status
@@ -54,20 +54,20 @@ Passed locally:
 - `npm run test:bachelors-access` (including Firestore and Storage rules)
 - `npm run test:bachelors-auth`
 - `npm run test:admin-account`
-- `npm run test:rbac` (owner-only Admin API assertions)
+- `npm run test:rbac` (owner-only Admin API and secure server-session assertions)
 - `npm run test:rate-limit`
 - `npm run test:calendar` (167/167; calendar page functionality remains while homepage/navigation promotion is removed)
 - `npx tsc -p web/tsconfig.json --noEmit`
 - `npm run lint` (passes with existing warnings)
-- `npm run build` (Next 14.2.35; generated 672 routes)
+- `npm run build` (Next 14.2.35; generated 670 routes after server-gating admin pages)
 - `git diff --check`
 
 The follow-up Cloudflare Pages build must be confirmed in GitHub Actions because this local Windows environment cannot spawn the adapter's `bash` subprocess.
 
 ## Outstanding work
 
-- Create/review the consolidated follow-up PR and wait for the GitHub security, typecheck, standard build and Cloudflare Pages build checks.
+- Push the server-gated admin-session change to PR #57 and wait for fresh GitHub security, typecheck, standard build and Cloudflare Pages checks.
 - After merge, verify the Cloudflare production deployment and rerun live smoke tests for the favicon, legal pages, sitemap, robots, metadata and APIs.
 - Use authenticated Wrangler access to inspect migration 0005 status, make a protected readable backup before any migration, and apply only if pending.
 - Obtain Cloudflare dashboard access if a future Pages check fails, and owner-provisioned credentials for features that explicitly require Firebase Admin, Turnstile, Resend or GA4.
-- Decide whether to plan a separate supported Next.js/Cloudflare adapter upgrade to resolve the remaining production audit findings.
+- Plan a supported Next.js/Cloudflare adapter upgrade to resolve remaining production dependency advisories.

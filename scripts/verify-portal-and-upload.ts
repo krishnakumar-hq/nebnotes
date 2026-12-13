@@ -86,10 +86,11 @@ function run() {
     const adminProfilePath = path.resolve(process.cwd(), 'web/app/admin/profile/page.tsx');
     assert.ok(fs.existsSync(adminProfilePath));
     const adminProfileSrc = fs.readFileSync(adminProfilePath, 'utf8');
-    assert.ok(adminProfileSrc.includes('/api/admin/verify'));
-    assert.ok(adminProfileSrc.includes('ProfilePhotoUploader'));
-    assert.ok(adminProfileSrc.includes('Permitted Operations'));
-    console.log('PASS [4]: Dedicated /admin/profile enforces /api/admin/verify and isolates staff profile');
+    assert.ok(adminProfileSrc.includes('requirePrimaryAdminPage()'));
+    const adminProfileClient = fs.readFileSync(path.resolve(process.cwd(), 'web/app/admin/profile/AdminProfileClient.tsx'), 'utf8');
+    assert.ok(adminProfileClient.includes('ProfilePhotoUploader'));
+    assert.ok(adminProfileClient.includes('Permitted Operations'));
+    console.log('PASS [4]: Dedicated /admin/profile is server-gated and preserves the owner settings interface');
   }
 
   // 5. Post-Login Welcome Animation exists and is wired into /auth/login and /admin/login

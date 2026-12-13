@@ -1,0 +1,1217 @@
+'use client';
+
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Breadcrumb } from '../../components/Breadcrumb';
+import { CoverageMatrix } from '../../components/CoverageMatrix';
+import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
+import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
+import {
+  AdminOverviewPanel,
+  AdminDataSourcesPanel,
+  AdminRoleManagementPanel,
+  EditorialReviewQueuePanel,
+  ReauthModal,
+  SecurityAuditLogsPanel,
+  StudentManagementPanel,
+} from '../../components/admin/AdminGovernancePanels';
+import { hasPermission, ROLE_METADATA, type Permission, type StaffRole } from '../../lib/rbac';
+import { dataStore } from '../../lib/dataStore';
+import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
+import { useAuth } from '../../lib/authContext';
+import { sanitizeSafeUrl } from '../../lib/securityUtils';
+import {
+  ResourceStatus,
+  BachelorCourseResource,
+  BachelorResourceType,
+} from '../../../shared';
+import {
+  ShieldAlert,
+  BarChart3,
+  FileCheck,
+  Upload,
+  GraduationCap,
+  Lock,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  AlertTriangle,
+  Download,
+  RefreshCw,
+  Users,
+  ShieldCheck,
+  ScrollText,
+  Settings,
+  LogOut,
+  LayoutDashboard,
+} from 'lucide-react';
+
+function AdminDashboardContent() {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'bachelors' ? 'bachelors' : 'coverage';
+  const initialCourseId = searchParams.get('courseId') || '';
+
+  const { user, profile, loading, profileLoading, reloadUser, signOutUser } = useAuth();
+  const [serverAdminVerified, setServerAdminVerified] = useState<boolean>(false);
+  const [serverRole, setServerRole] = useState<StaffRole | null>(null);
+  const [serverPermissions, setServerPermissions] = useState<Permission[]>([]);
+  const [isPrimarySuperAdmin, setIsPrimarySuperAdmin] = useState<boolean>(false);
+  const [serverVerifyLoading, setServerVerifyLoading] = useState<boolean>(true);
+  const [serverVerifyError, setServerVerifyError] = useState<string | null>(null);
+  const [serverVerifyStatus, setServerVerifyStatus] = useState<number | null>(null);
+  const [verifyNonce, setVerifyNonce] = useState<number>(0);
+  const [reauthOpen, setReauthOpen] = useState<boolean>(false);
+  const [pendingReauthAction, setPendingReauthAction] = useState<(() => void) | null>(null);
+  const isAdmin = Boolean(user && serverAdminVerified);
+
+  const hasPerm = (perm: Permission) =>
+    serverPermissions.includes(perm) || hasPermission(serverRole, perm);
+
+  const [activeTab, setActiveTab] = useState<
+    | 'overview'
+    | 'analytics'
+    | 'students'
+    | 'coverage'
+    | 'schoolContent'
+    | 'bachelors'
+    | 'reviews'
+    | 'reports'
+    | 'import'
+    | 'roles'
+    | 'audit'
+    | 'settings'
+  >(initialTab === 'bachelors' ? 'bachelors' : 'overview');
+
+  const coverageData = dataStore.getContentCoverage();
+  const allNotes = dataStore.getAllNotes();
+  const errorReports = dataStore.getErrorReports();
+
+  const [reviewList, setReviewList] = useState(
+    allNotes.map((n) => ({
+      id: n.id,
+      title: n.title,
+      subjectId: n.subjectId,
+      status: n.status,
+      author: n.author,
+      sourceCount: n.sourceReferences.length,
+    }))
+  );
+
+  const [importJsonText, setImportJsonText] = useState('');
+  const [importStatus, setImportStatus] = useState<string | null>(null);
+
+  // Bachelor's CSIT Admin Content State
+  const csitProfiles = bachelorStore.getProfilesForProgramme('csit');
+  const [selectedProfileId, setSelectedProfileId] = useState<string>(csitProfiles[0]?.id || 'csit-2079-grading');
+  const [selectedSem, setSelectedSem] = useState<number>(1);
+  const semCourses = useMemo(
+    () => bachelorStore.getCoursesForSemester(selectedSem, selectedProfileId),
+    [selectedSem, selectedProfileId]
+  );
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('');
+  const selectedCourse = useMemo(
+    () => bachelorStore.getCourseById(selectedCourseId) || semCourses[0],
+    [selectedCourseId, semCourses]
+  );
+
+  const [selectedUnitNumber, setSelectedUnitNumber] = useState<string>('all');
+  const [resType, setResType] = useState<BachelorResourceType>('notes');
+  const [resTitle, setResTitle] = useState('');
+  const [resSummary, setResSummary] = useState('');
+  const [resContent, setResContent] = useState('');
+  const [resAttachLabel, setResAttachLabel] = useState('');
+  const [resAttachUrl, setResAttachUrl] = useState('');
+  const [resStatus, setResStatus] = useState<'draft' | 'needs_review' | 'verified' | 'published'>('published');
+  const [bachelorResources, setBachelorResources] = useState<BachelorCourseResource[]>([]);
+  const [bachelorSearch, setBachelorSearch] = useState('');
+  const [bachelorSemFilter, setBachelorSemFilter] = useState<string>('all');
+  const [bachelorStatusFilter, setBachelorStatusFilter] = useState<string>('all');
+  const [bachelorNotice, setBachelorNotice] = useState<string | null>(null);
+  const [bachelorError, setBachelorError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialCourseId) {
+      const c = bachelorStore.getCourseById(initialCourseId);
+      if (c) {
+        setSelectedSem(c.semesterNumber);
+        setSelectedCourseId(c.id);
+        setActiveTab('bachelors');
+      }
+    }
+  }, [initialCourseId]);
+
+  useEffect(() => {
+    if (semCourses.length > 0 && !semCourses.some((c) => c.id === selectedCourseId)) {
+      setSelectedCourseId(semCourses[0].id);
+      setSelectedUnitNumber('all');
+    }
+  }, [semCourses, selectedCourseId]);
+
+  useEffect(() => {
+    let active = true;
+    if (loading || profileLoading) {
+      setServerVerifyLoading(true);
+      return;
+    }
+    if (!user) {
+      setServerAdminVerified(false);
+      setServerVerifyError(null);
+      setServerVerifyStatus(null);
+      setServerVerifyLoading(false);
+      return;
+    }
+
+    const verifyAdminSession = async () => {
+      setServerVerifyLoading(true);
+      setServerVerifyError(null);
+      try {
+        let token = await user.getIdToken();
+        let res = await fetch('/api/admin/verify', {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        });
+
+        // If the cached ID token was rejected (e.g. expired or recently updated claims/email verification),
+        // force-refresh the Firebase ID token once and retry server verification.
+        if (res.status === 401) {
+          token = await user.getIdToken(true);
+          res = await fetch('/api/admin/verify', {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store',
+          });
+        }
+
+        let payload: {
+          authorized?: boolean;
+          role?: StaffRole;
+          permissions?: Permission[];
+          isPrimarySuperAdmin?: boolean;
+          error?: string;
+        } | null = null;
+        try {
+          payload = (await res.json()) as {
+            authorized?: boolean;
+            role?: StaffRole;
+            permissions?: Permission[];
+            isPrimarySuperAdmin?: boolean;
+            error?: string;
+          };
+        } catch {
+          payload = null;
+        }
+
+        if (!active) return;
+        const ok = res.ok && payload?.authorized === true;
+        setServerAdminVerified(ok);
+        setServerRole(ok && payload?.role ? payload.role : null);
+        setServerPermissions(ok && Array.isArray(payload?.permissions) ? payload.permissions : []);
+        setIsPrimarySuperAdmin(Boolean(ok && payload?.isPrimarySuperAdmin));
+        setServerVerifyStatus(res.status);
+        setServerVerifyError(
+          ok
+            ? null
+            : payload?.error ||
+                `Server-side administrator verification failed (HTTP ${res.status}).`
+        );
+      } catch {
+        if (!active) return;
+        setServerAdminVerified(false);
+        setServerVerifyStatus(null);
+        setServerVerifyError(
+          'Unable to reach the server-side administrator verification endpoint. Please check your connection and try again.'
+        );
+      } finally {
+        if (active) {
+          setServerVerifyLoading(false);
+        }
+      }
+    };
+
+    void verifyAdminSession();
+
+    return () => {
+      active = false;
+    };
+  }, [user, loading, profileLoading, verifyNonce]);
+
+  useEffect(() => {
+    if (isAdmin) {
+      bachelorStore.getAllAdminResources().then(setBachelorResources);
+    }
+  }, [isAdmin]);
+
+  const handleUpdateStatus = (id: string, newStatus: ResourceStatus) => {
+    if (!isAdmin) return;
+    setReviewList((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
+    );
+  };
+
+  const handleBulkImport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAdmin || !user) return;
+    try {
+      if (/"(?:__proto__|constructor|prototype)"\s*:/i.test(importJsonText)) {
+        setImportStatus('Error: Disallowed prototype keys detected in JSON payload.');
+        return;
+      }
+      const parsed = JSON.parse(importJsonText);
+      const items = Array.isArray(parsed) ? parsed : [parsed];
+      if (items.length === 0 || items.length > 200) {
+        setImportStatus('Error: Provide between 1 and 200 valid content records.');
+        return;
+      }
+      const allValid = items.every((rec) => rec && typeof rec === 'object' &&
+        typeof rec.contentType === 'string' && typeof rec.destinationType === 'string' &&
+        typeof rec.destinationId === 'string' && typeof rec.title === 'string' && typeof rec.body === 'string' &&
+        (rec.summary === undefined || typeof rec.summary === 'string'));
+      if (!allValid) {
+        setImportStatus('Error: Each record needs contentType, destinationType, destinationId, title, body, and optional summary.');
+        return;
+      }
+      setImportStatus(`Saving 0/${items.length} draft records to Cloudflare D1...`);
+      let saved = 0;
+      for (const item of items) {
+        const token = await user.getIdToken();
+        const response = await fetch('/api/admin/site-content', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...item, status: 'draft' }),
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          setImportStatus(`Error: Saved ${saved}/${items.length}. Record ${saved + 1} failed: ${data?.error || `HTTP ${response.status}`}.`);
+          return;
+        }
+        saved += 1;
+        setImportStatus(`Saved ${saved}/${items.length} draft records to Cloudflare D1.`);
+      }
+      setImportJsonText('');
+    } catch {
+      setImportStatus('Error: Import failed. Check the JSON and administrator connection, then retry.');
+    }
+  };
+
+  const handleCreateBachelorResource = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBachelorError(null);
+    setBachelorNotice(null);
+
+    if (!isAdmin || !user || !selectedCourse) {
+      setBachelorError('Server-verified administrator authorization is required.');
+      return;
+    }
+
+    if (!resTitle.trim() || !resContent.trim()) {
+      setBachelorError('Please provide both a title and content.');
+      return;
+    }
+
+    let safeAttachment: { label: string; url: string } | undefined;
+    if (resAttachLabel.trim() || resAttachUrl.trim()) {
+      const validatedUrl = sanitizeSafeUrl(resAttachUrl, { allowRelative: true });
+      if (!resAttachLabel.trim() || !validatedUrl) {
+        setBachelorError('Attachment requires both a label and a valid http(s) or relative URL.');
+        return;
+      }
+      safeAttachment = { label: resAttachLabel.trim(), url: validatedUrl };
+    }
+
+    const unitNum = selectedUnitNumber !== 'all' ? Number(selectedUnitNumber) : undefined;
+    const unitObj = unitNum
+      ? selectedCourse.units.find((u) => u.unitNumber === unitNum)
+      : undefined;
+
+    const newItem: BachelorCourseResource = {
+      id: `bch-${selectedCourse.courseCode.toLowerCase()}-${Date.now()}`,
+      programmeId: 'csit',
+      curriculumProfileId: selectedProfileId,
+      semesterNumber: selectedCourse.semesterNumber,
+      courseId: selectedCourse.id,
+      unitId: unitObj?.id,
+      unitNumber: unitNum,
+      resourceType: resType,
+      title: resTitle.trim(),
+      summary: resSummary.trim() || undefined,
+      content: resContent.trim(),
+      attachments: safeAttachment ? [safeAttachment] : undefined,
+      status: resStatus,
+      author: profile?.displayName || user?.email || 'Administrator',
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      const idToken = await user.getIdToken();
+      const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken);
+      const finalItem = savedItem || newItem;
+      setBachelorResources((prev) => [finalItem, ...prev.filter((r) => r.id !== finalItem.id)]);
+      setResTitle('');
+      setResSummary('');
+      setResContent('');
+      setResAttachLabel('');
+      setResAttachUrl('');
+      setBachelorNotice(`Saved "${finalItem.title}" to Firestore via verified admin endpoint.`);
+    } catch (err: unknown) {
+      const eObj = err as { message?: string };
+      setBachelorError(eObj.message || 'Could not save Bachelor\'s content item.');
+    }
+  };
+
+  const handleDeleteBachelorResource = async (id: string) => {
+    if (!isAdmin || !user) return;
+    try {
+      const idToken = await user.getIdToken();
+      await bachelorStore.deleteAdminResource(id, isAdmin, idToken);
+      setBachelorResources((prev) => prev.filter((r) => r.id !== id));
+    } catch (err: unknown) {
+      const eObj = err as { message?: string };
+      setBachelorError(eObj.message || 'Could not delete Bachelor\'s content item.');
+    }
+  };
+
+  const handleRetryVerification = async () => {
+    setServerVerifyLoading(true);
+    try {
+      await reloadUser();
+    } catch {
+      // reloadUser handles expired session sign-out if needed
+    } finally {
+      setVerifyNonce((n) => n + 1);
+    }
+  };
+
+  if (loading || (user && (profileLoading || serverVerifyLoading))) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-[#6E6E73]">
+        Verifying administrator session...
+      </div>
+    );
+  }
+
+  // Strict Role-Based Access Guard: Ordinary students and unauthenticated visitors cannot access Admin tools
+  if (!user) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 space-y-6">
+        <Breadcrumb items={[{ label: 'Administration' }]} />
+        <div className="bg-white rounded-3xl p-8 border border-[#E5E5EA] shadow-apple-sm text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#1D1D1F]/5 text-[#1D1D1F] flex items-center justify-center mx-auto">
+            <Lock className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl font-bold text-[#1D1D1F]">Administrator Sign-In Required</h1>
+          <p className="text-sm text-[#6E6E73] leading-relaxed">
+            Content management for Grades 6–12 and Bachelor&apos;s (CSIT) is restricted to authorized NEB Notes Nepal administrators. Sign in with your existing administrator account to continue.
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/admin/login?returnUrl=/admin"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F172A] text-white text-sm font-semibold hover:bg-[#1E293B]"
+            >
+              <span>Sign In to Admin Portal</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 space-y-6">
+        <Breadcrumb items={[{ label: 'Administration' }]} />
+        <div className="bg-white rounded-3xl p-8 border border-rose-200 shadow-apple-sm text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl font-bold text-[#1D1D1F]">Administrator Permission Required</h1>
+          <div className="space-y-2 text-sm text-[#6E6E73] leading-relaxed">
+            <p>
+              Signed in as <strong className="text-[#1D1D1F]">{user.email}</strong>, but server-side administrator verification failed
+              {serverVerifyStatus ? ` (HTTP ${serverVerifyStatus})` : ''}.
+            </p>
+            <p className="text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5 text-xs font-medium">
+              {serverVerifyError || 'Server-side administrator verification could not be completed.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={handleRetryVerification}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D1D1F] text-white text-xs font-semibold hover:bg-black"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Refresh &amp; Retry Verification</span>
+            </button>
+            {!user.emailVerified && (
+              <Link
+                href="/auth/verify-email?returnUrl=/admin"
+                className="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700"
+              >
+                Verify Email Address
+              </Link>
+            )}
+            <Link
+              href="/bachelors"
+              className="px-4 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#1B5E20]"
+            >
+              Return to Bachelor&apos;s Portal
+            </Link>
+            <Link
+              href="/dashboard"
+              className="px-4 py-2 rounded-xl bg-[#F5F5F7] text-[#1D1D1F] text-xs font-semibold border border-[#E5E5EA]"
+            >
+              Student Dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <Breadcrumb items={[{ label: 'Administration & Curriculum Coverage' }]} />
+
+      {/* Header */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-soft space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#0F172A] text-white uppercase tracking-wider">
+              {serverRole ? ROLE_METADATA[serverRole].label : 'Admin Portal'}
+            </span>
+            {isPrimarySuperAdmin && (
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Primary Super Admin
+              </span>
+            )}
+            <span className="text-xs text-slate-500 font-medium">
+              Authenticated as {profile?.displayName || user.email}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/admin/profile"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Admin Profile
+            </Link>
+            {hasPerm('system.monitor') && (
+              <Link
+                href="/developer"
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Developer Console
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => void signOutUser()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
+          Administration &amp; Governance Portal
+        </h1>
+        <p className="text-xs sm:text-sm text-nepal-slate max-w-3xl leading-relaxed">
+          Role-based institutional administration for Grades 6–12, Bachelor&apos;s (B.Sc. CSIT), student support, editorial review, and security governance.
+        </p>
+
+        {/* Permission-Filtered Admin Tabs */}
+        <div className="pt-4 border-t border-slate-200 flex flex-wrap gap-2 text-xs">
+          <button
+            onClick={() => setActiveTab('overview')}
+            className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl font-semibold transition-all ${
+              activeTab === 'overview'
+                ? 'bg-[#0F172A] text-white shadow-soft'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }`}
+          >
+            <LayoutDashboard className="w-3.5 h-3.5" />
+            <span>Overview</span>
+          </button>
+
+          {hasPerm('analytics.read') && (
+            <button
+              onClick={() => setActiveTab('analytics')}
+              className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl font-semibold transition-all ${
+                activeTab === 'analytics'
+                  ? 'bg-[#0F172A] text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Learning Analytics</span>
+            </button>
+          )}
+
+          {hasPerm('students.read') && (
+            <button
+              onClick={() => setActiveTab('students')}
+              className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl font-semibold transition-all ${
+                activeTab === 'students'
+                  ? 'bg-[#0F172A] text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Student Management</span>
+            </button>
+          )}
+
+          {hasPerm('content.read') && (
+            <button
+              onClick={() => setActiveTab('schoolContent')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'schoolContent' ? 'bg-nepal-teal text-white shadow-soft' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
+            >
+              <FileCheck className="w-3.5 h-3.5" />
+              <span>School Content</span>
+            </button>
+          )}
+
+          {hasPerm('content.read') && (
+            <button
+              onClick={() => setActiveTab('coverage')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === 'coverage'
+                  ? 'bg-nepal-teal text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>School Curriculum</span>
+            </button>
+          )}
+
+          {hasPerm('content.read') && (
+            <button
+              onClick={() => setActiveTab('bachelors')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === 'bachelors'
+                  ? 'bg-[#2E7D32] text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <GraduationCap className="w-3.5 h-3.5" />
+              <span>Bachelor&apos;s (CSIT)</span>
+            </button>
+          )}
+
+          {(hasPerm('content.review') || hasPerm('content.create')) && (
+            <button
+              onClick={() => setActiveTab('reviews')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === 'reviews'
+                  ? 'bg-nepal-teal text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <FileCheck className="w-3.5 h-3.5" />
+              <span>Editorial Review</span>
+            </button>
+          )}
+
+          {hasPerm('analytics.read') && (
+            <button
+              onClick={() => setActiveTab('reports')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === 'reports'
+                  ? 'bg-nepal-teal text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>Reports ({errorReports.length})</span>
+            </button>
+          )}
+
+          {hasPerm('content.create') && (
+            <button
+              onClick={() => setActiveTab('import')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === 'import'
+                  ? 'bg-nepal-teal text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Content Import</span>
+            </button>
+          )}
+
+          {hasPerm('admins.read') && (
+            <button
+              onClick={() => setActiveTab('roles')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === 'roles'
+                  ? 'bg-[#0F172A] text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Administrators</span>
+            </button>
+          )}
+
+          {hasPerm('security.audit.read') && (
+            <button
+              onClick={() => setActiveTab('audit')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === 'audit'
+                  ? 'bg-[#0F172A] text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <ScrollText className="w-3.5 h-3.5" />
+              <span>Audit Logs</span>
+            </button>
+          )}
+
+          {hasPerm('settings.manage') && (
+            <button
+              onClick={() => setActiveTab('settings')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === 'settings'
+                  ? 'bg-[#0F172A] text-white shadow-soft'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <Settings className="w-3.5 h-3.5" />
+              <span>Settings</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {user && (
+        <ReauthModal
+          open={reauthOpen}
+          user={user}
+          onClose={() => {
+            setReauthOpen(false);
+            setPendingReauthAction(null);
+          }}
+          onSuccess={() => {
+            setReauthOpen(false);
+            const fn = pendingReauthAction;
+            setPendingReauthAction(null);
+            if (fn) fn();
+          }}
+        />
+      )}
+
+      <AdminDataSourcesPanel user={user} />
+
+      {activeTab === 'overview' && <AdminOverviewPanel user={user} />}
+
+      {activeTab === 'students' && hasPerm('students.read') && (
+        <StudentManagementPanel user={user} canSupport={hasPerm('students.support')} />
+      )}
+
+      {activeTab === 'roles' && hasPerm('admins.read') && (
+        <AdminRoleManagementPanel
+          user={user}
+          canManage={hasPerm('admins.manage')}
+          onRequireReauth={(retry) => {
+            setPendingReauthAction(() => retry);
+            setReauthOpen(true);
+          }}
+        />
+      )}
+
+      {activeTab === 'audit' && hasPerm('security.audit.read') && (
+        <SecurityAuditLogsPanel user={user} />
+      )}
+
+      {activeTab === 'reviews' && (hasPerm('content.review') || hasPerm('content.create')) && (
+        <EditorialReviewQueuePanel
+          user={user}
+          canCreate={hasPerm('content.create')}
+          canReview={hasPerm('content.review')}
+          canPublish={hasPerm('content.publish')}
+        />
+      )}
+
+      {activeTab === 'settings' && hasPerm('settings.manage') && (
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900">Security &amp; Platform Settings</h2>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Server-side RBAC is active. Privileged operations require verified Firebase ID tokens, email verification, and recent reauthentication for role governance, retention cleanup, and published content deletion.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="font-semibold text-slate-800">MFA &amp; Reauthentication</div>
+              <div className="text-slate-500 mt-1">
+                15-minute `auth_time` freshness window enforced server-side on `admins.manage`, `settings.manage`, and `content.delete`.
+              </div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="font-semibold text-slate-800">Primary Super Admin Protection</div>
+              <div className="text-slate-500 mt-1">
+                Designated primary Super Administrator cannot be downgraded or revoked via API.
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'analytics' && hasPerm('analytics.read') && <AdminAnalyticsTab />}
+
+      {activeTab === 'coverage' && hasPerm('content.read') && (
+        <div className="space-y-4">
+          <CoverageMatrix coverageData={coverageData} />
+        </div>
+      )}
+
+      {activeTab === 'schoolContent' && hasPerm('content.read') && (
+        <SchoolContentManager
+          user={user}
+          canCreate={hasPerm('content.create')}
+          canEdit={hasPerm('content.edit')}
+          canPublish={hasPerm('content.publish')}
+        />
+      )}
+
+      {/* VIEW 2: BACHELOR'S (CSIT) CONTENT MANAGER */}
+      {activeTab === 'bachelors' && hasPerm('content.read') && (
+        <div className="space-y-6">
+          {/* Curriculum Profile & Hierarchy Selector */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-soft space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-[#1D1D1F]">
+                  Bachelor&apos;s Content Publishing Workflow
+                </h2>
+                <p className="text-xs text-[#6E6E73]">
+                  Programme → Curriculum Profile → Semester → Course → Unit → Study Material
+                </p>
+              </div>
+              <Link
+                href={
+                  selectedCourse
+                    ? `/bachelors/csit/semester-${selectedCourse.semesterNumber}/${selectedCourse.slug}`
+                    : '/bachelors/csit'
+                }
+                className="text-xs font-semibold text-[#2E7D32] hover:underline"
+              >
+                Preview Selected Course →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Curriculum Profile</label>
+                <select
+                  value={selectedProfileId}
+                  onChange={(e) => setSelectedProfileId(e.target.value)}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                >
+                  {csitProfiles.map((cp) => (
+                    <option key={cp.id} value={cp.id}>
+                      {cp.displayLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Semester</label>
+                <select
+                  value={selectedSem}
+                  onChange={(e) => setSelectedSem(Number(e.target.value))}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                    <option key={s} value={s}>
+                      Semester {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Course</label>
+                <select
+                  value={selectedCourse?.id || ''}
+                  onChange={(e) => setSelectedCourseId(e.target.value)}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                >
+                  {semCourses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.courseCode} — {c.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Syllabus Unit</label>
+                <select
+                  value={selectedUnitNumber}
+                  onChange={(e) => setSelectedUnitNumber(e.target.value)}
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                >
+                  <option value="all">Course-wide / All Units</option>
+                  {selectedCourse?.units.map((u) => (
+                    <option key={u.id} value={String(u.unitNumber)}>
+                      Unit {u.unitNumber}: {u.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {bachelorNotice && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{bachelorNotice}</span>
+              </div>
+            )}
+
+            {bachelorError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{bachelorError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleCreateBachelorResource} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label className="block font-semibold text-[#1D1D1F] mb-1">Content Category</label>
+                  <select
+                    value={resType}
+                    onChange={(e) => setResType(e.target.value as BachelorResourceType)}
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                  >
+                    {BACHELOR_RESOURCE_TYPE_META.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-[#1D1D1F] mb-1">Publication Status</label>
+                  <select
+                    value={resStatus}
+                    onChange={(e) =>
+                      setResStatus(e.target.value as 'draft' | 'needs_review' | 'verified' | 'published')
+                    }
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
+                  >
+                    <option value="published">Published (Visible to Students)</option>
+                    <option value="verified">Verified</option>
+                    <option value="needs_review">Needs Review</option>
+                    <option value="draft">Draft (Admin Only)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="text-xs">
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Title</label>
+                <input
+                  type="text"
+                  value={resTitle}
+                  onChange={(e) => setResTitle(e.target.value)}
+                  placeholder="e.g. Unit 1 Lecture Notes: Algorithms, Flowcharts & C Program Structure"
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs"
+                  required
+                />
+              </div>
+
+              <div className="text-xs">
+                <label className="block font-semibold text-[#1D1D1F] mb-1">Short Summary (Optional)</label>
+                <input
+                  type="text"
+                  value={resSummary}
+                  onChange={(e) => setResSummary(e.target.value)}
+                  placeholder="Concise summary shown in course material listing..."
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs"
+                />
+              </div>
+
+              <div className="text-xs">
+                <label className="block font-semibold text-[#1D1D1F] mb-1">
+                  Content (Supports Markdown &amp; LaTeX math)
+                </label>
+                <textarea
+                  rows={6}
+                  value={resContent}
+                  onChange={(e) => setResContent(e.target.value)}
+                  placeholder="Enter verified class notes, worked solutions, lab instructions, or assignment questions..."
+                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs font-mono"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label className="block font-semibold text-[#1D1D1F] mb-1">Attachment Label (Optional)</label>
+                  <input
+                    type="text"
+                    value={resAttachLabel}
+                    onChange={(e) => setResAttachLabel(e.target.value)}
+                    placeholder="e.g. Lab Sheet 1 PDF"
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#1D1D1F] mb-1">Attachment URL (Optional)</label>
+                  <input
+                    type="url"
+                    value={resAttachUrl}
+                    onChange={(e) => setResAttachUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-bold"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Save &amp; Publish to Course</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Existing Published / Staged Bachelor's Items */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5EA] shadow-soft space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
+              <h3 className="text-base font-bold text-[#1D1D1F]">
+                Bachelor&apos;s Course Materials Registry ({bachelorResources.length})
+              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={bachelorSearch}
+                  onChange={(e) => setBachelorSearch(e.target.value)}
+                  placeholder="Search title or course..."
+                  className="px-3 py-1.5 rounded-xl border border-[#D2D2D7] bg-[#F5F5F7] text-xs"
+                />
+                <select
+                  value={bachelorSemFilter}
+                  onChange={(e) => setBachelorSemFilter(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-xl border border-[#D2D2D7] bg-[#F5F5F7] text-xs"
+                >
+                  <option value="all">All Semesters</option>
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                    <option key={s} value={String(s)}>Sem {s}</option>
+                  ))}
+                </select>
+                <select
+                  value={bachelorStatusFilter}
+                  onChange={(e) => setBachelorStatusFilter(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-xl border border-[#D2D2D7] bg-[#F5F5F7] text-xs"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="published">Published</option>
+                  <option value="verified">Verified</option>
+                  <option value="needs_review">Needs Review</option>
+                  <option value="draft">Draft</option>
+                </select>
+                {bachelorResources.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const blob = new Blob([JSON.stringify(bachelorResources, null, 2)], {
+                        type: 'application/json',
+                      });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'bachelors-csit-resources.json';
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export JSON</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {bachelorResources.length === 0 ? (
+              <p className="text-xs text-[#6E6E73]">
+                No custom Bachelor&apos;s notes, solved questions, or lab attachments published yet. Use the form above to add material to any CSIT course and unit.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {bachelorResources
+                  .filter((item) => {
+                    if (bachelorSemFilter !== 'all' && String(item.semesterNumber) !== bachelorSemFilter) {
+                      return false;
+                    }
+                    if (bachelorStatusFilter !== 'all' && item.status !== bachelorStatusFilter) {
+                      return false;
+                    }
+                    if (bachelorSearch.trim()) {
+                      const q = bachelorSearch.trim().toLowerCase();
+                      return (
+                        item.title.toLowerCase().includes(q) ||
+                        item.courseId.toLowerCase().includes(q)
+                      );
+                    }
+                    return true;
+                  })
+                  .slice(0, 80)
+                  .map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-3.5 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold px-2 py-0.5 rounded bg-[#1D1D1F] text-white text-[10px]">
+                          {item.courseId.toUpperCase()}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-[#2E7D32]/10 text-[#2E7D32] font-bold uppercase text-[10px]">
+                          {item.resourceType.replace('_', ' ')}
+                        </span>
+                        <span className="text-[#86868B]">Sem {item.semesterNumber}</span>
+                        {item.unitNumber && <span className="text-[#86868B]">Unit {item.unitNumber}</span>}
+                      </div>
+                      <div className="font-bold text-[#1D1D1F]">{item.title}</div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="px-2.5 py-1 rounded-full bg-white border border-[#E5E5EA] font-semibold capitalize">
+                        {item.status.replace('_', ' ')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteBachelorResource(item.id)}
+                        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                        title="Delete resource"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* VIEW 4: DISCREPANCIES / USER REPORTS */}
+      {activeTab === 'reports' && hasPerm('analytics.read') && (
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-4">
+          <div className="border-b border-cream-200 pb-3">
+            <h3 className="text-lg font-bold text-nepal-navy">
+              User-Reported Errors &amp; Ambiguities ({errorReports.length})
+            </h3>
+            <p className="text-xs text-gray-500">
+              Community feedback submitted via resource pages and AI question solver
+            </p>
+          </div>
+
+          {errorReports.length === 0 ? (
+            <div className="py-8 text-center text-xs text-gray-400">
+              No pending error reports submitted.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {errorReports.map((report: any) => (
+                <div
+                  key={report.id}
+                  className="p-4 rounded-2xl bg-cream-50 border border-cream-200 text-xs space-y-1"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-nepal-navy">
+                      Target: {report.resourceId} ({report.resourceType})
+                    </span>
+                    <span className="text-gray-400 text-[10px]">
+                      {new Date(report.submittedAt).toLocaleString()}
+                    </span>
+                  </div>
+                  <p className="text-nepal-slate">{report.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* VIEW 5: BULK JSON / CSV INGESTION */}
+      {activeTab === 'import' && hasPerm('content.create') && (
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-4">
+          <div className="border-b border-cream-200 pb-3">
+            <h3 className="text-lg font-bold text-nepal-navy">
+              Curriculum Batch Ingestion (JSON Schema Validated)
+            </h3>
+            <p className="text-xs text-gray-500">
+              Paste structured JSON containing chapters, CSIT course materials, solved questions, or assignment items
+            </p>
+          </div>
+
+          <form onSubmit={handleBulkImport} className="space-y-4">
+            <textarea
+              rows={8}
+              value={importJsonText}
+              onChange={(e) => setImportJsonText(e.target.value)}
+              placeholder='[
+  {
+    "id": "bch-csc115-note-1",
+    "courseId": "csit-2079-csc115",
+    "resourceType": "notes",
+    "title": "Unit 1: Algorithms and Flowcharts",
+    "content": "..."
+  }
+]'
+              className="w-full p-4 rounded-2xl bg-cream-50 border border-cream-300 font-mono text-xs text-nepal-navy focus:outline-none focus:border-nepal-teal"
+              required
+            />
+
+            {importStatus && (
+              <div
+                className={`p-3 rounded-xl text-xs font-semibold ${
+                  importStatus.startsWith('Error')
+                    ? 'bg-rose-50 text-rose-800'
+                    : 'bg-emerald-50 text-emerald-800'
+                }`}
+              >
+                {importStatus}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="px-5 py-2.5 rounded-xl bg-nepal-teal text-white text-xs font-bold hover:bg-nepal-teal-dark shadow-soft"
+            >
+              Validate &amp; Stage Ingestion
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-5xl mx-auto px-4 py-12 text-sm text-[#6E6E73]">
+          Loading administration portal...
+        </div>
+      }
+    >
+      <AdminDashboardContent />
+    </Suspense>
+  );
+}

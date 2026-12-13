@@ -1266,6 +1266,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // 7. Sign Out
   const signOutUser = async () => {
+    try {
+      await fetch('/api/admin/session', { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' });
+    } catch {
+      // Firebase sign-out must still complete if the short-lived admin cookie cannot be cleared.
+    }
     await signOut(auth);
     setUser(null);
     setProfile(null);
