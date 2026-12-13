@@ -993,7 +993,7 @@ function ChapterNotesReaderContent() {
                       )}
                       {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01' && <ChemistryUnit1Diagram />}
                       {note.contentSchemaVersion === 2 && note.sections?.length ? (
-                        <StructuredNoteReader sections={note.sections} />
+                        <StructuredNoteReader sections={note.sections} topicTitle={note.topicTitle} subtopicTitle={note.subtopicTitle} />
                       ) : (
                         <MathRenderer content={note.lessonText} />
                       )}
