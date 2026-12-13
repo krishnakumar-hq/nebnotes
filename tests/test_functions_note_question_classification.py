@@ -42,7 +42,7 @@ class FunctionsContentClassificationTests(unittest.TestCase):
         notes = NOTE_REGISTRY.read_text(encoding="utf-8")
         questions = QUESTION_REGISTRY.read_text(encoding="utf-8")
         self.assertNotIn("draft-5255e7b8e68d.note.json", notes)
-        self.assertEqual(questions.count("draft-5255e7b8e68d-q"), 76)
+        self.assertEqual(questions.count("draft-5255e7b8e68d-q"), 38)
 
 
 if __name__ == "__main__":
