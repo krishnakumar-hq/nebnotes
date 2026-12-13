@@ -166,7 +166,7 @@ function PreviewBody() {
         <MathRenderer content={draft.body||''}/>
       </div>:null}
       {isBachelor?<RenderBachelorQuestions questions={fields.questions}/>:null}
-      <RenderAttachments attachments={fields.attachments} attachmentUrl={typeof fields.attachmentUrl === 'string' ? fields.attachmentUrl : undefined}/>
+      <RenderAttachments attachments={fields.attachments} attachmentUrl={typeof fields.attachmentUrl === 'string' && !draft.body?.includes('@[pdf](' + fields.attachmentUrl + '|') ? fields.attachmentUrl : undefined}/>
     </article>
   </main>;
 }
