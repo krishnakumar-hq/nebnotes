@@ -468,15 +468,35 @@ function alignDisplayMath(s: string): string {
   return '\\begin{aligned}\n' + lines.join(' \\\\[8pt]\n') + '\n\\end{aligned}';
 }
 
+function latexFallbackText(source: string): string {
+  return source
+    .replace(/\\(?:left|right|displaystyle|textstyle)\b/g, '')
+    .replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, '$1')
+    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)')
+    .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
+    .replace(/\\(?:rightarrow|to)\b/g, '→')
+    .replace(/\\(?:neq|ne)\b/g, '≠')
+    .replace(/\\(?:le|leq)\b/g, '≤')
+    .replace(/\\(?:ge|geq)\b/g, '≥')
+    .replace(/\\cdot\b/g, '·')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\infty\b/g, '∞')
+    .replace(/\\([{}])/g, '$1')
+    .replace(/\\[a-zA-Z]+/g, '')
+    .replace(/[{}]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function safeKatexRender(math: string, displayMode: boolean): string {
   let cleaned = cleanMath(math);
-  if (displayMode) {
-    cleaned = alignDisplayMath(cleaned);
-  }
+  if (displayMode) cleaned = alignDisplayMath(cleaned);
   try {
+    // Throw on parse errors instead of emitting KaTeX's red raw-TeX error span.
     return katex.renderToString(cleaned, {
       displayMode,
-      throwOnError: false,
+      throwOnError: true,
       output: 'htmlAndMathml',
       strict: false,
       trust: false,
@@ -484,18 +504,10 @@ function safeKatexRender(math: string, displayMode: boolean): string {
       maxExpand: 1000,
     });
   } catch {
-    const fallbackText = escapeHtml(
-      cleaned
-        .replace(/\\mathrm\{([^{}]+)\}/g, '$1')
-        .replace(/\\text\{([^{}]+)\}/g, '$1')
-        .replace(/\\[a-zA-Z]+/g, ' ')
-        .replace(/[{}\\]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-    );
+    const fallbackText = escapeHtml(latexFallbackText(cleaned));
     return displayMode
-      ? `<div class="katex-display math-display-wrapper my-3 font-medium">${fallbackText}</div>`
-      : `<span class="inline-katex inline-block px-0.5 font-medium">${fallbackText}</span>`;
+      ? '<div class="katex-display math-display-wrapper my-3 font-medium" role="note">' + fallbackText + '</div>'
+      : '<span class="inline-katex inline-block px-0.5 font-medium" role="note">' + fallbackText + '</span>';
   }
 }
 
@@ -505,7 +517,7 @@ function safeKatexRender(math: string, displayMode: boolean): string {
 export function ensureDisplayMath(formula: string): string {
   if (!formula) return '';
   const trimmed = formula.trim();
-  if (trimmed.startsWith('$$') || trimmed.startsWith('\\[')) return trimmed;
+  if (trimmed.startsWith('$') || /^\\\\+\\[/.test(trimmed)) return trimmed;
   if (trimmed.startsWith('$') && trimmed.endsWith('$') && !trimmed.slice(1, -1).includes('$')) {
     return `$$${trimmed.slice(1, -1)}$$`;
   }
@@ -518,7 +530,185 @@ export function ensureDisplayMath(formula: string): string {
 export function ensureInlineMath(val: string): string {
   if (!val) return '';
   const trimmed = val.trim();
-  if (trimmed.startsWith('$') || trimmed.startsWith('\\(') || trimmed.startsWith('\\[')) return trimmed;
+  if (trimmed.startsWith('
+  if (/\\(?:text|times|cdot|frac|sqrt|vec|hat|theta|tau|mu|Delta|alpha|beta|gamma|omega|approx|implies|le|ge|pm)\b|[=><]/.test(trimmed)) {
+    return `$${trimmed}$`;
+  }
+  return trimmed;
+}
+
+function renderMathToString(content: string, block: boolean = false): string {
+  if (!content) return '';
+
+  // Defensive normalization for accidental literal \n sequences (never touch \ne, \neq, \nu, \nabla, \not, \newline, \noindent)
+  const normalizedInput = content.replace(/\\n(?=\\(?:begin|end)|[A-Z][a-z]|\*\*)/g, '\n');
+
+  if (block) {
+    const stripped = cleanMath(normalizedInput);
+    return `<div class="katex-display math-display-wrapper my-2 overflow-x-auto">${safeKatexRender(stripped, true)}</div>`;
+  }
+
+  const { tokenizedText, mathItems } = tokenizeMath(normalizedInput);
+  let html = renderMarkdownText(tokenizedText);
+
+  for (const item of mathItems) {
+    if (item.type === 'block') {
+      const rendered = `<div class="katex-display math-display-wrapper my-3 overflow-x-auto">${safeKatexRender(item.math, true)}</div>`;
+      html = html.replace(item.id, () => rendered);
+    } else {
+      const rendered = `<span class="inline-katex inline-block px-0.5">${safeKatexRender(item.math, false)}</span>`;
+      html = html.replace(item.id, () => rendered);
+    }
+  }
+
+  // Clean redundant <br/> adjacent to display math wrappers
+  html = html.replace(/<br\s*\/?>\s*(<div class="katex-display)/g, '$1');
+  html = html.replace(/(<\/div>)\s*<br\s*\/?>/g, '$1');
+
+  return html;
+}
+
+export const MathRenderer: React.FC<MathRendererProps> = ({
+  content,
+  math,
+  className = '',
+  block = false,
+  inline = false,
+}) => {
+  const rawText = content ?? math ?? '';
+  // Check if formula is a raw LaTeX expression missing standard dollar/bracket delimiters
+  const hasDelimiters = rawText.includes('
+  const isPureLatexFormula = !hasDelimiters && (
+    rawText.startsWith('\\') ||
+    /\\(?:lim|frac|dfrac|sqrt|sum|int|begin|left|alpha|beta|theta|pi|sin|cos|tan|log|ln)\b/.test(rawText)
+  ) && !rawText.includes('\n\n') && !rawText.startsWith('#');
+
+  const normalizedContent = (isPureLatexFormula || (!content && Boolean(math) && !hasDelimiters))
+    ? (block ? `$$${rawText}$$` : `$${rawText}$`)
+    : rawText;
+
+  const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
+
+  if (inline) {
+    return (
+      <span
+        className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}
+        dangerouslySetInnerHTML={{ __html: renderedHtml }}
+      />
+    );
+  }
+
+  return (
+    <div
+      className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}
+      dangerouslySetInnerHTML={{ __html: renderedHtml }}
+    />
+  );
+};
+) || /^\\\\+[([]/.test(trimmed)) return trimmed;
+  if (/\\(?:text|times|cdot|frac|sqrt|vec|hat|theta|tau|mu|Delta|alpha|beta|gamma|omega|approx|implies|le|ge|pm)\b|[=><]/.test(trimmed)) {
+    return `$${trimmed}$`;
+  }
+  return trimmed;
+}
+
+function renderMathToString(content: string, block: boolean = false): string {
+  if (!content) return '';
+
+  // Defensive normalization for accidental literal \n sequences (never touch \ne, \neq, \nu, \nabla, \not, \newline, \noindent)
+  const normalizedInput = content.replace(/\\n(?=\\(?:begin|end)|[A-Z][a-z]|\*\*)/g, '\n');
+
+  if (block) {
+    const stripped = cleanMath(normalizedInput);
+    return `<div class="katex-display math-display-wrapper my-2 overflow-x-auto">${safeKatexRender(stripped, true)}</div>`;
+  }
+
+  const { tokenizedText, mathItems } = tokenizeMath(normalizedInput);
+  let html = renderMarkdownText(tokenizedText);
+
+  for (const item of mathItems) {
+    if (item.type === 'block') {
+      const rendered = `<div class="katex-display math-display-wrapper my-3 overflow-x-auto">${safeKatexRender(item.math, true)}</div>`;
+      html = html.replace(item.id, () => rendered);
+    } else {
+      const rendered = `<span class="inline-katex inline-block px-0.5">${safeKatexRender(item.math, false)}</span>`;
+      html = html.replace(item.id, () => rendered);
+    }
+  }
+
+  // Clean redundant <br/> adjacent to display math wrappers
+  html = html.replace(/<br\s*\/?>\s*(<div class="katex-display)/g, '$1');
+  html = html.replace(/(<\/div>)\s*<br\s*\/?>/g, '$1');
+
+  return html;
+}
+
+export const MathRenderer: React.FC<MathRendererProps> = ({
+  content,
+  math,
+  className = '',
+  block = false,
+  inline = false,
+}) => {
+  const rawText = content ?? math ?? '';
+  // Check if formula is a raw LaTeX expression missing standard dollar/bracket delimiters
+  const hasDelimiters = rawText.includes('$') || rawText.includes('\\(') || rawText.includes('\\[');
+  const isPureLatexFormula = !hasDelimiters && (
+    rawText.startsWith('\\') ||
+    /\\(?:lim|frac|dfrac|sqrt|sum|int|begin|left|alpha|beta|theta|pi|sin|cos|tan|log|ln)\b/.test(rawText)
+  ) && !rawText.includes('\n\n') && !rawText.startsWith('#');
+
+  const normalizedContent = (isPureLatexFormula || (!content && Boolean(math) && !hasDelimiters))
+    ? (block ? `$$${rawText}$$` : `$${rawText}$`)
+    : rawText;
+
+  const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
+
+  if (inline) {
+    return (
+      <span
+        className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}
+        dangerouslySetInnerHTML={{ __html: renderedHtml }}
+      />
+    );
+  }
+
+  return (
+    <div
+      className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}
+      dangerouslySetInnerHTML={{ __html: renderedHtml }}
+    />
+  );
+};
+) || /\\\\+[([]/.test(rawText);
+  const isPureLatexFormula = !hasDelimiters && (
+    rawText.startsWith('\\') ||
+    /\\(?:lim|frac|dfrac|sqrt|sum|int|begin|left|alpha|beta|theta|pi|sin|cos|tan|log|ln)\b/.test(rawText)
+  ) && !rawText.includes('\n\n') && !rawText.startsWith('#');
+
+  const normalizedContent = (isPureLatexFormula || (!content && Boolean(math) && !hasDelimiters))
+    ? (block ? `$$${rawText}$$` : `$${rawText}$`)
+    : rawText;
+
+  const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
+
+  if (inline) {
+    return (
+      <span
+        className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}
+        dangerouslySetInnerHTML={{ __html: renderedHtml }}
+      />
+    );
+  }
+
+  return (
+    <div
+      className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}
+      dangerouslySetInnerHTML={{ __html: renderedHtml }}
+    />
+  );
+};
+) || /^\\\\+[([]/.test(trimmed)) return trimmed;
   if (/\\(?:text|times|cdot|frac|sqrt|vec|hat|theta|tau|mu|Delta|alpha|beta|gamma|omega|approx|implies|le|ge|pm)\b|[=><]/.test(trimmed)) {
     return `$${trimmed}$`;
   }
