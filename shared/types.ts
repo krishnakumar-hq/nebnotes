@@ -242,6 +242,20 @@ export interface Chapter {
   orderIndex?: number;
 }
 
+export interface ChapterNoteSubsection {
+  title: string;
+  content: string;
+  subsections?: ChapterNoteSubsection[];
+  callout?: { type: 'tip' | 'warning' | 'info' | 'formula'; title: string; text: string };
+}
+
+export interface ChapterNoteSection {
+  heading: string;
+  content: string;
+  subsections?: ChapterNoteSubsection[];
+  callout?: { type: 'tip' | 'warning' | 'info' | 'formula'; title: string; text: string };
+}
+
 export interface ChapterNote {
   id: string;
   chapterId: string;
@@ -261,12 +275,12 @@ export interface ChapterNote {
   lessonTitle?: string;
   section?: string;
   categoryTitle?: string;
-  sections: {
-    heading: string;
-    content: string; // Markdown with KaTeX support
-    subsections?: { title: string; content: string }[];
-    callout?: { type: 'tip' | 'warning' | 'info' | 'formula'; title: string; text: string };
-  }[];
+  /** Version 2 uses a real nested outline. Version 1 records continue to render lessonText. */
+  contentSchemaVersion?: 2;
+  topicTitle?: string;
+  subtopicTitle?: string;
+  outlinePath?: string[];
+  sections: ChapterNoteSection[];
   definitions: { term: string; nepaliTerm?: string; definition: string }[];
   formulas: { name: string; latex: string; explanation: string; units?: string }[];
   stepByStepExamples: {
