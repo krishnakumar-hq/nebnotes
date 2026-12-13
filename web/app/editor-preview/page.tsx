@@ -16,6 +16,8 @@ type PreviewFields = {
   sections?: Array<{ sectionName: string; instructions?: string; totalMarks?: number; questions: PreviewQuestion[] }>;
   questions?: Array<Record<string, unknown> & { question?: string }>;
   attachments?: Array<{ label?: string; url: string; fileType?: string }>;
+  image?: string;
+  attachmentUrl?: string;
   officialPortals?: Array<{ name: string; url: string; description?: string }>;
   [key: string]: unknown;
 };
@@ -57,15 +59,18 @@ function parseOutline(markdown: string): ChapterNoteSection[] {
   return roots.map(root);
 }
 
-function RenderAttachments({ attachments }: { attachments?: PreviewFields['attachments'] }) {
-  if (!attachments?.length) return null;
-  const safe = attachments.filter(item => /^\/(?:documents|images|videos)\/[A-Za-z0-9._/-]+$/.test(item.url) && !item.url.includes('..') && !item.url.includes('//'));
+function RenderAttachments({ attachments, attachmentUrl }: { attachments?: PreviewFields['attachments']; attachmentUrl?: string }) {
+  const combined = [...(attachments || [])];
+  if (attachmentUrl) combined.push({ label: 'Notice attachment (PDF)', url: attachmentUrl, fileType: 'application/pdf' });
+  if (!combined.length) return null;
+  const safe = combined.filter(item => /^\/(?:documents|images|videos)\/[A-Za-z0-9._/-]+$/.test(item.url) && !item.url.includes('..') && !item.url.includes('//'));
   if (!safe.length) return null;
   return <section className="my-6 space-y-2">
     <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">Attachments</h3>
     {safe.map((item,index) => <div key={item.url+index} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
       <div><p className="font-semibold text-slate-900">{item.label || 'Learning resource'}</p><p className="text-xs text-slate-500">{item.fileType || 'Attached file'}</p></div>
       <a href={item.url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800">Open attachment</a>
+      {/\.pdf$/i.test(item.url) ? <iframe src={item.url} title={item.label || 'PDF attachment'} className="mt-3 h-[620px] min-h-[420px] w-full rounded-lg border border-slate-200 bg-white" loading="lazy" /> : null}
     </div>)}
   </section>;
 }
@@ -146,6 +151,12 @@ function PreviewBody() {
       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{String(context.label||context.programme||'NEB Notes Nepal')}</p>
       <h1 className="mb-3 text-2xl font-bold text-slate-900 sm:text-3xl">{draft.title}</h1>
       {draft.summary?<p className="mb-6 text-slate-600">{draft.summary}</p>:null}
+      {typeof fields.image === 'string' && /^\/(?:notices|images\/editor-content)\/[A-Za-z0-9._/-]+$/.test(fields.image) && !fields.image.includes('..') && !fields.image.includes('//') ? (
+        <figure className="my-5 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={fields.image} alt={draft.title + ' poster'} className="mx-auto block max-h-[560px] w-full object-contain" />
+        </figure>
+      ) : null}
       {isNote?<StructuredNoteReader sections={sections} topicTitle={typeof context.topicTitle==='string'?context.topicTitle:undefined} subtopicTitle={typeof context.subtopicTitle==='string'?context.subtopicTitle:undefined}/>:null}
       {isAssignment?<RenderAssignment fields={fields}/>:null}
       {isModelPaper?<RenderModelPaper fields={fields}/>:null}
@@ -154,7 +165,7 @@ function PreviewBody() {
         <MathRenderer content={draft.body||''}/>
       </div>:null}
       {isBachelor?<RenderBachelorQuestions questions={fields.questions}/>:null}
-      <RenderAttachments attachments={fields.attachments}/>
+      <RenderAttachments attachments={fields.attachments} attachmentUrl={typeof fields.attachmentUrl === 'string' ? fields.attachmentUrl : undefined}/>
     </article>
   </main>;
 }
