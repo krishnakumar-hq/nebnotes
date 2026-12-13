@@ -8,6 +8,15 @@ import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { getNoticeBySlug } from '../../../../shared/data/notices';
 import { MathRenderer } from '../../../components/MathRenderer';
+
+const NOTICE_AUDIENCE_LABELS = {
+  everyone: 'Everyone',
+  students: 'Students',
+  teachers: 'Teachers',
+  parents: 'Parents / guardians',
+  'school-staff': 'School staff',
+} as const;
+
 import {
   Bell,
   Calendar,
@@ -57,6 +66,9 @@ export default function NoticeDetailPage() {
           )}
           <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
             {notice.category}
+          </span>
+          <span className="px-3 py-1 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+            For: {NOTICE_AUDIENCE_LABELS[notice.audience || 'everyone']}
           </span>
           {notice.badgeLabel && (
             <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#D97706]/10 text-[#D97706] border border-[#D97706]/20">
@@ -113,7 +125,7 @@ export default function NoticeDetailPage() {
             </div>
           )}
 
-          {notice.attachmentUrl && /^\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf$/i.test(notice.attachmentUrl) && !notice.attachmentUrl.includes('..') && !notice.attachmentUrl.includes('//') && (
+          {notice.attachmentUrl && !(notice.details || '').includes('@[pdf](' + notice.attachmentUrl) && /^\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf$/i.test(notice.attachmentUrl) && !notice.attachmentUrl.includes('..') && !notice.attachmentUrl.includes('//') && (
             <section className="space-y-3 rounded-2xl border border-[#E5E5EA] bg-white p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
