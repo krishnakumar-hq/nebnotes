@@ -627,6 +627,7 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
               </div>
             </article>
           )}
+        </section>
 
         {/* ========================================================================= */}
         {/* 7. SECTION: शैक्षिक अन्तरक्रियात्मक दृश्य तथा एनिमेसन                      */}
