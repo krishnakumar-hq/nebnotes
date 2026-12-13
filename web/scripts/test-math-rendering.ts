@@ -3,8 +3,10 @@ import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
 
 function stripDelimiters(source: string): string {
   let value = normalizeLatexBackslashes(source.trim());
-  value = value.replace(/^\\\\\\[/, '').replace(/\\\\\\]$/, '');
-  value = value.replace(/^\\\\\\(/, '').replace(/\\\\\\)$/, '');
+  if (value.startsWith('\\\\[')) value = value.slice(2);
+  if (value.endsWith('\\\\]')) value = value.slice(0, -2);
+  if (value.startsWith('\\\\(')) value = value.slice(2);
+  if (value.endsWith('\\\\)')) value = value.slice(0, -2);
   return value.trim();
 }
 
