@@ -210,7 +210,7 @@ function buildSearchIndex(): CompactSearchItem[] {
   return items;
 }
 
-const outPath = path.join(__dirname, '../web/lib/searchIndex.generated.json');
+const outPath = path.join(__dirname, '../web/public/search-index.json');
 const index = buildSearchIndex();
 const serialized = JSON.stringify(index);
 fs.writeFileSync(outPath, serialized, 'utf8');

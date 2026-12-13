@@ -4,8 +4,6 @@ import { GRADE11_MATH_TEXTBOOK_EXERCISES } from '../../shared/data/grade11MathTe
 import { NOTICES } from '../../shared/data/notices';
 import { BACHELOR_SEMESTERS, ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
 
-export const runtime = 'edge';
-
 export default function sitemap(): MetadataRoute.Sitemap {
   // Search-index URLs always describe production; preview builds must not leak their hostnames.
   const baseUrl = 'https://nebnotes.pages.dev';

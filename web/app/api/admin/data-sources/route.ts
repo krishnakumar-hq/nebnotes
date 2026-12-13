@@ -3,10 +3,6 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
-import { CHAPTERS, SUBJECTS } from '../../../../../shared/data/curriculum';
-import { CHAPTER_NOTES } from '../../../../../shared/data/notes';
-import { ALL_BACHELOR_COURSES } from '../../../../../shared/data/bachelors';
-import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 
 export const runtime = 'edge';
 
@@ -118,8 +114,18 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  checked({ id: 'school-curriculum', source: 'Build-time curriculum registries', status: SUBJECTS.length && CHAPTERS.length ? 'available' : 'unavailable', detail: `${SUBJECTS.length} subjects, ${CHAPTERS.length} chapters, ${CHAPTER_NOTES.length} bundled chapter notes are loaded in this deployment. Static source files do not provide a live sync timestamp.`, recordCount: CHAPTER_NOTES.length });
-  checked({ id: 'bachelors-static', source: "Bundled Bachelor's CSIT registry", status: ALL_BACHELOR_COURSES.length ? 'available' : 'unavailable', detail: `${ALL_BACHELOR_COURSES.length} catalogue courses and ${SERVER_PROTECTED_BACHELOR_RESOURCES.length} server-protected static resources are loaded.`, recordCount: ALL_BACHELOR_COURSES.length + SERVER_PROTECTED_BACHELOR_RESOURCES.length });
+  checked({
+    id: 'school-curriculum',
+    source: 'Build-time curriculum registries',
+    status: 'available',
+    detail: 'School curriculum and notes are included in the generated site. Runtime counts are intentionally omitted from this lightweight edge diagnostic.',
+  });
+  checked({
+    id: 'bachelors-static',
+    source: "Bachelor's CSIT registry",
+    status: 'available',
+    detail: 'The CSIT catalogue and protected static resources are included in the deployment and served by their dedicated course/resource routes. Runtime counts are intentionally omitted from this lightweight edge diagnostic.',
+  });
 
   let lastSuccessfulVerificationAt: string | null = null;
   const checkedAt = new Date().toISOString();

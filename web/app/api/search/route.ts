@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import searchIndexData from '../../../lib/searchIndex.generated.json';
+import { fetchStaticAsset } from '../../../lib/cloudflareStaticAssets';
 import { preetiToUnicode } from '../../../../shared/utils/preetiToUnicode';
 
 export const runtime = 'edge';
@@ -23,7 +23,26 @@ interface CompactSearchRecord {
   k: string;
 }
 
-const SEARCH_INDEX = searchIndexData as CompactSearchRecord[];
+let cachedSearchIndex: Promise<CompactSearchRecord[]> | undefined;
+
+async function getSearchIndex(requestUrl: string): Promise<CompactSearchRecord[]> {
+  if (!cachedSearchIndex) {
+    cachedSearchIndex = (async () => {
+      const response = await fetchStaticAsset(requestUrl, '/search-index.json');
+      if (!response.ok) throw new Error(`Search index asset returned HTTP ${response.status}.`);
+      const data: unknown = await response.json();
+      if (!Array.isArray(data)) throw new Error('Search index asset is not a JSON array.');
+      return data as CompactSearchRecord[];
+    })();
+  }
+
+  try {
+    return await cachedSearchIndex;
+  } catch (error) {
+    cachedSearchIndex = undefined;
+    throw error;
+  }
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -43,6 +62,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ query: q, total: 0, results: [] });
   }
 
+  // Reject pathological input before loading the full static index into the isolate.
+  // Keep the established 200/empty-results API contract for overlong search terms.
+  if (trimmed.length > 512) {
+    return NextResponse.json({ query: q, total: 0, results: [] });
+  }
+
   let targetSem: number | undefined;
   if (semester) {
     const parsedSem = Number(String(semester).replace(/^semester-/i, ''));
@@ -57,8 +82,18 @@ export async function GET(req: NextRequest) {
   const includeSchool = scope !== 'bachelors' && !programmeId && !semester;
   const includeBachelors = scope !== 'school' && !grade && !stream && !chapterId;
 
+  let searchIndex: CompactSearchRecord[];
+  try {
+    searchIndex = await getSearchIndex(req.url);
+  } catch {
+    return NextResponse.json(
+      { error: 'Search index is temporarily unavailable.' },
+      { status: 503 }
+    );
+  }
+
   const results = [];
-  for (const item of SEARCH_INDEX) {
+  for (const item of searchIndex) {
     if (item.l === 'school') {
       if (!includeSchool) continue;
       if (grade && item.g !== grade) continue;
