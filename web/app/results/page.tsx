@@ -4,6 +4,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { PublishedContentFeed } from '../../components/PublishedContentFeed';
 import { OFFICIAL_RESULTS, ResultItem } from '../../../shared/data/results';
 import {
   Award,
@@ -266,6 +267,7 @@ export default function ResultsPage() {
           </section>
         ))}
       </div>
+      <PublishedContentFeed destinationType="results" destinationId="results-board" />
     </div>
   );
 }

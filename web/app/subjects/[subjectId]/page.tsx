@@ -8,6 +8,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { dataStore } from '../../../lib/dataStore';
+import { PublishedContentFeed } from '../../../components/PublishedContentFeed';
 
 const SubjectHeader3D = dynamic(() => import('../../../components/3d/SubjectHeader3D').then((m) => m.SubjectHeader3D), { ssr: false });
 const ChemistrySubjectIndex = dynamic(() => import('../../../components/ChemistrySubjectIndex').then((m) => m.ChemistrySubjectIndex), { ssr: false });
@@ -490,6 +491,7 @@ export default function SubjectDetailPage() {
           </div>
         ))}
       </div>
+      <PublishedContentFeed destinationType="subject" destinationId={subject.id} />
     </div>
   );
 }

@@ -35,8 +35,10 @@ async function handleVerify(req: NextRequest) {
   if (db) {
     try {
       await db
-        .prepare(`UPDATE staff_roles SET last_verified_at = ?1 WHERE uid = ?2`)
-        .bind(new Date().toISOString(), auth.uid)
+        .prepare(`UPDATE staff_roles SET last_verified_at = ?1,
+          email = CASE WHEN ?3 = 1 AND ?4 IS NOT NULL THEN ?4 ELSE email END
+          WHERE uid = ?2`)
+        .bind(new Date().toISOString(), auth.uid, auth.emailVerified ? 1 : 0, auth.email || null)
         .run();
     } catch {
       // Ignore if migration 0004 is pending
