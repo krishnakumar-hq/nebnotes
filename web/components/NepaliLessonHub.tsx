@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Breadcrumb } from './Breadcrumb';
 import { MathRenderer } from './MathRenderer';
+import { ChapterNoteContent } from './ChapterNoteContent';
 import { NepaliLessonVisual } from './NepaliVisuals';
 import { GRADE11_NEPALI_CHAPTERS } from '../../shared/data/grade11NepaliCurriculum';
 import { GRADE11_NEPALI_NOTES } from '../../shared/data/grade11NepaliNotes';
@@ -618,34 +619,14 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
             </div>
           </div>
 
-          {/* Prescribed Lesson Text */}
-          {note?.lessonText && (
+          {/* Unified lesson body: structured topics and subtopics are displayed once. */}
+          {(note?.lessonText || note?.sections?.length) && (
             <article className="prose prose-slate max-w-none text-[#29252A] font-nepali">
               <div className={bodyClass}>
-                <MathRenderer content={note.lessonText} />
+                <ChapterNoteContent note={note} />
               </div>
             </article>
           )}
-
-          {/* Detailed Subsections & Content Tables */}
-          {note?.sections && note.sections.length > 0 && (
-            <div className="divide-y divide-[#E9DDDF]">
-              {note.sections.map((sec, idx) => (
-                <div
-                  key={idx}
-                  className="py-5 first:pt-2 space-y-3"
-                >
-                  <h3 className="text-xl sm:text-2xl font-bold text-[#891C2B]">
-                    {sec.heading}
-                  </h3>
-                  <div className={`prose prose-slate max-w-none text-[#29252A] font-nepali ${bodyClass}`}>
-                    <MathRenderer content={sec.content} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
 
         {/* ========================================================================= */}
         {/* 7. SECTION: शैक्षिक अन्तरक्रियात्मक दृश्य तथा एनिमेसन                      */}
