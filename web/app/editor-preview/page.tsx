@@ -59,20 +59,20 @@ function parseOutline(markdown: string): ChapterNoteSection[] {
   return roots.map(root);
 }
 
-function RenderAttachments({ attachments, attachmentUrl }: { attachments?: PreviewFields['attachments']; attachmentUrl?: string }) {
+function RenderAttachments({ attachments, attachmentUrl, body = '' }: { attachments?: PreviewFields['attachments']; attachmentUrl?: string; body?: string }) {
   const combined = [...(attachments || [])];
-  if (attachmentUrl) combined.push({ label: 'Notice attachment (PDF)', url: attachmentUrl, fileType: 'application/pdf' });
+  if (attachmentUrl && !combined.some(item => item.url === attachmentUrl)) combined.push({ label: 'Notice attachment (PDF)', url: attachmentUrl, fileType: 'application/pdf' });
   if (!combined.length) return null;
-  const safe = combined.filter(item => /^\/(?:documents|images|videos)\/[A-Za-z0-9._/-]+$/.test(item.url) && !item.url.includes('..') && !item.url.includes('//'));
+  const inlinePdfPaths = new Set(Array.from(body.matchAll(/@\[(?:pdf)\]\((\/documents\/[A-Za-z0-9._/-]+\.pdf)/gi), match => match[1]));
+  const safe = combined.filter(item => /^\/(?:documents|images|videos)\/[A-Za-z0-9._/-]+$/.test(item.url) && !item.url.includes('..') && !item.url.includes('//') && !inlinePdfPaths.has(item.url));
   if (!safe.length) return null;
-  return <section className="my-6 space-y-2">
-    <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">Attachments</h3>
-    {safe.map((item,index) => <div key={item.url+index} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <div><p className="font-semibold text-slate-900">{item.label || 'Learning resource'}</p><p className="text-xs text-slate-500">{item.fileType || 'Attached file'}</p></div>
-      <a href={item.url} target="_blank" rel="noopener noreferrer" download={/\.pptx$/i.test(item.url)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800">{/\.pptx$/i.test(item.url) ? 'Download slides' : 'Open attachment'}</a>
-      {/\.pdf$/i.test(item.url) ? <iframe src={item.url} title={item.label || 'PDF attachment'} className="mt-3 h-[620px] min-h-[420px] w-full rounded-lg border border-slate-200 bg-white" loading="lazy" /> : null}
-      {/\.pptx$/i.test(item.url) ? <p className="mt-2 w-full text-xs text-slate-500">PowerPoint slide deck (.pptx)</p> : null}
-    </div>)}
+  return <section className="my-6 space-y-4" aria-label="Attached learning resources">
+    {safe.map((item,index) => /\.pdf$/i.test(item.url)
+      ? <MathRenderer key={item.url+index} content={`@[pdf](${item.url}|${item.label || 'PDF document'})`} />
+      : <div key={item.url+index} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div><p className="font-semibold text-slate-900">{item.label || 'Learning resource'}</p><p className="text-xs text-slate-500">{item.fileType || 'Attached file'}</p></div>
+          <a href={item.url} target="_blank" rel="noopener noreferrer" download={/\.pptx$/i.test(item.url)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800">{/\.pptx$/i.test(item.url) ? 'Download slides' : 'Open attachment'}</a>
+        </div>)}
   </section>;
 }
 
@@ -166,7 +166,7 @@ function PreviewBody() {
         <MathRenderer content={draft.body||''}/>
       </div>:null}
       {isBachelor?<RenderBachelorQuestions questions={fields.questions}/>:null}
-      <RenderAttachments attachments={fields.attachments} attachmentUrl={typeof fields.attachmentUrl === 'string' && !draft.body?.includes('@[pdf](' + fields.attachmentUrl + '|') ? fields.attachmentUrl : undefined}/>
+      <RenderAttachments attachments={fields.attachments} body={draft.body} attachmentUrl={typeof fields.attachmentUrl === 'string' && !draft.body?.includes('@[pdf](' + fields.attachmentUrl) ? fields.attachmentUrl : undefined}/>
     </article>
   </main>;
 }

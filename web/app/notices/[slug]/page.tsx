@@ -96,9 +96,7 @@ export default function NoticeDetailPage() {
             <span>Published: <strong>{notice.publishedAtBS} (B.S.)</strong> • {notice.publishedAtAD} (A.D.)</span>
           </div>
           <span className="hidden sm:inline">•</span>
-          <div>
-            Source: <strong className="text-[#1D1D1F]">{notice.source}</strong>
-          </div>
+          {notice.source && <div>Source: <strong className="text-[#1D1D1F]">{notice.source}</strong></div>}
         </div>
 
         {/* Attached Poster Image */}
@@ -125,32 +123,14 @@ export default function NoticeDetailPage() {
             </div>
           )}
 
-          {notice.attachmentUrl && !(notice.details || '').includes('@[pdf](' + notice.attachmentUrl + '|') && /^\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf$/i.test(notice.attachmentUrl) && !notice.attachmentUrl.includes('..') && !notice.attachmentUrl.includes('//') && (
-            <section className="space-y-3 rounded-2xl border border-[#E5E5EA] bg-white p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-bold text-[#1D1D1F]">Attached PDF document</h2>
-                  <p className="text-xs text-[#6E6E73]">The attachment is displayed below for reading.</p>
-                </div>
-                <a href={notice.attachmentUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#0071E3] hover:underline">
-                  Open PDF in new tab
-                </a>
-              </div>
-              <iframe
-                src={notice.attachmentUrl}
-                title={notice.title + ' PDF attachment'}
-                className="h-[720px] min-h-[520px] w-full rounded-xl border border-[#E5E5EA] bg-[#F5F5F7]"
-                loading="lazy"
-              />
-            </section>
+          {notice.attachmentUrl && !(notice.details || '').includes('@[pdf](' + notice.attachmentUrl) && /^\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf$/i.test(notice.attachmentUrl) && !notice.attachmentUrl.includes('..') && !notice.attachmentUrl.includes('//') && (
+            <div className="rounded-xl border border-[#E5E5EA] bg-white p-2 sm:p-4"><MathRenderer content={`@[pdf](${notice.attachmentUrl}|${notice.title} PDF)`} /></div>
           )}
         </div>
 
         {/* Official Source Link & Footer */}
-        <div className="pt-6 border-t border-[#E5E5EA] flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
-          <div className="text-[#86868B]">
-            Verified publication by <span className="font-semibold text-[#1D1D1F]">{notice.source}</span>
-          </div>
+        {(notice.source || notice.sourceUrl) && <div className="pt-6 border-t border-[#E5E5EA] flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
+          {notice.source && <div className="text-[#86868B]">Source: <span className="font-semibold text-[#1D1D1F]">{notice.source}</span></div>}
           {notice.sourceUrl && (
             <a
               href={notice.sourceUrl}
@@ -162,7 +142,7 @@ export default function NoticeDetailPage() {
               <ExternalLink className="w-4 h-4" />
             </a>
           )}
-        </div>
+        </div>}
       </article>
     </div>
   );

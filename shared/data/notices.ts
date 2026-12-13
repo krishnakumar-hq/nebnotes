@@ -25,7 +25,7 @@ export interface NoticeItem {
   updatedAtBS?: string;
   updatedAtAD?: string;
   image?: string;
-  source: string;
+  source?: string;
   sourceUrl?: string;
   attachmentUrl?: string;
   pinned: boolean;

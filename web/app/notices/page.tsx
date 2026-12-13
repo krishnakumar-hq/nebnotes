@@ -218,9 +218,9 @@ export default function NoticesPage() {
 
                 {/* Footer Action Links */}
                 <div className="pt-4 border-t border-[#E5E5EA] flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="text-[#86868B]">
+                  {notice.source && <div className="text-[#86868B]">
                     Source: <span className="font-semibold text-[#1D1D1F]">{notice.source}</span>
-                  </div>
+                  </div>}
 
                   <div className="flex items-center space-x-3">
                     {notice.sourceUrl && (

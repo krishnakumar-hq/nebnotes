@@ -22,6 +22,7 @@
     "nepdate-core": "^1.0.0-rc.1",
     "nepdate-patro": "^1.0.0-rc.1",
     "next": "^14.2.15",
+    "pdfjs-dist": "4.10.38",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tailwind-merge": "^2.5.4",

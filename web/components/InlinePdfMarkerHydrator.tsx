@@ -1,0 +1,31 @@
+'use client';
+
+import React, { useEffect } from 'react';
+import dynamic from 'next/dynamic';
+import { createRoot, Root } from 'react-dom/client';
+
+// Keep PDF.js out of pages with no PDF markers; the heavier viewer loads only
+// for content that actually contains a local PDF.
+const InlinePdfViewer = dynamic(
+  () => import('./InlinePdfViewer').then(module => module.InlinePdfViewer),
+  { ssr: false }
+);
+
+export function InlinePdfMarkerHydrator({ containerRef }: { containerRef: { current: HTMLElement | null } }) {
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const roots: Root[] = [];
+    container.querySelectorAll<HTMLElement>('[data-inline-pdf-src]').forEach(node => {
+      const src = node.dataset.inlinePdfSrc;
+      const title = node.dataset.inlinePdfTitle || 'PDF document';
+      if (src && /^\/documents\/[A-Za-z0-9._/-]+\.pdf$/i.test(src) && !src.includes('..') && !src.includes('//')) {
+        const root = createRoot(node);
+        root.render(<InlinePdfViewer src={src} title={title} />);
+        roots.push(root);
+      }
+    });
+    return () => roots.forEach(root => root.unmount());
+  }, [containerRef]);
+  return null;
+}
