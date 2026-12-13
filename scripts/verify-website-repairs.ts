@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { filterCourseWideResources } from '../shared/data/bachelors/resourceAccessPolicy';
+
+const root = resolve(__dirname, '..');
+const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
+
+const resources = [
+  { id: 'unit-1', unitNumber: 1 },
+  { id: 'unit-2', unitNumber: 2 },
+  { id: 'csc115-practicals', unitNumber: undefined },
+];
+assert.deepEqual(filterCourseWideResources(resources, false).map((item) => item.id), ['unit-1']);
+assert.deepEqual(filterCourseWideResources(resources, true).map((item) => item.id), resources.map((item) => item.id));
+
+const api = read('web/app/api/bachelors/resources/route.ts');
+assert.match(api, /verifyVerifiedStudentRequest\(req\.headers\)/, 'protected unit API authentication');
+assert.match(api, /filterCourseWideResources\(/, 'course-wide public resource filter');
+assert.doesNotMatch(api, /publicCsc115Practicals|publicPracticalIds/, 'no public practical exception');
+const storageRules = read('storage.rules');
+assert.match(storageRules, /match \/bachelors\/protected\/\{allPaths=\*\*\}[\s\S]*?allow read: if isEmailVerified\(\) \|\| isAdmin\(\);/);
+
+const subjectPage = read('web/app/subjects/[subjectId]/page.tsx');
+assert.doesNotMatch(subjectPage, /पाठ्यक्रम अवलोकन|g12-nepali-curriculum-table/);
+const home = read('web/app/page.tsx');
+assert.match(home, /<MiniNepalCalendar\s*\/>/);
+assert.doesNotMatch(home, /Authoritative Platform|सिक्ने नयाँ तरिका, सफलताको सुनौलो बाटो/);
+const miniCalendar = read('web/components/calendar/MiniNepalCalendar.tsx');
+assert.match(miniCalendar, /getCurrentNepalDate/);
+assert.match(miniCalendar, /generateBSMonthGrid/);
+assert.match(miniCalendar, /Previous month/);
+assert.match(miniCalendar, /Next month/);
+
+const layout = read('web/app/layout.tsx');
+assert.match(layout, /neb-notes-logo\.png/);
+assert.doesNotMatch(layout, /icon\.svg|\/icon\.png|\/logo\.png/);
+assert.match(layout, /og-nebnotes\.png/);
+const png = readFileSync(resolve(root, 'web/public/og-nebnotes.png'));
+assert.equal(png.readUInt32BE(16), 1200);
+assert.equal(png.readUInt32BE(20), 630);
+const navbar = read('web/components/Navbar.tsx');
+assert.match(navbar, /Student Dashboard/);
+const login = read('web/app/auth/login/page.tsx');
+assert.match(login, /Secure Administrator Sign In/);
+
+console.log('Website repair regressions passed.');

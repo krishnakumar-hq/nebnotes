@@ -248,106 +248,6 @@
   line-height: 1.9;
 }
 
-.g12-nepali-curriculum-table-wrap {
-  padding: 1.5rem;
-  border: 1px solid var(--g12-nep-border);
-  border-radius: 1.25rem;
-  background: var(--g12-nep-surface);
-  box-shadow: 0 12px 30px rgba(54, 67, 74, 0.06);
-}
-
-.g12-nepali-section-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.g12-nepali-section-heading h2 {
-  margin-top: 0.25rem;
-  color: var(--g12-nep-deep-slate);
-  font-family: 'Noto Sans Devanagari', sans-serif;
-  font-size: 1.55rem;
-  font-weight: 800;
-}
-
-.g12-nepali-eyebrow {
-  color: var(--g12-nep-deep-saffron);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.g12-nepali-count {
-  padding: 0.35rem 0.75rem;
-  border: 1px solid rgba(183, 134, 55, 0.35);
-  border-radius: 999px;
-  background: var(--g12-nep-saffron-soft);
-  color: var(--g12-nep-deep-saffron);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.g12-nepali-table-scroll {
-  overflow-x: auto;
-  border: 1px solid var(--g12-nep-border);
-  border-radius: 0.85rem;
-}
-
-.g12-nepali-curriculum-table {
-  width: 100%;
-  min-width: 760px;
-  border-collapse: separate;
-  border-spacing: 0;
-  color: var(--g12-nep-text);
-  font-size: 0.94rem;
-}
-
-.g12-nepali-curriculum-table th,
-.g12-nepali-curriculum-table td {
-  border-right: 1px solid var(--g12-nep-border);
-  border-bottom: 1px solid var(--g12-nep-border);
-  padding: 0.8rem 0.9rem;
-  text-align: left;
-  vertical-align: middle;
-}
-
-.g12-nepali-curriculum-table th:last-child,
-.g12-nepali-curriculum-table td:last-child {
-  border-right: 0;
-}
-
-.g12-nepali-curriculum-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.g12-nepali-curriculum-table th {
-  background: var(--g12-nep-soft);
-  color: var(--g12-nep-deep-slate);
-  font-weight: 800;
-}
-
-.g12-nepali-curriculum-table tbody tr:nth-child(even) td {
-  background: var(--g12-nep-bg);
-}
-
-.g12-nepali-curriculum-table a {
-  color: var(--g12-nep-deep-saffron);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: rgba(183, 134, 55, 0.35);
-  text-underline-offset: 0.16em;
-}
-
-.g12-nepali-curriculum-table a:focus-visible,
-.g12-nepali-sapana-controls button:focus-visible,
-.g12-nepali-sapana-steps button:focus-visible {
-  outline: 3px solid #B8C4C1;
-  outline-offset: 2px;
-}
-
 .g12-nepali-sapana-visual {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -476,9 +376,7 @@
   font-size: 1.1rem;
 }
 
-@media (max-width: 700px) {
-  .g12-nepali-curriculum-table-wrap,
-  .g12-nepali-sapana-visual {
+@media (max-width: 700px) {`n  .g12-nepali-sapana-visual {
     padding: 1rem;
   }
 

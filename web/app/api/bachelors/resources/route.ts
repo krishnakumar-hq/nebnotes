@@ -4,6 +4,7 @@ import { readEnvVar } from '../../../../lib/edgeEnv';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
 import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
+import { filterCourseWideResources } from '../../../../../shared/data/bachelors/resourceAccessPolicy';
 import type { BachelorCourseResource } from '../../../../../shared/types/bachelors';
 
 export const runtime = 'edge';
@@ -266,23 +267,11 @@ export async function GET(req: NextRequest) {
       )
     : [];
 
-  const publicCsc115Practicals =
-    courseId === 'csit-2079-csc115'
-      ? SERVER_PROTECTED_BACHELOR_RESOURCES.filter(
-          (r) =>
-            r.id === 'csit-2079-csc115-practical-lab-reports' &&
-            r.courseId === courseId &&
-            (!profileId || r.curriculumProfileId === profileId) &&
-            r.resourceType === 'practical_lab' &&
-            (r.status === 'published' || r.status === 'verified')
-        )
-      : [];
-  const publicPracticalIds = new Set(publicCsc115Practicals.map((r) => r.id));
-
   const byId = new Map<string, BachelorCourseResource>();
-  [...publicUnit1Static, ...protectedStatic, ...remoteItems, ...publicCsc115Practicals].forEach((item) => {
-    // Only the explicit CSC115 practical collection is public apart from Unit 1.
-    if (!isVerifiedUser && item.unitNumber !== 1 && !publicPracticalIds.has(item.id)) return;
+  filterCourseWideResources(
+    [...publicUnit1Static, ...protectedStatic, ...remoteItems],
+    isVerifiedUser
+  ).forEach((item) => {
     byId.set(item.id, item);
   });
 

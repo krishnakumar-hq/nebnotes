@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Search,
@@ -31,11 +31,10 @@ import { dataStore } from '../lib/dataStore';
 import { NOTICES } from '../../shared/data/notices';
 import { ACADEMIC_CALENDAR_EVENTS } from '../../shared/data/academicCalendar';
 import { OFFICIAL_RESULTS } from '../../shared/data/results';
-import { getCurrentNepalDate } from '../../shared/utils/bikramSambat';
+import { MiniNepalCalendar } from '../components/calendar/MiniNepalCalendar';
 
 export default function HomePage() {
   const [searchOpen, setSearchOpen] = useState(false);
-  const currentNepalDate = useMemo(() => getCurrentNepalDate(), []);
   const popularSubjects = dataStore.getSubjects().slice(0, 6);
   const latestNotice = NOTICES[0];
   const upcomingEvents = ACADEMIC_CALENDAR_EVENTS.slice(0, 4);
@@ -131,15 +130,9 @@ export default function HomePage() {
                     height={80}
                   />
                   <div>
-                    <span className="text-[11px] font-bold text-[#2E7D32] uppercase tracking-wider block">
-                      Authoritative Platform
-                    </span>
                     <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F] tracking-tight">
                       NEB Notes Nepal
                     </h2>
-                    <p className="text-xs text-[#6E6E73] font-nepali">
-                      सिक्ने नयाँ तरिका, सफलताको सुनौलो बाटो
-                    </p>
                   </div>
                 </div>
 
@@ -163,16 +156,7 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Live Nepal Date Status */}
-                <div className="p-3.5 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] flex items-center justify-between text-xs">
-                  <div className="flex items-center space-x-2">
-                    <span className="w-2 h-2 rounded-full bg-[#2E7D32]" />
-                    <span className="font-semibold text-[#1D1D1F]">{currentNepalDate.formattedBS}</span>
-                  </div>
-                  <Link href="/calendar" className="text-[#2E7D32] font-semibold hover:underline">
-                    View Calendar →
-                  </Link>
-                </div>
+                <MiniNepalCalendar />
               </div>
             </div>
           </div>

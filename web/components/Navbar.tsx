@@ -409,13 +409,14 @@ export const Navbar: React.FC = () => {
                 <span>Q&amp;A</span>
               </Link>
 
-              {/* Dashboard / Saved Notes */}
+              {/* Student workspace */}
               <Link
                 href="/dashboard"
-                className="hidden sm:inline-flex p-2 text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-full transition-colors"
-                title="Saved Notes & Bookmarks"
+                className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DCE8DD] bg-green-50 px-3 py-1.5 text-xs font-semibold text-[#21652A] transition-colors hover:bg-green-100"
+                title="Student Dashboard"
               >
-                <Bookmark className="w-4 h-4" />
+                <Bookmark className="w-3.5 h-3.5" />
+                <span>Student Dashboard</span>
               </Link>
 
               {/* User Account / Sign In */}
@@ -473,7 +474,7 @@ export const Navbar: React.FC = () => {
                         className="flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
                       >
                         <Bookmark className="w-3.5 h-3.5 text-[#6E6E73]" />
-                        <span>Saved Notes</span>
+                        <span>Student Dashboard</span>
                       </Link>
                       <div className="border-t border-[#E5E5EA] my-1"></div>
                       <button
@@ -663,6 +664,12 @@ export const Navbar: React.FC = () => {
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href="/dashboard"
+                      className="col-span-2 text-center py-2 text-xs font-semibold rounded-xl border border-[#2E7D32]/30 bg-green-50 text-[#21652A] transition-colors hover:bg-green-100"
+                    >
+                      Student Dashboard
+                    </Link>
                     <Link
                       href="/profile"
                       className="text-center py-2 text-xs font-semibold rounded-xl border border-[#E5E5EA] hover:bg-[#F5F5F7] text-[#1D1D1F] transition-colors"

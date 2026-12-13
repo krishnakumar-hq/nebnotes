@@ -105,6 +105,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         configured: true,
+        dataRefreshedAt: new Date().toISOString(),
+        dataSource: 'Cloudflare D1 analytics',
         stats: {
           totalStudents: usersRow?.total_students ?? 0,
           bachelorsStudents: usersRow?.bachelors_students ?? 0,

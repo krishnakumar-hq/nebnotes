@@ -456,6 +456,6 @@ export interface ContentCoverageSummary {
   verifiedSourceCount: number;
   pendingReviewCount: number;
   missingChapters: string[];
-  lastUpdated: string;
+  lastUpdated: string | null;
   completionPercent: number;
 }

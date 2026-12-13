@@ -51,7 +51,8 @@ export function getContentCoverageSummary(): ContentCoverageSummary[] {
       verifiedSourceCount,
       pendingReviewCount,
       missingChapters,
-      lastUpdated: '2026-10-23',
+      // The content is bundled into the build; no live synchronization timestamp exists.
+      lastUpdated: null,
       completionPercent,
     };
   });

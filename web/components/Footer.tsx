@@ -198,7 +198,7 @@ export const Footer: React.FC = () => {
           <div>
             Copyright © {new Date().getFullYear()} NEB Notes Nepal. All curriculum references belong to their respective statutory authorities (CDC / NEB Nepal).
           </div>
-          <div className="flex items-center space-x-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/about" className="hover:text-[#1D1D1F] transition-colors">
               Editorial Policy
             </Link>
@@ -209,7 +209,10 @@ export const Footer: React.FC = () => {
               Contact Us
             </Link>
             <Link href="/dashboard" className="hover:text-[#1D1D1F] transition-colors">
-              Saved Notes
+              Student Dashboard
+            </Link>
+            <Link href="/admin/login" className="hover:text-[#1D1D1F] transition-colors">
+              Administrator Portal
             </Link>
           </div>
         </div>
