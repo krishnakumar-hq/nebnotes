@@ -11,7 +11,7 @@ Production origin: `https://nebnotes.pages.dev`
 - PR [#56](https://github.com/krishnakumar-hq/nebnotes/pull/56) fixed the Cloudflare Pages Worker bundle-size failure and merged at `7bf82df8a3d9349e4457a3c174b3569f70a83c50`.
 - The GitHub Actions workflow and the Cloudflare Pages check on PR #56 both succeeded. The Cloudflare check linked deployment `47515990-0bec-49c9-b870-b227fbc3d08f`.
 - Consolidated website follow-up PR [#57](https://github.com/krishnakumar-hq/nebnotes/pull/57) merged at `846fd4b364c55259aef42e56a3687dd48ef1b370`. Its check run and Cloudflare Pages preview passed on head `97add8b60526688c7f1958ad90a4ae9a306c6906`.
-- The later owner-page server session change was pushed after PR #57 merged. Follow-up PR [#58](https://github.com/krishnakumar-hq/nebnotes/pull/58) contains commit `40a8faa2fece6496ec3e076ccbee443d0cc0189c`; its fresh GitHub Actions and Cloudflare Pages checks are running. The owner-only API checks from PR #57 are already deployed; server-gated `/admin` and `/admin/profile` remain pending this follow-up deployment.
+- Follow-up PR [#58](https://github.com/krishnakumar-hq/nebnotes/pull/58) added and merged the server-verified admin session at `73dd30f20f0b529d618840e5b26e5bda9197ff76`. Its GitHub Actions and Cloudflare Pages checks passed. The post-merge master build also passed.
 
 ## Website changes in the follow-up branch
 
@@ -38,13 +38,14 @@ Production origin: `https://nebnotes.pages.dev`
 ## Database, Cloudflare and live status
 
 - Migration `migrations/0005_managed_school_content.sql` is in the merged repository history; its remote D1 application status has not been verified. Wrangler is unavailable in this Windows checkout, so no remote migration or backup was attempted. No production data was changed.
-- The merged PR #56 and PR #57 Cloudflare Pages checks succeeded. PR #58 CI and Pages deployment checks are pending.
-- Current live smoke requests returned 200 for `/`, `/apple-icon.png`, `/robots.txt`, `/sitemap.xml`, `/og-nebnotes.png`, `/grades`, `/bachelors`, `/bachelors/csit`, `/notices`, `/privacy`, `/auth/login`, `/profile`, `/dashboard`, `/admin/login` and `/admin`. The new `/favicon.ico`, favicon size variants, `/apple-touch-icon.png`, `/terms` and `/cookies` are not yet deployed (404 on the current production version).
+- The merged PR #56, PR #57 and PR #58 Cloudflare Pages checks succeeded. The post-merge master GitHub Actions workflow passed on `73dd30f20f0b529d618840e5b26e5bda9197ff76`.
+- Post-deployment smoke requests returned 200 for `/`, `/favicon.ico`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/apple-touch-icon.png`, `/terms`, `/cookies`, `/privacy`, `/robots.txt`, `/sitemap.xml`, `/grades`, `/bachelors`, `/bachelors/csit`, `/notices`, `/auth/login`, `/profile`, `/dashboard` and `/admin/login`. Anonymous requests to `/admin` and `/admin/profile` return 307 to `/admin/login?reason=owner-session-required`.
+- The configured production origin is `https://nebnotes.pages.dev`; all 721 sitemap `<loc>` entries use that origin, and the homepage canonical/og:url use it as well. The private dashboard is absent from the sitemap. The configured production hostname itself is under `pages.dev`; it is not a preview deployment hostname.
 - Anonymous direct request to `/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=2` returned 401 on production. Anonymous `/api/admin/verify` also returned 401. Local access integration tests cover visitor, unverified and verified student cases and Firestore/Storage rules.
-- The Windows `next-on-pages` command fails at adapter startup with `spawn bash ENOENT`; the Ubuntu GitHub Actions Pages build on merged commit `7bf82df` passed. Follow-up code must pass the same GitHub Pages check before merge.
-- Cloudflare dashboard build logs were not open in Chrome during this run. The earlier Pages issue was resolved by PR #56. PR #58 has a new Pages check in progress; inspect its dashboard log if that check fails.
+- The Windows `next-on-pages` command fails at adapter startup with `spawn bash ENOENT`; the Ubuntu GitHub Actions Pages build passed on the final follow-up and merged master commit.
+- Cloudflare dashboard logs did not need investigation: PR #58's Pages check passed and no failed deployment was observed. The earlier bundle-size failure was resolved by PR #56.
 
-## Verification on this follow-up branch
+## Local verification
 
 Passed locally:
 
@@ -63,12 +64,10 @@ Passed locally:
 - `npm run build` (Next 14.2.35; generated 670 routes after server-gating admin pages)
 - `git diff --check`
 
-The follow-up Cloudflare Pages build must be confirmed in GitHub Actions because this local Windows environment cannot spawn the adapter's `bash` subprocess.
+The Cloudflare Pages build was confirmed in GitHub Actions because this local Windows environment cannot spawn the adapter's `bash` subprocess.
 
 ## Outstanding work
 
-- Wait for PR #58 GitHub security, typecheck, standard build and Cloudflare Pages checks; merge only if all required checks pass.
-- After merge, verify the Cloudflare production deployment and rerun live smoke tests for the favicon, legal pages, sitemap, robots, metadata and APIs.
 - Use authenticated Wrangler access to inspect migration 0005 status, make a protected readable backup before any migration, and apply only if pending.
 - Obtain Cloudflare dashboard access if a future Pages check fails, and owner-provisioned credentials for features that explicitly require Firebase Admin, Turnstile, Resend or GA4.
 - Plan a supported Next.js/Cloudflare adapter upgrade to resolve remaining production dependency advisories.
