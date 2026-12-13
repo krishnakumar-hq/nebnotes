@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import katex from 'katex';
 import { escapeHtml } from '../lib/securityUtils';
 import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
+import { InlinePdfMarkerHydrator } from './InlinePdfMarkerHydrator';
 
 interface MathRendererProps {
   content?: string;
@@ -155,13 +156,25 @@ function renderMarkdownText(text: string): string {
     }
   );
 
-  // Inline PDFs are local, validated files; arbitrary iframe/HTML sources remain blocked.
+  // Inline PDFs are local validated files. Hydrate this placeholder with the
+  // same canvas-based reader used by the local Studio preview.
   html = html.replace(
     /@\[(?:pdf)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf)(?:\|([^\)\n]*))?\)/gi,
     (_match, pdfPath: string, rawCaption: string) => {
       if (pdfPath.includes('..') || pdfPath.includes('//')) return _match;
-      const caption = escapeHtml((rawCaption || 'Open attached PDF').trim());
-      return '<div class="my-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + caption + '</p><p class="text-xs text-slate-500">PDF attachment</p></div><a href="' + pdfPath + '" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100">Open PDF</a></div>';
+      const caption = escapeHtml((rawCaption || 'PDF document').trim());
+      return '<div data-inline-pdf-src="' + pdfPath + '" data-inline-pdf-title="' + caption + '" class="my-4 w-full" aria-label="' + caption + '"></div>';
+    }
+  );
+
+  // PowerPoint slide decks are stored as macro-free .pptx assets and rendered as
+  // an ordered download block in the lesson/notice body.
+  html = html.replace(
+    /@\[(?:slides)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pptx)(?:\|([^\)\n]*))?\)/gi,
+    (_match, slidesPath: string, rawCaption: string) => {
+      if (slidesPath.includes('..') || slidesPath.includes('//')) return _match;
+      const caption = escapeHtml((rawCaption || 'PowerPoint slides').trim());
+      return '<div class="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + caption + '</p><p class="text-xs text-slate-600">PowerPoint slide deck (.pptx)</p></div><a href="' + slidesPath + '" download class="inline-flex shrink-0 items-center rounded-lg border border-indigo-300 bg-white px-4 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-50">Download slides</a></div>';
     }
   );
 
@@ -618,20 +631,21 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
     : rawText;
 
   const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   if (inline) {
     return (
-      <span
-        className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}
-        dangerouslySetInnerHTML={{ __html: renderedHtml }}
-      />
+      <span className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}>
+        <span ref={containerRef as React.RefObject<HTMLSpanElement>} dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+        <InlinePdfMarkerHydrator key={renderedHtml} containerRef={containerRef} />
+      </span>
     );
   }
 
   return (
-    <div
-      className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}
-      dangerouslySetInnerHTML={{ __html: renderedHtml }}
-    />
+    <div className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}>
+      <div ref={containerRef} dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+      <InlinePdfMarkerHydrator key={renderedHtml} containerRef={containerRef} />
+    </div>
   );
 };
