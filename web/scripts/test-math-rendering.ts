@@ -1,12 +1,13 @@
-import * as katex from 'katex';
+import katex from 'katex';
 import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
 
 function stripDelimiters(source: string): string {
   let value = normalizeLatexBackslashes(source.trim());
-  if (value.startsWith('\\\\[')) value = value.slice(2);
-  if (value.endsWith('\\\\]')) value = value.slice(0, -2);
-  if (value.startsWith('\\\\(')) value = value.slice(2);
-  if (value.endsWith('\\\\)')) value = value.slice(0, -2);
+  const slash = String.fromCharCode(92);
+  if (value.startsWith(slash + '[')) value = value.slice(2);
+  if (value.endsWith(slash + ']')) value = value.slice(0, -2);
+  if (value.startsWith(slash + '(')) value = value.slice(2);
+  if (value.endsWith(slash + ')')) value = value.slice(0, -2);
   return value.trim();
 }
 
