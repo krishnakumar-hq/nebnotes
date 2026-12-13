@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { SocialLinks } from './SocialLinks';
+import { CookiePreferencesButton } from './CookieConsent';
 
 export const Footer: React.FC = () => {
   return (
@@ -108,21 +109,6 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/results" className="hover:text-[#2E7D32] transition-colors font-semibold text-[#1D1D1F]">
-                  Board Results Directory (SEE / NEB)
-                </Link>
-              </li>
-              <li>
-                <Link href="/calendar" className="hover:text-[#2E7D32] transition-colors font-semibold text-[#1D1D1F]">
-                  Nepal Academic Calendar (B.S. & A.D.)
-                </Link>
-              </li>
-              <li>
-                <Link href="/community" className="hover:text-[#2E7D32] transition-colors">
-                  Community Q&A & Doubt Clearing
-                </Link>
-              </li>
-              <li>
                 <Link href="/model-papers" className="hover:text-[#2E7D32] transition-colors">
                   Model Question Papers
                 </Link>
@@ -163,12 +149,6 @@ export const Footer: React.FC = () => {
             </p>
             <div className="flex flex-col space-y-1.5 pt-1">
               <Link
-                href="/about"
-                className="text-[13px] font-medium text-[#2E7D32] hover:underline"
-              >
-                About NEB Notes Nepal →
-              </Link>
-              <Link
                 href="/contact"
                 className="text-[13px] font-medium text-[#2E7D32] hover:underline"
               >
@@ -199,20 +179,24 @@ export const Footer: React.FC = () => {
             Copyright © {new Date().getFullYear()} NEB Notes Nepal. All curriculum references belong to their respective statutory authorities (CDC / NEB Nepal).
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/about" className="hover:text-[#1D1D1F] transition-colors">
-              Editorial Policy
-            </Link>
             <Link href="/privacy" className="hover:text-[#1D1D1F] transition-colors">
               Privacy Policy
             </Link>
+            <Link href="/terms" className="hover:text-[#1D1D1F] transition-colors">
+              Terms
+            </Link>
+            <Link href="/cookies" className="hover:text-[#1D1D1F] transition-colors">
+              Cookie Policy
+            </Link>
+            <CookiePreferencesButton />
             <Link href="/contact" className="hover:text-[#1D1D1F] transition-colors">
               Contact Us
             </Link>
             <Link href="/dashboard" className="hover:text-[#1D1D1F] transition-colors">
               Student Dashboard
             </Link>
-            <Link href="/admin/login" className="hover:text-[#1D1D1F] transition-colors">
-              Administrator Portal
+            <Link href="/admin/login" className="inline-flex min-h-11 w-fit items-center rounded-lg border border-green-200 bg-green-50 px-3 py-2 font-semibold text-green-900 transition-colors hover:bg-green-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
+              Admin Portal
             </Link>
           </div>
         </div>

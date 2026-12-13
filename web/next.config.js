@@ -86,7 +86,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https://*.googleusercontent.com https://images.unsplash.com https://firebasestorage.googleapis.com https://*.firebasestorage.app",
-              "connect-src 'self' https://challenges.cloudflare.com https://*.firebaseio.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.supabase.co",
+              "connect-src 'self' https://challenges.cloudflare.com https://*.firebaseio.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com",
               "frame-src 'self' https://challenges.cloudflare.com https://*.firebaseapp.com https://www.youtube-nocookie.com https://player.vimeo.com",
               "frame-ancestors 'none'",
               "object-src 'none'",

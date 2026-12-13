@@ -67,17 +67,18 @@ class UniversalAnalyticsTracker {
   public isOptedOut(): boolean {
     if (typeof window === 'undefined') return false;
     try {
-      return window.localStorage.getItem(OPT_OUT_STORAGE_KEY) === '1';
+      // Analytics remain off until the visitor explicitly enables them.
+      return window.localStorage.getItem(OPT_OUT_STORAGE_KEY) !== '0';
     } catch {
-      return false;
+      return true;
     }
   }
 
   public setOptedOut(optOut: boolean): void {
     if (typeof window === 'undefined') return;
     try {
+      window.localStorage.setItem(OPT_OUT_STORAGE_KEY, optOut ? '1' : '0');
       if (optOut) {
-        window.localStorage.setItem(OPT_OUT_STORAGE_KEY, '1');
         this.queue = { events: [], mcqAttempts: [], quizAttempts: [] };
         this.initialized = false;
         this.sessionId = '';
@@ -87,7 +88,6 @@ class UniversalAnalyticsTracker {
           this.flushTimer = null;
         }
       } else {
-        window.localStorage.removeItem(OPT_OUT_STORAGE_KEY);
         if (this.tokenGetter) {
           this.init(this.tokenGetter);
         }

@@ -4,13 +4,13 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { AuthProvider } from '../lib/authContext';
 import { AnalyticsTrackerProvider } from '../components/AnalyticsTrackerProvider';
+import { CookieConsent } from '../components/CookieConsent';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nebnotes.pages.dev'),
-  alternates: { canonical: '/' },
-  title: 'NEB Notes Nepal | Complete Study Companion for Nepal Curriculum (Grades 6-12)',
+  title: 'NEB Notes Nepal | School (Grades 6–12) and TU B.Sc. CSIT Learning',
   description:
-    'Comprehensive study platform for Nepal school curriculum. Chapter-wise notes, step-by-step solved questions, assignment solutions, important questions, and model sets for Grade 6 to 12 Science & Management.',
+    'Learning resources for Nepal school curriculum Grades 6–12 and the TU B.Sc. CSIT programme, including notes, course resources, solved questions, practice and study tools.',
   keywords: [
     'NEB Notes',
     'Class 12 Notes Nepal',
@@ -26,15 +26,18 @@ export const metadata: Metadata = {
     google: 'yxNFtgCrawLBw9keLv6ge5MG6ORCW6rJJq_0CwSDiRw',
   },
   icons: {
-    icon: [{ url: '/neb-notes-logo.png', sizes: '1024x1024', type: 'image/png' }],
-    shortcut: '/neb-notes-logo.png',
-    apple: [{ url: '/neb-notes-logo.png', sizes: '1024x1024', type: 'image/png' }],
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32', type: 'image/x-icon' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   robots: { index: true, follow: true },
   openGraph: {
     title: 'NEB Notes Nepal — Learn Clearly. Practice Smartly. Achieve More.',
-    description: 'Original chapter notes, step-by-step solved numericals, assignments, and study tools for Grades 6–12.',
-    url: 'https://nebnotes.pages.dev',
+    description: 'School curriculum resources for Grades 6–12 and course-wise learning materials for TU B.Sc. CSIT.',
     siteName: 'NEB Notes Nepal',
     locale: 'en_US',
     type: 'website',
@@ -63,11 +66,16 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-cream-50 text-nepal-navy">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+          { '@context': 'https://schema.org', '@type': 'Organization', name: 'NEB Notes Nepal', url: 'https://nebnotes.pages.dev', logo: 'https://nebnotes.pages.dev/neb-notes-logo.png' },
+          { '@context': 'https://schema.org', '@type': 'WebSite', name: 'NEB Notes Nepal', url: 'https://nebnotes.pages.dev', description: 'School and TU B.Sc. CSIT learning resources.' },
+        ]).replace(/</g, '\\u003c') }} />
         <AuthProvider>
           <AnalyticsTrackerProvider>
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
+            <CookieConsent />
           </AnalyticsTrackerProvider>
         </AuthProvider>
       </body>

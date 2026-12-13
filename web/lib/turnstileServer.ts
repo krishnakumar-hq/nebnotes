@@ -1,4 +1,4 @@
-export const ALLOWED_TURNSTILE_ACTIONS = ['login', 'register', 'forgot-password'] as const;
+export const ALLOWED_TURNSTILE_ACTIONS = ['login', 'register', 'forgot-password', 'contact'] as const;
 export type TurnstileAction = (typeof ALLOWED_TURNSTILE_ACTIONS)[number];
 
 const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';

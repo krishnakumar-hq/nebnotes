@@ -1,0 +1,178 @@
+'use client';
+
+import React, { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { MathRenderer } from '../../components/MathRenderer';
+import { StructuredNoteReader } from '../../components/StructuredNoteReader';
+import type { ChapterNoteSection, ChapterNoteSubsection } from '../../../shared/types';
+
+type PreviewQuestion = {
+  number?: string; qNumber?: number; marks?: number; question: string;
+  fullSolution?: string; workingNotes?: string[]; finalResult?: string;
+  answerHint?: string; orAlternative?: { question: string; fullSolution?: string };
+};
+type PreviewFields = {
+  instructions?: string; subQuestions?: PreviewQuestion[];
+  sections?: Array<{ sectionName: string; instructions?: string; totalMarks?: number; questions: PreviewQuestion[] }>;
+  questions?: Array<Record<string, unknown> & { question?: string }>;
+  attachments?: Array<{ label?: string; url: string; fileType?: string }>;
+  image?: string;
+  attachmentUrl?: string;
+  officialPortals?: Array<{ name: string; url: string; description?: string }>;
+  [key: string]: unknown;
+};
+type PreviewDraft = {
+  id: string; contentType: string; title: string; summary?: string; question?: string;
+  body: string; context?: Record<string, unknown>; fields?: PreviewFields;
+};
+
+function parseOutline(markdown: string): ChapterNoteSection[] {
+  type OutlineNode = { level: number; title: string; content: string[]; children: OutlineNode[] };
+  const roots: OutlineNode[] = [], stack: OutlineNode[] = [], preamble: string[] = [];
+  let fence = '', skippedDocumentTitle = false;
+  for (const line of markdown.split(/\r?\n/)) {
+    const fenceMatch = line.match(/^\s*(\x60{3,}|~{3,})/);
+    if (fenceMatch) {
+      if (!fence) fence = fenceMatch[1].slice(0, 3);
+      else if (fenceMatch[1].startsWith(fence)) fence = '';
+      (stack[stack.length - 1]?.content ?? preamble).push(line); continue;
+    }
+    const match = fence ? null : line.match(/^(#{1,6})\s+(.+?)\s*$/);
+    if (!match) { (stack[stack.length - 1]?.content ?? preamble).push(line); continue; }
+    const level = match[1].length;
+    if (level === 1 && !skippedDocumentTitle) { skippedDocumentTitle = true; continue; }
+    const node: OutlineNode = { level, title: match[2], content: [], children: [] };
+    while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+    if (stack.length) stack[stack.length - 1].children.push(node); else roots.push(node);
+    stack.push(node);
+  }
+  const child = (node: OutlineNode): ChapterNoteSubsection => ({
+    title: node.title, content: node.content.join('\n').trim(),
+    ...(node.children.length ? { subsections: node.children.map(child) } : {}),
+  });
+  const root = (node: OutlineNode): ChapterNoteSection => ({
+    heading: node.title, content: node.content.join('\n').trim(),
+    ...(node.children.length ? { subsections: node.children.map(child) } : {}),
+  });
+  if (preamble.join('\n').trim()) roots.unshift({ level: 2, title: 'Introduction', content: preamble, children: [] });
+  if (!roots.length) roots.push({ level: 2, title: 'Study Notes', content: [markdown], children: [] });
+  return roots.map(root);
+}
+
+function RenderAttachments({ attachments, attachmentUrl, body = '' }: { attachments?: PreviewFields['attachments']; attachmentUrl?: string; body?: string }) {
+  const combined = [...(attachments || [])];
+  if (attachmentUrl && !combined.some(item => item.url === attachmentUrl)) combined.push({ label: 'Notice attachment (PDF)', url: attachmentUrl, fileType: 'application/pdf' });
+  if (!combined.length) return null;
+  const inlinePdfPaths = new Set(Array.from(body.matchAll(/@\[(?:pdf)\]\((\/documents\/[A-Za-z0-9._/-]+\.pdf)/gi), match => match[1]));
+  const safe = combined.filter(item => /^\/(?:documents|images|videos)\/[A-Za-z0-9._/-]+$/.test(item.url) && !item.url.includes('..') && !item.url.includes('//') && !inlinePdfPaths.has(item.url));
+  if (!safe.length) return null;
+  return <section className="my-6 space-y-4" aria-label="Attached learning resources">
+    {safe.map((item,index) => /\.pdf$/i.test(item.url)
+      ? <MathRenderer key={item.url+index} content={`@[pdf](${item.url}|${item.label || 'PDF document'})`} />
+      : <div key={item.url+index} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div><p className="font-semibold text-slate-900">{item.label || 'Learning resource'}</p><p className="text-xs text-slate-500">{item.fileType || 'Attached file'}</p></div>
+          <a href={item.url} target="_blank" rel="noopener noreferrer" download={/\.pptx$/i.test(item.url)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800">{/\.pptx$/i.test(item.url) ? 'Download slides' : 'Open attachment'}</a>
+        </div>)}
+  </section>;
+}
+
+function RenderAssignment({ fields }: { fields: PreviewFields }) {
+  const items = fields.subQuestions || [];
+  return <div className="space-y-5">
+    {fields.instructions ? <MathRenderer content={fields.instructions} /> : null}
+    {items.map((item,index) => <section key={item.number || index} className="space-y-2 border-b border-slate-100 pb-4 last:border-0">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="font-semibold text-slate-900">{item.number || ('Question ' + (index+1))}</h3>
+        {item.marks ? <span className="shrink-0 text-sm text-slate-500">[{item.marks} marks]</span> : null}
+      </div>
+      <MathRenderer content={item.question} />
+      {item.fullSolution ? <div className="rounded-lg bg-slate-50 p-3"><p className="mb-1 text-xs font-semibold uppercase text-slate-500">Solution</p><MathRenderer content={item.fullSolution} /></div> : null}
+      {item.workingNotes?.length ? <ul className="list-disc pl-6 text-sm text-slate-700">{item.workingNotes.map((note,i)=><li key={i}><MathRenderer content={note} /></li>)}</ul> : null}
+      {item.finalResult ? <p className="font-semibold text-slate-900"><MathRenderer content={item.finalResult} /></p> : null}
+    </section>)}
+  </div>;
+}
+
+function RenderModelPaper({ fields }: { fields: PreviewFields }) {
+  const sections = fields.sections || [];
+  return <div className="space-y-7">
+    {sections.map((section,index)=><section key={section.sectionName+index} className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+        <h2 className="text-lg font-bold text-slate-900">{section.sectionName}</h2>
+        {section.totalMarks ? <span className="text-sm text-slate-500">{section.totalMarks} marks</span> : null}
+      </div>
+      {section.instructions ? <MathRenderer content={section.instructions} /> : null}
+      {(section.questions || []).map((question,qIndex)=><div key={question.qNumber || qIndex} className="space-y-2">
+        <div className="flex items-start justify-between gap-3">
+          <p className="font-semibold text-slate-900">{question.qNumber || qIndex+1}. <MathRenderer content={question.question} /></p>
+          {question.marks ? <span className="shrink-0 text-sm text-slate-500">[{question.marks}]</span> : null}
+        </div>
+        {question.answerHint ? <MathRenderer content={question.answerHint} /> : null}
+        {question.fullSolution ? <div className="rounded-lg bg-slate-50 p-3"><p className="mb-1 text-xs font-semibold uppercase text-slate-500">Solution</p><MathRenderer content={question.fullSolution} /></div> : null}
+        {question.orAlternative ? <div className="rounded-md border-l-2 border-amber-400 pl-3"><p className="text-xs font-semibold uppercase text-amber-700">OR</p><MathRenderer content={question.orAlternative.question} /></div> : null}
+      </div>)}
+    </section>)}
+  </div>;
+}
+
+function RenderBachelorQuestions({ questions }: { questions?: PreviewFields['questions'] }) {
+  if (!questions?.length) return null;
+  return <section className="my-6 space-y-4">
+    <h2 className="text-lg font-bold text-slate-900">Questions and Worked Material</h2>
+    {questions.map((item,index)=><div key={String(item.id || index)} className="space-y-2 border-b border-slate-100 pb-4">
+      {item.question ? <MathRenderer content={item.question} /> : null}
+      {typeof item.answer === 'string' ? <MathRenderer content={item.answer} /> : null}
+      {Array.isArray(item.options) ? <ul className="list-disc pl-6">{(item.options as Array<{text?:string}>).map((option,i)=><li key={i}>{option.text || ''}</li>)}</ul> : null}
+    </div>)}
+  </section>;
+}
+
+function PreviewBody() {
+  const params = useSearchParams(), id = params.get('id') || '';
+  const [draft,setDraft]=useState<PreviewDraft|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
+  useEffect(() => {
+    if (!/^[a-f0-9]{32}$/.test(id)) { setError('The local preview ID is invalid.'); setLoading(false); return; }
+    let active = true;
+    fetch('/__editor-preview/' + id + '.json',{cache:'no-store'})
+      .then(response=>{if(!response.ok)throw new Error('The local preview draft could not be found.');return response.json();})
+      .then(data=>{if(active)setDraft(data as PreviewDraft);})
+      .catch(reason=>{if(active)setError(reason instanceof Error?reason.message:'Preview failed.');})
+      .finally(()=>{if(active)setLoading(false);});
+    return ()=>{active=false;};
+  },[id]);
+  if(loading)return <main className="mx-auto max-w-5xl p-8 text-slate-600">Loading local preview…</main>;
+  if(error||!draft)return <main className="mx-auto max-w-5xl p-8 text-red-700">{error||'Preview unavailable.'}</main>;
+  const context=draft.context||{},fields=draft.fields||{};
+  const isNote=draft.contentType==='school-notes',isAssignment=draft.contentType==='school-assignment';
+  const isModelPaper=draft.contentType==='school-model-paper',isBachelor=draft.contentType==='bachelor-resource';
+  const sections=isNote?parseOutline(draft.body||''):[];
+  return <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
+    <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">Local preview only. This content has not been published.</div>
+    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{String(context.label||context.programme||'NEB Notes Nepal')}</p>
+      <h1 className="mb-3 text-2xl font-bold text-slate-900 sm:text-3xl">{draft.title}</h1>
+      {draft.summary?<p className="mb-6 text-slate-600">{draft.summary}</p>:null}
+      {typeof fields.image === 'string' && /^\/(?:notices|images\/editor-content)\/[A-Za-z0-9._/-]+$/.test(fields.image) && !fields.image.includes('..') && !fields.image.includes('//') ? (
+        <figure className="my-5 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={fields.image} alt={draft.title + ' poster'} className="mx-auto block max-h-[560px] w-full object-contain" />
+        </figure>
+      ) : null}
+      {isNote?<StructuredNoteReader sections={sections} topicTitle={typeof context.topicTitle==='string'?context.topicTitle:undefined} subtopicTitle={typeof context.subtopicTitle==='string'?context.subtopicTitle:undefined}/>:null}
+      {isAssignment?<RenderAssignment fields={fields}/>:null}
+      {isModelPaper?<RenderModelPaper fields={fields}/>:null}
+      {!isNote&&!isAssignment&&!isModelPaper?<div className="space-y-4">
+        {draft.question?<h2 className="text-lg font-semibold text-slate-900"><MathRenderer content={draft.question}/></h2>:null}
+        <MathRenderer content={draft.body||''}/>
+      </div>:null}
+      {isBachelor?<RenderBachelorQuestions questions={fields.questions}/>:null}
+      <RenderAttachments attachments={fields.attachments} body={draft.body} attachmentUrl={typeof fields.attachmentUrl === 'string' && !draft.body?.includes('@[pdf](' + fields.attachmentUrl) ? fields.attachmentUrl : undefined}/>
+    </article>
+  </main>;
+}
+
+export default function EditorPreviewPage() {
+  return <Suspense fallback={<main className="mx-auto max-w-5xl p-8 text-slate-600">Opening preview…</main>}>
+    <PreviewBody/>
+  </Suspense>;
+}

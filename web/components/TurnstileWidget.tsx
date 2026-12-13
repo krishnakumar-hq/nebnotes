@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 
-export type TurnstileAction = 'login' | 'register' | 'forgot-password';
+export type TurnstileAction = 'login' | 'register' | 'forgot-password' | 'contact';
 
 interface TurnstileWidgetProps {
   action?: TurnstileAction;

@@ -42,6 +42,7 @@
     "test:site-content": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-site-content.ts",
     "test:bachelors-access": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-bachelors-access.ts",
     "test:admin-account": "node ./web/node_modules/tsx/dist/cli.mjs scripts/verify-admin-account-security.ts",
+    "test:consent-navigation": "node ./web/node_modules/tsx/dist/cli.mjs web/scripts/test-consent-navigation.ts",
     "test:rate-limit": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('web/node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-shared-rate-limit.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "test:pdf": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('web/node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-pdf-export.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "pages:build": "npm --prefix web run pages:build"

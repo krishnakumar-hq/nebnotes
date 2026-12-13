@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'security.audit.read', {
+    primaryOwnerOnly: true,
     auditAction: 'audit_logs_read',
     auditTarget: '/api/admin/audit-logs',
   });

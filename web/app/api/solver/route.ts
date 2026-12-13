@@ -88,22 +88,15 @@ function findCuratedMatch(query: string, targetGrade?: string) {
   return null;
 }
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-  'Access-Control-Expose-Headers': 'Retry-After',
-};
-
 function jsonResponse(data: unknown, init?: { status?: number; headers?: Record<string, string> }) {
   return NextResponse.json(data, {
     status: init?.status ?? 200,
-    headers: { ...CORS_HEADERS, ...init?.headers },
+    headers: init?.headers,
   });
 }
 
 export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+  return new NextResponse(null, { status: 204 });
 }
 
 export async function POST(req: NextRequest) {

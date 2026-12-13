@@ -26,7 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/about',
     '/contact',
     '/privacy',
-    '/dashboard',
+    '/terms',
+    '/cookies',
     '/bachelors',
     '/bachelors/csit',
   ];

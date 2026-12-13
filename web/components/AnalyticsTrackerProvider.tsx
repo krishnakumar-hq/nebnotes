@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '../lib/authContext';
 import { ActiveStudyTimer } from '../lib/analytics/activeTimer';
 import { analyticsTracker } from '../lib/analytics/tracker';
+import { trackAnalyticsEvent } from '../lib/consent';
 
 export const AnalyticsTrackerProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -156,6 +157,14 @@ export const AnalyticsTrackerProvider: React.FC<{ children: React.ReactNode }> =
 
     const ctx = analyticsTracker.getCurrentContext();
     analyticsTracker.trackEvent('page_view', { context: ctx });
+    if (pathname === '/dashboard') {
+      trackAnalyticsEvent('student_dashboard_view');
+    } else if (ctx.lessonId || ctx.subjectId || ctx.educationLevel === 'bachelors') {
+      trackAnalyticsEvent('educational_resource_view', {
+        education_level: ctx.educationLevel,
+        page_path: pathname,
+      });
+    }
 
     if (pathname === '/dashboard') {
       analyticsTracker.trackEvent('dashboard_opened', { context: ctx });

@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'content.read', {
+    primaryOwnerOnly: true,
     auditAction: 'content_reviews_list',
     auditTarget: '/api/admin/content-reviews',
   });
@@ -77,6 +78,7 @@ export async function POST(req: NextRequest) {
 
   if (action === 'submit') {
     const auth = await requirePermission(req.headers, 'content.create', {
+    primaryOwnerOnly: true,
       auditAction: 'content_submission_create',
       auditTarget: '/api/admin/content-reviews',
     });
@@ -131,6 +133,7 @@ export async function POST(req: NextRequest) {
     const requiredPerm = targetStatus === 'published' ? 'content.publish' : 'content.review';
 
     const auth = await requirePermission(req.headers, requiredPerm, {
+    primaryOwnerOnly: true,
       auditAction: 'content_submission_review',
       auditTarget: '/api/admin/content-reviews',
     });

@@ -42,6 +42,7 @@ export async function GET(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return jsonError('Too many requests.', 429);
   const auth = await requirePermission(req.headers, 'content.read', {
+    primaryOwnerOnly: true,
     auditAction: 'managed_site_content_read', auditTarget: '/api/admin/site-content',
   });
   if (!auth.authorized) return jsonError(auth.error || 'Forbidden', auth.status);
@@ -102,6 +103,7 @@ export async function POST(req: NextRequest) {
     ? 'content.publish' as const
     : id ? 'content.edit' as const : 'content.create' as const;
   const auth = await requirePermission(req.headers, neededPermission, {
+    primaryOwnerOnly: true,
     requireReauth: status !== 'draft',
     auditAction: status === 'published' ? 'managed_site_content_publish' : 'managed_site_content_save',
     auditTarget: '/api/admin/site-content',

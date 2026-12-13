@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { filterCourseWideResources } from '../shared/data/bachelors/resourceAccessPolicy';
 
@@ -23,8 +23,10 @@ assert.match(storageRules, /match \/bachelors\/protected\/\{allPaths=\*\*\}[\s\S
 
 const subjectPage = read('web/app/subjects/[subjectId]/page.tsx');
 assert.doesNotMatch(subjectPage, /पाठ्यक्रम अवलोकन|g12-nepali-curriculum-table/);
-const home = read('web/app/page.tsx');
-assert.match(home, /<MiniNepalCalendar\s*\/>/);
+const home = read('web/app/HomeClient.tsx');
+assert.doesNotMatch(home, /MiniNepalCalendar|ACADEMIC_CALENDAR_EVENTS|Nepal Academic Calendar/);
+assert.match(home, /bachelors-feature-title/);
+assert.match(home, /TU B\.Sc\. CSIT/);
 assert.doesNotMatch(home, /Authoritative Platform|सिक्ने नयाँ तरिका, सफलताको सुनौलो बाटो/);
 const miniCalendar = read('web/components/calendar/MiniNepalCalendar.tsx');
 assert.match(miniCalendar, /getCurrentNepalDate/);
@@ -34,13 +36,20 @@ assert.match(miniCalendar, /Next month/);
 
 const layout = read('web/app/layout.tsx');
 assert.match(layout, /neb-notes-logo\.png/);
-assert.doesNotMatch(layout, /icon\.svg|\/icon\.png|\/logo\.png/);
+assert.match(layout, /favicon\.ico/);
+assert.match(layout, /apple-touch-icon\.png/);
+assert.ok(existsSync(resolve(root, 'web/public/favicon-16x16.png')));
+assert.ok(existsSync(resolve(root, 'web/public/favicon-32x32.png')));
 assert.match(layout, /og-nebnotes\.png/);
+assert.match(read('web/app/not-found.tsx'), /Page not found/);
 const png = readFileSync(resolve(root, 'web/public/og-nebnotes.png'));
 assert.equal(png.readUInt32BE(16), 1200);
 assert.equal(png.readUInt32BE(20), 630);
 const navbar = read('web/components/Navbar.tsx');
 assert.match(navbar, /Student Dashboard/);
+assert.match(navbar, /Primary navigation/);
+assert.match(navbar, /Exam Preparation/);
+assert.match(navbar, /href="\/notices"/);
 const login = read('web/app/auth/login/page.tsx');
 assert.match(login, /Secure Administrator Sign In/);
 

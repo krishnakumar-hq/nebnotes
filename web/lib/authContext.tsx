@@ -19,6 +19,7 @@ import { auth, db, storage, isFirebaseConfigured } from './firebase';
 import { calculateStreakUpdate } from './studyStreak';
 import { validateProfileImageFile } from './bachelorAuthValidation';
 import { getRegistrationEmailError, getRegistrationPasswordError } from './registrationSecurity';
+import { trackAnalyticsEvent } from './consent';
 
 export interface UserStudyStreak {
   currentStreak: number;
@@ -394,6 +395,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     await setDoc(doc(db, 'users', newUser.uid), newProfile, { merge: true });
+    trackAnalyticsEvent('student_registration', { method: 'email' });
     setProfile(newProfile);
     setNeedsProfileCompletion(false);
   };
@@ -605,12 +607,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     setProfile(newProfile);
     setNeedsProfileCompletion(false);
+    trackAnalyticsEvent('student_registration', { method: 'email', programme_type: 'bachelors' });
   };
 
   // 2. Email & Password Login
   const signInWithEmail = async (email: string, pass: string) => {
     const cred = await signInWithEmailAndPassword(auth, email, pass);
     await loadProfile(cred.user);
+    trackAnalyticsEvent('login_success', { provider: 'email' });
   };
 
   // 3. Google Sign-In
@@ -619,6 +623,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     provider.setCustomParameters({ prompt: 'select_account' });
     const cred = await signInWithPopup(auth, provider);
     const googleUser = cred.user;
+    trackAnalyticsEvent('login_success', { provider: 'google' });
 
     const userDocRef = doc(db, 'users', googleUser.uid);
 

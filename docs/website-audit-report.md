@@ -1,76 +1,73 @@
-# Website audit and repair report
+# Website audit and follow-up execution report
 
-Date: 2026-12-13
-Scope: existing Next.js website only (`web/`); mobile app was not changed.
+Date: 2026-12-13 (Nepal time)
+Repository: `krishnakumar-hq/nebnotes`
+Production origin: `https://nebnotes.pages.dev`
 
-## Repository state
+## Baseline and merged work
 
-- Branch created: `codex/website-audit-repair` (from the checked-out `master`).
-- The checkout began dirty: many tracked files under `scripts/` were already deleted and multiple untracked directories/files were present. Those changes were preserved and not staged or reset.
-- Root and website package scripts, `README.md`, `AGENTS.md`, Next configuration, `web/wrangler.toml`, Firebase/Firestore/Storage rules, route handlers, and the student/admin pages were inspected.
+- Follow-up work started from the exact requested baseline `7bf82df8a3d9349e4457a3c174b3569f70a83c50` on `origin/master` in an isolated worktree. The original `C:\Krishna\EduAPP` checkout, including its pre-existing deleted and untracked files, was left untouched.
+- PR [#55](https://github.com/krishnakumar-hq/nebnotes/pull/55) merged at `05d1764a7172a9a3580c0f8cd3d9612a2ed07c93`.
+- PR [#56](https://github.com/krishnakumar-hq/nebnotes/pull/56) fixed the Cloudflare Pages Worker bundle-size failure and merged at `7bf82df8a3d9349e4457a3c174b3569f70a83c50`.
+- The GitHub Actions workflow and the Cloudflare Pages check on PR #56 both succeeded. The Cloudflare check linked deployment `47515990-0bec-49c9-b870-b227fbc3d08f`.
+- Follow-up edits are being prepared on `codex/website-audit-final-2026-12-13`; they are not yet merged or deployed.
 
-## Findings confirmed in code
+## Website changes in the follow-up branch
 
-### Authentication and protected CSIT resources
+- Replaced the crowded header with Grades, Exam Preparation and Notices as the primary content links; retained secondary destinations, student account links and the distinct Admin Portal link in the hamburger menu.
+- Removed the homepage calendar preview as well as the small calendar widget. Promoted one existing TU B.Sc. CSIT presentation with course illustrations already in the repository.
+- Added logo-derived 16px and 32px PNG icons, a multi-size `favicon.ico`, a 180px Apple touch icon and matching Next metadata.
+- Added `/terms` and `/cookies`, revised `/privacy`, and added persistent analytics consent controls. Optional first-party and GA analytics are disabled until consent; GA remains inactive unless a real measurement ID is configured.
+- Added server-side Turnstile verification and strict field typing to contact submissions. Contact delivery remains dependent on genuine Turnstile and Resend configuration.
+- Removed wildcard CORS headers from solver and PDF proxy APIs; preserved same-origin use.
+- Added `noindex` metadata to dashboard, profile, authentication and administration layouts; removed private student routes from sitemap and robots discovery rules.
+- Restricted all 17 permission checks across `/api/admin/*` to the immutable primary owner UID, after Firebase token and verified-email validation. Developer Portal checks remain separate. Sensitive operations retain their reauthentication checks.
+- Updated the Cloudflare adapter declaration and both lockfiles to 1.13.16, matching the Pages build command. Version 1.13.16 advertises a Next peer range starting at 14.3; the project remains on Next 14.2.35 and the build uses the same `--legacy-peer-deps` compatibility mode as the repository build command/CI.
+- Kept editor preview and math-rendering test routes development-only.
 
-- `web/app/api/bachelors/resources/route.ts` already checks Firebase ID tokens and verified email for Unit 2+ requests; the course-wide path was intended to return only Unit 1 to visitors.
-- The course-wide response had an explicit exception returning the CSC115 practical collection publicly. That exception is removed. The filtering rule now lives in `shared/data/bachelors/resourceAccessPolicy.ts` and is covered by a regression check.
-- CSC115 practical material is embedded in the server protected resource module, not a public static asset. `storage.rules` denies reads by default and limits `/bachelors/protected/**` to verified users or administrators. No attachment URLs were found in the practical collection source.
-- The authoritative primary administrator UID is resolved in `web/lib/rbacServer.ts`; browser-supplied role values are not used for role resolution. `web/app/api/admin/roles/route.ts` blocks creating another `SUPER_ADMIN`, changing or revoking the primary identity, and self-revocation.
+## Security and implementation limits
 
-### Student workspace
+- The Admin API tests deny ordinary students, stale legacy admin claims, D1 staff role entries and `ADMIN_UIDS`/`ADMIN_EMAILS` allowlists. The immutable owner UID is still authorized when no D1 role record exists.
+- The Admin UI is client-rendered and verifies with `/api/admin/verify`; the API and returned records are owner-only. The current Firebase client architecture does not issue an HTTP-only server session cookie, so the `/admin` HTML shell itself is not server-session-gated. It contains no server-rendered student data; converting to server-authorized page delivery requires adding and maintaining a secure Firebase session-cookie flow.
+- The registered student view is based on available analytics/profile records, not a complete Firebase Authentication directory. A Firebase Admin service-account integration is not configured; do not interpret analytics records as every registered user.
+- The phone field remains explicitly unverified because no phone verification provider is configured. No MFA setup is advertised as active.
+- `npm audit` reported 25 total dependency advisories (including 1 critical and 16 high across the complete dependency graph). `npm audit --omit=dev` reported 7 production dependency findings (1 critical, 5 high and 1 low), involving Next.js, Firebase/Firestore gRPC and KaTeX. The available Next remediation is a major-version upgrade; it was not applied because it would invalidate the current Cloudflare adapter compatibility without a separate migration and full verification.
+- Gitleaks is not installed in this environment. A complete Git-history secret scan and credential rotation were not performed; no secret value is included in this report.
 
-- `/dashboard` already calculates bookmarks, school progress, CSIT saved courses/units, and streak display from existing student state. School bookmarks/progress are local browser storage (`web/lib/dataStore.ts`); CSIT state attempts Firebase persistence (`web/lib/bachelorStore.ts`) and keeps a local copy. The dashboard now says this plainly and shows the student profile image when available.
-- The desktop nav previously exposed the dashboard as an unlabeled bookmark icon; desktop, account dropdown, mobile navigation, profile, and footer now identify **Student Dashboard**.
-- `/profile` saves the student's existing profile/preferences through the auth context and has a direct dashboard link. No new data store was introduced.
+## Database, Cloudflare and live status
 
-### Administration and content architecture
+- Migration `migrations/0005_managed_school_content.sql` is in the merged repository history; its remote D1 application status has not been verified. Wrangler is unavailable in this Windows checkout, so no remote migration or backup was attempted. No production data was changed.
+- The merged PR #56 Cloudflare Pages check succeeded. For the follow-up branch, CI and Pages deployment checks remain pending.
+- Current live smoke requests returned 200 for `/`, `/apple-icon.png`, `/robots.txt`, `/sitemap.xml`, `/og-nebnotes.png`, `/grades`, `/bachelors`, `/bachelors/csit`, `/notices`, `/privacy`, `/auth/login`, `/profile`, `/dashboard`, `/admin/login` and `/admin`. The new `/favicon.ico`, favicon size variants, `/apple-touch-icon.png`, `/terms` and `/cookies` are not yet deployed (404 on the current production version).
+- Anonymous direct request to `/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=2` returned 401 on production. Anonymous `/api/admin/verify` also returned 401. Local access integration tests cover visitor, unverified and verified student cases and Firestore/Storage rules.
+- The Windows `next-on-pages` command fails at adapter startup with `spawn bash ENOENT`; the Ubuntu GitHub Actions Pages build on merged commit `7bf82df` passed. Follow-up code must pass the same GitHub Pages check before merge.
+- Cloudflare dashboard build logs were not open in Chrome during this run. The previous Pages issue is resolved at the latest merged commit by PR #56; no new deployment failure has been observed for the follow-up branch yet.
 
-- `/admin` verifies its session through `/api/admin/verify`. The existing Cloudflare D1 overview endpoint returns actual aggregate metrics; its UI has a refresh control. The overview now reports a server-generated successful D1 refresh time and handles failures with retry feedback. This timestamp describes that D1 request only, not all site data sources.
-- Admin student support and role/audit endpoints are server-authorized. Bachelor's resource create/update/delete uses `/api/admin/bachelor-resources`, verifies permission, and writes through Firestore REST with audit logging.
-- Important limitation: school curriculum pages read build-time data from `shared/data/*` via `web/lib/dataStore.ts`. In `/admin`, school review status updates are client state (`handleUpdateStatus`) and the import action validates JSON only (`handleBulkImport`); they do not update the public static curriculum. `/api/admin/content-reviews` persists submission metadata in D1, not complete curriculum bodies. Do not treat these controls as a complete published content-management system.
-- Admin profile already supports display name/contact phone and a Firebase reauthenticated password update. It currently displays email as read-only; no safe email-change flow is implemented. Adding email changes requires preserving the server's primary-owner identity behavior and verification lifecycle.
+## Verification on this follow-up branch
 
-### Branding, calendar and curriculum display
+Passed locally:
 
-- The existing `web/public/neb-notes-logo.png`, `icon.png`, `logo.png`, and `apple-icon.png` are byte-identical. Metadata now declares the official logo as the favicon/shortcut/Apple icon source rather than emitting four competing declarations.
-- A 1200×630 branded Open Graph/Twitter image was generated from the official logo. Root canonical metadata remains on `https://nebnotes.pages.dev`.
-- The homepage's requested English label and Nepali tagline were removed from the identity card. Its compact month grid uses `generateBSMonthGrid` and `getCurrentNepalDate`, with BS month navigation and the engine's current-date flag.
-- The Grade 12 Nepali `पाठ्यक्रम अवलोकन` table and its dedicated CSS were removed; the existing subject lessons and chapter navigation remain.
-- Coverage previously displayed the fixed value `2026-10-23` as “Last verified sync.” Coverage data is build-time bundled, so it now has no sync date and the UI identifies that limitation instead of asserting a live sync.
+- `npm run test:website-repairs`
+- `npm run test:consent-navigation`
+- `npm run test:security` (all four suites)
+- `npm run test:site-content`
+- `npm run test:bachelors-access` (including Firestore and Storage rules)
+- `npm run test:bachelors-auth`
+- `npm run test:admin-account`
+- `npm run test:rbac` (owner-only Admin API assertions)
+- `npm run test:rate-limit`
+- `npm run test:calendar` (167/167; calendar page functionality remains while homepage/navigation promotion is removed)
+- `npx tsc -p web/tsconfig.json --noEmit`
+- `npm run lint` (passes with existing warnings)
+- `npm run build` (Next 14.2.35; generated 672 routes)
+- `git diff --check`
 
-## Changes in this work
+The follow-up Cloudflare Pages build must be confirmed in GitHub Actions because this local Windows environment cannot spawn the adapter's `bash` subprocess.
 
-- Protected course-wide resource filtering: `shared/data/bachelors/resourceAccessPolicy.ts`, `web/app/api/bachelors/resources/route.ts`.
-- Student/admin entry points: `web/components/Navbar.tsx`, `web/components/Footer.tsx`, `web/app/profile/page.tsx`, `web/app/auth/login/page.tsx`, `web/app/dashboard/page.tsx`.
-- Branding and social metadata: `web/app/layout.tsx`, `web/public/og-nebnotes.png`.
-- Homepage calendar: `web/components/calendar/MiniNepalCalendar.tsx`, `web/app/page.tsx`.
-- Coverage timestamp correction: `shared/data/coverage.ts`, `shared/types.ts`, `web/components/CoverageMatrix.tsx`, `web/app/api/admin/overview/route.ts`, `web/components/admin/AdminGovernancePanels.tsx`.
-- Nepali table removal: `web/app/subjects/[subjectId]/page.tsx`, `web/app/globals.css`.
-- Regression checks: `scripts/verify-website-repairs.ts`, `package.json`.
+## Outstanding work
 
-## Continuation work completed locally
-
-- Added additive D1 migration `migrations/0005_managed_school_content.sql` for versioned managed resources and genuine administrator source-verification history.
-- Added server-authorized content management (`/api/admin/site-content`) with curriculum-registry destination validation, draft/publish/unpublish states, optimistic versions, history snapshots, audit events, and recent reauthentication for publication changes. `/api/public-content` returns only published resources for registered routes; the existing subject, chapter, notice and results pages render these resources after page load while retaining bundled material.
-- Added an administrator School Content interface with preview, edit, version history and publication state; the existing import tool now persists validated imported records as drafts instead of only reporting that they were staged.
-- Added `/api/admin/data-sources` and an Admin Data Sources panel that runs authenticated checks for Firebase Auth, Firestore profile and Unit 1 CSIT, Storage protected namespace, D1, tracked student records, editorial submissions, managed content, audit logs and bundled registries. It persists genuine verification times and reports unavailable/degraded sources separately from content modification time.
-- Added verified administrator email-change initiation with reauthentication, email confirmation, Firestore profile synchronization under a narrow verified-token rule, and staff-role email refresh by immutable UID. Primary Super Admin authority now follows the configured UID across a verified email change. Phone input is country-code normalized and explicitly remains UNVERIFIED because no phone-verification service is configured. Existing password change still requires reauthentication, applies the existing 8-character minimum, and clears fields after success.
-- Added signed-Firebase-token integration regressions for managed-content persistence/publication and CSIT public/protected API access. No public practical-report attachment path was introduced; Firestore and Storage rules remain protected.
-- Browser checked 12 requested routes at 320, 375, 390, 768, 1024 and 1440 CSS pixels. After resolving a header overflow at tablet and desktop widths, the rebuilt local site showed no horizontal overflow, broken images, or client exceptions in that sweep. Keyboard Tab reached a visible focus outline; existing reduced-motion CSS rules were confirmed. Authenticated student/admin screens were checked only as unauthenticated because no test credentials were available.
-- The social preview and new APIs are still absent on production: `https://nebnotes.pages.dev/og-nebnotes.png` returned 404, `/api/public-content` returned 404, while the homepage, official logo and Apple icon returned 200. Production has not yet been deployed with this work.
-
-## Verification and deployment status
-
-- Passed locally: `npm run lint` (existing warnings only), `npm run build` (668 generated routes in the master-integrated worktree), `npx tsc -p web/tsconfig.json --noEmit`, `npm run test:site-content`, `npm run test:bachelors-access`, `npm run test:admin-account`, `npm run test:website-repairs`, `npm run test:security`, `npm run test:bachelors-auth`, `npm run test:rbac`, `npm run test:rate-limit`, `npm run test:analytics`, `npm run test:calendar`, and `npm run test:bachelors` (925 checks after correcting its obsolete public-practical expectation). The local `test:pdf` command exited 0 but reported partial verification because `pdftotext` was unavailable and standard jsPDF fonts lacked Nepali glyphs.
-- GitHub Actions run 67 for head `7c7650d3933b007855555d9cdcc2cd7a8364c6c6` passed editor validation, security suites, auth, rate limits, analytics, PDF tests, TypeScript, the standard Next build, and the actual `next-on-pages` Cloudflare build.
-- The independent Cloudflare Pages PR check for the same commit completed with **failure**. Its status page exposes only “Build failed”; detailed logs are behind Cloudflare's dashboard bot verification and could not be retrieved. Do not treat the passing Actions build as a successful Cloudflare deployment.
-- PR [#55](https://github.com/krishnakumar-hq/nebnotes/pull/55) targets `master`, is open and mergeable, but remains unmerged because the Cloudflare Pages check failed. The branch is `codex/website-audit-repair`, head `7c7650d3933b007855555d9cdcc2cd7a8364c6c6`. It contains the continuation commit `cd148fa` and master integration commit `7c7650d`.
-- Production `https://nebnotes.pages.dev` has not been deployed with these changes. The prior live checks found `/og-nebnotes.png` and `/api/public-content` returning 404. No production test content was published.
-- D1 migration `0005_managed_school_content.sql` has not been applied. Wrangler is not available in the Windows checkout (`wrangler` command not recognized), so the remote database migration status could not be checked or changed.
-- The original working checkout's pre-existing deleted scripts and untracked files were preserved. A separate worktree was used for master integration and verification. Windows `npm run pages:build` remains blocked because `next-on-pages` cannot spawn `npx`; the GitHub Ubuntu `next-on-pages` build passed.
-
-## Remaining blockers
-
-- Inspect the Cloudflare Pages failure logs in the authenticated dashboard (the dashboard currently presents a bot verification challenge to automation), fix any Cloudflare project or application issue indicated there, and rerun the PR check.
-- Once Cloudflare's check passes, merge PR #55, apply and verify D1 migration 0005 with an authenticated Wrangler environment, then confirm the master deployment and production routes/assets. The task is not complete until those live checks pass.
+- Create/review the consolidated follow-up PR and wait for the GitHub security, typecheck, standard build and Cloudflare Pages build checks.
+- After merge, verify the Cloudflare production deployment and rerun live smoke tests for the favicon, legal pages, sitemap, robots, metadata and APIs.
+- Use authenticated Wrangler access to inspect migration 0005 status, make a protected readable backup before any migration, and apply only if pending.
+- Obtain Cloudflare dashboard access if a future Pages check fails, and owner-provisioned credentials for features that explicitly require Firebase Admin, Turnstile, Resend or GA4.
+- Decide whether to plan a separate supported Next.js/Cloudflare adapter upgrade to resolve the remaining production audit findings.
