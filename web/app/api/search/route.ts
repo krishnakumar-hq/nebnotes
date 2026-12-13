@@ -62,6 +62,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ query: q, total: 0, results: [] });
   }
 
+  // Reject pathological input before loading the full static index into the isolate.
+  // Keep the established 200/empty-results API contract for overlong search terms.
+  if (trimmed.length > 512) {
+    return NextResponse.json({ query: q, total: 0, results: [] });
+  }
+
   let targetSem: number | undefined;
   if (semester) {
     const parsedSem = Number(String(semester).replace(/^semester-/i, ''));
