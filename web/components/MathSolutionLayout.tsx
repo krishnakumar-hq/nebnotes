@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { MathRenderer } from './MathRenderer';
+import { normalizeStoredLatex } from '../lib/latexNormalization';
 
 export interface SolutionTable {
   caption?: string;
@@ -43,9 +44,11 @@ function ensureDisplayMath(eq: string): string {
  * - Each display equation on its own vertical block line below
  */
 export function parseRawStepToSolutionStep(rawStep: string, index: number): SolutionStep {
-  const normalized = (rawStep || '')
-    .replace(/\\n(?!(?:eq|u|abla|otin|ot|ewline|oindent|ormalsize)\b)/g, '\n')
-    .trim();
+  const normalized = normalizeStoredLatex(
+    (rawStep || '')
+      .replace(/\\n(?!(?:eq|u|abla|otin|ot|ewline|oindent|ormalsize)\\b)/g, '\\n')
+      .trim()
+  );
 
   const equations: string[] = [];
   const textWithoutDisplay = normalized.replace(
