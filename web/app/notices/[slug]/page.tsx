@@ -7,6 +7,7 @@ import { useParams, notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { getNoticeBySlug } from '../../../../shared/data/notices';
+import { MathRenderer } from '../../../components/MathRenderer';
 import {
   Bell,
   Calendar,
@@ -107,9 +108,29 @@ export default function NoticeDetailPage() {
           </p>
 
           {notice.details && (
-            <div className="bg-[#FAF8F8] p-6 rounded-2xl border border-[#E5E5EA] whitespace-pre-line text-[#3A3A3C] leading-relaxed text-sm sm:text-[15px] space-y-2">
-              {notice.details}
+            <div className="bg-[#FAF8F8] p-6 rounded-2xl border border-[#E5E5EA] text-[#3A3A3C] leading-relaxed text-sm sm:text-[15px] space-y-2">
+              <MathRenderer content={notice.details} />
             </div>
+          )}
+
+          {notice.attachmentUrl && /^\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf$/i.test(notice.attachmentUrl) && !notice.attachmentUrl.includes('..') && !notice.attachmentUrl.includes('//') && (
+            <section className="space-y-3 rounded-2xl border border-[#E5E5EA] bg-white p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-bold text-[#1D1D1F]">Attached PDF document</h2>
+                  <p className="text-xs text-[#6E6E73]">The attachment is displayed below for reading.</p>
+                </div>
+                <a href={notice.attachmentUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#0071E3] hover:underline">
+                  Open PDF in new tab
+                </a>
+              </div>
+              <iframe
+                src={notice.attachmentUrl}
+                title={notice.title + ' PDF attachment'}
+                className="h-[720px] min-h-[520px] w-full rounded-xl border border-[#E5E5EA] bg-[#F5F5F7]"
+                loading="lazy"
+              />
+            </section>
           )}
         </div>
 
