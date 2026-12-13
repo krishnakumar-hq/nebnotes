@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import katex from 'katex';
 import { escapeHtml } from '../lib/securityUtils';
+import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
 
 interface MathRendererProps {
   content?: string;
@@ -198,6 +199,29 @@ function renderMarkdownText(text: string): string {
   );
 }
 
+function findBackslashDelimiter(
+  text: string,
+  delimiter: '[' | ']' | '(' | ')',
+  from = 0,
+): { start: number; end: number } | null {
+  let cursor = from;
+  while (cursor < text.length) {
+    const start = text.indexOf('\\', cursor);
+    if (start === -1) return null;
+    let end = start;
+    while (end < text.length && text[end] === '\\') end++;
+    if (text[end] === delimiter) {
+      const after = text.slice(end);
+      // A TeX row-spacing argument (\\[8pt]) is not a display-math opener.
+      if (!(delimiter === '[' && /^\[[0-9.]+(?:pt|em|px|ex|mm|cm)\]/.test(after))) {
+        return { start, end: end + 1 };
+      }
+    }
+    cursor = end + 1;
+  }
+  return null;
+}
+
 interface MathItem {
   id: string;
   type: 'inline' | 'block';
@@ -228,26 +252,19 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
       }
     }
 
-    // Find \[ (skip LaTeX line-spacing arguments like \[8pt] or \[10pt])
-    let bSearch = 0;
-    while (bSearch < remaining.length) {
-      const bracketIdx = remaining.indexOf('\\[', bSearch);
-      if (bracketIdx === -1) break;
-      if (/^\[[0-9.]+(?:pt|em|px|ex|mm|cm)\]/.test(remaining.substring(bracketIdx + 1))) {
-        bSearch = bracketIdx + 2;
-        continue;
-      }
-      const closingBracket = remaining.indexOf('\\]', bracketIdx + 2);
-      if (closingBracket !== -1) {
+    // Find canonical or legacy over-escaped \[...\] display delimiters.
+    const bracketOpen = findBackslashDelimiter(remaining, '[');
+    if (bracketOpen) {
+      const bracketClose = findBackslashDelimiter(remaining, ']', bracketOpen.end);
+      if (bracketClose) {
         candidates.push({
           type: 'block',
-          startIdx: bracketIdx,
-          endIdx: closingBracket + 2,
-          math: remaining.substring(bracketIdx + 2, closingBracket),
-          leadText: remaining.substring(0, bracketIdx),
+          startIdx: bracketOpen.start,
+          endIdx: bracketClose.end,
+          math: remaining.substring(bracketOpen.end, bracketClose.start),
+          leadText: remaining.substring(0, bracketOpen.start),
         });
       }
-      break;
     }
 
     // Find standalone \begin{aligned|align|align*|cases}...\end{...} without $$ delimiters
@@ -298,17 +315,17 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
       sIdx = dollar + 1;
     }
 
-    // Find \(
-    const parenIdx = remaining.indexOf('\\(');
-    if (parenIdx !== -1) {
-      const closingParen = remaining.indexOf('\\)', parenIdx + 2);
-      if (closingParen !== -1) {
+    // Find canonical or legacy over-escaped \( ... \) inline delimiters.
+    const parenOpen = findBackslashDelimiter(remaining, '(');
+    if (parenOpen) {
+      const parenClose = findBackslashDelimiter(remaining, ')', parenOpen.end);
+      if (parenClose) {
         candidates.push({
           type: 'inline',
-          startIdx: parenIdx,
-          endIdx: closingParen + 2,
-          math: remaining.substring(parenIdx + 2, closingParen),
-          leadText: remaining.substring(0, parenIdx),
+          startIdx: parenOpen.start,
+          endIdx: parenClose.end,
+          math: remaining.substring(parenOpen.end, parenClose.start),
+          leadText: remaining.substring(0, parenOpen.start),
         });
       }
     }
@@ -350,7 +367,7 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
 }
 
 function cleanMath(str: string): string {
-  let s = str.trim();
+  let s = normalizeLatexBackslashes(str.trim());
   // Strip outer delimiters if present so KaTeX never receives redundant nested delimiters
   s = s.replace(/^\$\$+/, '').replace(/\$\$+$/, '').trim();
   s = s.replace(/^\\\[/, '').replace(/\\\]$/, '').trim();
