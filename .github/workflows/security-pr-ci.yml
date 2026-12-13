@@ -38,6 +38,9 @@ jobs:
       - name: Check generated registry integration uniqueness
         run: python -m unittest discover -s tests -p "test_generated_registry_uniqueness.py" -v
 
+      - name: Check school note and question separation
+        run: python -m unittest discover -s tests -p "test_school_note_question_separation.py" -v
+
       - name: Run LaTeX / KaTeX regression checks
         run: node ./web/node_modules/tsx/dist/cli.mjs web/scripts/test-math-rendering.ts
 
