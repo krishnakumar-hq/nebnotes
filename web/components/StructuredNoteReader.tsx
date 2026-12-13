@@ -53,9 +53,10 @@ function Subsection({
 }
 
 export function StructuredNoteReader({ sections, topicTitle, subtopicTitle }: StructuredNoteReaderProps) {
+  const topicAlreadyInOutline = Boolean(topicTitle?.trim() && sections[0]?.heading?.trim().toLocaleLowerCase() === topicTitle.trim().toLocaleLowerCase());
   return (
     <div className="space-y-7">
-      {topicTitle ? <h2 className="text-xl sm:text-2xl font-bold text-[#1D3557]">{topicTitle}</h2> : null}
+      {topicTitle && !topicAlreadyInOutline ? <h2 className="text-xl sm:text-2xl font-bold text-[#1D3557]">{topicTitle}</h2> : null}
       {subtopicTitle ? <p className="text-sm font-semibold text-[#53657A]">{subtopicTitle}</p> : null}
       {sections.map((section, index) => (
         <section key={`${section.heading}-${index}`} className="space-y-3">
