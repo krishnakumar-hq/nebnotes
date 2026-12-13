@@ -29,7 +29,7 @@ function parseMarkdownTables(text: string): string {
     const renderCell = (cell: string) => {
       let rendered = cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
         try {
-          return `<span class="inline-katex inline-block whitespace-nowrap">${katex.renderToString(formula, { throwOnError: false, output: 'html', trust: false, maxSize: 500, maxExpand: 1000 })}</span>`;
+          return `<span class="inline-katex inline-block whitespace-nowrap">${safeKatexRender(formula, false)}</span>`;
         } catch {
           return escapeHtml(formula);
         }
@@ -130,11 +130,39 @@ function renderMarkdownText(text: string): string {
     return '<figure class="my-5 w-full"><img src="' + src + '" alt="' + alt + '" loading="lazy" decoding="async" class="mx-auto block h-auto max-h-[560px] max-w-full rounded-xl object-contain" /></figure>';
   });
 
-  // Only allow the editor's strict YouTube/Vimeo token. Never render arbitrary iframe or HTML from lesson text.
+  // Render local educational videos only from the managed media directory.
+  html = html.replace(
+    /@\[(?:video)\]\((\/videos\/editor-content\/[A-Za-z0-9._/-]+\.(?:mp4|webm))(?:\|([^\)\n]*))?\)/g,
+    (_match, videoPath: string, rawCaption: string) => {
+      if (videoPath.includes('..') || videoPath.includes('//')) return _match;
+      const caption = escapeHtml((rawCaption || 'Educational video').trim());
+      const mime = videoPath.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4';
+      return '<figure class="my-5 w-full"><video controls playsinline preload="metadata" class="w-full max-h-[560px] rounded-xl bg-black"><source src="' + videoPath + '" type="' + mime + '" /></video><figcaption class="mt-2 text-sm text-slate-600">' + caption + '</figcaption></figure>';
+    }
+  );
+
+  // Render only validated YouTube and Vimeo IDs as privacy-aware external embeds.
   html = html.replace(
     /@\[(?:video)\]\((https:\/\/(?:www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}|youtu\.be\/[A-Za-z0-9_-]{11}|vimeo\.com\/[0-9]{1,20}))\)/g,
-    (_match, videoUrl: string) =>
-      '<div class="my-4"><a href="' + videoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="Open educational video in a new tab" class="inline-flex items-center gap-2 rounded-xl border border-[#D8E4DA] bg-[#F5F9F5] px-4 py-3 font-semibold text-[#176B36] underline underline-offset-2 hover:bg-[#EAF3EA]">▶ Watch educational video <span class="text-xs font-normal text-[#5B6B5E]">(opens in a new tab)</span></a></div>'
+    (_match, videoUrl: string) => {
+      const youtube = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      const vimeo = videoUrl.match(/vimeo\.com\/([0-9]{1,20})/);
+      const embedUrl = youtube
+        ? 'https://www.youtube-nocookie.com/embed/' + youtube[1]
+        : vimeo ? 'https://player.vimeo.com/video/' + vimeo[1] : '';
+      if (!embedUrl) return '<a href="' + videoUrl + '" target="_blank" rel="noopener noreferrer">Open educational video</a>';
+      return '<div class="my-5 w-full overflow-hidden rounded-xl bg-black" style="aspect-ratio:16/9"><iframe src="' + embedUrl + '" title="Educational video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen class="h-full w-full border-0"></iframe></div>';
+    }
+  );
+
+  // Inline PDFs are local, validated files; arbitrary iframe/HTML sources remain blocked.
+  html = html.replace(
+    /@\[(?:pdf)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf)(?:\|([^\)\n]*))?\)/gi,
+    (_match, pdfPath: string, rawCaption: string) => {
+      if (pdfPath.includes('..') || pdfPath.includes('//')) return _match;
+      const caption = escapeHtml((rawCaption || 'Open attached PDF').trim());
+      return '<figure class="my-5 w-full"><iframe src="' + pdfPath + '#view=FitH" title="' + caption + '" loading="lazy" sandbox="allow-same-origin" class="h-[520px] w-full rounded-xl border border-slate-300 bg-white"></iframe><figcaption class="mt-2 text-sm text-slate-600"><a href="' + pdfPath + '" target="_blank" rel="noopener noreferrer" class="font-semibold underline underline-offset-2">' + caption + '</a></figcaption></figure>';
+    }
   );
 
   const inlineCode: string[] = [];
