@@ -1,0 +1,33 @@
+{
+  "id": "g10-optmath-functions-ex1-1-q004",
+  "subjectId": "g10-optmath",
+  "chapterId": "g10-optmath-c01",
+  "grade": "10",
+  "type": "derivation",
+  "questionText": "Question 3(a). Find the inverse of the following function.\n\n\\(y=5x-1\\)",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicTitle": "Inverse Functions and Mapping",
+  "questionNumber": "3",
+  "sectionName": "Exercise 1.1",
+  "intermediateSteps": [
+    "**Solution:**",
+    "Let,",
+    "\\[ y=5x-1 \\]",
+    "Interchanging the positions of \\(x\\) and \\(y\\),",
+    "\\[ x=5y-1 \\]",
+    "Adding 1 on both sides,",
+    "\\[ x+1=5y \\]",
+    "Dividing both sides by 5,",
+    "\\[ y=\\frac{x+1}{5} \\]",
+    "Therefore,"
+  ],
+  "finalAnswer": "\\[ \\boxed{f^{-1}(x)=\\frac{x+1}{5}} \\]",
+  "givenData": [],
+  "toCalculateOrProve": "Question 3(a). Find the inverse of the following function.\n\n\\(y=5x-1\\)",
+  "relevantFormula": "",
+  "status": "published",
+  "sourceReferences": [],
+  "subQuestionNumber": "(a)"
+}

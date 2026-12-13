@@ -37,4 +37,4 @@ Thumbs.db
 # Scratch and temp files
 scratch/
 .agent-work/
-
+web/public/__editor-preview/
