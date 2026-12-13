@@ -19,7 +19,7 @@ function StructuredSections({ note }: { note: ChapterNote }) {
     <div className="chapter-note-sections space-y-7">
       {sections.map((section, index) => (
         <section
-          key={\`\${section.heading}-\${index}\`}
+          key={`${section.heading}-${index}`}
           id={headingId(section.heading)}
           className="scroll-mt-28 space-y-3"
         >
@@ -41,8 +41,8 @@ function StructuredSections({ note }: { note: ChapterNote }) {
             <div className="space-y-5 border-l-2 border-[#E5E5EA] pl-4 sm:pl-5">
               {section.subsections.map((subsection, subIndex) => (
                 <section
-                  key={\`\${subsection.title}-\${subIndex}\`}
-                  id={headingId(\`\${section.heading}-\${subsection.title}\`)}
+                  key={`${subsection.title}-${subIndex}`}
+                  id={headingId(`${section.heading}-${subsection.title}`)}
                   className="scroll-mt-28 space-y-2"
                 >
                   <h3 className="text-lg sm:text-xl font-semibold text-[#333336]">
