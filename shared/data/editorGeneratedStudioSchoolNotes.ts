@@ -3,9 +3,11 @@ import type { ChapterNote } from '../types';
 import item0 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-9d0b1aca5c1f.note.json';
 import item1 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-a194c4c96884.note.json';
 import item2 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-b1debaceddcb.note.json';
+import item3 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-e8394535b7d7.note.json';
 
 export const EDITOR_STUDIO_SCHOOL_NOTES: ChapterNote[] = [
   item0 as ChapterNote,
   item1 as ChapterNote,
   item2 as ChapterNote,
+  item3 as ChapterNote,
 ]
