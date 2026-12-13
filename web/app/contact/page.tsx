@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { SocialLinks, OFFICIAL_SOCIAL_ACCOUNTS } from '../../components/SocialLinks';
 import { useAuth } from '../../lib/authContext';
+import { TurnstileWidget } from '../../components/TurnstileWidget';
+import { trackAnalyticsEvent } from '../../lib/consent';
 import {
   Mail,
   Send,
@@ -40,6 +42,8 @@ export default function ContactPage() {
   const [message, setMessage] = useState('');
   const [wantsResponse, setWantsResponse] = useState(false);
   const [honeypot, setHoneypot] = useState(''); // Anti-bot honeypot
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   // Pre-fill student info if signed in and form is untouched
   React.useEffect(() => {
@@ -65,6 +69,11 @@ export default function ContactPage() {
     setErrorMessage(null);
     setConfigMissingNotice(null);
     setFallbackMailto(null);
+
+    if (!turnstileToken) {
+      setErrorMessage('Please complete the security check before submitting.');
+      return;
+    }
 
     // Validation
     const cleanSubject = subject.trim();
@@ -104,6 +113,7 @@ export default function ContactPage() {
           message: cleanMessage,
           wantsResponse,
           honeypot,
+          turnstileToken,
         }),
       });
 
@@ -111,6 +121,7 @@ export default function ContactPage() {
 
       if (response.ok && data.success) {
         setSubmitSuccess(true);
+        trackAnalyticsEvent('contact_form_submit', { feedback_category: feedbackType });
         // Reset inputs
         setSubject('');
         setMessage('');
@@ -139,6 +150,8 @@ export default function ContactPage() {
       });
     } finally {
       setIsSubmitting(false);
+      setTurnstileToken('');
+      setTurnstileResetKey((key) => key + 1);
     }
   };
 
@@ -478,10 +491,16 @@ export default function ContactPage() {
                   </label>
 
                   {/* Submit Button & Security Note */}
+                  <TurnstileWidget
+                    action="contact"
+                    resetKey={turnstileResetKey}
+                    onVerify={setTurnstileToken}
+                    onError={(message) => setErrorMessage(message)}
+                  />
                   <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <button
                       type="submit"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || !turnstileToken}
                       className="inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0071E3]/50"
                     >
                       {isSubmitting ? (
@@ -497,7 +516,7 @@ export default function ContactPage() {
                       )}
                     </button>
                     <span className="text-[11px] text-[#86868B]">
-                      Protected by rate limiting & honeypot spam filters.
+                      Protected by rate limiting, Turnstile and a honeypot field.
                     </span>
                   </div>
                 </form>

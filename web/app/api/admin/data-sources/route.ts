@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return response('Too many verification requests.', 429);
   const auth = await requirePermission(req.headers, 'dashboard.view', {
+    primaryOwnerOnly: true,
     auditAction: 'admin_data_sources_check', auditTarget: '/api/admin/data-sources',
   });
   if (!auth.authorized || !auth.uid || !auth.idToken) return response(auth.error || 'Forbidden', auth.status);

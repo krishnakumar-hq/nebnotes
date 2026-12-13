@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
 import { getClientIp } from '../../../lib/securityUtils';
+import { readEnvVar } from '../../../lib/edgeEnv';
+import { verifyTurnstileToken } from '../../../lib/turnstileServer';
 
 export const runtime = 'edge';
 
@@ -66,6 +68,20 @@ export async function POST(req: NextRequest) {
     }
 
     const raw = body as Record<string, unknown>;
+    if (
+      (raw.name !== undefined && typeof raw.name !== 'string') ||
+      (raw.email !== undefined && typeof raw.email !== 'string') ||
+      typeof raw.feedbackType !== 'string' ||
+      typeof raw.subject !== 'string' ||
+      typeof raw.message !== 'string' ||
+      (raw.wantsResponse !== undefined && typeof raw.wantsResponse !== 'boolean') ||
+      (raw.honeypot !== undefined && typeof raw.honeypot !== 'string')
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'invalid_fields', message: 'Please check the submitted form fields.' },
+        { status: 400 }
+      );
+    }
     const name = typeof raw.name === 'string' ? raw.name : '';
     const email = typeof raw.email === 'string' ? raw.email : '';
     const feedbackType = typeof raw.feedbackType === 'string' ? raw.feedbackType : '';
@@ -73,6 +89,7 @@ export async function POST(req: NextRequest) {
     const message = typeof raw.message === 'string' ? raw.message : '';
     const wantsResponse = raw.wantsResponse === true;
     const honeypot = typeof raw.honeypot === 'string' ? raw.honeypot : '';
+    const turnstileToken = raw.turnstileToken;
 
     // 1. Honeypot check (Spam bots automatically fill hidden fields)
     if (typeof honeypot === 'string' && honeypot.trim().length > 0) {
@@ -145,6 +162,24 @@ export async function POST(req: NextRequest) {
           message: 'Please provide a valid email address (e.g. yourname@example.com).',
         },
         { status: 400 }
+      );
+    }
+
+    // Validate the complete request before making the external Siteverify call.
+    const requestHost = req.headers.get('x-forwarded-host') || req.headers.get('host') || new URL(req.url).host;
+    const verification = await verifyTurnstileToken({
+      token: turnstileToken,
+      action: 'contact',
+      clientIp,
+      requestHost,
+      secretKey: readEnvVar('TURNSTILE_SECRET_KEY'),
+      allowedHostnamesEnv: readEnvVar('ALLOWED_TURNSTILE_HOSTNAMES'),
+      appUrlEnv: readEnvVar('NEXT_PUBLIC_APP_URL'),
+    });
+    if (!verification.success) {
+      return NextResponse.json(
+        { success: false, error: 'turnstile_failed', message: verification.error || 'Please complete the security check and try again.' },
+        { status: verification.status }
       );
     }
 

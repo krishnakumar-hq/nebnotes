@@ -145,8 +145,6 @@ export async function GET(req: NextRequest) {
         'Content-Type': contentType,
         'Content-Disposition': contentDisposition,
         'Cache-Control': 'public, max-age=86400, stale-while-revalidate=43200',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
       },
     });
   } catch (err: unknown) {

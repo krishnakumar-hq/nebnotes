@@ -1,55 +1,25 @@
-'use client';
-
-import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BookOpen, Search, Home, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BookOpen } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Page not found | NEB Notes Nepal',
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
-      <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-cream-200 shadow-card text-center space-y-6">
-        <div className="w-16 h-16 rounded-2xl bg-nepal-teal-soft flex items-center justify-center mx-auto text-nepal-teal">
-          <BookOpen className="w-8 h-8" />
-        </div>
-
-        <div className="space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-cream-100 text-nepal-slate">
-            404 • Resource Not Found
-          </span>
-          <h1 className="text-2xl font-extrabold text-nepal-navy">
-            Page or Lesson Not Found
-          </h1>
-          <p className="text-xs text-nepal-slate leading-relaxed">
-            The curriculum chapter, exercise solution, or study page you are looking for may have been updated or moved.
-          </p>
-        </div>
-
-        <div className="pt-2 flex flex-col gap-2.5">
-          <Link
-            href="/subjects"
-            className="w-full py-2.5 px-4 rounded-xl bg-nepal-teal hover:bg-nepal-teal-dark text-white text-xs font-bold transition-all shadow-soft flex items-center justify-center gap-2"
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>Browse All Subjects</span>
-          </Link>
-
-          <Link
-            href="/solutions"
-            className="w-full py-2.5 px-4 rounded-xl bg-cream-100 hover:bg-cream-200 text-nepal-navy text-xs font-semibold transition-all flex items-center justify-center gap-2"
-          >
-            <Search className="w-4 h-4 text-nepal-teal" />
-            <span>Search Solved Questions</span>
-          </Link>
-
-          <Link
-            href="/"
-            className="w-full py-2 px-4 rounded-xl text-gray-500 hover:text-nepal-navy text-xs font-medium transition-all flex items-center justify-center gap-1.5"
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span>Return to Homepage</span>
-          </Link>
-        </div>
+    <main className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50 text-[#2E7D32]">
+        <BookOpen aria-hidden="true" className="h-8 w-8" />
       </div>
-    </div>
+      <p className="mt-6 text-sm font-bold uppercase tracking-widest text-[#2E7D32]">404 · Page not found</p>
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1D1D1F]">We couldn&apos;t find that learning page</h1>
+      <p className="mt-3 max-w-xl text-sm leading-6 text-[#62626A]">The address may have changed or the page may no longer be available. Browse the grades and course resources to find what you need.</p>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1B5E20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Return home</Link>
+        <Link href="/grades" className="inline-flex min-h-11 items-center rounded-xl border border-[#D2D2D7] px-4 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">Explore grades</Link>
+      </div>
+    </main>
   );
 }

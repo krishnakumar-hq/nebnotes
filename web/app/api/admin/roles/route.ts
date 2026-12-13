@@ -32,6 +32,7 @@ export async function GET(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'admins.read', {
+    primaryOwnerOnly: true,
     auditAction: 'staff_roles_read',
     auditTarget: '/api/admin/roles',
   });
@@ -148,6 +149,7 @@ export async function POST(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'admins.manage', {
+    primaryOwnerOnly: true,
     requireReauth: true,
     auditAction: 'staff_role_assign',
     auditTarget: '/api/admin/roles',
@@ -277,6 +279,7 @@ export async function DELETE(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'admins.manage', {
+    primaryOwnerOnly: true,
     requireReauth: true,
     auditAction: 'staff_role_revoke',
     auditTarget: '/api/admin/roles',

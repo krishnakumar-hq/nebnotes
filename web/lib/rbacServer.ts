@@ -31,6 +31,7 @@ export interface StaffAuthResult {
     | 'INVALID_TOKEN'
     | 'EMAIL_NOT_VERIFIED'
     | 'FORBIDDEN'
+    | 'PRIMARY_OWNER_REQUIRED'
     | 'ROLE_REVOKED'
     | 'REAUTH_REQUIRED';
   uid?: string;
@@ -332,6 +333,8 @@ export async function requirePermission(
     verifyTokenOverride?: (token: string) => Promise<VerifiedFirebaseToken>;
     skipFirestoreFallback?: boolean;
     requireReauth?: boolean;
+    /** Restrict Admin Portal endpoints to the immutable primary owner UID. */
+    primaryOwnerOnly?: boolean;
     nowSeconds?: number;
     auditAction?: string;
     auditTarget?: string;
@@ -382,6 +385,26 @@ export async function requirePermission(
       uid: verified.uid,
       email: verified.email,
       error: 'Verified email address is required for staff access.',
+    };
+  }
+
+  if (options?.primaryOwnerOnly && !isPrimarySuperAdminIdentity(verified.uid)) {
+    await logSecurityAudit({
+      actorUid: verified.uid,
+      actorRole: 'DENIED',
+      action: options.auditAction || `owner_only_permission_check:${permission}`,
+      targetResource: options.auditTarget || permission,
+      result: 'denied',
+      context: { reason: 'primary_owner_required' },
+      dbOverride: options.dbOverride,
+    });
+    return {
+      authorized: false,
+      status: 403,
+      code: 'PRIMARY_OWNER_REQUIRED',
+      uid: verified.uid,
+      email: verified.email,
+      error: 'Only the primary administrator can access the Admin Portal.',
     };
   }
 

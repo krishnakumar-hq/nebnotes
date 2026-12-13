@@ -21,6 +21,7 @@ async function handleVerify(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'dashboard.view', {
+    primaryOwnerOnly: true,
     auditAction: 'admin_verify',
     auditTarget: '/api/admin/verify',
   });

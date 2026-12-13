@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'students.read', {
+    primaryOwnerOnly: true,
     auditAction: 'students_directory_read',
     auditTarget: '/api/admin/students',
   });
@@ -85,6 +86,7 @@ export async function POST(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'students.support', {
+    primaryOwnerOnly: true,
     auditAction: 'student_support_action',
     auditTarget: '/api/admin/students',
   });

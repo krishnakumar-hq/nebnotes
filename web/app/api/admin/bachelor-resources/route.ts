@@ -60,6 +60,7 @@ export async function GET(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'content.read', {
+    primaryOwnerOnly: true,
     auditAction: 'bachelor_resources_list',
     auditTarget: '/api/admin/bachelor-resources',
   });
@@ -106,6 +107,7 @@ export async function POST(req: NextRequest) {
       : 'content.create';
 
   const auth = await requirePermission(req.headers, requiredPerm, {
+    primaryOwnerOnly: true,
     auditAction: 'bachelor_resources_upsert',
     auditTarget: '/api/admin/bachelor-resources',
   });
@@ -279,6 +281,7 @@ export async function DELETE(req: NextRequest) {
   }
 
   const auth = await requirePermission(req.headers, 'content.delete', {
+    primaryOwnerOnly: true,
     requireReauth: true,
     auditAction: 'bachelor_resources_delete',
     auditTarget: '/api/admin/bachelor-resources',

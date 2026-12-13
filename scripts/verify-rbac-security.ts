@@ -31,6 +31,24 @@ function base64UrlEncode(input: string | Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
+function assertEveryAdminApiIsOwnerOnly() {
+  const root = path.resolve(__dirname, '../web/app/api/admin');
+  const visit = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const target = path.join(dir, entry.name);
+    if (entry.isDirectory()) return visit(target);
+    return entry.name === 'route.ts' ? [target] : [];
+  });
+  const routeFiles = visit(root);
+  for (const file of routeFiles) {
+    const source = fs.readFileSync(file, 'utf8');
+    const checks = source.match(/requirePermission\(/g)?.length ?? 0;
+    const ownerOnly = source.match(/primaryOwnerOnly:\s*true/g)?.length ?? 0;
+    assert.equal(ownerOnly, checks, `${path.relative(root, file)} must enforce primary owner on every permission check`);
+  }
+  assert.match(fs.readFileSync(path.resolve(__dirname, '../web/app/admin/layout.tsx'), 'utf8'), /index:\s*false/);
+  assert.match(fs.readFileSync(path.resolve(__dirname, '../web/app/dashboard/layout.tsx'), 'utf8'), /index:\s*false/);
+}
+
 async function createSignedTestJwt(
   privateKey: CryptoKey,
   kid: string,
@@ -172,6 +190,7 @@ async function runTests() {
   console.log('==========================================================');
   console.log('NEB NOTES NEPAL — ENTERPRISE RBAC & SECURITY TEST SUITE');
   console.log('==========================================================');
+  assertEveryAdminApiIsOwnerOnly();
 
   const keyPair = await crypto.subtle.generateKey(
     {
@@ -308,10 +327,38 @@ async function runTests() {
       assert.equal(auth.authorized, true);
       assert.equal(auth.role, 'SUPER_ADMIN');
       assert.equal(auth.isPrimarySuperAdmin, true);
-      console.log('PASS [1]: Primary Super Admin retains SUPER_ADMIN access even without D1 row');
+      const ownerOnly = await requirePermission(
+        new Headers({ Authorization: `Bearer ${primarySuperAdminToken}` }),
+        'dashboard.view',
+        { verifyTokenOverride: verifyOverride, dbOverride: null, skipFirestoreFallback: true, primaryOwnerOnly: true }
+      );
+      assert.equal(ownerOnly.authorized, true);
+      console.log('PASS [1]: Primary Super Admin retains owner-only access even without D1 row');
     }
 
-    // 2. Legacy generic admin does NOT auto-promote to SUPER_ADMIN
+    // Admin Portal authorization ignores legacy claims, D1 records, and environment allowlists.
+    {
+      for (const token of [legacyAdminToken, contentAdminToken]) {
+        const auth = await requirePermission(
+          new Headers({ Authorization: `Bearer ${token}` }),
+          'dashboard.view',
+          {
+            verifyTokenOverride: verifyOverride,
+            dbOverride: mockDb,
+            skipFirestoreFallback: true,
+            primaryOwnerOnly: true,
+            adminUidsEnv: 'legacy-admin-uid,content-admin-uid',
+            adminEmailsEnv: 'legacy@nebnotes.example,cadmin@nebnotes.example',
+          }
+        );
+        assert.equal(auth.authorized, false);
+        assert.equal(auth.status, 403);
+        assert.equal(auth.code, 'PRIMARY_OWNER_REQUIRED');
+      }
+      console.log('PASS [2]: Legacy claims, staff roles, and admin allowlists cannot access owner-only Admin APIs');
+    }
+
+    // Legacy generic admin does NOT auto-promote to SUPER_ADMIN
     {
       const verified = await verifyOverride(legacyAdminToken);
       const resolved = await resolveStaffRole(verified, legacyAdminToken, {
@@ -320,7 +367,7 @@ async function runTests() {
       });
       assert.equal(resolved.role, 'CONTENT_ADMIN');
       assert.equal(resolved.isPrimarySuperAdmin, false);
-      console.log('PASS [2]: Legacy admin maps to CONTENT_ADMIN, never auto-promoted to SUPER_ADMIN');
+      console.log('PASS [3]: Legacy admin maps to CONTENT_ADMIN, never auto-promoted to SUPER_ADMIN');
     }
 
     // 3. Student rejected across all admin and developer endpoints
@@ -337,7 +384,7 @@ async function runTests() {
       for (const res of responses) {
         assert.equal(res.status, 403);
       }
-      console.log('PASS [3]: Ordinary student rejected (403) from all admin & developer endpoints');
+      console.log('PASS [4]: Ordinary student rejected (403) from all admin & developer endpoints');
     }
 
     // 4. Granular RBAC boundaries across all staff roles
@@ -390,13 +437,13 @@ async function runTests() {
       );
       assert.equal(anDelRes.status, 403);
 
-      // Support Admin can read students, CANNOT assign admin roles
+      // Legacy staff accounts cannot read the owner-only student directory.
       const supRes = await studentsGet(
         new NextRequest('http://localhost/api/admin/students', {
           headers: { Authorization: `Bearer ${supportAdminToken}` },
         })
       );
-      assert.equal(supRes.status, 200);
+      assert.equal(supRes.status, 403);
       const supPromoteRes = await adminRolesPost(
         new NextRequest('http://localhost/api/admin/roles', {
           method: 'POST',
@@ -414,7 +461,7 @@ async function runTests() {
       );
       assert.equal(caRolesRes.status, 403);
 
-      console.log('PASS [4]: Granular RBAC boundaries enforced for Content Admin, Editor, Reviewer, Analytics, and Support');
+      console.log('PASS [5]: Staff roles are denied from all owner-only Admin API operations');
     }
 
     // 5. Developer isolation: can access /developer/*, CANNOT access /admin/* or student records
@@ -456,7 +503,7 @@ async function runTests() {
       );
       assert.equal(devRoles.status, 403);
 
-      console.log('PASS [5]: Developer Portal strictly isolated from Admin Portal, student records, and role management');
+      console.log('PASS [6]: Developer Portal strictly isolated from Admin Portal, student records, and role management');
     }
 
     // 6. Reauthentication enforcement & Primary Super Admin immutability
@@ -489,7 +536,7 @@ async function runTests() {
       );
       assert.equal(revokePrimaryRes.status, 403);
 
-      console.log('PASS [6]: Reauthentication enforced on sensitive ops & Primary Super Admin protected from downgrade/revocation');
+      console.log('PASS [7]: Reauthentication enforced on sensitive ops & Primary Super Admin protected from downgrade/revocation');
     }
 
     // 7. Role assignment + revocation immediately stops authorization
@@ -509,7 +556,7 @@ async function runTests() {
           headers: { Authorization: `Bearer ${tempToken}` },
         })
       );
-      assert.equal(activeVerify.status, 200);
+      assert.equal(activeVerify.status, 403);
 
       const revokeRes = await adminRolesDelete(
         new NextRequest('http://localhost/api/admin/roles?uid=temp-reviewer-uid', {
@@ -525,7 +572,7 @@ async function runTests() {
         })
       );
       assert.equal(revokedVerify.status, 403);
-      console.log('PASS [7]: Role assignment and immediate revocation verified');
+      console.log('PASS [8]: Role records remain owner-managed and never grant other accounts Admin Portal access');
     }
 
     // 8. Unverified email staff account rejected & audit logs populated without secrets
@@ -546,7 +593,7 @@ async function runTests() {
       const auditJson = (await auditRes.json()) as { logs: Array<Record<string, unknown>> };
       assert.ok(auditJson.logs.length > 0);
       assert.equal(JSON.stringify(auditJson.logs).includes(primarySuperAdminToken), false);
-      console.log('PASS [8]: Unverified staff rejected & tamper-resistant audit logs verified');
+      console.log('PASS [9]: Unverified staff rejected & tamper-resistant audit logs verified');
     }
 
     // 9. Route existence and robots.ts isolation
@@ -564,7 +611,7 @@ async function runTests() {
       }
       const robotsText = fs.readFileSync(path.resolve(process.cwd(), 'web/app/robots.ts'), 'utf8');
       assert.ok(robotsText.includes("'/admin'") && robotsText.includes("'/developer'"));
-      console.log('PASS [9]: Separate login/portal routes and robots.ts isolation verified');
+      console.log('PASS [10]: Separate login/portal routes and robots.ts isolation verified');
     }
 
     console.log('==========================================================');
