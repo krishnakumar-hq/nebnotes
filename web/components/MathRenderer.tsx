@@ -544,8 +544,11 @@ export function ensureDisplayMath(formula: string): string {
   if (!formula) return '';
   const trimmed = formula.trim();
   if (trimmed.startsWith('$$') || /^\\+\[/.test(trimmed)) return trimmed;
-  if (trimmed.startsWith('$') || /^\\+[([]/.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('$') && trimmed.endsWith('$') && !trimmed.slice(1, -1).includes('$')) {
     return `$$${trimmed.slice(1, -1)}$$`;
+  }
+  if (/^\\+\(.+\\+\)$/.test(trimmed)) {
+    return `$$${trimmed.slice(2, -2)}$$`;
   }
   return `$$${trimmed}$$`;
 }
