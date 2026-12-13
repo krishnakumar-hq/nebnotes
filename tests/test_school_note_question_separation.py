@@ -14,7 +14,7 @@ class SchoolNoteQuestionSeparationTests(unittest.TestCase):
             with self.subTest(path=path.relative_to(ROOT).as_posix()):
                 record = json.loads(path.read_text(encoding="utf-8"))
                 body = str(record.get("lessonText", ""))
-                headings = re.findall(r"(?im)^#{2,6}\\s+.*(?:question|प्रश्न)\\s+\\d+", body)
+                headings = re.findall(r"(?im)^#{2,6}\s+.*(?:question|प्रश्न)\\s+\\d+", body)
                 self.assertLess(
                     len(headings), 4,
                     "Bulk question sets belong in the Questions registry, not Chapter Notes.",
