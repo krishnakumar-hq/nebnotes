@@ -15,6 +15,7 @@ import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
+import { PublishedContentFeed } from '../../../../../components/PublishedContentFeed';
 const MathChapter1Hub = dynamic(() => import('../../../../../components/MathChapter1Hub').then((m) => m.MathChapter1Hub));
 const MathChapter2Hub = dynamic(() => import('../../../../../components/MathChapter2Hub').then((m) => m.MathChapter2Hub));
 const MathChapter3Hub = dynamic(() => import('../../../../../components/MathChapter3Hub').then((m) => m.MathChapter3Hub));
@@ -1759,6 +1760,7 @@ function ChapterNotesReaderContent() {
           </div>
         )}
       </AnimatePresence>
+      <PublishedContentFeed destinationType="chapter" destinationId={chapter.id} />
     </div>
   );
 }

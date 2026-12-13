@@ -372,10 +372,10 @@ function runVerification() {
     'utf8'
   );
   assert(
-    resourceRoute.includes(`r.id === '${practicalId}'`) &&
-      resourceRoute.includes("r.resourceType === 'practical_lab'") &&
-      resourceRoute.includes('r.curriculumProfileId === profileId'),
-    'Public course-wide API access is limited to the exact CSC115 practical resource and profile'
+    resourceRoute.includes('filterCourseWideResources(') &&
+      resourceRoute.includes('isVerifiedUser') &&
+      !resourceRoute.includes(`r.id === '${practicalId}'`),
+    'Course-wide API responses filter all protected resources, including CSC115 practical reports, unless the user is verified'
   );
 
   // 12. Security & Admin permission checks

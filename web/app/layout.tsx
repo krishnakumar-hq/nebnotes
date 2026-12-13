@@ -7,6 +7,7 @@ import { AnalyticsTrackerProvider } from '../components/AnalyticsTrackerProvider
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nebnotes.pages.dev'),
+  alternates: { canonical: '/' },
   title: 'NEB Notes Nepal | Complete Study Companion for Nepal Curriculum (Grades 6-12)',
   description:
     'Comprehensive study platform for Nepal school curriculum. Chapter-wise notes, step-by-step solved questions, assignment solutions, important questions, and model sets for Grade 6 to 12 Science & Management.',
@@ -25,15 +26,11 @@ export const metadata: Metadata = {
     google: 'yxNFtgCrawLBw9keLv6ge5MG6ORCW6rJJq_0CwSDiRw',
   },
   icons: {
-    icon: [
-      { url: '/neb-notes-logo.png', type: 'image/png' },
-      { url: '/icon.png', type: 'image/png' },
-      { url: '/logo.png', type: 'image/png' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
+    icon: [{ url: '/neb-notes-logo.png', sizes: '1024x1024', type: 'image/png' }],
     shortcut: '/neb-notes-logo.png',
-    apple: '/apple-icon.png',
+    apple: [{ url: '/neb-notes-logo.png', sizes: '1024x1024', type: 'image/png' }],
   },
+  robots: { index: true, follow: true },
   openGraph: {
     title: 'NEB Notes Nepal — Learn Clearly. Practice Smartly. Achieve More.',
     description: 'Original chapter notes, step-by-step solved numericals, assignments, and study tools for Grades 6–12.',
@@ -43,12 +40,18 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/neb-notes-logo.png',
-        width: 1024,
-        height: 1024,
-        alt: 'NEB Notes Nepal Official Logo',
+        url: '/og-nebnotes.png',
+        width: 1200,
+        height: 630,
+        alt: 'NEB Notes Nepal — study resources for Nepal curriculum',
       },
     ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'NEB Notes Nepal',
+    description: 'Study resources for Nepal curriculum.',
+    images: ['/og-nebnotes.png'],
   },
 };
 

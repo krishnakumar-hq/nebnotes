@@ -35,6 +35,7 @@ export interface StaffAuthResult {
     | 'REAUTH_REQUIRED';
   uid?: string;
   email?: string;
+  emailVerified?: boolean;
   role?: StaffRole;
   permissions?: Permission[];
   isPrimarySuperAdmin?: boolean;
@@ -206,11 +207,11 @@ function parseCsvEnv(raw: string | undefined): string[] {
 }
 
 export function isPrimarySuperAdminIdentity(uid: string, email?: string): boolean {
-  if (uid === PRIMARY_SUPER_ADMIN_UID) {
-    if (!email) return true;
-    return email.trim().toLowerCase() === PRIMARY_SUPER_ADMIN_EMAIL;
-  }
-  return false;
+  // Firebase UID is the immutable owner identity. Email can change only after
+  // Firebase verification; tying this privilege to the old email would lock
+  // the owner out after a legitimate verified address change.
+  void email;
+  return uid === PRIMARY_SUPER_ADMIN_UID;
 }
 
 /**
@@ -450,6 +451,7 @@ export async function requirePermission(
     status: 200,
     uid: verified.uid,
     email: verified.email,
+    emailVerified: verified.emailVerified,
     role: resolved.role,
     permissions: getPermissionsForRole(resolved.role),
     isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,

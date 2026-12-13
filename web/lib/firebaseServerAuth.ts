@@ -29,6 +29,7 @@ export interface AdminAuthResult {
   status: 200 | 401 | 403;
   uid?: string;
   email?: string;
+  emailVerified?: boolean;
   role?: StaffRole;
   permissions?: Permission[];
   isPrimarySuperAdmin?: boolean;

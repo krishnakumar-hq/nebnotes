@@ -108,7 +108,16 @@ function DashboardContent() {
 
       {/* Profile & Streak Overview */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
+        <div className="flex min-w-0 items-center gap-4">
+          {(profile?.photoURL || user?.photoURL) ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={profile?.photoURL || user?.photoURL || ''} alt="" className="h-14 w-14 shrink-0 rounded-full border border-cream-200 object-cover" referrerPolicy="no-referrer" />
+          ) : (
+            <div aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#2E7D32] text-xl font-bold text-white">
+              {(profile?.displayName || user?.displayName || 'S').slice(0, 1).toUpperCase()}
+            </div>
+          )}
+          <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-nepal-teal-soft text-nepal-teal uppercase tracking-wider">
               Student Workspace
@@ -126,8 +135,9 @@ function DashboardContent() {
             Welcome back, {profile?.displayName || user?.displayName || 'Student'}
           </h1>
           <p className="text-xs sm:text-sm text-nepal-slate">
-            Your School Learning (Grades 6–12) and Bachelor&apos;s (CSIT) records are tracked separately under one shared account.
+            School bookmarks and progress are stored in this browser. CSIT learning records use a separate account workspace and retain a local copy for offline access.
           </p>
+          </div>
         </div>
 
         {/* Stats Pill */}

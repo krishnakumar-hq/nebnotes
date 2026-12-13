@@ -6,8 +6,10 @@ import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
+import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
 import {
   AdminOverviewPanel,
+  AdminDataSourcesPanel,
   AdminRoleManagementPanel,
   EditorialReviewQueuePanel,
   ReauthModal,
@@ -71,6 +73,7 @@ function AdminDashboardContent() {
     | 'analytics'
     | 'students'
     | 'coverage'
+    | 'schoolContent'
     | 'bachelors'
     | 'reviews'
     | 'reports'
@@ -247,35 +250,48 @@ function AdminDashboardContent() {
     );
   };
 
-  const handleBulkImport = (e: React.FormEvent) => {
+  const handleBulkImport = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAdmin) return;
+    if (!isAdmin || !user) return;
     try {
-      if (/__proto__|constructor|prototype/i.test(importJsonText)) {
+      if (/"(?:__proto__|constructor|prototype)"\s*:/i.test(importJsonText)) {
         setImportStatus('Error: Disallowed prototype keys detected in JSON payload.');
         return;
       }
       const parsed = JSON.parse(importJsonText);
       const items = Array.isArray(parsed) ? parsed : [parsed];
       if (items.length === 0 || items.length > 200) {
-        setImportStatus('Error: Provide between 1 and 200 valid curriculum records.');
+        setImportStatus('Error: Provide between 1 and 200 valid content records.');
         return;
       }
-      const allValid = items.every(
-        (rec) =>
-          rec &&
-          typeof rec === 'object' &&
-          typeof rec.id === 'string' &&
-          typeof rec.title === 'string' &&
-          typeof rec.content === 'string'
-      );
+      const allValid = items.every((rec) => rec && typeof rec === 'object' &&
+        typeof rec.contentType === 'string' && typeof rec.destinationType === 'string' &&
+        typeof rec.destinationId === 'string' && typeof rec.title === 'string' && typeof rec.body === 'string' &&
+        (rec.summary === undefined || typeof rec.summary === 'string'));
       if (!allValid) {
-        setImportStatus('Error: Each curriculum record must contain string id, title, and content fields.');
+        setImportStatus('Error: Each record needs contentType, destinationType, destinationId, title, body, and optional summary.');
         return;
       }
-      setImportStatus(`Successfully validated ${items.length} curriculum record${items.length === 1 ? '' : 's'}! Ready for staging database ingestion.`);
+      setImportStatus(`Saving 0/${items.length} draft records to Cloudflare D1...`);
+      let saved = 0;
+      for (const item of items) {
+        const token = await user.getIdToken();
+        const response = await fetch('/api/admin/site-content', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...item, status: 'draft' }),
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          setImportStatus(`Error: Saved ${saved}/${items.length}. Record ${saved + 1} failed: ${data?.error || `HTTP ${response.status}`}.`);
+          return;
+        }
+        saved += 1;
+        setImportStatus(`Saved ${saved}/${items.length} draft records to Cloudflare D1.`);
+      }
+      setImportJsonText('');
     } catch {
-      setImportStatus('Error: Invalid JSON payload. Please ensure syntax is valid JSON.');
+      setImportStatus('Error: Import failed. Check the JSON and administrator connection, then retry.');
     }
   };
 
@@ -550,6 +566,16 @@ function AdminDashboardContent() {
 
           {hasPerm('content.read') && (
             <button
+              onClick={() => setActiveTab('schoolContent')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'schoolContent' ? 'bg-nepal-teal text-white shadow-soft' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
+            >
+              <FileCheck className="w-3.5 h-3.5" />
+              <span>School Content</span>
+            </button>
+          )}
+
+          {hasPerm('content.read') && (
+            <button
               onClick={() => setActiveTab('coverage')}
               className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
                 activeTab === 'coverage'
@@ -679,6 +705,8 @@ function AdminDashboardContent() {
         />
       )}
 
+      <AdminDataSourcesPanel user={user} />
+
       {activeTab === 'overview' && <AdminOverviewPanel user={user} />}
 
       {activeTab === 'students' && hasPerm('students.read') && (
@@ -738,6 +766,15 @@ function AdminDashboardContent() {
         <div className="space-y-4">
           <CoverageMatrix coverageData={coverageData} />
         </div>
+      )}
+
+      {activeTab === 'schoolContent' && hasPerm('content.read') && (
+        <SchoolContentManager
+          user={user}
+          canCreate={hasPerm('content.create')}
+          canEdit={hasPerm('content.edit')}
+          canPublish={hasPerm('content.publish')}
+        />
       )}
 
       {/* VIEW 2: BACHELOR'S (CSIT) CONTENT MANAGER */}

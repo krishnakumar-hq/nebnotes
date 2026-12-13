@@ -357,11 +357,10 @@ function LoginContent() {
               Privacy Policy
             </Link>.
           </p>
-          <p className="text-[11px] text-[#86868B]">
-            <Link href="/admin/login" className="hover:text-[#1D1D1F] transition-colors">
-              Staff &amp; Administration Sign In
-            </Link>
-          </p>
+          <Link href="/admin/login" className="block rounded-2xl border border-[#DCE8DD] bg-white px-4 py-3 text-left shadow-sm transition-colors hover:bg-green-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
+            <span className="block text-xs font-bold tracking-wide text-[#1D1D1F]">ADMINISTRATOR PORTAL</span>
+            <span className="mt-0.5 block text-xs font-semibold text-[#2E7D32]">Secure Administrator Sign In →</span>
+          </Link>
         </div>
       </div>
     </div>

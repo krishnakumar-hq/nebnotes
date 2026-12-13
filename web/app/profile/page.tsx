@@ -38,6 +38,7 @@ import {
   Check,
   Camera,
   X,
+  ArrowRight,
 } from 'lucide-react';
 
 const NEPAL_PROVINCES = [
@@ -605,6 +606,12 @@ function ProfileContent() {
         </div>
 
         <div className="flex items-center space-x-3 shrink-0">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 rounded-full bg-[#2E7D32] px-4 py-2 text-xs font-semibold text-white shadow-apple-sm transition-colors hover:bg-[#1B5E20]"
+          >
+            Student Dashboard <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
           <button
             type="button"
             onClick={handleSignOut}

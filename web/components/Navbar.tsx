@@ -393,7 +393,7 @@ export const Navbar: React.FC = () => {
                 title="Search curriculum (Ctrl + K)"
               >
                 <Search className="w-3.5 h-3.5 text-[#86868B]" />
-                <span className="hidden sm:inline">Search</span>
+                <span className="hidden 2xl:inline">Search</span>
                 <kbd className="hidden 2xl:inline-block px-1.5 py-0.5 text-[10px] bg-white text-[#86868B] rounded border border-[#E5E5EA]">
                   ⌘K
                 </kbd>
@@ -402,20 +402,21 @@ export const Navbar: React.FC = () => {
               {/* Community Q&A Pill */}
               <Link
                 href="/community"
-                className="hidden md:inline-flex shrink-0 whitespace-nowrap items-center space-x-1 bg-[#FAF8F8] hover:bg-[#F5F5F7] text-[#1D1D1F] px-2.5 py-1.5 rounded-full text-xs font-semibold border border-[#E5E5EA] transition-all"
+                className="hidden 2xl:inline-flex shrink-0 whitespace-nowrap items-center space-x-1 bg-[#FAF8F8] hover:bg-[#F5F5F7] text-[#1D1D1F] px-2.5 py-1.5 rounded-full text-xs font-semibold border border-[#E5E5EA] transition-all"
                 title="Student Doubt Clearing Q&A"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-[#2E7D32]" />
                 <span>Q&amp;A</span>
               </Link>
 
-              {/* Dashboard / Saved Notes */}
+              {/* Student workspace */}
               <Link
                 href="/dashboard"
-                className="hidden sm:inline-flex p-2 text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] rounded-full transition-colors"
-                title="Saved Notes & Bookmarks"
+                className="hidden 2xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DCE8DD] bg-green-50 px-3 py-1.5 text-xs font-semibold text-[#21652A] transition-colors hover:bg-green-100"
+                title="Student Dashboard"
               >
-                <Bookmark className="w-4 h-4" />
+                <Bookmark className="w-3.5 h-3.5" />
+                <span>Student Dashboard</span>
               </Link>
 
               {/* User Account / Sign In */}
@@ -473,7 +474,7 @@ export const Navbar: React.FC = () => {
                         className="flex items-center space-x-2 px-3 py-2 text-xs font-medium rounded-xl text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] transition-colors"
                       >
                         <Bookmark className="w-3.5 h-3.5 text-[#6E6E73]" />
-                        <span>Saved Notes</span>
+                        <span>Student Dashboard</span>
                       </Link>
                       <div className="border-t border-[#E5E5EA] my-1"></div>
                       <button
@@ -499,7 +500,7 @@ export const Navbar: React.FC = () => {
                   </Link>
                   <Link
                     href="/auth/register"
-                    className="hidden sm:inline-flex px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#1D1D1F] hover:bg-black text-white transition-colors"
+                    className="hidden 2xl:inline-flex px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#1D1D1F] hover:bg-black text-white transition-colors"
                   >
                     Sign Up
                   </Link>
@@ -663,6 +664,12 @@ export const Navbar: React.FC = () => {
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href="/dashboard"
+                      className="col-span-2 text-center py-2 text-xs font-semibold rounded-xl border border-[#2E7D32]/30 bg-green-50 text-[#21652A] transition-colors hover:bg-green-100"
+                    >
+                      Student Dashboard
+                    </Link>
                     <Link
                       href="/profile"
                       className="text-center py-2 text-xs font-semibold rounded-xl border border-[#E5E5EA] hover:bg-[#F5F5F7] text-[#1D1D1F] transition-colors"

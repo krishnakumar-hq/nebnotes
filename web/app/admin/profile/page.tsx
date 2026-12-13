@@ -4,12 +4,17 @@ import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import {
   EmailAuthProvider,
+  GoogleAuthProvider,
   reauthenticateWithCredential,
+  reauthenticateWithPopup,
   sendPasswordResetEmail,
   updatePassword,
+  verifyBeforeUpdateEmail,
 } from 'firebase/auth';
-import { auth } from '../../../lib/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
+import { auth, db } from '../../../lib/firebase';
 import { useAuth } from '../../../lib/authContext';
+import { validateAndNormalizePhoneNumber, validateEmailAddress } from '../../../lib/bachelorAuthValidation';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { ProfilePhotoUploader } from '../../../components/ProfilePhotoUploader';
 import { ROLE_METADATA, type Permission, type StaffRole } from '../../../lib/rbac';
@@ -56,6 +61,7 @@ function AdminProfileContent() {
     uploadProfilePicture,
     removeProfilePicture,
     updateUserProfile,
+    reloadUser,
     signOutUser,
   } = useAuth();
 
@@ -71,6 +77,11 @@ function AdminProfileContent() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileNotice, setProfileNotice] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [newEmail, setNewEmail] = useState('');
+  const [emailPassword, setEmailPassword] = useState('');
+  const [emailNotice, setEmailNotice] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailBusy, setEmailBusy] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -148,19 +159,71 @@ function AdminProfileContent() {
       setProfileError('Please enter a display name (at least 2 characters).');
       return;
     }
+    const normalizedPhone = phoneInput.trim() ? validateAndNormalizePhoneNumber(phoneInput) : { valid: true as const, value: '' };
+    if (!normalizedPhone.valid) {
+      setProfileError(normalizedPhone.error || 'Enter a valid phone number with its country code.');
+      return;
+    }
     setSavingProfile(true);
     try {
       await updateUserProfile({
         displayName: trimmedName,
-        ...(phoneInput.trim() ? { phoneNumber: phoneInput.trim() } : {}),
+        phoneNumber: normalizedPhone.value || '',
       });
-      setProfileNotice('Administrator profile settings saved.');
+      setPhoneInput(normalizedPhone.value || '');
+      setProfileNotice('Profile saved. Contact phone remains UNVERIFIED; no SMS verification service is configured.');
     } catch (err: unknown) {
       const eObj = err as { message?: string };
       setProfileError(eObj.message || 'Could not update administrator profile.');
     } finally {
       setSavingProfile(false);
     }
+  };
+
+  const handleRequestEmailChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !user.email) return;
+    setEmailError(null);
+    setEmailNotice(null);
+    const checked = validateEmailAddress(newEmail);
+    if (!checked.valid || !checked.value) { setEmailError(checked.error || 'Enter a valid email.'); return; }
+    if (checked.value.toLowerCase() === user.email.toLowerCase()) { setEmailError('Enter a different email address.'); return; }
+    setEmailBusy(true);
+    try {
+      const passwordProvider = user.providerData.find((p) => p.providerId === 'password');
+      if (passwordProvider) {
+        if (!emailPassword) { setEmailError('Enter your current password to reauthenticate.'); return; }
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, emailPassword));
+      } else {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      }
+      await verifyBeforeUpdateEmail(user, checked.value, { url: `${window.location.origin}/admin/profile`, handleCodeInApp: false });
+      setEmailPassword('');
+      setEmailNotice(`Verification sent to ${checked.value}. The account email will change only after you confirm that link.`);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      setEmailError(code === 'auth/requires-recent-login' ? 'Please sign in again, then request the email change.' : code === 'auth/invalid-credential' || code === 'auth/wrong-password' ? 'Current password is incorrect.' : (err as { message?: string })?.message || 'Could not start email verification.');
+    } finally { setEmailBusy(false); }
+  };
+
+  const handleRefreshVerifiedEmail = async () => {
+    if (!user) return;
+    setEmailBusy(true); setEmailError(null); setEmailNotice(null);
+    try {
+      await user.reload();
+      await user.getIdToken(true);
+      if (!user.email || !user.emailVerified) { setEmailError('The new email has not been verified yet.'); return; }
+      await updateDoc(doc(db, 'users', user.uid), { email: user.email, updatedAt: new Date().toISOString() });
+      const refreshedUser = await reloadUser();
+      if (!refreshedUser) throw new Error('The account session could not be refreshed.');
+      const token = await refreshedUser.getIdToken(true);
+      const response = await fetch('/api/admin/verify', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+      if (!response.ok) throw new Error('Verified email could not be synchronized with administrator records.');
+      setEmailNotice(`Verified email ${refreshedUser.email} is now synchronized with your account and administrator record.`);
+      setNewEmail('');
+    } catch (err: unknown) {
+      setEmailError((err as { message?: string })?.message || 'Email verification refresh failed.');
+    } finally { setEmailBusy(false); }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
@@ -410,7 +473,7 @@ function AdminProfileContent() {
 
           <div className="space-y-1">
             <label htmlFor="admin-phone" className="block text-xs font-semibold text-slate-700">
-              Contact Phone (Optional)
+              Contact Phone (Optional, UNVERIFIED)
             </label>
             <input
               id="admin-phone"
@@ -431,7 +494,22 @@ function AdminProfileContent() {
         >
           {savingProfile ? 'Saving...' : 'Save Profile Settings'}
         </button>
+        <p className="text-xs text-amber-800">Phone numbers are stored with country code and remain UNVERIFIED because this project has no configured phone verification provider.</p>
       </form>
+
+      <section className="bg-white rounded-2xl p-6 border border-slate-200 space-y-4">
+        <h2 className="text-base font-bold text-slate-900">Administrator Email</h2>
+        <p className="text-sm text-slate-600">Current Firebase identity: <span className="font-semibold">{user.email || 'Unavailable'}</span>{user.emailVerified ? ' · Verified' : ' · Unverified'}</p>
+        {emailError && <p role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">{emailError}</p>}
+        {emailNotice && <p role="status" className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">{emailNotice}</p>}
+        <form onSubmit={handleRequestEmailChange} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label className="sr-only" htmlFor="admin-new-email">New email address</label>
+          <input id="admin-new-email" type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} autoComplete="email" placeholder="New email address" className="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          {user.providerData.some((p) => p.providerId === 'password') && <><label className="sr-only" htmlFor="admin-email-password">Current password</label><input id="admin-email-password" type="password" required value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} autoComplete="current-password" placeholder="Current password" className="px-3 py-2 rounded-xl border border-slate-300 text-sm" /></>}
+          <button type="submit" disabled={emailBusy} className="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold disabled:opacity-50">{emailBusy ? 'Working…' : 'Send verification link'}</button>
+        </form>
+        <button type="button" onClick={() => void handleRefreshVerifiedEmail()} disabled={emailBusy} className="px-4 py-2 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold disabled:opacity-50">I verified the new address · Refresh account</button>
+      </section>
 
       {/* Security & Password Settings */}
       <div className="bg-white rounded-2xl p-6 border border-slate-200 space-y-4">

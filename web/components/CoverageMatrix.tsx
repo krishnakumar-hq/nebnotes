@@ -142,7 +142,7 @@ export const CoverageMatrix: React.FC<CoverageMatrixProps> = ({ coverageData }) 
                                 Syllabus Chapter Audit & Pipeline Status
                               </span>
                               <span className="text-gray-500">
-                                Last verified sync: {item.lastUpdated}
+                                {item.lastUpdated ? `Content date: ${item.lastUpdated}` : 'Coverage is bundled with this website release.'}
                               </span>
                             </div>
 

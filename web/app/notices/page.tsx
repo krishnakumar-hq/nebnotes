@@ -4,6 +4,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { PublishedContentFeed } from '../../components/PublishedContentFeed';
 import { NOTICES, NoticeAudience, NoticeCategory } from '../../../shared/data/notices';
 import {
   Bell,
@@ -256,6 +257,7 @@ export default function NoticesPage() {
           </div>
         )}
       </div>
+      <PublishedContentFeed destinationType="notices" destinationId="notice-board" />
 
       {/* Full Resolution Image Lightbox Modal */}
       {previewImage && (

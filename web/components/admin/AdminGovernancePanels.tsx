@@ -160,6 +160,8 @@ export function ReauthModal({ open, user, onClose, onSuccess }: ReauthModalProps
 
 export function AdminOverviewPanel({ user }: { user: User }) {
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [dataRefreshedAt, setDataRefreshedAt] = useState<string | null>(null);
   const [stats, setStats] = useState<{
     totalStudents: number;
     bachelorsStudents: number;
@@ -186,11 +188,18 @@ export function AdminOverviewPanel({ user }: { user: User }) {
       const data = (await res.json().catch(() => null)) as {
         configured?: boolean;
         stats?: typeof stats;
+        dataRefreshedAt?: string;
       } | null;
       if (res.ok && data) {
+        setError(null);
         setConfigured(Boolean(data.configured));
         setStats(data.stats ?? null);
+        setDataRefreshedAt(data.dataRefreshedAt || null);
+      } else {
+        setError('The analytics data refresh failed. Retry to check the current database status.');
       }
+    } catch {
+      setError('Unable to reach the analytics service. Check your connection and retry.');
     } finally {
       setLoading(false);
     }
@@ -211,8 +220,9 @@ export function AdminOverviewPanel({ user }: { user: User }) {
 
   if (!configured || !stats) {
     return (
-      <div className="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-        D1 analytics database binding is not active in this environment. Overview metrics will appear once connected.
+      <div className="space-y-3 p-6 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800" role="alert">
+        <p>{error || 'D1 analytics database binding is not active in this environment. Overview metrics will appear once connected.'}</p>
+        <button type="button" onClick={loadOverview} className="rounded-lg border border-amber-300 px-3 py-2 font-semibold hover:bg-amber-100">Retry refresh</button>
       </div>
     );
   }
@@ -233,7 +243,7 @@ export function AdminOverviewPanel({ user }: { user: User }) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold text-slate-900">Institutional Overview</h2>
-          <p className="text-xs text-slate-500">Live aggregated platform metrics from Cloudflare D1.</p>
+          <p className="text-xs text-slate-500">Aggregated platform metrics from Cloudflare D1.</p>
         </div>
         <button
           type="button"
@@ -241,9 +251,11 @@ export function AdminOverviewPanel({ user }: { user: User }) {
           className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
         >
           <RefreshCw className="w-3.5 h-3.5" />
-          <span>Refresh</span>
+          <span>{loading ? 'Refreshing…' : 'Refresh'}</span>
         </button>
       </div>
+      {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">{error}</p>}
+      {dataRefreshedAt && <p className="text-[11px] text-slate-500">Last successful data refresh: {new Date(dataRefreshedAt).toLocaleString()} • Source: Cloudflare D1 analytics</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => {
@@ -274,6 +286,80 @@ export function AdminOverviewPanel({ user }: { user: User }) {
         </div>
       )}
     </div>
+  );
+}
+
+type DataSourceSnapshot = {
+  verificationStatus: string;
+  lastSuccessfulVerificationAt: string | null;
+  checkedAt: string;
+  checks: Array<{ id: string; source: string; status: string; detail: string; checkedAt: string; recordCount?: number; latestUpdate?: string | null }>;
+  pendingChanges?: { managedContentDrafts: number | null; editorialSubmissions: number };
+  latestManagedContentUpdate?: string | null;
+};
+
+export function AdminDataSourcesPanel({ user }: { user: User }) {
+  const [snapshot, setSnapshot] = useState<DataSourceSnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refreshAll = useCallback(async () => {
+    setLoading(true); setError(null);
+    try {
+      const token = await user.getIdToken();
+      const headers = { Authorization: `Bearer ${token}` };
+      const [sourcesRes, overviewRes] = await Promise.all([
+        fetch('/api/admin/data-sources', { headers, cache: 'no-store' }),
+        fetch('/api/admin/overview', { headers, cache: 'no-store' }),
+      ]);
+      const [sources, overview] = await Promise.all([
+        sourcesRes.json().catch(() => null), overviewRes.json().catch(() => null),
+      ]) as [DataSourceSnapshot | null, { configured?: boolean } | null];
+      if (!sourcesRes.ok || !sources) throw new Error((sources as { error?: string } | null)?.error || `Data source check failed (HTTP ${sourcesRes.status}).`);
+      setSnapshot(sources);
+      if (!overviewRes.ok || !overview?.configured) setError('Source checks completed, but the analytics overview is unavailable.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not refresh administrator data sources.');
+    } finally { setLoading(false); }
+  }, [user]);
+
+  useEffect(() => { void refreshAll(); }, [refreshAll]);
+
+  const stateStyle = (status: string) => status === 'available'
+    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+    : status === 'degraded'
+      ? 'border-amber-200 bg-amber-50 text-amber-900'
+      : 'border-rose-200 bg-rose-50 text-rose-800';
+
+  return (
+    <section aria-labelledby="admin-data-sources-title" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="admin-data-sources-title" className="text-base font-bold text-slate-900">Service &amp; content verification</h2>
+          <p className="mt-1 text-xs text-slate-600">Checks run when this administration dashboard opens. Authentication and data-source availability are tracked separately.</p>
+          <p className="mt-1 text-[11px] text-slate-500">Last successful all-source verification: {snapshot?.lastSuccessfulVerificationAt ? new Date(snapshot.lastSuccessfulVerificationAt).toLocaleString() : 'None recorded'}</p>
+          {snapshot?.latestManagedContentUpdate && <p className="mt-1 text-[11px] text-slate-500">Latest managed content modification: {new Date(snapshot.latestManagedContentUpdate).toLocaleString()}</p>}
+        </div>
+        <button type="button" onClick={() => void refreshAll()} disabled={loading} className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{loading ? 'Checking…' : 'Refresh All'}</button>
+      </div>
+      {error && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{error}</p>}
+      {snapshot && <>
+        <p className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${stateStyle(snapshot.verificationStatus)}`}>Current status: {snapshot.verificationStatus}</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {snapshot.checks.map((check) => <article key={check.id} className={`rounded-xl border p-3 ${stateStyle(check.status)}`}>
+            <div className="flex items-center justify-between gap-2"><h3 className="text-xs font-bold">{check.source}</h3><span className="text-[10px] font-bold uppercase">{check.status}</span></div>
+            <p className="mt-1.5 text-[11px] leading-relaxed">{check.detail}</p>
+            {check.recordCount !== undefined && <p className="mt-1 text-[10px]">Records: {check.recordCount}</p>}
+            <p className="mt-1 text-[10px] opacity-80">Checked {new Date(check.checkedAt).toLocaleTimeString()}</p>
+          </article>)}
+        </div>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-slate-200 pt-3 text-[11px] text-slate-600">
+          <span>Pending editorial submissions: {snapshot.pendingChanges?.editorialSubmissions ?? 'Unavailable'}</span>
+          <span>Managed drafts: {snapshot.pendingChanges?.managedContentDrafts ?? 'Unavailable'}</span>
+        </div>
+      </>}
+      {loading && !snapshot && <p role="status" className="text-xs text-slate-500">Checking authentication, databases, and content sources…</p>}
+    </section>
   );
 }
 

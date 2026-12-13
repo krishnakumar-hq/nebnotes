@@ -1,0 +1,178 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
+import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { isManagedContentType, isManagedDestination, type ManagedContentStatus } from '../../../../../shared/data/managedSiteContent';
+
+export const runtime = 'edge';
+
+const limiter = new BoundedRateLimiter(60_000, 50);
+const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
+const STATUSES: readonly ManagedContentStatus[] = ['draft', 'published', 'unpublished'];
+
+type ContentRow = {
+  id: string; content_type: string; destination_type: string; destination_id: string;
+  title: string; summary: string; body: string; status: ManagedContentStatus; version: number;
+  updated_at: string; updated_by_email: string | null; created_at: string;
+  created_by_email: string | null; published_at: string | null;
+};
+
+function jsonError(error: string, status: number) {
+  return NextResponse.json({ error }, { status, headers: HEADERS });
+}
+
+function clientItem(row: ContentRow) {
+  return {
+    id: row.id, contentType: row.content_type, destinationType: row.destination_type,
+    destinationId: row.destination_id, title: row.title, summary: row.summary,
+    body: row.body, status: row.status, version: row.version, updatedAt: row.updated_at,
+    updatedBy: row.updated_by_email || 'Administrator', createdAt: row.created_at,
+    createdBy: row.created_by_email || 'Administrator', publishedAt: row.published_at,
+  };
+}
+
+function itemSnapshot(item: Record<string, unknown>, version: number, uid: string, email: string | undefined, now: string) {
+  return JSON.stringify({
+    ...item, version, updatedAt: now, updatedBy: email || uid,
+    createdAt: item.createdAt || now, createdBy: item.createdBy || email || uid,
+  });
+}
+
+export async function GET(req: NextRequest) {
+  const ip = getClientIp(req.headers);
+  if (!limiter.check(ip)) return jsonError('Too many requests.', 429);
+  const auth = await requirePermission(req.headers, 'content.read', {
+    auditAction: 'managed_site_content_read', auditTarget: '/api/admin/site-content',
+  });
+  if (!auth.authorized) return jsonError(auth.error || 'Forbidden', auth.status);
+  const db = getAnalyticsDb();
+  if (!db) return jsonError('Cloudflare D1 is unavailable.', 503);
+
+  try {
+    const historyId = new URL(req.url).searchParams.get('historyFor');
+    if (historyId) {
+      const result = await db.prepare(
+        `SELECT version, action, snapshot_json, actor_email, created_at
+         FROM managed_site_content_history WHERE content_id = ?1 ORDER BY version DESC LIMIT 100`
+      ).bind(historyId).all<{ version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string }>();
+      return NextResponse.json({ history: result.results ?? [] }, { headers: HEADERS });
+    }
+
+    const type = new URL(req.url).searchParams.get('type');
+    const rows = type
+      ? await db.prepare(
+          `SELECT * FROM managed_site_content WHERE content_type = ?1 ORDER BY updated_at DESC LIMIT 500`
+        ).bind(type).all<ContentRow>()
+      : await db.prepare(
+          `SELECT * FROM managed_site_content ORDER BY updated_at DESC LIMIT 500`
+        ).all<ContentRow>();
+    return NextResponse.json({ items: (rows.results ?? []).map(clientItem) }, { headers: HEADERS });
+  } catch {
+    return jsonError('Content storage is unavailable. Confirm D1 migration 0005 is applied.', 503);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const ip = getClientIp(req.headers);
+  if (!limiter.check(ip)) return jsonError('Too many requests.', 429);
+  const raw = await req.json().catch(() => null) as Record<string, unknown> | null;
+  if (!raw || typeof raw !== 'object') return jsonError('Invalid content payload.', 400);
+
+  const contentType = raw.contentType;
+  if (!isManagedContentType(contentType)) return jsonError('Unsupported content type.', 400);
+  const destinationType = raw.destinationType;
+  const destinationId = raw.destinationId;
+  if (!isManagedDestination(contentType, destinationType, destinationId)) {
+    return jsonError('The selected content destination is not a registered route for this content type.', 400);
+  }
+  const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+  const summary = typeof raw.summary === 'string' ? raw.summary.trim() : '';
+  const body = typeof raw.body === 'string' ? raw.body.trim() : '';
+  const status = raw.status;
+  const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+  const version = raw.version;
+  if (!title || title.length > 200 || !body || body.length > 80_000 || summary.length > 800) {
+    return jsonError('Title, summary, or body is empty or exceeds its allowed length.', 400);
+  }
+  if (!STATUSES.includes(status as ManagedContentStatus)) return jsonError('Invalid publication status.', 400);
+  if (id && !/^[a-zA-Z0-9_-]{6,96}$/.test(id)) return jsonError('Invalid stable content id.', 400);
+  if (id && (!Number.isInteger(version) || Number(version) < 1)) return jsonError('A current version is required when editing content.', 400);
+
+  const neededPermission = status === 'published' || status === 'unpublished'
+    ? 'content.publish' as const
+    : id ? 'content.edit' as const : 'content.create' as const;
+  const auth = await requirePermission(req.headers, neededPermission, {
+    requireReauth: status !== 'draft',
+    auditAction: status === 'published' ? 'managed_site_content_publish' : 'managed_site_content_save',
+    auditTarget: '/api/admin/site-content',
+  });
+  if (!auth.authorized || !auth.uid || !auth.role) return jsonError(auth.error || 'Forbidden', auth.status);
+  const db = getAnalyticsDb();
+  if (!db) return jsonError('Cloudflare D1 is unavailable.', 503);
+
+  const now = new Date().toISOString();
+  const resourceId = id || `site_${crypto.randomUUID().replace(/-/g, '')}`;
+  const previous = id ? await db.prepare(`SELECT * FROM managed_site_content WHERE id = ?1`).bind(id).first<ContentRow>() : null;
+  if (id && !previous) return jsonError('Content was not found. Refresh the list and try again.', 404);
+  if (previous && previous.version !== Number(version)) return jsonError('This content changed in another session. Reload the latest version before saving.', 409);
+  if (!previous && id) return jsonError('Content was not found.', 404);
+
+  const nextVersion = (previous?.version ?? 0) + 1;
+  const action = !previous
+    ? status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : 'created'
+    : status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : 'saved';
+  const createdAt = previous?.created_at || now;
+  const createdBy = previous?.created_by_email || auth.email || auth.uid;
+  const snapshot = {
+    id: resourceId, contentType, destinationType, destinationId, title, summary, body,
+    status, createdAt, createdBy,
+  };
+  const snapshotJson = itemSnapshot(snapshot, nextVersion, auth.uid, auth.email, now);
+  const publishedAt = status === 'published' ? (previous?.published_at || now) : null;
+
+  try {
+    let results;
+    if (previous) {
+      results = await db.batch([
+        db.prepare(
+          `UPDATE managed_site_content SET content_type=?1,destination_type=?2,destination_id=?3,
+           title=?4,summary=?5,body=?6,status=?7,version=version+1,updated_by_uid=?8,
+           updated_by_email=?9,updated_at=?10,published_at=?11 WHERE id=?12 AND version=?13`
+        ).bind(contentType, destinationType, destinationId, title, summary, body, status, auth.uid,
+          auth.email || null, now, publishedAt, resourceId, Number(version)),
+        db.prepare(
+          `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
+           SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE EXISTS(
+             SELECT 1 FROM managed_site_content WHERE id=?1 AND version=?2
+           )`
+        ).bind(resourceId, nextVersion, action, snapshotJson, auth.uid, auth.email || null, now),
+      ]);
+      if ((results[0]?.meta as { changes?: number } | undefined)?.changes !== 1) {
+        return jsonError('Content changed during save. Reload the latest version and retry.', 409);
+      }
+    } else {
+      results = await db.batch([
+        db.prepare(
+          `INSERT INTO managed_site_content(id,content_type,destination_type,destination_id,title,summary,body,status,version,
+           created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at)
+           VALUES(?1,?2,?3,?4,?5,?6,?7,?8,1,?9,?10,?9,?10,?11,?11,?12)`
+        ).bind(resourceId, contentType, destinationType, destinationId, title, summary, body, status,
+          auth.uid, auth.email || null, now, publishedAt),
+        db.prepare(
+          `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
+           VALUES(?1,1,?2,?3,?4,?5,?6)`
+        ).bind(resourceId, action, snapshotJson, auth.uid, auth.email || null, now),
+      ]);
+    }
+
+    if (results.some((result) => !result.success)) throw new Error('D1 content batch failed');
+    await logSecurityAudit({
+      actorUid: auth.uid, actorRole: auth.role, action: `managed_site_content_${action}`,
+      targetResource: `managed_site_content/${resourceId}`, result: 'success',
+      context: { contentType, destinationType, destinationId, version: nextVersion, status }, ip,
+    });
+    return NextResponse.json({ item: JSON.parse(snapshotJson) }, { status: 200, headers: HEADERS });
+  } catch {
+    return jsonError('The content was not saved. Check D1 migration 0005 and retry.', 503);
+  }
+}
