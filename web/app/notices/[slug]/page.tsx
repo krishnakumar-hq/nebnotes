@@ -9,14 +9,6 @@ import { Breadcrumb } from '../../../components/Breadcrumb';
 import { getNoticeBySlug } from '../../../../shared/data/notices';
 import { MathRenderer } from '../../../components/MathRenderer';
 
-const NOTICE_AUDIENCE_LABELS = {
-  everyone: 'Everyone',
-  students: 'Students',
-  teachers: 'Teachers',
-  parents: 'Parents / guardians',
-  'school-staff': 'School staff',
-} as const;
-
 import {
   Bell,
   Calendar,
@@ -26,6 +18,14 @@ import {
   Share2,
   CheckCircle2,
 } from 'lucide-react';
+
+const NOTICE_AUDIENCE_LABELS = {
+  everyone: 'Everyone',
+  students: 'Students',
+  teachers: 'Teachers',
+  parents: 'Parents / guardians',
+  'school-staff': 'School staff',
+} as const;
 
 export default function NoticeDetailPage() {
   const params = useParams();
