@@ -155,13 +155,25 @@ function renderMarkdownText(text: string): string {
     }
   );
 
-  // Inline PDFs are local, validated files; arbitrary iframe/HTML sources remain blocked.
+  // Inline PDFs are local, validated files. Embed them at the author's exact cursor position,
+  // while keeping a separate open/download fallback for browsers that do not render PDF frames.
   html = html.replace(
     /@\[(?:pdf)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf)(?:\|([^\)\n]*))?\)/gi,
     (_match, pdfPath: string, rawCaption: string) => {
       if (pdfPath.includes('..') || pdfPath.includes('//')) return _match;
-      const caption = escapeHtml((rawCaption || 'Open attached PDF').trim());
-      return '<div class="my-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + caption + '</p><p class="text-xs text-slate-500">PDF attachment</p></div><a href="' + pdfPath + '" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100">Open PDF</a></div>';
+      const caption = escapeHtml((rawCaption || 'Attached PDF').trim());
+      return '<section class="my-5 w-full overflow-hidden rounded-xl border border-slate-200 bg-white"><div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4"><div><p class="font-semibold text-slate-900">' + caption + '</p><p class="text-xs text-slate-500">PDF document</p></div><a href="' + pdfPath + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100">Open PDF</a></div><iframe src="' + pdfPath + '" title="' + caption + '" loading="lazy" class="h-[680px] min-h-[420px] w-full border-0 bg-slate-100"></iframe></section>';
+    }
+  );
+
+  // PowerPoint slide decks are stored as macro-free .pptx assets and rendered as
+  // an ordered download block in the lesson/notice body.
+  html = html.replace(
+    /@\[(?:slides)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pptx)(?:\|([^\)\n]*))?\)/gi,
+    (_match, slidesPath: string, rawCaption: string) => {
+      if (slidesPath.includes('..') || slidesPath.includes('//')) return _match;
+      const caption = escapeHtml((rawCaption || 'PowerPoint slides').trim());
+      return '<div class="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + caption + '</p><p class="text-xs text-slate-600">PowerPoint slide deck (.pptx)</p></div><a href="' + slidesPath + '" download class="inline-flex shrink-0 items-center rounded-lg border border-indigo-300 bg-white px-4 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-50">Download slides</a></div>';
     }
   );
 
