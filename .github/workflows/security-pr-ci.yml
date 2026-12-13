@@ -38,6 +38,9 @@ jobs:
       - name: Check generated registry integration uniqueness
         run: python -m unittest discover -s tests -p "test_generated_registry_uniqueness.py" -v
 
+      - name: Verify stored LaTeX normalization
+        run: node ./web/node_modules/tsx/dist/cli.mjs scripts/test_latex_normalization.ts
+
       - name: Run combined security test suites
         run: npm run test:security
 
