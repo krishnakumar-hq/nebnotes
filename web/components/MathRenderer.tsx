@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import katex from 'katex';
 import { escapeHtml } from '../lib/securityUtils';
+import { normalizeStoredLatex } from '../lib/latexNormalization';
 
 interface MathRendererProps {
   content?: string;
@@ -121,19 +122,46 @@ function renderMarkdownText(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-  // Render only repository-hosted educational images. External image URLs and
-  // arbitrary HTML are intentionally not accepted from lesson Markdown.
-  html = html.replace(/!\[([^\]\n]*)\]\((\/images\/(?:notes|csit)\/[A-Za-z0-9._/-]+)\)/g, (_match, rawAlt: string, src: string) => {
-    if (src.includes('..') || src.includes('//')) return _match;
-    const alt = rawAlt.replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
-    return '<figure class="my-5 w-full"><img src="' + src + '" alt="' + alt + '" loading="lazy" decoding="async" class="mx-auto block h-auto max-h-[560px] max-w-full rounded-xl object-contain" /></figure>';
-  });
-
-  // Only allow the editor's strict YouTube/Vimeo token. Never render arbitrary iframe or HTML from lesson text.
+  // Only render repository-local educational assets, never arbitrary HTML/URLs.
   html = html.replace(
-    /@\[(?:video)\]\((https:\/\/(?:www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}|youtu\.be\/[A-Za-z0-9_-]{11}|vimeo\.com\/[0-9]{1,20}))\)/g,
-    (_match, videoUrl: string) =>
-      '<div class="my-4"><a href="' + videoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="Open educational video in a new tab" class="inline-flex items-center gap-2 rounded-xl border border-[#D8E4DA] bg-[#F5F9F5] px-4 py-3 font-semibold text-[#176B36] underline underline-offset-2 hover:bg-[#EAF3EA]">▶ Watch educational video <span class="text-xs font-normal text-[#5B6B5E]">(opens in a new tab)</span></a></div>'
+    /!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+)\)/g,
+    (_match, rawAlt: string, src: string) => {
+      if (src.includes('..') || src.includes('//') || src.includes('\\')) return _match;
+      const alt = rawAlt.replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
+      return '<figure class="my-5 w-full"><img src="' + src + '" alt="' + alt + '" loading="lazy" decoding="async" class="mx-auto block h-auto max-h-[560px] max-w-full rounded-xl object-contain" /></figure>';
+    }
+  );
+
+  // Inline video tokens accept only the Studio's local asset path or strict YouTube/Vimeo URLs.
+  html = html.replace(
+    /@\[video\]\((https:\/\/(?:www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}|youtu\.be\/[A-Za-z0-9_-]{11}|vimeo\.com\/[0-9]{1,20})|\/videos\/editor-content\/[A-Za-z0-9._/-]+\.(?:mp4|webm))\)/g,
+    (_match, videoUrl: string) => {
+      if (videoUrl.startsWith('/')) {
+        if (videoUrl.includes('..') || videoUrl.includes('//') || videoUrl.includes('\\')) return '';
+        const type = videoUrl.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4';
+        return '<figure class="my-5 w-full"><video controls preload="metadata" playsinline class="mx-auto block max-h-[560px] w-full rounded-xl bg-black"><source src="' + videoUrl + '" type="' + type + '" />Your browser does not support embedded video.</video></figure>';
+      }
+      const youtube = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      const vimeo = videoUrl.match(/vimeo\.com\/([0-9]{1,20})/);
+      if (youtube) {
+        const embed = 'https://www.youtube-nocookie.com/embed/' + youtube[1];
+        return '<figure class="my-5 w-full"><div class="relative aspect-video overflow-hidden rounded-xl bg-black"><iframe src="' + embed + '" title="Educational video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen class="absolute inset-0 h-full w-full border-0"></iframe></div><figcaption class="mt-2 text-xs text-slate-500"><a href="' + videoUrl + '" target="_blank" rel="noopener noreferrer" class="underline">Open video on YouTube</a></figcaption></figure>';
+      }
+      if (vimeo) {
+        const embed = 'https://player.vimeo.com/video/' + vimeo[1];
+        return '<figure class="my-5 w-full"><div class="relative aspect-video overflow-hidden rounded-xl bg-black"><iframe src="' + embed + '" title="Educational video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="absolute inset-0 h-full w-full border-0"></iframe></div><figcaption class="mt-2 text-xs text-slate-500"><a href="' + videoUrl + '" target="_blank" rel="noopener noreferrer" class="underline">Open video on Vimeo</a></figcaption></figure>';
+      }
+      return '';
+    }
+  );
+
+  // PDFs are embedded inline with an accessible link/fallback.
+  html = html.replace(
+    /@\[pdf\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf)\)/g,
+    (_match, pdfUrl: string) => {
+      if (pdfUrl.includes('..') || pdfUrl.includes('//') || pdfUrl.includes('\\')) return '';
+      return '<figure class="my-5 w-full overflow-hidden rounded-xl border border-[#D8E4DA] bg-white"><iframe src="' + pdfUrl + '#view=FitH" title="Educational PDF document" loading="lazy" class="h-[560px] w-full border-0 sm:h-[720px]"></iframe><figcaption class="border-t border-[#E5E5EA] px-3 py-2 text-sm"><a href="' + pdfUrl + '" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#176B36] underline">Open PDF in a new tab</a></figcaption></figure>';
+    }
   );
 
   const inlineCode: string[] = [];
@@ -512,7 +540,7 @@ function renderMathToString(content: string, block: boolean = false): string {
   if (!content) return '';
 
   // Defensive normalization for accidental literal \n sequences (never touch \ne, \neq, \nu, \nabla, \not, \newline, \noindent)
-  const normalizedInput = content.replace(/\\n(?=\\(?:begin|end)|[A-Z][a-z]|\*\*)/g, '\n');
+  const normalizedInput = normalizeStoredLatex(content.replace(/\\n(?=\\(?:begin|end)|[A-Z][a-z]|\*\*)/g, '\n'));
 
   if (block) {
     const stripped = cleanMath(normalizedInput);
