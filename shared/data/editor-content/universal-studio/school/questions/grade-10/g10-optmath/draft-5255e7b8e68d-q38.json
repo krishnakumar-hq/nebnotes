@@ -1,0 +1,22 @@
+{
+  "id": "draft-5255e7b8e68d-q38",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 4. If \\\\(f(x)=x^2-5\\\\), whose range is 4, find the domain of \\\\(f(x)\\\\) in an arrow diagram and find the inverse of \\\\(f(x)\\\\), if possible.",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "4",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "Homework Question",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f(x)=x^2-5 \\\\]\n\nRange of the function:\n\n\\\\[ R_f=\\\\{4\\\\} \\\\]\n\n**Step 1: Find the domain.**\n\nWe know,\n\n\\\\[ f(x)=4 \\\\]\n\nTherefore,\n\n\\\\[ x^2-5=4 \\\\]\n\nAdding 5 on both sides,\n\n\\\\[ x^2=4+5 \\\\]\n\n\\\\[ x^2=9 \\\\]\n\nTaking the square root,\n\n\\\\[ x=\\pm\\sqrt9 \\\\]\n\n\\\\[ x=\\pm3 \\\\]\n\nTherefore, the domain is,\n\n\\\\[ \\boxed{D_f=\\\\{-3,3\\\\}} \\\\]\n\n**Step 2: Represent the function using an arrow diagram.**\n\n**Mapping diagram**\n\n**Domain**\n\n# **−3**\n\n# **3**\n\n**Range**\n\n# **4**\n\nBoth domain elements −3 and 3 map to 4.\n\nThe mapping is:\n\n\\\\[ f(-3)=(-3)^2-5=4 \\\\]\n\n\\\\[ f(3)=3^2-5=4 \\\\]\n\nTherefore,\n\n\\\\[ f=\\\\{(-3,4),(3,4)\\\\} \\\\]\n\n**Step 3: Find whether the inverse function exists.**\n\nTo find the inverse relation, interchange the elements of the ordered pairs.\n\n\\\\[ f^{-1}=\\\\{(4,-3),(4,3)\\\\} \\\\]\n\nBut a function must assign only one output to each input.\n\nHere, the input 4 has two different outputs, \\\\(-3\\\\) and \\\\(3\\\\).\n\nTherefore, the inverse relation is not a function.\n\n**Final Answer:**\n\n\\\\[ \\boxed{D_f=\\\\{-3,3\\\\}} \\\\]\n\n\\\\[ \\boxed{R_f=\\\\{4\\\\}} \\\\]\n\n\\\\[ \\boxed{\\text{The inverse function does not exist.}} \\\\]\n\nThe original function is not one-to-one because two different domain elements have the same image.",
+  "status": "published",
+  "sourceReferences": []
+}

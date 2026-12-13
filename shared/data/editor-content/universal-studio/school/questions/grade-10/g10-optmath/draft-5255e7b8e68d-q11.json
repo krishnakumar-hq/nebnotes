@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q11",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 5(b). If \\\\(g(x)=\\frac{3x-2}{4}\\\\), find \\\\(g^{-1}(-2)\\\\).",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "5",
+  "subQuestionNumber": "(b)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "General Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ g(x)=\\frac{3x-2}{4} \\\\]\n\nLet,\n\n\\\\[ y=\\frac{3x-2}{4} \\\\]\n\nInterchanging \\\\(x\\\\) and \\\\(y\\\\),\n\n\\\\[ x=\\frac{3y-2}{4} \\\\]\n\nMultiplying both sides by 4,\n\n\\\\[ 4x=3y-2 \\\\]\n\nAdding 2,\n\n\\\\[ 4x+2=3y \\\\]\n\nDividing by 3,\n\n\\\\[ y=\\frac{4x+2}{3} \\\\]\n\nTherefore,\n\n\\\\[ g^{-1}(x)=\\frac{4x+2}{3} \\\\]\n\nNow,\n\n\\\\[ g^{-1}(-2)=\\frac{4(-2)+2}{3} \\\\]\n\n\\\\[ =\\frac{-8+2}{3} \\\\]\n\n\\\\[ =\\frac{-6}{3} \\\\]\n\n\\\\[ =-2 \\\\]\n\n**Final Answer:**\n\n\\\\[ \\boxed{g^{-1}(-2)=-2} \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}

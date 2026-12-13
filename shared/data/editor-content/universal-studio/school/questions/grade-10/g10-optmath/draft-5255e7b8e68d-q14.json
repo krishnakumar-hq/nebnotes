@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q14",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 7(a). If \\\\(f=\\\\{(1,2),(3,4),(5,6)\\\\}\\\\) and \\\\(g=\\\\{(2,3),(4,6),(6,8)\\\\}\\\\), find the composite \\\\(g\\circ f\\\\). Does \\\\(f\\circ g\\\\) exist?",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "7",
+  "subQuestionNumber": "(a)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "General Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f=\\\\{(1,2),(3,4),(5,6)\\\\} \\\\]\n\n\\\\[ g=\\\\{(2,3),(4,6),(6,8)\\\\} \\\\]\n\n**Step 1: Find&#x20;**\\\\(g\\circ f\\\\)**.**\n\nWe know,\n\n\\\\[ (g\\circ f)(x)=g(f(x)) \\\\]\n\nFor \\\\(x=1\\\\):\n\n\\\\[ f(1)=2 \\\\]\n\n\\\\[ g(2)=3 \\\\]\n\nTherefore,\n\n\\\\[ (g\\circ f)(1)=3 \\\\]\n\nFor \\\\(x=3\\\\):\n\n\\\\[ f(3)=4 \\\\]\n\n\\\\[ g(4)=6 \\\\]\n\nTherefore,\n\n\\\\[ (g\\circ f)(3)=6 \\\\]\n\nFor \\\\(x=5\\\\):\n\n\\\\[ f(5)=6 \\\\]\n\n\\\\[ g(6)=8 \\\\]\n\nTherefore,\n\n\\\\[ (g\\circ f)(5)=8 \\\\]\n\nCombining the ordered pairs,\n\n\\\\[ \\boxed{g\\circ f=\\\\{(1,3),(3,6),(5,8)\\\\}} \\\\]\n\n**Step 2: Check whether&#x20;**\\\\(f\\circ g\\\\)**&#x20;exists.**\n\nFor \\\\(f\\circ g\\\\) to be defined on the entire domain of \\\\(g\\\\), the range of \\\\(g\\\\) must be contained in the domain of \\\\(f\\\\).\n\nDomain of \\\\(f\\\\):\n\n\\\\[ D_f=\\\\{1,3,5\\\\} \\\\]\n\nRange of \\\\(g\\\\):\n\n\\\\[ R_g=\\\\{3,6,8\\\\} \\\\]\n\nSince,\n\n\\\\[ R_g\\nsubseteq D_f \\\\]\n\nthe composite function \\\\(f\\circ g\\\\) is not defined on the entire domain of \\\\(g\\\\).\n\n**Final Answer:**\n\n\\\\[ \\boxed{g\\circ f=\\\\{(1,3),(3,6),(5,8)\\\\}} \\\\]\n\n\\\\[ \\boxed{f\\circ g\\text{ does not exist as a full composite function.}} \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}

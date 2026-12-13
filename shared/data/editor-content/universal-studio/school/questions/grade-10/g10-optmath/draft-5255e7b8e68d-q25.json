@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q25",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 11(a). If \\\\(f(x)=4x-7\\\\) and \\\\(g(x)=3x-5\\\\), and if \\\\((f\\circ g)^{-1}(x)=15\\\\), find the value of \\\\(x\\\\).",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "11",
+  "subQuestionNumber": "(a)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "Creative Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f(x)=4x-7 \\\\]\n\n\\\\[ g(x)=3x-5 \\\\]\n\n**Step 1: Find&#x20;**\\\\(f\\circ g(x)\\\\)**.**\n\n\\\\[ (f\\circ g)(x)=f(g(x)) \\\\]\n\nSubstituting \\\\(g(x)=3x-5\\\\),\n\n\\\\[ =f(3x-5) \\\\]\n\nSince \\\\(f(x)=4x-7\\\\),\n\n\\\\[ =4(3x-5)-7 \\\\]\n\nOpening the bracket,\n\n\\\\[ =12x-20-7 \\\\]\n\n\\\\[ =12x-27 \\\\]\n\nTherefore,\n\n\\\\[ (f\\circ g)(x)=12x-27 \\\\]\n\n**Step 2: Find the inverse of the composite function.**\n\nLet,\n\n\\\\[ y=12x-27 \\\\]\n\nInterchanging \\\\(x\\\\) and \\\\(y\\\\),\n\n\\\\[ x=12y-27 \\\\]\n\nAdding 27,\n\n\\\\[ x+27=12y \\\\]\n\nDividing by 12,\n\n\\\\[ y=\\frac{x+27}{12} \\\\]\n\nTherefore,\n\n\\\\[ (f\\circ g)^{-1}(x)=\\frac{x+27}{12} \\\\]\n\n**Step 3: Apply the given condition.**\n\nAccording to the question,\n\n\\\\[ (f\\circ g)^{-1}(x)=15 \\\\]\n\nTherefore,\n\n\\\\[ \\frac{x+27}{12}=15 \\\\]\n\nMultiplying both sides by 12,\n\n\\\\[ x+27=180 \\\\]\n\nSubtracting 27,\n\n\\\\[ x=180-27 \\\\]\n\n\\\\[ \\boxed{x=153} \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}

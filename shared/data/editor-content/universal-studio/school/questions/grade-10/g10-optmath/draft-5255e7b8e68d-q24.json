@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q24",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 11(b). If \\\\(f(x)=\\frac{x-2}{2x+1}\\\\) and \\\\(g(x)=\\frac1x\\\\), and if \\\\(f^{-1}(x)=g\\circ f(x)\\\\), find the value of \\\\(x\\\\).",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "11",
+  "subQuestionNumber": "(b)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "Creative Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f(x)=\\frac{x-2}{2x+1} \\\\]\n\nand\n\n\\\\[ g(x)=\\frac1x \\\\]\n\n**Step 1: Find&#x20;**\\\\(f^{-1}(x)\\\\)**.**\n\nLet,\n\n\\\\[ y=\\frac{x-2}{2x+1} \\\\]\n\nInterchanging \\\\(x\\\\) and \\\\(y\\\\),\n\n\\\\[ x=\\frac{y-2}{2y+1} \\\\]\n\nCross-multiplying,\n\n\\\\[ x(2y+1)=y-2 \\\\]\n\nExpanding,\n\n\\\\[ 2xy+x=y-2 \\\\]\n\nTaking the \\\\(y\\\\)-terms together,\n\n\\\\[ x+2=y-2xy \\\\]\n\nTaking \\\\(y\\\\) common,\n\n\\\\[ x+2=y(1-2x) \\\\]\n\nDividing by \\\\(1-2x\\\\),\n\n\\\\[ y=\\frac{x+2}{1-2x} \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{f^{-1}(x)=\\frac{x+2}{1-2x}} \\\\]\n\n**Step 2: Find&#x20;**\\\\(g\\circ f(x)\\\\)**.**\n\n\\\\[ (g\\circ f)(x)=g(f(x)) \\\\]\n\nSince,\n\n\\\\[ g(x)=\\frac1x \\\\]\n\nwe get,\n\n\\\\[ =g\\left(\\frac{x-2}{2x+1}\\right) \\\\]\n\n\\\\[ =\\frac{1}{\\frac{x-2}{2x+1}} \\\\]\n\n\\\\[ =\\frac{2x+1}{x-2} \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{(g\\circ f)(x)=\\frac{2x+1}{x-2}} \\\\]\n\n**Step 3: Apply the given condition.**\n\nAccording to the question,\n\n\\\\[ f^{-1}(x)=g\\circ f(x) \\\\]\n\nSubstituting both expressions,\n\n\\\\[ \\frac{x+2}{1-2x} = \\frac{2x+1}{x-2} \\\\]\n\nCross-multiplying,\n\n\\\\[ (x+2)(x-2) = (1-2x)(2x+1) \\\\]\n\nExpanding the left-hand side,\n\n\\\\[ x^2-2x+2x-4 \\\\]\n\n\\\\[ =x^2-4 \\\\]\n\nExpanding the right-hand side,\n\n\\\\[ 2x+1-4x^2-2x \\\\]\n\n\\\\[ =1-4x^2 \\\\]\n\nTherefore,\n\n\\\\[ x^2-4=1-4x^2 \\\\]\n\nTaking like terms together,\n\n\\\\[ x^2+4x^2=1+4 \\\\]\n\n\\\\[ 5x^2=5 \\\\]\n\nDividing by 5,\n\n\\\\[ x^2=1 \\\\]\n\nTaking the square root,\n\n\\\\[ x=\\pm1 \\\\]\n\n**Final Answer:**\n\n\\\\[ \\boxed{x=1\\text{ or }x=-1} \\\\]\n\nBoth values satisfy the domain restrictions of the given expressions.",
+  "status": "published",
+  "sourceReferences": []
+}

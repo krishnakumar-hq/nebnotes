@@ -1,0 +1,22 @@
+{
+  "id": "draft-5255e7b8e68d-q13",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "conceptual",
+  "questionText": "Question 6. Define a composite function with an example.",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "6",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "General Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Answer:**\n\nA composite function is a function obtained by applying one function to the output of another function.\n\nIn other words, a composite function is formed by combining two functions.\n\nIf \\\\(f\\\\) and \\\\(g\\\\) are two functions, the composite function of \\\\(f\\\\) and \\\\(g\\\\) is written as:\n\n\\\\[ (f\\circ g)(x)=f(g(x)) \\\\]\n\nHere:\n\n- \\\\(g(x)\\\\) is the inner function.\n- \\\\(f(x)\\\\) is the outer function.\n- The function \\\\(g\\\\) is applied first.\n- The function \\\\(f\\\\) is applied afterwards.\n\n**Example:**\n\nLet,\n\n\\\\[ f(x)=2x+1 \\\\]\n\nand\n\n\\\\[ g(x)=x+3 \\\\]\n\nWe have,\n\n\\\\[ (f\\circ g)(x)=f(g(x)) \\\\]\n\nSubstituting \\\\(g(x)=x+3\\\\),\n\n\\\\[ =f(x+3) \\\\]\n\nSince \\\\(f(x)=2x+1\\\\),\n\n\\\\[ =2(x+3)+1 \\\\]\n\n\\\\[ =2x+6+1 \\\\]\n\n\\\\[ =2x+7 \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{(f\\circ g)(x)=2x+7} \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}

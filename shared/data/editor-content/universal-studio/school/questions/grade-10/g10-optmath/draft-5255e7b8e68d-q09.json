@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q09",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 3. Find the inverse of the following functions.\n(f) \\\\(f(x)=\\frac{5x-3}{2x+1}\\\\)",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "3",
+  "subQuestionNumber": "(f)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "General Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nLet,\n\n\\\\[ y=\\frac{5x-3}{2x+1} \\\\]\n\nInterchanging \\\\(x\\\\) and \\\\(y\\\\),\n\n\\\\[ x=\\frac{5y-3}{2y+1} \\\\]\n\nCross-multiplying,\n\n\\\\[ 2xy+x=5y-3 \\\\]\n\nTaking the terms containing \\\\(y\\\\) together,\n\n\\\\[ x+3=5y-2xy \\\\]\n\nTaking \\\\(y\\\\) common,\n\n\\\\[ x+3=y(5-2x) \\\\]\n\nDividing by \\\\(5-2x\\\\),\n\n\\\\[ y=\\frac{x+3}{5-2x} \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{f^{-1}(x)=\\frac{x+3}{5-2x}} \\\\]\n\nThe inverse is defined for \\\\(x\\neq\\frac52\\\\).",
+  "status": "published",
+  "sourceReferences": []
+}

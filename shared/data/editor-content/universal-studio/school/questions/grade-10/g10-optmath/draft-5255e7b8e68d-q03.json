@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q03",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 2(b). Find the inverse of a function from the given arrow diagram.",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "2",
+  "subQuestionNumber": "(b)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "General Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nFrom the given mapping diagram, the function is:\n\n\\\\[ f=\\\\{(1,a),(2,c),(3,b)\\\\} \\\\]\n\nTo obtain its inverse, interchange the elements in each ordered pair.\n\n\\\\[ (1,a)\\rightarrow(a,1) \\\\]\n\n\\\\[ (2,c)\\rightarrow(c,2) \\\\]\n\n\\\\[ (3,b)\\rightarrow(b,3) \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{f^{-1}=\\\\{(a,1),(c,2),(b,3)\\\\}} \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}

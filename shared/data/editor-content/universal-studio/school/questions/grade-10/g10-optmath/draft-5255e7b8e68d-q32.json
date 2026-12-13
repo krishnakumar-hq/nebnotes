@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q32",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 14(b). If \\\\(f(2x+5)=4x+13\\\\), find \\\\(f^{-1}(x)\\\\).",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "14",
+  "subQuestionNumber": "(b)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "Creative Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f(2x+5)=4x+13 \\\\]\n\n**Step 1: Express the function in terms of&#x20;**\\\\(x\\\\)**.**\n\nLet,\n\n\\\\[ t=2x+5 \\\\]\n\nThen,\n\n\\\\[ 2x=t-5 \\\\]\n\n\\\\[ x=\\frac{t-5}{2} \\\\]\n\nSubstituting into the given equation,\n\n\\\\[ f(t)=4\\left(\\frac{t-5}{2}\\right)+13 \\\\]\n\n\\\\[ =2(t-5)+13 \\\\]\n\n\\\\[ =2t-10+13 \\\\]\n\n\\\\[ =2t+3 \\\\]\n\nReplacing \\\\(t\\\\) by \\\\(x\\\\),\n\n\\\\[ f(x)=2x+3 \\\\]\n\n**Step 2: Find the inverse.**\n\nLet,\n\n\\\\[ y=2x+3 \\\\]\n\nInterchanging \\\\(x\\\\) and \\\\(y\\\\),\n\n\\\\[ x=2y+3 \\\\]\n\nSubtracting 3,\n\n\\\\[ x-3=2y \\\\]\n\nDividing by 2,\n\n\\\\[ y=\\frac{x-3}{2} \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{f^{-1}(x)=\\frac{x-3}{2}} \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}

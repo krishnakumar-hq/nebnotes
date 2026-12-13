@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q21",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 10(a). If \\\\(f(x)=2x+3\\\\) and \\\\(f^{-1}(7)=k\\\\), find the value of \\\\(k\\\\).",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "10",
+  "subQuestionNumber": "(a)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "Creative Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f(x)=2x+3 \\\\]\n\nLet,\n\n\\\\[ y=2x+3 \\\\]\n\nInterchanging \\\\(x\\\\) and \\\\(y\\\\),\n\n\\\\[ x=2y+3 \\\\]\n\nSubtracting 3,\n\n\\\\[ x-3=2y \\\\]\n\nDividing by 2,\n\n\\\\[ y=\\frac{x-3}{2} \\\\]\n\nTherefore,\n\n\\\\[ f^{-1}(x)=\\frac{x-3}{2} \\\\]\n\nAccording to the question,\n\n\\\\[ f^{-1}(7)=k \\\\]\n\nSubstituting,\n\n\\\\[ k=\\frac{7-3}{2} \\\\]\n\n\\\\[ k=\\frac42 \\\\]\n\n\\\\[ \\boxed{k=2} \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}

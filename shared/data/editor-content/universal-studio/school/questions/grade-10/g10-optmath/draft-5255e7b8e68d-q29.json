@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q29",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 13(a). If \\\\(f(x)=\\frac{2x+5}{x+2},\\ x\\neq-2\\\\), find \\\\(f^{-1}(x)\\\\) and show that \\\\(f\\circ f^{-1}(x)\\\\) is an identity function.",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "13",
+  "subQuestionNumber": "(a)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "Creative Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f(x)=\\frac{2x+5}{x+2} \\\\]\n\n**Step 1: Find&#x20;**\\\\(f^{-1}(x)\\\\)**.**\n\nLet,\n\n\\\\[ y=\\frac{2x+5}{x+2} \\\\]\n\nInterchanging \\\\(x\\\\) and \\\\(y\\\\),\n\n\\\\[ x=\\frac{2y+5}{y+2} \\\\]\n\nCross-multiplying,\n\n\\\\[ x(y+2)=2y+5 \\\\]\n\nExpanding,\n\n\\\\[ xy+2x=2y+5 \\\\]\n\nTaking the \\\\(y\\\\)-terms together,\n\n\\\\[ xy-2y=5-2x \\\\]\n\nTaking \\\\(y\\\\) common,\n\n\\\\[ y(x-2)=5-2x \\\\]\n\nDividing by \\\\(x-2\\\\),\n\n\\\\[ y=\\frac{5-2x}{x-2} \\\\]\n\nMultiplying numerator and denominator by \\\\(-1\\\\),\n\n\\\\[ y=\\frac{2x-5}{2-x} \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{f^{-1}(x)=\\frac{2x-5}{2-x}} \\\\]\n\n**Step 2: Prove that&#x20;**\\\\(f\\circ f^{-1}(x)\\\\)**&#x20;is an identity function.**\n\nWe know,\n\n\\\\[ (f\\circ f^{-1})(x)=f(f^{-1}(x)) \\\\]\n\nSubstituting the inverse,\n\n\\\\[ =f\\left(\\frac{2x-5}{2-x}\\right) \\\\]\n\nSince,\n\n\\\\[ f(x)=\\frac{2x+5}{x+2} \\\\]\n\nwe get,\n\n\\\\[ = \\frac{ 2\\left(\\frac{2x-5}{2-x}\\right)+5 }{ \\left(\\frac{2x-5}{2-x}\\right)+2 } \\\\]\n\nSimplifying the numerator,\n\n\\\\[ = \\frac{ \\frac{4x-10+10-5x}{2-x} }{ \\frac{2x-5+4-2x}{2-x} } \\\\]\n\n\\\\[ = \\frac{ \\frac{-x}{2-x} }{ \\frac{-1}{2-x} } \\\\]\n\nDividing the fractions,\n\n\\\\[ =\\frac{-x}{2-x}\\times\\frac{2-x}{-1} \\\\]\n\n\\\\[ =x \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{(f\\circ f^{-1})(x)=x} \\\\]\n\nHence, \\\\(f\\circ f^{-1}\\\\) is an identity function.",
+  "status": "published",
+  "sourceReferences": []
+}

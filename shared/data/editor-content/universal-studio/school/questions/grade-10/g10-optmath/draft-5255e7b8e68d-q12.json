@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q12",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 5(c). If \\\\(h(x)=\\frac{1}{5x+4}\\\\), find \\\\(h^{-1}(-\\frac23)\\\\).",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "5",
+  "subQuestionNumber": "(c)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "General Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ h(x)=\\frac{1}{5x+4} \\\\]\n\nLet,\n\n\\\\[ y=\\frac{1}{5x+4} \\\\]\n\nInterchanging \\\\(x\\\\) and \\\\(y\\\\),\n\n\\\\[ x=\\frac{1}{5y+4} \\\\]\n\nCross-multiplying,\n\n\\\\[ x(5y+4)=1 \\\\]\n\nExpanding,\n\n\\\\[ 5xy+4x=1 \\\\]\n\nSubtracting \\\\(4x\\\\),\n\n\\\\[ 5xy=1-4x \\\\]\n\nDividing by \\\\(5x\\\\),\n\n\\\\[ y=\\frac{1-4x}{5x} \\\\]\n\nTherefore,\n\n\\\\[ h^{-1}(x)=\\frac{1-4x}{5x} \\\\]\n\n**Now, find&#x20;**\\\\(h^{-1}(-\\frac23)\\\\)**.**\n\nSubstituting \\\\(x=-\\frac23\\\\),\n\n\\\\[ h^{-1}(-\\frac23) = \\frac{1-4(-\\frac23)}{5(-\\frac23)} \\\\]\n\n\\\\[ =\\frac{1+\\frac83}{-\\frac{10}{3}} \\\\]\n\n\\\\[ =\\frac{\\frac{11}{3}}{-\\frac{10}{3}} \\\\]\n\n\\\\[ =\\frac{11}{3}\\times\\frac{-3}{10} \\\\]\n\n\\\\[ =-\\frac{11}{10} \\\\]\n\n**Final Answer:**\n\n\\\\[ \\boxed{h^{-1}(-\\frac23)=-\\frac{11}{10}} \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}

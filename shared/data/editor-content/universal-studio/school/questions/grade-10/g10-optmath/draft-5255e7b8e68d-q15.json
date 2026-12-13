@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q15",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 7(b). If \\\\(f=\\\\{(1,3),(0,0),(-1,-3)\\\\}\\\\) and \\\\(g=\\\\{(0,2),(-3,-1),(3,5)\\\\}\\\\), find \\\\(g\\circ f\\\\) in an arrow diagram and present it in ordered pairs.",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "7",
+  "subQuestionNumber": "(b)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "General Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f=\\\\{(1,3),(0,0),(-1,-3)\\\\} \\\\]\n\n\\\\[ g=\\\\{(0,2),(-3,-1),(3,5)\\\\} \\\\]\n\nWe know,\n\n\\\\[ (g\\circ f)(x)=g(f(x)) \\\\]\n\n**Step 1: Find the composite function.**\n\nFor \\\\(x=1\\\\):\n\n\\\\[ f(1)=3 \\\\]\n\n\\\\[ g(3)=5 \\\\]\n\nTherefore,\n\n\\\\[ (g\\circ f)(1)=5 \\\\]\n\nFor \\\\(x=0\\\\):\n\n\\\\[ f(0)=0 \\\\]\n\n\\\\[ g(0)=2 \\\\]\n\nTherefore,\n\n\\\\[ (g\\circ f)(0)=2 \\\\]\n\nFor \\\\(x=-1\\\\):\n\n\\\\[ f(-1)=-3 \\\\]\n\n\\\\[ g(-3)=-1 \\\\]\n\nTherefore,\n\n\\\\[ (g\\circ f)(-1)=-1 \\\\]\n\n**Step 2: Arrow diagram.**\n\n```\n       f              g\n\n  1 --------> 3 --------> 5\n\n  0 --------> 0 --------> 2\n\n -1 --------> -3 -------> -1\n```\n\n**Step 3: Write in ordered pairs.**\n\n\\\\[ \\boxed{ g\\circ f=\\\\{(1,5),(0,2),(-1,-1)\\\\} } \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}

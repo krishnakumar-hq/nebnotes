@@ -1,0 +1,22 @@
+{
+  "id": "draft-5255e7b8e68d-q01",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "conceptual",
+  "questionText": "Question 1. Define the inverse of a function with an arrow diagram.",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "1",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "General Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Answer:**\n\nThe inverse of a function is a function that reverses the mapping of the original function.\n\nIf a function \\\\(f\\\\) maps an element \\\\(x\\\\) to an element \\\\(y\\\\), then its inverse \\\\(f^{-1}\\\\) maps \\\\(y\\\\) back to \\\\(x\\\\).\n\nMathematically,\n\n\\\\[ f(x)=y \\iff f^{-1}(y)=x \\\\]\n\n**Arrow diagram:**\n\nOriginal function \\\\(f\\\\):\n\n```\nSet A             Set B\n\n  1  ----------->  a\n  2  ----------->  b\n  3  ----------->  c\n```\n\nInverse function \\\\(f^{-1}\\\\):\n\n```\nSet B             Set A\n\n  a  ----------->  1\n  b  ----------->  2\n  c  ----------->  3\n```\n\nTherefore,\n\n\\\\[ f=\\\\{(1,a),(2,b),(3,c)\\\\} \\\\]\n\n\\\\[ f^{-1}=\\\\{(a,1),(b,2),(c,3)\\\\} \\\\]\n\n**Important points:**\n\n1. The inverse function reverses the input and output of the original function.\n2. The domain of the inverse is the range of the original function.\n3. The range of the inverse is the domain of the original function.\n4. An inverse function exists when the original function is one-to-one and has the appropriate codomain.\n\nRemember:\n\n\\\\[ f^{-1}(x)\\neq \\frac{1}{f(x)} \\\\]\n\nThe inverse function and reciprocal of a function are different concepts.",
+  "status": "published",
+  "sourceReferences": []
+}

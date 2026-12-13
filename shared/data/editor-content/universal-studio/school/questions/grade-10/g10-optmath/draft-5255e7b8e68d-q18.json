@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q18",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 8(b). If \\\\(f(x)=x-5\\\\) and \\\\(g(x)=5-x\\\\), check whether \\\\((f\\circ g)(x)=(g\\circ f)(x)\\\\).",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "8",
+  "subQuestionNumber": "(b)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "General Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f(x)=x-5 \\\\]\n\n\\\\[ g(x)=5-x \\\\]\n\n**Step 1: Find&#x20;**\\\\(f\\circ g(x)\\\\)**.**\n\n\\\\[ (f\\circ g)(x)=f(g(x)) \\\\]\n\n\\\\[ =f(5-x) \\\\]\n\nSince \\\\(f(x)=x-5\\\\),\n\n\\\\[ =(5-x)-5 \\\\]\n\n\\\\[ =5-x-5 \\\\]\n\n\\\\[ =-x \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{(f\\circ g)(x)=-x} \\\\]\n\n**Step 2: Find&#x20;**\\\\(g\\circ f(x)\\\\)**.**\n\n\\\\[ (g\\circ f)(x)=g(f(x)) \\\\]\n\n\\\\[ =g(x-5) \\\\]\n\nSince \\\\(g(x)=5-x\\\\),\n\n\\\\[ =5-(x-5) \\\\]\n\nOpening the bracket,\n\n\\\\[ =5-x+5 \\\\]\n\n\\\\[ =10-x \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{(g\\circ f)(x)=10-x} \\\\]\n\n**Step 3: Compare both results.**\n\n\\\\[ (f\\circ g)(x)=-x \\\\]\n\n\\\\[ (g\\circ f)(x)=10-x \\\\]\n\nClearly,\n\n\\\\[ -x\\neq10-x \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{(f\\circ g)(x)\\neq(g\\circ f)(x)} \\\\]\n\nHence, the two composite functions are not equal.",
+  "status": "published",
+  "sourceReferences": []
+}

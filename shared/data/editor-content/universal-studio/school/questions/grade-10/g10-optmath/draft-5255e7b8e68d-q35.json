@@ -1,0 +1,23 @@
+{
+  "id": "draft-5255e7b8e68d-q35",
+  "chapterId": "g10-optmath-c01",
+  "subjectId": "g10-optmath",
+  "grade": "10",
+  "type": "numerical",
+  "questionText": "Question 15(b). If \\\\(f^{-1}(x)=x-2\\\\), find \\\\(f(x)\\\\) and \\\\(f(3)\\\\).",
+  "difficulty": "medium",
+  "exerciseNumber": "1.1",
+  "exerciseId": "ex1_1",
+  "topicId": "g10-optmath-c01-functions",
+  "topicTitle": "Functions",
+  "questionNumber": "15",
+  "subQuestionNumber": "(b)",
+  "lessonNumber": 1,
+  "lessonTitle": "Chapter 1: Functions",
+  "sectionName": "Creative Section",
+  "curriculumRef": "Exercise 1.1",
+  "intermediateSteps": [],
+  "finalAnswer": "**Solution:**\n\nGiven,\n\n\\\\[ f^{-1}(x)=x-2 \\\\]\n\nLet,\n\n\\\\[ f^{-1}(x)=y=x-2 \\\\]\n\nInterchanging \\\\(x\\\\) and \\\\(y\\\\),\n\n\\\\[ x=y-2 \\\\]\n\nAdding 2,\n\n\\\\[ y=x+2 \\\\]\n\nTherefore,\n\n\\\\[ \\boxed{f(x)=x+2} \\\\]\n\n**Now, find&#x20;**\\\\(f(3)\\\\)**.**\n\nSubstituting \\\\(x=3\\\\),\n\n\\\\[ f(3)=3+2 \\\\]\n\n\\\\[ \\boxed{f(3)=5} \\\\]",
+  "status": "published",
+  "sourceReferences": []
+}
