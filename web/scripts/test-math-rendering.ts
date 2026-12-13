@@ -3,21 +3,21 @@ import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
 
 function stripDelimiters(source: string): string {
   let value = normalizeLatexBackslashes(source.trim());
-  value = value.replace(/^\\\[/, '').replace(/\\\]$/, '');
-  value = value.replace(/^\\\(/, '').replace(/\\\)$/, '');
+  value = value.replace(/^\\\\\\[/, '').replace(/\\\\\\]$/, '');
+  value = value.replace(/^\\\\\\(/, '').replace(/\\\\\\)$/, '');
   return value.trim();
 }
 
 const cases = [
   {
     name: 'legacy display delimiters, fractions and set braces',
-    source: String.raw`\\[ \\text{Range}=\\left\\{\\frac12,\\frac13,\\frac14\\right\\} \\]`,
+    source: String.raw`\\[ \text{Range}=\left\\{\frac12,\frac13,\frac14\right\\} \\]`,
     expected: String.raw`\text{Range}=\left\{\frac12,\frac13,\frac14\right\}`,
     display: true,
   },
   {
     name: 'legacy inline inverse mapping',
-    source: String.raw`\\( (1,\\frac12)\\rightarrow(\\frac12,1) \\)`,
+    source: String.raw`\\( (1,\frac12)\\rightarrow(\frac12,1) \\)`,
     expected: String.raw`(1,\frac12)\rightarrow(\frac12,1)`,
     display: false,
   },
@@ -37,15 +37,8 @@ const cases = [
 
 for (const item of cases) {
   const normalized = stripDelimiters(item.source);
-  if (normalized !== item.expected) {
-    throw new Error(`Normalization mismatch in ${item.name}: ${normalized}`);
-  }
-  const html = katex.renderToString(normalized, {
-    displayMode: item.display,
-    throwOnError: true,
-    trust: false,
-    strict: false,
-  });
+  if (normalized !== item.expected) throw new Error(`Normalization mismatch in ${item.name}: ${normalized}`);
+  const html = katex.renderToString(normalized, { displayMode: item.display, throwOnError: true, trust: false, strict: false });
   if (html.includes('katex-error')) throw new Error(`KaTeX error in ${item.name}`);
 }
 console.log('Math rendering regression cases passed.');
