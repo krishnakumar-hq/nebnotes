@@ -49,12 +49,10 @@ export function parseRawStepToSolutionStep(rawStep: string, index: number): Solu
 
   const equations: string[] = [];
   const textWithoutDisplay = normalized.replace(
-    /\$\$([\s\S]*?)\$\$|(\\begin\{(?:aligned|align\*?|cases)\}[\s\S]*?\\end\{(?:aligned|align\*?|cases)\})/g,
-    (_full, g1, g2) => {
-      const inner = (g1 ?? g2 ?? '').trim();
-      if (inner) {
-        equations.push(`$$\n${inner}\n$$`);
-      }
+    /\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)|(\\begin\{(?:aligned|align\*?|cases)\}[\s\S]*?\\end\{(?:aligned|align\*?|cases)\})/g,
+    (_full, dollarMath, bracketMath, inlineMath, environmentMath) => {
+      const inner = (dollarMath ?? bracketMath ?? inlineMath ?? environmentMath ?? '').trim();
+      if (inner) equations.push(`$\n${inner}\n$`);
       return '';
     },
   );
