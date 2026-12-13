@@ -27,6 +27,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
+import { ChapterNoteContent } from './ChapterNoteContent';
 import { Grade11EnglishLessonVisual } from './Grade11EnglishVisuals';
 import { GRADE11_ENGLISH_CHAPTERS } from '../../shared/data/grade11EnglishCurriculum';
 import { GRADE11_ENGLISH_NOTES } from '../../shared/data/grade11EnglishNotes';
@@ -809,33 +810,10 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
               </div>
             )}
 
-            {/* Prescribed / Source Reading Text if present */}
-            {note.lessonText && (
+            {/* Unified lesson body prevents duplicate lessonText and section rendering. */}
+            {(note.lessonText || note.sections?.length) && (
               <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between border-b border-[#F2ECF1] pb-2">
-                  <h3 className="text-lg font-bold text-[#554052] flex items-center gap-2">
-                    <Feather className="w-4 h-4 text-[#795D73]" />
-                    <span>Prescribed Reading Text</span>
-                  </h3>
-                  <span className="text-xs text-[#817882]">Official Textbook Prose</span>
-                </div>
-                <div className={`text-[#302A30] leading-relaxed font-serif ${fontSize === 'large' ? 'text-lg sm:text-[19px]' : 'text-base sm:text-[17px]'}`}>
-                  <MathRenderer content={note.lessonText} />
-                </div>
-              </div>
-            )}
-
-            {/* Detailed Subsection Explanations */}
-            {note.sections && note.sections.length > 0 && (
-              <div className="divide-y divide-[#E6DDE4]">
-                {note.sections.map((sec, sIdx) => (
-                  <div key={sIdx} className="py-4 first:pt-1 space-y-2.5">
-                    <h3 className="text-lg font-bold text-[#554052]">{sec.heading}</h3>
-                    <div className={`text-[#302A30] leading-relaxed ${fontSize === 'large' ? 'text-lg' : 'text-base sm:text-[17px]'}`}>
-                      <MathRenderer content={sec.content} />
-                    </div>
-                  </div>
-                ))}
+                <ChapterNoteContent note={note} />
               </div>
             )}
 
