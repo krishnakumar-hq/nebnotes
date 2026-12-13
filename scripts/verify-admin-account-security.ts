@@ -12,7 +12,7 @@ assert.equal(validateAndNormalizePhoneNumber('+977 9812345678').value, '+977 981
 assert.equal(validateAndNormalizePhoneNumber('9812345678').value, '+977 9812345678');
 assert.equal(validateAndNormalizePhoneNumber('+977 98123').valid, false);
 
-const profilePage = readFileSync(resolve(__dirname, '../web/app/admin/profile/page.tsx'), 'utf8');
+const profilePage = readFileSync(resolve(__dirname, '../web/app/admin/profile/AdminProfileClient.tsx'), 'utf8');
 assert.match(profilePage, /verifyBeforeUpdateEmail\(user, checked\.value/);
 assert.match(profilePage, /reauthenticateWithCredential\(user/);
 assert.match(profilePage, /reauthenticateWithPopup\(user, new GoogleAuthProvider\(\)\)/);

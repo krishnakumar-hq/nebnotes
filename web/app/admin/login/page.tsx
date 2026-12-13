@@ -62,6 +62,15 @@ function AdminLoginContent() {
     } | null;
 
     if (res.ok && data?.authorized) {
+      const sessionRes = await fetch('/api/admin/session', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      if (!sessionRes.ok) {
+        setError('The owner-only server session could not be established. Please sign in again.');
+        return false;
+      }
       setStatusNote('Server authorization confirmed. Redirecting to administration portal...');
       const prefersReduced =
         typeof window !== 'undefined' &&
@@ -93,7 +102,12 @@ function AdminLoginContent() {
         });
         const data = (await res.json().catch(() => null)) as { authorized?: boolean } | null;
         if (active && res.ok && data?.authorized && user.emailVerified) {
-          router.push(safeReturn);
+          const sessionRes = await fetch('/api/admin/session', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+            cache: 'no-store',
+          });
+          if (active && sessionRes.ok) router.push(safeReturn);
         }
       } catch {
         // Stay on login page
@@ -198,7 +212,7 @@ function AdminLoginContent() {
               Administrator Portal
             </h1>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Authorized NEB Notes Nepal staff sign-in. Access is verified server-side against assigned institutional roles.
+              Sign in with the primary administrator account. The server verifies the immutable owner identity and verified email.
             </p>
           </div>
 
