@@ -27,6 +27,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
+import { ChapterNoteContent } from './ChapterNoteContent';
 import { EnglishLessonVisual } from './EnglishVisuals';
 import { GRADE12_ENGLISH_CHAPTERS } from '../../shared/data/grade12EnglishCurriculum';
 import { GRADE12_ENGLISH_NOTES } from '../../shared/data/grade12EnglishNotes';
@@ -986,24 +987,12 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
               )}
 
               {/* Detailed Sections / Scene Breakdown (if present) */}
-              {note.sections && note.sections.length > 0 && (
+              {(note.lessonText || note.sections?.length) && (
                 <div className="space-y-4 pt-3 border-t border-[#DCE5E4]">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#35636A]">
                     {isLiterature ? 'Scene-by-Scene & Textual Analysis' : 'Detailed Reading Analysis'}
                   </h3>
-                  <div className="divide-y divide-[#DCE5E4]">
-                    {note.sections.map((sec, sIdx) => (
-                      <div key={sIdx} className="py-4 first:pt-1 space-y-2">
-                        <h4 className="font-bold text-[#244A50] text-base sm:text-lg flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-[#35636A] shrink-0" />
-                          <span>{sec.heading}</span>
-                        </h4>
-                        <div className={`text-[#263238] leading-relaxed ${fontSize === 'large' ? 'text-base' : 'text-sm sm:text-[15px]'}`}>
-                          <MathRenderer content={sec.content} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <ChapterNoteContent note={note} />
                 </div>
               )}
             </div>

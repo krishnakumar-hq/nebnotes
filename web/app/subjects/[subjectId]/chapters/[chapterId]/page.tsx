@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../components/MathRenderer';
 import { StructuredNoteReader } from '../../../../../components/StructuredNoteReader';
+import { ChapterNoteContent } from '../../../../../components/ChapterNoteContent';
 import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
@@ -995,7 +996,7 @@ function ChapterNotesReaderContent() {
                       {note.contentSchemaVersion === 2 && note.sections?.length ? (
                         <StructuredNoteReader sections={note.sections} topicTitle={note.topicTitle} subtopicTitle={note.subtopicTitle} />
                       ) : (
-                        <MathRenderer content={note.lessonText} />
+                        <ChapterNoteContent note={note} />
                       )}
                     </article>
                   )}
