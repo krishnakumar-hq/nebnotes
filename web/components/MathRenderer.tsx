@@ -161,7 +161,7 @@ function renderMarkdownText(text: string): string {
     (_match, pdfPath: string, rawCaption: string) => {
       if (pdfPath.includes('..') || pdfPath.includes('//')) return _match;
       const caption = escapeHtml((rawCaption || 'Open attached PDF').trim());
-      return '<figure class="my-5 w-full"><iframe src="' + pdfPath + '#view=FitH" title="' + caption + '" loading="lazy" sandbox="allow-same-origin" class="h-[520px] w-full rounded-xl border border-slate-300 bg-white"></iframe><figcaption class="mt-2 text-sm text-slate-600"><a href="' + pdfPath + '" target="_blank" rel="noopener noreferrer" class="font-semibold underline underline-offset-2">' + caption + '</a></figcaption></figure>';
+      return '<div class="my-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + caption + '</p><p class="text-xs text-slate-500">PDF attachment</p></div><a href="' + pdfPath + '" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100">Open PDF</a></div>';
     }
   );
 
