@@ -3,9 +3,9 @@ const TEX_COMMANDS =
 
 function normalizeMathSegment(segment: string): string {
   let value = segment;
-  value = value.replace(/\\\\(?=\[(?![0-9.]+(?:pt|em|px|ex|mm|cm)\]))/g, "\\");
-  value = value.replace(/\\\\(?=[\]\(\)])/g, "\\");
-  value = value.replace(/\\\\(?=(?:left|right|frac|dfrac|tfrac|sqrt|text|textbf|mathrm|mathbf|mathit|mathbb|mathcal|boxed|overline|underline|vec|hat|widehat|widetilde|sin|cos|tan|sec|csc|cot|log|ln|sum|int|prod|lim|cdot|times|div|rightarrow|leftarrow|Rightarrow|Leftrightarrow|leftrightarrow|neq|ne|leq|le|geq|ge|infty|pi|theta|alpha|beta|gamma|Delta|forall|exists|in|notin|subset|subseteq|cup|cap|circ|bullet|begin|end|quad|qquad|iff|implies|approx|equiv|propto|pm|mp|partial|nabla|operatorname)\b)/g, "\\");
+  value = value.replace(/\\\\\\\\(?=\[(?![0-9.]+(?:pt|em|px|ex|mm|cm)\]))/g, "\\");
+  value = value.replace(/\\\\\\\\(?=[\]\(\)])/g, "\\");
+  value = value.replace(/\\\\\\\\(?=(?:left|right|frac|dfrac|tfrac|sqrt|text|textbf|mathrm|mathbf|mathit|mathbb|mathcal|boxed|overline|underline|vec|hat|widehat|widetilde|sin|cos|tan|sec|csc|cot|log|ln|sum|int|prod|lim|cdot|times|div|rightarrow|leftarrow|Rightarrow|Leftrightarrow|leftrightarrow|neq|ne|leq|le|geq|ge|infty|pi|theta|alpha|beta|gamma|Delta|forall|exists|in|notin|subset|subseteq|cup|cap|circ|bullet|begin|end|quad|qquad|iff|implies|approx|equiv|propto|pm|mp|partial|nabla|operatorname)\b)/g, "\\");
   return value;
 }
 
