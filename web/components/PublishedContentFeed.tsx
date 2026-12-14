@@ -54,6 +54,7 @@ export function PublishedContentFeed({ destinationType, destinationId }: Props) 
       {items.map((item) => {
         const priority = priorityLabel(item.metadata?.priority);
         const expiresAt = typeof item.metadata?.expiresAt === 'string' ? item.metadata.expiresAt : '';
+        const separateAttachments = item.attachments?.filter((attachment) => !item.body.includes(attachment.url)) || [];
         const priorityClass = priority === 'Urgent'
           ? 'bg-rose-50 text-rose-800'
           : priority === 'Important' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700';
@@ -71,7 +72,7 @@ export function PublishedContentFeed({ destinationType, destinationId }: Props) 
             <div className="mt-4 text-sm leading-7 text-[#30363B]">
               <MathRenderer content={item.body} />
             </div>
-            {item.attachments?.length ? <ManagedContentAttachments attachments={item.attachments} /> : null}
+            {separateAttachments.length ? <ManagedContentAttachments attachments={separateAttachments} /> : null}
           </article>
         );
       })}
