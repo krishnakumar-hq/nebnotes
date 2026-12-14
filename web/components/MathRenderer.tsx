@@ -137,7 +137,8 @@ function renderMarkdownText(text: string): string {
     (_match, videoPath: string, rawCaption: string) => {
       if (videoPath.includes('..') || videoPath.includes('//')) return _match;
       const caption = escapeHtml((rawCaption || 'Educational video').trim());
-      const mime = videoPath.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4';
+      const lowerPath = videoPath.toLowerCase();
+      const mime = lowerPath.endsWith('.webm') ? 'video/webm' : lowerPath.endsWith('.mov') ? 'video/quicktime' : 'video/mp4';
       return '<figure class="my-5 w-full"><video controls playsinline preload="metadata" class="w-full max-h-[560px] rounded-xl bg-black"><source src="' + videoPath + '" type="' + mime + '" /></video><figcaption class="mt-2 text-sm text-slate-600">' + caption + '</figcaption></figure>';
     }
   );
