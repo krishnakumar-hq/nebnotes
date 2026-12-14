@@ -243,8 +243,8 @@ export async function DELETE(req: NextRequest) {
     }
     await bucket.delete(key);
     await logSecurityAudit({
-      actorUid: result.auth.uid,
-      actorRole: result.auth.role,
+      actorUid,
+      actorRole,
       action: 'managed_media_deleted',
       targetResource: key,
       result: 'success',
