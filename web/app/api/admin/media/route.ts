@@ -225,8 +225,10 @@ export async function DELETE(req: NextRequest) {
   if (!db) return jsonError('Content storage is unavailable. The file was not deleted.', 503, 'D1_UNAVAILABLE');
   try {
     const referenced = await db.prepare(
-      'SELECT id, title, status FROM managed_site_content WHERE attachments_json LIKE ?1 LIMIT 1'
-    ).bind('%' + key + '%').first<{ id: string; title: string; status: string }>();
+      "SELECT id, title, status FROM managed_site_content WHERE EXISTS (" +
+      "SELECT 1 FROM json_each(COALESCE(attachments_json,'[]')) AS attachment " +
+      "WHERE json_extract(attachment.value,'$.storageKey') = ?1) LIMIT 1"
+    ).bind(key).first<{ id: string; title: string; status: string }>();
     if (referenced) {
       return jsonError('This file is still attached to "' + referenced.title + '" (' + referenced.status + '). Remove it from that content and save before deleting the file.', 409, 'MEDIA_IN_USE');
     }
