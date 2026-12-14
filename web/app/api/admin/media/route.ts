@@ -3,11 +3,10 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { getClientIp, BoundedRateLimiter } from '../../../../lib/securityUtils';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { getMediaBucket } from '../../../../lib/mediaBucket';
-import { inferManagedAttachmentKind } from '../../../../lib/managedContentAttachments';
+import { inferManagedAttachmentKind, managedMediaUrl, MAX_MANAGED_MEDIA_BYTES } from '../../../../lib/managedContentAttachments';
 
 export const runtime = 'edge';
 
-const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const limiter = new BoundedRateLimiter(60_000, 20);
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 
@@ -23,7 +22,7 @@ const FILE_TYPES: Record<string, { extension: RegExp; kind: 'image' | 'video' | 
   'audio/mp4': { extension: /\.m4a$/i, kind: 'audio' },
   'audio/ogg': { extension: /\.ogg$/i, kind: 'audio' },
   'audio/wav': { extension: /\.wav$/i, kind: 'audio' },
-  'audio/webm': { extension: /\.weba?$/i, kind: 'audio' },
+  'audio/webm': { extension: /\.(weba|webm)$/i, kind: 'audio' },
   'application/pdf': { extension: /\.pdf$/i, kind: 'pdf' },
   'application/msword': { extension: /\.doc$/i, kind: 'document' },
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': { extension: /\.docx$/i, kind: 'document' },
@@ -49,17 +48,6 @@ function safeFileName(raw: string | null): string | null {
   return safe && safe.length <= 120 ? safe : null;
 }
 
-function mediaUrl(key: string): string {
-  return '/api/media/' + key.split('/').map(encodeURIComponent).join('/');
-}
-
-function safeKey(value: unknown, uid: string): string | null {
-  if (typeof value !== 'string') return null;
-  const prefix = `school/${uid}/`;
-  if (!value.startsWith(prefix)) return null;
-  return /^school\/[A-Za-z0-9_-]{10,128}\/[a-f0-9-]{36}-[A-Za-z0-9._-]{1,120}$/i.test(value) ? value : null;
-}
-
 function sameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get('origin');
   return !origin || origin === req.nextUrl.origin;
@@ -70,7 +58,7 @@ async function authorize(req: NextRequest, permission: 'content.read' | 'content
   const auth = await requirePermission(req.headers, permission, {
     primaryOwnerOnly: true,
     requireReauth: permission !== 'content.read',
-    auditAction: `managed_media_${permission.replace('.', '_')}`,
+    auditAction: \`managed_media_\${permission.replace('.', '_')}\`,
     auditTarget: '/api/admin/media',
   });
   if (!auth.authorized || !auth.uid || !auth.role) {
@@ -88,10 +76,10 @@ export async function GET(req: NextRequest) {
   const result = await authorize(req, 'content.read');
   if (!result.ok) return result.response;
   const bucket = getMediaBucket();
-  if (!bucket) return jsonError('Media storage is not configured. Bind the Cloudflare R2 bucket as MEDIA_BUCKET.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
+  if (!bucket) return jsonError('Media storage is not configured. Create an R2 bucket and bind it as MEDIA_BUCKET.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
 
   try {
-    const prefix = `school/${result.auth.uid}/`;
+    const prefix = \`school/\${result.auth.uid}/\`;
     const listing = await bucket.list({ prefix, limit: 500 });
     const assets = listing.objects.map((object) => {
       const name = object.key.slice(prefix.length).replace(/^[a-f0-9-]{36}-/i, '');
@@ -99,7 +87,7 @@ export async function GET(req: NextRequest) {
       return {
         id: object.key.split('/').pop() || object.key,
         label: name || 'Uploaded file',
-        url: mediaUrl(object.key),
+        url: managedMediaUrl(object.key),
         storageKey: object.key,
         size: object.size,
         uploadedAt: object.uploaded?.toISOString() || null,
@@ -107,7 +95,7 @@ export async function GET(req: NextRequest) {
         kind: inferManagedAttachmentKind(contentType, name),
       };
     });
-    return NextResponse.json({ assets, truncated: listing.truncated }, { headers: NO_STORE });
+    return NextResponse.json({ assets, truncated: listing.truncated, maxFileBytes: MAX_MANAGED_MEDIA_BYTES }, { headers: NO_STORE });
   } catch {
     return jsonError('The media library could not be read from Cloudflare R2.', 503, 'MEDIA_LIST_FAILED');
   }
@@ -120,7 +108,7 @@ export async function POST(req: NextRequest) {
   if (!result.ok) return result.response;
 
   const bucket = getMediaBucket();
-  if (!bucket) return jsonError('Media storage is not configured. Create the R2 bucket and bind it as MEDIA_BUCKET before uploading.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
+  if (!bucket) return jsonError('Media storage is not configured. Create the R2 bucket and bind it as MEDIA_BUCKET.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
 
   const name = safeFileName(req.headers.get('x-file-name'));
   const contentType = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
@@ -129,22 +117,31 @@ export async function POST(req: NextRequest) {
   if (!name || !spec || !spec.extension.test(name)) {
     return jsonError('Unsupported file. Use a matching image, PDF, video, audio, or office-document extension.', 415, 'UNSUPPORTED_MEDIA_TYPE');
   }
-  if (!Number.isSafeInteger(sizeHeader) || sizeHeader < 1 || sizeHeader > MAX_FILE_BYTES) {
+  if (!Number.isSafeInteger(sizeHeader) || sizeHeader < 1 || sizeHeader > MAX_MANAGED_MEDIA_BYTES) {
     return jsonError('Files must be between 1 byte and 100 MB.', 413, 'MEDIA_SIZE_LIMIT');
   }
   if (!req.body) return jsonError('The upload body is empty.', 400, 'EMPTY_UPLOAD');
 
-  const bucketKey = `school/${result.auth.uid}/${crypto.randomUUID()}-${name}`;
+  const bucketKey = \`school/\${result.auth.uid}/\${crypto.randomUUID()}-\${name}\`;
+  let receivedBytes = 0;
   try {
-    const uploadStream = req.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    const checkedStream = req.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
+        receivedBytes += chunk.byteLength;
+        if (receivedBytes > MAX_MANAGED_MEDIA_BYTES || receivedBytes > sizeHeader) {
+          throw new Error('Upload exceeded its declared size.');
+        }
         controller.enqueue(chunk);
       },
+      flush() {
+        if (receivedBytes !== sizeHeader) throw new Error('Upload size did not match its declared size.');
+      },
     }));
-    await bucket.put(bucketKey, uploadStream, {
+
+    await bucket.put(bucketKey, checkedStream, {
       httpMetadata: {
         contentType,
-        contentDisposition: `inline; filename="${name}"`,
+        contentDisposition: \`inline; filename="\${name}"\`,
         cacheControl: 'public, max-age=31536000, immutable',
       },
       customMetadata: {
@@ -156,11 +153,11 @@ export async function POST(req: NextRequest) {
     const attachment = {
       id: bucketKey.split('/').pop() || crypto.randomUUID(),
       label: name,
-      url: mediaUrl(bucketKey),
+      url: managedMediaUrl(bucketKey),
       storageKey: bucketKey,
       contentType,
       kind: spec.kind,
-      size: sizeHeader,
+      size: receivedBytes,
     };
     await logSecurityAudit({
       actorUid: result.auth.uid,
@@ -168,12 +165,12 @@ export async function POST(req: NextRequest) {
       action: 'managed_media_uploaded',
       targetResource: bucketKey,
       result: 'success',
-      context: { contentType, size: sizeHeader },
+      context: { contentType, size: receivedBytes },
       ip,
     });
     return NextResponse.json({ attachment }, { status: 201, headers: NO_STORE });
   } catch {
-    return jsonError('Upload failed. Check the R2 binding, bucket availability and file size, then retry.', 503, 'MEDIA_UPLOAD_FAILED');
+    return jsonError('Upload failed or the actual file size did not match the declared size. No file was accepted.', 503, 'MEDIA_UPLOAD_FAILED');
   }
 }
 
@@ -183,24 +180,21 @@ export async function DELETE(req: NextRequest) {
   const result = await authorize(req, 'content.edit');
   if (!result.ok) return result.response;
   const payload = await req.json().catch(() => null) as { storageKey?: unknown } | null;
-  const key = safeKey(payload?.storageKey, result.auth.uid);
-  if (!key) return jsonError('Invalid media asset reference.', 400, 'INVALID_MEDIA_KEY');
+  const key = typeof payload?.storageKey === 'string' ? payload.storageKey : '';
+  if (!key.startsWith(\`school/\${result.auth.uid}/\`) ||
+      !/^school\/[A-Za-z0-9_-]{10,128}\/[a-f0-9-]{36}-[A-Za-z0-9._-]{1,120}$/i.test(key)) {
+    return jsonError('Invalid media asset reference.', 400, 'INVALID_MEDIA_KEY');
+  }
   const bucket = getMediaBucket();
   if (!bucket) return jsonError('Media storage is not configured.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
 
   const db = getAnalyticsDb();
-  if (db) {
-    try {
-      const referenced = await db.prepare(
-        'SELECT id, title FROM managed_site_content WHERE attachments_json LIKE ?1 LIMIT 1'
-      ).bind(`%${key}%`).first<{ id: string; title: string }>();
-      if (referenced) return jsonError(`This file is attached to “${referenced.title}”. Remove it from that content and save before deleting the file.`, 409, 'MEDIA_IN_USE');
-    } catch {
-      return jsonError('Could not verify whether this file is still in use. The file was not deleted.', 503, 'MEDIA_REFERENCE_CHECK_FAILED');
-    }
-  }
-
+  if (!db) return jsonError('Content storage is unavailable. The file was not deleted.', 503, 'D1_UNAVAILABLE');
   try {
+    const referenced = await db.prepare(
+      "SELECT id, title FROM managed_site_content WHERE status='published' AND attachments_json LIKE ?1 LIMIT 1"
+    ).bind(\`%\${key}%\`).first<{ id: string; title: string }>();
+    if (referenced) return jsonError(\`This file is attached to “\${referenced.title}”. Remove it from that content and save before deleting the file.\`, 409, 'MEDIA_IN_USE');
     await bucket.delete(key);
     await logSecurityAudit({
       actorUid: result.auth.uid,
@@ -212,6 +206,6 @@ export async function DELETE(req: NextRequest) {
     });
     return NextResponse.json({ success: true }, { headers: NO_STORE });
   } catch {
-    return jsonError('The media file could not be deleted from R2.', 503, 'MEDIA_DELETE_FAILED');
+    return jsonError('The media file could not be safely deleted. Check D1 and the R2 binding.', 503, 'MEDIA_DELETE_FAILED');
   }
 }
