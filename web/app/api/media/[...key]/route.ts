@@ -57,10 +57,14 @@ async function handle(req: NextRequest, headOnly = false) {
       "SELECT id FROM managed_site_content
        WHERE status='published'
          AND attachments_json LIKE ?1
-         AND (json_valid(COALESCE(metadata_json,'{}'))=1 AND (
-           (json_extract(COALESCE(metadata_json,'{}'),'$.publishAt') IS NULL OR datetime(json_extract(metadata_json,'$.publishAt')) <= datetime('now'))
-           AND (json_extract(COALESCE(metadata_json,'{}'),'$.expiresAt') IS NULL OR datetime(json_extract(metadata_json,'$.expiresAt')) > datetime('now'))
-         ))
+         AND json_valid(COALESCE(metadata_json,'{}'))=1
+         AND (
+           content_type!='notice'
+           OR (
+             (json_extract(COALESCE(metadata_json,'{}'),'$.publishAt') IS NULL OR datetime(json_extract(metadata_json,'$.publishAt')) <= datetime('now'))
+             AND (json_extract(COALESCE(metadata_json,'{}'),'$.expiresAt') IS NULL OR datetime(json_extract(metadata_json,'$.expiresAt')) > datetime('now'))
+           )
+         )
        LIMIT 1"
     ).bind('%' + key + '%').first<{ id: string }>();
     if (!publishedReference) return jsonError('Media file not found.', 404);
