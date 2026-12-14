@@ -61,6 +61,7 @@ assert.match(adminMedia, /MAX_MANAGED_MEDIA_BYTES/);
 assert.match(adminMedia, /MEDIA_BUCKET_UNAVAILABLE/);
 assert.match(adminMedia, /safeOwnedKey/);
 assert.match(adminMedia, /sameOrigin/);
+assert.match(adminMedia, /json_each\(COALESCE\(attachments_json/);
 
 assert.match(siteContent, /primaryOwnerOnly:\s*true/);
 assert.match(siteContent, /requireReauth:\s*status !== 'draft'/);
@@ -72,6 +73,7 @@ assert.match(publicMedia, /status='published'/);
 assert.match(publicMedia, /json_valid\(COALESCE\(metadata_json,'\{\}'\)\)=1/);
 assert.match(publicMedia, /bucket\.head/);
 assert.match(publicMedia, /Accept-Ranges/);
+assert.match(publicMedia, /json_each\(COALESCE\(attachments_json/);
 assert.ok(publicMedia.includes("../../../../lib/analytics/d1Client"));
 assert.match(publicMedia, /status='published'/);
 
