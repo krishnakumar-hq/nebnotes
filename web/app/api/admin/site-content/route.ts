@@ -3,6 +3,7 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
+import { getMediaBucket } from '../../../../lib/mediaBucket';
 import { isManagedContentType, isManagedDestination, type ManagedContentStatus } from '../../../../../shared/data/managedSiteContent';
 
 export const runtime = 'edge';
@@ -106,6 +107,7 @@ export async function POST(req: NextRequest) {
       if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) && (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= 500))) metadata[key] = value;
     }
   }
+  if (raw.attachments !== undefined && !Array.isArray(raw.attachments)) return jsonError('Attachments must be an array.', 400);
   const attachments = Array.isArray(raw.attachments) ? safeManagedAttachments(raw.attachments) : [];
   if (Array.isArray(raw.attachments) && (raw.attachments.length > 20 || attachments.length !== raw.attachments.length)) return jsonError('Attachments must have a label and safe HTTPS, site-relative or managed-media URL; maximum 20.', 400);
   const status = raw.status;
@@ -128,6 +130,24 @@ export async function POST(req: NextRequest) {
     auditTarget: '/api/admin/site-content',
   });
   if (!auth.authorized || !auth.uid || !auth.role) return jsonError(auth.error || 'Forbidden', auth.status, auth.code);
+  const managedAttachments = attachments.filter((item) => item.storageKey);
+  if (attachments.some((item) => item.url.startsWith('/api/media/') && !item.storageKey)) {
+    return jsonError('Managed media references must include a valid storage key. Remove and reattach the file from the media library.', 400);
+  }
+  if (managedAttachments.some((item) => !item.storageKey?.startsWith('school/' + auth.uid + '/'))) {
+    return jsonError('A media attachment does not belong to the current administrator account.', 403, 'MEDIA_OWNER_MISMATCH');
+  }
+  if (managedAttachments.length) {
+    const bucket = getMediaBucket();
+    if (!bucket) return jsonError('Cloudflare R2 is not configured. Managed files cannot be attached or published yet.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
+    try {
+      const checks = await Promise.all(managedAttachments.map((item) => bucket.head(item.storageKey!)));
+      if (checks.some((object) => !object)) return jsonError('One or more attached media files no longer exist. Refresh the media library and attach them again.', 409, 'MEDIA_OBJECT_MISSING');
+    } catch {
+      return jsonError('The media files could not be verified in Cloudflare R2. Nothing was published.', 503, 'MEDIA_VERIFY_FAILED');
+    }
+  }
+
   const db = getAnalyticsDb();
   if (!db) return jsonError('Cloudflare D1 is unavailable.', 503);
 
