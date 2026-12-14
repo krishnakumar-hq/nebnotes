@@ -528,6 +528,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       status,
     };
     await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : 'save this content', async () => {
+      setSaving(true);
       try {
         await saveRequest(payload);
       } finally {
@@ -667,6 +668,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setError(null);
     setNotice(null);
     await withReauthentication('delete this media file', async () => {
+      setDeletingMedia(asset.storageKey);
       try {
         await deleteAssetRequest(asset);
       } finally {
