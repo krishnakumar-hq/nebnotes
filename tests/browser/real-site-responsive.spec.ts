@@ -31,10 +31,15 @@ async function dismissOptionalCookies(page: import('@playwright/test').Page) {
 for (const route of pages) {
   test(`${route.name} fits every required viewport and captures the rendered page`, async ({ page }) => {
     const pageErrors: string[] = [];
+    const appConsoleErrors: string[] = [];
+    const externalConsoleErrors: string[] = [];
     const criticalNetworkFailures: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
     page.on('console', (message) => {
-      if (message.type() === 'error') pageErrors.push(message.text());
+      if (message.type() !== 'error') return;
+      const location = message.location().url;
+      if (location.startsWith('http://127.0.0.1:3000/')) appConsoleErrors.push(`${location}: ${message.text()}`);
+      else externalConsoleErrors.push(`${location || 'external runtime'}: ${message.text()}`);
     });
     page.on('requestfailed', (request) => {
       if (request.url().startsWith('http://127.0.0.1:3000/') && request.failure()?.errorText !== 'net::ERR_ABORTED') {
@@ -84,6 +89,13 @@ for (const route of pages) {
     } else {
       expect(pageErrors, `Uncaught browser errors on ${route.path}`).toEqual([]);
       expect(criticalNetworkFailures, `Critical local requests failed on ${route.path}`).toEqual([]);
+    }
+    expect(appConsoleErrors, `App-origin console errors on ${route.path}`).toEqual([]);
+    if (externalConsoleErrors.length > 0) {
+      test.info().annotations.push({
+        type: 'external-service-errors',
+        description: externalConsoleErrors.join('\n'),
+      });
     }
   });
 }
