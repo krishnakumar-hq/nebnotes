@@ -1,0 +1,190 @@
+import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const viewports = [
+  { name: 'mobile-375x812', width: 375, height: 812 },
+  { name: 'mobile-430x932', width: 430, height: 932 },
+  { name: 'tablet-768x1024', width: 768, height: 1024 },
+  { name: 'laptop-1024x768', width: 1024, height: 768 },
+  { name: 'desktop-1440x900', width: 1440, height: 900 },
+];
+
+const pages = [
+  { name: 'homepage', path: '/' },
+  { name: 'academic-reading', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1' },
+  { name: 'dashboard-auth-gate', path: '/dashboard' },
+  { name: 'student-sign-in', path: '/auth/login' },
+  { name: 'admin-sign-in', path: '/admin/login' },
+];
+
+const screenshotDir = path.resolve('..', 'artifacts/browser-screenshots');
+
+test.beforeAll(() => fs.mkdirSync(screenshotDir, { recursive: true }));
+
+async function dismissOptionalCookies(page: import('@playwright/test').Page) {
+  const rejectOptional = page.getByRole('button', { name: 'Reject Optional Cookies' });
+  const visible = await rejectOptional.waitFor({ state: 'visible', timeout: 5_000 }).then(() => true).catch(() => false);
+  if (visible) await rejectOptional.click();
+}
+
+for (const route of pages) {
+  test(`${route.name} fits every required viewport and captures the rendered page`, async ({ page }) => {
+    const pageErrors: string[] = [];
+    const appConsoleErrors: string[] = [];
+    const externalConsoleErrors: string[] = [];
+    const criticalNetworkFailures: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() !== 'error') return;
+      const location = message.location().url;
+      if (location.startsWith('http://127.0.0.1:3000/')) appConsoleErrors.push(`${location}: ${message.text()}`);
+      else externalConsoleErrors.push(`${location || 'external runtime'}: ${message.text()}`);
+    });
+    page.on('requestfailed', (request) => {
+      if (request.url().startsWith('http://127.0.0.1:3000/') && request.failure()?.errorText !== 'net::ERR_ABORTED') {
+        criticalNetworkFailures.push(`${request.method()} ${request.url()}`);
+      }
+    });
+    page.on('response', (response) => {
+      if (response.url().startsWith('http://127.0.0.1:3000/') && response.status() >= 500) {
+        criticalNetworkFailures.push(`${response.status()} ${response.url()}`);
+      }
+    });
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await dismissOptionalCookies(page);
+
+    for (const viewport of viewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+      expect(response?.status(), `${route.path} at ${viewport.name}`).toBeLessThan(400);
+      if (route.name === 'dashboard-auth-gate') {
+        await page.waitForURL('**/auth/login**', { timeout: 10_000 });
+      }
+      await expect(page.locator('body')).toBeVisible();
+      await page.screenshot({
+        path: path.join(screenshotDir, `${route.name}-${viewport.name}.png`),
+        fullPage: false,
+        animations: 'disabled',
+      });
+
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        page: document.documentElement.scrollWidth,
+      }));
+      expect(dimensions.page, `${route.path} overflows at ${viewport.name}: ${JSON.stringify(dimensions)}`)
+        .toBeLessThanOrEqual(dimensions.viewport + 1);
+    }
+
+    const localD1Unavailable = process.env.NEB_E2E_SERVER === 'node'
+      && criticalNetworkFailures.length > 0
+      && criticalNetworkFailures.every((failure) => /^503 /.test(failure) && /\/api\/(public-content|bachelors\/resources)/.test(failure));
+    if (localD1Unavailable) {
+      test.info().annotations.push({
+        type: 'environment-blocker',
+        description: 'Local Node server has no Cloudflare D1 binding; authenticated/public D1-backed content requests return 503. CI runs against the Pages runtime with local D1 migrations.',
+      });
+      expect(pageErrors.filter((error) => !error.includes('503 (Service Unavailable)'))).toEqual([]);
+    } else {
+      expect(pageErrors, `Uncaught browser errors on ${route.path}`).toEqual([]);
+      expect(criticalNetworkFailures, `Critical local requests failed on ${route.path}`).toEqual([]);
+    }
+    expect(appConsoleErrors, `App-origin console errors on ${route.path}`).toEqual([]);
+    if (externalConsoleErrors.length > 0) {
+      test.info().annotations.push({
+        type: 'external-service-errors',
+        description: externalConsoleErrors.join('\n'),
+      });
+    }
+  });
+}
+
+test('site drawer supports keyboard focus, Escape dismissal and focus restoration', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+  await menuButton.focus();
+  await expect(menuButton).toBeFocused();
+  await page.keyboard.press('Enter');
+  const drawer = page.getByRole('dialog', { name: 'Explore NEB Notes Nepal' });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.locator('a, button').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeFocused();
+});
+
+test('homepage quick jumps prefill the real search dialog and Escape restores focus', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await dismissOptionalCookies(page);
+  const quickJump = page.getByRole('button', { name: 'Class 11 Chemistry' });
+  await quickJump.click();
+  const dialog = page.getByRole('dialog', { name: 'Search learning resources' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('input[type="text"]')).toHaveValue('Class 11 Chemistry');
+  await expect(dialog.locator('input[type="text"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(quickJump).toBeFocused();
+});
+
+test('student and administrator forms expose labelled fields and visible keyboard focus', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await dismissOptionalCookies(page);
+  for (const route of ['/auth/login', '/auth/register', '/auth/forgot-password', '/admin/login']) {
+    await page.goto(route, { waitUntil: 'domcontentloaded' });
+    const email = page.locator('input[type="email"]').first();
+    await expect(email).toBeVisible();
+    await expect(email).toHaveAttribute('id', /.+/);
+    const id = await email.getAttribute('id');
+    await expect(page.locator(`label[for="${id}"]`)).toBeVisible();
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      if (await email.evaluate((element) => element === document.activeElement)) break;
+      await page.keyboard.press('Tab');
+    }
+    await expect(email).toBeFocused();
+    const focusStyle = await email.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+    });
+    expect(focusStyle.outlineStyle).not.toBe('none');
+    expect(parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(2);
+  }
+});
+
+test('account recovery and verification routes render the real email states at mobile and desktop widths', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await dismissOptionalCookies(page);
+  for (const route of ['/auth/register', '/auth/forgot-password', '/auth/verify-email?email=student%40example.test']) {
+    await page.goto(route, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1').first()).toBeVisible();
+    const mobileOverflow = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      elements: Array.from(document.querySelectorAll<HTMLElement>('body *'))
+        .filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+        .slice(0, 8)
+        .map((element) => ({ tag: element.tagName, text: element.innerText?.slice(0, 60), className: String(element.className).slice(0, 100), right: Math.round(element.getBoundingClientRect().right) })),
+    }));
+    expect(mobileOverflow.width, `${route} mobile overflow: ${JSON.stringify(mobileOverflow.elements)}`).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: path.join(screenshotDir, `${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-mobile-375x812.png`) });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const desktopSize = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(desktopSize).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: path.join(screenshotDir, `${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-desktop-1440x900.png`) });
+    await page.setViewportSize({ width: 375, height: 812 });
+  }
+});
+
+test('reduced motion preference disables nonessential animation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1', { waitUntil: 'domcontentloaded' });
+  const motion = await page.locator('body').evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { preference: matchMedia('(prefers-reduced-motion: reduce)').matches, duration: style.transitionDuration };
+  });
+  expect(motion.preference).toBe(true);
+  expect(motion.duration.split(',').every((duration) => parseFloat(duration) <= 0.01)).toBe(true);
+});

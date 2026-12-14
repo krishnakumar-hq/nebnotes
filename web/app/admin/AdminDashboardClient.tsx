@@ -7,6 +7,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
+import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
 import {
   AdminOverviewPanel,
   AdminDataSourcesPanel,
@@ -482,7 +483,7 @@ function AdminDashboardContent() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="admin-dashboard-page mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ label: 'Administration & Curriculum Coverage' }]} />
 
       {/* Header */}
@@ -742,7 +743,7 @@ function AdminDashboardContent() {
       )}
 
       {activeTab === 'audit' && hasPerm('security.audit.read') && (
-        <SecurityAuditLogsPanel user={user} />
+        <><SecurityAuditLogsPanel user={user} /><AdminAuthEventsPanel user={user} /></>
       )}
 
       {activeTab === 'reviews' && (hasPerm('content.review') || hasPerm('content.create')) && (

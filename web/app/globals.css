@@ -1,8 +1,14 @@
+@import '../../design-system/neb-notes-nepal/tokens.css';
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap');
 @import 'katex/dist/katex.min.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
 
 @layer base {
   html {
@@ -12,14 +18,80 @@
     -moz-osx-font-smoothing: grayscale;
   }
   body {
-    background-color: #FFFFFF;
-    color: #1D1D1F;
-    @apply font-sans min-h-screen flex flex-col text-[17px] sm:text-[18px] leading-[1.7] selection:bg-accent/15 selection:text-accent;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    @apply font-sans min-h-screen flex flex-col text-base leading-[1.65] selection:bg-accent/15 selection:text-accent;
   }
   h1, h2, h3, h4, h5, h6 {
     color: #1D1D1F;
     @apply tracking-tight font-bold;
   }
+}
+
+/* NEB Notes Nepal's shared light, editorial interface system. */
+html { scroll-padding-top: 5.5rem; }
+body { font-family: var(--font-body), "Noto Sans Devanagari", system-ui, sans-serif; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button, [role="button"] { cursor: pointer; }
+a { text-underline-offset: .18em; }
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: 2.75rem;
+  border-color: var(--color-border);
+  border-radius: .625rem;
+  font-size: 1rem;
+}
+:where(input, select, textarea)::placeholder { color: #68736d; opacity: 1; }
+:where(button, a, input, select, textarea) { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+:is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--color-ring) !important; outline-offset: 3px !important; }
+
+.site-home { background: #fff; }
+.site-home section { scroll-margin-top: 5rem; }
+.site-home > section:first-child { padding-top: clamp(2.25rem, 6vw, 5rem); padding-bottom: clamp(2.5rem, 6vw, 5rem); background: linear-gradient(180deg, #fff 0%, #f8faf8 100%); }
+.site-home h1 { max-width: 15ch; margin-inline: auto; font-size: clamp(2.4rem, 5.5vw, 4.25rem); line-height: 1.08; letter-spacing: -.045em; }
+.site-home p { line-height: 1.7; }
+.site-home button, .site-home a { min-height: 2.75rem; }
+.site-home [role="button"] { min-height: 2.75rem; }
+
+.student-auth-page, .admin-auth-page { min-height: calc(100svh - 8rem); padding-block: clamp(2rem, 7vh, 4.5rem); background: #f8faf8; }
+.student-auth-page > div.max-w-md, .admin-auth-page > div.max-w-md { width: min(100%, 30rem); }
+.student-auth-page > div.max-w-md > div.bg-white, .admin-auth-page > div.max-w-md > div.bg-white { border-radius: 1rem; border-color: #dfe7e0; box-shadow: 0 14px 40px rgb(22 52 28 / 7%); }
+.student-auth-page h1, .admin-auth-page h1 { letter-spacing: -.035em; }
+.student-auth-page form, .admin-auth-page form { gap: 1.15rem; }
+.student-auth-page form label, .admin-auth-page form label { color: #26332a; font-size: .9375rem; font-weight: 600; }
+.student-auth-page form button[type="submit"], .admin-auth-page form button[type="submit"] { min-height: 2.875rem; }
+.student-auth-page [role="alert"], .admin-auth-page [role="alert"] { font-size: .9375rem; line-height: 1.5; }
+
+.student-dashboard-page, .admin-dashboard-page { padding-block: clamp(1.25rem, 4vw, 3rem); }
+.student-dashboard-page > div, .admin-dashboard-page > div { min-width: 0; }
+.student-dashboard-page :is(h1,h2,h3) { line-height: 1.2; }
+.student-dashboard-page button, .admin-dashboard-page button { min-height: 2.75rem; }
+.admin-dashboard-page { max-width: 88rem; }
+.admin-dashboard-page :is(input,select,textarea) { max-width: 100%; }
+.admin-dashboard-page :is(table) { min-width: 36rem; }
+.admin-dashboard-page :is(.overflow-x-auto) { max-width: 100%; overscroll-behavior-inline: contain; }
+.school-content-manager > :is(div, section) { min-width: 0; }
+.school-content-manager :is(input, select, textarea) { width: 100%; max-width: 100%; }
+.site-header :is(a, button) { min-height: 2.75rem; }
+
+.academic-reading { width: 100%; min-width: 0; }
+.academic-reading > div { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
+.academic-reading :is(.math-content, .prose, .lesson-content) { max-width: 78ch; }
+.academic-reading .math-content { font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+.academic-reading .math-content :is(p,li) { line-height: 1.8; }
+.academic-reading :is(table,pre) { max-width: 100%; }
+.academic-reading :is(.overflow-x-auto, .katex-display) { max-width: 100%; overscroll-behavior-inline: contain; }
+
+@media (max-width: 639px) {
+  .site-home h1 { max-width: 13ch; }
+  .student-auth-page, .admin-auth-page { justify-content: flex-start; }
+  .student-auth-page > div.max-w-md > div.bg-white, .admin-auth-page > div.max-w-md > div.bg-white { padding: 1.25rem; }
+  .student-dashboard-page > div:first-child { border-radius: .875rem; }
+  .academic-reading > div { padding-inline: 1rem; }
+  .academic-reading :is(table, pre) { font-size: .875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
 /* Textbook-Quality Math & Formula Rendering */

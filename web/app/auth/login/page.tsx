@@ -173,7 +173,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+    <div className="student-auth-page min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <PostLoginWelcomeOverlay
         visible={welcomeState.visible}
         variant={welcomeState.variant}
@@ -259,10 +259,11 @@ function LoginContent() {
           {/* Email / Password Form */}
           <form onSubmit={handleEmailLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+              <label htmlFor="student-email" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                 Email Address
               </label>
               <input
+                id="student-email"
                 type="email"
                 required
                 value={email}
@@ -274,7 +275,7 @@ function LoginContent() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold text-[#1D1D1F]">
+                <label htmlFor="student-password" className="block text-xs font-semibold text-[#1D1D1F]">
                   Password
                 </label>
                 <Link
@@ -286,6 +287,7 @@ function LoginContent() {
               </div>
               <div className="relative">
                 <input
+                  id="student-password"
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}

@@ -20,12 +20,12 @@ type ResourceWithSource = BachelorCourseResource & { source?: string };
 
 async function fetchManagedResources(courseId: string, profileId?: string): Promise<ResourceWithSource[]> {
   const db = getAnalyticsDb();
-  if (!db) return [];
+  if (!db) throw new Error('D1 binding is unavailable');
   let result;
   try {
     result = await db.prepare('SELECT * FROM managed_bachelor_content WHERE course_id=?1 AND (?2 IS NULL OR curriculum_profile_id=?2) ORDER BY updated_at DESC LIMIT 500')
       .bind(courseId, profileId || null).all<Record<string, unknown>>();
-  } catch { return []; }
+  } catch { throw new Error('Managed CSIT content could not be read'); }
   return (result.results ?? []).map((row) => ({
     id: String(row.id), programmeId: String(row.programme_id), curriculumProfileId: String(row.curriculum_profile_id), semesterNumber: Number(row.semester_number), courseId: String(row.course_id),
     ...(row.unit_id ? { unitId: String(row.unit_id) } : {}), ...(row.unit_number == null ? {} : { unitNumber: Number(row.unit_number) }),
@@ -33,6 +33,13 @@ async function fetchManagedResources(courseId: string, profileId?: string): Prom
     questions: safeJson(String(row.questions_json || '[]')) as BachelorResourceQuestion[], attachments: safeJson(String(row.attachments_json || '[]')) as BachelorResourceAttachment[],
     status: String(row.status) as BachelorCourseResource['status'], author: String(row.updated_by_email || row.updated_by_uid), updatedAt: String(row.updated_at), source: 'cloudflare-d1',
   }));
+}
+
+function managedContentUnavailable() {
+  return NextResponse.json(
+    { error: 'Managed CSIT content is temporarily unavailable. Please try again.' },
+    { status: 503, headers: NO_STORE_HEADERS }
+  );
 }
 
 function safeJson(value: string): unknown[] { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch { return []; } }
@@ -222,7 +229,10 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const [remoteItems, managedItems] = await Promise.all([fetchFirestoreCourseResources(courseId, authResult.idToken), fetchManagedResources(courseId, profileId)]);
+    let remoteItems: BachelorCourseResource[];
+    let managedItems: ResourceWithSource[];
+    try { [remoteItems, managedItems] = await Promise.all([fetchFirestoreCourseResources(courseId, authResult.idToken), fetchManagedResources(courseId, profileId)]); }
+    catch { return managedContentUnavailable(); }
     const protectedStatic = SERVER_PROTECTED_BACHELOR_RESOURCES.filter(
       (r) =>
         r.courseId === courseId &&
@@ -243,7 +253,10 @@ export async function GET(req: NextRequest) {
 
   // Unit 1 only: always free & public
   if (requestedUnit === 1) {
-    const [remoteItems, managedItems] = await Promise.all([fetchFirestoreCourseResources(courseId), fetchManagedResources(courseId, profileId)]);
+    let remoteItems: BachelorCourseResource[];
+    let managedItems: ResourceWithSource[];
+    try { [remoteItems, managedItems] = await Promise.all([fetchFirestoreCourseResources(courseId), fetchManagedResources(courseId, profileId)]); }
+    catch { return managedContentUnavailable(); }
     const publicStatic = BACHELOR_RESOURCES.filter(
       (r) =>
         r.courseId === courseId &&
@@ -268,10 +281,12 @@ export async function GET(req: NextRequest) {
   const authResult = hasAuthHeader ? await verifyVerifiedStudentRequest(req.headers) : null;
   const isVerifiedUser = Boolean(authResult?.authorized);
 
-  const [remoteItems, managedItems] = await Promise.all([
+  let remoteItems: BachelorCourseResource[];
+  let managedItems: ResourceWithSource[];
+  try { [remoteItems, managedItems] = await Promise.all([
     fetchFirestoreCourseResources(courseId, isVerifiedUser ? authResult?.idToken : undefined),
     fetchManagedResources(courseId, profileId),
-  ]);
+  ]); } catch { return managedContentUnavailable(); }
 
   const publicUnit1Static = BACHELOR_RESOURCES.filter(
     (r) =>

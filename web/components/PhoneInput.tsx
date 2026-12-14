@@ -61,7 +61,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
 
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-semibold text-[#1D1D1F]">
+      <label htmlFor="student-phone" className="block text-xs font-semibold text-[#1D1D1F]">
         Mobile Phone Number {required && <span className="text-rose-500">*</span>}
       </label>
 
@@ -69,8 +69,9 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
         {/* Country Code Selector */}
         <select
           value={countryCode}
+          aria-label="Country calling code"
           onChange={(e) => handleCountryChange(e.target.value)}
-          className="bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-2.5 py-2.5 text-xs sm:text-sm font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3] transition-colors shrink-0"
+          className="w-[42%] min-w-0 max-w-44 bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-2 py-2.5 text-xs sm:text-sm font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3] transition-colors shrink-0"
         >
           {COUNTRY_CODES.map((c) => (
             <option key={c.code} value={c.code}>
@@ -81,12 +82,13 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
 
         {/* Local Number Input */}
         <input
+          id="student-phone"
           type="tel"
           value={localNumber}
           onChange={(e) => handleNumberChange(e.target.value)}
           placeholder={countryCode === '+977' ? '98XXXXXXXX' : 'Mobile number'}
           required={required}
-          className="flex-1 bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#0071E3] transition-colors"
+          className="min-w-0 flex-1 bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#0071E3] transition-colors"
         />
       </div>
 

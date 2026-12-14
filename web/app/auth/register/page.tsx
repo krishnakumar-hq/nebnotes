@@ -268,7 +268,7 @@ function RegisterContent() {
   };
 
   return (
-    <div className="min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+    <div className="student-auth-page min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto space-y-8">
         <Breadcrumb
           items={[{ label: isBachelorsFlow ? "Bachelor's Registration" : 'Create Student Account' }]}
@@ -413,10 +413,11 @@ function RegisterContent() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+              <label htmlFor="student-name" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                 Full Name <span className="text-rose-500">*</span>
               </label>
               <input
+                id="student-name"
                 type="text"
                 required
                 value={fullName}
@@ -427,10 +428,11 @@ function RegisterContent() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+              <label htmlFor="student-email" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                 Email Address <span className="text-rose-500">*</span>
               </label>
               <input
+                id="student-email"
                 type="email"
                 required
                 value={email}
@@ -441,11 +443,12 @@ function RegisterContent() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+              <label htmlFor="student-password" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                 Password <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <input
+                  id="student-password"
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
@@ -475,10 +478,11 @@ function RegisterContent() {
             {isBachelorsFlow && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                  <label htmlFor="current-college" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                     Currently Studying College <span className="text-rose-500">*</span>
                   </label>
                   <input
+                    id="current-college"
                     type="text"
                     required
                     list="nepal-bachelor-colleges"
@@ -495,10 +499,11 @@ function RegisterContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                  <label htmlFor="current-semester" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                     Current Semester (B.Sc. CSIT) <span className="text-rose-500">*</span>
                   </label>
                   <select
+                    id="current-semester"
                     required
                     value={selectedSemester}
                     onChange={(e) => setSelectedSemester(Number(e.target.value))}
@@ -517,10 +522,11 @@ function RegisterContent() {
                     Previous Education (Optional)
                   </p>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                    <label htmlFor="previous-education" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                       Previous Education
                     </label>
                     <input
+                      id="previous-education"
                       type="text"
                       list="prev-edu-suggestions"
                       value={previousEducation}
@@ -535,10 +541,11 @@ function RegisterContent() {
                     </datalist>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                    <label htmlFor="previous-college" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
                       Previous College
                     </label>
                     <input
+                      id="previous-college"
                       type="text"
                       value={previousCollege}
                       onChange={(e) => setPreviousCollege(e.target.value)}

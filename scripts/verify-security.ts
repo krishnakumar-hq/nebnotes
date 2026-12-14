@@ -456,11 +456,12 @@ async function runSecurityRegressionSuite() {
 
     // Rate limiting on verify-turnstile
     let saw429 = false;
+    const turnstileRateLimitTestIp = `198.51.100.${Math.floor(Math.random() * 254) + 1}`;
     for (let i = 0; i < 25; i++) {
       const res = await turnstilePost(
         new NextRequest('http://localhost:3000/api/auth/verify-turnstile', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.42' },
+          headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': turnstileRateLimitTestIp },
           body: JSON.stringify({ token: '', action: 'login' }),
         })
       );

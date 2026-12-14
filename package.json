@@ -32,9 +32,10 @@
     "test:physics-chapter2": "node scripts/verify-physics-chapter2.mjs",
     "test:physics-chapter3": "node scripts/verify-physics-chapter3.mjs",
     "test:physics": "node scripts/verify-all-physics.mjs",
+    "test:e2e": "npm --prefix web run test:e2e",
     "typecheck:mobile": "npm --prefix mobile run typecheck",
     "test:redesign": "node scripts/run-tsx.cjs scripts/verify-redesign-and-separation.ts",
-    "test:security": "node -e \"const p=require('path'),cp=require('child_process'); for (const s of ['scripts/verify-security.ts','scripts/verify-bachelors-auth-security.ts','scripts/verify-rbac-security.ts','scripts/verify-portal-and-upload.ts']) { const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve(s)],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); if ((r.status??1)!==0) process.exit(r.status??1); }\"",
+    "test:security": "node -e \"const p=require('path'),cp=require('child_process'); for (const s of ['scripts/verify-security.ts','scripts/verify-bachelors-auth-security.ts','scripts/verify-admin-auth-events.ts','scripts/verify-rbac-security.ts','scripts/verify-portal-and-upload.ts']) { const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve(s)],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); if ((r.status??1)!==0) process.exit(r.status??1); }\"",
     "test:rbac": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-rbac-security.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "test:bachelors-auth": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-bachelors-auth-security.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "test:analytics": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-analytics.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
@@ -69,5 +70,8 @@
   "devDependencies": {
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7"
+  },
+  "overrides": {
+    "postcss": "8.5.32"
   }
 }

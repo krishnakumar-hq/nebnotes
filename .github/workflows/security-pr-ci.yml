@@ -32,6 +32,9 @@ jobs:
         # install mode instead of allowing npm to resolve a different framework.
         run: npm ci --legacy-peer-deps
 
+      - name: Install Chromium for real site browser tests
+        run: npx playwright install --with-deps chromium
+
       - name: Validate unified content editor Python syntax
         run: python -m py_compile scripts/nebnotes_unified_content_editor.py scripts/nebnotes_school_notes_editor.py scripts/nebnotes_content_editor.py
 
@@ -73,3 +76,20 @@ jobs:
 
       - name: Run Cloudflare Pages build (next-on-pages)
         run: npm run pages:build
+
+      - name: Apply D1 migrations to disposable local browser-test database
+        run: npx wrangler d1 migrations apply nebnotes-analytics --local --config web/wrangler.toml
+
+      - name: Run responsive and keyboard browser tests
+        run: npm run test:e2e
+
+      - name: Upload real-site browser screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebnotes-pr61-browser-screenshots
+          path: |
+            artifacts/browser-screenshots/
+            playwright-report/
+            test-results/
+          if-no-files-found: warn

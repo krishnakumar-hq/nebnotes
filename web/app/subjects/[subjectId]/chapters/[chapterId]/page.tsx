@@ -1768,7 +1768,9 @@ function ChapterNotesReaderContent() {
 export default function ChapterNotesReaderPage() {
   return (
     <Suspense fallback={<div className="max-w-4xl mx-auto p-12 text-center text-sm text-gray-400">Loading lesson...</div>}>
-      <ChapterNotesReaderContent />
+      <div className="academic-reading">
+        <ChapterNotesReaderContent />
+      </div>
     </Suspense>
   );
 }

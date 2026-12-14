@@ -3,6 +3,9 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { SUBJECTS, CHAPTERS } from '../../../../../shared/data/curriculum';
+import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
+import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 
 export const runtime = 'edge';
 
@@ -76,7 +79,12 @@ export async function GET(req: NextRequest) {
   let submissions = 0;
   let managedContent = 0;
   let auditEvents = 0;
+  let adminAuthEvents = 0;
   let latestContentUpdate: string | null = null;
+  let schoolDrafts = 0;
+  let schoolPublished = 0;
+  let schoolUnpublished = 0;
+  let schoolHistory = 0;
   if (!db) {
     checked({ id: 'cloudflare-d1', source: 'Cloudflare D1', status: 'unavailable', detail: 'ANALYTICS_DB binding is unavailable.' });
   } else {
@@ -101,8 +109,10 @@ export async function GET(req: NextRequest) {
       checked({ id: 'editorial-records', source: 'D1 editorial submissions', status: 'unavailable', detail: 'Editorial submission table is unavailable.' });
     }
     try {
-      const row = await db.prepare('SELECT COUNT(*) AS count, MAX(updated_at) AS latest FROM managed_site_content').first<{ count: number; latest: string | null }>();
-      managedContent = row?.count || 0;
+      const row = await db.prepare("SELECT COUNT(*) AS count, MAX(updated_at) AS latest, SUM(CASE WHEN status='draft' THEN 1 ELSE 0 END) AS drafts, SUM(CASE WHEN status='published' THEN 1 ELSE 0 END) AS published, SUM(CASE WHEN status='unpublished' THEN 1 ELSE 0 END) AS unpublished FROM managed_site_content").first<{ count: number; latest: string | null; drafts: number; published: number; unpublished: number }>();
+      managedContent = row?.count || 0; schoolDrafts = row?.drafts || 0; schoolPublished = row?.published || 0; schoolUnpublished = row?.unpublished || 0;
+      const history = await db.prepare('SELECT COUNT(*) AS count FROM managed_site_content_history').first<{ count: number }>();
+      schoolHistory = history?.count || 0;
       latestContentUpdate = row?.latest || null;
       checked({ id: 'school-published-content', source: 'D1 managed school content', status: 'available', detail: 'Persistent content table is readable.', recordCount: managedContent, latestUpdate: latestContentUpdate });
     } catch {
@@ -121,19 +131,28 @@ export async function GET(req: NextRequest) {
     } catch {
       checked({ id: 'admin-audit-logs', source: 'D1 administration logs', status: 'unavailable', detail: 'Security audit log table is unavailable.' });
     }
+    try {
+      const row = await db.prepare("SELECT COUNT(*) AS count FROM admin_auth_events WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-90 days')").first<{ count: number }>();
+      adminAuthEvents = row?.count || 0;
+      checked({ id: 'admin-auth-events', source: 'D1 administrator authentication audit', status: 'available', detail: 'Hashed sign-in events are readable within the configured 90-day retention window.', recordCount: adminAuthEvents });
+    } catch {
+      checked({ id: 'admin-auth-events', source: 'D1 administrator authentication audit', status: 'unavailable', detail: 'Authentication event audit table is unavailable; confirm migration 0007.' });
+    }
   }
 
   checked({
     id: 'school-curriculum',
     source: 'Build-time curriculum registries',
     status: 'available',
-    detail: 'School curriculum and notes are included in the generated site. Runtime counts are intentionally omitted from this lightweight edge diagnostic.',
+    detail: `Static curriculum registry is bundled in this deployment: ${SUBJECTS.length} subjects and ${CHAPTERS.length} chapters.`,
+    recordCount: SUBJECTS.length + CHAPTERS.length,
   });
   checked({
     id: 'bachelors-static',
     source: "Bachelor's CSIT registry",
     status: 'available',
-    detail: 'The CSIT catalogue and protected static resources are included in the deployment and served by their dedicated course/resource routes. Runtime counts are intentionally omitted from this lightweight edge diagnostic.',
+    detail: `Static catalogue is bundled: ${ALL_BACHELOR_COURSES.length} courses, ${BACHELOR_RESOURCES.length} public resources and ${SERVER_PROTECTED_BACHELOR_RESOURCES.length} server-protected resources.`,
+    recordCount: ALL_BACHELOR_COURSES.length + BACHELOR_RESOURCES.length + SERVER_PROTECTED_BACHELOR_RESOURCES.length,
   });
 
   let lastSuccessfulVerificationAt: string | null = null;
@@ -167,8 +186,8 @@ export async function GET(req: NextRequest) {
     lastSuccessfulVerificationAt,
     checkedAt,
     checks,
-    pendingChanges: { managedContentDrafts: null, editorialSubmissions: submissions },
+    pendingChanges: { managedContentDrafts: schoolDrafts, editorialSubmissions: submissions },
     latestManagedContentUpdate: latestContentUpdate,
-    recordSummary: { trackedStudents, editorialSubmissions: submissions, managedContent, auditEvents },
+    recordSummary: { trackedStudents, editorialSubmissions: submissions, managedContent, managedContentDrafts: schoolDrafts, managedContentPublished: schoolPublished, managedContentUnpublished: schoolUnpublished, managedContentHistory: schoolHistory, auditEvents, adminAuthEvents },
   }, { headers: HEADERS });
 }

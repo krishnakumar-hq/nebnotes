@@ -32,13 +32,20 @@ export async function GET(req: NextRequest) {
   if (!db) return NextResponse.json({ items: [], source: 'static-only', unavailable: true }, { headers: HEADERS });
   try {
     const result = await db.prepare(
-      `SELECT id, content_type AS contentType, destination_type AS destinationType,
+      `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson, destination_type AS destinationType,
        destination_id AS destinationId, title, summary, body, status, version,
        updated_at AS updatedAt, published_at AS publishedAt
        FROM managed_site_content WHERE destination_type=?1 AND destination_id=?2
        AND status='published' ORDER BY updated_at DESC LIMIT 200`
     ).bind(destinationType, destinationId).all<Record<string, unknown>>();
-    return NextResponse.json({ items: result.results ?? [], source: 'cloudflare-d1' }, { headers: HEADERS });
+    const items = (result.results ?? []).map((row) => {
+      let metadata = {}; let attachments = [];
+      try { const value = JSON.parse(String(row.metadataJson || '{}')); if (value && typeof value === 'object' && !Array.isArray(value)) metadata = value; } catch { /* malformed metadata is omitted */ }
+      try { const value = JSON.parse(String(row.attachmentsJson || '[]')); if (Array.isArray(value)) attachments = value.slice(0, 20); } catch { /* malformed attachments are omitted */ }
+      const { metadataJson: _metadataJson, attachmentsJson: _attachmentsJson, ...item } = row;
+      return { ...item, metadata, attachments };
+    });
+    return NextResponse.json({ items, source: 'cloudflare-d1' }, { headers: HEADERS });
   } catch {
     // Static content remains available until migration 0005 is applied.
     return NextResponse.json({ items: [], source: 'static-only', unavailable: true }, { headers: HEADERS });

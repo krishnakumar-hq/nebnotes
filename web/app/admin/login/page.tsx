@@ -71,6 +71,7 @@ function AdminLoginContent() {
         setError('The owner-only server session could not be established. Please sign in again.');
         return false;
       }
+      await fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ event: 'authenticated', email: currentUser.email || '' }), keepalive: true });
       setStatusNote('Server authorization confirmed. Redirecting to administration portal...');
       const prefersReduced =
         typeof window !== 'undefined' &&
@@ -81,6 +82,7 @@ function AdminLoginContent() {
       return true;
     }
 
+    if (currentUser.email) await fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await currentUser.getIdToken()}` }, body: JSON.stringify({ event: 'owner_denied', email: currentUser.email }), keepalive: true });
     await signOutUser();
     setError(
       'Access denied. This account is not authorized for staff administration.'
@@ -108,6 +110,8 @@ function AdminLoginContent() {
             cache: 'no-store',
           });
           if (active && sessionRes.ok) router.push(safeReturn);
+        } else if (active && user.email && (res.status === 401 || res.status === 403)) {
+          await fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` }, body: JSON.stringify({ event: 'owner_denied', email: user.email }), keepalive: true });
         }
       } catch {
         // Stay on login page
@@ -143,12 +147,16 @@ function AdminLoginContent() {
         throw new Error(verifyData?.error || 'Security verification failed. Please retry.');
       }
 
+      const auditRes = await fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'submission', email: email.trim() }) });
+      if (!auditRes.ok) throw new Error('Authentication audit storage is unavailable. Please retry later.');
+
       await signInWithEmail(email.trim(), password);
       await verifyServerAdminSession();
     } catch (err: unknown) {
       setTurnstileToken('');
       setTurnstileResetKey((k) => k + 1);
       const eObj = err as { code?: string; message?: string };
+      if (email.trim() && eObj.code?.startsWith('auth/')) void fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'reported_failure', email: email.trim() }), keepalive: true });
       if (
         eObj.code === 'auth/invalid-credential' ||
         eObj.code === 'auth/wrong-password' ||
@@ -171,6 +179,12 @@ function AdminLoginContent() {
     setStatusNote(null);
     setGoogleLoading(true);
     try {
+      if (!turnstileToken) throw new Error('Please complete the security verification check.');
+      const challenge = await fetch('/api/auth/verify-turnstile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: turnstileToken, action: 'login' }) });
+      const challengeData = await challenge.json().catch(() => null);
+      if (!challenge.ok || !challengeData?.success) throw new Error(challengeData?.error || 'Security verification failed.');
+      const auditRes = await fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'submission', email: email.trim() }) });
+      if (!auditRes.ok) throw new Error('Authentication audit storage is unavailable. Please retry later.');
       await signInWithGoogle();
       await verifyServerAdminSession();
     } catch (err: unknown) {
@@ -186,7 +200,7 @@ function AdminLoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+    <div className="admin-auth-page min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <PostLoginWelcomeOverlay visible={welcomeVisible} variant="admin" />
       <div className="max-w-md w-full mx-auto space-y-6">
         <div className="flex items-center justify-between">
@@ -337,7 +351,7 @@ function AdminLoginContent() {
         </div>
 
         <p className="text-center text-[11px] text-slate-500 leading-relaxed">
-          All administrative sign-in attempts and privileged operations are recorded in the security audit log.
+          Privileged administration actions are recorded after server authorization. Sign-in attempt history is shown only when its audit service is available.
         </p>
       </div>
     </div>

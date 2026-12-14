@@ -14,12 +14,14 @@ interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultScope?: 'all' | 'school' | 'bachelors';
+  initialQuery?: string;
 }
 
 export const SearchModal: React.FC<SearchModalProps> = ({
   isOpen,
   onClose,
   defaultScope = 'all',
+  initialQuery = '',
 }) => {
   const [query, setQuery] = useState('');
   const [scopeFilter, setScopeFilter] = useState<'all' | 'school' | 'bachelors'>(defaultScope);
@@ -29,18 +31,55 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [results, setResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
   const router = useRouter();
+
+  useEffect(() => { closeRef.current = onClose; }, [onClose]);
 
   useEffect(() => {
     if (isOpen) {
       setScopeFilter(defaultScope);
-      setTimeout(() => inputRef.current?.focus(), 50);
+      setQuery(initialQuery);
     } else {
       setQuery('');
       setResults([]);
       setIsSearching(false);
     }
-  }, [isOpen, defaultScope]);
+  }, [isOpen, defaultScope, initialQuery]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusInput = window.setTimeout(() => inputRef.current?.focus(), 0);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeRef.current();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+      ));
+      if (!controls.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusInput);
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -104,6 +143,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search learning resources"
         className="relative w-full max-w-2xl bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >

@@ -32,12 +32,21 @@ import { OFFICIAL_RESULTS } from '../../shared/data/results';
 
 export default function HomePage() {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const openSearch = (query = '') => {
+    setSearchQuery(query);
+    setSearchOpen(true);
+  };
   const popularSubjects = dataStore.getSubjects().slice(0, 6);
+  const gradeCount = dataStore.getGrades().length;
+  const streamCount = dataStore.getStreams().length;
+  const chapterCount = dataStore.getChapters().length;
+  const verifiedQuestionCount = dataStore.getQuestions({ status: 'verified' }).length;
   const latestNotice = NOTICES[0];
   const primaryResult = OFFICIAL_RESULTS[0];
 
   return (
-    <div className="bg-[#FCFCFE] min-h-screen selection:bg-[#2E7D32]/15 selection:text-[#2E7D32]">
+    <div className="site-home min-h-screen selection:bg-[#2E7D32]/15 selection:text-[#2E7D32]">
       {/* 1. HERO SECTION — Clean, Fast, Premium Static Design (No Heavy Video/3D) */}
       <section className="relative pt-10 pb-14 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-[#E5E5EA] bg-gradient-to-b from-white via-[#FCFCFE] to-[#F5F5F7]/50">
         <div className="max-w-7xl mx-auto">
@@ -63,9 +72,12 @@ export default function HomePage() {
 
               {/* Spotlight Search Field */}
               <div className="pt-1 max-w-xl mx-auto lg:mx-0">
-                <div
-                  onClick={() => setSearchOpen(true)}
-                  className="cursor-pointer bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] hover:border-[#2E7D32] rounded-full p-2.5 sm:p-3 flex items-center justify-between transition-all duration-200 shadow-apple-sm group"
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label="Search grades, subjects, chapters, or questions"
+                  onClick={() => openSearch()}
+                  className="w-full cursor-pointer bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] hover:border-[#2E7D32] rounded-full p-2.5 sm:p-3 flex items-center justify-between text-left transition-all duration-200 shadow-apple-sm group"
                 >
                   <div className="flex items-center space-x-3 pl-2">
                     <Search className="w-4 h-4 text-[#86868B] group-hover:text-[#2E7D32] transition-colors" />
@@ -76,7 +88,7 @@ export default function HomePage() {
                   <kbd className="hidden sm:inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-[#F5F5F7] text-[#86868B] rounded-full border border-[#D2D2D7]">
                     ⌘K
                   </kbd>
-                </div>
+                </button>
 
                 {/* Popular Search Chips */}
                 <div className="mt-3 flex flex-wrap items-center justify-center lg:justify-start gap-2 text-[12px] text-[#6E6E73]">
@@ -84,7 +96,7 @@ export default function HomePage() {
                   {['Class 12 Physics', 'Class 11 Chemistry', 'Accounting Ledgers', 'Class 10 SEE Science', 'Class 11 English'].map((tag) => (
                     <button
                       key={tag}
-                      onClick={() => setSearchOpen(true)}
+                      onClick={() => openSearch(tag)}
                       className="px-2.5 py-0.5 rounded-full bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] transition-colors font-medium text-[11px]"
                     >
                       {tag}
@@ -135,20 +147,20 @@ export default function HomePage() {
                 {/* Key Statistics Grid */}
                 <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E5E5EA] text-center">
                   <div className="p-3 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA]">
-                    <div className="text-2xl font-bold text-[#1D1D1F]">7 Grades</div>
+                    <div className="text-2xl font-bold text-[#1D1D1F]">{gradeCount} Grades</div>
                     <div className="text-[11px] text-[#6E6E73] font-medium">Class 6 to Class 12</div>
                   </div>
                   <div className="p-3 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA]">
-                    <div className="text-2xl font-bold text-[#2E7D32]">5 Streams</div>
+                    <div className="text-2xl font-bold text-[#2E7D32]">{streamCount} Streams</div>
                     <div className="text-[11px] text-[#6E6E73] font-medium">Science, Mgmt & More</div>
                   </div>
                   <div className="p-3 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA]">
-                    <div className="text-2xl font-bold text-[#1D1D1F]">525+</div>
+                    <div className="text-2xl font-bold text-[#1D1D1F]">{chapterCount.toLocaleString()}</div>
                     <div className="text-[11px] text-[#6E6E73] font-medium">Curriculum Units</div>
                   </div>
                   <div className="p-3 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA]">
-                    <div className="text-2xl font-bold text-[#D97706]">1,185+</div>
-                    <div className="text-[11px] text-[#6E6E73] font-medium">Solved Questions</div>
+                    <div className="text-2xl font-bold text-[#2E7D32]">{verifiedQuestionCount.toLocaleString()}</div>
+                    <div className="text-[11px] text-[#6E6E73] font-medium">Verified Solutions</div>
                   </div>
                 </div>
 
@@ -794,7 +806,7 @@ export default function HomePage() {
       </section>
 
       {/* Global Search Dialog Modal */}
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchModal isOpen={searchOpen} onClose={() => { setSearchOpen(false); setSearchQuery(''); }} initialQuery={searchQuery} />
     </div>
   );
 }
