@@ -79,6 +79,26 @@ export async function GET(req: NextRequest) {
   if (!bucket) return jsonError('Media storage is not configured. Create an R2 bucket and bind it as MEDIA_BUCKET.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
 
   try {
+    const requestedFile = new URL(req.url).searchParams.get('file');
+    if (requestedFile) {
+      const prefix = \`school/\${result.auth.uid}/\`;
+      if (!requestedFile.startsWith(prefix) ||
+          !/^school\/[A-Za-z0-9_-]{10,128}\/[a-f0-9-]{36}-[A-Za-z0-9._-]{1,120}$/i.test(requestedFile)) {
+        return jsonError('Media file not found.', 404, 'MEDIA_NOT_FOUND');
+      }
+      const object = await bucket.get(requestedFile);
+      if (!object) return jsonError('Media file not found.', 404, 'MEDIA_NOT_FOUND');
+      const contentType = object.httpMetadata?.contentType || 'application/octet-stream';
+      const safeInline = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|ogg|wav|webm)|application\/pdf)$/.test(contentType);
+      const filename = requestedFile.split('/').pop()?.replace(/^[a-f0-9-]{36}-/i, '') || 'media-file';
+      const headers = new Headers(NO_STORE);
+      headers.set('Content-Type', contentType);
+      headers.set('Content-Length', String(object.size));
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Content-Disposition', safeInline ? \`inline; filename="\${filename}"\` : \`attachment; filename="\${filename}"\`);
+      return new Response(object.body, { status: 200, headers });
+    }
+
     const prefix = \`school/\${result.auth.uid}/\`;
     const listing = await bucket.list({ prefix, limit: 500 });
     const assets = listing.objects.map((object) => {
