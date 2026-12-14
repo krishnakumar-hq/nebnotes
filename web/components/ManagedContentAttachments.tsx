@@ -81,7 +81,7 @@ export function ManagedContentAttachments({ attachments }: { attachments: Manage
           );
         }
 
-        if (kind === 'pdf' && item.url.startsWith('/api/media/')) {
+        if (kind === 'pdf' && (item.url.startsWith('/api/media/') || item.url.startsWith('blob:'))) {
           return <div key={key}><InlinePdfViewer src={item.url} title={item.label} /></div>;
         }
 
