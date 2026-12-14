@@ -23,17 +23,22 @@ export function PublishedContentFeed({ destinationType, destinationId }: Props) 
     const controller = new AbortController();
     setLoading(true);
     setUnavailable(false);
-    fetch(\`/api/public-content?destinationType=\${encodeURIComponent(destinationType)}&destinationId=\${encodeURIComponent(destinationId)}\`, {
-      cache: 'no-store', signal: controller.signal,
-    }).then(async (response) => {
-      if (!response.ok) throw new Error('Content unavailable');
-      const data = await response.json() as { items?: ManagedSiteContent[] };
-      setItems(Array.isArray(data.items) ? data.items : []);
-    }).catch(() => {
-      if (!controller.signal.aborted) { setItems([]); setUnavailable(true); }
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoading(false);
-    });
+    const query = new URLSearchParams({ destinationType, destinationId });
+    fetch('/api/public-content?' + query.toString(), { cache: 'no-store', signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Content unavailable');
+        const data = await response.json() as { items?: ManagedSiteContent[] };
+        setItems(Array.isArray(data.items) ? data.items : []);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setItems([]);
+          setUnavailable(true);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
   }, [destinationType, destinationId]);
 
@@ -49,11 +54,14 @@ export function PublishedContentFeed({ destinationType, destinationId }: Props) 
       {items.map((item) => {
         const priority = priorityLabel(item.metadata?.priority);
         const expiresAt = typeof item.metadata?.expiresAt === 'string' ? item.metadata.expiresAt : '';
+        const priorityClass = priority === 'Urgent'
+          ? 'bg-rose-50 text-rose-800'
+          : priority === 'Important' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700';
         return (
           <article key={item.id} className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-semibold capitalize text-[#21652A]">{item.contentType.replaceAll('_', ' ')}</span>
-              {priority && <span className={\`rounded-full px-2.5 py-1 text-[11px] font-semibold \${priority === 'Urgent' ? 'bg-rose-50 text-rose-800' : priority === 'Important' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700'}\`}>{priority}</span>}
+              {priority && <span className={'rounded-full px-2.5 py-1 text-[11px] font-semibold ' + priorityClass}>{priority}</span>}
               {item.subtype && <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-800">{item.subtype}</span>}
               <span className="text-[11px] text-[#6E6E73]">Published {new Date(item.publishedAt || item.updatedAt).toLocaleDateString('en-NP', { timeZone: 'Asia/Kathmandu' })}</span>
               {expiresAt && <span className="text-[11px] text-[#6E6E73]">Valid until {new Date(expiresAt).toLocaleDateString('en-NP', { timeZone: 'Asia/Kathmandu' })}</span>}
