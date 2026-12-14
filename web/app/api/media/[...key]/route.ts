@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAnalyticsDb } from '../../../../../lib/analytics/d1Client';
-import { getMediaBucket } from '../../../../../lib/mediaBucket';
+import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
+import { getMediaBucket } from '../../../../lib/mediaBucket';
 
 export const runtime = 'edge';
 
