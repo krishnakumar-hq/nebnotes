@@ -225,7 +225,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         headers: { Authorization: 'Bearer ' + token },
         cache: 'no-store',
       });
-      const data = await response.json().catch(() => null) as { assets?: MediaAsset[]; error?: string } | null;
+      const data = await response.json().catch(() => null) as { assets?: MediaAsset[]; error?: string; code?: string } | null;
       if (!response.ok) {
         if (data?.code === 'MEDIA_BUCKET_UNAVAILABLE') {
           setAssets([]);
@@ -663,12 +663,13 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   };
 
   const deleteAsset = async (asset: MediaAsset) => {
-    if (!asset.storageKey || !window.confirm('Delete "' + asset.label + '" permanently? This cannot be undone.')) return;
-    setDeletingMedia(asset.storageKey);
+    const storageKey = asset.storageKey;
+    if (!storageKey || !window.confirm('Delete "' + asset.label + '" permanently? This cannot be undone.')) return;
+    setDeletingMedia(storageKey);
     setError(null);
     setNotice(null);
     await withReauthentication('delete this media file', async () => {
-      setDeletingMedia(asset.storageKey);
+      setDeletingMedia(storageKey);
       try {
         await deleteAssetRequest(asset);
       } finally {
