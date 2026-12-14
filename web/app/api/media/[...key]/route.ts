@@ -5,7 +5,7 @@ import { getMediaBucket } from '../../../../../lib/mediaBucket';
 export const runtime = 'edge';
 
 const CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=31536000, immutable',
+  'Cache-Control': 'public, max-age=300, s-maxage=3600',
   'X-Content-Type-Options': 'nosniff',
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Accept-Ranges': 'bytes',
