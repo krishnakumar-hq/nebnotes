@@ -57,7 +57,7 @@ async function handle(req: NextRequest, headOnly = false) {
       "SELECT id FROM managed_site_content
        WHERE status='published'
          AND attachments_json LIKE ?1
-         AND (json_valid(metadata_json)=0 OR (
+         AND (json_valid(COALESCE(metadata_json,'{}'))=1 AND (
            (json_extract(COALESCE(metadata_json,'{}'),'$.publishAt') IS NULL OR datetime(json_extract(metadata_json,'$.publishAt')) <= datetime('now'))
            AND (json_extract(COALESCE(metadata_json,'{}'),'$.expiresAt') IS NULL OR datetime(json_extract(metadata_json,'$.expiresAt')) > datetime('now'))
          ))
