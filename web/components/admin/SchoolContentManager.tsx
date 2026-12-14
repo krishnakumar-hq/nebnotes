@@ -919,7 +919,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 <h3 className="mt-2 text-xl font-bold text-[#1D1D1F]">{title || 'Untitled content'}</h3>
                 {summary ? <p className="mt-2 text-sm text-[#53645A]">{summary}</p> : null}
                 <div className="mt-4 text-sm leading-7"><MathRenderer content={previewBody || body || 'Content preview appears here.'} /></div>
-                {previewAttachments.length ? <ManagedContentAttachments attachments={previewAttachments} /> : null}
+                {previewAttachments.filter((attachment) => !previewBody.includes(attachment.url)).length ? <ManagedContentAttachments attachments={previewAttachments.filter((attachment) => !previewBody.includes(attachment.url))} /> : null}
               </section>
             ) : null}
 
