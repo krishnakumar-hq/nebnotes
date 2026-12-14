@@ -26,7 +26,7 @@ function DashboardContent() {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get('tab') === 'bachelors' ? 'bachelors' : 'school';
 
-  const { user, profile } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<'school' | 'bachelors'>(initialTab);
   const [bookmarks, setBookmarks] = useState<UserBookmark[]>([]);
   const [progress, setProgress] = useState<Record<string, UserStudyProgress>>({});
@@ -35,6 +35,13 @@ function DashboardContent() {
   );
 
   const realStreak = getActiveStreakCount(profile?.streak);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      const returnUrl = `/dashboard${window.location.search}`;
+      window.location.replace(`/auth/login?returnUrl=${encodeURIComponent(returnUrl)}`);
+    }
+  }, [authLoading, user]);
 
   useEffect(() => {
     setBookmarks(dataStore.getBookmarks());
@@ -57,13 +64,14 @@ function DashboardContent() {
   }, [searchParams, profile?.preferences?.learningTrack]);
 
   const completedChaptersCount = Object.values(progress).filter((p) => p.notesRead).length;
-  const activeBachelorSem = profile?.preferences?.bachelorSemester || bachelorState.currentSemester || 1;
   const savedBachelorCourses = bachelorState.savedCourseIds
     .map((id) => bachelorStore.getCourseById(id))
     .filter(Boolean);
   const recentBachelorCourses = bachelorState.recentCourseIds
     .map((id) => bachelorStore.getCourseById(id))
     .filter(Boolean);
+  const activitySemester = recentBachelorCourses[0]?.semesterNumber || savedBachelorCourses[0]?.semesterNumber;
+  const activeBachelorSem = profile?.preferences?.bachelorSemester || activitySemester || (bachelorState.completedUnitIds.length ? bachelorState.currentSemester : undefined);
 
   const handleRemoveBookmark = (resourceId: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -81,6 +89,8 @@ function DashboardContent() {
     const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
     setBachelorState(next);
   };
+
+  if (authLoading || !user) return <main className="mx-auto max-w-5xl px-4 py-16" aria-live="polite"><p className="text-center text-slate-600">{authLoading ? 'Loading your study workspace…' : 'Redirecting to sign in…'}</p></main>;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -123,12 +133,11 @@ function DashboardContent() {
               Student Workspace
             </span>
             <span className="text-xs text-gray-500 font-medium">
-              School: Class {profile?.preferences?.targetGrade || '12'}
+              {profile?.preferences?.targetGrade ? `School: Class ${profile.preferences.targetGrade}` : 'School learning'}
               {profile?.preferences?.targetStream && profile.preferences.targetStream !== 'general'
                 ? ` (${profile.preferences.targetStream.charAt(0).toUpperCase() + profile.preferences.targetStream.slice(1)})`
                 : ''}
-              {' • '}
-              Bachelor&apos;s: B.Sc. CSIT Sem {activeBachelorSem}
+              {activeBachelorSem ? ` • Bachelor’s: B.Sc. CSIT Sem ${activeBachelorSem}` : ''}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
@@ -326,17 +335,17 @@ function DashboardContent() {
                 Active Bachelor&apos;s Programme
               </span>
               <h2 className="text-lg font-bold text-[#1D1D1F]">
-                B.Sc. CSIT — Semester {activeBachelorSem}
+                {activeBachelorSem ? `B.Sc. CSIT — Semester ${activeBachelorSem}` : 'B.Sc. CSIT — Choose a semester'}
               </h2>
               <p className="text-xs text-[#6E6E73]">
                 {bachelorState.completedUnitIds.length} syllabus units marked studied across CSIT courses.
               </p>
             </div>
             <Link
-              href={`/bachelors/csit/semester-${activeBachelorSem}`}
+              href={activeBachelorSem ? `/bachelors/csit/semester-${activeBachelorSem}` : '/bachelors/csit'}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-semibold shrink-0"
             >
-              <span>Open Semester {activeBachelorSem}</span>
+              <span>{activeBachelorSem ? `Open Semester ${activeBachelorSem}` : 'Choose a semester'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

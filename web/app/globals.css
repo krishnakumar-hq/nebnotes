@@ -1,8 +1,19 @@
+@import '../../design-system/neb-notes-nepal/tokens.css';
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap');
 @import 'katex/dist/katex.min.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.ui-card { border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-card); color: var(--color-card-foreground); box-shadow: 0 4px 18px rgb(24 39 28 / 6%); }
+.ui-field { min-height: 44px; border: 1px solid var(--color-border); border-radius: .75rem; background: white; padding: .625rem .75rem; color: var(--color-foreground); }
+.ui-button-primary { min-height: 44px; border-radius: .75rem; background: var(--color-primary); color: white; padding: .625rem 1rem; font-weight: 650; }
+.ui-button-primary:hover { filter: brightness(.92); }
 
 @layer base {
   html {

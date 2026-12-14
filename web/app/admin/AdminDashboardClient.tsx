@@ -7,6 +7,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
+import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
 import {
   AdminOverviewPanel,
   AdminDataSourcesPanel,
@@ -742,7 +743,7 @@ function AdminDashboardContent() {
       )}
 
       {activeTab === 'audit' && hasPerm('security.audit.read') && (
-        <SecurityAuditLogsPanel user={user} />
+        <><SecurityAuditLogsPanel user={user} /><AdminAuthEventsPanel user={user} /></>
       )}
 
       {activeTab === 'reviews' && (hasPerm('content.review') || hasPerm('content.create')) && (

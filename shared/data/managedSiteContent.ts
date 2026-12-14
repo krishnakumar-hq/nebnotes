@@ -15,6 +15,9 @@ export interface ManagedSiteContent {
   title: string;
   summary: string;
   body: string;
+  subtype?: string;
+  metadata?: Record<string, string | number | boolean>;
+  attachments?: Array<{ label: string; url: string }>;
   status: ManagedContentStatus;
   version: number;
   updatedAt: string;

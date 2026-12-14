@@ -22,6 +22,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
   const [body, setBody] = useState('');
+  const [subtype, setSubtype] = useState('');
+  const [attachmentsText, setAttachmentsText] = useState('');
   const [status, setStatus] = useState<ManagedContentStatus>('draft');
   const [version, setVersion] = useState(0);
   const [preview, setPreview] = useState(false);
@@ -67,7 +69,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   }, [contentType, destinationOptions]);
 
   const reset = () => {
-    setSelectedId(''); setVersion(0); setTitle(''); setSummary(''); setBody(''); setStatus('draft');
+    setSelectedId(''); setVersion(0); setTitle(''); setSummary(''); setBody(''); setSubtype(''); setAttachmentsText(''); setStatus('draft');
     setPreview(false); setHistory([]); setNotice(null); setError(null);
   };
 
@@ -75,6 +77,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSelectedId(item.id); setVersion(item.version); setContentType(item.contentType);
     setDestinationType(item.destinationType); setDestinationId(item.destinationId);
     setTitle(item.title); setSummary(item.summary); setBody(item.body); setStatus(item.status);
+    setSubtype(item.subtype || ''); setAttachmentsText((item.attachments || []).map((attachment) => `${attachment.label}\t${attachment.url}`).join('\n'));
     setPreview(false); setNotice(null); setError(null); setHistory([]);
     try {
       const token = await user.getIdToken();
@@ -94,7 +97,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       const response = await fetch('/api/admin/site-content', {
         method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: selectedId || undefined, version: selectedId ? version : undefined,
-          contentType, destinationType, destinationId, title, summary, body, status: nextStatus }),
+          contentType, destinationType, destinationId, title, summary, body, subtype,
+          attachments: attachmentsText.split('\n').filter(Boolean).map((line) => { const [label, url] = line.split('\t'); return { label: label?.trim(), url: url?.trim() }; }), status: nextStatus }),
       });
       const data = await response.json().catch(() => null) as { item?: ManagedSiteContent; error?: string } | null;
       if (!response.ok || !data?.item) throw new Error(data?.error || `Save failed (${response.status}).`);
@@ -137,8 +141,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
           </div>
           <label className="block text-xs font-semibold text-slate-700">Exact public destination<select required value={destinationId} onChange={(event) => setDestinationId(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" disabled={contentType === 'notice' || contentType === 'result'}>{destinationOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select><span className="mt-1 block font-normal text-slate-500">Preview destination: {destinationLabel}</span></label>
           <label className="block text-xs font-semibold text-slate-700">Title<input required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit && Boolean(selectedId)} /></label>
+          <label className="block text-xs font-semibold text-slate-700">Lesson or item label (optional)<input maxLength={80} value={subtype} onChange={(event) => setSubtype(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="For example: solved answer" disabled={!canEdit && Boolean(selectedId)} /></label>
           <label className="block text-xs font-semibold text-slate-700">Summary (optional)<textarea maxLength={800} rows={2} value={summary} onChange={(event) => setSummary(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit && Boolean(selectedId)} /></label>
           <label className="block text-xs font-semibold text-slate-700">Content<textarea required maxLength={80000} rows={10} value={body} onChange={(event) => setBody(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm" disabled={!canEdit && Boolean(selectedId)} /><span className="mt-1 block font-normal text-slate-500">Plain text is displayed safely on the selected public page.</span></label>
+          <label className="block text-xs font-semibold text-slate-700">Attachments<textarea maxLength={6000} rows={3} value={attachmentsText} onChange={(event) => setAttachmentsText(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm" placeholder={'One link per line: label<TAB>https://…'} disabled={!canEdit && Boolean(selectedId)} /><span className="mt-1 block font-normal text-slate-500">Each line needs a label, a tab, and a safe HTTPS or site-relative URL. Up to 20 links.</span></label>
           <div className="flex flex-wrap items-center gap-2">
             <label className="text-xs font-semibold text-slate-700">Status<select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} className="ml-2 rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="draft">Draft</option><option value="published" disabled={!canPublish}>Published</option><option value="unpublished" disabled={!canPublish}>Unpublished</option></select></label>
             <button type="button" onClick={() => setPreview((value) => !value)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">{preview ? 'Close preview' : 'Preview'}</button>

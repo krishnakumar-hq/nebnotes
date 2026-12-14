@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
-import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
 import { isManagedContentType, isManagedDestination, type ManagedContentStatus } from '../../../../../shared/data/managedSiteContent';
 
 export const runtime = 'edge';
@@ -13,6 +13,7 @@ const STATUSES: readonly ManagedContentStatus[] = ['draft', 'published', 'unpubl
 type ContentRow = {
   id: string; content_type: string; destination_type: string; destination_id: string;
   title: string; summary: string; body: string; status: ManagedContentStatus; version: number;
+  subtype?: string; metadata_json?: string; attachments_json?: string;
   updated_at: string; updated_by_email: string | null; created_at: string;
   created_by_email: string | null; published_at: string | null;
 };
@@ -26,9 +27,24 @@ function clientItem(row: ContentRow) {
     id: row.id, contentType: row.content_type, destinationType: row.destination_type,
     destinationId: row.destination_id, title: row.title, summary: row.summary,
     body: row.body, status: row.status, version: row.version, updatedAt: row.updated_at,
+    subtype: row.subtype || '', metadata: safeObject(row.metadata_json), attachments: safeAttachments(row.attachments_json),
     updatedBy: row.updated_by_email || 'Administrator', createdAt: row.created_at,
     createdBy: row.created_by_email || 'Administrator', publishedAt: row.published_at,
   };
+}
+
+function safeObject(value?: string): Record<string, string | number | boolean> {
+  try { const parsed = JSON.parse(value || '{}'); return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}; } catch { return {}; }
+}
+function safeAttachments(value?: string): Array<{ label: string; url: string }> {
+  try {
+    const parsed = JSON.parse(value || '[]');
+    if (!Array.isArray(parsed)) return [];
+    return parsed.slice(0, 20).flatMap((item) => {
+      const url = sanitizeSafeUrl(item?.url, { allowRelative: true });
+      return url && typeof item?.label === 'string' && item.label.trim() ? [{ label: item.label.trim().slice(0, 100), url }] : [];
+    });
+  } catch { return []; }
 }
 
 function itemSnapshot(item: Record<string, unknown>, version: number, uid: string, email: string | undefined, now: string) {
@@ -89,6 +105,15 @@ export async function POST(req: NextRequest) {
   const title = typeof raw.title === 'string' ? raw.title.trim() : '';
   const summary = typeof raw.summary === 'string' ? raw.summary.trim() : '';
   const body = typeof raw.body === 'string' ? raw.body.trim() : '';
+  const subtype = typeof raw.subtype === 'string' ? raw.subtype.trim().slice(0, 80) : '';
+  const metadata: Record<string, string | number | boolean> = {};
+  if (raw.metadata && typeof raw.metadata === 'object' && !Array.isArray(raw.metadata)) {
+    for (const [key, value] of Object.entries(raw.metadata as Record<string, unknown>).slice(0, 30)) {
+      if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) && (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= 500))) metadata[key] = value;
+    }
+  }
+  const attachments = Array.isArray(raw.attachments) ? safeAttachments(JSON.stringify(raw.attachments)) : [];
+  if (Array.isArray(raw.attachments) && (raw.attachments.length > 20 || attachments.length !== raw.attachments.length)) return jsonError('Attachments must be safe HTTP(S) or root-relative links with labels; maximum 20.', 400);
   const status = raw.status;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
   const version = raw.version;
@@ -126,7 +151,7 @@ export async function POST(req: NextRequest) {
   const createdAt = previous?.created_at || now;
   const createdBy = previous?.created_by_email || auth.email || auth.uid;
   const snapshot = {
-    id: resourceId, contentType, destinationType, destinationId, title, summary, body,
+    id: resourceId, contentType, destinationType, destinationId, title, summary, body, subtype, metadata, attachments,
     status, createdAt, createdBy,
   };
   const snapshotJson = itemSnapshot(snapshot, nextVersion, auth.uid, auth.email, now);
@@ -139,9 +164,9 @@ export async function POST(req: NextRequest) {
         db.prepare(
           `UPDATE managed_site_content SET content_type=?1,destination_type=?2,destination_id=?3,
            title=?4,summary=?5,body=?6,status=?7,version=version+1,updated_by_uid=?8,
-           updated_by_email=?9,updated_at=?10,published_at=?11 WHERE id=?12 AND version=?13`
+           updated_by_email=?9,updated_at=?10,published_at=?11,subtype=?12,metadata_json=?13,attachments_json=?14 WHERE id=?15 AND version=?16`
         ).bind(contentType, destinationType, destinationId, title, summary, body, status, auth.uid,
-          auth.email || null, now, publishedAt, resourceId, Number(version)),
+          auth.email || null, now, publishedAt, subtype, JSON.stringify(metadata), JSON.stringify(attachments), resourceId, Number(version)),
         db.prepare(
           `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
            SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE EXISTS(
@@ -156,10 +181,10 @@ export async function POST(req: NextRequest) {
       results = await db.batch([
         db.prepare(
           `INSERT INTO managed_site_content(id,content_type,destination_type,destination_id,title,summary,body,status,version,
-           created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at)
-           VALUES(?1,?2,?3,?4,?5,?6,?7,?8,1,?9,?10,?9,?10,?11,?11,?12)`
+           created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at,subtype,metadata_json,attachments_json)
+           VALUES(?1,?2,?3,?4,?5,?6,?7,?8,1,?9,?10,?9,?10,?11,?11,?12,?13,?14,?15)`
         ).bind(resourceId, contentType, destinationType, destinationId, title, summary, body, status,
-          auth.uid, auth.email || null, now, publishedAt),
+          auth.uid, auth.email || null, now, publishedAt, subtype, JSON.stringify(metadata), JSON.stringify(attachments)),
         db.prepare(
           `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
            VALUES(?1,1,?2,?3,?4,?5,?6)`

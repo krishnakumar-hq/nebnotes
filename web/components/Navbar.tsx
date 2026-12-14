@@ -93,7 +93,7 @@ export const Navbar: React.FC = () => {
           </div>
 
           <div className="hidden items-center gap-0.5 lg:flex">
-            <Link href="/model-papers" className="rounded-full px-2 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Prep</Link>
+            <Link href="/model-papers" className="rounded-full px-2 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Preparation</Link>
             <Link href="/notices" className="rounded-full px-2 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Notices &amp; Announcements</Link>
             <Link href={user ? "/dashboard" : "/auth/login?returnUrl=%2Fdashboard"} className="rounded-full px-2 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Student Dashboard</Link>
           </div>
@@ -118,6 +118,12 @@ export const Navbar: React.FC = () => {
             </button>
           </div>
         </div>
+        <nav className="mx-auto hidden max-w-7xl grid-cols-4 gap-2 px-6 pb-2 md:grid lg:hidden" aria-label="Primary navigation">
+          <Link href="/grades" className="min-h-11 rounded-lg px-2 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Grades</Link>
+          <Link href="/model-papers" className="min-h-11 rounded-lg px-2 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Preparation</Link>
+          <Link href="/notices" className="min-h-11 rounded-lg px-2 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Notices &amp; Announcements</Link>
+          <Link href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} className="min-h-11 rounded-lg px-2 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Student Dashboard</Link>
+        </nav>
       </header>
 
       {drawerOpen && <div className="fixed inset-0 z-[70]" aria-label="Site navigation">
