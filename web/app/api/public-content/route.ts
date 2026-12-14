@@ -3,6 +3,7 @@ import { getAnalyticsDb } from '../../../lib/analytics/d1Client';
 import { BoundedRateLimiter, getClientIp } from '../../../lib/securityUtils';
 import { CHAPTERS, SUBJECTS } from '../../../../shared/data/curriculum';
 import { safeManagedAttachments } from '../../../lib/managedContentAttachments';
+import type { ManagedContentAttachment } from '../../../../shared/data/managedSiteContent';
 
 export const runtime = 'edge';
 
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest) {
     const now = Date.now();
     const items = (result.results ?? []).flatMap((row) => {
       let metadata: Record<string, string | number | boolean> = {};
-      let attachments = [];
+      let attachments: ManagedContentAttachment[] = [];
       try {
         const value = JSON.parse(String(row.metadataJson || '{}'));
         if (value && typeof value === 'object' && !Array.isArray(value)) {
