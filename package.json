@@ -70,5 +70,8 @@
   "devDependencies": {
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7"
+  },
+  "overrides": {
+    "postcss": "8.5.32"
   }
 }
