@@ -9,6 +9,7 @@ export const runtime = 'edge';
 
 const limiter = new BoundedRateLimiter(60_000, 20);
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
+const MAX_ADMIN_PREVIEW_BYTES = 25 * 1024 * 1024;
 
 const FILE_TYPES: Record<string, { extension: RegExp; kind: 'image' | 'video' | 'audio' | 'pdf' | 'document' }> = {
   'image/jpeg': { extension: /\.(jpe?g)$/i, kind: 'image' },
@@ -48,24 +49,34 @@ function safeFileName(raw: string | null): string | null {
   return safe && safe.length <= 120 ? safe : null;
 }
 
+function safeOwnedKey(value: string, uid: string): boolean {
+  return value.startsWith('school/' + uid + '/') &&
+    /^school\/[A-Za-z0-9_-]{10,128}\/[a-f0-9-]{36}-[A-Za-z0-9._-]{1,120}$/i.test(value);
+}
+
 function sameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get('origin');
   return !origin || origin === req.nextUrl.origin;
 }
 
 async function authorize(req: NextRequest, permission: 'content.read' | 'content.create' | 'content.edit') {
-  if (!sameOrigin(req)) return { ok: false as const, response: jsonError('Cross-origin media request rejected.', 403, 'ORIGIN_REJECTED') };
+  if (!sameOrigin(req)) {
+    return { ok: false as const, response: jsonError('Cross-origin media request rejected.', 403, 'ORIGIN_REJECTED') };
+  }
   const auth = await requirePermission(req.headers, permission, {
     primaryOwnerOnly: true,
     requireReauth: permission !== 'content.read',
-    auditAction: \`managed_media_\${permission.replace('.', '_')}\`,
+    auditAction: 'managed_media_' + permission.replace('.', '_'),
     auditTarget: '/api/admin/media',
   });
   if (!auth.authorized || !auth.uid || !auth.role) {
-    return { ok: false as const, response: NextResponse.json(
-      { error: auth.error || 'Forbidden', code: auth.code },
-      { status: auth.status, headers: NO_STORE }
-    ) };
+    return {
+      ok: false as const,
+      response: NextResponse.json(
+        { error: auth.error || 'Forbidden', code: auth.code },
+        { status: auth.status, headers: NO_STORE }
+      ),
+    };
   }
   return { ok: true as const, auth };
 }
@@ -75,19 +86,21 @@ export async function GET(req: NextRequest) {
   if (!limiter.check(ip)) return jsonError('Too many media requests. Please wait and retry.', 429);
   const result = await authorize(req, 'content.read');
   if (!result.ok) return result.response;
+
   const bucket = getMediaBucket();
   if (!bucket) return jsonError('Media storage is not configured. Create an R2 bucket and bind it as MEDIA_BUCKET.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
 
   try {
     const requestedFile = new URL(req.url).searchParams.get('file');
     if (requestedFile) {
-      const prefix = \`school/\${result.auth.uid}/\`;
-      if (!requestedFile.startsWith(prefix) ||
-          !/^school\/[A-Za-z0-9_-]{10,128}\/[a-f0-9-]{36}-[A-Za-z0-9._-]{1,120}$/i.test(requestedFile)) {
+      if (!safeOwnedKey(requestedFile, result.auth.uid)) {
         return jsonError('Media file not found.', 404, 'MEDIA_NOT_FOUND');
       }
       const object = await bucket.get(requestedFile);
       if (!object) return jsonError('Media file not found.', 404, 'MEDIA_NOT_FOUND');
+      if (object.size > MAX_ADMIN_PREVIEW_BYTES) {
+        return jsonError('This file is too large for an in-admin preview. It will stream from the public page after publishing.', 413, 'MEDIA_PREVIEW_LIMIT');
+      }
       const contentType = object.httpMetadata?.contentType || 'application/octet-stream';
       const safeInline = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|ogg|wav|webm)|application\/pdf)$/.test(contentType);
       const filename = requestedFile.split('/').pop()?.replace(/^[a-f0-9-]{36}-/i, '') || 'media-file';
@@ -95,11 +108,11 @@ export async function GET(req: NextRequest) {
       headers.set('Content-Type', contentType);
       headers.set('Content-Length', String(object.size));
       headers.set('X-Content-Type-Options', 'nosniff');
-      headers.set('Content-Disposition', safeInline ? \`inline; filename="\${filename}"\` : \`attachment; filename="\${filename}"\`);
+      headers.set('Content-Disposition', safeInline ? 'inline; filename="' + filename + '"' : 'attachment; filename="' + filename + '"');
       return new Response(object.body, { status: 200, headers });
     }
 
-    const prefix = \`school/\${result.auth.uid}/\`;
+    const prefix = 'school/' + result.auth.uid + '/';
     const listing = await bucket.list({ prefix, limit: 500 });
     const assets = listing.objects.map((object) => {
       const name = object.key.slice(prefix.length).replace(/^[a-f0-9-]{36}-/i, '');
@@ -128,7 +141,7 @@ export async function POST(req: NextRequest) {
   if (!result.ok) return result.response;
 
   const bucket = getMediaBucket();
-  if (!bucket) return jsonError('Media storage is not configured. Create the R2 bucket and bind it as MEDIA_BUCKET.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
+  if (!bucket) return jsonError('Media storage is not configured. Create an R2 bucket and bind it as MEDIA_BUCKET.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
 
   const name = safeFileName(req.headers.get('x-file-name'));
   const contentType = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
@@ -142,7 +155,7 @@ export async function POST(req: NextRequest) {
   }
   if (!req.body) return jsonError('The upload body is empty.', 400, 'EMPTY_UPLOAD');
 
-  const bucketKey = \`school/\${result.auth.uid}/\${crypto.randomUUID()}-\${name}\`;
+  const bucketKey = 'school/' + result.auth.uid + '/' + crypto.randomUUID() + '-' + name;
   let receivedBytes = 0;
   try {
     const checkedStream = req.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
@@ -161,7 +174,7 @@ export async function POST(req: NextRequest) {
     await bucket.put(bucketKey, checkedStream, {
       httpMetadata: {
         contentType,
-        contentDisposition: \`inline; filename="\${name}"\`,
+        contentDisposition: 'inline; filename="' + name + '"',
         cacheControl: 'public, max-age=31536000, immutable',
       },
       customMetadata: {
@@ -202,8 +215,7 @@ export async function DELETE(req: NextRequest) {
   if (!result.ok) return result.response;
   const payload = await req.json().catch(() => null) as { storageKey?: unknown } | null;
   const key = typeof payload?.storageKey === 'string' ? payload.storageKey : '';
-  if (!key.startsWith(\`school/\${result.auth.uid}/\`) ||
-      !/^school\/[A-Za-z0-9_-]{10,128}\/[a-f0-9-]{36}-[A-Za-z0-9._-]{1,120}$/i.test(key)) {
+  if (!safeOwnedKey(key, result.auth.uid)) {
     return jsonError('Invalid media asset reference.', 400, 'INVALID_MEDIA_KEY');
   }
   const bucket = getMediaBucket();
@@ -213,9 +225,11 @@ export async function DELETE(req: NextRequest) {
   if (!db) return jsonError('Content storage is unavailable. The file was not deleted.', 503, 'D1_UNAVAILABLE');
   try {
     const referenced = await db.prepare(
-      "SELECT id, title FROM managed_site_content WHERE status='published' AND attachments_json LIKE ?1 LIMIT 1"
-    ).bind(\`%\${key}%\`).first<{ id: string; title: string }>();
-    if (referenced) return jsonError(\`This file is attached to “\${referenced.title}”. Remove it from that content and save before deleting the file.\`, 409, 'MEDIA_IN_USE');
+      'SELECT id, title, status FROM managed_site_content WHERE attachments_json LIKE ?1 LIMIT 1'
+    ).bind('%' + key + '%').first<{ id: string; title: string; status: string }>();
+    if (referenced) {
+      return jsonError('This file is still attached to "' + referenced.title + '" (' + referenced.status + '). Remove it from that content and save before deleting the file.', 409, 'MEDIA_IN_USE');
+    }
     await bucket.delete(key);
     await logSecurityAudit({
       actorUid: result.auth.uid,
