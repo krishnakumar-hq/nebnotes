@@ -375,6 +375,11 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       setPreviewAttachments(mapped);
       setPreview(true);
     } catch (cause) {
+      objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      objectUrlsRef.current.clear();
+      setPreviewAttachments([]);
+      setPreviewBody('');
+      setPreview(false);
       setError(cause instanceof Error ? cause.message : 'The student preview could not be prepared.');
     } finally {
       setPreparingPreview(false);
@@ -438,6 +443,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   };
 
   const selectItem = async (item: ManagedSiteContent) => {
+    closeMediaPreview();
+    closeStudentPreview();
     setSelectedId(item.id);
     setVersion(item.version);
     setContentType(item.contentType);
@@ -452,7 +459,6 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setPriority(item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal');
     setPublishAt(toLocalDateTime(item.metadata?.publishAt));
     setExpiresAt(toLocalDateTime(item.metadata?.expiresAt));
-    setPreview(false);
     setNotice(null);
     setError(null);
     setHistory([]);
@@ -930,10 +936,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               <div><h3 className="text-lg font-bold text-[#1D1D1F]">Media library</h3><p className="mt-1 text-sm text-[#6E6E73]">Upload and reuse images, PDF, video, audio and documents. Files stay private until attached to published content.</p></div>
               <button type="button" onClick={() => void loadAssets()} disabled={loadingAssets} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold"><RefreshCw className={loadingAssets ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} /> Refresh</button>
             </div>
-            <input ref={fileInputRef} type="file" accept={ACCEPTED_FILES} multiple className="hidden" onChange={(event) => {
-              const files = Array.from(event.target.files || []);
+            <input ref={fileInputRef} type="file" accept={ACCEPTED_FILES} className="hidden" onChange={(event) => {
+              const file = event.target.files?.[0];
               event.target.value = '';
-              files.forEach((file) => { void uploadFile(file); });
+              if (file) void uploadFile(file);
             }} />
             <div className="mt-5 rounded-2xl border-2 border-dashed border-[#BFD3C2] bg-[#F6FAF6] p-6 text-center">
               <Upload className="mx-auto h-8 w-8 text-[#2E7D32]" />
