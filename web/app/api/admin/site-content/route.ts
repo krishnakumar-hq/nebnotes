@@ -110,6 +110,15 @@ export async function POST(req: NextRequest) {
   if (raw.attachments !== undefined && !Array.isArray(raw.attachments)) return jsonError('Attachments must be an array.', 400);
   const attachments = Array.isArray(raw.attachments) ? safeManagedAttachments(raw.attachments) : [];
   if (Array.isArray(raw.attachments) && (raw.attachments.length > 20 || attachments.length !== raw.attachments.length)) return jsonError('Attachments must have a label and safe HTTPS, site-relative or managed-media URL; maximum 20.', 400);
+  for (const field of ['publishAt', 'expiresAt'] as const) {
+    if (field in metadata && (typeof metadata[field] !== 'string' || !Number.isFinite(Date.parse(metadata[field] as string)))) {
+      return jsonError('Notice publish and expiry dates must be valid ISO date/time values.', 400, 'INVALID_NOTICE_SCHEDULE');
+    }
+  }
+  if (typeof metadata.publishAt === 'string' && typeof metadata.expiresAt === 'string' &&
+      Date.parse(metadata.expiresAt) <= Date.parse(metadata.publishAt)) {
+    return jsonError('The notice expiry must be later than its scheduled publication time.', 400, 'INVALID_NOTICE_SCHEDULE');
+  }
   const status = raw.status;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
   const version = raw.version;
