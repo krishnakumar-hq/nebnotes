@@ -7,6 +7,18 @@ export type ManagedContentType = (typeof MANAGED_CONTENT_TYPES)[number];
 export type ManagedDestinationType = 'subject' | 'chapter' | 'notices' | 'results';
 export type ManagedContentStatus = 'draft' | 'published' | 'unpublished';
 
+export type ManagedAttachmentKind = 'image' | 'video' | 'audio' | 'pdf' | 'document' | 'link';
+
+export interface ManagedContentAttachment {
+  id?: string;
+  label: string;
+  url: string;
+  kind?: ManagedAttachmentKind;
+  contentType?: string;
+  size?: number;
+  storageKey?: string;
+}
+
 export interface ManagedSiteContent {
   id: string;
   contentType: ManagedContentType;
@@ -17,7 +29,7 @@ export interface ManagedSiteContent {
   body: string;
   subtype?: string;
   metadata?: Record<string, string | number | boolean>;
-  attachments?: Array<{ label: string; url: string }>;
+  attachments?: ManagedContentAttachment[];
   status: ManagedContentStatus;
   version: number;
   updatedAt: string;
