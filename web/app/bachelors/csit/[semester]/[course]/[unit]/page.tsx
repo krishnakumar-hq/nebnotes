@@ -68,11 +68,13 @@ export default function CsitCourseUnitPage({
   );
 
   return (
-    <CsitCourseDetailView
-      course={course}
-      profileData={profileData}
-      semesterCourses={semesterCourses}
-      focusedUnitSlug={unitSlug}
-    />
+    <div className="academic-reading">
+      <CsitCourseDetailView
+        course={course}
+        profileData={profileData}
+        semesterCourses={semesterCourses}
+        focusedUnitSlug={unitSlug}
+      />
+    </div>
   );
 }

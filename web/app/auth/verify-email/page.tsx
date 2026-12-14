@@ -135,7 +135,7 @@ function VerifyEmailContent() {
   };
 
   return (
-    <div className="min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+    <div className="student-auth-page min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto space-y-6">
         <Breadcrumb items={[{ label: 'Verify Email' }]} />
 

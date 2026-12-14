@@ -38,3 +38,7 @@ Thumbs.db
 scratch/
 .agent-work/
 web/public/__editor-preview/
+/artifacts/browser-screenshots/
+/playwright-report/
+/test-results/
+/web/test-results/

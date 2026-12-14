@@ -117,7 +117,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const destinationLink = selectedId ? managedDestinationHref({ contentType, destinationType, destinationId }) : null;
 
   return (
-    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <div className="school-content-manager grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <section className="rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby="school-content-library">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div><h2 id="school-content-library" className="text-base font-bold text-slate-900">School Content Library</h2><p className="mt-1 text-xs text-slate-500">Persistent records in Cloudflare D1</p></div>

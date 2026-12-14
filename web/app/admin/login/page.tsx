@@ -200,7 +200,7 @@ function AdminLoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+    <div className="admin-auth-page min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <PostLoginWelcomeOverlay visible={welcomeVisible} variant="admin" />
       <div className="max-w-md w-full mx-auto space-y-6">
         <div className="flex items-center justify-between">

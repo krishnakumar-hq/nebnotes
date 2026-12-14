@@ -72,7 +72,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-[#E5E5EA] bg-white/95 shadow-apple-sm backdrop-blur-xl">
+      <header className="site-header sticky top-0 z-50 border-b border-[#E5E5EA] bg-white/95 shadow-apple-sm backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6 lg:px-8">
           <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2" aria-label="NEB Notes Nepal home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -118,11 +118,11 @@ export const Navbar: React.FC = () => {
             </button>
           </div>
         </div>
-        <nav className="mx-auto hidden max-w-7xl grid-cols-4 gap-2 px-6 pb-2 md:grid lg:hidden" aria-label="Primary navigation">
-          <Link href="/grades" className="min-h-11 rounded-lg px-2 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Grades</Link>
-          <Link href="/model-papers" className="min-h-11 rounded-lg px-2 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Preparation</Link>
-          <Link href="/notices" className="min-h-11 rounded-lg px-2 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Notices &amp; Announcements</Link>
-          <Link href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} className="min-h-11 rounded-lg px-2 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Student Dashboard</Link>
+        <nav className="mx-auto hidden max-w-7xl items-center gap-2 overflow-x-auto px-4 pb-2 md:flex lg:hidden" aria-label="Primary navigation">
+          <Link href="/grades" className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Grades</Link>
+          <Link href="/model-papers" className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Preparation</Link>
+          <Link href="/notices" className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Notices &amp; Announcements</Link>
+          <Link href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Student Dashboard</Link>
         </nav>
       </header>
 

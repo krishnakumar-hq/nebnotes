@@ -93,7 +93,7 @@ function DashboardContent() {
   if (authLoading || !user) return <main className="mx-auto max-w-5xl px-4 py-16" aria-live="polite"><p className="text-center text-slate-600">{authLoading ? 'Loading your study workspace…' : 'Redirecting to sign in…'}</p></main>;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="student-dashboard-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ label: 'Personal Study Dashboard' }]} />
 
       {/* Unverified Email Warning Banner */}

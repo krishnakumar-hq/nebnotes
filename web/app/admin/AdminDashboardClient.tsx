@@ -483,7 +483,7 @@ function AdminDashboardContent() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="admin-dashboard-page mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ label: 'Administration & Curriculum Coverage' }]} />
 
       {/* Header */}
