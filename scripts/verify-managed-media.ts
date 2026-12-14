@@ -72,6 +72,7 @@ assert.match(publicMedia, /status='published'/);
 assert.match(publicMedia, /json_valid\(COALESCE\(metadata_json,'\{\}'\)\)=1/);
 assert.match(publicMedia, /bucket\.head/);
 assert.match(publicMedia, /Accept-Ranges/);
+assert.ok(publicMedia.includes("../../../../lib/analytics/d1Client"));
 assert.match(publicMedia, /status='published'/);
 
 assert.match(publicContent, /safeManagedAttachments/);
@@ -86,7 +87,7 @@ assert.match(editor, /publishAt/);
 assert.match(renderer, /@\[\(\?:audio\)\]/);
 assert.match(renderer, /\/api\\\/media\\\/school/);
 assert.match(feed, /ManagedContentAttachments/);
-assert.equal(feed.includes('\\\\`'), false);
+assert.equal(feed.includes('\\`'), false);
 assert.match(health, /school-media-storage/);
 
 console.log('PASS: managed media attachment validation, owner-only upload/delete, reauthentication, published-only byte-range delivery, notice scheduling, student rendering and R2 health checks.');
