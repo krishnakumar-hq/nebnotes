@@ -56,7 +56,10 @@ async function handle(req: NextRequest, headOnly = false) {
     const publishedReference = await db.prepare(
       "SELECT id FROM managed_site_content
        WHERE status='published'
-         AND attachments_json LIKE ?1
+         AND EXISTS (
+           SELECT 1 FROM json_each(COALESCE(attachments_json,'[]')) AS attachment
+           WHERE json_extract(attachment.value,'$.storageKey') = ?1
+         )
          AND json_valid(COALESCE(metadata_json,'{}'))=1
          AND (
            content_type!='notice'
@@ -66,7 +69,7 @@ async function handle(req: NextRequest, headOnly = false) {
            )
          )
        LIMIT 1"
-    ).bind('%' + key + '%').first<{ id: string }>();
+    ).bind(key).first<{ id: string }>();
     if (!publishedReference) return jsonError('Media file not found.', 404);
   } catch {
     // Fail closed. Draft or detached files must never become public on a D1 outage.
