@@ -190,6 +190,7 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ attachment }, { status: 201, headers: NO_STORE });
   } catch {
+    try { await bucket.delete(bucketKey); } catch { /* best-effort cleanup of incomplete uploads */ }
     return jsonError('Upload failed or the actual file size did not match the declared size. No file was accepted.', 503, 'MEDIA_UPLOAD_FAILED');
   }
 }
