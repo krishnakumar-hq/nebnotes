@@ -86,6 +86,9 @@ export async function GET(req: NextRequest) {
   if (!limiter.check(ip)) return jsonError('Too many media requests. Please wait and retry.', 429);
   const result = await authorize(req, 'content.read');
   if (!result.ok) return result.response;
+  const actorUid = result.auth.uid;
+  const actorRole = result.auth.role;
+  if (!actorUid || !actorRole) return jsonError('Verified owner identity is unavailable.', 401);
 
   const bucket = getMediaBucket();
   if (!bucket) return jsonError('Media storage is not configured. Create an R2 bucket and bind it as MEDIA_BUCKET.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
@@ -93,7 +96,7 @@ export async function GET(req: NextRequest) {
   try {
     const requestedFile = new URL(req.url).searchParams.get('file');
     if (requestedFile) {
-      if (!safeOwnedKey(requestedFile, result.auth.uid)) {
+      if (!safeOwnedKey(requestedFile, actorUid)) {
         return jsonError('Media file not found.', 404, 'MEDIA_NOT_FOUND');
       }
       const object = await bucket.get(requestedFile);
@@ -139,6 +142,9 @@ export async function POST(req: NextRequest) {
   if (!limiter.check(ip)) return jsonError('Too many uploads. Please wait and retry.', 429);
   const result = await authorize(req, 'content.create');
   if (!result.ok) return result.response;
+  const actorUid = result.auth.uid;
+  const actorRole = result.auth.role;
+  if (!actorUid || !actorRole) return jsonError('Verified owner identity is unavailable.', 401);
 
   const bucket = getMediaBucket();
   if (!bucket) return jsonError('Media storage is not configured. Create an R2 bucket and bind it as MEDIA_BUCKET.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
@@ -155,7 +161,7 @@ export async function POST(req: NextRequest) {
   }
   if (!req.body) return jsonError('The upload body is empty.', 400, 'EMPTY_UPLOAD');
 
-  const bucketKey = 'school/' + result.auth.uid + '/' + crypto.randomUUID() + '-' + name;
+  const bucketKey = 'school/' + actorUid + '/' + crypto.randomUUID() + '-' + name;
   let receivedBytes = 0;
   try {
     const checkedStream = req.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
@@ -178,7 +184,7 @@ export async function POST(req: NextRequest) {
         cacheControl: 'public, max-age=31536000, immutable',
       },
       customMetadata: {
-        uploadedByUid: result.auth.uid,
+        uploadedByUid: actorUid,
         uploadedByEmail: result.auth.email || '',
         originalName: name,
       },
@@ -193,8 +199,8 @@ export async function POST(req: NextRequest) {
       size: receivedBytes,
     };
     await logSecurityAudit({
-      actorUid: result.auth.uid,
-      actorRole: result.auth.role,
+      actorUid,
+      actorRole,
       action: 'managed_media_uploaded',
       targetResource: bucketKey,
       result: 'success',
@@ -213,9 +219,12 @@ export async function DELETE(req: NextRequest) {
   if (!limiter.check(ip)) return jsonError('Too many media changes. Please wait and retry.', 429);
   const result = await authorize(req, 'content.edit');
   if (!result.ok) return result.response;
+  const actorUid = result.auth.uid;
+  const actorRole = result.auth.role;
+  if (!actorUid || !actorRole) return jsonError('Verified owner identity is unavailable.', 401);
   const payload = await req.json().catch(() => null) as { storageKey?: unknown } | null;
   const key = typeof payload?.storageKey === 'string' ? payload.storageKey : '';
-  if (!safeOwnedKey(key, result.auth.uid)) {
+  if (!safeOwnedKey(key, actorUid)) {
     return jsonError('Invalid media asset reference.', 400, 'INVALID_MEDIA_KEY');
   }
   const bucket = getMediaBucket();
