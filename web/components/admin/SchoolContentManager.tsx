@@ -10,21 +10,17 @@ import {
 } from 'firebase/auth';
 import {
   AlertCircle,
-  Archive,
   ArrowUpRight,
   Bold,
   BookOpen,
   CalendarClock,
   Check,
-  ChevronDown,
-  Clock3,
   File,
   FileImage,
   FileText,
   Film,
   ImagePlus,
   Italic,
-  Link2,
   Loader2,
   Music2,
   Plus,
@@ -34,7 +30,6 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
-  Video,
   X,
 } from 'lucide-react';
 import { CHAPTERS, SUBJECTS } from '../../../shared/data/curriculum';
@@ -137,6 +132,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [publishAt, setPublishAt] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [preview, setPreview] = useState(false);
+  const [preparingPreview, setPreparingPreview] = useState(false);
+  const [previewBody, setPreviewBody] = useState('');
+  const [previewAttachments, setPreviewAttachments] = useState<ManagedContentAttachment[]>([]);
+  const [mediaPreview, setMediaPreview] = useState<ManagedContentAttachment | null>(null);
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [search, setSearch] = useState('');
@@ -230,6 +229,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       if (!response.ok) {
         if (data?.code === 'MEDIA_BUCKET_UNAVAILABLE') {
           setAssets([]);
+          setError(data.error || 'Connect a Cloudflare R2 bucket named MEDIA_BUCKET to enable uploads.');
           return;
         }
         throw new Error(data?.error || 'Could not load the media library.');
@@ -330,7 +330,92 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     }
   };
 
+  const closeStudentPreview = () => {
+    objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    objectUrlsRef.current.clear();
+    setPreviewAttachments([]);
+    setPreviewBody('');
+    setPreview(false);
+  };
+
+  const prepareStudentPreview = async () => {
+    if (preview) {
+      closeStudentPreview();
+      return;
+    }
+    setPreparingPreview(true);
+    setError(null);
+    try {
+      const token = await user.getIdToken();
+      const mapped = await Promise.all(attachments.map(async (attachment) => {
+        if (!attachment.storageKey) return attachment;
+        const existing = objectUrlsRef.current.get(attachment.storageKey);
+        if (existing) return { ...attachment, url: existing };
+        const response = await fetch('/api/admin/media?file=' + encodeURIComponent(attachment.storageKey), {
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store',
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => null) as { error?: string } | null;
+          throw new Error(data?.error || (response.status === 413 ? 'This large file is available in the student view after publishing, but is too large for an in-admin preview.' : 'An attached media file could not be previewed.'));
+        }
+        const blob = await response.blob();
+        if (blob.size > 25 * 1024 * 1024) throw new Error('Files larger than 25 MB are not loaded into the admin preview. They will stream from the published page.');
+        const objectUrl = URL.createObjectURL(blob);
+        objectUrlsRef.current.set(attachment.storageKey, objectUrl);
+        return { ...attachment, url: objectUrl };
+      }));
+      let renderedBody = body;
+      attachments.forEach((attachment) => {
+        if (!attachment.storageKey) return;
+        const objectUrl = objectUrlsRef.current.get(attachment.storageKey);
+        if (objectUrl) renderedBody = renderedBody.split(attachment.url).join(objectUrl);
+      });
+      setPreviewBody(renderedBody);
+      setPreviewAttachments(mapped);
+      setPreview(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The student preview could not be prepared.');
+    } finally {
+      setPreparingPreview(false);
+    }
+  };
+
+  const previewAsset = async (asset: MediaAsset) => {
+    if (!asset.storageKey) return;
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch('/api/admin/media?file=' + encodeURIComponent(asset.storageKey), {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(data?.error || 'This media file could not be previewed.');
+      }
+      const blob = await response.blob();
+      if (blob.size > 25 * 1024 * 1024) throw new Error('This file is larger than the 25 MB admin preview limit. It will be streamed on the published page.');
+      const url = URL.createObjectURL(blob);
+      objectUrlsRef.current.set('asset-preview:' + asset.storageKey, url);
+      setMediaPreview({ ...asset, url });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not preview this media file.');
+    }
+  };
+
+  const closeMediaPreview = () => {
+    if (mediaPreview?.storageKey) {
+      const key = 'asset-preview:' + mediaPreview.storageKey;
+      const url = objectUrlsRef.current.get(key);
+      if (url) URL.revokeObjectURL(url);
+      objectUrlsRef.current.delete(key);
+    }
+    setMediaPreview(null);
+  };
+
   const reset = () => {
+    closeStudentPreview();
+    closeMediaPreview();
     setSelectedId('');
     setVersion(0);
     setContentType('note');
@@ -544,6 +629,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setError(null);
     setNotice(null);
     await withReauthentication('upload this media file', async () => {
+      setUploading(true);
+      setUploadProgress(0);
       try {
         await uploadRequest(file);
       } finally {
@@ -808,7 +895,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                   </select>
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => setPreview((current) => !current)} className="min-h-10 rounded-lg border border-[#D2D2D7] px-4 text-xs font-semibold text-[#424245] hover:bg-[#F5F9F5]">{preview ? 'Close preview' : 'Preview student view'}</button>
+                  <button type="button" onClick={() => void prepareStudentPreview()} disabled={preparingPreview} className="min-h-10 rounded-lg border border-[#D2D2D7] px-4 text-xs font-semibold text-[#424245] hover:bg-[#F5F9F5] disabled:opacity-50">{preparingPreview ? 'Preparing preview…' : preview ? 'Close preview' : 'Preview student view'}</button>
                   <button type="submit" disabled={saving || !canChangeSelected || !title.trim() || !body.trim() || attachments.length > 20} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-xs font-bold text-white hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-45">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : status === 'published' ? <ShieldCheck className="h-4 w-4" /> : <Save className="h-4 w-4" />}
                     {saving ? 'Saving…' : status === 'published' ? 'Publish now' : status === 'unpublished' ? 'Unpublish' : 'Save draft'}
@@ -823,8 +910,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Student page preview · {destinationLabel}</p>
                 <h3 className="mt-2 text-xl font-bold text-[#1D1D1F]">{title || 'Untitled content'}</h3>
                 {summary ? <p className="mt-2 text-sm text-[#53645A]">{summary}</p> : null}
-                <div className="mt-4 text-sm leading-7"><MathRenderer content={body || 'Content preview appears here.'} /></div>
-                {attachments.length ? <ManagedContentAttachments attachments={attachments} /> : null}
+                <div className="mt-4 text-sm leading-7"><MathRenderer content={previewBody || body || 'Content preview appears here.'} /></div>
+                {previewAttachments.length ? <ManagedContentAttachments attachments={previewAttachments} /> : null}
               </section>
             ) : null}
 
@@ -869,8 +956,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 return (
                   <article key={asset.storageKey || asset.id} className="flex min-w-0 flex-col rounded-xl border border-[#E5E5EA] p-3">
                     <div className="flex items-start gap-3"><span className="rounded-lg bg-[#F1F8F1] p-2 text-[#2E7D32]"><AssetIcon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><strong className="block break-words text-sm text-[#1D1D1F]">{asset.label}</strong><span className="mt-1 block text-[11px] text-[#6E6E73]">{asset.kind || 'file'} · {formatBytes(asset.size)}</span><span className="mt-1 block text-[11px] text-[#86868B]">{asset.uploadedAt ? new Date(asset.uploadedAt).toLocaleDateString() : 'Uploaded file'}</span></span></div>
-                    {asset.kind === 'image' && asset.url ? <div className="mt-3 flex h-32 items-center justify-center overflow-hidden rounded-lg bg-[#F8FAF8]"><img src={asset.url} alt="" className="max-h-full max-w-full object-contain" /></div> : null}
+                    
                     <div className="mt-auto flex flex-wrap gap-2 pt-3">
+                      <button type="button" onClick={() => void previewAsset(asset)} className="min-h-9 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold text-[#424245]">Preview</button>
                       <button type="button" onClick={() => attachAsset(asset)} disabled={isAttached || attachments.length >= 20 || !canChangeSelected} className="min-h-9 flex-1 rounded-lg bg-[#2E7D32] px-3 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{isAttached ? 'Attached' : 'Attach'}</button>
                       <button type="button" onClick={() => insertAssetIntoBody(asset)} disabled={!canChangeSelected} className="min-h-9 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold text-[#424245] disabled:opacity-40" title="Insert media reference into the note">Insert</button>
                       <button type="button" onClick={() => void deleteAsset(asset)} disabled={deletingMedia === asset.storageKey || !canEdit} title="Delete unused file" className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-800 disabled:opacity-40">{deletingMedia === asset.storageKey ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}</button>
@@ -882,6 +970,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
           </section>
         </div>
       )}
+
+      {mediaPreview ? (
+        <div className="fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/55 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-label="Media preview" className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between gap-3"><h2 className="min-w-0 truncate text-sm font-bold text-[#1D1D1F]">{mediaPreview.label}</h2><button type="button" onClick={closeMediaPreview} aria-label="Close media preview" className="rounded-lg p-2 hover:bg-[#F5F5F7]"><X className="h-5 w-5" /></button></div>
+            <ManagedContentAttachments attachments={[mediaPreview]} />
+          </section>
+        </div>
+      ) : null}
 
       {reauthOpen ? (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
