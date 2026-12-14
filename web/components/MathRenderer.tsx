@@ -125,7 +125,7 @@ function renderMarkdownText(text: string): string {
 
   // Render only repository-hosted educational images. External image URLs and
   // arbitrary HTML are intentionally not accepted from lesson Markdown.
-  html = html.replace(/!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+|\/notices\/[A-Za-z0-9._/-]+)\)/g, (_match, rawAlt: string, src: string) => {
+  html = html.replace(/!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+|\/notices\/[A-Za-z0-9._/-]+|\/api\/media\/school\/[A-Za-z0-9._/-]+)\)/g, (_match, rawAlt: string, src: string) => {
     if (src.includes('..') || src.includes('//')) return _match;
     const alt = rawAlt.replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
     return '<figure class="my-5 w-full"><img src="' + src + '" alt="' + alt + '" loading="lazy" decoding="async" class="mx-auto block h-auto max-h-[560px] max-w-full rounded-xl object-contain" /></figure>';
@@ -133,7 +133,7 @@ function renderMarkdownText(text: string): string {
 
   // Render local educational videos only from the managed media directory.
   html = html.replace(
-    /@\[(?:video)\]\((\/videos\/editor-content\/[A-Za-z0-9._/-]+\.(?:mp4|webm))(?:\|([^\)\n]*))?\)/g,
+    /@\[(?:video)\]\((\/videos\/editor-content\/[A-Za-z0-9._/-]+\.(?:mp4|webm)|\/api\/media\/school\/[A-Za-z0-9._/-]+\.(?:mp4|webm|mov))(?:\|([^\)\n]*))?\)/g,
     (_match, videoPath: string, rawCaption: string) => {
       if (videoPath.includes('..') || videoPath.includes('//')) return _match;
       const caption = escapeHtml((rawCaption || 'Educational video').trim());
@@ -159,7 +159,7 @@ function renderMarkdownText(text: string): string {
   // Inline PDFs are local validated files. Hydrate this placeholder with the
   // same canvas-based reader used by the local Studio preview.
   html = html.replace(
-    /@\[(?:pdf)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf)(?:\|([^\)\n]*))?\)/gi,
+    /@\[(?:pdf)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf|\/api\/media\/school\/[A-Za-z0-9._/-]+\.pdf)(?:\|([^\)\n]*))?\)/gi,
     (_match, pdfPath: string, rawCaption: string) => {
       if (pdfPath.includes('..') || pdfPath.includes('//')) return _match;
       const caption = escapeHtml((rawCaption || 'PDF document').trim());
@@ -167,10 +167,20 @@ function renderMarkdownText(text: string): string {
     }
   );
 
+
+  html = html.replace(
+    /@\[(?:audio)\]\((\/api\/media\/school\/[A-Za-z0-9._/-]+\.(?:mp3|m4a|ogg|wav|weba|webm))(?:\|([^\)\n]*))?\)/g,
+    (_match, audioPath: string, rawCaption: string) => {
+      if (audioPath.includes('..') || audioPath.includes('//')) return _match;
+      const caption = escapeHtml((rawCaption || 'Audio resource').trim());
+      return '<figure class="my-5 rounded-xl border border-[#E5E5EA] bg-white p-4"><figcaption class="mb-2 text-sm font-semibold text-[#1D1D1F]">' + caption + '</figcaption><audio controls preload="metadata" class="w-full"><source src="' + audioPath + '" /></audio></figure>';
+    }
+  );
+
   // PowerPoint slide decks are stored as macro-free .pptx assets and rendered as
   // an ordered download block in the lesson/notice body.
   html = html.replace(
-    /@\[(?:slides)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pptx)(?:\|([^\)\n]*))?\)/gi,
+    /@\[(?:slides)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pptx|\/api\/media\/school\/[A-Za-z0-9._/-]+\.pptx)(?:\|([^\)\n]*))?\)/gi,
     (_match, slidesPath: string, rawCaption: string) => {
       if (slidesPath.includes('..') || slidesPath.includes('//')) return _match;
       const caption = escapeHtml((rawCaption || 'PowerPoint slides').trim());
