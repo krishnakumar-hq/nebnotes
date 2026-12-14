@@ -78,7 +78,7 @@ jobs:
         run: npm run pages:build
 
       - name: Apply D1 migrations to disposable local browser-test database
-        run: npx wrangler d1 migrations apply nebnotes-analytics --local --config web/wrangler.toml --yes
+        run: npx wrangler d1 migrations apply nebnotes-analytics --local --config web/wrangler.toml
 
       - name: Run responsive and keyboard browser tests
         run: npm run test:e2e
