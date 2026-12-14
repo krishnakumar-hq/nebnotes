@@ -1,17 +1,119 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import type { User } from 'firebase/auth';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  EmailAuthProvider,
+  GoogleAuthProvider,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  type User,
+} from 'firebase/auth';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Bold,
+  BookOpen,
+  CalendarClock,
+  Check,
+  File,
+  FileImage,
+  FileText,
+  Film,
+  ImagePlus,
+  Italic,
+  Loader2,
+  Music2,
+  Plus,
+  RefreshCw,
+  Save,
+  Search,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import { CHAPTERS, SUBJECTS } from '../../../shared/data/curriculum';
-import type { ManagedContentStatus, ManagedContentType, ManagedDestinationType, ManagedSiteContent } from '../../../shared/data/managedSiteContent';
+import type {
+  ManagedAttachmentKind,
+  ManagedContentAttachment,
+  ManagedContentStatus,
+  ManagedContentType,
+  ManagedDestinationType,
+  ManagedSiteContent,
+} from '../../../shared/data/managedSiteContent';
 import { managedDestinationHref } from '../../../shared/data/managedSiteContent';
+import { sanitizeSafeUrl } from '../../lib/securityUtils';
+import { MathRenderer } from '../MathRenderer';
+import { ManagedContentAttachments } from '../ManagedContentAttachments';
 
 type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
+type MediaAsset = ManagedContentAttachment & { uploadedAt?: string | null };
+type Panel = 'editor' | 'media';
+type ReauthAction = () => Promise<void>;
+
 const TYPE_LABELS: Record<ManagedContentType, string> = {
-  note: 'Notes', question: 'Questions & Solutions', important_question: 'Important Questions',
-  assignment: 'Assignments', resource: 'Other Study Resource', notice: 'Notice', result: 'Result',
+  note: 'Notes',
+  question: 'Questions & solutions',
+  important_question: 'Important questions',
+  assignment: 'Assignments',
+  resource: 'Study resource',
+  notice: 'Notice',
+  result: 'Result',
 };
+
+const ACCEPTED_FILES = [
+  '.jpg', '.jpeg', '.png', '.webp', '.gif',
+  '.mp4', '.webm', '.mov',
+  '.mp3', '.m4a', '.ogg', '.wav', '.weba',
+  '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.csv',
+].join(',');
+
+function toLocalDateTime(value: unknown): string {
+  if (typeof value !== 'string' || !value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
+
+function toIsoDateTime(value: string): string {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+}
+
+function formatBytes(value?: number): string {
+  if (!value || value <= 0) return '—';
+  if (value < 1024 * 1024) return Math.ceil(value / 1024) + ' KB';
+  return (value / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function iconFor(kind?: ManagedAttachmentKind) {
+  if (kind === 'image') return FileImage;
+  if (kind === 'video') return Film;
+  if (kind === 'audio') return Music2;
+  if (kind === 'pdf' || kind === 'document') return FileText;
+  return File;
+}
+
+function getFileMime(file: File): string {
+  if (file.type) return file.type;
+  const extension = file.name.split('.').pop()?.toLowerCase();
+  const mapping: Record<string, string> = {
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif',
+    mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
+    mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', weba: 'audio/webm',
+    pdf: 'application/pdf', doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls: 'application/vnd.ms-excel',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ppt: 'application/vnd.ms-powerpoint',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    txt: 'text/plain', csv: 'text/csv',
+  };
+  return extension ? mapping[extension] || '' : '';
+}
 
 export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: Props) {
   const [items, setItems] = useState<ManagedSiteContent[]>([]);
@@ -23,140 +125,892 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [summary, setSummary] = useState('');
   const [body, setBody] = useState('');
   const [subtype, setSubtype] = useState('');
-  const [attachmentsText, setAttachmentsText] = useState('');
+  const [attachments, setAttachments] = useState<ManagedContentAttachment[]>([]);
   const [status, setStatus] = useState<ManagedContentStatus>('draft');
   const [version, setVersion] = useState(0);
+  const [priority, setPriority] = useState<'normal' | 'important' | 'urgent'>('normal');
+  const [publishAt, setPublishAt] = useState('');
+  const [expiresAt, setExpiresAt] = useState('');
   const [preview, setPreview] = useState(false);
+  const [preparingPreview, setPreparingPreview] = useState(false);
+  const [previewBody, setPreviewBody] = useState('');
+  const [previewAttachments, setPreviewAttachments] = useState<ManagedContentAttachment[]>([]);
+  const [mediaPreview, setMediaPreview] = useState<ManagedContentAttachment | null>(null);
   const [history, setHistory] = useState<HistoryRow[]>([]);
+  const [assets, setAssets] = useState<MediaAsset[]>([]);
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState<ManagedContentType | 'all'>('all');
+  const [statusFilter, setStatusFilter] = useState<ManagedContentStatus | 'all'>('all');
+  const [panel, setPanel] = useState<Panel>('editor');
+  const [linkLabel, setLinkLabel] = useState('');
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkKind, setLinkKind] = useState<ManagedAttachmentKind>('link');
   const [loading, setLoading] = useState(true);
+  const [loadingAssets, setLoadingAssets] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [deletingMedia, setDeletingMedia] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reauthOpen, setReauthOpen] = useState(false);
+  const [reauthPassword, setReauthPassword] = useState('');
+  const [reauthBusy, setReauthBusy] = useState(false);
+  const [reauthError, setReauthError] = useState<string | null>(null);
+  const [pendingActionLabel, setPendingActionLabel] = useState('complete this action');
+  const editorRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingActionRef = useRef<ReauthAction | null>(null);
+  const objectUrlsRef = useRef<Map<string, string>>(new Map());
 
-  const loadItems = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const token = await user.getIdToken();
-      const response = await fetch('/api/admin/site-content', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
-      const data = await response.json().catch(() => null) as { items?: ManagedSiteContent[]; error?: string } | null;
-      if (!response.ok) throw new Error(data?.error || `Could not load content (${response.status}).`);
-      setItems(Array.isArray(data?.items) ? data.items : []);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not load the content library.');
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  useEffect(() => { void loadItems(); }, [loadItems]);
+  const canUsePassword = user.providerData.some((provider) => provider.providerId === 'password');
+  const canUseGoogle = user.providerData.some((provider) => provider.providerId === 'google.com');
 
   const destinationOptions = useMemo(() => {
     if (contentType === 'notice') return [{ id: 'notice-board', label: 'Notice Board' }];
     if (contentType === 'result') return [{ id: 'results-board', label: 'Results Board' }];
-    if (destinationType === 'chapter') return CHAPTERS.map((chapter) => ({ id: chapter.id, label: `${SUBJECTS.find((s) => s.id === chapter.subjectId)?.name || chapter.subjectId} · ${chapter.title}` }));
-    return SUBJECTS.map((subject) => ({ id: subject.id, label: `Grade ${subject.grade} · ${subject.name}${subject.stream ? ` (${subject.stream})` : ''}` }));
+    if (destinationType === 'chapter') {
+      return CHAPTERS.map((chapter) => ({
+        id: chapter.id,
+        label: (SUBJECTS.find((subject) => subject.id === chapter.subjectId)?.name || chapter.subjectId) + ' · ' + chapter.title,
+      }));
+    }
+    return SUBJECTS.map((subject) => ({
+      id: subject.id,
+      label: 'Grade ' + subject.grade + ' · ' + subject.name + (subject.stream ? ' (' + subject.stream + ')' : ''),
+    }));
   }, [contentType, destinationType]);
 
+  const filteredItems = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return items.filter((item) => {
+      if (typeFilter !== 'all' && item.contentType !== typeFilter) return false;
+      if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+      if (!query) return true;
+      return item.title.toLowerCase().includes(query) ||
+        item.summary.toLowerCase().includes(query) ||
+        item.destinationId.toLowerCase().includes(query) ||
+        item.contentType.includes(query);
+    });
+  }, [items, search, typeFilter, statusFilter]);
+
+  const destinationLabel = destinationOptions.find((option) => option.id === destinationId)?.label || destinationId;
+  const destinationLink = selectedId ? managedDestinationHref({ contentType, destinationType, destinationId }) : null;
+  const attachedKeys = new Set(attachments.map((item) => item.storageKey).filter(Boolean));
+
+  const loadItems = useCallback(async (quiet = false) => {
+    if (!quiet) setLoading(true);
+    setError(null);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch('/api/admin/site-content', {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+      });
+      const data = await response.json().catch(() => null) as { items?: ManagedSiteContent[]; error?: string } | null;
+      if (!response.ok) throw new Error(data?.error || 'Could not load the content library (' + response.status + ').');
+      setItems(Array.isArray(data?.items) ? data.items : []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not load the content library.');
+    } finally {
+      if (!quiet) setLoading(false);
+    }
+  }, [user]);
+
+  const loadAssets = useCallback(async () => {
+    setLoadingAssets(true);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch('/api/admin/media', {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+      });
+      const data = await response.json().catch(() => null) as { assets?: MediaAsset[]; error?: string; code?: string } | null;
+      if (!response.ok) {
+        if (data?.code === 'MEDIA_BUCKET_UNAVAILABLE') {
+          setAssets([]);
+          setError(data.error || 'Connect a Cloudflare R2 bucket named MEDIA_BUCKET to enable uploads.');
+          return;
+        }
+        throw new Error(data?.error || 'Could not load the media library.');
+      }
+      setAssets(Array.isArray(data?.assets) ? data.assets : []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not load the media library.');
+    } finally {
+      setLoadingAssets(false);
+    }
+  }, [user]);
+
+  useEffect(() => { void loadItems(); }, [loadItems]);
   useEffect(() => {
-    if (contentType === 'notice') { setDestinationType('notices'); setDestinationId('notice-board'); }
-    else if (contentType === 'result') { setDestinationType('results'); setDestinationId('results-board'); }
-    else {
+    if (panel === 'media') void loadAssets();
+  }, [panel, loadAssets]);
+
+  useEffect(() => {
+    if (contentType === 'notice') {
+      setDestinationType('notices');
+      setDestinationId('notice-board');
+    } else if (contentType === 'result') {
+      setDestinationType('results');
+      setDestinationId('results-board');
+    } else {
       setDestinationType((current) => current === 'notices' || current === 'results' ? 'subject' : current);
-      setDestinationId((current) => current === 'notice-board' || current === 'results-board' || !destinationOptions.some((option) => option.id === current)
-        ? (destinationOptions[0]?.id || '') : current);
+      setDestinationId((current) => current === 'notice-board' || current === 'results-board' ||
+        !destinationOptions.some((option) => option.id === current)
+        ? (destinationOptions[0]?.id || '')
+        : current);
     }
   }, [contentType, destinationOptions]);
 
+  useEffect(() => () => {
+    objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    objectUrlsRef.current.clear();
+  }, []);
+
+  const showReauthentication = (actionLabel: string, retry: ReauthAction) => {
+    setPendingActionLabel(actionLabel);
+    pendingActionRef.current = retry;
+    setReauthPassword('');
+    setReauthError(null);
+    setReauthOpen(true);
+  };
+
+  const parseApiResponse = async <T,>(response: Response): Promise<T> => {
+    const data = await response.json().catch(() => null) as (T & { error?: string; code?: string }) | null;
+    if (!response.ok) {
+      if (response.status === 403 && data?.code === 'REAUTH_REQUIRED') {
+        throw Object.assign(new Error(data.error || 'Recent reauthentication is required.'), { code: 'REAUTH_REQUIRED' });
+      }
+      throw new Error(data?.error || 'The server rejected this operation (' + response.status + ').');
+    }
+    if (!data) throw new Error('The server returned an empty response.');
+    return data;
+  };
+
+  const reauthenticate = async (method: 'password' | 'google') => {
+    setReauthBusy(true);
+    setReauthError(null);
+    try {
+      if (method === 'password') {
+        if (!user.email || !reauthPassword) throw new Error('Enter your current account password.');
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, reauthPassword));
+      } else {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      }
+      await user.getIdToken(true);
+      const retry = pendingActionRef.current;
+      pendingActionRef.current = null;
+      setReauthOpen(false);
+      setReauthPassword('');
+      if (retry) await retry();
+    } catch (cause) {
+      const code = (cause as { code?: string })?.code || '';
+      const message = code === 'auth/wrong-password' || code === 'auth/invalid-credential'
+        ? 'That password was not accepted. Check it and try again.'
+        : code === 'auth/popup-closed-by-user'
+          ? 'Google reauthentication was cancelled.'
+          : cause instanceof Error ? cause.message : 'Reauthentication could not be completed.';
+      setReauthError(message);
+    } finally {
+      setReauthBusy(false);
+    }
+  };
+
+  const withReauthentication = async (label: string, action: ReauthAction) => {
+    try {
+      await action();
+    } catch (cause) {
+      const errorObject = cause as { code?: string; message?: string };
+      if (errorObject.code === 'REAUTH_REQUIRED') {
+        showReauthentication(label, action);
+        return;
+      }
+      setError(errorObject.message || 'The operation could not be completed.');
+    }
+  };
+
+  const closeStudentPreview = () => {
+    objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    objectUrlsRef.current.clear();
+    setPreviewAttachments([]);
+    setPreviewBody('');
+    setPreview(false);
+  };
+
+  const prepareStudentPreview = async () => {
+    if (preview) {
+      closeStudentPreview();
+      return;
+    }
+    setPreparingPreview(true);
+    setError(null);
+    try {
+      const token = await user.getIdToken();
+      const mapped = await Promise.all(attachments.map(async (attachment) => {
+        if (!attachment.storageKey) return attachment;
+        const existing = objectUrlsRef.current.get(attachment.storageKey);
+        if (existing) return { ...attachment, url: existing };
+        const response = await fetch('/api/admin/media?file=' + encodeURIComponent(attachment.storageKey), {
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store',
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => null) as { error?: string } | null;
+          throw new Error(data?.error || (response.status === 413 ? 'This large file is available in the student view after publishing, but is too large for an in-admin preview.' : 'An attached media file could not be previewed.'));
+        }
+        const blob = await response.blob();
+        if (blob.size > 25 * 1024 * 1024) throw new Error('Files larger than 25 MB are not loaded into the admin preview. They will stream from the published page.');
+        const objectUrl = URL.createObjectURL(blob);
+        objectUrlsRef.current.set(attachment.storageKey, objectUrl);
+        return { ...attachment, url: objectUrl };
+      }));
+      let renderedBody = body;
+      attachments.forEach((attachment) => {
+        if (!attachment.storageKey) return;
+        const objectUrl = objectUrlsRef.current.get(attachment.storageKey);
+        if (objectUrl) renderedBody = renderedBody.split(attachment.url).join(objectUrl);
+      });
+      setPreviewBody(renderedBody);
+      setPreviewAttachments(mapped);
+      setPreview(true);
+    } catch (cause) {
+      objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      objectUrlsRef.current.clear();
+      setPreviewAttachments([]);
+      setPreviewBody('');
+      setPreview(false);
+      setError(cause instanceof Error ? cause.message : 'The student preview could not be prepared.');
+    } finally {
+      setPreparingPreview(false);
+    }
+  };
+
+  const previewAsset = async (asset: MediaAsset) => {
+    if (!asset.storageKey) return;
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch('/api/admin/media?file=' + encodeURIComponent(asset.storageKey), {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(data?.error || 'This media file could not be previewed.');
+      }
+      const blob = await response.blob();
+      if (blob.size > 25 * 1024 * 1024) throw new Error('This file is larger than the 25 MB admin preview limit. It will be streamed on the published page.');
+      const url = URL.createObjectURL(blob);
+      objectUrlsRef.current.set('asset-preview:' + asset.storageKey, url);
+      setMediaPreview({ ...asset, url });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not preview this media file.');
+    }
+  };
+
+  const closeMediaPreview = () => {
+    if (mediaPreview?.storageKey) {
+      const key = 'asset-preview:' + mediaPreview.storageKey;
+      const url = objectUrlsRef.current.get(key);
+      if (url) URL.revokeObjectURL(url);
+      objectUrlsRef.current.delete(key);
+    }
+    setMediaPreview(null);
+  };
+
   const reset = () => {
-    setSelectedId(''); setVersion(0); setTitle(''); setSummary(''); setBody(''); setSubtype(''); setAttachmentsText(''); setStatus('draft');
-    setPreview(false); setHistory([]); setNotice(null); setError(null);
+    closeStudentPreview();
+    closeMediaPreview();
+    setSelectedId('');
+    setVersion(0);
+    setContentType('note');
+    setDestinationType('subject');
+    setDestinationId(SUBJECTS[0]?.id || '');
+    setTitle('');
+    setSummary('');
+    setBody('');
+    setSubtype('');
+    setAttachments([]);
+    setStatus('draft');
+    setPriority('normal');
+    setPublishAt('');
+    setExpiresAt('');
+    setPreview(false);
+    setHistory([]);
+    setNotice(null);
+    setError(null);
+    setPanel('editor');
   };
 
   const selectItem = async (item: ManagedSiteContent) => {
-    setSelectedId(item.id); setVersion(item.version); setContentType(item.contentType);
-    setDestinationType(item.destinationType); setDestinationId(item.destinationId);
-    setTitle(item.title); setSummary(item.summary); setBody(item.body); setStatus(item.status);
-    setSubtype(item.subtype || ''); setAttachmentsText((item.attachments || []).map((attachment) => `${attachment.label}\t${attachment.url}`).join('\n'));
-    setPreview(false); setNotice(null); setError(null); setHistory([]);
+    closeMediaPreview();
+    closeStudentPreview();
+    setSelectedId(item.id);
+    setVersion(item.version);
+    setContentType(item.contentType);
+    setDestinationType(item.destinationType);
+    setDestinationId(item.destinationId);
+    setTitle(item.title);
+    setSummary(item.summary);
+    setBody(item.body);
+    setSubtype(item.subtype || '');
+    setAttachments(Array.isArray(item.attachments) ? item.attachments : []);
+    setStatus(item.status);
+    setPriority(item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal');
+    setPublishAt(toLocalDateTime(item.metadata?.publishAt));
+    setExpiresAt(toLocalDateTime(item.metadata?.expiresAt));
+    setNotice(null);
+    setError(null);
+    setHistory([]);
+    setPanel('editor');
     try {
       const token = await user.getIdToken();
-      const response = await fetch(`/api/admin/site-content?historyFor=${encodeURIComponent(item.id)}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+      const response = await fetch('/api/admin/site-content?historyFor=' + encodeURIComponent(item.id), {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+      });
       if (response.ok) {
         const data = await response.json() as { history?: HistoryRow[] };
         setHistory(data.history || []);
       }
-    } catch { /* Content history stays empty if the history request fails. */ }
+    } catch {
+      setError('The version history could not be loaded. The saved content remains unchanged.');
+    }
+  };
+
+  const saveRequest = async (payload: Record<string, unknown>) => {
+    const token = await user.getIdToken();
+    const response = await fetch('/api/admin/site-content', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await parseApiResponse<{ item: ManagedSiteContent }>(response);
+    setSelectedId(data.item.id);
+    setVersion(data.item.version);
+    setStatus(data.item.status);
+    setNotice(data.item.status === 'published' ? 'Published: ' + data.item.title : data.item.status === 'unpublished' ? 'Unpublished: ' + data.item.title : 'Draft saved: ' + data.item.title);
+    await loadItems(true);
+    const tokenAgain = await user.getIdToken();
+    const historyResponse = await fetch('/api/admin/site-content?historyFor=' + encodeURIComponent(data.item.id), {
+      headers: { Authorization: 'Bearer ' + tokenAgain },
+      cache: 'no-store',
+    });
+    if (historyResponse.ok) setHistory(((await historyResponse.json()) as { history?: HistoryRow[] }).history || []);
   };
 
   const save = async (event: FormEvent) => {
-    event.preventDefault(); setSaving(true); setError(null); setNotice(null);
-    const nextStatus: ManagedContentStatus = status;
-    try {
-      const token = await user.getIdToken();
-      const response = await fetch('/api/admin/site-content', {
-        method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: selectedId || undefined, version: selectedId ? version : undefined,
-          contentType, destinationType, destinationId, title, summary, body, subtype,
-          attachments: attachmentsText.split('\n').filter(Boolean).map((line) => { const [label, url] = line.split('\t'); return { label: label?.trim(), url: url?.trim() }; }), status: nextStatus }),
-      });
-      const data = await response.json().catch(() => null) as { item?: ManagedSiteContent; error?: string } | null;
-      if (!response.ok || !data?.item) throw new Error(data?.error || `Save failed (${response.status}).`);
-      setSelectedId(data.item.id); setVersion(data.item.version); setStatus(data.item.status);
-      setNotice(`${data.item.status === 'published' ? 'Published' : data.item.status === 'unpublished' ? 'Unpublished' : 'Draft saved'}: ${data.item.title}`);
-      await loadItems();
-      const tokenAgain = await user.getIdToken();
-      const historyResponse = await fetch(`/api/admin/site-content?historyFor=${encodeURIComponent(data.item.id)}`, { headers: { Authorization: `Bearer ${tokenAgain}` }, cache: 'no-store' });
-      if (historyResponse.ok) setHistory(((await historyResponse.json()) as { history?: HistoryRow[] }).history || []);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The content could not be saved.');
-    } finally { setSaving(false); }
+    event.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    const metadata: Record<string, string | number | boolean> = {};
+    if (contentType === 'notice') {
+      metadata.priority = priority;
+      const publishIso = toIsoDateTime(publishAt);
+      const expiresIso = toIsoDateTime(expiresAt);
+      if (publishIso) metadata.publishAt = publishIso;
+      if (expiresIso) metadata.expiresAt = expiresIso;
+    }
+    const payload: Record<string, unknown> = {
+      id: selectedId || undefined,
+      version: selectedId ? version : undefined,
+      contentType,
+      destinationType,
+      destinationId,
+      title,
+      summary,
+      body,
+      subtype,
+      metadata,
+      attachments,
+      status,
+    };
+    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : 'save this content', async () => {
+      setSaving(true);
+      try {
+        await saveRequest(payload);
+      } finally {
+        setSaving(false);
+      }
+    });
+    setSaving(false);
   };
 
-  const destinationLabel = destinationOptions.find((option) => option.id === destinationId)?.label || destinationId;
-  const destinationLink = selectedId ? managedDestinationHref({ contentType, destinationType, destinationId }) : null;
+  const insertText = (before: string, after = before) => {
+    const node = editorRef.current;
+    if (!node) {
+      setBody((current) => current + before + after);
+      return;
+    }
+    const start = node.selectionStart;
+    const end = node.selectionEnd;
+    const selected = body.slice(start, end);
+    const updated = body.slice(0, start) + before + selected + after + body.slice(end);
+    setBody(updated);
+    requestAnimationFrame(() => {
+      node.focus();
+      const cursor = start + before.length + selected.length + after.length;
+      node.setSelectionRange(cursor, cursor);
+    });
+  };
+
+  const removeAttachment = (index: number) => {
+    setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index));
+  };
+
+  const attachAsset = (asset: MediaAsset) => {
+    if (attachments.length >= 20) {
+      setError('A content item can have up to 20 attachments.');
+      return;
+    }
+    if (attachments.some((entry) => entry.storageKey && entry.storageKey === asset.storageKey)) {
+      setNotice('This file is already attached to the content.');
+      return;
+    }
+    setAttachments((current) => [...current, asset]);
+    setNotice('Attached ' + asset.label + '. Save the draft or publish to make it visible to students.');
+    setPanel('editor');
+  };
+
+  const addExternalLink = () => {
+    const label = linkLabel.trim();
+    const url = sanitizeSafeUrl(linkUrl, { allowRelative: true });
+    if (!label || !url) {
+      setError('Enter a label and a valid HTTPS or site-relative URL.');
+      return;
+    }
+    if (attachments.length >= 20) {
+      setError('A content item can have up to 20 attachments.');
+      return;
+    }
+    setAttachments((current) => [...current, { id: 'link-' + crypto.randomUUID(), label, url, kind: linkKind }]);
+    setLinkLabel('');
+    setLinkUrl('');
+    setLinkKind('link');
+    setNotice('Resource link added to this content. Save the draft or publish to make it visible.');
+  };
+
+  const uploadRequest = async (file: File) => {
+    const mime = getFileMime(file);
+    if (!mime) throw new Error('This file type is not supported.');
+    const token = await user.getIdToken();
+    await new Promise<void>((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open('POST', '/api/admin/media');
+      request.setRequestHeader('Authorization', 'Bearer ' + token);
+      request.setRequestHeader('Content-Type', mime);
+      request.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
+      request.setRequestHeader('X-File-Size', String(file.size));
+      request.upload.onprogress = (event) => {
+        if (event.lengthComputable) setUploadProgress(Math.min(100, Math.round(event.loaded / event.total * 100)));
+      };
+      request.onerror = () => reject(new Error('Upload failed because the network connection was interrupted.'));
+      request.onload = () => {
+        const data = (() => { try { return JSON.parse(request.responseText); } catch { return null; } })() as { attachment?: MediaAsset; error?: string; code?: string } | null;
+        if (request.status === 201 && data?.attachment) {
+          setAttachments((current) => current.length < 20 ? [...current, data.attachment!] : current);
+          setNotice('Uploaded and attached ' + (data.attachment.label || file.name) + '. Save this draft or publish to make the file visible.');
+          resolve();
+          return;
+        }
+        if (request.status === 403 && data?.code === 'REAUTH_REQUIRED') {
+          reject(Object.assign(new Error(data.error || 'Recent reauthentication is required.'), { code: 'REAUTH_REQUIRED' }));
+          return;
+        }
+        reject(new Error(data?.error || 'The media upload failed (' + request.status + ').'));
+      };
+      request.send(file);
+    });
+    await loadAssets();
+  };
+
+  const uploadFile = async (file: File) => {
+    if (file.size <= 0 || file.size > 100 * 1024 * 1024) {
+      setError('Choose a file between 1 byte and 100 MB.');
+      return;
+    }
+    setUploading(true);
+    setUploadProgress(0);
+    setError(null);
+    setNotice(null);
+    await withReauthentication('upload this media file', async () => {
+      setUploading(true);
+      setUploadProgress(0);
+      try {
+        await uploadRequest(file);
+      } finally {
+        setUploading(false);
+        setUploadProgress(0);
+      }
+    });
+    setUploading(false);
+  };
+
+  const deleteAssetRequest = async (asset: MediaAsset) => {
+    if (!asset.storageKey) return;
+    const token = await user.getIdToken();
+    const response = await fetch('/api/admin/media', {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ storageKey: asset.storageKey }),
+    });
+    await parseApiResponse<{ success: boolean }>(response);
+    setAssets((current) => current.filter((entry) => entry.storageKey !== asset.storageKey));
+    setAttachments((current) => current.filter((entry) => entry.storageKey !== asset.storageKey));
+    setNotice('Deleted ' + asset.label + ' from the media library.');
+  };
+
+  const deleteAsset = async (asset: MediaAsset) => {
+    const storageKey = asset.storageKey;
+    if (!storageKey || !window.confirm('Delete "' + asset.label + '" permanently? This cannot be undone.')) return;
+    setDeletingMedia(storageKey);
+    setError(null);
+    setNotice(null);
+    await withReauthentication('delete this media file', async () => {
+      setDeletingMedia(storageKey);
+      try {
+        await deleteAssetRequest(asset);
+      } finally {
+        setDeletingMedia('');
+      }
+    });
+    setDeletingMedia('');
+  };
+
+  const mediaSnippet = (asset: MediaAsset): string => {
+    if (asset.kind === 'image') return '![' + asset.label + '](' + asset.url + ')';
+    if (asset.kind === 'video') return '@[video](' + asset.url + '|' + asset.label + ')';
+    if (asset.kind === 'audio') return '@[audio](' + asset.url + '|' + asset.label + ')';
+    if (asset.kind === 'pdf') return '@[pdf](' + asset.url + '|' + asset.label + ')';
+    if (asset.kind === 'document') return '[' + asset.label + '](' + asset.url + ')';
+    return asset.url;
+  };
+
+  const insertAssetIntoBody = (asset: MediaAsset) => {
+    insertText((body.trim() ? '\n\n' : '') + mediaSnippet(asset), '');
+    setNotice('Inserted media reference into the note. Also keep it attached so it remains associated with the published item.');
+    attachAsset(asset);
+  };
+
+  const visibleItems = filteredItems.slice(0, 500);
+  const canStartNew = canCreate || canPublish;
+  const canChangeSelected = selectedId ? canEdit || canPublish : canStartNew;
 
   return (
-    <div className="school-content-manager grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby="school-content-library">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div><h2 id="school-content-library" className="text-base font-bold text-slate-900">School Content Library</h2><p className="mt-1 text-xs text-slate-500">Persistent records in Cloudflare D1</p></div>
-          <button type="button" onClick={() => void loadItems()} disabled={loading} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-50">{loading ? 'Refreshing…' : 'Refresh'}</button>
+    <div className="school-content-manager w-full min-w-0 space-y-5">
+      <header className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[.15em] text-[#2E7D32]">Publishing workspace</p>
+            <h2 className="mt-1 text-xl font-bold text-[#1D1D1F] sm:text-2xl">School content & media</h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[#53645A]">
+              Create notes, questions, assignments, notices and results. Attach PDFs, images, video, audio and documents, preview the finished page, then save a draft or publish it to the exact destination.
+            </p>
+          </div>
+          <button type="button" onClick={() => { reset(); }} disabled={!canStartNew} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-50">
+            <Plus className="h-4 w-4" /> New content
+          </button>
         </div>
-        {loading && <p role="status" className="text-xs text-slate-500">Loading saved content…</p>}
-        {error && <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{error}</p>}
-        {!loading && items.length === 0 && <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-600">No managed content yet. Existing static lessons remain available.</p>}
-        <ul className="max-h-[60vh] space-y-2 overflow-y-auto">
-          {items.map((item) => <li key={item.id}><button type="button" onClick={() => void selectItem(item)} className={`w-full rounded-xl border p-3 text-left hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${selectedId === item.id ? 'border-blue-400 bg-blue-50' : 'border-slate-200'}`}><span className="block text-sm font-semibold text-slate-900">{item.title}</span><span className="mt-1 block text-[11px] capitalize text-slate-500">{TYPE_LABELS[item.contentType]} · {item.status} · v{item.version}</span></button></li>)}
-        </ul>
-      </section>
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-[#E5E5EA] pt-4" role="tablist" aria-label="Content workspace">
+          <button type="button" role="tab" aria-selected={panel === 'editor'} onClick={() => setPanel('editor')} className={panel === 'editor' ? 'rounded-xl bg-[#2E7D32] px-4 py-2.5 text-sm font-semibold text-white' : 'rounded-xl border border-[#E5E5EA] bg-white px-4 py-2.5 text-sm font-semibold text-[#424245] hover:bg-[#F5F9F5]'}>
+            <BookOpen className="mr-2 inline h-4 w-4" /> Content editor
+          </button>
+          <button type="button" role="tab" aria-selected={panel === 'media'} onClick={() => setPanel('media')} className={panel === 'media' ? 'rounded-xl bg-[#2E7D32] px-4 py-2.5 text-sm font-semibold text-white' : 'rounded-xl border border-[#E5E5EA] bg-white px-4 py-2.5 text-sm font-semibold text-[#424245] hover:bg-[#F5F9F5]'}>
+            <ImagePlus className="mr-2 inline h-4 w-4" /> Media library
+            <span className="ml-2 rounded-full bg-black/10 px-2 py-0.5 text-xs">{assets.length}</span>
+          </button>
+        </div>
+      </header>
 
-      <div className="space-y-5">
-        <form onSubmit={save} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-bold text-slate-900">{selectedId ? 'Edit managed content' : 'Create content'}</h2><p className="mt-1 text-xs text-slate-500">Choose the destination before saving or publishing.</p></div><button type="button" onClick={reset} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">New draft</button></div>
-          {(error || notice) && <p role={error ? 'alert' : 'status'} className={`rounded-lg p-3 text-xs ${error ? 'border border-rose-200 bg-rose-50 text-rose-800' : 'border border-emerald-200 bg-emerald-50 text-emerald-800'}`}>{error || notice}</p>}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-xs font-semibold text-slate-700">Category<select value={contentType} onChange={(event) => setContentType(event.target.value as ManagedContentType)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" disabled={Boolean(selectedId) && !canEdit}><option value="note">Notes</option><option value="question">Questions &amp; Solutions</option><option value="important_question">Important Questions</option><option value="assignment">Assignments</option><option value="resource">Other Study Resource</option><option value="notice">Notice</option><option value="result">Result</option></select></label>
-            <label className="text-xs font-semibold text-slate-700">Destination type<select value={destinationType} onChange={(event) => setDestinationType(event.target.value as ManagedDestinationType)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" disabled={contentType === 'notice' || contentType === 'result'}><option value="subject">Subject page</option><option value="chapter">Lesson page</option><option value="notices">Notice Board</option><option value="results">Results</option></select></label>
+      {(error || notice) && (
+        <div role={error ? 'alert' : 'status'} className={error ? 'flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900' : 'flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900'}>
+          {error ? <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" /> : <Check className="mt-0.5 h-5 w-5 shrink-0" />}
+          <span className="min-w-0 flex-1">{error || notice}</span>
+          <button type="button" aria-label="Dismiss message" onClick={() => { setError(null); setNotice(null); }}><X className="h-4 w-4" /></button>
+        </div>
+      )}
+
+      {panel === 'editor' ? (
+        <div className="grid min-w-0 grid-cols-1 gap-5 2xl:grid-cols-[minmax(280px,.85fr)_minmax(0,2fr)]">
+          <aside className="min-w-0 rounded-2xl border border-[#E5E5EA] bg-white p-4 shadow-sm sm:p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="font-bold text-[#1D1D1F]">Content library</h3>
+                <p className="mt-1 text-xs text-[#6E6E73]">{items.length} saved item{items.length === 1 ? '' : 's'} in Cloudflare D1</p>
+              </div>
+              <button type="button" onClick={() => void loadItems()} disabled={loading} aria-label="Refresh content library" className="rounded-lg border border-[#E5E5EA] p-2 text-[#424245] hover:bg-[#F5F9F5] disabled:opacity-50">
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+              </button>
+            </div>
+            <label className="mt-4 block text-xs font-semibold text-[#53645A]">
+              Search library
+              <span className="relative mt-1 block">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868B]" />
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Title, destination or category" className="min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white py-2 pl-9 pr-3 text-sm text-[#1D1D1F]" />
+              </span>
+            </label>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <select aria-label="Filter by content type" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as ManagedContentType | 'all')} className="min-h-10 min-w-0 rounded-lg border border-[#D2D2D7] px-2 text-xs">
+                <option value="all">All categories</option>
+                {Object.entries(TYPE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+              <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as ManagedContentStatus | 'all')} className="min-h-10 min-w-0 rounded-lg border border-[#D2D2D7] px-2 text-xs">
+                <option value="all">All statuses</option>
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+                <option value="unpublished">Unpublished</option>
+              </select>
+            </div>
+            <div className="mt-4 max-h-[72vh] space-y-2 overflow-y-auto pr-1">
+              {loading ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading saved content…</p> : null}
+              {!loading && visibleItems.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-4 text-sm text-[#53645A]">No content matches these filters. Create a new item to get started.</div> : null}
+              {visibleItems.map((item) => (
+                <button key={item.id} type="button" onClick={() => void selectItem(item)} className={selectedId === item.id ? 'w-full rounded-xl border border-[#2E7D32] bg-[#F2F8F2] p-3 text-left ring-1 ring-[#2E7D32]/20' : 'w-full rounded-xl border border-[#E5E5EA] bg-white p-3 text-left transition hover:border-[#B9CFBC] hover:bg-[#FAFCFA]'}>
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 text-sm font-semibold leading-5 text-[#1D1D1F]">{item.title}</span>
+                    <span className={item.status === 'published' ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800' : item.status === 'draft' ? 'shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900' : 'shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700'}>{item.status}</span>
+                  </span>
+                  <span className="mt-2 block text-[11px] capitalize text-[#6E6E73]">{TYPE_LABELS[item.contentType]} · v{item.version}</span>
+                  <span className="mt-1 block truncate text-[11px] text-[#86868B]">{item.destinationId}</span>
+                  {item.attachments?.length ? <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#2E7D32]"><ImagePlus className="h-3.5 w-3.5" /> {item.attachments.length} attached file{item.attachments.length === 1 ? '' : 's'}</span> : null}
+                </button>
+              ))}
+            </div>
+          </aside>
+
+          <div className="min-w-0 space-y-5">
+            <form onSubmit={save} className="min-w-0 space-y-5 rounded-2xl border border-[#E5E5EA] bg-white p-4 shadow-sm sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E5EA] pb-4">
+                <div>
+                  <h3 className="text-lg font-bold text-[#1D1D1F]">{selectedId ? 'Edit content' : 'Create new content'}</h3>
+                  <p className="mt-1 text-sm text-[#6E6E73]">The preview below uses the same renderer as the student website.</p>
+                  {selectedId ? <p className="mt-1 text-[11px] text-[#86868B]">ID: {selectedId} · Version {version}</p> : null}
+                </div>
+                <button type="button" onClick={reset} disabled={!canStartNew} className="min-h-10 rounded-lg border border-[#D2D2D7] px-3 py-2 text-xs font-semibold text-[#424245] hover:bg-[#F5F9F5] disabled:opacity-50">Clear / new draft</button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-semibold text-[#53645A]">Content category
+                  <select value={contentType} onChange={(event) => setContentType(event.target.value as ManagedContentType)} disabled={Boolean(selectedId) && !canEdit} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
+                    {Object.entries(TYPE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                  </select>
+                </label>
+                <label className="block text-xs font-semibold text-[#53645A]">Destination type
+                  <select value={destinationType} onChange={(event) => setDestinationType(event.target.value as ManagedDestinationType)} disabled={contentType === 'notice' || contentType === 'result'} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
+                    <option value="subject">Subject page</option>
+                    <option value="chapter">Lesson / chapter page</option>
+                    <option value="notices">Notice Board</option>
+                    <option value="results">Results Board</option>
+                  </select>
+                </label>
+              </div>
+
+              <label className="block text-xs font-semibold text-[#53645A]">Exact public destination
+                <select required value={destinationId} onChange={(event) => setDestinationId(event.target.value)} disabled={contentType === 'notice' || contentType === 'result'} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
+                  {destinationOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                </select>
+                <span className="mt-1 block font-normal text-[#6E6E73]">This item will appear at: {destinationLabel}</span>
+              </label>
+
+              <label className="block text-xs font-semibold text-[#53645A]">Title
+                <input required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} disabled={!canChangeSelected} placeholder="Enter the title students will see" className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] px-3 text-sm text-[#1D1D1F]" />
+              </label>
+              <label className="block text-xs font-semibold text-[#53645A]">Lesson / notice label (optional)
+                <input maxLength={80} value={subtype} onChange={(event) => setSubtype(event.target.value)} disabled={!canChangeSelected} placeholder="e.g. Chapter 2, Solved example, Exam notice" className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] px-3 text-sm text-[#1D1D1F]" />
+              </label>
+              <label className="block text-xs font-semibold text-[#53645A]">Short summary (optional)
+                <textarea maxLength={800} rows={2} value={summary} onChange={(event) => setSummary(event.target.value)} disabled={!canChangeSelected} placeholder="A short description for the listing" className="mt-1 w-full rounded-xl border border-[#D2D2D7] px-3 py-2 text-sm text-[#1D1D1F]" />
+              </label>
+
+              {contentType === 'notice' ? (
+                <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                  <div className="flex items-center gap-2 text-sm font-bold text-amber-950"><CalendarClock className="h-4 w-4" /> Notice publishing options</div>
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <label className="text-xs font-semibold text-[#53645A]">Priority
+                      <select value={priority} onChange={(event) => setPriority(event.target.value as 'normal' | 'important' | 'urgent')} className="mt-1 min-h-10 w-full rounded-lg border border-amber-200 bg-white px-2 text-sm">
+                        <option value="normal">Normal</option><option value="important">Important</option><option value="urgent">Urgent</option>
+                      </select>
+                    </label>
+                    <label className="text-xs font-semibold text-[#53645A]">Publish at (optional)
+                      <input type="datetime-local" value={publishAt} onChange={(event) => setPublishAt(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-amber-200 bg-white px-2 text-xs" />
+                    </label>
+                    <label className="text-xs font-semibold text-[#53645A]">Expires at (optional)
+                      <input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-amber-200 bg-white px-2 text-xs" />
+                    </label>
+                  </div>
+                  <p className="mt-2 text-[11px] text-amber-900">Scheduled and expired notices remain stored; the public Notice Board only shows notices inside their active date window.</p>
+                </section>
+              ) : null}
+
+              <section className="min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="managed-content-body" className="text-xs font-semibold text-[#53645A]">Main content · Markdown and LaTeX supported</label>
+                  <span className="text-[11px] text-[#86868B]">{body.length.toLocaleString()} / 80,000 characters</span>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1 rounded-t-xl border border-b-0 border-[#D2D2D7] bg-[#F8FAF8] p-2">
+                  <button type="button" onClick={() => insertText('## ', '')} disabled={!canChangeSelected} title="Insert heading" className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs font-semibold">H2</button>
+                  <button type="button" onClick={() => insertText('**', '**')} disabled={!canChangeSelected} title="Bold" className="rounded-lg border border-[#E5E5EA] bg-white p-2"><Bold className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => insertText('*', '*')} disabled={!canChangeSelected} title="Italic" className="rounded-lg border border-[#E5E5EA] bg-white p-2"><Italic className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => insertText('\n- ', '')} disabled={!canChangeSelected} title="Bullet list" className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs font-semibold">• List</button>
+                  <button type="button" onClick={() => insertText('\n1. ', '')} disabled={!canChangeSelected} title="Numbered list" className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs font-semibold">1. List</button>
+                  <button type="button" onClick={() => insertText('\n$$\n', '\n$$\n')} disabled={!canChangeSelected} title="Display equation" className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs font-semibold">∑ Equation</button>
+                  <button type="button" onClick={() => insertText('$', '$')} disabled={!canChangeSelected} title="Inline equation" className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs font-semibold">$x$</button>
+                  <button type="button" onClick={() => setPanel('media')} className="rounded-lg border border-[#C5D9C8] bg-[#F1F8F1] px-3 py-2 text-xs font-semibold text-[#21652A]"><ImagePlus className="mr-1 inline h-3.5 w-3.5" /> Add media</button>
+                </div>
+                <textarea id="managed-content-body" ref={editorRef} required maxLength={80000} rows={16} value={body} onChange={(event) => setBody(event.target.value)} disabled={!canChangeSelected} placeholder={'Write the lesson, answer, notice or result here.\n\nUse ## for headings, **bold**, $inline math$, and $$\ndisplay math\n$$.\n\nUploaded files can be inserted from the Media Library.'} className="min-h-[320px] w-full resize-y rounded-b-xl border border-[#D2D2D7] px-3 py-3 font-mono text-sm leading-6 text-[#1D1D1F]" />
+                <p className="mt-1 text-[11px] text-[#6E6E73]">Content is authored manually. The editor does not generate academic material.</p>
+              </section>
+
+              <section className="space-y-3 rounded-xl border border-[#E5E5EA] bg-[#FAFCFA] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div><h4 className="text-sm font-bold text-[#1D1D1F]">Attached resources ({attachments.length}/20)</h4><p className="mt-1 text-xs text-[#6E6E73]">Images, PDF, videos, audio, documents and safe links.</p></div>
+                  <button type="button" onClick={() => setPanel('media')} className="min-h-9 rounded-lg border border-[#BFD3C2] bg-white px-3 text-xs font-semibold text-[#21652A]"><ImagePlus className="mr-1 inline h-4 w-4" /> Browse media</button>
+                </div>
+                {attachments.length === 0 ? <p className="rounded-lg border border-dashed border-[#D2D2D7] bg-white p-4 text-center text-xs text-[#6E6E73]">No attachments yet. Upload a file or add an external video / resource link.</p> : (
+                  <ul className="space-y-2">
+                    {attachments.map((attachment, index) => {
+                      const AttachmentIcon = iconFor(attachment.kind);
+                      return (
+                        <li key={attachment.id || attachment.storageKey || attachment.url} className="flex min-w-0 items-center gap-3 rounded-lg border border-[#E5E5EA] bg-white p-3">
+                          <span className="rounded-lg bg-[#F1F8F1] p-2 text-[#2E7D32]"><AttachmentIcon className="h-4 w-4" /></span>
+                          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[#1D1D1F]">{attachment.label}</span><span className="block truncate text-[11px] text-[#6E6E73]">{attachment.kind || 'link'} · {formatBytes(attachment.size)}</span></span>
+                          <button type="button" onClick={() => insertText((body.trim() ? '\n\n' : '') + (attachment.kind === 'image' ? '![' + attachment.label + '](' + attachment.url + ')' : attachment.kind === 'pdf' ? '@[pdf](' + attachment.url + '|' + attachment.label + ')' : attachment.kind === 'video' ? '@[video](' + attachment.url + '|' + attachment.label + ')' : attachment.kind === 'audio' ? '@[audio](' + attachment.url + '|' + attachment.label + ')' : '[' + attachment.label + '](' + attachment.url + ')'), '')} disabled={!canChangeSelected} title="Insert reference into content" className="rounded-lg border border-[#E5E5EA] px-2.5 py-2 text-[11px] font-semibold text-[#424245]">Insert</button>
+                          <button type="button" onClick={() => removeAttachment(index)} disabled={!canChangeSelected} aria-label={'Remove attachment ' + attachment.label} className="rounded-lg p-2 text-rose-700 hover:bg-rose-50 disabled:opacity-40"><X className="h-4 w-4" /></button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1.5fr_auto]">
+                  <input value={linkLabel} onChange={(event) => setLinkLabel(event.target.value)} placeholder="Resource label" aria-label="External resource label" className="min-h-10 min-w-0 rounded-lg border border-[#D2D2D7] px-3 text-xs" />
+                  <input value={linkUrl} onChange={(event) => setLinkUrl(event.target.value)} placeholder="https://… or /path" aria-label="External resource URL" className="min-h-10 min-w-0 rounded-lg border border-[#D2D2D7] px-3 text-xs" />
+                  <div className="flex gap-2">
+                    <select aria-label="External resource type" value={linkKind} onChange={(event) => setLinkKind(event.target.value as ManagedAttachmentKind)} className="min-h-10 min-w-0 rounded-lg border border-[#D2D2D7] px-2 text-xs">
+                      <option value="link">Link</option><option value="video">Video</option><option value="pdf">PDF</option><option value="image">Image</option><option value="document">Document</option>
+                    </select>
+                    <button type="button" onClick={addExternalLink} disabled={!canChangeSelected} className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-[#1D1D1F] px-3 text-xs font-semibold text-white disabled:opacity-40"><Plus className="h-3.5 w-3.5" /> Add</button>
+                  </div>
+                </div>
+              </section>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5EA] pt-4">
+                <label className="text-xs font-semibold text-[#53645A]">Publication status
+                  <select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} disabled={!canPublish && status !== 'draft'} className="ml-2 min-h-10 rounded-lg border border-[#D2D2D7] bg-white px-3 text-sm">
+                    <option value="draft">Draft — admin only</option>
+                    <option value="published" disabled={!canPublish}>Published — visible on public page</option>
+                    <option value="unpublished" disabled={!canPublish}>Unpublished — hidden from public page</option>
+                  </select>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => void prepareStudentPreview()} disabled={preparingPreview} className="min-h-10 rounded-lg border border-[#D2D2D7] px-4 text-xs font-semibold text-[#424245] hover:bg-[#F5F9F5] disabled:opacity-50">{preparingPreview ? 'Preparing preview…' : preview ? 'Close preview' : 'Preview student view'}</button>
+                  <button type="submit" disabled={saving || !canChangeSelected || !title.trim() || !body.trim() || attachments.length > 20} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-xs font-bold text-white hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-45">
+                    {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : status === 'published' ? <ShieldCheck className="h-4 w-4" /> : <Save className="h-4 w-4" />}
+                    {saving ? 'Saving…' : status === 'published' ? 'Publish now' : status === 'unpublished' ? 'Unpublish' : 'Save draft'}
+                  </button>
+                </div>
+              </div>
+              {selectedId && status === 'published' && destinationLink ? <a href={destinationLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[#21652A] underline">Open public destination <ArrowUpRight className="h-3.5 w-3.5" /></a> : null}
+            </form>
+
+            {preview ? (
+              <section className="rounded-2xl border border-[#BFD3C2] bg-white p-5 shadow-sm sm:p-6" aria-label="Student preview">
+                <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Student page preview · {destinationLabel}</p>
+                <h3 className="mt-2 text-xl font-bold text-[#1D1D1F]">{title || 'Untitled content'}</h3>
+                {summary ? <p className="mt-2 text-sm text-[#53645A]">{summary}</p> : null}
+                <div className="mt-4 text-sm leading-7"><MathRenderer content={previewBody || body || 'Content preview appears here.'} /></div>
+                {previewAttachments.filter((attachment) => !body.includes(attachment.url)).length ? <ManagedContentAttachments attachments={previewAttachments.filter((attachment) => !previewBody.includes(attachment.url))} /> : null}
+              </section>
+            ) : null}
+
+            {selectedId ? (
+              <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-[#1D1D1F]">Version history</h3><span className="text-xs text-[#6E6E73]">{history.length} version event{history.length === 1 ? '' : 's'}</span></div>
+                {history.length === 0 ? <p className="mt-3 text-xs text-[#6E6E73]">No history records were returned.</p> : <ol className="mt-3 space-y-2">{history.map((entry) => <li key={entry.version} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAF8] p-3 text-xs text-[#424245]"><span><strong>v{entry.version} · {entry.action}</strong> · {entry.actor_email || 'Administrator'}</span><time>{new Date(entry.created_at).toLocaleString()}</time></li>)}</ol>}
+              </section>
+            ) : null}
           </div>
-          <label className="block text-xs font-semibold text-slate-700">Exact public destination<select required value={destinationId} onChange={(event) => setDestinationId(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" disabled={contentType === 'notice' || contentType === 'result'}>{destinationOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select><span className="mt-1 block font-normal text-slate-500">Preview destination: {destinationLabel}</span></label>
-          <label className="block text-xs font-semibold text-slate-700">Title<input required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit && Boolean(selectedId)} /></label>
-          <label className="block text-xs font-semibold text-slate-700">Lesson or item label (optional)<input maxLength={80} value={subtype} onChange={(event) => setSubtype(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="For example: solved answer" disabled={!canEdit && Boolean(selectedId)} /></label>
-          <label className="block text-xs font-semibold text-slate-700">Summary (optional)<textarea maxLength={800} rows={2} value={summary} onChange={(event) => setSummary(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit && Boolean(selectedId)} /></label>
-          <label className="block text-xs font-semibold text-slate-700">Content<textarea required maxLength={80000} rows={10} value={body} onChange={(event) => setBody(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm" disabled={!canEdit && Boolean(selectedId)} /><span className="mt-1 block font-normal text-slate-500">Plain text is displayed safely on the selected public page.</span></label>
-          <label className="block text-xs font-semibold text-slate-700">Attachments<textarea maxLength={6000} rows={3} value={attachmentsText} onChange={(event) => setAttachmentsText(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm" placeholder={'One link per line: label<TAB>https://…'} disabled={!canEdit && Boolean(selectedId)} /><span className="mt-1 block font-normal text-slate-500">Each line needs a label, a tab, and a safe HTTPS or site-relative URL. Up to 20 links.</span></label>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="text-xs font-semibold text-slate-700">Status<select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} className="ml-2 rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="draft">Draft</option><option value="published" disabled={!canPublish}>Published</option><option value="unpublished" disabled={!canPublish}>Unpublished</option></select></label>
-            <button type="button" onClick={() => setPreview((value) => !value)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">{preview ? 'Close preview' : 'Preview'}</button>
-            <button type="submit" disabled={saving || (selectedId ? !canEdit && !canPublish : !canCreate && !canPublish)} className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{saving ? 'Saving…' : status === 'published' ? 'Publish to selected route' : status === 'unpublished' ? 'Unpublish from route' : 'Save draft'}</button>
-            {destinationLink && status === 'published' && <a href={destinationLink} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">Open public destination</a>}
-          </div>
-        </form>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div><h3 className="text-lg font-bold text-[#1D1D1F]">Media library</h3><p className="mt-1 text-sm text-[#6E6E73]">Upload and reuse images, PDF, video, audio and documents. Files stay private until attached to published content.</p></div>
+              <button type="button" onClick={() => void loadAssets()} disabled={loadingAssets} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold"><RefreshCw className={loadingAssets ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} /> Refresh</button>
+            </div>
+            <input ref={fileInputRef} type="file" accept={ACCEPTED_FILES} className="hidden" onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file) void uploadFile(file);
+            }} />
+            <div className="mt-5 rounded-2xl border-2 border-dashed border-[#BFD3C2] bg-[#F6FAF6] p-6 text-center">
+              <Upload className="mx-auto h-8 w-8 text-[#2E7D32]" />
+              <p className="mt-2 text-sm font-semibold text-[#1D1D1F]">Upload files to your media library</p>
+              <p className="mt-1 text-xs text-[#6E6E73]">Images · PDF · MP4 / WebM · audio · Word / Excel / PowerPoint · TXT / CSV</p>
+              <p className="mt-1 text-xs text-[#6E6E73]">Maximum 100 MB per file. Files are not made public until their content is published.</p>
+              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={!canCreate || uploading} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-5 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50"><Upload className="h-4 w-4" /> Choose files</button>
+            </div>
+            {uploading ? <div className="mt-4 rounded-xl border border-[#DCE5DC] bg-[#F8FAF8] p-3"><div className="flex justify-between text-xs font-semibold text-[#424245]"><span>Uploading file…</span><span>{uploadProgress}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E5E5EA]"><div className="h-full rounded-full bg-[#2E7D32] transition-all" style={{ width: uploadProgress + '%' }} /></div></div> : null}
+          </section>
 
-        {preview && <section className="rounded-2xl border border-blue-200 bg-blue-50 p-5" aria-label="Draft preview"><p className="text-[11px] font-bold uppercase text-blue-700">Preview · {destinationLabel}</p><h3 className="mt-2 text-lg font-bold text-slate-900">{title || 'Untitled draft'}</h3>{summary && <p className="mt-2 text-sm text-slate-600">{summary}</p>}<div className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-800">{body || 'Content preview appears here.'}</div></section>}
+          <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold text-[#1D1D1F]">Uploaded files ({assets.length})</h3><span className="text-xs text-[#6E6E73]">Select Attach to add a file to your current content.</span></div>
+            {loadingAssets ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading the R2 media library…</p> : null}
+            {!loadingAssets && assets.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-5 text-sm text-[#53645A]">No media files found. Upload your first file above. If the R2 bucket is not configured, the API will return a storage configuration message.</div> : null}
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {assets.map((asset) => {
+                const AssetIcon = iconFor(asset.kind);
+                const isAttached = Boolean(asset.storageKey && attachedKeys.has(asset.storageKey));
+                return (
+                  <article key={asset.storageKey || asset.id} className="flex min-w-0 flex-col rounded-xl border border-[#E5E5EA] p-3">
+                    <div className="flex items-start gap-3"><span className="rounded-lg bg-[#F1F8F1] p-2 text-[#2E7D32]"><AssetIcon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><strong className="block break-words text-sm text-[#1D1D1F]">{asset.label}</strong><span className="mt-1 block text-[11px] text-[#6E6E73]">{asset.kind || 'file'} · {formatBytes(asset.size)}</span><span className="mt-1 block text-[11px] text-[#86868B]">{asset.uploadedAt ? new Date(asset.uploadedAt).toLocaleDateString() : 'Uploaded file'}</span></span></div>
+                    
+                    <div className="mt-auto flex flex-wrap gap-2 pt-3">
+                      <button type="button" onClick={() => void previewAsset(asset)} className="min-h-9 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold text-[#424245]">Preview</button>
+                      <button type="button" onClick={() => attachAsset(asset)} disabled={isAttached || attachments.length >= 20 || !canChangeSelected} className="min-h-9 flex-1 rounded-lg bg-[#2E7D32] px-3 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{isAttached ? 'Attached' : 'Attach'}</button>
+                      <button type="button" onClick={() => insertAssetIntoBody(asset)} disabled={!canChangeSelected} className="min-h-9 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold text-[#424245] disabled:opacity-40" title="Insert media reference into the note">Insert</button>
+                      <button type="button" onClick={() => void deleteAsset(asset)} disabled={deletingMedia === asset.storageKey || !canEdit} title="Delete unused file" className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-800 disabled:opacity-40">{deletingMedia === asset.storageKey ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}</button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      )}
 
-        {selectedId && <section className="rounded-2xl border border-slate-200 bg-white p-5"><h3 className="text-sm font-bold text-slate-900">Publication history · {selectedId}</h3>{history.length === 0 ? <p className="mt-2 text-xs text-slate-500">No history records are available yet.</p> : <ol className="mt-3 space-y-2">{history.map((entry) => <li key={`${entry.version}-${entry.created_at}`} className="rounded-lg bg-slate-50 p-3 text-xs text-slate-700"><strong>v{entry.version} · {entry.action}</strong><span> · {entry.actor_email || 'Administrator'} · {new Date(entry.created_at).toLocaleString()}</span></li>)}</ol>}</section>}
-      </div>
+      {mediaPreview ? (
+        <div className="fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/55 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-label="Media preview" className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between gap-3"><h2 className="min-w-0 truncate text-sm font-bold text-[#1D1D1F]">{mediaPreview.label}</h2><button type="button" onClick={closeMediaPreview} aria-label="Close media preview" className="rounded-lg p-2 hover:bg-[#F5F5F7]"><X className="h-5 w-5" /></button></div>
+            <ManagedContentAttachments attachments={[mediaPreview]} />
+          </section>
+        </div>
+      ) : null}
+
+      {reauthOpen ? (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-labelledby="managed-reauth-title" className="w-full max-w-md rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-2xl sm:p-6">
+            <div className="flex items-start gap-3">
+              <span className="rounded-xl bg-amber-50 p-2 text-amber-800"><ShieldCheck className="h-5 w-5" /></span>
+              <div><h2 id="managed-reauth-title" className="text-lg font-bold text-[#1D1D1F]">Confirm it’s you</h2><p className="mt-1 text-sm leading-6 text-[#53645A]">Your security session is older than 15 minutes. Reauthenticate to {pendingActionLabel}. Your content will be retried automatically after verification.</p></div>
+            </div>
+            {reauthError ? <p role="alert" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{reauthError}</p> : null}
+            {canUsePassword ? (
+              <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void reauthenticate('password'); }}>
+                <label className="block text-xs font-semibold text-[#53645A]">Current account password
+                  <input type="password" autoComplete="current-password" required value={reauthPassword} onChange={(event) => setReauthPassword(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#D2D2D7] px-3 text-sm" />
+                </label>
+                <button type="submit" disabled={reauthBusy || !reauthPassword} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-sm font-semibold text-white disabled:opacity-50">{reauthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Reauthenticate and continue</button>
+              </form>
+            ) : null}
+            {canUseGoogle ? <button type="button" onClick={() => void reauthenticate('google')} disabled={reauthBusy} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D2D2D7] px-4 text-sm font-semibold text-[#1D1D1F] disabled:opacity-50">{reauthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Continue with Google to verify</button> : null}
+            {!canUsePassword && !canUseGoogle ? <p className="mt-4 text-sm text-rose-800">This account has no supported reauthentication provider. Sign out and sign in again before completing this action.</p> : null}
+            <button type="button" onClick={() => { pendingActionRef.current = null; setReauthOpen(false); setReauthError(null); }} disabled={reauthBusy} className="mt-3 min-h-10 w-full rounded-lg px-4 text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7] disabled:opacity-50">Cancel</button>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -68,6 +68,9 @@ jobs:
       - name: Run PDF export tests
         run: npm run test:pdf
 
+      - name: Verify managed media publishing and reauthentication security
+        run: npm run test:media
+
       - name: Run TypeScript typecheck
         run: npx tsc -p web/tsconfig.json --noEmit
 

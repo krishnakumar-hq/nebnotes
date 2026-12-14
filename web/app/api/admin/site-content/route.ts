@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
-import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
+import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
+import { getMediaBucket } from '../../../../lib/mediaBucket';
 import { isManagedContentType, isManagedDestination, type ManagedContentStatus } from '../../../../../shared/data/managedSiteContent';
 
 export const runtime = 'edge';
@@ -18,8 +20,8 @@ type ContentRow = {
   created_by_email: string | null; published_at: string | null;
 };
 
-function jsonError(error: string, status: number) {
-  return NextResponse.json({ error }, { status, headers: HEADERS });
+function jsonError(error: string, status: number, code?: string) {
+  return NextResponse.json({ error, code }, { status, headers: HEADERS });
 }
 
 function clientItem(row: ContentRow) {
@@ -27,7 +29,7 @@ function clientItem(row: ContentRow) {
     id: row.id, contentType: row.content_type, destinationType: row.destination_type,
     destinationId: row.destination_id, title: row.title, summary: row.summary,
     body: row.body, status: row.status, version: row.version, updatedAt: row.updated_at,
-    subtype: row.subtype || '', metadata: safeObject(row.metadata_json), attachments: safeAttachments(row.attachments_json),
+    subtype: row.subtype || '', metadata: safeObject(row.metadata_json), attachments: safeManagedAttachments(parseJson(row.attachments_json)),
     updatedBy: row.updated_by_email || 'Administrator', createdAt: row.created_at,
     createdBy: row.created_by_email || 'Administrator', publishedAt: row.published_at,
   };
@@ -36,15 +38,8 @@ function clientItem(row: ContentRow) {
 function safeObject(value?: string): Record<string, string | number | boolean> {
   try { const parsed = JSON.parse(value || '{}'); return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}; } catch { return {}; }
 }
-function safeAttachments(value?: string): Array<{ label: string; url: string }> {
-  try {
-    const parsed = JSON.parse(value || '[]');
-    if (!Array.isArray(parsed)) return [];
-    return parsed.slice(0, 20).flatMap((item) => {
-      const url = sanitizeSafeUrl(item?.url, { allowRelative: true });
-      return url && typeof item?.label === 'string' && item.label.trim() ? [{ label: item.label.trim().slice(0, 100), url }] : [];
-    });
-  } catch { return []; }
+function parseJson(value?: string): unknown {
+  try { return JSON.parse(value || '[]'); } catch { return []; }
 }
 
 function itemSnapshot(item: Record<string, unknown>, version: number, uid: string, email: string | undefined, now: string) {
@@ -112,8 +107,18 @@ export async function POST(req: NextRequest) {
       if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) && (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= 500))) metadata[key] = value;
     }
   }
-  const attachments = Array.isArray(raw.attachments) ? safeAttachments(JSON.stringify(raw.attachments)) : [];
-  if (Array.isArray(raw.attachments) && (raw.attachments.length > 20 || attachments.length !== raw.attachments.length)) return jsonError('Attachments must be safe HTTP(S) or root-relative links with labels; maximum 20.', 400);
+  if (raw.attachments !== undefined && !Array.isArray(raw.attachments)) return jsonError('Attachments must be an array.', 400);
+  const attachments = Array.isArray(raw.attachments) ? safeManagedAttachments(raw.attachments) : [];
+  if (Array.isArray(raw.attachments) && (raw.attachments.length > 20 || attachments.length !== raw.attachments.length)) return jsonError('Attachments must have a label and safe HTTPS, site-relative or managed-media URL; maximum 20.', 400);
+  for (const field of ['publishAt', 'expiresAt'] as const) {
+    if (field in metadata && (typeof metadata[field] !== 'string' || !Number.isFinite(Date.parse(metadata[field] as string)))) {
+      return jsonError('Notice publish and expiry dates must be valid ISO date/time values.', 400, 'INVALID_NOTICE_SCHEDULE');
+    }
+  }
+  if (typeof metadata.publishAt === 'string' && typeof metadata.expiresAt === 'string' &&
+      Date.parse(metadata.expiresAt) <= Date.parse(metadata.publishAt)) {
+    return jsonError('The notice expiry must be later than its scheduled publication time.', 400, 'INVALID_NOTICE_SCHEDULE');
+  }
   const status = raw.status;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
   const version = raw.version;
@@ -133,7 +138,25 @@ export async function POST(req: NextRequest) {
     auditAction: status === 'published' ? 'managed_site_content_publish' : 'managed_site_content_save',
     auditTarget: '/api/admin/site-content',
   });
-  if (!auth.authorized || !auth.uid || !auth.role) return jsonError(auth.error || 'Forbidden', auth.status);
+  if (!auth.authorized || !auth.uid || !auth.role) return jsonError(auth.error || 'Forbidden', auth.status, auth.code);
+  const managedAttachments = attachments.filter((item) => item.storageKey);
+  if (attachments.some((item) => item.url.startsWith('/api/media/') && !item.storageKey)) {
+    return jsonError('Managed media references must include a valid storage key. Remove and reattach the file from the media library.', 400);
+  }
+  if (managedAttachments.some((item) => !item.storageKey?.startsWith('school/' + auth.uid + '/'))) {
+    return jsonError('A media attachment does not belong to the current administrator account.', 403, 'MEDIA_OWNER_MISMATCH');
+  }
+  if (managedAttachments.length) {
+    const bucket = getMediaBucket();
+    if (!bucket) return jsonError('Cloudflare R2 is not configured. Managed files cannot be attached or published yet.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
+    try {
+      const checks = await Promise.all(managedAttachments.map((item) => bucket.head(item.storageKey!)));
+      if (checks.some((object) => !object)) return jsonError('One or more attached media files no longer exist. Refresh the media library and attach them again.', 409, 'MEDIA_OBJECT_MISSING');
+    } catch {
+      return jsonError('The media files could not be verified in Cloudflare R2. Nothing was published.', 503, 'MEDIA_VERIFY_FAILED');
+    }
+  }
+
   const db = getAnalyticsDb();
   if (!db) return jsonError('Cloudflare D1 is unavailable.', 503);
 

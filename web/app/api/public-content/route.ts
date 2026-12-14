@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../lib/analytics/d1Client';
 import { BoundedRateLimiter, getClientIp } from '../../../lib/securityUtils';
 import { CHAPTERS, SUBJECTS } from '../../../../shared/data/curriculum';
+import { safeManagedAttachments } from '../../../lib/managedContentAttachments';
+import type { ManagedContentAttachment } from '../../../../shared/data/managedSiteContent';
 
 export const runtime = 'edge';
 
@@ -38,12 +40,36 @@ export async function GET(req: NextRequest) {
        FROM managed_site_content WHERE destination_type=?1 AND destination_id=?2
        AND status='published' ORDER BY updated_at DESC LIMIT 200`
     ).bind(destinationType, destinationId).all<Record<string, unknown>>();
-    const items = (result.results ?? []).map((row) => {
-      let metadata = {}; let attachments = [];
-      try { const value = JSON.parse(String(row.metadataJson || '{}')); if (value && typeof value === 'object' && !Array.isArray(value)) metadata = value; } catch { /* malformed metadata is omitted */ }
-      try { const value = JSON.parse(String(row.attachmentsJson || '[]')); if (Array.isArray(value)) attachments = value.slice(0, 20); } catch { /* malformed attachments are omitted */ }
+    const now = Date.now();
+    const items = (result.results ?? []).flatMap((row) => {
+      let metadata: Record<string, string | number | boolean> = {};
+      let attachments: ManagedContentAttachment[] = [];
+      try {
+        const value = JSON.parse(String(row.metadataJson || '{}'));
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          for (const [key, entry] of Object.entries(value as Record<string, unknown>).slice(0, 30)) {
+            if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) &&
+              (typeof entry === 'boolean' || (typeof entry === 'number' && Number.isFinite(entry)) ||
+                (typeof entry === 'string' && entry.length <= 500))) {
+              metadata[key] = entry;
+            }
+          }
+        }
+      } catch { /* malformed metadata is omitted */ }
+      try {
+        attachments = safeManagedAttachments(JSON.parse(String(row.attachmentsJson || '[]')));
+      } catch { /* malformed attachment data is omitted */ }
+
+      // Notices can be scheduled and expired without changing the persistent draft.
+      if (row.contentType === 'notice') {
+        const publishAt = typeof metadata.publishAt === 'string' ? Date.parse(metadata.publishAt) : Number.NaN;
+        const expiresAt = typeof metadata.expiresAt === 'string' ? Date.parse(metadata.expiresAt) : Number.NaN;
+        if (Number.isFinite(publishAt) && publishAt > now) return [];
+        if (Number.isFinite(expiresAt) && expiresAt <= now) return [];
+      }
+
       const { metadataJson: _metadataJson, attachmentsJson: _attachmentsJson, ...item } = row;
-      return { ...item, metadata, attachments };
+      return [{ ...item, metadata, attachments }];
     });
     return NextResponse.json({ items, source: 'cloudflare-d1' }, { headers: HEADERS });
   } catch {

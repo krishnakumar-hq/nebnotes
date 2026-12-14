@@ -6,6 +6,7 @@ import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { SUBJECTS, CHAPTERS } from '../../../../../shared/data/curriculum';
 import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
+import { getMediaBucket } from '../../../../lib/mediaBucket';
 
 export const runtime = 'edge';
 
@@ -73,6 +74,16 @@ export async function GET(req: NextRequest) {
   } catch {
     checked({ id: 'firebase-storage', source: 'Firebase Storage', status: 'unavailable', detail: `Configured bucket ${bucket} protected namespace list check timed out or failed; project bucket identity remains unverified.` });
   }
+
+  const mediaBucket = getMediaBucket();
+  checked({
+    id: 'school-media-storage',
+    source: 'Cloudflare R2 school media',
+    status: mediaBucket ? 'available' : 'unavailable',
+    detail: mediaBucket
+      ? 'Private R2 bucket binding MEDIA_BUCKET is available to the Worker.'
+      : 'R2 uploads are disabled. Create the nebnotes-media bucket in Cloudflare and bind it as MEDIA_BUCKET for both production and preview environments.',
+  });
 
   const db = getAnalyticsDb();
   let trackedStudents = 0;
