@@ -96,6 +96,8 @@ async function runTests() {
 
   // Mock global fetch for Google JWKS during verifyVerifiedStudentRequest
   const originalFetch = globalThis.fetch;
+  const mockGlobals = globalThis as unknown as Record<string, unknown>;
+  const originalMockDb = mockGlobals.__MOCK_ANALYTICS_DB__;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString();
     if (url.includes('securetoken@system.gserviceaccount.com')) {
@@ -127,6 +129,19 @@ async function runTests() {
     console.log('PASS [1]: Verified student token enforcement rejects unauthenticated (401) & unverified (403)');
 
     // 2. /api/bachelors/resources access policy tests
+    // Missing D1 must fail closed rather than falling back to a legacy Firestore copy.
+    mockGlobals.__MOCK_ANALYTICS_DB__ = undefined;
+    const noD1Unit1 = await bachelorResourcesGet(
+      new NextRequest('https://nebnotes.pages.dev/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=1')
+    );
+    assert.equal(noD1Unit1.status, 503);
+    console.log('PASS [2]: Missing managed-content D1 returns 503 instead of merging legacy resources');
+
+    // With an available empty D1, static Unit 1 and verified protected resources retain their supported behavior.
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({ bind() { return this; }, all: async () => ({ success: true, results: [] }), first: async () => null, run: async () => ({ success: true }) }),
+      batch: async () => [],
+    };
     // Sem 1 Unit 1 (visitor) -> 200
     const sem1u1 = await bachelorResourcesGet(
       new NextRequest('https://nebnotes.pages.dev/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=1')
@@ -195,6 +210,7 @@ async function runTests() {
     console.log('PASS [2]: /api/bachelors/resources allows Unit 1 publicly and gates Unit 2+ to verified students');
   } finally {
     globalThis.fetch = originalFetch;
+    mockGlobals.__MOCK_ANALYTICS_DB__ = originalMockDb;
   }
 
   // 3. Static bundle & public asset hygiene
