@@ -5,7 +5,7 @@ import { getMediaBucket } from '../../../../../lib/mediaBucket';
 export const runtime = 'edge';
 
 const CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=300, s-maxage=3600',
+  'Cache-Control': 'public, max-age=60, s-maxage=60, must-revalidate',
   'X-Content-Type-Options': 'nosniff',
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Accept-Ranges': 'bytes',
@@ -55,7 +55,7 @@ async function handle(req: NextRequest, headOnly = false) {
   try {
     const publishedReference = await db.prepare(
       "SELECT id FROM managed_site_content WHERE status='published' AND attachments_json LIKE ?1 LIMIT 1"
-    ).bind(\`%\${key}%\`).first<{ id: string }>();
+    ).bind('%' + key + '%').first<{ id: string }>();
     if (!publishedReference) return jsonError('Media file not found.', 404);
   } catch {
     // Fail closed. Draft or detached files must never become public on a D1 outage.
@@ -70,8 +70,8 @@ async function handle(req: NextRequest, headOnly = false) {
     const filename = key.split('/').pop()?.replace(/^[a-f0-9-]{36}-/i, '') || 'media-file';
     const headers = new Headers(CACHE_HEADERS);
     headers.set('Content-Type', contentType);
-    headers.set('Content-Disposition', allowedInline ? \`inline; filename="\${filename}"\` : \`attachment; filename="\${filename}"\`);
-    if (metadata.etag) headers.set('ETag', \`"\${metadata.etag}"\`);
+    headers.set('Content-Disposition', allowedInline ? 'inline; filename="' + filename + '"' : 'attachment; filename="' + filename + '"');
+    if (metadata.etag) headers.set('ETag', '"' + metadata.etag + '"');
     headers.set('Content-Length', String(metadata.size));
     if (req.headers.get('if-none-match') && metadata.etag && req.headers.get('if-none-match')?.replace(/"/g, '') === metadata.etag) {
       return new Response(null, { status: 304, headers });
@@ -80,13 +80,13 @@ async function handle(req: NextRequest, headOnly = false) {
 
     const range = parseRange(req.headers.get('range'), metadata.size);
     if (range === 'invalid') {
-      headers.set('Content-Range', \`bytes */\${metadata.size}\`);
+      headers.set('Content-Range', 'bytes */' + metadata.size);
       return new Response(null, { status: 416, headers });
     }
     const object = await bucket.get(key, range ? { range } : undefined);
     if (!object) return jsonError('Media file not found.', 404);
     if (range) {
-      headers.set('Content-Range', \`bytes \${range.offset}-\${range.offset + range.length - 1}/\${metadata.size}\`);
+      headers.set('Content-Range', 'bytes ' + range.offset + '-' + (range.offset + range.length - 1) + '/' + metadata.size);
       headers.set('Content-Length', String(range.length));
       return new Response(object.body, { status: 206, headers });
     }
