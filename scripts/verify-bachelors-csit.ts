@@ -56,9 +56,9 @@ function runVerification() {
     navbarCode.includes('href="/bachelors"') && navbarCode.includes("Bachelor&apos;s"),
     'Navbar includes prominent top-level Bachelor\'s link'
   );
-  const homeCode = fs.readFileSync(path.join(__dirname, '../web/app/page.tsx'), 'utf8');
+  const homeCode = fs.readFileSync(path.join(__dirname, '../web/app/HomeClient.tsx'), 'utf8');
   assert(
-    homeCode.includes('href="/bachelors"') && homeCode.includes('href="/bachelors/csit"'),
+    homeCode.includes('href="/bachelors"') && homeCode.includes('href="/bachelors/csit"') && homeCode.includes('Explore CSIT'),
     'Homepage includes Bachelor\'s and CSIT portal entry'
   );
 
@@ -377,15 +377,21 @@ function runVerification() {
       !resourceRoute.includes(`r.id === '${practicalId}'`),
     'Course-wide API responses filter all protected resources, including CSC115 practical reports, unless the user is verified'
   );
+  const managedStudentRoute = fs.readFileSync(path.join(__dirname, '../web/app/api/bachelors/resources/route.ts'), 'utf8');
+  const managedAdminRoute = fs.readFileSync(path.join(__dirname, '../web/app/api/admin/bachelor-resources/route.ts'), 'utf8');
+  const managedMigration = fs.readFileSync(path.join(__dirname, '../migrations/0006_managed_bachelor_content.sql'), 'utf8');
+  assert(managedStudentRoute.includes('mergeWithD1Precedence') && managedStudentRoute.includes("source: 'cloudflare-d1'") && managedStudentRoute.includes("source: 'legacy-firestore'"), 'CSIT student API merges D1, legacy Firestore, and static resources with explicit precedence');
+  assert(managedStudentRoute.includes("item.status === 'published' || item.status === 'verified'") && managedStudentRoute.includes('managedItems.filter((item) => isVerifiedUser || item.unitNumber === 1)'), 'CSIT managed drafts stay hidden and Unit 2+ managed records remain gated');
+  assert(managedAdminRoute.includes('getAnalyticsDb()') && managedAdminRoute.includes('managed_bachelor_content_history') && !managedAdminRoute.includes("method: 'PATCH'"), 'CSIT admin writes and version history use D1 without Firestore write fallback');
+  assert(managedAdminRoute.includes('STALE_VERSION') && managedAdminRoute.includes("raw.restoreVersion === true") && managedMigration.includes('CREATE TABLE IF NOT EXISTS managed_bachelor_content_history'), 'CSIT edit conflicts, history, and restoration are versioned by additive migration 0006');
 
   // 12. Security & Admin permission checks
   const rules = fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf8');
   assert(rules.includes('bachelor_state') && rules.includes('isAdmin()'), 'Firestore rules protect Bachelor\'s user state and admin content');
   const adminPage = fs.readFileSync(path.join(__dirname, '../web/app/admin/page.tsx'), 'utf8');
   assert(
-    adminPage.includes('Boolean(user && serverAdminVerified)') &&
-      adminPage.includes('/api/admin/verify') &&
-      adminPage.includes('Administrator Permission Required'),
+    adminPage.includes('requirePrimaryAdminPage') &&
+      adminPage.includes('AdminSessionRefresher'),
     'Admin page enforces server-verified administrator access control'
   );
 

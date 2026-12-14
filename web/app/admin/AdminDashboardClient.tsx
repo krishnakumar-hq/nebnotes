@@ -81,6 +81,7 @@ function AdminDashboardContent() {
     | 'roles'
     | 'audit'
     | 'settings'
+    | 'health'
   >(initialTab === 'bachelors' ? 'bachelors' : 'overview');
 
   const coverageData = dataStore.getContentCoverage();
@@ -128,6 +129,9 @@ function AdminDashboardContent() {
   const [bachelorSemFilter, setBachelorSemFilter] = useState<string>('all');
   const [bachelorStatusFilter, setBachelorStatusFilter] = useState<string>('all');
   const [bachelorNotice, setBachelorNotice] = useState<string | null>(null);
+  const [editingBachelorResource, setEditingBachelorResource] = useState<BachelorCourseResource | null>(null);
+  const [bachelorHistory, setBachelorHistory] = useState<Array<{version:number;action:string;actor_email:string|null;created_at:string;snapshot:Partial<BachelorCourseResource>}>>([]);
+  const [historyResourceId, setHistoryResourceId] = useState<string | null>(null);
   const [bachelorError, setBachelorError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -238,10 +242,11 @@ function AdminDashboardContent() {
   }, [user, loading, profileLoading, verifyNonce]);
 
   useEffect(() => {
-    if (isAdmin) {
-      bachelorStore.getAllAdminResources().then(setBachelorResources);
-    }
-  }, [isAdmin]);
+    if (!isAdmin || !user) return;
+    let active = true;
+    void user.getIdToken().then((token) => bachelorStore.getAllAdminResources(token)).then((items) => { if (active) setBachelorResources(items); }).catch((error: unknown) => { if (active) setBachelorError(error instanceof Error ? error.message : 'Could not load the CSIT registry.'); });
+    return () => { active = false; };
+  }, [isAdmin, user]);
 
   const handleUpdateStatus = (id: string, newStatus: ResourceStatus) => {
     if (!isAdmin) return;
@@ -326,7 +331,7 @@ function AdminDashboardContent() {
       : undefined;
 
     const newItem: BachelorCourseResource = {
-      id: `bch-${selectedCourse.courseCode.toLowerCase()}-${Date.now()}`,
+      id: editingBachelorResource?.id || `bch-${selectedCourse.courseCode.toLowerCase()}-${crypto.randomUUID().replaceAll('-', '')}`,
       programmeId: 'csit',
       curriculumProfileId: selectedProfileId,
       semesterNumber: selectedCourse.semesterNumber,
@@ -337,10 +342,13 @@ function AdminDashboardContent() {
       title: resTitle.trim(),
       summary: resSummary.trim() || undefined,
       content: resContent.trim(),
-      attachments: safeAttachment ? [safeAttachment] : undefined,
+      attachments: safeAttachment ? [safeAttachment, ...(editingBachelorResource?.attachments?.slice(1) || [])] : editingBachelorResource?.attachments,
+      questions: editingBachelorResource?.questions,
       status: resStatus,
       author: profile?.displayName || user?.email || 'Administrator',
       updatedAt: new Date().toISOString(),
+      ...(editingBachelorResource?.version ? { version: editingBachelorResource.version } : {}),
+      ...(editingBachelorResource?.restoreVersion ? { restoreVersion: true } : {}),
     };
 
     try {
@@ -353,7 +361,10 @@ function AdminDashboardContent() {
       setResContent('');
       setResAttachLabel('');
       setResAttachUrl('');
-      setBachelorNotice(`Saved "${finalItem.title}" to Firestore via verified admin endpoint.`);
+      setEditingBachelorResource(null);
+      setBachelorHistory([]);
+      setHistoryResourceId(null);
+      setBachelorNotice(`Saved "${finalItem.title}" to Cloudflare D1.`);
     } catch (err: unknown) {
       const eObj = err as { message?: string };
       setBachelorError(eObj.message || 'Could not save Bachelor\'s content item.');
@@ -589,6 +600,12 @@ function AdminDashboardContent() {
           )}
 
           {hasPerm('content.read') && (
+            <button onClick={() => setActiveTab('health')} className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'health' ? 'bg-nepal-teal text-white shadow-soft' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}>
+              <ShieldCheck className="w-3.5 h-3.5" /><span>System Health &amp; Verification</span>
+            </button>
+          )}
+
+          {hasPerm('content.read') && (
             <button
               onClick={() => setActiveTab('bachelors')}
               className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
@@ -705,7 +722,7 @@ function AdminDashboardContent() {
         />
       )}
 
-      <AdminDataSourcesPanel user={user} />
+      {activeTab === 'health' && hasPerm('content.read') && <AdminDataSourcesPanel user={user} />}
 
       {activeTab === 'overview' && <AdminOverviewPanel user={user} />}
 
@@ -980,8 +997,9 @@ function AdminDashboardContent() {
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-bold"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Save &amp; Publish to Course</span>
+                  <span>{resStatus === 'draft' ? 'Save Draft' : resStatus === 'needs_review' ? 'Submit for Review' : resStatus === 'verified' ? 'Save as Verified' : 'Publish to Course'}</span>
                 </button>
+                {editingBachelorResource && <button type="button" onClick={() => { setEditingBachelorResource(null); setResTitle(''); setResSummary(''); setResContent(''); }} className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold">Cancel edit</button>}
               </div>
             </form>
           </div>
@@ -1069,8 +1087,8 @@ function AdminDashboardContent() {
                   })
                   .slice(0, 80)
                   .map((item) => (
+                  <React.Fragment key={item.id}>
                   <div
-                    key={item.id}
                     className="p-3.5 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                   >
                     <div className="space-y-1">
@@ -1085,22 +1103,27 @@ function AdminDashboardContent() {
                         {item.unitNumber && <span className="text-[#86868B]">Unit {item.unitNumber}</span>}
                       </div>
                       <div className="font-bold text-[#1D1D1F]">{item.title}</div>
+                      <span className="text-[10px] font-semibold text-slate-600">Source: {item.source === 'cloudflare-d1' ? 'Cloudflare D1' : item.source === 'legacy-firestore' ? 'Legacy Firestore' : item.source === 'server-static' ? 'Protected static resources' : 'Static curriculum'}</span>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                      {item.source === 'cloudflare-d1' && <button type="button" onClick={async () => { try { const token=await user!.getIdToken(); const response=await fetch(`/api/admin/bachelor-resources?historyFor=${encodeURIComponent(item.id)}`,{headers:{Authorization:`Bearer ${token}`},cache:'no-store'}); const data=await response.json(); if(!response.ok) throw new Error(data.error||'History unavailable'); setHistoryResourceId(item.id); setBachelorHistory((data.history||[]).map((entry:{version:number;action:string;actor_email:string|null;created_at:string;snapshot_json:string})=>({...entry,snapshot:JSON.parse(entry.snapshot_json)}))); } catch(e) { setBachelorError(e instanceof Error?e.message:'Could not load version history.'); } }} className="min-h-9 rounded-lg border border-slate-300 px-3 font-semibold text-slate-700">History</button>}
+                      {item.source === 'cloudflare-d1' && item.status !== 'unpublished' && <button type="button" onClick={() => { setEditingBachelorResource(item); setSelectedProfileId(item.curriculumProfileId); setSelectedSem(item.semesterNumber); setSelectedCourseId(item.courseId); setSelectedUnitNumber(item.unitNumber ? String(item.unitNumber) : 'all'); setResType(item.resourceType); setResTitle(item.title); setResSummary(item.summary || ''); setResContent(item.content); setResStatus(item.status as 'draft' | 'needs_review' | 'verified' | 'published'); setResAttachLabel(item.attachments?.[0]?.label || ''); setResAttachUrl(item.attachments?.[0]?.url || ''); window.scrollTo({top:0,behavior:'smooth'}); }} className="min-h-9 rounded-lg border border-slate-300 px-3 font-semibold text-slate-700">Edit</button>}
                       <span className="px-2.5 py-1 rounded-full bg-white border border-[#E5E5EA] font-semibold capitalize">
                         {item.status.replace('_', ' ')}
                       </span>
-                      <button
+                      {item.source === 'cloudflare-d1' && <button
                         type="button"
                         onClick={() => handleDeleteBachelorResource(item.id)}
                         className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
-                        title="Delete resource"
+                        title="Unpublish from student materials"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </button>}
                     </div>
                   </div>
+                  {historyResourceId === item.id && bachelorHistory.length > 0 && <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs"><div className="mb-2 font-semibold">Version history</div><div className="space-y-2">{bachelorHistory.map((entry)=><div key={entry.version} className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2"><span>Version {entry.version} · {entry.action} · {entry.actor_email || 'Administrator'} · {new Date(entry.created_at).toLocaleString()}</span><button type="button" onClick={()=>{const snapshot=entry.snapshot;setEditingBachelorResource({...item,...snapshot,id:item.id,version:item.version,restoreVersion:true});setSelectedProfileId(snapshot.curriculumProfileId||item.curriculumProfileId);setSelectedSem(snapshot.semesterNumber||item.semesterNumber);setSelectedCourseId(snapshot.courseId||item.courseId);setSelectedUnitNumber(snapshot.unitNumber?String(snapshot.unitNumber):'all');setResType(snapshot.resourceType||item.resourceType);setResTitle(String(snapshot.title||item.title));setResSummary(String(snapshot.summary||''));setResContent(String(snapshot.content||item.content));setResStatus((snapshot.status==='unpublished'?'draft':snapshot.status||item.status) as 'draft'|'needs_review'|'verified'|'published');setResAttachLabel(snapshot.attachments?.[0]?.label||'');setResAttachUrl(snapshot.attachments?.[0]?.url||'');window.scrollTo({top:0,behavior:'smooth'});}} className="rounded-lg bg-emerald-50 px-3 py-2 font-semibold text-emerald-800">Restore as new version</button></div>)}</div></div>}
+                  </React.Fragment>
                 ))}
               </div>
             )}

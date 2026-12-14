@@ -5,6 +5,7 @@ import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../li
 import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 import type { BachelorCourseResource, BachelorResourceType } from '../../../../../shared/types/bachelors';
+import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 
 export const runtime = 'edge';
 
@@ -28,26 +29,15 @@ const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, private',
 };
 
-function toFirestoreValue(val: unknown): Record<string, unknown> {
-  if (val === null || val === undefined) return { nullValue: null };
-  if (typeof val === 'string') return { stringValue: val };
-  if (typeof val === 'boolean') return { booleanValue: val };
-  if (typeof val === 'number') {
-    return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
-  }
-  if (Array.isArray(val)) {
-    return { arrayValue: { values: val.map((item) => toFirestoreValue(item)) } };
-  }
-  if (typeof val === 'object') {
-    const fields: Record<string, Record<string, unknown>> = {};
-    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
-      if (v !== undefined) {
-        fields[k] = toFirestoreValue(v);
-      }
-    }
-    return { mapValue: { fields } };
-  }
-  return { stringValue: String(val) };
+type FsValue = { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean; nullValue?: null; arrayValue?: {values?:FsValue[]}; mapValue?:{fields?:Record<string,FsValue>} };
+function decodeFs(value: FsValue): unknown {
+  if (value.stringValue !== undefined) return value.stringValue;
+  if (value.integerValue !== undefined) return Number(value.integerValue);
+  if (value.doubleValue !== undefined) return value.doubleValue;
+  if (value.booleanValue !== undefined) return value.booleanValue;
+  if (value.arrayValue) return (value.arrayValue.values || []).map(decodeFs);
+  if (value.mapValue) return Object.fromEntries(Object.entries(value.mapValue.fields || {}).map(([key, val]) => [key, decodeFs(val)]));
+  return null;
 }
 
 export async function GET(req: NextRequest) {
@@ -72,9 +62,37 @@ export async function GET(req: NextRequest) {
   }
 
   const byId = new Map<string, BachelorCourseResource>();
-  [...BACHELOR_RESOURCES, ...SERVER_PROTECTED_BACHELOR_RESOURCES].forEach((item) =>
-    byId.set(item.id, item)
-  );
+  BACHELOR_RESOURCES.forEach((item) => byId.set(item.id, { ...item, source: 'static' }));
+  SERVER_PROTECTED_BACHELOR_RESOURCES.forEach((item) => byId.set(item.id, { ...item, source: 'server-static' }));
+  const db = getAnalyticsDb();
+  if (!db) return NextResponse.json({ error: 'Cloudflare D1 is unavailable. Confirm migration 0006 before managing CSIT records.' }, { status: 503, headers: NO_STORE_HEADERS });
+  try {
+    const historyFor = new URL(req.url).searchParams.get('historyFor');
+    if (historyFor && /^[a-zA-Z0-9_-]{4,96}$/.test(historyFor)) {
+      const history = await db.prepare('SELECT version,action,snapshot_json,actor_email,created_at FROM managed_bachelor_content_history WHERE content_id=?1 ORDER BY version DESC LIMIT 100').bind(historyFor).all<Record<string,unknown>>();
+      return NextResponse.json({history:history.results || []},{headers:NO_STORE_HEADERS});
+    }
+    const result = await db.prepare('SELECT * FROM managed_bachelor_content ORDER BY updated_at DESC LIMIT 1000').all<Record<string, unknown>>();
+    for (const row of result.results ?? []) {
+      const item: BachelorCourseResource = { id: String(row.id), programmeId: String(row.programme_id), curriculumProfileId: String(row.curriculum_profile_id), semesterNumber: Number(row.semester_number), courseId: String(row.course_id), unitId: row.unit_id ? String(row.unit_id) : undefined, unitNumber: row.unit_number === null ? undefined : Number(row.unit_number), resourceType: row.resource_type as BachelorResourceType, title: String(row.title), summary: String(row.summary || ''), content: String(row.content), questions: JSON.parse(String(row.questions_json || '[]')), attachments: JSON.parse(String(row.attachments_json || '[]')), status: String(row.status) as BachelorCourseResource['status'], author: String(row.updated_by_email || row.updated_by_uid), updatedAt: String(row.updated_at), source: 'cloudflare-d1', version: Number(row.version) };
+      byId.set(item.id, item);
+    }
+  } catch {
+    return NextResponse.json({ error: 'CSIT content storage is unavailable. Confirm migration 0006.' }, { status: 503, headers: NO_STORE_HEADERS });
+  }
+  try {
+    const projectId = readEnvVar('NEXT_PUBLIC_FIREBASE_PROJECT_ID') || 'nebnotes-nepal';
+    const response = await fetch(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents:runQuery`, { method:'POST', headers:{Authorization:`Bearer ${auth.idToken}`,'Content-Type':'application/json'}, body:JSON.stringify({structuredQuery:{from:[{collectionId:'bachelor_content'}]}}) });
+    if (response.ok) {
+      const rows = await response.json() as Array<{document?:{fields?:Record<string,FsValue>}}>;
+      for (const row of rows) {
+        const fields = row.document?.fields; if (!fields) continue;
+        const item = Object.fromEntries(Object.entries(fields).map(([key,value]) => [key,decodeFs(value)])) as unknown as BachelorCourseResource;
+        if (item.id && item.courseId && item.title && byId.get(item.id)?.source !== 'cloudflare-d1') byId.set(item.id,{...item,source:'legacy-firestore'});
+      }
+    }
+  } catch { /* Legacy visibility is best-effort; the D1 and bundled registries remain available. */ }
+  // D1 record wins by id even when its draft/unpublished state suppresses a legacy publication.
 
   return NextResponse.json(
     { resources: Array.from(byId.values()) },
@@ -101,10 +119,11 @@ export async function POST(req: NextRequest) {
 
   const raw = body as Record<string, unknown>;
   const requestedStatus = typeof raw.status === 'string' ? raw.status : '';
+  const requestedId = typeof raw.id === 'string' ? raw.id.trim() : '';
   const requiredPerm =
     requestedStatus === 'published' || requestedStatus === 'verified'
       ? 'content.publish'
-      : 'content.create';
+      : requestedId ? 'content.edit' : 'content.create';
 
   const auth = await requirePermission(req.headers, requiredPerm, {
     primaryOwnerOnly: true,
@@ -157,6 +176,22 @@ export async function POST(req: NextRequest) {
       { error: 'Both title and content are required.' },
       { status: 400, headers: NO_STORE_HEADERS }
     );
+  }
+
+  let questions: NonNullable<BachelorCourseResource['questions']> = [];
+  if (raw.questions !== undefined) {
+    if (!Array.isArray(raw.questions) || raw.questions.length > 200) return NextResponse.json({error:'Questions must be a list of at most 200 items.'},{status:400,headers:NO_STORE_HEADERS});
+    for (const value of raw.questions) {
+      if (!value || typeof value !== 'object') return NextResponse.json({error:'Invalid structured question.'},{status:400,headers:NO_STORE_HEADERS});
+      const q = value as Record<string,unknown>;
+      const question = typeof q.question === 'string' ? q.question.trim() : '';
+      if (!question || question.length > 5000) return NextResponse.json({error:'Each question needs a prompt of 1–5000 characters.'},{status:400,headers:NO_STORE_HEADERS});
+      if (q.answer !== undefined && (typeof q.answer !== 'string' || q.answer.length > 20000)) return NextResponse.json({error:'Question answers must be text up to 20,000 characters.'},{status:400,headers:NO_STORE_HEADERS});
+      if (q.options !== undefined && (!Array.isArray(q.options) || q.options.length > 20 || q.options.some((option)=>typeof option !== 'string' || option.length > 1000))) return NextResponse.json({error:'Question options must be text lists with at most 20 entries.'},{status:400,headers:NO_STORE_HEADERS});
+      if (q.marks !== undefined && (typeof q.marks !== 'number' || !Number.isFinite(q.marks) || q.marks < 0 || q.marks > 1000)) return NextResponse.json({error:'Question marks must be between 0 and 1000.'},{status:400,headers:NO_STORE_HEADERS});
+      if (q.correctIndex !== undefined && (!Number.isInteger(q.correctIndex) || !Array.isArray(q.options) || Number(q.correctIndex) < 0 || Number(q.correctIndex) >= q.options.length)) return NextResponse.json({error:'Correct answer index must reference a supplied option.'},{status:400,headers:NO_STORE_HEADERS});
+      questions.push({question,...(typeof q.marks==='number'?{marks:q.marks}:{}),...(typeof q.answer==='string'?{answer:q.answer}:{}),...(Array.isArray(q.options)?{options:q.options as string[]}:{}),...(Number.isInteger(q.correctIndex)?{correctIndex:Number(q.correctIndex)}:{})});
+    }
   }
 
   const summary =
@@ -227,38 +262,32 @@ export async function POST(req: NextRequest) {
     updatedAt: new Date().toISOString(),
   };
 
-  const projectId = readEnvVar('NEXT_PUBLIC_FIREBASE_PROJECT_ID') || 'nebnotes-nepal';
-  const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-    projectId
-  )}/databases/(default)/documents/bachelor_content/${encodeURIComponent(resourceId)}`;
-
-  const fields: Record<string, Record<string, unknown>> = {};
-  for (const [k, v] of Object.entries(sanitizedResource)) {
-    if (v !== undefined) {
-      fields[k] = toFirestoreValue(v);
-    }
-  }
-
-  const fsRes = await fetch(firestoreUrl, {
-    method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${auth.idToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ fields }),
-  });
-
-  if (!fsRes.ok) {
-    return NextResponse.json(
-      { error: 'Failed to persist resource in Firestore.' },
-      { status: fsRes.status === 403 ? 403 : 502, headers: NO_STORE_HEADERS }
-    );
+  const db = getAnalyticsDb();
+  if (!db) return NextResponse.json({ error: 'Cloudflare D1 is unavailable. Confirm migration 0006.' }, { status: 503, headers: NO_STORE_HEADERS });
+  const now = new Date().toISOString();
+  const existing = rawId ? await db.prepare('SELECT version,created_at,created_by_uid,created_by_email FROM managed_bachelor_content WHERE id=?1').bind(resourceId).first<{version:number;created_at:string;created_by_uid:string;created_by_email:string|null}>().catch(() => null) : null;
+  const version = Number.isInteger(raw.version) ? Number(raw.version) : undefined;
+  if (existing && version !== existing.version) return NextResponse.json({error:'This CSIT item changed. Reload before saving.',code:'STALE_VERSION'}, {status:409,headers:NO_STORE_HEADERS});
+  if (!existing && version !== undefined) return NextResponse.json({error:'CSIT item was not found.',code:'NOT_FOUND'}, {status:404,headers:NO_STORE_HEADERS});
+  const nextVersion = (existing?.version || 0) + 1;
+  const publishedAt = status === 'published' ? now : null;
+  const snapshot = { ...sanitizedResource, questions, source:'cloudflare-d1', version:nextVersion, createdAt:existing?.created_at || now, publishedAt };
+  try {
+    const statements = existing ? [
+      db.prepare(`UPDATE managed_bachelor_content SET programme_id=?1,curriculum_profile_id=?2,semester_number=?3,course_id=?4,course_code=?5,unit_id=?6,unit_number=?7,resource_type=?8,title=?9,summary=?10,content=?11,questions_json=?12,attachments_json=?13,status=?14,updated_by_uid=?15,updated_by_email=?16,updated_at=?17,published_at=?18,version=version+1 WHERE id=?19 AND version=?20`).bind(sanitizedResource.programmeId,sanitizedResource.curriculumProfileId,sanitizedResource.semesterNumber,sanitizedResource.courseId,course.courseCode,sanitizedResource.unitId || null,sanitizedResource.unitNumber || null,resourceType,title,summary || '',content,JSON.stringify(questions),JSON.stringify(attachments || []),status,auth.uid,auth.email || null,now,publishedAt,resourceId,version),
+    ] : [db.prepare(`INSERT INTO managed_bachelor_content(id,programme_id,curriculum_profile_id,semester_number,course_id,course_code,unit_id,unit_number,resource_type,title,summary,content,questions_json,attachments_json,status,created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at,version) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?16,?17,?18,?18,?19,1)`).bind(resourceId,sanitizedResource.programmeId,sanitizedResource.curriculumProfileId,sanitizedResource.semesterNumber,sanitizedResource.courseId,course.courseCode,sanitizedResource.unitId || null,sanitizedResource.unitNumber || null,resourceType,title,summary || '',content,JSON.stringify(questions),JSON.stringify(attachments || []),status,auth.uid,auth.email || null,now,publishedAt)];
+    const action = raw.restoreVersion === true ? 'restored' : status === 'published' ? 'published' : status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : existing ? 'saved' : 'created';
+    const history = db.prepare('INSERT INTO managed_bachelor_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at) VALUES(?1,?2,?3,?4,?5,?6,?7)').bind(resourceId,nextVersion,action,JSON.stringify(snapshot),auth.uid,auth.email || null,now);
+    const results = await db.batch([...statements, history]);
+    if (results.some((r) => !r.success) || (existing && Number((results[0]?.meta as {changes?:number})?.changes || 0) !== 1)) throw new Error('D1 transaction failed');
+  } catch {
+    return NextResponse.json({error:'CSIT content was not saved. Confirm migration 0006 and reload the current version.'}, {status:503,headers:NO_STORE_HEADERS});
   }
 
   await logSecurityAudit({
     actorUid: auth.uid,
     actorRole: auth.role,
-    action: status === 'published' ? 'content_publish' : 'content_save',
+    action: `bachelor_content_${raw.restoreVersion === true ? 'restored' : status === 'published' ? 'published' : status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : existing ? 'saved' : 'created'}`,
     targetResource: `bachelor_content/${sanitizedResource.id}`,
     result: 'success',
     context: { courseId, resourceType, status },
@@ -266,7 +295,7 @@ export async function POST(req: NextRequest) {
   });
 
   return NextResponse.json(
-    { success: true, resource: sanitizedResource },
+    { success: true, source: 'cloudflare-d1', resource: { ...sanitizedResource, questions, source:'cloudflare-d1', version:nextVersion } },
     { status: 200, headers: NO_STORE_HEADERS }
   );
 }
@@ -302,29 +331,22 @@ export async function DELETE(req: NextRequest) {
     );
   }
 
-  const projectId = readEnvVar('NEXT_PUBLIC_FIREBASE_PROJECT_ID') || 'nebnotes-nepal';
-  const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-    projectId
-  )}/databases/(default)/documents/bachelor_content/${encodeURIComponent(id)}`;
-
-  const fsRes = await fetch(firestoreUrl, {
-    method: 'DELETE',
-    headers: {
-      Authorization: `Bearer ${auth.idToken}`,
-    },
-  });
-
-  if (!fsRes.ok) {
-    return NextResponse.json(
-      { error: 'Failed to delete resource in Firestore.' },
-      { status: fsRes.status === 403 ? 403 : 502, headers: NO_STORE_HEADERS }
-    );
-  }
+  const db = getAnalyticsDb();
+  if (!db) return NextResponse.json({error:'Cloudflare D1 is unavailable. Confirm migration 0006.'},{status:503,headers:NO_STORE_HEADERS});
+  const existing = await db.prepare('SELECT * FROM managed_bachelor_content WHERE id=?1').bind(id).first<Record<string,unknown>>().catch(() => null);
+  if (!existing) return NextResponse.json({error:'Only D1-managed CSIT records can be removed here.'},{status:404,headers:NO_STORE_HEADERS});
+  const now = new Date().toISOString();
+  const nextVersion = Number(existing.version) + 1;
+  const snapshot = { ...existing, status:'unpublished', updated_at:now, version:nextVersion };
+  try { await db.batch([
+    db.prepare("UPDATE managed_bachelor_content SET status='unpublished',updated_by_uid=?1,updated_by_email=?2,updated_at=?3,published_at=NULL,version=version+1 WHERE id=?4 AND version=?5").bind(auth.uid,auth.email || null,now,id,Number(existing.version)),
+    db.prepare('INSERT INTO managed_bachelor_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at) VALUES(?1,?2,\'unpublished\',?3,?4,?5,?6)').bind(id,nextVersion,JSON.stringify(snapshot),auth.uid,auth.email || null,now)
+  ]); } catch { return NextResponse.json({error:'Could not unpublish D1 record.'},{status:503,headers:NO_STORE_HEADERS}); }
 
   await logSecurityAudit({
     actorUid: auth.uid,
     actorRole: auth.role,
-    action: 'content_delete',
+    action: 'content_unpublish',
     targetResource: `bachelor_content/${id}`,
     result: 'success',
     ip,

@@ -192,12 +192,6 @@ export const Footer: React.FC = () => {
             <Link href="/contact" className="hover:text-[#1D1D1F] transition-colors">
               Contact Us
             </Link>
-            <Link href="/dashboard" className="hover:text-[#1D1D1F] transition-colors">
-              Student Dashboard
-            </Link>
-            <Link href="/admin/login" className="inline-flex min-h-11 w-fit items-center rounded-lg border border-green-200 bg-green-50 px-3 py-2 font-semibold text-green-900 transition-colors hover:bg-green-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
-              Admin Portal
-            </Link>
           </div>
         </div>
       </div>
