@@ -161,13 +161,12 @@ export default function HomePage() {
                     <img src="/images/csit/csc114/unit4-io-architecture.svg" alt="Computer input and output architecture illustration from CSIT course material" width={260} height={190} className="mt-4 h-28 w-full rounded-xl border border-white bg-white object-contain p-2" />
                   </div>
                   <div className="mt-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#2E7D32]">Bachelor&apos;s Education</p>
                     <h3 id="bachelors-feature-title" className="mt-1 text-lg font-bold leading-tight text-[#1D1D1F]">TU B.Sc. CSIT</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#555]">Explore the eight-semester programme with course-wise learning, programming and laboratory resources, notes, and academic materials.</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#555]">Course-wise notes, practice, and resources for university study alongside school learning.</p>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Link href="/bachelors" className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E7D32] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1B5E20]">Explore Bachelor&apos;s Portal <ArrowRight className="h-3.5 w-3.5" /></Link>
-                    <Link href="/bachelors/csit" className="inline-flex items-center gap-1 rounded-lg border border-[#C8DCC9] bg-white px-3 py-2 text-xs font-semibold text-[#21652A] hover:bg-green-50">Explore B.Sc. CSIT</Link>
+                    <Link href="/bachelors/csit" className="inline-flex items-center gap-1 rounded-lg border border-[#C8DCC9] bg-white px-3 py-2 text-xs font-semibold text-[#21652A] hover:bg-green-50">Explore CSIT</Link>
                   </div>
                 </section>
               </div>

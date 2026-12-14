@@ -256,14 +256,7 @@ export const bachelorStore = {
   },
 
   async getAllAdminResources(idToken?: string): Promise<BachelorCourseResource[]> {
-    let remoteItems: BachelorCourseResource[] = [];
     let serverSeededItems: BachelorCourseResource[] = [];
-    try {
-      const snap = await getDocs(collection(db, 'bachelor_content'));
-      remoteItems = snap.docs.map((d) => d.data() as BachelorCourseResource);
-    } catch {
-      // ignore if not admin or offline
-    }
     if (idToken) {
       try {
         const res = await fetch('/api/admin/bachelor-resources', {
@@ -272,17 +265,17 @@ export const bachelorStore = {
           cache: 'no-store',
         });
         if (res.ok) {
-          const data = (await res.json()) as { resources?: BachelorCourseResource[] };
+          const data = (await res.json()) as { resources?: BachelorCourseResource[]; error?: string };
           if (Array.isArray(data?.resources)) {
             serverSeededItems = data.resources;
-          }
-        }
+          } else throw new Error(data?.error || 'CSIT registry could not be loaded from Cloudflare D1.');
+        } else { const data = await res.json().catch(() => null); throw new Error(data?.error || 'CSIT registry could not be loaded.'); }
       } catch {
-        // ignore
+        throw new Error('CSIT registry could not be loaded from Cloudflare D1.');
       }
-    }
+    } else throw new Error('A server-verified administrator token is required to load the CSIT registry.');
     const byId = new Map<string, BachelorCourseResource>();
-    [...BACHELOR_RESOURCES, ...serverSeededItems, ...remoteItems].forEach((item) =>
+    [...BACHELOR_RESOURCES.map((item) => ({...item, source:'static' as const})), ...serverSeededItems].forEach((item) =>
       byId.set(item.id, item)
     );
     return Array.from(byId.values());

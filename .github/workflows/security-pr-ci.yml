@@ -27,25 +27,28 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
       - name: Install dependencies
-        run: npm ci
+        # The pinned Cloudflare Pages adapter has a Next.js peer range that does not
+        # include this repository's pinned Next 14 release. Match the supported local
+        # install mode instead of allowing npm to resolve a different framework.
+        run: npm ci --legacy-peer-deps
 
       - name: Validate unified content editor Python syntax
         run: python -m py_compile scripts/nebnotes_unified_content_editor.py scripts/nebnotes_school_notes_editor.py scripts/nebnotes_content_editor.py
 
       - name: Generate Grade 6–12 editor catalogue
-        run: node ./web/node_modules/tsx/dist/cli.mjs scripts/generate_notes_editor_catalog.ts
+        run: node scripts/run-tsx.cjs scripts/generate_notes_editor_catalog.ts
 
       - name: Check generated registry integration uniqueness
         run: python -m unittest discover -s tests -p "test_generated_registry_uniqueness.py" -v
 
       - name: Verify stored LaTeX normalization
-        run: node ./web/node_modules/tsx/dist/cli.mjs scripts/test_latex_normalization.ts
+        run: node scripts/run-tsx.cjs scripts/test_latex_normalization.ts
 
       - name: Check school note and question separation
         run: python -m unittest discover -s tests -p "test_school_note_question_separation.py" -v
 
       - name: Run LaTeX / KaTeX regression checks
-        run: node ./web/node_modules/tsx/dist/cli.mjs web/scripts/test-math-rendering.ts
+        run: node scripts/run-tsx.cjs web/scripts/test-math-rendering.ts
 
       - name: Run combined security test suites
         run: npm run test:security

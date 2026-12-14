@@ -58,15 +58,17 @@ export async function GET(req: NextRequest) {
     checked({ id: 'firestore-csit', source: 'Firestore CSIT catalogue', status: 'unavailable', detail: 'CSIT resource query timed out or failed.' });
   }
 
-  const bucket = readEnvVar('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET') || 'nebnotes-nepal.firebasestorage.app';
-  try {
+  const bucket = readEnvVar('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET');
+  if (!bucket) {
+    checked({ id:'firebase-storage', source:'Firebase Storage', status:'unavailable', detail:'No storage bucket is configured in the runtime environment; the project bucket must be confirmed from authorized Firebase project metadata.' });
+  } else try {
     const storageUrl = new URL(`https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o`);
     storageUrl.searchParams.set('prefix', 'bachelors/protected/');
     storageUrl.searchParams.set('maxResults', '1');
     const storageRes = await fetch(storageUrl, { headers: { Authorization: `Firebase ${auth.idToken}` }, signal: timeout() });
-    checked({ id: 'firebase-storage', source: 'Firebase Storage', status: storageRes.ok ? 'available' : 'unavailable', detail: storageRes.ok ? 'Verified-email read check for the protected resource namespace succeeded.' : `Protected namespace read check failed with HTTP ${storageRes.status}.` });
+    checked({ id: 'firebase-storage', source: 'Firebase Storage', status: storageRes.ok ? 'degraded' : 'unavailable', detail: storageRes.ok ? `Configured bucket ${bucket}: authenticated list permission for the protected namespace succeeded. This does not confirm the project's canonical bucket or prove an object download permission; verify the bucket in Firebase project metadata and test a known protected object.` : `Configured bucket ${bucket} protected namespace list check failed with HTTP ${storageRes.status}. Verify the actual project bucket before changing configuration.` });
   } catch {
-    checked({ id: 'firebase-storage', source: 'Firebase Storage', status: 'unavailable', detail: 'Protected namespace read check timed out or failed.' });
+    checked({ id: 'firebase-storage', source: 'Firebase Storage', status: 'unavailable', detail: `Configured bucket ${bucket} protected namespace list check timed out or failed; project bucket identity remains unverified.` });
   }
 
   const db = getAnalyticsDb();
@@ -105,6 +107,12 @@ export async function GET(req: NextRequest) {
       checked({ id: 'school-published-content', source: 'D1 managed school content', status: 'available', detail: 'Persistent content table is readable.', recordCount: managedContent, latestUpdate: latestContentUpdate });
     } catch {
       checked({ id: 'school-published-content', source: 'D1 managed school content', status: 'unavailable', detail: 'Managed content table is unavailable; confirm migration 0005.' });
+    }
+    try {
+      const row = await db.prepare('SELECT COUNT(*) AS count, MAX(updated_at) AS latest FROM managed_bachelor_content').first<{count:number;latest:string|null}>();
+      checked({ id:'csit-managed-content', source:'D1 managed CSIT content', status:'available', detail:'Separate CSIT content and versioned records are readable.', recordCount:row?.count || 0, latestUpdate:row?.latest || null });
+    } catch {
+      checked({ id:'csit-managed-content', source:'D1 managed CSIT content', status:'unavailable', detail:'CSIT managed-content table is not readable. Confirm migration 0006 has been applied only after the owner approval gate.' });
     }
     try {
       const row = await db.prepare('SELECT COUNT(*) AS count FROM security_audit_logs').first<{ count: number }>();

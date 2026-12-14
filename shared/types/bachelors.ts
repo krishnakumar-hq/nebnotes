@@ -173,9 +173,12 @@ export interface BachelorCourseResource {
   content: string;
   questions?: BachelorResourceQuestion[];
   attachments?: BachelorResourceAttachment[];
-  status: 'draft' | 'needs_review' | 'verified' | 'published';
+  status: 'draft' | 'needs_review' | 'verified' | 'published' | 'unpublished';
   author: string;
   updatedAt: string;
+  source?: 'cloudflare-d1' | 'legacy-firestore' | 'static' | 'server-static';
+  version?: number;
+  restoreVersion?: boolean;
 }
 
 export interface StudentBachelorState {

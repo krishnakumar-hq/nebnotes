@@ -5,7 +5,8 @@ import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../li
 import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 import { filterCourseWideResources } from '../../../../../shared/data/bachelors/resourceAccessPolicy';
-import type { BachelorCourseResource } from '../../../../../shared/types/bachelors';
+import type { BachelorCourseResource, BachelorResourceAttachment, BachelorResourceQuestion } from '../../../../../shared/types/bachelors';
+import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 
 export const runtime = 'edge';
 
@@ -14,6 +15,38 @@ const resourcesReadLimiter = new BoundedRateLimiter(60_000, 120);
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, private',
 };
+
+type ResourceWithSource = BachelorCourseResource & { source?: string };
+
+async function fetchManagedResources(courseId: string, profileId?: string): Promise<ResourceWithSource[]> {
+  const db = getAnalyticsDb();
+  if (!db) return [];
+  let result;
+  try {
+    result = await db.prepare('SELECT * FROM managed_bachelor_content WHERE course_id=?1 AND (?2 IS NULL OR curriculum_profile_id=?2) ORDER BY updated_at DESC LIMIT 500')
+      .bind(courseId, profileId || null).all<Record<string, unknown>>();
+  } catch { return []; }
+  return (result.results ?? []).map((row) => ({
+    id: String(row.id), programmeId: String(row.programme_id), curriculumProfileId: String(row.curriculum_profile_id), semesterNumber: Number(row.semester_number), courseId: String(row.course_id),
+    ...(row.unit_id ? { unitId: String(row.unit_id) } : {}), ...(row.unit_number == null ? {} : { unitNumber: Number(row.unit_number) }),
+    resourceType: row.resource_type as BachelorCourseResource['resourceType'], title: String(row.title), summary: String(row.summary || ''), content: String(row.content),
+    questions: safeJson(String(row.questions_json || '[]')) as BachelorResourceQuestion[], attachments: safeJson(String(row.attachments_json || '[]')) as BachelorResourceAttachment[],
+    status: String(row.status) as BachelorCourseResource['status'], author: String(row.updated_by_email || row.updated_by_uid), updatedAt: String(row.updated_at), source: 'cloudflare-d1',
+  }));
+}
+
+function safeJson(value: string): unknown[] { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch { return []; } }
+
+function mergeWithD1Precedence(legacy: BachelorCourseResource[], managed: ResourceWithSource[], unitNumber?: number) {
+  const byId = new Map<string, ResourceWithSource>();
+  // Include drafts in the suppression set so an older published legacy copy cannot leak.
+  for (const item of managed) byId.set(item.id, item);
+  for (const item of legacy) if (!byId.has(item.id)) byId.set(item.id, { ...item, source: 'legacy-firestore' });
+  return Array.from(byId.values()).filter((item) =>
+    (unitNumber === undefined || item.unitNumber === unitNumber) &&
+    (item.status === 'published' || item.status === 'verified')
+  );
+}
 
 type FirestoreValue = {
   stringValue?: string;
@@ -189,7 +222,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const remoteItems = await fetchFirestoreCourseResources(courseId, authResult.idToken);
+    const [remoteItems, managedItems] = await Promise.all([fetchFirestoreCourseResources(courseId, authResult.idToken), fetchManagedResources(courseId, profileId)]);
     const protectedStatic = SERVER_PROTECTED_BACHELOR_RESOURCES.filter(
       (r) =>
         r.courseId === courseId &&
@@ -197,16 +230,11 @@ export async function GET(req: NextRequest) {
         (r.status === 'published' || r.status === 'verified')
     );
 
-    const byId = new Map<string, BachelorCourseResource>();
-    [...protectedStatic, ...remoteItems].forEach((item) => {
-      if (item.unitNumber === requestedUnit) {
-        byId.set(item.id, item);
-      }
-    });
+    const resources = mergeWithD1Precedence([...protectedStatic, ...remoteItems], managedItems, requestedUnit);
 
     return NextResponse.json(
       {
-        resources: Array.from(byId.values()),
+        resources,
         restrictedUnitsLocked: false,
       },
       { status: 200, headers: NO_STORE_HEADERS }
@@ -215,7 +243,7 @@ export async function GET(req: NextRequest) {
 
   // Unit 1 only: always free & public
   if (requestedUnit === 1) {
-    const remoteItems = await fetchFirestoreCourseResources(courseId);
+    const [remoteItems, managedItems] = await Promise.all([fetchFirestoreCourseResources(courseId), fetchManagedResources(courseId, profileId)]);
     const publicStatic = BACHELOR_RESOURCES.filter(
       (r) =>
         r.courseId === courseId &&
@@ -223,16 +251,11 @@ export async function GET(req: NextRequest) {
         (!profileId || r.curriculumProfileId === profileId) &&
         (r.status === 'published' || r.status === 'verified')
     );
-    const byId = new Map<string, BachelorCourseResource>();
-    [...publicStatic, ...remoteItems].forEach((item) => {
-      if (item.unitNumber === 1) {
-        byId.set(item.id, item);
-      }
-    });
+    const resources = mergeWithD1Precedence([...publicStatic, ...remoteItems], managedItems, 1);
 
     return NextResponse.json(
       {
-        resources: Array.from(byId.values()),
+        resources,
         restrictedUnitsLocked: false,
       },
       { status: 200, headers: NO_STORE_HEADERS }
@@ -245,10 +268,10 @@ export async function GET(req: NextRequest) {
   const authResult = hasAuthHeader ? await verifyVerifiedStudentRequest(req.headers) : null;
   const isVerifiedUser = Boolean(authResult?.authorized);
 
-  const remoteItems = await fetchFirestoreCourseResources(
-    courseId,
-    isVerifiedUser ? authResult?.idToken : undefined
-  );
+  const [remoteItems, managedItems] = await Promise.all([
+    fetchFirestoreCourseResources(courseId, isVerifiedUser ? authResult?.idToken : undefined),
+    fetchManagedResources(courseId, profileId),
+  ]);
 
   const publicUnit1Static = BACHELOR_RESOURCES.filter(
     (r) =>
@@ -268,12 +291,10 @@ export async function GET(req: NextRequest) {
     : [];
 
   const byId = new Map<string, BachelorCourseResource>();
-  filterCourseWideResources(
-    [...publicUnit1Static, ...protectedStatic, ...remoteItems],
-    isVerifiedUser
-  ).forEach((item) => {
-    byId.set(item.id, item);
-  });
+  mergeWithD1Precedence(
+    filterCourseWideResources([...publicUnit1Static, ...protectedStatic, ...remoteItems], isVerifiedUser),
+    managedItems.filter((item) => isVerifiedUser || item.unitNumber === 1)
+  ).forEach((item) => byId.set(item.id, item));
 
   return NextResponse.json(
     {
