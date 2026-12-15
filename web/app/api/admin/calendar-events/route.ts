@@ -117,6 +117,14 @@ export async function POST(req: NextRequest) {
     const previous = id ? await db.prepare('SELECT * FROM managed_calendar_events WHERE id=?1').bind(id).first<CalendarRow>() : null;
     if (id && !previous) return fail('Calendar event not found.', 404);
     if (previous && previous.version !== Number(version)) return fail('This calendar event changed in another session. Reload before saving.', 409, 'VERSION_CONFLICT');
+    if (previous && (previous.status === 'published' || previous.status === 'archived') && status === 'draft') {
+      const transitionAuth = await requirePermission(req.headers, 'content.publish', {
+        primaryOwnerOnly: true, requireReauth: true,
+        auditAction: previous.status === 'published' ? 'managed_calendar_unpublish' : 'managed_calendar_restore',
+        auditTarget: '/api/admin/calendar-events',
+      });
+      if (!transitionAuth.authorized) return fail(transitionAuth.error || 'Publishing permission and recent reauthentication are required to restore this event as a draft.', transitionAuth.status, transitionAuth.code);
+    }
     const nextVersion = (previous?.version || 0) + 1;
     const action = !previous ? 'created' : status === 'published' ? 'published' : status === 'archived' ? 'archived' : 'saved';
     const event = {

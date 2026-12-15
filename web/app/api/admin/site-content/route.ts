@@ -139,7 +139,7 @@ export async function POST(req: NextRequest) {
   const auth = await requirePermission(req.headers, neededPermission, {
     primaryOwnerOnly: true,
     requireReauth: status === 'published' || status === 'unpublished' || status === 'archived',
-    auditAction: status === 'published' ? 'managed_site_content_publish' : status === 'archived' ? 'managed_site_content_archive' : status === 'needs_review' ? 'managed_site_content_submit_review' : 'managed_site_content_save',
+    auditAction: status === 'published' ? 'managed_site_content_publish' : status === 'unpublished' ? 'managed_site_content_unpublish' : status === 'archived' ? 'managed_site_content_archive' : status === 'needs_review' ? 'managed_site_content_submit_review' : 'managed_site_content_save',
     auditTarget: '/api/admin/site-content',
   });
   if (!auth.authorized || !auth.uid || !auth.role) return jsonError(auth.error || 'Forbidden', auth.status, auth.code);
@@ -169,6 +169,14 @@ export async function POST(req: NextRequest) {
   const previous = id ? await db.prepare(`SELECT * FROM managed_site_content WHERE id = ?1`).bind(id).first<ContentRow>() : null;
   if (id && !previous) return jsonError('Content was not found. Refresh the list and try again.', 404);
   if (previous && previous.version !== Number(version)) return jsonError('This content changed in another session. Reload the latest version before saving.', 409);
+  if (previous && (previous.status === 'published' || previous.status === 'archived') && status === 'draft') {
+    const transitionAuth = await requirePermission(req.headers, 'content.publish', {
+      primaryOwnerOnly: true, requireReauth: true,
+      auditAction: previous.status === 'published' ? 'managed_site_content_unpublish' : 'managed_site_content_restore',
+      auditTarget: '/api/admin/site-content',
+    });
+    if (!transitionAuth.authorized) return jsonError(transitionAuth.error || 'Publishing permission and recent reauthentication are required to restore this item as a draft.', transitionAuth.status, transitionAuth.code);
+  }
   if (!previous && id) return jsonError('Content was not found.', 404);
 
   const nextVersion = (previous?.version ?? 0) + 1;
