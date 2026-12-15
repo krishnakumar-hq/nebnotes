@@ -498,7 +498,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSelectedId(data.item.id);
     setVersion(data.item.version);
     setStatus(data.item.status);
-    setNotice(data.item.status === 'published' ? 'Published: ' + data.item.title : data.item.status === 'unpublished' ? 'Unpublished: ' + data.item.title : 'Draft saved: ' + data.item.title);
+    setNotice(data.item.status === 'published' ? 'Published: ' + data.item.title : data.item.status === 'unpublished' ? 'Unpublished: ' + data.item.title : data.item.status === 'archived' ? 'Archived: ' + data.item.title : 'Draft saved: ' + data.item.title);
     await loadItems(true);
     const tokenAgain = await user.getIdToken();
     const historyResponse = await fetch('/api/admin/site-content?historyFor=' + encodeURIComponent(data.item.id), {
@@ -537,7 +537,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       blocks,
       status,
     };
-    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : 'save this content', async () => {
+    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : 'save this content', async () => {
       setSaving(true);
       try {
         await saveRequest(payload);
@@ -593,6 +593,30 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       const cursor = start + before.length + selected.length + after.length;
       node.setSelectionRange(cursor, cursor);
     });
+  };
+
+  const restoreRevision = (entry: HistoryRow) => {
+    try {
+      const snapshot = JSON.parse(entry.snapshot_json) as Partial<ManagedSiteContent>;
+      if (!snapshot.contentType || !snapshot.destinationType || typeof snapshot.body !== 'string') throw new Error('Invalid revision');
+      setContentType(snapshot.contentType);
+      setDestinationType(snapshot.destinationType);
+      setDestinationId(snapshot.destinationId || destinationId);
+      setTitle(snapshot.title || '');
+      setSummary(snapshot.summary || '');
+      setBody(snapshot.body);
+      setSubtype(snapshot.subtype || '');
+      const restoredAttachments = Array.isArray(snapshot.attachments) ? snapshot.attachments : [];
+      setAttachments(restoredAttachments);
+      setBlocks(Array.isArray(snapshot.blocks) && snapshot.blocks.length ? snapshot.blocks : legacyManagedContentBlocks(snapshot.body, restoredAttachments));
+      setStatus('draft');
+      setPriority(snapshot.metadata?.priority === 'urgent' || snapshot.metadata?.priority === 'important' ? snapshot.metadata.priority : 'normal');
+      setPublishAt(toLocalDateTime(snapshot.metadata?.publishAt));
+      setExpiresAt(toLocalDateTime(snapshot.metadata?.expiresAt));
+      setPreview(false);
+      setNotice('Revision v' + entry.version + ' loaded into the editor. Save draft to create a new version.');
+      setError(null);
+    } catch { setError('That saved revision could not be loaded.'); }
   };
 
   const removeAttachment = (index: number) => {
@@ -801,6 +825,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
                 <option value="unpublished">Unpublished</option>
+                <option value="archived">Archived</option>
               </select>
             </div>
             <div className="mt-4 max-h-[72vh] space-y-2 overflow-y-auto pr-1">
@@ -947,6 +972,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                     <option value="draft">Draft — admin only</option>
                     <option value="published" disabled={!canPublish}>Published — visible on public page</option>
                     <option value="unpublished" disabled={!canPublish}>Unpublished — hidden from public page</option>
+                    <option value="archived" disabled={!canPublish}>Archived — removed from active library</option>
                   </select>
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -972,7 +998,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
             {selectedId ? (
               <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-[#1D1D1F]">Version history</h3><span className="text-xs text-[#6E6E73]">{history.length} version event{history.length === 1 ? '' : 's'}</span></div>
-                {history.length === 0 ? <p className="mt-3 text-xs text-[#6E6E73]">No history records were returned.</p> : <ol className="mt-3 space-y-2">{history.map((entry) => <li key={entry.version} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAF8] p-3 text-xs text-[#424245]"><span><strong>v{entry.version} · {entry.action}</strong> · {entry.actor_email || 'Administrator'}</span><time>{new Date(entry.created_at).toLocaleString()}</time></li>)}</ol>}
+                {history.length === 0 ? <p className="mt-3 text-xs text-[#6E6E73]">No history records were returned.</p> : <ol className="mt-3 space-y-2">{history.map((entry) => <li key={entry.version} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAF8] p-3 text-xs text-[#424245]"><span className="min-w-0 flex-1"><strong>v{entry.version} · {entry.action}</strong> · {entry.actor_email || 'Administrator'}<time className="ml-2 text-[#6E6E73]">{new Date(entry.created_at).toLocaleString()}</time></span><button type="button" onClick={() => restoreRevision(entry)} disabled={!canEdit} className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-[11px] font-semibold disabled:opacity-40">Restore to draft</button></li>)}</ol>}
               </section>
             ) : null}
           </div>

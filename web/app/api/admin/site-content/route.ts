@@ -139,7 +139,7 @@ export async function POST(req: NextRequest) {
   const auth = await requirePermission(req.headers, neededPermission, {
     primaryOwnerOnly: true,
     requireReauth: status !== 'draft',
-    auditAction: status === 'published' ? 'managed_site_content_publish' : 'managed_site_content_save',
+    auditAction: status === 'published' ? 'managed_site_content_publish' : status === 'archived' ? 'managed_site_content_archive' : 'managed_site_content_save',
     auditTarget: '/api/admin/site-content',
   });
   if (!auth.authorized || !auth.uid || !auth.role) return jsonError(auth.error || 'Forbidden', auth.status, auth.code);
