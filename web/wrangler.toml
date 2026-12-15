@@ -20,3 +20,10 @@ binding = "ANALYTICS_DB"
 database_name = "nebnotes-analytics"
 database_id = "3d8781aa-d239-4cad-b177-4cc15a4cb79a"
 migrations_dir = "../migrations"
+
+# Wrangler Pages local development emulates this private bucket without credentials.
+# Production and Preview must each bind this variable to the real R2 bucket.
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "nebnotes-media"
+preview_bucket_name = "nebnotes-media"

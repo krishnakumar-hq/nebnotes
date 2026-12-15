@@ -22,7 +22,7 @@ The admin uploader accepts JPEG, PNG, WebP, GIF, MP4, WebM, MOV, MP3, M4A, OGG, 
 - Protected in-admin preview: **25 MB per file**.
 - PDFs use the site's inline canvas reader.
 - Images, video and audio render on the published student page.
-- Office documents and other files are delivered as attachments.
+- DOCX and PPTX files are parsed and rendered in-page. The reader preserves text, headings, tables and embedded raster images; complex Office themes, animations, SmartArt and some charts are not pixel-identical to Microsoft Office.
 - Uploads remain private while unattached or attached only to drafts.
 - A file cannot be deleted while any saved content record still references it.
 - Unpublishing a record stops the media endpoint from serving its files after the current request/cache window.
@@ -34,6 +34,8 @@ https://developers.cloudflare.com/r2/pricing/
 
 No Firebase Storage billing change is needed for this implementation. No R2 bucket or billing setting is created automatically by this code change.
 
-## Local and preview environments
+## Local testing without credentials
 
-If the R2 binding is not available, the media API returns `MEDIA_BUCKET_UNAVAILABLE` and the editor displays the setup requirement. This is intentional: uploads must never silently fall back to local temporary files or an unconfigured third-party store.
+`web/wrangler.toml` declares the `MEDIA_BUCKET` R2 binding. When the Pages test server runs through Wrangler, Miniflare emulates the bucket locally; no Cloudflare login, API token, real bucket or billing configuration is needed for that isolated test environment. This does not create or touch a production bucket. The browser suite can also intercept the public-content API and media URLs to exercise the real student renderer with synthetic PDF, DOCX and PPTX bytes.
+
+For production and Cloudflare Preview, the Pages project still needs the real private `nebnotes-media` bucket bound to `MEDIA_BUCKET`. Without that binding, the upload API returns `MEDIA_BUCKET_UNAVAILABLE`; it does not silently fall back to temporary storage or an unconfigured third-party store.
