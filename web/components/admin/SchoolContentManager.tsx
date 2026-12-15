@@ -498,7 +498,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSelectedId(data.item.id);
     setVersion(data.item.version);
     setStatus(data.item.status);
-    setNotice(data.item.status === 'published' ? 'Published: ' + data.item.title : data.item.status === 'unpublished' ? 'Unpublished: ' + data.item.title : data.item.status === 'archived' ? 'Archived: ' + data.item.title : 'Draft saved: ' + data.item.title);
+    setNotice(data.item.status === 'published' ? 'Published: ' + data.item.title : data.item.status === 'unpublished' ? 'Unpublished: ' + data.item.title : data.item.status === 'archived' ? 'Archived: ' + data.item.title : data.item.status === 'needs_review' ? 'Submitted for publishing review: ' + data.item.title : 'Draft saved: ' + data.item.title);
     await loadItems(true);
     const tokenAgain = await user.getIdToken();
     const historyResponse = await fetch('/api/admin/site-content?historyFor=' + encodeURIComponent(data.item.id), {
@@ -537,7 +537,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       blocks,
       status,
     };
-    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : 'save this content', async () => {
+    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : status === 'needs_review' ? 'submit this content for review' : 'save this content', async () => {
       setSaving(true);
       try {
         await saveRequest(payload);
@@ -804,7 +804,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="font-bold text-[#1D1D1F]">Content library</h3>
-                <p className="mt-1 text-xs text-[#6E6E73]">{items.length} saved item{items.length === 1 ? '' : 's'} in Cloudflare D1</p>
+                <p className="mt-1 text-xs text-[#6E6E73]">{items.length} saved item{items.length === 1 ? '' : 's'} in Cloudflare D1 · {items.filter((item) => item.status === 'needs_review').length} awaiting review</p>
               </div>
               <button type="button" onClick={() => void loadItems()} disabled={loading} aria-label="Refresh content library" className="rounded-lg border border-[#E5E5EA] p-2 text-[#424245] hover:bg-[#F5F9F5] disabled:opacity-50">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -825,6 +825,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as ManagedContentStatus | 'all')} className="min-h-10 min-w-0 rounded-lg border border-[#D2D2D7] px-2 text-xs">
                 <option value="all">All statuses</option>
                 <option value="draft">Draft</option>
+                <option value="needs_review">Needs review</option>
                 <option value="published">Published</option>
                 <option value="unpublished">Unpublished</option>
                 <option value="archived">Archived</option>
@@ -970,8 +971,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5EA] pt-4">
                 <label className="text-xs font-semibold text-[#53645A]">Publication status
-                  <select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} disabled={!canPublish && status !== 'draft'} className="ml-2 min-h-10 rounded-lg border border-[#D2D2D7] bg-white px-3 text-sm">
+                  <select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} disabled={!canChangeSelected} className="ml-2 min-h-10 rounded-lg border border-[#D2D2D7] bg-white px-3 text-sm">
                     <option value="draft">Draft — admin only</option>
+                    <option value="needs_review" disabled={!canChangeSelected}>Needs review — awaiting approval</option>
                     <option value="published" disabled={!canPublish}>Published — visible on public page</option>
                     <option value="unpublished" disabled={!canPublish}>Unpublished — hidden from public page</option>
                     <option value="archived" disabled={!canPublish}>Archived — removed from active library</option>

@@ -5,7 +5,7 @@ export const MANAGED_CONTENT_TYPES = [
 ] as const;
 export type ManagedContentType = (typeof MANAGED_CONTENT_TYPES)[number];
 export type ManagedDestinationType = 'subject' | 'chapter' | 'notices' | 'results';
-export type ManagedContentStatus = 'draft' | 'published' | 'unpublished' | 'archived';
+export type ManagedContentStatus = 'draft' | 'needs_review' | 'published' | 'unpublished' | 'archived';
 
 export type ManagedAttachmentKind = 'image' | 'video' | 'audio' | 'pdf' | 'document' | 'link';
 

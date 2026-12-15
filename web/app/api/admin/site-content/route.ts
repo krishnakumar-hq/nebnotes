@@ -11,7 +11,7 @@ export const runtime = 'edge';
 
 const limiter = new BoundedRateLimiter(60_000, 50);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
-const STATUSES: readonly ManagedContentStatus[] = ['draft', 'published', 'unpublished', 'archived'];
+const STATUSES: readonly ManagedContentStatus[] = ['draft', 'needs_review', 'published', 'unpublished', 'archived'];
 
 type ContentRow = {
   id: string; content_type: string; destination_type: string; destination_id: string;
@@ -138,8 +138,8 @@ export async function POST(req: NextRequest) {
     : id ? 'content.edit' as const : 'content.create' as const;
   const auth = await requirePermission(req.headers, neededPermission, {
     primaryOwnerOnly: true,
-    requireReauth: status !== 'draft',
-    auditAction: status === 'published' ? 'managed_site_content_publish' : status === 'archived' ? 'managed_site_content_archive' : 'managed_site_content_save',
+    requireReauth: status === 'published' || status === 'unpublished' || status === 'archived',
+    auditAction: status === 'published' ? 'managed_site_content_publish' : status === 'archived' ? 'managed_site_content_archive' : status === 'needs_review' ? 'managed_site_content_submit_review' : 'managed_site_content_save',
     auditTarget: '/api/admin/site-content',
   });
   if (!auth.authorized || !auth.uid || !auth.role) return jsonError(auth.error || 'Forbidden', auth.status, auth.code);
@@ -173,9 +173,9 @@ export async function POST(req: NextRequest) {
 
   const nextVersion = (previous?.version ?? 0) + 1;
   const action = !previous
-    ? status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : status === 'archived' ? 'archived' : 'created'
+    ? status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : status === 'archived' ? 'archived' : status === 'needs_review' ? 'submitted_for_review' : 'created'
     : status === 'archived' ? 'archived' : previous.status === 'archived' && status === 'draft' ? 'restored'
-      : status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : 'saved';
+      : status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : status === 'needs_review' ? 'submitted_for_review' : 'saved';
   const createdAt = previous?.created_at || now;
   const createdBy = previous?.created_by_email || auth.email || auth.uid;
   const snapshot = {
