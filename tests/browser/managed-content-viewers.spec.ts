@@ -106,7 +106,7 @@ test('public calendar page displays events from administrator calendar publishin
 
 test('admin route remains protected and directs unauthenticated visitors to admin login', async ({ page }) => {
   await page.goto('/admin', { waitUntil: 'domcontentloaded' });
-  await expect(page).toHaveURL(/\\/admin\\/login/);
+  await expect(page).toHaveURL(/\/admin\/login/);
   await expect(page.getByRole('heading', { name: /admin/i })).toBeVisible();
 });
 
