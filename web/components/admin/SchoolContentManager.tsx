@@ -43,7 +43,7 @@ import type {
   ManagedSiteContent,
 } from '../../../shared/data/managedSiteContent';
 import { managedDestinationHref } from '../../../shared/data/managedSiteContent';
-import { legacyManagedContentBlocks, managedAttachmentKey } from '../../../shared/data/managedContentBlocks';
+import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor } from '../../../shared/data/managedContentBlocks';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
 import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
@@ -732,38 +732,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     }
 
     const normalized = { ...asset, id: asset.id || 'asset-' + crypto.randomUUID() };
-    const firstTextIndex = blocks.findIndex((block) => block.type === 'text');
-    const firstText = firstTextIndex >= 0
-      ? blocks[firstTextIndex] as Extract<ManagedContentBlock, { type: 'text' }>
-      : { id: 'text-main', type: 'text' as const, text: '' };
-    const { end } = readEditorSelection(firstText.text);
-    const beforeText = firstText.text.slice(0, end);
-    const afterText = firstText.text.slice(end);
-    const attachmentBlock: ManagedContentBlock = {
-      id: 'block-' + crypto.randomUUID(),
-      type: 'attachment',
-      attachmentKey: managedAttachmentKey(normalized),
-    };
-    const nextBlocks = [...blocks];
-    if (firstTextIndex >= 0) {
-      nextBlocks.splice(
-        firstTextIndex,
-        1,
-        { ...firstText, text: beforeText },
-        attachmentBlock,
-        ...(afterText ? [{ id: 'text-' + crypto.randomUUID(), type: 'text' as const, text: afterText }] : [])
-      );
-    } else {
-      nextBlocks.push(firstText, attachmentBlock);
-    }
-
-    setAttachments((current) => [...current, normalized]);
-    setBlocks(nextBlocks);
-    setBody(nextBlocks
-      .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
-      .map((block) => block.text)
-      .join('\n\n'));
-    editorSelectionRef.current = { start: beforeText.length, end: beforeText.length };
+    const firstText = blocks.find((block) => block.type === 'text');
+    const { end } = readEditorSelection(firstText?.type === 'text' ? firstText.text : '');
+    const inserted = insertManagedAttachmentsAtCursor(blocks, attachments, [normalized], end, (_index, kind) =>
+      (kind === 'block' ? 'block-' : 'text-') + crypto.randomUUID()
+    );
+    setAttachments(inserted.attachments);
+    setBlocks(inserted.blocks);
+    setBody(inserted.body);
+    editorSelectionRef.current = { start: inserted.cursor, end: inserted.cursor };
     setPanel('editor');
     setNotice('Inserted ' + normalized.label + ' at the text cursor. The same position is preserved in preview and after publishing.');
     requestAnimationFrame(() => {
