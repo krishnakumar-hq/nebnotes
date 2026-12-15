@@ -731,8 +731,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     });
     await parseApiResponse<{ success: boolean }>(response);
     setAssets((current) => current.filter((entry) => entry.storageKey !== asset.storageKey));
+    const attached = attachments.filter((entry) => entry.storageKey === asset.storageKey);
+    const keys = new Set(attached.map(managedAttachmentKey));
     setAttachments((current) => current.filter((entry) => entry.storageKey !== asset.storageKey));
-    setBlocks((current) => current.filter((block) => block.type !== 'attachment' || block.attachmentKey !== asset.storageKey));
+    setBlocks((current) => current.filter((block) => block.type !== 'attachment' || !keys.has(block.attachmentKey)));
     setNotice('Deleted ' + asset.label + ' from the media library.');
   };
 
