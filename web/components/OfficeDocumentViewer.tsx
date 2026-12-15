@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 type OfficeFormat = 'docx' | 'pptx';
 type OfficeBlock =
   | { type: 'paragraph'; text: string; heading?: boolean }
-  | { type: 'table'; rows: string[][] };
+  | { type: 'table'; rows: string[][] }
+  | { type: 'image'; src: string; alt: string };
 type OfficePage = { title: string; blocks: OfficeBlock[] };
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -81,12 +82,37 @@ async function unzip(blob: Blob): Promise<Map<string, Uint8Array>> {
 function wordText(p: Element): string {
   return Array.from(p.getElementsByTagNameNS(W, 't')).map((n) => n.textContent || '').join('');
 }
-function readDocx(files: Map<string, Uint8Array>): OfficePage[] {
+const IMAGE_MIME: Record<string, string> = {
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
+};
+function officeRelationships(files: Map<string, Uint8Array>, relationshipsPath: string, basePath: string): Map<string, string> {
+  const source = files.get(relationshipsPath);
+  if (!source) return new Map();
+  const xml = parseXml(new TextDecoder().decode(source));
+  return new Map(Array.from(xml.getElementsByTagNameNS(PR, 'Relationship')).flatMap((item) => {
+    const id = item.getAttribute('Id') || '';
+    const target = item.getAttribute('Target') || '';
+    if (!id || !target || item.getAttribute('TargetMode') === 'External') return [];
+    return [[id, relativePath(basePath, target)] as [string, string]];
+  }));
+}
+function officeImage(files: Map<string, Uint8Array>, path: string, objectUrls: string[], alt: string): OfficeBlock | null {
+  const normalized = cleanPath(path);
+  const extension = normalized.split('.').pop()?.toLowerCase() || '';
+  const mime = IMAGE_MIME[extension];
+  const bytes = files.get(normalized);
+  if (!mime || !bytes || bytes.byteLength > 12 * 1024 * 1024) return null;
+  const src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  objectUrls.push(src);
+  return { type: 'image', src, alt: alt.slice(0, 200) || 'Embedded document image' };
+}
+function readDocx(files: Map<string, Uint8Array>, objectUrls: string[]): OfficePage[] {
   const main = files.get('word/document.xml');
   if (!main) throw new Error('The Word file has no main document part.');
   const xml = parseXml(new TextDecoder().decode(main));
   const body = xml.getElementsByTagNameNS(W, 'body')[0];
   if (!body) throw new Error('The Word document body could not be read.');
+  const relationships = officeRelationships(files, 'word/_rels/document.xml.rels', 'word/document.xml');
   const blocks: OfficeBlock[] = [];
   for (const node of Array.from(body.children)) {
     if (node.namespaceURI !== W) continue;
@@ -95,6 +121,14 @@ function readDocx(files: Map<string, Uint8Array>): OfficePage[] {
       if (text.trim()) {
         const style = node.getElementsByTagNameNS(W, 'pStyle')[0]?.getAttributeNS(W, 'val') || '';
         blocks.push({ type: 'paragraph', text, heading: /^Heading[1-6]$/i.test(style) });
+      }
+      for (const drawing of Array.from(node.getElementsByTagNameNS(A, 'blip'))) {
+        const relationshipId = drawing.getAttributeNS(R, 'embed') || drawing.getAttribute('r:embed') || '';
+        const imagePath = relationships.get(relationshipId);
+        if (imagePath) {
+          const image = officeImage(files, imagePath, objectUrls, drawing.getAttribute('descr') || 'Word document image');
+          if (image) blocks.push(image);
+        }
       }
     } else if (node.localName === 'tbl') {
       const rows = Array.from(node.getElementsByTagNameNS(W, 'tr')).map((row) =>
@@ -107,7 +141,7 @@ function readDocx(files: Map<string, Uint8Array>): OfficePage[] {
   }
   return [{ title: 'Word document', blocks }];
 }
-function readPptx(files: Map<string, Uint8Array>): OfficePage[] {
+function readPptx(files: Map<string, Uint8Array>, objectUrls: string[]): OfficePage[] {
   const main = files.get('ppt/presentation.xml');
   const rels = files.get('ppt/_rels/presentation.xml.rels');
   let slides: string[] = [];
@@ -126,11 +160,25 @@ function readPptx(files: Map<string, Uint8Array>): OfficePage[] {
     .sort((a, b) => Number(a.match(/slide(\d+)/)?.[1] || 0) - Number(b.match(/slide(\d+)/)?.[1] || 0));
   return slides.map((path, index) => {
     const xml = parseXml(new TextDecoder().decode(files.get(path)!));
+    const relPath = path.replace(/([^/]+)$/, '_rels/$1.rels');
+    const relationships = officeRelationships(files, relPath, path);
     const blocks: OfficeBlock[] = [];
-    for (const shape of Array.from(xml.getElementsByTagNameNS(P, 'sp'))) {
-      for (const paragraph of Array.from(shape.getElementsByTagNameNS(A, 'p'))) {
-        const text = Array.from(paragraph.getElementsByTagNameNS(A, 't')).map((item) => item.textContent || '').join('');
-        if (text.trim()) blocks.push({ type: 'paragraph', text });
+    const shapeTree = xml.getElementsByTagNameNS(P, 'spTree')[0];
+    for (const shape of Array.from(shapeTree?.children || [])) {
+      if (shape.namespaceURI !== P) continue;
+      if (shape.localName === 'sp') {
+        for (const paragraph of Array.from(shape.getElementsByTagNameNS(A, 'p'))) {
+          const text = Array.from(paragraph.getElementsByTagNameNS(A, 't')).map((item) => item.textContent || '').join('');
+          if (text.trim()) blocks.push({ type: 'paragraph', text });
+        }
+      } else if (shape.localName === 'pic') {
+        const blip = shape.getElementsByTagNameNS(A, 'blip')[0];
+        const relationshipId = blip?.getAttributeNS(R, 'embed') || blip?.getAttribute('r:embed') || '';
+        const imagePath = relationships.get(relationshipId);
+        if (imagePath) {
+          const image = officeImage(files, imagePath, objectUrls, 'PowerPoint slide image');
+          if (image) blocks.push(image);
+        }
       }
     }
     return { title: 'Slide ' + (index + 1), blocks };
@@ -143,20 +191,24 @@ export function OfficeDocumentViewer({ src, title, format }: { src: string; titl
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
+    const objectUrls: string[] = [];
     setLoading(true); setError(''); setPages([]);
     (async () => {
       try {
         const response = await fetch(src, { credentials: 'same-origin', cache: 'no-store' });
         if (!response.ok) throw new Error('The Office file could not be loaded (' + response.status + ').');
         const archive = await unzip(await response.blob());
-        const parsed = format === 'docx' ? readDocx(archive) : readPptx(archive);
+        const parsed = format === 'docx' ? readDocx(archive, objectUrls) : readPptx(archive, objectUrls);
         if (!parsed.length) throw new Error('No readable content was found in this Office file.');
         if (active) setPages(parsed);
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'This Office document could not be rendered.');
       } finally { if (active) setLoading(false); }
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+      objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
   }, [src, format]);
   return (
     <section className="my-5 w-full overflow-hidden rounded-2xl border border-[#E5E5EA] bg-white" aria-label={title}>
@@ -173,6 +225,7 @@ export function OfficeDocumentViewer({ src, title, format }: { src: string; titl
             {page.blocks.map((block, blockIndex) => block.type === 'paragraph'
               ? block.heading ? <h3 key={blockIndex} className="text-base font-bold text-[#1D1D1F]">{block.text}</h3>
                 : <p key={blockIndex} className="whitespace-pre-wrap">{block.text}</p>
+              : block.type === 'image' ? <figure key={blockIndex} className="my-3"><img src={block.src} alt={block.alt} loading="lazy" className="mx-auto max-h-[560px] max-w-full rounded-lg object-contain" /></figure>
               : <div key={blockIndex} className="overflow-x-auto"><table className="w-full border-collapse text-left text-sm"><tbody>
                 {block.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) =>
                   <td key={cellIndex} className="border border-[#D2D2D7] px-3 py-2 align-top">{cell}</td>)}</tr>)}
