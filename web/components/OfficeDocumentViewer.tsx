@@ -102,7 +102,9 @@ function officeImage(files: Map<string, Uint8Array>, path: string, objectUrls: s
   const mime = IMAGE_MIME[extension];
   const bytes = files.get(normalized);
   if (!mime || !bytes || bytes.byteLength > 12 * 1024 * 1024) return null;
-  const src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  const safeBytes = new Uint8Array(bytes.byteLength);
+  safeBytes.set(bytes);
+  const src = URL.createObjectURL(new Blob([safeBytes.buffer], { type: mime }));
   objectUrls.push(src);
   return { type: 'image', src, alt: alt.slice(0, 200) || 'Embedded document image' };
 }
