@@ -5,6 +5,7 @@ import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
 import { getMediaBucket } from '../../../../lib/mediaBucket';
 import { isManagedContentType, isManagedDestination, type ManagedContentStatus } from '../../../../../shared/data/managedSiteContent';
+import { safeManagedContentBlocks } from '../../../../../shared/data/managedContentBlocks';
 
 export const runtime = 'edge';
 
@@ -15,7 +16,7 @@ const STATUSES: readonly ManagedContentStatus[] = ['draft', 'published', 'unpubl
 type ContentRow = {
   id: string; content_type: string; destination_type: string; destination_id: string;
   title: string; summary: string; body: string; status: ManagedContentStatus; version: number;
-  subtype?: string; metadata_json?: string; attachments_json?: string;
+  subtype?: string; metadata_json?: string; attachments_json?: string; blocks_json?: string;
   updated_at: string; updated_by_email: string | null; created_at: string;
   created_by_email: string | null; published_at: string | null;
 };
@@ -30,6 +31,7 @@ function clientItem(row: ContentRow) {
     destinationId: row.destination_id, title: row.title, summary: row.summary,
     body: row.body, status: row.status, version: row.version, updatedAt: row.updated_at,
     subtype: row.subtype || '', metadata: safeObject(row.metadata_json), attachments: safeManagedAttachments(parseJson(row.attachments_json)),
+    blocks: safeManagedContentBlocks(parseJson(row.blocks_json), safeManagedAttachments(parseJson(row.attachments_json)), row.body),
     updatedBy: row.updated_by_email || 'Administrator', createdAt: row.created_at,
     createdBy: row.created_by_email || 'Administrator', publishedAt: row.published_at,
   };
@@ -109,6 +111,8 @@ export async function POST(req: NextRequest) {
   }
   if (raw.attachments !== undefined && !Array.isArray(raw.attachments)) return jsonError('Attachments must be an array.', 400);
   const attachments = Array.isArray(raw.attachments) ? safeManagedAttachments(raw.attachments) : [];
+  const blocks = safeManagedContentBlocks(raw.blocks, attachments, body);
+  if (Array.isArray(raw.blocks) && raw.blocks.length > 80) return jsonError('Content may contain at most 80 ordered blocks.', 400);
   if (Array.isArray(raw.attachments) && (raw.attachments.length > 20 || attachments.length !== raw.attachments.length)) return jsonError('Attachments must have a label and safe HTTPS, site-relative or managed-media URL; maximum 20.', 400);
   for (const field of ['publishAt', 'expiresAt'] as const) {
     if (field in metadata && (typeof metadata[field] !== 'string' || !Number.isFinite(Date.parse(metadata[field] as string)))) {
@@ -174,7 +178,7 @@ export async function POST(req: NextRequest) {
   const createdAt = previous?.created_at || now;
   const createdBy = previous?.created_by_email || auth.email || auth.uid;
   const snapshot = {
-    id: resourceId, contentType, destinationType, destinationId, title, summary, body, subtype, metadata, attachments,
+    id: resourceId, contentType, destinationType, destinationId, title, summary, body, subtype, metadata, attachments, blocks,
     status, createdAt, createdBy,
   };
   const snapshotJson = itemSnapshot(snapshot, nextVersion, auth.uid, auth.email, now);
@@ -187,9 +191,9 @@ export async function POST(req: NextRequest) {
         db.prepare(
           `UPDATE managed_site_content SET content_type=?1,destination_type=?2,destination_id=?3,
            title=?4,summary=?5,body=?6,status=?7,version=version+1,updated_by_uid=?8,
-           updated_by_email=?9,updated_at=?10,published_at=?11,subtype=?12,metadata_json=?13,attachments_json=?14 WHERE id=?15 AND version=?16`
+           updated_by_email=?9,updated_at=?10,published_at=?11,subtype=?12,metadata_json=?13,attachments_json=?14,blocks_json=?15 WHERE id=?16 AND version=?17`
         ).bind(contentType, destinationType, destinationId, title, summary, body, status, auth.uid,
-          auth.email || null, now, publishedAt, subtype, JSON.stringify(metadata), JSON.stringify(attachments), resourceId, Number(version)),
+          auth.email || null, now, publishedAt, subtype, JSON.stringify(metadata), JSON.stringify(attachments), JSON.stringify(blocks), resourceId, Number(version)),
         db.prepare(
           `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
            SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE EXISTS(
@@ -204,10 +208,10 @@ export async function POST(req: NextRequest) {
       results = await db.batch([
         db.prepare(
           `INSERT INTO managed_site_content(id,content_type,destination_type,destination_id,title,summary,body,status,version,
-           created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at,subtype,metadata_json,attachments_json)
-           VALUES(?1,?2,?3,?4,?5,?6,?7,?8,1,?9,?10,?9,?10,?11,?11,?12,?13,?14,?15)`
+           created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at,subtype,metadata_json,attachments_json,blocks_json)
+           VALUES(?1,?2,?3,?4,?5,?6,?7,?8,1,?9,?10,?9,?10,?11,?11,?12,?13,?14,?15,?16)`
         ).bind(resourceId, contentType, destinationType, destinationId, title, summary, body, status,
-          auth.uid, auth.email || null, now, publishedAt, subtype, JSON.stringify(metadata), JSON.stringify(attachments)),
+          auth.uid, auth.email || null, now, publishedAt, subtype, JSON.stringify(metadata), JSON.stringify(attachments), JSON.stringify(blocks)),
         db.prepare(
           `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
            VALUES(?1,1,?2,?3,?4,?5,?6)`
@@ -223,6 +227,6 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ item: JSON.parse(snapshotJson) }, { status: 200, headers: HEADERS });
   } catch {
-    return jsonError('The content was not saved. Check D1 migration 0005 and retry.', 503);
+    return jsonError('The content was not saved. Check D1 migrations 0005, 0007 and 0008 and retry.', 503);
   }
 }
