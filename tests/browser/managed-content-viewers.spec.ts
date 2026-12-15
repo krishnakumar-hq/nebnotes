@@ -132,15 +132,17 @@ test('public feed renders synthetic PDF DOCX PPTX and preserves the persisted bl
  await expect(article.getByAltText('PowerPoint slide image')).toBeVisible();
  await expect(article.locator('video[aria-label="Synthetic MP4"]')).toBeAttached();
  await expect(article.getByText('Synthetic text after all media blocks',{exact:true})).toBeVisible();
- const tops=await article.evaluate(node=>{
-  const top=(selector:string,text?:string)=>{
-   const list=Array.from(node.querySelectorAll<HTMLElement>(selector));
-   const element=text?list.find(item=>item.innerText?.includes(text)):list[0];
-   return element?element.getBoundingClientRect().top:-1;
-  };
-  return [top('p','Synthetic text before'),top('canvas[aria-label="PDF page 1"]'),top('section','Synthetic DOCX'),top('section','PowerPoint slide reader'),top('video'),top('p','Synthetic text after')];
- });
- expect(tops.every(value=>value>=0)).toBe(true);
- expect(tops).toEqual([...tops].sort((a,b)=>a-b));
+ const orderedElements = [
+  article.getByText('Synthetic text before all media blocks',{exact:true}),
+  article.getByRole('img',{name:'PDF page 1'}),
+  article.locator('section[aria-label="Synthetic DOCX"]'),
+  article.locator('section[aria-label="Synthetic PPTX"]'),
+  article.locator('video[aria-label="Synthetic MP4"]'),
+  article.getByText('Synthetic text after all media blocks',{exact:true}),
+ ];
+ const orderedBoxes = await Promise.all(orderedElements.map((element) => element.boundingBox()));
+ expect(orderedBoxes.every((box) => box !== null)).toBe(true);
+ const tops = orderedBoxes.map((box) => box!.y);
+ expect(tops).toEqual([...tops].sort((a,b)=>a-b), 'rendered media/text must match the persisted block order');
  await page.screenshot({path:'artifacts/browser-screenshots/managed-content-viewers-desktop.png',fullPage:true,animations:'disabled'});
 });
