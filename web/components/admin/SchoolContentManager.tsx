@@ -151,6 +151,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [loading, setLoading] = useState(true);
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [autoSaveState, setAutoSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const autoSaveCompletedSignatureRef = useRef('');
+  const autoSaveInFlightRef = useRef(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [deletingMedia, setDeletingMedia] = useState('');
@@ -203,6 +206,25 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const attachedKeys = new Set(attachments.map((item) => item.storageKey).filter(Boolean));
   const primaryText = blocks.find((block) => block.type === 'text')?.type === 'text'
     ? (blocks.find((block) => block.type === 'text') as Extract<ManagedContentBlock, { type: 'text' }>).text
+    : '';
+  const autoSavePayload = useMemo(() => {
+    const metadata: Record<string, string | number | boolean> = {};
+    if (contentType === 'notice') {
+      metadata.priority = priority;
+      const publishIso = toIsoDateTime(publishAt);
+      const expiresIso = toIsoDateTime(expiresAt);
+      if (publishIso) metadata.publishAt = publishIso;
+      if (expiresIso) metadata.expiresAt = expiresIso;
+    }
+    return {
+      id: selectedId || undefined, version: selectedId ? version : undefined,
+      contentType, destinationType, destinationId, title, summary,
+      body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\\n\\n'),
+      subtype, metadata, attachments, blocks, status: 'draft' as const,
+    };
+  }, [selectedId, version, contentType, destinationType, destinationId, title, summary, blocks, subtype, attachments, priority, publishAt, expiresAt]);
+  const autoSaveSignature = status === 'draft' && title.trim() && body.trim() && attachments.length <= 20
+    ? JSON.stringify({ ...autoSavePayload, id: undefined, version: undefined })
     : '';
 
   const loadItems = useCallback(async (quiet = false) => {
@@ -439,6 +461,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSubtype('');
     setAttachments([]);
     setBlocks([{ id: 'text-main', type: 'text', text: '' }]);
+    autoSaveCompletedSignatureRef.current = '';
+    setAutoSaveState('idle');
     setStatus('draft');
     setPriority('normal');
     setPublishAt('');
@@ -508,6 +532,36 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     });
     if (historyResponse.ok) setHistory(((await historyResponse.json()) as { history?: HistoryRow[] }).history || []);
   };
+
+  useEffect(() => {
+    if (!autoSaveSignature || saving || preparingPreview || preview || !canChangeSelected || autoSaveInFlightRef.current ||
+        autoSaveCompletedSignatureRef.current === autoSaveSignature) return;
+    const signature = autoSaveSignature;
+    const payload = autoSavePayload;
+    const timer = window.setTimeout(() => {
+      if (autoSaveInFlightRef.current || autoSaveCompletedSignatureRef.current === signature) return;
+      const persistDraft = async () => {
+        autoSaveInFlightRef.current = true;
+        setAutoSaveState('saving');
+        try {
+          await saveRequest(payload);
+          autoSaveCompletedSignatureRef.current = signature;
+          setAutoSaveState('saved');
+        } catch (cause) {
+          const code = (cause as { code?: string })?.code;
+          if (code === 'REAUTH_REQUIRED') setAutoSaveState('idle');
+          else setAutoSaveState('error');
+          throw cause;
+        } finally {
+          autoSaveInFlightRef.current = false;
+        }
+      };
+      void withReauthentication('auto-save this draft', persistDraft);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+    // autoSavePayload is memoized from exactly the fields included in autoSaveSignature.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSaveSignature, autoSavePayload, saving, preparingPreview, preview, canChangeSelected]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -1037,6 +1091,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               </section>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5EA] pt-4">
+                <span role="status" aria-live="polite" className="text-[11px] text-[#6E6E73]">{autoSaveState === 'saving' ? 'Autosaving draft…' : autoSaveState === 'saved' ? 'Draft autosaved' : autoSaveState === 'error' ? 'Autosave failed · use Save draft' : status === 'draft' ? 'Draft autosave is enabled' : ''}</span>
                 <label className="text-xs font-semibold text-[#53645A]">Publication status
                   <select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} disabled={!canChangeSelected} className="ml-2 min-h-10 rounded-lg border border-[#D2D2D7] bg-white px-3 text-sm">
                     <option value="draft">Draft — admin only</option>
