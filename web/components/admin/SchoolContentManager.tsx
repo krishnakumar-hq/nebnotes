@@ -798,6 +798,14 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         </div>
       )}
 
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Content and media dashboard">
+        <div className="rounded-xl border border-[#E5E5EA] bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">All content</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{items.length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Managed records</p></div>
+        <div className="rounded-xl border border-[#E5E5EA] bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">Drafts</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{items.filter((item) => item.status === 'draft').length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Not visible to students</p></div>
+        <div className="rounded-xl border border-amber-200 bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-amber-800">Needs review</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{items.filter((item) => item.status === 'needs_review').length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Awaiting publisher</p></div>
+        <div className="rounded-xl border border-[#E5E5EA] bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">Published</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{items.filter((item) => item.status === 'published').length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Live content records</p></div>
+        <div className="rounded-xl border border-[#E5E5EA] bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">Media files</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{assets.length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Managed library items</p></div>
+      </section>
+
       {panel === 'editor' ? (
         <div className="grid min-w-0 grid-cols-1 gap-5 2xl:grid-cols-[minmax(280px,.85fr)_minmax(0,2fr)]">
           <aside className="min-w-0 rounded-2xl border border-[#E5E5EA] bg-white p-4 shadow-sm sm:p-5">
