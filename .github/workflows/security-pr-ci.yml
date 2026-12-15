@@ -8,6 +8,7 @@ on:
     branches:
       - master
       - krishnakumar-hq-security-hardening
+      - feature/nebnotes-admin-content-studio
 
 jobs:
   verify:
@@ -70,6 +71,9 @@ jobs:
 
       - name: Verify managed media publishing and reauthentication security
         run: npm run test:media
+
+      - name: Verify Admin Content Studio ordering, readers and calendar wiring
+        run: npm run test:content-studio
 
       - name: Run TypeScript typecheck
         run: npx tsc -p web/tsconfig.json --noEmit
