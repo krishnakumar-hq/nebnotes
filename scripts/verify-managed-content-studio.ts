@@ -87,7 +87,7 @@ const csitAdmin = source('web/app/api/admin/bachelor-resources/route.ts');
 const csitPublic = source('web/app/api/bachelors/resources/route.ts');
 const csitMedia = source('web/app/api/bachelors/media/[...key]/route.ts');
 const csitReader = source('web/components/bachelors/CsitCourseDetailView.tsx');
-assert.match(csitAdmin, /blocks_json=\\?19/);
+assert.match(csitAdmin, /blocks_json=\?\d+/);
 assert.match(csitAdmin, /safeManagedContentBlocks/);
 assert.match(csitPublic, /safeManagedContentBlocks/);
 assert.match(csitMedia, /verifyVerifiedStudentRequest/);
