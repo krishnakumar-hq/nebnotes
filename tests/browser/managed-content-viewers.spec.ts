@@ -75,7 +75,10 @@ async function media(route:Route){
 test('public calendar page displays events from administrator calendar publishing', async ({ page }) => {
   await page.route('**/api/public-calendar-events?**', async (route) => {
     const requestUrl = new URL(route.request().url());
-    const dateIso = requestUrl.searchParams.get('from') || '2026-12-15';
+    const from = requestUrl.searchParams.get('from') || '2026-12-01';
+    const to = requestUrl.searchParams.get('to') || '2026-12-31';
+    const dateIso = new Date((Date.parse(from + 'T12:00:00Z') + Date.parse(to + 'T12:00:00Z')) / 2)
+      .toISOString().slice(0, 10);
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -101,6 +104,9 @@ test('public calendar page displays events from administrator calendar publishin
     });
   });
   await page.goto('/calendar', { waitUntil: 'domcontentloaded' });
+  const scheduleTab = page.getByRole('button').filter({ hasText: /Schedule \/ Events|कार्यतालिका/ });
+  await expect(scheduleTab).toBeVisible();
+  await scheduleTab.click();
   await expect(page.getByText('Synthetic Calendar Event Check', { exact: true })).toBeVisible({ timeout: 15000 });
 });
 
