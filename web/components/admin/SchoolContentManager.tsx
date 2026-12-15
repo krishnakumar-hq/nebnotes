@@ -36,15 +36,18 @@ import { CHAPTERS, SUBJECTS } from '../../../shared/data/curriculum';
 import type {
   ManagedAttachmentKind,
   ManagedContentAttachment,
+  ManagedContentBlock,
   ManagedContentStatus,
   ManagedContentType,
   ManagedDestinationType,
   ManagedSiteContent,
 } from '../../../shared/data/managedSiteContent';
 import { managedDestinationHref } from '../../../shared/data/managedSiteContent';
+import { legacyManagedContentBlocks, managedAttachmentKey } from '../../../shared/data/managedContentBlocks';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { MathRenderer } from '../MathRenderer';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
+import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
 
 type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
@@ -126,6 +129,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [body, setBody] = useState('');
   const [subtype, setSubtype] = useState('');
   const [attachments, setAttachments] = useState<ManagedContentAttachment[]>([]);
+  const [blocks, setBlocks] = useState<ManagedContentBlock[]>([{ id: 'text-main', type: 'text', text: '' }]);
   const [status, setStatus] = useState<ManagedContentStatus>('draft');
   const [version, setVersion] = useState(0);
   const [priority, setPriority] = useState<'normal' | 'important' | 'urgent'>('normal');
@@ -197,6 +201,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const destinationLabel = destinationOptions.find((option) => option.id === destinationId)?.label || destinationId;
   const destinationLink = selectedId ? managedDestinationHref({ contentType, destinationType, destinationId }) : null;
   const attachedKeys = new Set(attachments.map((item) => item.storageKey).filter(Boolean));
+  const primaryText = blocks.find((block) => block.type === 'text')?.type === 'text'
+    ? (blocks.find((block) => block.type === 'text') as Extract<ManagedContentBlock, { type: 'text' }>).text
+    : '';
 
   const loadItems = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -431,6 +438,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setBody('');
     setSubtype('');
     setAttachments([]);
+    setBlocks([{ id: 'text-main', type: 'text', text: '' }]);
     setStatus('draft');
     setPriority('normal');
     setPublishAt('');
@@ -454,7 +462,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSummary(item.summary);
     setBody(item.body);
     setSubtype(item.subtype || '');
-    setAttachments(Array.isArray(item.attachments) ? item.attachments : []);
+    const selectedAttachments = Array.isArray(item.attachments) ? item.attachments : [];
+    setAttachments(selectedAttachments);
+    setBlocks(Array.isArray(item.blocks) && item.blocks.length ? item.blocks : legacyManagedContentBlocks(item.body, selectedAttachments));
     setStatus(item.status);
     setPriority(item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal');
     setPublishAt(toLocalDateTime(item.metadata?.publishAt));
@@ -525,6 +535,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       subtype,
       metadata,
       attachments,
+      blocks,
+      body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
       status,
     };
     await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : 'save this content', async () => {
