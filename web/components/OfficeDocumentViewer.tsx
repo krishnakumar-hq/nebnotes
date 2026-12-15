@@ -122,8 +122,8 @@ function readPptx(files: Map<string, Uint8Array>): OfficePage[] {
       map.get(item.getAttributeNS(R, 'id') || '') || ''
     ).filter((path) => files.has(path));
   }
-  if (!slides.length) slides = Array.from(files.keys()).filter((path) => /^ppt\\slides\\slide\\d+\\.xml$/.test(path))
-    .sort((a, b) => Number(a.match(/slide(\\d+)/)?.[1] || 0) - Number(b.match(/slide(\\d+)/)?.[1] || 0));
+  if (!slides.length) slides = Array.from(files.keys()).filter((path) => /^ppt\/slides\/slide\d+\.xml$/.test(path))
+    .sort((a, b) => Number(a.match(/slide(\d+)/)?.[1] || 0) - Number(b.match(/slide(\d+)/)?.[1] || 0));
   return slides.map((path, index) => {
     const xml = parseXml(new TextDecoder().decode(files.get(path)!));
     const blocks: OfficeBlock[] = [];

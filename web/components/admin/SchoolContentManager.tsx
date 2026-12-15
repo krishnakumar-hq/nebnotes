@@ -45,7 +45,6 @@ import type {
 import { managedDestinationHref } from '../../../shared/data/managedSiteContent';
 import { legacyManagedContentBlocks, managedAttachmentKey } from '../../../shared/data/managedContentBlocks';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
-import { MathRenderer } from '../MathRenderer';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
 import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
 
@@ -531,12 +530,11 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       destinationId,
       title,
       summary,
-      body,
+      body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
       subtype,
       metadata,
       attachments,
       blocks,
-      body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
       status,
     };
     await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : 'save this content', async () => {
@@ -729,15 +727,6 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       }
     });
     setDeletingMedia('');
-  };
-
-  const mediaSnippet = (asset: MediaAsset): string => {
-    if (asset.kind === 'image') return '![' + asset.label + '](' + asset.url + ')';
-    if (asset.kind === 'video') return '@[video](' + asset.url + '|' + asset.label + ')';
-    if (asset.kind === 'audio') return '@[audio](' + asset.url + '|' + asset.label + ')';
-    if (asset.kind === 'pdf') return '@[pdf](' + asset.url + '|' + asset.label + ')';
-    if (asset.kind === 'document') return '[' + asset.label + '](' + asset.url + ')';
-    return asset.url;
   };
 
   const insertAssetIntoBody = (asset: MediaAsset) => {
