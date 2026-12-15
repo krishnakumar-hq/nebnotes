@@ -8,6 +8,12 @@ import {
   MAX_MANAGED_MEDIA_BYTES,
   safeManagedAttachments,
 } from '../web/lib/managedContentAttachments';
+import {
+  getMediaBucket,
+  type MediaBucketLike,
+  type MediaObjectMetadata,
+  type MediaObjectBody,
+} from '../web/lib/mediaBucket';
 
 const uid = 'EOEsG9lRroa5NjqAnGLSOU8VWi93';
 const uuid = '123e4567-e89b-12d3-a456-426614174000';
@@ -43,6 +49,121 @@ assert.deepEqual(safeManagedAttachments(Array.from({ length: 21 }, (_, index) =>
   label: 'file ' + index,
   url: '/files/' + index + '.pdf',
 }))), []);
+
+class InMemoryR2Bucket implements MediaBucketLike {
+  private objects = new Map<string, { bytes: Uint8Array; metadata: MediaObjectMetadata }>();
+
+  async put(
+    key: string,
+    value: ReadableStream<Uint8Array> | ArrayBuffer | Uint8Array,
+    options?: { httpMetadata?: MediaObjectMetadata['httpMetadata']; customMetadata?: Record<string, string> }
+  ) {
+    let bytes: Uint8Array;
+    if (value instanceof ReadableStream) {
+      const chunks: Uint8Array[] = [];
+      const reader = value.getReader();
+      let total = 0;
+      while (true) {
+        const { done, value: chunk } = await reader.read();
+        if (done) break;
+        chunks.push(chunk);
+        total += chunk.byteLength;
+      }
+      bytes = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    } else if (value instanceof ArrayBuffer) {
+      bytes = new Uint8Array(value.slice(0));
+    } else {
+      bytes = new Uint8Array(value);
+    }
+    const metadata: MediaObjectMetadata = {
+      key,
+      size: bytes.byteLength,
+      etag: 'mock-' + bytes.byteLength,
+      uploaded: new Date('2026-12-15T00:00:00.000Z'),
+      httpMetadata: options?.httpMetadata,
+      customMetadata: options?.customMetadata,
+    };
+    this.objects.set(key, { bytes, metadata });
+    return { key, size: bytes.byteLength, etag: metadata.etag };
+  }
+
+  async get(key: string, options?: { range?: { offset: number; length?: number } }): Promise<MediaObjectBody | null> {
+    const item = this.objects.get(key);
+    if (!item) return null;
+    const offset = Math.max(0, options?.range?.offset || 0);
+    const end = options?.range?.length === undefined
+      ? item.bytes.length
+      : Math.min(item.bytes.length, offset + options.range.length);
+    const bytes = item.bytes.slice(offset, end);
+    return {
+      ...item.metadata,
+      size: item.metadata.size,
+      range: options?.range ? { offset, length: bytes.length } : undefined,
+      body: new Response(bytes).body as ReadableStream<Uint8Array>,
+    };
+  }
+
+  async head(key: string): Promise<MediaObjectMetadata | null> {
+    const item = this.objects.get(key);
+    return item ? { ...item.metadata } : null;
+  }
+
+  async delete(key: string): Promise<void> {
+    this.objects.delete(key);
+  }
+
+  async list(options?: { prefix?: string; limit?: number; cursor?: string }) {
+    const all = Array.from(this.objects.values())
+      .map((item) => item.metadata)
+      .filter((item) => !options?.prefix || item.key.startsWith(options.prefix))
+      .sort((a, b) => a.key.localeCompare(b.key));
+    const limit = Math.max(1, options?.limit || 1000);
+    return {
+      objects: all.slice(0, limit),
+      truncated: all.length > limit,
+      cursor: all.length > limit ? String(limit) : undefined,
+    };
+  }
+}
+
+async function verifyInMemoryR2Binding() {
+  const fake = new InMemoryR2Bucket();
+  const symbol = Symbol.for('__cloudflare-request-context__');
+  const runtime = globalThis as unknown as Record<symbol, { env?: Record<string, unknown> } | undefined>;
+  const previous = runtime[symbol];
+  runtime[symbol] = { env: { MEDIA_BUCKET: fake } };
+  try {
+    const bucket = getMediaBucket();
+    assert.equal(bucket, fake, 'getMediaBucket must resolve the Pages R2 binding');
+    assert.ok(bucket);
+    const bytes = new TextEncoder().encode('mock upload bytes for lesson PDF');
+    const key = 'school/' + uid + '/' + uuid + '-mock-lesson.pdf';
+    const uploaded = await bucket.put(key, new Response(bytes).body!, {
+      httpMetadata: { contentType: 'application/pdf', contentDisposition: 'inline' },
+      customMetadata: { uploadedByUid: uid },
+    });
+    assert.equal(uploaded.size, bytes.byteLength);
+    const head = await bucket.head(key);
+    assert.equal(head?.httpMetadata?.contentType, 'application/pdf');
+    const read = await bucket.get(key);
+    assert.ok(read);
+    assert.deepEqual(new Uint8Array(await new Response(read.body).arrayBuffer()), bytes);
+    const range = await bucket.get(key, { range: { offset: 5, length: 6 } });
+    assert.ok(range);
+    assert.equal(new TextDecoder().decode(await new Response(range.body).arrayBuffer()), 'upload');
+    const listing = await bucket.list({ prefix: 'school/' + uid + '/', limit: 10 });
+    assert.equal(listing.objects.length, 1);
+    await bucket.delete(key);
+    assert.equal(await bucket.head(key), null);
+  } finally {
+    if (previous === undefined) delete runtime[symbol];
+    else runtime[symbol] = previous;
+  }
+}
+
+await verifyInMemoryR2Binding();
 
 const source = (path: string) => readFileSync(path, 'utf8');
 const adminMedia = source('web/app/api/admin/media/route.ts');
