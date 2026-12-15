@@ -72,6 +72,44 @@ async function media(route:Route){
  if(p.endsWith('clip.mp4'))return route.fulfill({status:200,contentType:'video/mp4',body:video});
  return route.fulfill({status:404,body:'not found'});
 }
+test('public calendar page displays events from administrator calendar publishing', async ({ page }) => {
+  await page.route('**/api/public-calendar-events?**', async (route) => {
+    const requestUrl = new URL(route.request().url());
+    const dateIso = requestUrl.searchParams.get('from') || '2026-12-15';
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        source: 'synthetic-browser-test',
+        events: [{
+          id: 'synthetic-calendar-event',
+          title: 'Synthetic Calendar Event Check',
+          nepaliTitle: 'परीक्षण पात्रो कार्यक्रम',
+          description: 'A synthetic public-calendar integration event.',
+          category: 'Academic Deadlines',
+          dateIso,
+          endDateIso: null,
+          dateBS: 'वि.सं. २०८३',
+          applicableGrade: 'All',
+          scope: 'Nationwide',
+          officialSource: 'Synthetic CI fixture',
+          sourceUrl: null,
+          lastVerifiedDate: dateIso,
+          verificationStatus: 'official',
+        }],
+      }),
+    });
+  });
+  await page.goto('/calendar', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('Synthetic Calendar Event Check', { exact: true })).toBeVisible({ timeout: 15000 });
+});
+
+test('admin route remains protected and directs unauthenticated visitors to admin login', async ({ page }) => {
+  await page.goto('/admin', { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveURL(/\\/admin\\/login/);
+  await expect(page.getByRole('heading', { name: /admin/i })).toBeVisible();
+});
+
 test('public feed renders synthetic PDF DOCX PPTX and preserves the persisted block sequence',async({page})=>{
  await page.route('**/api/public-content?**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({items:[{
   id:'synthetic-studio-item',contentType:'resource',destinationType:'notices',destinationId:'notice-board',
