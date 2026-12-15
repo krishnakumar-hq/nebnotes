@@ -550,6 +550,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSelectedId(data.item.id);
     setVersion(data.item.version);
     setStatus(data.item.status);
+    if (data.item.status === 'draft') {
+      autoSaveCompletedSignatureRef.current = autoSaveSignature;
+      setAutoSaveState('saved');
+    }
     setNotice(data.item.status === 'published' ? 'Published: ' + data.item.title : data.item.status === 'unpublished' ? 'Unpublished: ' + data.item.title : data.item.status === 'archived' ? 'Archived: ' + data.item.title : data.item.status === 'needs_review' ? 'Submitted for publishing review: ' + data.item.title : 'Draft saved: ' + data.item.title);
     await loadItems(true);
     const tokenAgain = await user.getIdToken();
