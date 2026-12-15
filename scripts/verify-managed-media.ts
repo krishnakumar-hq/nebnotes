@@ -53,6 +53,9 @@ const editor = source('web/components/admin/SchoolContentManager.tsx');
 const renderer = source('web/components/MathRenderer.tsx');
 const feed = source('web/components/PublishedContentFeed.tsx');
 const health = source('web/app/api/admin/data-sources/route.ts');
+const pagesConfig = source('web/wrangler.toml');
+assert.match(pagesConfig, /MEDIA_BUCKET/);
+assert.match(pagesConfig, /nebnotes-media/);
 
 assert.match(adminMedia, /primaryOwnerOnly:\s*true/);
 assert.match(adminMedia, /requireReauth:\s*permission !== 'content\.read'/);
