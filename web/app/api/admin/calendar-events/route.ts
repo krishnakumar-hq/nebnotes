@@ -132,7 +132,7 @@ export async function POST(req: NextRequest) {
     if (previous) {
       results = await db.batch([
         db.prepare(
-          'UPDATE managed_calendar_events SET title=?1,nepali_title=?2,description=?3,category=?4,date_iso=?5,end_date_iso=?6,date_bs=?7,applicable_grade=?8,scope=?9,official_source=?10,source_url=?11,verification_status=?12,last_verified_date=?13,status=?14,version=version+1,updated_by_uid=?15,updated_by_email=?15,updated_at=?16,published_at=?17 WHERE id=?18 AND version=?19'
+          'UPDATE managed_calendar_events SET title=?1,nepali_title=?2,description=?3,category=?4,date_iso=?5,end_date_iso=?6,date_bs=?7,applicable_grade=?8,scope=?9,official_source=?10,source_url=?11,verification_status=?12,last_verified_date=?13,status=?14,version=version+1,updated_by_uid=?15,updated_by_email=?16,updated_at=?17,published_at=?18 WHERE id=?19 AND version=?20'
         ).bind(title, nepaliTitle, description, category, dateIso, endDateIso, dateBS, applicableGrade, scope, officialSource, sourceUrl || null, verificationStatus, lastVerifiedDate, status, auth.uid, auth.email || null, now, event.publishedAt, eventId, Number(version)),
         db.prepare(
           'INSERT INTO managed_calendar_event_history(event_id,version,action,snapshot_json,actor_uid,actor_email,created_at) SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE EXISTS(SELECT 1 FROM managed_calendar_events WHERE id=?1 AND version=?2)'
