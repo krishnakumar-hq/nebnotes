@@ -23,6 +23,9 @@ import {
   CalendarLanguage,
   CalendarSystemMode,
   CalendarViewType,
+  CalendarEventItem,
+  CalendarEventCategory,
+  CalendarHolidayScope,
   DayCellData,
   DayDetailInfo,
   MonthGridData,
@@ -50,6 +53,14 @@ import { CalendarDayModal } from '../../components/calendar/CalendarDayModal';
 import { CalendarDateConverter } from '../../components/calendar/CalendarDateConverter';
 import { CalendarSearch } from '../../components/calendar/CalendarSearch';
 
+type ManagedPublicCalendarEvent = {
+  id: string; title: string; nepaliTitle: string; description: string;
+  category: 'Board Examinations' | 'Public Holidays' | 'Academic Deadlines' | 'Results' | 'School Events';
+  dateIso: string; endDateIso: string | null; dateBS: string; applicableGrade: string;
+  scope: string; officialSource: string; sourceUrl: string | null; lastVerifiedDate: string;
+  verificationStatus: 'official' | 'cross_checked' | 'provisional' | 'unverified';
+};
+
 export default function CalendarPage() {
   // Live Nepal Time & Date
   const todayBS = useMemo(() => NepaliDate.today('Asia/Kathmandu'), []);
@@ -74,6 +85,7 @@ export default function CalendarPage() {
   // Selected Day Detail State
   const [selectedDayInfo, setSelectedDayInfo] = useState<DayDetailInfo | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [managedCalendarEvents, setManagedCalendarEvents] = useState<ManagedPublicCalendarEvent[]>([]);
 
   // Sync today on mount
   useEffect(() => {
@@ -81,13 +93,61 @@ export default function CalendarPage() {
   }, [todayNepalInfo]);
 
   // Generate Month Grid Data
-  const gridData: MonthGridData = useMemo(() => {
+  const baseGridData: MonthGridData = useMemo(() => {
     if (systemMode === 'BS') {
       return generateBSMonthGrid(activeBSYear, activeBSMonth);
     } else {
       return generateADMonthGrid(activeADYear, activeADMonth);
     }
   }, [systemMode, activeBSYear, activeBSMonth, activeADYear, activeADMonth]);
+
+  useEffect(() => {
+    const firstDate = baseGridData.days[0]?.isoDate;
+    const lastDate = baseGridData.days[baseGridData.days.length - 1]?.isoDate;
+    if (!firstDate || !lastDate) return;
+    const controller = new AbortController();
+    fetch('/api/public-calendar-events?from=' + encodeURIComponent(firstDate) + '&to=' + encodeURIComponent(lastDate), {
+      cache: 'no-store', signal: controller.signal,
+    }).then(async (response) => {
+      if (!response.ok) throw new Error('Calendar event feed unavailable');
+      const data = await response.json() as { events?: ManagedPublicCalendarEvent[] };
+      if (!controller.signal.aborted) setManagedCalendarEvents(Array.isArray(data.events) ? data.events : []);
+    }).catch(() => { if (!controller.signal.aborted) setManagedCalendarEvents([]); });
+    return () => controller.abort();
+  }, [baseGridData]);
+
+  const gridData: MonthGridData = useMemo(() => ({
+    ...baseGridData,
+    days: baseGridData.days.map((day) => {
+      const additions: CalendarEventItem[] = managedCalendarEvents
+        .filter((event) => event.dateIso <= day.isoDate && (event.endDateIso || event.dateIso) >= day.isoDate)
+        .map((event) => ({
+          id: event.id,
+          title: event.title,
+          nepaliTitle: event.nepaliTitle || event.title,
+          category: (event.category === 'Results' ? 'Academic Deadlines' : event.category === 'School Events' ? 'Cultural Events' : event.category) as CalendarEventCategory,
+          scope: event.scope as CalendarHolidayScope,
+          holidayClassification: event.category === 'Public Holidays' ? 'Nationwide Public Holiday' : 'Academic Milestone',
+          isPublicHoliday: event.category === 'Public Holidays',
+          isWeeklyHoliday: day.isWeeklyHoliday,
+          dateBS: day.formattedBS_NE,
+          dateAD: day.formattedAD_EN,
+          isoDate: day.isoDate,
+          startIsoDate: event.dateIso,
+          endIsoDate: event.endDateIso || undefined,
+          yearBS: day.yearBS, monthBS: day.monthBS, dayBS: day.dayBS,
+          yearAD: day.yearAD, monthAD: day.monthAD, dayAD: day.dayAD,
+          officialSource: event.officialSource,
+          sourceUrl: event.sourceUrl || undefined,
+          lastVerifiedDate: event.lastVerifiedDate,
+          verificationStatus: event.verificationStatus,
+          description: event.description,
+          applicableGrade: event.applicableGrade as CalendarEventItem['applicableGrade'],
+        }));
+      const managedIds = new Set(additions.map((event) => event.id));
+      return { ...day, events: [...day.events.filter((event) => !managedIds.has(event.id)), ...additions] };
+    }),
+  }), [baseGridData, managedCalendarEvents]);
 
   // Aggregate Events for Agenda View
   const allMonthEvents = useMemo(() => {
