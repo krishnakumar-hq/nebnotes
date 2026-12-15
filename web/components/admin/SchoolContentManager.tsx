@@ -910,7 +910,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                   <button type="button" onClick={() => insertText('$', '$')} disabled={!canChangeSelected} title="Inline equation" className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs font-semibold">$x$</button>
                   <button type="button" onClick={() => setPanel('media')} className="rounded-lg border border-[#C5D9C8] bg-[#F1F8F1] px-3 py-2 text-xs font-semibold text-[#21652A]"><ImagePlus className="mr-1 inline h-3.5 w-3.5" /> Add media</button>
                 </div>
-                <textarea id="managed-content-body" ref={editorRef} required maxLength={80000} rows={16} value={body} onChange={(event) => setBody(event.target.value)} disabled={!canChangeSelected} placeholder={'Write the lesson, answer, notice or result here.\n\nUse ## for headings, **bold**, $inline math$, and $$\ndisplay math\n$$.\n\nUploaded files can be inserted from the Media Library.'} className="min-h-[320px] w-full resize-y rounded-b-xl border border-[#D2D2D7] px-3 py-3 font-mono text-sm leading-6 text-[#1D1D1F]" />
+                <textarea id="managed-content-body" ref={editorRef} required maxLength={80000} rows={16} value={primaryText} onChange={(event) => updatePrimaryText(event.target.value)} disabled={!canChangeSelected} placeholder={'Write the lesson, answer, notice or result here.\n\nUse ## for headings, **bold**, $inline math$, and $$\ndisplay math\n$$.\n\nUploaded files can be inserted from the Media Library.'} className="min-h-[320px] w-full resize-y rounded-b-xl border border-[#D2D2D7] px-3 py-3 font-mono text-sm leading-6 text-[#1D1D1F]" />
                 <p className="mt-1 text-[11px] text-[#6E6E73]">Content is authored manually. The editor does not generate academic material.</p>
               </section>
 
@@ -919,6 +919,13 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                   <div><h4 className="text-sm font-bold text-[#1D1D1F]">Attached resources ({attachments.length}/20)</h4><p className="mt-1 text-xs text-[#6E6E73]">Images, PDF, videos, audio, documents and safe links.</p></div>
                   <button type="button" onClick={() => setPanel('media')} className="min-h-9 rounded-lg border border-[#BFD3C2] bg-white px-3 text-xs font-semibold text-[#21652A]"><ImagePlus className="mr-1 inline h-4 w-4" /> Browse media</button>
                 </div>
+                <section className="rounded-xl border border-[#DCE5DC] bg-white p-3" aria-label="Published reading order">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h5 className="text-xs font-bold text-[#1D1D1F]">Reading order</h5><p className="mt-1 text-[11px] text-[#6E6E73]">This is the exact sequence students will see after publishing.</p></div><button type="button" onClick={addTextBlock} disabled={!canChangeSelected || blocks.length >= 80} className="rounded-lg border border-[#D2D2D7] px-3 py-2 text-xs font-semibold disabled:opacity-40">Add text section</button></div>
+                  <ol className="space-y-2">{blocks.map((block, index) => {
+                    const asset = block.type === 'attachment' ? attachments.find((item) => managedAttachmentKey(item) === block.attachmentKey) : null;
+                    return <li key={block.id} className="rounded-lg bg-[#F8FAF8] p-3"><div className="flex items-center gap-2"><span className="w-6 shrink-0 text-xs font-bold text-[#6E6E73]">{index + 1}.</span><span className="min-w-0 flex-1 truncate text-xs font-semibold text-[#30363B]">{block.type === 'text' ? 'Text section' : asset?.label || 'Missing attachment'}</span><button type="button" onClick={() => moveBlock(index, -1)} disabled={!canChangeSelected || index === 0} aria-label={'Move block ' + (index + 1) + ' up'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↑</button><button type="button" onClick={() => moveBlock(index, 1)} disabled={!canChangeSelected || index === blocks.length - 1} aria-label={'Move block ' + (index + 1) + ' down'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↓</button></div>{block.type === 'text' && block.id !== (blocks.find((candidate) => candidate.type === 'text')?.id || '') ? <textarea value={block.text} onChange={(event) => updateTextBlock(block.id, event.target.value)} disabled={!canChangeSelected} rows={4} aria-label={'Text section ' + (index + 1)} className="mt-2 w-full rounded-lg border border-[#D2D2D7] p-3 text-sm leading-6 disabled:bg-slate-100" /> : null}</li>;
+                  })}</ol>
+                </section>
                 {attachments.length === 0 ? <p className="rounded-lg border border-dashed border-[#D2D2D7] bg-white p-4 text-center text-xs text-[#6E6E73]">No attachments yet. Upload a file or add an external video / resource link.</p> : (
                   <ul className="space-y-2">
                     {attachments.map((attachment, index) => {
@@ -927,7 +934,6 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                         <li key={attachment.id || attachment.storageKey || attachment.url} className="flex min-w-0 items-center gap-3 rounded-lg border border-[#E5E5EA] bg-white p-3">
                           <span className="rounded-lg bg-[#F1F8F1] p-2 text-[#2E7D32]"><AttachmentIcon className="h-4 w-4" /></span>
                           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[#1D1D1F]">{attachment.label}</span><span className="block truncate text-[11px] text-[#6E6E73]">{attachment.kind || 'link'} · {formatBytes(attachment.size)}</span></span>
-                          <button type="button" onClick={() => insertText((body.trim() ? '\n\n' : '') + (attachment.kind === 'image' ? '![' + attachment.label + '](' + attachment.url + ')' : attachment.kind === 'pdf' ? '@[pdf](' + attachment.url + '|' + attachment.label + ')' : attachment.kind === 'video' ? '@[video](' + attachment.url + '|' + attachment.label + ')' : attachment.kind === 'audio' ? '@[audio](' + attachment.url + '|' + attachment.label + ')' : '[' + attachment.label + '](' + attachment.url + ')'), '')} disabled={!canChangeSelected} title="Insert reference into content" className="rounded-lg border border-[#E5E5EA] px-2.5 py-2 text-[11px] font-semibold text-[#424245]">Insert</button>
                           <button type="button" onClick={() => removeAttachment(index)} disabled={!canChangeSelected} aria-label={'Remove attachment ' + attachment.label} className="rounded-lg p-2 text-rose-700 hover:bg-rose-50 disabled:opacity-40"><X className="h-4 w-4" /></button>
                         </li>
                       );
@@ -970,8 +976,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Student page preview · {destinationLabel}</p>
                 <h3 className="mt-2 text-xl font-bold text-[#1D1D1F]">{title || 'Untitled content'}</h3>
                 {summary ? <p className="mt-2 text-sm text-[#53645A]">{summary}</p> : null}
-                <div className="mt-4 text-sm leading-7"><MathRenderer content={previewBody || body || 'Content preview appears here.'} /></div>
-                {previewAttachments.filter((attachment) => !body.includes(attachment.url)).length ? <ManagedContentAttachments attachments={previewAttachments.filter((attachment) => !previewBody.includes(attachment.url))} /> : null}
+                <div className="mt-4 text-sm leading-7"><ManagedContentBlocksRenderer body={previewBody || body} blocks={blocks} attachments={previewAttachments.length ? previewAttachments : attachments} /></div>
               </section>
             ) : null}
 
