@@ -550,17 +550,46 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSaving(false);
   };
 
+  const updatePrimaryText = (text: string) => {
+    const first = blocks.find((block) => block.type === 'text');
+    const next = first
+      ? blocks.map((block) => block.id === first.id && block.type === 'text' ? { ...block, text } : block)
+      : [{ id: 'text-main', type: 'text' as const, text }, ...blocks];
+    setBlocks(next);
+    setBody(next.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'));
+  };
+
+  const updateTextBlock = (id: string, text: string) => {
+    const next = blocks.map((block) => block.id === id && block.type === 'text' ? { ...block, text } : block);
+    setBlocks(next);
+    setBody(next.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'));
+  };
+
+  const addTextBlock = () => {
+    setBlocks((current) => [...current, { id: 'text-' + crypto.randomUUID(), type: 'text', text: '' }]);
+  };
+
+  const moveBlock = (index: number, direction: -1 | 1) => {
+    setBlocks((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+
   const insertText = (before: string, after = before) => {
     const node = editorRef.current;
     if (!node) {
-      setBody((current) => current + before + after);
+      updatePrimaryText(primaryText + before + after);
       return;
     }
     const start = node.selectionStart;
     const end = node.selectionEnd;
     const selected = body.slice(start, end);
     const updated = body.slice(0, start) + before + selected + after + body.slice(end);
-    setBody(updated);
+    updatePrimaryText(updated);
     requestAnimationFrame(() => {
       node.focus();
       const cursor = start + before.length + selected.length + after.length;
@@ -569,7 +598,11 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   };
 
   const removeAttachment = (index: number) => {
+    const attachment = attachments[index];
+    if (!attachment) return;
+    const key = managedAttachmentKey(attachment);
     setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    setBlocks((current) => current.filter((block) => block.type !== 'attachment' || block.attachmentKey !== key));
   };
 
   const attachAsset = (asset: MediaAsset) => {
@@ -581,8 +614,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       setNotice('This file is already attached to the content.');
       return;
     }
-    setAttachments((current) => [...current, asset]);
-    setNotice('Attached ' + asset.label + '. Save the draft or publish to make it visible to students.');
+    const normalized = { ...asset, id: asset.id || 'asset-' + crypto.randomUUID() };
+    setAttachments((current) => [...current, normalized]);
+    setBlocks((current) => [...current, { id: 'block-' + crypto.randomUUID(), type: 'attachment', attachmentKey: managedAttachmentKey(normalized) }]);
+    setNotice('Attached ' + asset.label + '. Reorder its block below to set the exact reading sequence. Save the draft or publish to make it visible to students.');
     setPanel('editor');
   };
 
@@ -597,7 +632,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       setError('A content item can have up to 20 attachments.');
       return;
     }
-    setAttachments((current) => [...current, { id: 'link-' + crypto.randomUUID(), label, url, kind: linkKind }]);
+    const linked = { id: 'link-' + crypto.randomUUID(), label, url, kind: linkKind };
+    setAttachments((current) => [...current, linked]);
+    setBlocks((current) => [...current, { id: 'block-' + crypto.randomUUID(), type: 'attachment', attachmentKey: managedAttachmentKey(linked) }]);
     setLinkLabel('');
     setLinkUrl('');
     setLinkKind('link');
@@ -622,8 +659,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       request.onload = () => {
         const data = (() => { try { return JSON.parse(request.responseText); } catch { return null; } })() as { attachment?: MediaAsset; error?: string; code?: string } | null;
         if (request.status === 201 && data?.attachment) {
-          setAttachments((current) => current.length < 20 ? [...current, data.attachment!] : current);
-          setNotice('Uploaded and attached ' + (data.attachment.label || file.name) + '. Save this draft or publish to make the file visible.');
+          const uploaded = { ...data.attachment, id: data.attachment.id || 'asset-' + crypto.randomUUID() };
+          setAttachments((current) => current.length < 20 ? [...current, uploaded] : current);
+          setBlocks((current) => current.length < 80 ? [...current, { id: 'block-' + crypto.randomUUID(), type: 'attachment', attachmentKey: managedAttachmentKey(uploaded) }] : current);
+          setNotice('Uploaded and attached ' + (uploaded.label || file.name) + '. Reorder it below to set the reading sequence.');
           resolve();
           return;
         }
@@ -671,6 +710,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     await parseApiResponse<{ success: boolean }>(response);
     setAssets((current) => current.filter((entry) => entry.storageKey !== asset.storageKey));
     setAttachments((current) => current.filter((entry) => entry.storageKey !== asset.storageKey));
+    setBlocks((current) => current.filter((block) => block.type !== 'attachment' || block.attachmentKey !== asset.storageKey));
     setNotice('Deleted ' + asset.label + ' from the media library.');
   };
 
@@ -701,9 +741,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   };
 
   const insertAssetIntoBody = (asset: MediaAsset) => {
-    insertText((body.trim() ? '\n\n' : '') + mediaSnippet(asset), '');
-    setNotice('Inserted media reference into the note. Also keep it attached so it remains associated with the published item.');
     attachAsset(asset);
+    setNotice('Added ' + asset.label + ' as an ordered content block. Use the arrows in Reading order to position it.');
   };
 
   const visibleItems = filteredItems.slice(0, 500);
