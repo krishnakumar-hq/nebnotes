@@ -3,6 +3,11 @@
 import dynamic from 'next/dynamic';
 import type { ManagedContentAttachment } from '../../shared/data/managedSiteContent';
 
+const OfficeDocumentViewer = dynamic(
+  () => import('./OfficeDocumentViewer').then((module) => module.OfficeDocumentViewer),
+  { ssr: false, loading: () => <p role="status" className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">Loading document reader…</p> }
+);
+
 const InlinePdfViewer = dynamic(
   () => import('./InlinePdfViewer').then((module) => module.InlinePdfViewer),
   { ssr: false, loading: () => <p role="status" className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">Loading PDF reader…</p> }
@@ -83,6 +88,15 @@ export function ManagedContentAttachments({ attachments }: { attachments: Manage
 
         if (kind === 'pdf' && (item.url.startsWith('/api/media/') || item.url.startsWith('blob:'))) {
           return <div key={key}><InlinePdfViewer src={item.url} title={item.label} /></div>;
+        }
+
+        const officeType = (item.contentType || '').toLowerCase();
+        const officePath = item.url.split('?')[0].toLowerCase();
+        if (kind === 'document' && (officeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || officePath.endsWith('.docx'))) {
+          return <OfficeDocumentViewer key={key} src={item.url} title={item.label} format="docx" />;
+        }
+        if (kind === 'document' && (officeType === 'application/vnd.openxmlformats-officedocument.presentationml.presentation' || officePath.endsWith('.pptx'))) {
+          return <OfficeDocumentViewer key={key} src={item.url} title={item.label} format="pptx" />;
         }
 
         return (
