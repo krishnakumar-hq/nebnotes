@@ -219,7 +219,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     return {
       id: selectedId || undefined, version: selectedId ? version : undefined,
       contentType, destinationType, destinationId, title, summary,
-      body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\\n\\n'),
+      body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
       subtype, metadata, attachments, blocks, status: 'draft' as const,
     };
   }, [selectedId, version, contentType, destinationType, destinationId, title, summary, blocks, subtype, attachments, priority, publishAt, expiresAt]);
@@ -511,7 +511,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       destinationId: item.destinationId,
       title: item.title,
       summary: item.summary,
-      body: selectedBlocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\\n\\n'),
+      body: selectedBlocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
       subtype: item.subtype || '',
       metadata: selectedMetadata,
       attachments: selectedAttachments,
