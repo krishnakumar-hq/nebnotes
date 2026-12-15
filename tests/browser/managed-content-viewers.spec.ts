@@ -108,6 +108,7 @@ test('public calendar page displays events from administrator calendar publishin
   await expect(scheduleTab).toBeVisible();
   await scheduleTab.click();
   await expect(page.getByText('Synthetic Calendar Event Check', { exact: true })).toBeVisible({ timeout: 15000 });
+  await page.screenshot({ path: '../artifacts/browser-screenshots/managed-calendar-agenda-desktop.png', fullPage: true, animations: 'disabled' });
 });
 
 test('admin route remains protected and directs unauthenticated visitors to admin login', async ({ page }) => {
@@ -150,5 +151,5 @@ test('public feed renders synthetic PDF DOCX PPTX and preserves the persisted bl
  expect(orderedBoxes.every((box) => box !== null)).toBe(true);
  const tops = orderedBoxes.map((box) => box!.y);
  expect(tops).toEqual([...tops].sort((a,b)=>a-b), 'rendered media/text must match the persisted block order');
- await page.screenshot({path:'artifacts/browser-screenshots/managed-content-viewers-desktop.png',fullPage:true,animations:'disabled'});
+ await page.screenshot({path:'../artifacts/browser-screenshots/managed-content-viewers-desktop.png',fullPage:true,animations:'disabled'});
 });
