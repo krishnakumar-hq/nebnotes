@@ -487,12 +487,39 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setBody(item.body);
     setSubtype(item.subtype || '');
     const selectedAttachments = Array.isArray(item.attachments) ? item.attachments : [];
+    const selectedBlocks = Array.isArray(item.blocks) && item.blocks.length ? item.blocks : legacyManagedContentBlocks(item.body, selectedAttachments);
     setAttachments(selectedAttachments);
-    setBlocks(Array.isArray(item.blocks) && item.blocks.length ? item.blocks : legacyManagedContentBlocks(item.body, selectedAttachments));
+    setBlocks(selectedBlocks);
     setStatus(item.status);
-    setPriority(item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal');
-    setPublishAt(toLocalDateTime(item.metadata?.publishAt));
-    setExpiresAt(toLocalDateTime(item.metadata?.expiresAt));
+    const selectedPriority = item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal';
+    const selectedPublishAt = toLocalDateTime(item.metadata?.publishAt);
+    const selectedExpiresAt = toLocalDateTime(item.metadata?.expiresAt);
+    setPriority(selectedPriority);
+    setPublishAt(selectedPublishAt);
+    setExpiresAt(selectedExpiresAt);
+    const selectedMetadata: Record<string, string | number | boolean> = {};
+    if (item.contentType === 'notice') {
+      selectedMetadata.priority = selectedPriority;
+      const publishIso = toIsoDateTime(selectedPublishAt);
+      const expiresIso = toIsoDateTime(selectedExpiresAt);
+      if (publishIso) selectedMetadata.publishAt = publishIso;
+      if (expiresIso) selectedMetadata.expiresAt = expiresIso;
+    }
+    const loadedDraftSignature = JSON.stringify({
+      contentType: item.contentType,
+      destinationType: item.destinationType,
+      destinationId: item.destinationId,
+      title: item.title,
+      summary: item.summary,
+      body: selectedBlocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\\n\\n'),
+      subtype: item.subtype || '',
+      metadata: selectedMetadata,
+      attachments: selectedAttachments,
+      blocks: selectedBlocks,
+      status: 'draft',
+    });
+    autoSaveCompletedSignatureRef.current = item.status === 'draft' ? loadedDraftSignature : '';
+    setAutoSaveState('idle');
     setNotice(null);
     setError(null);
     setHistory([]);
