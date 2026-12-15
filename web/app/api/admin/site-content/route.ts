@@ -11,7 +11,7 @@ export const runtime = 'edge';
 
 const limiter = new BoundedRateLimiter(60_000, 50);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
-const STATUSES: readonly ManagedContentStatus[] = ['draft', 'published', 'unpublished'];
+const STATUSES: readonly ManagedContentStatus[] = ['draft', 'published', 'unpublished', 'archived'];
 
 type ContentRow = {
   id: string; content_type: string; destination_type: string; destination_id: string;
@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
   if (id && !/^[a-zA-Z0-9_-]{6,96}$/.test(id)) return jsonError('Invalid stable content id.', 400);
   if (id && (!Number.isInteger(version) || Number(version) < 1)) return jsonError('A current version is required when editing content.', 400);
 
-  const neededPermission = status === 'published' || status === 'unpublished'
+  const neededPermission = status === 'published' || status === 'unpublished' || status === 'archived'
     ? 'content.publish' as const
     : id ? 'content.edit' as const : 'content.create' as const;
   const auth = await requirePermission(req.headers, neededPermission, {
@@ -173,8 +173,9 @@ export async function POST(req: NextRequest) {
 
   const nextVersion = (previous?.version ?? 0) + 1;
   const action = !previous
-    ? status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : 'created'
-    : status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : 'saved';
+    ? status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : status === 'archived' ? 'archived' : 'created'
+    : status === 'archived' ? 'archived' : previous.status === 'archived' && status === 'draft' ? 'restored'
+      : status === 'published' ? 'published' : status === 'unpublished' ? 'unpublished' : 'saved';
   const createdAt = previous?.created_at || now;
   const createdBy = previous?.created_by_email || auth.email || auth.uid;
   const snapshot = {
