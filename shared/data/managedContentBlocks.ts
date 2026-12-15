@@ -46,3 +46,64 @@ export function safeManagedContentBlocks(value: unknown, attachments: ManagedCon
   }
   return output.slice(0, 80);
 }
+
+export interface ManagedBlockInsertionResult {
+  blocks: ManagedContentBlock[];
+  attachments: ManagedContentAttachment[];
+  body: string;
+  cursor: number;
+}
+
+/** Insert one or more media blocks at a text cursor, preserving the surrounding text and uploaded order. */
+export function insertManagedAttachmentsAtCursor(
+  blocks: ManagedContentBlock[],
+  attachments: ManagedContentAttachment[],
+  incoming: ManagedContentAttachment[],
+  cursor: number,
+  createId: (index: number, kind: 'block' | 'text') => string
+): ManagedBlockInsertionResult {
+  const existingKeys = new Set(attachments.map(managedAttachmentKey));
+  const accepted: ManagedContentAttachment[] = [];
+  for (const attachment of incoming) {
+    const key = managedAttachmentKey(attachment);
+    if (!key || existingKeys.has(key)) continue;
+    existingKeys.add(key);
+    accepted.push(attachment);
+  }
+
+  const firstTextIndex = blocks.findIndex((block) => block.type === 'text');
+  const firstText = firstTextIndex >= 0
+    ? blocks[firstTextIndex] as Extract<ManagedContentBlock, { type: 'text' }>
+    : { id: 'text-main', type: 'text' as const, text: '' };
+  const position = Math.max(0, Math.min(firstText.text.length, Number.isFinite(cursor) ? Math.floor(cursor) : 0));
+  const beforeText = firstText.text.slice(0, position);
+  const afterText = firstText.text.slice(position);
+  const inserted: ManagedContentBlock[] = accepted.map((attachment, index) => ({
+    id: createId(index, 'block'),
+    type: 'attachment',
+    attachmentKey: managedAttachmentKey(attachment),
+  }));
+
+  const nextBlocks = [...blocks];
+  if (firstTextIndex >= 0) {
+    nextBlocks.splice(
+      firstTextIndex,
+      1,
+      { ...firstText, text: beforeText },
+      ...inserted,
+      ...(afterText ? [{ id: createId(0, 'text'), type: 'text' as const, text: afterText }] : [])
+    );
+  } else {
+    nextBlocks.push(firstText, ...inserted);
+  }
+  const nextAttachments = [...attachments, ...accepted];
+  return {
+    blocks: nextBlocks,
+    attachments: nextAttachments,
+    body: nextBlocks
+      .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
+      .map((block) => block.text)
+      .join('\n\n'),
+    cursor: beforeText.length,
+  };
+}
