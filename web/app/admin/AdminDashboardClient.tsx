@@ -24,7 +24,7 @@ import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorSt
 import { useAuth } from '../../lib/authContext';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import type { ManagedContentAttachment, ManagedContentBlock } from '../../../shared/data/managedSiteContent';
-import { legacyManagedContentBlocks, managedAttachmentKey } from '../../../shared/data/managedContentBlocks';
+import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor } from '../../../shared/data/managedContentBlocks';
 import {
   ResourceStatus,
   BachelorCourseResource,
@@ -358,35 +358,18 @@ function AdminDashboardContent() {
     const selection = bachelorEditorRef.current
       ? { start: bachelorEditorRef.current.selectionStart, end: bachelorEditorRef.current.selectionEnd }
       : bachelorSelectionRef.current;
-    const start = Math.max(0, Math.min(resContent.length, selection.start));
-    const end = Math.max(start, Math.min(resContent.length, selection.end));
-    const firstTextIndex = bachelorBlocks.findIndex((block) => block.type === 'text');
-    const firstText = firstTextIndex >= 0
-      ? bachelorBlocks[firstTextIndex] as Extract<ManagedContentBlock, { type: 'text' }>
-      : { id: 'bch-text-main', type: 'text' as const, text: '' };
-    const beforeText = firstText.text.slice(0, end);
-    const afterText = firstText.text.slice(end);
-    const attachmentBlocks: ManagedContentBlock[] = accepted.map((attachment) => ({
-      id: 'bch-block-' + crypto.randomUUID(),
-      type: 'attachment',
-      attachmentKey: managedAttachmentKey(attachment),
-    }));
-    const next = [...bachelorBlocks];
-    if (firstTextIndex >= 0) {
-      next.splice(
-        firstTextIndex,
-        1,
-        { ...firstText, text: beforeText },
-        ...attachmentBlocks,
-        ...(afterText ? [{ id: 'bch-text-' + crypto.randomUUID(), type: 'text' as const, text: afterText }] : [])
-      );
-    } else {
-      next.push(firstText, ...attachmentBlocks);
+    const end = Math.max(0, Math.min(resContent.length, selection.end));
+    const inserted = insertManagedAttachmentsAtCursor(bachelorBlocks, bachelorAttachments, accepted, end, (_index, kind) =>
+      (kind === 'block' ? 'bch-block-' : 'bch-text-') + crypto.randomUUID()
+    );
+    if (inserted.blocks.length > 80) {
+      setBachelorError('This CSIT resource has reached the 80-block limit.');
+      return;
     }
-    setBachelorAttachments((current) => [...current, ...accepted]);
-    setBachelorBlocks(next);
-    setResContent(beforeText);
-    bachelorSelectionRef.current = { start: beforeText.length, end: beforeText.length };
+    setBachelorAttachments(inserted.attachments);
+    setBachelorBlocks(inserted.blocks);
+    setResContent(inserted.body);
+    bachelorSelectionRef.current = { start: inserted.cursor, end: inserted.cursor };
     requestAnimationFrame(() => {
       const node = bachelorEditorRef.current;
       if (!node) return;
