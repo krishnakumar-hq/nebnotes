@@ -6,6 +6,9 @@ import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 import type { BachelorCourseResource, BachelorResourceType } from '../../../../../shared/types/bachelors';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
+import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
+import { safeManagedContentBlocks } from '../../../../../shared/data/managedContentBlocks';
+import { getMediaBucket } from '../../../../lib/mediaBucket';
 
 export const runtime = 'edge';
 
@@ -74,7 +77,7 @@ export async function GET(req: NextRequest) {
     }
     const result = await db.prepare('SELECT * FROM managed_bachelor_content ORDER BY updated_at DESC LIMIT 1000').all<Record<string, unknown>>();
     for (const row of result.results ?? []) {
-      const item: BachelorCourseResource = { id: String(row.id), programmeId: String(row.programme_id), curriculumProfileId: String(row.curriculum_profile_id), semesterNumber: Number(row.semester_number), courseId: String(row.course_id), unitId: row.unit_id ? String(row.unit_id) : undefined, unitNumber: row.unit_number === null ? undefined : Number(row.unit_number), resourceType: row.resource_type as BachelorResourceType, title: String(row.title), summary: String(row.summary || ''), content: String(row.content), questions: JSON.parse(String(row.questions_json || '[]')), attachments: JSON.parse(String(row.attachments_json || '[]')), status: String(row.status) as BachelorCourseResource['status'], author: String(row.updated_by_email || row.updated_by_uid), updatedAt: String(row.updated_at), source: 'cloudflare-d1', version: Number(row.version) };
+      const item: BachelorCourseResource = { id: String(row.id), programmeId: String(row.programme_id), curriculumProfileId: String(row.curriculum_profile_id), semesterNumber: Number(row.semester_number), courseId: String(row.course_id), unitId: row.unit_id ? String(row.unit_id) : undefined, unitNumber: row.unit_number === null ? undefined : Number(row.unit_number), resourceType: row.resource_type as BachelorResourceType, title: String(row.title), summary: String(row.summary || ''), content: String(row.content), questions: JSON.parse(String(row.questions_json || '[]')), attachments: safeManagedAttachments(JSON.parse(String(row.attachments_json || '[]'))), blocks: safeManagedContentBlocks(JSON.parse(String(row.blocks_json || '[]')), safeManagedAttachments(JSON.parse(String(row.attachments_json || '[]'))), String(row.content)), status: String(row.status) as BachelorCourseResource['status'], author: String(row.updated_by_email || row.updated_by_uid), updatedAt: String(row.updated_at), source: 'cloudflare-d1', version: Number(row.version) };
       byId.set(item.id, item);
     }
   } catch {
@@ -219,24 +222,17 @@ export async function POST(req: NextRequest) {
     unitId = unitObj.id;
   }
 
-  let attachments: BachelorCourseResource['attachments'] | undefined;
-  if (Array.isArray(raw.attachments) && raw.attachments.length > 0) {
-    const cleanedAttachments: NonNullable<BachelorCourseResource['attachments']> = [];
-    for (const att of raw.attachments.slice(0, 10)) {
-      if (!att || typeof att !== 'object') continue;
-      const aObj = att as Record<string, unknown>;
-      const label = typeof aObj.label === 'string' ? aObj.label.trim().slice(0, 120) : '';
-      const safeUrl = sanitizeSafeUrl(aObj.url, { allowRelative: true });
-      if (!label || !safeUrl) {
-        return NextResponse.json(
-          { error: 'Attachment URL must be a valid http(s) or relative path.' },
-          { status: 400, headers: NO_STORE_HEADERS }
-        );
-      }
-      cleanedAttachments.push({ label, url: safeUrl });
-    }
-    if (cleanedAttachments.length > 0) attachments = cleanedAttachments;
+  if (Array.isArray(raw.attachments) && raw.attachments.length > 10) return NextResponse.json({ error: 'A CSIT resource may contain at most 10 attachments.' }, { status: 400, headers: NO_STORE_HEADERS });
+  const attachments = safeManagedAttachments(raw.attachments ?? []);
+  if (Array.isArray(raw.attachments) && attachments.length !== raw.attachments.length) return NextResponse.json({ error: 'One or more attachments contain an invalid URL, media type or storage key.' }, { status: 400, headers: NO_STORE_HEADERS });
+  const bucket = getMediaBucket();
+  for (const attachment of attachments) {
+    if (!attachment.storageKey) continue;
+    if (!auth.uid || !attachment.storageKey.startsWith('school/' + auth.uid + '/')) return NextResponse.json({ error: 'This media file is not owned by the authenticated administrator.' }, { status: 403, headers: NO_STORE_HEADERS });
+    if (!bucket || !(await bucket.head(attachment.storageKey))) return NextResponse.json({ error: 'An attached media file is missing from managed storage.' }, { status: 400, headers: NO_STORE_HEADERS });
   }
+  const blocks = safeManagedContentBlocks(raw.blocks, attachments, content);
+  if (Array.isArray(raw.blocks) && raw.blocks.length > 80) return NextResponse.json({ error: 'A CSIT resource may contain at most 80 ordered blocks.' }, { status: 400, headers: NO_STORE_HEADERS });
 
   const rawId = typeof raw.id === 'string' ? raw.id.trim() : '';
   const resourceId =
@@ -256,7 +252,8 @@ export async function POST(req: NextRequest) {
     title,
     ...(summary ? { summary } : {}),
     content,
-    ...(attachments ? { attachments } : {}),
+    ...(attachments.length ? { attachments } : {}),
+    blocks,
     status,
     author: auth.email || auth.uid || 'Administrator',
     updatedAt: new Date().toISOString(),
@@ -274,8 +271,8 @@ export async function POST(req: NextRequest) {
   const snapshot = { ...sanitizedResource, questions, source:'cloudflare-d1', version:nextVersion, createdAt:existing?.created_at || now, publishedAt };
   try {
     const statements = existing ? [
-      db.prepare(`UPDATE managed_bachelor_content SET programme_id=?1,curriculum_profile_id=?2,semester_number=?3,course_id=?4,course_code=?5,unit_id=?6,unit_number=?7,resource_type=?8,title=?9,summary=?10,content=?11,questions_json=?12,attachments_json=?13,status=?14,updated_by_uid=?15,updated_by_email=?16,updated_at=?17,published_at=?18,version=version+1 WHERE id=?19 AND version=?20`).bind(sanitizedResource.programmeId,sanitizedResource.curriculumProfileId,sanitizedResource.semesterNumber,sanitizedResource.courseId,course.courseCode,sanitizedResource.unitId || null,sanitizedResource.unitNumber || null,resourceType,title,summary || '',content,JSON.stringify(questions),JSON.stringify(attachments || []),status,auth.uid,auth.email || null,now,publishedAt,resourceId,version),
-    ] : [db.prepare(`INSERT INTO managed_bachelor_content(id,programme_id,curriculum_profile_id,semester_number,course_id,course_code,unit_id,unit_number,resource_type,title,summary,content,questions_json,attachments_json,status,created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at,version) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?16,?17,?18,?18,?19,1)`).bind(resourceId,sanitizedResource.programmeId,sanitizedResource.curriculumProfileId,sanitizedResource.semesterNumber,sanitizedResource.courseId,course.courseCode,sanitizedResource.unitId || null,sanitizedResource.unitNumber || null,resourceType,title,summary || '',content,JSON.stringify(questions),JSON.stringify(attachments || []),status,auth.uid,auth.email || null,now,publishedAt)];
+      db.prepare(`UPDATE managed_bachelor_content SET programme_id=?1,curriculum_profile_id=?2,semester_number=?3,course_id=?4,course_code=?5,unit_id=?6,unit_number=?7,resource_type=?8,title=?9,summary=?10,content=?11,questions_json=?12,attachments_json=?13,status=?14,updated_by_uid=?15,updated_by_email=?16,updated_at=?17,published_at=?18,blocks_json=?19,version=version+1 WHERE id=?20 AND version=?21`).bind(sanitizedResource.programmeId,sanitizedResource.curriculumProfileId,sanitizedResource.semesterNumber,sanitizedResource.courseId,course.courseCode,sanitizedResource.unitId || null,sanitizedResource.unitNumber || null,resourceType,title,summary || '',content,JSON.stringify(questions),JSON.stringify(attachments),status,auth.uid,auth.email || null,now,publishedAt,JSON.stringify(blocks),resourceId,version),
+    ] : [db.prepare(`INSERT INTO managed_bachelor_content(id,programme_id,curriculum_profile_id,semester_number,course_id,course_code,unit_id,unit_number,resource_type,title,summary,content,questions_json,attachments_json,status,blocks_json,created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at,version) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?17,?18,?19,?19,?20,1)`).bind(resourceId,sanitizedResource.programmeId,sanitizedResource.curriculumProfileId,sanitizedResource.semesterNumber,sanitizedResource.courseId,course.courseCode,sanitizedResource.unitId || null,sanitizedResource.unitNumber || null,resourceType,title,summary || '',content,JSON.stringify(questions),JSON.stringify(attachments),status,JSON.stringify(blocks),auth.uid,auth.email || null,now,publishedAt)];
     const action = raw.restoreVersion === true ? 'restored' : status === 'published' ? 'published' : status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : existing ? 'saved' : 'created';
     const history = db.prepare('INSERT INTO managed_bachelor_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at) VALUES(?1,?2,?3,?4,?5,?6,?7)').bind(resourceId,nextVersion,action,JSON.stringify(snapshot),auth.uid,auth.email || null,now);
     const results = await db.batch([...statements, history]);
@@ -295,7 +292,7 @@ export async function POST(req: NextRequest) {
   });
 
   return NextResponse.json(
-    { success: true, source: 'cloudflare-d1', resource: { ...sanitizedResource, questions, source:'cloudflare-d1', version:nextVersion } },
+    { success: true, source: 'cloudflare-d1', resource: { ...sanitizedResource, questions, source:'cloudflare-d1', version:nextVersion, blocks } },
     { status: 200, headers: NO_STORE_HEADERS }
   );
 }

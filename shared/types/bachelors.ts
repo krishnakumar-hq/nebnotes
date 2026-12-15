@@ -1,3 +1,5 @@
+import type { ManagedContentAttachment, ManagedContentBlock } from '../data/managedSiteContent';
+
 export type BachelorResourceType =
   | 'notes'
   | 'textbook_questions'
@@ -153,9 +155,7 @@ export interface BachelorResourceQuestion {
   correctIndex?: number;
 }
 
-export interface BachelorResourceAttachment {
-  label: string;
-  url: string;
+export interface BachelorResourceAttachment extends ManagedContentAttachment {
   fileType?: string;
 }
 
@@ -173,6 +173,7 @@ export interface BachelorCourseResource {
   content: string;
   questions?: BachelorResourceQuestion[];
   attachments?: BachelorResourceAttachment[];
+  blocks?: ManagedContentBlock[];
   status: 'draft' | 'needs_review' | 'verified' | 'published' | 'unpublished';
   author: string;
   updatedAt: string;

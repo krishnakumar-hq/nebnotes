@@ -7,6 +7,8 @@ import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/
 import { filterCourseWideResources } from '../../../../../shared/data/bachelors/resourceAccessPolicy';
 import type { BachelorCourseResource, BachelorResourceAttachment, BachelorResourceQuestion } from '../../../../../shared/types/bachelors';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
+import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
+import { safeManagedContentBlocks } from '../../../../../shared/data/managedContentBlocks';
 
 export const runtime = 'edge';
 
@@ -30,7 +32,7 @@ async function fetchManagedResources(courseId: string, profileId?: string): Prom
     id: String(row.id), programmeId: String(row.programme_id), curriculumProfileId: String(row.curriculum_profile_id), semesterNumber: Number(row.semester_number), courseId: String(row.course_id),
     ...(row.unit_id ? { unitId: String(row.unit_id) } : {}), ...(row.unit_number == null ? {} : { unitNumber: Number(row.unit_number) }),
     resourceType: row.resource_type as BachelorCourseResource['resourceType'], title: String(row.title), summary: String(row.summary || ''), content: String(row.content),
-    questions: safeJson(String(row.questions_json || '[]')) as BachelorResourceQuestion[], attachments: safeJson(String(row.attachments_json || '[]')) as BachelorResourceAttachment[],
+    questions: safeJson(String(row.questions_json || '[]')) as BachelorResourceQuestion[], attachments: safeManagedAttachments(safeJson(String(row.attachments_json || '[]'))), blocks: safeManagedContentBlocks(safeJson(String(row.blocks_json || '[]')), safeManagedAttachments(safeJson(String(row.attachments_json || '[]'))), String(row.content)),
     status: String(row.status) as BachelorCourseResource['status'], author: String(row.updated_by_email || row.updated_by_uid), updatedAt: String(row.updated_at), source: 'cloudflare-d1',
   }));
 }
