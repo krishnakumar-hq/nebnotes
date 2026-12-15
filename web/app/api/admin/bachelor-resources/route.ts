@@ -24,7 +24,7 @@ const ALLOWED_RESOURCE_TYPES: readonly BachelorResourceType[] = [
   'resources',
 ];
 
-const ALLOWED_STATUSES = ['draft', 'needs_review', 'verified', 'published', 'archived'] as const;
+const ALLOWED_STATUSES = ['draft', 'needs_review', 'verified', 'published', 'unpublished', 'archived'] as const;
 
 const adminWriteLimiter = new BoundedRateLimiter(60_000, 30);
 

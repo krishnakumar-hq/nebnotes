@@ -162,6 +162,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [reauthError, setReauthError] = useState<string | null>(null);
   const [pendingActionLabel, setPendingActionLabel] = useState('complete this action');
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
+  const editorSelectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingActionRef = useRef<ReauthAction | null>(null);
   const objectUrlsRef = useRef<Map<string, string>>(new Map());
@@ -577,21 +578,27 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     });
   };
 
-  const insertText = (before: string, after = before) => {
+  const readEditorSelection = (text: string) => {
     const node = editorRef.current;
-    if (!node) {
-      updatePrimaryText(primaryText + before + after);
-      return;
-    }
-    const start = node.selectionStart;
-    const end = node.selectionEnd;
-    const selected = body.slice(start, end);
-    const updated = body.slice(0, start) + before + selected + after + body.slice(end);
+    const selection = node
+      ? { start: node.selectionStart, end: node.selectionEnd }
+      : editorSelectionRef.current;
+    const start = Math.max(0, Math.min(text.length, selection.start));
+    const end = Math.max(start, Math.min(text.length, selection.end));
+    return { start, end };
+  };
+
+  const insertText = (before: string, after = before) => {
+    const { start, end } = readEditorSelection(primaryText);
+    const selected = primaryText.slice(start, end);
+    const updated = primaryText.slice(0, start) + before + selected + after + primaryText.slice(end);
     updatePrimaryText(updated);
+    editorSelectionRef.current = { start: start + before.length + selected.length + after.length, end: start + before.length + selected.length + after.length };
     requestAnimationFrame(() => {
+      const node = editorRef.current;
+      if (!node) return;
       node.focus();
-      const cursor = start + before.length + selected.length + after.length;
-      node.setSelectionRange(cursor, cursor);
+      node.setSelectionRange(editorSelectionRef.current.start, editorSelectionRef.current.end);
     });
   };
 
@@ -625,6 +632,61 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     const key = managedAttachmentKey(attachment);
     setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index));
     setBlocks((current) => current.filter((block) => block.type !== 'attachment' || block.attachmentKey !== key));
+  };
+
+  const insertAttachmentAtCursor = (asset: MediaAsset) => {
+    if (attachments.length >= 20) {
+      setError('A content item can have up to 20 attachments.');
+      return;
+    }
+    const key = managedAttachmentKey(asset);
+    if (attachments.some((entry) => managedAttachmentKey(entry) === key)) {
+      setNotice('This media file is already attached to the content.');
+      setPanel('editor');
+      return;
+    }
+
+    const normalized = { ...asset, id: asset.id || 'asset-' + crypto.randomUUID() };
+    const firstTextIndex = blocks.findIndex((block) => block.type === 'text');
+    const firstText = firstTextIndex >= 0
+      ? blocks[firstTextIndex] as Extract<ManagedContentBlock, { type: 'text' }>
+      : { id: 'text-main', type: 'text' as const, text: '' };
+    const { end } = readEditorSelection(firstText.text);
+    const beforeText = firstText.text.slice(0, end);
+    const afterText = firstText.text.slice(end);
+    const attachmentBlock: ManagedContentBlock = {
+      id: 'block-' + crypto.randomUUID(),
+      type: 'attachment',
+      attachmentKey: managedAttachmentKey(normalized),
+    };
+    const nextBlocks = [...blocks];
+    if (firstTextIndex >= 0) {
+      nextBlocks.splice(
+        firstTextIndex,
+        1,
+        { ...firstText, text: beforeText },
+        attachmentBlock,
+        ...(afterText ? [{ id: 'text-' + crypto.randomUUID(), type: 'text' as const, text: afterText }] : [])
+      );
+    } else {
+      nextBlocks.push(firstText, attachmentBlock);
+    }
+
+    setAttachments((current) => [...current, normalized]);
+    setBlocks(nextBlocks);
+    setBody(nextBlocks
+      .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
+      .map((block) => block.text)
+      .join('\n\n'));
+    editorSelectionRef.current = { start: beforeText.length, end: beforeText.length };
+    setPanel('editor');
+    setNotice('Inserted ' + normalized.label + ' at the text cursor. The same position is preserved in preview and after publishing.');
+    requestAnimationFrame(() => {
+      const node = editorRef.current;
+      if (!node) return;
+      node.focus();
+      node.setSelectionRange(editorSelectionRef.current.start, editorSelectionRef.current.end);
+    });
   };
 
   const attachAsset = (asset: MediaAsset) => {
@@ -682,9 +744,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         const data = (() => { try { return JSON.parse(request.responseText); } catch { return null; } })() as { attachment?: MediaAsset; error?: string; code?: string } | null;
         if (request.status === 201 && data?.attachment) {
           const uploaded = { ...data.attachment, id: data.attachment.id || 'asset-' + crypto.randomUUID() };
-          setAttachments((current) => current.length < 20 ? [...current, uploaded] : current);
-          setBlocks((current) => current.length < 80 ? [...current, { id: 'block-' + crypto.randomUUID(), type: 'attachment', attachmentKey: managedAttachmentKey(uploaded) }] : current);
-          setNotice('Uploaded and attached ' + (uploaded.label || file.name) + '. Reorder it below to set the reading sequence.');
+          insertAttachmentAtCursor(uploaded);
           resolve();
           return;
         }
@@ -756,8 +816,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   };
 
   const insertAssetIntoBody = (asset: MediaAsset) => {
-    attachAsset(asset);
-    setNotice('Added ' + asset.label + ' as an ordered content block. Use the arrows in Reading order to position it.');
+    insertAttachmentAtCursor(asset);
   };
 
   const visibleItems = filteredItems.slice(0, 500);
@@ -935,7 +994,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                   <button type="button" onClick={() => insertText('$', '$')} disabled={!canChangeSelected} title="Inline equation" className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs font-semibold">$x$</button>
                   <button type="button" onClick={() => setPanel('media')} className="rounded-lg border border-[#C5D9C8] bg-[#F1F8F1] px-3 py-2 text-xs font-semibold text-[#21652A]"><ImagePlus className="mr-1 inline h-3.5 w-3.5" /> Add media</button>
                 </div>
-                <textarea id="managed-content-body" ref={editorRef} required maxLength={80000} rows={16} value={primaryText} onChange={(event) => updatePrimaryText(event.target.value)} disabled={!canChangeSelected} placeholder={'Write the lesson, answer, notice or result here.\n\nUse ## for headings, **bold**, $inline math$, and $$\ndisplay math\n$$.\n\nUploaded files can be inserted from the Media Library.'} className="min-h-[320px] w-full resize-y rounded-b-xl border border-[#D2D2D7] px-3 py-3 font-mono text-sm leading-6 text-[#1D1D1F]" />
+                <textarea id="managed-content-body" ref={editorRef} required maxLength={80000} rows={16} value={primaryText} onChange={(event) => updatePrimaryText(event.target.value)} onSelect={(event) => { editorSelectionRef.current = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; }} onBlur={(event) => { editorSelectionRef.current = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; }} disabled={!canChangeSelected} placeholder={'Write the lesson, answer, notice or result here.\n\nUse ## for headings, **bold**, $inline math$, and $$\ndisplay math\n$$.\n\nUploaded files can be inserted from the Media Library.'} className="min-h-[320px] w-full resize-y rounded-b-xl border border-[#D2D2D7] px-3 py-3 font-mono text-sm leading-6 text-[#1D1D1F]" />
                 <p className="mt-1 text-[11px] text-[#6E6E73]">Content is authored manually. The editor does not generate academic material.</p>
               </section>
 

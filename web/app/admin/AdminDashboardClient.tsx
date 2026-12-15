@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
@@ -127,6 +127,8 @@ function AdminDashboardContent() {
   const [resTitle, setResTitle] = useState('');
   const [resSummary, setResSummary] = useState('');
   const [resContent, setResContent] = useState('');
+  const bachelorEditorRef = useRef<HTMLTextAreaElement | null>(null);
+  const bachelorSelectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
   const [bachelorAttachments, setBachelorAttachments] = useState<ManagedContentAttachment[]>([]);
   const [bachelorBlocks, setBachelorBlocks] = useState<ManagedContentBlock[]>([{ id: 'bch-text-main', type: 'text', text: '' }]);
   const [bachelorUploadBusy, setBachelorUploadBusy] = useState(false);
@@ -345,6 +347,55 @@ function AdminDashboardContent() {
     setBachelorBlocks((current) => current.filter((block) => block.type !== 'attachment' || block.attachmentKey !== key));
   };
 
+  const insertBachelorAttachmentsAtCursor = (newAttachments: ManagedContentAttachment[]) => {
+    if (!newAttachments.length) return;
+    const remaining = Math.max(0, 10 - bachelorAttachments.length);
+    const accepted = newAttachments.slice(0, remaining);
+    if (!accepted.length || bachelorBlocks.length + accepted.length > 80) {
+      setBachelorError('This CSIT resource has reached its attachment or content-block limit.');
+      return;
+    }
+    const selection = bachelorEditorRef.current
+      ? { start: bachelorEditorRef.current.selectionStart, end: bachelorEditorRef.current.selectionEnd }
+      : bachelorSelectionRef.current;
+    const start = Math.max(0, Math.min(resContent.length, selection.start));
+    const end = Math.max(start, Math.min(resContent.length, selection.end));
+    const firstTextIndex = bachelorBlocks.findIndex((block) => block.type === 'text');
+    const firstText = firstTextIndex >= 0
+      ? bachelorBlocks[firstTextIndex] as Extract<ManagedContentBlock, { type: 'text' }>
+      : { id: 'bch-text-main', type: 'text' as const, text: '' };
+    const beforeText = firstText.text.slice(0, end);
+    const afterText = firstText.text.slice(end);
+    const attachmentBlocks: ManagedContentBlock[] = accepted.map((attachment) => ({
+      id: 'bch-block-' + crypto.randomUUID(),
+      type: 'attachment',
+      attachmentKey: managedAttachmentKey(attachment),
+    }));
+    const next = [...bachelorBlocks];
+    if (firstTextIndex >= 0) {
+      next.splice(
+        firstTextIndex,
+        1,
+        { ...firstText, text: beforeText },
+        ...attachmentBlocks,
+        ...(afterText ? [{ id: 'bch-text-' + crypto.randomUUID(), type: 'text' as const, text: afterText }] : [])
+      );
+    } else {
+      next.push(firstText, ...attachmentBlocks);
+    }
+    setBachelorAttachments((current) => [...current, ...accepted]);
+    setBachelorBlocks(next);
+    setResContent(beforeText);
+    bachelorSelectionRef.current = { start: beforeText.length, end: beforeText.length };
+    requestAnimationFrame(() => {
+      const node = bachelorEditorRef.current;
+      if (!node) return;
+      node.focus();
+      node.setSelectionRange(bachelorSelectionRef.current.start, bachelorSelectionRef.current.end);
+    });
+    if (accepted.length < newAttachments.length) setBachelorError('Only the first files were inserted because the resource limit was reached.');
+  };
+
   const addBachelorExternalAttachment = () => {
     const label = resAttachLabel.trim();
     const url = sanitizeSafeUrl(resAttachUrl, { allowRelative: false });
@@ -362,12 +413,7 @@ function AdminDashboardContent() {
       url,
       kind: 'link',
     };
-    setBachelorAttachments((current) => [...current, attachment]);
-    setBachelorBlocks((current) => [...current, {
-      id: 'bch-block-' + crypto.randomUUID(),
-      type: 'attachment',
-      attachmentKey: managedAttachmentKey(attachment),
-    }]);
+    insertBachelorAttachmentsAtCursor([attachment]);
     setResAttachLabel('');
     setResAttachUrl('');
     setBachelorError(null);
@@ -391,6 +437,7 @@ function AdminDashboardContent() {
         webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', webm: 'video/webm',
         mov: 'video/quicktime', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg',
       };
+      const uploadedAttachments: ManagedContentAttachment[] = [];
       for (const file of files) {
         if (file.size < 1 || file.size > 100 * 1024 * 1024) throw new Error(file.name + ' exceeds the 100 MB upload limit.');
         if (bachelorAttachments.length + files.indexOf(file) >= 10) throw new Error('A CSIT item may contain at most 10 attachments.');
@@ -409,15 +456,10 @@ function AdminDashboardContent() {
         });
         const data = await response.json().catch(() => null) as { attachment?: ManagedContentAttachment; error?: string } | null;
         if (!response.ok || !data?.attachment) throw new Error(data?.error || 'Could not upload ' + file.name + '.');
-        const attachment = data.attachment;
-        setBachelorAttachments((current) => [...current, attachment]);
-        setBachelorBlocks((current) => current.length < 80 ? [...current, {
-          id: 'bch-block-' + crypto.randomUUID(),
-          type: 'attachment',
-          attachmentKey: managedAttachmentKey(attachment),
-        }] : current);
+        uploadedAttachments.push(data.attachment);
       }
-      setBachelorNotice('Uploaded ' + files.length + ' CSIT media file(s). Reorder them before saving the resource.');
+      insertBachelorAttachmentsAtCursor(uploadedAttachments);
+      setBachelorNotice('Uploaded ' + uploadedAttachments.length + ' CSIT media file(s) and inserted them at the text cursor.');
     } catch (cause) {
       setBachelorError(cause instanceof Error ? cause.message : 'The CSIT media upload failed.');
     } finally {
@@ -1098,9 +1140,12 @@ function AdminDashboardContent() {
                   Content (Supports Markdown &amp; LaTeX math)
                 </label>
                 <textarea
+                  ref={bachelorEditorRef}
                   rows={6}
                   value={resContent}
                   onChange={(e) => updateBachelorMainText(e.target.value)}
+                  onSelect={(e) => { bachelorSelectionRef.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
+                  onBlur={(e) => { bachelorSelectionRef.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
                   placeholder="Enter verified class notes, worked solutions, lab instructions, or assignment questions..."
                   className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs font-mono"
                   required
