@@ -7,6 +7,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
+import { AdminCalendarManager } from '../../components/admin/AdminCalendarManager';
 import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
 import {
   AdminOverviewPanel,
@@ -46,6 +47,7 @@ import {
   Settings,
   LogOut,
   LayoutDashboard,
+  CalendarDays,
 } from 'lucide-react';
 
 function AdminDashboardContent() {
@@ -75,6 +77,7 @@ function AdminDashboardContent() {
     | 'students'
     | 'coverage'
     | 'schoolContent'
+    | 'calendar'
     | 'bachelors'
     | 'reviews'
     | 'reports'
@@ -586,6 +589,16 @@ function AdminDashboardContent() {
             </button>
           )}
 
+          {isPrimarySuperAdmin && hasPerm('content.read') && (
+            <button
+              onClick={() => setActiveTab('calendar')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'calendar' ? 'bg-nepal-teal text-white shadow-soft' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
+            >
+              <CalendarDays className="w-3.5 h-3.5" />
+              <span>Calendar</span>
+            </button>
+          )}
+
           {hasPerm('content.read') && (
             <button
               onClick={() => setActiveTab('coverage')}
@@ -788,6 +801,15 @@ function AdminDashboardContent() {
 
       {activeTab === 'schoolContent' && hasPerm('content.read') && (
         <SchoolContentManager
+          user={user}
+          canCreate={hasPerm('content.create')}
+          canEdit={hasPerm('content.edit')}
+          canPublish={hasPerm('content.publish')}
+        />
+      )}
+
+      {activeTab === 'calendar' && isPrimarySuperAdmin && hasPerm('content.read') && user && (
+        <AdminCalendarManager
           user={user}
           canCreate={hasPerm('content.create')}
           canEdit={hasPerm('content.edit')}

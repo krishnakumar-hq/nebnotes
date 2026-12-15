@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, type User,
 } from 'firebase/auth';
-import { CalendarDays, Check, Clock3, Loader2, Plus, RefreshCw, Save, ShieldCheck, ArchiveRestore, History } from 'lucide-react';
+import { CalendarDays, Loader2, Plus, RefreshCw, Save, ShieldCheck, ArchiveRestore, History } from 'lucide-react';
 
 type EventCategory = 'Board Examinations' | 'Public Holidays' | 'Academic Deadlines' | 'Results' | 'School Events';
 type EventStatus = 'draft' | 'published' | 'archived';
@@ -13,7 +13,7 @@ type CalendarEvent = {
   id: string; title: string; nepaliTitle: string; description: string; category: EventCategory;
   dateIso: string; endDateIso: string | null; dateBS: string; applicableGrade: string; scope: string;
   officialSource: string; sourceUrl: string | null; verificationStatus: Verification; status: EventStatus;
-  version: number; createdAt: string; updatedAt: string; createdBy: string; updatedBy: string;
+  lastVerifiedDate: string; version: number; createdAt: string; updatedAt: string; createdBy: string; updatedBy: string;
 };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
 type PendingAction = () => Promise<void>;
@@ -42,6 +42,7 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
   const [scope, setScope] = useState('Nationwide');
   const [officialSource, setOfficialSource] = useState('NEB Notes Nepal');
   const [sourceUrl, setSourceUrl] = useState('');
+  const [lastVerifiedDate, setLastVerifiedDate] = useState('');
   const [verificationStatus, setVerificationStatus] = useState<Verification>('unverified');
   const [status, setStatus] = useState<EventStatus>('draft');
   const [history, setHistory] = useState<HistoryRow[]>([]);
@@ -88,7 +89,7 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
     setSelectedId(''); setVersion(0); setTitle(''); setNepaliTitle(''); setDescription('');
     setCategory('Academic Deadlines'); setDateIso(new Date().toISOString().slice(0, 10));
     setEndDateIso(''); setDateBS(''); setApplicableGrade('All'); setScope('Nationwide');
-    setOfficialSource('NEB Notes Nepal'); setSourceUrl(''); setVerificationStatus('unverified');
+    setOfficialSource('NEB Notes Nepal'); setSourceUrl(''); setLastVerifiedDate(''); setVerificationStatus('unverified');
     setStatus('draft'); setHistory([]); setError(''); setNotice('');
   };
 
@@ -99,7 +100,7 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
     setCategory(event.category || 'Academic Deadlines'); setDateIso(event.dateIso || new Date().toISOString().slice(0, 10));
     setEndDateIso(event.endDateIso || ''); setDateBS(event.dateBS || '');
     setApplicableGrade(event.applicableGrade || 'All'); setScope(event.scope || 'Nationwide');
-    setOfficialSource(event.officialSource || 'NEB Notes Nepal'); setSourceUrl(event.sourceUrl || '');
+    setOfficialSource(event.officialSource || 'NEB Notes Nepal'); setSourceUrl(event.sourceUrl || ''); setLastVerifiedDate(event.lastVerifiedDate || '');
     setVerificationStatus(event.verificationStatus || 'unverified');
     setStatus(preserveCurrentVersion ? 'draft' : event.status || 'draft');
   };
@@ -125,7 +126,7 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
     const payload = {
       id: selectedId || undefined, version: selectedId ? version : undefined,
       title, nepaliTitle, description, category, dateIso, endDateIso: endDateIso || null,
-      dateBS, applicableGrade, scope, officialSource, sourceUrl, verificationStatus, status,
+      dateBS, applicableGrade, scope, officialSource, sourceUrl, lastVerifiedDate, verificationStatus, status,
     };
     const perform = async () => {
       const token = await user.getIdToken();
@@ -232,6 +233,7 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
               <label className={label}>Scope<select value={scope} onChange={(event) => setScope(event.target.value)} className={field}>{SCOPES.map((item) => <option key={item}>{item}</option>)}</select></label>
               <label className={label}>Verification<select value={verificationStatus} onChange={(event) => setVerificationStatus(event.target.value as Verification)} className={field}>{VERIFICATION.map((item) => <option key={item} value={item}>{item.replace('_', ' ')}</option>)}</select></label>
               <label className={label}>Official source<input value={officialSource} onChange={(event) => setOfficialSource(event.target.value)} required maxLength={200} className={field} /></label>
+              <label className={label}>Last verified date<input type="date" value={lastVerifiedDate} onChange={(event) => setLastVerifiedDate(event.target.value)} className={field} /></label>
               <label className={label + ' sm:col-span-2'}>Source URL<input value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} placeholder="https://..." maxLength={1000} className={field} /></label>
               <label className={label + ' sm:col-span-2'}>Description<textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={4} maxLength={2500} className={field} /></label>
             </div>
