@@ -368,7 +368,8 @@ function AdminDashboardContent() {
     }
     setBachelorAttachments(inserted.attachments);
     setBachelorBlocks(inserted.blocks);
-    setResContent(inserted.body);
+    const primaryText = inserted.blocks.find((block) => block.type === 'text');
+    setResContent(primaryText?.type === 'text' ? primaryText.text : '');
     bachelorSelectionRef.current = { start: inserted.cursor, end: inserted.cursor };
     requestAnimationFrame(() => {
       const node = bachelorEditorRef.current;

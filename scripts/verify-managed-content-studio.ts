@@ -64,7 +64,7 @@ const duplicateInsert = insertManagedAttachmentsAtCursor(
 );
 assert.deepEqual(
   duplicateInsert.blocks.filter((block) => block.type === 'attachment').map((block) => block.attachmentKey),
-  [keys[1], keys[2], keys[3]]
+  [keys[3], keys[1], keys[2]]
 );
 const noTextInsert = insertManagedAttachmentsAtCursor(
   [],
