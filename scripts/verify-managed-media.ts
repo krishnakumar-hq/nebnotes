@@ -163,7 +163,7 @@ async function verifyInMemoryR2Binding() {
   }
 }
 
-await verifyInMemoryR2Binding();
+const r2BindingVerification = verifyInMemoryR2Binding();
 
 const source = (path: string) => readFileSync(path, 'utf8');
 const adminMedia = source('web/app/api/admin/media/route.ts');
@@ -218,4 +218,10 @@ assert.match(feed, /ManagedContentBlocksRenderer/);
 assert.equal(feed.includes('\\`'), false);
 assert.match(health, /school-media-storage/);
 
-console.log('PASS: managed media attachment validation, owner-only upload/delete, reauthentication, published-only byte-range delivery, notice scheduling, student rendering and R2 health checks.');
+void r2BindingVerification.then(() => {
+  console.log('PASS: in-memory R2 binding supports stream upload, metadata, full/range reads, listing and deletion.');
+  console.log('PASS: managed media attachment validation, owner-only upload/delete, reauthentication, published-only byte-range delivery, notice scheduling, student rendering and R2 health checks.');
+}).catch((error) => {
+  console.error('FAIL: in-memory R2 binding verification failed.', error);
+  process.exitCode = 1;
+});
