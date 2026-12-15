@@ -534,7 +534,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   };
 
   useEffect(() => {
-    if (!autoSaveSignature || saving || preparingPreview || preview || !canChangeSelected || autoSaveInFlightRef.current ||
+    if (!autoSaveSignature || saving || preparingPreview || preview || !(selectedId ? canEdit || canPublish : canCreate || canPublish) || autoSaveInFlightRef.current ||
         autoSaveCompletedSignatureRef.current === autoSaveSignature) return;
     const signature = autoSaveSignature;
     const payload = autoSavePayload;
@@ -561,7 +561,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     return () => window.clearTimeout(timer);
     // autoSavePayload is memoized from exactly the fields included in autoSaveSignature.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoSaveSignature, autoSavePayload, saving, preparingPreview, preview, canChangeSelected]);
+  }, [autoSaveSignature, autoSavePayload, saving, preparingPreview, preview, selectedId, canCreate, canEdit, canPublish]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
