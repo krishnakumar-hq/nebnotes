@@ -90,7 +90,7 @@ assert.ok(renderer.includes(String.raw`/@\[(?:audio)\]\(`));
 assert.ok(renderer.includes(String.raw`\/api\/media\/school`));
 assert.ok(renderer.includes('blob:[A-Za-z0-9:/._-]+'));
 assert.ok(renderer.includes('video/quicktime'));
-assert.match(feed, /ManagedContentAttachments/);
+assert.match(feed, /ManagedContentBlocksRenderer/);
 assert.equal(feed.includes('\\`'), false);
 assert.match(health, /school-media-storage/);
 

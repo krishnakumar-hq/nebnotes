@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
   const officialSource = typeof raw.officialSource === 'string' ? raw.officialSource.trim() : 'NEB Notes Nepal';
   const verificationStatus = raw.verificationStatus as Verification;
   const sourceUrl = raw.sourceUrl ? sanitizeSafeUrl(raw.sourceUrl, { allowRelative: false }) : '';
-  const lastVerifiedDate = raw.lastVerifiedDate === '' || raw.lastVerifiedDate === undefined ? '' : raw.lastVerifiedDate;
+  const lastVerifiedDate = typeof raw.lastVerifiedDate === 'string' ? raw.lastVerifiedDate : '';
   const status = raw.status as EventStatus;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
   const version = raw.version;
