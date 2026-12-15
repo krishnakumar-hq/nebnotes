@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
   if (!db) return NextResponse.json({ events: [], source: 'static-only', unavailable: true }, { headers: HEADERS });
   try {
     const result = await db.prepare(
-      'SELECT id,title,nepali_title AS nepaliTitle,description,category,date_iso AS dateIso,end_date_iso AS endDateIso,date_bs AS dateBS,applicable_grade AS applicableGrade,scope,official_source AS officialSource,source_url AS sourceUrl,verification_status AS verificationStatus FROM managed_calendar_events WHERE status=?1 AND date_iso<=?2 AND COALESCE(end_date_iso,date_iso)>=?3 ORDER BY date_iso ASC LIMIT 500'
+      'SELECT id,title,nepali_title AS nepaliTitle,description,category,date_iso AS dateIso,end_date_iso AS endDateIso,date_bs AS dateBS,applicable_grade AS applicableGrade,scope,official_source AS officialSource,source_url AS sourceUrl,last_verified_date AS lastVerifiedDate,verification_status AS verificationStatus FROM managed_calendar_events WHERE status=?1 AND date_iso<=?2 AND COALESCE(end_date_iso,date_iso)>=?3 ORDER BY date_iso ASC LIMIT 500'
     ).bind('published', to, from).all();
     return NextResponse.json({ events: result.results || [], source: 'cloudflare-d1' }, { headers: HEADERS });
   } catch {

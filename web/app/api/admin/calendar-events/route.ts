@@ -11,7 +11,7 @@ type Verification = 'official' | 'cross_checked' | 'provisional' | 'unverified';
 type CalendarRow = {
   id: string; title: string; nepali_title: string; description: string; category: EventCategory;
   date_iso: string; end_date_iso: string | null; date_bs: string; applicable_grade: string; scope: string;
-  official_source: string; source_url: string | null; verification_status: Verification; status: EventStatus;
+  official_source: string; source_url: string | null; last_verified_date: string; verification_status: Verification; status: EventStatus;
   version: number; created_by_uid: string; created_by_email: string | null;
   updated_by_uid: string; updated_by_email: string | null; created_at: string; updated_at: string; published_at: string | null;
 };
@@ -35,7 +35,7 @@ function clientEvent(row: CalendarRow) {
     id: row.id, title: row.title, nepaliTitle: row.nepali_title, description: row.description,
     category: row.category, dateIso: row.date_iso, endDateIso: row.end_date_iso, dateBS: row.date_bs,
     applicableGrade: row.applicable_grade, scope: row.scope, officialSource: row.official_source,
-    sourceUrl: row.source_url, verificationStatus: row.verification_status, status: row.status,
+    sourceUrl: row.source_url, lastVerifiedDate: row.last_verified_date, verificationStatus: row.verification_status, status: row.status,
     version: row.version, createdAt: row.created_at, updatedAt: row.updated_at,
     createdBy: row.created_by_email || row.created_by_uid, updatedBy: row.updated_by_email || row.updated_by_uid,
     publishedAt: row.published_at,
@@ -83,6 +83,7 @@ export async function POST(req: NextRequest) {
   const officialSource = typeof raw.officialSource === 'string' ? raw.officialSource.trim() : 'NEB Notes Nepal';
   const verificationStatus = raw.verificationStatus as Verification;
   const sourceUrl = raw.sourceUrl ? sanitizeSafeUrl(raw.sourceUrl, { allowRelative: false }) : '';
+  const lastVerifiedDate = raw.lastVerifiedDate === '' || raw.lastVerifiedDate === undefined ? '' : raw.lastVerifiedDate;
   const status = raw.status as EventStatus;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
   const version = raw.version;
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
   if (!title || title.length > 160 || nepaliTitle.length > 160 || description.length > 2500 ||
       !CATEGORIES.includes(category) || !validIsoDate(dateIso) ||
       (endDateIso !== null && (!validIsoDate(endDateIso) || endDateIso < dateIso)) ||
-      dateBS.length > 80 || !GRADES.includes(applicableGrade) || !SCOPES.includes(scope) ||
+      dateBS.length > 80 || (lastVerifiedDate !== '' && !validIsoDate(lastVerifiedDate)) || !GRADES.includes(applicableGrade) || !SCOPES.includes(scope) ||
       !officialSource || officialSource.length > 200 || !VERIFICATION.includes(verificationStatus) ||
       !['draft', 'published', 'archived'].includes(status) ||
       (sourceUrl && (!sourceUrl.startsWith('https://') || sourceUrl.length > 1000))) {
@@ -120,7 +121,7 @@ export async function POST(req: NextRequest) {
     const action = !previous ? 'created' : status === 'published' ? 'published' : status === 'archived' ? 'archived' : 'saved';
     const event = {
       id: eventId, title, nepaliTitle, description, category, dateIso, endDateIso, dateBS, applicableGrade,
-      scope, officialSource, sourceUrl: sourceUrl || null, verificationStatus, status,
+      scope, officialSource, sourceUrl: sourceUrl || null, lastVerifiedDate, verificationStatus, status,
       version: nextVersion, createdAt: previous?.created_at || now,
       createdBy: previous?.created_by_email || auth.email || auth.uid,
       updatedAt: now, updatedBy: auth.email || auth.uid,
@@ -131,8 +132,8 @@ export async function POST(req: NextRequest) {
     if (previous) {
       results = await db.batch([
         db.prepare(
-          'UPDATE managed_calendar_events SET title=?1,nepali_title=?2,description=?3,category=?4,date_iso=?5,end_date_iso=?6,date_bs=?7,applicable_grade=?8,scope=?9,official_source=?10,source_url=?11,verification_status=?12,status=?13,version=version+1,updated_by_uid=?14,updated_by_email=?15,updated_at=?16,published_at=?17 WHERE id=?18 AND version=?19'
-        ).bind(title, nepaliTitle, description, category, dateIso, endDateIso, dateBS, applicableGrade, scope, officialSource, sourceUrl || null, verificationStatus, status, auth.uid, auth.email || null, now, event.publishedAt, eventId, Number(version)),
+          'UPDATE managed_calendar_events SET title=?1,nepali_title=?2,description=?3,category=?4,date_iso=?5,end_date_iso=?6,date_bs=?7,applicable_grade=?8,scope=?9,official_source=?10,source_url=?11,verification_status=?12,last_verified_date=?13,status=?14,version=version+1,updated_by_uid=?15,updated_by_email=?15,updated_at=?16,published_at=?17 WHERE id=?18 AND version=?19'
+        ).bind(title, nepaliTitle, description, category, dateIso, endDateIso, dateBS, applicableGrade, scope, officialSource, sourceUrl || null, verificationStatus, lastVerifiedDate, status, auth.uid, auth.email || null, now, event.publishedAt, eventId, Number(version)),
         db.prepare(
           'INSERT INTO managed_calendar_event_history(event_id,version,action,snapshot_json,actor_uid,actor_email,created_at) SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE EXISTS(SELECT 1 FROM managed_calendar_events WHERE id=?1 AND version=?2)'
         ).bind(eventId, nextVersion, action, snapshot, auth.uid, auth.email || null, now),
@@ -141,8 +142,8 @@ export async function POST(req: NextRequest) {
     } else {
       results = await db.batch([
         db.prepare(
-          'INSERT INTO managed_calendar_events(id,title,nepali_title,description,category,date_iso,end_date_iso,date_bs,applicable_grade,scope,official_source,source_url,verification_status,status,version,created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,1,?15,?16,?15,?16,?17,?17,?18)'
-        ).bind(eventId, title, nepaliTitle, description, category, dateIso, endDateIso, dateBS, applicableGrade, scope, officialSource, sourceUrl || null, verificationStatus, status, auth.uid, auth.email || null, now, event.publishedAt),
+          'INSERT INTO managed_calendar_events(id,title,nepali_title,description,category,date_iso,end_date_iso,date_bs,applicable_grade,scope,official_source,source_url,verification_status,last_verified_date,status,version,created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,1,?16,?17,?16,?17,?18,?18,?19)'
+        ).bind(eventId, title, nepaliTitle, description, category, dateIso, endDateIso, dateBS, applicableGrade, scope, officialSource, sourceUrl || null, verificationStatus, lastVerifiedDate, status, auth.uid, auth.email || null, now, event.publishedAt),
         db.prepare(
           'INSERT INTO managed_calendar_event_history(event_id,version,action,snapshot_json,actor_uid,actor_email,created_at) VALUES(?1,1,?2,?3,?4,?5,?6)'
         ).bind(eventId, action, snapshot, auth.uid, auth.email || null, now),
