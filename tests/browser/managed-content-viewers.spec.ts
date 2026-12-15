@@ -104,5 +104,5 @@ test('public feed renders synthetic PDF DOCX PPTX and preserves the persisted bl
  });
  expect(tops.every(value=>value>=0)).toBe(true);
  expect(tops).toEqual([...tops].sort((a,b)=>a-b));
- await page.screenshot({path:'../artifacts/browser-screenshots/managed-content-viewers-desktop.png',fullPage:true,animations:'disabled'});
+ await page.screenshot({path:'artifacts/browser-screenshots/managed-content-viewers-desktop.png',fullPage:true,animations:'disabled'});
 });
