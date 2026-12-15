@@ -174,7 +174,7 @@ export interface BachelorCourseResource {
   questions?: BachelorResourceQuestion[];
   attachments?: BachelorResourceAttachment[];
   blocks?: ManagedContentBlock[];
-  status: 'draft' | 'needs_review' | 'verified' | 'published' | 'unpublished';
+  status: 'draft' | 'needs_review' | 'verified' | 'published' | 'unpublished' | 'archived';
   author: string;
   updatedAt: string;
   source?: 'cloudflare-d1' | 'legacy-firestore' | 'static' | 'server-static';

@@ -124,12 +124,13 @@ export async function POST(req: NextRequest) {
   const requestedStatus = typeof raw.status === 'string' ? raw.status : '';
   const requestedId = typeof raw.id === 'string' ? raw.id.trim() : '';
   const requiredPerm =
-    requestedStatus === 'published' || requestedStatus === 'verified'
+    requestedStatus === 'published' || requestedStatus === 'verified' || requestedStatus === 'unpublished' || requestedStatus === 'archived'
       ? 'content.publish'
       : requestedId ? 'content.edit' : 'content.create';
 
   const auth = await requirePermission(req.headers, requiredPerm, {
     primaryOwnerOnly: true,
+    requireReauth: requestedStatus === 'published' || requestedStatus === 'verified' || requestedStatus === 'unpublished' || requestedStatus === 'archived',
     auditAction: 'bachelor_resources_upsert',
     auditTarget: '/api/admin/bachelor-resources',
   });
@@ -262,9 +263,19 @@ export async function POST(req: NextRequest) {
   const db = getAnalyticsDb();
   if (!db) return NextResponse.json({ error: 'Cloudflare D1 is unavailable. Confirm migration 0006.' }, { status: 503, headers: NO_STORE_HEADERS });
   const now = new Date().toISOString();
-  const existing = rawId ? await db.prepare('SELECT version,created_at,created_by_uid,created_by_email FROM managed_bachelor_content WHERE id=?1').bind(resourceId).first<{version:number;created_at:string;created_by_uid:string;created_by_email:string|null}>().catch(() => null) : null;
+  const existing = rawId ? await db.prepare('SELECT version,status,created_at,created_by_uid,created_by_email FROM managed_bachelor_content WHERE id=?1').bind(resourceId).first<{version:number;status:string;created_at:string;created_by_uid:string;created_by_email:string|null}>().catch(() => null) : null;
   const version = Number.isInteger(raw.version) ? Number(raw.version) : undefined;
   if (existing && version !== existing.version) return NextResponse.json({error:'This CSIT item changed. Reload before saving.',code:'STALE_VERSION'}, {status:409,headers:NO_STORE_HEADERS});
+  if (existing && (existing.status === 'published' || existing.status === 'verified') && status !== 'published' && status !== 'verified') {
+    const transitionAuth = await requirePermission(req.headers, 'content.publish', {
+      primaryOwnerOnly: true, requireReauth: true,
+      auditAction: 'bachelor_content_unpublish', auditTarget: '/api/admin/bachelor-resources',
+    });
+    if (!transitionAuth.authorized || !transitionAuth.idToken) return NextResponse.json(
+      { error: transitionAuth.error || 'Publishing permission and recent reauthentication are required to remove this resource from publication.', code: transitionAuth.code },
+      { status: transitionAuth.status, headers: NO_STORE_HEADERS }
+    );
+  }
   if (!existing && version !== undefined) return NextResponse.json({error:'CSIT item was not found.',code:'NOT_FOUND'}, {status:404,headers:NO_STORE_HEADERS});
   const nextVersion = (existing?.version || 0) + 1;
   const publishedAt = status === 'published' ? now : null;
@@ -273,7 +284,7 @@ export async function POST(req: NextRequest) {
     const statements = existing ? [
       db.prepare(`UPDATE managed_bachelor_content SET programme_id=?1,curriculum_profile_id=?2,semester_number=?3,course_id=?4,course_code=?5,unit_id=?6,unit_number=?7,resource_type=?8,title=?9,summary=?10,content=?11,questions_json=?12,attachments_json=?13,status=?14,updated_by_uid=?15,updated_by_email=?16,updated_at=?17,published_at=?18,blocks_json=?19,version=version+1 WHERE id=?20 AND version=?21`).bind(sanitizedResource.programmeId,sanitizedResource.curriculumProfileId,sanitizedResource.semesterNumber,sanitizedResource.courseId,course.courseCode,sanitizedResource.unitId || null,sanitizedResource.unitNumber || null,resourceType,title,summary || '',content,JSON.stringify(questions),JSON.stringify(attachments),status,auth.uid,auth.email || null,now,publishedAt,JSON.stringify(blocks),resourceId,version),
     ] : [db.prepare(`INSERT INTO managed_bachelor_content(id,programme_id,curriculum_profile_id,semester_number,course_id,course_code,unit_id,unit_number,resource_type,title,summary,content,questions_json,attachments_json,status,blocks_json,created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at,version) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?17,?18,?19,?19,?20,1)`).bind(resourceId,sanitizedResource.programmeId,sanitizedResource.curriculumProfileId,sanitizedResource.semesterNumber,sanitizedResource.courseId,course.courseCode,sanitizedResource.unitId || null,sanitizedResource.unitNumber || null,resourceType,title,summary || '',content,JSON.stringify(questions),JSON.stringify(attachments),status,JSON.stringify(blocks),auth.uid,auth.email || null,now,publishedAt)];
-    const action = raw.restoreVersion === true ? 'restored' : status === 'published' ? 'published' : status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : existing ? 'saved' : 'created';
+    const action = raw.restoreVersion === true ? 'restored' : status === 'archived' ? 'archived' : existing?.status === 'archived' && status !== 'archived' ? 'restored' : status === 'published' ? 'published' : status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : existing ? 'saved' : 'created';
     const history = db.prepare('INSERT INTO managed_bachelor_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at) VALUES(?1,?2,?3,?4,?5,?6,?7)').bind(resourceId,nextVersion,action,JSON.stringify(snapshot),auth.uid,auth.email || null,now);
     const results = await db.batch([...statements, history]);
     if (results.some((r) => !r.success) || (existing && Number((results[0]?.meta as {changes?:number})?.changes || 0) !== 1)) throw new Error('D1 transaction failed');
@@ -284,7 +295,7 @@ export async function POST(req: NextRequest) {
   await logSecurityAudit({
     actorUid: auth.uid,
     actorRole: auth.role,
-    action: `bachelor_content_${raw.restoreVersion === true ? 'restored' : status === 'published' ? 'published' : status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : existing ? 'saved' : 'created'}`,
+    action: `bachelor_content_${raw.restoreVersion === true ? 'restored' : status === 'archived' ? 'archived' : existing?.status === 'archived' && status !== 'archived' ? 'restored' : status === 'published' ? 'published' : status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : existing ? 'saved' : 'created'}`,
     targetResource: `bachelor_content/${sanitizedResource.id}`,
     result: 'success',
     context: { courseId, resourceType, status },
