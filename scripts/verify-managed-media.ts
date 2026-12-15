@@ -64,7 +64,7 @@ assert.match(adminMedia, /sameOrigin/);
 assert.match(adminMedia, /json_each\(COALESCE\(attachments_json/);
 
 assert.match(siteContent, /primaryOwnerOnly:\s*true/);
-assert.match(siteContent, /requireReauth:\s*status !== 'draft'/);
+assert.match(siteContent, /requireReauth:\s*status === 'published' \|\| status === 'unpublished' \|\| status === 'archived'/);
 assert.match(siteContent, /MEDIA_OWNER_MISMATCH/);
 assert.match(siteContent, /bucket\.head/);
 assert.match(siteContent, /INVALID_NOTICE_SCHEDULE/);
