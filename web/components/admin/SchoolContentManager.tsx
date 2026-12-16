@@ -51,6 +51,15 @@ import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
 type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
 type MediaAsset = ManagedContentAttachment & { uploadedAt?: string | null };
+type MediaQuota = {
+  quotaBytes: number;
+  usedBytes: number;
+  reservedBytes: number;
+  remainingBytes: number;
+  maxFileBytes: number;
+  chunkSizeBytes: number;
+  isFull: boolean;
+};
 type Panel = 'editor' | 'media';
 type ReauthAction = () => Promise<void>;
 
@@ -156,6 +165,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const autoSaveInFlightRef = useRef(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [quota, setQuota] = useState<MediaQuota | null>(null);
+  const [failedUploadFile, setFailedUploadFile] = useState<File | null>(null);
   const [deletingMedia, setDeletingMedia] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -254,16 +265,17 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         headers: { Authorization: 'Bearer ' + token },
         cache: 'no-store',
       });
-      const data = await response.json().catch(() => null) as { assets?: MediaAsset[]; error?: string; code?: string } | null;
+      const data = await response.json().catch(() => null) as { assets?: MediaAsset[]; quota?: MediaQuota; error?: string; code?: string } | null;
       if (!response.ok) {
-        if (data?.code === 'MEDIA_BUCKET_UNAVAILABLE') {
+        if (data?.code === 'MEDIA_DB_UNAVAILABLE' || data?.code === 'MEDIA_BUCKET_UNAVAILABLE') {
           setAssets([]);
-          setError(data.error || 'Connect a Cloudflare R2 bucket named MEDIA_BUCKET to enable uploads.');
+          setError(data.error || 'Connect Cloudflare D1 MEDIA_DB to enable managed uploads.');
           return;
         }
         throw new Error(data?.error || 'Could not load the media library.');
       }
       setAssets(Array.isArray(data?.assets) ? data.assets : []);
+      if (data?.quota) setQuota(data.quota);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not load the media library.');
     } finally {
@@ -791,45 +803,105 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     const mime = getFileMime(file);
     if (!mime) throw new Error('This file type is not supported.');
     const token = await user.getIdToken();
-    await new Promise<void>((resolve, reject) => {
-      const request = new XMLHttpRequest();
-      request.open('POST', '/api/admin/media');
-      request.setRequestHeader('Authorization', 'Bearer ' + token);
-      request.setRequestHeader('Content-Type', mime);
-      request.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
-      request.setRequestHeader('X-File-Size', String(file.size));
-      request.upload.onprogress = (event) => {
-        if (event.lengthComputable) setUploadProgress(Math.min(100, Math.round(event.loaded / event.total * 100)));
-      };
-      request.onerror = () => reject(new Error('Upload failed because the network connection was interrupted.'));
-      request.onload = () => {
-        const data = (() => { try { return JSON.parse(request.responseText); } catch { return null; } })() as { attachment?: MediaAsset; error?: string; code?: string } | null;
-        if (request.status === 201 && data?.attachment) {
-          const uploaded = { ...data.attachment, id: data.attachment.id || 'asset-' + crypto.randomUUID() };
-          insertAttachmentAtCursor(uploaded);
-          resolve();
-          return;
-        }
-        if (request.status === 403 && data?.code === 'REAUTH_REQUIRED') {
-          reject(Object.assign(new Error(data.error || 'Recent reauthentication is required.'), { code: 'REAUTH_REQUIRED' }));
-          return;
-        }
-        reject(new Error(data?.error || 'The media upload failed (' + request.status + ').'));
-      };
-      request.send(file);
+
+    const initRes = await fetch('/api/admin/media', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        'x-media-action': 'init',
+      },
+      body: JSON.stringify({
+        filename: file.name,
+        contentType: mime,
+        size: file.size,
+      }),
     });
+    const initData = await parseApiResponse<{
+      sessionId: string;
+      chunkSizeBytes: number;
+      expectedChunks: number;
+      quota?: MediaQuota;
+    }>(initRes);
+    if (initData.quota) setQuota(initData.quota);
+
+    const chunkSize = initData.chunkSizeBytes || 1_500_000;
+    const totalChunks = initData.expectedChunks || Math.ceil(file.size / chunkSize);
+
+    try {
+      for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
+        const start = chunkIndex * chunkSize;
+        const end = Math.min(file.size, start + chunkSize);
+        const slice = file.slice(start, end);
+        const buffer = await slice.arrayBuffer();
+        const digest = await crypto.subtle.digest('SHA-256', buffer);
+        const sha256 = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+
+        const chunkRes = await fetch('/api/admin/media', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            'Content-Type': 'application/octet-stream',
+            'x-media-action': 'chunk',
+            'x-upload-session-id': initData.sessionId,
+            'x-chunk-index': String(chunkIndex),
+            'x-chunk-sha256': sha256,
+          },
+          body: buffer,
+        });
+        await parseApiResponse<{ chunkIndex: number }>(chunkRes);
+        setUploadProgress(Math.min(95, Math.round(((chunkIndex + 1) / totalChunks) * 95)));
+      }
+
+      const finRes = await fetch('/api/admin/media', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          'x-media-action': 'finalize',
+        },
+        body: JSON.stringify({ sessionId: initData.sessionId }),
+      });
+      const finData = await parseApiResponse<{ attachment?: MediaAsset; quota?: MediaQuota }>(finRes);
+      if (finData.quota) setQuota(finData.quota);
+      if (finData.attachment) {
+        const uploaded = { ...finData.attachment, id: finData.attachment.id || 'asset-' + crypto.randomUUID() };
+        insertAttachmentAtCursor(uploaded);
+      }
+      setUploadProgress(100);
+      setFailedUploadFile(null);
+    } catch (err) {
+      await fetch('/api/admin/media', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          'x-media-action': 'abort',
+        },
+        body: JSON.stringify({ sessionId: initData.sessionId }),
+      }).catch(() => undefined);
+      setFailedUploadFile(file);
+      throw err;
+    }
+
     await loadAssets();
   };
 
   const uploadFile = async (file: File) => {
-    if (file.size <= 0 || file.size > 100 * 1024 * 1024) {
-      setError('Choose a file between 1 byte and 100 MB.');
+    const maxBytes = quota?.maxFileBytes || 20 * 1024 * 1024;
+    if (file.size <= 0 || file.size > maxBytes) {
+      setError(`Choose a file between 1 byte and ${Math.round(maxBytes / (1024 * 1024))} MiB.`);
+      return;
+    }
+    if (quota && (quota.isFull || file.size > quota.remainingBytes)) {
+      setError('Free media storage is full. Remove unused media before uploading more.');
       return;
     }
     setUploading(true);
     setUploadProgress(0);
     setError(null);
     setNotice(null);
+    setFailedUploadFile(null);
     await withReauthentication('upload this media file', async () => {
       setUploading(true);
       setUploadProgress(0);
@@ -1141,9 +1213,29 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         <div className="space-y-5">
           <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><h3 className="text-lg font-bold text-[#1D1D1F]">Media library</h3><p className="mt-1 text-sm text-[#6E6E73]">Upload and reuse images, PDF, video, audio and documents. Files stay private until attached to published content.</p></div>
+              <div><h3 className="text-lg font-bold text-[#1D1D1F]">Media library</h3><p className="mt-1 text-sm text-[#6E6E73]">Upload and reuse images, PDF, video, audio and documents. Stored as D1 binary BLOB chunks; files stay private until attached to published content.</p></div>
               <button type="button" onClick={() => void loadAssets()} disabled={loadingAssets} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold"><RefreshCw className={loadingAssets ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} /> Refresh</button>
             </div>
+            {quota ? (
+              <div className="mt-4 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7]/70 p-3.5 text-xs space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-[#1D1D1F]">Free D1 Media Storage Quota</span>
+                  <span className="font-semibold text-[#424245]">
+                    {formatBytes(quota.usedBytes)} used · {formatBytes(quota.reservedBytes)} reserved · {formatBytes(quota.remainingBytes)} remaining of {formatBytes(quota.quotaBytes)}
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-[#E5E5EA]">
+                  <div
+                    className={`h-full rounded-full transition-all ${quota.isFull ? 'bg-rose-600' : 'bg-[#2E7D32]'}`}
+                    style={{ width: `${Math.min(100, Math.round(((quota.usedBytes + quota.reservedBytes) / Math.max(1, quota.quotaBytes)) * 100))}%` }}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6E73]">
+                  <span>Max upload: {Math.round(quota.maxFileBytes / (1024 * 1024))} MiB per file · Chunk size: {(quota.chunkSizeBytes / 1_000_000).toFixed(1)} MB</span>
+                  {quota.isFull ? <span className="font-semibold text-rose-700">Storage limit reached — delete unused media to free space.</span> : null}
+                </div>
+              </div>
+            ) : null}
             <input ref={fileInputRef} type="file" accept={ACCEPTED_FILES} className="hidden" onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = '';
@@ -1153,16 +1245,22 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               <Upload className="mx-auto h-8 w-8 text-[#2E7D32]" />
               <p className="mt-2 text-sm font-semibold text-[#1D1D1F]">Upload files to your media library</p>
               <p className="mt-1 text-xs text-[#6E6E73]">Images · PDF · MP4 / WebM · audio · Word / Excel / PowerPoint · TXT / CSV</p>
-              <p className="mt-1 text-xs text-[#6E6E73]">Maximum 100 MB per file. Files are not made public until their content is published.</p>
-              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={!canCreate || uploading} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-5 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50"><Upload className="h-4 w-4" /> Choose files</button>
+              <p className="mt-1 text-xs text-[#6E6E73]">Maximum 20 MiB per file. Files are not made public until their content is published.</p>
+              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={!canCreate || uploading || Boolean(quota?.isFull)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-5 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50"><Upload className="h-4 w-4" /> Choose files</button>
             </div>
-            {uploading ? <div className="mt-4 rounded-xl border border-[#DCE5DC] bg-[#F8FAF8] p-3"><div className="flex justify-between text-xs font-semibold text-[#424245]"><span>Uploading file…</span><span>{uploadProgress}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E5E5EA]"><div className="h-full rounded-full bg-[#2E7D32] transition-all" style={{ width: uploadProgress + '%' }} /></div></div> : null}
+            {failedUploadFile && !uploading ? (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <span>Upload failed for <strong>{failedUploadFile.name}</strong>. Reserved space has been released.</span>
+                <button type="button" onClick={() => void uploadFile(failedUploadFile)} className="rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white">Retry upload</button>
+              </div>
+            ) : null}
+            {uploading ? <div className="mt-4 rounded-xl border border-[#DCE5DC] bg-[#F8FAF8] p-3"><div className="flex justify-between text-xs font-semibold text-[#424245]"><span>Uploading chunks to D1…</span><span>{uploadProgress}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E5E5EA]"><div className="h-full rounded-full bg-[#2E7D32] transition-all" style={{ width: uploadProgress + '%' }} /></div></div> : null}
           </section>
 
           <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold text-[#1D1D1F]">Uploaded files ({assets.length})</h3><span className="text-xs text-[#6E6E73]">Select Attach to add a file to your current content.</span></div>
-            {loadingAssets ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading the R2 media library…</p> : null}
-            {!loadingAssets && assets.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-5 text-sm text-[#53645A]">No media files found. Upload your first file above. If the R2 bucket is not configured, the API will return a storage configuration message.</div> : null}
+            {loadingAssets ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading the D1 media library…</p> : null}
+            {!loadingAssets && assets.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-5 text-sm text-[#53645A]">No media files found. Upload your first file above. If MEDIA_DB is not bound, the API will return a storage configuration message.</div> : null}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {assets.map((asset) => {
                 const AssetIcon = iconFor(asset.kind);

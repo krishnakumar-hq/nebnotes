@@ -230,7 +230,7 @@ export async function POST(req: NextRequest) {
   for (const attachment of attachments) {
     if (!attachment.storageKey) continue;
     if (!auth.uid || !attachment.storageKey.startsWith('school/' + auth.uid + '/')) return NextResponse.json({ error: 'This media file is not owned by the authenticated administrator.' }, { status: 403, headers: NO_STORE_HEADERS });
-    if (!bucket || !(await bucket.head(attachment.storageKey))) return NextResponse.json({ error: 'An attached media file is missing from managed storage.' }, { status: 400, headers: NO_STORE_HEADERS });
+    if (!bucket || !(await bucket.head(attachment.storageKey))) return NextResponse.json({ error: 'An attached media file is missing from D1 managed media storage.' }, { status: 400, headers: NO_STORE_HEADERS });
   }
   const blocks = safeManagedContentBlocks(raw.blocks, attachments, content);
   if (Array.isArray(raw.blocks) && raw.blocks.length > 80) return NextResponse.json({ error: 'A CSIT resource may contain at most 80 ordered blocks.' }, { status: 400, headers: NO_STORE_HEADERS });

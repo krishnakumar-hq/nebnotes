@@ -1168,7 +1168,7 @@ function AdminDashboardContent() {
                   <div className="space-y-2">
                     <label className="block text-xs font-semibold text-[#424245]">Upload image, PDF, DOCX, PPTX, video or audio</label>
                     <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/ogg,audio/wav,.mov,.mp3,.m4a" onChange={(event) => { void uploadBachelorMedia(event.currentTarget.files); event.currentTarget.value = ''; }} disabled={bachelorUploadBusy || bachelorAttachments.length >= 10} className="w-full rounded-lg border border-[#D2D2D7] bg-white p-2 text-xs disabled:opacity-50" />
-                    <p className="text-[10px] text-[#6E6E73]">Maximum 10 attachments, 100 MB each. Managed uploads use the protected media service.</p>
+                    <p className="text-[10px] text-[#6E6E73]">Maximum 10 attachments, 20 MiB each. Managed uploads use the protected D1 media service.</p>
                   </div>
                   <div className="flex items-end">
                     <span role="status" className="text-xs font-semibold text-[#2E7D32]">{bachelorUploadBusy ? 'Uploading…' : bachelorAttachments.length + ' attachment(s)'}</span>

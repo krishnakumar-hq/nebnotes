@@ -152,12 +152,12 @@ export async function POST(req: NextRequest) {
   }
   if (managedAttachments.length) {
     const bucket = getMediaBucket();
-    if (!bucket) return jsonError('Cloudflare R2 is not configured. Managed files cannot be attached or published yet.', 503, 'MEDIA_BUCKET_UNAVAILABLE');
+    if (!bucket) return jsonError('D1 media storage (MEDIA_DB) is not configured. Managed files cannot be attached or published yet.', 503, 'MEDIA_DB_UNAVAILABLE');
     try {
       const checks = await Promise.all(managedAttachments.map((item) => bucket.head(item.storageKey!)));
       if (checks.some((object) => !object)) return jsonError('One or more attached media files no longer exist. Refresh the media library and attach them again.', 409, 'MEDIA_OBJECT_MISSING');
     } catch {
-      return jsonError('The media files could not be verified in Cloudflare R2. Nothing was published.', 503, 'MEDIA_VERIFY_FAILED');
+      return jsonError('The media files could not be verified in D1 media storage. Nothing was published.', 503, 'MEDIA_VERIFY_FAILED');
     }
   }
 
