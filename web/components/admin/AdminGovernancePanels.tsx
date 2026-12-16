@@ -171,9 +171,18 @@ export function AdminOverviewPanel({ user }: { user: User }) {
     activeMinutes7d: number;
     pendingReviews: number;
     publishedSubmissions: number;
+    publishedSchoolResources?: number;
+    draftSchoolResources?: number;
+    needsReviewSchoolResources?: number;
+    publishedNotices?: number;
+    publishedCsitResources?: number;
+    draftCsitResources?: number;
+    upcomingCalendarEvents?: number;
     recentAuditCount: number;
     deniedEventsCount: number;
     gradeDistribution: Array<{ grade_or_programme: string; student_count: number }>;
+    recentContentChanges?: Array<{ id: string; title: string; contentType: string; status: string; updatedAt: string }>;
+    recentAdminActivity?: Array<{ action: string; actorEmail: string | null; target: string | null; result: string; createdAt: string }>;
   } | null>(null);
   const [configured, setConfigured] = useState(true);
 
@@ -228,58 +237,101 @@ export function AdminOverviewPanel({ user }: { user: User }) {
   }
 
   const cards = [
-    { label: 'Total Tracked Students', value: stats.totalStudents, icon: Users },
-    { label: 'School Track (6–12)', value: stats.schoolStudents, icon: Activity },
-    { label: "Bachelor's (CSIT)", value: stats.bachelorsStudents, icon: ShieldCheck },
-    { label: 'Active Study Streaks', value: stats.activeStreakStudents, icon: CheckCircle2 },
-    { label: '7-Day Sessions', value: stats.sessions7d, icon: Activity },
-    { label: '7-Day Study Minutes', value: stats.activeMinutes7d, icon: Activity },
-    { label: 'Pending Reviews', value: stats.pendingReviews, icon: FileCheck },
-    { label: '24h Denied Access Events', value: stats.deniedEventsCount, icon: AlertTriangle },
+    { label: 'Published School Resources', value: stats.publishedSchoolResources ?? 0, icon: CheckCircle2, tone: 'bg-[#F0FDF4] border-[#BBF7D0]' },
+    { label: 'Draft School Resources', value: stats.draftSchoolResources ?? 0, icon: FileCheck, tone: 'bg-[#FFFBEB] border-[#FDE68A]' },
+    { label: 'Resources Awaiting Review', value: stats.pendingReviews, icon: AlertTriangle, tone: 'bg-[#EFF6FF] border-[#BFDBFE]' },
+    { label: 'Published CSIT Resources', value: stats.publishedCsitResources ?? 0, icon: ShieldCheck, tone: 'bg-[#F8FAFC] border-[#E2E8F0]' },
+    { label: 'Draft CSIT Resources', value: stats.draftCsitResources ?? 0, icon: FileCheck, tone: 'bg-white border-[#E5E5EA]' },
+    { label: 'Published Notices', value: stats.publishedNotices ?? 0, icon: Activity, tone: 'bg-white border-[#E5E5EA]' },
+    { label: 'Upcoming Calendar Events', value: stats.upcomingCalendarEvents ?? 0, icon: Activity, tone: 'bg-white border-[#E5E5EA]' },
+    { label: 'Registered Students (D1)', value: stats.totalStudents, icon: Users, tone: 'bg-white border-[#E5E5EA]' },
   ];
+
+  const recentChanges = stats.recentContentChanges ?? [];
+  const recentActivity = stats.recentAdminActivity ?? [];
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Institutional Overview</h2>
-          <p className="text-xs text-slate-500">Aggregated platform metrics from Cloudflare D1.</p>
+          <h2 className="text-lg font-bold text-[#1D1D1F]">Institutional &amp; Content Overview</h2>
+          <p className="text-xs text-[#6E6E73]">Real operational metrics from Cloudflare D1 content, calendar, and analytics tables.</p>
         </div>
         <button
           type="button"
           onClick={loadOverview}
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-full border border-[#D2D2D7] bg-white text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>{loading ? 'Refreshing…' : 'Refresh'}</span>
         </button>
       </div>
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">{error}</p>}
-      {dataRefreshedAt && <p className="text-[11px] text-slate-500">Last successful data refresh: {new Date(dataRefreshedAt).toLocaleString()} • Source: Cloudflare D1 analytics</p>}
+      {dataRefreshedAt && <p className="text-[11px] text-[#6E6E73]">Last successful data refresh: {new Date(dataRefreshedAt).toLocaleString()} • Source: Cloudflare D1</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => {
           const Icon = c.icon;
           return (
-            <div key={c.label} className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
-              <div className="flex items-center justify-between text-slate-500">
+            <div key={c.label} className={`p-5 rounded-2xl border space-y-2 transition-shadow hover:shadow-sm ${c.tone}`}>
+              <div className="flex items-center justify-between text-[#6E6E73]">
                 <span className="text-[11px] font-semibold uppercase tracking-wider">{c.label}</span>
-                <Icon className="w-4 h-4 text-slate-400" />
+                <Icon className="w-4 h-4 text-[#6E6E73]" />
               </div>
-              <div className="text-2xl font-bold text-slate-900">{c.value.toLocaleString()}</div>
+              <div className="text-2xl font-bold tabular-nums text-[#1D1D1F]">{c.value.toLocaleString()}</div>
             </div>
           );
         })}
       </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="p-5 rounded-2xl bg-white border border-[#E5E5EA] space-y-3">
+          <h3 className="text-sm font-bold text-[#1D1D1F]">Recent Content Changes</h3>
+          {recentChanges.length === 0 ? (
+            <p className="text-xs text-[#6E6E73] py-4 text-center rounded-xl bg-[#F5F5F7]">No managed content changes recorded in D1 yet.</p>
+          ) : (
+            <ul className="divide-y divide-[#E5E5EA] text-xs">
+              {recentChanges.map((item) => (
+                <li key={item.id} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#1D1D1F] truncate">{item.title}</div>
+                    <div className="text-[11px] text-[#6E6E73] capitalize">{item.contentType.replace('_', ' ')} • {new Date(item.updatedAt).toLocaleDateString()}</div>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D1D1F] capitalize">{item.status.replace('_', ' ')}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="p-5 rounded-2xl bg-white border border-[#E5E5EA] space-y-3">
+          <h3 className="text-sm font-bold text-[#1D1D1F]">Recent Administrator Activity</h3>
+          {recentActivity.length === 0 ? (
+            <p className="text-xs text-[#6E6E73] py-4 text-center rounded-xl bg-[#F5F5F7]">No recent security or administration audit events recorded.</p>
+          ) : (
+            <ul className="divide-y divide-[#E5E5EA] text-xs">
+              {recentActivity.map((ev, idx) => (
+                <li key={`${ev.action}-${ev.createdAt}-${idx}`} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#1D1D1F] truncate">{ev.action}</div>
+                    <div className="text-[11px] text-[#6E6E73] truncate">{ev.actorEmail || 'System'} • {new Date(ev.createdAt).toLocaleString()}</div>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${ev.result === 'denied' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>{ev.result}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
       {stats.gradeDistribution.length > 0 && (
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-3">
-          <h3 className="text-sm font-bold text-slate-900">Grade &amp; Programme Distribution</h3>
+        <div className="p-5 rounded-2xl bg-white border border-[#E5E5EA] space-y-3">
+          <h3 className="text-sm font-bold text-[#1D1D1F]">Grade &amp; Programme Distribution</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {stats.gradeDistribution.map((g) => (
-              <div key={g.grade_or_programme} className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-xs font-semibold text-slate-700 truncate">{g.grade_or_programme}</div>
-                <div className="text-lg font-bold text-slate-900 mt-0.5">{g.student_count}</div>
+              <div key={g.grade_or_programme} className="p-3 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA]">
+                <div className="text-xs font-semibold text-[#6E6E73] truncate">{g.grade_or_programme}</div>
+                <div className="text-lg font-bold tabular-nums text-[#1D1D1F] mt-0.5">{g.student_count}</div>
               </div>
             ))}
           </div>

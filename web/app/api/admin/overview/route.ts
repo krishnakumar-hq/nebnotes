@@ -72,6 +72,15 @@ export async function GET(req: NextRequest) {
     let publishedSubmissions = 0;
     let recentAuditCount = 0;
     let deniedEventsCount = 0;
+    let publishedSchoolResources = 0;
+    let draftSchoolResources = 0;
+    let needsReviewSchoolResources = 0;
+    let publishedNotices = 0;
+    let publishedCsitResources = 0;
+    let draftCsitResources = 0;
+    let upcomingCalendarEvents = 0;
+    let recentContentChanges: Array<{ id: string; title: string; contentType: string; status: string; updatedAt: string }> = [];
+    let recentAdminActivity: Array<{ action: string; actorEmail: string | null; target: string | null; result: string; createdAt: string }> = [];
 
     try {
       const subRow = await db
@@ -89,6 +98,70 @@ export async function GET(req: NextRequest) {
     }
 
     try {
+      const schoolRow = await db
+        .prepare(
+          `SELECT
+             SUM(CASE WHEN status = 'published' AND content_type != 'notice' THEN 1 ELSE 0 END) as published_school,
+             SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft_school,
+             SUM(CASE WHEN status = 'needs_review' THEN 1 ELSE 0 END) as review_school,
+             SUM(CASE WHEN status = 'published' AND content_type = 'notice' THEN 1 ELSE 0 END) as published_notices
+           FROM managed_site_content`
+        )
+        .first<{ published_school: number; draft_school: number; review_school: number; published_notices: number }>();
+      publishedSchoolResources = schoolRow?.published_school ?? 0;
+      draftSchoolResources = schoolRow?.draft_school ?? 0;
+      needsReviewSchoolResources = schoolRow?.review_school ?? 0;
+      publishedNotices = schoolRow?.published_notices ?? 0;
+
+      const recentSchool = await db
+        .prepare(
+          `SELECT id, title, content_type, status, updated_at
+           FROM managed_site_content
+           ORDER BY updated_at DESC LIMIT 5`
+        )
+        .all<{ id: string; title: string; content_type: string; status: string; updated_at: string }>();
+      recentContentChanges = (recentSchool.results ?? []).map((row) => ({
+        id: row.id,
+        title: row.title,
+        contentType: row.content_type,
+        status: row.status,
+        updatedAt: row.updated_at,
+      }));
+    } catch {
+      // Migration 0005+ pending
+    }
+
+    try {
+      const csitRow = await db
+        .prepare(
+          `SELECT
+             SUM(CASE WHEN status IN ('published', 'verified') THEN 1 ELSE 0 END) as published_csit,
+             SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft_csit
+           FROM bachelor_course_resources`
+        )
+        .first<{ published_csit: number; draft_csit: number }>();
+      publishedCsitResources = csitRow?.published_csit ?? 0;
+      draftCsitResources = csitRow?.draft_csit ?? 0;
+    } catch {
+      // Bachelor D1 table pending
+    }
+
+    try {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const calRow = await db
+        .prepare(
+          `SELECT COUNT(*) as upcoming_count
+           FROM managed_calendar_events
+           WHERE status = 'published' AND event_date >= ?`
+        )
+        .bind(todayIso)
+        .first<{ upcoming_count: number }>();
+      upcomingCalendarEvents = calRow?.upcoming_count ?? 0;
+    } catch {
+      // Calendar table pending
+    }
+
+    try {
       const audRow = await db
         .prepare(
           `SELECT
@@ -99,6 +172,21 @@ export async function GET(req: NextRequest) {
         .first<{ total_24h: number; denied_24h: number }>();
       recentAuditCount = audRow?.total_24h ?? 0;
       deniedEventsCount = audRow?.denied_24h ?? 0;
+
+      const recentAud = await db
+        .prepare(
+          `SELECT action, actor_email, target, result, created_at
+           FROM security_audit_logs
+           ORDER BY created_at DESC LIMIT 6`
+        )
+        .all<{ action: string; actor_email: string | null; target: string | null; result: string; created_at: string }>();
+      recentAdminActivity = (recentAud.results ?? []).map((row) => ({
+        action: row.action,
+        actorEmail: row.actor_email,
+        target: row.target,
+        result: row.result,
+        createdAt: row.created_at,
+      }));
     } catch {
       // Migration 0004 pending
     }
@@ -107,7 +195,7 @@ export async function GET(req: NextRequest) {
       {
         configured: true,
         dataRefreshedAt: new Date().toISOString(),
-        dataSource: 'Cloudflare D1 analytics',
+        dataSource: 'Cloudflare D1 analytics & CMS',
         stats: {
           totalStudents: usersRow?.total_students ?? 0,
           bachelorsStudents: usersRow?.bachelors_students ?? 0,
@@ -115,11 +203,20 @@ export async function GET(req: NextRequest) {
           activeStreakStudents: usersRow?.active_streak_students ?? 0,
           sessions7d: recentSessions?.sessions_7d ?? 0,
           activeMinutes7d: Math.round((recentSessions?.active_seconds_7d ?? 0) / 60),
-          pendingReviews,
+          pendingReviews: pendingReviews + needsReviewSchoolResources,
           publishedSubmissions,
+          publishedSchoolResources,
+          draftSchoolResources,
+          needsReviewSchoolResources,
+          publishedNotices,
+          publishedCsitResources,
+          draftCsitResources,
+          upcomingCalendarEvents,
           recentAuditCount,
           deniedEventsCount,
           gradeDistribution: gradeDist.results ?? [],
+          recentContentChanges,
+          recentAdminActivity,
         },
       },
       { status: 200, headers: NO_STORE_HEADERS }

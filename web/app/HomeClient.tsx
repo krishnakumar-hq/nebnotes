@@ -805,6 +805,41 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 10. STUDENT DASHBOARD & LEARNING GUIDES CTA */}
+      <section className="bg-white py-14 sm:py-16 border-t border-[#E5E5EA]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-[#E5E5EA] bg-[#F5F5F7]/70 p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2E7D32]">
+                <GraduationCap className="w-4 h-4" />
+                <span>Personal Study Workspace</span>
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">
+                Track Your Progress in the Student Dashboard
+              </h2>
+              <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed">
+                Save bookmarks, resume school chapters or TU B.Sc. CSIT units, maintain your study streak, and review step-by-step platform guides.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-full bg-[#2E7D32] hover:bg-[#1B5E20] px-6 py-3 text-sm font-semibold text-white shadow-apple-sm transition-colors"
+              >
+                <span>Open Student Dashboard</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/guides"
+                className="inline-flex items-center gap-2 rounded-full border border-[#D2D2D7] bg-white hover:bg-[#F5F5F7] px-6 py-3 text-sm font-semibold text-[#1D1D1F] transition-colors"
+              >
+                <span>Read Student Guides</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Global Search Dialog Modal */}
       <SearchModal isOpen={searchOpen} onClose={() => { setSearchOpen(false); setSearchQuery(''); }} initialQuery={searchQuery} />
     </div>

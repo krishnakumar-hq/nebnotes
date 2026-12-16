@@ -3,6 +3,9 @@ import { GRADES, SUBJECTS, CHAPTERS } from '../../shared/data/curriculum';
 import { GRADE11_MATH_TEXTBOOK_EXERCISES } from '../../shared/data/grade11MathTextbookStructure';
 import { NOTICES } from '../../shared/data/notices';
 import { BACHELOR_SEMESTERS, ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
+import { EDUCATIONAL_GUIDES } from '../../shared/data/guides';
+
+const CONTENT_LAST_MODIFIED = new Date('2026-12-16T00:00:00.000Z');
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Search-index URLs always describe production; preview builds must not leak their hostnames.
@@ -25,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/ai-solver',
     '/about',
     '/contact',
+    '/guides',
     '/privacy',
     '/terms',
     '/cookies',
@@ -34,9 +38,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRoutes: MetadataRoute.Sitemap = staticPaths.map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
+    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'weekly',
     priority: route === '' ? 1.0 : 0.8,
+  }));
+
+  const guideRoutes: MetadataRoute.Sitemap = EDUCATIONAL_GUIDES.map((guide) => ({
+    url: `${baseUrl}/guides/${guide.slug}`,
+    lastModified: new Date(guide.updatedAt),
+    changeFrequency: 'monthly',
+    priority: 0.8,
   }));
 
   // Dynamic Notice Routes
@@ -50,7 +61,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dynamic Grade Routes
   const gradeRoutes: MetadataRoute.Sitemap = GRADES.map((g) => ({
     url: `${baseUrl}/grades/${g.id}`,
-    lastModified: new Date(),
+    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'weekly',
     priority: 0.9,
   }));
@@ -58,7 +69,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dynamic Subject Routes
   const subjectRoutes: MetadataRoute.Sitemap = SUBJECTS.map((s) => ({
     url: `${baseUrl}/subjects/${s.id}`,
-    lastModified: new Date(),
+    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'weekly',
     priority: 0.85,
   }));
@@ -66,7 +77,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dynamic Chapter / Lesson Routes
   const chapterRoutes: MetadataRoute.Sitemap = CHAPTERS.map((c) => ({
     url: `${baseUrl}/subjects/${c.subjectId}/chapters/${c.id}`,
-    lastModified: new Date(),
+    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'monthly',
     priority: 0.75,
   }));
@@ -75,27 +86,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((exercise) => exercise.dedicatedPage)
     .map((exercise) => ({
       url: `${baseUrl}/subjects/g11-sci-math/chapters/g11-mat-text-c${String(exercise.chapterNumber).padStart(2, '0')}/exercises/${exercise.exerciseId}`,
-      lastModified: new Date(),
+      lastModified: CONTENT_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.7,
     }));
 
   const bachelorSemesterRoutes: MetadataRoute.Sitemap = BACHELOR_SEMESTERS.map((sem) => ({
     url: `${baseUrl}/bachelors/csit/${sem.slug}`,
-    lastModified: new Date(),
+    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'weekly',
     priority: 0.85,
   }));
 
   const bachelorCourseRoutes: MetadataRoute.Sitemap = ALL_BACHELOR_COURSES.map((course) => ({
     url: `${baseUrl}/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`,
-    lastModified: new Date(),
+    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'monthly',
     priority: 0.75,
   }));
 
   return [
     ...staticRoutes,
+    ...guideRoutes,
     ...noticeRoutes,
     ...gradeRoutes,
     ...subjectRoutes,

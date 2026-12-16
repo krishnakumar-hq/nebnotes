@@ -12,6 +12,9 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   onIdTokenChanged,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
@@ -189,7 +192,7 @@ interface AuthContextType {
   isConfigured: boolean;
   signUpWithEmail: (email: string, pass: string, name: string, phone: string, dateOfBirth?: string) => Promise<void>;
   signUpBachelorWithEmail: (input: BachelorRegistrationInput) => Promise<void>;
-  signInWithEmail: (email: string, pass: string) => Promise<void>;
+  signInWithEmail: (email: string, pass: string, rememberMe?: boolean) => Promise<void>;
   signInWithGoogle: () => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
   completeProfile: (phone: string, targetGrade?: string, targetStream?: string, dateOfBirth?: string) => Promise<void>;
   completeBachelorProfile: (input: BachelorProfileCompletionInput) => Promise<void>;
@@ -611,7 +614,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // 2. Email & Password Login
-  const signInWithEmail = async (email: string, pass: string) => {
+  const signInWithEmail = async (email: string, pass: string, rememberMe = true) => {
+    await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
     const cred = await signInWithEmailAndPassword(auth, email, pass);
     await loadProfile(cred.user);
     trackAnalyticsEvent('login_success', { provider: 'email' });
