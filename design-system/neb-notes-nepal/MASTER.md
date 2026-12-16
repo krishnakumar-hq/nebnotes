@@ -43,13 +43,10 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 ### Typography
 
-- **Heading Font:** Existing application sans-serif stack
-- **Body Font:** Existing application sans-serif stack
+- **Heading Font:** System sans-serif stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif`)
+- **Body Font:** System sans-serif stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif`)
 - **Mood:** clear, premium, calm, educational, readable
-- **Google Fonts:** [Baloo 2 + Comic Neue](https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Comic+Neue:wght@300;400;700&display=swap)
-
-**CSS Import:**
-Do not add network font dependencies. Use the established system font stack and existing brand assets.
+- **Web Fonts:** `Noto Sans Devanagari` / `Noto Serif Devanagari` for Nepali curriculum scripts; zero extra English network font dependencies.
 
 ### Spacing Variables
 
@@ -70,9 +67,9 @@ Do not add network font dependencies. Use the established system font stack and 
 | Level | Value | Usage |
 |-------|-------|-------|
 | `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+| `--shadow-md` | `0 4px 12px rgba(29,29,31,0.06)` | Cards, buttons |
+| `--shadow-lg` | `0 10px 25px rgba(29,29,31,0.08)` | Modals, dropdowns |
+| `--shadow-xl` | `0 20px 35px rgba(29,29,31,0.1)` | Hero showcase, featured cards |
 
 ---
 
@@ -83,29 +80,29 @@ Do not add network font dependencies. Use the established system font stack and 
 ```css
 /* Primary Button */
 .btn-primary {
-  background: #EA580C;
-  color: #000000;
+  background: var(--color-primary); /* #2E7D32 */
+  color: var(--color-on-primary);   /* #FFFFFF */
   padding: 12px 24px;
-  border-radius: 8px;
+  border-radius: 9999px;
   font-weight: 600;
-  transition: all 200ms ease;
+  transition: background-color 160ms ease, transform 160ms ease;
   cursor: pointer;
 }
 
 .btn-primary:hover {
-  opacity: 0.9;
+  background: #1B5E20;
   transform: translateY(-1px);
 }
 
 /* Secondary Button */
 .btn-secondary {
-  background: transparent;
-  color: #4F46E5;
-  border: 2px solid #4F46E5;
+  background: #FFFFFF;
+  color: var(--color-foreground);   /* #1D1D1F */
+  border: 1px solid #D2D2D7;
   padding: 12px 24px;
-  border-radius: 8px;
+  border-radius: 9999px;
   font-weight: 600;
-  transition: all 200ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease;
   cursor: pointer;
 }
 ```
@@ -114,10 +111,11 @@ Do not add network font dependencies. Use the established system font stack and 
 
 ```css
 .card {
-  background: #EEF2FF;
-  border-radius: 12px;
+  background: var(--color-card);    /* #FFFFFF */
+  border: 1px solid var(--color-border); /* #E5E5EA */
+  border-radius: 20px;
   padding: 24px;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
   transition: all 200ms ease;
   cursor: pointer;
 }

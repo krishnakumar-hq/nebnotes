@@ -8,6 +8,7 @@ on:
     branches:
       - master
       - krishnakumar-hq-security-hardening
+      - feature/nebnotes-admin-content-studio
 
 jobs:
   verify:
@@ -70,6 +71,19 @@ jobs:
 
       - name: Verify managed media publishing and reauthentication security
         run: npm run test:media
+
+      - name: Verify Admin Content Studio ordering, readers and calendar wiring
+        run: npm run test:content-studio
+
+      - name: Audit repository dependency tree
+        continue-on-error: true
+        run: |
+          npm audit --json > /tmp/nebnotes-npm-audit.json || true
+          node -e "const fs=require('fs');const audit=JSON.parse(fs.readFileSync('/tmp/nebnotes-npm-audit.json','utf8'));for(const [name,item] of Object.entries(audit.vulnerabilities||{})){console.log(JSON.stringify({name,severity:item.severity,range:item.range,fixAvailable:item.fixAvailable,via:item.via.map(v=>typeof v==='string'?v:{name:v.name,title:v.title,url:v.url,range:v.range})}));}console.log('AUDIT_TOTALS',JSON.stringify(audit.metadata?.vulnerabilities||{}));"
+      - name: Assess Next.js compatibility with Cloudflare vinext
+        continue-on-error: true
+        working-directory: web
+        run: npx --yes vinext@latest check
 
       - name: Run TypeScript typecheck
         run: npx tsc -p web/tsconfig.json --noEmit

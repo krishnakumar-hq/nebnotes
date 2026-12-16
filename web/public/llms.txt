@@ -1,0 +1,28 @@
+# NEB Notes Nepal
+
+> Educational learning platform for Nepal's school curriculum (NEB Grades 6–12) and Tribhuvan University B.Sc. CSIT.
+
+## Overview
+NEB Notes Nepal provides structured, curriculum-aligned study notes, worked numericals, textbook solutions, exam preparation materials, notices, academic calendar dates, and TU B.Sc. CSIT course resources at https://nebnotes.pages.dev.
+
+## Public School Resources (Grades 6–12)
+- [All Grades Directory](https://nebnotes.pages.dev/grades): Browse Grades 6 to 12 across Science, Management, Humanities, Education, and Law streams.
+- [All Subjects](https://nebnotes.pages.dev/subjects): Direct index of compulsory and elective subjects.
+- [Exam Preparation & Model Papers](https://nebnotes.pages.dev/model-papers): Board-style model question papers.
+- [Important Questions](https://nebnotes.pages.dev/important-questions): High-yield exam revision questions.
+- [Textbook Solutions](https://nebnotes.pages.dev/solutions): Step-by-step worked exercises and numericals.
+
+## TU B.Sc. CSIT Resources
+- [Bachelor's Portal](https://nebnotes.pages.dev/bachelors): Overview of TU B.Sc. CSIT learning resources.
+- [CSIT 8-Semester Directory](https://nebnotes.pages.dev/bachelors/csit): Semester-wise and course-wise CSIT curriculum (Unit 1 is public; Unit 2+ requires verified student sign-in).
+
+## Notices, Calendar & Results
+- [Notices & Announcements](https://nebnotes.pages.dev/notices): Platform and academic announcements.
+- [Academic Calendar](https://nebnotes.pages.dev/calendar): Bikram Sambat / Gregorian academic calendar and events.
+- [Results Information](https://nebnotes.pages.dev/results): Links to official Government of Nepal and Nepal Telecom result portals.
+
+## Student Guides
+- [Student Guides & Help](https://nebnotes.pages.dev/guides): Step-by-step guides on navigating grades, exam prep, CSIT units, and the Student Dashboard.
+- [How to find NEB notes by grade](https://nebnotes.pages.dev/guides/how-to-find-neb-notes-by-grade)
+- [How to prepare for NEB examinations](https://nebnotes.pages.dev/guides/how-to-prepare-for-neb-examinations)
+- [How to access TU B.Sc. CSIT semester resources](https://nebnotes.pages.dev/guides/how-to-access-tu-bsc-csit-semester-resources)

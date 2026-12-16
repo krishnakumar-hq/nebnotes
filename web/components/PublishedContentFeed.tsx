@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { ManagedSiteContent } from '../../shared/data/managedSiteContent';
-import { MathRenderer } from './MathRenderer';
-import { ManagedContentAttachments } from './ManagedContentAttachments';
+import { ManagedContentBlocksRenderer } from './ManagedContentBlocksRenderer';
 
 type Props = { destinationType: 'subject' | 'chapter' | 'notices' | 'results'; destinationId: string };
 
@@ -54,7 +53,6 @@ export function PublishedContentFeed({ destinationType, destinationId }: Props) 
       {items.map((item) => {
         const priority = priorityLabel(item.metadata?.priority);
         const expiresAt = typeof item.metadata?.expiresAt === 'string' ? item.metadata.expiresAt : '';
-        const separateAttachments = item.attachments?.filter((attachment) => !item.body.includes(attachment.url)) || [];
         const priorityClass = priority === 'Urgent'
           ? 'bg-rose-50 text-rose-800'
           : priority === 'Important' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700';
@@ -70,9 +68,8 @@ export function PublishedContentFeed({ destinationType, destinationId }: Props) 
             <h3 className="text-lg font-bold text-[#1D1D1F]">{item.title}</h3>
             {item.summary && <p className="mt-2 text-sm leading-relaxed text-[#53645A]">{item.summary}</p>}
             <div className="mt-4 text-sm leading-7 text-[#30363B]">
-              <MathRenderer content={item.body} />
+              <ManagedContentBlocksRenderer body={item.body} blocks={item.blocks} attachments={item.attachments || []} />
             </div>
-            {separateAttachments.length ? <ManagedContentAttachments attachments={separateAttachments} /> : null}
           </article>
         );
       })}

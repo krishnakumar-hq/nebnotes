@@ -1,39 +1,25 @@
-# School content media storage setup
+# Admin Managed Media Storage Setup (Cloudflare D1 Free-Tier Binary BLOBs)
 
-The School Content publishing workspace stores media in a **private Cloudflare R2 bucket**. The bucket is not publicly exposed. The website streams an object only after D1 confirms that a currently published content record references it.
+NEB Notes Nepal stores managed school and CSIT media files as binary BLOB chunks in dedicated **Cloudflare D1** databases (`MEDIA_DB`), keeping the entire platform on Cloudflare's zero-cost free tier without R2 or paid object storage.
 
-## One-time Cloudflare setup
+## 1. D1 Databases
 
-1. In the Cloudflare account that owns the `nebnotes` Pages project, create an R2 **Standard** bucket named `nebnotes-media`. Keep public R2.dev access disabled; do not attach a public bucket domain.
-2. Open **Workers & Pages → nebnotes → Settings → Bindings → Add → R2 bucket**.
-3. Set **Variable name** to exactly `MEDIA_BUCKET` and select `nebnotes-media`.
-4. Add the binding separately to the **Production** and **Preview** environments.
-5. Redeploy the Pages project so the new binding reaches the Functions runtime.
-6. Open Admin Portal → **System Health & Verification**. The new **Cloudflare R2 school media** check should report Available. Then open School Content → Media library.
+- **Production:** `nebnotes-media-prod` (`ddb07535-9578-463d-ace8-b4717533a698`)
+- **Preview:** `nebnotes-media-preview` (`91ca5ed7-96e1-4889-9c47-79e1bc727d43`)
 
-Cloudflare documents this Pages binding workflow here:
-https://developers.cloudflare.com/pages/functions/bindings/
+Both are configured in `web/wrangler.toml` under `MEDIA_DB` (top-level for Production, `[env.preview]` for Preview). `ANALYTICS_DB` (`nebnotes-analytics`) remains completely separate.
 
-## Supported media
+## 2. Apply Media Migrations
 
-The admin uploader accepts JPEG, PNG, WebP, GIF, MP4, WebM, MOV, MP3, M4A, OGG, WAV, WEBA, PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, TXT and CSV.
+```powershell
+cd web
+npx wrangler d1 execute nebnotes-media-prod --remote --file=../media-migrations/0001_d1_media_storage.sql
+npx wrangler d1 execute nebnotes-media-preview --remote --file=../media-migrations/0001_d1_media_storage.sql
+```
 
-- Maximum upload: **100 MB per file**.
-- Protected in-admin preview: **25 MB per file**.
-- PDFs use the site's inline canvas reader.
-- Images, video and audio render on the published student page.
-- Office documents and other files are delivered as attachments.
-- Uploads remain private while unattached or attached only to drafts.
-- A file cannot be deleted while any saved content record still references it.
-- Unpublishing a record stops the media endpoint from serving its files after the current request/cache window.
+## 3. Limits & Security
 
-## Cost and billing
-
-R2 has monthly included Standard storage and request allowances, but usage above those allowances can be charged. Egress is free. Review the current terms before enabling uploads:
-https://developers.cloudflare.com/r2/pricing/
-
-No Firebase Storage billing change is needed for this implementation. No R2 bucket or billing setting is created automatically by this code change.
-
-## Local and preview environments
-
-If the R2 binding is not available, the media API returns `MEDIA_BUCKET_UNAVAILABLE` and the editor displays the setup requirement. This is intentional: uploads must never silently fall back to local temporary files or an unconfigured third-party store.
+- **Database Quota Cap:** 400 MiB per media database (reserving headroom within D1's 500 MiB free-tier per-database limit).
+- **Max File Size:** 20 MiB per file (`MAX_MANAGED_MEDIA_BYTES`).
+- **Chunk Size:** 1,500,000 bytes (`D1_MEDIA_CHUNK_BYTES`), stored as raw binary `BLOB` rows in `media_chunks` (below D1's 2,000,000-byte row limit).
+- **Access Control:** Draft/unattached uploads remain private; `/api/media/[...key]` serves files only when attached to published `managed_site_content`; `/api/bachelors/media/[...key]` keeps CSIT Unit 1 public and gates Unit 2+ behind verified student authentication.

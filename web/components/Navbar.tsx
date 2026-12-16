@@ -73,56 +73,72 @@ export const Navbar: React.FC = () => {
   return (
     <>
       <header className="site-header sticky top-0 z-50 border-b border-[#E5E5EA] bg-white/95 shadow-apple-sm backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6 lg:px-8">
-          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2" aria-label="NEB Notes Nepal home">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-3 sm:gap-4 sm:px-6 lg:px-8">
+          <Link href="/" className="inline-flex h-10 min-w-0 shrink-0 items-center gap-2.5 rounded-full pr-1" aria-label="NEB Notes Nepal home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/neb-notes-logo.png" alt="" width={38} height={38} className="h-9 w-9 rounded-full object-contain" />
-            <span className="hidden min-[360px]:inline whitespace-nowrap text-sm font-bold tracking-tight text-[#1D1D1F] sm:text-base">NEB Notes <span className="hidden sm:inline">Nepal</span></span>
+            <img src="/neb-notes-logo.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-contain" />
+            <span className="hidden min-[360px]:inline whitespace-nowrap text-sm font-bold leading-none tracking-tight text-[#1D1D1F] sm:text-base">
+              NEB Notes <span className="hidden sm:inline">Nepal</span>
+            </span>
           </Link>
 
-          <nav className="ml-1 hidden min-w-0 items-center gap-0.5 lg:flex" aria-label="Primary navigation">
-          <div className="relative">
-            <button type="button" aria-expanded={gradesOpen} aria-controls="grades-menu" onClick={() => setGradesOpen((open) => !open)} className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
-              Grades <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${gradesOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {gradesOpen && <div id="grades-menu" className="absolute left-0 top-full z-[60] mt-2 w-64 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Grades">
-              {grades.map((grade) => <Link role="menuitem" key={grade} href={`/grades/${grade}`} onClick={() => setGradesOpen(false)} className={linkStyle}>Grade {grade}</Link>)}
-              <Link role="menuitem" href="/grades" onClick={() => setGradesOpen(false)} className={`${linkStyle} mt-1 border-t border-[#E5E5EA] pt-3 text-[#2E7D32]`}>All Grades</Link>
-              <Link role="menuitem" href="/bachelors" onClick={() => setGradesOpen(false)} className="mt-2 flex items-center gap-2 rounded-xl border-t border-[#E5E5EA] px-3 py-3 text-sm font-semibold text-[#21652A] hover:bg-green-50"><GraduationCap aria-hidden="true" className="h-4 w-4" /> Bachelor&apos;s — TU B.Sc. CSIT</Link>
-            </div>}
-          </div>
+          <nav className="ml-2 hidden min-w-0 items-center gap-1 lg:flex" aria-label="Primary navigation">
+            <div className="relative flex items-center">
+              <button
+                type="button"
+                aria-expanded={gradesOpen}
+                aria-controls="grades-menu"
+                onClick={() => setGradesOpen((open) => !open)}
+                className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"
+              >
+                <span>Grades</span>
+                <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform ${gradesOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {gradesOpen && (
+                <div id="grades-menu" className="absolute left-0 top-full z-[60] mt-2 w-64 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Grades">
+                  {grades.map((grade) => <Link role="menuitem" key={grade} href={`/grades/${grade}`} onClick={() => setGradesOpen(false)} className={linkStyle}>Grade {grade}</Link>)}
+                  <Link role="menuitem" href="/grades" onClick={() => setGradesOpen(false)} className={`${linkStyle} mt-1 border-t border-[#E5E5EA] pt-3 text-[#2E7D32]`}>All Grades</Link>
+                  <Link role="menuitem" href="/bachelors" onClick={() => setGradesOpen(false)} className="mt-2 flex items-center gap-2 rounded-xl border-t border-[#E5E5EA] px-3 py-3 text-sm font-semibold text-[#21652A] hover:bg-green-50"><GraduationCap aria-hidden="true" className="h-4 w-4" /> Bachelor&apos;s — TU B.Sc. CSIT</Link>
+                </div>
+              )}
+            </div>
 
-          <div className="hidden items-center gap-0.5 lg:flex">
-            <Link href="/model-papers" className="rounded-full px-2 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Preparation</Link>
-            <Link href="/notices" className="rounded-full px-2 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Notices &amp; Announcements</Link>
-            <Link href={user ? "/dashboard" : "/auth/login?returnUrl=%2Fdashboard"} className="rounded-full px-2 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Student Dashboard</Link>
-          </div>
+            <Link href="/model-papers" className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">
+              Exam Preparation
+            </Link>
+            <Link href="/notices" className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">
+              Notices &amp; Announcements
+            </Link>
+            <Link href={user ? "/dashboard" : "/auth/login?returnUrl=%2Fdashboard"} className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">
+              Student Dashboard
+            </Link>
           </nav>
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search learning resources" title="Search (Ctrl+K)" className="inline-flex items-center gap-2 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-2.5 py-2 text-sm text-[#555] hover:bg-[#EAEAEF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32] sm:px-3"><Search aria-hidden="true" className="h-4 w-4" /><span className="hidden sm:inline">Search</span></button>
 
-            {loading ? <span aria-label="Loading account" className="h-9 w-9 animate-pulse rounded-full bg-[#F5F5F7]" /> : user ? <div className="relative">
-              <button type="button" aria-expanded={accountOpen} aria-controls="account-menu" onClick={() => setAccountOpen((open) => !open)} className="inline-flex h-9 max-w-36 items-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
-                {user.photoURL ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-7 w-7 rounded-full object-cover" /> : <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-green-100 text-xs text-green-900">{(user.displayName || user.email || 'S').charAt(0).toUpperCase()}</span>}
-                <span className="hidden truncate sm:inline">{user.displayName?.split(' ')[0] || 'Account'}</span><ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search learning resources" title="Search (Ctrl+K)" className="inline-flex h-10 items-center gap-2 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3 text-sm leading-none text-[#555] hover:bg-[#EAEAEF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><Search aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Search</span></button>
+
+            {loading ? <span aria-label="Loading account" className="h-10 w-10 animate-pulse rounded-full bg-[#F5F5F7]" /> : user ? <div className="relative flex items-center">
+              <button type="button" aria-expanded={accountOpen} aria-controls="account-menu" onClick={() => setAccountOpen((open) => !open)} className="inline-flex h-10 max-w-36 items-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-2.5 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
+                {user.photoURL ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-7 w-7 shrink-0 rounded-full object-cover" /> : <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-xs text-green-900">{(user.displayName || user.email || 'S').charAt(0).toUpperCase()}</span>}
+                <span className="hidden truncate sm:inline">{user.displayName?.split(' ')[0] || 'Account'}</span><ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               </button>
               {accountOpen && <div id="account-menu" className="absolute right-0 top-full z-[60] mt-2 w-56 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Student account">
                 <Link role="menuitem" href="/dashboard" onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><Bookmark aria-hidden="true" className="h-4 w-4" /> Student Dashboard</span></Link>
                 <Link role="menuitem" href="/profile" onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><UserIcon aria-hidden="true" className="h-4 w-4" /> Student Profile</span></Link>
                 <button role="menuitem" type="button" onClick={async () => { await signOutUser(); setAccountOpen(false); }} className={`${linkStyle} w-full text-left text-red-700`}><span className="flex items-center gap-2"><LogOut aria-hidden="true" className="h-4 w-4" /> Sign Out</span></button>
               </div>}
-            </div> : <Link href="/auth/login" className="inline-flex items-center gap-1 rounded-full px-2 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><LogIn aria-hidden="true" className="h-4 w-4" /><span className="hidden sm:inline">Sign In</span></Link>}
+            </div> : <Link href="/auth/login" className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><LogIn aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Sign In</span></Link>}
 
-            <button ref={hamburgerRef} type="button" aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={drawerOpen} aria-controls="site-navigation-drawer" onClick={() => setDrawerOpen((open) => !open)} className="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-[5px] rounded-full hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
+            <button ref={hamburgerRef} type="button" aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={drawerOpen} aria-controls="site-navigation-drawer" onClick={() => setDrawerOpen((open) => !open)} className="inline-flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-[5px] rounded-full hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
               <span className="h-0.5 w-5 rounded bg-[#1D1D1F]" /><span className="h-0.5 w-5 rounded bg-[#1D1D1F]" /><span className="h-0.5 w-5 rounded bg-[#1D1D1F]" />
             </button>
           </div>
         </div>
-        <nav className="mx-auto hidden max-w-7xl items-center gap-2 overflow-x-auto px-4 pb-2 md:flex lg:hidden" aria-label="Primary navigation">
-          <Link href="/grades" className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Grades</Link>
-          <Link href="/model-papers" className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Preparation</Link>
-          <Link href="/notices" className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Notices &amp; Announcements</Link>
-          <Link href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-center text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Student Dashboard</Link>
+        <nav className="mx-auto hidden max-w-7xl items-center gap-2 overflow-x-auto px-4 pb-2.5 md:flex lg:hidden" aria-label="Tablet primary navigation">
+          <Link href="/grades" className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Grades</Link>
+          <Link href="/model-papers" className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Preparation</Link>
+          <Link href="/notices" className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Notices &amp; Announcements</Link>
+          <Link href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Student Dashboard</Link>
         </nav>
       </header>
 
@@ -130,11 +146,10 @@ export const Navbar: React.FC = () => {
         <button type="button" aria-label="Close navigation menu" onClick={closeDrawer} className="absolute inset-0 h-full w-full bg-black/35" />
         <aside ref={drawerRef} id="site-navigation-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" className="absolute right-0 top-0 flex h-full w-[min(90vw,420px)] flex-col overflow-y-auto border-l border-[#E5E5EA] bg-white p-5 shadow-2xl sm:p-6">
           <div className="mb-5 flex items-center justify-between border-b border-[#E5E5EA] pb-4"><h2 id="drawer-title" className="text-lg font-bold text-[#1D1D1F]">Explore NEB Notes Nepal</h2><button type="button" aria-label="Close navigation menu" onClick={closeDrawer} className="rounded-full p-2 hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><X aria-hidden="true" className="h-5 w-5" /></button></div>
-          <nav className="space-y-5" aria-label="Main navigation">
+          <nav className="space-y-5" aria-label="Secondary navigation">
+            <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Study Resources</h3><div className="mt-1"><Link href="/study-tools" onClick={closeDrawer} className={linkStyle}>Study Tools &amp; Resources</Link><Link href="/solutions" onClick={closeDrawer} className={linkStyle}>Textbook Solutions</Link><Link href="/important-questions" onClick={closeDrawer} className={linkStyle}>Important Questions</Link><Link href="/model-papers" onClick={closeDrawer} className={linkStyle}>Model Question Papers</Link><Link href="/bachelors/csit" onClick={closeDrawer} className={linkStyle}>TU B.Sc. CSIT</Link><Link href="/guides" onClick={closeDrawer} className={linkStyle}>Student Guides &amp; Help</Link></div></section>
+            <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Updates &amp; Community</h3><div className="mt-1"><Link href="/results" onClick={closeDrawer} className={linkStyle}>Results</Link><Link href="/calendar" onClick={closeDrawer} className={linkStyle}>Academic Calendar</Link><Link href="/notices" onClick={closeDrawer} className={linkStyle}>Notices &amp; Announcements</Link><Link href="/community" onClick={closeDrawer} className={linkStyle}>Community / Q&amp;A</Link><Link href="/about" onClick={closeDrawer} className={linkStyle}>About</Link><Link href="/contact" onClick={closeDrawer} className={linkStyle}>Contact</Link></div></section>
             <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Grades</h3><div className="mt-1"><Link href="/grades" onClick={closeDrawer} className={linkStyle}>All Grades</Link>{grades.map((grade) => <Link key={grade} href={`/grades/${grade}`} onClick={closeDrawer} className={linkStyle}>Grade {grade}</Link>)}</div></section>
-            <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Exam Prep</h3><div className="mt-1"><Link href="/model-papers" onClick={closeDrawer} className={linkStyle}>Model Question Papers</Link><Link href="/important-questions" onClick={closeDrawer} className={linkStyle}>Important Questions</Link><Link href="/solutions" onClick={closeDrawer} className={linkStyle}>Textbook Solutions</Link><Link href="/study-tools" onClick={closeDrawer} className={linkStyle}>Study Tools</Link></div></section>
-            <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Notices &amp; Announcements</h3><div className="mt-1"><Link href="/notices" onClick={closeDrawer} className={linkStyle}>Notice Board</Link></div></section>
-            <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">More from NEB Notes</h3><div className="mt-1"><Link href="/results" onClick={closeDrawer} className={linkStyle}>Results</Link><Link href="/about" onClick={closeDrawer} className={linkStyle}>About</Link><Link href="/community" onClick={closeDrawer} className={linkStyle}>Community &amp; Q&amp;A</Link></div></section>
             <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Account</h3><div className="mt-1">{user ? <><Link href="/dashboard" onClick={closeDrawer} className={linkStyle}>Student Dashboard</Link><Link href="/profile" onClick={closeDrawer} className={linkStyle}>Student Profile</Link><button type="button" onClick={async () => { await signOutUser(); closeDrawer(); }} className={`${linkStyle} w-full text-left`}>Sign Out</button></> : <><Link href="/auth/login" onClick={closeDrawer} className={linkStyle}>Sign In</Link><Link href="/auth/register" onClick={closeDrawer} className={linkStyle}>Create Student Account</Link></>}</div></section>
           </nav>
         </aside>

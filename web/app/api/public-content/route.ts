@@ -4,6 +4,7 @@ import { BoundedRateLimiter, getClientIp } from '../../../lib/securityUtils';
 import { CHAPTERS, SUBJECTS } from '../../../../shared/data/curriculum';
 import { safeManagedAttachments } from '../../../lib/managedContentAttachments';
 import type { ManagedContentAttachment } from '../../../../shared/data/managedSiteContent';
+import { safeManagedContentBlocks } from '../../../../shared/data/managedContentBlocks';
 
 export const runtime = 'edge';
 
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
   if (!db) return NextResponse.json({ items: [], source: 'static-only', unavailable: true }, { headers: HEADERS });
   try {
     const result = await db.prepare(
-      `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson, destination_type AS destinationType,
+      `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson, blocks_json AS blocksJson, destination_type AS destinationType,
        destination_id AS destinationId, title, summary, body, status, version,
        updated_at AS updatedAt, published_at AS publishedAt
        FROM managed_site_content WHERE destination_type=?1 AND destination_id=?2
@@ -68,8 +69,9 @@ export async function GET(req: NextRequest) {
         if (Number.isFinite(expiresAt) && expiresAt <= now) return [];
       }
 
-      const { metadataJson: _metadataJson, attachmentsJson: _attachmentsJson, ...item } = row;
-      return [{ ...item, metadata, attachments }];
+      const blocks = safeManagedContentBlocks(row.blocksJson ? JSON.parse(String(row.blocksJson)) : null, attachments, String(row.body || ''));
+      const { metadataJson: _metadataJson, attachmentsJson: _attachmentsJson, blocksJson: _blocksJson, ...item } = row;
+      return [{ ...item, metadata, attachments, blocks }];
     });
     return NextResponse.json({ items, source: 'cloudflare-d1' }, { headers: HEADERS });
   } catch {

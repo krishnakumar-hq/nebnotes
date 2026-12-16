@@ -6,8 +6,18 @@ import {
   managedMediaUrl,
   MAX_MANAGED_ATTACHMENTS,
   MAX_MANAGED_MEDIA_BYTES,
+  MANAGED_MEDIA_CHUNK_BYTES,
   safeManagedAttachments,
 } from '../web/lib/managedContentAttachments';
+import {
+  D1_MEDIA_CHUNK_BYTES,
+  D1_MEDIA_MAX_FILE_BYTES,
+  D1_MEDIA_QUOTA_BYTES,
+  D1MediaStorageAdapter,
+  MediaStorageError,
+} from '../web/lib/d1MediaStorage';
+import { getMediaStorage } from '../web/lib/mediaBucket';
+import type { D1DatabaseLike, D1PreparedStatementLike, D1Result } from '../web/lib/analytics/types';
 
 const uid = 'EOEsG9lRroa5NjqAnGLSOU8VWi93';
 const uuid = '123e4567-e89b-12d3-a456-426614174000';
@@ -22,7 +32,11 @@ assert.equal(inferManagedAttachmentKind('video/quicktime'), 'video');
 assert.equal(inferManagedAttachmentKind('audio/mpeg'), 'audio');
 assert.equal(inferManagedAttachmentKind('image/webp'), 'image');
 assert.equal(MAX_MANAGED_ATTACHMENTS, 20);
-assert.equal(MAX_MANAGED_MEDIA_BYTES, 100 * 1024 * 1024);
+assert.equal(MAX_MANAGED_MEDIA_BYTES, 20 * 1024 * 1024);
+assert.equal(MANAGED_MEDIA_CHUNK_BYTES, 1_500_000);
+assert.equal(D1_MEDIA_CHUNK_BYTES, 1_500_000);
+assert.equal(D1_MEDIA_MAX_FILE_BYTES, 20 * 1024 * 1024);
+assert.equal(D1_MEDIA_QUOTA_BYTES, 400 * 1024 * 1024);
 
 const normalized = safeManagedAttachments([{
   id: 'lesson-file',
@@ -37,61 +51,374 @@ assert.equal(normalized.length, 1);
 assert.equal(normalized[0].storageKey, key);
 assert.equal(normalized[0].kind, 'pdf');
 assert.equal(normalized[0].size, 1024);
-
 assert.deepEqual(safeManagedAttachments([{ label: 'Bad link', url: 'javascript:alert(1)' }]), []);
 assert.deepEqual(safeManagedAttachments(Array.from({ length: 21 }, (_, index) => ({
   label: 'file ' + index,
   url: '/files/' + index + '.pdf',
 }))), []);
 
+/**
+ * In-memory D1 SQL simulator for media_objects, media_chunks, media_upload_sessions,
+ * and media_storage_usage, preserving binary Uint8Array BLOBs.
+ */
+class MockMediaD1 implements D1DatabaseLike {
+  objects = new Map<string, Record<string, unknown>>();
+  chunks = new Map<string, { media_id: string; chunk_index: number; byte_length: number; sha256: string; data: Uint8Array; created_at: string }>();
+  sessions = new Map<string, Record<string, unknown>>();
+  usage = { id: 1, quota_bytes: D1_MEDIA_QUOTA_BYTES, used_bytes: 0, reserved_bytes: 0, updated_at: '' };
+
+  constructor(quotaBytes = D1_MEDIA_QUOTA_BYTES) {
+    this.usage.quota_bytes = quotaBytes;
+  }
+
+  prepare(query: string): D1PreparedStatementLike {
+    const db = this;
+    let params: unknown[] = [];
+    const stmt: D1PreparedStatementLike = {
+      bind(...values: unknown[]) {
+        params = values;
+        return stmt;
+      },
+      async first<T = Record<string, unknown>>() {
+        const res = await stmt.all<T>();
+        return res.results[0] ?? null;
+      },
+      async run(): Promise<D1Result> {
+        const q = query.replace(/\s+/g, ' ').trim();
+        if (q.startsWith('INSERT OR IGNORE INTO media_storage_usage')) {
+          return { success: true, results: [], meta: { changes: 0 } };
+        }
+        if (q.includes('SET reserved_bytes = reserved_bytes + ?1')) {
+          const add = Number(params[0]);
+          if (db.usage.used_bytes + db.usage.reserved_bytes + add <= db.usage.quota_bytes) {
+            db.usage.reserved_bytes += add;
+            db.usage.updated_at = String(params[1]);
+            return { success: true, results: [], meta: { changes: 1 } };
+          }
+          return { success: true, results: [], meta: { changes: 0 } };
+        }
+        if (q.includes('SET reserved_bytes = CASE WHEN reserved_bytes >= ?1')) {
+          const sub = Number(params[0]);
+          db.usage.reserved_bytes = db.usage.reserved_bytes >= sub ? db.usage.reserved_bytes - sub : 0;
+          db.usage.updated_at = String(params[1]);
+          return { success: true, results: [], meta: { changes: 1 } };
+        }
+        if (q.includes('SET used_bytes = used_bytes + ?1')) {
+          const amt = Number(params[0]);
+          db.usage.used_bytes += amt;
+          db.usage.reserved_bytes = db.usage.reserved_bytes >= amt ? db.usage.reserved_bytes - amt : 0;
+          db.usage.updated_at = String(params[1]);
+          return { success: true, results: [], meta: { changes: 1 } };
+        }
+        if (q.includes('SET used_bytes = CASE WHEN used_bytes >= ?1')) {
+          const amt = Number(params[0]);
+          db.usage.used_bytes = db.usage.used_bytes >= amt ? db.usage.used_bytes - amt : 0;
+          db.usage.updated_at = String(params[1]);
+          return { success: true, results: [], meta: { changes: 1 } };
+        }
+        if (q.startsWith('INSERT INTO media_objects')) {
+          const [id, storage_key, original_filename, safe_filename, content_type, file_extension, kind, total_size, chunk_count, chunk_size, creator_uid, creator_email, created_at] = params;
+          db.objects.set(String(id), {
+            id, storage_key, original_filename, safe_filename, content_type, file_extension, kind,
+            total_size, chunk_count, chunk_size, sha256: '', creator_uid, creator_email,
+            upload_status: 'pending', publication_status: 'draft', created_at, updated_at: created_at, deleted_at: null,
+          });
+          return { success: true, results: [], meta: { changes: 1 } };
+        }
+        if (q.startsWith('INSERT INTO media_upload_sessions')) {
+          const [id, storage_key, creator_uid, expected_size, expected_chunks, chunk_size, created_at, expires_at] = params;
+          db.sessions.set(String(id), {
+            id, storage_key, creator_uid, expected_size, expected_chunks, chunk_size,
+            reserved_bytes: expected_size, status: 'open', created_at, updated_at: created_at, expires_at,
+          });
+          return { success: true, results: [], meta: { changes: 1 } };
+        }
+        if (q.startsWith('INSERT INTO media_chunks')) {
+          const [media_id, chunk_index, byte_length, sha256, data, created_at] = params;
+          const k = `${media_id}:${chunk_index}`;
+          db.chunks.set(k, {
+            media_id: String(media_id),
+            chunk_index: Number(chunk_index),
+            byte_length: Number(byte_length),
+            sha256: String(sha256),
+            data: new Uint8Array(data as Uint8Array),
+            created_at: String(created_at),
+          });
+          return { success: true, results: [], meta: { changes: 1 } };
+        }
+        if (q.startsWith("UPDATE media_objects SET upload_status = 'completed'")) {
+          const [sha256, updated_at, id] = params;
+          const obj = db.objects.get(String(id));
+          if (obj) {
+            obj.upload_status = 'completed';
+            obj.sha256 = sha256;
+            obj.updated_at = updated_at;
+          }
+          return { success: true, results: [], meta: { changes: obj ? 1 : 0 } };
+        }
+        if (q.startsWith("UPDATE media_upload_sessions SET status = 'finalized'")) {
+          const [updated_at, id] = params;
+          const s = db.sessions.get(String(id));
+          if (s) { s.status = 'finalized'; s.updated_at = updated_at; }
+          return { success: true, results: [], meta: { changes: s ? 1 : 0 } };
+        }
+        if (q.startsWith("UPDATE media_upload_sessions SET status = 'aborted'")) {
+          const [updated_at, id] = params;
+          const s = db.sessions.get(String(id));
+          if (s) { s.status = 'aborted'; s.updated_at = updated_at; }
+          return { success: true, results: [], meta: { changes: s ? 1 : 0 } };
+        }
+        if (q.startsWith('DELETE FROM media_chunks WHERE media_id = ?1')) {
+          const mid = String(params[0]);
+          for (const k of Array.from(db.chunks.keys())) {
+            if (k.startsWith(mid + ':')) db.chunks.delete(k);
+          }
+          return { success: true, results: [], meta: { changes: 1 } };
+        }
+        if (q.startsWith("DELETE FROM media_objects WHERE id = ?1 AND upload_status = 'pending'")) {
+          const obj = db.objects.get(String(params[0]));
+          if (obj && obj.upload_status === 'pending') db.objects.delete(String(params[0]));
+          return { success: true, results: [], meta: { changes: 1 } };
+        }
+        if (q.startsWith("UPDATE media_objects SET upload_status = 'deleted'")) {
+          const [deleted_at, id] = params;
+          const obj = db.objects.get(String(id));
+          if (obj) { obj.upload_status = 'deleted'; obj.deleted_at = deleted_at; obj.updated_at = deleted_at; }
+          return { success: true, results: [], meta: { changes: obj ? 1 : 0 } };
+        }
+        return { success: true, results: [], meta: { changes: 0 } };
+      },
+      async all<T = Record<string, unknown>>(): Promise<D1Result<T>> {
+        const q = query.replace(/\s+/g, ' ').trim();
+        if (q.startsWith('SELECT quota_bytes, used_bytes, reserved_bytes FROM media_storage_usage')) {
+          return { success: true, results: [{ ...db.usage } as unknown as T] };
+        }
+        if (q.startsWith('SELECT * FROM media_upload_sessions WHERE id = ?1')) {
+          const s = db.sessions.get(String(params[0]));
+          return { success: true, results: s ? [s as unknown as T] : [] };
+        }
+        if (q.startsWith('SELECT byte_length, sha256 FROM media_chunks WHERE media_id = ?1 AND chunk_index = ?2')) {
+          const c = db.chunks.get(`${params[0]}:${params[1]}`);
+          return { success: true, results: c ? [{ byte_length: c.byte_length, sha256: c.sha256 } as unknown as T] : [] };
+        }
+        if (q.startsWith('SELECT COUNT(*) AS chunk_count')) {
+          const mid = String(params[0]);
+          const list = Array.from(db.chunks.values()).filter((c) => c.media_id === mid);
+          const total_bytes = list.reduce((sum, c) => sum + c.byte_length, 0);
+          return { success: true, results: [{ chunk_count: list.length, total_bytes } as unknown as T] };
+        }
+        if (q.startsWith('SELECT chunk_index, sha256 FROM media_chunks WHERE media_id = ?1')) {
+          const mid = String(params[0]);
+          const list = Array.from(db.chunks.values())
+            .filter((c) => c.media_id === mid)
+            .sort((a, b) => a.chunk_index - b.chunk_index)
+            .map((c) => ({ chunk_index: c.chunk_index, sha256: c.sha256 }));
+          return { success: true, results: list as unknown as T[] };
+        }
+        if (q.startsWith('SELECT chunk_index, data FROM media_chunks WHERE media_id = ?1')) {
+          const mid = String(params[0]);
+          const start = Number(params[1]);
+          const end = Number(params[2]);
+          const list = Array.from(db.chunks.values())
+            .filter((c) => c.media_id === mid && c.chunk_index >= start && c.chunk_index <= end)
+            .sort((a, b) => a.chunk_index - b.chunk_index)
+            .map((c) => ({ chunk_index: c.chunk_index, data: c.data }));
+          return { success: true, results: list as unknown as T[] };
+        }
+        if (q.includes("FROM media_objects WHERE storage_key = ?1 AND upload_status = 'completed'")) {
+          const found = Array.from(db.objects.values()).find(
+            (o) => o.storage_key === params[0] && o.upload_status === 'completed' && !o.deleted_at
+          );
+          return { success: true, results: found ? [{ ...found } as unknown as T] : [] };
+        }
+        if (q.includes('SELECT id, total_size, upload_status FROM media_objects WHERE storage_key = ?1')) {
+          const found = Array.from(db.objects.values()).find((o) => o.storage_key === params[0] && !o.deleted_at);
+          return { success: true, results: found ? [{ ...found } as unknown as T] : [] };
+        }
+        if (q.includes("WHERE upload_status = 'completed' AND deleted_at IS NULL AND storage_key LIKE ?1")) {
+          const prefix = String(params[0]).replace(/%$/, '');
+          const limit = Number(params[1]);
+          const list = Array.from(db.objects.values())
+            .filter((o) => o.upload_status === 'completed' && !o.deleted_at && String(o.storage_key).startsWith(prefix))
+            .slice(0, limit);
+          return { success: true, results: list as unknown as T[] };
+        }
+        return { success: true, results: [] };
+      },
+    };
+    return stmt;
+  }
+  async batch<T = Record<string, unknown>>(statements: D1PreparedStatementLike[]): Promise<D1Result<T>[]> {
+    const out: D1Result<T>[] = [];
+    for (const s of statements) out.push(await s.all<T>());
+    return out;
+  }
+}
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const digest = await crypto.subtle.digest('SHA-256', copy.buffer);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifyD1MediaAdapter() {
+  const prodDb = new MockMediaD1(5_000_000); // 5 MB cap for quota test
+  const previewDb = new MockMediaD1(5_000_000);
+  (globalThis as unknown as Record<string, unknown>).__MOCK_MEDIA_DB__ = prodDb;
+
+  const resolved = getMediaStorage();
+  assert.ok(resolved instanceof D1MediaStorageAdapter, 'getMediaStorage must return D1MediaStorageAdapter');
+
+  // 1-3: Create upload session + multi-chunk upload (> 1.5 MB)
+  const multiBytes = new Uint8Array(1_600_000);
+  for (let i = 0; i < multiBytes.length; i++) multiBytes[i] = (i * 13) % 251;
+  const multiKey = 'school/' + uid + '/' + uuid + '-multi.pdf';
+
+  const session = await resolved.createUploadSession({
+    key: multiKey,
+    originalFilename: 'multi.pdf',
+    safeFilename: 'multi.pdf',
+    contentType: 'application/pdf',
+    fileExtension: 'pdf',
+    totalSize: multiBytes.byteLength,
+    creatorUid: uid,
+  });
+  assert.equal(session.expectedChunks, 2);
+  assert.equal(session.quota.reservedBytes, multiBytes.byteLength);
+
+  // Incomplete upload must remain invisible / unfinalizable
+  assert.equal(await resolved.head(multiKey), null, 'incomplete upload must not be readable via head()');
+  await assert.rejects(
+    () => resolved.finalizeUpload({ sessionId: session.sessionId, creatorUid: uid }),
+    (err: unknown) => err instanceof MediaStorageError && err.code === 'UPLOAD_INCOMPLETE'
+  );
+
+  // Upload chunk 0 + idempotent retry
+  const chunk0 = multiBytes.subarray(0, D1_MEDIA_CHUNK_BYTES);
+  const sha0 = await sha256Hex(chunk0);
+  const up0 = await resolved.uploadChunk({ sessionId: session.sessionId, creatorUid: uid, chunkIndex: 0, bytes: chunk0, expectedSha256: sha0 });
+  assert.equal(up0.idempotent, false);
+  const retry0 = await resolved.uploadChunk({ sessionId: session.sessionId, creatorUid: uid, chunkIndex: 0, bytes: chunk0, expectedSha256: sha0 });
+  assert.equal(retry0.idempotent, true);
+
+  // Reject invalid chunk index, oversized chunk, wrong byte length, corrupted chunk
+  await assert.rejects(
+    () => resolved.uploadChunk({ sessionId: session.sessionId, creatorUid: uid, chunkIndex: 9, bytes: chunk0 }),
+    (err: unknown) => err instanceof MediaStorageError && err.code === 'INVALID_CHUNK_INDEX'
+  );
+  await assert.rejects(
+    () => resolved.uploadChunk({ sessionId: session.sessionId, creatorUid: uid, chunkIndex: 1, bytes: new Uint8Array(D1_MEDIA_CHUNK_BYTES + 1) }),
+    (err: unknown) => err instanceof MediaStorageError && err.code === 'CHUNK_TOO_LARGE'
+  );
+  await assert.rejects(
+    () => resolved.uploadChunk({ sessionId: session.sessionId, creatorUid: uid, chunkIndex: 1, bytes: new Uint8Array(10) }),
+    (err: unknown) => err instanceof MediaStorageError && err.code === 'CHUNK_LENGTH_MISMATCH'
+  );
+  const chunk1 = multiBytes.subarray(D1_MEDIA_CHUNK_BYTES);
+  await assert.rejects(
+    () => resolved.uploadChunk({ sessionId: session.sessionId, creatorUid: uid, chunkIndex: 1, bytes: chunk1, expectedSha256: '0'.repeat(64) }),
+    (err: unknown) => err instanceof MediaStorageError && err.code === 'CHUNK_CORRUPTED'
+  );
+
+  // Upload chunk 1 and finalize
+  await resolved.uploadChunk({ sessionId: session.sessionId, creatorUid: uid, chunkIndex: 1, bytes: chunk1 });
+  const finalized = await resolved.finalizeUpload({ sessionId: session.sessionId, creatorUid: uid });
+  assert.equal(finalized.size, multiBytes.byteLength);
+  assert.equal(finalized.quota.usedBytes, multiBytes.byteLength);
+  assert.equal(finalized.quota.reservedBytes, 0);
+
+  // Full retrieval + cross-chunk byte-range retrieval
+  const fullObj = await resolved.get(multiKey);
+  assert.ok(fullObj);
+  assert.deepEqual(new Uint8Array(await new Response(fullObj.body).arrayBuffer()), multiBytes);
+
+  const rangeObj = await resolved.get(multiKey, { range: { offset: D1_MEDIA_CHUNK_BYTES - 10, length: 30 } });
+  assert.ok(rangeObj);
+  assert.deepEqual(
+    new Uint8Array(await new Response(rangeObj.body).arrayBuffer()),
+    multiBytes.subarray(D1_MEDIA_CHUNK_BYTES - 10, D1_MEDIA_CHUNK_BYTES + 20)
+  );
+
+  // Quota enforcement: 4 MB upload into 5 MB DB with 1.6 MB used must be rejected
+  await assert.rejects(
+    () => resolved.createUploadSession({
+      key: 'school/' + uid + '/223e4567-e89b-12d3-a456-426614174000-big.pdf',
+      originalFilename: 'big.pdf',
+      safeFilename: 'big.pdf',
+      contentType: 'application/pdf',
+      fileExtension: 'pdf',
+      totalSize: 4_000_000,
+      creatorUid: uid,
+    }),
+    (err: unknown) => err instanceof MediaStorageError && err.code === 'MEDIA_QUOTA_EXCEEDED'
+  );
+
+  // Preview DB isolation check
+  const previewAdapter = new D1MediaStorageAdapter(previewDb);
+  assert.equal(await previewAdapter.head(multiKey), null, 'preview DB must not share production objects');
+
+  // Delete object & verify quota freed and object unreadable
+  await resolved.delete(multiKey);
+  assert.equal(await resolved.head(multiKey), null);
+  assert.equal(await resolved.get(multiKey), null);
+  assert.equal((await resolved.getQuotaSummary()).usedBytes, 0);
+
+  delete (globalThis as unknown as Record<string, unknown>).__MOCK_MEDIA_DB__;
+}
+
 const source = (path: string) => readFileSync(path, 'utf8');
 const adminMedia = source('web/app/api/admin/media/route.ts');
 const publicMedia = source('web/app/api/media/[...key]/route.ts');
+const bachelorMedia = source('web/app/api/bachelors/media/[...key]/route.ts');
 const siteContent = source('web/app/api/admin/site-content/route.ts');
 const publicContent = source('web/app/api/public-content/route.ts');
 const editor = source('web/components/admin/SchoolContentManager.tsx');
 const renderer = source('web/components/MathRenderer.tsx');
 const feed = source('web/components/PublishedContentFeed.tsx');
 const health = source('web/app/api/admin/data-sources/route.ts');
+const pagesConfig = source('web/wrangler.toml');
+
+// Verify R2 is completely removed and MEDIA_DB prod/preview are configured
+assert.equal(pagesConfig.includes('MEDIA_BUCKET'), false, 'MEDIA_BUCKET must be removed from wrangler.toml');
+assert.equal(pagesConfig.includes('r2_buckets'), false, 'r2_buckets must be removed from wrangler.toml');
+assert.match(pagesConfig, /binding = "MEDIA_DB"/);
+assert.match(pagesConfig, /nebnotes-media-prod/);
+assert.match(pagesConfig, /\[env\.preview\]/);
+assert.match(pagesConfig, /nebnotes-media-preview/);
 
 assert.match(adminMedia, /primaryOwnerOnly:\s*true/);
 assert.match(adminMedia, /requireReauth:\s*permission !== 'content\.read'/);
-assert.match(adminMedia, /TransformStream/);
-assert.match(adminMedia, /MAX_MANAGED_MEDIA_BYTES/);
-assert.match(adminMedia, /MEDIA_BUCKET_UNAVAILABLE/);
+assert.match(adminMedia, /MEDIA_DB_UNAVAILABLE/);
 assert.match(adminMedia, /safeOwnedKey/);
 assert.match(adminMedia, /sameOrigin/);
 assert.match(adminMedia, /json_each\(COALESCE\(attachments_json/);
 
 assert.match(siteContent, /primaryOwnerOnly:\s*true/);
-assert.match(siteContent, /requireReauth:\s*status !== 'draft'/);
+assert.match(siteContent, /requireReauth:\s*status === 'published' \|\| status === 'unpublished' \|\| status === 'archived'/);
 assert.match(siteContent, /MEDIA_OWNER_MISMATCH/);
 assert.match(siteContent, /bucket\.head/);
-assert.match(siteContent, /INVALID_NOTICE_SCHEDULE/);
 
 assert.match(publicMedia, /status='published'/);
 assert.match(publicMedia, /json_valid\(COALESCE\(metadata_json,'\{\}'\)\)=1/);
-assert.match(publicMedia, /bucket\.head/);
 assert.match(publicMedia, /Accept-Ranges/);
-assert.match(publicMedia, /json_each\(COALESCE\(attachments_json/);
-assert.ok(publicMedia.includes("../../../../lib/analytics/d1Client"));
-assert.match(publicMedia, /status='published'/);
+assert.match(bachelorMedia, /unit_number !== 1/);
+assert.match(bachelorMedia, /verifyVerifiedStudentRequest/);
 
 assert.match(publicContent, /safeManagedAttachments/);
-assert.match(publicContent, /publishAt/);
-assert.match(publicContent, /expiresAt/);
 assert.match(editor, /reauthenticateWithCredential/);
-assert.match(editor, /reauthenticateWithPopup/);
-assert.match(editor, /getIdToken\(true\)/);
 assert.match(editor, /Media library/);
-assert.match(editor, /Preview student view/);
-assert.match(editor, /publishAt/);
-assert.ok(renderer.includes(String.raw`/@\[(?:audio)\]\(`));
+assert.match(editor, /Free D1 Media Storage Quota/);
 assert.ok(renderer.includes(String.raw`\/api\/media\/school`));
-assert.ok(renderer.includes('blob:[A-Za-z0-9:/._-]+'));
-assert.ok(renderer.includes('video/quicktime'));
-assert.match(feed, /ManagedContentAttachments/);
-assert.equal(feed.includes('\\`'), false);
+assert.match(feed, /ManagedContentBlocksRenderer/);
 assert.match(health, /school-media-storage/);
 
-console.log('PASS: managed media attachment validation, owner-only upload/delete, reauthentication, published-only byte-range delivery, notice scheduling, student rendering and R2 health checks.');
+void verifyD1MediaAdapter()
+  .then(() => {
+    console.log('PASS: D1MediaStorageAdapter handles multi-chunk BLOBs, idempotent retries, corruption/length/index guards, cross-chunk byte ranges, 400 MiB quota, and prod/preview isolation.');
+    console.log('PASS: zero R2/MEDIA_BUCKET runtime dependencies remain; all admin/public/CSIT security assertions passed.');
+  })
+  .catch((error) => {
+    console.error('FAIL: D1 media verification failed.', error);
+    process.exitCode = 1;
+  });

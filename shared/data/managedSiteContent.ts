@@ -5,7 +5,7 @@ export const MANAGED_CONTENT_TYPES = [
 ] as const;
 export type ManagedContentType = (typeof MANAGED_CONTENT_TYPES)[number];
 export type ManagedDestinationType = 'subject' | 'chapter' | 'notices' | 'results';
-export type ManagedContentStatus = 'draft' | 'published' | 'unpublished';
+export type ManagedContentStatus = 'draft' | 'needs_review' | 'published' | 'unpublished' | 'archived';
 
 export type ManagedAttachmentKind = 'image' | 'video' | 'audio' | 'pdf' | 'document' | 'link';
 
@@ -19,6 +19,10 @@ export interface ManagedContentAttachment {
   storageKey?: string;
 }
 
+export type ManagedContentBlock =
+  | { id: string; type: 'text'; text: string }
+  | { id: string; type: 'attachment'; attachmentKey: string };
+
 export interface ManagedSiteContent {
   id: string;
   contentType: ManagedContentType;
@@ -30,6 +34,7 @@ export interface ManagedSiteContent {
   subtype?: string;
   metadata?: Record<string, string | number | boolean>;
   attachments?: ManagedContentAttachment[];
+  blocks?: ManagedContentBlock[];
   status: ManagedContentStatus;
   version: number;
   updatedAt: string;

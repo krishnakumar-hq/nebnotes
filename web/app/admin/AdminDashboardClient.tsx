@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
+import { AdminCalendarManager } from '../../components/admin/AdminCalendarManager';
 import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
 import {
   AdminOverviewPanel,
@@ -22,6 +23,8 @@ import { dataStore } from '../../lib/dataStore';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
+import type { ManagedContentAttachment, ManagedContentBlock } from '../../../shared/data/managedSiteContent';
+import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor } from '../../../shared/data/managedContentBlocks';
 import {
   ResourceStatus,
   BachelorCourseResource,
@@ -46,6 +49,7 @@ import {
   Settings,
   LogOut,
   LayoutDashboard,
+  CalendarDays,
 } from 'lucide-react';
 
 function AdminDashboardContent() {
@@ -75,6 +79,7 @@ function AdminDashboardContent() {
     | 'students'
     | 'coverage'
     | 'schoolContent'
+    | 'calendar'
     | 'bachelors'
     | 'reviews'
     | 'reports'
@@ -122,9 +127,14 @@ function AdminDashboardContent() {
   const [resTitle, setResTitle] = useState('');
   const [resSummary, setResSummary] = useState('');
   const [resContent, setResContent] = useState('');
+  const bachelorEditorRef = useRef<HTMLTextAreaElement | null>(null);
+  const bachelorSelectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+  const [bachelorAttachments, setBachelorAttachments] = useState<ManagedContentAttachment[]>([]);
+  const [bachelorBlocks, setBachelorBlocks] = useState<ManagedContentBlock[]>([{ id: 'bch-text-main', type: 'text', text: '' }]);
+  const [bachelorUploadBusy, setBachelorUploadBusy] = useState(false);
   const [resAttachLabel, setResAttachLabel] = useState('');
   const [resAttachUrl, setResAttachUrl] = useState('');
-  const [resStatus, setResStatus] = useState<'draft' | 'needs_review' | 'verified' | 'published'>('published');
+  const [resStatus, setResStatus] = useState<'draft' | 'needs_review' | 'verified' | 'published' | 'archived'>('published');
   const [bachelorResources, setBachelorResources] = useState<BachelorCourseResource[]>([]);
   const [bachelorSearch, setBachelorSearch] = useState('');
   const [bachelorSemFilter, setBachelorSemFilter] = useState<string>('all');
@@ -301,6 +311,146 @@ function AdminDashboardContent() {
     }
   };
 
+  const updateBachelorMainText = (value: string) => {
+    setResContent(value);
+    setBachelorBlocks((current) => {
+      const first = current.find((block) => block.type === 'text');
+      return first
+        ? current.map((block) => block.id === first.id && block.type === 'text' ? { ...block, text: value } : block)
+        : [{ id: 'bch-text-main', type: 'text', text: value }, ...current];
+    });
+  };
+
+  const addBachelorTextBlock = () => {
+    setBachelorBlocks((current) => [...current, { id: 'bch-text-' + crypto.randomUUID(), type: 'text', text: '' }]);
+  };
+
+  const updateBachelorTextBlock = (id: string, value: string) => {
+    setBachelorBlocks((current) => current.map((block) =>
+      block.id === id && block.type === 'text' ? { ...block, text: value } : block
+    ));
+  };
+
+  const moveBachelorBlock = (index: number, direction: -1 | 1) => {
+    setBachelorBlocks((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+
+  const removeBachelorAttachment = (attachment: ManagedContentAttachment) => {
+    const key = managedAttachmentKey(attachment);
+    setBachelorAttachments((current) => current.filter((item) => managedAttachmentKey(item) !== key));
+    setBachelorBlocks((current) => current.filter((block) => block.type !== 'attachment' || block.attachmentKey !== key));
+  };
+
+  const insertBachelorAttachmentsAtCursor = (newAttachments: ManagedContentAttachment[]) => {
+    if (!newAttachments.length) return;
+    const remaining = Math.max(0, 10 - bachelorAttachments.length);
+    const accepted = newAttachments.slice(0, remaining);
+    if (!accepted.length || bachelorBlocks.length + accepted.length > 80) {
+      setBachelorError('This CSIT resource has reached its attachment or content-block limit.');
+      return;
+    }
+    const selection = bachelorEditorRef.current
+      ? { start: bachelorEditorRef.current.selectionStart, end: bachelorEditorRef.current.selectionEnd }
+      : bachelorSelectionRef.current;
+    const end = Math.max(0, Math.min(resContent.length, selection.end));
+    const inserted = insertManagedAttachmentsAtCursor(bachelorBlocks, bachelorAttachments, accepted, end, (_index, kind) =>
+      (kind === 'block' ? 'bch-block-' : 'bch-text-') + crypto.randomUUID()
+    );
+    if (inserted.blocks.length > 80) {
+      setBachelorError('This CSIT resource has reached the 80-block limit.');
+      return;
+    }
+    setBachelorAttachments(inserted.attachments);
+    setBachelorBlocks(inserted.blocks);
+    const primaryText = inserted.blocks.find((block) => block.type === 'text');
+    setResContent(primaryText?.type === 'text' ? primaryText.text : '');
+    bachelorSelectionRef.current = { start: inserted.cursor, end: inserted.cursor };
+    requestAnimationFrame(() => {
+      const node = bachelorEditorRef.current;
+      if (!node) return;
+      node.focus();
+      node.setSelectionRange(bachelorSelectionRef.current.start, bachelorSelectionRef.current.end);
+    });
+    if (accepted.length < newAttachments.length) setBachelorError('Only the first files were inserted because the resource limit was reached.');
+  };
+
+  const addBachelorExternalAttachment = () => {
+    const label = resAttachLabel.trim();
+    const url = sanitizeSafeUrl(resAttachUrl, { allowRelative: false });
+    if (!label || !url) {
+      setBachelorError('Provide a label and a valid external HTTPS URL before adding the link.');
+      return;
+    }
+    if (bachelorAttachments.length >= 10 || bachelorBlocks.length >= 80) {
+      setBachelorError('This CSIT item has reached its attachment or content-block limit.');
+      return;
+    }
+    const attachment: ManagedContentAttachment = {
+      id: 'bch-link-' + crypto.randomUUID(),
+      label,
+      url,
+      kind: 'link',
+    };
+    insertBachelorAttachmentsAtCursor([attachment]);
+    setResAttachLabel('');
+    setResAttachUrl('');
+    setBachelorError(null);
+  };
+
+  const uploadBachelorMedia = async (fileList: FileList | null) => {
+    const files = Array.from(fileList || []);
+    if (!files.length || !user) return;
+    if (bachelorAttachments.length + files.length > 10) {
+      setBachelorError('A CSIT item may contain at most 10 attachments.');
+      return;
+    }
+    setBachelorUploadBusy(true);
+    setBachelorError(null);
+    try {
+      const mimeByExtension: Record<string, string> = {
+        pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        doc: 'application/msword', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        ppt: 'application/vnd.ms-powerpoint', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        xls: 'application/vnd.ms-excel', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+        webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', webm: 'video/webm',
+        mov: 'video/quicktime', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg',
+      };
+      const uploadedAttachments: ManagedContentAttachment[] = [];
+      for (const file of files) {
+        if (file.size < 1 || file.size > 100 * 1024 * 1024) throw new Error(file.name + ' exceeds the 100 MB upload limit.');
+        if (bachelorAttachments.length + files.indexOf(file) >= 10) throw new Error('A CSIT item may contain at most 10 attachments.');
+        const extension = file.name.split('.').pop()?.toLowerCase() || '';
+        const contentType = file.type || mimeByExtension[extension] || 'application/octet-stream';
+        const token = await user.getIdToken();
+        const response = await fetch('/api/admin/media', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            'Content-Type': contentType,
+            'X-File-Name': file.name,
+            'X-File-Size': String(file.size),
+          },
+          body: file,
+        });
+        const data = await response.json().catch(() => null) as { attachment?: ManagedContentAttachment; error?: string } | null;
+        if (!response.ok || !data?.attachment) throw new Error(data?.error || 'Could not upload ' + file.name + '.');
+        uploadedAttachments.push(data.attachment);
+      }
+      insertBachelorAttachmentsAtCursor(uploadedAttachments);
+      setBachelorNotice('Uploaded ' + uploadedAttachments.length + ' CSIT media file(s) and inserted them at the text cursor.');
+    } catch (cause) {
+      setBachelorError(cause instanceof Error ? cause.message : 'The CSIT media upload failed.');
+    } finally {
+      setBachelorUploadBusy(false);
+    }
+  };
+
   const handleCreateBachelorResource = async (e: React.FormEvent) => {
     e.preventDefault();
     setBachelorError(null);
@@ -311,21 +461,12 @@ function AdminDashboardContent() {
       return;
     }
 
-    if (!resTitle.trim() || !resContent.trim()) {
-      setBachelorError('Please provide both a title and content.');
+    if (!resTitle.trim() || !bachelorBlocks.some((block) => block.type === 'text' && block.text.trim())) {
+      setBachelorError('Please provide a title and at least one non-empty text block.');
       return;
     }
 
-    let safeAttachment: { label: string; url: string } | undefined;
-    if (resAttachLabel.trim() || resAttachUrl.trim()) {
-      const validatedUrl = sanitizeSafeUrl(resAttachUrl, { allowRelative: true });
-      if (!resAttachLabel.trim() || !validatedUrl) {
-        setBachelorError('Attachment requires both a label and a valid http(s) or relative URL.');
-        return;
-      }
-      safeAttachment = { label: resAttachLabel.trim(), url: validatedUrl };
-    }
-
+    const contentText = bachelorBlocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n');
     const unitNum = selectedUnitNumber !== 'all' ? Number(selectedUnitNumber) : undefined;
     const unitObj = unitNum
       ? selectedCourse.units.find((u) => u.unitNumber === unitNum)
@@ -342,8 +483,9 @@ function AdminDashboardContent() {
       resourceType: resType,
       title: resTitle.trim(),
       summary: resSummary.trim() || undefined,
-      content: resContent.trim(),
-      attachments: safeAttachment ? [safeAttachment, ...(editingBachelorResource?.attachments?.slice(1) || [])] : editingBachelorResource?.attachments,
+      content: contentText,
+      attachments: bachelorAttachments,
+      blocks: bachelorBlocks,
       questions: editingBachelorResource?.questions,
       status: resStatus,
       author: profile?.displayName || user?.email || 'Administrator',
@@ -362,6 +504,8 @@ function AdminDashboardContent() {
       setResContent('');
       setResAttachLabel('');
       setResAttachUrl('');
+      setBachelorAttachments([]);
+      setBachelorBlocks([{ id: 'bch-text-main', type: 'text', text: '' }]);
       setEditingBachelorResource(null);
       setBachelorHistory([]);
       setHistoryResourceId(null);
@@ -586,6 +730,16 @@ function AdminDashboardContent() {
             </button>
           )}
 
+          {isPrimarySuperAdmin && hasPerm('content.read') && (
+            <button
+              onClick={() => setActiveTab('calendar')}
+              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'calendar' ? 'bg-nepal-teal text-white shadow-soft' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
+            >
+              <CalendarDays className="w-3.5 h-3.5" />
+              <span>Calendar</span>
+            </button>
+          )}
+
           {hasPerm('content.read') && (
             <button
               onClick={() => setActiveTab('coverage')}
@@ -795,6 +949,15 @@ function AdminDashboardContent() {
         />
       )}
 
+      {activeTab === 'calendar' && isPrimarySuperAdmin && hasPerm('content.read') && user && (
+        <AdminCalendarManager
+          user={user}
+          canCreate={hasPerm('content.create')}
+          canEdit={hasPerm('content.edit')}
+          canPublish={hasPerm('content.publish')}
+        />
+      )}
+
       {/* VIEW 2: BACHELOR'S (CSIT) CONTENT MANAGER */}
       {activeTab === 'bachelors' && hasPerm('content.read') && (
         <div className="space-y-6">
@@ -920,13 +1083,14 @@ function AdminDashboardContent() {
                   <select
                     value={resStatus}
                     onChange={(e) =>
-                      setResStatus(e.target.value as 'draft' | 'needs_review' | 'verified' | 'published')
+                      setResStatus(e.target.value as 'draft' | 'needs_review' | 'verified' | 'published' | 'archived')
                     }
                     className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 font-medium"
                   >
                     <option value="published">Published (Visible to Students)</option>
                     <option value="verified">Verified</option>
                     <option value="needs_review">Needs Review</option>
+                    <option value="archived">Archived — hidden from course</option>
                     <option value="draft">Draft (Admin Only)</option>
                   </select>
                 </div>
@@ -960,9 +1124,12 @@ function AdminDashboardContent() {
                   Content (Supports Markdown &amp; LaTeX math)
                 </label>
                 <textarea
+                  ref={bachelorEditorRef}
                   rows={6}
                   value={resContent}
-                  onChange={(e) => setResContent(e.target.value)}
+                  onChange={(e) => updateBachelorMainText(e.target.value)}
+                  onSelect={(e) => { bachelorSelectionRef.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
+                  onBlur={(e) => { bachelorSelectionRef.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
                   placeholder="Enter verified class notes, worked solutions, lab instructions, or assignment questions..."
                   className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs font-mono"
                   required
@@ -992,15 +1159,44 @@ function AdminDashboardContent() {
                 </div>
               </div>
 
+              <section className="rounded-2xl border border-[#DCE5DC] bg-[#F8FAF8] p-4 space-y-3" aria-label="CSIT content reading order">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div><h3 className="text-sm font-bold text-[#1D1D1F]">Reading order</h3><p className="mt-1 text-[11px] text-[#6E6E73]">The sequence below is preserved on the student course page.</p></div>
+                  <button type="button" onClick={addBachelorTextBlock} disabled={bachelorBlocks.length >= 80} className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-xs font-semibold disabled:opacity-40">Add text section</button>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+                  <div className="space-y-2">
+                    <label className="block text-xs font-semibold text-[#424245]">Upload image, PDF, DOCX, PPTX, video or audio</label>
+                    <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/ogg,audio/wav,.mov,.mp3,.m4a" onChange={(event) => { void uploadBachelorMedia(event.currentTarget.files); event.currentTarget.value = ''; }} disabled={bachelorUploadBusy || bachelorAttachments.length >= 10} className="w-full rounded-lg border border-[#D2D2D7] bg-white p-2 text-xs disabled:opacity-50" />
+                    <p className="text-[10px] text-[#6E6E73]">Maximum 10 attachments, 20 MiB each. Managed uploads use the protected D1 media service.</p>
+                  </div>
+                  <div className="flex items-end">
+                    <span role="status" className="text-xs font-semibold text-[#2E7D32]">{bachelorUploadBusy ? 'Uploading…' : bachelorAttachments.length + ' attachment(s)'}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                  <input value={resAttachLabel} onChange={(event) => setResAttachLabel(event.target.value)} placeholder="External link label" maxLength={120} className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-xs" />
+                  <input type="url" value={resAttachUrl} onChange={(event) => setResAttachUrl(event.target.value)} placeholder="https://resource.example" className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-xs" />
+                  <button type="button" onClick={addBachelorExternalAttachment} className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-xs font-semibold">Add link</button>
+                </div>
+                {bachelorBlocks.length ? <ol className="space-y-2">{bachelorBlocks.map((block, index) => {
+                  const attachment = block.type === 'attachment' ? bachelorAttachments.find((item) => managedAttachmentKey(item) === block.attachmentKey) : null;
+                  return <li key={block.id} className="rounded-xl border border-[#E5E5EA] bg-white p-3">
+                    <div className="flex items-center gap-2"><span className="w-6 text-xs font-bold text-[#6E6E73]">{index + 1}.</span><span className="min-w-0 flex-1 truncate text-xs font-semibold text-[#30363B]">{block.type === 'text' ? 'Text section' : attachment?.label || 'Missing attachment'}</span><button type="button" onClick={() => moveBachelorBlock(index, -1)} disabled={index === 0} aria-label={'Move block ' + (index + 1) + ' up'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↑</button><button type="button" onClick={() => moveBachelorBlock(index, 1)} disabled={index === bachelorBlocks.length - 1} aria-label={'Move block ' + (index + 1) + ' down'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↓</button>{attachment ? <button type="button" onClick={() => removeBachelorAttachment(attachment)} className="rounded border border-rose-200 px-2 py-1 text-xs text-rose-700">Remove</button> : null}</div>
+                    {block.type === 'text' && block.id !== (bachelorBlocks.find((item) => item.type === 'text')?.id || '') ? <textarea value={block.text} onChange={(event) => updateBachelorTextBlock(block.id, event.target.value)} rows={3} aria-label={'Text section ' + (index + 1)} className="mt-2 w-full rounded-lg border border-[#D2D2D7] p-3 text-xs leading-6" /> : null}
+                  </li>;
+                })}</ol> : <p className="text-xs text-[#6E6E73]">Add text or media blocks to prepare this course resource.</p>}
+              </section>
+
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-bold"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>{resStatus === 'draft' ? 'Save Draft' : resStatus === 'needs_review' ? 'Submit for Review' : resStatus === 'verified' ? 'Save as Verified' : 'Publish to Course'}</span>
+                  <span>{resStatus === 'draft' ? 'Save Draft' : resStatus === 'needs_review' ? 'Submit for Review' : resStatus === 'verified' ? 'Save as Verified' : resStatus === 'archived' ? 'Archive Resource' : 'Publish to Course'}</span>
                 </button>
-                {editingBachelorResource && <button type="button" onClick={() => { setEditingBachelorResource(null); setResTitle(''); setResSummary(''); setResContent(''); }} className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold">Cancel edit</button>}
+                {editingBachelorResource && <button type="button" onClick={() => { setEditingBachelorResource(null); setResTitle(''); setResSummary(''); setResContent(''); setResAttachLabel(''); setResAttachUrl(''); setBachelorAttachments([]); setBachelorBlocks([{ id: 'bch-text-main', type: 'text', text: '' }]); }} className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold">Cancel edit</button>}
               </div>
             </form>
           </div>
@@ -1109,7 +1305,7 @@ function AdminDashboardContent() {
 
                     <div className="flex items-center gap-2 shrink-0">
                       {item.source === 'cloudflare-d1' && <button type="button" onClick={async () => { try { const token=await user!.getIdToken(); const response=await fetch(`/api/admin/bachelor-resources?historyFor=${encodeURIComponent(item.id)}`,{headers:{Authorization:`Bearer ${token}`},cache:'no-store'}); const data=await response.json(); if(!response.ok) throw new Error(data.error||'History unavailable'); setHistoryResourceId(item.id); setBachelorHistory((data.history||[]).map((entry:{version:number;action:string;actor_email:string|null;created_at:string;snapshot_json:string})=>({...entry,snapshot:JSON.parse(entry.snapshot_json)}))); } catch(e) { setBachelorError(e instanceof Error?e.message:'Could not load version history.'); } }} className="min-h-9 rounded-lg border border-slate-300 px-3 font-semibold text-slate-700">History</button>}
-                      {item.source === 'cloudflare-d1' && item.status !== 'unpublished' && <button type="button" onClick={() => { setEditingBachelorResource(item); setSelectedProfileId(item.curriculumProfileId); setSelectedSem(item.semesterNumber); setSelectedCourseId(item.courseId); setSelectedUnitNumber(item.unitNumber ? String(item.unitNumber) : 'all'); setResType(item.resourceType); setResTitle(item.title); setResSummary(item.summary || ''); setResContent(item.content); setResStatus(item.status as 'draft' | 'needs_review' | 'verified' | 'published'); setResAttachLabel(item.attachments?.[0]?.label || ''); setResAttachUrl(item.attachments?.[0]?.url || ''); window.scrollTo({top:0,behavior:'smooth'}); }} className="min-h-9 rounded-lg border border-slate-300 px-3 font-semibold text-slate-700">Edit</button>}
+                      {item.source === 'cloudflare-d1' && item.status !== 'unpublished' && <button type="button" onClick={() => { setEditingBachelorResource(item); setSelectedProfileId(item.curriculumProfileId); setSelectedSem(item.semesterNumber); setSelectedCourseId(item.courseId); setSelectedUnitNumber(item.unitNumber ? String(item.unitNumber) : 'all'); setResType(item.resourceType); setResTitle(item.title); setResSummary(item.summary || ''); setResContent(item.blocks?.filter((block) => block.type === 'text')[0]?.text || item.content); setResStatus(item.status as 'draft' | 'needs_review' | 'verified' | 'published' | 'archived'); setResAttachLabel(''); setResAttachUrl(''); setBachelorAttachments(item.attachments || []); setBachelorBlocks(item.blocks?.length ? item.blocks : legacyManagedContentBlocks(item.content, item.attachments || [])); setResContent(item.blocks?.filter((block) => block.type === 'text')[0]?.text || item.content); window.scrollTo({top:0,behavior:'smooth'}); }} className="min-h-9 rounded-lg border border-slate-300 px-3 font-semibold text-slate-700">Edit</button>}
                       <span className="px-2.5 py-1 rounded-full bg-white border border-[#E5E5EA] font-semibold capitalize">
                         {item.status.replace('_', ' ')}
                       </span>
@@ -1123,7 +1319,7 @@ function AdminDashboardContent() {
                       </button>}
                     </div>
                   </div>
-                  {historyResourceId === item.id && bachelorHistory.length > 0 && <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs"><div className="mb-2 font-semibold">Version history</div><div className="space-y-2">{bachelorHistory.map((entry)=><div key={entry.version} className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2"><span>Version {entry.version} · {entry.action} · {entry.actor_email || 'Administrator'} · {new Date(entry.created_at).toLocaleString()}</span><button type="button" onClick={()=>{const snapshot=entry.snapshot;setEditingBachelorResource({...item,...snapshot,id:item.id,version:item.version,restoreVersion:true});setSelectedProfileId(snapshot.curriculumProfileId||item.curriculumProfileId);setSelectedSem(snapshot.semesterNumber||item.semesterNumber);setSelectedCourseId(snapshot.courseId||item.courseId);setSelectedUnitNumber(snapshot.unitNumber?String(snapshot.unitNumber):'all');setResType(snapshot.resourceType||item.resourceType);setResTitle(String(snapshot.title||item.title));setResSummary(String(snapshot.summary||''));setResContent(String(snapshot.content||item.content));setResStatus((snapshot.status==='unpublished'?'draft':snapshot.status||item.status) as 'draft'|'needs_review'|'verified'|'published');setResAttachLabel(snapshot.attachments?.[0]?.label||'');setResAttachUrl(snapshot.attachments?.[0]?.url||'');window.scrollTo({top:0,behavior:'smooth'});}} className="rounded-lg bg-emerald-50 px-3 py-2 font-semibold text-emerald-800">Restore as new version</button></div>)}</div></div>}
+                  {historyResourceId === item.id && bachelorHistory.length > 0 && <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs"><div className="mb-2 font-semibold">Version history</div><div className="space-y-2">{bachelorHistory.map((entry)=><div key={entry.version} className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2"><span>Version {entry.version} · {entry.action} · {entry.actor_email || 'Administrator'} · {new Date(entry.created_at).toLocaleString()}</span><button type="button" onClick={()=>{const snapshot=entry.snapshot;setEditingBachelorResource({...item,...snapshot,id:item.id,version:item.version,restoreVersion:true});setSelectedProfileId(snapshot.curriculumProfileId||item.curriculumProfileId);setSelectedSem(snapshot.semesterNumber||item.semesterNumber);setSelectedCourseId(snapshot.courseId||item.courseId);setSelectedUnitNumber(snapshot.unitNumber?String(snapshot.unitNumber):'all');setResType(snapshot.resourceType||item.resourceType);setResTitle(String(snapshot.title||item.title));setBachelorAttachments(snapshot.attachments || item.attachments || []); setBachelorBlocks(snapshot.blocks?.length ? snapshot.blocks : legacyManagedContentBlocks(String(snapshot.content || item.content), snapshot.attachments || item.attachments || [])); setResContent(snapshot.blocks?.filter((block) => block.type === 'text')[0]?.text || String(snapshot.content || item.content));setResSummary(String(snapshot.summary||''));setResContent(snapshot.blocks?.filter((block) => block.type === 'text')[0]?.text || String(snapshot.content || item.content));setResStatus((snapshot.status==='unpublished'?'draft':snapshot.status==='published'||snapshot.status==='verified'?'draft':snapshot.status==='archived'?'draft':snapshot.status||item.status) as 'draft'|'needs_review'|'verified'|'published'|'archived');setResAttachLabel(snapshot.attachments?.[0]?.label||'');setResAttachUrl(snapshot.attachments?.[0]?.url||'');window.scrollTo({top:0,behavior:'smooth'});}} className="rounded-lg bg-emerald-50 px-3 py-2 font-semibold text-emerald-800">Restore as new version</button></div>)}</div></div>}
                   </React.Fragment>
                 ))}
               </div>

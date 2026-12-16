@@ -36,6 +36,9 @@ import { useServerAdminCheck } from '../../lib/useServerAdminCheck';
 import { analyticsTracker } from '../../lib/analytics/tracker';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { MathRenderer } from '../MathRenderer';
+import type { ManagedContentAttachment, ManagedContentBlock } from '../../../shared/data/managedSiteContent';
+import { legacyManagedContentBlocks } from '../../../shared/data/managedContentBlocks';
+import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
 import { BachelorSubnav } from './BachelorSubnav';
 import { BachelorUnitAccessGate } from './BachelorUnitAccessGate';
 
@@ -100,6 +103,59 @@ function CsitCodeBlock({ code, language = 'c' }: { code: string; language?: stri
           <code>{code.trim()}</code>
         </pre>
       </div>
+    </div>
+  );
+}
+
+function CsitManagedBlocksContent({ content, attachments = [], blocks, idToken }: {
+  content: string;
+  attachments?: ManagedContentAttachment[];
+  blocks?: ManagedContentBlock[];
+  idToken?: string;
+}) {
+  const [resolvedAttachments, setResolvedAttachments] = useState<ManagedContentAttachment[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const objectUrls: string[] = [];
+    setLoading(attachments.some((item) => Boolean(item.storageKey)));
+    setUnavailable(false);
+    Promise.all(attachments.map(async (attachment) => {
+      if (!attachment.storageKey) return attachment;
+      try {
+        const path = attachment.storageKey.split('/').map(encodeURIComponent).join('/');
+        const response = await fetch('/api/bachelors/media/' + path, {
+          headers: idToken ? { Authorization: 'Bearer ' + idToken } : {},
+          cache: 'no-store',
+        });
+        if (!response.ok) throw new Error('Media access denied');
+        const objectUrl = URL.createObjectURL(await response.blob());
+        objectUrls.push(objectUrl);
+        return { ...attachment, url: objectUrl };
+      } catch {
+        if (active) setUnavailable(true);
+        return { ...attachment, url: '' };
+      }
+    })).then((items) => {
+      if (active) setResolvedAttachments(items.filter((item) => Boolean(item.url)));
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
+      objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [attachments, idToken]);
+
+  const sequence = blocks?.length ? blocks : legacyManagedContentBlocks(content, attachments);
+  const visibleAttachments = resolvedAttachments.length ? resolvedAttachments : attachments.filter((item) => !item.storageKey);
+  return (
+    <div className="space-y-3">
+      {loading ? <p role="status" className="text-xs text-[#6E6E73]">Loading protected course media…</p> : null}
+      {unavailable ? <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">A protected attachment could not be loaded with this student session.</p> : null}
+      <ManagedContentBlocksRenderer body={content} blocks={sequence} attachments={visibleAttachments} />
     </div>
   );
 }
@@ -213,6 +269,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const unit1Url = course.units[0] ? `${currentCoursePath}/${course.units[0].slug}` : currentCoursePath;
 
   const [resources, setResources] = useState<BachelorCourseResource[]>(initialStaticResources);
+  const [mediaIdToken, setMediaIdToken] = useState<string | undefined>(undefined);
   const [loadingResources, setLoadingResources] = useState(
     !(isRestrictedUnitFocused && !isVerifiedStudent) && initialStaticResources.length === 0
   );
@@ -277,6 +334,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
       if (user && user.emailVerified) {
         idToken = await user.getIdToken().catch(() => undefined);
       }
+      setMediaIdToken(idToken);
       const items = await bachelorStore.getCourseResources(
         course.id,
         course.curriculumProfileId,
@@ -970,9 +1028,9 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                       <p className="text-sm text-[#6E6E73] leading-relaxed">{res.summary}</p>
                     )}
 
-                    {res.content && (
+                    {(res.content || res.blocks?.length || res.attachments?.length) && (
                       <div className="text-sm text-[#1D1D1F] leading-relaxed">
-                        <CsitRichContent content={res.content} />
+                        <CsitManagedBlocksContent content={res.content} blocks={res.blocks} attachments={res.attachments || []} idToken={mediaIdToken} />
                       </div>
                     )}
 
@@ -1113,28 +1171,6 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                       </div>
                     )}
 
-                    {/* Attachments */}
-                    {res.attachments && res.attachments.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-2">
-                        {res.attachments.map((att, aIdx) => {
-                          const safeHref = sanitizeSafeUrl(att.url, { allowRelative: true });
-                          if (!safeHref) return null;
-                          return (
-                            <a
-                              key={aIdx}
-                              href={safeHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF8F8] hover:bg-[#F5F5F7] border border-[#E5E5EA] text-xs font-semibold text-[#0071E3]"
-                            >
-                              <FileText className="w-3.5 h-3.5" />
-                              <span>{att.label}</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          );
-                        })}
-                      </div>
-                    )}
                   </article>
                 ))}
               </div>

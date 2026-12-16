@@ -2,7 +2,8 @@ import type { ManagedAttachmentKind, ManagedContentAttachment } from '../../shar
 import { sanitizeSafeUrl } from './securityUtils';
 
 export const MAX_MANAGED_ATTACHMENTS = 20;
-export const MAX_MANAGED_MEDIA_BYTES = 100 * 1024 * 1024;
+export const MAX_MANAGED_MEDIA_BYTES = 20 * 1024 * 1024;
+export const MANAGED_MEDIA_CHUNK_BYTES = 1_500_000;
 
 const ALLOWED_KINDS = new Set<ManagedAttachmentKind>(['image', 'video', 'audio', 'pdf', 'document', 'link']);
 const ALLOWED_CONTENT_TYPES = new Set([

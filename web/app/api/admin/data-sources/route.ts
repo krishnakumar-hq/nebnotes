@@ -75,14 +75,23 @@ export async function GET(req: NextRequest) {
     checked({ id: 'firebase-storage', source: 'Firebase Storage', status: 'unavailable', detail: `Configured bucket ${bucket} protected namespace list check timed out or failed; project bucket identity remains unverified.` });
   }
 
-  const mediaBucket = getMediaBucket();
+  const mediaStorage = getMediaBucket();
+  let mediaDetail = 'MEDIA_DB binding is unavailable. Create nebnotes-media-prod / nebnotes-media-preview and bind as MEDIA_DB.';
+  let mediaStatus: 'available' | 'unavailable' = 'unavailable';
+  if (mediaStorage) {
+    try {
+      const quota = await mediaStorage.getQuotaSummary();
+      mediaStatus = 'available';
+      mediaDetail = `D1 binary media storage (MEDIA_DB) is active: ${Math.round(quota.usedBytes / (1024 * 1024))} MiB used of ${Math.round(quota.quotaBytes / (1024 * 1024))} MiB free-tier cap.`;
+    } catch {
+      mediaDetail = 'MEDIA_DB binding is present, but media_storage_usage schema check failed. Run media-migrations.';
+    }
+  }
   checked({
     id: 'school-media-storage',
-    source: 'Cloudflare R2 school media',
-    status: mediaBucket ? 'available' : 'unavailable',
-    detail: mediaBucket
-      ? 'Private R2 bucket binding MEDIA_BUCKET is available to the Worker.'
-      : 'R2 uploads are disabled. Create the nebnotes-media bucket in Cloudflare and bind it as MEDIA_BUCKET for both production and preview environments.',
+    source: 'Cloudflare D1 media storage',
+    status: mediaStatus,
+    detail: mediaDetail,
   });
 
   const db = getAnalyticsDb();

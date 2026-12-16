@@ -36,19 +36,30 @@ import { CHAPTERS, SUBJECTS } from '../../../shared/data/curriculum';
 import type {
   ManagedAttachmentKind,
   ManagedContentAttachment,
+  ManagedContentBlock,
   ManagedContentStatus,
   ManagedContentType,
   ManagedDestinationType,
   ManagedSiteContent,
 } from '../../../shared/data/managedSiteContent';
 import { managedDestinationHref } from '../../../shared/data/managedSiteContent';
+import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor } from '../../../shared/data/managedContentBlocks';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
-import { MathRenderer } from '../MathRenderer';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
+import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
 
 type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
 type MediaAsset = ManagedContentAttachment & { uploadedAt?: string | null };
+type MediaQuota = {
+  quotaBytes: number;
+  usedBytes: number;
+  reservedBytes: number;
+  remainingBytes: number;
+  maxFileBytes: number;
+  chunkSizeBytes: number;
+  isFull: boolean;
+};
 type Panel = 'editor' | 'media';
 type ReauthAction = () => Promise<void>;
 
@@ -126,6 +137,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [body, setBody] = useState('');
   const [subtype, setSubtype] = useState('');
   const [attachments, setAttachments] = useState<ManagedContentAttachment[]>([]);
+  const [blocks, setBlocks] = useState<ManagedContentBlock[]>([{ id: 'text-main', type: 'text', text: '' }]);
   const [status, setStatus] = useState<ManagedContentStatus>('draft');
   const [version, setVersion] = useState(0);
   const [priority, setPriority] = useState<'normal' | 'important' | 'urgent'>('normal');
@@ -148,8 +160,13 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [loading, setLoading] = useState(true);
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [autoSaveState, setAutoSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const autoSaveCompletedSignatureRef = useRef('');
+  const autoSaveInFlightRef = useRef(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [quota, setQuota] = useState<MediaQuota | null>(null);
+  const [failedUploadFile, setFailedUploadFile] = useState<File | null>(null);
   const [deletingMedia, setDeletingMedia] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -159,6 +176,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [reauthError, setReauthError] = useState<string | null>(null);
   const [pendingActionLabel, setPendingActionLabel] = useState('complete this action');
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
+  const editorSelectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingActionRef = useRef<ReauthAction | null>(null);
   const objectUrlsRef = useRef<Map<string, string>>(new Map());
@@ -197,6 +215,28 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const destinationLabel = destinationOptions.find((option) => option.id === destinationId)?.label || destinationId;
   const destinationLink = selectedId ? managedDestinationHref({ contentType, destinationType, destinationId }) : null;
   const attachedKeys = new Set(attachments.map((item) => item.storageKey).filter(Boolean));
+  const primaryText = blocks.find((block) => block.type === 'text')?.type === 'text'
+    ? (blocks.find((block) => block.type === 'text') as Extract<ManagedContentBlock, { type: 'text' }>).text
+    : '';
+  const autoSavePayload = useMemo(() => {
+    const metadata: Record<string, string | number | boolean> = {};
+    if (contentType === 'notice') {
+      metadata.priority = priority;
+      const publishIso = toIsoDateTime(publishAt);
+      const expiresIso = toIsoDateTime(expiresAt);
+      if (publishIso) metadata.publishAt = publishIso;
+      if (expiresIso) metadata.expiresAt = expiresIso;
+    }
+    return {
+      id: selectedId || undefined, version: selectedId ? version : undefined,
+      contentType, destinationType, destinationId, title, summary,
+      body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
+      subtype, metadata, attachments, blocks, status: 'draft' as const,
+    };
+  }, [selectedId, version, contentType, destinationType, destinationId, title, summary, blocks, subtype, attachments, priority, publishAt, expiresAt]);
+  const autoSaveSignature = status === 'draft' && title.trim() && body.trim() && attachments.length <= 20
+    ? JSON.stringify({ ...autoSavePayload, id: undefined, version: undefined })
+    : '';
 
   const loadItems = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -225,16 +265,17 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         headers: { Authorization: 'Bearer ' + token },
         cache: 'no-store',
       });
-      const data = await response.json().catch(() => null) as { assets?: MediaAsset[]; error?: string; code?: string } | null;
+      const data = await response.json().catch(() => null) as { assets?: MediaAsset[]; quota?: MediaQuota; error?: string; code?: string } | null;
       if (!response.ok) {
-        if (data?.code === 'MEDIA_BUCKET_UNAVAILABLE') {
+        if (data?.code === 'MEDIA_DB_UNAVAILABLE' || data?.code === 'MEDIA_BUCKET_UNAVAILABLE') {
           setAssets([]);
-          setError(data.error || 'Connect a Cloudflare R2 bucket named MEDIA_BUCKET to enable uploads.');
+          setError(data.error || 'Connect Cloudflare D1 MEDIA_DB to enable managed uploads.');
           return;
         }
         throw new Error(data?.error || 'Could not load the media library.');
       }
       setAssets(Array.isArray(data?.assets) ? data.assets : []);
+      if (data?.quota) setQuota(data.quota);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not load the media library.');
     } finally {
@@ -431,6 +472,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setBody('');
     setSubtype('');
     setAttachments([]);
+    setBlocks([{ id: 'text-main', type: 'text', text: '' }]);
+    autoSaveCompletedSignatureRef.current = '';
+    setAutoSaveState('idle');
     setStatus('draft');
     setPriority('normal');
     setPublishAt('');
@@ -454,11 +498,40 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSummary(item.summary);
     setBody(item.body);
     setSubtype(item.subtype || '');
-    setAttachments(Array.isArray(item.attachments) ? item.attachments : []);
+    const selectedAttachments = Array.isArray(item.attachments) ? item.attachments : [];
+    const selectedBlocks = Array.isArray(item.blocks) && item.blocks.length ? item.blocks : legacyManagedContentBlocks(item.body, selectedAttachments);
+    setAttachments(selectedAttachments);
+    setBlocks(selectedBlocks);
     setStatus(item.status);
-    setPriority(item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal');
-    setPublishAt(toLocalDateTime(item.metadata?.publishAt));
-    setExpiresAt(toLocalDateTime(item.metadata?.expiresAt));
+    const selectedPriority = item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal';
+    const selectedPublishAt = toLocalDateTime(item.metadata?.publishAt);
+    const selectedExpiresAt = toLocalDateTime(item.metadata?.expiresAt);
+    setPriority(selectedPriority);
+    setPublishAt(selectedPublishAt);
+    setExpiresAt(selectedExpiresAt);
+    const selectedMetadata: Record<string, string | number | boolean> = {};
+    if (item.contentType === 'notice') {
+      selectedMetadata.priority = selectedPriority;
+      const publishIso = toIsoDateTime(selectedPublishAt);
+      const expiresIso = toIsoDateTime(selectedExpiresAt);
+      if (publishIso) selectedMetadata.publishAt = publishIso;
+      if (expiresIso) selectedMetadata.expiresAt = expiresIso;
+    }
+    const loadedDraftSignature = JSON.stringify({
+      contentType: item.contentType,
+      destinationType: item.destinationType,
+      destinationId: item.destinationId,
+      title: item.title,
+      summary: item.summary,
+      body: selectedBlocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
+      subtype: item.subtype || '',
+      metadata: selectedMetadata,
+      attachments: selectedAttachments,
+      blocks: selectedBlocks,
+      status: 'draft',
+    });
+    autoSaveCompletedSignatureRef.current = item.status === 'draft' ? loadedDraftSignature : '';
+    setAutoSaveState('idle');
     setNotice(null);
     setError(null);
     setHistory([]);
@@ -489,7 +562,11 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSelectedId(data.item.id);
     setVersion(data.item.version);
     setStatus(data.item.status);
-    setNotice(data.item.status === 'published' ? 'Published: ' + data.item.title : data.item.status === 'unpublished' ? 'Unpublished: ' + data.item.title : 'Draft saved: ' + data.item.title);
+    if (data.item.status === 'draft') {
+      autoSaveCompletedSignatureRef.current = autoSaveSignature;
+      setAutoSaveState('saved');
+    }
+    setNotice(data.item.status === 'published' ? 'Published: ' + data.item.title : data.item.status === 'unpublished' ? 'Unpublished: ' + data.item.title : data.item.status === 'archived' ? 'Archived: ' + data.item.title : data.item.status === 'needs_review' ? 'Submitted for publishing review: ' + data.item.title : 'Draft saved: ' + data.item.title);
     await loadItems(true);
     const tokenAgain = await user.getIdToken();
     const historyResponse = await fetch('/api/admin/site-content?historyFor=' + encodeURIComponent(data.item.id), {
@@ -498,6 +575,36 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     });
     if (historyResponse.ok) setHistory(((await historyResponse.json()) as { history?: HistoryRow[] }).history || []);
   };
+
+  useEffect(() => {
+    if (!autoSaveSignature || saving || preparingPreview || preview || !(selectedId ? canEdit || canPublish : canCreate || canPublish) || autoSaveInFlightRef.current ||
+        autoSaveCompletedSignatureRef.current === autoSaveSignature) return;
+    const signature = autoSaveSignature;
+    const payload = autoSavePayload;
+    const timer = window.setTimeout(() => {
+      if (autoSaveInFlightRef.current || autoSaveCompletedSignatureRef.current === signature) return;
+      const persistDraft = async () => {
+        autoSaveInFlightRef.current = true;
+        setAutoSaveState('saving');
+        try {
+          await saveRequest(payload);
+          autoSaveCompletedSignatureRef.current = signature;
+          setAutoSaveState('saved');
+        } catch (cause) {
+          const code = (cause as { code?: string })?.code;
+          if (code === 'REAUTH_REQUIRED') setAutoSaveState('idle');
+          else setAutoSaveState('error');
+          throw cause;
+        } finally {
+          autoSaveInFlightRef.current = false;
+        }
+      };
+      void withReauthentication('auto-save this draft', persistDraft);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+    // autoSavePayload is memoized from exactly the fields included in autoSaveSignature.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSaveSignature, autoSavePayload, saving, preparingPreview, preview, selectedId, canCreate, canEdit, canPublish]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -521,13 +628,14 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       destinationId,
       title,
       summary,
-      body,
+      body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
       subtype,
       metadata,
       attachments,
+      blocks,
       status,
     };
-    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : 'save this content', async () => {
+    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : status === 'needs_review' ? 'submit this content for review' : 'save this content', async () => {
       setSaving(true);
       try {
         await saveRequest(payload);
@@ -538,26 +646,121 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSaving(false);
   };
 
-  const insertText = (before: string, after = before) => {
-    const node = editorRef.current;
-    if (!node) {
-      setBody((current) => current + before + after);
-      return;
-    }
-    const start = node.selectionStart;
-    const end = node.selectionEnd;
-    const selected = body.slice(start, end);
-    const updated = body.slice(0, start) + before + selected + after + body.slice(end);
-    setBody(updated);
-    requestAnimationFrame(() => {
-      node.focus();
-      const cursor = start + before.length + selected.length + after.length;
-      node.setSelectionRange(cursor, cursor);
+  const updatePrimaryText = (text: string) => {
+    const first = blocks.find((block) => block.type === 'text');
+    const next = first
+      ? blocks.map((block) => block.id === first.id && block.type === 'text' ? { ...block, text } : block)
+      : [{ id: 'text-main', type: 'text' as const, text }, ...blocks];
+    setBlocks(next);
+    setBody(next.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'));
+  };
+
+  const updateTextBlock = (id: string, text: string) => {
+    const next = blocks.map((block) => block.id === id && block.type === 'text' ? { ...block, text } : block);
+    setBlocks(next);
+    setBody(next.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'));
+  };
+
+  const addTextBlock = () => {
+    setBlocks((current) => [...current, { id: 'text-' + crypto.randomUUID(), type: 'text', text: '' }]);
+  };
+
+  const moveBlock = (index: number, direction: -1 | 1) => {
+    setBlocks((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
     });
   };
 
+  const readEditorSelection = (text: string) => {
+    const node = editorRef.current;
+    const selection = node
+      ? { start: node.selectionStart, end: node.selectionEnd }
+      : editorSelectionRef.current;
+    const start = Math.max(0, Math.min(text.length, selection.start));
+    const end = Math.max(start, Math.min(text.length, selection.end));
+    return { start, end };
+  };
+
+  const insertText = (before: string, after = before) => {
+    const { start, end } = readEditorSelection(primaryText);
+    const selected = primaryText.slice(start, end);
+    const updated = primaryText.slice(0, start) + before + selected + after + primaryText.slice(end);
+    updatePrimaryText(updated);
+    editorSelectionRef.current = { start: start + before.length + selected.length + after.length, end: start + before.length + selected.length + after.length };
+    requestAnimationFrame(() => {
+      const node = editorRef.current;
+      if (!node) return;
+      node.focus();
+      node.setSelectionRange(editorSelectionRef.current.start, editorSelectionRef.current.end);
+    });
+  };
+
+  const restoreRevision = (entry: HistoryRow) => {
+    try {
+      const snapshot = JSON.parse(entry.snapshot_json) as Partial<ManagedSiteContent>;
+      if (!snapshot.contentType || !snapshot.destinationType || typeof snapshot.body !== 'string') throw new Error('Invalid revision');
+      setContentType(snapshot.contentType);
+      setDestinationType(snapshot.destinationType);
+      setDestinationId(snapshot.destinationId || destinationId);
+      setTitle(snapshot.title || '');
+      setSummary(snapshot.summary || '');
+      setBody(snapshot.body);
+      setSubtype(snapshot.subtype || '');
+      const restoredAttachments = Array.isArray(snapshot.attachments) ? snapshot.attachments : [];
+      setAttachments(restoredAttachments);
+      setBlocks(Array.isArray(snapshot.blocks) && snapshot.blocks.length ? snapshot.blocks : legacyManagedContentBlocks(snapshot.body, restoredAttachments));
+      setStatus('draft');
+      setPriority(snapshot.metadata?.priority === 'urgent' || snapshot.metadata?.priority === 'important' ? snapshot.metadata.priority : 'normal');
+      setPublishAt(toLocalDateTime(snapshot.metadata?.publishAt));
+      setExpiresAt(toLocalDateTime(snapshot.metadata?.expiresAt));
+      setPreview(false);
+      setNotice('Revision v' + entry.version + ' loaded into the editor. Save draft to create a new version.');
+      setError(null);
+    } catch { setError('That saved revision could not be loaded.'); }
+  };
+
   const removeAttachment = (index: number) => {
+    const attachment = attachments[index];
+    if (!attachment) return;
+    const key = managedAttachmentKey(attachment);
     setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    setBlocks((current) => current.filter((block) => block.type !== 'attachment' || block.attachmentKey !== key));
+  };
+
+  const insertAttachmentAtCursor = (asset: MediaAsset) => {
+    if (attachments.length >= 20) {
+      setError('A content item can have up to 20 attachments.');
+      return;
+    }
+    const key = managedAttachmentKey(asset);
+    if (attachments.some((entry) => managedAttachmentKey(entry) === key)) {
+      setNotice('This media file is already attached to the content.');
+      setPanel('editor');
+      return;
+    }
+
+    const normalized = { ...asset, id: asset.id || 'asset-' + crypto.randomUUID() };
+    const firstText = blocks.find((block) => block.type === 'text');
+    const { end } = readEditorSelection(firstText?.type === 'text' ? firstText.text : '');
+    const inserted = insertManagedAttachmentsAtCursor(blocks, attachments, [normalized], end, (_index, kind) =>
+      (kind === 'block' ? 'block-' : 'text-') + crypto.randomUUID()
+    );
+    setAttachments(inserted.attachments);
+    setBlocks(inserted.blocks);
+    setBody(inserted.body);
+    editorSelectionRef.current = { start: inserted.cursor, end: inserted.cursor };
+    setPanel('editor');
+    setNotice('Inserted ' + normalized.label + ' at the text cursor. The same position is preserved in preview and after publishing.');
+    requestAnimationFrame(() => {
+      const node = editorRef.current;
+      if (!node) return;
+      node.focus();
+      node.setSelectionRange(editorSelectionRef.current.start, editorSelectionRef.current.end);
+    });
   };
 
   const attachAsset = (asset: MediaAsset) => {
@@ -569,8 +772,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       setNotice('This file is already attached to the content.');
       return;
     }
-    setAttachments((current) => [...current, asset]);
-    setNotice('Attached ' + asset.label + '. Save the draft or publish to make it visible to students.');
+    const normalized = { ...asset, id: asset.id || 'asset-' + crypto.randomUUID() };
+    setAttachments((current) => [...current, normalized]);
+    setBlocks((current) => [...current, { id: 'block-' + crypto.randomUUID(), type: 'attachment', attachmentKey: managedAttachmentKey(normalized) }]);
+    setNotice('Attached ' + asset.label + '. Reorder its block below to set the exact reading sequence. Save the draft or publish to make it visible to students.');
     setPanel('editor');
   };
 
@@ -585,7 +790,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       setError('A content item can have up to 20 attachments.');
       return;
     }
-    setAttachments((current) => [...current, { id: 'link-' + crypto.randomUUID(), label, url, kind: linkKind }]);
+    const linked = { id: 'link-' + crypto.randomUUID(), label, url, kind: linkKind };
+    setAttachments((current) => [...current, linked]);
+    setBlocks((current) => [...current, { id: 'block-' + crypto.randomUUID(), type: 'attachment', attachmentKey: managedAttachmentKey(linked) }]);
     setLinkLabel('');
     setLinkUrl('');
     setLinkKind('link');
@@ -596,45 +803,105 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     const mime = getFileMime(file);
     if (!mime) throw new Error('This file type is not supported.');
     const token = await user.getIdToken();
-    await new Promise<void>((resolve, reject) => {
-      const request = new XMLHttpRequest();
-      request.open('POST', '/api/admin/media');
-      request.setRequestHeader('Authorization', 'Bearer ' + token);
-      request.setRequestHeader('Content-Type', mime);
-      request.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
-      request.setRequestHeader('X-File-Size', String(file.size));
-      request.upload.onprogress = (event) => {
-        if (event.lengthComputable) setUploadProgress(Math.min(100, Math.round(event.loaded / event.total * 100)));
-      };
-      request.onerror = () => reject(new Error('Upload failed because the network connection was interrupted.'));
-      request.onload = () => {
-        const data = (() => { try { return JSON.parse(request.responseText); } catch { return null; } })() as { attachment?: MediaAsset; error?: string; code?: string } | null;
-        if (request.status === 201 && data?.attachment) {
-          setAttachments((current) => current.length < 20 ? [...current, data.attachment!] : current);
-          setNotice('Uploaded and attached ' + (data.attachment.label || file.name) + '. Save this draft or publish to make the file visible.');
-          resolve();
-          return;
-        }
-        if (request.status === 403 && data?.code === 'REAUTH_REQUIRED') {
-          reject(Object.assign(new Error(data.error || 'Recent reauthentication is required.'), { code: 'REAUTH_REQUIRED' }));
-          return;
-        }
-        reject(new Error(data?.error || 'The media upload failed (' + request.status + ').'));
-      };
-      request.send(file);
+
+    const initRes = await fetch('/api/admin/media', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        'x-media-action': 'init',
+      },
+      body: JSON.stringify({
+        filename: file.name,
+        contentType: mime,
+        size: file.size,
+      }),
     });
+    const initData = await parseApiResponse<{
+      sessionId: string;
+      chunkSizeBytes: number;
+      expectedChunks: number;
+      quota?: MediaQuota;
+    }>(initRes);
+    if (initData.quota) setQuota(initData.quota);
+
+    const chunkSize = initData.chunkSizeBytes || 1_500_000;
+    const totalChunks = initData.expectedChunks || Math.ceil(file.size / chunkSize);
+
+    try {
+      for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
+        const start = chunkIndex * chunkSize;
+        const end = Math.min(file.size, start + chunkSize);
+        const slice = file.slice(start, end);
+        const buffer = await slice.arrayBuffer();
+        const digest = await crypto.subtle.digest('SHA-256', buffer);
+        const sha256 = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+
+        const chunkRes = await fetch('/api/admin/media', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            'Content-Type': 'application/octet-stream',
+            'x-media-action': 'chunk',
+            'x-upload-session-id': initData.sessionId,
+            'x-chunk-index': String(chunkIndex),
+            'x-chunk-sha256': sha256,
+          },
+          body: buffer,
+        });
+        await parseApiResponse<{ chunkIndex: number }>(chunkRes);
+        setUploadProgress(Math.min(95, Math.round(((chunkIndex + 1) / totalChunks) * 95)));
+      }
+
+      const finRes = await fetch('/api/admin/media', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          'x-media-action': 'finalize',
+        },
+        body: JSON.stringify({ sessionId: initData.sessionId }),
+      });
+      const finData = await parseApiResponse<{ attachment?: MediaAsset; quota?: MediaQuota }>(finRes);
+      if (finData.quota) setQuota(finData.quota);
+      if (finData.attachment) {
+        const uploaded = { ...finData.attachment, id: finData.attachment.id || 'asset-' + crypto.randomUUID() };
+        insertAttachmentAtCursor(uploaded);
+      }
+      setUploadProgress(100);
+      setFailedUploadFile(null);
+    } catch (err) {
+      await fetch('/api/admin/media', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          'x-media-action': 'abort',
+        },
+        body: JSON.stringify({ sessionId: initData.sessionId }),
+      }).catch(() => undefined);
+      setFailedUploadFile(file);
+      throw err;
+    }
+
     await loadAssets();
   };
 
   const uploadFile = async (file: File) => {
-    if (file.size <= 0 || file.size > 100 * 1024 * 1024) {
-      setError('Choose a file between 1 byte and 100 MB.');
+    const maxBytes = quota?.maxFileBytes || 20 * 1024 * 1024;
+    if (file.size <= 0 || file.size > maxBytes) {
+      setError(`Choose a file between 1 byte and ${Math.round(maxBytes / (1024 * 1024))} MiB.`);
+      return;
+    }
+    if (quota && (quota.isFull || file.size > quota.remainingBytes)) {
+      setError('Free media storage is full. Remove unused media before uploading more.');
       return;
     }
     setUploading(true);
     setUploadProgress(0);
     setError(null);
     setNotice(null);
+    setFailedUploadFile(null);
     await withReauthentication('upload this media file', async () => {
       setUploading(true);
       setUploadProgress(0);
@@ -658,7 +925,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     });
     await parseApiResponse<{ success: boolean }>(response);
     setAssets((current) => current.filter((entry) => entry.storageKey !== asset.storageKey));
+    const attached = attachments.filter((entry) => entry.storageKey === asset.storageKey);
+    const keys = new Set(attached.map(managedAttachmentKey));
     setAttachments((current) => current.filter((entry) => entry.storageKey !== asset.storageKey));
+    setBlocks((current) => current.filter((block) => block.type !== 'attachment' || !keys.has(block.attachmentKey)));
     setNotice('Deleted ' + asset.label + ' from the media library.');
   };
 
@@ -679,19 +949,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setDeletingMedia('');
   };
 
-  const mediaSnippet = (asset: MediaAsset): string => {
-    if (asset.kind === 'image') return '![' + asset.label + '](' + asset.url + ')';
-    if (asset.kind === 'video') return '@[video](' + asset.url + '|' + asset.label + ')';
-    if (asset.kind === 'audio') return '@[audio](' + asset.url + '|' + asset.label + ')';
-    if (asset.kind === 'pdf') return '@[pdf](' + asset.url + '|' + asset.label + ')';
-    if (asset.kind === 'document') return '[' + asset.label + '](' + asset.url + ')';
-    return asset.url;
-  };
-
   const insertAssetIntoBody = (asset: MediaAsset) => {
-    insertText((body.trim() ? '\n\n' : '') + mediaSnippet(asset), '');
-    setNotice('Inserted media reference into the note. Also keep it attached so it remains associated with the published item.');
-    attachAsset(asset);
+    insertAttachmentAtCursor(asset);
   };
 
   const visibleItems = filteredItems.slice(0, 500);
@@ -732,13 +991,21 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         </div>
       )}
 
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Content and media dashboard">
+        <div className="rounded-xl border border-[#E5E5EA] bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">All content</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{items.length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Managed records</p></div>
+        <div className="rounded-xl border border-[#E5E5EA] bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">Drafts</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{items.filter((item) => item.status === 'draft').length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Not visible to students</p></div>
+        <div className="rounded-xl border border-amber-200 bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-amber-800">Needs review</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{items.filter((item) => item.status === 'needs_review').length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Awaiting publisher</p></div>
+        <div className="rounded-xl border border-[#E5E5EA] bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">Published</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{items.filter((item) => item.status === 'published').length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Live content records</p></div>
+        <div className="rounded-xl border border-[#E5E5EA] bg-white p-4"><p className="text-[11px] font-semibold uppercase tracking-wide text-[#6E6E73]">Media files</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#1D1D1F]">{assets.length}</p><p className="mt-1 text-[11px] text-[#6E6E73]">Managed library items</p></div>
+      </section>
+
       {panel === 'editor' ? (
         <div className="grid min-w-0 grid-cols-1 gap-5 2xl:grid-cols-[minmax(280px,.85fr)_minmax(0,2fr)]">
           <aside className="min-w-0 rounded-2xl border border-[#E5E5EA] bg-white p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="font-bold text-[#1D1D1F]">Content library</h3>
-                <p className="mt-1 text-xs text-[#6E6E73]">{items.length} saved item{items.length === 1 ? '' : 's'} in Cloudflare D1</p>
+                <p className="mt-1 text-xs text-[#6E6E73]">{items.length} saved item{items.length === 1 ? '' : 's'} in Cloudflare D1 · {items.filter((item) => item.status === 'needs_review').length} awaiting review</p>
               </div>
               <button type="button" onClick={() => void loadItems()} disabled={loading} aria-label="Refresh content library" className="rounded-lg border border-[#E5E5EA] p-2 text-[#424245] hover:bg-[#F5F9F5] disabled:opacity-50">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -759,8 +1026,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as ManagedContentStatus | 'all')} className="min-h-10 min-w-0 rounded-lg border border-[#D2D2D7] px-2 text-xs">
                 <option value="all">All statuses</option>
                 <option value="draft">Draft</option>
+                <option value="needs_review">Needs review</option>
                 <option value="published">Published</option>
                 <option value="unpublished">Unpublished</option>
+                <option value="archived">Archived</option>
               </select>
             </div>
             <div className="mt-4 max-h-[72vh] space-y-2 overflow-y-auto pr-1">
@@ -859,7 +1128,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                   <button type="button" onClick={() => insertText('$', '$')} disabled={!canChangeSelected} title="Inline equation" className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs font-semibold">$x$</button>
                   <button type="button" onClick={() => setPanel('media')} className="rounded-lg border border-[#C5D9C8] bg-[#F1F8F1] px-3 py-2 text-xs font-semibold text-[#21652A]"><ImagePlus className="mr-1 inline h-3.5 w-3.5" /> Add media</button>
                 </div>
-                <textarea id="managed-content-body" ref={editorRef} required maxLength={80000} rows={16} value={body} onChange={(event) => setBody(event.target.value)} disabled={!canChangeSelected} placeholder={'Write the lesson, answer, notice or result here.\n\nUse ## for headings, **bold**, $inline math$, and $$\ndisplay math\n$$.\n\nUploaded files can be inserted from the Media Library.'} className="min-h-[320px] w-full resize-y rounded-b-xl border border-[#D2D2D7] px-3 py-3 font-mono text-sm leading-6 text-[#1D1D1F]" />
+                <textarea id="managed-content-body" ref={editorRef} required maxLength={80000} rows={16} value={primaryText} onChange={(event) => updatePrimaryText(event.target.value)} onSelect={(event) => { editorSelectionRef.current = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; }} onBlur={(event) => { editorSelectionRef.current = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; }} disabled={!canChangeSelected} placeholder={'Write the lesson, answer, notice or result here.\n\nUse ## for headings, **bold**, $inline math$, and $$\ndisplay math\n$$.\n\nUploaded files can be inserted from the Media Library.'} className="min-h-[320px] w-full resize-y rounded-b-xl border border-[#D2D2D7] px-3 py-3 font-mono text-sm leading-6 text-[#1D1D1F]" />
                 <p className="mt-1 text-[11px] text-[#6E6E73]">Content is authored manually. The editor does not generate academic material.</p>
               </section>
 
@@ -868,6 +1137,13 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                   <div><h4 className="text-sm font-bold text-[#1D1D1F]">Attached resources ({attachments.length}/20)</h4><p className="mt-1 text-xs text-[#6E6E73]">Images, PDF, videos, audio, documents and safe links.</p></div>
                   <button type="button" onClick={() => setPanel('media')} className="min-h-9 rounded-lg border border-[#BFD3C2] bg-white px-3 text-xs font-semibold text-[#21652A]"><ImagePlus className="mr-1 inline h-4 w-4" /> Browse media</button>
                 </div>
+                <section className="rounded-xl border border-[#DCE5DC] bg-white p-3" aria-label="Published reading order">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h5 className="text-xs font-bold text-[#1D1D1F]">Reading order</h5><p className="mt-1 text-[11px] text-[#6E6E73]">This is the exact sequence students will see after publishing.</p></div><button type="button" onClick={addTextBlock} disabled={!canChangeSelected || blocks.length >= 80} className="rounded-lg border border-[#D2D2D7] px-3 py-2 text-xs font-semibold disabled:opacity-40">Add text section</button></div>
+                  <ol className="space-y-2">{blocks.map((block, index) => {
+                    const asset = block.type === 'attachment' ? attachments.find((item) => managedAttachmentKey(item) === block.attachmentKey) : null;
+                    return <li key={block.id} className="rounded-lg bg-[#F8FAF8] p-3"><div className="flex items-center gap-2"><span className="w-6 shrink-0 text-xs font-bold text-[#6E6E73]">{index + 1}.</span><span className="min-w-0 flex-1 truncate text-xs font-semibold text-[#30363B]">{block.type === 'text' ? 'Text section' : asset?.label || 'Missing attachment'}</span><button type="button" onClick={() => moveBlock(index, -1)} disabled={!canChangeSelected || index === 0} aria-label={'Move block ' + (index + 1) + ' up'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↑</button><button type="button" onClick={() => moveBlock(index, 1)} disabled={!canChangeSelected || index === blocks.length - 1} aria-label={'Move block ' + (index + 1) + ' down'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↓</button></div>{block.type === 'text' && block.id !== (blocks.find((candidate) => candidate.type === 'text')?.id || '') ? <textarea value={block.text} onChange={(event) => updateTextBlock(block.id, event.target.value)} disabled={!canChangeSelected} rows={4} aria-label={'Text section ' + (index + 1)} className="mt-2 w-full rounded-lg border border-[#D2D2D7] p-3 text-sm leading-6 disabled:bg-slate-100" /> : null}</li>;
+                  })}</ol>
+                </section>
                 {attachments.length === 0 ? <p className="rounded-lg border border-dashed border-[#D2D2D7] bg-white p-4 text-center text-xs text-[#6E6E73]">No attachments yet. Upload a file or add an external video / resource link.</p> : (
                   <ul className="space-y-2">
                     {attachments.map((attachment, index) => {
@@ -876,7 +1152,6 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                         <li key={attachment.id || attachment.storageKey || attachment.url} className="flex min-w-0 items-center gap-3 rounded-lg border border-[#E5E5EA] bg-white p-3">
                           <span className="rounded-lg bg-[#F1F8F1] p-2 text-[#2E7D32]"><AttachmentIcon className="h-4 w-4" /></span>
                           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[#1D1D1F]">{attachment.label}</span><span className="block truncate text-[11px] text-[#6E6E73]">{attachment.kind || 'link'} · {formatBytes(attachment.size)}</span></span>
-                          <button type="button" onClick={() => insertText((body.trim() ? '\n\n' : '') + (attachment.kind === 'image' ? '![' + attachment.label + '](' + attachment.url + ')' : attachment.kind === 'pdf' ? '@[pdf](' + attachment.url + '|' + attachment.label + ')' : attachment.kind === 'video' ? '@[video](' + attachment.url + '|' + attachment.label + ')' : attachment.kind === 'audio' ? '@[audio](' + attachment.url + '|' + attachment.label + ')' : '[' + attachment.label + '](' + attachment.url + ')'), '')} disabled={!canChangeSelected} title="Insert reference into content" className="rounded-lg border border-[#E5E5EA] px-2.5 py-2 text-[11px] font-semibold text-[#424245]">Insert</button>
                           <button type="button" onClick={() => removeAttachment(index)} disabled={!canChangeSelected} aria-label={'Remove attachment ' + attachment.label} className="rounded-lg p-2 text-rose-700 hover:bg-rose-50 disabled:opacity-40"><X className="h-4 w-4" /></button>
                         </li>
                       );
@@ -896,11 +1171,14 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               </section>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5EA] pt-4">
+                <span role="status" aria-live="polite" className="text-[11px] text-[#6E6E73]">{autoSaveState === 'saving' ? 'Autosaving draft…' : autoSaveState === 'saved' ? 'Draft autosaved' : autoSaveState === 'error' ? 'Autosave failed · use Save draft' : status === 'draft' ? 'Draft autosave is enabled' : ''}</span>
                 <label className="text-xs font-semibold text-[#53645A]">Publication status
-                  <select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} disabled={!canPublish && status !== 'draft'} className="ml-2 min-h-10 rounded-lg border border-[#D2D2D7] bg-white px-3 text-sm">
+                  <select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} disabled={!canChangeSelected} className="ml-2 min-h-10 rounded-lg border border-[#D2D2D7] bg-white px-3 text-sm">
                     <option value="draft">Draft — admin only</option>
+                    <option value="needs_review" disabled={!canChangeSelected}>Needs review — awaiting approval</option>
                     <option value="published" disabled={!canPublish}>Published — visible on public page</option>
                     <option value="unpublished" disabled={!canPublish}>Unpublished — hidden from public page</option>
+                    <option value="archived" disabled={!canPublish}>Archived — removed from active library</option>
                   </select>
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -919,15 +1197,14 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Student page preview · {destinationLabel}</p>
                 <h3 className="mt-2 text-xl font-bold text-[#1D1D1F]">{title || 'Untitled content'}</h3>
                 {summary ? <p className="mt-2 text-sm text-[#53645A]">{summary}</p> : null}
-                <div className="mt-4 text-sm leading-7"><MathRenderer content={previewBody || body || 'Content preview appears here.'} /></div>
-                {previewAttachments.filter((attachment) => !body.includes(attachment.url)).length ? <ManagedContentAttachments attachments={previewAttachments.filter((attachment) => !previewBody.includes(attachment.url))} /> : null}
+                <div className="mt-4 text-sm leading-7"><ManagedContentBlocksRenderer body={previewBody || body} blocks={blocks} attachments={previewAttachments.length ? previewAttachments : attachments} /></div>
               </section>
             ) : null}
 
             {selectedId ? (
               <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-[#1D1D1F]">Version history</h3><span className="text-xs text-[#6E6E73]">{history.length} version event{history.length === 1 ? '' : 's'}</span></div>
-                {history.length === 0 ? <p className="mt-3 text-xs text-[#6E6E73]">No history records were returned.</p> : <ol className="mt-3 space-y-2">{history.map((entry) => <li key={entry.version} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAF8] p-3 text-xs text-[#424245]"><span><strong>v{entry.version} · {entry.action}</strong> · {entry.actor_email || 'Administrator'}</span><time>{new Date(entry.created_at).toLocaleString()}</time></li>)}</ol>}
+                {history.length === 0 ? <p className="mt-3 text-xs text-[#6E6E73]">No history records were returned.</p> : <ol className="mt-3 space-y-2">{history.map((entry) => <li key={entry.version} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAF8] p-3 text-xs text-[#424245]"><span className="min-w-0 flex-1"><strong>v{entry.version} · {entry.action}</strong> · {entry.actor_email || 'Administrator'}<time className="ml-2 text-[#6E6E73]">{new Date(entry.created_at).toLocaleString()}</time></span><button type="button" onClick={() => restoreRevision(entry)} disabled={!canPublish} className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-[11px] font-semibold disabled:opacity-40">Restore to draft</button></li>)}</ol>}
               </section>
             ) : null}
           </div>
@@ -936,9 +1213,29 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         <div className="space-y-5">
           <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><h3 className="text-lg font-bold text-[#1D1D1F]">Media library</h3><p className="mt-1 text-sm text-[#6E6E73]">Upload and reuse images, PDF, video, audio and documents. Files stay private until attached to published content.</p></div>
+              <div><h3 className="text-lg font-bold text-[#1D1D1F]">Media library</h3><p className="mt-1 text-sm text-[#6E6E73]">Upload and reuse images, PDF, video, audio and documents. Stored as D1 binary BLOB chunks; files stay private until attached to published content.</p></div>
               <button type="button" onClick={() => void loadAssets()} disabled={loadingAssets} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold"><RefreshCw className={loadingAssets ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} /> Refresh</button>
             </div>
+            {quota ? (
+              <div className="mt-4 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7]/70 p-3.5 text-xs space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-[#1D1D1F]">Free D1 Media Storage Quota</span>
+                  <span className="font-semibold text-[#424245]">
+                    {formatBytes(quota.usedBytes)} used · {formatBytes(quota.reservedBytes)} reserved · {formatBytes(quota.remainingBytes)} remaining of {formatBytes(quota.quotaBytes)}
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-[#E5E5EA]">
+                  <div
+                    className={`h-full rounded-full transition-all ${quota.isFull ? 'bg-rose-600' : 'bg-[#2E7D32]'}`}
+                    style={{ width: `${Math.min(100, Math.round(((quota.usedBytes + quota.reservedBytes) / Math.max(1, quota.quotaBytes)) * 100))}%` }}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6E73]">
+                  <span>Max upload: {Math.round(quota.maxFileBytes / (1024 * 1024))} MiB per file · Chunk size: {(quota.chunkSizeBytes / 1_000_000).toFixed(1)} MB</span>
+                  {quota.isFull ? <span className="font-semibold text-rose-700">Storage limit reached — delete unused media to free space.</span> : null}
+                </div>
+              </div>
+            ) : null}
             <input ref={fileInputRef} type="file" accept={ACCEPTED_FILES} className="hidden" onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = '';
@@ -948,16 +1245,22 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               <Upload className="mx-auto h-8 w-8 text-[#2E7D32]" />
               <p className="mt-2 text-sm font-semibold text-[#1D1D1F]">Upload files to your media library</p>
               <p className="mt-1 text-xs text-[#6E6E73]">Images · PDF · MP4 / WebM · audio · Word / Excel / PowerPoint · TXT / CSV</p>
-              <p className="mt-1 text-xs text-[#6E6E73]">Maximum 100 MB per file. Files are not made public until their content is published.</p>
-              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={!canCreate || uploading} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-5 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50"><Upload className="h-4 w-4" /> Choose files</button>
+              <p className="mt-1 text-xs text-[#6E6E73]">Maximum 20 MiB per file. Files are not made public until their content is published.</p>
+              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={!canCreate || uploading || Boolean(quota?.isFull)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-5 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50"><Upload className="h-4 w-4" /> Choose files</button>
             </div>
-            {uploading ? <div className="mt-4 rounded-xl border border-[#DCE5DC] bg-[#F8FAF8] p-3"><div className="flex justify-between text-xs font-semibold text-[#424245]"><span>Uploading file…</span><span>{uploadProgress}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E5E5EA]"><div className="h-full rounded-full bg-[#2E7D32] transition-all" style={{ width: uploadProgress + '%' }} /></div></div> : null}
+            {failedUploadFile && !uploading ? (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <span>Upload failed for <strong>{failedUploadFile.name}</strong>. Reserved space has been released.</span>
+                <button type="button" onClick={() => void uploadFile(failedUploadFile)} className="rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white">Retry upload</button>
+              </div>
+            ) : null}
+            {uploading ? <div className="mt-4 rounded-xl border border-[#DCE5DC] bg-[#F8FAF8] p-3"><div className="flex justify-between text-xs font-semibold text-[#424245]"><span>Uploading chunks to D1…</span><span>{uploadProgress}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E5E5EA]"><div className="h-full rounded-full bg-[#2E7D32] transition-all" style={{ width: uploadProgress + '%' }} /></div></div> : null}
           </section>
 
           <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold text-[#1D1D1F]">Uploaded files ({assets.length})</h3><span className="text-xs text-[#6E6E73]">Select Attach to add a file to your current content.</span></div>
-            {loadingAssets ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading the R2 media library…</p> : null}
-            {!loadingAssets && assets.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-5 text-sm text-[#53645A]">No media files found. Upload your first file above. If the R2 bucket is not configured, the API will return a storage configuration message.</div> : null}
+            {loadingAssets ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading the D1 media library…</p> : null}
+            {!loadingAssets && assets.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-5 text-sm text-[#53645A]">No media files found. Upload your first file above. If MEDIA_DB is not bound, the API will return a storage configuration message.</div> : null}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {assets.map((asset) => {
                 const AssetIcon = iconFor(asset.kind);
