@@ -16,6 +16,11 @@ import {
   type StaffRole,
 } from '../../lib/rbac';
 import {
+  EmptyState,
+  ErrorState,
+  SkeletonDashboard,
+} from '../ui/states';
+import {
   Users,
   ShieldCheck,
   FileCheck,
@@ -219,20 +224,18 @@ export function AdminOverviewPanel({ user }: { user: User }) {
   }, [loadOverview]);
 
   if (loading) {
-    return (
-      <div className="p-8 text-center text-xs text-slate-500 flex items-center justify-center space-x-2">
-        <Loader2 className="w-4 h-4 animate-spin" />
-        <span>Loading institutional overview...</span>
-      </div>
-    );
+    return <SkeletonDashboard label="Loading institutional overview" />;
   }
 
   if (!configured || !stats) {
     return (
-      <div className="space-y-3 p-6 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800" role="alert">
-        <p>{error || 'D1 analytics database binding is not active in this environment. Overview metrics will appear once connected.'}</p>
-        <button type="button" onClick={loadOverview} className="rounded-lg border border-amber-300 px-3 py-2 font-semibold hover:bg-amber-100">Retry refresh</button>
-      </div>
+      <ErrorState
+        variant="card"
+        title="Overview data unavailable"
+        message={error || 'D1 analytics database binding is not active in this environment. Overview metrics will appear once connected.'}
+        onRetry={loadOverview}
+        retryLabel="Retry refresh"
+      />
     );
   }
 
@@ -288,7 +291,11 @@ export function AdminOverviewPanel({ user }: { user: User }) {
         <div className="p-5 rounded-2xl bg-white border border-[#E5E5EA] space-y-3">
           <h3 className="text-sm font-bold text-[#1D1D1F]">Recent Content Changes</h3>
           {recentChanges.length === 0 ? (
-            <p className="text-xs text-[#6E6E73] py-4 text-center rounded-xl bg-[#F5F5F7]">No managed content changes recorded in D1 yet.</p>
+            <EmptyState
+              variant="inline"
+              title="No content changes yet"
+              description="No managed content changes have been recorded in Cloudflare D1 yet."
+            />
           ) : (
             <ul className="divide-y divide-[#E5E5EA] text-xs">
               {recentChanges.map((item) => (
@@ -307,7 +314,11 @@ export function AdminOverviewPanel({ user }: { user: User }) {
         <div className="p-5 rounded-2xl bg-white border border-[#E5E5EA] space-y-3">
           <h3 className="text-sm font-bold text-[#1D1D1F]">Recent Administrator Activity</h3>
           {recentActivity.length === 0 ? (
-            <p className="text-xs text-[#6E6E73] py-4 text-center rounded-xl bg-[#F5F5F7]">No recent security or administration audit events recorded.</p>
+            <EmptyState
+              variant="inline"
+              title="No administrator activity yet"
+              description="No recent security or administration audit events have been recorded."
+            />
           ) : (
             <ul className="divide-y divide-[#E5E5EA] text-xs">
               {recentActivity.map((ev, idx) => (

@@ -1,8 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ManagedSiteContent } from '../../shared/data/managedSiteContent';
 import { ManagedContentBlocksRenderer } from './ManagedContentBlocksRenderer';
+import {
+  ErrorState,
+  SkeletonGrid,
+  reportNetworkFailure,
+  reportNetworkRecovered,
+} from './ui/states';
 
 type Props = { destinationType: 'subject' | 'chapter' | 'notices' | 'results'; destinationId: string };
 
@@ -17,6 +23,11 @@ export function PublishedContentFeed({ destinationType, destinationId }: Props) 
   const [items, setItems] = useState<ManagedSiteContent[]>([]);
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+
+  const retry = useCallback(() => {
+    setRetryKey((k) => k + 1);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -26,23 +37,45 @@ export function PublishedContentFeed({ destinationType, destinationId }: Props) 
     fetch('/api/public-content?' + query.toString(), { cache: 'no-store', signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('Content unavailable');
-        const data = await response.json() as { items?: ManagedSiteContent[] };
+        const data = (await response.json()) as { items?: ManagedSiteContent[] };
         setItems(Array.isArray(data.items) ? data.items : []);
+        reportNetworkRecovered();
       })
       .catch(() => {
         if (!controller.signal.aborted) {
           setItems([]);
           setUnavailable(true);
+          if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            reportNetworkFailure();
+          }
         }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [destinationType, destinationId]);
+  }, [destinationType, destinationId, retryKey]);
 
-  if (loading) return <p role="status" className="rounded-xl border border-[#E5E5EA] bg-white p-4 text-sm text-[#53645A]">Loading published resources…</p>;
-  if (items.length === 0 && unavailable) return <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Published resources are temporarily unavailable. The lesson content remains available.</p>;
+  if (loading) {
+    return (
+      <SkeletonGrid
+        count={2}
+        columnsClass="grid-cols-1"
+        label="Loading published resources"
+      />
+    );
+  }
+  if (items.length === 0 && unavailable) {
+    return (
+      <ErrorState
+        variant="inline"
+        message="Published updates are temporarily unavailable."
+        hint="The core lesson content remains available. Check your connection and try again."
+        onRetry={retry}
+        retryLabel="Retry"
+      />
+    );
+  }
   if (items.length === 0) return null;
 
   return (

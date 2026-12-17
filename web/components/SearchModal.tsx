@@ -5,10 +5,9 @@ import { useRouter } from 'next/navigation';
 import {
   Search,
   X,
-  AlertCircle,
   ArrowRight,
-  Loader2,
 } from 'lucide-react';
+import { EmptyState, ErrorState, LoadingState, reportNetworkFailure, reportNetworkRecovered } from './ui/states';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -30,6 +29,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [results, setResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -118,9 +119,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         }
         const payload = await response.json();
         setResults(Array.isArray(payload?.results) ? payload.results : []);
+        setSearchError(null);
+        reportNetworkRecovered();
       } catch (err) {
         if ((err as Error)?.name !== 'AbortError') {
           setResults([]);
+          setSearchError('Search could not be completed. Check your connection and try again.');
+          if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            reportNetworkFailure();
+          }
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -133,7 +140,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, scopeFilter, gradeFilter, semesterFilter, categoryFilter]);
+  }, [query, scopeFilter, gradeFilter, semesterFilter, categoryFilter, retryNonce]);
 
   if (!isOpen) return null;
 
@@ -281,22 +288,33 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               </p>
             </div>
           ) : isSearching ? (
-            <div className="py-10 text-center space-y-2">
-              <Loader2 className="w-6 h-6 text-[#2E7D32] animate-spin mx-auto" />
-              <p className="text-xs font-medium text-[#6E6E73]">
-                Searching curriculum...
-              </p>
-            </div>
+            <LoadingState
+              variant="card"
+              message="Searching curriculum..."
+              detail="Matching grades, subjects, chapters, and CSIT courses."
+            />
+          ) : searchError ? (
+            <ErrorState
+              variant="card"
+              title="Search unavailable"
+              message={searchError}
+              onRetry={() => setRetryNonce((n) => n + 1)}
+              retryLabel="Retry search"
+            />
           ) : results.length === 0 ? (
-            <div className="py-10 text-center space-y-2">
-              <AlertCircle className="w-8 h-8 text-[#86868B] mx-auto" />
-              <p className="text-sm font-medium text-[#1D1D1F]">
-                No matching results found for &quot;{query}&quot;.
-              </p>
-              <p className="text-xs text-[#6E6E73]">
-                Try switching the section filter to &quot;All Sections&quot; or searching by course code.
-              </p>
-            </div>
+            <EmptyState
+              variant="card"
+              icon={<Search className="h-5 w-5" />}
+              title={`No results found for "${query}"`}
+              description='Try switching the section filter to "All Sections", using fewer words, or searching by course code (e.g. CSC115).'
+              actionLabel="Reset filters"
+              onAction={() => {
+                setScopeFilter('all');
+                setGradeFilter('all');
+                setSemesterFilter('all');
+                setCategoryFilter('all');
+              }}
+            />
           ) : (
             results.map((item, idx) => {
               const isBachelor = item.learningSection === 'bachelors';
