@@ -48,7 +48,8 @@
     "test:pdf": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-pdf-export.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "pages:build": "npm --prefix web run pages:build",
     "test:media": "node scripts/run-tsx.cjs scripts/verify-managed-media.ts",
-    "test:content-studio": "node scripts/run-tsx.cjs scripts/verify-managed-content-studio.ts"
+    "test:content-studio": "node scripts/run-tsx.cjs scripts/verify-managed-content-studio.ts",
+    "test:ui-states": "node scripts/run-tsx.cjs scripts/verify-seven-ui-states.ts"
   },
   "keywords": [
     "neb",

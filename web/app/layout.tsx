@@ -5,6 +5,7 @@ import { Footer } from '../components/Footer';
 import { AuthProvider } from '../lib/authContext';
 import { AnalyticsTrackerProvider } from '../components/AnalyticsTrackerProvider';
 import { CookieConsent } from '../components/CookieConsent';
+import { OfflineIndicator } from '../components/ui/states';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nebnotes.pages.dev'),
@@ -73,6 +74,7 @@ export default function RootLayout({
         <AuthProvider>
           <AnalyticsTrackerProvider>
             <Navbar />
+            <OfflineIndicator />
             <main className="flex-1">{children}</main>
             <Footer />
             <CookieConsent />

@@ -47,6 +47,15 @@ import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachme
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
 import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
+import {
+  DisabledReason,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  SkeletonGrid,
+  SuccessFeedback,
+  useNetworkStatus,
+} from '../ui/states';
 
 type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
@@ -170,6 +179,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [deletingMedia, setDeletingMedia] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const { isOffline } = useNetworkStatus();
   const [reauthOpen, setReauthOpen] = useState(false);
   const [reauthPassword, setReauthPassword] = useState('');
   const [reauthBusy, setReauthBusy] = useState(false);
@@ -983,12 +993,25 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         </div>
       </header>
 
-      {(error || notice) && (
-        <div role={error ? 'alert' : 'status'} className={error ? 'flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900' : 'flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900'}>
-          {error ? <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" /> : <Check className="mt-0.5 h-5 w-5 shrink-0" />}
-          <span className="min-w-0 flex-1">{error || notice}</span>
-          <button type="button" aria-label="Dismiss message" onClick={() => { setError(null); setNotice(null); }}><X className="h-4 w-4" /></button>
-        </div>
+      {error && (
+        <ErrorState
+          variant="inline"
+          message={error}
+          onRetry={() => void (panel === 'media' ? loadAssets() : loadItems())}
+          retryLabel="Retry"
+        />
+      )}
+      {notice && (
+        <SuccessFeedback
+          message={notice}
+          onDismiss={() => setNotice(null)}
+        />
+      )}
+      {isOffline && (
+        <ErrorState
+          variant="inline"
+          message="You are offline. Saving, uploading, and publishing are paused until your connection returns."
+        />
       )}
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Content and media dashboard">
@@ -1246,21 +1269,52 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               <p className="mt-2 text-sm font-semibold text-[#1D1D1F]">Upload files to your media library</p>
               <p className="mt-1 text-xs text-[#6E6E73]">Images · PDF · MP4 / WebM · audio · Word / Excel / PowerPoint · TXT / CSV</p>
               <p className="mt-1 text-xs text-[#6E6E73]">Maximum 20 MiB per file. Files are not made public until their content is published.</p>
-              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={!canCreate || uploading || Boolean(quota?.isFull)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-5 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50"><Upload className="h-4 w-4" /> Choose files</button>
+              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={!canCreate || uploading || Boolean(quota?.isFull) || isOffline} aria-describedby="media-upload-disabled-reason" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-5 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50"><Upload className="h-4 w-4" /> Choose files</button>
+              {(!canCreate || Boolean(quota?.isFull) || isOffline) && (
+                <div className="mt-2 flex justify-center">
+                  <DisabledReason
+                    id="media-upload-disabled-reason"
+                    reason={
+                      isOffline
+                        ? 'Uploads require an active internet connection.'
+                        : quota?.isFull
+                          ? 'Free media storage is full. Remove unused files before uploading more.'
+                          : 'Administrator upload permission is required.'
+                    }
+                  />
+                </div>
+              )}
             </div>
             {failedUploadFile && !uploading ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                <span>Upload failed for <strong>{failedUploadFile.name}</strong>. Reserved space has been released.</span>
-                <button type="button" onClick={() => void uploadFile(failedUploadFile)} className="rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white">Retry upload</button>
+              <div className="mt-3">
+                <ErrorState
+                  variant="inline"
+                  message={`Upload failed for ${failedUploadFile.name}. Reserved space has been released.`}
+                  onRetry={() => void uploadFile(failedUploadFile)}
+                  retryLabel="Retry upload"
+                />
               </div>
             ) : null}
-            {uploading ? <div className="mt-4 rounded-xl border border-[#DCE5DC] bg-[#F8FAF8] p-3"><div className="flex justify-between text-xs font-semibold text-[#424245]"><span>Uploading chunks to D1…</span><span>{uploadProgress}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E5E5EA]"><div className="h-full rounded-full bg-[#2E7D32] transition-all" style={{ width: uploadProgress + '%' }} /></div></div> : null}
+            {uploading ? (
+              <div className="mt-4">
+                <LoadingState variant="card" message="Uploading chunks to D1" progress={uploadProgress} detail="Do not close this tab until the server confirms completion." />
+              </div>
+            ) : null}
           </section>
 
           <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold text-[#1D1D1F]">Uploaded files ({assets.length})</h3><span className="text-xs text-[#6E6E73]">Select Attach to add a file to your current content.</span></div>
-            {loadingAssets ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading the D1 media library…</p> : null}
-            {!loadingAssets && assets.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-5 text-sm text-[#53645A]">No media files found. Upload your first file above. If MEDIA_DB is not bound, the API will return a storage configuration message.</div> : null}
+            {loadingAssets ? <SkeletonGrid count={3} columnsClass="grid-cols-1 md:grid-cols-2 xl:grid-cols-3" label="Loading the D1 media library" /> : null}
+            {!loadingAssets && assets.length === 0 ? (
+              <EmptyState
+                variant="card"
+                icon={<Upload className="h-5 w-5" />}
+                title="No media uploaded yet"
+                description="Upload an image, PDF, video, audio, or document above to attach it to school or CSIT content."
+                actionLabel={canCreate && !quota?.isFull && !isOffline ? 'Upload Media' : undefined}
+                onAction={canCreate && !quota?.isFull && !isOffline ? () => fileInputRef.current?.click() : undefined}
+              />
+            ) : null}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {assets.map((asset) => {
                 const AssetIcon = iconFor(asset.kind);

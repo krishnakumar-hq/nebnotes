@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { StudentAnalyticsSection } from '../../components/StudentAnalyticsSection';
+import { EmptyState, SkeletonDashboard } from '../../components/ui/states';
 import { useAuth } from '../../lib/authContext';
 import { getActiveStreakCount } from '../../lib/studyStreak';
 import { dataStore } from '../../lib/dataStore';
@@ -90,7 +91,13 @@ function DashboardContent() {
     setBachelorState(next);
   };
 
-  if (authLoading || !user) return <main className="mx-auto max-w-5xl px-4 py-16" aria-live="polite"><p className="text-center text-slate-600">{authLoading ? 'Loading your study workspace…' : 'Redirecting to sign in…'}</p></main>;
+  if (authLoading || !user) {
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8" aria-live="polite">
+        <SkeletonDashboard label={authLoading ? 'Loading your study workspace' : 'Redirecting to sign in'} />
+      </main>
+    );
+  }
 
   return (
     <div className="student-dashboard-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -223,20 +230,16 @@ function DashboardContent() {
             </div>
 
             {bookmarks.length === 0 ? (
-              <div className="bg-white rounded-3xl p-8 border border-cream-200 text-center space-y-3">
-                <Bookmark className="w-10 h-10 text-gray-300 mx-auto" />
-                <h4 className="text-sm font-semibold text-nepal-navy">No saved study items yet</h4>
-                <p className="text-xs text-nepal-slate max-w-sm mx-auto">
-                  Tap the Bookmark button while studying any chapter note, numerical solution, or assignment to save it for quick pre-exam review.
-                </p>
-                <Link
-                  href="/subjects"
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-nepal-teal text-white text-xs font-semibold hover:bg-nepal-teal-dark"
-                >
-                  <span>Explore Curriculum Notes</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+              <EmptyState
+                variant="card"
+                icon={<Bookmark className="h-5 w-5" />}
+                title="No learning activity saved yet"
+                description="Tap the Bookmark button while studying any chapter note, numerical solution, or assignment to save it for quick pre-exam review."
+                actionLabel="Explore Study Materials"
+                actionHref="/subjects"
+                secondaryLabel="Browse Grades (6–12)"
+                secondaryHref="/grades"
+              />
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {bookmarks.map((bm) => (
