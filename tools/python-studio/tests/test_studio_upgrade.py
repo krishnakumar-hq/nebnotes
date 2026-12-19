@@ -1,7 +1,11 @@
 """Comprehensive tests for the upgraded NEB Notes Python Studio modules."""
 from __future__ import annotations
 
+import json
+import socket
 import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import tempfile
 import unittest
 import zipfile
@@ -30,8 +34,64 @@ from cloud.diagnostics import auto_repair_issues, run_full_diagnostics
 from cloud.importers import compress_image_preserving_gif, import_docx, import_pdf, import_pptx
 from cloud.manifest_client import load_local_manifest
 from cloud.mcq_importer import parse_mcq_text
+from cloud.preview_server import build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.studio_updater import backup_studio_and_drafts, read_installed_version
 from cloud.static_publisher import collect_static_media_paths, stage_static_media_assets
+
+
+class PreviewServerTests(unittest.TestCase):
+    def test_preview_urls_use_ipv4_loopback_and_validate_preview_id(self):
+        page, draft = build_preview_urls(43127, "a" * 32)
+        self.assertEqual(page, "http://127.0.0.1:43127/editor-preview?id=" + ("a" * 32))
+        self.assertEqual(draft, "http://127.0.0.1:43127/__editor-preview/" + ("a" * 32) + ".json")
+        with self.assertRaises(ValueError):
+            build_preview_urls(3000, "invalid")
+        with self.assertRaises(ValueError):
+            build_preview_urls(70000, "a" * 32)
+
+    def test_preview_port_is_available_on_loopback(self):
+        port = find_available_loopback_port()
+        self.assertGreaterEqual(port, 1)
+        self.assertLessEqual(port, 65535)
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+            listener.bind(("127.0.0.1", port))
+
+    def test_preview_ready_requires_real_page_and_matching_draft_json(self):
+        preview_id = "b" * 32
+        payload = json.dumps({"id": preview_id, "title": "Preview fixture"}).encode("utf-8")
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/editor-preview?id=" + preview_id:
+                    body = b"<!doctype html><html><body><div id='__next'>ready</div></body></html>"
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                elif self.path == "/__editor-preview/" + preview_id + ".json":
+                    body = payload
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                else:
+                    body = b"not found"
+                    self.send_response(404)
+                    self.send_header("Content-Type", "text/plain")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, _format, *_args):
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            page, draft = build_preview_urls(server.server_port, preview_id)
+            self.assertTrue(preview_server_ready(page, draft, preview_id))
+            self.assertFalse(preview_server_ready(page, draft, "c" * 32))
+            self.assertFalse(preview_server_ready(page, draft + ".missing", preview_id))
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
 
 
 class OrderedBlockModelTests(unittest.TestCase):
