@@ -51,6 +51,7 @@ class WebsiteSyncSnapshot:
             "draft": sum(1 for i in self.items if i.get("status") == "draft"),
             "needs_review": sum(1 for i in self.items if i.get("status") in ("needs_review", "pending_review")),
             "unpublished": sum(1 for i in self.items if i.get("status") == "unpublished"),
+            "expired": sum(1 for i in self.items if i.get("status") == "expired"),
             "archived": sum(1 for i in self.items if i.get("status") == "archived"),
             "mcqs": sum(1 for i in self.items if i.get("contentType") in ("mcq", "csit:mcqs")),
         }
