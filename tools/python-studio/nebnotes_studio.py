@@ -730,8 +730,8 @@ def build_school_record(draft: dict) -> tuple[str, dict]:
     body_math_errors = validate_math_markdown(body)
     if body_math_errors:
         raise ValueError(
-            "The content contains invalid Markdown/LaTeX. Correct these issues before publishing:\\n"
-            + "\\n".join(body_math_errors[:12])
+            "The content contains invalid Markdown/LaTeX. Correct these issues before publishing:\n"
+            + "\n".join(body_math_errors[:12])
         )
     kind = draft["contentType"]
     if kind == "school-notes":
@@ -766,8 +766,8 @@ def build_school_record(draft: dict) -> tuple[str, dict]:
     question_math_errors = validate_math_markdown(question)
     if question_math_errors:
         raise ValueError(
-            "The question contains invalid Markdown/LaTeX. Correct these issues before publishing:\\n"
-            + "\\n".join(question_math_errors[:12])
+            "The question contains invalid Markdown/LaTeX. Correct these issues before publishing:\n"
+            + "\n".join(question_math_errors[:12])
         )
     if kind in {"school-question", "school-numerical"}:
         qtype = "numerical" if kind == "school-numerical" else fields.get("type", "sa")
