@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import tkinter as tk
 import uuid
+import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
@@ -503,9 +504,10 @@ class CsitManagerWindow(tk.Toplevel):
         "assignments", "mcqs", "important_questions", "past_questions", "resources",
     ]
 
-    def __init__(self, master: tk.Misc, admin_client: D1AdminClient, courses: list[dict]):
+    def __init__(self, master: tk.Misc, repo: Path, admin_client: D1AdminClient, courses: list[dict]):
         super().__init__(master)
-        self.title("TU B.Sc. CSIT Manager (/api/admin/bachelor-resources)")
+        self.title("TU B.Sc. CSIT Manager — D1 and repository-backed resources")
+        self.repo = repo
         self.geometry("1040x680")
         self.transient(master)
         self.admin_client = admin_client
@@ -544,7 +546,8 @@ class CsitManagerWindow(tk.Toplevel):
         self.body_text.pack(fill="both", expand=True, pady=(2, 6))
 
         btns = ttk.Frame(right); btns.pack(fill="x")
-        ttk.Button(btns, text="Save / Override in D1", style="Publish.TButton", command=self.save_d1).pack(side="left")
+        ttk.Button(btns, text="Save D1 Resource", style="Publish.TButton", command=self.save_d1).pack(side="left")
+        ttk.Button(btns, text="Prepare Static GitHub PR", command=self.prepare_static_pr).pack(side="left", padx=6)
 
         if self.admin_client.connected:
             self.refresh()
@@ -578,9 +581,18 @@ class CsitManagerWindow(tk.Toplevel):
         self.body_text.delete("1.0", "end"); self.body_text.insert("1.0", str(orig.get("content", "")))
 
     def save_d1(self):
-        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
-            return
         if not self.adapter:
+            return
+        if self.adapter.save_route != "bachelor-resources" or self.adapter.source != "cloudflare-d1":
+            messagebox.showerror(
+                "D1 save blocked",
+                f"'{self.adapter.record_id}' is from source '{self.adapter.source}', not Cloudflare D1. "
+                "It will not be copied into D1. Use Prepare Static GitHub PR for repository-backed records, "
+                "or leave legacy Firestore records read-only.",
+                parent=self,
+            )
+            return
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
             return
         payload = self.adapter.build_bachelor_payload(
             title=self.title_var.get(),
@@ -590,10 +602,69 @@ class CsitManagerWindow(tk.Toplevel):
         )
         try:
             self.admin_client.save_bachelor_resource(payload)
-            messagebox.showinfo("Saved to D1", "CSIT resource saved via /api/admin/bachelor-resources with questions, attachments, and blocks preserved.", parent=self)
+            messagebox.showinfo("Saved to D1", "Existing Cloudflare D1 CSIT resource updated. Questions, attachments, blocks, ID and version were retained.", parent=self)
             self.refresh()
         except Exception as exc:
             messagebox.showerror("CSIT save failed", str(exc), parent=self)
+
+    def prepare_static_pr(self):
+        if not self.adapter:
+            messagebox.showinfo("Select a resource", "Select a repository-backed CSIT resource first.", parent=self)
+            return
+        if self.adapter.save_route != "static-pr":
+            messagebox.showerror(
+                "Static PR not available",
+                f"'{self.adapter.record_id}' is from '{self.adapter.source}', not a writable repository-backed source.",
+                parent=self,
+            )
+            return
+        try:
+            rel_path = self.adapter.source_path or find_static_source_module(self.repo, self.adapter.record_id)
+            if not rel_path:
+                raise RuntimeError(
+                    f"Could not locate the repository source for '{self.adapter.record_id}'. "
+                    "The record will remain unchanged."
+                )
+            updated = self.adapter.build_static_record_update(
+                title=self.title_var.get(),
+                summary=self.summary_var.get(),
+                body=self.body_text.get("1.0", "end"),
+            )
+            if "status" in updated:
+                updated["status"] = self.status_var.get()
+            if not messagebox.askyesno(
+                "Prepare Static CSIT Pull Request",
+                f"Prepare a GitHub pull request for this exact existing record?\n\n"
+                f"ID: {self.adapter.record_id}\nSource: {self.adapter.source}\nFile: {rel_path}\n\n"
+                "The original nested questions, attachments and other fields are preserved. "
+                "No D1 record is created and master is not changed directly.",
+                parent=self,
+            ):
+                return
+            result = publish_static_record_pr(
+                self.repo,
+                rel_path,
+                updated,
+                mode="update",
+                commit_message=f"content-studio: update CSIT resource {self.adapter.record_id}",
+            )
+            if result.get("prUrl"):
+                messagebox.showinfo(
+                    "Static CSIT PR prepared",
+                    f"Pull request: {result['prUrl']}\n\nUpdated file: {rel_path}\n"
+                    "Review the diff and Cloudflare Pages preview before merging.",
+                    parent=self,
+                )
+                webbrowser.open(result["prUrl"])
+            else:
+                messagebox.showwarning(
+                    "Branch prepared; PR needs attention",
+                    f"Branch: {result.get('branch', '')}\nFile: {rel_path}\n"
+                    f"{result.get('prNotice') or 'GitHub CLI did not return a PR URL.'}",
+                    parent=self,
+                )
+        except Exception as exc:
+            messagebox.showerror("Static CSIT PR failed", str(exc), parent=self)
 
 
 class CalendarNoticesWindow(tk.Toplevel):
