@@ -11,10 +11,6 @@ function cleanHeadingMarkdown(value: string): string {
   return text;
 }
 
-function renderHeadingMarkdown(value: string): string {
-  // Prevent "1. Heading" from being parsed as an ordered list inside MathRenderer.
-  return cleanHeadingMarkdown(value).replace(/^(\d+)\.(\s+)/, '$1\\.$2');
-}
 
 interface StructuredNoteReaderProps {
   sections: ChapterNoteSection[];
@@ -44,7 +40,7 @@ function Subsection({ item, depth = 0 }: { item: ChapterNoteSubsection; depth?: 
     : 'text-base sm:text-lg font-semibold text-[#344456]';
   return (
     <section className="space-y-3">
-      <Heading className={headingClass}><MathRenderer inline content={renderHeadingMarkdown(item.title)} /></Heading>
+      <Heading className={headingClass}><MathRenderer inline content={cleanHeadingMarkdown(item.title)} /></Heading>
       {item.content?.trim() ? <MathRenderer content={item.content} /> : null}
       {item.callout ? <Callout value={item.callout} /> : null}
       {item.subsections?.map((child, index) => (
@@ -62,14 +58,14 @@ export function StructuredNoteReader({ sections, topicTitle, subtopicTitle }: St
   return (
     <div className="structured-note-reader space-y-8">
       {topicTitle && !topicAlreadyInOutline ? (
-        <h2 className="text-xl sm:text-2xl font-bold text-[#1D3557]"><MathRenderer inline content={renderHeadingMarkdown(topicTitle)} /></h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#1D3557]"><MathRenderer inline content={cleanHeadingMarkdown(topicTitle)} /></h2>
       ) : null}
-      {subtopicTitle ? <p className="text-sm font-semibold text-[#53657A]"><MathRenderer inline content={renderHeadingMarkdown(subtopicTitle)} /></p> : null}
+      {subtopicTitle ? <p className="text-sm font-semibold text-[#53657A]"><MathRenderer inline content={cleanHeadingMarkdown(subtopicTitle)} /></p> : null}
       {sections.map((section, index) => (
         <section key={section.heading + '-' + index} className="note-section space-y-4 border-b border-slate-100 pb-7 last:border-0 last:pb-0">
           {section.heading?.trim() ? (
             <h2 className="border-b border-slate-100 pb-2 text-xl sm:text-2xl font-bold text-[#1D3557]">
-              <MathRenderer inline content={renderHeadingMarkdown(section.heading)} />
+              <MathRenderer inline content={cleanHeadingMarkdown(section.heading)} />
             </h2>
           ) : null}
           {section.content?.trim() ? <MathRenderer content={section.content} /> : null}
