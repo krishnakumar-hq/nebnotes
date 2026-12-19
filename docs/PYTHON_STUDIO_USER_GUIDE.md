@@ -26,7 +26,7 @@ You need Git, Node.js and Python 3.10 or newer available on PATH. The repository
 
 ## 2. Launch Python Studio
 
-Double-click:
+Double-click the canonical launcher:
 
 `tools\\python-studio\\RUN_PYTHON_STUDIO.bat`
 
@@ -35,6 +35,10 @@ Or launch it from PowerShell:
 ```powershell
 & ".\\tools\\python-studio\\RUN_PYTHON_STUDIO.bat"
 ```
+
+The older `scripts/Launch_NEbNotes_Universal_Content_Studio.bat` shortcut and direct `scripts/nebnotes_universal_content_studio.py` entrypoint now forward to the canonical application. The supported preview uses a dedicated `127.0.0.1` port and verifies the exact saved draft; it does not reuse an arbitrary process on `localhost:3000`.
+
+The repository pins Node.js `24.12.0` in `.node-version` and CI uses Node.js 24. Diagnostics now show the installed Node.js version and the repository pin separately. A mismatch is an environment consistency warning, not proof that a question or content record is invalid.
 
 On the first launch, the Windows launcher creates a local virtual environment at `tools/python-studio/.venv` and installs the free Python packages in `tools/python-studio/requirements.txt` (Pillow and pypdf). It then opens the desktop application.
 
@@ -48,7 +52,7 @@ The Studio must be launched from the actual NEB Notes Git checkout with the conf
 
 - **Home**: Project connection status, local draft status, recent activity and health checks.
 - **Study Content**: Choose Grade/Stream/Subject/Chapter or TU B.Sc. CSIT Semester/Course/Unit in the curriculum's official order. Edit using **Ordered Blocks (Visual)** or **Markdown + LaTeX Source**.
-- **Questions and MCQs**: Create and edit structured questions, import clearly formatted MCQ text, review uncertain answer keys and preview the student experience.
+- **Questions and MCQs**: Use the dedicated School MCQ Manager to create and edit questions, import a complete parsed queue, review missing or conflicting answers/options, preview in the desktop popup or the real website renderer, save private cloud drafts, and prepare static GitHub PRs.
 - **Notices and Calendar**: Work with notices and calendar events using Nepal's `Asia/Kathmandu` timezone and the repository's B.S./A.D. calendar conversion.
 - **Media Library**: Review local and cloud media assets, file types and storage limits. Animated GIFs are preserved.
 - **Website Preview**: Open the website's editor preview and inspect desktop/mobile layouts.
@@ -74,7 +78,7 @@ If the preview does not open, check `tools/python-studio/drafts/preview-server.l
 
 The project has different sources of truth for different content types:
 
-- Repository-backed curriculum and static MCQ records use a reviewable GitHub Pull Request.
+- Repository-backed curriculum and static MCQ records use a reviewable GitHub Pull Request. For School MCQs, use **School MCQ Management → Prepare Static GitHub PR**; the publisher must regenerate and verify `shared/data/mcqAnswerKeyMap.ts`. Generic **Publish** intentionally blocks private `school-mcq-draft` records because answer-key exposure in the public quiz path has not been removed across every student quiz flow.
 - Managed school, notice and supported CSIT content use the existing authenticated website APIs/D1 workflow.
 - Calendar records use the dedicated calendar manager rather than the generic editor.
 

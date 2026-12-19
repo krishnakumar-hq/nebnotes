@@ -2411,9 +2411,19 @@ def main() -> int:
         raise RuntimeError("NEB Notes Nepal Content Studio requires Python 3.10 or newer")
     app=ContentStudio();app.mainloop();return 0
 
-if __name__=="__main__":
-    try:raise SystemExit(main())
-    except Exception as exc:
-        try:messagebox.showerror("NEB Notes Nepal — Content Studio",str(exc))
-        except Exception:print(exc)
-        raise
+if __name__ == "__main__":
+    # Compatibility entrypoint only. Always launch the canonical app under
+    # tools/python-studio so preview, MCQ and publishing fixes stay consistent.
+    repository_root = Path(__file__).resolve().parents[1]
+    canonical_studio = repository_root / "tools" / "python-studio" / "nebnotes_studio.py"
+    if not canonical_studio.is_file():
+        raise SystemExit(
+            "The canonical Python Studio was not found. "
+            "Run tools/python-studio/RUN_PYTHON_STUDIO.bat from this repository."
+        )
+    completed = subprocess.run(
+        [sys.executable, str(canonical_studio)],
+        cwd=str(repository_root),
+        check=False,
+    )
+    raise SystemExit(completed.returncode)

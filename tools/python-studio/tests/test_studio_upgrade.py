@@ -36,7 +36,7 @@ from cloud.manifest_client import load_local_manifest
 from cloud.mcq_importer import parse_mcq_text
 from cloud.preview_server import build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.studio_updater import backup_studio_and_drafts, read_installed_version
-from cloud.static_publisher import collect_static_media_paths, stage_static_media_assets
+from cloud.static_publisher import collect_static_media_paths, find_tsx_cli, stage_static_media_assets
 
 
 class PreviewServerTests(unittest.TestCase):
@@ -93,6 +93,61 @@ class PreviewServerTests(unittest.TestCase):
             server.server_close()
             thread.join(timeout=2)
 
+
+    def test_parser_accepts_common_question_option_and_answer_key_formats(self):
+        source = """
+Q1: Which force changes the direction of motion?
+Option A: Friction
+(B) Normal reaction
+C. Gravity
+D) Magnetism
+Answer Key: (C).
+Explanation: Gravity can change the direction of motion.
+
+Question 2: Which wave is longitudinal?
+(A) Sound
+B) Light
+C: Radio
+D. X-ray
+Correct answer is (A).
+"""
+        parsed = parse_mcq_text(source)
+        self.assertEqual(len(parsed), 2)
+        self.assertFalse(parsed[0].needs_review)
+        self.assertEqual(parsed[0].options, {
+            "A": "Friction", "B": "Normal reaction", "C": "Gravity", "D": "Magnetism"
+        })
+        self.assertEqual(parsed[0].correct_key, "C")
+        self.assertFalse(parsed[1].needs_review)
+        self.assertEqual(parsed[1].correct_key, "A")
+        self.assertEqual(parsed[1].options["A"], "Sound")
+
+    def test_parser_flags_conflicting_answer_keys_without_overwriting_first(self):
+        source = "1. Choose the correct value.\nA) One\nB) Two\nC) Three\nD) Four\nAnswer: B\nCorrect answer: C"
+        parsed = parse_mcq_text(source)
+        self.assertEqual(len(parsed), 1)
+        self.assertTrue(parsed[0].needs_review)
+        self.assertEqual(parsed[0].correct_key, "B")
+        self.assertIn("Multiple conflicting answer keys found", parsed[0].review_reasons)
+
+    def test_tsx_lookup_finds_workspace_hoisted_cli_and_legacy_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            root_cli = root / "node_modules" / "tsx" / "dist" / "cli.mjs"
+            root_cli.parent.mkdir(parents=True)
+            root_cli.write_text("// root-hoisted tsx", encoding="utf-8")
+            web_cli = root / "web" / "node_modules" / "tsx" / "dist" / "cli.mjs"
+            web_cli.parent.mkdir(parents=True)
+            web_cli.write_text("// legacy web-local tsx", encoding="utf-8")
+            self.assertEqual(find_tsx_cli(root), root_cli)
+            root_cli.unlink()
+            self.assertEqual(find_tsx_cli(root), web_cli)
+
+    def test_legacy_universal_studio_launcher_forwards_to_canonical_app(self):
+        launcher = REPO_ROOT / "scripts" / "Launch_NEbNotes_Universal_Content_Studio.bat"
+        source = launcher.read_text(encoding="utf-8")
+        self.assertIn("RUN_PYTHON_STUDIO.bat", source)
+        self.assertNotIn("nebnotes_universal_content_studio.py", source)
 
 class OrderedBlockModelTests(unittest.TestCase):
     def test_static_record_media_assets_are_copied_into_clean_pr_worktree(self):

@@ -15,6 +15,12 @@ type PreviewFields = {
   instructions?: string; subQuestions?: PreviewQuestion[];
   sections?: Array<{ sectionName: string; instructions?: string; totalMarks?: number; questions: PreviewQuestion[] }>;
   questions?: Array<Record<string, unknown> & { question?: string }>;
+  options?: Array<{ key?: string; text?: string } | string> | Record<string, string>;
+  questionText?: string;
+  correctOptionKey?: string;
+  mcqExplanation?: string;
+  marks?: number;
+  difficulty?: string;
   attachments?: Array<{ label?: string; url: string; fileType?: string }>;
   image?: string;
   attachmentUrl?: string;
@@ -168,6 +174,50 @@ function RenderBachelorQuestions({ questions }: { questions?: PreviewFields['que
   </section>;
 }
 
+function RenderMcqPreview({ question, fields }: { question: string; fields: PreviewFields }) {
+  const [selected, setSelected] = useState('');
+  const [checked, setChecked] = useState(false);
+  const rawOptions = fields.options as Array<{ key?: string; text?: string } | string> | Record<string, string> | undefined;
+  const options = Array.isArray(rawOptions)
+    ? rawOptions.map((option, index) => ({
+        key: typeof option === 'string' ? String.fromCharCode(65 + index) : String(option.key || String.fromCharCode(65 + index)),
+        text: typeof option === 'string' ? option : String(option.text || ''),
+      }))
+    : rawOptions && typeof rawOptions === 'object'
+      ? ['A', 'B', 'C', 'D'].map(key => ({ key, text: String((rawOptions as Record<string, string>)[key] || '') }))
+      : [];
+  const correctKey = String(fields.correctOptionKey || '').trim().toUpperCase();
+  const correctOption = options.find((option, index) => option.key.toUpperCase() === correctKey || String(index) === correctKey);
+  const answerConfigured = Boolean(correctOption && correctOption.text.trim());
+  const isCorrect = checked && answerConfigured && selected === correctOption?.key;
+  const explanation = typeof fields.mcqExplanation === 'string' ? fields.mcqExplanation : '';
+
+  return <section className="my-5 space-y-4" aria-label="Student multiple-choice preview">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Multiple-choice question</span>
+      <span className="text-xs font-medium text-slate-500">{Number(fields.marks) > 0 ? fields.marks : 1} mark · {String(fields.difficulty || 'medium')} difficulty</span>
+    </div>
+    <h2 className="text-lg font-semibold leading-7 text-slate-900"><MathRenderer content={question} /></h2>
+    <fieldset className="space-y-2">
+      <legend className="sr-only">Choose one answer</legend>
+      {options.map(option => <label key={option.key} className={'flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition-colors ' + (selected === option.key ? 'border-emerald-700 bg-emerald-50' : 'border-slate-200 bg-white hover:bg-slate-50')}>
+        <input type="radio" name="studio-mcq-preview-answer" value={option.key} checked={selected === option.key}
+          onChange={() => { setSelected(option.key); setChecked(false); }} className="mt-1 accent-emerald-700" />
+        <span className="font-semibold text-slate-600">{option.key}.</span>
+        <span className="min-w-0 text-slate-800"><MathRenderer content={option.text || '(Option text missing)'} /></span>
+      </label>)}
+    </fieldset>
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" disabled={!selected} onClick={() => setChecked(true)} className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">Check answer</button>
+      {checked ? <button type="button" onClick={() => { setSelected(''); setChecked(false); }} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700">Try again</button> : null}
+    </div>
+    {checked ? <div aria-live="polite" className={'rounded-xl border p-4 text-sm ' + (answerConfigured ? (isCorrect ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : 'border-amber-200 bg-amber-50 text-amber-950') : 'border-amber-200 bg-amber-50 text-amber-950')}>
+      <p className="font-semibold">{!answerConfigured ? 'Answer key missing — editorial review required.' : isCorrect ? 'Correct answer.' : 'Not quite. Correct option: ' + correctOption?.key + '.'}</p>
+      {explanation ? <div className="mt-2"><MathRenderer content={explanation} /></div> : null}
+    </div> : <p className="text-xs text-slate-500">Choose an option and check your answer. Feedback and explanation stay hidden until you submit.</p>}
+  </section>;
+}
+
 function PreviewBody() {
   const params = useSearchParams(), id = params.get('id') || '';
   const [draft,setDraft]=useState<PreviewDraft|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
@@ -187,6 +237,7 @@ function PreviewBody() {
   const context=draft.context||{},fields=draft.fields||{};
   const isNote=draft.contentType==='school-notes',isAssignment=draft.contentType==='school-assignment';
   const isModelPaper=draft.contentType==='school-model-paper',isBachelor=draft.contentType==='bachelor-resource';
+  const isMcq=draft.contentType==='school-mcq-draft' || draft.contentType==='school-mcq';
   const sections=isNote?parseOutline(draft.body||'',draft.title||''):[];
   return <main className={`mx-auto px-4 py-8 transition-all ${viewport === 'mobile' ? 'max-w-[410px]' : 'max-w-5xl sm:px-8'}`}>
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -209,7 +260,8 @@ function PreviewBody() {
       {isNote?<StructuredNoteReader sections={sections} topicTitle={typeof context.topicTitle==='string'?context.topicTitle:undefined} subtopicTitle={typeof context.subtopicTitle==='string'?context.subtopicTitle:undefined}/>:null}
       {isAssignment?<RenderAssignment fields={fields}/>:null}
       {isModelPaper?<RenderModelPaper fields={fields}/>:null}
-      {!isNote&&!isAssignment&&!isModelPaper?<div className="space-y-4">
+      {isMcq?<RenderMcqPreview question={draft.question || String(fields.questionText || '')} fields={fields}/>:null}
+      {!isNote&&!isAssignment&&!isModelPaper&&!isMcq?<div className="space-y-4">
         {draft.question?<h2 className="text-lg font-semibold text-slate-900"><MathRenderer content={draft.question}/></h2>:null}
         <MathRenderer content={draft.body||''}/>
       </div>:null}

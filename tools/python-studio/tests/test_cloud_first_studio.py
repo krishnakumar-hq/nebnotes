@@ -174,6 +174,41 @@ class StaticPublisherTests(unittest.TestCase):
             self.assertIn("shared/data/records.ts", result["modifiedPaths"])
             self.assertIn('"title": "After"', source.read_text(encoding="utf-8"))
 
+    def test_json_backed_mcq_patch_also_regenerates_and_verifies_answer_key_map(self):
+        with tempfile.TemporaryDirectory() as repo_tmp, tempfile.TemporaryDirectory() as tooling_tmp:
+            repo = Path(repo_tmp)
+            tooling = Path(tooling_tmp)
+            record_path = repo / "shared/data/editor-content/mcq.json"
+            record_path.parent.mkdir(parents=True)
+            (repo / "scripts").mkdir(parents=True)
+            (repo / "scripts/generate-mcq-answer-key.ts").write_text("// fixture", encoding="utf-8")
+            tsx = tooling / "node_modules/tsx/dist/cli.mjs"
+            tsx.parent.mkdir(parents=True)
+            tsx.write_text("// workspace-hoisted tsx", encoding="utf-8")
+            map_file = repo / "shared/data/mcqAnswerKeyMap.ts"
+            record = {"id": "json-mcq-01", "type": "mcq", "correctOptionKey": "B"}
+
+            def fake_generator(args, **kwargs):
+                self.assertEqual(Path(args[2]), repo / "scripts/generate-mcq-answer-key.ts")
+                map_file.write_text(
+                    'export const MCQ_ANSWER_KEY_MAP = {\n  "json-mcq-01": ["b"]\n};\n',
+                    encoding="utf-8",
+                )
+                return mock.MagicMock(returncode=0, stdout="", stderr="")
+
+            with mock.patch("cloud.static_publisher.subprocess.run", side_effect=fake_generator):
+                result = apply_static_record_patch(
+                    repo,
+                    "shared/data/editor-content/mcq.json",
+                    record,
+                    mode="update",
+                    tooling_repo=tooling,
+                )
+
+            self.assertIn("shared/data/editor-content/mcq.json", result["modifiedPaths"])
+            self.assertIn("shared/data/mcqAnswerKeyMap.ts", result["modifiedPaths"])
+            self.assertEqual(json.loads(record_path.read_text(encoding="utf-8"))["id"], "json-mcq-01")
+
     def test_existing_mcq_keeps_unrelated_intermediate_steps(self):
         existing = {
             "id": "g12-phy-c01-mcq-001",

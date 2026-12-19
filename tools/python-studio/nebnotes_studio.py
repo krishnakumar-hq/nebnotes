@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import tkinter as tk
 import urllib.error
 import urllib.request
@@ -2351,7 +2352,11 @@ class ContentStudio(tk.Tk):
         SiteLibraryWindow(self, self.sync_client, self.admin_client, self.media_client, self.subjects, self.chapters, self.courses, self._open_synced_record)
 
     def _open_mcq_manager(self):
-        SchoolMcqManagerWindow(self, ROOT, self.sync_client, self.admin_client, self._ensure_cloud_store, self.subjects, self.chapters)
+        SchoolMcqManagerWindow(
+            self, ROOT, self.sync_client, self.admin_client,
+            self._ensure_cloud_store, self.subjects, self.chapters,
+            preview_callback=self._preview_draft,
+        )
 
     def _open_csit_manager(self):
         CsitManagerWindow(self, ROOT, self.admin_client, self.courses)
@@ -3478,26 +3483,32 @@ class ContentStudio(tk.Tk):
             )
             if not draft["title"] or not (draft["body"] or draft["question"] or structured):
                 raise ValueError("Enter a title and content or structured questions before previewing.")
-
-            PREVIEW_ROOT.mkdir(parents=True, exist_ok=True)
-            preview_id = uuid.uuid4().hex
-            atomic_json(PREVIEW_ROOT / (preview_id + ".json"), draft)
-
-            process = getattr(self, "preview_server_process", None)
-            port = getattr(self, "preview_server_port", None)
-            if process is None or process.poll() is not None or not port:
-                port = find_available_loopback_port()
-                page_url, draft_url = build_preview_urls(port, preview_id)
-                self._start_preview_server(port)
-            else:
-                page_url, draft_url = build_preview_urls(port, preview_id)
-
-            self.status.set("Starting the local website preview and checking its page and draft…")
-            self._open_preview_when_ready(
-                page_url, draft_url, preview_id, attempts=60
-            )
+            self._preview_draft(draft)
         except Exception as exc:
             messagebox.showerror("Preview could not start", str(exc), parent=self)
+
+    def _preview_draft(self, draft: dict) -> None:
+        """Render any private local draft (including a school MCQ) in the website UI."""
+        if not isinstance(draft, dict) or not str(draft.get("title") or "").strip():
+            raise ValueError("A title is required before opening the website preview.")
+
+        PREVIEW_ROOT.mkdir(parents=True, exist_ok=True)
+        preview_id = uuid.uuid4().hex
+        preview_payload = dict(draft)
+        preview_payload["id"] = preview_id
+        atomic_json(PREVIEW_ROOT / (preview_id + ".json"), preview_payload)
+
+        process = getattr(self, "preview_server_process", None)
+        port = getattr(self, "preview_server_port", None)
+        if process is None or process.poll() is not None or not port:
+            port = find_available_loopback_port()
+            page_url, draft_url = build_preview_urls(port, preview_id)
+            self._start_preview_server(port)
+        else:
+            page_url, draft_url = build_preview_urls(port, preview_id)
+
+        self.status.set("Starting the local website renderer and verifying this saved draft…")
+        self._open_preview_when_ready(page_url, draft_url, preview_id, attempts=60)
 
     def _start_preview_server(self, port: int) -> None:
         """Start an isolated Next.js development server on a dedicated loopback port."""
@@ -3544,35 +3555,66 @@ class ContentStudio(tk.Tk):
     def _open_preview_when_ready(
         self, page_url: str, draft_url: str, preview_id: str, attempts: int
     ) -> None:
+        """Poll the local Next server off the Tk thread so the desktop UI stays responsive."""
         process = getattr(self, "preview_server_process", None)
         if process is not None and process.poll() is not None:
-            self.status.set("Website preview server stopped before it became ready.")
-            details = self._preview_log_tail()
-            message = "The local Next.js preview server exited before the preview loaded."
-            if details:
-                message += "\n\nLatest server output:\n" + details[-5000:]
-            messagebox.showerror("Preview server stopped", message, parent=self)
+            self._show_preview_server_stopped()
             return
 
-        if preview_server_ready(page_url, draft_url, preview_id):
-            opened = webbrowser.open(page_url, new=2)
-            if opened:
-                self.status.set("Website preview opened · local only · not published")
-            else:
-                self.status.set("Preview is ready, but no browser could be opened automatically.")
-                messagebox.showinfo(
-                    "Preview is ready",
-                    "The website preview is ready. Open this address in your browser:\n\n" + page_url,
-                    parent=self,
+        result = {"done": False, "ready": False}
+
+        def check_server() -> None:
+            try:
+                result["ready"] = preview_server_ready(page_url, draft_url, preview_id)
+            except Exception:
+                result["ready"] = False
+            finally:
+                result["done"] = True
+
+        threading.Thread(
+            target=check_server,
+            name="NEBNotesPreviewReadiness",
+            daemon=True,
+        ).start()
+
+        def poll_result() -> None:
+            try:
+                if not self.winfo_exists():
+                    return
+            except tk.TclError:
+                return
+
+            active_process = getattr(self, "preview_server_process", None)
+            if active_process is not None and active_process.poll() is not None:
+                self._show_preview_server_stopped()
+                return
+
+            if not result["done"]:
+                self.after(100, poll_result)
+                return
+
+            if result["ready"]:
+                opened = webbrowser.open(page_url, new=2)
+                if opened:
+                    self.status.set("Website preview opened · local only · not published")
+                else:
+                    self.status.set("Preview is ready, but no browser could be opened automatically.")
+                    messagebox.showinfo(
+                        "Preview is ready",
+                        "The website preview is ready. Open this address in your browser:\n\n" + page_url,
+                        parent=self,
+                    )
+                return
+
+            if attempts > 0:
+                self.after(
+                    900,
+                    lambda: self._open_preview_when_ready(
+                        page_url, draft_url, preview_id, attempts - 1
+                    ),
                 )
-        elif attempts > 0:
-            self.after(
-                1000,
-                lambda: self._open_preview_when_ready(
-                    page_url, draft_url, preview_id, attempts - 1
-                ),
-            )
-        else:
+                return
+
             self.status.set("Website preview did not become ready.")
             details = self._preview_log_tail()
             message = (
@@ -3582,6 +3624,16 @@ class ContentStudio(tk.Tk):
             if details:
                 message += "\n\nLatest server output:\n" + details[-5000:]
             messagebox.showerror("Preview unavailable", message, parent=self)
+
+        self.after(100, poll_result)
+
+    def _show_preview_server_stopped(self) -> None:
+        self.status.set("Website preview server stopped before it became ready.")
+        details = self._preview_log_tail()
+        message = "The local Next.js preview server exited before the preview loaded."
+        if details:
+            message += "\n\nLatest server output:\n" + details[-5000:]
+        messagebox.showerror("Preview server stopped", message, parent=self)
 
     def _convert_date_values(self, raw: str | None = None, system: str | None = None) -> dict:
         return convert_repository_date(ROOT, system or self.date_system.get(), raw if raw is not None else self.date_ad.get())

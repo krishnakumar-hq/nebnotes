@@ -3,9 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const previewId = 'f'.repeat(32);
+const notePreviewId = 'd'.repeat(32);
+const mcqPreviewId = 'a'.repeat(32);
 const missingPreviewId = 'e'.repeat(32);
 const previewRoot = path.resolve('web/public/__editor-preview');
 const previewFile = path.join(previewRoot, previewId + '.json');
+const notePreviewFile = path.join(previewRoot, notePreviewId + '.json');
+const mcqPreviewFile = path.join(previewRoot, mcqPreviewId + '.json');
 
 const previewDraft = {
   schemaVersion: 1,
@@ -21,14 +25,54 @@ const previewDraft = {
   status: 'draft',
 };
 
+const notePreviewDraft = {
+  schemaVersion: 1,
+  id: notePreviewId,
+  contentType: 'school-notes',
+  title: 'Recent Trends in Physics & Seismology',
+  summary: '',
+  question: '',
+  body: '**25.1 Earthquake**\n\n**25.1.1 Introduction**\n\nAn earthquake is the sudden shaking of the Earth.',
+  fields: {},
+  context: { programme: 'school', grade: '12', label: 'Grade 12 / Physics' },
+  status: 'draft',
+};
+
+const mcqPreviewDraft = {
+  schemaVersion: 1,
+  id: mcqPreviewId,
+  contentType: 'school-mcq-draft',
+  title: 'MCQ Website Preview',
+  question: 'Which force changes the direction of motion?',
+  body: '',
+  fields: {
+    options: [
+      { key: 'A', text: 'Friction' },
+      { key: 'B', text: 'Gravity' },
+      { key: 'C', text: 'Mass' },
+      { key: 'D', text: 'Density' },
+    ],
+    correctOptionKey: 'B',
+    mcqExplanation: 'Gravity can change the direction of motion.',
+    marks: 1,
+    difficulty: 'medium',
+  },
+  context: { programme: 'school', grade: '12', label: 'Grade 12 / Physics' },
+  status: 'draft',
+};
+
 test.beforeAll(() => {
   fs.mkdirSync(previewRoot, { recursive: true });
   fs.writeFileSync(previewFile, JSON.stringify(previewDraft, null, 2), 'utf8');
+  fs.writeFileSync(notePreviewFile, JSON.stringify(notePreviewDraft, null, 2), 'utf8');
+  fs.writeFileSync(mcqPreviewFile, JSON.stringify(mcqPreviewDraft, null, 2), 'utf8');
 });
 
 test.afterAll(() => {
+  for (const file of [previewFile, notePreviewFile, mcqPreviewFile]) {
+    try { fs.unlinkSync(file); } catch { /* another run may already have cleaned it */ }
+  }
   try {
-    fs.unlinkSync(previewFile);
     if (fs.readdirSync(previewRoot).length === 0) fs.rmdirSync(previewRoot);
   } catch {
     // The ignored preview folder may contain another Studio preview file.
@@ -57,6 +101,31 @@ test('Python Studio local preview loads the saved draft through the real website
   await expect(page.locator('main.mx-auto').first()).toHaveClass(/max-w-\[410px\]/);
   await page.getByRole('button', { name: 'Desktop' }).click();
   await expect(page.locator('main.mx-auto').first()).not.toHaveClass(/max-w-\[410px\]/);
+});
+
+test('note preview renders Markdown headings without exposing asterisks', async ({ page }) => {
+  const response = await page.goto('/editor-preview?id=' + notePreviewId, { waitUntil: 'domcontentloaded' });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading', { name: '25.1 Earthquake' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '25.1.1 Introduction' })).toBeVisible();
+  const rendered = await page.locator('main.mx-auto').innerText();
+  expect(rendered).not.toContain('**');
+  await expect(page.getByText('An earthquake is the sudden shaking of the Earth.')).toBeVisible();
+});
+
+test('MCQ website preview hides the answer until an attempt is checked', async ({ page }) => {
+  const response = await page.goto('/editor-preview?id=' + mcqPreviewId, { waitUntil: 'domcontentloaded' });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading', { name: mcqPreviewDraft.question })).toBeVisible();
+  await expect(page.getByText('Gravity can change the direction of motion.')).toHaveCount(0);
+  await page.getByRole('radio', { name: /A\. Friction/ }).check();
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await expect(page.getByText('Not quite. Correct option: B.')).toBeVisible();
+  await expect(page.getByText('Gravity can change the direction of motion.')).toBeVisible();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await page.getByRole('radio', { name: /B\. Gravity/ }).check();
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await expect(page.getByText('Correct answer.')).toBeVisible();
 });
 
 test('preview route gives useful errors for invalid and missing local drafts', async ({ page }) => {
