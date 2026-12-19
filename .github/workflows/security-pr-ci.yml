@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - master
+      - security/dependency-modernization-20261219
       - krishnakumar-hq-security-hardening
       - feature/nebnotes-admin-content-studio
 
