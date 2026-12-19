@@ -130,6 +130,17 @@ def inspect_static_module_writability(repo: Path, rel_path: str) -> dict[str, An
         return {"ok": False, "readOnly": True, "reason": (res.stderr or res.stdout or "AST inspect failed").strip()}
 
 
+def find_tsx_cli(tool_root: Path) -> Path | None:
+    """Find tsx in npm workspace-hoisted and legacy web-local dependency layouts."""
+    candidates = [
+        tool_root / "node_modules/tsx/dist/cli.mjs",
+        tool_root / "web/node_modules/tsx/dist/cli.mjs",
+        tool_root.parent / "EduAPP/node_modules/tsx/dist/cli.mjs",
+        tool_root.parent / "EduAPP/web/node_modules/tsx/dist/cli.mjs",
+    ]
+    return next((candidate for candidate in candidates if candidate.is_file()), None)
+
+
 def apply_static_record_patch(
     repo: Path,
     rel_path: str,
@@ -170,22 +181,37 @@ def apply_static_record_patch(
     finally:
         tmp_json.unlink(missing_ok=True)
 
-    # Regenerate MCQ answer-key map when an MCQ record is updated/inserted
+    # The generated map is part of the MCQ record: it must never be silently skipped.
+    # npm workspaces hoist web devDependencies to <repo>/node_modules by default.
     if record.get("type") == "mcq":
-        tsx_candidates = [
-            tool_root / "web/node_modules/tsx/dist/cli.mjs",
-            tool_root.parent / "EduAPP/web/node_modules/tsx/dist/cli.mjs",
-        ]
-        tsx = next((p for p in tsx_candidates if p.is_file()), None)
+        tsx = find_tsx_cli(tool_root)
         gen_script = repo / "scripts/generate-mcq-answer-key.ts"
-        if tsx and gen_script.is_file():
-            kres = subprocess.run(
-                ["node", str(tsx), str(gen_script)],
-                cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+        map_file = repo / "shared/data/mcqAnswerKeyMap.ts"
+        if tsx is None:
+            raise RuntimeError(
+                "Cannot regenerate the MCQ answer-key map: tsx was not found in "
+                "node_modules or web/node_modules. Run 'npm ci --legacy-peer-deps' "
+                "from the repository root, then retry."
             )
-            if kres.returncode != 0:
-                raise RuntimeError(f"MCQ answer-key map regeneration failed: {kres.stderr or kres.stdout}")
-            modified.append("shared/data/mcqAnswerKeyMap.ts")
+        if not gen_script.is_file():
+            raise RuntimeError(f"Cannot regenerate the MCQ answer-key map: missing {gen_script}.")
+        kres = subprocess.run(
+            ["node", str(tsx), str(gen_script)],
+            cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+        )
+        if kres.returncode != 0:
+            details = (kres.stderr or kres.stdout or "No generator output").strip()
+            raise RuntimeError(f"MCQ answer-key map regeneration failed: {details}")
+        if not map_file.is_file():
+            raise RuntimeError("The answer-key generator reported success but did not create shared/data/mcqAnswerKeyMap.ts.")
+        map_source = map_file.read_text(encoding="utf-8")
+        record_id = str(record.get("id") or "").strip()
+        if record_id and re.search(r'^\s*"' + re.escape(record_id) + r'"\s*:', map_source, re.MULTILINE) is None:
+            raise RuntimeError(
+                f"The regenerated MCQ answer-key map does not contain '{record_id}'. "
+                "The publishing branch was not staged."
+            )
+        modified.append("shared/data/mcqAnswerKeyMap.ts")
 
     return {"ok": True, "modifiedPaths": modified}
 
