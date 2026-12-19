@@ -192,7 +192,7 @@ def apply_static_record_patch(
 
 
 _PUBLIC_MEDIA_RE = re.compile(
-    r"(?P<path>/(?:images|documents|videos|audio|notices)/[A-Za-z0-9._~%+/-]+)"
+    r"(?<![A-Za-z0-9:/])(?P<path>/(?:images|documents|videos|audio|notices)/[A-Za-z0-9._~%+/-]+)"
 )
 _PUBLIC_MEDIA_ROOTS = {"images", "documents", "videos", "audio", "notices"}
 
