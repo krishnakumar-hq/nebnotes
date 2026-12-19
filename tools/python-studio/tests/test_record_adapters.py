@@ -140,6 +140,70 @@ class RecordAdapterTests(unittest.TestCase):
         self.assertEqual(calendar.save_route, "calendar-events")
         self.assertEqual(static.save_route, "static-pr")
 
+    def test_static_and_legacy_csit_records_never_route_to_d1(self):
+        record = {
+            "id": "csit-static-1",
+            "programmeId": "csit",
+            "curriculumProfileId": "csit-2079-grading",
+            "semesterNumber": 1,
+            "courseId": "csit-2079-csc116",
+            "unitId": "csc116-unit-1",
+            "unitNumber": 1,
+            "resourceType": "notes",
+            "title": "Static Number Systems",
+            "content": "Binary and hexadecimal",
+            "questions": [{"id": "q1"}],
+            "attachments": [{"url": "/handout.pdf"}],
+            "blocks": [{"type": "text", "text": "Preserve"}],
+        }
+        static = SourceRecordAdapter.from_fetched(
+            {"id": record["id"], "contentType": "csit:notes", "source": "static"},
+            record,
+        )
+        server_static = SourceRecordAdapter.from_fetched(
+            {"id": record["id"], "contentType": "csit:notes", "source": "server-static"},
+            record,
+        )
+        legacy = SourceRecordAdapter.from_fetched(
+            {"id": record["id"], "contentType": "csit:notes", "source": "legacy-firestore"},
+            record,
+        )
+        self.assertEqual(static.save_route, "static-pr")
+        self.assertEqual(server_static.save_route, "static-pr")
+        self.assertEqual(legacy.save_route, "read-only")
+        self.assertEqual(static.display_text(), record["content"])
+        updated = static.build_static_record_update(title="Updated", body="Updated content")
+        self.assertEqual(updated["content"], "Updated content")
+        self.assertEqual(updated["questions"], record["questions"])
+        self.assertEqual(updated["attachments"], record["attachments"])
+        self.assertEqual(updated["blocks"], record["blocks"])
+        with self.assertRaisesRegex(ValueError, "refusing a D1 write"):
+            static.build_bachelor_payload(title="Should not write")
+
+    def test_cloudflare_d1_csit_record_remains_writable(self):
+        record = {
+            "id": "csit-d1-1",
+            "programmeId": "csit",
+            "curriculumProfileId": "csit-2079-grading",
+            "semesterNumber": 1,
+            "courseId": "csit-2079-csc116",
+            "resourceType": "notes",
+            "title": "D1 record",
+            "content": "Text",
+            "questions": [{"id": "q1"}],
+            "attachments": [],
+            "blocks": [],
+            "version": 2,
+            "status": "published",
+            "source": "cloudflare-d1",
+        }
+        adapter = SourceRecordAdapter.from_fetched(
+            {"id": record["id"], "contentType": "csit:notes", "source": "cloudflare-d1"},
+            record,
+        )
+        self.assertEqual(adapter.save_route, "bachelor-resources")
+        self.assertEqual(adapter.build_bachelor_payload(title="Updated")["version"], 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
