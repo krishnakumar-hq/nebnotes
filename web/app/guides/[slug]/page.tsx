@@ -9,8 +9,9 @@ export function generateStaticParams() {
   return EDUCATIONAL_GUIDES.map((guide) => ({ slug: guide.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const guide = getGuideBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const guide = getGuideBySlug(slug);
   if (!guide) {
     return { title: 'Guide Not Found | NEB Notes Nepal' };
   }
@@ -35,8 +36,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function GuideDetailPage({ params }: { params: { slug: string } }) {
-  const guide = getGuideBySlug(params.slug);
+export default async function GuideDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const guide = getGuideBySlug(slug);
   if (!guide) {
     notFound();
   }

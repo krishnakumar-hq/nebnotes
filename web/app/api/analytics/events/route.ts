@@ -5,7 +5,6 @@ import { deriveStudentKey } from '../../../../lib/analytics/pseudonym';
 import { ingestAnalyticsBatch } from '../../../../lib/analytics/service';
 import type { AnalyticsBatchPayload } from '../../../../lib/analytics/types';
 
-export const runtime = 'edge';
 
 const eventsLimiter = new BoundedRateLimiter(60_000, 120);
 const MAX_PAYLOAD_BYTES = 65_536;

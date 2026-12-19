@@ -5,7 +5,6 @@ import { requirePermission, PRIMARY_SUPER_ADMIN_UID } from '../../../../lib/rbac
 import { getClientIp } from '../../../../lib/securityUtils';
 import { checkSharedRateLimit } from '../../../../lib/sharedRateLimit';
 
-export const runtime = 'edge';
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 
 async function digest(input: string) {

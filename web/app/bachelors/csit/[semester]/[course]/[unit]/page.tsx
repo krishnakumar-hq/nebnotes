@@ -24,14 +24,16 @@ export function generateStaticParams() {
   return params;
 }
 
-export default function CsitCourseUnitPage({
+export default async function CsitCourseUnitPage({
   params,
 }: {
-  params: { semester: string; course: string; unit: string };
+  params: Promise<{ semester: string; course: string; unit: string }>;
 }) {
-  const semesterSlug = params?.semester || 'semester-1';
-  const courseSlug = params?.course || '';
-  const unitSlug = params?.unit || '';
+  const {
+    semester: semesterSlug = 'semester-1',
+    course: courseSlug = '',
+    unit: unitSlug = '',
+  } = await params;
 
   const programme = BACHELOR_PROGRAMMES.find((p) => p.id === 'csit')!;
   const profileData = CURRICULUM_PROFILES.find(

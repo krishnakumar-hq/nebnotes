@@ -18,7 +18,7 @@ export async function verifyPrimaryAdminToken(
 }
 
 export async function requirePrimaryAdminPage(): Promise<void> {
-  const token = cookies().get(ADMIN_SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
   if (!token || !(await verifyPrimaryAdminToken(token))) {
     redirect('/admin/login?reason=owner-session-required');
   }

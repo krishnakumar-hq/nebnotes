@@ -8,7 +8,6 @@ import {
   updateStudentPreferences,
 } from '../../../../lib/analytics/service';
 
-export const runtime = 'edge';
 
 const studentLimiter = new BoundedRateLimiter(60_000, 60);
 

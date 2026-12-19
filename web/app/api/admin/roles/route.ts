@@ -10,7 +10,6 @@ import {
 } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
-export const runtime = 'edge';
 
 const rolesLimiter = new BoundedRateLimiter(60_000, 30);
 

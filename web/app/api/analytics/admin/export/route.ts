@@ -8,7 +8,6 @@ import {
   logAdminAuditAction,
 } from '../../../../../lib/analytics/service';
 
-export const runtime = 'edge';
 
 const exportLimiter = new BoundedRateLimiter(60_000, 20);
 

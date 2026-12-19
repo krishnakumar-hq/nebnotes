@@ -6,7 +6,6 @@ import { safeManagedAttachments } from '../../../lib/managedContentAttachments';
 import type { ManagedContentAttachment } from '../../../../shared/data/managedSiteContent';
 import { safeManagedContentBlocks } from '../../../../shared/data/managedContentBlocks';
 
-export const runtime = 'edge';
 
 const limiter = new BoundedRateLimiter(60_000, 120);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, public' };

@@ -10,7 +10,6 @@ import { safeManagedAttachments } from '../../../../lib/managedContentAttachment
 import { safeManagedContentBlocks } from '../../../../../shared/data/managedContentBlocks';
 import { getMediaBucket } from '../../../../lib/mediaBucket';
 
-export const runtime = 'edge';
 
 const ALLOWED_RESOURCE_TYPES: readonly BachelorResourceType[] = [
   'notes',

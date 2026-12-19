@@ -1,7 +1,11 @@
 name = "nebnotes"
-compatibility_date = "2024-11-01"
-compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = ".vercel/output/static"
+main = ".open-next/worker.js"
+compatibility_date = "2026-12-19"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
 
 [vars]
 NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaSyAENLq9pi23E6RezBdkIGweAUAfwvOz3Vk"

@@ -3,20 +3,21 @@ import { CHAPTERS, SUBJECTS } from '../../../../../../shared/data/curriculum';
 import { GRADE11_MATH_LEGACY_CHAPTERS } from '../../../../../../shared/data/grade11MathTextbookStructure';
 import { publicPageMetadata } from '../../../../../lib/seoMetadata';
 
-export const dynamicParams = false;
-
-export function generateStaticParams({
+export async function generateStaticParams({
   params,
 }: {
-  params: { subjectId: string };
-}): Array<{ chapterId: string }> {
+  params: { subjectId: string; chapterId?: string };
+}): Promise<Array<{ chapterId: string }>> {
+  // Next 16 passes parent route params as a promise at runtime, while its
+  // generated generateStaticParams type still describes the resolved object.
+  const { subjectId } = await params;
   const chapterParams = CHAPTERS
-    .filter((chapter) => chapter.subjectId === params.subjectId)
+    .filter((chapter) => chapter.subjectId === subjectId)
     .map((chapter) => ({ chapterId: chapter.id }));
 
   // Preserve legacy Grade 11 Mathematics chapter URLs. The client reader
   // redirects these aliases to their canonical textbook chapter routes.
-  if (params.subjectId === 'g11-sci-math') {
+  if (subjectId === 'g11-sci-math') {
     for (const chapterId of Object.keys(GRADE11_MATH_LEGACY_CHAPTERS)) {
       chapterParams.push({ chapterId });
     }
@@ -28,11 +29,12 @@ export function generateStaticParams({
 export async function generateMetadata({
   params,
 }: {
-  params: { subjectId: string; chapterId: string };
+  params: Promise<{ subjectId: string; chapterId: string }>;
 }): Promise<Metadata> {
-  const subject = SUBJECTS.find((item) => item.id === params.subjectId);
+  const { subjectId, chapterId } = await params;
+  const subject = SUBJECTS.find((item) => item.id === subjectId);
   const chapter = CHAPTERS.find(
-    (item) => item.id === params.chapterId && item.subjectId === params.subjectId
+    (item) => item.id === chapterId && item.subjectId === subjectId
   );
   if (!subject || !chapter) {
     return { title: 'Lesson resources | NEB Notes Nepal', robots: { index: false, follow: false } };

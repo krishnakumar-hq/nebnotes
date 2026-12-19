@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { getMediaBucket } from '../../../../lib/mediaBucket';
 
-export const runtime = 'edge';
 
 const CACHE_HEADERS = {
   'Cache-Control': 'public, max-age=0, s-maxage=0, must-revalidate',

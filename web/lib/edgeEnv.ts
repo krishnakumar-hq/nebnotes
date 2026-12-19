@@ -1,15 +1,12 @@
-const CLOUDFLARE_REQUEST_CONTEXT_SYMBOL = Symbol.for('__cloudflare-request-context__');
+import { getCloudflareEnv } from './cloudflareContext';
 
 /**
- * Reads an environment variable or Cloudflare Pages encrypted secret/binding
+ * Reads an environment variable or Cloudflare Worker secret/binding
  * consistently across Edge Runtime and Node.js local/test environments.
  */
 export function readEnvVar(name: string): string | undefined {
   try {
-    const ctx = (globalThis as unknown as Record<symbol, { env?: Record<string, unknown> } | undefined>)[
-      CLOUDFLARE_REQUEST_CONTEXT_SYMBOL
-    ];
-    const val = ctx?.env?.[name];
+    const val = getCloudflareEnv()?.[name];
     if (typeof val === 'string' && val.trim().length > 0) {
       return val;
     }

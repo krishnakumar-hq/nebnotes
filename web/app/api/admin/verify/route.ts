@@ -3,7 +3,6 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
-export const runtime = 'edge';
 
 const adminVerifyLimiter = new BoundedRateLimiter(60_000, 30);
 

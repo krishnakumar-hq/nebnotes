@@ -34,6 +34,12 @@ function loadWranglerPublicVars() {
 const isProd = process.env.NODE_ENV === 'production';
 
 const nextConfig = {
+  output: 'standalone',
+  // Keep Turbopack rooted at the npm workspace root so it resolves hoisted
+  // Next.js and shared curriculum packages from the repository lockfile.
+  turbopack: {
+    root: path.join(__dirname, '..'),
+  },
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
@@ -118,4 +124,11 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = async () => {
+  const { initOpenNextCloudflareForDev } = await import('@opennextjs/cloudflare');
+  await initOpenNextCloudflareForDev({
+    configPath: path.join(__dirname, 'wrangler.toml'),
+    remoteBindings: false,
+  });
+  return nextConfig;
+};

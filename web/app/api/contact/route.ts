@@ -4,7 +4,6 @@ import { getClientIp } from '../../../lib/securityUtils';
 import { readEnvVar } from '../../../lib/edgeEnv';
 import { verifyTurnstileToken } from '../../../lib/turnstileServer';
 
-export const runtime = 'edge';
 
 const ALLOWED_FEEDBACK_TYPES = [
   'Website suggestion',

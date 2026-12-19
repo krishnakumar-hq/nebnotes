@@ -473,7 +473,8 @@ a { text-underline-offset: .18em; }
   font-size: 1.1rem;
 }
 
-@media (max-width: 700px) {`n  .g12-nepali-sapana-visual {
+@media (max-width: 700px) {
+  .g12-nepali-sapana-visual {
     padding: 1rem;
   }
 
