@@ -109,7 +109,7 @@ test('note preview renders Markdown headings without exposing asterisks', async 
   await expect(page.getByRole('heading', { name: '25.1 Earthquake' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '25.1.1 Introduction' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Important Magnitude Scales' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /1\\. Richter Magnitude/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /1\. Richter Magnitude/ })).toBeVisible();
   const magnitudeHeading = page.locator('h3, h4, h5').filter({ hasText: '1. Richter Magnitude' }).first();
   await expect(magnitudeHeading.locator('.katex')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Answer:' })).toHaveCount(0);
