@@ -160,7 +160,7 @@ class StaticPublisherTests(unittest.TestCase):
             target_dir.mkdir(parents=True)
             source = target_dir / "records.ts"
             source.write_text(
-                'export const RECORDS = [{ id: "record-1", title: "Before" }];\\n',
+                'export const RECORDS = [{ id: "record-1", title: "Before" }];' + chr(10),
                 encoding="utf-8",
             )
             result = apply_static_record_patch(
