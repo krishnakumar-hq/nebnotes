@@ -189,7 +189,7 @@ class StaticPublisherTests(unittest.TestCase):
             record = {"id": "json-mcq-01", "type": "mcq", "correctOptionKey": "B"}
 
             def fake_generator(args, **kwargs):
-                self.assertEqual(Path(args[1]), repo / "scripts/generate-mcq-answer-key.ts")
+                self.assertEqual(Path(args[2]), repo / "scripts/generate-mcq-answer-key.ts")
                 map_file.write_text(
                     'export const MCQ_ANSWER_KEY_MAP = {\n  "json-mcq-01": ["b"]\n};\n',
                     encoding="utf-8",
