@@ -310,7 +310,7 @@ def is_local_file_path(src: str) -> bool:
 
 
 def _read_latex_group(source: str, start: int) -> int | None:
-    """Return the index after a balanced {...} argument, or None if absent/invalid."""
+    """Return the index after one balanced {...} argument, or None when missing."""
     index = start
     while index < len(source) and source[index].isspace():
         index += 1
@@ -337,10 +337,10 @@ def _read_latex_group(source: str, start: int) -> int | None:
 
 
 def validate_math_markdown(markdown: str) -> list[str]:
-    """Find broken Markdown/KaTeX delimiters and incomplete common LaTeX commands.
+    """Report malformed Markdown math and common incomplete LaTeX commands.
 
-    This function intentionally diagnoses rather than guesses repairs. A malformed
-    formula must be corrected at the source before it can be published.
+    This is a strict preflight, not an auto-corrector: formulas with missing
+    information must be fixed in the author's source rather than guessed.
     """
     errors: list[str] = []
     lines = (markdown or "").splitlines()
@@ -349,20 +349,23 @@ def validate_math_markdown(markdown: str) -> list[str]:
     in_display = False
     display_start = 0
     display_lines: list[tuple[int, str]] = []
+    tick = chr(96)
 
     def inspect_expression(expression_lines: list[tuple[int, str]]) -> None:
-        if not expression_lines:
-            errors.append(f"Line {display_start}: display equation is empty.")
+        if not expression_lines or not any(value.strip() for _, value in expression_lines):
+            source_line = expression_lines[0][0] if expression_lines else display_start or 1
+            errors.append(f"Line {source_line}: math expression is empty.")
             return
-        expression = "\n".join(item[1] for item in expression_lines)
+
+        expression = "\n".join(value for _, value in expression_lines)
         first_line = expression_lines[0][0]
 
         for line_number, source_line in expression_lines:
-            match = re.search(r"(\\+)\s*$", source_line)
-            if match and len(match.group(1)) % 2 == 1:
+            trailing = re.search(r"(\\+)\s*$", source_line)
+            if trailing and len(trailing.group(1)) % 2:
                 errors.append(
-                    f"Line {line_number}: a single trailing backslash is incomplete; "
-                    "remove it or use a valid \\\\ row break inside an aligned environment."
+                    f"Line {line_number}: math ends with a single backslash. "
+                    "Remove it, or use two backslashes only for a row break in an aligned equation."
                 )
 
         depth = 0
@@ -378,11 +381,11 @@ def validate_math_markdown(markdown: str) -> list[str]:
                 continue
             depth += 1 if char == "{" else -1
             if depth < 0:
-                errors.append(f"Line {first_line}: LaTeX contains an unmatched closing brace.")
+                errors.append(f"Line {first_line}: math contains an unmatched closing brace.")
                 depth = 0
                 break
         if depth > 0:
-            errors.append(f"Line {first_line}: LaTeX contains an unclosed opening brace.")
+            errors.append(f"Line {first_line}: math contains an unclosed opening brace.")
 
         for command_match in re.finditer(
             r"\\(frac|dfrac|tfrac|boxed|text|mathrm|mathbf|mathit|operatorname|sqrt)\b",
@@ -396,31 +399,40 @@ def validate_math_markdown(markdown: str) -> list[str]:
                 if position < len(expression) and expression[position] == "[":
                     close = expression.find("]", position + 1)
                     if close < 0:
-                        errors.append(f"Line {first_line}: \\\\sqrt has an unclosed optional root index.")
+                        errors.append(f"Line {first_line}: \\sqrt has an unclosed optional root index.")
                         continue
                     position = close + 1
+
             first_group_end = _read_latex_group(expression, position)
             if first_group_end is None:
-                errors.append(
-                    f"Line {first_line}: \\\\{command} must be followed by a braced argument."
-                )
+                errors.append(f"Line {first_line}: \\{command} must be followed by a braced argument.")
                 continue
+
             if command in {"frac", "dfrac", "tfrac"}:
                 if _read_latex_group(expression, first_group_end) is None:
                     errors.append(
-                        f"Line {first_line}: \\\\{command} must have two braced arguments, "
-                        "for example \\\\frac{numerator}{denominator}."
+                        f"Line {first_line}: \\{command} must have two braced arguments, "
+                        "for example \\frac{numerator}{denominator}."
                     )
 
-        if re.search(r"\\=(?:\s|[0-9])", expression):
-            errors.append(f"Line {first_line}: invalid LaTeX command \\\\=; remove the stray backslash.")
-        begins = re.findall(r"\\begin\{([^{}]+)\}", expression)
-        ends = re.findall(r"\\end\{([^{}]+)\}", expression)
-        if sorted(begins) != sorted(ends):
-            errors.append(f"Line {first_line}: LaTeX environments opened with \\\\begin and closed with \\\\end do not match.")
+        if re.search(r"\\=(?=\s|[0-9])", expression):
+            errors.append(f"Line {first_line}: invalid LaTeX command \\=; remove the stray backslash.")
 
-    for index, line in enumerate(lines, start=1):
-        fence = re.match(r"^\s*(\x60{3,}|~~~+)", line)
+        environment_stack: list[str] = []
+        for match in re.finditer(r"\\(begin|end)\{([^{}]+)\}", expression):
+            action, name = match.groups()
+            if action == "begin":
+                environment_stack.append(name)
+            elif not environment_stack or environment_stack[-1] != name:
+                errors.append(f"Line {first_line}: LaTeX environment \\end{{{name}}} does not match its opening environment.")
+                break
+            else:
+                environment_stack.pop()
+        if environment_stack:
+            errors.append(f"Line {first_line}: LaTeX environment \\begin{{{environment_stack[-1]}}} has no matching \\end.")
+
+    for line_number, line in enumerate(lines, start=1):
+        fence = re.match(r"^\s*(" + re.escape(tick) + r"{3,}|~{3,})", line)
         if fence:
             marker = fence.group(1)[:3]
             if not in_fence:
@@ -432,59 +444,72 @@ def validate_math_markdown(markdown: str) -> list[str]:
             continue
 
         if in_display:
-            if "$" in line:
-                before, _delimiter, after = line.partition("$")
+            close_at = line.find("$$")
+            if close_at >= 0:
+                before = line[:close_at]
                 if before.strip():
-                    display_lines.append((index, before))
+                    display_lines.append((line_number, before))
                 inspect_expression(display_lines)
                 display_lines = []
                 in_display = False
-                if after.strip():
-                    errors.append(f"Line {index}: put text following a display equation on a separate Markdown line.")
+                if line[close_at + 2:].strip():
+                    errors.append(f"Line {line_number}: put text after a display equation on a separate Markdown line.")
             else:
-                display_lines.append((index, line))
+                display_lines.append((line_number, line))
             continue
 
-        if "$" in line:
-            first = line.find("$")
-            remainder = line[first + 2:]
-            if "$" in remainder:
-                expression, _delimiter, after = remainder.partition("$")
+        open_at = line.find("$$")
+        if open_at >= 0:
+            before = line[:open_at]
+            remainder = line[open_at + 2:]
+            if before.strip():
+                errors.append(f"Line {line_number}: put a display equation on its own Markdown line.")
+            close_at = remainder.find("$$")
+            if close_at >= 0:
+                expression = remainder[:close_at]
                 if expression.strip():
-                    inspect_expression([(index, expression)])
-                if after.strip():
-                    errors.append(f"Line {index}: put text following a display equation on a separate Markdown line.")
-                continue
-            if re.fullmatch(r"\\+\s*", remainder):
-                errors.append(f"Line {index}: display-math opening delimiter has an extra trailing backslash; use $ on its own line.")
-            if line[:first].strip():
-                errors.append(f"Line {index}: put a display equation on its own Markdown line.")
-            in_display = True
-            display_start = index
-            display_lines = [(index, remainder)] if remainder.strip() else []
+                    inspect_expression([(line_number, expression)])
+                if remainder[close_at + 2:].strip():
+                    errors.append(f"Line {line_number}: put text after a display equation on a separate Markdown line.")
+            else:
+                if remainder.strip() == "\\":
+                    errors.append(f"Line {line_number}: display-math opener has an extra backslash; use $$ alone.")
+                in_display = True
+                display_start = line_number
+                display_lines = [(line_number, remainder)] if remainder.strip() else []
             continue
 
-        without_code = re.sub(r"\x60[^\x60]*\x60", "", line)
-        inline_pattern = r"(?<!\\)(?<!\$)\$(?!\$)(.+?)(?<!\$)\$(?!\$)"
-        inline_matches = list(re.finditer(inline_pattern, without_code))
-        remaining = re.sub(inline_pattern, "", without_code)
-        if remaining.count("$") % 2:
-            errors.append(f"Line {index}: inline dollar-math delimiter is not paired.")
-        for match in inline_matches:
-            inspect_expression([(index, match.group(1))])
+        without_code = re.sub(re.escape(tick) + r"[^" + re.escape(tick) + r"]*" + re.escape(tick), "", line)
+        dollar_positions: list[int] = []
+        for char_index, char in enumerate(without_code):
+            if char != "$":
+                continue
+            backslashes = 0
+            cursor = char_index - 1
+            while cursor >= 0 and without_code[cursor] == "\\":
+                backslashes += 1
+                cursor -= 1
+            if backslashes % 2 == 0:
+                dollar_positions.append(char_index)
+        if len(dollar_positions) % 2:
+            errors.append(f"Line {line_number}: inline dollar-math delimiter is not paired.")
+            continue
+        for pair_index in range(0, len(dollar_positions), 2):
+            expression = without_code[dollar_positions[pair_index] + 1:dollar_positions[pair_index + 1]]
+            inspect_expression([(line_number, expression)])
 
     if in_display:
-        errors.append(f"Line {display_start}: display equation was opened with $ but no closing $ was found.")
+        errors.append(f"Line {display_start}: display equation was opened with $$ but has no closing $$ delimiter.")
         inspect_expression(display_lines)
     return list(dict.fromkeys(errors))
 
 
-
 def validate_blocks_for_publish(blocks: list[dict[str, Any]]) -> list[str]:
-    """Verify no ordered block contains an unpublished local OS path or invalid media reference."""
-    errors: list[str] = []
-    for math_issue in validate_math_markdown(blocks_to_markdown(blocks)):
-        errors.append(f"Math formatting: {math_issue}")
+    """Verify math syntax and that ordered blocks contain no unpublished local paths."""
+    errors = [
+        f"Math formatting: {issue}"
+        for issue in validate_math_markdown(blocks_to_markdown(blocks))
+    ]
     for idx, blk in enumerate(blocks, start=1):
         btype = blk.get("type", "paragraph")
         src = str(blk.get("src") or blk.get("url") or "").strip()
