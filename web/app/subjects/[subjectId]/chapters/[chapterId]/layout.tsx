@@ -21,7 +21,7 @@ export function generateStaticParams({
     }
   }
 
-  return [...new Map(chapterParams.map((item) => [item.chapterId, item])).values()];
+  return Array.from(new Map(chapterParams.map((item) => [item.chapterId, item])).values());
 }
 
 export async function generateMetadata({
