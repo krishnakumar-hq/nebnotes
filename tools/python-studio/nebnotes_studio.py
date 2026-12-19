@@ -641,21 +641,37 @@ def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
     def is_emphasis_label(title: str) -> bool:
         return re.sub(r"\s+", " ", title.strip()).rstrip(":").casefold() in emphasis_labels
 
+    def is_list_item_heading(title: str) -> bool:
+        return bool(re.match(r"^(?:\d+[.)]\s+|[A-Z]\.\s+)", title))
+
     def heading_level(title: str) -> int:
         hierarchical = re.match(r"^(\d+(?:\.\d+)+)\s+", title)
         if hierarchical:
             return min(6, len(hierarchical.group(1).split(".")))
         if re.match(r"^\d+[.)]\s+", title):
-            parent_level = stack[-1][0] if stack else 1
+            parent_level = next(
+                (level for level, node in reversed(stack)
+                 if not is_list_item_heading(node.get("heading") or node.get("title", ""))),
+                stack[-1][0] if stack else 1,
+            )
             return min(6, parent_level + 1)
         if re.match(r"^[A-Z]\.\s+", title):
             parent_level = next(
                 (level for level, node in reversed(stack)
                  if re.match(r"^\d+[.)]\s+", node.get("heading") or node.get("title", ""))),
-                stack[-1][0] if stack else 2,
+                next(
+                    (level for level, node in reversed(stack)
+                     if not is_list_item_heading(node.get("heading") or node.get("title", ""))),
+                    stack[-1][0] if stack else 2,
+                ),
             )
             return min(6, parent_level + 1)
         return min(6, (stack[-1][0] if stack else 2) + 1)
+
+    def clean_heading_title(value: str) -> str:
+        title = value.strip()
+        wrapped = re.fullmatch(r"(\*{1,3}|_{1,3})([\s\S]+?)\1", title)
+        return wrapped.group(2).strip() if wrapped else title
     def clean_node(node: dict) -> dict:
         node["content"] = "\n".join(node.pop("_lines", [])).strip()
         children = [clean_node(child) for child in node.pop("_children", [])]
@@ -687,7 +703,7 @@ def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
         bold_heading = None if in_fence else re.match(r"^\*\*(.+?)\*\*\s*$", stripped)
         heading: tuple[int, str] | None = None
         if markdown_heading:
-            heading = (len(markdown_heading.group(1)), markdown_heading.group(2).strip())
+            heading = (len(markdown_heading.group(1)), clean_heading_title(markdown_heading.group(2)))
         elif bold_heading and not is_emphasis_label(bold_heading.group(1)):
             title = bold_heading.group(1).strip()
             heading = (heading_level(title), title)
