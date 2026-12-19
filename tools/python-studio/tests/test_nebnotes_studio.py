@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -12,6 +13,25 @@ from unittest import mock
 STUDIO_DIR = Path(__file__).resolve().parents[1]
 if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
+
+# The model/validation tests do not create a GUI. Some Linux CI images ship
+# Python without the optional Tk bindings, so provide import-only stubs there.
+try:
+    import tkinter  # noqa: F401
+except ModuleNotFoundError:
+    tkinter_stub = types.ModuleType("tkinter")
+
+    class _TkBase:
+        pass
+
+    tkinter_stub.Tk = _TkBase
+    tkinter_stub.Toplevel = _TkBase
+    tkinter_stub.Misc = _TkBase
+    for _name in ("filedialog", "messagebox", "simpledialog", "ttk"):
+        _module = types.ModuleType(f"tkinter.{_name}")
+        setattr(tkinter_stub, _name, _module)
+        sys.modules[f"tkinter.{_name}"] = _module
+    sys.modules["tkinter"] = tkinter_stub
 
 SCRIPT = STUDIO_DIR / "nebnotes_studio.py"
 spec = importlib.util.spec_from_file_location("nebnotes_studio", SCRIPT)
