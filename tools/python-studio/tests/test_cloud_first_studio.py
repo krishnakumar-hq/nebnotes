@@ -20,7 +20,7 @@ from cloud.admin_export import build_admin_import_instructions, build_admin_pane
 from cloud.github_auth import check_github_connection
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError, validate_upload_candidate
-from cloud.static_publisher import build_school_mcq_record
+from cloud.static_publisher import apply_static_record_patch, build_school_mcq_record
 
 
 class FakeGitHubContentsRepo:
@@ -152,6 +152,28 @@ class CloudDraftStoreTests(unittest.TestCase):
 
 
 class StaticPublisherTests(unittest.TestCase):
+    def test_static_ast_patch_uses_tooling_checkout_for_clean_worktree(self):
+        tooling_repo = Path(__file__).resolve().parents[3]
+        with tempfile.TemporaryDirectory() as tmp:
+            clean_worktree = Path(tmp)
+            target_dir = clean_worktree / "shared" / "data"
+            target_dir.mkdir(parents=True)
+            source = target_dir / "records.ts"
+            source.write_text(
+                'export const RECORDS = [{ id: "record-1", title: "Before" }];\\n',
+                encoding="utf-8",
+            )
+            result = apply_static_record_patch(
+                clean_worktree,
+                "shared/data/records.ts",
+                {"id": "record-1", "title": "After"},
+                mode="update",
+                tooling_repo=tooling_repo,
+            )
+            self.assertTrue(result["ok"])
+            self.assertIn("shared/data/records.ts", result["modifiedPaths"])
+            self.assertIn('"title": "After"', source.read_text(encoding="utf-8"))
+
     def test_existing_mcq_keeps_unrelated_intermediate_steps(self):
         existing = {
             "id": "g12-phy-c01-mcq-001",
