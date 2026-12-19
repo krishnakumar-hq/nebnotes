@@ -34,12 +34,13 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
     PILImage = None
     ImageTk = None
 
-from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload
-from cloud.d1_admin_client import D1AdminClient
+from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
+from cloud.d1_admin_client import AdminApiError, D1AdminClient
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
 from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
+from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
 
 STUDIO_DIR = Path(__file__).resolve().parent
@@ -1685,7 +1686,9 @@ class ContentStudio(tk.Tk):
         self.media_client=D1MediaClient(base_url="https://nebnotes.pages.dev")
         self.admin_client=D1AdminClient(base_url="https://nebnotes.pages.dev")
         self.sync_client=WebsiteSyncClient(ROOT,self.admin_client,self.media_client)
+        self.active_adapter: SourceRecordAdapter | None = None
         self.active_record_meta={"source":"new","id":"","version":0}
+        self.record_source_var=tk.StringVar(value="Source: New local draft")
         self.cloud_status_var=tk.StringVar(value="Cloud: Not checked")
         self.auto_merge_after_checks=tk.BooleanVar(value=True)
         self.title("NEB Notes Nepal — Universal Content Studio")
@@ -1742,7 +1745,7 @@ class ContentStudio(tk.Tk):
         ttk.Label(navigation,text="Drafts stay private until a PR is reviewed and merged.",wraplength=168,justify="left",foreground="#64748B").pack(anchor="w")
         root=ttk.Frame(shell,padding=12); root.pack(side="left",fill="both",expand=True)
         ttk.Label(root,text="NEB Notes Nepal",font=("Segoe UI",21,"bold")).pack(anchor="w")
-        ttk.Label(root,text="One desktop studio for verified school curricula, TU B.Sc. CSIT, content drafts, real site preview and PR-based publishing",foreground="#555").pack(anchor="w",pady=(0,10))
+        ttk.Label(root,textvariable=self.record_source_var,foreground="#176B3A",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(0,6))
         loc=ttk.LabelFrame(root,text="1 · Curriculum / syllabus location",padding=8); loc.pack(fill="x",pady=(0,7))
         self.location_frame=loc
         row=ttk.Frame(loc); row.pack(fill="x")
@@ -2119,10 +2122,10 @@ class ContentStudio(tk.Tk):
         ttk.Button(window, text="Insert selected template", style="Publish.TButton", command=apply_selected).pack(pady=8)
 
     def _open_site_library(self):
-        SiteLibraryWindow(self, self.sync_client, self.admin_client, self.media_client, self.subjects, self._open_synced_record)
+        SiteLibraryWindow(self, self.sync_client, self.admin_client, self.media_client, self.subjects, self.chapters, self.courses, self._open_synced_record)
 
     def _open_mcq_manager(self):
-        SchoolMcqManagerWindow(self, self.sync_client, self.admin_client, self.subjects, self.chapters)
+        SchoolMcqManagerWindow(self, ROOT, self.sync_client, self.admin_client, self._ensure_cloud_store, self.subjects, self.chapters)
 
     def _open_csit_manager(self):
         CsitManagerWindow(self, self.admin_client, self.courses)
@@ -2131,44 +2134,66 @@ class ContentStudio(tk.Tk):
         CalendarNoticesWindow(self, self.admin_client, lambda sys_name, val: convert_repository_date(ROOT, sys_name, val))
 
     def _open_synced_record(self, item: dict, record: dict):
+        adapter = SourceRecordAdapter.from_fetched(item, record)
+        self.active_adapter = adapter
+        orig = adapter.original_snapshot
         self.active_record_meta = {
-            "source": item.get("source", "static"),
-            "id": str(item.get("id", "")),
-            "version": int(item.get("version") or 1),
-            "contentType": str(item.get("contentType", "")),
+            "source": adapter.source,
+            "id": adapter.record_id,
+            "version": int(orig.get("version") or 1),
+            "contentType": adapter.content_type,
         }
-        title = str(record.get("title") or record.get("questionText") or item.get("title") or "")
-        summary = str(record.get("summary") or "")
-        body = str(record.get("body") or record.get("lessonText") or record.get("content") or record.get("fullVerifiedAnswer") or "")
-        if not body and isinstance(record.get("sections"), list):
-            body = "\n\n".join(f"## {s.get('heading', '')}\n{s.get('content', '')}" for s in record["sections"])
+        self.record_source_var.set(
+            f"Source: {adapter.source} · ID: {adapter.record_id} · v{self.active_record_meta['version']} · Save route: {adapter.save_route}"
+        )
+        title = str(orig.get("title") or orig.get("questionText") or adapter.record_id or "")
+        summary = str(orig.get("summary") or "")
         self.title_var.set(title[:200])
         self.summary_var.set(summary[:800])
-        self.question_var.set(str(record.get("questionText") or ""))
+        self.question_var.set(str(orig.get("questionText") or ""))
         self.body.delete("1.0", "end")
-        self.body.insert("1.0", body)
-        self.status.set(f"Opened {self.active_record_meta['source']} record '{self.active_record_meta['id']}' (v{self.active_record_meta['version']})")
+        self.body.insert("1.0", adapter.display_text())
+        self.status.set(f"Opened {adapter.source} record '{adapter.record_id}' (immutable snapshot retained)")
 
     def _save_to_d1(self):
+        if self.active_adapter and self.active_adapter.save_route == "static-pr":
+            messagebox.showerror(
+                "Static Record — Use GitHub PR",
+                f"Record '{self.active_adapter.record_id}' is static repository content ({self.active_adapter.source}).\n"
+                "It will NOT be duplicated into D1. Use 'Publish · Create GitHub PR' or the MCQ/Static PR workflow.",
+                parent=self,
+            )
+            return
         if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client, self.media_client):
             return
         try:
             draft = self._draft_data()
-            bundle = build_admin_panel_payload(draft)
-            payload = dict(bundle["payload"])
-            if self.active_record_meta.get("source") == "cloudflare-d1" and self.active_record_meta.get("id"):
-                payload["id"] = self.active_record_meta["id"]
-                payload["version"] = self.active_record_meta.get("version", 1)
-            res = self.admin_client.save_site_content(payload)
-            saved = res.get("item") or {}
-            self.active_record_meta = {
-                "source": "cloudflare-d1",
-                "id": str(saved.get("id", "")),
-                "version": int(saved.get("version") or 1),
-                "contentType": str(saved.get("contentType", "")),
-            }
-            self.status.set(f"Saved to D1 ({self.active_record_meta['id']} · v{self.active_record_meta['version']})")
-            messagebox.showinfo("Saved to Website D1", f"Record '{saved.get('title')}' saved as {saved.get('status')} (v{saved.get('version')}).", parent=self)
+            if self.active_adapter and self.active_adapter.save_route == "bachelor-resources":
+                payload = self.active_adapter.build_bachelor_payload(
+                    title=draft["title"], summary=draft["summary"], content=draft["body"],
+                )
+                res = self.admin_client.save_bachelor_resource(payload)
+                saved = res.get("resource") or res
+            elif self.active_adapter and self.active_adapter.save_route == "site-content":
+                blocks, atts = build_ordered_blocks_from_markdown(draft["body"])
+                payload = self.active_adapter.build_site_content_payload(
+                    title=draft["title"], summary=draft["summary"], body=draft["body"],
+                    blocks=blocks or None, attachments=atts or None,
+                )
+                res = self.admin_client.save_site_content(payload)
+                saved = res.get("item") or {}
+            else:
+                bundle = build_admin_panel_payload(draft)
+                res = self.admin_client.save_site_content(dict(bundle["payload"]))
+                saved = res.get("item") or {}
+            self.active_record_meta["version"] = int(saved.get("version") or self.active_record_meta.get("version") or 1)
+            self.status.set(f"Saved to D1 ({saved.get('id', '')} · v{self.active_record_meta['version']})")
+            messagebox.showinfo("Saved to Website D1", f"Record '{saved.get('title', '')}' saved (v{self.active_record_meta['version']}).", parent=self)
+        except AdminApiError as exc:
+            if exc.status == 409:
+                messagebox.showerror("Version Conflict (HTTP 409)", f"{exc}\n\nReload from Site Library before saving.", parent=self)
+            else:
+                messagebox.showerror("D1 Save Failed", str(exc), parent=self)
         except Exception as exc:
             messagebox.showerror("D1 Save Failed", str(exc), parent=self)
 

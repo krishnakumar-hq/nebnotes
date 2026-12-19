@@ -1,12 +1,16 @@
 """Source-aware static repository & School MCQ publishing adapter.
 
-Preserves `SolvedQuestion` (`type: 'mcq'`) and `ChapterNote` schemas, never duplicates static
-records into D1, and stages clean-worktree PR branches against `origin/master`.
+Uses TypeScript AST patching (`scripts/studio_ts_patcher.mjs`), regenerates `MCQ_ANSWER_KEY_MAP`
+when MCQs change, and stages clean-worktree PR branches from `origin/master`.
+Never duplicates static records into D1 and never pushes directly to `master`.
 """
 from __future__ import annotations
 
 import json
-import re
+import shutil
+import subprocess
+import tempfile
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -28,8 +32,9 @@ def build_school_mcq_record(
     curriculum_ref: str = "",
     source_references: list[dict] | None = None,
     status: str = "published",
+    existing_record: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build a canonical `SolvedQuestion` (`type: 'mcq'`) record matching `shared/types.ts`."""
+    """Build or update a canonical `SolvedQuestion` (`type: 'mcq'`) preserving unrelated properties."""
     q_text = (question_text or "").strip()
     if not q_text:
         raise ValueError("MCQ question statement is required.")
@@ -43,23 +48,24 @@ def build_school_mcq_record(
             raise ValueError(f"Option {k} text is required.")
         formatted_options.append({"key": k, "text": opt_text})
 
-    record: dict[str, Any] = {
-        "id": (mcq_id or "").strip(),
-        "chapterId": chapter_id,
-        "subjectId": subject_id,
-        "grade": str(grade),
+    record: dict[str, Any] = dict(existing_record) if existing_record else {}
+    record.update({
+        "id": (mcq_id or record.get("id") or "").strip(),
+        "chapterId": chapter_id or record.get("chapterId", ""),
+        "subjectId": subject_id or record.get("subjectId", ""),
+        "grade": str(grade or record.get("grade", "")),
         "type": "mcq",
         "questionText": q_text,
         "marks": int(marks),
         "difficulty": difficulty if difficulty in ("easy", "medium", "hard") else "medium",
-        "intermediateSteps": [explanation.strip()] if explanation.strip() else [],
+        "intermediateSteps": [explanation.strip()] if explanation.strip() else record.get("intermediateSteps", []),
         "finalAnswer": f"Option {key}: {options[key].strip()}",
         "options": formatted_options,
         "correctOptionKey": key,
         "mcqExplanation": explanation.strip(),
         "status": status,
-        "sourceReferences": source_references or [],
-    }
+        "sourceReferences": source_references if source_references is not None else record.get("sourceReferences", []),
+    })
     if stream:
         record["stream"] = stream
     if topic_title.strip():
@@ -90,3 +96,113 @@ def find_static_source_module(repo: Path, record_id: str) -> str | None:
         if needle in text or needle_sq in text:
             return p.relative_to(repo).as_posix()
     return None
+
+
+def inspect_static_module_writability(repo: Path, rel_path: str) -> dict[str, Any]:
+    """Check via TypeScript AST whether a static `.ts` module can be safely updated."""
+    target = (repo / rel_path).resolve()
+    try:
+        target.relative_to((repo / "shared/data").resolve())
+    except ValueError:
+        return {"ok": False, "readOnly": True, "reason": "Path escapes shared/data."}
+    if target.suffix == ".json":
+        return {"ok": True, "readOnly": False, "kind": "json"}
+    if target.suffix != ".ts":
+        return {"ok": False, "readOnly": True, "reason": "Unsupported static file extension."}
+    patcher = repo / "scripts/studio_ts_patcher.mjs"
+    if not patcher.is_file():
+        return {"ok": False, "readOnly": True, "reason": "Missing scripts/studio_ts_patcher.mjs."}
+    res = subprocess.run(
+        ["node", str(patcher), str(target), "inspect"],
+        cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
+    )
+    try:
+        return json.loads((res.stdout or "").strip().splitlines()[-1])
+    except Exception:
+        return {"ok": False, "readOnly": True, "reason": (res.stderr or res.stdout or "AST inspect failed").strip()}
+
+
+def apply_static_record_patch(repo: Path, rel_path: str, record: dict[str, Any], mode: str = "update") -> dict[str, Any]:
+    """Patch a `.json` or `.ts` static record in `repo` using AST safety and return modified paths."""
+    target = (repo / rel_path).resolve()
+    target.relative_to((repo / "shared/data").resolve())
+    modified = [rel_path]
+
+    if target.suffix == ".json":
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return {"ok": True, "modifiedPaths": modified}
+
+    patcher = repo / "scripts/studio_ts_patcher.mjs"
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+        json.dump(record, tf, ensure_ascii=False, indent=2)
+        tmp_json = Path(tf.name)
+    try:
+        res = subprocess.run(
+            ["node", str(patcher), str(target), mode, str(tmp_json)],
+            cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
+        )
+        parsed = json.loads((res.stdout or "{}").strip().splitlines()[-1])
+        if res.returncode != 0 or not parsed.get("ok"):
+            raise RuntimeError(parsed.get("reason") or res.stderr or "AST patch failed.")
+    finally:
+        tmp_json.unlink(missing_ok=True)
+
+    # Regenerate MCQ answer-key map when an MCQ record is updated/inserted
+    if record.get("type") == "mcq":
+        tsx_candidates = [
+            repo / "web/node_modules/tsx/dist/cli.mjs",
+            repo.parent / "EduAPP/web/node_modules/tsx/dist/cli.mjs",
+        ]
+        tsx = next((p for p in tsx_candidates if p.is_file()), None)
+        gen_script = repo / "scripts/generate-mcq-answer-key.ts"
+        if tsx and gen_script.is_file():
+            kres = subprocess.run(
+                ["node", str(tsx), str(gen_script)],
+                cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+            )
+            if kres.returncode != 0:
+                raise RuntimeError(f"MCQ answer-key map regeneration failed: {kres.stderr or kres.stdout}")
+            modified.append("shared/data/mcqAnswerKeyMap.ts")
+
+    return {"ok": True, "modifiedPaths": modified}
+
+
+def publish_static_record_pr(
+    repo: Path,
+    rel_path: str,
+    record: dict[str, Any],
+    mode: str = "update",
+    commit_message: str = "",
+) -> dict[str, Any]:
+    """Create a clean worktree from `origin/master`, apply the static AST/JSON patch, and push a PR branch."""
+    if not shutil.which("gh"):
+        raise RuntimeError("GitHub CLI (`gh`) is required to open a static content Pull Request.")
+    branch = f"content-studio/static-{record.get('id', 'item')}-{uuid.uuid4().hex[:6]}"
+    worktree = Path(tempfile.mkdtemp(prefix="nebnotes-static-pr-"))
+    try:
+        subprocess.run(["git", "-C", str(repo), "fetch", "origin", "master"], check=True, capture_output=True, text=True)
+        subprocess.run(
+            ["git", "-C", str(repo), "worktree", "add", "-b", branch, str(worktree), "origin/master"],
+            check=True, capture_output=True, text=True,
+        )
+        patch_res = apply_static_record_patch(worktree, rel_path, record, mode=mode)
+        for p in patch_res["modifiedPaths"]:
+            subprocess.run(["git", "-C", str(worktree), "add", p], check=True, capture_output=True, text=True)
+        msg = commit_message or f"content-studio: {mode} static record {record.get('id')}"
+        subprocess.run(["git", "-C", str(worktree), "commit", "-m", msg], check=True, capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(worktree), "push", "-u", "origin", branch], check=True, capture_output=True, text=True)
+        pr_res = subprocess.run(
+            ["gh", "pr", "create", "--base", "master", "--head", branch, "--title", msg, "--body",
+             f"Static content {mode} prepared by NEB Notes Python Studio.\n\nModified: {', '.join(patch_res['modifiedPaths'])}"],
+            cwd=worktree, capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        return {
+            "branch": branch,
+            "modifiedPaths": patch_res["modifiedPaths"],
+            "prUrl": (pr_res.stdout or "").strip() if pr_res.returncode == 0 else "",
+            "prNotice": (pr_res.stderr or "").strip() if pr_res.returncode != 0 else "",
+        }
+    finally:
+        subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(worktree)], capture_output=True)
+        shutil.rmtree(worktree, ignore_errors=True)

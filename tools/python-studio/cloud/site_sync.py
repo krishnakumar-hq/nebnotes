@@ -36,6 +36,7 @@ class SourceStatus:
 class WebsiteSyncSnapshot:
     synced_at: str = ""
     repo_commit_sha: str = ""
+    remote_master_sha: str = ""
     sources: dict[str, SourceStatus] = field(default_factory=dict)
     items: list[dict] = field(default_factory=list)
     bachelor_resources: list[dict] = field(default_factory=list)
@@ -64,6 +65,19 @@ def _git_head_sha(repo: Path) -> str:
         return (res.stdout or "").strip() if res.returncode == 0 else ""
     except Exception:
         return ""
+
+
+def _remote_master_sha(repo: Path) -> str:
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(repo), "ls-remote", "origin", "refs/heads/master"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=8,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            return res.stdout.strip().split()[0][:12]
+    except Exception:
+        pass
+    return ""
 
 
 def scan_static_json_records(repo: Path) -> list[dict]:
@@ -125,6 +139,7 @@ class WebsiteSyncClient:
         snap = WebsiteSyncSnapshot(
             synced_at=_now_iso(),
             repo_commit_sha=_git_head_sha(self.repo),
+            remote_master_sha=_remote_master_sha(self.repo),
         )
         seen_keys: set[tuple[str, str]] = set()
 
@@ -207,9 +222,12 @@ class WebsiteSyncClient:
         stream: str = "",
         subject_id: str = "",
         chapter_id: str = "",
+        semester_number: str = "",
         course_id: str = "",
+        unit_number: str = "",
         content_type: str = "",
         status: str = "",
+        source: str = "",
         query: str = "",
     ) -> list[dict]:
         q = (query or "").strip().casefold()
@@ -223,11 +241,17 @@ class WebsiteSyncClient:
                 continue
             if chapter_id and str(item.get("chapterId") or "") != chapter_id:
                 continue
+            if semester_number and str(item.get("semesterNumber") or "") != semester_number:
+                continue
             if course_id and str(item.get("courseId") or "") != course_id:
+                continue
+            if unit_number and str(item.get("unitNumber") or "") != unit_number:
                 continue
             if content_type and str(item.get("contentType") or "") != content_type:
                 continue
             if status and str(item.get("status") or "") != status:
+                continue
+            if source and str(item.get("source") or "") != source:
                 continue
             if q:
                 hay = f"{item.get('id', '')} {item.get('title', '')} {item.get('contentType', '')} {item.get('subjectId', '')} {item.get('chapterId', '')} {item.get('courseId', '')}".casefold()

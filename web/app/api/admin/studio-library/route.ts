@@ -234,19 +234,67 @@ export async function GET(req: NextRequest) {
   if (action === 'record') {
     const id = (url.searchParams.get('id') || '').trim();
     const type = (url.searchParams.get('type') || '').trim();
-    if (!id || !type) {
-      return NextResponse.json({ error: 'Both id and type are required.' }, { status: 400, headers: NO_STORE });
+    if (!id || !type || id.includes('..') || id.includes('/') || id.includes('\\')) {
+      return NextResponse.json({ error: 'Valid id and type are required.' }, { status: 400, headers: NO_STORE });
     }
+    const safeParse = (raw: unknown, fallback: unknown) => {
+      if (typeof raw !== 'string') return raw ?? fallback;
+      try { return JSON.parse(raw); } catch { return fallback; }
+    };
     if (db) {
       if (type.startsWith('csit:')) {
-        const d1Row = await db.prepare('SELECT * FROM managed_bachelor_content WHERE id = ?1').bind(id).first<Record<string, unknown>>().catch(() => null);
-        if (d1Row) return NextResponse.json({ source: 'cloudflare-d1', id, type, record: d1Row }, { headers: NO_STORE });
+        const row = await db.prepare('SELECT * FROM managed_bachelor_content WHERE id = ?1').bind(id).first<Record<string, unknown>>().catch(() => null);
+        if (row) {
+          const attachments = safeParse(row.attachments_json, []);
+          const blocks = safeParse(row.blocks_json, []);
+          const questions = safeParse(row.questions_json, []);
+          return NextResponse.json({
+            source: 'cloudflare-d1', id, type,
+            record: {
+              id: String(row.id), programmeId: String(row.programme_id), curriculumProfileId: String(row.curriculum_profile_id),
+              semesterNumber: Number(row.semester_number), courseId: String(row.course_id),
+              unitId: row.unit_id ? String(row.unit_id) : undefined,
+              unitNumber: row.unit_number === null || row.unit_number === undefined ? undefined : Number(row.unit_number),
+              resourceType: String(row.resource_type), title: String(row.title), summary: String(row.summary || ''),
+              content: String(row.content || ''), questions, attachments, blocks,
+              status: String(row.status), version: Number(row.version || 1),
+              updatedAt: String(row.updated_at || ''), source: 'cloudflare-d1',
+            },
+          }, { headers: NO_STORE });
+        }
       } else if (type === 'calendar') {
-        const calRow = await db.prepare('SELECT * FROM managed_calendar_events WHERE id = ?1').bind(id).first<Record<string, unknown>>().catch(() => null);
-        if (calRow) return NextResponse.json({ source: 'cloudflare-d1', id, type, record: calRow }, { headers: NO_STORE });
+        const row = await db.prepare('SELECT * FROM managed_calendar_events WHERE id = ?1').bind(id).first<Record<string, unknown>>().catch(() => null);
+        if (row) {
+          return NextResponse.json({
+            source: 'cloudflare-d1', id, type,
+            record: {
+              id: String(row.id), title: String(row.title), nepaliTitle: String(row.nepali_title || ''),
+              description: String(row.description || ''), category: String(row.category),
+              dateIso: String(row.date_iso), endDateIso: row.end_date_iso ? String(row.end_date_iso) : null,
+              dateBS: String(row.date_bs || ''), applicableGrade: String(row.applicable_grade || 'All'),
+              scope: String(row.scope || 'Nationwide'), officialSource: String(row.official_source || ''),
+              sourceUrl: row.source_url ? String(row.source_url) : '', lastVerifiedDate: String(row.last_verified_date || ''),
+              verificationStatus: String(row.verification_status || 'official'), status: String(row.status),
+              version: Number(row.version || 1), updatedAt: String(row.updated_at || ''),
+            },
+          }, { headers: NO_STORE });
+        }
       } else {
-        const siteRow = await db.prepare('SELECT * FROM managed_site_content WHERE id = ?1').bind(id).first<Record<string, unknown>>().catch(() => null);
-        if (siteRow) return NextResponse.json({ source: 'cloudflare-d1', id, type, record: siteRow }, { headers: NO_STORE });
+        const row = await db.prepare('SELECT * FROM managed_site_content WHERE id = ?1').bind(id).first<Record<string, unknown>>().catch(() => null);
+        if (row) {
+          return NextResponse.json({
+            source: 'cloudflare-d1', id, type,
+            record: {
+              id: String(row.id), contentType: String(row.content_type), destinationType: String(row.destination_type),
+              destinationId: String(row.destination_id), title: String(row.title), summary: String(row.summary || ''),
+              body: String(row.body || ''), status: String(row.status), version: Number(row.version || 1),
+              subtype: String(row.subtype || ''), metadata: safeParse(row.metadata_json, {}),
+              attachments: safeParse(row.attachments_json, []), blocks: safeParse(row.blocks_json, []),
+              createdAt: String(row.created_at || ''), updatedAt: String(row.updated_at || ''),
+              publishedAt: row.published_at ? String(row.published_at) : null,
+            },
+          }, { headers: NO_STORE });
+        }
       }
     }
     const staticFound = findStaticRecord(id, type);
@@ -343,8 +391,12 @@ export async function GET(req: NextRequest) {
   const streamFilter = (url.searchParams.get('stream') || '').trim();
   const subjectFilter = (url.searchParams.get('subjectId') || '').trim();
   const chapterFilter = (url.searchParams.get('chapterId') || '').trim();
+  const semesterFilter = (url.searchParams.get('semesterNumber') || '').trim();
+  const courseFilter = (url.searchParams.get('courseId') || '').trim();
+  const unitFilter = (url.searchParams.get('unitNumber') || '').trim();
   const typeFilter = (url.searchParams.get('type') || '').trim();
   const statusFilter = (url.searchParams.get('status') || '').trim();
+  const sourceFilter = (url.searchParams.get('source') || '').trim();
   const queryFilter = (url.searchParams.get('q') || '').trim().toLowerCase();
 
   const filtered = allItems.filter((item) => {
@@ -352,8 +404,12 @@ export async function GET(req: NextRequest) {
     if (streamFilter && item.stream !== streamFilter) return false;
     if (subjectFilter && item.subjectId !== subjectFilter) return false;
     if (chapterFilter && item.chapterId !== chapterFilter) return false;
+    if (semesterFilter && String(item.semesterNumber ?? '') !== semesterFilter) return false;
+    if (courseFilter && item.courseId !== courseFilter) return false;
+    if (unitFilter && String(item.unitNumber ?? '') !== unitFilter) return false;
     if (typeFilter && item.contentType !== typeFilter) return false;
     if (statusFilter && item.status !== statusFilter) return false;
+    if (sourceFilter && item.source !== sourceFilter) return false;
     if (queryFilter) {
       const hay = `${item.id} ${item.title} ${item.contentType} ${item.subjectId || ''} ${item.chapterId || ''} ${item.courseId || ''}`.toLowerCase();
       if (!hay.includes(queryFilter)) return false;
