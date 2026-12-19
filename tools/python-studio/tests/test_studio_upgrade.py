@@ -144,9 +144,11 @@ class OrderedBlockModelTests(unittest.TestCase):
 
             md = blocks_to_markdown(staged)
             d1_md, d1_atts = upload_staged_media_to_d1(md, repo_root=root, media_client=FakeMediaClient(), scope="school")
-            self.assertIn("/api/media/school/uid/", d1_md)
+            self.assertIn("/api/media/school/1234567890/", d1_md)
             self.assertNotIn("C:\\", d1_md)
             self.assertEqual(len(d1_atts), 2)
+            self.assertTrue(all(a["storageKey"].startswith("school/1234567890/") for a in d1_atts))
+            self.assertTrue(all(a["url"].startswith("/api/media/school/1234567890/") for a in d1_atts))
 
 
 class ImporterTests(unittest.TestCase):
