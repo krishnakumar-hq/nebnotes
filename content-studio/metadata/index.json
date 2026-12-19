@@ -1,7 +1,19 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T04:17:13Z",
+  "updatedAt": "2026-12-19T07:56:04Z",
   "items": [
+    {
+      "id": "draft-2e15230b9d27",
+      "title": "Recent Trends in Physics & Seismology",
+      "contentType": "school-notes",
+      "destination": "Grade 12 / Physics / Recent Trends in Physics & Seismology",
+      "status": "draft",
+      "revision": 1,
+      "createdAt": "2026-12-19T07:56:00Z",
+      "updatedAt": "2026-12-19T07:56:00Z",
+      "archived": false,
+      "sha": "238576888be243354c2a21bd2e5ca3fcf9d0b145"
+    },
     {
       "id": "draft-studio-smoke-test",
       "title": "Cloud-First Smoke Test",
