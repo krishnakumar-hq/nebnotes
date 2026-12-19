@@ -95,7 +95,7 @@ class ContentModelTests(unittest.TestCase):
         broken = base_draft(
             "school-notes",
             question="",
-            body="Amplitude ratio:\\n\\n$\\\\\\n\\\\frac=10^\\\\n$",
+            body="Amplitude ratio:\n\n" + "$$" + "\\" + "\n" + r"\frac=10^" + "\\" + "\n$$",
         )
         with self.assertRaisesRegex(ValueError, "invalid Markdown/LaTeX"):
             studio.validate_draft(broken)
@@ -104,7 +104,7 @@ class ContentModelTests(unittest.TestCase):
         draft = base_draft(
             "school-notes",
             question="",
-            body="#### **1. Richter Magnitude ($M_L$)**\\n\\nThe value is $M_w$.",
+            body="#### **1. Richter Magnitude ($M_L$)**\n\nThe value is $M_w$.",
         )
         kind, row = studio.validate_draft(draft)
         self.assertEqual(kind, "notes")
