@@ -8,6 +8,7 @@ const localServerCommand = process.env.NEB_E2E_SERVER === 'node'
 
 export default defineConfig({
   testDir: './tests/browser',
+  testIgnore: process.env.NEB_E2E_SERVER === 'dev' ? [] : ['**/editor-preview.spec.ts'],
   fullyParallel: false,
   workers: 1,
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
