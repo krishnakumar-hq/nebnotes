@@ -36,7 +36,7 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
     ImageTk = None
 
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
-from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish
+from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish, validate_math_markdown
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
@@ -727,6 +727,12 @@ def json_field(record: dict, key: str, default):
 def build_school_record(draft: dict) -> tuple[str, dict]:
     ctx, fields = draft["context"], draft.get("fields", {})
     body, title, summary = normalize_math_markdown(draft["body"].strip()), draft["title"].strip(), draft.get("summary", "").strip()
+    body_math_errors = validate_math_markdown(body)
+    if body_math_errors:
+        raise ValueError(
+            "The content contains invalid Markdown/LaTeX. Correct these issues before publishing:\\n"
+            + "\\n".join(body_math_errors[:12])
+        )
     kind = draft["contentType"]
     if kind == "school-notes":
         title = (ctx.get("chapterTitle") or title).strip()
@@ -757,6 +763,12 @@ def build_school_record(draft: dict) -> tuple[str, dict]:
         if outline: row["outlinePath"] = outline
         return "notes", with_ordered_content(row, body)
     question = normalize_math_markdown(draft.get("question", "").strip())
+    question_math_errors = validate_math_markdown(question)
+    if question_math_errors:
+        raise ValueError(
+            "The question contains invalid Markdown/LaTeX. Correct these issues before publishing:\\n"
+            + "\\n".join(question_math_errors[:12])
+        )
     if kind in {"school-question", "school-numerical"}:
         qtype = "numerical" if kind == "school-numerical" else fields.get("type", "sa")
         steps = fields.get("intermediateSteps")
