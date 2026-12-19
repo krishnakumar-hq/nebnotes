@@ -288,9 +288,25 @@ export function CalendarDayModal({
                         </p>
                       )}
 
-                      <div className="text-[10px] text-[#86868B] pt-1.5 border-t border-black/5 flex items-center justify-between">
+                      <div className="text-[10px] text-[#86868B] pt-1.5 border-t border-black/5 flex flex-wrap items-center justify-between gap-2">
                         <span className="truncate pr-2">Source: {event.officialSource}</span>
-                        <span className="shrink-0">Verified: {event.lastVerifiedDate}</span>
+                        <div className="flex items-center gap-3 shrink-0">
+                          {event.sourceUrl && (event.sourceUrl.startsWith('/') || event.sourceUrl.startsWith('https://')) ? (
+                            <a
+                              href={event.sourceUrl}
+                              target={event.sourceUrl.startsWith('https://') ? '_blank' : undefined}
+                              rel={event.sourceUrl.startsWith('https://') ? 'noopener noreferrer' : undefined}
+                              className="font-semibold text-[#0071E3] hover:underline"
+                            >
+                              {isEn ? 'View Notice / Source →' : 'सूचना हेर्नुहोस् →'}
+                            </a>
+                          ) : (isExam || String(event.category) === 'Results' || event.category === 'Academic Deadlines') ? (
+                            <a href="/notices" className="font-semibold text-[#0071E3] hover:underline">
+                              {isEn ? 'Open Notice Board →' : 'सूचना पाटी →'}
+                            </a>
+                          ) : null}
+                          <span>Verified: {event.lastVerifiedDate}</span>
+                        </div>
                       </div>
                     </div>
                   );

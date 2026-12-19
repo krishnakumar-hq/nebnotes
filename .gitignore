@@ -51,6 +51,7 @@ tools/python-studio/.venv/
 tools/python-studio/logs/
 tools/python-studio/drafts/
 tools/python-studio/.studio-config.json
+tools/python-studio/.studio-backups/
 __pycache__/
 *.pyc
 

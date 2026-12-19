@@ -7,11 +7,13 @@ Never duplicates static records into D1 and never pushes directly to `master`.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import tempfile
 import uuid
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from urllib.parse import unquote
 from typing import Any
 
 
@@ -188,6 +190,71 @@ def apply_static_record_patch(
     return {"ok": True, "modifiedPaths": modified}
 
 
+
+_PUBLIC_MEDIA_RE = re.compile(
+    r"(?<![A-Za-z0-9:/])(?P<path>/(?:images|documents|videos|audio|notices)/[A-Za-z0-9._~%+/-]+)"
+)
+_PUBLIC_MEDIA_ROOTS = {"images", "documents", "videos", "audio", "notices"}
+
+
+def _iter_record_strings(value: Any):
+    """Yield nested string values from a static content record."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for child in value.values():
+            yield from _iter_record_strings(child)
+    elif isinstance(value, (list, tuple)):
+        for child in value:
+            yield from _iter_record_strings(child)
+
+
+def collect_static_media_paths(record: dict[str, Any]) -> list[str]:
+    """Find safe same-site public media references in a static content record."""
+    found: set[str] = set()
+    for text in _iter_record_strings(record):
+        for match in _PUBLIC_MEDIA_RE.finditer(text):
+            raw_path = match.group("path").split("?", 1)[0].split("#", 1)[0]
+            decoded = unquote(raw_path)
+            if chr(92) in decoded or chr(0) in decoded:
+                raise ValueError("Unsafe media reference in static content.")
+            rel = PurePosixPath(decoded.lstrip("/"))
+            parts = rel.parts
+            if (
+                not parts
+                or parts[0] not in _PUBLIC_MEDIA_ROOTS
+                or any(part in ("", ".", "..") for part in parts)
+                or rel.is_absolute()
+            ):
+                raise ValueError(f"Unsafe static media path: {raw_path}")
+            found.add(rel.as_posix())
+    return sorted(found)
+
+
+def stage_static_media_assets(source_repo: Path, target_worktree: Path, record: dict[str, Any]) -> list[str]:
+    """Copy only media assets referenced by a static record into its clean PR worktree."""
+    source_root = (source_repo / "web" / "public").resolve()
+    target_root = (target_worktree / "web" / "public").resolve()
+    staged: list[str] = []
+    for rel_path in collect_static_media_paths(record):
+        source = (source_root / Path(*PurePosixPath(rel_path).parts)).resolve()
+        target = (target_root / Path(*PurePosixPath(rel_path).parts)).resolve()
+        try:
+            source.relative_to(source_root)
+            target.relative_to(target_root)
+        except ValueError as exc:
+            raise ValueError(f"Static media path escapes the public asset directory: {rel_path}") from exc
+        if not source.is_file():
+            raise FileNotFoundError(
+                f"Static content references '{rel_path}', but that asset is missing from web/public. "
+                "The content PR was not created."
+            )
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        staged.append("web/public/" + rel_path)
+    return staged
+
+
 def publish_static_record_pr(
     repo: Path,
     rel_path: str,
@@ -209,19 +276,21 @@ def publish_static_record_pr(
         patch_res = apply_static_record_patch(
             worktree, rel_path, record, mode=mode, tooling_repo=repo
         )
-        for p in patch_res["modifiedPaths"]:
+        media_paths = stage_static_media_assets(repo, worktree, record)
+        modified_paths = list(dict.fromkeys([*patch_res["modifiedPaths"], *media_paths]))
+        for p in modified_paths:
             subprocess.run(["git", "-C", str(worktree), "add", p], check=True, capture_output=True, text=True)
         msg = commit_message or f"content-studio: {mode} static record {record.get('id')}"
         subprocess.run(["git", "-C", str(worktree), "commit", "-m", msg], check=True, capture_output=True, text=True)
         subprocess.run(["git", "-C", str(worktree), "push", "-u", "origin", branch], check=True, capture_output=True, text=True)
         pr_res = subprocess.run(
             ["gh", "pr", "create", "--base", "master", "--head", branch, "--title", msg, "--body",
-             f"Static content {mode} prepared by NEB Notes Python Studio.\n\nModified: {', '.join(patch_res['modifiedPaths'])}"],
+             f"Static content {mode} prepared by NEB Notes Python Studio.\n\nModified: {', '.join(modified_paths)}"],
             cwd=worktree, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         return {
             "branch": branch,
-            "modifiedPaths": patch_res["modifiedPaths"],
+            "modifiedPaths": modified_paths,
             "prUrl": (pr_res.stdout or "").strip() if pr_res.returncode == 0 else "",
             "prNotice": (pr_res.stderr or "").strip() if pr_res.returncode != 0 else "",
         }
