@@ -127,6 +127,41 @@ def scan_static_json_records(repo: Path) -> list[dict]:
     return items
 
 
+def scan_static_typescript_records(repo: Path) -> list[dict]:
+    """Read public and server-static TypeScript registries outside the Cloudflare Worker bundle."""
+    runner = repo / "scripts" / "run-tsx.cjs"
+    exporter = repo / "scripts" / "export-studio-static-catalog.ts"
+    if not runner.is_file() or not exporter.is_file():
+        raise RuntimeError("The repository TypeScript static-catalogue exporter is missing.")
+    result = subprocess.run(
+        ["node", str(runner), "scripts/export-studio-static-catalog.ts", "--json"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=90,
+    )
+    if result.returncode:
+        detail = (result.stderr or result.stdout or "Unknown TypeScript catalogue error").strip()
+        raise RuntimeError(detail[-2000:])
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("Static TypeScript catalogue exporter returned invalid JSON.") from exc
+    rows = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        raise RuntimeError("Static TypeScript catalogue exporter did not return an items array.")
+    records: list[dict] = []
+    for item in rows:
+        if not isinstance(item, dict) or not item.get("id") or not item.get("contentType"):
+            continue
+        if item.get("source") not in ("static", "server-static"):
+            continue
+        records.append(item)
+    return records
+
+
 class WebsiteSyncClient:
     """Synchronizes website catalogue, D1 records, CSIT resources, calendar events, and media."""
 
@@ -144,12 +179,30 @@ class WebsiteSyncClient:
         )
         seen_keys: set[tuple[str, str]] = set()
 
-        # 1. Local/GitHub static JSON records
+        # 1. Repository-backed JSON and TypeScript records are read locally.
+        # The production Edge API intentionally returns D1 records only to keep
+        # large curriculum registries out of the Cloudflare Pages Worker bundle.
         static_items = scan_static_json_records(self.repo)
         snap.sources["repo-static-json"] = SourceStatus("Repository Static JSON", True, len(static_items))
         for item in static_items:
-            seen_keys.add((item["id"], item["contentType"]))
+            key = (item["id"], item["contentType"])
+            seen_keys.add(key)
             snap.items.append(item)
+
+        try:
+            static_ts_items = scan_static_typescript_records(self.repo)
+            snap.sources["repo-static-typescript"] = SourceStatus(
+                "Repository Static TypeScript", True, len(static_ts_items)
+            )
+            for item in static_ts_items:
+                key = (str(item.get("id")), str(item.get("contentType")))
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    snap.items.append(item)
+        except Exception as exc:
+            snap.sources["repo-static-typescript"] = SourceStatus(
+                "Repository Static TypeScript", False, 0, str(exc)
+            )
 
         # 2. Authenticated Website Admin APIs (if Admin Firebase token is connected)
         if not self.admin_client.connected:
