@@ -299,11 +299,11 @@ class OrderedBlockModelTests(unittest.TestCase):
 
         invalid = (
             "Amplitude ratio:\n\n"
-            "$" + "\\" + "\n"
-            r"\frac=10^" + "\\" + "\n$\n\n"
-            "$\n"
+            "$$" + "\\" + "\n"
+            r"\frac=10^" + "\\" + "\n$$\n\n"
+            "$$\n"
             r"\boxed=100}" + "\n"
-            r"\=10^3" + "\n$"
+            r"\=10^3" + "\n$$"
         )
         issues = validate_math_markdown(invalid)
         self.assertTrue(any("extra backslash" in issue or "single backslash" in issue for issue in issues), issues)
