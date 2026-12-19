@@ -805,7 +805,7 @@ function ChapterNotesReaderContent() {
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
                     {chapter.unitTitle
                       ? `Unit ${chapter.unitNumber} • ${chapter.curriculumRef ? `CDC ${chapter.curriculumRef}` : `Lesson ${chapter.lessonNumber || chapter.number}`}`
-                      : `Unit ${chapter.number}`} • Class {subject.grade}
+                      : `Chapter ${chapter.number}`} • Class {subject.grade}
                   </span>
                   <span className="text-xs text-[#86868B] font-medium">
                     {subject.name} ({subject.code})

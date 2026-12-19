@@ -31,6 +31,18 @@ const cases = [
     display: false,
   },
   {
+    name: 'negative scientific exponent',
+    source: String.raw`10^{-9}`,
+    expected: String.raw`10^{-9}`,
+    display: false,
+  },
+  {
+    name: 'multi-digit scientific exponent',
+    source: String.raw`1.1 \times 10^{25}`,
+    expected: String.raw`1.1 \times 10^{25}`,
+    display: false,
+  },
+  {
     name: 'preserve aligned row break and spacing',
     source: String.raw`\begin{aligned} a &= b \\[8pt] c &= d \end{aligned}`,
     expected: String.raw`\begin{aligned} a &= b \\[8pt] c &= d \end{aligned}`,

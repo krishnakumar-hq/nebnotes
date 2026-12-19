@@ -895,6 +895,43 @@ class StructuredContentRegressionTests(unittest.TestCase):
         self.assertEqual(sections[0]["subsections"][0]["subsections"][0]["title"], "Range")
         self.assertEqual(sections[0]["subsections"][1]["title"], "Inverse functions")
 
+    def test_bold_textbook_headings_create_a_nested_chapter_outline(self):
+        source = (
+            "Recent Trends in Physics & Seismology\n\n"
+            "Introduction\n\n"
+            "**25.1 Earthquake**\n\n"
+            "**25.1.1 Introduction**\n"
+            "An earthquake is sudden shaking.\n\n"
+            "**25.1.2 Important Terms Related to Earthquakes**\n"
+            "1. Focus or Hypocentre\n"
+            "2. Epicentre\n\n"
+            "**25.2 Gorkha Earthquake – 2015 (2072 B.S.)**\n"
+            "The earthquake occurred in Nepal."
+        )
+        sections = studio.markdown_sections(source, "Recent Trends in Physics & Seismology")
+        self.assertEqual([item["heading"] for item in sections], [
+            "Introduction", "25.1 Earthquake", "25.2 Gorkha Earthquake – 2015 (2072 B.S.)"
+        ])
+        earthquake = sections[1]
+        self.assertEqual(earthquake["subsections"][0]["title"], "25.1.1 Introduction")
+        self.assertIn("An earthquake is sudden shaking.", earthquake["subsections"][0]["content"])
+        self.assertEqual(earthquake["subsections"][1]["title"], "25.1.2 Important Terms Related to Earthquakes")
+
+    def test_plain_scientific_notation_is_wrapped_without_changing_code_or_existing_math(self):
+        source = (
+            "One nanometer is equal to 10^-9 metre. A large value is 1.1 x 10^25.\n"
+            "The speed relation is c=3×10^8.\n"
+            + chr(96) + "10^-9" + chr(96) + " must remain code.\n"
+            "$10^-9$ is already mathematics."
+        )
+        normalized = studio.normalize_math_markdown(source)
+        self.assertIn(r"$10^{-9}$", normalized)
+        self.assertIn(r"$1.1 \times 10^{25}$", normalized)
+        self.assertIn(r"$c = 3 \times 10^{8}$", normalized)
+        self.assertIn(chr(96) + "10^-9" + chr(96), normalized)
+        self.assertIn("$10^-9$", normalized)
+
+
     def test_note_title_uses_canonical_chapter_and_selected_topic(self):
         draft = base_draft("school-notes", title="Chapter 1: Functions", summary="Functions notes",
                             context={"programme":"school","grade":"10","subjectId":"g10-optmath","chapterId":"g10-optmath-c01",

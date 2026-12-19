@@ -481,11 +481,45 @@ def normalize_latex_expression(value: str) -> str:
     return "".join(out)
 
 
+def normalize_plain_scientific_notation(line: str) -> str:
+    """Wrap unambiguous powers of ten in KaTeX delimiters, outside code and math."""
+    scientific = re.compile(
+        r"(?<![\w$])(?:(?P<coefficient>\d+(?:\.\d+)?)\s*(?:[x×]|\*|\\times)\s*)?"
+        r"10\s*\^\s*(?:\{\s*(?P<braced>[+-]?\d+)\s*\}|(?P<plain>[+-]?\d+))(?![\w$])",
+        re.IGNORECASE,
+    )
+    equation = re.compile(
+        r"(?<![\w$])(?P<lhs>[A-Za-z][A-Za-z0-9_]*|\d+(?:\.\d+)?)\s*=\s*"
+        r"(?P<rhs>(?:(?:\d+(?:\.\d+)?)\s*(?:[x×]|\*|\\times)\s*)?10\s*\^\s*"
+        r"(?:\{\s*[+-]?\d+\s*\}|[+-]?\d+))(?![\w$])",
+        re.IGNORECASE,
+    )
+    def math_part(match: re.Match) -> str:
+        coefficient = match.group("coefficient")
+        exponent = match.group("braced") or match.group("plain")
+        prefix = coefficient + r" \times " if coefficient else ""
+        return prefix + r"10^{" + exponent + "}"
+    def normalize_plain(segment: str) -> str:
+        def format_equation(match: re.Match) -> str:
+            rhs_match = scientific.search(match.group("rhs"))
+            if not rhs_match:
+                return match.group(0)
+            return "$" + match.group("lhs") + " = " + math_part(rhs_match) + "$"
+        segment = equation.sub(format_equation, segment)
+        return scientific.sub(lambda match: "$" + math_part(match) + "$", segment)
+    protected = re.compile(r"(\x60[^\x60\n]*\x60|\$\$[^$]*\$\$|(?<!\$)\$(?!\$)[^$\n]*\$|\\\([^\n]*?\\\))")
+    parts = protected.split(line)
+    for index in range(0, len(parts), 2):
+        parts[index] = normalize_plain(parts[index])
+    return "".join(parts)
+
+
 def normalize_math_markdown(markdown: str) -> str:
     """Normalize canonical and legacy math delimiters while leaving code fences intact."""
     result: list[str] = []
     lines = markdown.splitlines(keepends=True)
     in_fence = False
+    in_display_math = False
     fence_marker = ""
     for line in lines:
         fence = re.match(r"^\s*(```+|~~~+)", line)
@@ -520,7 +554,15 @@ def normalize_math_markdown(markdown: str) -> str:
                 parts[idx] = "$$" + normalize_latex_expression(part[2:-2]) + "$$"
             elif part.startswith("$") and part.endswith("$"):
                 parts[idx] = "$" + normalize_latex_expression(part[1:-1]) + "$"
-        result.append("".join(parts))
+        line = "".join(parts)
+        was_inside_display_math = in_display_math
+        if line.count("$") % 2:
+            in_display_math = not in_display_math
+        if was_inside_display_math or in_display_math:
+            result.append(line)
+            continue
+        line = normalize_plain_scientific_notation(line)
+        result.append(line)
     return "".join(result)
 
 def validate_video(path: Path) -> None:
@@ -574,24 +616,25 @@ def with_ordered_content(record: dict, markdown: str) -> dict:
     return record
 
 
-def markdown_sections(markdown: str) -> list[dict]:
-    """Convert Markdown headings into a nested chapter > topic > subtopic outline.
-
-    H1 is treated as the document title. H2 becomes a curriculum section, H3 a
-    topic, H4 a subtopic, and deeper headings remain nested rather than flattened.
-    Fenced code blocks are preserved verbatim and heading-like lines inside them
-    are never interpreted as outline nodes.
-    """
+def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
+    """Build a nested outline from Markdown and bold textbook-style headings."""
     roots: list[dict] = []
     stack: list[tuple[int, dict]] = []
     preamble: list[str] = []
     active_lines: list[str] | None = None
     in_fence = False
     fence_marker = ""
-
     def target_lines() -> list[str]:
         return active_lines if active_lines is not None else preamble
-
+    def heading_level(title: str) -> int:
+        hierarchical = re.match(r"^(\d+(?:\.\d+)+)\s+", title)
+        if hierarchical:
+            return min(6, len(hierarchical.group(1).split(".")))
+        if re.match(r"^[A-Z]\.\s+", title):
+            return 4
+        if re.match(r"^\d+[.)]\s+", title):
+            return 3
+        return 3
     def clean_node(node: dict) -> dict:
         node["content"] = "\n".join(node.pop("_lines", [])).strip()
         children = [clean_node(child) for child in node.pop("_children", [])]
@@ -600,9 +643,10 @@ def markdown_sections(markdown: str) -> list[dict]:
         else:
             node.pop("subsections", None)
         return node
-
+    title_key = re.sub(r"\s+", " ", document_title.strip().lstrip("#").strip()).casefold()
+    skipped_title = False
     for line in markdown.splitlines():
-        fence = re.match(r"^\s*(```+|~~~+)", line)
+        fence = re.match(r"^\s*(\x60{3,}|~~~+)", line)
         if fence:
             marker = fence.group(1)
             if not in_fence:
@@ -611,11 +655,27 @@ def markdown_sections(markdown: str) -> list[dict]:
                 in_fence, fence_marker = False, ""
             target_lines().append(line)
             continue
-        heading = None if in_fence else re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        stripped = line.strip()
+        if not in_fence and not skipped_title and not roots and not preamble and title_key:
+            candidate = re.sub(r"^#{1,6}\s+", "", stripped)
+            candidate = re.sub(r"^\*\*|\*\*$", "", candidate).strip()
+            if re.sub(r"\s+", " ", candidate).casefold() == title_key:
+                skipped_title = True
+                continue
+        markdown_heading = None if in_fence else re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        bold_heading = None if in_fence else re.match(r"^\*\*(.+?)\*\*\s*$", stripped)
+        heading: tuple[int, str] | None = None
+        if markdown_heading:
+            heading = (len(markdown_heading.group(1)), markdown_heading.group(2).strip())
+        elif bold_heading:
+            title = bold_heading.group(1).strip()
+            heading = (heading_level(title), title)
+        elif not in_fence and stripped.casefold() == "introduction" and not roots and not stack:
+            heading = (2, stripped)
         if heading:
-            level, title = len(heading.group(1)), heading.group(2).strip()
+            level, title = heading
             if level == 1 and not roots and not preamble:
-                # H1 is the document title; the website title is supplied by the selected curriculum node.
+                skipped_title = True
                 continue
             node = {"heading": title, "_lines": [], "_children": []}
             while stack and stack[-1][0] >= level:
@@ -629,7 +689,6 @@ def markdown_sections(markdown: str) -> list[dict]:
             active_lines = node["_lines"]
         else:
             target_lines().append(line)
-
     if preamble and "\n".join(preamble).strip():
         intro = {"heading": "Introduction", "_lines": preamble, "_children": []}
         roots.insert(0, intro)
@@ -660,7 +719,7 @@ def build_school_record(draft: dict) -> tuple[str, dict]:
         desc = summary or fields.get("introduction") or f"Study material for {canonical_title}."
         row = {**common, "title": canonical_title, "summary": desc, "introduction": fields.get("introduction") or desc,
                "lessonText": body, "isPrescribedText": False, "contentSchemaVersion": 2,
-               "sections": markdown_sections(body),
+               "sections": markdown_sections(body, canonical_title),
                "definitions": fields.get("definitions", []), "formulas": fields.get("formulas", []),
                "stepByStepExamples": fields.get("stepByStepExamples", []),
                "quickRevisionPoints": fields.get("quickRevisionPoints", []),
