@@ -281,6 +281,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         get_cloud_store: Callable[[], object],
         subjects: list[dict],
         chapters: list[dict],
+        preview_callback: Callable[[dict], None] | None = None,
     ):
         super().__init__(master)
         self.title("School MCQ Management — NEB Notes Nepal")
@@ -292,6 +293,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.get_cloud_store = get_cloud_store
         self.subjects = subjects
         self.chapters = chapters
+        self.preview_callback = preview_callback
         self.mcqs: list[dict] = []
         self.loaded_record: dict | None = None
         self.is_new_mcq = True
@@ -369,8 +371,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         rbtns = ttk.Frame(right); rbtns.pack(fill="x")
         ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
-        ttk.Button(rbtns, text="Save Cloud Draft", command=self._save_cloud_draft).pack(side="left")
-        ttk.Button(rbtns, text="Prepare Static GitHub PR…", style="Publish.TButton", command=self._prepare_static_pr).pack(side="left", padx=6)
+        ttk.Button(rbtns, text="Preview in Website Renderer", command=self._preview_website).pack(side="left", padx=4)
+        ttk.Button(rbtns, text="Save Cloud Draft", command=self._save_cloud_draft).pack(side="left", padx=4)
+        ttk.Button(rbtns, text="Prepare Static GitHub PR…", style="Publish.TButton", command=self._prepare_static_pr).pack(side="left", padx=4)
 
         self._on_grade()
         self._new_mcq()
@@ -399,48 +402,149 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             if not sel:
                 feedback_var.set("Please choose an option first.")
                 return
-            corr = self.correct_var.get()
+            corr = self.correct_var.get().strip().upper()
+            if corr not in ("A", "B", "C", "D"):
+                feedback_var.set("The answer key is missing. Review this question before publishing.")
+                return
             exp = self.exp_text.get("1.0", "end-1c").strip()
             if sel == corr:
-                feedback_var.set(f"Correct! Option {corr}.\n{exp}".strip())
+                feedback_var.set(f"Correct! Option {corr}.\\n{exp}".strip())
             else:
-                feedback_var.set(f"Incorrect. Correct option is {corr}.\n{exp}".strip())
+                feedback_var.set(f"Incorrect. Correct option is {corr}.\\n{exp}".strip())
         ttk.Button(frm, text="Check Answer", style="Publish.TButton", command=check).pack(anchor="w")
+
+    def _preview_website(self):
+        """Open the current MCQ in the exact website UI; never publishes the answer key."""
+        try:
+            if not self.preview_callback:
+                raise RuntimeError("Website preview is unavailable. Launch the canonical Python Studio.")
+            question = self.q_text.get("1.0", "end-1c").strip()
+            if not question:
+                raise ValueError("Enter the MCQ question before previewing.")
+            record_options = [
+                {"key": key, "text": self.opt_vars[key].get().strip()}
+                for key in ("A", "B", "C", "D")
+            ]
+            subject = self.subject_map.get(self.subject_var.get()) or {}
+            chapter = self.chapter_map.get(self.chapter_var.get()) or {}
+            context_label = " / ".join([
+                f"Grade {self.grade_var.get()}",
+                str(subject.get("name") or "Subject"),
+                str(chapter.get("title") or "Chapter"),
+            ])
+            draft = {
+                "schemaVersion": 1,
+                "contentType": "school-mcq-draft",
+                "contentLabel": "Multiple-choice question",
+                "title": "MCQ Website Preview",
+                "summary": context_label,
+                "question": question,
+                "body": "",
+                "context": {
+                    "programme": "school",
+                    "grade": self.grade_var.get(),
+                    "label": context_label,
+                },
+                "fields": {
+                    "questionText": question,
+                    "options": record_options,
+                    "correctOptionKey": self.correct_var.get().strip().upper(),
+                    "mcqExplanation": self.exp_text.get("1.0", "end-1c").strip(),
+                    "marks": int(self.marks_var.get() or 1),
+                    "difficulty": self.diff_var.get(),
+                },
+                "status": "draft",
+            }
+            self.preview_callback(draft)
+        except Exception as exc:
+            messagebox.showerror("Website MCQ preview failed", str(exc), parent=self)
 
     def _import_mcq_text(self):
         win = tk.Toplevel(self)
         win.title("Import MCQs from Structured Text")
-        win.geometry("680x520")
+        win.geometry("760x700")
         win.transient(self)
         frm = ttk.Frame(win, padding=12)
         frm.pack(fill="both", expand=True)
-        ttk.Label(frm, text="Paste numbered MCQs (1. Question / A) ... / Answer: B / Explanation: ...):", font=("Segoe UI", 9, "bold")).pack(anchor="w")
-        txt = tk.Text(frm, wrap="word", font=("Segoe UI", 9))
-        txt.pack(fill="both", expand=True, pady=8)
-        def load_first():
-            parsed = parse_mcq_text(txt.get("1.0", "end-1c"))
-            if not parsed:
-                messagebox.showwarning("No MCQs Found", "Could not detect any numbered questions/options.", parent=win)
+        ttk.Label(
+            frm,
+            text="Paste numbered questions with A–D options, an Answer/Key line, and optional Explanation/Marks.",
+            font=("Segoe UI", 9, "bold"),
+            wraplength=710,
+        ).pack(anchor="w")
+        txt = tk.Text(frm, height=10, wrap="word", font=("Segoe UI", 9))
+        txt.pack(fill="x", pady=8)
+
+        result_frame = ttk.LabelFrame(frm, text="Imported question queue — all parsed questions are retained")
+        result_frame.pack(fill="both", expand=True, pady=(2, 8))
+        result_list = tk.Listbox(result_frame, height=11, font=("Segoe UI", 9), exportselection=False)
+        result_scroll = ttk.Scrollbar(result_frame, orient="vertical", command=result_list.yview)
+        result_list.configure(yscrollcommand=result_scroll.set)
+        result_list.pack(side="left", fill="both", expand=True, padx=(8, 0), pady=8)
+        result_scroll.pack(side="right", fill="y", padx=(0, 8), pady=8)
+
+        parsed_items = []
+        details_var = tk.StringVar(value="Paste source text, then click Parse MCQs.")
+        ttk.Label(frm, textvariable=details_var, foreground="#475569", wraplength=710).pack(anchor="w", pady=(0, 8))
+
+        def show_selected(_event=None):
+            selection = result_list.curselection()
+            if not selection:
                 return
-            first = parsed[0]
+            item = parsed_items[int(selection[0])]
+            reasons = "; ".join(item.review_reasons) if item.review_reasons else "No parser warnings."
+            details_var.set(
+                f"Question {item.number}: {item.question_text[:260]}\n"
+                f"Options found: {len(item.options)}/4 · Answer key: {item.correct_key or 'missing'} · "
+                f"Marks: {item.marks} · {reasons}"
+            )
+
+        def parse_batch():
+            parsed_items.clear()
+            parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
+            result_list.delete(0, "end")
+            if not parsed_items:
+                details_var.set("No questions were recognized. Check numbering and A–D option labels.")
+                messagebox.showwarning("No MCQs Found", "No questions were recognized. Your pasted source remains in this window.", parent=win)
+                return
+            for index, item in enumerate(parsed_items, start=1):
+                state = "NEEDS REVIEW" if item.needs_review else "READY"
+                question = " ".join(item.question_text.split())
+                result_list.insert("end", f"{index}. [{state}] Q{item.number}: {question[:88]}")
+            result_list.selection_set(0)
+            show_selected()
+            review_count = sum(1 for item in parsed_items if item.needs_review)
+            details_var.set(
+                f"Parsed {len(parsed_items)} MCQ(s); {review_count} need manual review. "
+                "Select any question and load it into the editor. The queue remains open."
+            )
+
+        def load_selected():
+            selection = result_list.curselection()
+            if not selection:
+                messagebox.showinfo("Select a question", "Choose a question from the import queue first.", parent=win)
+                return
+            item = parsed_items[int(selection[0])]
             self._new_mcq()
-            self.q_text.insert("1.0", first.question_text)
-            for k in ("A", "B", "C", "D"):
-                self.opt_vars[k].set(first.options.get(k, ""))
-            if first.correct_key in ("A", "B", "C", "D"):
-                self.correct_var.set(first.correct_key)
-            if first.explanation:
-                self.exp_text.insert("1.0", first.explanation)
-            self.marks_var.set(str(first.marks))
-            if first.needs_review:
-                self.status_var.set("needs_review")
-            review_count = sum(1 for item in parsed if item.needs_review)
-            msg = f"Parsed {len(parsed)} MCQ(s). Loaded Question 1 into the editor."
-            if review_count:
-                msg += f"\n{review_count} question(s) need manual review (missing/ambiguous answer or options): {', '.join(first.review_reasons)}"
-            messagebox.showinfo("MCQ Import Result", msg, parent=win)
-            win.destroy()
-        ttk.Button(frm, text="Parse & Load into Editor", style="Publish.TButton", command=load_first).pack(anchor="e")
+            self.q_text.insert("1.0", item.question_text)
+            for key in ("A", "B", "C", "D"):
+                self.opt_vars[key].set(item.options.get(key, ""))
+            self.correct_var.set(item.correct_key if item.correct_key in ("A", "B", "C", "D") else "")
+            if item.explanation:
+                self.exp_text.insert("1.0", item.explanation)
+            self.marks_var.set(str(item.marks))
+            self.status_var.set("needs_review" if item.needs_review else "draft")
+            self.source_info_var.set(
+                f"Imported Q{item.number} · {len(item.options)}/4 options · "
+                f"{'manual review required' if item.needs_review else 'parser checks passed'}"
+            )
+            details_var.set(f"Loaded Q{item.number}. The source queue remains intact; select another item when ready.")
+
+        controls = ttk.Frame(frm)
+        controls.pack(fill="x")
+        ttk.Button(controls, text="Parse MCQs", style="Publish.TButton", command=parse_batch).pack(side="left")
+        ttk.Button(controls, text="Load Selected into Editor", command=load_selected).pack(side="left", padx=8)
+        ttk.Button(controls, text="Close Queue", command=win.destroy).pack(side="right")
 
     def _on_grade(self):
         g, st = self.grade_var.get(), self.stream_var.get()
