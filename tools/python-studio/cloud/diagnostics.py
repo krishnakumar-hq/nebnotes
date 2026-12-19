@@ -152,14 +152,44 @@ def run_full_diagnostics(
         auto_fixable=bool(bad_drafts),
     ))
 
-    # 8. Node.js availability (for preview & manifest refresh)
+    # 8. Node.js version and repository pin (preview, TSX publishing & manifest refresh)
     node_path = shutil.which("node")
+    detected_node = ""
+    node_error = ""
+    if node_path:
+        try:
+            node_result = subprocess.run(
+                [node_path, "--version"], capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=5,
+            )
+            if node_result.returncode == 0:
+                detected_node = (node_result.stdout or node_result.stderr).strip()
+            else:
+                node_error = (node_result.stderr or node_result.stdout).strip()
+        except Exception as exc:
+            node_error = str(exc)
+    pin_file = repo / ".node-version"
+    pinned_node = pin_file.read_text(encoding="utf-8").strip() if pin_file.is_file() else ""
+    node_ok = bool(node_path and detected_node)
+    node_matches_pin = bool(node_ok and pinned_node and detected_node.lstrip("v") == pinned_node.lstrip("v"))
+    if not node_path:
+        node_detail = "Node.js was not found on PATH; preview and TypeScript publishing need Node.js."
+        node_hint = "Install Node.js, reopen PowerShell, and run the Studio launcher again."
+    elif not node_ok:
+        node_detail = f"Found Node.js at {node_path}, but could not read its version. {node_error}".strip()
+        node_hint = "Repair Node.js and confirm 'node --version' works in PowerShell."
+    elif pinned_node and not node_matches_pin:
+        node_detail = f"Detected {detected_node} at {node_path}; repository pin is {pinned_node} (.node-version). CI uses Node.js 24."
+        node_hint = f"Use Node.js {pinned_node} for an exact match with this repository and CI. The detected version is installed; this is a version-alignment warning."
+    else:
+        node_detail = f"Detected {detected_node} at {node_path}; matches the repository runtime pin." if pinned_node else f"Detected {detected_node} at {node_path}; no .node-version pin is set."
+        node_hint = ""
     checks.append(DiagnosticCheck(
         key="node_runtime",
         title="Node.js Runtime (Preview & Sync)",
-        ok=bool(node_path),
-        detail=f"Node.js available at {node_path}" if node_path else "Node.js not found on PATH; local preview and manifest refresh require Node.js.",
-        fix_hint="Install Node.js LTS from https://nodejs.org/." if not node_path else "",
+        ok=node_ok and (not pinned_node or node_matches_pin),
+        detail=node_detail,
+        fix_hint=node_hint,
     ))
 
     recent_failures: list[dict[str, Any]] = []
