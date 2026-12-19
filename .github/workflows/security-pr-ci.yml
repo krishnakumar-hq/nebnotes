@@ -39,6 +39,12 @@ jobs:
       - name: Validate unified content editor Python syntax
         run: python -m py_compile scripts/nebnotes_unified_content_editor.py scripts/nebnotes_school_notes_editor.py scripts/nebnotes_content_editor.py
 
+      - name: Run NEB Notes Python Studio unit tests
+        run: python -m unittest discover -s tools/python-studio/tests -p "test_*.py" -v
+
+      - name: Verify TypeScript AST publisher patcher
+        run: node scripts/test-studio-ts-patcher.mjs
+
       - name: Generate Grade 6–12 editor catalogue
         run: node scripts/run-tsx.cjs scripts/generate_notes_editor_catalog.ts
 
