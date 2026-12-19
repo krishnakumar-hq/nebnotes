@@ -2128,7 +2128,7 @@ class ContentStudio(tk.Tk):
         SchoolMcqManagerWindow(self, ROOT, self.sync_client, self.admin_client, self._ensure_cloud_store, self.subjects, self.chapters)
 
     def _open_csit_manager(self):
-        CsitManagerWindow(self, self.admin_client, self.courses)
+        CsitManagerWindow(self, ROOT, self.admin_client, self.courses)
 
     def _open_calendar_manager(self):
         CalendarNoticesWindow(self, self.admin_client, lambda sys_name, val: convert_repository_date(ROOT, sys_name, val))
@@ -2156,14 +2156,28 @@ class ContentStudio(tk.Tk):
         self.status.set(f"Opened {adapter.source} record '{adapter.record_id}' (immutable snapshot retained)")
 
     def _save_to_d1(self):
-        if self.active_adapter and self.active_adapter.save_route == "static-pr":
-            messagebox.showerror(
-                "Static Record — Use GitHub PR",
-                f"Record '{self.active_adapter.record_id}' is static repository content ({self.active_adapter.source}).\n"
-                "It will NOT be duplicated into D1. Use 'Publish · Create GitHub PR' or the MCQ/Static PR workflow.",
-                parent=self,
-            )
-            return
+        if self.active_adapter:
+            route = self.active_adapter.save_route
+            if route == "static-pr":
+                message = (
+                    f"Record '{self.active_adapter.record_id}' comes from {self.active_adapter.source} repository content. "
+                    "The generic D1 save is blocked to prevent creating a duplicate. Use the dedicated source manager "
+                    "and a reviewed GitHub PR for this registry, or leave it unchanged."
+                )
+            elif route == "read-only":
+                message = (
+                    f"Record '{self.active_adapter.record_id}' comes from {self.active_adapter.source} and is read-only "
+                    "in this Studio. It will not be copied into D1."
+                )
+            elif route == "calendar-events":
+                message = "Calendar records must be edited in the dedicated Academic Calendar manager, not the generic D1 editor."
+            elif route not in {"site-content", "bachelor-resources"}:
+                message = f"Unsupported save route '{route}'. No data was written."
+            else:
+                message = ""
+            if message:
+                messagebox.showerror("Source-specific save blocked", message, parent=self)
+                return
         if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client, self.media_client):
             return
         try:
@@ -2565,6 +2579,9 @@ class ContentStudio(tk.Tk):
 
     def _clear_for_new_selection(self):
         self.current_id=None; self.last_loaded=None
+        self.active_adapter = None
+        if hasattr(self, "record_source_var"):
+            self.record_source_var.set("")
         self.topic.set(""); self.subtopic.set("")
         self.title_var.set(""); self.summary_var.set(""); self.question_var.set("")
         self.body.delete("1.0","end"); self.date_ad.set("")
@@ -2919,6 +2936,8 @@ class ContentStudio(tk.Tk):
             self.current_id=d["id"];self.status.set("Draft saved ✓ · local/private · not published")
         except Exception as exc:messagebox.showerror("Draft not saved",str(exc),parent=self)
     def _load_draft(self,d):
+        self.active_adapter = None
+        self.record_source_var.set("")
         if not self.suppress_autosave and self.current_id and self.current_id != d.get("id"):
             self._autosave()
         self.suppress_autosave=True
@@ -3152,10 +3171,14 @@ class ContentStudio(tk.Tk):
     def _new(self):
         if self.current_id and not messagebox.askyesno("New draft","Start a new draft? The current one will stay saved.",parent=self):return
         self._autosave()
-        self.current_id=None;self.last_loaded=None;self.title_var.set("");self.summary_var.set("");self.question_var.set("");self.body.delete("1.0","end");self._default_fields();self.status.set("New private draft")
+        self.current_id=None;self.last_loaded=None;self.active_adapter=None
+        self.record_source_var.set("")
+        self.title_var.set("");self.summary_var.set("");self.question_var.set("");self.body.delete("1.0","end");self._default_fields();self.status.set("New private draft")
 
     def _load_published(self):
         try:
+            self.active_adapter = None
+            self.record_source_var.set("")
             self._autosave()
             kind=CONTENT_TYPES[self.content_label.get()]
             ctx=self._context() if kind.startswith("school-") or kind=="bachelor-resource" else {"programme":"platform"}
@@ -3268,6 +3291,18 @@ class ContentStudio(tk.Tk):
 
     def _publish(self):
         try:
+            if self.active_adapter:
+                route = self.active_adapter.save_route
+                if route == "site-content" or route == "bachelor-resources":
+                    message = "This is an existing D1-managed record. Use 'Update in D1 (Admin)' so the exact record ID, version and structured fields are preserved."
+                elif route == "calendar-events":
+                    message = "This is an existing calendar event. Use the dedicated Academic Calendar manager; the generic publisher would create a separate record."
+                elif route == "static-pr":
+                    message = "This is an existing repository-backed record. The generic publisher creates a new record and cannot safely update this source. Use the source-specific registry workflow; no new record was created."
+                else:
+                    message = "This record is read-only in the current Studio. No copy or duplicate will be published."
+                messagebox.showerror("Existing record requires source-specific editing", message, parent=self)
+                return
             # Snapshot first, before parsing/validation/network calls. A malformed
             # Advanced-fields JSON edit must never cause the rest of the form to be lost.
             recovery=self._draft_data(allow_invalid_fields=True)
