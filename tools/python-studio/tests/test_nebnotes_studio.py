@@ -31,6 +31,10 @@ except ModuleNotFoundError:
         _module = types.ModuleType(f"tkinter.{_name}")
         setattr(tkinter_stub, _name, _module)
         sys.modules[f"tkinter.{_name}"] = _module
+    # Methods patched by the non-visual media and draft tests must exist.
+    tkinter_stub.filedialog.askopenfilename = lambda *args, **kwargs: ""
+    tkinter_stub.simpledialog.askstring = lambda *args, **kwargs: None
+    tkinter_stub.messagebox.askyesnocancel = lambda *args, **kwargs: False
     sys.modules["tkinter"] = tkinter_stub
 
 SCRIPT = STUDIO_DIR / "nebnotes_studio.py"
