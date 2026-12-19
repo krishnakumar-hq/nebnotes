@@ -812,7 +812,7 @@ function ChapterNotesReaderContent() {
                   </span>
                 </div>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 min-w-0 max-w-full">
                   <BookmarkButton
                     resourceId={note?.id || chapter.id}
                     resourceType="notes"
