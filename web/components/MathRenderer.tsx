@@ -3,7 +3,7 @@
 import React, { useMemo, useRef } from 'react';
 import katex from 'katex';
 import { escapeHtml } from '../lib/securityUtils';
-import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
+import { normalizeLatexBackslashes, normalizePlainMathExponents } from '../lib/normalizeLatex';
 import { InlinePdfMarkerHydrator } from './InlinePdfMarkerHydrator';
 
 interface MathRendererProps {
@@ -414,8 +414,7 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
 }
 
 function cleanMath(str: string): string {
-  let s = normalizeLatexBackslashes(str.trim());
-  s = s.replace(/([A-Za-z0-9])\\s*\\^\\s*([+-]\\d+|\\d{2,})(?![\\w}])/g, '$1^{$2}');
+  let s = normalizePlainMathExponents(normalizeLatexBackslashes(str.trim()));
   // Strip outer delimiters if present so KaTeX never receives redundant nested delimiters
   s = s.replace(/^\$\$+/, '').replace(/\$\$+$/, '').trim();
   s = s.replace(/^\\\[/, '').replace(/\\\]$/, '').trim();
