@@ -178,6 +178,10 @@ class SourceRecordAdapter:
         if "finalAnswer" in w:
             steps = w.get("intermediateSteps") or []
             return ("\n".join(str(s) for s in steps) + "\n\nFinal Answer: " + str(w.get("finalAnswer") or "")).strip()
+        if "details" in w:
+            return str(w.get("details") or "")
+        if "gradingSystemSummary" in w:
+            return str(w.get("gradingSystemSummary") or "")
         if "front" in w and "back" in w:
             return f"Front: {w['front']}\n\nBack: {w['back']}"
         return json.dumps(w, ensure_ascii=False, indent=2)
@@ -296,6 +300,10 @@ class SourceRecordAdapter:
                 updated["content"] = body.strip()
             elif "fullVerifiedAnswer" in updated:
                 updated["fullVerifiedAnswer"] = body.strip()
+            elif "details" in updated:
+                updated["details"] = body.strip()
+            elif "gradingSystemSummary" in updated:
+                updated["gradingSystemSummary"] = body.strip()
             elif "questionText" in updated and self.content_type == "question":
                 updated["finalAnswer"] = body.strip()
         return updated
