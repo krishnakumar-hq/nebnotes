@@ -4,23 +4,24 @@ import { GRADE11_MATH_LEGACY_CHAPTERS } from '../../../../../../shared/data/grad
 
 export const dynamicParams = false;
 
-export function generateStaticParams(): Array<{ subjectId: string; chapterId: string }> {
-  const params = CHAPTERS.map((chapter) => ({
-    subjectId: chapter.subjectId,
-    chapterId: chapter.id,
-  }));
+export function generateStaticParams({
+  params,
+}: {
+  params: { subjectId: string };
+}): Array<{ chapterId: string }> {
+  const chapterParams = CHAPTERS
+    .filter((chapter) => chapter.subjectId === params.subjectId)
+    .map((chapter) => ({ chapterId: chapter.id }));
 
   // Preserve the legacy Grade 11 Mathematics chapter URLs that the client page
   // redirects to the canonical textbook chapters.
-  for (const chapterId of Object.keys(GRADE11_MATH_LEGACY_CHAPTERS)) {
-    params.push({ subjectId: 'g11-sci-math', chapterId });
+  if (params.subjectId === 'g11-sci-math') {
+    for (const chapterId of Object.keys(GRADE11_MATH_LEGACY_CHAPTERS)) {
+      chapterParams.push({ chapterId });
+    }
   }
 
-  const unique = new Map<string, { subjectId: string; chapterId: string }>();
-  for (const item of params) {
-    unique.set(`${item.subjectId}/${item.chapterId}`, item);
-  }
-  return [...unique.values()];
+  return [...new Map(chapterParams.map((item) => [item.chapterId, item])).values()];
 }
 
 export async function generateMetadata({
