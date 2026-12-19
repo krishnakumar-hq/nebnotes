@@ -2134,6 +2134,10 @@ class ContentStudio(tk.Tk):
         CalendarNoticesWindow(self, self.admin_client, lambda sys_name, val: convert_repository_date(ROOT, sys_name, val))
 
     def _open_synced_record(self, item: dict, record: dict):
+        # Preserve any prior draft separately; a website record ID is not a local draft ID.
+        self._autosave()
+        self.current_id = None
+        self.last_loaded = None
         adapter = SourceRecordAdapter.from_fetched(item, record)
         self.active_adapter = adapter
         orig = adapter.original_snapshot
