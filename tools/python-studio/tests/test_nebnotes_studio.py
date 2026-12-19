@@ -110,6 +110,23 @@ class ContentModelTests(unittest.TestCase):
         self.assertEqual(kind, "notes")
         self.assertIn("$M_L$", row["lessonText"])
 
+    def test_markdown_outline_keeps_answer_labels_in_content_and_nests_numbered_headings(self):
+        source = (
+            "## **25.1 Earthquake**\n\n"
+            "#### **Important Magnitude Scales**\n\n"
+            "**1. Richter Magnitude ($M_L$)**\n\n"
+            "**Answer:**\n\n"
+            "The local magnitude scale uses recorded seismic waves."
+        )
+        sections = studio.markdown_sections(source)
+        earthquake = sections[0]
+        important = earthquake["subsections"][0]
+        richter = important["subsections"][0]
+        self.assertEqual(important["heading"], "Important Magnitude Scales")
+        self.assertEqual(richter["heading"], "1. Richter Magnitude ($M_L$)")
+        self.assertIn("**Answer:**", richter["content"])
+        self.assertNotIn("Answer:", [node["heading"] for node in important.get("subsections", [])])
+
     def test_literal_zero_is_valid_note_content_and_numeric_answer(self):
         kind, row = studio.validate_draft(base_draft("school-notes", question="", body="0"))
         self.assertEqual(kind, "notes")
