@@ -3517,7 +3517,7 @@ class ContentStudio(tk.Tk):
 
         log_path = DRAFT_ROOT / "preview-server.log"
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        log_handle = log_path.open("a", encoding="utf-8")
+        log_handle = log_path.open("w", encoding="utf-8")
         try:
             process = subprocess.Popen(
                 command,
@@ -3525,6 +3525,7 @@ class ContentStudio(tk.Tk):
                 stdout=log_handle,
                 stderr=subprocess.STDOUT,
                 creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+                start_new_session=(os.name != "nt"),
             )
         finally:
             log_handle.close()
@@ -3708,9 +3709,44 @@ class ContentStudio(tk.Tk):
             webbrowser.open(result["pr_url"])
         except Exception as exc:
             self.status.set("Publishing failed: "+str(exc));messagebox.showerror("Could not publish",str(exc),parent=self)
+    def _stop_preview_server(self) -> None:
+        """Stop only the local preview server started by this Studio instance."""
+        process = getattr(self, "preview_server_process", None)
+        if process is None or process.poll() is not None:
+            return
+        try:
+            if os.name == "nt":
+                subprocess.run(
+                    ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                    timeout=8,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+            else:
+                import signal
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except OSError:
+                    process.terminate()
+                try:
+                    process.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except OSError:
+                        process.kill()
+        except Exception:
+            try:
+                process.terminate()
+            except Exception:
+                pass
+
     def _close(self):
         try:self._autosave()
         except Exception:pass
+        self._stop_preview_server()
         self.destroy()
 
 
