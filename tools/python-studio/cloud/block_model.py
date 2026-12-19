@@ -758,35 +758,33 @@ def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
             heading_stack.pop()
         heading_stack.append((level, title))
 
+    emphasis_labels = {
+        "answer", "explanation", "difference in magnitude", "amplitude ratio",
+        "energy ratio", "given", "to find", "solution", "working",
+        "substitution", "calculation", "therefore", "final answer", "note",
+    }
+
+    def is_emphasis_label(title: str) -> bool:
+        return re.sub(r"\s+", " ", title.strip()).rstrip(":").casefold() in emphasis_labels
+
     def infer_bold_heading_level(title: str) -> int:
         dotted = re.match(r"^(\d+(?:\.\d+)+)\s+", title)
         if dotted:
             return min(6, len(dotted.group(1).split(".")))
 
         if re.match(r"^\d+[.)]\s+", title):
-            parent = next(
-                (level for level, parent_title in reversed(heading_stack)
-                 if re.match(r"^\d+(?:\.\d+)+\s+", parent_title)),
-                heading_stack[-1][0] if heading_stack else 1,
-            )
+            parent = heading_stack[-1][0] if heading_stack else 1
             return min(6, parent + 1)
 
         if re.match(r"^[A-Z]\.\s+", title):
             parent = next(
                 (level for level, parent_title in reversed(heading_stack)
                  if re.match(r"^\d+[.)]\s+", parent_title)),
-                None,
+                heading_stack[-1][0] if heading_stack else 2,
             )
-            if parent is None:
-                parent = next(
-                    (level for level, parent_title in reversed(heading_stack)
-                     if re.match(r"^\d+(?:\.\d+)+\s+", parent_title)),
-                    heading_stack[-1][0] if heading_stack else 1,
-                )
             return min(6, parent + 1)
 
-        # Match the website outline parser's default level for standalone bold headings.
-        return 3
+        return min(6, (heading_stack[-1][0] if heading_stack else 2) + 1)
 
     while i < len(lines):
         line = lines[i]
@@ -837,7 +835,7 @@ def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
         # so the Markdown and Visual Blocks tabs produce the same clean heading semantics.
         h_m = re.match(r"^(#{1,6})\s+(.+)$", stripped)
         bold_h = re.fullmatch(r"\*\*(.+?)\*\*", stripped)
-        if h_m or bold_h:
+        if h_m or (bold_h and not is_emphasis_label(bold_h.group(1))):
             flush_para()
             if h_m:
                 level = len(h_m.group(1))
