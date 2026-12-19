@@ -42,6 +42,7 @@ from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraf
 from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
 from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
+from cloud.preview_server import build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
 from cloud.static_publisher import find_static_source_module, publish_static_record_pr
@@ -3469,38 +3470,118 @@ class ContentStudio(tk.Tk):
 
     def _preview(self):
         try:
-            d=self._draft_data()
-            fields = d.get("fields", {})
-            structured = bool(fields.get("sections") or fields.get("subQuestions") or fields.get("questions") or fields.get("officialPortals"))
-            if not d["title"] or not (d["body"] or d["question"] or structured):raise ValueError("Enter a title and content or structured questions before previewing")
-            PREVIEW_ROOT.mkdir(parents=True,exist_ok=True);preview_id=uuid.uuid4().hex
-            atomic_json(PREVIEW_ROOT/(preview_id+".json"),d)
-            url=f"http://localhost:3000/editor-preview?id={preview_id}"
-            if not self._port_ready(3000):
-                command=["cmd.exe","/c","npm.cmd --prefix web run dev -- --hostname 127.0.0.1 --port 3000"] if os.name == "nt" else ["npm","--prefix","web","run","dev","--","--hostname","127.0.0.1","--port","3000"]
-                log_path=DRAFT_ROOT/"preview-server.log";log_path.parent.mkdir(parents=True,exist_ok=True)
-                log_handle=log_path.open("a",encoding="utf-8")
-                try: self.preview_process=subprocess.Popen(command,cwd=ROOT,stdout=log_handle,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,"CREATE_NEW_PROCESS_GROUP",0))
-                finally: log_handle.close()
-                self.status.set("Starting the local Next.js site renderer…")
-                self._open_preview_when_ready(url, attempts=45)
-            else:webbrowser.open(url)
-            self.status.set("Opening real website renderer preview · local only · not published")
-        except Exception as exc:messagebox.showerror("Preview could not start",str(exc),parent=self)
-    def _open_preview_when_ready(self, url: str, attempts: int):
-        if self._port_ready(3000):
-            webbrowser.open(url)
-            self.status.set("Real website renderer preview opened · local only · not published")
-        elif attempts > 0:
-            self.after(1000, lambda: self._open_preview_when_ready(url, attempts - 1))
-        else:
-            self.status.set("Preview server did not start. Check Node.js / npm output and try again.")
-            messagebox.showerror("Preview server unavailable", "The Next.js development server did not become ready. No content was published.", parent=self)
+            draft = self._draft_data()
+            fields = draft.get("fields", {})
+            structured = bool(
+                fields.get("sections") or fields.get("subQuestions") or
+                fields.get("questions") or fields.get("officialPortals")
+            )
+            if not draft["title"] or not (draft["body"] or draft["question"] or structured):
+                raise ValueError("Enter a title and content or structured questions before previewing.")
 
-    @staticmethod
-    def _port_ready(port:int)->bool:
-        import socket
-        with socket.socket() as s:return s.connect_ex(("127.0.0.1",port))==0
+            PREVIEW_ROOT.mkdir(parents=True, exist_ok=True)
+            preview_id = uuid.uuid4().hex
+            atomic_json(PREVIEW_ROOT / (preview_id + ".json"), draft)
+
+            process = getattr(self, "preview_server_process", None)
+            port = getattr(self, "preview_server_port", None)
+            if process is None or process.poll() is not None or not port:
+                port = find_available_loopback_port()
+                page_url, draft_url = build_preview_urls(port, preview_id)
+                self._start_preview_server(port)
+            else:
+                page_url, draft_url = build_preview_urls(port, preview_id)
+
+            self.status.set("Starting the local website preview and checking its page and draft…")
+            self._open_preview_when_ready(
+                page_url, draft_url, preview_id, attempts=60
+            )
+        except Exception as exc:
+            messagebox.showerror("Preview could not start", str(exc), parent=self)
+
+    def _start_preview_server(self, port: int) -> None:
+        """Start an isolated Next.js development server on a dedicated loopback port."""
+        if os.name == "nt":
+            # Let cmd.exe resolve npm.cmd through PATH; quoting the full shim path
+            # is unreliable when Node is installed beneath Program Files.
+            command = [
+                os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c",
+                f"npm run dev -- --hostname 127.0.0.1 --port {port}",
+            ]
+        else:
+            npm = shutil.which("npm") or "npm"
+            command = [
+                npm, "run", "dev", "--",
+                "--hostname", "127.0.0.1", "--port", str(port),
+            ]
+
+        log_path = DRAFT_ROOT / "preview-server.log"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_handle = log_path.open("w", encoding="utf-8")
+        try:
+            process = subprocess.Popen(
+                command,
+                cwd=ROOT / "web",
+                stdout=log_handle,
+                stderr=subprocess.STDOUT,
+                creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+                start_new_session=(os.name != "nt"),
+            )
+        finally:
+            log_handle.close()
+
+        self.preview_server_process = process
+        self.preview_server_port = port
+        self.preview_server_log = log_path
+
+    def _preview_log_tail(self) -> str:
+        path = getattr(self, "preview_server_log", DRAFT_ROOT / "preview-server.log")
+        try:
+            return "\n".join(path.read_text(encoding="utf-8", errors="replace").splitlines()[-35:])
+        except OSError:
+            return ""
+
+    def _open_preview_when_ready(
+        self, page_url: str, draft_url: str, preview_id: str, attempts: int
+    ) -> None:
+        process = getattr(self, "preview_server_process", None)
+        if process is not None and process.poll() is not None:
+            self.status.set("Website preview server stopped before it became ready.")
+            details = self._preview_log_tail()
+            message = "The local Next.js preview server exited before the preview loaded."
+            if details:
+                message += "\n\nLatest server output:\n" + details[-5000:]
+            messagebox.showerror("Preview server stopped", message, parent=self)
+            return
+
+        if preview_server_ready(page_url, draft_url, preview_id):
+            opened = webbrowser.open(page_url, new=2)
+            if opened:
+                self.status.set("Website preview opened · local only · not published")
+            else:
+                self.status.set("Preview is ready, but no browser could be opened automatically.")
+                messagebox.showinfo(
+                    "Preview is ready",
+                    "The website preview is ready. Open this address in your browser:\n\n" + page_url,
+                    parent=self,
+                )
+        elif attempts > 0:
+            self.after(
+                1000,
+                lambda: self._open_preview_when_ready(
+                    page_url, draft_url, preview_id, attempts - 1
+                ),
+            )
+        else:
+            self.status.set("Website preview did not become ready.")
+            details = self._preview_log_tail()
+            message = (
+                "The Next.js server did not serve both the preview page and its saved draft. "
+                "No content was published. Check that Node.js dependencies are installed."
+            )
+            if details:
+                message += "\n\nLatest server output:\n" + details[-5000:]
+            messagebox.showerror("Preview unavailable", message, parent=self)
 
     def _convert_date_values(self, raw: str | None = None, system: str | None = None) -> dict:
         return convert_repository_date(ROOT, system or self.date_system.get(), raw if raw is not None else self.date_ad.get())
@@ -3628,9 +3709,44 @@ class ContentStudio(tk.Tk):
             webbrowser.open(result["pr_url"])
         except Exception as exc:
             self.status.set("Publishing failed: "+str(exc));messagebox.showerror("Could not publish",str(exc),parent=self)
+    def _stop_preview_server(self) -> None:
+        """Stop only the local preview server started by this Studio instance."""
+        process = getattr(self, "preview_server_process", None)
+        if process is None or process.poll() is not None:
+            return
+        try:
+            if os.name == "nt":
+                subprocess.run(
+                    ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                    timeout=8,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+            else:
+                import signal
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except OSError:
+                    process.terminate()
+                try:
+                    process.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except OSError:
+                        process.kill()
+        except Exception:
+            try:
+                process.terminate()
+            except Exception:
+                pass
+
     def _close(self):
         try:self._autosave()
         except Exception:pass
+        self._stop_preview_server()
         self.destroy()
 
 
