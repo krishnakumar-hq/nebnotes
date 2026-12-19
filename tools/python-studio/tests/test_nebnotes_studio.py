@@ -8,7 +8,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-SCRIPT = Path(__file__).resolve().parents[1] / "nebnotes_studio.py"
+STUDIO_DIR = Path(__file__).resolve().parents[1]
+if str(STUDIO_DIR) not in sys.path:
+    sys.path.insert(0, str(STUDIO_DIR))
+
+SCRIPT = STUDIO_DIR / "nebnotes_studio.py"
 spec = importlib.util.spec_from_file_location("nebnotes_studio", SCRIPT)
 studio = importlib.util.module_from_spec(spec)
 assert spec and spec.loader
