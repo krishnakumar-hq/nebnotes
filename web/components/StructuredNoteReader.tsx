@@ -4,6 +4,13 @@ import React from 'react';
 import { MathRenderer } from './MathRenderer';
 import type { ChapterNoteSection, ChapterNoteSubsection } from '../../shared/types';
 
+function cleanHeadingMarkdown(value: string): string {
+  let text = String(value || '').trim().replace(/^#{1,6}\\s+/, '').trim();
+  const wrapped = text.match(/^(\\*{1,3}|_{1,3})([\\s\\S]+?)\\1$/);
+  if (wrapped) text = wrapped[2].trim();
+  return text;
+}
+
 interface StructuredNoteReaderProps {
   sections: ChapterNoteSection[];
   topicTitle?: string;
@@ -32,7 +39,7 @@ function Subsection({ item, depth = 0 }: { item: ChapterNoteSubsection; depth?: 
     : 'text-base sm:text-lg font-semibold text-[#344456]';
   return (
     <section className="space-y-3">
-      <Heading className={headingClass}>{item.title}</Heading>
+      <Heading className={headingClass}>{cleanHeadingMarkdown(item.title)}</Heading>
       {item.content?.trim() ? <MathRenderer content={item.content} /> : null}
       {item.callout ? <Callout value={item.callout} /> : null}
       {item.subsections?.map((child, index) => (
@@ -50,9 +57,9 @@ export function StructuredNoteReader({ sections, topicTitle, subtopicTitle }: St
   return (
     <div className="structured-note-reader space-y-8">
       {topicTitle && !topicAlreadyInOutline ? (
-        <h2 className="text-xl sm:text-2xl font-bold text-[#1D3557]">{topicTitle}</h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#1D3557]">{cleanHeadingMarkdown(topicTitle)}</h2>
       ) : null}
-      {subtopicTitle ? <p className="text-sm font-semibold text-[#53657A]">{subtopicTitle}</p> : null}
+      {subtopicTitle ? <p className="text-sm font-semibold text-[#53657A]">{cleanHeadingMarkdown(subtopicTitle)}</p> : null}
       {sections.map((section, index) => (
         <section key={section.heading + '-' + index} className="note-section space-y-4 border-b border-slate-100 pb-7 last:border-0 last:pb-0">
           {section.heading?.trim() ? (
