@@ -37,7 +37,7 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
-from cloud.media_client import D1MediaClient, MediaValidationError
+from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
 
 STUDIO_DIR = Path(__file__).resolve().parent
 ROOT = STUDIO_DIR.parents[1]
@@ -145,7 +145,8 @@ def convert_repository_date(repo: Path, system: str, raw: str) -> dict:
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         raise ValueError("Enter the date as YYYY-MM-DD in the selected calendar system.")
     script = repo / "scripts/nebnotes_editor_date.ts"
-    cli_candidates = [repo / "web/node_modules/tsx/dist/cli.mjs", repo / "node_modules/tsx/dist/cli.mjs"]
+    cli_candidates = [repo / "web/node_modules/tsx/dist/cli.mjs", repo / "node_modules/tsx/dist/cli.mjs",
+                      repo.parent / "EduAPP/web/node_modules/tsx/dist/cli.mjs"]
     cli = next((candidate for candidate in cli_candidates if candidate.is_file()), None)
     if not script.is_file() or cli is None:
         raise RuntimeError("The repository calendar converter or its locked tsx dependency is missing. Run npm ci in the repository before converting dates.")
@@ -264,7 +265,8 @@ def load_school_catalog(repo: Path = ROOT, dependency_root: Path | None = None) 
         raise RuntimeError("The repository curriculum catalogue generator is missing")
     dependency_root = dependency_root or repo
     cli_candidates = [repo / "web/node_modules/tsx/dist/cli.mjs", repo / "node_modules/tsx/dist/cli.mjs",
-                      dependency_root / "web/node_modules/tsx/dist/cli.mjs", dependency_root / "node_modules/tsx/dist/cli.mjs"]
+                      dependency_root / "web/node_modules/tsx/dist/cli.mjs", dependency_root / "node_modules/tsx/dist/cli.mjs",
+                      repo.parent / "EduAPP/web/node_modules/tsx/dist/cli.mjs"]
     cli = next((p for p in cli_candidates if p.is_file()), None)
     if cli is None: raise RuntimeError("Repository dependencies are missing. Install locked npm dependencies from the repository root first.")
     SCHOOL_CATALOG.parent.mkdir(parents=True, exist_ok=True)
@@ -2112,8 +2114,8 @@ class ContentStudio(tk.Tk):
         if not session.connected:
             self.cloud_status_var.set("Cloud: Auth error")
             raise CloudDraftError(session.error or "Unable to verify GitHub connection.")
-        self.cloud_store = GitHubDraftStore(token=token, repo=REPO, branch="content-drafts")
-        self.cloud_status_var.set(f"Cloud: @{session.username} ({source})\nBranch: content-drafts")
+        self.cloud_store = GitHubDraftStore(token=token, repo=REPO, branch="python-studio-drafts")
+        self.cloud_status_var.set(f"Cloud: @{session.username} ({source})\nBranch: python-studio-drafts")
         return self.cloud_store
 
     def _save_cloud_draft(self):
@@ -2136,7 +2138,7 @@ class ContentStudio(tk.Tk):
                 return
             self.cloud_sha = result["sha"]
             self.current_id = result["draft"]["id"]
-            self.status.set(f"Saved to GitHub cloud (content-drafts · rev {result['revision']})")
+            self.status.set(f"Saved to GitHub cloud (python-studio-drafts · rev {result['revision']})")
             messagebox.showinfo(
                 "Saved to GitHub Cloud",
                 f"Draft '{result['draft']['title'] or result['draft']['id']}' was saved remotely.\n\n"
@@ -2153,7 +2155,7 @@ class ContentStudio(tk.Tk):
         except Exception as exc:
             messagebox.showerror("Cloud Drafts unavailable", str(exc), parent=self)
             return
-        window = tk.Toplevel(self); window.title("Cloud Drafts & Revisions (GitHub content-drafts)"); window.geometry("860x540"); window.transient(self)
+        window = tk.Toplevel(self); window.title("Cloud Drafts & Revisions (GitHub python-studio-drafts)"); window.geometry("860x540"); window.transient(self)
         frame = ttk.Frame(window, padding=12); frame.pack(fill="both", expand=True)
         top = ttk.Frame(frame); top.pack(fill="x", pady=(0, 8))
         query_var = tk.StringVar()
@@ -2271,12 +2273,25 @@ class ContentStudio(tk.Tk):
             try:
                 res = self.media_client.upload_media(Path(fp), existing_assets=loaded_assets)
                 if res.get("duplicate"):
-                    messagebox.showinfo("Duplicate detected", "This file already exists in your D1 media library.", parent=window)
+                    messagebox.showinfo("Possible duplicate (filename & size)", "A file with the same filename and byte size already exists in your D1 media library.", parent=window)
                 else:
-                    messagebox.showinfo("Uploaded to D1 Media", f"Uploaded: {res.get('asset', {}).get('url', '')}", parent=window)
+                    messagebox.showinfo("Uploaded to D1 Media", f"Uploaded: {res.get('attachment', {}).get('url', '')}", parent=window)
                 refresh_media()
             except Exception as exc:
                 messagebox.showerror("Upload failed", str(exc), parent=window)
+        def delete_selected():
+            sel = tree.selection()
+            if not sel: return
+            asset = loaded_assets[int(sel[0])]
+            key = asset.get("storageKey", "")
+            if not key: return
+            if not messagebox.askyesno("Delete D1 media", f"Delete '{asset.get('label', key)}' from D1 media storage?", parent=window):
+                return
+            try:
+                self.media_client.delete_media(key)
+                refresh_media()
+            except Exception as exc:
+                messagebox.showerror("Delete failed", str(exc), parent=window)
         def insert_selected():
             sel = tree.selection()
             if not sel: return
@@ -2288,6 +2303,7 @@ class ContentStudio(tk.Tk):
             self._insert_media(f"\n\n{token}\n\n")
             window.destroy()
         ttk.Button(act, text="Upload File to D1…", command=upload_new).pack(side="left")
+        ttk.Button(act, text="Delete Selected", command=delete_selected).pack(side="left", padx=6)
         ttk.Button(act, text="Insert Selected at Cursor", style="Publish.TButton", command=insert_selected).pack(side="right")
 
     def _open_settings(self):
@@ -2295,7 +2311,7 @@ class ContentStudio(tk.Tk):
         frame = ttk.Frame(window, padding=14); frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="Cloud & Local Studio Settings", font=("Segoe UI", 13, "bold")).pack(anchor="w")
 
-        ttk.Label(frame, text="GitHub Cloud Drafts (content-drafts branch):", foreground="#475569").pack(anchor="w", pady=(10, 2))
+        ttk.Label(frame, text="GitHub Cloud Drafts (python-studio-drafts branch):", foreground="#475569").pack(anchor="w", pady=(10, 2))
         gh_row = ttk.Frame(frame); gh_row.pack(fill="x", pady=(0, 8))
         ttk.Label(gh_row, textvariable=self.cloud_status_var).pack(side="left")
         def reconnect_gh():

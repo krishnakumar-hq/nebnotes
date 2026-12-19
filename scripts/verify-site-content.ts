@@ -30,16 +30,16 @@ class MockDatabase implements D1DatabaseLike {
   async batch(statements: D1PreparedStatementLike[]) {
     const results: Array<{ success: boolean; meta?: Record<string, unknown> }> = [];
     for (const statement of statements as Statement[]) {
-      const [id, type, destinationType, destinationId, title, summary, body, status, actorUid, actorEmail, now, publishedAt] = statement.values as any[];
       if (statement.sql.startsWith('INSERT INTO managed_site_content(')) {
+        const [id, type, destinationType, destinationId, title, summary, body, status, actorUid, actorEmail, now, publishedAt, subtype, metadataJson, attachmentsJson, blocksJson] = statement.values as any[];
         if (this.items.has(id)) return [{ success: false }, { success: false }];
-        this.items.set(id, { id, content_type: type, destination_type: destinationType, destination_id: destinationId, title, summary, body, status, version: 1, created_by_uid: actorUid, created_by_email: actorEmail, updated_by_uid: actorUid, updated_by_email: actorEmail, created_at: now, updated_at: now, published_at: publishedAt });
+        this.items.set(id, { id, content_type: type, destination_type: destinationType, destination_id: destinationId, title, summary, body, status, version: 1, created_by_uid: actorUid, created_by_email: actorEmail, updated_by_uid: actorUid, updated_by_email: actorEmail, created_at: now, updated_at: now, published_at: publishedAt, subtype: subtype || '', metadata_json: metadataJson || '{}', attachments_json: attachmentsJson || '[]', blocks_json: blocksJson || '[]' });
         results.push({ success: true, meta: { changes: 1 } });
       } else if (statement.sql.startsWith('UPDATE managed_site_content SET')) {
-        const [uType, uDestType, uDestId, uTitle, uSummary, uBody, uStatus, uUid, uEmail, uNow, uPublishedAt, uId, expectedVersion] = statement.values as any[];
+        const [uType, uDestType, uDestId, uTitle, uSummary, uBody, uStatus, uUid, uEmail, uNow, uPublishedAt, uSubtype, uMetadataJson, uAttachmentsJson, uBlocksJson, uId, expectedVersion] = statement.values as any[];
         const existing = this.items.get(uId);
         if (!existing || existing.version !== expectedVersion) { results.push({ success: true, meta: { changes: 0 } }); continue; }
-        Object.assign(existing, { content_type: uType, destination_type: uDestType, destination_id: uDestId, title: uTitle, summary: uSummary, body: uBody, status: uStatus, version: expectedVersion + 1, updated_by_uid: uUid, updated_by_email: uEmail, updated_at: uNow, published_at: uPublishedAt });
+        Object.assign(existing, { content_type: uType, destination_type: uDestType, destination_id: uDestId, title: uTitle, summary: uSummary, body: uBody, status: uStatus, version: expectedVersion + 1, updated_by_uid: uUid, updated_by_email: uEmail, updated_at: uNow, published_at: uPublishedAt, subtype: uSubtype || '', metadata_json: uMetadataJson || '{}', attachments_json: uAttachmentsJson || '[]', blocks_json: uBlocksJson || '[]' });
         results.push({ success: true, meta: { changes: 1 } });
       } else if (statement.sql.startsWith('INSERT INTO managed_site_content_history')) {
         if (statement.sql.includes('SELECT ?1,?2')) {

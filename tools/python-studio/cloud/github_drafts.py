@@ -1,6 +1,6 @@
-"""GitHub cloud draft storage on the dedicated `content-drafts` branch.
+"""GitHub cloud draft storage on the dedicated `python-studio-drafts` branch.
 
-Never writes drafts to `master`. All operations report whether remote persistence succeeded.
+Never writes drafts to `master` or legacy `content-drafts`. All operations report whether remote persistence succeeded.
 """
 from __future__ import annotations
 
@@ -38,14 +38,14 @@ def _safe_id(raw: str) -> str:
 
 
 class GitHubDraftStore:
-    """Manages drafts, metadata index, revisions, and templates on GitHub `content-drafts`."""
+    """Manages drafts, metadata index, revisions, and templates on GitHub `python-studio-drafts`."""
 
     DRAFTS_PREFIX = "content-studio/drafts"
     METADATA_INDEX_PATH = "content-studio/metadata/index.json"
     REVISIONS_PREFIX = "content-studio/revisions"
     TEMPLATES_PREFIX = "content-studio/templates"
 
-    def __init__(self, token: str, repo: str = "krishnakumar-hq/nebnotes", branch: str = "content-drafts"):
+    def __init__(self, token: str, repo: str = "krishnakumar-hq/nebnotes", branch: str = "python-studio-drafts"):
         if not token or not token.strip():
             raise CloudDraftError("GitHub authentication token is required for cloud draft operations.")
         if branch in ("master", "main"):

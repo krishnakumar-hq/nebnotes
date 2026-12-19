@@ -16,6 +16,7 @@ from dataclasses import dataclass
 @dataclass
 class GitHubAuthSession:
     connected: bool
+    can_push: bool = False
     username: str = ""
     repo: str = "krishnakumar-hq/nebnotes"
     source: str = ""
@@ -84,8 +85,19 @@ def check_github_connection(repo: str = "krishnakumar-hq/nebnotes", token_overri
         except Exception:
             username = "authenticated-user"
         if not data.get("private", False):
-            return GitHubAuthSession(connected=False, repo=repo, source=source, error="Target repository is not private.")
-        return GitHubAuthSession(connected=True, username=username, repo=repo, source=source)
+            return GitHubAuthSession(connected=False, can_push=False, repo=repo, source=source, error="Target repository is not private.")
+        perms = data.get("permissions") or {}
+        can_push = bool(perms.get("push", False))
+        if not can_push:
+            return GitHubAuthSession(
+                connected=False,
+                can_push=False,
+                username=username,
+                repo=repo,
+                source=source,
+                error="GitHub token lacks write/push permission (permissions.push=false).",
+            )
+        return GitHubAuthSession(connected=True, can_push=True, username=username, repo=repo, source=source)
     except urllib.error.HTTPError as exc:
         return GitHubAuthSession(connected=False, repo=repo, source=source, error=f"GitHub API HTTP {exc.code}")
     except Exception as exc:

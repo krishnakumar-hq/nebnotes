@@ -19,7 +19,7 @@ if str(STUDIO_DIR) not in sys.path:
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
 from cloud.github_auth import check_github_connection
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
-from cloud.media_client import D1MediaClient, MediaValidationError, validate_upload_candidate
+from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError, validate_upload_candidate
 
 
 class FakeGitHubContentsRepo:
@@ -57,9 +57,25 @@ class FakeGitHubContentsRepo:
 
 
 class CloudDraftStoreTests(unittest.TestCase):
-    def test_refuses_master_branch(self):
+    def test_refuses_master_branch_and_defaults_to_python_studio_drafts(self):
+        store = GitHubDraftStore(token="tok")
+        self.assertEqual(store.branch, "python-studio-drafts")
         with self.assertRaises(CloudDraftError):
             GitHubDraftStore(token="tok", branch="master")
+
+    def test_github_auth_requires_push_permission(self):
+        repo_resp = mock.MagicMock()
+        repo_resp.__enter__.return_value.read.return_value = json.dumps({
+            "private": True,
+            "permissions": {"pull": True, "push": False},
+        }).encode("utf-8")
+        user_resp = mock.MagicMock()
+        user_resp.__enter__.return_value.read.return_value = b'{"login":"krishnakumar-hq"}'
+        with mock.patch("cloud.github_auth.urllib.request.urlopen", side_effect=[repo_resp, user_resp]):
+            sess = check_github_connection("krishnakumar-hq/nebnotes", token_override="tok")
+        self.assertFalse(sess.connected)
+        self.assertFalse(sess.can_push)
+        self.assertIn("permissions.push=false", sess.error)
 
     def test_create_retrieve_search_archive_restore_and_revisions(self):
         fake = FakeGitHubContentsRepo()
@@ -165,9 +181,59 @@ class MediaAndAdminExportTests(unittest.TestCase):
             with self.assertRaises(MediaValidationError):
                 validate_upload_candidate(bad)
 
-    def test_d1_media_client_token_disconnect(self):
+    def test_d1_media_client_chunked_upload_abort_and_json_delete(self):
         client = D1MediaClient(id_token="secret-token")
         self.assertTrue(client.connected)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            png = Path(tmp) / "diagram.png"
+            png.write_bytes(b"\x89PNG\r\n\x1a\n" + b"A" * 100)
+            calls: list[tuple[str, str, dict, bytes | None]] = []
+
+            def fake_req(method, path, body=None, extra_headers=None, timeout=30):
+                hdrs = extra_headers or {}
+                calls.append((method, path, hdrs, body))
+                action = hdrs.get("x-media-action")
+                if action == "init":
+                    return {"sessionId": "sess-1", "storageKey": "school/u1/abc-diagram.png", "chunkSizeBytes": 60, "expectedChunks": 2, "quota": {}}
+                if action == "chunk":
+                    return {"idempotent": False, "chunkIndex": int(hdrs["x-chunk-index"]), "byteLength": len(body or b""), "sha256": hdrs["x-chunk-sha256"]}
+                if action == "finalize":
+                    return {"attachment": {"storageKey": "school/u1/abc-diagram.png", "url": "/api/media/school/u1/abc-diagram.png", "kind": "image", "size": 108}, "quota": {}}
+                if method == "DELETE":
+                    return {"success": True, "quota": {}}
+                raise AssertionError(f"Unexpected call: {method} {path} {hdrs}")
+
+            client._request_json = fake_req  # type: ignore[method-assign]
+            res = client.upload_media(png)
+            self.assertTrue(res["uploadedRemotely"])
+            self.assertEqual([c[2].get("x-media-action") for c in calls], ["init", "chunk", "chunk", "finalize"])
+            self.assertEqual(calls[1][2]["x-chunk-index"], "0")
+            self.assertEqual(calls[2][2]["x-chunk-index"], "1")
+
+            del_res = client.delete_media("school/u1/abc-diagram.png")
+            self.assertTrue(del_res["success"])
+            self.assertEqual(calls[-1][0], "DELETE")
+            self.assertEqual(json.loads((calls[-1][3] or b"{}").decode("utf-8")), {"storageKey": "school/u1/abc-diagram.png"})
+
+            # Test abort on chunk failure
+            abort_calls: list[str] = []
+            def failing_chunk(method, path, body=None, extra_headers=None, timeout=30):
+                action = (extra_headers or {}).get("x-media-action", "")
+                if action == "init":
+                    return {"sessionId": "sess-fail", "storageKey": "k", "chunkSizeBytes": 60, "expectedChunks": 2}
+                if action == "chunk":
+                    raise MediaApiError("Bad chunk", status=400, code="BAD_CHUNK")
+                if action == "abort":
+                    abort_calls.append(json.loads((body or b"{}").decode("utf-8"))["sessionId"])
+                    return {"aborted": True}
+                raise AssertionError(action)
+
+            client._request_json = failing_chunk  # type: ignore[method-assign]
+            with self.assertRaises(MediaApiError):
+                client.upload_media(png)
+            self.assertEqual(abort_calls, ["sess-fail"])
+
         client.disconnect()
         self.assertFalse(client.connected)
         with self.assertRaises(PermissionError):
