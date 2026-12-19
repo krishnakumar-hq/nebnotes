@@ -76,6 +76,12 @@ The Admin Firebase ID token is short-lived and is held in memory by the Python a
 
 The mirror combines the repository's editor-content JSON records with the authenticated Website Studio Library and the dedicated CSIT, calendar, and media APIs. It is source-aware, but it is not a promise that every TypeScript aggregator, imported registry, legacy item, or external asset is writable. Respect the source status and read-only warnings shown by the app.
 
+### Existing static notices and results
+
+The Site Library includes the public TypeScript registries `NOTICES` and `OFFICIAL_RESULTS`. They appear as source **static** and are repository-backed records, not D1 items. Open a static notice or result and use **Publish · Create GitHub PR** to update that exact record. The generic editor updates the title, summary, and the primary body field (`details` for a notice or `gradingSystemSummary` for a result); the other structured fields, official links, portals, SMS instructions, dates, images, attachments and metadata are retained unchanged. Changes are not live until the generated PR is reviewed and merged.
+
+D1-managed notices/results remain separate and are updated using **Update in D1 (Admin)** after confirming the source is `cloudflare-d1`.
+
 ## 5. Which workflow should be used?
 
 ### School notes, questions, worked examples, assignments and model papers
