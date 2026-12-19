@@ -10,10 +10,18 @@ const routeFiles = [
 ];
 for (const relative of routeFiles) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
-  assert.ok(!source.includes("from 'next/dynamic'") && !source.includes('from "next/dynamic"'),
-    relative + ' must not use next/dynamic in the Cloudflare Pages Edge runtime.');
-  assert.ok(!/\bdynamic\s*\(/.test(source),
-    relative + ' still contains a next/dynamic call.');
+  assert.ok(!source.includes("export const runtime = 'edge'") && !source.includes('export const runtime = "edge"'),
+    relative + ' must be statically generated rather than executed in the Cloudflare Edge Worker.');
+}
+
+const subjectLayout = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/layout.tsx'), 'utf8');
+const chapterLayout = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/layout.tsx'), 'utf8');
+for (const [relative, source] of [
+  ['subject layout', subjectLayout],
+  ['chapter layout', chapterLayout],
+]) {
+  assert.ok(source.includes('generateStaticParams'), relative + ' must enumerate the public curriculum routes.');
+  assert.ok(source.includes('dynamicParams = false'), relative + ' must prevent unknown paths from creating Worker-rendered fallbacks.');
 }
 
 const apiRoute = fs.readFileSync(path.join(root, 'web/app/api/admin/studio-library/route.ts'), 'utf8');
@@ -42,5 +50,5 @@ const limitBytes = 25 * 1024 * 1024;
 const mib = (totalBytes / (1024 * 1024)).toFixed(2);
 assert.ok(totalBytes <= limitBytes,
   'Cloudflare Pages Worker output is ' + mib + ' MiB, above the 25 MiB Pages Functions limit.');
-console.log('Cloudflare Pages worker contract passed: no edge next/dynamic routes, no static registry in the API bundle, ' +
+console.log('Cloudflare Pages worker contract passed: static subject/chapter routes, no static registry in the API bundle, ' +
   fileCount + ' Worker files, ' + mib + ' MiB / 25 MiB.');
