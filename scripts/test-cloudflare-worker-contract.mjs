@@ -31,7 +31,7 @@ assert.ok(!apiRoute.includes('../../../../../shared/data/'),
 const worker = path.join(root, 'web/.open-next/worker.js');
 assert.ok(fs.existsSync(worker), 'OpenNext Worker output is missing. Run cloudflare:build first.');
 const wranglerCli = path.join(root, 'node_modules/wrangler/bin/wrangler.js');
-const dryRun = spawnSync(process.execPath, [wranglerCli, 'deploy', '--dry-run', '--config', 'wrangler.toml'], {
+const dryRun = spawnSync(process.execPath, [wranglerCli, 'deploy', '--dry-run', '--config', 'wrangler.toml', '--env', 'preview'], {
   cwd: path.join(root, 'web'),
   encoding: 'utf8',
   env: { ...process.env, NO_COLOR: '1' },
@@ -42,4 +42,4 @@ if (dryRun.status !== 0) {
   throw new Error(`Wrangler Worker dry-run failed with exit ${dryRun.status ?? dryRun.error?.message}.`);
 }
 process.stdout.write(output);
-console.log('Cloudflare Worker contract passed: Node runtime, static curriculum routes, and Wrangler dry-run bundle validation.');
+console.log('Cloudflare Worker contract passed: Node runtime, static curriculum routes, isolated preview D1 bindings, and Wrangler dry-run bundle validation.');
