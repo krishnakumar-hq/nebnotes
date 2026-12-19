@@ -12,8 +12,8 @@ try {
   cli = path.join(path.dirname(packageEntry), 'cli.js');
   if (!fs.existsSync(cli)) throw new Error('The Playwright CLI entry point was not found.');
 } catch (error) {
-  process.stderr.write('Playwright is not installed or incomplete. Run npm ci --legacy-peer-deps from the repository root first.\\n');
-  process.stderr.write(String(error) + '\\n');
+  process.stderr.write('Playwright is not installed or incomplete. Run npm ci --legacy-peer-deps from the repository root first.\n');
+  process.stderr.write(String(error) + '\n');
   process.exit(1);
 }
 
