@@ -116,7 +116,7 @@ function parseMarkdownTables(text: string): string {
  * Parses simple inline markdown (bold, italic, code, line breaks, tables) into an HTML string
  * ensuring zero raw markdown tokens leak out to the student.
  */
-function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
+function renderMarkdownText(text: string, mathItems: MathItem[] = [], inlineOnly: boolean = false): string {
   const blockFragments: string[] = [];
   const blockMathIds = new Set(mathItems.filter((item) => item.type === 'block').map((item) => item.id));
   const tick = String.fromCharCode(96);
@@ -131,8 +131,6 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
 
   function renderInline(source: string): string {
     let html = source;
-    // Restore escaped numeric heading punctuation after Markdown list detection.
-    html = html.replace(/(^|\s)(\d+)\\\.(?=\s)/g, '$1$2.');
     html = html.replace(
       /!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+|\/notices\/[A-Za-z0-9._/-]+|\/api\/media\/school\/[A-Za-z0-9._/-]+|blob:[A-Za-z0-9:/._-]+)\)/g,
       (_match, alt: string, path: string) => {
@@ -217,6 +215,14 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
     html = html.replace(/(?<![a-zA-Z0-9])_([^_\n]+?)_(?![a-zA-Z0-9])/g, '<em>$1</em>');
     return codeTokens.reduce(
       (value, token, index) => value.split('\uE300CODE' + index + 'END\uE301').join(token),
+      html
+    );
+  }
+
+  if (inlineOnly) {
+    const html = renderInline(escapeSource(text));
+    return blockFragments.reduce(
+      (value, fragment, index) => value.split('\uE100BLOCK' + index + 'END\uE101').join(fragment),
       html
     );
   }
@@ -720,7 +726,7 @@ export function ensureInlineMath(val: string): string {
   return trimmed;
 }
 
-function renderMathToString(content: string, block: boolean = false): string {
+function renderMathToString(content: string, block: boolean = false, inlineOnly: boolean = false): string {
   if (!content) return '';
 
   // Defensive normalization for accidental literal \n sequences (never touch \ne, \neq, \nu, \nabla, \not, \newline, \noindent)
@@ -732,7 +738,7 @@ function renderMathToString(content: string, block: boolean = false): string {
   }
 
   const { tokenizedText, mathItems } = tokenizeMath(normalizedInput);
-  let html = renderMarkdownText(tokenizedText, mathItems);
+  let html = renderMarkdownText(tokenizedText, mathItems, inlineOnly);
 
   for (const item of mathItems) {
     if (item.type === 'block') {
@@ -770,7 +776,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
     ? (block ? `$$${rawText}$$` : `$${rawText}$`)
     : rawText;
 
-  const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
+  const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block, inline), [normalizedContent, block, inline]);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   if (inline) {
