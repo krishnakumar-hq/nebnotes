@@ -1,5 +1,5 @@
 import katex from 'katex';
-import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
+import { normalizeLatexBackslashes, normalizePlainMathExponents } from '../lib/normalizeLatex';
 
 function stripDelimiters(source: string): string {
   let value = normalizeLatexBackslashes(source.trim());
@@ -9,6 +9,18 @@ function stripDelimiters(source: string): string {
   if (value.startsWith(slash + '(')) value = value.slice(2);
   if (value.endsWith(slash + ')')) value = value.slice(0, -2);
   return value.trim();
+}
+
+const exponentCases = [
+  ['10^-9', '10^{-9}'],
+  ['1.1 \times 10^25', '1.1 \times 10^{25}'],
+  ['\alpha^2', '\alpha^{2}'],
+] as const;
+
+for (const [source, expected] of exponentCases) {
+  const normalized = normalizePlainMathExponents(source);
+  if (normalized !== expected) throw new Error('Plain exponent normalization mismatch: ' + source + ' -> ' + normalized);
+  katex.renderToString(normalized, { throwOnError: true, trust: false, strict: false });
 }
 
 const cases = [
