@@ -101,7 +101,13 @@ MCQ answer keys are security-sensitive. Do not put student-visible answer keys i
 
 Use **CSIT Manager** for the dedicated bachelor resource types: notes, textbook questions, solved questions, practical labs, assignments, MCQs, important questions, past questions, and resources.
 
-Connect the Admin token, refresh the resource list, select a record, review its source and version, and use **Save / Override in D1** only when the intended destination is the managed CSIT resource endpoint. Existing questions, attachments, and ordered blocks are retained by the source adapter. This is an authenticated D1 update, not a direct static TypeScript source edit.
+Connect the Admin token, refresh the resource list, select a record, and review its source and version before editing.
+
+- **Cloudflare D1** records may use **Save D1 Resource**. This is an authenticated update of the existing D1 record; the adapter retains the ID, version, questions, attachments and ordered blocks.
+- **Static / server-static** records must use **Prepare Static GitHub PR**. The Studio locates the repository source, preserves unrelated fields, creates a feature branch and opens a reviewable PR. Review the exact diff before merging.
+- **Legacy Firestore** records are read-only in this manager. They are not copied to D1.
+
+The generic Create content publisher is blocked when an existing website record is open. This prevents the Studio from silently creating a duplicate instead of updating the record's original source.
 
 ### Notices, results and academic calendar
 
