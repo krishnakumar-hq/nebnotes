@@ -154,7 +154,7 @@ A GitHub pull request being created is not the same as a page being published. F
 - **GitHub cloud save fails:** verify GitHub CLI is signed in to the correct account and that the account has write access to the private repository.
 - **Site Library shows unavailable sources:** connect a fresh Admin Firebase ID token and sync again. Do not interpret an unavailable source as zero records.
 - **D1 save returns a version conflict:** reload the current website record, compare versions, then re-apply the intended edit. Do not force an overwrite.
-- **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the TypeScript dependency under web/node_modules.
+- **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the `tsx` dependency under root `node_modules` (npm workspace-hoisted) or `web/node_modules`. Run `npm ci --legacy-peer-deps` from the repository root if needed.
 - **Website preview does not open:** launch with `tools/python-studio/RUN_PYTHON_STUDIO.bat`. The renderer binds to a dedicated `127.0.0.1` port; check `tools/python-studio/drafts/preview-server.log` and confirm root Node dependencies are installed with `npm ci --legacy-peer-deps`.
 - **MCQ answer-key map generation fails:** the publisher checks root-hoisted and web-local TSX paths, then verifies that the generated map contains the MCQ ID. Run `npm ci --legacy-peer-deps` at the repository root if dependencies are missing, then retry.
 - **Launcher fails:** read tools/python-studio/logs/startup.log.
