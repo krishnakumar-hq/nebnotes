@@ -65,12 +65,12 @@ The Studio must be launched from the actual NEB Notes Git checkout with the conf
 5. Import a PDF, PPTX or DOCX where appropriate. Review the extraction report; scanned PDFs may require local OCR that is not included automatically.
 6. Add images, attachments, equations, tables, diagrams or links in the intended reading order.
 7. Save a local draft.
-8. Open **Website Preview** and verify the content as a student would see it.
+8. Open **Website Preview** and verify the content as a student would see it. The Studio starts a dedicated local Next.js development server on a free 127.0.0.1 port, waits for both the preview page and its matching saved draft JSON to respond, and only then opens the browser. It does not use a potentially unrelated service already listening on port 3000.
 9. Review the exact destination and warnings before publishing.
 
 Do not treat a successful local import as proof that the file is online. The file must be staged into the GitHub publishing branch or uploaded through the authenticated D1 media workflow. The Studio now rejects local computer paths in public payloads.
 
-## 5. Publishing routes and access
+If the preview does not open, check `tools/python-studio/drafts/preview-server.log`. The error dialog includes the latest server output. Run `npm ci --legacy-peer-deps` from the repository root if the log reports that Next.js or another Node dependency is missing.\n\n## 5. Publishing routes and access
 
 The project has different sources of truth for different content types:
 
