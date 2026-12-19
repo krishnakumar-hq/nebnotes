@@ -101,7 +101,7 @@ Option A: Friction
 (B) Normal reaction
 C. Gravity
 D) Magnetism
-Answer Key: (C)
+Answer Key: (C).
 Explanation: Gravity can change the direction of motion.
 
 Question 2: Which wave is longitudinal?
@@ -109,7 +109,7 @@ Question 2: Which wave is longitudinal?
 B) Light
 C: Radio
 D. X-ray
-Correct answer is (A)
+Correct answer is (A).
 """
         parsed = parse_mcq_text(source)
         self.assertEqual(len(parsed), 2)
