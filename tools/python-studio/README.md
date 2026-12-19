@@ -70,6 +70,8 @@ Therefore, the current application is cloud-capable, but it is not a zero-local-
 5. Filter by grade, stream, subject, chapter, semester, course, unit, content type, status, and source.
 6. Open a record only after verifying its title, ID, source, destination, and version.
 
+Important limitation: the Python Studio does **not** currently provide its own Firebase sign-in flow or fetch this token from your browser session. The in-app prompt only accepts a short-lived Admin Firebase ID token that you already obtained through an approved administrator process. If you do not have a safe, approved way to obtain that token, do not try to copy secrets from browser storage or paste credentials into chat; the live D1/CSIT/calendar/media features cannot be used until a proper sign-in flow is added. GitHub cloud drafts and repository PR publishing are separate and use GitHub authentication.
+
 The Admin Firebase ID token is short-lived and is held in memory by the Python app. Do not place it in a source file, GitHub draft, screenshot, or plain-text configuration. Disconnect or close the app when finished.
 
 The mirror combines the repository's editor-content JSON records with the authenticated Website Studio Library and the dedicated CSIT, calendar, and media APIs. It is source-aware, but it is not a promise that every TypeScript aggregator, imported registry, legacy item, or external asset is writable. Respect the source status and read-only warnings shown by the app.
