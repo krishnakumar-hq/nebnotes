@@ -38,3 +38,12 @@ Thumbs.db
 scratch/
 .agent-work/
 
+# Python Studio local runtime & private drafts
+tools/python-studio/.venv/
+tools/python-studio/logs/
+tools/python-studio/drafts/
+tools/python-studio/.studio-config.json
+__pycache__/
+*.pyc
+
+

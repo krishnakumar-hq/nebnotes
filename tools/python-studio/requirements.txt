@@ -1,0 +1,2 @@
+# Pinned lightweight dependencies for NEB Notes Nepal Python Studio
+Pillow>=10.0.0,<13.0.0
