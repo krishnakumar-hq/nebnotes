@@ -1040,7 +1040,7 @@ The Studio supports the school curriculum (Grades 6–12), TU B.Sc. CSIT, school
 
 **Launcher:** `tools/python-studio/RUN_PYTHON_STUDIO.bat`
 
-While PR #66 is under review, sync `feature/nebnotes-cloud-first-python-studio` into the dedicated integration checkout before launching. After the feature is merged, sync `master` instead. Always use the dedicated integration checkout for this Studio; do not overwrite the separate preservation checkout.
+The Studio was merged into `master` through [PR #66](https://github.com/krishnakumar-hq/nebnotes/pull/66). Sync the `master` branch in the dedicated integration checkout before launching. Keep the separate preservation checkout untouched.
 
 The Studio offers two separate draft paths:
 - **Save to Cloud** writes to the GitHub `python-studio-drafts` branch and keeps revision snapshots there.
