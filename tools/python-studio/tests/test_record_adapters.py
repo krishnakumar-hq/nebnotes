@@ -180,6 +180,72 @@ class RecordAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "refusing a D1 write"):
             static.build_bachelor_payload(title="Should not write")
 
+    def test_static_notice_and_result_records_keep_structured_fields_for_pr_updates(self):
+        notice = {
+            "id": "notice-static-1",
+            "slug": "exam-schedule",
+            "title": "Old examination schedule",
+            "summary": "Original notice summary",
+            "details": "Original notice details",
+            "category": "NEB Notices",
+            "audience": "students",
+            "publishedAtBS": "२०८३",
+            "publishedAtAD": "December 2026",
+            "publishedAtISO": "2026-12-19T00:00:00+05:45",
+            "image": "/notices/exam.png",
+            "source": "NEB",
+            "sourceUrl": "https://neb.gov.np",
+            "attachmentUrl": "/documents/exam.pdf",
+            "pinned": True,
+            "status": "active",
+        }
+        notice_adapter = SourceRecordAdapter.from_fetched(
+            {"id": notice["id"], "contentType": "notice", "source": "static"},
+            notice,
+        )
+        self.assertEqual(notice_adapter.save_route, "static-pr")
+        self.assertEqual(notice_adapter.display_text(), notice["details"])
+        notice_update = notice_adapter.build_static_record_update(
+            title="Updated schedule",
+            summary="Updated summary",
+            body="Updated notice details",
+        )
+        self.assertEqual(notice_update["title"], "Updated schedule")
+        self.assertEqual(notice_update["details"], "Updated notice details")
+        self.assertEqual(notice_update["image"], notice["image"])
+        self.assertEqual(notice_update["sourceUrl"], notice["sourceUrl"])
+        self.assertEqual(notice_update["attachmentUrl"], notice["attachmentUrl"])
+        self.assertEqual(notice_update["pinned"], True)
+
+        result = {
+            "id": "result-static-1",
+            "title": "NEB Grade 12 Results",
+            "grade": "12",
+            "publicationStatus": "Scheduled Window",
+            "officialPortals": [{"name": "NEB", "url": "https://neb.gov.np", "isOfficialGov": True}],
+            "smsInstructions": [{"provider": "NTC", "shortcode": "1600"}],
+            "instructions": ["Check the official portal."],
+            "summary": "Result information",
+            "gradingSystemSummary": "Original grading guide",
+            "recheckingInfo": {"feePerSubjectNPR": 500, "procedure": "Apply through NEB."},
+        }
+        result_adapter = SourceRecordAdapter.from_fetched(
+            {"id": result["id"], "contentType": "result", "source": "static"},
+            result,
+        )
+        self.assertEqual(result_adapter.save_route, "static-pr")
+        self.assertEqual(result_adapter.display_text(), result["gradingSystemSummary"])
+        result_update = result_adapter.build_static_record_update(
+            title="Updated results",
+            summary="Updated result information",
+            body="Updated grading guide",
+        )
+        self.assertEqual(result_update["gradingSystemSummary"], "Updated grading guide")
+        self.assertEqual(result_update["officialPortals"], result["officialPortals"])
+        self.assertEqual(result_update["smsInstructions"], result["smsInstructions"])
+        self.assertEqual(result_update["instructions"], result["instructions"])
+        self.assertEqual(result_update["recheckingInfo"], result["recheckingInfo"])
+
     def test_cloudflare_d1_csit_record_remains_writable(self):
         record = {
             "id": "csit-d1-1",
