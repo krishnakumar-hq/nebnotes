@@ -130,9 +130,17 @@ class OrderedBlockModelTests(unittest.TestCase):
             # Verify D1 upload path conversion
             class FakeMediaClient:
                 connected = True
-                def upload_file(self, path: Path, scope: str = "school"):
-                    key = f"{scope}/uid/{path.name}"
-                    return {"url": f"/api/media/{key}", "storageKey": key, "contentType": "application/octet-stream", "size": path.stat().st_size}
+                def upload_media(self, path: Path):
+                    key = f"school/1234567890/{'a' * 36}-{path.name}"
+                    return {
+                        "attachment": {
+                            "url": f"/api/media/{key}",
+                            "storageKey": key,
+                            "contentType": "application/pdf" if path.suffix == ".pdf" else "image/gif",
+                            "size": path.stat().st_size,
+                        },
+                        "uploadedRemotely": True,
+                    }
 
             md = blocks_to_markdown(staged)
             d1_md, d1_atts = upload_staged_media_to_d1(md, repo_root=root, media_client=FakeMediaClient(), scope="school")
