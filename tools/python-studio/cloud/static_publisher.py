@@ -58,7 +58,13 @@ def build_school_mcq_record(
         "questionText": q_text,
         "marks": int(marks),
         "difficulty": difficulty if difficulty in ("easy", "medium", "hard") else "medium",
-        "intermediateSteps": [explanation.strip()] if explanation.strip() else record.get("intermediateSteps", []),
+        # Existing structured solution steps are unrelated to the MCQ explanation field.
+        # Preserve them on edits; initialize a single step only for a newly created MCQ.
+        "intermediateSteps": (
+            list(existing_record.get("intermediateSteps") or [])
+            if existing_record is not None
+            else ([explanation.strip()] if explanation.strip() else [])
+        ),
         "finalAnswer": f"Option {key}: {options[key].strip()}",
         "options": formatted_options,
         "correctOptionKey": key,
