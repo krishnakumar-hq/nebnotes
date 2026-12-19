@@ -315,6 +315,28 @@ class OrderedBlockModelTests(unittest.TestCase):
         publish_issues = validate_blocks_for_publish(parsed)
         self.assertTrue(any(issue.startswith("Math formatting:") for issue in publish_issues), publish_issues)
 
+    def test_bold_outline_headings_nest_beneath_their_parent_and_keep_answer_labels_as_text(self):
+        source = (
+            "## **25.1 Earthquake**\n\n"
+            "#### **Important Magnitude Scales**\n\n"
+            "**1. Richter Magnitude ($M_L$)**\n\n"
+            "**Answer:**\n\n"
+            "The local magnitude scale uses recorded seismic waves."
+        )
+        parsed = markdown_to_blocks(source)
+        headings = [(item["level"], item["text"]) for item in parsed if item["type"] == "heading"]
+        self.assertEqual(
+            headings,
+            [
+                (2, "25.1 Earthquake"),
+                (4, "Important Magnitude Scales"),
+                (5, "1. Richter Magnitude ($M_L$)"),
+            ],
+        )
+        canonical = blocks_to_markdown(parsed)
+        self.assertIn("**Answer:**", canonical)
+        self.assertNotIn("##### Answer:", canonical)
+
     def test_windows_or_local_paths_are_blocked_until_staged_and_uploaded(self):
         local_blocks = [
             new_block("pdf", src=r"C:\Users\teacher\notes.pdf", title="Notes"),
