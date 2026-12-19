@@ -427,8 +427,19 @@ def upload_staged_media_to_d1(
                 raise FileNotFoundError(f"Media file not found for D1 upload: {local_candidate}")
             if media_client is None or not getattr(media_client, "connected", False):
                 raise PermissionError(f"Admin token is required to upload '{local_candidate.name}' to D1 media storage.")
-            res = media_client.upload_file(local_candidate, scope=scope)
-            real_url = str(res["url"])
+            # Match D1MediaClient.upload_media() and the /api/admin/media finalize response.
+            # The endpoint returns the public asset under { attachment: {...} }, not at the response root.
+            res = media_client.upload_media(local_candidate)
+            attachment = res.get("attachment") if isinstance(res, dict) else None
+            if not isinstance(attachment, dict) and isinstance(res, dict) and res.get("duplicate"):
+                candidate = res.get("asset")
+                attachment = candidate if isinstance(candidate, dict) else None
+            if not isinstance(attachment, dict):
+                raise ValueError("D1 media upload did not return a valid attachment object.")
+            real_url = str(attachment.get("url") or "").strip()
+            storage_key = str(attachment.get("storageKey") or "").strip()
+            if not real_url.startswith("/api/media/") or not storage_key:
+                raise ValueError("D1 media upload returned an invalid public URL or storage key.")
             blk["src"] = real_url
             label = str(blk.get("caption") or blk.get("title") or blk.get("alt") or local_candidate.name).strip()
             uploaded_attachments.append({
@@ -436,9 +447,9 @@ def upload_staged_media_to_d1(
                 "label": label[:180],
                 "url": real_url,
                 "kind": _attachment_kind_for(btype, real_url),
-                "storageKey": str(res.get("storageKey") or ""),
-                "contentType": str(res.get("contentType") or ""),
-                "size": int(res.get("size") or local_candidate.stat().st_size),
+                "storageKey": storage_key,
+                "contentType": str(attachment.get("contentType") or ""),
+                "size": int(attachment.get("size") or local_candidate.stat().st_size),
             })
         updated_blocks.append(blk)
     return blocks_to_markdown(updated_blocks), uploaded_attachments
