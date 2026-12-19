@@ -54,6 +54,10 @@ class OrderedBlockModelTests(unittest.TestCase):
             }
             refs = collect_static_media_paths(record)
             self.assertEqual(refs, sorted([image_rel, pdf_rel]))
+            self.assertEqual(
+                collect_static_media_paths({"link": "https://example.edu/images/external.png"}),
+                [],
+            )
 
             staged = stage_static_media_assets(source_repo, worktree, record)
             self.assertEqual(staged, ["web/public/" + image_rel, "web/public/" + pdf_rel])
