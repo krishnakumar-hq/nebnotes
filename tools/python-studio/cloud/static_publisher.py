@@ -162,24 +162,23 @@ def apply_static_record_patch(
     if target.suffix == ".json":
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        return {"ok": True, "modifiedPaths": modified}
-
-    patcher = tool_root / "scripts/studio_ts_patcher.mjs"
-    if not patcher.is_file():
-        raise RuntimeError("Missing Studio TypeScript AST patcher in the active tooling checkout.")
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
-        json.dump(record, tf, ensure_ascii=False, indent=2)
-        tmp_json = Path(tf.name)
-    try:
-        res = subprocess.run(
-            ["node", str(patcher), str(target), mode, str(tmp_json)],
-            cwd=tool_root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
-        )
-        parsed = json.loads((res.stdout or "{}").strip().splitlines()[-1])
-        if res.returncode != 0 or not parsed.get("ok"):
-            raise RuntimeError(parsed.get("reason") or res.stderr or "AST patch failed.")
-    finally:
-        tmp_json.unlink(missing_ok=True)
+    else:
+        patcher = tool_root / "scripts/studio_ts_patcher.mjs"
+        if not patcher.is_file():
+            raise RuntimeError("Missing Studio TypeScript AST patcher in the active tooling checkout.")
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+            json.dump(record, tf, ensure_ascii=False, indent=2)
+            tmp_json = Path(tf.name)
+        try:
+            res = subprocess.run(
+                ["node", str(patcher), str(target), mode, str(tmp_json)],
+                cwd=tool_root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
+            )
+            parsed = json.loads((res.stdout or "{}").strip().splitlines()[-1])
+            if res.returncode != 0 or not parsed.get("ok"):
+                raise RuntimeError(parsed.get("reason") or res.stderr or "AST patch failed.")
+        finally:
+            tmp_json.unlink(missing_ok=True)
 
     # The generated map is part of the MCQ record: it must never be silently skipped.
     # npm workspaces hoist web devDependencies to <repo>/node_modules by default.
