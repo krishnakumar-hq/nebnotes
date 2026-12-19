@@ -45,6 +45,9 @@ jobs:
       - name: Verify TypeScript AST publisher patcher
         run: node scripts/test-studio-ts-patcher.mjs
 
+      - name: Verify local static registry export for Python Studio
+        run: node scripts/test-studio-static-catalog.mjs
+
       - name: Generate Grade 6–12 editor catalogue
         run: node scripts/run-tsx.cjs scripts/generate_notes_editor_catalog.ts
 
