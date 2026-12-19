@@ -20,6 +20,7 @@ from cloud.admin_export import build_admin_import_instructions, build_admin_pane
 from cloud.github_auth import check_github_connection
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError, validate_upload_candidate
+from cloud.static_publisher import build_school_mcq_record
 
 
 class FakeGitHubContentsRepo:
@@ -148,6 +149,47 @@ class CloudDraftStoreTests(unittest.TestCase):
         recovered = store.retry_interrupted_upload("draft-net-01")
         self.assertTrue(recovered["savedRemotely"])
         self.assertEqual(store.pending_recoveries(), [])
+
+
+class StaticPublisherTests(unittest.TestCase):
+    def test_existing_mcq_keeps_unrelated_intermediate_steps(self):
+        existing = {
+            "id": "g12-phy-c01-mcq-001",
+            "chapterId": "g12-phy-c01",
+            "subjectId": "g12-sci-physics",
+            "grade": "12",
+            "type": "mcq",
+            "questionText": "Which quantity is a vector?",
+            "marks": 1,
+            "difficulty": "medium",
+            "intermediateSteps": ["Existing teacher note", "Existing reasoning step"],
+            "finalAnswer": "Option B: Velocity",
+            "options": [
+                {"key": "A", "text": "Speed"},
+                {"key": "B", "text": "Velocity"},
+                {"key": "C", "text": "Mass"},
+                {"key": "D", "text": "Time"},
+            ],
+            "correctOptionKey": "B",
+            "mcqExplanation": "Original explanation",
+            "sourceReferences": [{"name": "CDC", "url": "https://example.edu"}],
+            "status": "published",
+        }
+        updated = build_school_mcq_record(
+            mcq_id=existing["id"],
+            grade="12",
+            subject_id="g12-sci-physics",
+            chapter_id="g12-phy-c01",
+            question_text=existing["questionText"],
+            options={"A": "Speed", "B": "Velocity", "C": "Mass", "D": "Time"},
+            correct_key="B",
+            explanation="Updated MCQ explanation",
+            existing_record=existing,
+        )
+        self.assertEqual(updated["intermediateSteps"], existing["intermediateSteps"])
+        self.assertEqual(updated["mcqExplanation"], "Updated MCQ explanation")
+        self.assertEqual(updated["sourceReferences"], existing["sourceReferences"])
+        self.assertEqual(updated["correctOptionKey"], "B")
 
 
 class MediaAndAdminExportTests(unittest.TestCase):
