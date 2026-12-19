@@ -1030,39 +1030,44 @@ Every production access rule must still be deployed and verified in the actual h
 
 ## 14. Content Authoring and Maintenance
 
-Educational content is stored in structured TypeScript data files and the Bachelor's resource directories.
+Educational content is stored across structured TypeScript registries, repository-backed JSON, and authenticated Cloudflare D1 content collections. The Windows desktop tool for editorial work is the **NEB Notes Nepal Universal Python Content Studio**.
 
-The repository also contains Python-based content-editing tools.
+### Universal Python Content Studio (Windows)
 
-### Current Python editor
+The Studio supports the school curriculum (Grades 6–12), TU B.Sc. CSIT, school MCQs, notes, solved questions, assignments, model papers, notices, results, academic calendar records, and managed media.
 
-The current unified content-editor documentation describes a Notes & Content workflow for:
+**Full run and publishing guide:** [tools/python-studio/README.md](tools/python-studio/README.md)
 
-- School — Grade → Subject → Chapter.
-- Bachelor's — Semester → Course → Unit.
+**Launcher:** `tools/python-studio/RUN_PYTHON_STUDIO.bat`
 
-The editor supports writing or pasting a structured Markdown lesson and inserting formatting, mathematical expressions, tables, code, figures, and safe video links.
+While the Studio work remains under review, its code is on `feature/nebnotes-cloud-first-python-studio`. Sync that feature branch into the dedicated integration checkout before launching. Do not overwrite the separate preservation checkout.
 
-Its documented workflow currently saves drafts locally and publishes selected content by committing and pushing it to GitHub `master`.
+The Studio offers two separate draft paths:
+- **Save to Cloud** writes to the GitHub `python-studio-drafts` branch and keeps revision snapshots there.
+- **Save Draft** and automatic recovery still write small local JSON files. The app is cloud-capable, not completely local-storage-free.
 
-The current editor should not be described as a completed, dedicated multi-workspace editor for every content type. Separate structured forms for all questions, MCQs, papers, notices, and other resources remain a distinct enhancement unless implemented and tested.
+**Do not merge `python-studio-drafts` into `master`.** It is an application data branch, not source code.
 
-See:
+### Source-aware publishing
 
-- `scripts/CONTENT_EDITOR_GUIDE.md`
-- `scripts/NOTES_ONLY_EDITOR_GUIDE.md`
-- `scripts/nebnotes_unified_content_editor.py`
+- New or existing D1-managed school/CSIT/calendar items use the authenticated, source-specific website Admin API.
+- Repository-backed static records are prepared on a separate GitHub feature branch and pull request. They are not pushed directly to `master`.
+- Existing MCQs use the dedicated School MCQ manager. Structured MCQ steps and source references are preserved.
+- Static notices/results are listed in Site Library and may be updated through a reviewed GitHub PR. Other structured legacy records remain read-only in the generic editor unless a dedicated lossless adapter exists.
+
+The desktop app uses GitHub authentication for cloud drafts and static PRs. D1, CSIT, calendar, and managed media actions require a short-lived Admin Firebase ID token. The current desktop app does not yet include its own Firebase sign-in/token retrieval flow; without an approved token source, those live Admin API actions cannot be used.
+
+The Studio does not generate educational content with AI. It can be used for manual authoring without an AI quota. A saved cloud draft is not published automatically: D1 changes require an authenticated save, while repository-backed changes go live only after their pull request is reviewed and merged.
 
 ### Recommended editorial workflow
 
-1. Select the correct grade, subject, chapter, programme, course, or unit.
+1. Select the exact grade/stream/subject/chapter or CSIT semester/course/unit.
 2. Check the applicable curriculum and source edition.
-3. Prepare the learning resource.
-4. Verify equations, facts, answers, diagrams, and references.
-5. Assign an honest review status.
-6. Run the relevant content and validation tests.
-7. Publish only the approved resource.
-8. Confirm the production deployment and inspect the live result.
+3. Prepare and verify the learning resource, calculations, answers, diagrams, and references.
+4. Preview the resource and confirm the source, record ID, and destination.
+5. Save to GitHub cloud for an unpublished draft, or use the appropriate source-specific save/PR action.
+6. Review the D1 result or full GitHub pull request and Cloudflare preview before publishing.
+7. Confirm the final public page after the website deployment completes.
 
 Draft material must not appear in public student-facing resource registries.
 
