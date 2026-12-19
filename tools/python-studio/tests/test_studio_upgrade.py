@@ -182,6 +182,12 @@ class OrderedBlockModelTests(unittest.TestCase):
                         "uploadedRemotely": True,
                     }
 
+            d1_staged = stage_block_media(
+                blocks, repo_root=root, target_mode="d1", media_client=FakeMediaClient(), scope="school"
+            )
+            self.assertTrue(all(b["src"].startswith("/api/media/school/1234567890/") for b in d1_staged if b["type"] in {"pdf", "image"}))
+            self.assertEqual(validate_blocks_for_publish(d1_staged), [])
+
             md = blocks_to_markdown(staged)
             d1_md, d1_atts = upload_staged_media_to_d1(md, repo_root=root, media_client=FakeMediaClient(), scope="school")
             self.assertIn("/api/media/school/1234567890/", d1_md)
