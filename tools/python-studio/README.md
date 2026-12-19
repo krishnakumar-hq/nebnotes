@@ -7,7 +7,7 @@ Website: https://nebnotes.pages.dev
 
 ## Important: use the correct repository checkout
 
-The cloud-first Studio work is currently on the feature branch named **feature/nebnotes-cloud-first-python-studio**. It has not been merged into master yet.
+The cloud-first Universal Python Studio was merged into **master** through [PR #66](https://github.com/krishnakumar-hq/nebnotes/pull/66). The merge commit is `524ae1d7e3d497e26d320413f53ed8e0554209fb`. Use the master branch for the current supported version.
 
 The integration checkout currently used for this work is:
 
@@ -15,7 +15,7 @@ The integration checkout currently used for this work is:
 
 The older C:\Krishna\EduAPP checkout is a separate preservation checkout and does not contain the latest Studio branch work. Do not overwrite it to install this version.
 
-After the feature is reviewed and merged, use an updated checkout of master. Until then, launch the current Studio from the integration checkout.
+Use the existing integration checkout at `C:\Krishna\EduAPP-cloud-studio-integration` and update it to the latest `master` branch before launching. Keep the separate preservation checkout `C:\Krishna\EduAPP` untouched.
 
 ## 1. Requirements
 
@@ -30,13 +30,14 @@ The launcher creates a Python virtual environment under tools/python-studio/.ven
 
 ## 2. Sync the correct branch before launching
 
-The latest Studio code is on `feature/nebnotes-cloud-first-python-studio` until PR #66 is merged. GitHub commits do not automatically update a copy already on your computer.
+The Studio is now part of `master` (PR #66 is merged). GitHub commits do not automatically update a copy already on your computer.
 
 When using GitHub Desktop:
 1. Open the repository `nebnotes` from `C:\Krishna\EduAPP-cloud-studio-integration`.
-2. Select the branch **feature/nebnotes-cloud-first-python-studio** in the Current Branch menu.
-3. Click **Fetch origin**. If GitHub Desktop then offers **Pull origin**, click it.
-4. Confirm the Current Branch label still says `feature/nebnotes-cloud-first-python-studio`. Do not pull this feature into the old preservation checkout or switch to `master` while it is still under review.
+2. Click **Fetch origin**.
+3. Select **master** in the Current Branch menu.
+4. Click **Pull origin** to update the integration checkout to the merged Studio release.
+5. Confirm the Current Branch label says `master` and the latest commit includes PR #66. Do not alter the separate preservation checkout `C:\Krishna\EduAPP`.
 
 If this repository is not already listed in GitHub Desktop, add the existing local repository by selecting that folder; do not clone over or replace either existing checkout.
 
@@ -160,13 +161,12 @@ Never paste access tokens into GitHub issues, pull-request descriptions, content
 
 ## 9. Current verification limits
 
-This documentation describes the code on feature/nebnotes-cloud-first-python-studio. It does not claim that production publishing has been fully validated. The following still require verification before calling the Studio production-ready:
+This documentation describes the Studio now merged into `master` through PR #66. GitHub Actions passed the full Python Studio unit-test step, TypeScript AST patcher verification, security suites, TypeScript typecheck, standard Next.js build, Cloudflare Pages build, disposable local D1 migrations, and browser tests on the merged PR head. This is strong code-level verification, but it is not a complete live production acceptance test.
 
-- Full Python tests for the Studio and source adapters.
-- Automated tests for the TypeScript AST patcher and static publisher.
-- Current Next.js and Cloudflare Pages builds on the exact merge commit.
-- Authenticated, non-destructive live reads from the Studio Library, D1 school content, CSIT, calendar, and media APIs.
-- A controlled test update followed by a restore/version-conflict verification.
-- Successful PR creation, preview inspection, merge, and live-page verification.
+Still not verified end-to-end:
 
-Until those checks pass, keep the feature branch separate and do not treat this app as a fully production-verified CMS.
+- Authenticated, non-destructive live reads and writes against production Studio Library, school D1, CSIT, calendar, and media APIs.
+- A real managed-media upload and retrieval.
+- A controlled content update, version-conflict test, restore, PR preview review, merge, and live-page verification.
+
+The Studio does not yet provide its own Firebase administrator sign-in. D1/CSIT/calendar/media operations therefore remain unavailable unless you obtain a short-lived Admin Firebase ID token through an approved secure process. GitHub cloud drafts and GitHub PR publishing use GitHub CLI authentication and do not require that Firebase token.
