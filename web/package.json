@@ -6,10 +6,13 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test:e2e": "playwright test --config ../playwright.config.ts",
-    "pages:build": "npx --yes --legacy-peer-deps @cloudflare/next-on-pages@1.13.16",
-    "e2e:start": "wrangler pages dev .vercel/output/static --ip 127.0.0.1 --port 3000"
+    "cloudflare:build": "opennextjs-cloudflare build",
+    "cloudflare:preview": "opennextjs-cloudflare preview",
+    "cloudflare:deploy": "opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "e2e:start": "opennextjs-cloudflare preview --port 3000"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.6",
@@ -23,7 +26,7 @@
     "lucide-react": "^0.453.0",
     "nepdate-core": "^1.0.0-rc.1",
     "nepdate-patro": "^1.0.0-rc.1",
-    "next": "^14.2.15",
+    "next": "^16.5.3",
     "pdfjs-dist": "4.10.38",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -31,7 +34,7 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
-    "@cloudflare/next-on-pages": "1.13.16",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/test": "^1.66.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/katex": "^0.16.7",
@@ -39,12 +42,12 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "autoprefixer": "^10.4.20",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "^14.2.15",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.14",
     "tsx": "^4.23.16",
     "typescript": "^5.6.3",
-    "wrangler": "^3.114.17"
+    "wrangler": "^4.176.0"
   }
 }
