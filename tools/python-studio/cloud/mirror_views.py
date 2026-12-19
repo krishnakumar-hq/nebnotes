@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import tkinter as tk
+import threading
 import uuid
 import webbrowser
 from pathlib import Path
@@ -644,17 +645,64 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             messagebox.showerror("Cloud draft save failed", str(exc), parent=self)
 
     def _prepare_static_pr(self):
+        """Prepare a GitHub PR without blocking the Tkinter event loop."""
         try:
             rec = self._build_current()
             rel_path = find_static_source_module(self.repo, rec["id"]) if not self.is_new_mcq else "shared/data/questions.ts"
             if not rel_path:
                 messagebox.showerror("Source module not found", f"Could not locate source file for '{rec['id']}'.", parent=self)
                 return
-            if not messagebox.askyesno("Open Static GitHub PR", f"Patch '{rel_path}' via TypeScript AST, regenerate MCQ_ANSWER_KEY_MAP, and open a PR against master?", parent=self):
+            if not messagebox.askyesno(
+                "Open Static GitHub PR",
+                f"Patch '{rel_path}' via TypeScript AST, regenerate MCQ_ANSWER_KEY_MAP, and open a PR against master?",
+                parent=self,
+            ):
                 return
             mode = "insert" if self.is_new_mcq else "update"
-            res = publish_static_record_pr(self.repo, rel_path, rec, mode=mode)
-            messagebox.showinfo("Static PR Prepared", f"Branch: {res['branch']}\nModified: {', '.join(res['modifiedPaths'])}\nPR: {res.get('prUrl') or res.get('prNotice')}", parent=self)
+            self.status_var.set("Preparing a reviewable GitHub PR… this runs in the background.")
+            result = {"done": False, "value": None, "error": ""}
+
+            def publish() -> None:
+                try:
+                    result["value"] = publish_static_record_pr(self.repo, rel_path, rec, mode=mode)
+                except Exception as exc:
+                    result["error"] = str(exc)
+                finally:
+                    result["done"] = True
+
+            threading.Thread(
+                target=publish,
+                name="NEBNotesMcqStaticPublisher",
+                daemon=True,
+            ).start()
+
+            def poll_result() -> None:
+                try:
+                    if not self.winfo_exists():
+                        return
+                except tk.TclError:
+                    return
+                if not result["done"]:
+                    self.after(100, poll_result)
+                    return
+                if result["error"]:
+                    self.status_var.set("Static GitHub PR failed.")
+                    messagebox.showerror("Static PR failed", result["error"], parent=self)
+                    return
+
+                value = result["value"] or {}
+                self.status_var.set("Static GitHub PR prepared · review required.")
+                messagebox.showinfo(
+                    "Static PR Prepared",
+                    f"Branch: {value.get('branch', '')}\n"
+                    f"Modified: {', '.join(value.get('modifiedPaths') or [])}\n"
+                    f"PR: {value.get('prUrl') or value.get('prNotice') or 'No PR URL returned.'}",
+                    parent=self,
+                )
+                if value.get("prUrl"):
+                    webbrowser.open(value["prUrl"])
+
+            self.after(100, poll_result)
         except Exception as exc:
             messagebox.showerror("Static PR failed", str(exc), parent=self)
 
