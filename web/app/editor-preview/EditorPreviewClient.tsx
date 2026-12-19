@@ -26,24 +26,65 @@ type PreviewDraft = {
   body: string; context?: Record<string, unknown>; fields?: PreviewFields;
 };
 
-function parseOutline(markdown: string): ChapterNoteSection[] {
+function parseOutline(markdown: string, documentTitle = ''): ChapterNoteSection[] {
   type OutlineNode = { level: number; title: string; content: string[]; children: OutlineNode[] };
   const roots: OutlineNode[] = [], stack: OutlineNode[] = [], preamble: string[] = [];
   let fence = '', skippedDocumentTitle = false;
+  const cleanTitle = (value: string) => value.replace(/^#{1,6}\s+/, '').replace(/^\*\*|\*\*$/g, '').trim().toLocaleLowerCase();
+  const boldLevel = (title: string) => {
+    const hierarchy = title.match(/^(\d+(?:\.\d+)+)\s+/);
+    if (hierarchy) return Math.min(6, hierarchy[1].split('.').length);
+    if (/^\d+[.)]\s+/.test(title)) {
+      const dottedParent = [...stack].reverse().find(node => /^\d+(?:\.\d+)+\s+/.test(node.title));
+      return Math.min(6, (dottedParent?.level ?? stack[stack.length - 1]?.level ?? 1) + 1);
+    }
+    if (/^[A-Z]\.\s+/.test(title)) {
+      const numberedParent = [...stack].reverse().find(node => /^\d+[.)]\s+/.test(node.title));
+      const dottedParent = [...stack].reverse().find(node => /^\d+(?:\.\d+)+\s+/.test(node.title));
+      return Math.min(6, (numberedParent?.level ?? dottedParent?.level ?? stack[stack.length - 1]?.level ?? 2) + 1);
+    }
+    return 3;
+  };
   for (const line of markdown.split(/\r?\n/)) {
     const fenceMatch = line.match(/^\s*(\x60{3,}|~{3,})/);
     if (fenceMatch) {
       if (!fence) fence = fenceMatch[1].slice(0, 3);
       else if (fenceMatch[1].startsWith(fence)) fence = '';
-      (stack[stack.length - 1]?.content ?? preamble).push(line); continue;
+      (stack[stack.length - 1]?.content ?? preamble).push(line);
+      continue;
     }
-    const match = fence ? null : line.match(/^(#{1,6})\s+(.+?)\s*$/);
-    if (!match) { (stack[stack.length - 1]?.content ?? preamble).push(line); continue; }
-    const level = match[1].length;
-    if (level === 1 && !skippedDocumentTitle) { skippedDocumentTitle = true; continue; }
-    const node: OutlineNode = { level, title: match[2], content: [], children: [] };
+    const trimmed = line.trim();
+    if (!fence && !skippedDocumentTitle && !roots.length && !preamble.length && documentTitle &&
+        cleanTitle(trimmed) === cleanTitle(documentTitle)) {
+      skippedDocumentTitle = true;
+      continue;
+    }
+    const markdownMatch = fence ? null : line.match(/^(#{1,6})\s+(.+?)\s*$/);
+    const boldMatch = fence ? null : trimmed.match(/^\*\*(.+?)\*\*$/);
+    let level = 0;
+    let title = '';
+    if (markdownMatch) {
+      level = markdownMatch[1].length;
+      title = markdownMatch[2];
+      if (level === 1 && !skippedDocumentTitle && !roots.length && !preamble.length) {
+        skippedDocumentTitle = true;
+        continue;
+      }
+    } else if (boldMatch) {
+      title = boldMatch[1].trim();
+      level = boldLevel(title);
+    } else if (!fence && /^Introduction$/i.test(trimmed) && !roots.length && !stack.length) {
+      title = trimmed;
+      level = 2;
+    }
+    if (!level) {
+      (stack[stack.length - 1]?.content ?? preamble).push(line);
+      continue;
+    }
+    const node: OutlineNode = { level, title, content: [], children: [] };
     while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
-    if (stack.length) stack[stack.length - 1].children.push(node); else roots.push(node);
+    if (stack.length) stack[stack.length - 1].children.push(node);
+    else roots.push(node);
     stack.push(node);
   }
   const child = (node: OutlineNode): ChapterNoteSubsection => ({
@@ -145,7 +186,7 @@ function PreviewBody() {
   const context=draft.context||{},fields=draft.fields||{};
   const isNote=draft.contentType==='school-notes',isAssignment=draft.contentType==='school-assignment';
   const isModelPaper=draft.contentType==='school-model-paper',isBachelor=draft.contentType==='bachelor-resource';
-  const sections=isNote?parseOutline(draft.body||''):[];
+  const sections=isNote?parseOutline(draft.body||'',draft.title||''):[];
   return <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
     <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">Local preview only. This content has not been published.</div>
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">

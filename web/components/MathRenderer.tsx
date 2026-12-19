@@ -3,7 +3,7 @@
 import React, { useMemo, useRef } from 'react';
 import katex from 'katex';
 import { escapeHtml } from '../lib/securityUtils';
-import { normalizeLatexBackslashes } from '../lib/normalizeLatex';
+import { normalizeLatexBackslashes, normalizePlainMathExponents } from '../lib/normalizeLatex';
 import { InlinePdfMarkerHydrator } from './InlinePdfMarkerHydrator';
 
 interface MathRendererProps {
@@ -116,139 +116,253 @@ function parseMarkdownTables(text: string): string {
  * Parses simple inline markdown (bold, italic, code, line breaks, tables) into an HTML string
  * ensuring zero raw markdown tokens leak out to the student.
  */
-function renderMarkdownText(text: string): string {
-  // Escape HTML entities to prevent XSS
-  let html = text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
+  const blockFragments: string[] = [];
+  const blockMathIds = new Set(mathItems.filter((item) => item.type === 'block').map((item) => item.id));
+  const tick = String.fromCharCode(96);
+  const storeBlock = (html: string) => {
+    const token = '\uE100BLOCK' + blockFragments.length + 'END\uE101';
+    blockFragments.push(html);
+    return token;
+  };
+  const escapeSource = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const slug = (value: string) => value.toLowerCase().replace(/&amp;/g, 'and').normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
 
-  // Render only repository-hosted educational images. External image URLs and
-  // arbitrary HTML are intentionally not accepted from lesson Markdown.
-  html = html.replace(/!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+|\/notices\/[A-Za-z0-9._/-]+|\/api\/media\/school\/[A-Za-z0-9._/-]+|blob:[A-Za-z0-9:/._-]+)\)/g, (_match, rawAlt: string, src: string) => {
-    if (src.includes('..') || (!src.startsWith('blob:') && src.includes('//'))) return _match;
-    const alt = rawAlt.replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
-    return '<figure class="my-5 w-full"><img src="' + src + '" alt="' + alt + '" loading="lazy" decoding="async" class="mx-auto block h-auto max-h-[560px] max-w-full rounded-xl object-contain" /></figure>';
-  });
-
-  // Render local educational videos only from the managed media directory.
-  html = html.replace(
-    /@\[(?:video)\]\((\/videos\/editor-content\/[A-Za-z0-9._/-]+\.(?:mp4|webm)|\/api\/media\/school\/[A-Za-z0-9._/-]+\.(?:mp4|webm|mov)|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/g,
-    (_match, videoPath: string, rawCaption: string) => {
-      if (videoPath.includes('..') || (!videoPath.startsWith('blob:') && videoPath.includes('//'))) return _match;
-      const caption = escapeHtml((rawCaption || 'Educational video').trim());
-      const lowerPath = videoPath.toLowerCase();
-      const mime = lowerPath.endsWith('.webm') ? 'video/webm' : lowerPath.endsWith('.mov') ? 'video/quicktime' : 'video/mp4';
-      const typeAttribute = videoPath.startsWith('blob:') ? '' : ' type="' + mime + '"';
-      return '<figure class="my-5 w-full"><video controls playsinline preload="metadata" class="w-full max-h-[560px] rounded-xl bg-black"><source src="' + videoPath + '"' + typeAttribute + ' /></video><figcaption class="mt-2 text-sm text-slate-600">' + caption + '</figcaption></figure>';
-    }
-  );
-
-  // Render only validated YouTube and Vimeo IDs as privacy-aware external embeds.
-  html = html.replace(
-    /@\[(?:video)\]\((https:\/\/(?:www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}|youtu\.be\/[A-Za-z0-9_-]{11}|vimeo\.com\/[0-9]{1,20}))\)/g,
-    (_match, videoUrl: string) => {
-      const youtube = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      const vimeo = videoUrl.match(/vimeo\.com\/([0-9]{1,20})/);
-      const embedUrl = youtube
-        ? 'https://www.youtube-nocookie.com/embed/' + youtube[1]
-        : vimeo ? 'https://player.vimeo.com/video/' + vimeo[1] : '';
-      if (!embedUrl) return '<a href="' + videoUrl + '" target="_blank" rel="noopener noreferrer">Open educational video</a>';
-      return '<div class="my-5 w-full overflow-hidden rounded-xl bg-black" style="aspect-ratio:16/9"><iframe src="' + embedUrl + '" title="Educational video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen class="h-full w-full border-0"></iframe></div>';
-    }
-  );
-
-  // Inline PDFs are local validated files. Hydrate this placeholder with the
-  // same canvas-based reader used by the local Studio preview.
-  html = html.replace(
-    /@\[(?:pdf)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf|\/api\/media\/school\/[A-Za-z0-9._/-]+\.pdf|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/gi,
-    (_match, pdfPath: string, rawCaption: string) => {
-      if (pdfPath.includes('..') || (!pdfPath.startsWith('blob:') && pdfPath.includes('//'))) return _match;
-      const caption = escapeHtml((rawCaption || 'PDF document').trim());
-      return '<div data-inline-pdf-src="' + pdfPath + '" data-inline-pdf-title="' + caption + '" class="my-4 w-full" aria-label="' + caption + '"></div>';
-    }
-  );
-
-
-  html = html.replace(
-    /@\[(?:audio)\]\((\/api\/media\/school\/[A-Za-z0-9._/-]+\.(?:mp3|m4a|ogg|wav|weba|webm)|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/g,
-    (_match, audioPath: string, rawCaption: string) => {
-      if (audioPath.includes('..') || (!audioPath.startsWith('blob:') && audioPath.includes('//'))) return _match;
-      const caption = escapeHtml((rawCaption || 'Audio resource').trim());
-      return '<figure class="my-5 rounded-xl border border-[#E5E5EA] bg-white p-4"><figcaption class="mb-2 text-sm font-semibold text-[#1D1D1F]">' + caption + '</figcaption><audio controls preload="metadata" class="w-full"><source src="' + audioPath + '" /></audio></figure>';
-    }
-  );
-
-  // PowerPoint slide decks are stored as macro-free .pptx assets and rendered as
-  // an ordered download block in the lesson/notice body.
-  html = html.replace(
-    /@\[(?:slides)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pptx|\/api\/media\/school\/[A-Za-z0-9._/-]+\.pptx|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/gi,
-    (_match, slidesPath: string, rawCaption: string) => {
-      if (slidesPath.includes('..') || (!slidesPath.startsWith('blob:') && slidesPath.includes('//'))) return _match;
-      const caption = escapeHtml((rawCaption || 'PowerPoint slides').trim());
-      return '<div class="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + caption + '</p><p class="text-xs text-slate-600">PowerPoint slide deck (.pptx)</p></div><a href="' + slidesPath + '" download class="inline-flex shrink-0 items-center rounded-lg border border-indigo-300 bg-white px-4 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-50">Download slides</a></div>';
-    }
-  );
-
-  const inlineCode: string[] = [];
-  html = html.replace(/`([^`\n]+?)`/g, (_match, code: string) => {
-    const marker = `\uE000INLINECODE${inlineCode.length}END\uE001`;
-    inlineCode.push(
-      `<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#0071E3] font-medium">${code}</code>`
+  function renderInline(source: string): string {
+    let html = source;
+    html = html.replace(
+      /!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+|\/notices\/[A-Za-z0-9._/-]+|\/api\/media\/school\/[A-Za-z0-9._/-]+|blob:[A-Za-z0-9:/._-]+)\)/g,
+      (_match, alt: string, path: string) => {
+        if (path.includes('..') || (!path.startsWith('blob:') && path.includes('//'))) return _match;
+        return storeBlock('<figure class="my-5 w-full"><img src="' + path + '" alt="' + alt.replace(/"/g, '&quot;') + '" loading="lazy" decoding="async" class="mx-auto block h-auto max-h-[560px] max-w-full rounded-xl object-contain" /></figure>');
+      }
     );
-    return marker;
-  });
+    html = html.replace(
+      /@\[(?:video)\]\((\/videos\/editor-content\/[A-Za-z0-9._/-]+\.(?:mp4|webm)|\/api\/media\/school\/[A-Za-z0-9._/-]+\.(?:mp4|webm|mov)|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/g,
+      (_match, path: string, caption: string) => {
+        if (path.includes('..') || (!path.startsWith('blob:') && path.includes('//'))) return _match;
+        const lower = path.toLowerCase();
+        const mime = lower.endsWith('.webm') ? 'video/webm' : lower.endsWith('.mov') ? 'video/quicktime' : 'video/mp4';
+        const type = path.startsWith('blob:') ? '' : ' type="' + mime + '"';
+        const label = escapeHtml((caption || 'Educational video').trim());
+        return storeBlock('<figure class="my-5 w-full"><video controls playsinline preload="metadata" class="w-full max-h-[560px] rounded-xl bg-black"><source src="' + path + '"' + type + ' /></video><figcaption class="mt-2 text-sm text-slate-600">' + label + '</figcaption></figure>');
+      }
+    );
+    html = html.replace(
+      /@\[(?:video)\]\((https:\/\/(?:www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}|youtu\.be\/[A-Za-z0-9_-]{11}|vimeo\.com\/[0-9]{1,20}))\)/g,
+      (_match, url: string) => {
+        const youtube = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        const vimeo = url.match(/vimeo\.com\/([0-9]{1,20})/);
+        const embed = youtube ? 'https://www.youtube-nocookie.com/embed/' + youtube[1]
+          : vimeo ? 'https://player.vimeo.com/video/' + vimeo[1] : '';
+        if (!embed) return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">Open educational video</a>';
+        return storeBlock('<div class="my-5 w-full overflow-hidden rounded-xl bg-black" style="aspect-ratio:16/9"><iframe src="' + embed + '" title="Educational video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen class="h-full w-full border-0"></iframe></div>');
+      }
+    );
+    html = html.replace(
+      /@\[(?:pdf)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pdf|\/api\/media\/school\/[A-Za-z0-9._/-]+\.pdf|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/gi,
+      (_match, path: string, caption: string) => {
+        if (path.includes('..') || (!path.startsWith('blob:') && path.includes('//'))) return _match;
+        const label = escapeHtml((caption || 'PDF document').trim());
+        return storeBlock('<div data-inline-pdf-src="' + path + '" data-inline-pdf-title="' + label + '" class="my-4 w-full" aria-label="' + label + '"></div>');
+      }
+    );
+    html = html.replace(
+      /@\[(?:audio)\]\((\/api\/media\/school\/[A-Za-z0-9._/-]+\.(?:mp3|m4a|ogg|wav|weba|webm)|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/g,
+      (_match, path: string, caption: string) => {
+        if (path.includes('..') || (!path.startsWith('blob:') && path.includes('//'))) return _match;
+        const label = escapeHtml((caption || 'Audio resource').trim());
+        return storeBlock('<figure class="my-5 rounded-xl border border-[#E5E5EA] bg-white p-4"><figcaption class="mb-2 text-sm font-semibold text-[#1D1D1F]">' + label + '</figcaption><audio controls preload="metadata" class="w-full"><source src="' + path + '" /></audio></figure>');
+      }
+    );
+    html = html.replace(
+      /@\[(?:slides)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.pptx|\/api\/media\/school\/[A-Za-z0-9._/-]+\.pptx|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/gi,
+      (_match, path: string, caption: string) => {
+        if (path.includes('..') || (!path.startsWith('blob:') && path.includes('//'))) return _match;
+        const label = escapeHtml((caption || 'PowerPoint slides').trim());
+        return storeBlock('<div class="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + label + '</p><p class="text-xs text-slate-600">PowerPoint slide deck (.pptx)</p></div><a href="' + path + '" download class="inline-flex shrink-0 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Download slides</a></div>');
+      }
+    );
 
-  // Format chemical reaction arrows outside math blocks
-  html = html.replace(/\s+-&gt;\s+/g, ' &rarr; ');
-  html = html.replace(/\s+&lt;=&gt;\s+|\s+⇌\s+/g, ' &#8652; ');
+    const codeTokens: string[] = [];
+    const inlineCodePattern = new RegExp(tick + '([^' + tick + '\\n]+?)' + tick, 'g');
+    html = html.replace(inlineCodePattern, (_match, code: string) => {
+      const token = '\uE300CODE' + codeTokens.length + 'END\uE301';
+      codeTokens.push('<code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-800">' + code + '</code>');
+      return token;
+    });
+    html = html.replace(/\s+-&gt;\s+/g, ' &rarr; ');
+    html = html.replace(/\s+&lt;=&gt;\s+|\s+⇌\s+/g, ' &#8652; ');
+    html = html.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|#)[^)\s]+)\)/g, (_match, label: string, href: string) => {
+      if (href.startsWith('//') || href.includes('javascript:') || href.includes('..')) return label;
+      const external = /^https?:\/\//i.test(href);
+      return '<a href="' + escapeHtml(href) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + ' class="text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950">' + label + '</a>';
+    });
+    html = html.replace(/(?<!\*)\*\*\*([^*\n]+?)\*\*\*(?!\*)/g, '<strong><em>$1</em></strong>');
+    html = html.replace(/\*\*([^\n]+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/__([^\n]+?)__/g, '<strong>$1</strong>');
+    html = html.replace(/~~([^~\n]+?)~~/g, '<del>$1</del>');
+    html = html.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+    html = html.replace(/(?<![a-zA-Z0-9])_([^_\n]+?)_(?![a-zA-Z0-9])/g, '<em>$1</em>');
+    return codeTokens.reduce(
+      (value, token, index) => value.split('\uE300CODE' + index + 'END\uE301').join(token),
+      html
+    );
+  }
 
-  // Headings: #### down to # (parsed before bold/italic)
-  const headingId = (title: string) => `lesson-${title.toLowerCase().replace(/&amp;/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
-  html = html.replace(/^####\s+(.*$)/gim, (_match, title: string) => `<h4 id="${headingId(title)}" class="text-sm sm:text-base font-bold text-[#1D1D1F] mt-3 mb-1">${title}</h4>`);
-  html = html.replace(/^###\s+(.*$)/gim, (_match, title: string) => `<h3 id="${headingId(title)}" class="text-base sm:text-lg font-bold text-[#1D1D1F] mt-3.5 mb-1.5">${title}</h3>`);
-  html = html.replace(/^##\s+(.*$)/gim, (_match, title: string) => `<h2 id="${headingId(title)}" class="text-lg sm:text-xl font-bold text-[#1D1D1F] mt-4 mb-2 scroll-mt-24">${title}</h2>`);
-  html = html.replace(/^#\s+(.*$)/gim, '<h1 class="text-xl sm:text-2xl font-bold text-[#1D1D1F] mt-5 mb-2.5">$1</h1>');
+  function boldHeadingLevel(title: string): number {
+    const hierarchy = title.match(/^(\d+(?:\.\d+)+)\s+/);
+    if (hierarchy) return Math.min(6, hierarchy[1].split('.').length);
+    if (/^[A-Z]\.\s+/.test(title)) return 4;
+    if (/^\d+[.)]\s+/.test(title)) return 3;
+    return 3;
+  }
+  function cells(line: string): string[] {
+    return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+  }
+  function isTableSeparator(line: string): boolean {
+    const values = cells(line);
+    return values.length > 0 && values.every((value) => /^:?-+:?$/.test(value));
+  }
 
-  // Blockquotes: > Quote (escaped to &gt;)
-  html = html.replace(/^&gt;\s+(.*$)/gim, '<blockquote class="border-l-4 border-[#0071E3] pl-4 py-1 my-2 bg-[#F5F5F7] rounded-r-xl text-[#424245] italic">$1</blockquote>');
+  const lines = escapeSource(text).split(/\r?\n/);
+  const output: string[] = [];
+  let paragraph: string[] = [];
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    const joined = paragraph.map((line) => line.trim()).filter(Boolean).join(' ');
+    paragraph = [];
+    if (!joined) return;
+    const inline = renderInline(joined);
+    if (blockMathIds.has(joined) || /^\uE100BLOCK\d+END\uE101$/.test(joined) || /^\uE100BLOCK\d+END\uE101$/.test(inline)) output.push(inline);
+    else output.push('<p class="lesson-paragraph">' + inline + '</p>');
+  };
+  const addHeading = (level: number, title: string) => {
+    flushParagraph();
+    const safeLevel = Math.max(1, Math.min(6, level));
+    output.push('<h' + safeLevel + ' id="lesson-' + slug(title) + '" class="lesson-heading lesson-heading-' + safeLevel + '">' + renderInline(title) + '</h' + safeLevel + '>');
+  };
 
-  // Horizontal rules: --- or ***
-  html = html.replace(/^(?:---|___|\*\*\*)\s*$/gim, '<hr class="my-4 border-[#E5E5EA]" />');
-
-  // Protect escaped markdown characters (e.g. \* in grammar ungrammaticality markers)
-  html = html.replace(/\\\*/g, '&#42;').replace(/\\_/g, '&#95;');
-
-  // Bullet points: lines starting with - or * or • (parse BEFORE italic so '* item' never collides with *italic*)
-  html = html.replace(/^\s*[-*•]\s+(.*$)/gim, '<li class="ml-4 list-disc text-[#1D1D1F]">$1</li>');
-
-  // Numbered lists: 1. 2. etc
-  html = html.replace(/^\s*(\d+)\.\s+(.*$)/gim, '<li class="ml-4 list-decimal text-[#1D1D1F]"><span class="font-semibold">$1.</span> $2</li>');
-
-  // Bold + Italic: ***text*** (standalone)
-  html = html.replace(/(?<!\*)\*\*\*([^*\n]+?)\*\*\*(?!\*)/g, '<strong class="font-semibold text-[#1D1D1F]"><em class="italic">$1</em></strong>');
-
-  // Bold: **text** or __text__ (within a line so unclosed ** never swallows paragraphs)
-  html = html.replace(/\*\*([^\n]+?)\*\*/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
-  html = html.replace(/__([^\n]+?)__/g, '<strong class="font-semibold text-[#1D1D1F]">$1</strong>');
-
-  // Italic: *text* or _text_ (within a line; _text_ respects word boundaries)
-  html = html.replace(/\*([^*\n]+?)\*/g, '<em class="italic">$1</em>');
-  html = html.replace(/(?<![a-zA-Z0-9])_([^_\n]+?)_(?![a-zA-Z0-9])/g, '<em class="italic">$1</em>');
-
-  // Same-page links provide working lesson table-of-contents navigation.
-  html = html.replace(/\[([^\]]+)\]\(#([a-z0-9-]+)\)/gi, '<a href="#$2" class="text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950">$1</a>');
-
-  // Parse Markdown Tables before replacing line breaks
-  html = parseMarkdownTables(html);
-
-  // Line breaks (ignore empty divs inside table html)
-  html = html.replace(/\n\n/g, '<div class="h-2.5"></div>');
-  html = html.replace(/\n/g, '<br/>');
-
-  return inlineCode.reduce(
-    (rendered, code, index) => rendered.split(`\uE000INLINECODE${index}END\uE001`).join(code),
-    html
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index];
+    const trimmed = line.trim();
+    const fencePattern = new RegExp('^\\s*(' + tick + '{3,}|~{3,})([A-Za-z0-9_-]*)\\s*$');
+    const fence = line.match(fencePattern);
+    if (fence) {
+      flushParagraph();
+      const marker = fence[1][0];
+      const minimumLength = fence[1].length;
+      const language = fence[2];
+      const code: string[] = [];
+      index++;
+      while (index < lines.length) {
+        const candidate = lines[index].trim();
+        const closingFence = new RegExp('^' + marker + '{' + minimumLength + ',}$');
+        if (candidate[0] === marker && closingFence.test(candidate)) {
+          index++;
+          break;
+        }
+        code.push(lines[index]);
+        index++;
+      }
+      const languageClass = language ? ' class="language-' + language + '"' : '';
+      output.push('<pre class="lesson-code-block"><code' + languageClass + '>' + code.join('\n') + '</code></pre>');
+      continue;
+    }
+    if (!trimmed) {
+      flushParagraph();
+      index++;
+      continue;
+    }
+    if (blockMathIds.has(trimmed)) {
+      flushParagraph();
+      output.push(trimmed);
+      index++;
+      continue;
+    }
+    const markdownHeading = trimmed.match(/^(#{1,6})\s+(.+)$/);
+    if (markdownHeading) {
+      addHeading(markdownHeading[1].length, markdownHeading[2]);
+      index++;
+      continue;
+    }
+    const boldHeading = trimmed.match(/^\*\*(.+?)\*\*$/);
+    if (boldHeading) {
+      addHeading(boldHeadingLevel(boldHeading[1]), boldHeading[1]);
+      index++;
+      continue;
+    }
+    if (/^Introduction$/i.test(trimmed) && output.length === 0) {
+      addHeading(2, trimmed);
+      index++;
+      continue;
+    }
+    if (/^(?:---+|___+|\*\*\*)$/.test(trimmed)) {
+      flushParagraph();
+      output.push('<hr class="lesson-divider" />');
+      index++;
+      continue;
+    }
+    if (/^\|.*\|$/.test(trimmed) && index + 1 < lines.length && isTableSeparator(lines[index + 1])) {
+      flushParagraph();
+      const header = cells(trimmed);
+      index += 2;
+      const rows: string[][] = [];
+      while (index < lines.length && /^\s*\|.*\|\s*$/.test(lines[index])) {
+        rows.push(cells(lines[index]));
+        index++;
+      }
+      let table = '<div class="lesson-table-wrap"><table class="lesson-table"><thead><tr>';
+      header.forEach((cell) => { table += '<th scope="col">' + renderInline(cell) + '</th>'; });
+      table += '</tr></thead><tbody>';
+      rows.forEach((row) => {
+        table += '<tr>';
+        header.forEach((_cell, cellIndex) => { table += '<td>' + renderInline(row[cellIndex] || '') + '</td>'; });
+        table += '</tr>';
+      });
+      table += '</tbody></table></div>';
+      output.push(table);
+      continue;
+    }
+    if (/^\s*&gt;\s+/.test(line)) {
+      flushParagraph();
+      const quote: string[] = [];
+      while (index < lines.length && /^\s*&gt;\s+/.test(lines[index])) {
+        quote.push(renderInline(lines[index].replace(/^\s*&gt;\s+/, '')));
+        index++;
+      }
+      output.push('<blockquote class="lesson-blockquote"><p>' + quote.join(' ') + '</p></blockquote>');
+      continue;
+    }
+    const bullet = trimmed.match(/^[-*+]\s+(.+)$/);
+    const ordered = trimmed.match(/^(\d+)[.)]\s+(.+)$/);
+    if (bullet || ordered) {
+      flushParagraph();
+      const isOrdered = Boolean(ordered);
+      const start = ordered ? Number(ordered[1]) : 1;
+      const items: string[] = [];
+      while (index < lines.length) {
+        const candidate = lines[index].trim();
+        const item = isOrdered ? candidate.match(/^(\d+)[.)]\s+(.+)$/) : candidate.match(/^[-*+]\s+(.+)$/);
+        if (!item) break;
+        items.push('<li>' + renderInline(isOrdered ? item[2] : item[1]) + '</li>');
+        index++;
+      }
+      const tag = isOrdered ? 'ol' : 'ul';
+      const attrs = isOrdered && start !== 1 ? ' start="' + start + '"' : '';
+      const listClass = isOrdered ? 'lesson-list lesson-ordered-list' : 'lesson-list lesson-bullet-list';
+      output.push('<' + tag + attrs + ' class="' + listClass + '">' + items.join('') + '</' + tag + '>');
+      continue;
+    }
+    paragraph.push(line);
+    index++;
+  }
+  flushParagraph();
+  return blockFragments.reduce(
+    (value, fragment, index) => value.split('\uE100BLOCK' + index + 'END\uE101').join(fragment),
+    output.join('\n')
   );
 }
 
@@ -419,7 +533,7 @@ function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: Math
 }
 
 function cleanMath(str: string): string {
-  let s = normalizeLatexBackslashes(str.trim());
+  let s = normalizePlainMathExponents(normalizeLatexBackslashes(str.trim()));
   // Strip outer delimiters if present so KaTeX never receives redundant nested delimiters
   s = s.replace(/^\$\$+/, '').replace(/\$\$+$/, '').trim();
   s = s.replace(/^\\\[/, '').replace(/\\\]$/, '').trim();
@@ -604,14 +718,14 @@ function renderMathToString(content: string, block: boolean = false): string {
   }
 
   const { tokenizedText, mathItems } = tokenizeMath(normalizedInput);
-  let html = renderMarkdownText(tokenizedText);
+  let html = renderMarkdownText(tokenizedText, mathItems);
 
   for (const item of mathItems) {
     if (item.type === 'block') {
-      const rendered = `<div class="katex-display math-display-wrapper my-3 overflow-x-auto">${safeKatexRender(item.math, true)}</div>`;
+      const rendered = safeKatexRender(item.math, true);
       html = html.replace(item.id, () => rendered);
     } else {
-      const rendered = `<span class="inline-katex inline-block px-0.5">${safeKatexRender(item.math, false)}</span>`;
+      const rendered = `<span class="inline-katex">${safeKatexRender(item.math, false)}</span>`;
       html = html.replace(item.id, () => rendered);
     }
   }
