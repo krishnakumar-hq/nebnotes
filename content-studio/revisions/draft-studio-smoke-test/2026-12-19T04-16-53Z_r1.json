@@ -1,0 +1,18 @@
+{
+  "id": "draft-studio-smoke-test",
+  "contentType": "school-notes",
+  "title": "Cloud-First Smoke Test",
+  "summary": "Harmless verification record",
+  "body": "Initial body for cloud-first verification.",
+  "context": {
+    "programme": "school",
+    "grade": "11",
+    "subjectId": "g11-sci-physics",
+    "chapterId": "g11-phy-c01",
+    "label": "Grade 11 / Physics / Units & Measurement"
+  },
+  "createdAt": "2026-12-19T04:16:53Z",
+  "updatedAt": "2026-12-19T04:16:53Z",
+  "revision": 1,
+  "status": "draft"
+}
