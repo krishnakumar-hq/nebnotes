@@ -4,13 +4,16 @@
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+const fs = require('node:fs');
 const root = path.resolve(__dirname, '..');
 let cli;
 try {
-  cli = require.resolve('@playwright/test/cli', { paths: [path.join(root, 'web')] });
+  const packageEntry = require.resolve('@playwright/test', { paths: [path.join(root, 'web')] });
+  cli = path.join(path.dirname(packageEntry), 'cli.js');
+  if (!fs.existsSync(cli)) throw new Error('The Playwright CLI entry point was not found.');
 } catch (error) {
-  process.stderr.write('Playwright is not installed. Run npm ci --legacy-peer-deps from the repository root first.\n');
-  process.stderr.write(String(error) + '\n');
+  process.stderr.write('Playwright is not installed or incomplete. Run npm ci --legacy-peer-deps from the repository root first.\\n');
+  process.stderr.write(String(error) + '\\n');
   process.exit(1);
 }
 
