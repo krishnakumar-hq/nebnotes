@@ -10,7 +10,7 @@ Use the current feature-branch checkout at C:\Krishna\EduAPP-cloud-studio-integr
 - Use Save to Cloud and Cloud Drafts & Revs for GitHub-hosted private drafts on python-studio-drafts.
 - Use the School MCQ Manager for school MCQs.
 - Use CSIT Manager for TU B.Sc. CSIT resource records.
-- Use Calendar / Notices / Results managers for those D1 records.
+- Use Calendar / Notices / Results managers for D1 records. Existing public static `NOTICES` and `OFFICIAL_RESULTS` entries appear in Site Library as source `static` and can be updated with **Publish · Create GitHub PR**; their remaining structured fields are preserved.
 - Use Publish · Create GitHub PR for repository-backed static content. Review and merge the pull request before expecting the production website to change.
 
 ## Important storage distinction
