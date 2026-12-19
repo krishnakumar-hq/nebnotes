@@ -131,6 +131,8 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
 
   function renderInline(source: string): string {
     let html = source;
+    // Restore escaped numeric heading punctuation after Markdown list detection.
+    html = html.replace(/(^|\s)(\d+)\\\.(?=\s)/g, '$1$2.');
     html = html.replace(
       /!\[([^\]\n]*)\]\((\/images\/(?:notes|csit|editor-content)\/[A-Za-z0-9._/-]+|\/notices\/[A-Za-z0-9._/-]+|\/api\/media\/school\/[A-Za-z0-9._/-]+|blob:[A-Za-z0-9:/._-]+)\)/g,
       (_match, alt: string, path: string) => {
