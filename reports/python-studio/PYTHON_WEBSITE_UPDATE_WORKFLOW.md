@@ -19,12 +19,12 @@ Use the hierarchy filters to locate the record. Before opening or saving it, con
 - New school notes, questions, worked examples, assignments and model papers: Create content.
 - Existing Cloudflare D1 school items: source-aware Update in D1 (Admin).
 - School MCQs: School MCQs manager; cloud draft or static GitHub PR.
-- TU B.Sc. CSIT resources: CSIT Manager.
+- TU B.Sc. CSIT resources: CSIT Manager. Only records marked `cloudflare-d1` may use **Save D1 Resource**. Records marked `static` or `server-static` use **Prepare Static GitHub PR**; `legacy-firestore` records are read-only.
 - Academic calendar: Academic Calendar (D1).
 - Notices and results: Notices & Results (D1).
 - Managed images, GIFs, videos, PDFs, PPTX and DOCX: Media Library / Cloud Media (D1).
 
-Legacy static TypeScript aggregators and unrecognised source records may be read-only. Do not force them into a D1 endpoint or publish them as a duplicate.
+Legacy static TypeScript aggregators and unrecognised source records may be read-only. Existing records opened from Site Library are blocked from the generic Create content publisher: use the source-specific update path instead. Do not force them into a D1 endpoint or publish them as a duplicate.
 
 ## 4. Draft storage
 
