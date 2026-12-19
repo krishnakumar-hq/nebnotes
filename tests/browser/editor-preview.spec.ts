@@ -29,10 +29,10 @@ const notePreviewDraft = {
   schemaVersion: 1,
   id: notePreviewId,
   contentType: 'school-notes',
-  title: 'Recent Trends in Physics & Seismology',
+  title: 'Chapter 25: Recent Trends in Physics',
   summary: '',
   question: '',
-  body: '**25.1 Earthquake**\n\n**25.1.1 Introduction**\n\nAn earthquake is the sudden shaking of the Earth.',
+  body: '# **Chapter 25: Recent Trends in Physics**\n\nPHYSICS · GRADE 12 · NEB\n\n## **25.1 Earthquake**\n\n### **25.1.1 Introduction**\n\nAn earthquake is the sudden shaking of the Earth. A **fault** is a fracture or zone of fracture between two blocks of rock.',
   fields: {},
   context: { programme: 'school', grade: '12', label: 'Grade 12 / Physics' },
   status: 'draft',
@@ -108,9 +108,10 @@ test('note preview renders Markdown headings without exposing asterisks', async 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { name: '25.1 Earthquake' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '25.1.1 Introduction' })).toBeVisible();
+  await expect(page.locator('strong', { hasText: 'fault' })).toBeVisible();
   const rendered = await page.locator('main.mx-auto').innerText();
   expect(rendered).not.toContain('**');
-  await expect(page.getByText('An earthquake is the sudden shaking of the Earth.')).toBeVisible();
+  await expect(page.getByText(/An earthquake is the sudden shaking of the Earth/)).toBeVisible();
 });
 
 test('MCQ website preview hides the answer until an attempt is checked', async ({ page }) => {
