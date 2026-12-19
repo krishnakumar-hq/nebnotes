@@ -350,7 +350,7 @@ export async function GET(req: NextRequest) {
 
   if (db) {
     try {
-      const siteRows = await db.prepare('SELECT id, content_type, destination_type, destination_id, title, status, version, updated_at, attachments_json FROM managed_site_content ORDER BY updated_at DESC LIMIT 500').all<Record<string, unknown>>();
+      const siteRows = await db.prepare('SELECT id, content_type, destination_type, destination_id, title, status, version, updated_at, attachments_json FROM managed_site_content ORDER BY updated_at DESC').all<Record<string, unknown>>();
       const list = siteRows.results ?? [];
       sources['d1-site-content'] = { ok: true, count: list.length };
       for (const row of list) {
@@ -373,7 +373,7 @@ export async function GET(req: NextRequest) {
     }
 
     try {
-      const bachRows = await db.prepare('SELECT id, course_id, semester_number, unit_number, resource_type, title, status, version, updated_at, attachments_json FROM managed_bachelor_content ORDER BY updated_at DESC LIMIT 500').all<Record<string, unknown>>();
+      const bachRows = await db.prepare('SELECT id, course_id, semester_number, unit_number, resource_type, title, status, version, updated_at, attachments_json FROM managed_bachelor_content ORDER BY updated_at DESC').all<Record<string, unknown>>();
       const list = bachRows.results ?? [];
       sources['d1-bachelor'] = { ok: true, count: list.length };
       for (const row of list) {
@@ -397,7 +397,7 @@ export async function GET(req: NextRequest) {
     }
 
     try {
-      const calRows = await db.prepare('SELECT id, title, category, status, version, updated_at FROM managed_calendar_events ORDER BY date_iso ASC LIMIT 500').all<Record<string, unknown>>();
+      const calRows = await db.prepare('SELECT id, title, category, status, version, updated_at FROM managed_calendar_events ORDER BY date_iso ASC').all<Record<string, unknown>>();
       const list = calRows.results ?? [];
       sources['d1-calendar'] = { ok: true, count: list.length };
       for (const row of list) {
@@ -459,6 +459,7 @@ export async function GET(req: NextRequest) {
     needs_review: filtered.filter((i) => i.status === 'needs_review' || i.status === 'pending_review').length,
     unpublished: filtered.filter((i) => i.status === 'unpublished').length,
     archived: filtered.filter((i) => i.status === 'archived').length,
+    expired: filtered.filter((i) => i.status === 'expired').length,
     mcqs: filtered.filter((i) => i.contentType === 'mcq' || i.contentType === 'csit:mcqs').length,
   };
 
