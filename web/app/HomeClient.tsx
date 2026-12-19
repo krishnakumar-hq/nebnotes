@@ -598,6 +598,10 @@ export default function HomePage() {
                   <img
                     src={latestNotice.image}
                     alt={latestNotice.title}
+                    width={1024}
+                    height={1024}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full max-w-[200px] h-auto object-contain rounded-xl shadow-apple-sm border border-[#E5E5EA]"
                   />
                 </div>

@@ -5,6 +5,7 @@ import { CookiePreferencesButton } from '../../components/CookieConsent';
 export const metadata: Metadata = {
   title: 'Cookie and Browser Storage Policy | NEB Notes Nepal',
   description: 'How NEB Notes Nepal uses necessary browser storage and optional analytics.',
+  alternates: { canonical: '/cookies' },
 };
 
 export default function CookiePolicyPage() {

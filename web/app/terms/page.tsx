@@ -4,6 +4,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 export const metadata: Metadata = {
   title: 'Terms and Conditions | NEB Notes Nepal',
   description: 'Terms for using NEB Notes Nepal school and TU B.Sc. CSIT learning resources.',
+  alternates: { canonical: '/terms' },
 };
 
 const terms = [

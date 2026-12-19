@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SUBJECTS } from '../../../../shared/data/curriculum';
+import { publicPageMetadata } from '../../../lib/seoMetadata';
 
 export const dynamicParams = false;
 
@@ -12,11 +13,16 @@ export async function generateMetadata({
 }: {
   params: { subjectId: string };
 }): Promise<Metadata> {
-  return {
-    alternates: {
-      canonical: `/subjects/${encodeURIComponent(params.subjectId)}`,
-    },
-  };
+  const subject = SUBJECTS.find((item) => item.id === params.subjectId);
+  if (!subject) {
+    return { title: 'Subject resources | NEB Notes Nepal', robots: { index: false, follow: false } };
+  }
+
+  return publicPageMetadata({
+    title: `${subject.name} Notes and Resources | Grade ${subject.grade}`,
+    description: subject.description,
+    path: `/subjects/${encodeURIComponent(subject.id)}`,
+  });
 }
 
 export default function SubjectLayout({ children }: { children: React.ReactNode }) {

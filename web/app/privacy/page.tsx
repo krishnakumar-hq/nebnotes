@@ -5,6 +5,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 export const metadata: Metadata = {
   title: 'Privacy Policy | NEB Notes Nepal',
   description: 'How NEB Notes Nepal handles account, student profile, learning, contact and technical data.',
+  alternates: { canonical: '/privacy' },
 };
 
 const sections = [

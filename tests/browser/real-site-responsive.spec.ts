@@ -12,9 +12,11 @@ const viewports = [
 
 const pages = [
   { name: 'homepage', path: '/' },
-  { name: 'academic-reading', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1' },
+  { name: 'grade-12', path: '/grades/12' },
   { name: 'subject-index', path: '/subjects/g12-sci-chem' },
   { name: 'chapter-reading', path: '/subjects/g12-sci-chem/chapters/g12-chem-c01' },
+  { name: 'academic-reading', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1' },
+  { name: 'protected-csit-unit-gate', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-2' },
   { name: 'dashboard-auth-gate', path: '/dashboard' },
   { name: 'student-sign-in', path: '/auth/login' },
   { name: 'admin-sign-in', path: '/admin/login' },
@@ -23,6 +25,18 @@ const pages = [
 const screenshotDir = path.resolve('..', 'artifacts/browser-screenshots');
 
 test.beforeAll(() => fs.mkdirSync(screenshotDir, { recursive: true }));
+
+test('homepage metadata is concise, canonical and the featured notice image is lazy-loaded', async ({ page }) => {
+  const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveTitle('NEB Notes Nepal | Grades 6–12 & TU B.Sc. CSIT');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    "Study notes, solved questions and practice resources for Nepal's Grades 6–12 curriculum and TU B.Sc. CSIT. Learn clearly and prepare with confidence.",
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nebnotes.pages.dev');
+  await expect(page.locator('img[src="/notices/website-coming-soon.jpg"]')).toHaveAttribute('loading', 'lazy');
+});
 
 async function dismissOptionalCookies(page: import('@playwright/test').Page) {
   const rejectOptional = page.getByRole('button', { name: 'Reject Optional Cookies' });
@@ -64,6 +78,10 @@ for (const route of pages) {
       if (route.name === 'dashboard-auth-gate') {
         await page.waitForURL('**/auth/login**', { timeout: 10_000 });
       }
+      if (route.name === 'protected-csit-unit-gate') {
+        await expect(page.getByRole('heading', { name: 'Sign In to Access Unit 2' })).toBeVisible();
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      }
       await expect(page.locator('body')).toBeVisible();
       await page.screenshot({
         path: path.join(screenshotDir, `${route.name}-${viewport.name}.png`),
@@ -92,7 +110,10 @@ for (const route of pages) {
       expect(pageErrors, `Uncaught browser errors on ${route.path}`).toEqual([]);
       expect(criticalNetworkFailures, `Critical local requests failed on ${route.path}`).toEqual([]);
     }
-    expect(appConsoleErrors, `App-origin console errors on ${route.path}`).toEqual([]);
+    const appErrorsToCheck = localD1Unavailable
+      ? appConsoleErrors.filter((error) => !/\/api\/(public-content|bachelors\/resources): Failed to load resource: the server responded with a status of 503/.test(error))
+      : appConsoleErrors;
+    expect(appErrorsToCheck, `App-origin console errors on ${route.path}`).toEqual([]);
     if (externalConsoleErrors.length > 0) {
       test.info().annotations.push({
         type: 'external-service-errors',

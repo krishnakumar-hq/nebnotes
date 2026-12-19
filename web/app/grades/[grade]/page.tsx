@@ -106,9 +106,9 @@ function GradeDetailContent() {
         </div>
 
         {/* Stream Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-center">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2.5 self-start md:w-auto md:self-center">
           {isHigherSec ? (
-            <div className="bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] flex items-center space-x-1 shrink-0">
+            <div className="max-w-full shrink-0 overflow-x-auto overscroll-x-contain bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] flex items-center space-x-1">
               <button
                 onClick={() => setSelectedStream('all')}
                 className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
