@@ -32,7 +32,7 @@ const notePreviewDraft = {
   title: 'Recent Trends in Physics & Seismology',
   summary: '',
   question: '',
-  body: '**25.1 Earthquake**\\n\\n**25.1.1 Introduction**\\n\\nAn earthquake is the sudden shaking of the Earth.',
+  body: '**25.1 Earthquake**\n\n**25.1.1 Introduction**\n\nAn earthquake is the sudden shaking of the Earth.',
   fields: {},
   context: { programme: 'school', grade: '12', label: 'Grade 12 / Physics' },
   status: 'draft',
@@ -118,12 +118,12 @@ test('MCQ website preview hides the answer until an attempt is checked', async (
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { name: mcqPreviewDraft.question })).toBeVisible();
   await expect(page.getByText('Gravity can change the direction of motion.')).toHaveCount(0);
-  await page.getByRole('radio', { name: /A\\. Friction/ }).check();
+  await page.getByRole('radio', { name: /A\. Friction/ }).check();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.getByText('Not quite. Correct option: B.')).toBeVisible();
   await expect(page.getByText('Gravity can change the direction of motion.')).toBeVisible();
   await page.getByRole('button', { name: 'Try again' }).click();
-  await page.getByRole('radio', { name: /B\\. Gravity/ }).check();
+  await page.getByRole('radio', { name: /B\. Gravity/ }).check();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.getByText('Correct answer.')).toBeVisible();
 });
