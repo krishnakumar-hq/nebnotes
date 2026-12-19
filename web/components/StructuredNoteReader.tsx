@@ -5,8 +5,8 @@ import { MathRenderer } from './MathRenderer';
 import type { ChapterNoteSection, ChapterNoteSubsection } from '../../shared/types';
 
 function cleanHeadingMarkdown(value: string): string {
-  let text = String(value || '').trim().replace(/^#{1,6}\\s+/, '').trim();
-  const wrapped = text.match(/^(\\*{1,3}|_{1,3})([\\s\\S]+?)\\1$/);
+  let text = String(value || '').trim().replace(/^#{1,6}\s+/, '').trim();
+  const wrapped = text.match(/^(\*{1,3}|_{1,3})([\s\S]+?)\1$/);
   if (wrapped) text = wrapped[2].trim();
   return text;
 }
@@ -64,7 +64,7 @@ export function StructuredNoteReader({ sections, topicTitle, subtopicTitle }: St
         <section key={section.heading + '-' + index} className="note-section space-y-4 border-b border-slate-100 pb-7 last:border-0 last:pb-0">
           {section.heading?.trim() ? (
             <h2 className="border-b border-slate-100 pb-2 text-xl sm:text-2xl font-bold text-[#1D3557]">
-              {section.heading}
+              {cleanHeadingMarkdown(section.heading)}
             </h2>
           ) : null}
           {section.content?.trim() ? <MathRenderer content={section.content} /> : null}
