@@ -216,7 +216,7 @@ def collect_static_media_paths(record: dict[str, Any]) -> list[str]:
         for match in _PUBLIC_MEDIA_RE.finditer(text):
             raw_path = match.group("path").split("?", 1)[0].split("#", 1)[0]
             decoded = unquote(raw_path)
-            if "\\\\" in decoded or "\\x00" in decoded:
+            if chr(92) in decoded or chr(0) in decoded:
                 raise ValueError("Unsafe media reference in static content.")
             rel = PurePosixPath(decoded.lstrip("/"))
             parts = rel.parts
