@@ -35,7 +35,7 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
     ImageTk = None
 
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
-from cloud.block_model import blocks_to_markdown, markdown_to_blocks
+from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
@@ -1324,7 +1324,7 @@ def target_for(draft: dict) -> Path:
 
 MEDIA_REFERENCE_RE = re.compile(
     r"!\[(?P<alt>[^\]]*)\]\((?P<image>/(?:images/(?:notes|csit|editor-content)|documents/editor-content|notices)/[^)\s]+)\)"
-    r"|@\[(?P<kind>pdf|video|slides|pptx|docx)\]\((?P<media>/(?:documents/editor-content|videos/editor-content)/[^)|\s]+)(?:\|(?P<caption>[^)]*))?\)"
+    r"|@\[(?P<kind>pdf|video|slides|pptx|docx|audio)\]\((?P<media>/(?:documents/editor-content|videos/editor-content|audio/editor-content)/[^)|\s]+)(?:\|(?P<caption>[^)]*))?\)"
 )
 
 
@@ -1404,7 +1404,7 @@ def referenced_public_assets(draft: dict, record: dict) -> list[str]:
         if not ref.startswith("/") or "\\" in ref or ".." in Path(ref).parts or "?" in ref or "#" in ref:
             raise ValueError(f"Invalid public asset reference: {ref!r}")
         if not (ref.startswith("/images/notes/") or ref.startswith("/images/csit/") or ref.startswith("/images/editor-content/") or
-                ref.startswith("/documents/editor-content/") or ref.startswith("/videos/editor-content/") or ref.startswith("/notices/")):
+                ref.startswith("/documents/editor-content/") or ref.startswith("/videos/editor-content/") or ref.startswith("/audio/editor-content/") or ref.startswith("/notices/")):
             raise ValueError(f"Unsupported asset location: {ref}")
         result.append(ref)
     return result
@@ -1795,7 +1795,7 @@ class ContentStudio(tk.Tk):
         except tk.TclError: pass
         style.configure("TFrame",background="#F7F7F5"); style.configure("TLabel",background="#F7F7F5",foreground="#1D1D1F",font=("Segoe UI",9))
         style.configure("TLabelframe",background="#FFFFFF"); style.configure("TLabelframe.Label",background="#F7F7F5",font=("Segoe UI",9,"bold")); style.configure("TButton",padding=7)
-        style.configure("Publish.TButton", padding=(16, 9), font=("Segoe UI", 10, "bold"),
+        style.configure("Publish.TButton", padding=(10, 6), font=("Segoe UI", 9, "bold"),
                         foreground="#FFFFFF", background="#176B3A")
         style.map("Publish.TButton", background=[("active", "#12552E"), ("pressed", "#0E4726")],
                   foreground=[("disabled", "#E5E5E5"), ("!disabled", "#FFFFFF")])
@@ -1896,7 +1896,7 @@ class ContentStudio(tk.Tk):
         common=ttk.LabelFrame(root,text="2 · Content information",padding=8); common.pack(fill="x",pady=(0,7))
         rr=ttk.Frame(common); rr.pack(fill="x")
         ttk.Label(rr,text="Title").pack(side="left"); ttk.Entry(rr,textvariable=self.title_var,font=("Segoe UI",10)).pack(side="left",fill="x",expand=True,padx=6)
-        ttk.Label(rr,text="Summary").pack(side="left"); ttk.Entry(rr,textvariable=self.summary_var,width=48).pack(side="left",padx=6)
+        ttk.Label(rr,text="Summary").pack(side="left"); ttk.Entry(rr,textvariable=self.summary_var,width=28).pack(side="left",padx=6)
         self.prompt_row=ttk.Frame(common)
         ttk.Label(self.prompt_row,text="Question / prompt").pack(side="left")
         self.question_entry = ttk.Entry(self.prompt_row, textvariable=self.question_var)
@@ -1972,28 +1972,6 @@ class ContentStudio(tk.Tk):
         self.content_frame=left
         self.editor_pane=editor; self.advanced_pane=right; self.show_advanced=tk.BooleanVar(value=False)
         editor.add(left,weight=1)
-        bar=ttk.Frame(left); bar.pack(fill="x",pady=(0,2))
-        self.advanced_toggle=ttk.Button(bar,text="Advanced fields ▸",command=self._toggle_advanced)
-        self.advanced_toggle.pack(side="right",padx=2)
-        ttk.Button(bar,text="Templates…",command=self._insert_template_dialog).pack(side="right",padx=2)
-        for label,text in [("H2","\n## Heading\n"),("Bold","**text**"),("Italic","*text*"),("Equation","\n$$\nx = y\n$$\n"),("Table","\n| Column | Value |\n|---|---|\n| Item | Text |\n"),("Code","\n```c\nint main(void) { return 0; }\n```\n"),("Bullets","\n- Item one\n- Item two\n"),("Numbered","\n1. First\n2. Second\n")]: ttk.Button(bar,text=label,command=lambda t=text:self._insert(t)).pack(side="left",padx=2)
-        media_bar=ttk.Frame(left); media_bar.pack(fill="x",pady=(0,5))
-        ttk.Label(media_bar,text="Insert at text cursor:",foreground="#555").pack(anchor="w",pady=(2,3))
-        self.media_insert_buttons=[]
-        media_files_row=ttk.Frame(media_bar); media_files_row.pack(fill="x",pady=(0,2))
-        media_links_row=ttk.Frame(media_bar); media_links_row.pack(fill="x")
-        for index, (label, action_name) in enumerate(MEDIA_TOOLBAR_ACTIONS):
-            row = media_files_row if index < 5 else media_links_row
-            button=ttk.Button(row,text=label,command=getattr(self,action_name)); button.pack(side="left",padx=(0,4),pady=1); self.media_insert_buttons.append(button)
-        self.body_hint=ttk.Label(left,text="Write in reading order. Place the caret where each image, PDF, slide deck, Word document or video should appear, then use the Insert at text cursor buttons. Text and media stay in that sequence.",foreground="#555",wraplength=690)
-        self.body_hint.pack(anchor="w",pady=(0,4))
-        self.media_preview_frame=ttk.Frame(left)
-        self.media_preview_frame.pack(fill="x",pady=(0,5))
-        self.media_preview_image=ttk.Label(self.media_preview_frame,text="No image selected",width=22,anchor="center",relief="solid")
-        self.media_preview_image.pack(side="left",padx=(0,8),ipadx=5,ipady=3)
-        self.media_preview_text=ttk.Label(self.media_preview_frame,text="Image previews appear here after upload. PDFs are shown in the website-renderer preview.",foreground="#555",wraplength=470,justify="left")
-        self.media_preview_text.pack(side="left",fill="x",expand=True)
-        self.media_preview_photo=None
         self.editor_tabs=ttk.Notebook(left)
         self.editor_tabs.pack(fill="both",expand=True)
         self.blocks_tab=ttk.Frame(self.editor_tabs,padding=4)
@@ -2004,8 +1982,31 @@ class ContentStudio(tk.Tk):
             self.blocks_tab,
             on_blocks_changed=self._on_blocks_changed,
             extracted_media_dir=ROOT/"web/public/images/editor-content",
+            repo_root=ROOT,
         )
         self.block_editor.pack(fill="both",expand=True)
+        bar=ttk.Frame(self.source_tab); bar.pack(fill="x",pady=(0,2))
+        self.advanced_toggle=ttk.Button(bar,text="Advanced fields ▸",command=self._toggle_advanced)
+        self.advanced_toggle.pack(side="right",padx=2)
+        ttk.Button(bar,text="Templates…",command=self._insert_template_dialog).pack(side="right",padx=2)
+        for label,text in [("H2","\n## Heading\n"),("Bold","**text**"),("Italic","*text*"),("Equation","\n$$\nx = y\n$$\n"),("Table","\n| Column | Value |\n|---|---|\n| Item | Text |\n"),("Code","\n```c\nint main(void) { return 0; }\n```\n"),("Bullets","\n- Item one\n- Item two\n"),("Numbered","\n1. First\n2. Second\n")]: ttk.Button(bar,text=label,command=lambda t=text:self._insert(t)).pack(side="left",padx=2)
+        media_bar=ttk.Frame(self.source_tab); media_bar.pack(fill="x",pady=(0,5))
+        ttk.Label(media_bar,text="Insert at text cursor:",foreground="#555").pack(anchor="w",pady=(2,3))
+        self.media_insert_buttons=[]
+        media_files_row=ttk.Frame(media_bar); media_files_row.pack(fill="x",pady=(0,2))
+        media_links_row=ttk.Frame(media_bar); media_links_row.pack(fill="x")
+        for index, (label, action_name) in enumerate(MEDIA_TOOLBAR_ACTIONS):
+            row = media_files_row if index < 5 else media_links_row
+            button=ttk.Button(row,text=label,command=getattr(self,action_name)); button.pack(side="left",padx=(0,4),pady=1); self.media_insert_buttons.append(button)
+        self.body_hint=ttk.Label(self.source_tab,text="Write in reading order. Text and media stay in that sequence.",foreground="#555",wraplength=690)
+        self.body_hint.pack(anchor="w",pady=(0,4))
+        self.media_preview_frame=ttk.Frame(self.source_tab)
+        self.media_preview_frame.pack(fill="x",pady=(0,5))
+        self.media_preview_image=ttk.Label(self.media_preview_frame,text="No image selected",width=22,anchor="center",relief="solid")
+        self.media_preview_image.pack(side="left",padx=(0,8),ipadx=5,ipady=3)
+        self.media_preview_text=ttk.Label(self.media_preview_frame,text="Image previews appear here after upload. PDFs are shown in the website-renderer preview.",foreground="#555",wraplength=470,justify="left")
+        self.media_preview_text.pack(side="left",fill="x",expand=True)
+        self.media_preview_photo=None
         self.body=tk.Text(self.source_tab,wrap="word",undo=True,font=("Segoe UI",10),padx=10,pady=9); self.body.pack(fill="both",expand=True)
         self.editor_tabs.bind("<<NotebookTabChanged>>",self._on_editor_tab_changed)
         self._syncing_editor=False
@@ -2410,6 +2411,11 @@ class ContentStudio(tk.Tk):
             return
         try:
             draft = self._draft_data()
+            scope = "csit" if (self.active_adapter and self.active_adapter.save_route == "bachelor-resources") else "school"
+            uploaded_body, uploaded_atts = upload_staged_media_to_d1(
+                draft["body"], repo_root=ROOT, media_client=self.media_client, scope=scope,
+            )
+            draft["body"] = uploaded_body
             if self.active_adapter and self.active_adapter.save_route == "bachelor-resources":
                 payload = self.active_adapter.build_bachelor_payload(
                     title=draft["title"], summary=draft["summary"], content=draft["body"],
@@ -2418,6 +2424,8 @@ class ContentStudio(tk.Tk):
                 saved = res.get("resource") or res
             elif self.active_adapter and self.active_adapter.save_route == "site-content":
                 blocks, atts = build_ordered_blocks_from_markdown(draft["body"])
+                if uploaded_atts:
+                    atts = uploaded_atts
                 payload = self.active_adapter.build_site_content_payload(
                     title=draft["title"], summary=draft["summary"], body=draft["body"],
                     blocks=blocks or None, attachments=atts or None,
@@ -2426,6 +2434,8 @@ class ContentStudio(tk.Tk):
                 saved = res.get("item") or {}
             else:
                 bundle = build_admin_panel_payload(draft)
+                if uploaded_atts:
+                    bundle["payload"]["attachments"] = uploaded_atts
                 res = self.admin_client.save_site_content(dict(bundle["payload"]))
                 saved = res.get("item") or {}
             self.active_record_meta["version"] = int(saved.get("version") or self.active_record_meta.get("version") or 1)

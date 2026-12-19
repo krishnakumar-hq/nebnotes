@@ -12,8 +12,10 @@ Serializes losslessly to:
 from __future__ import annotations
 
 import copy
+import hashlib
 import mimetypes
 import re
+import shutil
 import uuid
 from pathlib import Path
 from typing import Any
@@ -221,24 +223,24 @@ def block_to_markdown(block: dict[str, Any]) -> str:
         return ""
     if btype == "pdf":
         src = str(block.get("src", "")).strip()
-        title = str(block.get("title") or "PDF Document").strip()
-        return f"[PDF: {title}]({src})" if src else ""
+        title = str(block.get("title") or "PDF Document").strip().replace("|", "-")
+        return f"@[pdf]({src}|{title})" if src else ""
     if btype == "pptx":
         src = str(block.get("src", "")).strip()
-        title = str(block.get("title") or "Presentation").strip()
-        return f"[Slides: {title}]({src})" if src else ""
+        title = str(block.get("title") or "Presentation").strip().replace("|", "-")
+        return f"@[slides]({src}|{title})" if src else ""
     if btype == "docx":
         src = str(block.get("src", "")).strip()
-        title = str(block.get("title") or "Word Document").strip()
-        return f"[Word: {title}]({src})" if src else ""
+        title = str(block.get("title") or "Word Document").strip().replace("|", "-")
+        return f"@[docx]({src}|{title})" if src else ""
     if btype == "audio":
         src = str(block.get("src", "")).strip()
-        title = str(block.get("title") or "Audio").strip()
-        return f"[Audio: {title}]({src})" if src else ""
+        title = str(block.get("title") or "Audio").strip().replace("|", "-")
+        return f"@[audio]({src}|{title})" if src else ""
     if btype == "video":
         src = str(block.get("src", "")).strip()
-        title = str(block.get("title") or "Video").strip()
-        return f"[Video: {title}]({src})" if src else ""
+        title = str(block.get("title") or "Video").strip().replace("|", "-")
+        return f"@[video]({src}|{title})" if src else ""
     if btype == "link":
         url = str(block.get("url", "")).strip()
         title = str(block.get("title") or url).strip()
@@ -292,8 +294,161 @@ def _attachment_kind_for(btype: str, src: str) -> str:
     return "link"
 
 
+def is_local_file_path(src: str) -> bool:
+    """Return True if `src` is a local OS file path rather than a public site or HTTPS URL."""
+    val = (src or "").strip()
+    if not val:
+        return False
+    if val.startswith(("https://", "http://", "/api/media/", "/api/bachelors/media/", "/images/", "/documents/", "/videos/", "/audio/", "/notices/")):
+        return False
+    if re.match(r"^[A-Za-z]:[\\/]", val) or val.startswith(("\\\\", "file://")):
+        return True
+    if "\\" in val:
+        return True
+    return Path(val).is_file()
+
+
+def validate_blocks_for_publish(blocks: list[dict[str, Any]]) -> list[str]:
+    """Verify no ordered block contains an unpublished local OS path or invalid media reference."""
+    errors: list[str] = []
+    for idx, blk in enumerate(blocks, start=1):
+        btype = blk.get("type", "paragraph")
+        src = str(blk.get("src") or blk.get("url") or "").strip()
+        if btype in ("image", "pdf", "pptx", "docx", "audio", "video"):
+            if not src:
+                errors.append(f"Block {idx} ({btype}) is missing a file or URL.")
+            elif is_local_file_path(src):
+                errors.append(f"Block {idx} ({btype}) still points to local file '{src}' and has not been staged/uploaded for publishing.")
+        elif btype == "diagram" and src and is_local_file_path(src):
+            errors.append(f"Block {idx} (diagram) still points to local file '{src}' and has not been staged/uploaded for publishing.")
+    return errors
+
+
+def _slug_name(stem: str) -> str:
+    cleaned = re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
+    return cleaned[:32] or "asset"
+
+
+def stage_block_media(
+    blocks: list[dict[str, Any]],
+    *,
+    repo_root: Path,
+    target_mode: str = "github",
+    media_client: Any = None,
+    scope: str = "school",
+) -> list[dict[str, Any]]:
+    """Stage or upload any local media files referenced in blocks, replacing local paths with real public/D1 URLs.
+
+    Preserves the original local file untouched and maintains exact block ordering.
+    """
+    from .importers import MAX_D1_ASSET_BYTES, compress_image_preserving_gif
+
+    updated: list[dict[str, Any]] = []
+    for block in blocks:
+        blk = copy.deepcopy(block)
+        btype = blk.get("type", "paragraph")
+        src = str(blk.get("src") or "").strip()
+        if btype in ("image", "diagram", "pdf", "pptx", "docx", "audio", "video") and src and is_local_file_path(src):
+            local_path = Path(src)
+            if not local_path.is_file():
+                raise FileNotFoundError(f"Local media file not found: {local_path}")
+            size = local_path.stat().st_size
+            if size <= 0:
+                raise ValueError(f"Media file is empty: {local_path.name}")
+            if size > MAX_D1_ASSET_BYTES:
+                raise ValueError(f"{local_path.name} ({size / (1024*1024):.1f} MB) exceeds the 12 MB free-tier limit.")
+
+            if target_mode == "d1":
+                if media_client is None or not getattr(media_client, "connected", False):
+                    raise PermissionError(
+                        f"Cannot publish '{local_path.name}' to D1: Admin Firebase ID token is required to upload media."
+                    )
+                res = media_client.upload_file(local_path, scope=scope)
+                blk["src"] = str(res["url"])
+                if res.get("storageKey"):
+                    blk["storageKey"] = str(res["storageKey"])
+                if res.get("contentType"):
+                    blk["contentType"] = str(res["contentType"])
+                blk["size"] = int(res.get("size") or size)
+            else:
+                ext = local_path.suffix.lower()
+                if btype in ("image", "diagram"):
+                    sub = "images/editor-content"
+                elif btype == "video":
+                    sub = "videos/editor-content"
+                elif btype == "audio":
+                    sub = "audio/editor-content"
+                else:
+                    sub = "documents/editor-content"
+                dest_dir = repo_root / "web" / "public" / sub
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                digest = hashlib.sha256(local_path.read_bytes()).hexdigest()[:10]
+                dest_name = f"{_slug_name(local_path.stem)}-{digest}{ext}"
+                dest_path = dest_dir / dest_name
+                if btype in ("image", "diagram") and ext in (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"):
+                    compress_image_preserving_gif(local_path, dest_path)
+                else:
+                    shutil.copy2(local_path, dest_path)
+                blk["src"] = f"/{sub}/{dest_name}"
+                blk["size"] = dest_path.stat().st_size
+        updated.append(blk)
+    return updated
+
+
+def upload_staged_media_to_d1(
+    markdown: str,
+    *,
+    repo_root: Path,
+    media_client: Any,
+    scope: str = "school",
+) -> tuple[str, list[dict[str, Any]]]:
+    """Upload any locally staged `/images|documents|videos|audio/editor-content/...` or OS paths to D1 MEDIA_DB.
+
+    Returns `(updated_markdown, uploaded_attachments)` with real `/api/media/...` URLs and storageKeys.
+    """
+    blocks = markdown_to_blocks(markdown)
+    uploaded_attachments: list[dict[str, Any]] = []
+    updated_blocks: list[dict[str, Any]] = []
+    for block in blocks:
+        blk = copy.deepcopy(block)
+        btype = blk.get("type", "paragraph")
+        src = str(blk.get("src") or "").strip()
+        local_candidate: Path | None = None
+        if btype in ("image", "diagram", "pdf", "pptx", "docx", "audio", "video") and src:
+            if is_local_file_path(src):
+                local_candidate = Path(src)
+            elif src.startswith(("/images/editor-content/", "/documents/editor-content/", "/videos/editor-content/", "/audio/editor-content/")):
+                candidate = repo_root / "web" / "public" / src.lstrip("/")
+                if candidate.is_file():
+                    local_candidate = candidate
+
+        if local_candidate is not None:
+            if not local_candidate.is_file():
+                raise FileNotFoundError(f"Media file not found for D1 upload: {local_candidate}")
+            if media_client is None or not getattr(media_client, "connected", False):
+                raise PermissionError(f"Admin token is required to upload '{local_candidate.name}' to D1 media storage.")
+            res = media_client.upload_file(local_candidate, scope=scope)
+            real_url = str(res["url"])
+            blk["src"] = real_url
+            label = str(blk.get("caption") or blk.get("title") or blk.get("alt") or local_candidate.name).strip()
+            uploaded_attachments.append({
+                "id": f"att-{len(uploaded_attachments)}",
+                "label": label[:180],
+                "url": real_url,
+                "kind": _attachment_kind_for(btype, real_url),
+                "storageKey": str(res.get("storageKey") or ""),
+                "contentType": str(res.get("contentType") or ""),
+                "size": int(res.get("size") or local_candidate.stat().st_size),
+            })
+        updated_blocks.append(blk)
+    return blocks_to_markdown(updated_blocks), uploaded_attachments
+
+
 def blocks_to_managed_payload(blocks: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]], list[dict[str, Any]]]:
     """Convert ordered blocks to `(body_markdown, managed_blocks, managed_attachments)` for D1."""
+    errors = validate_blocks_for_publish(blocks)
+    if errors:
+        raise ValueError("; ".join(errors))
     body_markdown = blocks_to_markdown(blocks)
     managed_blocks: list[dict[str, Any]] = []
     managed_attachments: list[dict[str, Any]] = []
@@ -349,6 +504,7 @@ def blocks_to_managed_payload(blocks: list[dict[str, Any]]) -> tuple[str, list[d
 
 _MEDIA_LINE_RE = re.compile(
     r"^(?:!\[(?P<img_alt>[^\]]*)\]\((?P<img_src>[^)]+)\)|"
+    r"@\[(?P<at_kind>pdf|slides|pptx|docx|word|audio|video)\]\((?P<at_src>[^)|\n]+)(?:\|(?P<at_title>[^)]*))?\)|"
     r"\[(?P<tag>PDF|Slides|Word|Audio|Video):\s*(?P<media_title>[^\]]*)\]\((?P<media_src>[^)]+)\))$"
 )
 
@@ -426,6 +582,10 @@ def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
             flush_para()
             if m_m.group("img_src"):
                 blocks.append(new_block("image", src=m_m.group("img_src").strip(), alt=m_m.group("img_alt").strip(), caption=m_m.group("img_alt").strip()))
+            elif m_m.group("at_src"):
+                ak = m_m.group("at_kind").lower()
+                btype = {"pdf": "pdf", "slides": "pptx", "pptx": "pptx", "docx": "docx", "word": "docx", "audio": "audio", "video": "video"}[ak]
+                blocks.append(new_block(btype, src=m_m.group("at_src").strip(), title=(m_m.group("at_title") or "").strip()))
             else:
                 tag = m_m.group("tag").lower()
                 btype = {"pdf": "pdf", "slides": "pptx", "word": "docx", "audio": "audio", "video": "video"}[tag]

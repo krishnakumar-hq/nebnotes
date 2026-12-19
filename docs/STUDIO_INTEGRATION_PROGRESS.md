@@ -1,25 +1,27 @@
 # NEB Notes Complete Content Studio & Website Integration — Progress Log
 
 - **Current Branch**: `feature/nebnotes-complete-studio-integration`
-- **Base / Last Verified Commit**: `1f7bfdd` (PR #70 `fix/academic-notes-rendering-20261219` merged onto `master` `0285a0e`)
+- **Pull Request**: https://github.com/krishnakumar-hq/nebnotes/pull/71
 
-## Verified Checks
-- Python Studio `unittest` suite: **113/113 passing** (`tools/python-studio/tests`)
-- Python Studio GUI smoke test (`ContentStudio` + 9-item navigation + `OrderedBlockEditor`): **STUDIO_GUI_SMOKE_OK**
-- TypeScript `tsc --noEmit` (`web/tsconfig.json`): **passing (0 errors)**
-- ESLint (`npm --prefix web run lint`): **passing (0 errors)**
-- Next.js production build (`npm --prefix web run build`): **passing (1,307 pages generated)**
-- `npm run test:content-studio`: **passing**
-- `npm run test:calendar`: **167/167 passing**
-- `npm run test:seo`: **791 unique public URLs passing**
-- `npm run test:security`: **all 5 security scripts passing**
-- `npm run test:bachelors`: **929/929 passing**
+## Verified Local Results (Windows)
+- **Python Studio `unittest` suite**: **115/115 passing** (`tools/python-studio/tests`, including simulated headless CI without `tkinter` and real `Pillow` + `pypdf` tests).
+- **Python Studio GUI**: Verified running on Windows (`ContentStudio` + 9-section navigation + `OrderedBlockEditor` + `DiagnosticsPanel` + `SettingsUpdatesPanel`), real screenshots captured.
+- **TypeScript `tsc --noEmit` (`web/tsconfig.json`)**: **0 errors**.
+- **ESLint (`npm --prefix web run lint`)**: **0 errors**.
+- **Next.js Production Build (`npm --prefix web run build`)**: **Passing**.
+- **Website Verification Scripts**:
+  - `npm run test:content-studio`: **Passing**
+  - `npm run test:calendar`: **167/167 passing** (`Asia/Kathmandu` timezone, BS/AD conversion)
+  - `npm run test:seo`: **791 unique public URLs passing**
+  - `npm run test:security`: **All 5 security scripts passing**
+  - `npm run test:bachelors`: **929/929 passing**
+  - `npm run test:media`: **Passing** (D1 `MEDIA_DB` chunked BLOB storage, 12 MB limit, prod/preview isolation)
+  - `node scripts/run-tsx.cjs web/scripts/test-math-rendering.ts`: **Passing**
+- **Playwright E2E (`NEB_E2E_SERVER=node npm run test:e2e`)**: **13/18 passing** against Node Next.js server; 5 D1-dependent specs (`/admin`, `/api/bachelors/resources`, D1 synthetic feed) require `wrangler pages dev` + local D1 bindings (run in Linux CI).
+- **Cloudflare Pages Build (`npm run pages:build`)**: Fails natively on Windows (`@cloudflare/next-on-pages` spawns `npx` without `.cmd`/WSL); runs in Linux CI (`ubuntu-latest`) and Cloudflare Pages preview.
 
-## Completed Tasks
-- [x] Phase A: Audited repository, git state, PR #70, Python Studio, D1 Admin APIs, `MEDIA_DB` free-tier media storage, `ManagedSiteContent`, `ManagedContentBlocksRenderer`, `StructuredNoteReader`, `MathRenderer`, notices, calendar, and CSIT routes.
-- [x] Merged PR #70 (`origin/fix/academic-notes-rendering-20261219`) into `feature/nebnotes-complete-studio-integration`.
-- [x] Phase B: Built `scripts/export-website-manifest.ts` & `shared/data/studioManifest.json`, `block_model.py` (15 block types), `importers.py` (PDF/PPTX/DOCX/image), `mcq_importer.py`, `manifest_client.py`, `studio_updater.py`, and `diagnostics.py`.
-- [x] Phase C: Upgraded `nebnotes_studio.py` with non-programmer 9-item navigation, `HomePanel`, `OrderedBlockEditor` (drag-and-drop + up/down + duplicate + delete + document importers), `DiagnosticsPanel`, `SettingsUpdatesPanel`, and `SchoolMcqManagerWindow` (`Import Text…` + `Preview as Student`).
-- [x] Phase D & E: Added Desktop/Mobile viewport toggle to `/editor-preview` and notice/source links to `CalendarDayModal.tsx`.
-- [x] Phase F: Ran full Python, TypeScript, ESLint, Next.js build, security, calendar, SEO, and CSIT test suites.
-- [x] Phase G: Added `docs/PYTHON_STUDIO_USER_GUIDE.md` and prepared feature branch & PR.
+## Repairs Completed After Initial PR #71
+1. Added `python -m pip install -r tools/python-studio/requirements.txt` (`Pillow`, `pypdf`) to `.github/workflows/security-pr-ci.yml`.
+2. Completed headless `tkinter.ttk` stub in `tools/python-studio/tests/test_nebnotes_studio.py` and `_TtkFrame` fallback in `tools/python-studio/cloud/workspace_views.py`.
+3. Fixed media publishing in `block_model.py`, `workspace_views.py`, and `nebnotes_studio.py`: local OS paths (`C:\...`) are blocked from publishing and automatically staged to `web/public/{images,documents,videos,audio}/editor-content/` (for GitHub PR) or uploaded via `D1MediaClient` to `/api/media/...` (for D1).
+4. Added `@[docx](...)`, `/audio/editor-content/`, and `mermaid` diagram block rendering in `web/components/MathRenderer.tsx`.

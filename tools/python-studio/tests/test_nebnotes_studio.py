@@ -27,10 +27,17 @@ except ModuleNotFoundError:
     tkinter_stub.Tk = _TkBase
     tkinter_stub.Toplevel = _TkBase
     tkinter_stub.Misc = _TkBase
+    tkinter_stub.Text = _TkBase
+    tkinter_stub.Listbox = _TkBase
+    tkinter_stub.StringVar = _TkBase
+    tkinter_stub.BooleanVar = _TkBase
+    tkinter_stub.Event = _TkBase
     for _name in ("filedialog", "messagebox", "simpledialog", "ttk"):
         _module = types.ModuleType(f"tkinter.{_name}")
         setattr(tkinter_stub, _name, _module)
         sys.modules[f"tkinter.{_name}"] = _module
+    for _ttk_cls in ("Frame", "LabelFrame", "Notebook", "Button", "Label", "Entry", "Combobox", "Treeview", "Scrollbar", "Panedwindow", "Separator", "Checkbutton", "Radiobutton"):
+        setattr(tkinter_stub.ttk, _ttk_cls, _TkBase)
     # Methods patched by the non-visual media and draft tests must exist.
     tkinter_stub.filedialog.askopenfilename = lambda *args, **kwargs: ""
     tkinter_stub.simpledialog.askstring = lambda *args, **kwargs: None

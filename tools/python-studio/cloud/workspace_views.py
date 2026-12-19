@@ -13,10 +13,12 @@ from .block_model import (
     block_summary,
     blocks_to_markdown,
     duplicate_block,
+    is_local_file_path,
     markdown_to_blocks,
     move_block,
     new_block,
     reorder_block,
+    stage_block_media,
 )
 from .diagnostics import auto_repair_issues, run_full_diagnostics
 from .importers import (
@@ -30,7 +32,10 @@ from .mcq_importer import parse_mcq_text
 from .studio_updater import backup_studio_and_drafts, check_for_studio_updates, read_installed_version
 
 
-class OrderedBlockEditor(ttk.Frame):
+_TtkFrame = getattr(ttk, "Frame", object)
+
+
+class OrderedBlockEditor(_TtkFrame):
     """Visual ordered-block editor supporting all 15 block types, drag-and-drop, and Markdown sync."""
 
     def __init__(
@@ -39,6 +44,7 @@ class OrderedBlockEditor(ttk.Frame):
         *,
         on_blocks_changed: Callable[[list[dict[str, Any]]], None] | None = None,
         extracted_media_dir: Path | None = None,
+        repo_root: Path | None = None,
     ):
         super().__init__(master)
         self.blocks: list[dict[str, Any]] = []
@@ -46,6 +52,7 @@ class OrderedBlockEditor(ttk.Frame):
         self._drag_start_idx: int | None = None
         self.on_blocks_changed = on_blocks_changed
         self.extracted_media_dir = extracted_media_dir
+        self.repo_root = repo_root
 
         # Top bar: Add block + Document Importers
         top = ttk.Frame(self)
@@ -334,6 +341,10 @@ class OrderedBlockEditor(ttk.Frame):
                 blk["alt"] = alt_var.get().strip()
                 if diag_txt is not None:
                     blk["diagramCode"] = diag_txt.get("1.0", "end-1c").strip()
+                if self.repo_root is not None and is_local_file_path(blk["src"]):
+                    staged = stage_block_media([blk], repo_root=self.repo_root, target_mode="github")[0]
+                    blk.update(staged)
+                    src_var.set(blk["src"])
             self._apply_callback = apply
 
         elif btype in ("pdf", "pptx", "docx", "audio", "video"):
@@ -363,6 +374,10 @@ class OrderedBlockEditor(ttk.Frame):
                 blk["src"] = src_var.get().strip()
                 blk["title"] = title_var.get().strip()
                 blk["description"] = desc_var.get().strip()
+                if self.repo_root is not None and is_local_file_path(blk["src"]):
+                    staged = stage_block_media([blk], repo_root=self.repo_root, target_mode="github")[0]
+                    blk.update(staged)
+                    src_var.set(blk["src"])
             self._apply_callback = apply
 
         elif btype == "link":
@@ -415,8 +430,15 @@ class OrderedBlockEditor(ttk.Frame):
             messagebox.showerror("Import Failed", report.summary_text(), parent=self)
             return
         self._commit_current_detail(silent=True)
+        imported_blocks = report.blocks
+        if self.repo_root is not None:
+            try:
+                imported_blocks = stage_block_media(imported_blocks, repo_root=self.repo_root, target_mode="github")
+            except Exception as exc:
+                messagebox.showerror("Media Staging Failed", f"Could not stage imported media for publishing:\n{exc}", parent=self)
+                return
         insert_at = self.selected_index + 1 if 0 <= self.selected_index < len(self.blocks) else len(self.blocks)
-        for offset, blk in enumerate(report.blocks):
+        for offset, blk in enumerate(imported_blocks):
             self.blocks.insert(insert_at + offset, blk)
         self.selected_index = insert_at
         self._refresh_list()
@@ -440,7 +462,7 @@ class OrderedBlockEditor(ttk.Frame):
             self._insert_import_report(import_docx(Path(p), media_out_dir=self.extracted_media_dir))
 
 
-class HomePanel(ttk.Frame):
+class HomePanel(_TtkFrame):
     """Non-programmer Home screen showing real project, sync, draft, and update status."""
 
     def __init__(
@@ -507,7 +529,7 @@ class HomePanel(ttk.Frame):
             self.activity_list.insert("end", line)
 
 
-class DiagnosticsPanel(ttk.Frame):
+class DiagnosticsPanel(_TtkFrame):
     """Diagnostics & safe auto-repair workspace."""
 
     def __init__(
@@ -533,8 +555,8 @@ class DiagnosticsPanel(ttk.Frame):
 
         hdr = ttk.Frame(self)
         hdr.pack(fill="x", pady=(0, 10))
-        ttk.Label(hdr, text="Diagnostics & Health Check", font=("Segoe UI", 17, "bold")).pack(side="left")
-        ttk.Button(hdr, text="Auto-Repair Safe Issues (With Backup)", command=self._auto_repair).pack(side="right", padx=4)
+        ttk.Label(hdr, text="Diagnostics & Health Check", font=("Segoe UI", 16, "bold")).pack(side="left")
+        ttk.Button(hdr, text="Auto-Repair (With Backup)", command=self._auto_repair).pack(side="right", padx=4)
         ttk.Button(hdr, text="Run All Checks", style="Publish.TButton", command=self.run_checks).pack(side="right", padx=4)
 
         self.summary_var = tk.StringVar(value="Click 'Run All Checks' to verify connections, dependencies, and content integrity.")
@@ -545,10 +567,10 @@ class DiagnosticsPanel(ttk.Frame):
         self.tree.heading("status", text="Status")
         self.tree.heading("detail", text="Details")
         self.tree.heading("fix", text="Repair Suggestion")
-        self.tree.column("#0", width=220)
+        self.tree.column("#0", width=190)
         self.tree.column("status", width=80)
-        self.tree.column("detail", width=360)
-        self.tree.column("fix", width=300)
+        self.tree.column("detail", width=310)
+        self.tree.column("fix", width=250)
         self.tree.pack(fill="both", expand=True)
 
     def run_checks(self) -> None:
@@ -577,7 +599,7 @@ class DiagnosticsPanel(ttk.Frame):
         self.run_checks()
 
 
-class SettingsUpdatesPanel(ttk.Frame):
+class SettingsUpdatesPanel(_TtkFrame):
     """Settings, Website Structure Refresh, and distinct Studio Update Checker."""
 
     def __init__(

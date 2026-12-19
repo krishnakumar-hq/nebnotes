@@ -17,10 +17,14 @@ from cloud.block_model import (
     blocks_to_managed_payload,
     blocks_to_markdown,
     duplicate_block,
+    is_local_file_path,
     markdown_to_blocks,
     move_block,
     new_block,
     reorder_block,
+    stage_block_media,
+    upload_staged_media_to_d1,
+    validate_blocks_for_publish,
 )
 from cloud.diagnostics import auto_repair_issues, run_full_diagnostics
 from cloud.importers import compress_image_preserving_gif, import_docx, import_pdf, import_pptx
@@ -54,11 +58,11 @@ class OrderedBlockModelTests(unittest.TestCase):
         self.assertIn("$$\nv = f \\lambda\n$$", md)
         self.assertIn("| Wave | Speed |", md)
         self.assertIn("![Seismic wave](/images/editor-content/wave.png)", md)
-        self.assertIn("[PDF: Lecture PDF](/api/media/notes.pdf)", md)
-        self.assertIn("[Slides: Slides](/api/media/slides.pptx)", md)
-        self.assertIn("[Word: Worksheet](/api/media/worksheet.docx)", md)
-        self.assertIn("[Audio: Audio Summary](/api/media/audio.mp3)", md)
-        self.assertIn("[Video: Video Lesson](https://youtu.be/dQw4w9WgXcQ)", md)
+        self.assertIn("@[pdf](/api/media/notes.pdf|Lecture PDF)", md)
+        self.assertIn("@[slides](/api/media/slides.pptx|Slides)", md)
+        self.assertIn("@[docx](/api/media/worksheet.docx|Worksheet)", md)
+        self.assertIn("@[audio](/api/media/audio.mp3|Audio Summary)", md)
+        self.assertIn("@[video](https://youtu.be/dQw4w9WgXcQ|Video Lesson)", md)
         self.assertIn("```python\nprint('NEB')\n```", md)
 
         # Ordering operations
@@ -75,7 +79,7 @@ class OrderedBlockModelTests(unittest.TestCase):
         self.assertNotEqual(duped[0]["id"], duped[1]["id"])
 
     def test_markdown_round_trip_and_managed_payload(self):
-        sample_md = "## Heading\n\nParagraph text.\n\n$$\nE = mc^2\n$$\n\n![Figure](/images/editor-content/fig.png)\n\n[PDF: Notes](/api/media/n.pdf)"
+        sample_md = "## Heading\n\nParagraph text.\n\n$$\nE = mc^2\n$$\n\n![Figure](/images/editor-content/fig.png)\n\n@[pdf](/api/media/n.pdf|Notes)"
         parsed = markdown_to_blocks(sample_md)
         types = [b["type"] for b in parsed]
         self.assertEqual(types, ["heading", "paragraph", "equation", "image", "pdf"])
@@ -84,6 +88,57 @@ class OrderedBlockModelTests(unittest.TestCase):
         self.assertIn("E = mc^2", body)
         self.assertEqual(len(matts), 2)
         self.assertEqual([b["type"] for b in mblocks], ["text", "attachment", "attachment"])
+
+    def test_windows_or_local_paths_are_blocked_until_staged_and_uploaded(self):
+        local_blocks = [
+            new_block("pdf", src=r"C:\Users\teacher\notes.pdf", title="Notes"),
+            new_block("image", src=r"C:\Users\teacher\fig.png", caption="Figure"),
+        ]
+        self.assertTrue(is_local_file_path(r"C:\Users\teacher\notes.pdf"))
+        errs = validate_blocks_for_publish(local_blocks)
+        self.assertEqual(len(errs), 2)
+        with self.assertRaises(ValueError):
+            blocks_to_managed_payload(local_blocks)
+
+    def test_stage_block_media_and_d1_upload_preserve_order_and_never_leak_local_paths(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src_dir = root / "teacher_files"
+            src_dir.mkdir()
+            pdf_file = src_dir / "lecture.pdf"
+            pdf_file.write_bytes(b"%PDF-1.4\n%fake")
+            gif_file = src_dir / "anim.gif"
+            f1 = Image.new("RGB", (8, 8), (255, 0, 0))
+            f2 = Image.new("RGB", (8, 8), (0, 0, 255))
+            f1.save(gif_file, save_all=True, append_images=[f2], duration=100, loop=0)
+
+            blocks = [
+                new_block("heading", level=2, text="Chapter 1"),
+                new_block("pdf", src=str(pdf_file), title="Lecture"),
+                new_block("image", src=str(gif_file), caption="Animated", alt="Animated"),
+            ]
+            staged = stage_block_media(blocks, repo_root=root, target_mode="github")
+            self.assertEqual([b["type"] for b in staged], ["heading", "pdf", "image"])
+            self.assertTrue(staged[1]["src"].startswith("/documents/editor-content/"))
+            self.assertTrue(staged[2]["src"].startswith("/images/editor-content/"))
+            self.assertEqual(validate_blocks_for_publish(staged), [])
+            # Original files preserved
+            self.assertTrue(pdf_file.is_file())
+            self.assertTrue(gif_file.is_file())
+
+            # Verify D1 upload path conversion
+            class FakeMediaClient:
+                connected = True
+                def upload_file(self, path: Path, scope: str = "school"):
+                    key = f"{scope}/uid/{path.name}"
+                    return {"url": f"/api/media/{key}", "storageKey": key, "contentType": "application/octet-stream", "size": path.stat().st_size}
+
+            md = blocks_to_markdown(staged)
+            d1_md, d1_atts = upload_staged_media_to_d1(md, repo_root=root, media_client=FakeMediaClient(), scope="school")
+            self.assertIn("/api/media/school/uid/", d1_md)
+            self.assertNotIn("C:\\", d1_md)
+            self.assertEqual(len(d1_atts), 2)
 
 
 class ImporterTests(unittest.TestCase):

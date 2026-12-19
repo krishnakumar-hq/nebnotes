@@ -169,7 +169,7 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
       }
     );
     html = html.replace(
-      /@\[(?:audio)\]\((\/api\/media\/school\/[A-Za-z0-9._/-]+\.(?:mp3|m4a|ogg|wav|weba|webm)|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/g,
+      /@\[(?:audio)\]\((\/audio\/editor-content\/[A-Za-z0-9._/-]+\.(?:mp3|m4a|ogg|wav|weba|webm)|\/api\/media\/school\/[A-Za-z0-9._/-]+\.(?:mp3|m4a|ogg|wav|weba|webm)|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/gi,
       (_match, path: string, caption: string) => {
         if (path.includes('..') || (!path.startsWith('blob:') && path.includes('//'))) return _match;
         const label = escapeHtml((caption || 'Audio resource').trim());
@@ -182,6 +182,14 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
         if (path.includes('..') || (!path.startsWith('blob:') && path.includes('//'))) return _match;
         const label = escapeHtml((caption || 'PowerPoint slides').trim());
         return storeBlock('<div class="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + label + '</p><p class="text-xs text-slate-600">PowerPoint slide deck (.pptx)</p></div><a href="' + path + '" download class="inline-flex shrink-0 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Download slides</a></div>');
+      }
+    );
+    html = html.replace(
+      /@\[(?:docx|word)\]\((\/documents\/editor-content\/[A-Za-z0-9._/-]+\.docx|\/api\/media\/school\/[A-Za-z0-9._/-]+\.docx|blob:[A-Za-z0-9:/._-]+)(?:\|([^\)\n]*))?\)/gi,
+      (_match, path: string, caption: string) => {
+        if (path.includes('..') || (!path.startsWith('blob:') && path.includes('//'))) return _match;
+        const label = escapeHtml((caption || 'Word document').trim());
+        return storeBlock('<div class="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + label + '</p><p class="text-xs text-slate-600">Word document (.docx)</p></div><a href="' + path + '" download class="inline-flex shrink-0 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Download document</a></div>');
       }
     );
 
@@ -268,7 +276,11 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
         index++;
       }
       const languageClass = language ? ' class="language-' + language + '"' : '';
-      output.push('<pre class="lesson-code-block"><code' + languageClass + '>' + code.join('\n') + '</code></pre>');
+      if (language && language.toLowerCase() === 'mermaid') {
+        output.push('<figure class="my-5 rounded-xl border border-[#DCE5DC] bg-[#F8FAF8] p-4" role="group" aria-label="Diagram"><figcaption class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#21652A]">Diagram</figcaption><pre class="overflow-x-auto font-mono text-xs text-slate-800 whitespace-pre-wrap"><code class="language-mermaid">' + code.join('\n') + '</code></pre></figure>');
+      } else {
+        output.push('<pre class="lesson-code-block"><code' + languageClass + '>' + code.join('\n') + '</code></pre>');
+      }
       continue;
     }
     if (!trimmed) {
