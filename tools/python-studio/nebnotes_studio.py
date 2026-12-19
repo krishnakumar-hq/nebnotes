@@ -1,0 +1,3210 @@
+#!/usr/bin/env python3
+"""NEB Notes Nepal Universal Content Studio (Windows desktop GUI).
+
+Drafts are local/private. Publishing always creates a content branch and PR;
+this application never pushes directly to master and never deploys production.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import posixpath
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import tkinter as tk
+import urllib.error
+import urllib.request
+import uuid
+import webbrowser
+import zipfile
+import stat
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from tkinter import filedialog, messagebox, simpledialog, ttk
+from urllib.parse import urlparse, urlencode, unquote
+
+try:
+    from PIL import Image as PILImage, ImageTk
+except ImportError:  # Pillow is installed by the Windows installer; keep a safe fallback.
+    PILImage = None
+    ImageTk = None
+
+from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload
+from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
+from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
+from cloud.media_client import D1MediaClient, MediaValidationError
+
+STUDIO_DIR = Path(__file__).resolve().parent
+ROOT = STUDIO_DIR.parents[1]
+TEMPLATES_DIR = STUDIO_DIR / "templates"
+CONFIG_PATH = STUDIO_DIR / ".studio-config.json"
+DEFAULT_DRAFT_ROOT = STUDIO_DIR / "drafts"
+REPO = "krishnakumar-hq/nebnotes"
+SCHOOL_CATALOG = Path(os.environ.get("NEBNOTES_EDITOR_CATALOG_PATH", str(Path.home() / ".nebnotes-notes-editor-catalog.json")))
+MEDIA_TOOLBAR_ACTIONS = (
+    ("Image / GIF…", "_add_image"),
+    ("Video file…", "_add_video_file"),
+    ("PDF…", "_add_pdf"),
+    ("PowerPoint…", "_add_slides"),
+    ("Word…", "_add_word"),
+    ("Video URL…", "_add_video"),
+)
+MEDIA_FILE_PICKERS = {
+    "image": ("Select educational image", [("Images and animations", "*.png *.jpg *.jpeg *.webp *.gif *.svg")]),
+    "video": ("Select educational video", [("MP4 / WebM video", "*.mp4 *.webm")]),
+    "pdf": ("Select PDF attachment", [("PDF files", "*.pdf")]),
+    "pptx": ("Select PowerPoint slide deck", [("PowerPoint presentation", "*.pptx")]),
+    "docx": ("Select Word document", [("Word documents", "*.docx *.doc *.docm")]),
+}
+
+
+def choose_media_file(media_type: str) -> str:
+    """Open the file picker configured for one specific supported media type."""
+    try:
+        title, filetypes = MEDIA_FILE_PICKERS[media_type]
+    except KeyError as exc:
+        raise ValueError(f"Unsupported media picker: {media_type}") from exc
+    return filedialog.askopenfilename(title=title, filetypes=filetypes)
+
+COURSE_FILES = [
+    Path("shared/data/bachelors/csitCoursesSem1to4.ts"),
+    Path("shared/data/bachelors/csitCoursesSem5to6.ts"),
+    Path("shared/data/bachelors/csitCoursesSem7to8.ts"),
+]
+def resolve_draft_root() -> Path:
+    """Resolve the active local drafts directory without touching external defaults automatically."""
+    env_dir = os.environ.get("NEBNOTES_STUDIO_DRAFTS_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir)
+    if CONFIG_PATH.is_file():
+        try:
+            cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+            custom = cfg.get("draftsDir")
+            if isinstance(custom, str) and custom.strip():
+                return Path(custom.strip())
+        except (OSError, ValueError):
+            pass
+    return DEFAULT_DRAFT_ROOT
+
+
+def save_draft_root_setting(folder: Path | None) -> Path:
+    """Persist a user-selected drafts directory in the local studio config."""
+    global DRAFT_ROOT
+    target = folder if folder is not None else DEFAULT_DRAFT_ROOT
+    cfg = {}
+    if CONFIG_PATH.is_file():
+        try:
+            cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cfg = {}
+    if folder is None:
+        cfg.pop("draftsDir", None)
+    else:
+        cfg["draftsDir"] = str(target)
+    atomic_json(CONFIG_PATH, cfg)
+    DRAFT_ROOT = target
+    return DRAFT_ROOT
+
+
+DRAFT_ROOT = resolve_draft_root()
+PREVIEW_ROOT = ROOT / "web/public/__editor-preview"
+
+CONTENT_TYPES = {
+    "Chapter notes": "school-notes",
+    "Short / long answer": "school-question",
+    "Numerical / derivation": "school-numerical",
+    "Important question": "school-important",
+    "Assignment with solution": "school-assignment",
+    "Model question paper": "school-model-paper",
+    "Bachelor course resource": "bachelor-resource",
+    "Notice / announcement": "notice",
+    "Examination result information": "result",
+    "Academic calendar event": "calendar-event",
+    "MCQ — draft only (answer-key security gate)": "school-mcq-draft",
+}
+
+SUPPORTED = {
+    "school-notes", "school-question", "school-numerical", "school-important",
+    "school-assignment", "school-model-paper", "bachelor-resource", "notice",
+    "result", "calendar-event",
+}
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def convert_repository_date(repo: Path, system: str, raw: str) -> dict:
+    """Convert one AD/BS date through the repository's authoritative calendar engine."""
+    value = (raw or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError("Enter the date as YYYY-MM-DD in the selected calendar system.")
+    script = repo / "scripts/nebnotes_editor_date.ts"
+    cli_candidates = [repo / "web/node_modules/tsx/dist/cli.mjs", repo / "node_modules/tsx/dist/cli.mjs"]
+    cli = next((candidate for candidate in cli_candidates if candidate.is_file()), None)
+    if not script.is_file() or cli is None:
+        raise RuntimeError("The repository calendar converter or its locked tsx dependency is missing. Run npm ci in the repository before converting dates.")
+    result = subprocess.run(
+        ["node", str(cli), str(script), system, value], cwd=repo, text=True,
+        capture_output=True, encoding="utf-8", errors="replace"
+    )
+    if result.returncode:
+        raise ValueError((result.stderr or result.stdout).strip() or "Calendar date conversion failed.")
+    try:
+        converted = json.loads(result.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError) as exc:
+        raise ValueError("The repository calendar converter returned an invalid response.") from exc
+    required = ("dateBS", "dateAD", "isoDate")
+    if any(not isinstance(converted.get(key), str) or not converted[key].strip() for key in required):
+        raise ValueError("The calendar converter did not return all required B.S., A.D. and ISO values.")
+    return converted
+
+
+def normalize_notice_publication_fields(draft: dict, repo: Path = ROOT) -> dict:
+    """Fill the canonical NoticeItem publication fields from the visible date control.
+
+    Supports legacy `publishedAt` as an alias for `publishedAtISO`, but never
+    invents a date: an entered date must be converted by nepdate-core.
+    """
+    if draft.get("contentType") != "notice":
+        return draft
+    fields = dict(draft.get("fields") or {})
+    if not fields.get("publishedAtISO") and isinstance(fields.get("publishedAt"), str):
+        alias = fields["publishedAt"].strip()
+        if alias:
+            try:
+                parsed = datetime.fromisoformat(alias.replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone(timedelta(hours=5, minutes=45)))
+                fields["publishedAtISO"] = parsed.isoformat()
+            except ValueError:
+                # A non-ISO legacy value will be handled through the visible date control below.
+                pass
+    required_date_fields = ("publishedAtBS", "publishedAtAD", "publishedAtISO")
+    if any(not fields.get(key) for key in required_date_fields):
+        raw_date = str(draft.get("dateInput") or "").strip()
+        date_system = str(draft.get("dateSystem") or "AD").upper()
+        if raw_date:
+            converted = convert_repository_date(repo, date_system, raw_date)
+            fields.setdefault("publishedAtBS", converted["dateBS"])
+            fields.setdefault("publishedAtAD", converted["dateAD"])
+            fields.setdefault("publishedAtISO", converted["isoDate"])
+            # Replace empty strings as well as absent values, but preserve an explicitly entered date.
+            for key, source_key in (("publishedAtBS", "dateBS"), ("publishedAtAD", "dateAD"), ("publishedAtISO", "isoDate")):
+                if not fields.get(key):
+                    fields[key] = converted[source_key]
+            fields["dateConversionSource"] = {
+                "enteredSystem": date_system, "enteredValue": raw_date,
+                "converter": "repository nepdate-core via calendarEngine"
+            }
+    draft["fields"] = fields
+    return draft
+
+
+def slug(value: str) -> str:
+    out = re.sub(r"[^a-zA-Z0-9-]+", "-", str(value)).strip("-").lower()
+    return out or "content"
+
+
+def run_git(cwd: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(["git", *map(str, args)], cwd=str(cwd), text=True,
+                            encoding="utf-8", errors="replace", capture_output=True)
+    if check and result.returncode:
+        raise RuntimeError((result.stderr or result.stdout).strip() or "Git command failed")
+    return result
+
+
+def atomic_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.replace(path)
+
+
+def strip_trailing_commas(source: str) -> str:
+    out, quoted, quote, escaped, i = [], False, "", False, 0
+    while i < len(source):
+        ch = source[i]
+        if quoted:
+            out.append(ch)
+            if escaped: escaped = False
+            elif ch == "\\": escaped = True
+            elif ch == quote: quoted = False
+            i += 1; continue
+        if ch in "\"'": quoted, quote = True, ch; out.append(ch); i += 1; continue
+        if ch == ",":
+            j = i + 1
+            while j < len(source) and source[j].isspace(): j += 1
+            if j < len(source) and source[j] in "]}": i += 1; continue
+        out.append(ch); i += 1
+    return "".join(out)
+
+
+def load_courses(repo: Path = ROOT) -> list[dict]:
+    rows: list[dict] = []
+    for relative in COURSE_FILES:
+        source = (repo / relative).read_text(encoding="utf-8-sig")
+        match = re.search(r"=\s*(\[.*\])\s*;\s*$", source, re.S)
+        if not match:
+            raise RuntimeError(f"Could not parse the verified CSIT course registry: {relative}")
+        parsed = json.loads(strip_trailing_commas(match.group(1)))
+        if not isinstance(parsed, list): raise RuntimeError("CSIT course registry is not an array")
+        rows.extend(parsed)
+    return sorted(rows, key=lambda r: (r.get("semesterNumber", 99), r.get("courseCode", "")))
+
+
+def load_school_catalog(repo: Path = ROOT, dependency_root: Path | None = None) -> dict:
+    """Generate the catalogue from repo's source while optionally reusing installed node_modules."""
+    if not (repo / "scripts/generate_notes_editor_catalog.ts").is_file():
+        raise RuntimeError("The repository curriculum catalogue generator is missing")
+    dependency_root = dependency_root or repo
+    cli_candidates = [repo / "web/node_modules/tsx/dist/cli.mjs", repo / "node_modules/tsx/dist/cli.mjs",
+                      dependency_root / "web/node_modules/tsx/dist/cli.mjs", dependency_root / "node_modules/tsx/dist/cli.mjs"]
+    cli = next((p for p in cli_candidates if p.is_file()), None)
+    if cli is None: raise RuntimeError("Repository dependencies are missing. Install locked npm dependencies from the repository root first.")
+    SCHOOL_CATALOG.parent.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run(["node", str(cli), "scripts/generate_notes_editor_catalog.ts"], cwd=repo,
+                            text=True, encoding="utf-8", errors="replace", capture_output=True)
+    if result.returncode:
+        raise RuntimeError((result.stderr or result.stdout).strip() or "Curriculum generation failed")
+    if not SCHOOL_CATALOG.is_file(): raise RuntimeError("School catalogue JSON was not generated")
+    return json.loads(SCHOOL_CATALOG.read_text(encoding="utf-8"))
+
+
+def link_installed_node_modules(source_repo: Path, target_worktree: Path) -> None:
+    """Expose existing ignored dependencies inside a clean worktree without copying them."""
+    for relative in (Path("node_modules"), Path("web/node_modules")):
+        source = source_repo / relative
+        target = target_worktree / relative
+        if not source.is_dir() or target.exists():
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if os.name == "nt":
+            result = subprocess.run(["cmd.exe", "/c", "mklink", "/J", str(target), str(source)],
+                                    text=True, encoding="utf-8", errors="replace", capture_output=True)
+            if result.returncode:
+                raise RuntimeError(f"Could not link installed Node dependencies into the temporary worktree: {(result.stderr or result.stdout).strip()}")
+        else:
+            target.symlink_to(source, target_is_directory=True)
+
+
+def validate_image(path: Path) -> None:
+    data = path.read_bytes(); ext = path.suffix.lower()
+    if not data or len(data) > 5 * 1024 * 1024: raise ValueError("Images must be non-empty and smaller than 5 MB")
+    signatures = {".png": data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24 and data[12:16] == b"IHDR" and data[-8:] == b"IEND\xaeB`\x82",
+                  ".jpg": data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"),
+                  ".jpeg": data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"),
+                  ".webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP" and len(data) >= 20 and int.from_bytes(data[4:8], "little") + 8 <= len(data),
+                  ".gif": data[:6] in {b"GIF87a", b"GIF89a"} and data.endswith(b";")}
+    if ext in signatures:
+        if not signatures[ext]: raise ValueError(f"Invalid {ext} file")
+        return
+    if ext != ".svg": raise ValueError("Supported image types: PNG, JPG, WebP, animated GIF, SVG")
+    if b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper(): raise ValueError("SVG DTD/entity declarations are blocked")
+    root = ET.fromstring(data)
+    if root.tag.rsplit("}", 1)[-1].lower() != "svg": raise ValueError("Invalid SVG root")
+    for node in root.iter():
+        name = node.tag.rsplit("}", 1)[-1].lower()
+        if name in {"script", "foreignobject", "iframe", "object", "embed"}: raise ValueError("Unsafe SVG element")
+        for key, value in node.attrib.items():
+            k, v = key.rsplit("}", 1)[-1].lower(), str(value).lower()
+            if k.startswith("on") or any(token in v for token in ("javascript:", "data:", "http://", "https://", "@import")):
+                raise ValueError("Unsafe SVG attribute or external resource")
+            if "url(" in v and not re.fullmatch(r".*url\(\s*#[\w.:-]+\s*\).*", v): raise ValueError("External SVG URL is blocked")
+        text_value=(node.text or "").lower()
+        if any(token in text_value for token in ("javascript:", "data:", "http://", "https://", "@import")):
+            raise ValueError("Unsafe SVG text/style content")
+
+
+def validate_pdf(path: Path) -> None:
+    data = path.read_bytes()
+    if len(data) < 32 or len(data) > 20 * 1024 * 1024 or not data.startswith(b"%PDF-") or b"%%EOF" not in data[-2048:]:
+        raise ValueError("PDF is invalid or exceeds 20 MB")
+    # Ordinary PDF portfolios, embedded files, rich-media annotations and page-open
+    # destinations are common in teaching PDFs. Reject only JavaScript and explicitly
+    # executable/remote actions; this signature scan is not a complete PDF sanitizer.
+    upper = data.upper()
+    blocked_tokens = (b"JAVASCRIPT", b"LAUNCH", b"SUBMITFORM", b"IMPORTDATA", b"GOTOR")
+    unsafe = any(re.search(rb"/" + token + rb"(?=[\s/<>()\[\]{}])", upper) for token in blocked_tokens)
+    unsafe = unsafe or bool(re.search(rb"/JS(?=[\s/<>()\[\]{}])", upper))
+    if unsafe:
+        raise ValueError("PDF contains executable or remote-launch actions and cannot be published")
+
+
+def validate_powerpoint(path: Path) -> None:
+    """Accept safe, macro-free PowerPoint .pptx packages only."""
+    if path.suffix.lower() != ".pptx":
+        raise ValueError("Only macro-free PowerPoint .pptx files are supported; legacy .ppt/.pptm files are blocked")
+    data_size = path.stat().st_size
+    if not zipfile.is_zipfile(path):
+        raise ValueError("PowerPoint file is not a valid .pptx package")
+    if data_size < 32 or data_size > 40 * 1024 * 1024:
+        raise ValueError("PowerPoint files must be non-empty and no larger than 40 MB")
+    try:
+        with zipfile.ZipFile(path, "r") as archive:
+            infos = archive.infolist()
+            if not infos or len(infos) > 500:
+                raise ValueError("PowerPoint package has an invalid number of internal files")
+            total_uncompressed = 0
+            required = {"[Content_Types].xml", "ppt/presentation.xml"}
+            names = set()
+            for info in infos:
+                name = info.filename
+                candidate = Path(name)
+                mode = (info.external_attr >> 16) & 0xFFFF
+                if (not name or name.startswith(("/", "\\")) or "\\" in name or ".." in candidate.parts
+                        or candidate.is_absolute() or stat.S_ISLNK(mode)):
+                    raise ValueError("PowerPoint package contains an unsafe internal path")
+                names.add(name)
+                total_uncompressed += info.file_size
+                if total_uncompressed > 180 * 1024 * 1024:
+                    raise ValueError("PowerPoint package expands beyond the 180 MB safety limit")
+                if info.file_size > 80 * 1024 * 1024:
+                    raise ValueError("PowerPoint package contains an oversized component")
+                if name.lower().endswith("vbaproject.bin") or "macroenabled" in name.lower():
+                    raise ValueError("Macro-enabled PowerPoint files cannot be published")
+            if not required.issubset(names):
+                raise ValueError("File is not a valid PowerPoint .pptx presentation")
+            if archive.testzip() is not None:
+                raise ValueError("PowerPoint package contains a corrupt internal file")
+            content_types = archive.read("[Content_Types].xml").lower()
+            if b"macroenabled" in content_types or b"vnd.ms-powerpoint.presentation.macroenabled" in content_types:
+                raise ValueError("Macro-enabled PowerPoint files cannot be published")
+    except zipfile.BadZipFile as exc:
+        raise ValueError("PowerPoint file is not a valid .pptx package") from exc
+
+
+def validate_word_document(path: Path) -> None:
+    """Validate a non-macro Word OOXML document before preview or publishing."""
+    suffix = path.suffix.lower()
+    if suffix == ".doc":
+        raise ValueError("Legacy .doc files are not supported. Open the file in Microsoft Word or LibreOffice and save it as .docx, then upload the converted file.")
+    if suffix != ".docx":
+        raise ValueError("Only Word .docx files are supported; macro-enabled .docm files are blocked")
+    if not zipfile.is_zipfile(path):
+        raise ValueError("Word file is not a valid .docx package")
+    if path.stat().st_size < 32 or path.stat().st_size > 30 * 1024 * 1024:
+        raise ValueError("Word documents must be non-empty and no larger than 30 MB")
+    try:
+        with zipfile.ZipFile(path, "r") as archive:
+            infos = archive.infolist()
+            if not infos or len(infos) > 1000:
+                raise ValueError("Word package has an invalid number of internal files")
+            names: set[str] = set()
+            total_uncompressed = 0
+            for info in infos:
+                name = info.filename
+                candidate = Path(name)
+                mode = (info.external_attr >> 16) & 0xFFFF
+                if (not name or name.startswith(("/", "\\")) or "\\" in name or ".." in candidate.parts
+                        or candidate.is_absolute() or stat.S_ISLNK(mode)):
+                    raise ValueError("Word package contains an unsafe internal path")
+                if info.flag_bits & 0x1:
+                    raise ValueError("Encrypted Word packages are not supported")
+                names.add(name)
+                total_uncompressed += info.file_size
+                if total_uncompressed > 120 * 1024 * 1024 or info.file_size > 40 * 1024 * 1024:
+                    raise ValueError("Word package expands beyond the 120 MB safety limit")
+                if name.lower().endswith("vbaproject.bin") or "macroenabled" in name.lower():
+                    raise ValueError("Macro-enabled Word files cannot be published")
+            required = {"[Content_Types].xml", "word/document.xml", "_rels/.rels"}
+            if not required.issubset(names):
+                raise ValueError("File is not a valid Word .docx document")
+            if archive.testzip() is not None:
+                raise ValueError("Word package contains a corrupt internal file")
+            content_types = archive.read("[Content_Types].xml").lower()
+            if b"macroenabled" in content_types or b"vnd.ms-word.document.macroenabled" in content_types:
+                raise ValueError("Macro-enabled Word files cannot be published")
+            document = ET.fromstring(archive.read("word/document.xml"))
+            if document.tag.rsplit("}", 1)[-1] != "document":
+                raise ValueError("Word package has an invalid document root")
+            for name in names:
+                if not name.endswith(".rels"):
+                    continue
+                relationships = ET.fromstring(archive.read(name))
+                source_path = name.replace("\\", "/")
+                if "/_rels/" in source_path:
+                    rel_dir, rel_file = source_path.rsplit("/_rels/", 1)
+                    source_dir = rel_dir
+                elif source_path.startswith("_rels/"):
+                    rel_file = source_path.split("/", 1)[1]
+                    source_dir = ""
+                else:
+                    raise ValueError("Word package has an invalid relationships path")
+                for relationship in relationships.iter():
+                    if relationship.tag.rsplit("}", 1)[-1] != "Relationship":
+                        continue
+                    target = relationship.attrib.get("Target", "")
+                    if relationship.attrib.get("TargetMode", "").lower() == "external":
+                        parsed = urlparse(target)
+                        if parsed.scheme not in {"https", "http"} or not parsed.hostname or parsed.username or parsed.password:
+                            raise ValueError("Word document contains an unsafe external link")
+                    else:
+                        if not target or target.startswith(("/", "\\")) or "\\" in target:
+                            raise ValueError("Word package contains an unsafe relationship target")
+                        resolved = posixpath.normpath(posixpath.join(source_dir, unquote(target)))
+                        if resolved == ".." or resolved.startswith("../"):
+                            raise ValueError("Word package relationship escapes the document archive")
+    except zipfile.BadZipFile as exc:
+        raise ValueError("Word file is not a valid .docx package") from exc
+
+
+def normalize_latex_expression(value: str) -> str:
+    """Normalize copied JSON/Markdown LaTeX without destroying aligned row breaks."""
+    out: list[str] = []
+    i = 0
+    while i < len(value):
+        if value[i] != "\\":
+            out.append(value[i])
+            i += 1
+            continue
+        end = i
+        while end < len(value) and value[end] == "\\":
+            end += 1
+        count = end - i
+        tail = value[end:]
+        row_break = tail.startswith(("\n", "\r")) or bool(re.match(r"^\[[0-9.]+(?:pt|em|px|ex|mm|cm)\]", tail))
+        out.append("\\\\" if count > 1 and row_break else "\\")
+        i = end
+    return "".join(out)
+
+
+def normalize_math_markdown(markdown: str) -> str:
+    """Normalize canonical and legacy math delimiters while leaving code fences intact."""
+    result: list[str] = []
+    lines = markdown.splitlines(keepends=True)
+    in_fence = False
+    fence_marker = ""
+    for line in lines:
+        fence = re.match(r"^\s*(```+|~~~+)", line)
+        if fence:
+            marker = fence.group(1)
+            if not in_fence:
+                in_fence, fence_marker = True, marker[:3]
+            elif marker.startswith(fence_marker):
+                in_fence, fence_marker = False, ""
+            result.append(line)
+            continue
+        if in_fence:
+            result.append(line)
+            continue
+
+        # Process display and inline bracket/parenthesis delimiters, including old double-escaped ones.
+        pattern = re.compile(r"(?<!\\)(\\{1,})(\[|\()([\s\S]*?)(\\{1,})(\]|\))")
+        def fix(match: re.Match) -> str:
+            opening, op, body, closing, cl = match.groups()
+            if (op, cl) not in {("[", "]"), ("(", ")")}:
+                return match.group(0)
+            # Do not mistake TeX row-spacing syntax such as \\[8pt] for a math delimiter.
+            if op == "[" and re.match(r"\[[0-9.]+(?:pt|em|px|ex|mm|cm)\]", body):
+                return match.group(0)
+            return "\\" + op + normalize_latex_expression(body) + "\\" + cl
+        line = pattern.sub(fix, line)
+
+        # Also normalize $$...$$ and $...$ math expressions.
+        parts = re.split(r"(\$\$[\s\S]*?\$\$|(?<!\$)\$(?!\$)[^$\n]+\$)", line)
+        for idx, part in enumerate(parts):
+            if part.startswith("$$") and part.endswith("$$"):
+                parts[idx] = "$$" + normalize_latex_expression(part[2:-2]) + "$$"
+            elif part.startswith("$") and part.endswith("$"):
+                parts[idx] = "$" + normalize_latex_expression(part[1:-1]) + "$"
+        result.append("".join(parts))
+    return "".join(result)
+
+def validate_video(path: Path) -> None:
+    data = path.read_bytes()
+    if not data or len(data) > 50 * 1024 * 1024:
+        raise ValueError("Video files must be non-empty and no larger than 50 MB")
+    ext = path.suffix.lower()
+    if ext == ".mp4" and len(data) >= 12 and data[4:8] == b"ftyp":
+        return
+    if ext == ".webm" and data.startswith(b"\x1a\x45\xdf\xa3"):
+        return
+    raise ValueError("Only valid MP4 and WebM video files are supported")
+
+
+CONTENT_MODEL_VERSION = 1
+ORDERED_MEDIA_RE = re.compile(
+    r"!\[(?P<alt>[^\]\n]*)\]\((?P<image>/(?:images/(?:notes|csit|editor-content)|notices)/[^)\s]+)\)"
+    r"|@\[(?P<kind>pdf|video|slides|pptx|docx)\]\((?P<media>/(?:documents/editor-content|videos/editor-content)/[^)|\s]+)(?:\|(?P<caption>[^)]*))?\)",
+    re.IGNORECASE,
+)
+
+
+def ordered_content_blocks(markdown: str) -> list[dict]:
+    """Parse legacy Markdown media markers into a versioned, ordered block list.
+
+    Text is retained verbatim around media so older renderer-compatible Markdown
+    remains the source of truth and can always be read by pre-V2 consumers.
+    """
+    blocks: list[dict] = []
+    cursor = 0
+    for match in ORDERED_MEDIA_RE.finditer(markdown or ""):
+        if match.start() > cursor:
+            blocks.append({"type": "text", "markdown": markdown[cursor:match.start()]})
+        if match.group("image"):
+            blocks.append({"type": "image", "src": match.group("image"), "alt": match.group("alt") or ""})
+        else:
+            kind = (match.group("kind") or "").lower()
+            kind = "pptx" if kind == "slides" else kind
+            blocks.append({"type": kind, "src": match.group("media"), "caption": (match.group("caption") or "").strip()})
+        cursor = match.end()
+    if cursor < len(markdown or ""):
+        blocks.append({"type": "text", "markdown": markdown[cursor:]})
+    return blocks
+
+
+def with_ordered_content(record: dict, markdown: str) -> dict:
+    """Add the V2 ordered block model without removing legacy content fields."""
+    if markdown and ORDERED_MEDIA_RE.search(markdown):
+        record["contentModelVersion"] = CONTENT_MODEL_VERSION
+        record["orderedContent"] = ordered_content_blocks(markdown)
+    return record
+
+
+def markdown_sections(markdown: str) -> list[dict]:
+    """Convert Markdown headings into a nested chapter > topic > subtopic outline.
+
+    H1 is treated as the document title. H2 becomes a curriculum section, H3 a
+    topic, H4 a subtopic, and deeper headings remain nested rather than flattened.
+    Fenced code blocks are preserved verbatim and heading-like lines inside them
+    are never interpreted as outline nodes.
+    """
+    roots: list[dict] = []
+    stack: list[tuple[int, dict]] = []
+    preamble: list[str] = []
+    active_lines: list[str] | None = None
+    in_fence = False
+    fence_marker = ""
+
+    def target_lines() -> list[str]:
+        return active_lines if active_lines is not None else preamble
+
+    def clean_node(node: dict) -> dict:
+        node["content"] = "\n".join(node.pop("_lines", [])).strip()
+        children = [clean_node(child) for child in node.pop("_children", [])]
+        if children:
+            node["subsections"] = children
+        else:
+            node.pop("subsections", None)
+        return node
+
+    for line in markdown.splitlines():
+        fence = re.match(r"^\s*(```+|~~~+)", line)
+        if fence:
+            marker = fence.group(1)
+            if not in_fence:
+                in_fence, fence_marker = True, marker[:3]
+            elif marker.startswith(fence_marker):
+                in_fence, fence_marker = False, ""
+            target_lines().append(line)
+            continue
+        heading = None if in_fence else re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if heading:
+            level, title = len(heading.group(1)), heading.group(2).strip()
+            if level == 1 and not roots and not preamble:
+                # H1 is the document title; the website title is supplied by the selected curriculum node.
+                continue
+            node = {"heading": title, "_lines": [], "_children": []}
+            while stack and stack[-1][0] >= level:
+                stack.pop()
+            if not stack:
+                roots.append(node)
+            else:
+                stack[-1][1]["_children"].append({"title": title, "_lines": [], "_children": []})
+                node = stack[-1][1]["_children"][-1]
+            stack.append((level, node))
+            active_lines = node["_lines"]
+        else:
+            target_lines().append(line)
+
+    if preamble and "\n".join(preamble).strip():
+        intro = {"heading": "Introduction", "_lines": preamble, "_children": []}
+        roots.insert(0, intro)
+    if not roots:
+        roots = [{"heading": "Study Notes", "_lines": markdown.splitlines(), "_children": []}]
+    return [clean_node(node) for node in roots]
+
+
+def json_field(record: dict, key: str, default):
+    value = record.get("fields", {}).get(key, default)
+    return value if value is not None else default
+
+
+def build_school_record(draft: dict) -> tuple[str, dict]:
+    ctx, fields = draft["context"], draft.get("fields", {})
+    body, title, summary = normalize_math_markdown(draft["body"].strip()), draft["title"].strip(), draft.get("summary", "").strip()
+    kind = draft["contentType"]
+    if kind == "school-notes":
+        title = (ctx.get("chapterTitle") or title).strip()
+    common = {"id": draft["id"], "subjectId": ctx["subjectId"], "chapterId": ctx["chapterId"],
+              "grade": str(ctx["grade"]), "status": "published"}
+    if ctx.get("stream"): common["stream"] = ctx["stream"]
+    sources = fields.get("sourceReferences", [])
+    if not isinstance(sources, list): raise ValueError("sourceReferences must be a JSON array")
+    if kind == "school-notes":
+        # Keep the published heading aligned with the curriculum's canonical chapter/unit title.
+        canonical_title = ctx.get("chapterTitle") or title
+        desc = summary or fields.get("introduction") or f"Study material for {canonical_title}."
+        row = {**common, "title": canonical_title, "summary": desc, "introduction": fields.get("introduction") or desc,
+               "lessonText": body, "isPrescribedText": False, "contentSchemaVersion": 2,
+               "sections": markdown_sections(body),
+               "definitions": fields.get("definitions", []), "formulas": fields.get("formulas", []),
+               "stepByStepExamples": fields.get("stepByStepExamples", []),
+               "quickRevisionPoints": fields.get("quickRevisionPoints", []),
+               "commonMistakesToAvoid": fields.get("commonMistakesToAvoid", []),
+               "keyGlossary": fields.get("keyGlossary", []), "sourceReferences": sources,
+               "version": int(fields.get("version", 1)), "author": fields.get("author", "NEB Notes Nepal"),
+               "lastUpdated": now_iso(), "readTimeMinutes": max(1, round(len(body.split()) / 200))}
+        for key in ("unitNumber", "unitTitle", "lessonNumber", "lessonTitle", "section", "categoryTitle", "topicTitle", "subtopicTitle"):
+            if ctx.get(key) is not None: row[key] = ctx[key]
+        if ctx.get("topicTitle"):
+            row["topicIsCurriculumListed"] = bool(ctx.get("topicIsCurriculumListed", False))
+        outline = [x for x in (ctx.get("chapterTitle"), ctx.get("topicTitle"), ctx.get("subtopicTitle")) if x]
+        if outline: row["outlinePath"] = outline
+        return "notes", with_ordered_content(row, body)
+    question = normalize_math_markdown(draft.get("question", "").strip())
+    if kind in {"school-question", "school-numerical"}:
+        qtype = "numerical" if kind == "school-numerical" else fields.get("type", "sa")
+        steps = fields.get("intermediateSteps")
+        if not steps: steps = [line.strip() for line in body.splitlines() if line.strip()]
+        answer = fields.get("finalAnswer") or body.strip()
+        row = {**common, "type": qtype, "questionText": question, "difficulty": fields.get("difficulty", "medium"),
+               "intermediateSteps": steps, "finalAnswer": answer, "givenData": fields.get("givenData", []),
+               "toCalculateOrProve": fields.get("toCalculateOrProve", ""),
+               "relevantFormula": fields.get("relevantFormula", ""), "unit": fields.get("unit", ""),
+               "conclusionOrNote": fields.get("conclusionOrNote", ""), "sourceReferences": sources}
+        # Preserve the question's actual place inside an exercise/topic hierarchy.
+        # Context takes precedence for the currently selected topic; structured
+        # fields carry the original exercise and question/sub-question numbering.
+        for key in ("exerciseNumber", "exerciseId", "topicId", "questionNumber", "subQuestionNumber",
+                    "unitNumber", "unitTitle", "lessonNumber", "lessonTitle", "sectionName",
+                    "curriculumRef", "isModelQuestion", "pastExamYear"):
+            if fields.get(key) is not None:
+                row[key] = fields[key]
+        for key in ("topicTitle", "subtopicTitle"):
+            if ctx.get(key) is not None:
+                row[key] = ctx[key]
+            elif fields.get(key) is not None:
+                row[key] = fields[key]
+        if fields.get("marks") is not None: row["marks"] = int(fields["marks"])
+        row["content"] = body
+        return "questions", with_ordered_content(row, body or answer)
+    if kind == "school-important":
+        row = {**common, "category": fields.get("category", "high_priority"),
+               "frequencyLabel": fields.get("frequencyLabel", "Editorial priority"),
+               "importanceRating": int(fields.get("importanceRating", 3)),
+               "defensibleBasis": fields.get("defensibleBasis", summary or "Curriculum-aligned revision item"),
+               "questionText": question, "marks": int(fields.get("marks", 5)),
+               "solutionSummary": fields.get("solutionSummary") or summary or "See the full answer.",
+               "fullVerifiedAnswer": body, "keyPointsNeededForFullMarks": fields.get("keyPointsNeededForFullMarks", []),
+               "sourceReferences": sources}
+        return "important", with_ordered_content(row, body)
+    if kind == "school-assignment":
+        sub = fields.get("subQuestions")
+        if not sub:
+            if not question: raise ValueError("Enter the assignment question or add subQuestions in Advanced fields")
+            sub = [{"number": "1.a", "marks": int(fields.get("totalMarks", 5)), "question": question,
+                    "fullSolution": body, "workingNotes": fields.get("workingNotes", []),
+                    "finalResult": fields.get("finalResult", "")}]
+        row = {**common, "assignmentNumber": int(fields.get("assignmentNumber", 1)),
+               "title": title, "instructions": summary or "Solve all questions and show your working.",
+               "totalMarks": int(fields.get("totalMarks", 5)),
+               "suggestedDurationMinutes": int(fields.get("suggestedDurationMinutes", 30)),
+               "subQuestions": sub, "sourceReferences": sources, "status": "published", "createdAt": now_iso()}
+        if body: row["content"] = body
+        return "assignments", with_ordered_content(row, body or "\n\n".join(str(q.get("fullSolution", "")) for q in sub if isinstance(q, dict)))
+    if kind == "school-model-paper":
+        sections = fields.get("sections")
+        if not sections: raise ValueError("A model paper requires a non-empty sections array in Advanced fields")
+        row = {"id": draft["id"], "subjectId": ctx["subjectId"], "grade": str(ctx["grade"]), "title": title,
+               "examinationType": fields.get("examinationType", "practice_model_set"),
+               "academicYear": str(fields.get("academicYear", "2083")),
+               "fullMarks": int(fields.get("fullMarks", 75)), "passMarks": int(fields.get("passMarks", 27)),
+               "timeAllowedHours": float(fields.get("timeAllowedHours", 3)),
+               "specificationGridNotes": fields.get("specificationGridNotes", summary), "sections": sections}
+        if ctx.get("stream"): row["stream"] = ctx["stream"]
+        if fields.get("officialSourceUrl"): row["officialSourceUrl"] = fields["officialSourceUrl"]
+        if body: row["content"] = body
+        return "model-papers", with_ordered_content(row, body)
+    raise ValueError(f"Unsupported school content type: {kind}")
+
+
+def build_platform_record(draft: dict) -> tuple[str, dict]:
+    f = draft.get("fields", {}); title = draft["title"].strip(); body = draft["body"].strip()
+    if draft["contentType"] == "notice":
+        f = dict(f)
+        if not f.get("publishedAtISO") and isinstance(f.get("publishedAt"), str):
+            f["publishedAtISO"] = f["publishedAt"].strip()
+        required = ("slug", "category", "publishedAtBS", "publishedAtAD", "publishedAtISO")
+        missing = [k for k in required if not f.get(k)]
+        if missing: raise ValueError("Notice requires fields: " + ", ".join(missing))
+        row = {"id": draft["id"], "slug": slug(f["slug"]), "title": title,
+               "summary": draft.get("summary") or body[:400], "details": body,
+               "category": f["category"], "publishedAtBS": f["publishedAtBS"],
+               "publishedAtAD": f["publishedAtAD"], "publishedAtISO": f["publishedAtISO"],
+               "pinned": bool(f.get("pinned", False)), "status": "active"}
+        # A self-authored notice may have no external source. Blank optional
+        # fields are omitted so downstream renderers do not show empty labels.
+        for key in ("source", "sourceUrl"):
+            value = f.get(key)
+            if isinstance(value, str) and value.strip(): row[key] = value.strip()
+        if row.get("sourceUrl"):
+            parsed_source_url = urlparse(row["sourceUrl"])
+            if parsed_source_url.scheme not in {"https", "http"} or not parsed_source_url.netloc:
+                raise ValueError("Notice sourceUrl must be an HTTP(S) URL")
+        audience = f.get("audience", "everyone")
+        if audience not in {"everyone", "students", "teachers", "parents", "school-staff"}:
+            raise ValueError("Notice audience must be Everyone, Students, Teachers, Parents or School staff")
+        row["audience"] = audience
+        for key in ("nepaliTitle", "image", "sourceUrl", "attachmentUrl", "updatedAtBS", "updatedAtAD", "badgeLabel"):
+            if f.get(key): row[key] = f[key]
+        return "notice", with_ordered_content(row, body)
+    if draft["contentType"] == "result":
+        required = ("examination", "grade", "academicYearBS", "academicYearAD", "publicationStatus", "publishedDateBS", "publishedDateAD", "officialPortals", "instructions", "gradingSystemSummary")
+        missing = [k for k in required if f.get(k) in (None, "", [])]
+        if missing: raise ValueError("Result requires fields: " + ", ".join(missing))
+        result_summary = draft.get("summary") or body[:400] or str(f.get("gradingSystemSummary", "")).strip()[:400]
+        row = {"id": draft["id"], "title": title, "summary": result_summary,
+               "examination": f["examination"], "grade": str(f["grade"]),
+               "academicYearBS": str(f["academicYearBS"]), "academicYearAD": str(f["academicYearAD"]),
+               "publicationStatus": f["publicationStatus"], "publishedDateBS": f["publishedDateBS"],
+               "publishedDateAD": f["publishedDateAD"], "officialPortals": f["officialPortals"],
+               "smsInstructions": f.get("smsInstructions", []), "instructions": f["instructions"],
+               "gradingSystemSummary": f["gradingSystemSummary"]}
+        if body:
+            row["details"] = body
+            with_ordered_content(row, body)
+        for key in ("ivrNumber", "recheckingInfo"):
+            if f.get(key): row[key] = f[key]
+        return "result", row
+    if draft["contentType"] == "calendar-event":
+        required = ("category", "applicableGrade", "scope", "dateBS", "dateAD", "isoDate", "monthBS", "yearBS", "status")
+        missing = [k for k in required if f.get(k) in (None, "")]
+        if missing: raise ValueError("Calendar event requires fields: " + ", ".join(missing))
+        row = {"id": draft["id"], "title": title, "category": f["category"],
+               "applicableGrade": f["applicableGrade"], "scope": f["scope"],
+               "dateBS": f["dateBS"], "dateAD": f["dateAD"], "isoDate": f["isoDate"],
+               "monthBS": int(f["monthBS"]), "yearBS": int(f["yearBS"]), "status": f["status"],
+               "description": body or draft.get("summary", "")}
+        for key in ("nepaliTitle", "holidayType", "sourceUrl", "startIsoDate", "endIsoDate", "dayBS", "verificationStatus", "officialSource", "lastVerifiedDate", "startTime", "endTime", "location", "attachments"):
+            if f.get(key) is not None: row[key] = f[key]
+        if not f.get("officialSource"):
+            row["verificationStatus"] = "unverified"
+        return "calendar", with_ordered_content(row, row["description"])
+    raise ValueError("Unsupported platform content type")
+
+
+def build_bachelor_record(draft: dict, courses: list[dict]) -> dict:
+    ctx, f = draft["context"], draft.get("fields", {})
+    course = next((c for c in courses if c.get("id") == ctx.get("courseId")), None)
+    unit = next((u for u in (course or {}).get("units", []) if u.get("unitNumber") == ctx.get("unitNumber")), None)
+    if not course or not unit or unit.get("id") != ctx.get("unitId"):
+        raise ValueError("CSIT course/unit is not in the latest verified course registry")
+    resource_type = f.get("resourceType", "notes")
+    if resource_type not in {"notes", "textbook_questions", "solved_questions", "practical_lab", "assignments", "mcqs", "important_questions", "past_questions", "resources"}:
+        raise ValueError("Invalid BachelorCourseResource.resourceType")
+    row = {"id": draft["id"], "programmeId": course["programmeId"],
+           "curriculumProfileId": course["curriculumProfileId"], "semesterNumber": int(course["semesterNumber"]),
+           "courseId": course["id"], "unitId": unit["id"], "unitNumber": int(unit["unitNumber"]),
+           "resourceType": resource_type, "title": draft["title"].strip(),
+           "summary": draft.get("summary", ""), "content": draft["body"].strip(),
+           "questions": f.get("questions", []), "attachments": f.get("attachments", []),
+           "status": "published", "author": f.get("author", "NEB Notes Nepal"), "updatedAt": now_iso()}
+    if not row["summary"]: row.pop("summary")
+    if not row["questions"]: row.pop("questions")
+    if not row["attachments"]: row.pop("attachments")
+    return with_ordered_content(row, row["content"])
+
+
+def _require_text(value, label: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{label} must be a non-empty string")
+    return value.strip()
+
+
+def decode_structured_fields(source: str, *, preserve_invalid: bool = False) -> tuple[dict, str | None]:
+    """Parse JSON editor fields, optionally preserving an in-progress invalid edit.
+
+    Draft saving must not lose a user's text merely because their JSON editor is
+    temporarily between braces or quotes. Publishing/preview still use strict
+    parsing and report the exact JSON line and message.
+    """
+    try:
+        value = json.loads(source or "{}")
+    except json.JSONDecodeError as exc:
+        if preserve_invalid:
+            return {}, source
+        raise ValueError(f"Structured fields JSON error at line {exc.lineno}: {exc.msg}") from exc
+    if not isinstance(value, dict):
+        if preserve_invalid:
+            return {}, source
+        raise ValueError("Structured fields must be a JSON object")
+    return value, None
+
+
+def has_recoverable_draft_content(data: dict) -> bool:
+    """Return whether a local draft/recovery snapshot contains user-authored data."""
+    return bool(data.get("title") or data.get("summary") or data.get("question") or data.get("body")
+                or data.get("fields") or data.get("fieldsText"))
+
+
+def supports_inline_media(kind: str, fields: dict | None = None) -> bool:
+    """All production record types retain an optional ordered body slot."""
+    return kind in {
+        "school-notes", "school-question", "school-numerical", "school-important",
+        "school-assignment", "school-model-paper", "bachelor-resource", "notice",
+        "result", "calendar-event",
+    }
+
+
+def content_type_ui_flags(kind: str, fields: dict | None = None) -> dict[str, bool]:
+    """Describe which controls apply; platform announcements are not curriculum items."""
+    return {
+        "show_prompt": kind in {"school-question", "school-numerical", "school-important", "school-assignment"},
+        "show_date": kind in {"notice", "result", "calendar-event"},
+        "show_curriculum_location": kind.startswith("school-") or kind == "bachelor-resource",
+        "show_media": supports_inline_media(kind, fields),
+    }
+
+
+def _validate_source_references(values):
+    if not isinstance(values, list): raise ValueError("sourceReferences must be an array")
+    for index, item in enumerate(values):
+        if not isinstance(item, dict): raise ValueError(f"sourceReferences[{index}] must be an object")
+        for key in ("name", "url", "retrievedAt", "license"):
+            _require_text(item.get(key), f"sourceReferences[{index}].{key}")
+        if item["license"] not in {"public_curriculum", "open_educational", "permission_granted", "citation_only"}:
+            raise ValueError(f"sourceReferences[{index}].license is not a supported SourceReference license")
+        parsed=urlparse(item["url"])
+        if parsed.scheme not in {"https", "http"} or not parsed.hostname:
+            raise ValueError(f"sourceReferences[{index}].url must be an HTTP(S) URL")
+
+
+def validate_draft(draft: dict, courses: list[dict] | None = None, school_catalog: dict | None = None) -> tuple[str, dict]:
+    if draft.get("contentType") not in SUPPORTED: raise ValueError("This content type is not production-publishable")
+    _require_text(draft.get("title"), "Title")
+    if not isinstance(draft.get("fields", {}), dict): raise ValueError("Structured fields must be a JSON object")
+    kind=draft["contentType"]
+    fields=draft.get("fields", {})
+    body_value=draft.get("body", "")
+    if not isinstance(body_value, str): raise ValueError("Content must be text")
+    body=body_value.strip()
+
+    # Required fields are specific to the selected record type. A chapter note
+    # is not a question/answer item; a model paper may consist entirely of the
+    # structured section/question fields; an assignment may use subQuestions.
+    if kind == "school-notes":
+        _require_text(body, "Chapter notes content")
+    elif kind in {"school-question", "school-numerical"}:
+        _require_text(draft.get("question"), "Question statement")
+        _require_text(body, "Answer / worked solution")
+    elif kind == "school-important":
+        _require_text(draft.get("question"), "Important question statement")
+        _require_text(body, "Verified answer / solution")
+    elif kind == "school-assignment":
+        structured_subquestions=fields.get("subQuestions")
+        if not isinstance(structured_subquestions, list) or not structured_subquestions:
+            _require_text(draft.get("question"), "Assignment question")
+            _require_text(body, "Assignment solution")
+    elif kind in {"notice"}:
+        _require_text(body, "Notice details")
+    elif kind == "calendar-event":
+        _require_text(body or draft.get("summary", ""), "Event description or summary")
+
+    if kind.startswith("school-"):
+        if kind == "school-notes":
+            body_text = draft.get("body", "")
+            question_headings = re.findall(r"(?im)^#{2,6}\s+.*(?:question|प्रश्न)\s*\d+", body_text)
+            looks_like_solution_bank = len(question_headings) >= 4 or bool(re.search(r"(?i)complete original questions and solutions|question bank|solved exercises", body_text))
+            if looks_like_solution_bank:
+                raise ValueError("This content contains a bulk set of solved questions. Do not publish it as Chapter Notes. Create one school-question / school-numerical draft per original question, or import a structured academic package so notes and questions are stored separately.")
+        ctx=draft.get("context", {})
+        if not isinstance(ctx, dict) or not ctx.get("subjectId") or not ctx.get("chapterId") or str(ctx.get("grade")) not in {str(n) for n in range(6,13)}:
+            raise ValueError("Select a valid published school grade, subject and chapter")
+        if school_catalog is not None:
+            subjects = school_catalog.get("subjects", [])
+            chapters = school_catalog.get("chapters", [])
+            selected_subject = next((x for x in subjects if x.get("id") == ctx.get("subjectId") and str(x.get("grade")) == str(ctx.get("grade"))), None)
+            selected_chapter = next((x for x in chapters if x.get("id") == ctx.get("chapterId") and x.get("subjectId") == ctx.get("subjectId")), None)
+            if selected_subject is None or selected_chapter is None:
+                raise ValueError("Selected grade/subject/chapter is not present in the latest generated school curriculum catalogue")
+        _validate_source_references(fields.get("sourceReferences", []))
+        if kind in {"school-question", "school-numerical"}:
+            qtype=fields.get("type", "sa")
+            valid_types={"vsa","sa","la","conceptual","numerical","derivation","definition","diagram","vocabulary","comprehension","critical_thinking","grammar","writing"}
+            if kind == "school-numerical" and qtype not in {"numerical","derivation"}: raise ValueError("Numerical content must use numerical or derivation type")
+            if qtype not in valid_types: raise ValueError("Question type is not supported by the website QuestionType union")
+            if fields.get("difficulty", "medium") not in {"easy","medium","hard"}: raise ValueError("Difficulty must be easy, medium or hard")
+            steps=fields.get("intermediateSteps", [])
+            if not isinstance(steps,list) or any(not isinstance(x,str) for x in steps): raise ValueError("intermediateSteps must be an array of strings")
+            given=fields.get("givenData", [])
+            if not isinstance(given,list) or any(not isinstance(x,str) for x in given): raise ValueError("givenData must be an array of strings")
+            if fields.get("marks") is not None and int(fields["marks"]) <= 0: raise ValueError("Question marks must be positive")
+        elif kind == "school-important":
+            if fields.get("category") not in {"high_priority","conceptual","exam_style","past_paper_trend"}: raise ValueError("Invalid ImportantQuestion.category")
+            rating=int(fields.get("importanceRating",3))
+            if rating not in range(1,6): raise ValueError("Importance rating must be 1–5")
+            if not isinstance(fields.get("keyPointsNeededForFullMarks",[]),list) or any(not isinstance(x,str) or not x.strip() for x in fields.get("keyPointsNeededForFullMarks",[])): raise ValueError("keyPointsNeededForFullMarks must be an array of non-empty strings")
+            if int(fields.get("marks", 5)) <= 0: raise ValueError("Important question marks must be positive")
+            _require_text(fields.get("frequencyLabel", "Editorial priority"), "frequencyLabel")
+            _require_text(fields.get("defensibleBasis", draft.get("summary") or "Curriculum aligned"), "defensibleBasis")
+        elif kind == "school-assignment":
+            subs=fields.get("subQuestions")
+            if not isinstance(subs,list) or not subs:
+                if not draft.get("question","").strip(): raise ValueError("Add at least one assignment sub-question")
+            else:
+                for index, sub in enumerate(subs):
+                    if not isinstance(sub,dict): raise ValueError(f"subQuestions[{index}] must be an object")
+                    _require_text(sub.get("number"), f"subQuestions[{index}].number")
+                    _require_text(sub.get("question"), f"subQuestions[{index}].question")
+                    _require_text(sub.get("fullSolution"), f"subQuestions[{index}].fullSolution")
+                    if int(sub.get("marks",0)) <= 0: raise ValueError(f"subQuestions[{index}].marks must be positive")
+        elif kind == "school-model-paper":
+            if fields.get("examinationType", "practice_model_set") not in {"neb_official_sample","neb_past_paper","practice_model_set"}:
+                raise ValueError("Invalid ModelPaper.examinationType")
+            sections=fields.get("sections")
+            if not isinstance(sections,list) or not sections: raise ValueError("A model paper needs at least one section")
+            qcount=0
+            for index, section in enumerate(sections):
+                if not isinstance(section,dict): raise ValueError(f"sections[{index}] must be an object")
+                _require_text(section.get("sectionName"), f"sections[{index}].sectionName")
+                questions=section.get("questions")
+                if not isinstance(questions,list): raise ValueError(f"sections[{index}].questions must be an array")
+                for q in questions:
+                    if not isinstance(q,dict): raise ValueError("Model paper question must be an object")
+                    _require_text(q.get("question"), "Model paper question")
+                    if int(q.get("qNumber",0)) <= 0: raise ValueError("Model paper qNumber must be a positive integer")
+                    if int(q.get("marks",0)) <= 0: raise ValueError("Model question marks must be positive")
+                    qcount+=1
+            if qcount==0: raise ValueError("A model paper cannot be published with zero questions")
+            if int(fields.get("fullMarks",0)) <= 0 or int(fields.get("passMarks",0)) < 0: raise ValueError("Model paper marks are invalid")
+            if float(fields.get("timeAllowedHours", 0)) <= 0: raise ValueError("Model paper timeAllowedHours must be positive")
+            if int(fields.get("passMarks",0)) > int(fields.get("fullMarks",0)): raise ValueError("Model paper passMarks cannot exceed fullMarks")
+        return build_school_record(draft)
+
+    if kind == "bachelor-resource":
+        if courses is None: courses=load_courses()
+        ctx=draft.get("context",{})
+        if not isinstance(ctx,dict) or ctx.get("programme")!="csit": raise ValueError("Choose a verified TU B.Sc. CSIT semester, course and unit")
+        row=build_bachelor_record(draft,courses)
+        if row.get("resourceType") == "mcqs" or any(isinstance(q, dict) and (q.get("correctIndex") is not None or (isinstance(q.get("options"), list) and q.get("options"))) for q in row.get("questions", [])):
+            raise ValueError("Bachelor MCQ publication is blocked: CsitCourseDetailView currently receives correctIndex in client-side resources. Keep MCQ material private until answer checking is server-side.")
+        if row.get("attachments") is not None:
+            if not isinstance(row["attachments"],list): raise ValueError("Bachelor attachments must be an array")
+            for index, attachment in enumerate(row["attachments"]):
+                if not isinstance(attachment,dict): raise ValueError(f"attachments[{index}] must be an object")
+                _require_text(attachment.get("label"), f"attachments[{index}].label")
+                _require_text(attachment.get("url"), f"attachments[{index}].url")
+        if row.get("questions") is not None:
+            if not isinstance(row["questions"],list): raise ValueError("Bachelor questions must be an array")
+            for index, question in enumerate(row["questions"]):
+                if not isinstance(question,dict): raise ValueError(f"questions[{index}] must be an object")
+                _require_text(question.get("question"), f"questions[{index}].question")
+                if question.get("marks") is not None and int(question["marks"]) <= 0: raise ValueError(f"questions[{index}].marks must be positive")
+        if not row.get("content", "").strip() and not row.get("questions") and not row.get("attachments"):
+            raise ValueError("Add course resource content, at least one structured question, or an attachment")
+        return "bachelor", row
+
+    row_type, row=build_platform_record(draft)
+    f=draft.get("fields",{})
+    if row_type=="notice":
+        categories={"Platform Announcements","NEB Notices","SEE Notices","Examination Updates","Scholarship Notices","Important Educational Announcements","General Student Notices"}
+        if row["category"] not in categories: raise ValueError("Notice category is not supported by NoticeCategory")
+        if not re.fullmatch(r"[A-Za-z0-9-]+",row["slug"]): raise ValueError("Notice slug may contain only letters, digits and hyphens")
+        try: datetime.fromisoformat(row["publishedAtISO"].replace("Z","+00:00"))
+        except ValueError: raise ValueError("Notice publishedAtISO must be a valid ISO date/time")
+    elif row_type=="result":
+        if row["examination"] not in {"SEE Grade 10","NEB Grade 11","NEB Grade 12","Grade Increment / Supplementary","Retotaling & Rechecking"}: raise ValueError("Invalid ResultItem.examination")
+        if row["grade"] not in {"10","11","12"}: raise ValueError("Result grade must be 10, 11 or 12")
+        if row["publicationStatus"] not in {"Published","Awaited","Scheduled Window","Notice Issued"}: raise ValueError("Invalid ResultItem.publicationStatus")
+        for portal in row["officialPortals"]:
+            if not isinstance(portal,dict): raise ValueError("officialPortals entries must be objects")
+            for key in ("name","url","description"):_require_text(portal.get(key),f"officialPortals.{key}")
+            if urlparse(portal["url"]).scheme != "https": raise ValueError("Official portal links must use HTTPS")
+        if any(not isinstance(x,str) or not x.strip() for x in row["instructions"]): raise ValueError("Result instructions must be non-empty strings")
+    elif row_type=="calendar":
+        if row["category"] not in {"Board Examinations","Public Holidays","Academic Deadlines","Results","School Events"}: raise ValueError("Invalid CalendarCategory")
+        if row["applicableGrade"] not in {"All","Grade 10 / SEE","Grade 11","Grade 12","Grades 6–10"}: raise ValueError("Invalid applicableGrade")
+        if row["scope"] not in {"Nationwide","Provincial / Community","Kathmandu Valley Only","Religious Community Specific"}: raise ValueError("Invalid HolidayScope")
+        if row["status"] not in {"Confirmed","Scheduled Window","Tentative","Completed","Updated","Postponed"}: raise ValueError("Invalid EventStatus")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}",row["isoDate"]): raise ValueError("CalendarEvent.isoDate must be YYYY-MM-DD")
+        datetime.strptime(row["isoDate"],"%Y-%m-%d")
+        source_url=row.get("sourceUrl")
+        if source_url:
+            parsed=urlparse(source_url)
+            if parsed.scheme not in {"http","https"} or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError("Calendar source URL must be a safe HTTP(S) URL")
+        if row.get("startIsoDate") or row.get("endIsoDate"):
+            start=row.get("startIsoDate") or row["isoDate"]
+            end=row.get("endIsoDate") or start
+            try:
+                start_date=datetime.strptime(start,"%Y-%m-%d").date()
+                end_date=datetime.strptime(end,"%Y-%m-%d").date()
+            except (TypeError,ValueError) as exc:
+                raise ValueError("Calendar start and end dates must use YYYY-MM-DD") from exc
+            if end_date < start_date: raise ValueError("Calendar end date cannot be earlier than the start date")
+        if not 1 <= row["monthBS"] <= 12 or row["yearBS"] < 1901: raise ValueError("Calendar BS year/month is out of range")
+    return row_type,row
+
+
+def registry_source(records: list[Path], target: Path, type_import: str, export_name: str) -> str:
+    lines = ["// Generated by NEB Notes Nepal Content Studio. Do not edit by hand.", f"import type {{ {type_import.split(':')[0]} }} from '{type_import.split(':')[1]}';"]
+    for i, path in enumerate(sorted(records)):
+        rel = Path(os.path.relpath(path, target.parent)).as_posix()
+        lines.append(f"import item{i} from './{rel}';")
+    lines += ["", f"export const {export_name}: {type_import.split(':')[0]}[] = ["]
+    lines += [f"  item{i} as {type_import.split(':')[0]}," for i in range(len(records))]
+    lines += ["]", ""]
+    return "\n".join(lines)
+
+
+def write_registry(repo: Path, source_dir: str, target_file: str, model: str, model_path: str, export_name: str, suffix: str = "*.json") -> None:
+    base = repo / source_dir
+    files = sorted(base.rglob(suffix)) if base.exists() else []
+    target = repo / target_file
+    lines = ["// Generated by NEB Notes Nepal Content Studio. Do not edit by hand.",
+             f"import type {{ {model} }} from '{model_path}';"]
+    for i, path in enumerate(files):
+        rel = Path(os.path.relpath(path, target.parent)).as_posix()
+        lines.append(f"import item{i} from './{rel}';")
+    lines += ["", f"export const {export_name}: {model}[] = ["]
+    lines += [f"  item{i} as {model}," for i in range(len(files))]
+    lines += ["]", ""]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(lines), encoding="utf-8")
+
+
+def replace_once(path: Path, old: str, new: str) -> None:
+    """Insert a managed registry fragment exactly once, even on repeated publishes.
+
+    Older versions checked whether the *old* anchor existed before inserting the
+    new fragment. Because that anchor naturally remains in the resulting source,
+    every later publish inserted the same import/spread again. Remove only the
+    exact lines introduced by this fragment, then rebuild the fragment at its
+    stable anchor. This also repairs duplicate lines already written by older
+    Studio versions without touching surrounding hand-authored content.
+    """
+    source = path.read_text(encoding="utf-8")
+    old_lines = set(old.splitlines())
+    managed_lines = list(dict.fromkeys(
+        line for line in new.splitlines()
+        if line.strip() and line not in old_lines
+    ))
+
+    # Remove only this integration's exact managed lines. They are reinserted
+    # below in canonical order, once each. All unrelated content is preserved.
+    source_lines = source.splitlines()
+    cleaned_lines = [line for line in source_lines if line not in managed_lines]
+    cleaned_source = "\n".join(cleaned_lines)
+    if source.endswith(("\n", "\r")):
+        cleaned_source += "\n"
+
+    if old not in cleaned_source:
+        raise RuntimeError(f"Registry integration anchor changed; refusing unsafe edit: {path}")
+
+    path.write_text(cleaned_source.replace(old, new, 1), encoding="utf-8")
+
+
+def integrate_registries(repo: Path) -> list[str]:
+    """Generate isolated Studio registries; never rewrite legacy editor indexes."""
+    # Separate directories/modules ensure old editor-generated content remains intact.
+    school_root = "shared/data/editor-content/universal-studio/school"
+    write_registry(repo, f"{school_root}/notes", "shared/data/editorGeneratedStudioSchoolNotes.ts", "ChapterNote", "../types", "EDITOR_STUDIO_SCHOOL_NOTES", "*.note.json")
+    write_registry(repo, f"{school_root}/questions", "shared/data/editorGeneratedStudioSchoolQuestions.ts", "SolvedQuestion", "../types", "EDITOR_STUDIO_SCHOOL_QUESTIONS")
+    write_registry(repo, f"{school_root}/assignments", "shared/data/editorGeneratedStudioSchoolAssignments.ts", "AssignmentItem", "../types", "EDITOR_STUDIO_SCHOOL_ASSIGNMENTS")
+    write_registry(repo, f"{school_root}/important", "shared/data/editorGeneratedStudioSchoolImportantQuestions.ts", "ImportantQuestion", "../types", "EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS")
+    write_registry(repo, f"{school_root}/model-papers", "shared/data/editorGeneratedStudioSchoolModelPapers.ts", "ModelPaper", "../types", "EDITOR_STUDIO_SCHOOL_MODEL_PAPERS")
+
+    replace_once(repo / "shared/data/notes.ts",
+                 "import { EDITOR_SCHOOL_NOTES } from './editorGeneratedSchoolNotes';",
+                 "import { EDITOR_SCHOOL_NOTES } from './editorGeneratedSchoolNotes';\nimport { EDITOR_STUDIO_SCHOOL_NOTES } from './editorGeneratedStudioSchoolNotes';")
+    replace_once(repo / "shared/data/notes.ts", "  ...EDITOR_SCHOOL_NOTES,", "  ...EDITOR_SCHOOL_NOTES,\n  ...EDITOR_STUDIO_SCHOOL_NOTES,")
+
+    replace_once(repo / "shared/data/questions.ts",
+                 "import { EDITOR_SCHOOL_QUESTIONS } from './editorGeneratedSchoolQuestions';",
+                 "import { EDITOR_SCHOOL_QUESTIONS } from './editorGeneratedSchoolQuestions';\nimport { EDITOR_STUDIO_SCHOOL_QUESTIONS } from './editorGeneratedStudioSchoolQuestions';")
+    # Master imported this legacy array but forgot to include it in SOLVED_QUESTIONS.
+    replace_once(repo / "shared/data/questions.ts", "  ...CORE_SOLVED_QUESTIONS,",
+                 "  ...CORE_SOLVED_QUESTIONS,\n  ...EDITOR_SCHOOL_QUESTIONS,\n  ...EDITOR_STUDIO_SCHOOL_QUESTIONS,")
+
+    replace_once(repo / "shared/data/assignments.ts", "import { BASIC_SECONDARY_ASSIGNMENTS } from './basicSecondaryAssignments';",
+                 "import { BASIC_SECONDARY_ASSIGNMENTS } from './basicSecondaryAssignments';\nimport { EDITOR_STUDIO_SCHOOL_ASSIGNMENTS } from './editorGeneratedStudioSchoolAssignments';")
+    replace_once(repo / "shared/data/assignments.ts", "  ...BASIC_SECONDARY_ASSIGNMENTS,",
+                 "  ...BASIC_SECONDARY_ASSIGNMENTS,\n  ...EDITOR_STUDIO_SCHOOL_ASSIGNMENTS,")
+
+    replace_once(repo / "shared/data/importantQuestions.ts",
+                 "import { GRADE12_NEPALI_IMPORTANT_QUESTIONS } from './grade12NepaliImportantQuestions';",
+                 "import { GRADE12_NEPALI_IMPORTANT_QUESTIONS } from './grade12NepaliImportantQuestions';\nimport { EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS } from './editorGeneratedStudioSchoolImportantQuestions';")
+    replace_once(repo / "shared/data/importantQuestions.ts", "  ...GRADE12_NEPALI_IMPORTANT_QUESTIONS,",
+                 "  ...GRADE12_NEPALI_IMPORTANT_QUESTIONS,\n  ...EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS,")
+
+    replace_once(repo / "shared/data/modelPapers.ts", "import { BASIC_SECONDARY_MODEL_PAPERS } from './basicSecondaryModelPapers';",
+                 "import { BASIC_SECONDARY_MODEL_PAPERS } from './basicSecondaryModelPapers';\nimport { EDITOR_STUDIO_SCHOOL_MODEL_PAPERS } from './editorGeneratedStudioSchoolModelPapers';")
+    replace_once(repo / "shared/data/modelPapers.ts", "  ...BASIC_SECONDARY_MODEL_PAPERS,",
+                 "  ...BASIC_SECONDARY_MODEL_PAPERS,\n  ...EDITOR_STUDIO_SCHOOL_MODEL_PAPERS,")
+
+    platform_root = "shared/data/editor-content/universal-studio/platform"
+    write_registry(repo, f"{platform_root}/notices", "shared/data/editorGeneratedStudioPlatformNotices.ts", "NoticeItem", "./notices", "EDITOR_STUDIO_PLATFORM_NOTICES")
+    write_registry(repo, f"{platform_root}/results", "shared/data/editorGeneratedStudioPlatformResults.ts", "ResultItem", "./results", "EDITOR_STUDIO_PLATFORM_RESULTS")
+    write_registry(repo, f"{platform_root}/calendar", "shared/data/editorGeneratedStudioPlatformCalendar.ts", "CalendarEvent", "./academicCalendar", "EDITOR_STUDIO_PLATFORM_CALENDAR")
+    replace_once(repo / "shared/data/notices.ts", "export const NOTICES: NoticeItem[] = [",
+                 "import { EDITOR_STUDIO_PLATFORM_NOTICES } from './editorGeneratedStudioPlatformNotices';\n\nexport const NOTICES: NoticeItem[] = [\n  ...EDITOR_STUDIO_PLATFORM_NOTICES,")
+    replace_once(repo / "shared/data/results.ts", "export const OFFICIAL_RESULTS: ResultItem[] = [",
+                 "import { EDITOR_STUDIO_PLATFORM_RESULTS } from './editorGeneratedStudioPlatformResults';\n\nexport const OFFICIAL_RESULTS: ResultItem[] = [\n  ...EDITOR_STUDIO_PLATFORM_RESULTS,")
+    replace_once(repo / "shared/data/academicCalendar.ts", "export const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [",
+                 "import { EDITOR_STUDIO_PLATFORM_CALENDAR } from './editorGeneratedStudioPlatformCalendar';\n\nexport const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [\n  ...EDITOR_STUDIO_PLATFORM_CALENDAR,")
+
+    # Keep existing Bachelor's JSON content and registry coverage. Unit 1 goes public;
+    # Unit 2+ is emitted only into the server-only protected registry.
+    broot = repo / "shared/data/bachelors/editor-content"
+    courses = load_courses(repo)
+    cmap = {c["id"]: c for c in courses}
+    public: list[Path] = []
+    protected: list[Path] = []
+    for path in sorted(broot.rglob("*.json")) if broot.exists() else []:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data.get("status") not in {"published", "verified"}:
+            raise RuntimeError(f"Unpublished content leaked into bachelor's published directory: {path}")
+        course = cmap.get(data.get("courseId"))
+        unit_number = int(data.get("unitNumber", 0))
+        unit = next((u for u in (course or {}).get("units", []) if int(u.get("unitNumber", -1)) == unit_number), None)
+        if not unit or unit.get("id") != data.get("unitId"):
+            raise RuntimeError(f"CSIT course/unit mismatch: {path}")
+        (public if unit_number == 1 else protected).append(path)
+
+    for filename, files, export in (
+        ("editorGeneratedPublic.ts", public, "EDITOR_PUBLIC_BACHELOR_RESOURCES"),
+        ("editorGeneratedProtected.ts", protected, "EDITOR_PROTECTED_BACHELOR_RESOURCES"),
+    ):
+        target = repo / "shared/data/bachelors" / filename
+        lines = ["// Generated by NEB Notes Nepal Content Studio. Do not edit by hand.",
+                 "import type { BachelorCourseResource } from '../../types/bachelors';"]
+        for index, path in enumerate(files):
+            rel = Path(os.path.relpath(path, target.parent)).as_posix()
+            lines.append(f"import resource{index} from './{rel}';")
+        lines += ["", f"export const {export}: BachelorCourseResource[] = [",
+                  *[f"  resource{index} as BachelorCourseResource," for index in range(len(files))], "];", ""]
+        target.write_text("\n".join(lines), encoding="utf-8")
+
+    return ["shared/data/notes.ts", "shared/data/questions.ts", "shared/data/assignments.ts",
+            "shared/data/importantQuestions.ts", "shared/data/modelPapers.ts", "shared/data/notices.ts",
+            "shared/data/results.ts", "shared/data/academicCalendar.ts"]
+
+
+def target_for(draft: dict) -> Path:
+    kind = draft["contentType"]
+    ctx = draft.get("context", {})
+    rid = draft["id"]
+    existing = draft.get("sourcePath")
+    if existing:
+        candidate = Path(existing)
+        path_text = candidate.as_posix()
+        school_prefixes = {
+            "school-notes": ("shared/data/editor-content/school/", "shared/data/editor-content/universal-studio/school/notes/"),
+            "school-question": ("shared/data/editor-content/school/questions/", "shared/data/editor-content/universal-studio/school/questions/"),
+            "school-numerical": ("shared/data/editor-content/school/questions/", "shared/data/editor-content/universal-studio/school/questions/"),
+            "school-important": ("shared/data/editor-content/school/important/", "shared/data/editor-content/universal-studio/school/important/"),
+            "school-assignment": ("shared/data/editor-content/school/assignments/", "shared/data/editor-content/universal-studio/school/assignments/"),
+            "school-model-paper": ("shared/data/editor-content/school/model-papers/", "shared/data/editor-content/universal-studio/school/model-papers/"),
+        }
+        platform_folders = {"notice": "notices", "result": "results", "calendar-event": "calendar"}
+        allowed = False
+        if kind in school_prefixes:
+            allowed = any(path_text.startswith(prefix) for prefix in school_prefixes[kind])
+        elif kind == "bachelor-resource":
+            allowed = path_text.startswith("shared/data/bachelors/editor-content/")
+        elif kind in platform_folders:
+            expected = f"shared/data/editor-content/universal-studio/platform/{platform_folders[kind]}/"
+            allowed = path_text.startswith(expected)
+        if not allowed or candidate.is_absolute() or ".." in candidate.parts or candidate.suffix != ".json":
+            raise ValueError("The published source path does not match the selected content type or approved content registry")
+        return candidate
+    base = Path("shared/data/editor-content/universal-studio")
+    if kind == "school-notes": return base / "school/notes" / f"grade-{ctx['grade']}" / slug(ctx["subjectId"]) / (rid + ".note.json")
+    if kind in {"school-question", "school-numerical"}: return base / "school/questions" / f"grade-{ctx['grade']}" / slug(ctx["subjectId"]) / (rid + ".json")
+    if kind == "school-important": return base / "school/important" / f"grade-{ctx['grade']}" / slug(ctx["subjectId"]) / (rid + ".json")
+    if kind == "school-assignment": return base / "school/assignments" / f"grade-{ctx['grade']}" / slug(ctx["subjectId"]) / (rid + ".json")
+    if kind == "school-model-paper": return base / "school/model-papers" / f"grade-{ctx['grade']}" / slug(ctx["subjectId"]) / (rid + ".json")
+    if kind == "bachelor-resource": return Path("shared/data/bachelors/editor-content/universal-studio") / slug(ctx["courseId"]) / f"unit-{int(ctx['unitNumber'])}" / (rid + ".json")
+    platform = {"notice": "notices", "result": "results", "calendar-event": "calendar"}[kind]
+    return base / "platform" / platform / (rid + ".json")
+
+
+MEDIA_REFERENCE_RE = re.compile(
+    r"!\[(?P<alt>[^\]]*)\]\((?P<image>/(?:images/(?:notes|csit|editor-content)|documents/editor-content|notices)/[^)\s]+)\)"
+    r"|@\[(?P<kind>pdf|video|slides|pptx|docx)\]\((?P<media>/(?:documents/editor-content|videos/editor-content)/[^)|\s]+)(?:\|(?P<caption>[^)]*))?\)"
+)
+
+
+def iter_nested_strings(value):
+    """Yield every string inside nested draft/record dictionaries and lists."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for child in value.values():
+            yield from iter_nested_strings(child)
+    elif isinstance(value, (list, tuple)):
+        for child in value:
+            yield from iter_nested_strings(child)
+
+
+def map_nested_strings(value, transform):
+    """Return a deep nested copy with transform applied to each string leaf."""
+    if isinstance(value, str):
+        return transform(value)
+    if isinstance(value, dict):
+        return {key: map_nested_strings(child, transform) for key, child in value.items()}
+    if isinstance(value, list):
+        return [map_nested_strings(child, transform) for child in value]
+    if isinstance(value, tuple):
+        return tuple(map_nested_strings(child, transform) for child in value)
+    return value
+
+
+def media_references(value) -> list[tuple[str, str, str, str]]:
+    """Extract all local media references from any content field, preserving order."""
+    found = []
+    seen = set()
+    for text_value in iter_nested_strings(value):
+        for match in MEDIA_REFERENCE_RE.finditer(text_value):
+            if match.group("image"):
+                item = ("image", match.group("image"), match.group("alt") or "", "")
+            else:
+                item = (match.group("kind"), match.group("media"), "", match.group("caption") or "")
+            key = (item[0], item[1])
+            if key not in seen:
+                seen.add(key)
+                found.append(item)
+    return found
+
+
+def replace_media_references_with_asset_tokens(value, url_to_asset_id: dict[str, str]):
+    """Replace media markup in every record field with a package asset token."""
+    def replace(text_value: str) -> str:
+        def convert(match):
+            url = match.group("image") or match.group("media")
+            asset_id = url_to_asset_id.get(url)
+            return "{{asset:" + asset_id + "}}" if asset_id else match.group(0)
+        return MEDIA_REFERENCE_RE.sub(convert, text_value)
+    return map_nested_strings(value, replace)
+
+
+def has_local_media_references(markdown) -> bool:
+    """Return True when a text-only JSON export would omit referenced media bytes."""
+    return bool(media_references(markdown))
+
+
+def referenced_public_assets(draft: dict, record: dict) -> list[str]:
+    refs = {url for _kind, url, _alt, _caption in media_references([draft, record])}
+    for key in ("attachments",):
+        for item in record.get(key, []) if isinstance(record.get(key), list) else []:
+            if isinstance(item, dict) and item.get("url"):
+                refs.add(item["url"])
+    for key in ("attachmentUrl", "image"):
+        if record.get(key): refs.add(record[key])
+    result = []
+    for ref in sorted(refs):
+        if not isinstance(ref, str): raise ValueError(f"Invalid public asset reference: {ref!r}")
+        if ref.startswith("https://"):
+            parsed=urlparse(ref)
+            if not parsed.hostname or parsed.username or parsed.password: raise ValueError(f"Invalid external HTTPS media reference: {ref}")
+            continue
+        if not ref.startswith("/") or "\\" in ref or ".." in Path(ref).parts or "?" in ref or "#" in ref:
+            raise ValueError(f"Invalid public asset reference: {ref!r}")
+        if not (ref.startswith("/images/notes/") or ref.startswith("/images/csit/") or ref.startswith("/images/editor-content/") or
+                ref.startswith("/documents/editor-content/") or ref.startswith("/videos/editor-content/") or ref.startswith("/notices/")):
+            raise ValueError(f"Unsupported asset location: {ref}")
+        result.append(ref)
+    return result
+
+
+def get_github_token() -> str:
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token: return token.strip()
+    gh = shutil.which("gh")
+    if gh:
+        result = subprocess.run([gh, "auth", "token"], text=True, encoding="utf-8", capture_output=True)
+        if result.returncode == 0 and result.stdout.strip(): return result.stdout.strip()
+    raise RuntimeError("GitHub publishing needs GitHub CLI authentication (`gh auth login`) or GITHUB_TOKEN. No token is stored in this application.")
+
+
+def github_create_pr(token: str, title: str, body: str, head: str, draft: bool = True) -> dict:
+    payload = json.dumps({"title": title, "head": head, "base": "master", "body": body,
+                          "draft": draft, "maintainer_can_modify": True}).encode("utf-8")
+    request = urllib.request.Request(f"https://api.github.com/repos/{REPO}/pulls", data=payload, method="POST",
+                                     headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                                              "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response: return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:1000]
+        if exc.code == 422: raise RuntimeError("GitHub refused to create the PR (a PR may already exist or the branch was rejected): " + detail)
+        raise RuntimeError(f"GitHub PR creation failed ({exc.code}): {detail}")
+
+
+def github_find_pr_by_branch(token: str, branch: str) -> dict | None:
+    """Find an existing publication PR for a deterministic draft branch.
+
+    Retrying Publish for unchanged content must not create duplicate PRs or
+    duplicate records. The branch name includes a content fingerprint, so an
+    edited draft naturally gets a different publication branch.
+    """
+    owner = REPO.split("/", 1)[0]
+    query = urlencode({"state": "all", "head": f"{owner}:{branch}", "base": "master", "per_page": 100})
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{REPO}/pulls?{query}",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            records = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:800]
+        raise RuntimeError(f"Could not check for an existing publication PR ({exc.code}): {detail}") from exc
+    if not isinstance(records, list):
+        raise RuntimeError("GitHub returned an unexpected response while checking existing publication PRs")
+    return records[0] if records else None
+
+
+def protected_auto_merge_status(token: str, pr_number: int, repo: Path) -> str:
+    """Queue auto-merge only if master protection has required CI status checks."""
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{REPO}/branches/master/protection",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            protection = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        return f"Auto-merge not queued: master branch protection could not be verified ({exc}). PR remains open."
+    required = protection.get("required_status_checks") or {}
+    contexts = required.get("contexts") or [x.get("context") for x in required.get("checks", []) if isinstance(x, dict)]
+    if not contexts:
+        return "Auto-merge not queued: master has no required CI status checks. Configure required checks first. PR remains open."
+    expected_checks = {
+        "security, typescript & cloudflare pages build",
+        "cloudflare pages",
+    }
+    configured = {str(context).strip().casefold() for context in contexts if context}
+    missing = sorted(expected_checks - configured)
+    if missing:
+        return ("Auto-merge not queued: master must require both the main security/TypeScript/Next.js build "
+                "and the Cloudflare Pages check. Missing required checks: " + ", ".join(missing) + ". PR remains open.")
+    gh = shutil.which("gh")
+    if not gh:
+        return "Auto-merge not queued: GitHub CLI is unavailable in PATH. PR remains open."
+    result = subprocess.run([gh, "pr", "merge", str(pr_number), "--auto", "--squash", "--repo", REPO],
+                            cwd=repo, text=True, encoding="utf-8", errors="replace", capture_output=True)
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()[-1200:]
+        return "Auto-merge not queued by GitHub: " + (detail or "GitHub rejected the request.") + " PR remains open."
+    return "GitHub auto-merge requested. It can merge only when repository-required checks and protections are satisfied."
+
+
+def publication_registry_paths(kind: str) -> list[str]:
+    """Return only the aggregator files required for this one selected record type."""
+    mapping = {
+        "school-notes": ["shared/data/editorGeneratedStudioSchoolNotes.ts", "shared/data/notes.ts"],
+        "school-question": ["shared/data/editorGeneratedStudioSchoolQuestions.ts", "shared/data/questions.ts"],
+        "school-numerical": ["shared/data/editorGeneratedStudioSchoolQuestions.ts", "shared/data/questions.ts"],
+        "school-important": ["shared/data/editorGeneratedStudioSchoolImportantQuestions.ts", "shared/data/importantQuestions.ts"],
+        "school-assignment": ["shared/data/editorGeneratedStudioSchoolAssignments.ts", "shared/data/assignments.ts"],
+        "school-model-paper": ["shared/data/editorGeneratedStudioSchoolModelPapers.ts", "shared/data/modelPapers.ts"],
+        "bachelor-resource": ["shared/data/bachelors/editorGeneratedPublic.ts", "shared/data/bachelors/editorGeneratedProtected.ts"],
+        "notice": ["shared/data/editorGeneratedStudioPlatformNotices.ts", "shared/data/notices.ts"],
+        "result": ["shared/data/editorGeneratedStudioPlatformResults.ts", "shared/data/results.ts"],
+        "calendar-event": ["shared/data/editorGeneratedStudioPlatformCalendar.ts", "shared/data/academicCalendar.ts"],
+    }
+    if kind not in mapping:
+        raise ValueError(f"No approved publication registry for content type: {kind}")
+    return mapping[kind]
+
+
+def publication_review_summary(draft: dict, courses: list[dict] | None = None, school_catalog: dict | None = None) -> str:
+    """Human-readable preview of the exact record, curriculum location and media to be published."""
+    row_type, record = validate_draft(draft, courses, school_catalog)
+    kind = draft["contentType"]
+    context = draft.get("context") or {}
+    if kind.startswith("school-"):
+        scope = f"Grade {context.get('grade')} · {context.get('subjectName') or context.get('subjectId')} · {context.get('chapterTitle') or context.get('chapterId')}"
+        if context.get("topicTitle"):
+            scope += " · " + str(context["topicTitle"])
+        if context.get("subtopicTitle"):
+            scope += " · " + str(context["subtopicTitle"])
+        audience = "Public curriculum resource; attached to the selected chapter (no notice audience filter)."
+    elif kind == "bachelor-resource":
+        scope = str(context.get("label") or f"TU B.Sc. CSIT · {context.get('courseCode')} · Unit {context.get('unitNumber')}")
+        audience = "B.Sc. CSIT course resource; website access rules remain in force."
+    else:
+        scope = "NEB Notes Nepal public platform registry"
+        audience = "Intended audience: " + {"everyone":"Everyone (public)","students":"Students","teachers":"Teachers","parents":"Parents / guardians","school-staff":"School staff"}.get(record.get("audience", "everyone"), "Everyone (public)") if row_type == "notice" else "Public platform content."
+    refs = referenced_public_assets(draft, record)
+    media_lines = []
+    for ref in refs:
+        ext = Path(ref).suffix.lower()
+        label = "Image" if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"} else "PDF" if ext == ".pdf" else "PowerPoint slides" if ext == ".pptx" else "Word document" if ext == ".docx" else "Video" if ext in {".mp4", ".webm"} else "Attachment"
+        media_lines.append(f"  • {label}: {Path(ref).name}")
+    if not media_lines:
+        media_lines = ["  • No local media files detected"]
+    if kind == "notice":
+        website_url = "/notices"
+    elif kind == "result":
+        website_url = "/results"
+    elif kind == "calendar-event":
+        website_url = "/calendar"
+    elif kind.startswith("school-"):
+        website_url = f"/subjects/{context.get('subjectId')}/chapters/{context.get('chapterId')}"
+    else:
+        course = next((item for item in (courses or []) if item.get("id") == context.get("courseId")), {})
+        course_slug = course.get("slug") or str(course.get("title") or "").lower().replace(" ", "-")
+        website_url = f"/bachelors/csit/semester-{context.get('semesterNumber')}/{course_slug}" if course_slug else f"/bachelors/csit/semester-{context.get('semesterNumber')}"
+    preview_source = str(draft.get("body") or draft.get("question") or record.get("details") or record.get("description") or "").strip()
+    preview_source = re.sub(r"!\[([^\]]*)\]\([^)]*\)|@\[(?:pdf|video|slides|pptx|docx)\]\([^)]*\)", "[media]", preview_source)
+    preview_source = re.sub(r"\s+", " ", preview_source)
+    preview = preview_source[:320] + ("…" if len(preview_source) > 320 else "")
+    warnings = []
+    if kind == "notice" and not record.get("source") and not record.get("sourceUrl"):
+        warnings.append("  • Optional source not supplied")
+    if kind == "calendar-event" and (record.get("verificationStatus") == "unverified" or not record.get("officialSource")):
+        warnings.append("  • Event has no official-source verification")
+    warning_text = "\n".join(warnings) if warnings else "  • No warnings"
+    return (f"Record: {row_type} — {draft['title']}\n"
+            f"Destination: {target_for(draft).as_posix()}\n"
+            f"Expected website URL: {website_url}\n"
+            f"Location: {scope}\n"
+            f"Visibility: {audience}\n"
+            f"Main text preview: {preview or '(no prose text)'}\n"
+            f"Media files to include ({len(refs)}):\n" + "\n".join(media_lines) + "\n\n"
+            f"Warnings:\n{warning_text}\n\n"
+            "Only this record, its referenced media and the minimum required registry index files will be included. Unrelated content is excluded.")
+
+
+def copy_public_assets(repo: Path, worktree: Path, references: list[str]) -> list[str]:
+    """Copy referenced local media into the clean publishing worktree with type validation."""
+    asset_paths: list[str] = []
+    public_root = (repo / "web/public").resolve()
+    for reference in references:
+        source = (public_root / reference.lstrip("/")).resolve()
+        try:
+            source.relative_to(public_root)
+        except ValueError as exc:
+            raise ValueError(f"Asset escapes web/public: {reference}") from exc
+        if not source.is_file():
+            raise ValueError(f"Referenced media file does not exist in web/public: {reference}")
+        suffix = source.suffix.lower()
+        if suffix == ".pdf": validate_pdf(source)
+        elif suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}: validate_image(source)
+        elif suffix in {".mp4", ".webm"}: validate_video(source)
+        elif suffix == ".pptx": validate_powerpoint(source)
+        elif suffix == ".docx": validate_word_document(source)
+        else: raise ValueError(f"Unsupported media file type: {reference}")
+        relative = Path("web/public") / reference.lstrip("/")
+        target = worktree / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        asset_paths.append(relative.as_posix())
+    return asset_paths
+
+
+def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool = False) -> dict:
+    if draft.get("contentType") == "school-mcq-draft":
+        raise ValueError("MCQ publishing is blocked: QuizPlayer currently receives correctOptionKey in client-side question data. Keep this as a private draft until server-side answer checking is implemented and verified.")
+    # Authenticate before fetching, creating a worktree, or pushing anything.
+    # This prevents a failed PR-auth check from leaving an orphaned remote branch.
+    token = get_github_token()
+    worktree = Path(tempfile.gettempdir()) / ("nebnotes-content-studio-" + uuid.uuid4().hex[:10])
+    remote = run_git(repo, "remote", "get-url", "origin").stdout.strip()
+    if not re.search(r"github\.com[:/]krishnakumar-hq/nebnotes(?:\.git)?$", remote, re.I):
+        raise RuntimeError("Git origin must be krishnakumar-hq/nebnotes")
+    publish_content = {key: draft.get(key) for key in ("contentType", "title", "summary", "question", "body", "fields", "context", "sourcePath")}
+    fingerprint = hashlib.sha256(json.dumps(publish_content, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()[:8]
+    branch = f"content-studio/{slug(draft['title'])[:34]}-{draft['id'][-8:]}-{fingerprint}"
+    run_git(repo, "fetch", "origin", "master")
+    existing_branch = run_git(repo, "ls-remote", "--heads", "origin", f"refs/heads/{branch}", check=False).stdout.strip()
+    if existing_branch:
+        existing_pr = github_find_pr_by_branch(token, branch)
+        if existing_pr:
+            head_sha = (existing_pr.get("head") or {}).get("sha", "")
+            return {"branch": branch, "commit": head_sha, "pr_number": existing_pr.get("number"),
+                    "pr_url": existing_pr.get("html_url"), "state": existing_pr.get("state", "open"),
+                    "merge_commit_sha": existing_pr.get("merge_commit_sha"), "existing": True,
+                    "auto_merge_message": "This exact draft version already has a GitHub PR. Reused it rather than creating a duplicate."}
+        raise RuntimeError(f"A remote publication branch already exists for this exact draft version ({branch}), but no matching PR was found. No overwrite or force-push was attempted. Inspect that branch before retrying.")
+    base = run_git(repo, "rev-parse", "origin/master").stdout.strip()
+    run_git(repo, "worktree", "add", "--detach", str(worktree), base)
+    try:
+        # Curriculum and course validation use the fetched master snapshot, never local edits.
+        link_installed_node_modules(repo, worktree)
+        courses = load_courses(worktree)
+        school_catalog = load_school_catalog(worktree, dependency_root=repo)
+        kind, record = validate_draft(draft, courses, school_catalog)
+        relative = target_for(draft)
+        destination = worktree / relative
+        atomic_json(destination, record)
+        assets = referenced_public_assets(draft, record)
+        asset_paths = copy_public_assets(repo, worktree, assets)
+        integrate_registries(worktree)
+        run_git(worktree, "diff", "--check")
+        test_dir = repo / "tests"
+        if (test_dir / "test_universal_content_studio.py").is_file():
+            checks = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(test_dir),
+                                     "-p", "test_universal_content_studio.py"], cwd=repo,
+                                    text=True, encoding="utf-8", errors="replace", capture_output=True)
+            if checks.returncode:
+                raise RuntimeError("Content Studio automated tests failed; nothing was pushed.\n" + (checks.stdout + checks.stderr)[-6000:])
+        registry_paths = publication_registry_paths(draft["contentType"])
+        run_git(worktree, "add", "--", relative.as_posix(), *registry_paths, *asset_paths)
+        staged = run_git(worktree, "diff", "--cached", "--name-only").stdout.splitlines()
+        allowed_staged = {relative.as_posix(), *registry_paths, *asset_paths}
+        unexpected = sorted(set(staged) - allowed_staged)
+        if unexpected:
+            raise RuntimeError("Publishing stopped because unrelated files entered the staged change set: " + ", ".join(unexpected))
+        if not staged: raise RuntimeError("No content changes were generated")
+        run_git(worktree, "commit", "-m", f"content: publish {draft['contentType']} — {draft['title'][:70]}")
+        commit = run_git(worktree, "rev-parse", "HEAD").stdout.strip()
+        # Explicit non-force push to a unique branch. master is never a push target.
+        run_git(worktree, "push", "origin", f"HEAD:refs/heads/{branch}")
+        pr_body = ("## Content Studio publication\n\n"
+                   f"- Type: `{draft['contentType']}`\n- Draft ID: `{draft['id']}`\n"
+                   f"- Context: `{draft.get('context', {}).get('label', 'platform')}`\n"
+                   f"- Commit: `{commit}`\n\n")
+        if auto_merge_after_checks:
+            pr_body += "GitHub auto-merge was requested. It will not bypass master branch protection or required checks.\n"
+        else:
+            pr_body += "This is a draft PR for manual review. It has not been merged or deployed.\n"
+        pr_body += "No force push or direct master push was performed."
+        pr = github_create_pr(token, f"Content: {draft['title'][:180]}", pr_body, branch, draft=not auto_merge_after_checks)
+        auto_message = protected_auto_merge_status(token, int(pr["number"]), repo) if auto_merge_after_checks else "Manual review PR created; not merged."
+        return {"branch": branch, "commit": commit, "pr_number": pr.get("number"), "pr_url": pr.get("html_url"),
+                "state": pr.get("state", "open"), "merge_commit_sha": pr.get("merge_commit_sha"),
+                "auto_merge_message": auto_message, "published_record_path": relative.as_posix(),
+                "media_asset_paths": asset_paths, "staged_paths": staged}
+    finally:
+        run_git(repo, "worktree", "remove", "--force", str(worktree), check=False)
+        shutil.rmtree(worktree, ignore_errors=True)
+
+
+class DraftLibrary(tk.Toplevel):
+    def __init__(self, master, on_open):
+        super().__init__(master); self.title("Draft Library"); self.geometry("800x500"); self.on_open = on_open
+        self.search = tk.StringVar(); ttk.Entry(self, textvariable=self.search).pack(fill="x", padx=10, pady=8)
+        self.tree = ttk.Treeview(self, columns=("type", "updated"), show="tree headings", height=16)
+        self.tree.heading("#0", text="Draft title"); self.tree.heading("type", text="Content type"); self.tree.heading("updated", text="Last saved")
+        self.tree.pack(fill="both", expand=True, padx=10, pady=5)
+        row = ttk.Frame(self); row.pack(fill="x", padx=10, pady=8)
+        ttk.Button(row, text="Open / Edit", command=self.open_selected).pack(side="left")
+        ttk.Button(row, text="Duplicate", command=self.duplicate).pack(side="left", padx=5)
+        ttk.Button(row, text="Delete", command=self.delete).pack(side="left")
+        self.search.trace_add("write", lambda *_: self.refresh()); self.refresh()
+    def items(self):
+        return sorted((p for p in DRAFT_ROOT.glob("*.json") if p.name != "recovery.json"),
+                      key=lambda p: p.stat().st_mtime, reverse=True) if DRAFT_ROOT.exists() else []
+    def refresh(self):
+        self.tree.delete(*self.tree.get_children()); needle=self.search.get().casefold()
+        for p in self.items():
+            try: d=json.loads(p.read_text(encoding="utf-8"))
+            except Exception: continue
+            label=f"{d.get('title','Untitled')} {d.get('id','')} {d.get('context',{}).get('label','')}".casefold()
+            if needle and needle not in label: continue
+            self.tree.insert("", "end", iid=d.get("id", p.stem), text=d.get("title","Untitled"),
+                             values=(d.get("contentType",""), d.get("updatedAt", "")))
+    def selected_path(self):
+        sel=self.tree.selection()
+        if not sel: return None
+        for p in self.items():
+            try:
+                if json.loads(p.read_text(encoding="utf-8")).get("id")==sel[0]: return p
+            except Exception: pass
+        return None
+    def open_selected(self):
+        p=self.selected_path()
+        if p: self.on_open(json.loads(p.read_text(encoding="utf-8"))); self.destroy()
+    def duplicate(self):
+        p=self.selected_path()
+        if not p: return
+        d=json.loads(p.read_text(encoding="utf-8")); d["id"]="draft-"+uuid.uuid4().hex[:12]; d["title"]=(d.get("title") or "Draft")+" (copy)"; d["createdAt"]=now_iso(); d["updatedAt"]=now_iso(); d["sourcePath"]=None; d["status"]="draft"
+        atomic_json(DRAFT_ROOT/(d["id"]+".json"),d); self.refresh()
+    def delete(self):
+        p=self.selected_path()
+        if p and messagebox.askyesno("Delete draft", "Permanently delete this private local draft?", parent=self):
+            try:
+                deleted_id=json.loads(p.read_text(encoding="utf-8")).get("id")
+            except Exception:
+                deleted_id=None
+            p.unlink(missing_ok=True)
+            recovery=DRAFT_ROOT/"recovery.json"
+            if deleted_id and recovery.is_file():
+                try:
+                    if json.loads(recovery.read_text(encoding="utf-8")).get("id")==deleted_id: recovery.unlink(missing_ok=True)
+                except Exception: pass
+            self.refresh()
+
+
+def compatible_content_label(programme: str, current_label: str) -> str:
+    """Keep school and CSIT contexts paired with a compatible content adapter."""
+    kind = CONTENT_TYPES.get(current_label, "")
+    if programme.startswith("School") and (kind == "bachelor-resource"):
+        return "Chapter notes"
+    if programme.startswith("TU B.Sc. CSIT") and kind.startswith("school-"):
+        return "Bachelor course resource"
+    return current_label
+
+
+class ContentStudio(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        if not (ROOT / ".git").exists(): raise RuntimeError("Launch this application from the NEB Notes Nepal repository")
+        origin=run_git(ROOT,"remote","get-url","origin").stdout.strip()
+        if not re.search(r"github\.com[:/]krishnakumar-hq/nebnotes(?:\.git)?$",origin,re.I): raise RuntimeError("This is not the configured NEB Notes Nepal repository")
+        self.school=load_school_catalog(ROOT); self.courses=load_courses(ROOT)
+        self.subjects=self.school.get("subjects",[]); self.chapters=self.school.get("chapters",[])
+        self.subject_map={}; self.chapter_map={}; self.course_map={}; self.unit_map={}; self.topic_map={}
+        self.programme=tk.StringVar(value="School Grades 6–12"); self.grade=tk.StringVar(value="6"); self.subject=tk.StringVar(); self.chapter=tk.StringVar()
+        self.topic=tk.StringVar(); self.subtopic=tk.StringVar()
+        self.semester=tk.StringVar(value="1"); self.course=tk.StringVar(); self.unit=tk.StringVar()
+        self.content_label=tk.StringVar(value="Chapter notes"); self.title_var=tk.StringVar(); self.summary_var=tk.StringVar(); self.question_var=tk.StringVar()
+        self.date_ad=tk.StringVar(); self.notice_audience_var=tk.StringVar(value="everyone")
+        self.notice_source_var=tk.StringVar(); self.notice_source_url_var=tk.StringVar()
+        self.metadata_vars={}
+        self.status=tk.StringVar(value="Ready — drafts remain private on this computer.")
+        self.fields_defaulted=False; self.current_id=None; self.suppress_autosave=False; self.autosave_job=None; self.last_loaded=None
+        self.cloud_sha=None; self.cloud_disconnected=False; self.cloud_store=None
+        self.media_client=D1MediaClient(base_url="https://nebnotes.pages.dev")
+        self.cloud_status_var=tk.StringVar(value="Cloud: Not checked")
+        self.auto_merge_after_checks=tk.BooleanVar(value=True)
+        self.title("NEB Notes Nepal — Universal Content Studio")
+        self.geometry("1320x900"); self.minsize(1020,720); self.configure(bg="#F7F7F5")
+        self.active_context = None
+        self.active_content_label = self.content_label.get()
+        self._build_ui(); self._change_grade(); self._change_semester(); self._default_fields()
+        recovery=DRAFT_ROOT/"recovery.json"
+        if recovery.exists():
+            try:
+                data=json.loads(recovery.read_text(encoding="utf-8"))
+                if has_recoverable_draft_content(data) and messagebox.askyesno("Recover draft", "A recovered draft was saved before the previous session closed. Open it now?", parent=self): self._load_draft(data)
+            except Exception: pass
+
+    def _build_ui(self):
+        style=ttk.Style(self)
+        try: style.theme_use("clam")
+        except tk.TclError: pass
+        style.configure("TFrame",background="#F7F7F5"); style.configure("TLabel",background="#F7F7F5",foreground="#1D1D1F",font=("Segoe UI",9))
+        style.configure("TLabelframe",background="#FFFFFF"); style.configure("TLabelframe.Label",background="#F7F7F5",font=("Segoe UI",9,"bold")); style.configure("TButton",padding=7)
+        style.configure("Publish.TButton", padding=(16, 9), font=("Segoe UI", 10, "bold"),
+                        foreground="#FFFFFF", background="#176B3A")
+        style.map("Publish.TButton", background=[("active", "#12552E"), ("pressed", "#0E4726")],
+                  foreground=[("disabled", "#E5E5E5"), ("!disabled", "#FFFFFF")])
+        shell=ttk.Frame(self); shell.pack(fill="both",expand=True)
+        navigation=ttk.Frame(shell,padding=(12,16),width=205); navigation.pack(side="left",fill="y")
+        navigation.pack_propagate(False)
+        ttk.Label(navigation,text="NEB NOTES",font=("Segoe UI",14,"bold"),foreground="#176B3A").pack(anchor="w",pady=(0,2))
+        ttk.Label(navigation,text="Content Studio V2",font=("Segoe UI",9),foreground="#64748B").pack(anchor="w",pady=(0,16))
+        nav_items=(
+            ("Dashboard",lambda:self._navigate("dashboard")),
+            ("Create content",lambda:self._navigate("create")),
+            ("Notices",lambda:self._navigate("notice")),
+            ("Calendar",lambda:self._navigate("calendar")),
+            ("Results",lambda:self._navigate("result")),
+            ("School content",lambda:self._navigate("school")),
+            ("Bachelor / CSIT",lambda:self._navigate("bachelor")),
+            ("Media library",self._open_media_library),
+            ("Cloud Media (D1)",self._open_cloud_media),
+            ("Drafts (Local)",self._draft_library),
+            ("Cloud Drafts & Revs",self._open_cloud_drafts),
+            ("Publishing history",self._open_publishing_history),
+            ("Settings",self._open_settings),
+        )
+        self.nav_buttons={}
+        for label, callback in nav_items:
+            button=ttk.Button(navigation,text=label,command=callback)
+            button.pack(fill="x",pady=2)
+            self.nav_buttons[label]=button
+        ttk.Separator(navigation).pack(fill="x",pady=(14,8))
+        ttk.Label(navigation,textvariable=self.cloud_status_var,wraplength=172,justify="left",foreground="#176B3A",font=("Segoe UI",8,"bold")).pack(anchor="w",pady=(0,6))
+        ttk.Label(navigation,text="Drafts stay private until a PR is reviewed and merged.",wraplength=168,justify="left",foreground="#64748B").pack(anchor="w")
+        root=ttk.Frame(shell,padding=12); root.pack(side="left",fill="both",expand=True)
+        ttk.Label(root,text="NEB Notes Nepal",font=("Segoe UI",21,"bold")).pack(anchor="w")
+        ttk.Label(root,text="One desktop studio for verified school curricula, TU B.Sc. CSIT, content drafts, real site preview and PR-based publishing",foreground="#555").pack(anchor="w",pady=(0,10))
+        loc=ttk.LabelFrame(root,text="1 · Curriculum / syllabus location",padding=8); loc.pack(fill="x",pady=(0,7))
+        self.location_frame=loc
+        row=ttk.Frame(loc); row.pack(fill="x")
+        ttk.Label(row,text="Programme").pack(side="left")
+        pbox=ttk.Combobox(row,textvariable=self.programme,values=["School Grades 6–12","TU B.Sc. CSIT","IOE / BCE / Other — curriculum not yet registered"],state="readonly",width=43); pbox.pack(side="left",padx=6)
+        pbox.bind("<<ComboboxSelected>>",lambda _e:self._programme_changed())
+        self.school_frame=ttk.Frame(loc); self.school_frame.pack(fill="x",pady=(8,0))
+        ttk.Label(self.school_frame,text="Grade").pack(side="left")
+        g=ttk.Combobox(self.school_frame,textvariable=self.grade,values=[str(n) for n in range(6,13)],state="readonly",width=6); g.pack(side="left",padx=5); g.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
+        ttk.Label(self.school_frame,text="Subject").pack(side="left")
+        self.sbox=ttk.Combobox(self.school_frame,textvariable=self.subject,state="readonly",width=38); self.sbox.pack(side="left",padx=5,fill="x",expand=True); self.sbox.bind("<<ComboboxSelected>>",lambda _e:self._change_subject())
+        ttk.Label(self.school_frame,text="Chapter / lesson").pack(side="left")
+        self.chbox=ttk.Combobox(self.school_frame,textvariable=self.chapter,state="readonly",width=44); self.chbox.pack(side="left",padx=5,fill="x",expand=True); self.chbox.bind("<<ComboboxSelected>>",lambda _e:self._chapter_selected())
+        self.topic_frame=ttk.Frame(loc)
+        ttk.Label(self.topic_frame,text="Topic / subtopic location").pack(side="left")
+        self.topic_box=ttk.Combobox(self.topic_frame,textvariable=self.topic,state="normal",width=44)
+        self.topic_box.pack(side="left",padx=5,fill="x",expand=True)
+        self.topic_box.bind("<<ComboboxSelected>>",lambda _e:self._context_changed())
+        ttk.Label(self.topic_frame,text="Subtopic").pack(side="left")
+        ttk.Entry(self.topic_frame,textvariable=self.subtopic,width=34).pack(side="left",padx=5,fill="x",expand=True)
+        self.bach_frame=ttk.Frame(loc)
+        ttk.Label(self.bach_frame,text="Semester").pack(side="left")
+        sb=ttk.Combobox(self.bach_frame,textvariable=self.semester,values=[str(n) for n in range(1,9)],state="readonly",width=6); sb.pack(side="left",padx=5); sb.bind("<<ComboboxSelected>>",lambda _e:self._change_semester())
+        ttk.Label(self.bach_frame,text="Course").pack(side="left")
+        self.cbox=ttk.Combobox(self.bach_frame,textvariable=self.course,state="readonly",width=48); self.cbox.pack(side="left",padx=5,fill="x",expand=True); self.cbox.bind("<<ComboboxSelected>>",lambda _e:self._change_course())
+        ttk.Label(self.bach_frame,text="Unit").pack(side="left")
+        self.ubox=ttk.Combobox(self.bach_frame,textvariable=self.unit,state="readonly",width=38); self.ubox.pack(side="left",padx=5,fill="x",expand=True); self.ubox.bind("<<ComboboxSelected>>",lambda _e:self._unit_selected())
+        row2=ttk.Frame(root); row2.pack(fill="x",pady=(0,7))
+        self.content_type_row=row2
+        ttk.Label(row2,text="Content type").pack(side="left")
+        self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(CONTENT_TYPES),state="readonly",width=40); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
+        ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
+        ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
+        ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
+        ttk.Button(row2,text="Load existing published…",command=self._load_published).pack(side="right",padx=4)
+        common=ttk.LabelFrame(root,text="2 · Content information",padding=8); common.pack(fill="x",pady=(0,7))
+        rr=ttk.Frame(common); rr.pack(fill="x")
+        ttk.Label(rr,text="Title").pack(side="left"); ttk.Entry(rr,textvariable=self.title_var,font=("Segoe UI",10)).pack(side="left",fill="x",expand=True,padx=6)
+        ttk.Label(rr,text="Summary").pack(side="left"); ttk.Entry(rr,textvariable=self.summary_var,width=48).pack(side="left",padx=6)
+        self.prompt_row=ttk.Frame(common)
+        ttk.Label(self.prompt_row,text="Question / prompt").pack(side="left")
+        self.question_entry = ttk.Entry(self.prompt_row, textvariable=self.question_var)
+        self.question_entry.pack(side="left",fill="x",expand=True,padx=6)
+        self.media_target = None
+        self.question_entry.bind("<FocusIn>", lambda _event: self._set_media_target(self.question_entry))
+        self.question_entry.bind("<FocusOut>", lambda _event: self._remember_media_cursor(self.question_entry))
+        self.date_row=ttk.Frame(common)
+        ttk.Label(self.date_row,text="Date system").pack(side="left")
+        self.date_system=tk.StringVar(value="AD")
+        ttk.Combobox(self.date_row,textvariable=self.date_system,values=["AD","BS"],state="readonly",width=5).pack(side="left",padx=4)
+        ttk.Label(self.date_row,text="Date (YYYY-MM-DD)").pack(side="left"); ttk.Entry(self.date_row,textvariable=self.date_ad,width=14).pack(side="left",padx=4); ttk.Button(self.date_row,text="Convert BS ↔ AD",command=self._convert_date).pack(side="left",padx=4)
+        self.notice_audience_row=ttk.Frame(common)
+        ttk.Label(self.notice_audience_row,text="Intended audience").pack(side="left")
+        self.notice_audience_box=ttk.Combobox(self.notice_audience_row,textvariable=self.notice_audience_var,
+            values=["everyone","students","teachers","parents","school-staff"],state="readonly",width=22)
+        self.notice_audience_box.pack(side="left",padx=6)
+        ttk.Label(self.notice_audience_row,text="Notices remain publicly visible; this labels who the notice is for.",foreground="#666").pack(side="left",padx=5)
+        self.notice_source_row=ttk.Frame(common)
+        ttk.Label(self.notice_source_row,text="Source / reference (optional)").pack(side="left")
+        ttk.Entry(self.notice_source_row,textvariable=self.notice_source_var,width=34).pack(side="left",padx=6)
+        ttk.Label(self.notice_source_row,text="Reference URL (optional)").pack(side="left",padx=(8,0))
+        ttk.Entry(self.notice_source_row,textvariable=self.notice_source_url_var).pack(side="left",fill="x",expand=True,padx=6)
+        self.platform_fields_frame=ttk.LabelFrame(common,text="Event / result details",padding=6)
+        self.platform_rows={}
+        self.platform_fields={
+            "examination":("Examination",["SEE Grade 10","NEB Grade 11","NEB Grade 12","Grade Increment / Supplementary","Retotaling & Rechecking"]),
+            "grade":("Grade",["10","11","12"]),
+            "academicYearBS":("Academic year (B.S.)",None),
+            "academicYearAD":("Academic year (A.D.)",None),
+            "publicationStatus":("Result status",["Published","Awaited","Scheduled Window","Notice Issued"]),
+            "gradingSystemSummary":("Grading information",None),
+            "portalName":("Official portal name",None),
+            "portalUrl":("Official portal URL",None),
+            "portalDescription":("Official portal description",None),
+            "ivrNumber":("IVR number / instructions (optional)",None),
+            "category":("Event category",["Board Examinations","Public Holidays","Academic Deadlines","Results","School Events"]),
+            "applicableGrade":("Applicable grade",["All","Grade 10 / SEE","Grade 11","Grade 12","Grades 6–10"]),
+            "scope":("Event scope",["Nationwide","Provincial / Community","Kathmandu Valley Only","Religious Community Specific"]),
+            "status":("Event status",["Confirmed","Scheduled Window","Tentative","Completed","Updated","Postponed"]),
+            "officialSource":("Official source (optional)",None),
+            "sourceUrl":("Source URL (optional)",None),
+            "lastVerifiedDate":("Verification date (optional)",None),
+            "startTime":("Start time (optional)",None),
+            "endTime":("End time (optional)",None),
+            "endDate":("End date (same date system)",None),
+            "location":("Location (optional)",None),
+        }
+        for key,(label,choices) in self.platform_fields.items():
+            row=ttk.Frame(self.platform_fields_frame);self.platform_rows[key]=row
+            ttk.Label(row,text=label,width=26).pack(side="left")
+            variable=tk.StringVar();self.metadata_vars[key]=variable
+            if choices:widget=ttk.Combobox(row,textvariable=variable,values=choices,state="readonly")
+            else:widget=ttk.Entry(row,textvariable=variable)
+            widget.pack(side="left",fill="x",expand=True)
+        self.result_instructions_row=ttk.Frame(self.platform_fields_frame)
+        ttk.Label(self.result_instructions_row,text="Student instructions (one per line)",width=26).pack(side="left",anchor="n")
+        self.result_instructions=tk.Text(self.result_instructions_row,height=3,wrap="word",font=("Segoe UI",9));self.result_instructions.pack(side="left",fill="x",expand=True)
+        self.portal_is_official_gov=tk.BooleanVar(value=False)
+        ttk.Checkbutton(self.platform_rows["portalDescription"],text="Government portal (confirm before selecting)",variable=self.portal_is_official_gov).pack(side="left",padx=6)
+        # Keep the publishing controls above the expanding editor so they remain
+        # visible on smaller laptop displays and with Windows display scaling.
+        actions=ttk.Frame(root); actions.pack(fill="x",pady=(0,7))
+        ttk.Button(actions,text="New",command=self._new).pack(side="left",padx=3)
+        ttk.Button(actions,text="Save Draft",command=self._save_draft).pack(side="left",padx=3)
+        ttk.Button(actions,text="Save to Cloud",command=self._save_cloud_draft).pack(side="left",padx=3)
+        ttk.Button(actions,text="Preview in website renderer",command=self._preview).pack(side="left",padx=3)
+        ttk.Button(actions,text="Publish · Create GitHub PR",style="Publish.TButton",
+                   command=self._publish).pack(side="right",padx=3)
+        editor=ttk.Panedwindow(root,orient="horizontal"); editor.pack(fill="both",expand=True,pady=(0,7))
+        left=ttk.Labelframe(editor,text="3 · Academic content (Markdown + LaTeX)",padding=7); right=ttk.Labelframe(editor,text="4 · Structured fields (advanced)",padding=7)
+        self.content_frame=left
+        self.editor_pane=editor; self.advanced_pane=right; self.show_advanced=tk.BooleanVar(value=False)
+        editor.add(left,weight=1)
+        bar=ttk.Frame(left); bar.pack(fill="x",pady=(0,2))
+        self.advanced_toggle=ttk.Button(bar,text="Advanced fields ▸",command=self._toggle_advanced)
+        self.advanced_toggle.pack(side="right",padx=2)
+        ttk.Button(bar,text="Templates…",command=self._insert_template_dialog).pack(side="right",padx=2)
+        for label,text in [("H2","\n## Heading\n"),("Bold","**text**"),("Italic","*text*"),("Equation","\n$$\nx = y\n$$\n"),("Table","\n| Column | Value |\n|---|---|\n| Item | Text |\n"),("Code","\n```c\nint main(void) { return 0; }\n```\n"),("Bullets","\n- Item one\n- Item two\n"),("Numbered","\n1. First\n2. Second\n")]: ttk.Button(bar,text=label,command=lambda t=text:self._insert(t)).pack(side="left",padx=2)
+        media_bar=ttk.Frame(left); media_bar.pack(fill="x",pady=(0,5))
+        ttk.Label(media_bar,text="Insert at text cursor:",foreground="#555").pack(anchor="w",pady=(2,3))
+        self.media_insert_buttons=[]
+        media_files_row=ttk.Frame(media_bar); media_files_row.pack(fill="x",pady=(0,2))
+        media_links_row=ttk.Frame(media_bar); media_links_row.pack(fill="x")
+        for index, (label, action_name) in enumerate(MEDIA_TOOLBAR_ACTIONS):
+            row = media_files_row if index < 5 else media_links_row
+            button=ttk.Button(row,text=label,command=getattr(self,action_name)); button.pack(side="left",padx=(0,4),pady=1); self.media_insert_buttons.append(button)
+        self.body_hint=ttk.Label(left,text="Write in reading order. Place the caret where each image, PDF, slide deck, Word document or video should appear, then use the Insert at text cursor buttons. Text and media stay in that sequence.",foreground="#555",wraplength=690)
+        self.body_hint.pack(anchor="w",pady=(0,4))
+        self.media_preview_frame=ttk.Frame(left)
+        self.media_preview_frame.pack(fill="x",pady=(0,5))
+        self.media_preview_image=ttk.Label(self.media_preview_frame,text="No image selected",width=22,anchor="center",relief="solid")
+        self.media_preview_image.pack(side="left",padx=(0,8),ipadx=5,ipady=3)
+        self.media_preview_text=ttk.Label(self.media_preview_frame,text="Image previews appear here after upload. PDFs are shown in the website-renderer preview.",foreground="#555",wraplength=470,justify="left")
+        self.media_preview_text.pack(side="left",fill="x",expand=True)
+        self.media_preview_photo=None
+        self.body=tk.Text(left,wrap="word",undo=True,font=("Segoe UI",10),padx=10,pady=9); self.body.pack(fill="both",expand=True)
+        self.body.bind("<FocusIn>", lambda _event: self._set_media_target(self.body))
+        self.body.bind("<FocusOut>", lambda _event: self._remember_media_cursor(self.body))
+        self.media_target = self.body
+        self.body.mark_set("studio_media_cursor", "insert")
+        self.body.mark_gravity("studio_media_cursor", "right")
+        self.fields=tk.Text(right,wrap="none",undo=True,font=("Consolas",9),padx=8,pady=8); self.fields.pack(fill="both",expand=True)
+        ttk.Label(right,text="This is structured content metadata, not a website source file. Only fields matching the existing TypeScript interfaces are published.",wraplength=430,foreground="#555").pack(anchor="w",pady=(5,0))
+        ttk.Label(root,textvariable=self.status,foreground="#255F39",wraplength=1200).pack(anchor="w",pady=(8,0))
+        for var in (self.title_var,self.summary_var,self.question_var,self.date_ad,self.topic,self.subtopic,self.notice_audience_var,self.notice_source_var,self.notice_source_url_var,*self.metadata_vars.values(),self.portal_is_official_gov): var.trace_add("write",lambda *_:self._queue_autosave())
+        self.body.bind("<KeyRelease>",lambda _e:self._queue_autosave())
+        self.result_instructions.bind("<KeyRelease>",lambda _e:self._queue_autosave())
+        self.fields.bind("<KeyRelease>",lambda _e:(self._queue_autosave(),self._sync_metadata_controls(),self._refresh_content_type_ui()))
+        self.protocol("WM_DELETE_WINDOW",self._close)
+        self._refresh_content_type_ui()
+
+    def _refresh_content_type_ui(self):
+        """Show only the controls relevant to the currently selected content type."""
+        kind=CONTENT_TYPES.get(self.content_label.get(), "")
+        try:
+            current_fields=self._read_fields()
+        except Exception:
+            # Fail closed for assignment records: malformed metadata must never
+            # allow an attachment to be inserted into a body that may be dropped.
+            current_fields=None
+        flags=content_type_ui_flags(kind,current_fields)
+        for button in getattr(self,"media_insert_buttons",[]):
+            button.configure(state="normal" if flags["show_media"] else "disabled")
+        if flags["show_curriculum_location"]:
+            if not self.location_frame.winfo_manager():
+                self.location_frame.pack(fill="x",pady=(0,7),before=self.content_type_row)
+        else:
+            self.location_frame.pack_forget()
+        if flags["show_prompt"]:
+            self.prompt_row.pack(fill="x",pady=(6,0))
+        else:
+            self.prompt_row.pack_forget()
+            if getattr(self, "media_target", None) is self.question_entry:
+                self.media_target=self.body
+        if flags["show_date"]:
+            self.date_row.pack(fill="x",pady=(6,0))
+        else:
+            self.date_row.pack_forget()
+        if kind == "notice":
+            self.notice_audience_row.pack(fill="x",pady=(6,0))
+            self.notice_source_row.pack(fill="x",pady=(6,0))
+        else:
+            self.notice_audience_row.pack_forget()
+            self.notice_source_row.pack_forget()
+        if kind == "school-notes":
+            title="Chapter / topic notes"
+            hint="Public curriculum resource: choose the correct programme, grade, subject and chapter above. Notes are filed under that syllabus location, not assigned to a notice audience. Add text, images, PDFs, slide decks and videos at the cursor in the order students should read them. No question or answer fields are required."
+        elif kind in {"school-question", "school-numerical", "school-important"}:
+            title="Answer / worked solution"
+            hint="Enter the original question in the Question / prompt field above, then enter its complete answer or solution here."
+        elif kind == "school-assignment":
+            title="Assignment instructions / solution"
+            hint="Use Advanced fields → subQuestions for multiple parts. The Question / prompt and this content box are used for a single-part assignment."
+        elif kind == "school-model-paper":
+            title="Model paper (structured questions)"
+            hint="Model papers are entered in Advanced fields → sections[].questions. A separate answer/content box is not required."
+        elif kind == "bachelor-resource":
+            title="Course resource content"
+            hint="Enter course notes here, or provide structured questions / attachments in Advanced fields."
+        elif kind == "notice":
+            title="Notice details"
+            hint="Enter the notice text in reading order. Notices are public; use Intended audience to label Everyone, Students, Teachers, Parents or School staff. Insert posters, inline images, PDFs, slide decks and videos where the caret is placed."
+        elif kind == "result":
+            title="Result details (optional)"
+            hint="Result instructions and grading information belong in Advanced fields. A separate answer box is not required."
+        elif kind == "calendar-event":
+            title="Event description"
+            hint="Enter a description here or provide a Summary above. Complete the event dates and source in Advanced fields."
+        else:
+            title="Academic content"
+            hint="Enter the content for the selected record type."
+        self.content_frame.configure(text="3 · " + title + " (Markdown + LaTeX)")
+        self.body_hint.configure(text=hint)
+        self._refresh_platform_form(kind)
+
+    def _refresh_platform_form(self,kind: str):
+        self.platform_fields_frame.pack_forget()
+        for row in self.platform_rows.values():row.pack_forget()
+        self.result_instructions_row.pack_forget()
+        if kind=="result":
+            self.platform_fields_frame.configure(text="Result details")
+            keys=("examination","grade","academicYearBS","academicYearAD","publicationStatus","gradingSystemSummary","portalName","portalUrl","portalDescription","ivrNumber")
+            self.platform_fields_frame.pack(fill="x",pady=(6,0))
+            for key in keys:self.platform_rows[key].pack(fill="x",pady=2)
+            self.result_instructions_row.pack(fill="x",pady=2)
+        elif kind=="calendar-event":
+            self.platform_fields_frame.configure(text="Calendar event details · source and verification are optional")
+            keys=("category","applicableGrade","scope","status","officialSource","sourceUrl","lastVerifiedDate","startTime","endTime","endDate","location")
+            self.platform_fields_frame.pack(fill="x",pady=(6,0))
+            for key in keys:self.platform_rows[key].pack(fill="x",pady=2)
+
+    def _sync_metadata_controls(self):
+        try:fields=self._read_fields()
+        except Exception:return
+        for key,variable in self.metadata_vars.items():
+            if key in {"portalName","portalUrl","portalDescription"}:continue
+            variable.set(str(fields.get(key,"")))
+        portals=fields.get("officialPortals",[])
+        portal=portals[0] if isinstance(portals,list) and portals and isinstance(portals[0],dict) else {}
+        self.metadata_vars["portalName"].set(str(portal.get("name","")))
+        self.metadata_vars["portalUrl"].set(str(portal.get("url","")))
+        self.metadata_vars["portalDescription"].set(str(portal.get("description","")))
+        self.portal_is_official_gov.set(bool(portal.get("isOfficialGov",False)))
+        self.metadata_vars["endDate"].set(str(fields.get("endDateInput",fields.get("endDate",""))))
+        self.result_instructions.delete("1.0","end")
+        instructions=fields.get("instructions",[])
+        if isinstance(instructions,list):self.result_instructions.insert("1.0","\n".join(str(x) for x in instructions))
+
+    def _programme_changed(self):
+        selected_programme = self.programme.get()
+        if selected_programme.startswith("IOE"):
+            self.status.set("IOE/BCE options are intentionally disabled: no verified programme curriculum is registered in this repository.")
+            self.programme.set("School Grades 6–12")
+            selected_programme = self.programme.get()
+
+        # A direct programme change must not leave a School question bound to a CSIT unit
+        # (or vice versa). Save the previous draft with its captured old context first.
+        if not self.suppress_autosave and self.active_context:
+            requested_label = compatible_content_label(selected_programme, self.content_label.get())
+            if requested_label != self.content_label.get() or (
+                selected_programme.startswith("School") and self.active_context.get("programme") == "csit"
+            ) or (selected_programme.startswith("TU B.Sc. CSIT") and self.active_context.get("programme") == "school"):
+                self._persist_before_selection_change(content_label=self.active_content_label, context=self.active_context)
+                self._clear_for_new_selection()
+
+        compatible_label = compatible_content_label(selected_programme, self.content_label.get())
+        if compatible_label != self.content_label.get():
+            self.content_label.set(compatible_label)
+            self.active_content_label = compatible_label
+            self._default_fields()
+            self._refresh_content_type_ui()
+
+        self.school_frame.pack_forget(); self.bach_frame.pack_forget(); self.topic_frame.pack_forget()
+        self.active_context = None
+        if selected_programme.startswith("School"):
+            self.school_frame.pack(fill="x",pady=(8,0)); self.topic_frame.pack(fill="x",pady=(5,0)); self._change_grade()
+        else:
+            self.bach_frame.pack(fill="x",pady=(8,0)); self.topic_frame.pack(fill="x",pady=(5,0)); self._change_semester()
+
+    def _change_grade(self):
+        rows=sorted([x for x in self.subjects if str(x.get("grade"))==self.grade.get()],key=lambda x:(x.get("displayOrder",999),x.get("name","")))
+        self.subject_map={f"{x.get('name')} ({x.get('code',x.get('id'))})":x for x in rows}; vals=list(self.subject_map)
+        self.sbox["values"]=vals; self.subject.set(vals[0] if vals else ""); self._change_subject()
+    def _change_subject(self):
+        self.topic.set(""); self.subtopic.set("")
+        s=self.subject_map.get(self.subject.get()); rows=sorted([x for x in self.chapters if s and x.get("subjectId")==s.get("id")],key=lambda x:(x.get("number",999),x.get("lessonNumber",999),x.get("title","")))
+        self.chapter_map={f"{x.get('lessonNumber') or x.get('number') or i}. {x.get('title')}":x for i,x in enumerate(rows,1)}; vals=list(self.chapter_map)
+        self.chbox["values"]=vals; self.chapter.set(vals[0] if vals else ""); self._context_changed()
+    def _change_semester(self):
+        rows=[x for x in self.courses if int(x.get("semesterNumber",0))==int(self.semester.get())]
+        self.course_map={f"{x.get('courseCode')} — {x.get('title')}":x for x in rows}; vals=list(self.course_map)
+        self.cbox["values"]=vals; self.course.set(vals[0] if vals else ""); self._change_course()
+    def _change_course(self):
+        self.topic.set(""); self.subtopic.set("")
+        c=self.course_map.get(self.course.get()); units=(c or {}).get("units",[])
+        self.unit_map={f"Unit {u.get('unitNumber')} — {u.get('title')}":u for u in units}; vals=list(self.unit_map)
+        self.ubox["values"]=vals; self.unit.set(vals[0] if vals else ""); self._context_changed()
+    def _chapter_selected(self):
+        self.topic.set(""); self.subtopic.set("")
+        self._context_changed()
+
+    def _unit_selected(self):
+        self.topic.set(""); self.subtopic.set("")
+        self._context_changed()
+
+    def _refresh_topic_options(self, row: dict | None) -> None:
+        values = (row or {}).get("topics", [])
+        if not isinstance(values, list): values = []
+        values = [str(x) for x in values if isinstance(x, (str, int, float)) and str(x).strip()]
+        self.topic_map = {value: value for value in values}
+        self.topic_box["values"] = values
+        if self.topic.get() and self.topic.get() not in values:
+            # Preserve explicitly authored topics, but distinguish them from catalogue-listed topics.
+            return
+
+    def _toggle_advanced(self):
+        if self.show_advanced.get():
+            self.editor_pane.forget(self.advanced_pane)
+            self.show_advanced.set(False)
+            self.advanced_toggle.configure(text="Advanced fields ▸")
+        else:
+            self.editor_pane.add(self.advanced_pane,weight=1)
+            self.show_advanced.set(True)
+            self.advanced_toggle.configure(text="Advanced fields ▾")
+
+    def _navigate(self, destination: str):
+        if destination in {"notice", "calendar", "result"}:
+            label={"notice":"Notice / announcement","calendar":"Academic calendar event","result":"Examination result information"}[destination]
+            self.content_label.set(label);self._type_changed()
+            self.status.set(f"Creating or editing {label.lower()} · platform destination selected")
+        elif destination == "school":
+            self.programme.set("School Grades 6–12");self.content_label.set("Chapter notes")
+            self._programme_changed();self._type_changed();self.status.set("School content · choose grade, subject and chapter")
+        elif destination == "bachelor":
+            self.programme.set("TU B.Sc. CSIT");self.content_label.set("Bachelor course resource")
+            self._programme_changed();self._type_changed();self.status.set("Bachelor / CSIT content · choose semester, course and unit")
+        elif destination == "create":
+            self.status.set("Create content · select a content type and destination, then write in reading order")
+        else:
+            self.status.set("Dashboard · your draft autosaves privately on this computer")
+
+    def _insert_template_dialog(self):
+        templates = sorted(TEMPLATES_DIR.glob("*.md")) if TEMPLATES_DIR.is_dir() else []
+        if not templates:
+            messagebox.showinfo("No templates found", f"No starter templates were found in:\n{TEMPLATES_DIR}", parent=self)
+            return
+        window = tk.Toplevel(self); window.title("Insert starter template"); window.geometry("460x420"); window.transient(self)
+        frame = ttk.Frame(window, padding=12); frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Starter content templates", font=("Segoe UI", 12, "bold")).pack(anchor="w")
+        ttk.Label(frame, text="Select a template to insert at your current cursor position.", foreground="#64748B").pack(anchor="w", pady=(2, 8))
+        listbox = tk.Listbox(frame, exportselection=False, font=("Segoe UI", 9))
+        scroll = ttk.Scrollbar(frame, orient="vertical", command=listbox.yview)
+        listbox.configure(yscrollcommand=scroll.set)
+        listbox.pack(side="left", fill="both", expand=True); scroll.pack(side="right", fill="y")
+        for t in templates:
+            listbox.insert("end", t.stem)
+        def apply_selected():
+            sel = listbox.curselection()
+            if not sel:
+                return
+            chosen = templates[sel[0]]
+            self._insert("\n" + chosen.read_text(encoding="utf-8") + "\n")
+            self.status.set(f"Inserted template: {chosen.stem}")
+            window.destroy()
+        ttk.Button(window, text="Insert selected template", style="Publish.TButton", command=apply_selected).pack(pady=8)
+
+    def _ensure_cloud_store(self) -> GitHubDraftStore:
+        if self.cloud_disconnected:
+            raise CloudDraftError("Cloud session is disconnected. Click 'Reconnect GitHub' in Settings.")
+        if self.cloud_store is not None:
+            return self.cloud_store
+        token, source = get_github_token_secure()
+        if not token:
+            self.cloud_status_var.set("Cloud: Not connected")
+            raise CloudDraftError("GitHub CLI authentication not found. Run `gh auth login` first.")
+        session = check_github_connection(REPO, token)
+        if not session.connected:
+            self.cloud_status_var.set("Cloud: Auth error")
+            raise CloudDraftError(session.error or "Unable to verify GitHub connection.")
+        self.cloud_store = GitHubDraftStore(token=token, repo=REPO, branch="content-drafts")
+        self.cloud_status_var.set(f"Cloud: @{session.username} ({source})\nBranch: content-drafts")
+        return self.cloud_store
+
+    def _save_cloud_draft(self):
+        try:
+            store = self._ensure_cloud_store()
+            draft = self._draft_data()
+            if not draft["title"] and not draft["body"].strip():
+                raise ValueError("Add a title or content before saving to cloud.")
+            try:
+                result = store.create_or_save_draft(draft, expected_sha=self.cloud_sha)
+            except ConcurrentEditError as conflict:
+                if messagebox.askyesno(
+                    "Concurrent cloud edit detected",
+                    f"{conflict}\n\nLoad the latest remote version instead? (Cancel to keep your local edits)",
+                    parent=self,
+                ) and conflict.remote_draft:
+                    self._load_draft(conflict.remote_draft)
+                    self.cloud_sha = conflict.remote_sha
+                    self.status.set("Loaded latest remote cloud version.")
+                return
+            self.cloud_sha = result["sha"]
+            self.current_id = result["draft"]["id"]
+            self.status.set(f"Saved to GitHub cloud (content-drafts · rev {result['revision']})")
+            messagebox.showinfo(
+                "Saved to GitHub Cloud",
+                f"Draft '{result['draft']['title'] or result['draft']['id']}' was saved remotely.\n\n"
+                f"Branch: {result['branch']}\nRevision: {result['revision']}\nSHA: {result['sha'][:12]}",
+                parent=self,
+            )
+        except Exception as exc:
+            self.status.set(f"Cloud save failed (not saved remotely): {exc}")
+            messagebox.showerror("Cloud save failed", str(exc), parent=self)
+
+    def _open_cloud_drafts(self):
+        try:
+            store = self._ensure_cloud_store()
+        except Exception as exc:
+            messagebox.showerror("Cloud Drafts unavailable", str(exc), parent=self)
+            return
+        window = tk.Toplevel(self); window.title("Cloud Drafts & Revisions (GitHub content-drafts)"); window.geometry("860x540"); window.transient(self)
+        frame = ttk.Frame(window, padding=12); frame.pack(fill="both", expand=True)
+        top = ttk.Frame(frame); top.pack(fill="x", pady=(0, 8))
+        query_var = tk.StringVar()
+        show_arch_var = tk.BooleanVar(value=False)
+        ttk.Label(top, text="Search:").pack(side="left")
+        ttk.Entry(top, textvariable=query_var, width=36).pack(side="left", padx=6)
+        ttk.Checkbutton(top, text="Include archived", variable=show_arch_var).pack(side="left", padx=6)
+        tree = ttk.Treeview(frame, columns=("type", "status", "rev", "updated"), show="tree headings", height=15)
+        tree.heading("#0", text="Title"); tree.heading("type", text="Type"); tree.heading("status", text="Status"); tree.heading("rev", text="Rev"); tree.heading("updated", text="Updated")
+        tree.column("#0", width=290); tree.column("type", width=130); tree.column("status", width=85); tree.column("rev", width=50); tree.column("updated", width=165)
+        tree.pack(fill="both", expand=True)
+        def refresh():
+            tree.delete(*tree.get_children())
+            for item in store.list_drafts(query=query_var.get(), include_archived=show_arch_var.get()):
+                tree.insert("", "end", iid=item["id"], text=item.get("title", "Untitled"),
+                            values=(item.get("contentType", ""), item.get("status", "draft"), item.get("revision", 1), item.get("updatedAt", "")))
+        ttk.Button(top, text="Refresh", command=refresh).pack(side="right")
+        query_var.trace_add("write", lambda *_: refresh())
+        show_arch_var.trace_add("write", lambda *_: refresh())
+        refresh()
+        btns = ttk.Frame(frame); btns.pack(fill="x", pady=(8, 0))
+        def sel_id():
+            s = tree.selection()
+            return s[0] if s else None
+        def open_cloud():
+            did = sel_id()
+            if not did: return
+            d, sha = store.get_draft(did)
+            self._load_draft(d)
+            self.cloud_sha = sha
+            self.status.set(f"Loaded cloud draft '{d.get('title', did)}' (rev {d.get('revision', 1)})")
+            window.destroy()
+        def archive_or_restore():
+            did = sel_id()
+            if not did: return
+            d, sha = store.get_draft(did)
+            if d.get("status") == "archived":
+                store.restore_draft(did, expected_sha=sha)
+            else:
+                store.archive_draft(did, expected_sha=sha)
+            refresh()
+        def view_revisions():
+            did = sel_id()
+            if not did: return
+            revs = store.list_revisions(did)
+            if not revs:
+                messagebox.showinfo("No revisions", "No revision snapshots found for this draft.", parent=window)
+                return
+            rw = tk.Toplevel(window); rw.title(f"Revisions · {did}"); rw.geometry("560x380"); rw.transient(window)
+            lb = tk.Listbox(rw, font=("Segoe UI", 9)); lb.pack(fill="both", expand=True, padx=10, pady=10)
+            for r in revs: lb.insert("end", r["name"])
+            def restore_rev():
+                sel = lb.curselection()
+                if not sel: return
+                res = store.restore_revision(did, revs[sel[0]]["path"])
+                self._load_draft(res["draft"])
+                self.cloud_sha = res["sha"]
+                messagebox.showinfo("Revision restored", f"Restored revision as rev {res['revision']}.", parent=rw)
+                rw.destroy(); window.destroy()
+            ttk.Button(rw, text="Restore selected revision", style="Publish.TButton", command=restore_rev).pack(pady=(0, 10))
+        ttk.Button(btns, text="Open / Edit", style="Publish.TButton", command=open_cloud).pack(side="left")
+        ttk.Button(btns, text="Archive / Restore", command=archive_or_restore).pack(side="left", padx=6)
+        ttk.Button(btns, text="Version History…", command=view_revisions).pack(side="left")
+
+    def _open_cloud_media(self):
+        window = tk.Toplevel(self); window.title("Cloud Media Library (/api/admin/media · D1)"); window.geometry("820x540"); window.transient(self)
+        frame = ttk.Frame(window, padding=12); frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="NEB Notes D1 Managed Media Library", font=("Segoe UI", 14, "bold")).pack(anchor="w")
+        ttk.Label(frame, text="Backed by Cloudflare D1 MEDIA_DB (20 MiB max per file). Tokens stay in memory only.", foreground="#475569").pack(anchor="w", pady=(2, 8))
+        conn_row = ttk.Frame(frame); conn_row.pack(fill="x", pady=(0, 8))
+        token_status = tk.StringVar(value="Connected (in-memory token)" if self.media_client.connected else "Not connected (set Admin token)")
+        ttk.Label(conn_row, textvariable=token_status).pack(side="left")
+        def set_token():
+            tok = simpledialog.askstring("Admin Firebase ID Token", "Paste your short-lived Admin Firebase ID token (kept in memory only):", show="*", parent=window)
+            if tok:
+                self.media_client.set_token(tok)
+                token_status.set("Connected (in-memory token)")
+                refresh_media()
+        def clear_token():
+            self.media_client.disconnect()
+            token_status.set("Disconnected")
+            tree.delete(*tree.get_children())
+        ttk.Button(conn_row, text="Disconnect", command=clear_token).pack(side="right", padx=4)
+        ttk.Button(conn_row, text="Connect Admin Token…", command=set_token).pack(side="right")
+        search_row = ttk.Frame(frame); search_row.pack(fill="x", pady=(0, 6))
+        q_var = tk.StringVar()
+        ttk.Label(search_row, text="Search:").pack(side="left")
+        ttk.Entry(search_row, textvariable=q_var, width=36).pack(side="left", padx=6)
+        tree = ttk.Treeview(frame, columns=("kind", "size", "url"), show="tree headings", height=14)
+        tree.heading("#0", text="File"); tree.heading("kind", text="Kind"); tree.heading("size", text="Size"); tree.heading("url", text="URL")
+        tree.pack(fill="both", expand=True)
+        loaded_assets: list[dict] = []
+        def refresh_media():
+            if not self.media_client.connected:
+                return
+            try:
+                res = self.media_client.list_media(q_var.get())
+                loaded_assets[:] = res.get("assets", [])
+                tree.delete(*tree.get_children())
+                for idx, a in enumerate(loaded_assets):
+                    tree.insert("", "end", iid=str(idx), text=a.get("label", ""), values=(a.get("kind", ""), f"{a.get('size', 0):,} B", a.get("url", "")))
+            except Exception as exc:
+                messagebox.showerror("Media fetch failed", str(exc), parent=window)
+        ttk.Button(search_row, text="Refresh", command=refresh_media).pack(side="right")
+        q_var.trace_add("write", lambda *_: refresh_media())
+        if self.media_client.connected:
+            refresh_media()
+        act = ttk.Frame(frame); act.pack(fill="x", pady=(8, 0))
+        def upload_new():
+            if not self.media_client.connected:
+                messagebox.showwarning("Token required", "Connect your Admin Firebase ID token first.", parent=window)
+                return
+            fp = filedialog.askopenfilename(title="Select media file to upload (<= 20 MiB)", parent=window)
+            if not fp: return
+            try:
+                res = self.media_client.upload_media(Path(fp), existing_assets=loaded_assets)
+                if res.get("duplicate"):
+                    messagebox.showinfo("Duplicate detected", "This file already exists in your D1 media library.", parent=window)
+                else:
+                    messagebox.showinfo("Uploaded to D1 Media", f"Uploaded: {res.get('asset', {}).get('url', '')}", parent=window)
+                refresh_media()
+            except Exception as exc:
+                messagebox.showerror("Upload failed", str(exc), parent=window)
+        def insert_selected():
+            sel = tree.selection()
+            if not sel: return
+            asset = loaded_assets[int(sel[0])]
+            url = asset.get("url", "")
+            kind = asset.get("kind", "document")
+            label = asset.get("label", "attachment")
+            token = f"![{label}]({url})" if kind == "image" else f"@[{ 'pdf' if kind == 'pdf' else 'video' if kind == 'video' else 'docx' }]({url}|{label})"
+            self._insert_media(f"\n\n{token}\n\n")
+            window.destroy()
+        ttk.Button(act, text="Upload File to D1…", command=upload_new).pack(side="left")
+        ttk.Button(act, text="Insert Selected at Cursor", style="Publish.TButton", command=insert_selected).pack(side="right")
+
+    def _open_settings(self):
+        window = tk.Toplevel(self); window.title("Content Studio settings"); window.geometry("660x420"); window.transient(self)
+        frame = ttk.Frame(window, padding=14); frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Cloud & Local Studio Settings", font=("Segoe UI", 13, "bold")).pack(anchor="w")
+
+        ttk.Label(frame, text="GitHub Cloud Drafts (content-drafts branch):", foreground="#475569").pack(anchor="w", pady=(10, 2))
+        gh_row = ttk.Frame(frame); gh_row.pack(fill="x", pady=(0, 8))
+        ttk.Label(gh_row, textvariable=self.cloud_status_var).pack(side="left")
+        def reconnect_gh():
+            self.cloud_disconnected = False
+            self.cloud_store = None
+            try:
+                self._ensure_cloud_store()
+            except Exception as exc:
+                messagebox.showerror("GitHub connection failed", str(exc), parent=window)
+        def disconnect_gh():
+            self.cloud_disconnected = True
+            self.cloud_store = None
+            self.media_client.disconnect()
+            self.cloud_status_var.set("Cloud: Disconnected")
+        ttk.Button(gh_row, text="Disconnect Session", command=disconnect_gh).pack(side="right", padx=4)
+        ttk.Button(gh_row, text="Check / Connect GitHub", command=reconnect_gh).pack(side="right")
+
+        ttk.Separator(frame).pack(fill="x", pady=8)
+        ttk.Label(frame, text="Active local drafts folder (optional offline cache):", foreground="#475569").pack(anchor="w", pady=(4, 2))
+        path_var = tk.StringVar(value=str(DRAFT_ROOT))
+        ttk.Entry(frame, textvariable=path_var, state="readonly").pack(fill="x", pady=(0, 8))
+        btn_row = ttk.Frame(frame); btn_row.pack(fill="x", pady=(0, 12))
+        def choose_folder():
+            chosen = filedialog.askdirectory(title="Select local drafts folder", initialdir=str(DRAFT_ROOT), parent=window)
+            if chosen:
+                updated = save_draft_root_setting(Path(chosen))
+                path_var.set(str(updated))
+                self.status.set(f"Drafts folder updated: {updated}")
+        def reset_folder():
+            updated = save_draft_root_setting(None)
+            path_var.set(str(updated))
+            self.status.set(f"Drafts folder reset to default: {updated}")
+        ttk.Button(btn_row, text="Select Drafts Folder…", command=choose_folder).pack(side="left", padx=(0, 6))
+        ttk.Button(btn_row, text="Reset to Studio Default", command=reset_folder).pack(side="left")
+        ttk.Separator(frame).pack(fill="x", pady=8)
+        ttk.Label(
+            frame,
+            text="Publishing creates a dedicated GitHub branch and Pull Request against master.\nThe Studio never pushes directly to master or deploys production automatically.\nUse 'Export Package…' to generate Admin Panel import files.",
+            foreground="#475569", justify="left", wraplength=620
+        ).pack(anchor="w")
+        ttk.Button(frame, text="Close", command=window.destroy).pack(anchor="e", pady=(12, 0))
+
+    def _open_media_library(self):
+        public_root=(ROOT/"web/public").resolve()
+        folders=[public_root/"images"/"notes",public_root/"images"/"csit",public_root/"images"/"editor-content",
+                 public_root/"documents"/"editor-content",public_root/"videos"/"editor-content",public_root/"notices"]
+        allowed={".png",".jpg",".jpeg",".webp",".gif",".pdf",".pptx",".docx",".mp4",".webm"}
+        assets=[]
+        for folder in folders:
+            if folder.is_dir():
+                for item in folder.rglob("*"):
+                    try:
+                        resolved=item.resolve();resolved.relative_to(public_root)
+                        if item.is_file() and item.suffix.lower() in allowed:assets.append(resolved)
+                    except (OSError,ValueError):continue
+        assets=sorted(set(assets),key=lambda p:(p.suffix.lower(),p.name.casefold()))[:2000]
+        window=tk.Toplevel(self);window.title("Media library · NEB Notes Nepal");window.geometry("760x530");window.transient(self)
+        frame=ttk.Frame(window,padding=14);frame.pack(fill="both",expand=True)
+        ttk.Label(frame,text="Managed public media",font=("Segoe UI",15,"bold")).pack(anchor="w")
+        ttk.Label(frame,text=f"{len(assets)} supported assets · existing files are never deleted here",foreground="#64748B").pack(anchor="w",pady=(2,10))
+        split=ttk.Panedwindow(frame,orient="horizontal");split.pack(fill="both",expand=True)
+        listing_frame=ttk.Frame(split);detail_frame=ttk.Frame(split,padding=(12,0,0,0));split.add(listing_frame,weight=3);split.add(detail_frame,weight=2)
+        listing=tk.Listbox(listing_frame,exportselection=False,font=("Segoe UI",9));scroll=ttk.Scrollbar(listing_frame,orient="vertical",command=listing.yview);listing.configure(yscrollcommand=scroll.set)
+        listing.pack(side="left",fill="both",expand=True);scroll.pack(side="right",fill="y")
+        for asset in assets:listing.insert("end",f"{asset.name} · {asset.suffix[1:].upper()} · {asset.stat().st_size:,} bytes")
+        detail=tk.StringVar(value="Select an asset to inspect its managed URL.")
+        ttk.Label(detail_frame,textvariable=detail,wraplength=230,justify="left").pack(anchor="w",fill="x")
+        def selected_asset():
+            indices=listing.curselection();return assets[indices[0]] if indices else None
+        def show_selected(_event=None):
+            asset=selected_asset()
+            if asset:detail.set(f"{asset.name}\n\nType: {asset.suffix[1:].upper()}\nSize: {asset.stat().st_size:,} bytes\n\n/{asset.relative_to(public_root).as_posix()}")
+        listing.bind("<<ListboxSelect>>",show_selected)
+        def insert_selected():
+            asset=selected_asset()
+            if not asset:return
+            try:
+                url="/"+asset.relative_to(public_root).as_posix();ext=asset.suffix.lower()
+                if ext in {".png",".jpg",".jpeg",".webp",".gif"}:
+                    validate_image(asset);alt=simpledialog.askstring("Alternative text","Describe this image for students:",initialvalue=asset.stem,parent=window)
+                    if not alt:return
+                    token=f"![{alt.replace(']', '')}]({url})"
+                elif ext==".pdf":validate_pdf(asset);token=f"@[pdf]({url}|{asset.stem.replace(')', '')})"
+                elif ext==".pptx":validate_powerpoint(asset);token=f"@[slides]({url}|{asset.stem.replace(')', '')})"
+                elif ext==".docx":validate_word_document(asset);token=f"@[docx]({url}|{asset.stem.replace(')', '')})"
+                else:validate_video(asset);token=f"@[video]({url}|{asset.stem.replace(')', '')})"
+                self._insert_media("\n\n"+token+"\n\n");self.status.set("Reused existing asset · inserted at the current text cursor");window.destroy()
+            except Exception as exc:messagebox.showerror("Asset unavailable",str(exc),parent=window)
+        actions=ttk.Frame(frame);actions.pack(fill="x",pady=(10,0))
+        ttk.Button(actions,text="Insert selected at cursor",style="Publish.TButton",command=insert_selected).pack(side="right")
+
+    def _record_publication(self,draft: dict,result: dict):
+        DRAFT_ROOT.mkdir(parents=True,exist_ok=True);path=DRAFT_ROOT/"publishing-history.json"
+        try:payload=json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"items":[]}
+        except (OSError,ValueError):payload={"items":[]}
+        rows=payload.get("items",[]) if isinstance(payload,dict) else []
+        if not isinstance(rows,list):rows=[]
+        rows.insert(0,{"createdAt":now_iso(),"title":draft.get("title",""),"contentType":draft.get("contentType",""),
+                       "branch":result.get("branch",""),"commit":result.get("commit",""),"prNumber":result.get("pr_number"),
+                       "prUrl":result.get("pr_url"),"status":result.get("state","open")})
+        atomic_json(path,{"items":rows[:200]})
+
+    def _open_publishing_history(self):
+        path=DRAFT_ROOT/"publishing-history.json"
+        try:
+            payload=json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"items":[]}
+            rows=payload.get("items",[]) if isinstance(payload,dict) else []
+        except (OSError,ValueError):rows=[]
+        if not isinstance(rows,list):rows=[]
+        window=tk.Toplevel(self);window.title("Publishing history");window.geometry("760x470");window.transient(self)
+        frame=ttk.Frame(window,padding=14);frame.pack(fill="both",expand=True)
+        ttk.Label(frame,text="GitHub publication history",font=("Segoe UI",15,"bold")).pack(anchor="w")
+        ttk.Label(frame,text="A local record of Pull Requests created by this Studio. Nothing here merges or deploys content.",foreground="#64748B").pack(anchor="w",pady=(2,10))
+        tree=ttk.Treeview(frame,columns=("type","created","status"),show="tree headings",selectmode="browse")
+        tree.heading("#0",text="Content / pull request");tree.heading("type",text="Type");tree.heading("created",text="Created");tree.heading("status",text="Status")
+        tree.column("#0",width=310);tree.column("type",width=150);tree.column("created",width=175);tree.column("status",width=90);tree.pack(fill="both",expand=True)
+        for i,row in enumerate(rows):tree.insert("","end",iid=str(i),text=f"{row.get('title','Untitled')} · #{row.get('prNumber','?')}",values=(row.get("contentType",""),row.get("createdAt",""),row.get("status","open")))
+        def open_selected():
+            selection=tree.selection()
+            if selection:
+                url=rows[int(selection[0])].get("prUrl")
+                if isinstance(url,str) and url.startswith("https://github.com/"):webbrowser.open(url)
+        ttk.Button(frame,text="Open selected PR",command=open_selected).pack(anchor="e",pady=(8,0))
+
+    def _context(self):
+        if self.programme.get().startswith("School"):
+            s=self.subject_map.get(self.subject.get()); ch=self.chapter_map.get(self.chapter.get())
+            if not s or not ch: raise ValueError("Select a valid grade, subject and chapter")
+            self._refresh_topic_options(ch)
+            ctx={"programme":"school","grade":self.grade.get(),"subjectId":s["id"],"chapterId":ch["id"],"subjectName":s.get("name"),"chapterTitle":ch.get("title"),"stream":s.get("stream")}
+            for k in ("unitNumber","unitTitle","lessonNumber","lessonTitle","section","categoryTitle"):
+                if ch.get(k) is not None: ctx[k]=ch[k]
+        else:
+            c=self.course_map.get(self.course.get()); u=self.unit_map.get(self.unit.get())
+            if not c or not u: raise ValueError("Select a valid CSIT semester, course and unit")
+            self._refresh_topic_options(u)
+            ctx={"programme":"csit","courseId":c["id"],"courseCode":c["courseCode"],"courseTitle":c["title"],"semesterNumber":int(c["semesterNumber"]),"unitId":u["id"],"unitNumber":int(u["unitNumber"]),"unitTitle":u["title"],"label":f"TU B.Sc. CSIT / Semester {c['semesterNumber']} / {c['courseCode']} / Unit {u['unitNumber']}"}
+        if self.topic.get().strip():
+            ctx["topicTitle"] = self.topic.get().strip()
+            ctx["topicIsCurriculumListed"] = self.topic.get().strip() in self.topic_map
+        if self.subtopic.get().strip(): ctx["subtopicTitle"] = self.subtopic.get().strip()
+        ctx.setdefault("label",f"Grade {ctx.get('grade')} / {ctx.get('subjectName')} / {ctx.get('chapterTitle')}")
+        return ctx
+
+    def _persist_before_selection_change(self, content_label: str | None = None, context: dict | None = None):
+        if not self.suppress_autosave:
+            try:
+                data=self._draft_data(context_override=context, content_label_override=content_label, allow_invalid_fields=True)
+                if data["title"] or data["body"].strip() or data["question"]:
+                    DRAFT_ROOT.mkdir(parents=True,exist_ok=True)
+                    atomic_json(DRAFT_ROOT/(data["id"]+".json"),data)
+                    atomic_json(DRAFT_ROOT/"recovery.json",data)
+                    self.current_id=data["id"]
+            except Exception as exc:
+                self.status.set("Previous draft could not be autosaved: "+str(exc))
+
+    def _clear_for_new_selection(self):
+        self.current_id=None; self.last_loaded=None
+        self.topic.set(""); self.subtopic.set("")
+        self.title_var.set(""); self.summary_var.set(""); self.question_var.set("")
+        self.body.delete("1.0","end"); self.date_ad.set("")
+        self._default_fields()
+
+    def _context_changed(self):
+        current_kind=CONTENT_TYPES.get(self.content_label.get(), "")
+        if not (current_kind.startswith("school-") or current_kind == "bachelor-resource"):
+            return
+        try: new_context=self._context()
+        except Exception: return
+        if self.suppress_autosave:
+            self.active_context=new_context
+            return
+        old=self.active_context
+        if old and (old.get("programme"),old.get("grade"),old.get("subjectId"),old.get("chapterId"),old.get("courseId"),old.get("unitId")) != (new_context.get("programme"),new_context.get("grade"),new_context.get("subjectId"),new_context.get("chapterId"),new_context.get("courseId"),new_context.get("unitId")):
+            self._persist_before_selection_change(context=old)
+            self._clear_for_new_selection()
+            self.status.set("Previous location saved as a private draft. A blank draft is ready for the new location.")
+        self.active_context=new_context
+        if current_kind == "school-notes" and not self.title_var.get().strip():
+            self.title_var.set(new_context.get("chapterTitle") or new_context.get("unitTitle") or "")
+
+    def _type_changed(self):
+        new_label=self.content_label.get()
+        if self.active_content_label and new_label != self.active_content_label:
+            self._persist_before_selection_change(content_label=self.active_content_label, context=self.active_context)
+            self._clear_for_new_selection()
+            self.status.set("Previous content type saved privately. A new blank draft is ready.")
+        self.active_content_label=new_label
+        new_kind=CONTENT_TYPES[new_label]
+        if new_kind.startswith("school-") and not self.programme.get().startswith("School"):
+            self.active_context = None
+            self.programme.set("School Grades 6–12"); self._programme_changed()
+        elif new_kind == "bachelor-resource" and not self.programme.get().startswith("TU B.Sc. CSIT"):
+            self.active_context = None
+            self.programme.set("TU B.Sc. CSIT"); self._programme_changed()
+        if new_kind.startswith("school-") or new_kind == "bachelor-resource":
+            try: self.active_context=self._context()
+            except Exception: self.active_context=None
+        else:
+            self.active_context={"programme":"platform", "label":"NEB Notes Nepal platform registry"}
+        self._default_fields(); self._refresh_content_type_ui(); self._queue_autosave()
+    def _default_fields(self):
+        kind=CONTENT_TYPES[self.content_label.get()]
+        defaults={
+          "school-notes":{"definitions":[],"formulas":[],"stepByStepExamples":[],"quickRevisionPoints":[],"commonMistakesToAvoid":[],"keyGlossary":[],"sourceReferences":[]},
+          "school-question":{"type":"sa","difficulty":"medium","marks":5,"givenData":[],"intermediateSteps":[],"finalAnswer":"","sourceReferences":[]},
+          "school-numerical":{"type":"numerical","difficulty":"medium","marks":5,"givenData":[],"toCalculateOrProve":"","relevantFormula":"","intermediateSteps":[],"finalAnswer":"","unit":"","sourceReferences":[]},
+          "school-important":{"category":"high_priority","frequencyLabel":"Editorial priority","importanceRating":3,"defensibleBasis":"Curriculum-aligned and exam-relevant","marks":5,"solutionSummary":"","keyPointsNeededForFullMarks":[],"sourceReferences":[]},
+          "school-assignment":{"assignmentNumber":1,"totalMarks":10,"suggestedDurationMinutes":30,"subQuestions":[],"sourceReferences":[]},
+          "school-model-paper":{"examinationType":"practice_model_set","academicYear":"2083","fullMarks":75,"passMarks":27,"timeAllowedHours":3,"specificationGridNotes":"","sections":[{"sectionName":"Section A","instructions":"Answer all questions.","totalMarks":75,"questions":[]}]},
+          "bachelor-resource":{"resourceType":"notes","questions":[],"attachments":[],"author":"NEB Notes Nepal"},
+          "notice":{"slug":"new-notice","category":"NEB Notices","publishedAtBS":"","publishedAtAD":"","publishedAtISO":"","audience":"everyone","pinned":False,"status":"active","image":"","attachmentUrl":""},
+          "result":{"examination":"NEB Grade 12","grade":"12","academicYearBS":"2083","academicYearAD":"2026","publicationStatus":"Awaited","publishedDateBS":"","publishedDateAD":"","officialPortals":[],"smsInstructions":[],"instructions":[],"gradingSystemSummary":""},
+          "calendar-event":{"category":"Academic Deadlines","applicableGrade":"All","scope":"Nationwide","dateBS":"","dateAD":"","isoDate":"","monthBS":1,"yearBS":2083,"status":"Tentative","verificationStatus":"unverified","description":""},
+          "school-mcq-draft":{"options":[{"key":"A","text":""},{"key":"B","text":""},{"key":"C","text":""},{"key":"D","text":""}],"correctOptionKey":"A","mcqExplanation":""}
+        }
+        self.fields.delete("1.0","end"); self.fields.insert("1.0",json.dumps(defaults[kind],ensure_ascii=False,indent=2))
+        if kind == "notice": self.notice_audience_var.set("everyone"); self.notice_source_var.set(""); self.notice_source_url_var.set("")
+        self._sync_metadata_controls()
+        if kind=="school-mcq-draft": self.status.set("MCQ is draft-only. Production publishing is disabled until answer-key delivery is moved server-side.")
+
+    def _insert(self,text):
+        self.body.insert("insert",text)
+        self.body.focus_set()
+        self._queue_autosave()
+
+    def _set_media_target(self, target):
+        self.media_target = target
+        self._remember_media_cursor(target)
+
+    def _remember_media_cursor(self, target):
+        """Keep a stable insertion point while a toolbar or native dialog has focus."""
+        if target is self.body:
+            target.mark_set("studio_media_cursor", "insert")
+            target.mark_gravity("studio_media_cursor", "right")
+        elif target is self.question_entry:
+            self.media_cursor = target.index("insert")
+
+    def _insert_media(self,text):
+        # Media can be placed at the current question prompt or body caret.
+        target = getattr(self, "media_target", None) or self.body
+        if target is self.question_entry:
+            value = " ".join(text.split())
+            cursor = getattr(self, "media_cursor", target.index("insert"))
+            target.insert(cursor, value)
+            target.icursor(cursor + len(value))
+            target.focus_set()
+        else:
+            # A named Tk mark survives focus changes and native file dialogs. The
+            # standard `insert` mark alone can be stale when the user resumes
+            # typing after a toolbar command, so insert at the remembered mark
+            # and explicitly advance both marks to the end of the new block.
+            cursor = self.body.index("studio_media_cursor")
+            self.body.insert(cursor, text)
+            self.body.mark_set("studio_media_cursor", f"{cursor} + {len(text)} chars")
+            self.body.mark_gravity("studio_media_cursor", "right")
+            self.body.mark_set("insert", "studio_media_cursor")
+            self.body.focus_set()
+            self.body.see("insert")
+        self._queue_autosave()
+    def _write_fields(self, fields: dict) -> None:
+        self.fields.delete("1.0", "end")
+        self.fields.insert("1.0", json.dumps(fields, ensure_ascii=False, indent=2))
+        self._sync_metadata_controls()
+        self._queue_autosave()
+
+    def _show_image_preview(self, path: Path, message: str = "Image uploaded and ready for preview.") -> None:
+        """Show an actual scaled image preview in the Studio, retaining the Tk image reference."""
+        try:
+            if PILImage is not None and ImageTk is not None:
+                with PILImage.open(path) as source:
+                    dimensions = source.size
+                    thumb = source.convert("RGBA")
+                    thumb.thumbnail((190, 112), PILImage.Resampling.LANCZOS)
+                    photo = ImageTk.PhotoImage(thumb)
+            else:
+                photo = tk.PhotoImage(file=str(path))
+                dimensions = (photo.width(), photo.height())
+                factor = max(1, (photo.width() + 189) // 190, (photo.height() + 111) // 112)
+                if factor > 1: photo = photo.subsample(factor, factor)
+            self.media_preview_photo = photo
+            self.media_preview_image.configure(image=photo, text="", width=0)
+            self.media_preview_text.configure(text=f"{message}\n{path.name} · {dimensions[0]} × {dimensions[1]} px\nThe original file is preserved; the website uses a content-hash filename.")
+        except Exception as exc:
+            self.media_preview_photo = None
+            self.media_preview_image.configure(image="", text="Preview unavailable", width=22)
+            self.media_preview_text.configure(text=f"Image was copied, but the desktop thumbnail could not be rendered: {exc}. Use ‘Preview in website renderer’ to inspect the actual page rendering.")
+
+    def _show_document_preview(self, path: Path, url: str, media_label: str) -> None:
+        self.media_preview_photo = None
+        self.media_preview_image.configure(image="", text=media_label, width=22)
+        self.media_preview_text.configure(text=f"{path.name} · {path.stat().st_size:,} bytes\nInserted as {url} at the current text cursor. Use ‘Preview in website renderer’ to inspect its published position.")
+
+    def _show_pdf_preview(self, path: Path, url: str) -> None:
+        self._show_document_preview(path, url, "PDF attached")
+
+
+    def _add_image(self):
+        kind=CONTENT_TYPES[self.content_label.get()]
+        if not supports_inline_media(kind,self._read_fields()):
+            messagebox.showinfo("Inline media unavailable","This content type publishes structured fields instead of the main reading-order body. Add media to a supported Notes / Notice / resource record, or use the matching structured fields.",parent=self);return
+        path=choose_media_file("image")
+        if not path:return
+        try:
+            src=Path(path);validate_image(src);kind=CONTENT_TYPES[self.content_label.get()]
+            fields=self._read_fields()
+            if kind.startswith("school-"):
+                ctx=self._context();prefix=f"/images/notes/{ctx['grade']}/{slug(ctx['subjectId'])}/{slug(ctx['chapterId'])}"
+            elif kind=="bachelor-resource":
+                ctx=self._context();prefix=f"/images/csit/{ctx['courseCode'].lower()}"
+            elif kind=="notice":
+                choice = messagebox.askyesnocancel(
+                    "Add notice image",
+                    "YES — insert the image at the text cursor, in the correct reading position.\n\nNO — use this image as the notice poster at the top.\n\nCANCEL — do not add it.",
+                    parent=self
+                )
+                if choice is None: return
+                use_poster = not choice
+                prefix="/notices" if use_poster else "/images/editor-content"
+            else:
+                prefix="/images/editor-content"
+            alt=simpledialog.askstring("Alternative text","Describe the educational content in this image:",parent=self)
+            if not alt or not alt.strip():return
+            dest=ROOT/"web/public"/prefix.lstrip("/")
+            dest.mkdir(parents=True,exist_ok=True);digest=hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+            name=f"{slug(src.stem)[:36]}-{digest}{src.suffix.lower()}";target=dest/name
+            if not target.exists(): shutil.copy2(src,target)
+            public_url=f"{prefix}/{name}"
+            if kind=="notice" and prefix=="/notices":
+                fields["image"]=public_url
+                self._write_fields(fields)
+                self._show_image_preview(target,"Notice poster uploaded and assigned to NoticeItem.image.")
+                self.status.set("Notice poster uploaded ✓ · preview available · saved with this draft")
+            else:
+                self._insert_media(f"\n\n![{alt.strip()}]({public_url})\n\n")
+                self._show_image_preview(target,"Image uploaded and inserted at the current content cursor.")
+                self.status.set("Image uploaded ✓ · inserted at the current cursor · saved with this draft")
+        except Exception as exc:messagebox.showerror("Image not accepted",str(exc),parent=self)
+
+    def _add_pdf(self):
+        kind=CONTENT_TYPES[self.content_label.get()]
+        if not supports_inline_media(kind,self._read_fields()):
+            messagebox.showinfo("PDF insertion unavailable","This record type does not publish the main reading-order body. Insert the PDF into a Notes / Notice / resource record instead.",parent=self);return
+        path=choose_media_file("pdf")
+        if not path:return
+        try:
+            src=Path(path);validate_pdf(src);dest=ROOT/"web/public/documents/editor-content";dest.mkdir(parents=True,exist_ok=True)
+            name=f"{slug(src.stem)[:36]}-{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}.pdf";target=dest/name
+            if not target.exists(): shutil.copy2(src,target)
+            url="/documents/editor-content/"+name
+            if kind in {"bachelor-resource", "notice"}:
+                fields=self._read_fields()
+                if kind=="bachelor-resource":
+                    att=fields.get("attachments",[]);att=list(att) if isinstance(att,list) else []
+                    att.append({"label":src.stem,"url":url,"fileType":"application/pdf"});fields["attachments"]=att
+                else:
+                    fields["attachmentUrl"]=url
+                self._write_fields(fields)
+            self._insert_media("\n\n@[pdf]("+url+"|"+src.stem.replace(")", "")+")\n\n")
+            self._show_pdf_preview(target,url)
+            self.status.set("PDF uploaded ✓ · attached to the selected record · website preview available")
+        except Exception as exc:messagebox.showerror("PDF not accepted",str(exc),parent=self)
+    def _add_slides(self):
+        """Insert a validated PowerPoint deck at the current text cursor."""
+        kind=CONTENT_TYPES[self.content_label.get()]
+        if not supports_inline_media(kind,self._read_fields()):
+            messagebox.showinfo("PowerPoint slides unavailable","This record type does not publish the main reading-order body. Insert the slide deck into a Notes / Notice / resource record instead.",parent=self);return
+        path=choose_media_file("pptx")
+        if not path:return
+        try:
+            src=Path(path);validate_powerpoint(src)
+            dest=ROOT/"web/public/documents/editor-content";dest.mkdir(parents=True,exist_ok=True)
+            digest=hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+            name=f"{slug(src.stem)[:32]}-{digest}.pptx";target=dest/name
+            if not target.exists():shutil.copy2(src,target)
+            caption=simpledialog.askstring("Slide deck caption","Enter a label for these slides:",initialvalue=src.stem,parent=self) or src.stem
+            caption=caption.replace(")", "").replace("\n", " ").strip()
+            self._insert_media("\n\n@[slides](/documents/editor-content/"+name+"|"+caption+")\n\n")
+            self._show_document_preview(target,"/documents/editor-content/"+name,"PowerPoint slides")
+            self.status.set("PowerPoint slides uploaded ✓ · inserted in reading order · included in publishing preflight")
+        except Exception as exc:messagebox.showerror("PowerPoint not accepted",str(exc),parent=self)
+
+    def _add_word(self):
+        """Validate and insert a macro-free Word document at the active caret."""
+        kind=CONTENT_TYPES[self.content_label.get()]
+        if not supports_inline_media(kind,self._read_fields()):
+            messagebox.showinfo("Word document unavailable","This record type does not publish the reading-order body.",parent=self);return
+        path=choose_media_file("docx")
+        if not path:return
+        try:
+            src=Path(path);validate_word_document(src)
+            dest=ROOT/"web/public/documents/editor-content";dest.mkdir(parents=True,exist_ok=True)
+            digest=hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+            name=f"{slug(src.stem)[:32]}-{digest}.docx";target=dest/name
+            if not target.exists():shutil.copy2(src,target)
+            caption=(simpledialog.askstring("Word document caption","Enter a label for this document:",initialvalue=src.stem,parent=self) or src.stem).replace(")", "").replace("\n", " ").strip()
+            self._insert_media("\n\n@[docx](/documents/editor-content/"+name+"|"+caption+")\n\n")
+            self._show_document_preview(target,"/documents/editor-content/"+name,"Word document")
+            self.status.set("Word document validated ✓ · inserted at the current cursor · included in publishing review")
+        except Exception as exc:messagebox.showerror("Word document not accepted",str(exc),parent=self)
+
+    def _add_video(self):
+        kind=CONTENT_TYPES[self.content_label.get()]
+        if not supports_inline_media(kind,self._read_fields()):
+            messagebox.showinfo("Video insertion unavailable","This record type does not publish the main reading-order body. Insert the video into a Notes / Notice / resource record instead.",parent=self);return
+        raw=simpledialog.askstring("Educational video","Paste a YouTube or Vimeo HTTPS URL:",parent=self)
+        if not raw:return
+        from urllib.parse import urlparse,parse_qs
+        u=urlparse(raw.strip());host=(u.hostname or "").lower();vid=""
+        if u.scheme!="https" or u.username or u.password:messagebox.showerror("Invalid video URL","Use a normal HTTPS URL.");return
+        if host in ("youtube.com","www.youtube.com","m.youtube.com"):vid=parse_qs(u.query).get("v",[""])[0]
+        elif host in ("youtu.be","www.youtu.be"):vid=u.path.strip("/").split("/")[0]
+        if vid and re.fullmatch(r"[A-Za-z0-9_-]{11}",vid):url="https://www.youtube.com/watch?v="+vid
+        elif host in ("vimeo.com","www.vimeo.com") and re.fullmatch(r"[0-9]{1,20}",u.path.strip("/")):url="https://vimeo.com/"+u.path.strip("/")
+        else:messagebox.showerror("Invalid video URL","Only valid YouTube and Vimeo links are supported.");return
+        self._insert_media("\n\n@[video]("+url+")\n\n")
+
+    def _add_video_file(self):
+        kind=CONTENT_TYPES[self.content_label.get()]
+        if not supports_inline_media(kind,self._read_fields()):
+            messagebox.showinfo("Video insertion unavailable","This record type does not publish the main reading-order body. Insert the video into a Notes / Notice / resource record instead.",parent=self);return
+        path=choose_media_file("video")
+        if not path:return
+        try:
+            src=Path(path);validate_video(src);dest=ROOT/"web/public/videos/editor-content";dest.mkdir(parents=True,exist_ok=True)
+            name=f"{slug(src.stem)[:32]}-{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}{src.suffix.lower()}";shutil.copy2(src,dest/name)
+            caption=simpledialog.askstring("Video caption","Enter a short caption for this video:",initialvalue=src.stem,parent=self) or src.stem
+            self._insert_media("\n\n@[video](/videos/editor-content/"+name+"|"+caption.replace(")", "")+")\n\n")
+        except Exception as exc:messagebox.showerror("Video not accepted",str(exc),parent=self)
+
+    def _read_fields(self):
+        data, _raw = decode_structured_fields(self.fields.get("1.0","end-1c"))
+        if CONTENT_TYPES.get(self.content_label.get()) == "notice":
+            data["audience"] = self.notice_audience_var.get() or data.get("audience", "everyone")
+            source=self.notice_source_var.get().strip(); source_url=self.notice_source_url_var.get().strip()
+            if source: data["source"]=source
+            else: data.pop("source",None)
+            if source_url: data["sourceUrl"]=source_url
+            else: data.pop("sourceUrl",None)
+        return data
+    def _draft_data(self, context_override: dict | None = None, content_label_override: str | None = None, *, allow_invalid_fields: bool = False):
+        body=normalize_math_markdown(self.body.get("1.0","end-1c"))
+        raw_fields=self.fields.get("1.0","end-1c")
+        fields, invalid_fields_text=decode_structured_fields(raw_fields, preserve_invalid=allow_invalid_fields)
+        selected_label=content_label_override or self.content_label.get()
+        kind=CONTENT_TYPES[selected_label]
+        if kind == "notice":
+            fields["audience"] = self.notice_audience_var.get() or fields.get("audience", "everyone")
+            source=self.notice_source_var.get().strip(); source_url=self.notice_source_url_var.get().strip()
+            if source: fields["source"]=source
+            else: fields.pop("source",None)
+            if source_url: fields["sourceUrl"]=source_url
+            else: fields.pop("sourceUrl",None)
+        elif kind == "result":
+            result_keys=("examination","grade","academicYearBS","academicYearAD","publicationStatus","gradingSystemSummary","ivrNumber")
+            for key in result_keys:
+                value=self.metadata_vars[key].get().strip()
+                if value: fields[key]=value
+                else: fields.pop(key,None)
+            portal={key:self.metadata_vars[control].get().strip() for key,control in (("name","portalName"),("url","portalUrl"),("description","portalDescription"))}
+            if all(portal.values()): fields["officialPortals"]=[{**portal,"isOfficialGov":self.portal_is_official_gov.get()}]
+            elif any(portal.values()): fields["officialPortals"]=[]
+            instructions=[line.strip() for line in self.result_instructions.get("1.0","end-1c").splitlines() if line.strip()]
+            if instructions: fields["instructions"]=instructions
+            else: fields.pop("instructions",None)
+        elif kind == "calendar-event":
+            for key in ("category","applicableGrade","scope","status","officialSource","sourceUrl","lastVerifiedDate","startTime","endTime","location"):
+                value=self.metadata_vars[key].get().strip()
+                if value: fields[key]=value
+                else: fields.pop(key,None)
+            end_date=self.metadata_vars["endDate"].get().strip()
+            if end_date:
+                converted_end=self._convert_date_values(end_date,self.date_system.get())
+                fields["startIsoDate"]=fields.get("isoDate")
+                fields["endIsoDate"]=converted_end["isoDate"]
+                fields["endDateInput"]=end_date
+            else:
+                fields.pop("endIsoDate",None)
+                fields.pop("startIsoDate",None)
+                fields.pop("endDateInput",None)
+        if context_override is not None: ctx=context_override
+        else: ctx=self._context() if kind.startswith("school-") or kind=="bachelor-resource" else {"programme":"platform","label":"NEB Notes Nepal platform registry"}
+        data={"schemaVersion":1,"id":self.current_id or "draft-"+uuid.uuid4().hex[:12],"contentType":kind,"contentLabel":selected_label,
+              "title":self.title_var.get().strip(),"summary":self.summary_var.get().strip(),"question":self.question_var.get().strip(),"body":body,
+              "fields":fields,"context":ctx,"dateInput":self.date_ad.get().strip(),"dateSystem":getattr(self,"date_system",tk.StringVar(value="AD")).get(),
+              "sourcePath":self.last_loaded.get("sourcePath") if self.last_loaded else None,
+              "status":"draft","createdAt":self.last_loaded.get("createdAt",now_iso()) if self.last_loaded else now_iso(),"updatedAt":now_iso()}
+        if invalid_fields_text is not None:
+            data["fieldsText"]=invalid_fields_text
+        return data
+    def _queue_autosave(self):
+        if self.suppress_autosave:return
+        if self.autosave_job:
+            try:self.after_cancel(self.autosave_job)
+            except tk.TclError:pass
+        self.autosave_job=self.after(1200,self._autosave)
+    def _autosave(self):
+        self.autosave_job=None
+        try:
+            data=self._draft_data(allow_invalid_fields=True)
+            if not has_recoverable_draft_content(data):return
+            DRAFT_ROOT.mkdir(parents=True,exist_ok=True);path=DRAFT_ROOT/(data["id"]+".json");atomic_json(path,data);atomic_json(DRAFT_ROOT/"recovery.json",data)
+            self.current_id=data["id"];self.status.set("Autosaved privately on this computer · not visible to students")
+        except Exception as exc:self.status.set("Autosave needs attention: "+str(exc))
+    def _save_draft(self):
+        try:
+            d=self._draft_data(allow_invalid_fields=True)
+            if not d["title"]:raise ValueError("Enter a title before saving")
+            DRAFT_ROOT.mkdir(parents=True,exist_ok=True);atomic_json(DRAFT_ROOT/(d["id"]+".json"),d);atomic_json(DRAFT_ROOT/"recovery.json",d)
+            self.current_id=d["id"];self.status.set("Draft saved ✓ · local/private · not published")
+        except Exception as exc:messagebox.showerror("Draft not saved",str(exc),parent=self)
+    def _load_draft(self,d):
+        if not self.suppress_autosave and self.current_id and self.current_id != d.get("id"):
+            self._autosave()
+        self.suppress_autosave=True
+        self.current_id=d.get("id");self.last_loaded=d;self.title_var.set(d.get("title",""));self.summary_var.set(d.get("summary",""));self.question_var.set(d.get("question",""));self.body.delete("1.0","end");self.body.insert("1.0",d.get("body",""));self.fields.delete("1.0","end");self.fields.insert("1.0",d.get("fieldsText") if isinstance(d.get("fieldsText"),str) else json.dumps(d.get("fields",{}),ensure_ascii=False,indent=2));self.date_ad.set(d.get("dateInput",d.get("dateInputAD",""))); self.date_system.set(d.get("dateSystem","AD"))
+        self.notice_audience_var.set(str((d.get("fields") or {}).get("audience", "everyone")))
+        self.notice_source_var.set(str((d.get("fields") or {}).get("source", "")))
+        self.notice_source_url_var.set(str((d.get("fields") or {}).get("sourceUrl", "")))
+        try:
+            self.content_label.set(d.get("contentLabel",next((k for k,v in CONTENT_TYPES.items() if v==d.get("contentType")),"Chapter notes")))
+            ctx=d.get("context",{})
+            if ctx.get("programme")=="school":
+                self.programme.set("School Grades 6–12");self._programme_changed();self.grade.set(str(ctx.get("grade","6")));self._change_grade()
+                subject=next((k for k,v in self.subject_map.items() if v.get("id")==ctx.get("subjectId")),None)
+                if subject:self.subject.set(subject);self._change_subject()
+                chapter=next((k for k,v in self.chapter_map.items() if v.get("id")==ctx.get("chapterId")),None)
+                if chapter:self.chapter.set(chapter)
+                self._refresh_topic_options(self.chapter_map.get(self.chapter.get()))
+                self.topic.set(str(ctx.get("topicTitle") or ""))
+                self.subtopic.set(str(ctx.get("subtopicTitle") or ""))
+            elif ctx.get("programme")=="csit":
+                self.programme.set("TU B.Sc. CSIT");self._programme_changed();self.semester.set(str(ctx.get("semesterNumber",1)));self._change_semester()
+                course=next((k for k,v in self.course_map.items() if v.get("id")==ctx.get("courseId")),None)
+                if course:self.course.set(course);self._change_course()
+                unit=next((k for k,v in self.unit_map.items() if v.get("id")==ctx.get("unitId")),None)
+                if unit:self.unit.set(unit)
+                self._refresh_topic_options(self.unit_map.get(self.unit.get()))
+                self.topic.set(str(ctx.get("topicTitle") or ""))
+                self.subtopic.set(str(ctx.get("subtopicTitle") or ""))
+        except Exception:pass
+        if ctx.get("programme") == "platform":
+            self.active_context = {"programme":"platform", "label":"NEB Notes Nepal platform registry"}
+        else:
+            try: self.active_context=self._context()
+            except Exception: self.active_context=None
+        self.active_content_label=self.content_label.get()
+        self._refresh_content_type_ui()
+        self._sync_metadata_controls()
+        try:
+            fields=d.get("fields",{}) if isinstance(d.get("fields"),dict) else {}
+            image_url=fields.get("image")
+            if isinstance(image_url,str) and image_url.startswith("/") and ".." not in image_url and "//" not in image_url:
+                image_path=ROOT/"web/public"/image_url.lstrip("/")
+                if image_path.is_file(): self._show_image_preview(image_path,"Existing notice poster loaded from this draft.")
+        except Exception:
+            pass
+        self.suppress_autosave=False;self.status.set("Draft reopened for editing · still private")
+    def _package_media_destination(self, kind: str, context: dict, suffix: str) -> tuple[Path, str]:
+        if kind == "image":
+            if context.get("programme") == "school":
+                prefix = f"/images/notes/{context['grade']}/{slug(context['subjectId'])}/{slug(context['chapterId'])}"
+            elif context.get("programme") == "csit":
+                prefix = f"/images/csit/{str(context['courseCode']).lower()}"
+            else:
+                prefix = "/images/editor-content"
+            return ROOT / "web/public" / prefix.lstrip("/"), prefix
+        if kind == "pdf":
+            return ROOT / "web/public/documents/editor-content", "/documents/editor-content"
+        if kind == "video":
+            return ROOT / "web/public/videos/editor-content", "/videos/editor-content"
+        if kind == "slides":
+            return ROOT / "web/public/documents/editor-content", "/documents/editor-content"
+        if kind == "docx":
+            return ROOT / "web/public/documents/editor-content", "/documents/editor-content"
+        raise ValueError(f"Unsupported academic package asset kind: {kind!r}")
+
+    def _import_package(self):
+        path=filedialog.askopenfilename(
+            title="Import NEB Notes academic package",
+            filetypes=[("Academic package (ZIP or JSON)","*.zip *.json"),("ZIP package","*.zip"),("JSON manifest","*.json"),("All files","*.*")]
+        )
+        if not path:return
+        try:
+            package_path = Path(path)
+            if package_path.suffix.lower() == ".zip":
+                with zipfile.ZipFile(package_path, "r") as archive:
+                    infos = archive.infolist()
+                    if not infos or len(infos) > 256:
+                        raise ValueError("Package must contain 1–256 files.")
+                    total = sum(info.file_size for info in infos)
+                    if total > 120 * 1024 * 1024:
+                        raise ValueError("Academic package exceeds the 120 MB uncompressed size limit.")
+                    seen = set()
+                    for info in infos:
+                        name = info.filename
+                        candidate = Path(name)
+                        unix_mode = (info.external_attr >> 16) & 0xFFFF
+                        if (not name or name in seen or "\\" in name or candidate.is_absolute()
+                            or ".." in candidate.parts or info.is_dir()
+                            or stat.S_ISLNK(unix_mode)):
+                            if info.is_dir() and name.endswith("/"):
+                                continue
+                            raise ValueError(f"Unsafe or duplicate path in package: {name!r}")
+                        seen.add(name)
+                        if info.file_size > 60 * 1024 * 1024:
+                            raise ValueError(f"Package entry is too large: {name}")
+                    if "manifest.json" not in seen:
+                        raise ValueError("ZIP package is missing manifest.json.")
+                    payload = json.loads(archive.read("manifest.json").decode("utf-8-sig"))
+                    asset_entries = {}
+                    for asset in payload.get("assets", []):
+                        if not isinstance(asset, dict): raise ValueError("Each assets entry must be an object.")
+                        rel = asset.get("file")
+                        if not isinstance(rel, str) or rel not in seen or rel.startswith("/") or ".." in Path(rel).parts:
+                            raise ValueError(f"Asset file path is invalid: {rel!r}")
+                        asset_id = str(asset.get("id") or "")
+                        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", asset_id) or asset_id in asset_entries:
+                            raise ValueError("Asset IDs must be unique and use letters, numbers, underscore or hyphen.")
+                        asset_entries[asset_id] = (asset, archive.read(rel))
+            else:
+                payload=json.loads(package_path.read_text(encoding="utf-8-sig"))
+                asset_entries = {}
+            if not isinstance(payload,dict) or payload.get("schema")!="nebnotes-academic-package" or payload.get("schemaVersion") not in {1,2}:
+                raise ValueError("Unsupported package. Expected schema 'nebnotes-academic-package' version 1 or 2.")
+            records=payload.get("records")
+            if not isinstance(records,list) or not records or len(records)>250:
+                raise ValueError("The package must contain between 1 and 250 separate content records.")
+            base_context=payload.get("context") or self._context()
+            if not isinstance(base_context,dict):raise ValueError("Package context must be a JSON object.")
+            label_by_type={value:key for key,value in CONTENT_TYPES.items()}
+            created=[]
+            for index,item in enumerate(records,1):
+                if not isinstance(item,dict):raise ValueError(f"records[{index-1}] must be an object.")
+                kind=item.get("contentType")
+                if kind not in label_by_type:raise ValueError(f"records[{index-1}] has an unsupported contentType: {kind!r}")
+                context={**base_context,**(item.get("context") or {})}
+                if kind.startswith("school-") or kind=="bachelor-resource":
+                    if context.get("programme") not in {"school","csit"}:raise ValueError(f"records[{index-1}] needs a valid school or CSIT context.")
+                record_payload = {
+                    "title": str(item.get("title") or "").strip(),
+                    "summary": str(item.get("summary") or "").strip(),
+                    "question": str(item.get("question") or "").strip(),
+                    "body": str(item.get("body") or ""),
+                    "fields": item.get("fields") or {},
+                }
+                if not isinstance(record_payload["fields"], dict):
+                    raise ValueError(f"records[{index-1}].fields must be an object.")
+                for asset_id, (asset, raw_bytes) in asset_entries.items():
+                    marker = "{{asset:" + asset_id + "}}"
+                    if marker not in json.dumps(record_payload, ensure_ascii=False):
+                        continue
+                    asset_kind = asset.get("kind")
+                    suffix = Path(str(asset.get("file"))).suffix.lower()
+                    with tempfile.TemporaryDirectory(prefix="nebnotes-package-asset-") as temp:
+                        temp_path = Path(temp) / ("upload" + suffix)
+                        temp_path.write_bytes(raw_bytes)
+                        if asset_kind == "image": validate_image(temp_path)
+                        elif asset_kind == "pdf": validate_pdf(temp_path)
+                        elif asset_kind == "video": validate_video(temp_path)
+                        elif asset_kind == "slides": validate_powerpoint(temp_path)
+                        elif asset_kind == "docx": validate_word_document(temp_path)
+                        else: raise ValueError(f"Unsupported asset type for {asset_id}: {asset_kind!r}")
+                    dest_dir, public_prefix = self._package_media_destination(asset_kind, context, suffix)
+                    dest_dir.mkdir(parents=True, exist_ok=True)
+                    digest = hashlib.sha256(raw_bytes).hexdigest()[:12]
+                    stored_name = f"{slug(Path(str(asset.get('file'))).stem)[:32]}-{digest}{suffix}"
+                    destination = dest_dir / stored_name
+                    if not destination.exists(): destination.write_bytes(raw_bytes)
+                    public_url = public_prefix + "/" + stored_name
+                    caption = str(asset.get("caption") or Path(str(asset.get("file"))).stem).replace(")", "")
+                    if asset_kind == "image":
+                        alt = str(asset.get("alt") or caption).replace("]", "")
+                        token = f"![{alt}]({public_url})"
+                    elif asset_kind == "pdf": token = f"@[pdf]({public_url}|{caption})"
+                    elif asset_kind == "slides": token = f"@[slides]({public_url}|{caption})"
+                    elif asset_kind == "docx": token = f"@[docx]({public_url}|{caption})"
+                    else: token = f"@[video]({public_url}|{caption})"
+                    record_payload = map_nested_strings(record_payload, lambda value: value.replace(marker, token))
+                unresolved = sorted(set(re.findall(r"\{\{asset:([^}]+)\}\}", json.dumps(record_payload, ensure_ascii=False))))
+                if unresolved:
+                    raise ValueError(f"record {index} refers to missing package asset IDs: {', '.join(unresolved)}")
+                record_payload["body"] = normalize_math_markdown(record_payload["body"])
+                record_payload["question"] = normalize_math_markdown(record_payload["question"])
+                draft={"schemaVersion":2,"id":"draft-"+uuid.uuid4().hex[:12],"contentType":kind,
+                       "contentLabel":label_by_type[kind],**record_payload,"context":context,"status":"draft",
+                       "createdAt":now_iso(),"updatedAt":now_iso()}
+                if not draft["body"].strip() and not draft["question"]:raise ValueError(f"records[{index-1}] has no body or question.")
+                created.append(draft)
+            DRAFT_ROOT.mkdir(parents=True,exist_ok=True)
+            for draft in created:atomic_json(DRAFT_ROOT/(draft["id"]+".json"),draft)
+            self._load_draft(created[0])
+            media_note = f"\n\n{len(asset_entries)} attached media file(s) imported into the local repository." if asset_entries else ""
+            messagebox.showinfo("Academic package imported",f"Imported {len(created)} separate private drafts.{media_note}\n\nThe first draft is open. The remaining drafts are in Draft Library.\n\nNo content has been published.",parent=self)
+        except Exception as exc:
+            messagebox.showerror("Package import failed",str(exc),parent=self)
+
+    def _export_package(self):
+        try:
+            draft=self._draft_data()
+            if not draft["title"] and not draft["body"].strip():raise ValueError("Add a title and content before exporting.")
+            path=filedialog.asksaveasfilename(title="Export NEB Notes academic package",defaultextension=".zip",initialfile="nebnotes-academic-package.zip",filetypes=[("Academic package ZIP","*.zip"),("JSON manifest only","*.json")])
+            if not path:return
+            record_payload = {
+                "contentType": draft["contentType"], "title": draft["title"],
+                "summary": draft["summary"], "question": draft["question"],
+                "body": draft["body"], "fields": draft["fields"],
+            }
+            refs = media_references(record_payload)
+            if Path(path).suffix.lower() == ".json":
+                if refs:
+                    raise ValueError("This draft references local images, PDFs, PowerPoint decks, Word documents or videos. JSON cannot contain their binary bytes; choose ZIP so the manifest and actual assets are exported together.")
+                payload={"schema":"nebnotes-academic-package","schemaVersion":2,
+                         "context":draft["context"],"records":[record_payload],"assets":[]}
+                Path(path).write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+            else:
+                assets=[]; media_files={}; url_to_asset_id={}
+                for index,(kind,url,alt,caption) in enumerate(refs,1):
+                    rel=url.lstrip("/")
+                    local=(ROOT/"web/public"/rel).resolve()
+                    try: local.relative_to((ROOT/"web/public").resolve())
+                    except ValueError: raise ValueError(f"Media path escapes web/public: {url}")
+                    if not local.is_file(): raise ValueError(f"Referenced media is missing locally: {url}")
+                    asset_id=f"asset-{index:03d}"
+                    entry=f"assets/{asset_id}{local.suffix.lower()}"
+                    assets.append({"id":asset_id,"kind":kind,"file":entry,"alt":alt,"caption":caption or local.stem})
+                    media_files[entry]=local.read_bytes()
+                    url_to_asset_id[url]=asset_id
+                manifest_record=replace_media_references_with_asset_tokens(record_payload,url_to_asset_id)
+                manifest={"schema":"nebnotes-academic-package","schemaVersion":2,"context":draft["context"],
+                          "records":[manifest_record],"assets":assets}
+                admin_bundle=build_admin_panel_payload(draft)
+                admin_instructions=build_admin_import_instructions(admin_bundle)
+                with zipfile.ZipFile(path,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
+                    archive.writestr("manifest.json",json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
+                    archive.writestr("admin-panel-import.json",json.dumps(admin_bundle,ensure_ascii=False,indent=2)+"\n")
+                    archive.writestr("ADMIN_IMPORT_INSTRUCTIONS.txt",admin_instructions)
+                    for name,data in media_files.items(): archive.writestr(name,data)
+            self.status.set("Academic package exported · text and referenced media bundled · not published")
+        except Exception as exc:messagebox.showerror("Package export failed",str(exc),parent=self)
+
+    def _draft_library(self):DraftLibrary(self,self._load_draft)
+    def _new(self):
+        if self.current_id and not messagebox.askyesno("New draft","Start a new draft? The current one will stay saved.",parent=self):return
+        self._autosave()
+        self.current_id=None;self.last_loaded=None;self.title_var.set("");self.summary_var.set("");self.question_var.set("");self.body.delete("1.0","end");self._default_fields();self.status.set("New private draft")
+
+    def _load_published(self):
+        try:
+            self._autosave()
+            kind=CONTENT_TYPES[self.content_label.get()]
+            ctx=self._context() if kind.startswith("school-") or kind=="bachelor-resource" else {"programme":"platform"}
+            folders=[]
+            if kind.startswith("school-"):
+                mapdir={"school-notes":"notes","school-question":"questions","school-numerical":"questions","school-important":"important","school-assignment":"assignments","school-model-paper":"model-papers"}
+                if kind == "school-notes": folders=[ROOT/"shared/data/editor-content/school", ROOT/"shared/data/editor-content/universal-studio/school/notes"]
+                else: folders=[ROOT/"shared/data/editor-content/school"/mapdir[kind], ROOT/"shared/data/editor-content/universal-studio/school"/mapdir[kind]]
+            elif kind=="bachelor-resource":folders=[ROOT/"shared/data/bachelors/editor-content"]
+            elif kind in {"notice", "result", "calendar-event"}:
+                platform_folder={"notice":"notices", "result":"results", "calendar-event":"calendar"}[kind]
+                folders=[ROOT/"shared/data/editor-content/universal-studio/platform"/platform_folder]
+            matches=[]
+            for folder in folders:
+                for path in folder.rglob("*.json") if folder.exists() else []:
+                    try:r=json.loads(path.read_text(encoding="utf-8"))
+                    except Exception:continue
+                    if kind.startswith("school-") and (str(r.get("grade"))!=str(ctx.get("grade")) or r.get("subjectId")!=ctx.get("subjectId") or r.get("chapterId")!=ctx.get("chapterId")):continue
+                    if kind=="school-question" and r.get("type")=="mcq": continue
+                    if kind=="school-numerical" and r.get("type") not in {"numerical","derivation"}: continue
+                    if kind=="bachelor-resource" and (r.get("courseId")!=ctx.get("courseId") or int(r.get("unitNumber",0))!=ctx.get("unitNumber")):continue
+                    if kind.startswith("school-") or kind=="bachelor-resource":
+                        if r.get("status") not in {"published", "verified"}: continue
+                    elif kind == "notice":
+                        if r.get("status") not in {"active", "archived", "expired"}: continue
+                    elif kind == "result":
+                        if not r.get("publicationStatus"): continue
+                    elif kind == "calendar-event":
+                        if r.get("status") not in {"Confirmed", "Scheduled Window", "Tentative", "Completed", "Updated", "Postponed"}: continue
+                    matches.append((path,r))
+            if not matches:messagebox.showinfo("No generated content found","No app-generated record of this type is present at the selected location. Legacy static TypeScript records remain read-only here.",parent=self);return
+            chosen=simpledialog.askstring("Load published content","Available records:\n"+"\n".join(f"{i+1}. {r.get('title',p.stem)}" for i,(p,r) in enumerate(matches))+"\n\nEnter the number to load:",parent=self)
+            if not chosen:return
+            n=int(chosen)-1
+            if not 0<=n<len(matches):raise ValueError("Choose a valid record number")
+            path,r=matches[n];self.current_id=r.get("id",path.stem);self.title_var.set(r.get("title",r.get("questionText","Existing content")));self.summary_var.set(r.get("summary",""));self.question_var.set(r.get("questionText",r.get("question","")));self.body.delete("1.0","end")
+            body_value = r.get("lessonText",r.get("content",r.get("fullVerifiedAnswer",r.get("finalAnswer",r.get("instructions",r.get("details",r.get("description",r.get("gradingSystemSummary",""))))))))
+            if kind == "notice": body_value = r.get("details", "")
+            elif kind == "calendar-event": body_value = r.get("description", "")
+            elif kind == "result": body_value = r.get("gradingSystemSummary", r.get("summary", ""))
+            self.body.insert("1.0",body_value)
+            self.last_loaded={"createdAt":now_iso(),"sourcePath":path.relative_to(ROOT).as_posix()}
+            if kind=="school-notes":fields={k:r.get(k) for k in ("definitions","formulas","stepByStepExamples","quickRevisionPoints","commonMistakesToAvoid","keyGlossary","sourceReferences")}
+            elif kind=="notice":fields={k:v for k,v in r.items() if k not in {"id","title","summary","details"}}
+            elif kind=="result":fields={k:v for k,v in r.items() if k not in {"id","title","summary","gradingSystemSummary"}}
+            elif kind=="calendar-event":fields={k:v for k,v in r.items() if k not in {"id","title","description"}}
+            else:fields={k:v for k,v in r.items() if k not in {"id","title","summary","lessonText","content","questionText","fullVerifiedAnswer","finalAnswer","status","grade","subjectId","chapterId","stream"}}
+            self.fields.delete("1.0","end");self.fields.insert("1.0",json.dumps(fields,ensure_ascii=False,indent=2));self.active_context=ctx;self.active_content_label=self.content_label.get();self.status.set("Loaded an existing generated record. Save as draft, edit and publish a pull request to replace it safely.")
+        except Exception as exc:messagebox.showerror("Could not load content",str(exc),parent=self)
+
+    def _preview(self):
+        try:
+            d=self._draft_data()
+            fields = d.get("fields", {})
+            structured = bool(fields.get("sections") or fields.get("subQuestions") or fields.get("questions") or fields.get("officialPortals"))
+            if not d["title"] or not (d["body"] or d["question"] or structured):raise ValueError("Enter a title and content or structured questions before previewing")
+            PREVIEW_ROOT.mkdir(parents=True,exist_ok=True);preview_id=uuid.uuid4().hex
+            atomic_json(PREVIEW_ROOT/(preview_id+".json"),d)
+            url=f"http://localhost:3000/editor-preview?id={preview_id}"
+            if not self._port_ready(3000):
+                command=["cmd.exe","/c","npm.cmd --prefix web run dev -- --hostname 127.0.0.1 --port 3000"] if os.name == "nt" else ["npm","--prefix","web","run","dev","--","--hostname","127.0.0.1","--port","3000"]
+                log_path=DRAFT_ROOT/"preview-server.log";log_path.parent.mkdir(parents=True,exist_ok=True)
+                log_handle=log_path.open("a",encoding="utf-8")
+                try: self.preview_process=subprocess.Popen(command,cwd=ROOT,stdout=log_handle,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,"CREATE_NEW_PROCESS_GROUP",0))
+                finally: log_handle.close()
+                self.status.set("Starting the local Next.js site renderer…")
+                self._open_preview_when_ready(url, attempts=45)
+            else:webbrowser.open(url)
+            self.status.set("Opening real website renderer preview · local only · not published")
+        except Exception as exc:messagebox.showerror("Preview could not start",str(exc),parent=self)
+    def _open_preview_when_ready(self, url: str, attempts: int):
+        if self._port_ready(3000):
+            webbrowser.open(url)
+            self.status.set("Real website renderer preview opened · local only · not published")
+        elif attempts > 0:
+            self.after(1000, lambda: self._open_preview_when_ready(url, attempts - 1))
+        else:
+            self.status.set("Preview server did not start. Check Node.js / npm output and try again.")
+            messagebox.showerror("Preview server unavailable", "The Next.js development server did not become ready. No content was published.", parent=self)
+
+    @staticmethod
+    def _port_ready(port:int)->bool:
+        import socket
+        with socket.socket() as s:return s.connect_ex(("127.0.0.1",port))==0
+
+    def _convert_date_values(self, raw: str | None = None, system: str | None = None) -> dict:
+        return convert_repository_date(ROOT, system or self.date_system.get(), raw if raw is not None else self.date_ad.get())
+
+    def _convert_date(self):
+        try:
+            converted=self._convert_date_values()
+            fields=self._read_fields();kind=CONTENT_TYPES[self.content_label.get()]
+            if kind=="notice":fields.update({"publishedAtBS":converted["dateBS"],"publishedAtAD":converted["dateAD"],"publishedAtISO":converted["isoDate"]})
+            elif kind=="result":fields.update({"publishedDateBS":converted["dateBS"],"publishedDateAD":converted["dateAD"]})
+            elif kind=="calendar-event":fields.update({"dateBS":converted["dateBS"],"dateAD":converted["dateAD"],"isoDate":converted["isoDate"],"yearBS":converted["yearBS"],"monthBS":converted["monthBS"],"dayBS":converted["dayBS"],"yearAD":converted["yearAD"],"monthAD":converted["monthAD"],"dayAD":converted["dayAD"]})
+            fields["dateConversionSource"]={"enteredSystem":self.date_system.get(),"enteredValue":self.date_ad.get().strip(),"converter":"repository nepdate-core via calendarEngine"}
+            self._write_fields(fields)
+            self.status.set(f"Date converted with nepdate-core: {converted['dateBS']} ↔ {converted['dateAD']}")
+        except Exception as exc:messagebox.showerror("Date conversion failed",str(exc),parent=self)
+
+    def _prepare_notice_date(self, draft: dict) -> dict:
+        """Complete notice publication metadata automatically before validation/publishing."""
+        before=dict(draft.get("fields") or {})
+        normalized=normalize_notice_publication_fields(draft,ROOT)
+        after=normalized.get("fields",{})
+        if after != before:
+            self._write_fields(after)
+            self.status.set("Notice publication date normalized automatically from the date control.")
+        return normalized
+
+    def _publish(self):
+        try:
+            # Snapshot first, before parsing/validation/network calls. A malformed
+            # Advanced-fields JSON edit must never cause the rest of the form to be lost.
+            recovery=self._draft_data(allow_invalid_fields=True)
+            if not recovery["title"]:raise ValueError("Title is required. Your current form remains open and unchanged.")
+            DRAFT_ROOT.mkdir(parents=True,exist_ok=True)
+            atomic_json(DRAFT_ROOT/(recovery["id"]+".json"),recovery)
+            atomic_json(DRAFT_ROOT/"recovery.json",recovery)
+            self.current_id=recovery["id"]
+            kind=CONTENT_TYPES[self.content_label.get()]
+            if "fieldsText" in recovery:
+                raise ValueError("Your content has been saved safely as a private draft. The Structured fields panel is not valid JSON yet; correct that panel before publishing. The rest of your notes have not been removed.")
+            d=self._draft_data();kind=CONTENT_TYPES[self.content_label.get()]
+            if kind=="notice":
+                d=self._prepare_notice_date(d)
+                # Persist the completed canonical dates into the private draft before any network operation.
+                atomic_json(DRAFT_ROOT/(d["id"]+".json"),d);atomic_json(DRAFT_ROOT/"recovery.json",d)
+            if kind=="school-mcq-draft":raise ValueError("MCQ publishing is blocked because QuizPlayer exposes answer keys in client data. The draft remains local/private.")
+            if kind not in SUPPORTED:raise ValueError("This content type has no verified student-facing registry adapter")
+            review = publication_review_summary(d,self.courses,self.school)
+            auto_merge=False
+            prompt=("This will validate the content, create a clean worktree from latest origin/master, push a new content branch and open a draft PR. The PR will remain open for review; this workflow will not merge it or deploy the live website.\n\n" + review + "\n\nContinue?")
+            if not messagebox.askyesno("Review exact publishing scope",prompt,parent=self):return
+            self.status.set("Private draft saved ✓ · validating and preparing a clean worktree from latest GitHub master…");self.update_idletasks()
+            result=publish_draft(d,ROOT,auto_merge_after_checks=auto_merge)
+            try:self._record_publication(d,result)
+            except Exception as history_error:self.status.set("PR created, but its local history entry could not be saved: "+str(history_error))
+            action_label="Existing PR reused" if result.get("existing") else "PR created"
+            self.status.set(f"Draft saved ✓ · validation passed ✓ · PR #{result['pr_number']} {action_label.lower()} ✓")
+            media_count = len(result.get("media_asset_paths", []))
+            staged_count = len(result.get("staged_paths", []))
+            messagebox.showinfo("GitHub publication PR",f"GitHub publication workflow completed.\n\nPR: {result['pr_url']}\nBranch: {result['branch']}\nCommit: {result['commit'][:12]}\nRecord: {result.get('published_record_path','')}\nMedia files included: {media_count}\nFiles staged (record + media + required indexes): {staged_count}\n\n{result.get('auto_merge_message','Manual review PR created; not merged.')}\n\nThe Studio never pushes directly to master or bypasses required checks.",parent=self)
+            webbrowser.open(result["pr_url"])
+        except Exception as exc:
+            self.status.set("Publishing failed: "+str(exc));messagebox.showerror("Could not publish",str(exc),parent=self)
+    def _close(self):
+        try:self._autosave()
+        except Exception:pass
+        self.destroy()
+
+
+def main() -> int:
+    if sys.version_info < (3, 10):
+        raise RuntimeError("NEB Notes Nepal Content Studio requires Python 3.10 or newer")
+    app=ContentStudio();app.mainloop();return 0
+
+if __name__=="__main__":
+    try:raise SystemExit(main())
+    except Exception as exc:
+        try:messagebox.showerror("NEB Notes Nepal — Content Studio",str(exc))
+        except Exception:print(exc)
+        raise
