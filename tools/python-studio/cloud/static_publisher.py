@@ -128,10 +128,22 @@ def inspect_static_module_writability(repo: Path, rel_path: str) -> dict[str, An
         return {"ok": False, "readOnly": True, "reason": (res.stderr or res.stdout or "AST inspect failed").strip()}
 
 
-def apply_static_record_patch(repo: Path, rel_path: str, record: dict[str, Any], mode: str = "update") -> dict[str, Any]:
-    """Patch a `.json` or `.ts` static record in `repo` using AST safety and return modified paths."""
+def apply_static_record_patch(
+    repo: Path,
+    rel_path: str,
+    record: dict[str, Any],
+    mode: str = "update",
+    tooling_repo: Path | None = None,
+) -> dict[str, Any]:
+    """Patch a static record in `repo`, using Node/TypeScript tooling from `tooling_repo`.
+
+    This matters for clean worktrees: production content is checked out from origin/master,
+    but the Studio-only AST patcher and installed TypeScript dependencies live in the
+    active Studio checkout, not in that temporary worktree.
+    """
     target = (repo / rel_path).resolve()
     target.relative_to((repo / "shared/data").resolve())
+    tool_root = (tooling_repo or repo).resolve()
     modified = [rel_path]
 
     if target.suffix == ".json":
@@ -139,14 +151,16 @@ def apply_static_record_patch(repo: Path, rel_path: str, record: dict[str, Any],
         target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return {"ok": True, "modifiedPaths": modified}
 
-    patcher = repo / "scripts/studio_ts_patcher.mjs"
+    patcher = tool_root / "scripts/studio_ts_patcher.mjs"
+    if not patcher.is_file():
+        raise RuntimeError("Missing Studio TypeScript AST patcher in the active tooling checkout.")
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
         json.dump(record, tf, ensure_ascii=False, indent=2)
         tmp_json = Path(tf.name)
     try:
         res = subprocess.run(
             ["node", str(patcher), str(target), mode, str(tmp_json)],
-            cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
+            cwd=tool_root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
         )
         parsed = json.loads((res.stdout or "{}").strip().splitlines()[-1])
         if res.returncode != 0 or not parsed.get("ok"):
@@ -157,8 +171,8 @@ def apply_static_record_patch(repo: Path, rel_path: str, record: dict[str, Any],
     # Regenerate MCQ answer-key map when an MCQ record is updated/inserted
     if record.get("type") == "mcq":
         tsx_candidates = [
-            repo / "web/node_modules/tsx/dist/cli.mjs",
-            repo.parent / "EduAPP/web/node_modules/tsx/dist/cli.mjs",
+            tool_root / "web/node_modules/tsx/dist/cli.mjs",
+            tool_root.parent / "EduAPP/web/node_modules/tsx/dist/cli.mjs",
         ]
         tsx = next((p for p in tsx_candidates if p.is_file()), None)
         gen_script = repo / "scripts/generate-mcq-answer-key.ts"
@@ -192,7 +206,9 @@ def publish_static_record_pr(
             ["git", "-C", str(repo), "worktree", "add", "-b", branch, str(worktree), "origin/master"],
             check=True, capture_output=True, text=True,
         )
-        patch_res = apply_static_record_patch(worktree, rel_path, record, mode=mode)
+        patch_res = apply_static_record_patch(
+            worktree, rel_path, record, mode=mode, tooling_repo=repo
+        )
         for p in patch_res["modifiedPaths"]:
             subprocess.run(["git", "-C", str(worktree), "add", p], check=True, capture_output=True, text=True)
         msg = commit_message or f"content-studio: {mode} static record {record.get('id')}"
