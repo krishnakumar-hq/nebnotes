@@ -156,7 +156,7 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
         const vimeo = url.match(/vimeo\.com\/([0-9]{1,20})/);
         const embed = youtube ? 'https://www.youtube-nocookie.com/embed/' + youtube[1]
           : vimeo ? 'https://player.vimeo.com/video/' + vimeo[1] : '';
-        if (!embed) return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Open educational video</a>';
+        if (!embed) return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">Open educational video</a>';
         return storeBlock('<div class="my-5 w-full overflow-hidden rounded-xl bg-black" style="aspect-ratio:16/9"><iframe src="' + embed + '" title="Educational video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen class="h-full w-full border-0"></iframe></div>');
       }
     );
@@ -184,6 +184,7 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
         return storeBlock('<div class="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="min-w-0"><p class="font-semibold text-slate-900">' + label + '</p><p class="text-xs text-slate-600">PowerPoint slide deck (.pptx)</p></div><a href="' + path + '" download class="inline-flex shrink-0 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Download slides</a></div>');
       }
     );
+
     const codeTokens: string[] = [];
     const inlineCodePattern = new RegExp(tick + '([^' + tick + '\\n]+?)' + tick, 'g');
     html = html.replace(inlineCodePattern, (_match, code: string) => {
@@ -247,7 +248,125 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
   while (index < lines.length) {
     const line = lines[index];
     const trimmed = line.trim();
-    const fencePattern = new RegExp('^\\s*(' + tick + '{3,}|~{3,})([A-Za-z0-9_-]*)\\s*(
+    const fencePattern = new RegExp('^\\s*(' + tick + '{3,}|~{3,})([A-Za-z0-9_-]*)\\s*$');
+    const fence = line.match(fencePattern);
+    if (fence) {
+      flushParagraph();
+      const marker = fence[1][0];
+      const minimumLength = fence[1].length;
+      const language = fence[2];
+      const code: string[] = [];
+      index++;
+      while (index < lines.length) {
+        const candidate = lines[index].trim();
+        const closingFence = new RegExp('^' + marker + '{' + minimumLength + ',}$');
+        if (candidate[0] === marker && closingFence.test(candidate)) {
+          index++;
+          break;
+        }
+        code.push(lines[index]);
+        index++;
+      }
+      const languageClass = language ? ' class="language-' + language + '"' : '';
+      output.push('<pre class="lesson-code-block"><code' + languageClass + '>' + code.join('\n') + '</code></pre>');
+      continue;
+    }
+    if (!trimmed) {
+      flushParagraph();
+      index++;
+      continue;
+    }
+    if (blockMathIds.has(trimmed)) {
+      flushParagraph();
+      output.push(trimmed);
+      index++;
+      continue;
+    }
+    const markdownHeading = trimmed.match(/^(#{1,6})\s+(.+)$/);
+    if (markdownHeading) {
+      addHeading(markdownHeading[1].length, markdownHeading[2]);
+      index++;
+      continue;
+    }
+    const boldHeading = trimmed.match(/^\*\*(.+?)\*\*$/);
+    if (boldHeading) {
+      addHeading(boldHeadingLevel(boldHeading[1]), boldHeading[1]);
+      index++;
+      continue;
+    }
+    if (/^Introduction$/i.test(trimmed) && output.length === 0) {
+      addHeading(2, trimmed);
+      index++;
+      continue;
+    }
+    if (/^(?:---+|___+|\*\*\*)$/.test(trimmed)) {
+      flushParagraph();
+      output.push('<hr class="lesson-divider" />');
+      index++;
+      continue;
+    }
+    if (/^\|.*\|$/.test(trimmed) && index + 1 < lines.length && isTableSeparator(lines[index + 1])) {
+      flushParagraph();
+      const header = cells(trimmed);
+      index += 2;
+      const rows: string[][] = [];
+      while (index < lines.length && /^\s*\|.*\|\s*$/.test(lines[index])) {
+        rows.push(cells(lines[index]));
+        index++;
+      }
+      let table = '<div class="lesson-table-wrap"><table class="lesson-table"><thead><tr>';
+      header.forEach((cell) => { table += '<th scope="col">' + renderInline(cell) + '</th>'; });
+      table += '</tr></thead><tbody>';
+      rows.forEach((row) => {
+        table += '<tr>';
+        header.forEach((_cell, cellIndex) => { table += '<td>' + renderInline(row[cellIndex] || '') + '</td>'; });
+        table += '</tr>';
+      });
+      table += '</tbody></table></div>';
+      output.push(table);
+      continue;
+    }
+    if (/^\s*&gt;\s+/.test(line)) {
+      flushParagraph();
+      const quote: string[] = [];
+      while (index < lines.length && /^\s*&gt;\s+/.test(lines[index])) {
+        quote.push(renderInline(lines[index].replace(/^\s*&gt;\s+/, '')));
+        index++;
+      }
+      output.push('<blockquote class="lesson-blockquote"><p>' + quote.join(' ') + '</p></blockquote>');
+      continue;
+    }
+    const bullet = trimmed.match(/^[-*+]\s+(.+)$/);
+    const ordered = trimmed.match(/^(\d+)[.)]\s+(.+)$/);
+    if (bullet || ordered) {
+      flushParagraph();
+      const isOrdered = Boolean(ordered);
+      const start = ordered ? Number(ordered[1]) : 1;
+      const items: string[] = [];
+      while (index < lines.length) {
+        const candidate = lines[index].trim();
+        const item = isOrdered ? candidate.match(/^(\d+)[.)]\s+(.+)$/) : candidate.match(/^[-*+]\s+(.+)$/);
+        if (!item) break;
+        items.push('<li>' + renderInline(isOrdered ? item[2] : item[1]) + '</li>');
+        index++;
+      }
+      const tag = isOrdered ? 'ol' : 'ul';
+      const attrs = isOrdered && start !== 1 ? ' start="' + start + '"' : '';
+      const listClass = isOrdered ? 'lesson-list lesson-ordered-list' : 'lesson-list lesson-bullet-list';
+      output.push('<' + tag + attrs + ' class="' + listClass + '">' + items.join('') + '</' + tag + '>');
+      continue;
+    }
+    paragraph.push(line);
+    index++;
+  }
+  flushParagraph();
+  return blockFragments.reduce(
+    (value, fragment, index) => value.split('\uE100BLOCK' + index + 'END\uE101').join(fragment),
+    output.join('\n')
+  );
+}
+
+function findBackslashDelimiter(
   text: string,
   delimiter: '[' | ']' | '(' | ')',
   from = 0,
@@ -607,941 +726,6 @@ function renderMathToString(content: string, block: boolean = false): string {
       html = html.replace(item.id, () => rendered);
     } else {
       const rendered = `<span class="inline-katex">${safeKatexRender(item.math, false)}</span>`;
-      html = html.replace(item.id, () => rendered);
-    }
-  }
-
-  // Clean redundant <br/> adjacent to display math wrappers
-  html = html.replace(/<br\s*\/?>\s*(<div class="katex-display)/g, '$1');
-  html = html.replace(/(<\/div>)\s*<br\s*\/?>/g, '$1');
-
-  return html;
-}
-
-export const MathRenderer: React.FC<MathRendererProps> = ({
-  content,
-  math,
-  className = '',
-  block = false,
-  inline = false,
-}) => {
-  const rawText = content ?? math ?? '';
-  // Check if formula is a raw LaTeX expression missing standard dollar/bracket delimiters
-  const hasDelimiters = rawText.includes('$') || /\\+[([]/.test(rawText);
-  const isPureLatexFormula = !hasDelimiters && (
-    rawText.startsWith('\\') ||
-    /\\(?:lim|frac|dfrac|sqrt|sum|int|begin|left|alpha|beta|theta|pi|sin|cos|tan|log|ln)\b/.test(rawText)
-  ) && !rawText.includes('\n\n') && !rawText.startsWith('#');
-
-  const normalizedContent = (isPureLatexFormula || (!content && Boolean(math) && !hasDelimiters))
-    ? (block ? `$$${rawText}$$` : `$${rawText}$`)
-    : rawText;
-
-  const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  if (inline) {
-    return (
-      <span className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}>
-        <span ref={containerRef as React.RefObject<HTMLSpanElement>} dangerouslySetInnerHTML={{ __html: renderedHtml }} />
-        <InlinePdfMarkerHydrator key={renderedHtml} containerRef={containerRef} />
-      </span>
-    );
-  }
-
-  return (
-    <div className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}>
-      <div ref={containerRef} dangerouslySetInnerHTML={{ __html: renderedHtml }} />
-      <InlinePdfMarkerHydrator key={renderedHtml} containerRef={containerRef} />
-    </div>
-  );
-};
-);
-    const fence = line.match(fencePattern);
-    if (fence) {
-      flushParagraph();
-      const marker = fence[1][0];
-      const minimumLength = fence[1].length;
-      const language = fence[2];
-      const code: string[] = [];
-      index++;
-      while (index < lines.length) {
-        const candidate = lines[index].trim();
-        if (candidate[0] === marker && candidate.length >= minimumLength && new RegExp('^' + marker + '{' + minimumLength + ',}(
-  text: string,
-  delimiter: '[' | ']' | '(' | ')',
-  from = 0,
-): { start: number; end: number } | null {
-  let cursor = from;
-  while (cursor < text.length) {
-    const start = text.indexOf('\\', cursor);
-    if (start === -1) return null;
-    let end = start;
-    while (end < text.length && text[end] === '\\') end++;
-    if (text[end] === delimiter) {
-      const after = text.slice(end);
-      if (!(delimiter === '[' && /^\[[0-9.]+(?:pt|em|px|ex|mm|cm)\]/.test(after))) {
-        return { start, end: end + 1 };
-      }
-    }
-    cursor = end + 1;
-  }
-  return null;
-}
-
-interface MathItem {
-  id: string;
-  type: 'inline' | 'block';
-  math: string;
-}
-
-function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: MathItem[] } {
-  const mathItems: MathItem[] = [];
-  let tokenizedText = '';
-  let remaining = rawText;
-
-  while (remaining.length > 0) {
-    type Candidate = { type: 'block' | 'inline'; startIdx: number; endIdx: number; math: string; leadText: string };
-    const candidates: Candidate[] = [];
-
-    // Find $$
-    const dblDollarIdx = remaining.indexOf('$$');
-    if (dblDollarIdx !== -1) {
-      const closingIdx = remaining.indexOf('$$', dblDollarIdx + 2);
-      if (closingIdx !== -1) {
-        candidates.push({
-          type: 'block',
-          startIdx: dblDollarIdx,
-          endIdx: closingIdx + 2,
-          math: remaining.substring(dblDollarIdx + 2, closingIdx),
-          leadText: remaining.substring(0, dblDollarIdx),
-        });
-      }
-    }
-
-    // Find canonical or legacy over-escaped \[...\] display delimiters.
-    const bracketOpen = findBackslashDelimiter(remaining, '[');
-    if (bracketOpen) {
-      const bracketClose = findBackslashDelimiter(remaining, ']', bracketOpen.end);
-      if (bracketClose) {
-        candidates.push({
-          type: 'block',
-          startIdx: bracketOpen.start,
-          endIdx: bracketClose.end,
-          math: remaining.substring(bracketOpen.end, bracketClose.start),
-          leadText: remaining.substring(0, bracketOpen.start),
-        });
-      }
-    }
-
-    // Find standalone \begin{aligned|align|align*|cases}...\end{...} without $$ delimiters
-    const envMatch = remaining.match(/\\begin\{(aligned|align\*?|cases)\}[\s\S]*?\\end\{\1\}/);
-    if (envMatch && envMatch.index !== undefined) {
-      candidates.push({
-        type: 'block',
-        startIdx: envMatch.index,
-        endIdx: envMatch.index + envMatch[0].length,
-        math: envMatch[0],
-        leadText: remaining.substring(0, envMatch.index),
-      });
-    }
-
-    // Find $ (single dollar inline, not $$)
-    let sIdx = 0;
-    while (sIdx < remaining.length) {
-      const dollar = remaining.indexOf('$', sIdx);
-      if (dollar === -1) break;
-      if (remaining[dollar + 1] === '$') {
-        sIdx = dollar + 2;
-        continue;
-      }
-      // Look for closing single dollar (stop search at paragraph breaks)
-      let closeD = dollar + 1;
-      let foundClose = -1;
-      while (closeD < remaining.length) {
-        if (remaining[closeD] === '$' && remaining[closeD - 1] !== '\\' && remaining[closeD + 1] !== '$') {
-          foundClose = closeD;
-          break;
-        }
-        if (remaining[closeD] === '\n' && remaining[closeD + 1] === '\n') {
-          break;
-        }
-        closeD++;
-      }
-
-      if (foundClose !== -1) {
-        candidates.push({
-          type: 'inline',
-          startIdx: dollar,
-          endIdx: foundClose + 1,
-          math: remaining.substring(dollar + 1, foundClose),
-          leadText: remaining.substring(0, dollar),
-        });
-        break;
-      }
-      sIdx = dollar + 1;
-    }
-
-    // Find canonical or legacy over-escaped \( ... \) inline delimiters.
-    const parenOpen = findBackslashDelimiter(remaining, '(');
-    if (parenOpen) {
-      const parenClose = findBackslashDelimiter(remaining, ')', parenOpen.end);
-      if (parenClose) {
-        candidates.push({
-          type: 'inline',
-          startIdx: parenOpen.start,
-          endIdx: parenClose.end,
-          math: remaining.substring(parenOpen.end, parenClose.start),
-          leadText: remaining.substring(0, parenOpen.start),
-        });
-      }
-    }
-
-    // Find unescaped standalone LaTeX patterns in chemistry/physics/calculus (e.g. \beta^-, \mathrm{...}, \theta, \vec{F}, \text{...})
-    const unescapedRegex = /(?:\\(?:d?frac)\s*\{[^{}]*\}\s*\{[^{}]*\}|\\sqrt(?:\[[^\]]*\])?\{[^{}]*\}|\\(?:mathrm|mathbf|text)\{[^{}]*\}|\\(?:vec|hat)\{[^{}]*\}|\\(?:int|sum|prod|lim)(?:_[^{}\s]+|\^[^{}\s]+|\{[^{}]*\})*|\\(?:Delta|theta|tau|mu|alpha|beta|gamma|omega|rho|lambda|sigma|phi|pi|psi|eta|zeta)\b|\\(?:times|cdot|approx|implies|rightarrow|rightleftharpoons|propto|le|ge|pm|to|ne|infty)\b|\\(?:sin|cos|tan|sec|csc|cot|log|ln)\b|\\quad\b|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?)/;
-    const unescapedMatch = remaining.match(unescapedRegex);
-    if (unescapedMatch && unescapedMatch.index !== undefined) {
-      candidates.push({
-        type: 'inline',
-        startIdx: unescapedMatch.index,
-        endIdx: unescapedMatch.index + unescapedMatch[0].length,
-        math: unescapedMatch[0],
-        leadText: remaining.substring(0, unescapedMatch.index),
-      });
-    }
-
-    if (candidates.length === 0) {
-      tokenizedText += remaining;
-      break;
-    }
-
-    candidates.sort((a, b) => a.startIdx - b.startIdx);
-    const earliest = candidates[0];
-
-    tokenizedText += earliest.leadText;
-    const tokenId = `KATEXPHMATH${mathItems.length}END`;
-    mathItems.push({
-      id: tokenId,
-      type: earliest.type,
-      math: earliest.math.trim(),
-    });
-    tokenizedText += tokenId;
-
-    remaining = remaining.substring(earliest.endIdx);
-  }
-
-  return { tokenizedText, mathItems };
-}
-
-function cleanMath(str: string): string {
-  let s = normalizeLatexBackslashes(str.trim());
-  // Strip outer delimiters if present so KaTeX never receives redundant nested delimiters
-  s = s.replace(/^\$\$+/, '').replace(/\$\$+$/, '').trim();
-  s = s.replace(/^\\\[/, '').replace(/\\\]$/, '').trim();
-  s = s.replace(/^\$+/, '').replace(/\$+$/, '').trim();
-  s = s.replace(/^\\\(/, '').replace(/\\\)$/, '').trim();
-  // Restore accidental JS escape control characters
-  s = s.replace(/[\u0008]egin/g, '\\begin');
-  s = s.replace(/[\u0008]ullet/g, '\\bullet');
-  s = s.replace(/[\u0008]eta/g, '\\beta');
-  s = s.replace(/[\u000c]rac/g, '\\frac');
-  s = s.replace(/[\u0009]ext/g, '\\text');
-  // Fix unescaped percentage signs in math (e.g. 1% HgSO4 -> 1\% HgSO4)
-  s = s.replace(/(?<!\\)%/g, '\\%');
-  // Fix double escaped superscript circles or bullets
-  s = s.replace(/\^\\\\circ/g, '^{\\circ}');
-  s = s.replace(/\^\\circ/g, '^{\\circ}');
-  s = s.replace(/\^\\\\bullet/g, '^{\\bullet}');
-  s = s.replace(/\^\\bullet/g, '^{\\bullet}');
-  // Normalize LaTeX align environments to KaTeX-compatible aligned
-  s = s.replace(/\\begin\{align\*?\}/g, '\\begin{aligned}');
-  s = s.replace(/\\end\{align\*?\}/g, '\\end{aligned}');
-  // Repair accidental single-backslash \[8pt] row-spacing or literal \n inside aligned blocks (never touch \ne, \neq, \nu, \nabla, \not)
-  s = s.replace(/(?<!\\)\\(\[[0-9.]+(?:pt|em|px|ex)\])/g, '\\\\$1');
-  s = s.replace(/\\n(?=\\(?:begin|end)|f\(|f'|&=|\s)/g, '\n');
-  return s;
-}
-
-/**
- * Ensures chained display equations occupy their own visual line with vertically aligned '='
- */
-function alignDisplayMath(s: string): string {
-  if (
-    s.includes('\\begin{aligned}') ||
-    s.includes('\\begin{cases}') ||
-    s.includes('\\begin{matrix}') ||
-    s.includes('\\begin{pmatrix}') ||
-    s.includes('\\begin{bmatrix}') ||
-    s.includes('\\begin{vmatrix}') ||
-    s.includes('\\iff') ||
-    s.includes('\\implies')
-  ) {
-    if (s.includes('\\begin{aligned}') && !s.includes('pt]')) {
-      return s.replace(/\\\\(?!\s*\[)/g, '\\\\[8pt]');
-    }
-    return s;
-  }
-
-  // Find top-level '=' at brace/paren/bracket depth 0
-  let braceDepth = 0;
-  let parenDepth = 0;
-  let bracketDepth = 0;
-  const splitIndices: number[] = [];
-
-  for (let i = 0; i < s.length; i++) {
-    const char = s[i];
-    if (char === '{') braceDepth++;
-    else if (char === '}') braceDepth = Math.max(0, braceDepth - 1);
-    else if (char === '(') parenDepth++;
-    else if (char === ')') parenDepth = Math.max(0, parenDepth - 1);
-    else if (char === '[') bracketDepth++;
-    else if (char === ']') bracketDepth = Math.max(0, bracketDepth - 1);
-    else if (char === '=' && braceDepth === 0 && parenDepth === 0 && bracketDepth === 0) {
-      const prev = i > 0 ? s[i - 1] : '';
-      const next = i < s.length - 1 ? s[i + 1] : '';
-      if (!/[!<>:=]/.test(prev) && next !== '=') {
-        splitIndices.push(i);
-      }
-    }
-  }
-
-  const trimmed = s.trim();
-  const startsWithEq = trimmed.startsWith('=');
-  if (splitIndices.length <= 1 && !startsWithEq) {
-    return s;
-  }
-
-  let parts: string[] = [];
-  let lastIdx = 0;
-  for (const idx of splitIndices) {
-    parts.push(s.substring(lastIdx, idx).trim());
-    lastIdx = idx + 1;
-  }
-  parts.push(s.substring(lastIdx).trim());
-  parts = parts.filter((p) => p.length > 0);
-
-  if (parts.length < 2 && !startsWithEq) return s;
-
-  let lines: string[] = [];
-  if (startsWithEq) {
-    lines = parts.map((p) => '&= ' + p);
-  } else {
-    lines.push(parts[0] + ' &= ' + parts[1]);
-    for (let i = 2; i < parts.length; i++) {
-      lines.push('&= ' + parts[i]);
-    }
-  }
-
-  return '\\begin{aligned}\n' + lines.join(' \\\\[8pt]\n') + '\n\\end{aligned}';
-}
-
-function latexFallbackText(source: string): string {
-  return source
-    .replace(/\\(?:left|right|displaystyle|textstyle)\b/g, '')
-    .replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, '$1')
-    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)')
-    .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
-    .replace(/\\(?:rightarrow|to)\b/g, '→')
-    .replace(/\\(?:neq|ne)\b/g, '≠')
-    .replace(/\\(?:le|leq)\b/g, '≤')
-    .replace(/\\(?:ge|geq)\b/g, '≥')
-    .replace(/\\cdot\b/g, '·')
-    .replace(/\\times\b/g, '×')
-    .replace(/\\pi\b/g, 'π')
-    .replace(/\\infty\b/g, '∞')
-    .replace(/\\([{}])/g, '$1')
-    .replace(/\\[a-zA-Z]+/g, '')
-    .replace(/[{}]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function safeKatexRender(math: string, displayMode: boolean): string {
-  let cleaned = cleanMath(math);
-  if (displayMode) cleaned = alignDisplayMath(cleaned);
-  try {
-    return katex.renderToString(cleaned, {
-      displayMode,
-      throwOnError: true,
-      output: 'htmlAndMathml',
-      strict: false,
-      trust: false,
-      maxSize: 500,
-      maxExpand: 1000,
-    });
-  } catch {
-    const fallbackText = escapeHtml(latexFallbackText(cleaned));
-    return displayMode
-      ? '<div class="katex-display math-display-wrapper my-3 font-medium" role="note">' + fallbackText + '</div>'
-      : '<span class="inline-katex inline-block px-0.5 font-medium" role="note">' + fallbackText + '</span>';
-  }
-}
-
-/**
- * Ensures formula string is formatted as display math ($$...$$)
- */
-export function ensureDisplayMath(formula: string): string {
-  if (!formula) return '';
-  const trimmed = formula.trim();
-  if (trimmed.startsWith('$$')) return trimmed;
-  const bracket = trimmed.match(/^\\+\[([\s\S]*)\\+\]$/);
-  if (bracket) return `$$${bracket[1]}$$`;
-  const paren = trimmed.match(/^\\+\(([\s\S]*)\\+\)$/);
-  if (paren) return `$$${paren[1]}$$`;
-  if (trimmed.startsWith('$') && trimmed.endsWith('$') && !trimmed.slice(1, -1).includes('$')) {
-    return `$$${trimmed.slice(1, -1)}$$`;
-  }
-  return `$$${trimmed}$$`;
-}
-
-/**
- * Ensures value/parameter string with LaTeX markup is formatted as math ($...$)
- */
-export function ensureInlineMath(val: string): string {
-  if (!val) return '';
-  const trimmed = val.trim();
-  if (trimmed.startsWith('$') || /^\\+[([]/.test(trimmed)) return trimmed;
-  if (/\\(?:text|times|cdot|frac|sqrt|vec|hat|theta|tau|mu|Delta|alpha|beta|gamma|omega|approx|implies|le|ge|pm)\b|[=><]/.test(trimmed)) {
-    return `$${trimmed}$`;
-  }
-  return trimmed;
-}
-
-function renderMathToString(content: string, block: boolean = false): string {
-  if (!content) return '';
-
-  // Defensive normalization for accidental literal \n sequences (never touch \ne, \neq, \nu, \nabla, \not, \newline, \noindent)
-  const normalizedInput = content.replace(/\\n(?=\\(?:begin|end)|[A-Z][a-z]|\*\*)/g, '\n');
-
-  if (block) {
-    const stripped = cleanMath(normalizedInput);
-    return `<div class="katex-display math-display-wrapper my-2 overflow-x-auto">${safeKatexRender(stripped, true)}</div>`;
-  }
-
-  const { tokenizedText, mathItems } = tokenizeMath(normalizedInput);
-  let html = renderMarkdownText(tokenizedText);
-
-  for (const item of mathItems) {
-    if (item.type === 'block') {
-      const rendered = `<div class="katex-display math-display-wrapper my-3 overflow-x-auto">${safeKatexRender(item.math, true)}</div>`;
-      html = html.replace(item.id, () => rendered);
-    } else {
-      const rendered = `<span class="inline-katex inline-block px-0.5">${safeKatexRender(item.math, false)}</span>`;
-      html = html.replace(item.id, () => rendered);
-    }
-  }
-
-  // Clean redundant <br/> adjacent to display math wrappers
-  html = html.replace(/<br\s*\/?>\s*(<div class="katex-display)/g, '$1');
-  html = html.replace(/(<\/div>)\s*<br\s*\/?>/g, '$1');
-
-  return html;
-}
-
-export const MathRenderer: React.FC<MathRendererProps> = ({
-  content,
-  math,
-  className = '',
-  block = false,
-  inline = false,
-}) => {
-  const rawText = content ?? math ?? '';
-  // Check if formula is a raw LaTeX expression missing standard dollar/bracket delimiters
-  const hasDelimiters = rawText.includes('$') || /\\+[([]/.test(rawText);
-  const isPureLatexFormula = !hasDelimiters && (
-    rawText.startsWith('\\') ||
-    /\\(?:lim|frac|dfrac|sqrt|sum|int|begin|left|alpha|beta|theta|pi|sin|cos|tan|log|ln)\b/.test(rawText)
-  ) && !rawText.includes('\n\n') && !rawText.startsWith('#');
-
-  const normalizedContent = (isPureLatexFormula || (!content && Boolean(math) && !hasDelimiters))
-    ? (block ? `$$${rawText}$$` : `$${rawText}$`)
-    : rawText;
-
-  const renderedHtml = useMemo(() => renderMathToString(normalizedContent || '', block), [normalizedContent, block]);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  if (inline) {
-    return (
-      <span className={`math-content text-[#1D1D1F] leading-relaxed inline ${className}`}>
-        <span ref={containerRef as React.RefObject<HTMLSpanElement>} dangerouslySetInnerHTML={{ __html: renderedHtml }} />
-        <InlinePdfMarkerHydrator key={renderedHtml} containerRef={containerRef} />
-      </span>
-    );
-  }
-
-  return (
-    <div className={`math-content text-[#1D1D1F] leading-relaxed ${className}`}>
-      <div ref={containerRef} dangerouslySetInnerHTML={{ __html: renderedHtml }} />
-      <InlinePdfMarkerHydrator key={renderedHtml} containerRef={containerRef} />
-    </div>
-  );
-};
-).test(candidate)) {
-          index++;
-          break;
-        }
-        code.push(lines[index]);
-        index++;
-      }
-      const languageClass = language ? ' class="language-' + language + '"' : '';
-      output.push('<pre class="lesson-code-block"><code' + languageClass + '>' + code.join('\n') + '</code></pre>');
-      continue;
-    }
-    if (!trimmed) {
-      flushParagraph();
-      index++;
-      continue;
-    }
-    if (blockMathIds.has(trimmed)) {
-      flushParagraph();
-      output.push(trimmed);
-      index++;
-      continue;
-    }
-    const markdownHeading = trimmed.match(/^(#{1,6})\s+(.+)$/);
-    if (markdownHeading) {
-      addHeading(markdownHeading[1].length, markdownHeading[2]);
-      index++;
-      continue;
-    }
-    const boldHeading = trimmed.match(/^\*\*(.+?)\*\*$/);
-    if (boldHeading) {
-      addHeading(boldHeadingLevel(boldHeading[1]), boldHeading[1]);
-      index++;
-      continue;
-    }
-    if (/^Introduction$/i.test(trimmed) && output.length === 0) {
-      addHeading(2, trimmed);
-      index++;
-      continue;
-    }
-    if (/^(?:---+|___+|\*\*\*)$/.test(trimmed)) {
-      flushParagraph();
-      output.push('<hr class="lesson-divider" />');
-      index++;
-      continue;
-    }
-    if (/^\|.*\|$/.test(trimmed) && index + 1 < lines.length && isTableSeparator(lines[index + 1])) {
-      flushParagraph();
-      const header = cells(trimmed);
-      index += 2;
-      const rows: string[][] = [];
-      while (index < lines.length && /^\s*\|.*\|\s*$/.test(lines[index])) {
-        rows.push(cells(lines[index]));
-        index++;
-      }
-      let table = '<div class="lesson-table-wrap"><table class="lesson-table"><thead><tr>';
-      header.forEach((cell) => { table += '<th scope="col">' + renderInline(cell) + '</th>'; });
-      table += '</tr></thead><tbody>';
-      rows.forEach((row) => {
-        table += '<tr>';
-        header.forEach((_cell, cellIndex) => { table += '<td>' + renderInline(row[cellIndex] || '') + '</td>'; });
-        table += '</tr>';
-      });
-      table += '</tbody></table></div>';
-      output.push(table);
-      continue;
-    }
-    if (/^\s*&gt;\s+/.test(line)) {
-      flushParagraph();
-      const quote: string[] = [];
-      while (index < lines.length && /^\s*&gt;\s+/.test(lines[index])) {
-        quote.push(renderInline(lines[index].replace(/^\s*&gt;\s+/, '')));
-        index++;
-      }
-      output.push('<blockquote class="lesson-blockquote"><p>' + quote.join(' ') + '</p></blockquote>');
-      continue;
-    }
-    const bullet = trimmed.match(/^[-*+]\s+(.+)$/);
-    const ordered = trimmed.match(/^(\d+)[.)]\s+(.+)$/);
-    if (bullet || ordered) {
-      flushParagraph();
-      const isOrdered = Boolean(ordered);
-      const start = ordered ? Number(ordered[1]) : 1;
-      const items: string[] = [];
-      while (index < lines.length) {
-        const candidate = lines[index].trim();
-        const item = isOrdered ? candidate.match(/^(\d+)[.)]\s+(.+)$/) : candidate.match(/^[-*+]\s+(.+)$/);
-        if (!item) break;
-        items.push('<li>' + renderInline(isOrdered ? item[2] : item[1]) + '</li>');
-        index++;
-      }
-      const tag = isOrdered ? 'ol' : 'ul';
-      const attrs = isOrdered && start !== 1 ? ' start="' + start + '"' : '';
-      const listClass = isOrdered ? 'lesson-list lesson-ordered-list' : 'lesson-list lesson-bullet-list';
-      output.push('<' + tag + attrs + ' class="' + listClass + '">' + items.join('') + '</' + tag + '>');
-      continue;
-    }
-    paragraph.push(line);
-    index++;
-  }
-  flushParagraph();
-  return blockFragments.reduce(
-    (value, fragment, index) => value.split('\uE100BLOCK' + index + 'END\uE101').join(fragment),
-    output.join('\n')
-  );
-}
-
-function findBackslashDelimiter(
-  text: string,
-  delimiter: '[' | ']' | '(' | ')',
-  from = 0,
-): { start: number; end: number } | null {
-  let cursor = from;
-  while (cursor < text.length) {
-    const start = text.indexOf('\\', cursor);
-    if (start === -1) return null;
-    let end = start;
-    while (end < text.length && text[end] === '\\') end++;
-    if (text[end] === delimiter) {
-      const after = text.slice(end);
-      if (!(delimiter === '[' && /^\[[0-9.]+(?:pt|em|px|ex|mm|cm)\]/.test(after))) {
-        return { start, end: end + 1 };
-      }
-    }
-    cursor = end + 1;
-  }
-  return null;
-}
-
-interface MathItem {
-  id: string;
-  type: 'inline' | 'block';
-  math: string;
-}
-
-function tokenizeMath(rawText: string): { tokenizedText: string; mathItems: MathItem[] } {
-  const mathItems: MathItem[] = [];
-  let tokenizedText = '';
-  let remaining = rawText;
-
-  while (remaining.length > 0) {
-    type Candidate = { type: 'block' | 'inline'; startIdx: number; endIdx: number; math: string; leadText: string };
-    const candidates: Candidate[] = [];
-
-    // Find $$
-    const dblDollarIdx = remaining.indexOf('$$');
-    if (dblDollarIdx !== -1) {
-      const closingIdx = remaining.indexOf('$$', dblDollarIdx + 2);
-      if (closingIdx !== -1) {
-        candidates.push({
-          type: 'block',
-          startIdx: dblDollarIdx,
-          endIdx: closingIdx + 2,
-          math: remaining.substring(dblDollarIdx + 2, closingIdx),
-          leadText: remaining.substring(0, dblDollarIdx),
-        });
-      }
-    }
-
-    // Find canonical or legacy over-escaped \[...\] display delimiters.
-    const bracketOpen = findBackslashDelimiter(remaining, '[');
-    if (bracketOpen) {
-      const bracketClose = findBackslashDelimiter(remaining, ']', bracketOpen.end);
-      if (bracketClose) {
-        candidates.push({
-          type: 'block',
-          startIdx: bracketOpen.start,
-          endIdx: bracketClose.end,
-          math: remaining.substring(bracketOpen.end, bracketClose.start),
-          leadText: remaining.substring(0, bracketOpen.start),
-        });
-      }
-    }
-
-    // Find standalone \begin{aligned|align|align*|cases}...\end{...} without $$ delimiters
-    const envMatch = remaining.match(/\\begin\{(aligned|align\*?|cases)\}[\s\S]*?\\end\{\1\}/);
-    if (envMatch && envMatch.index !== undefined) {
-      candidates.push({
-        type: 'block',
-        startIdx: envMatch.index,
-        endIdx: envMatch.index + envMatch[0].length,
-        math: envMatch[0],
-        leadText: remaining.substring(0, envMatch.index),
-      });
-    }
-
-    // Find $ (single dollar inline, not $$)
-    let sIdx = 0;
-    while (sIdx < remaining.length) {
-      const dollar = remaining.indexOf('$', sIdx);
-      if (dollar === -1) break;
-      if (remaining[dollar + 1] === '$') {
-        sIdx = dollar + 2;
-        continue;
-      }
-      // Look for closing single dollar (stop search at paragraph breaks)
-      let closeD = dollar + 1;
-      let foundClose = -1;
-      while (closeD < remaining.length) {
-        if (remaining[closeD] === '$' && remaining[closeD - 1] !== '\\' && remaining[closeD + 1] !== '$') {
-          foundClose = closeD;
-          break;
-        }
-        if (remaining[closeD] === '\n' && remaining[closeD + 1] === '\n') {
-          break;
-        }
-        closeD++;
-      }
-
-      if (foundClose !== -1) {
-        candidates.push({
-          type: 'inline',
-          startIdx: dollar,
-          endIdx: foundClose + 1,
-          math: remaining.substring(dollar + 1, foundClose),
-          leadText: remaining.substring(0, dollar),
-        });
-        break;
-      }
-      sIdx = dollar + 1;
-    }
-
-    // Find canonical or legacy over-escaped \( ... \) inline delimiters.
-    const parenOpen = findBackslashDelimiter(remaining, '(');
-    if (parenOpen) {
-      const parenClose = findBackslashDelimiter(remaining, ')', parenOpen.end);
-      if (parenClose) {
-        candidates.push({
-          type: 'inline',
-          startIdx: parenOpen.start,
-          endIdx: parenClose.end,
-          math: remaining.substring(parenOpen.end, parenClose.start),
-          leadText: remaining.substring(0, parenOpen.start),
-        });
-      }
-    }
-
-    // Find unescaped standalone LaTeX patterns in chemistry/physics/calculus (e.g. \beta^-, \mathrm{...}, \theta, \vec{F}, \text{...})
-    const unescapedRegex = /(?:\\(?:d?frac)\s*\{[^{}]*\}\s*\{[^{}]*\}|\\sqrt(?:\[[^\]]*\])?\{[^{}]*\}|\\(?:mathrm|mathbf|text)\{[^{}]*\}|\\(?:vec|hat)\{[^{}]*\}|\\(?:int|sum|prod|lim)(?:_[^{}\s]+|\^[^{}\s]+|\{[^{}]*\})*|\\(?:Delta|theta|tau|mu|alpha|beta|gamma|omega|rho|lambda|sigma|phi|pi|psi|eta|zeta)\b|\\(?:times|cdot|approx|implies|rightarrow|rightleftharpoons|propto|le|ge|pm|to|ne|infty)\b|\\(?:sin|cos|tan|sec|csc|cot|log|ln)\b|\\quad\b|\{\}_\d\^\d\\mathrm\{[^{}]+\}|\^\{\d+\}_\{\d+\}\\mathrm\{[^{}]+\}|\\beta\^-(?:\[\w+\])?)/;
-    const unescapedMatch = remaining.match(unescapedRegex);
-    if (unescapedMatch && unescapedMatch.index !== undefined) {
-      candidates.push({
-        type: 'inline',
-        startIdx: unescapedMatch.index,
-        endIdx: unescapedMatch.index + unescapedMatch[0].length,
-        math: unescapedMatch[0],
-        leadText: remaining.substring(0, unescapedMatch.index),
-      });
-    }
-
-    if (candidates.length === 0) {
-      tokenizedText += remaining;
-      break;
-    }
-
-    candidates.sort((a, b) => a.startIdx - b.startIdx);
-    const earliest = candidates[0];
-
-    tokenizedText += earliest.leadText;
-    const tokenId = `KATEXPHMATH${mathItems.length}END`;
-    mathItems.push({
-      id: tokenId,
-      type: earliest.type,
-      math: earliest.math.trim(),
-    });
-    tokenizedText += tokenId;
-
-    remaining = remaining.substring(earliest.endIdx);
-  }
-
-  return { tokenizedText, mathItems };
-}
-
-function cleanMath(str: string): string {
-  let s = normalizeLatexBackslashes(str.trim());
-  // Strip outer delimiters if present so KaTeX never receives redundant nested delimiters
-  s = s.replace(/^\$\$+/, '').replace(/\$\$+$/, '').trim();
-  s = s.replace(/^\\\[/, '').replace(/\\\]$/, '').trim();
-  s = s.replace(/^\$+/, '').replace(/\$+$/, '').trim();
-  s = s.replace(/^\\\(/, '').replace(/\\\)$/, '').trim();
-  // Restore accidental JS escape control characters
-  s = s.replace(/[\u0008]egin/g, '\\begin');
-  s = s.replace(/[\u0008]ullet/g, '\\bullet');
-  s = s.replace(/[\u0008]eta/g, '\\beta');
-  s = s.replace(/[\u000c]rac/g, '\\frac');
-  s = s.replace(/[\u0009]ext/g, '\\text');
-  // Fix unescaped percentage signs in math (e.g. 1% HgSO4 -> 1\% HgSO4)
-  s = s.replace(/(?<!\\)%/g, '\\%');
-  // Fix double escaped superscript circles or bullets
-  s = s.replace(/\^\\\\circ/g, '^{\\circ}');
-  s = s.replace(/\^\\circ/g, '^{\\circ}');
-  s = s.replace(/\^\\\\bullet/g, '^{\\bullet}');
-  s = s.replace(/\^\\bullet/g, '^{\\bullet}');
-  // Normalize LaTeX align environments to KaTeX-compatible aligned
-  s = s.replace(/\\begin\{align\*?\}/g, '\\begin{aligned}');
-  s = s.replace(/\\end\{align\*?\}/g, '\\end{aligned}');
-  // Repair accidental single-backslash \[8pt] row-spacing or literal \n inside aligned blocks (never touch \ne, \neq, \nu, \nabla, \not)
-  s = s.replace(/(?<!\\)\\(\[[0-9.]+(?:pt|em|px|ex)\])/g, '\\\\$1');
-  s = s.replace(/\\n(?=\\(?:begin|end)|f\(|f'|&=|\s)/g, '\n');
-  return s;
-}
-
-/**
- * Ensures chained display equations occupy their own visual line with vertically aligned '='
- */
-function alignDisplayMath(s: string): string {
-  if (
-    s.includes('\\begin{aligned}') ||
-    s.includes('\\begin{cases}') ||
-    s.includes('\\begin{matrix}') ||
-    s.includes('\\begin{pmatrix}') ||
-    s.includes('\\begin{bmatrix}') ||
-    s.includes('\\begin{vmatrix}') ||
-    s.includes('\\iff') ||
-    s.includes('\\implies')
-  ) {
-    if (s.includes('\\begin{aligned}') && !s.includes('pt]')) {
-      return s.replace(/\\\\(?!\s*\[)/g, '\\\\[8pt]');
-    }
-    return s;
-  }
-
-  // Find top-level '=' at brace/paren/bracket depth 0
-  let braceDepth = 0;
-  let parenDepth = 0;
-  let bracketDepth = 0;
-  const splitIndices: number[] = [];
-
-  for (let i = 0; i < s.length; i++) {
-    const char = s[i];
-    if (char === '{') braceDepth++;
-    else if (char === '}') braceDepth = Math.max(0, braceDepth - 1);
-    else if (char === '(') parenDepth++;
-    else if (char === ')') parenDepth = Math.max(0, parenDepth - 1);
-    else if (char === '[') bracketDepth++;
-    else if (char === ']') bracketDepth = Math.max(0, bracketDepth - 1);
-    else if (char === '=' && braceDepth === 0 && parenDepth === 0 && bracketDepth === 0) {
-      const prev = i > 0 ? s[i - 1] : '';
-      const next = i < s.length - 1 ? s[i + 1] : '';
-      if (!/[!<>:=]/.test(prev) && next !== '=') {
-        splitIndices.push(i);
-      }
-    }
-  }
-
-  const trimmed = s.trim();
-  const startsWithEq = trimmed.startsWith('=');
-  if (splitIndices.length <= 1 && !startsWithEq) {
-    return s;
-  }
-
-  let parts: string[] = [];
-  let lastIdx = 0;
-  for (const idx of splitIndices) {
-    parts.push(s.substring(lastIdx, idx).trim());
-    lastIdx = idx + 1;
-  }
-  parts.push(s.substring(lastIdx).trim());
-  parts = parts.filter((p) => p.length > 0);
-
-  if (parts.length < 2 && !startsWithEq) return s;
-
-  let lines: string[] = [];
-  if (startsWithEq) {
-    lines = parts.map((p) => '&= ' + p);
-  } else {
-    lines.push(parts[0] + ' &= ' + parts[1]);
-    for (let i = 2; i < parts.length; i++) {
-      lines.push('&= ' + parts[i]);
-    }
-  }
-
-  return '\\begin{aligned}\n' + lines.join(' \\\\[8pt]\n') + '\n\\end{aligned}';
-}
-
-function latexFallbackText(source: string): string {
-  return source
-    .replace(/\\(?:left|right|displaystyle|textstyle)\b/g, '')
-    .replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, '$1')
-    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)')
-    .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
-    .replace(/\\(?:rightarrow|to)\b/g, '→')
-    .replace(/\\(?:neq|ne)\b/g, '≠')
-    .replace(/\\(?:le|leq)\b/g, '≤')
-    .replace(/\\(?:ge|geq)\b/g, '≥')
-    .replace(/\\cdot\b/g, '·')
-    .replace(/\\times\b/g, '×')
-    .replace(/\\pi\b/g, 'π')
-    .replace(/\\infty\b/g, '∞')
-    .replace(/\\([{}])/g, '$1')
-    .replace(/\\[a-zA-Z]+/g, '')
-    .replace(/[{}]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function safeKatexRender(math: string, displayMode: boolean): string {
-  let cleaned = cleanMath(math);
-  if (displayMode) cleaned = alignDisplayMath(cleaned);
-  try {
-    return katex.renderToString(cleaned, {
-      displayMode,
-      throwOnError: true,
-      output: 'htmlAndMathml',
-      strict: false,
-      trust: false,
-      maxSize: 500,
-      maxExpand: 1000,
-    });
-  } catch {
-    const fallbackText = escapeHtml(latexFallbackText(cleaned));
-    return displayMode
-      ? '<div class="katex-display math-display-wrapper my-3 font-medium" role="note">' + fallbackText + '</div>'
-      : '<span class="inline-katex inline-block px-0.5 font-medium" role="note">' + fallbackText + '</span>';
-  }
-}
-
-/**
- * Ensures formula string is formatted as display math ($$...$$)
- */
-export function ensureDisplayMath(formula: string): string {
-  if (!formula) return '';
-  const trimmed = formula.trim();
-  if (trimmed.startsWith('$$')) return trimmed;
-  const bracket = trimmed.match(/^\\+\[([\s\S]*)\\+\]$/);
-  if (bracket) return `$$${bracket[1]}$$`;
-  const paren = trimmed.match(/^\\+\(([\s\S]*)\\+\)$/);
-  if (paren) return `$$${paren[1]}$$`;
-  if (trimmed.startsWith('$') && trimmed.endsWith('$') && !trimmed.slice(1, -1).includes('$')) {
-    return `$$${trimmed.slice(1, -1)}$$`;
-  }
-  return `$$${trimmed}$$`;
-}
-
-/**
- * Ensures value/parameter string with LaTeX markup is formatted as math ($...$)
- */
-export function ensureInlineMath(val: string): string {
-  if (!val) return '';
-  const trimmed = val.trim();
-  if (trimmed.startsWith('$') || /^\\+[([]/.test(trimmed)) return trimmed;
-  if (/\\(?:text|times|cdot|frac|sqrt|vec|hat|theta|tau|mu|Delta|alpha|beta|gamma|omega|approx|implies|le|ge|pm)\b|[=><]/.test(trimmed)) {
-    return `$${trimmed}$`;
-  }
-  return trimmed;
-}
-
-function renderMathToString(content: string, block: boolean = false): string {
-  if (!content) return '';
-
-  // Defensive normalization for accidental literal \n sequences (never touch \ne, \neq, \nu, \nabla, \not, \newline, \noindent)
-  const normalizedInput = content.replace(/\\n(?=\\(?:begin|end)|[A-Z][a-z]|\*\*)/g, '\n');
-
-  if (block) {
-    const stripped = cleanMath(normalizedInput);
-    return `<div class="katex-display math-display-wrapper my-2 overflow-x-auto">${safeKatexRender(stripped, true)}</div>`;
-  }
-
-  const { tokenizedText, mathItems } = tokenizeMath(normalizedInput);
-  let html = renderMarkdownText(tokenizedText);
-
-  for (const item of mathItems) {
-    if (item.type === 'block') {
-      const rendered = `<div class="katex-display math-display-wrapper my-3 overflow-x-auto">${safeKatexRender(item.math, true)}</div>`;
-      html = html.replace(item.id, () => rendered);
-    } else {
-      const rendered = `<span class="inline-katex inline-block px-0.5">${safeKatexRender(item.math, false)}</span>`;
       html = html.replace(item.id, () => rendered);
     }
   }
