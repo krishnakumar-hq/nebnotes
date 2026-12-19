@@ -632,31 +632,30 @@ def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
     fence_marker = ""
     def target_lines() -> list[str]:
         return active_lines if active_lines is not None else preamble
+    emphasis_labels = {
+        "answer", "explanation", "difference in magnitude", "amplitude ratio",
+        "energy ratio", "given", "to find", "solution", "working",
+        "substitution", "calculation", "therefore", "final answer", "note",
+    }
+
+    def is_emphasis_label(title: str) -> bool:
+        return re.sub(r"\s+", " ", title.strip()).rstrip(":").casefold() in emphasis_labels
+
     def heading_level(title: str) -> int:
         hierarchical = re.match(r"^(\d+(?:\.\d+)+)\s+", title)
         if hierarchical:
             return min(6, len(hierarchical.group(1).split(".")))
         if re.match(r"^\d+[.)]\s+", title):
-            parent_level = next(
-                (level for level, node in reversed(stack)
-                 if re.match(r"^\d+(?:\.\d+)+\s+", node.get("heading") or node.get("title", ""))),
-                stack[-1][0] if stack else 1,
-            )
+            parent_level = stack[-1][0] if stack else 1
             return min(6, parent_level + 1)
         if re.match(r"^[A-Z]\.\s+", title):
             parent_level = next(
                 (level for level, node in reversed(stack)
                  if re.match(r"^\d+[.)]\s+", node.get("heading") or node.get("title", ""))),
-                None,
+                stack[-1][0] if stack else 2,
             )
-            if parent_level is None:
-                parent_level = next(
-                    (level for level, node in reversed(stack)
-                     if re.match(r"^\d+(?:\.\d+)+\s+", node.get("heading") or node.get("title", ""))),
-                    stack[-1][0] if stack else 2,
-                )
             return min(6, parent_level + 1)
-        return 3
+        return min(6, (stack[-1][0] if stack else 2) + 1)
     def clean_node(node: dict) -> dict:
         node["content"] = "\n".join(node.pop("_lines", [])).strip()
         children = [clean_node(child) for child in node.pop("_children", [])]
@@ -689,7 +688,7 @@ def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
         heading: tuple[int, str] | None = None
         if markdown_heading:
             heading = (len(markdown_heading.group(1)), markdown_heading.group(2).strip())
-        elif bold_heading:
+        elif bold_heading and not is_emphasis_label(bold_heading.group(1)):
             title = bold_heading.group(1).strip()
             heading = (heading_level(title), title)
         elif not in_fence and stripped.casefold() == "introduction" and not roots and not stack:
