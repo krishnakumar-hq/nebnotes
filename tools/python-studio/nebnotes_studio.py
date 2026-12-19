@@ -35,14 +35,18 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
     ImageTk = None
 
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
+from cloud.block_model import blocks_to_markdown, markdown_to_blocks
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
+from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
 from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
 from cloud.static_publisher import find_static_source_module, publish_static_record_pr
+from cloud.studio_updater import read_installed_version
+from cloud.workspace_views import DiagnosticsPanel, HomePanel, OrderedBlockEditor, SettingsUpdatesPanel
 
 STUDIO_DIR = Path(__file__).resolve().parent
 ROOT = STUDIO_DIR.parents[1]
@@ -1801,21 +1805,15 @@ class ContentStudio(tk.Tk):
         ttk.Label(navigation,text="NEB NOTES",font=("Segoe UI",14,"bold"),foreground="#176B3A").pack(anchor="w",pady=(0,2))
         ttk.Label(navigation,text="Content Studio V2",font=("Segoe UI",9),foreground="#64748B").pack(anchor="w",pady=(0,16))
         nav_items=(
-            ("Dashboard",lambda:self._navigate("dashboard")),
-            ("Site Library & Sync",self._open_site_library),
-            ("Create content",lambda:self._navigate("create")),
-            ("School MCQs",self._open_mcq_manager),
-            ("Notices",lambda:self._navigate("notice")),
-            ("Calendar (D1)",self._open_calendar_manager),
-            ("Results",lambda:self._navigate("result")),
-            ("School content",lambda:self._navigate("school")),
-            ("CSIT Manager",self._open_csit_manager),
-            ("Media library",self._open_media_library),
-            ("Cloud Media (D1)",self._open_cloud_media),
-            ("Drafts (Local)",self._draft_library),
-            ("Cloud Drafts & Revs",self._open_cloud_drafts),
-            ("Publishing history",self._open_publishing_history),
-            ("Settings",self._open_settings),
+            ("Home",lambda:self._show_workspace("home")),
+            ("Study Content",lambda:self._show_workspace("study")),
+            ("Questions and MCQs",self._open_mcq_manager),
+            ("Notices and Calendar",self._open_calendar_manager),
+            ("Media Library",self._open_media_library),
+            ("Website Preview",self._preview),
+            ("Publish and Changes",self._publish),
+            ("Diagnostics",lambda:self._show_workspace("diagnostics")),
+            ("Settings and Updates",lambda:self._show_workspace("settings")),
         )
         self.nav_buttons={}
         for label, callback in nav_items:
@@ -1823,9 +1821,39 @@ class ContentStudio(tk.Tk):
             button.pack(fill="x",pady=2)
             self.nav_buttons[label]=button
         ttk.Separator(navigation).pack(fill="x",pady=(14,8))
+        ttk.Button(navigation,text="Browse Website Library…",command=self._open_site_library).pack(fill="x",pady=2)
+        ttk.Button(navigation,text="CSIT Resources…",command=self._open_csit_manager).pack(fill="x",pady=2)
+        ttk.Button(navigation,text="Saved Drafts…",command=self._draft_library).pack(fill="x",pady=2)
+        ttk.Separator(navigation).pack(fill="x",pady=(10,8))
         ttk.Label(navigation,textvariable=self.cloud_status_var,wraplength=172,justify="left",foreground="#176B3A",font=("Segoe UI",8,"bold")).pack(anchor="w",pady=(0,6))
-        ttk.Label(navigation,text="Drafts stay private until a PR is reviewed and merged.",wraplength=168,justify="left",foreground="#64748B").pack(anchor="w")
-        root=ttk.Frame(shell,padding=12); root.pack(side="left",fill="both",expand=True)
+        ttk.Label(navigation,text="Drafts stay private until published or merged.",wraplength=168,justify="left",foreground="#64748B").pack(anchor="w")
+        self.workspace_stack=ttk.Frame(shell); self.workspace_stack.pack(side="left",fill="both",expand=True)
+        self.home_panel=HomePanel(
+            self.workspace_stack,
+            on_navigate=self._home_quick_navigate,
+            on_run_health_check=lambda:(self._show_workspace("diagnostics"),self.diagnostics_panel.run_checks()),
+        )
+        self.diagnostics_panel=DiagnosticsPanel(
+            self.workspace_stack,
+            repo=ROOT,
+            studio_dir=STUDIO_DIR,
+            get_draft_root=lambda:DRAFT_ROOT,
+            get_website_url=lambda:self.admin_client.base_url,
+            is_admin_connected=lambda:self.admin_client.connected,
+            is_github_connected=lambda:bool(get_github_token()),
+            history_file=DRAFT_ROOT/"publishing-history.json",
+        )
+        self.settings_panel=SettingsUpdatesPanel(
+            self.workspace_stack,
+            repo=ROOT,
+            studio_dir=STUDIO_DIR,
+            get_draft_root=lambda:DRAFT_ROOT,
+            on_open_legacy_settings=self._open_settings,
+            on_structure_refreshed=self._on_structure_refreshed,
+        )
+        root=ttk.Frame(self.workspace_stack,padding=12)
+        self.study_workspace=root
+        root.pack(fill="both",expand=True)
         ttk.Label(root,text="NEB Notes Nepal",font=("Segoe UI",21,"bold")).pack(anchor="w")
         ttk.Label(root,textvariable=self.record_source_var,foreground="#176B3A",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(0,6))
         loc=ttk.LabelFrame(root,text="1 · Curriculum / syllabus location",padding=8); loc.pack(fill="x",pady=(0,7))
@@ -1966,7 +1994,21 @@ class ContentStudio(tk.Tk):
         self.media_preview_text=ttk.Label(self.media_preview_frame,text="Image previews appear here after upload. PDFs are shown in the website-renderer preview.",foreground="#555",wraplength=470,justify="left")
         self.media_preview_text.pack(side="left",fill="x",expand=True)
         self.media_preview_photo=None
-        self.body=tk.Text(left,wrap="word",undo=True,font=("Segoe UI",10),padx=10,pady=9); self.body.pack(fill="both",expand=True)
+        self.editor_tabs=ttk.Notebook(left)
+        self.editor_tabs.pack(fill="both",expand=True)
+        self.blocks_tab=ttk.Frame(self.editor_tabs,padding=4)
+        self.source_tab=ttk.Frame(self.editor_tabs,padding=4)
+        self.editor_tabs.add(self.blocks_tab,text="Ordered Blocks (Visual)")
+        self.editor_tabs.add(self.source_tab,text="Markdown + LaTeX Source")
+        self.block_editor=OrderedBlockEditor(
+            self.blocks_tab,
+            on_blocks_changed=self._on_blocks_changed,
+            extracted_media_dir=ROOT/"web/public/images/editor-content",
+        )
+        self.block_editor.pack(fill="both",expand=True)
+        self.body=tk.Text(self.source_tab,wrap="word",undo=True,font=("Segoe UI",10),padx=10,pady=9); self.body.pack(fill="both",expand=True)
+        self.editor_tabs.bind("<<NotebookTabChanged>>",self._on_editor_tab_changed)
+        self._syncing_editor=False
         self.body.bind("<FocusIn>", lambda _event: self._set_media_target(self.body))
         self.body.bind("<FocusOut>", lambda _event: self._remember_media_cursor(self.body))
         self.media_target = self.body
@@ -2162,7 +2204,107 @@ class ContentStudio(tk.Tk):
             self.show_advanced.set(True)
             self.advanced_toggle.configure(text="Advanced fields ▾")
 
+    def _show_workspace(self, name: str):
+        for panel in (self.home_panel, self.study_workspace, self.diagnostics_panel, self.settings_panel):
+            panel.pack_forget()
+        if name == "home":
+            self._refresh_home_status()
+            self.home_panel.pack(fill="both", expand=True)
+            self.status.set("Home · real project, sync, draft and update status")
+        elif name == "diagnostics":
+            self.diagnostics_panel.pack(fill="both", expand=True)
+            self.diagnostics_panel.run_checks()
+            self.status.set("Diagnostics · connection, manifest and media checks")
+        elif name == "settings":
+            self.settings_panel.pack(fill="both", expand=True)
+            self.status.set("Settings and Updates · refresh website structure or check Studio updates")
+        else:
+            self.study_workspace.pack(fill="both", expand=True)
+
+    def _home_quick_navigate(self, target: str):
+        if target == "study":
+            self._show_workspace("study")
+        elif target == "mcqs":
+            self._open_mcq_manager()
+        elif target == "notices":
+            self._open_calendar_manager()
+        elif target == "media":
+            self._open_media_library()
+        elif target == "preview":
+            self._preview()
+        elif target == "publish":
+            self._publish()
+
+    def _refresh_home_status(self):
+        gh_session = check_github_connection()
+        gh_ok = gh_session.connected
+        gh_msg = f"{gh_session.username} ({gh_session.repo})" if gh_ok else (gh_session.error or "No token")
+        web_ok, _code, web_msg = check_live_website(self.admin_client.base_url)
+        manifest = load_local_manifest(ROOT)
+        draft_files = [p for p in DRAFT_ROOT.glob("*.json") if p.name not in ("recovery.json", "publishing-history.json")] if DRAFT_ROOT.is_dir() else []
+        recent_lines: list[str] = []
+        failed_count = 0
+        history_file = DRAFT_ROOT / "publishing-history.json"
+        if history_file.is_file():
+            try:
+                rows = json.loads(history_file.read_text(encoding="utf-8"))
+                if isinstance(rows, list):
+                    failed_count = sum(1 for r in rows if isinstance(r, dict) and r.get("status") == "failed")
+                    for r in reversed(rows[-8:]):
+                        if isinstance(r, dict):
+                            recent_lines.append(f"{r.get('timestamp', '')} · {r.get('status', 'unknown').upper()} · {r.get('title', r.get('id', ''))}")
+            except Exception:
+                pass
+        self.home_panel.refresh({
+            "studio_version": read_installed_version(STUDIO_DIR),
+            "github": f"Connected ({gh_msg})" if gh_ok else f"Not connected ({gh_msg})",
+            "website": web_msg if web_ok else f"Unreachable ({web_msg})",
+            "structure": f"Up to date ({len(manifest.get('subjects', []))} subjects, {len(manifest.get('chapters', []))} chapters)" if manifest else "Not synchronized yet",
+            "unsaved": "Autosave active in local draft storage",
+            "drafts": f"{len(draft_files)} local draft(s)",
+            "updates": "Use Settings and Updates -> Check for Updates",
+            "failures": f"{failed_count} failed operation(s) in history" if failed_count else "0 failed operations",
+            "recent_activity": recent_lines,
+        })
+
+    def _on_structure_refreshed(self):
+        self.school_catalog = load_school_catalog(ROOT)
+        self.subjects = self.school_catalog["subjects"]
+        self.chapters = self.school_catalog["chapters"]
+        self.courses = load_courses(ROOT)
+        self._programme_changed()
+        self.status.set("Website structure refreshed from repository registries.")
+
+    def _on_blocks_changed(self, blocks: list[dict]):
+        if self._syncing_editor:
+            return
+        self._syncing_editor = True
+        try:
+            md = blocks_to_markdown(blocks)
+            self.body.delete("1.0", "end")
+            self.body.insert("1.0", md)
+            self._queue_autosave()
+        finally:
+            self._syncing_editor = False
+
+    def _on_editor_tab_changed(self, _event=None):
+        if self._syncing_editor:
+            return
+        self._syncing_editor = True
+        try:
+            current_tab = self.editor_tabs.index(self.editor_tabs.select())
+            if current_tab == 0:
+                self.block_editor.load_from_markdown(self.body.get("1.0", "end-1c"))
+            else:
+                md = self.block_editor.to_markdown()
+                if md or not self.body.get("1.0", "end-1c").strip():
+                    self.body.delete("1.0", "end")
+                    self.body.insert("1.0", md)
+        finally:
+            self._syncing_editor = False
+
     def _navigate(self, destination: str):
+        self._show_workspace("study")
         if destination in {"notice", "calendar", "result"}:
             label={"notice":"Notice / announcement","calendar":"Academic calendar event","result":"Examination result information"}[destination]
             self.content_label.set(label);self._type_changed()

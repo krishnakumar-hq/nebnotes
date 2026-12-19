@@ -1,0 +1,231 @@
+"""Comprehensive tests for the upgraded NEB Notes Python Studio modules."""
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+STUDIO_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = STUDIO_DIR.parents[1]
+if str(STUDIO_DIR) not in sys.path:
+    sys.path.insert(0, str(STUDIO_DIR))
+
+from cloud.block_model import (
+    BLOCK_TYPES,
+    blocks_to_managed_payload,
+    blocks_to_markdown,
+    duplicate_block,
+    markdown_to_blocks,
+    move_block,
+    new_block,
+    reorder_block,
+)
+from cloud.diagnostics import auto_repair_issues, run_full_diagnostics
+from cloud.importers import compress_image_preserving_gif, import_docx, import_pdf, import_pptx
+from cloud.manifest_client import load_local_manifest
+from cloud.mcq_importer import parse_mcq_text
+from cloud.studio_updater import backup_studio_and_drafts, read_installed_version
+
+
+class OrderedBlockModelTests(unittest.TestCase):
+    def test_all_15_block_types_serialize_and_preserve_order(self):
+        self.assertEqual(len(BLOCK_TYPES), 15)
+        blocks = [
+            new_block("heading", level=2, text="25.1 Earthquake"),
+            new_block("paragraph", text="Seismic waves travel through Earth."),
+            new_block("equation", latex=r"v = f \lambda", caption="Wave speed"),
+            new_block("list", ordered=True, items=["Primary waves", "Secondary waves"]),
+            new_block("table", headers=["Wave", "Speed"], rows=[["P-wave", "Fast"], ["S-wave", "Medium"]]),
+            new_block("image", src="/images/editor-content/wave.png", caption="Wave diagram", alt="Seismic wave"),
+            new_block("diagram", diagramCode="graph LR; A-->B", caption="Flow"),
+            new_block("pdf", src="/api/media/notes.pdf", title="Lecture PDF"),
+            new_block("pptx", src="/api/media/slides.pptx", title="Slides"),
+            new_block("docx", src="/api/media/worksheet.docx", title="Worksheet"),
+            new_block("audio", src="/api/media/audio.mp3", title="Audio Summary"),
+            new_block("video", src="https://youtu.be/dQw4w9WgXcQ", title="Video Lesson"),
+            new_block("link", url="https://neb.gov.np", title="NEB Portal", description="Official site"),
+            new_block("code", language="python", code="print('NEB')"),
+            new_block("callout", variant="important", title="Exam Tip", text="Always include SI units."),
+        ]
+        md = blocks_to_markdown(blocks)
+        self.assertIn("## 25.1 Earthquake", md)
+        self.assertIn("$$\nv = f \\lambda\n$$", md)
+        self.assertIn("| Wave | Speed |", md)
+        self.assertIn("![Seismic wave](/images/editor-content/wave.png)", md)
+        self.assertIn("[PDF: Lecture PDF](/api/media/notes.pdf)", md)
+        self.assertIn("[Slides: Slides](/api/media/slides.pptx)", md)
+        self.assertIn("[Word: Worksheet](/api/media/worksheet.docx)", md)
+        self.assertIn("[Audio: Audio Summary](/api/media/audio.mp3)", md)
+        self.assertIn("[Video: Video Lesson](https://youtu.be/dQw4w9WgXcQ)", md)
+        self.assertIn("```python\nprint('NEB')\n```", md)
+
+        # Ordering operations
+        moved, idx = move_block(blocks, 0, 1)
+        self.assertEqual(idx, 1)
+        self.assertEqual(moved[1]["type"], "heading")
+
+        reordered = reorder_block(blocks, 0, 3)
+        self.assertEqual(reordered[3]["type"], "heading")
+
+        duped, didx = duplicate_block(blocks, 0)
+        self.assertEqual(didx, 1)
+        self.assertEqual(len(duped), len(blocks) + 1)
+        self.assertNotEqual(duped[0]["id"], duped[1]["id"])
+
+    def test_markdown_round_trip_and_managed_payload(self):
+        sample_md = "## Heading\n\nParagraph text.\n\n$$\nE = mc^2\n$$\n\n![Figure](/images/editor-content/fig.png)\n\n[PDF: Notes](/api/media/n.pdf)"
+        parsed = markdown_to_blocks(sample_md)
+        types = [b["type"] for b in parsed]
+        self.assertEqual(types, ["heading", "paragraph", "equation", "image", "pdf"])
+
+        body, mblocks, matts = blocks_to_managed_payload(parsed)
+        self.assertIn("E = mc^2", body)
+        self.assertEqual(len(matts), 2)
+        self.assertEqual([b["type"] for b in mblocks], ["text", "attachment", "attachment"])
+
+
+class ImporterTests(unittest.TestCase):
+    def test_docx_import_extracts_headings_paragraphs_tables_and_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            docx_path = tdir / "sample.docx"
+            doc_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                '<w:body>'
+                '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Unit 1: Mechanics</w:t></w:r></w:p>'
+                '<w:p><w:r><w:t>Force equals mass times acceleration.</w:t></w:r></w:p>'
+                '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Quantity</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Unit</w:t></w:r></w:p></w:tc></w:tr>'
+                '<w:tr><w:tc><w:p><w:r><w:t>Force</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Newton</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+                '</w:body></w:document>'
+            )
+            with zipfile.ZipFile(docx_path, "w") as zf:
+                zf.writestr("[Content_Types].xml", "<Types/>")
+                zf.writestr("word/document.xml", doc_xml)
+                zf.writestr("word/media/image1.png", b"\x89PNG\r\n\x1a\nfake")
+
+            report = import_docx(docx_path, media_out_dir=tdir / "out")
+            self.assertTrue(report.ok)
+            self.assertTrue(report.text_extracted)
+            self.assertEqual(report.images_extracted, 1)
+            self.assertTrue(report.original_preserved)
+            types = [b["type"] for b in report.blocks]
+            self.assertIn("docx", types)
+            self.assertIn("heading", types)
+            self.assertIn("paragraph", types)
+            self.assertIn("table", types)
+            self.assertIn("image", types)
+
+    def test_pptx_import_preserves_slide_order_and_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            pptx_path = tdir / "deck.pptx"
+            slide1 = '<p:sld xmlns:p="urn:p" xmlns:a="urn:a"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Slide One Title</a:t></a:r></a:p><a:p><a:r><a:t>Point A</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>'
+            slide2 = '<p:sld xmlns:p="urn:p" xmlns:a="urn:a"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Slide Two Title</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>'
+            with zipfile.ZipFile(pptx_path, "w") as zf:
+                zf.writestr("[Content_Types].xml", "<Types/>")
+                zf.writestr("ppt/slides/slide1.xml", slide1)
+                zf.writestr("ppt/slides/slide2.xml", slide2)
+                zf.writestr("ppt/media/img1.jpg", b"\xff\xd8\xff\xe0fake")
+
+            report = import_pptx(pptx_path, media_out_dir=tdir / "out")
+            self.assertTrue(report.ok)
+            self.assertEqual(report.total_units, 2)
+            self.assertTrue(report.text_extracted)
+            self.assertEqual(report.images_extracted, 1)
+            headings = [b["text"] for b in report.blocks if b["type"] == "heading"]
+            self.assertEqual(headings, ["Slide 1: Slide One Title", "Slide 2: Slide Two Title"])
+
+    def test_pdf_import_rejects_invalid_signature_and_handles_minimal_pdf(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "fake.pdf"
+            bad.write_text("not a pdf", encoding="utf-8")
+            rep_bad = import_pdf(bad)
+            self.assertFalse(rep_bad.ok)
+
+            minimal_pdf = Path(tmp) / "blank.pdf"
+            # Minimal valid PDF with 1 empty page
+            from pypdf import PdfWriter
+            writer = PdfWriter()
+            writer.add_blank_page(width=200, height=200)
+            with minimal_pdf.open("wb") as fh:
+                writer.write(fh)
+            rep_blank = import_pdf(minimal_pdf)
+            self.assertTrue(rep_blank.ok)
+            self.assertTrue(rep_blank.original_preserved)
+            self.assertEqual(rep_blank.empty_units, [1])
+            self.assertTrue(rep_blank.needs_ocr)
+
+    def test_animated_gif_is_preserved_untouched(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "anim.gif"
+            dest = Path(tmp) / "out.gif"
+            f1 = Image.new("RGB", (10, 10), (255, 0, 0))
+            f2 = Image.new("RGB", (10, 10), (0, 255, 0))
+            f1.save(src, save_all=True, append_images=[f2], duration=100, loop=0)
+            res = compress_image_preserving_gif(src, dest)
+            self.assertTrue(res["animated"])
+            self.assertTrue(res["preserved_original"])
+            self.assertEqual(src.read_bytes(), dest.read_bytes())
+
+
+class McqImporterTests(unittest.TestCase):
+    def test_deterministic_mcq_parsing_and_missing_key_flagging(self):
+        text = """
+1. What is the SI unit of force?
+A) Joule
+B) Newton
+C) Watt
+D) Pascal
+Answer: B
+Explanation: Force = mass * acceleration, measured in Newtons.
+
+2. Which wave is longitudinal?
+A) Light wave
+B) Radio wave
+C) Sound wave
+D) X-ray
+"""
+        parsed = parse_mcq_text(text)
+        self.assertEqual(len(parsed), 2)
+        self.assertFalse(parsed[0].needs_review)
+        self.assertEqual(parsed[0].correct_key, "B")
+        self.assertIn("Newtons", parsed[0].explanation)
+        self.assertTrue(parsed[1].needs_review)
+        self.assertEqual(parsed[1].correct_key, "")
+
+
+class ManifestDiagnosticsUpdaterTests(unittest.TestCase):
+    def test_manifest_loaded_and_diagnostics_and_backup_run(self):
+        manifest = load_local_manifest(REPO_ROOT)
+        self.assertIsNotNone(manifest)
+        self.assertGreater(len(manifest["subjects"]), 50)
+        self.assertGreater(len(manifest["chapters"]), 300)
+        self.assertEqual(read_installed_version(STUDIO_DIR), "2.1.0")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            draft_dir = Path(tmp) / "drafts"
+            draft_dir.mkdir()
+            (draft_dir / "bad.json").write_text("{broken", encoding="utf-8")
+            rep = run_full_diagnostics(
+                repo=REPO_ROOT,
+                studio_dir=STUDIO_DIR,
+                draft_root=draft_dir,
+                website_url="https://nebnotes.pages.dev",
+                admin_connected=False,
+                github_connected=False,
+            )
+            self.assertTrue(any(c.key == "website_manifest" and c.ok for c in rep.checks))
+            self.assertTrue(any(c.key == "local_drafts" and not c.ok for c in rep.checks))
+
+            actions = auto_repair_issues(REPO_ROOT, STUDIO_DIR, draft_dir)
+            self.assertTrue(any("quarantine" in a.lower() for a in actions))
+            bdir = backup_studio_and_drafts(STUDIO_DIR, draft_dir)
+            self.assertTrue(bdir.is_dir())
+
+
+if __name__ == "__main__":
+    unittest.main()

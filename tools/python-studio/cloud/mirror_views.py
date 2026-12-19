@@ -19,6 +19,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
 
 from .d1_admin_client import D1AdminClient
+from .mcq_importer import parse_mcq_text
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
 from .static_publisher import build_school_mcq_record, find_static_source_module, publish_static_record_pr
@@ -327,6 +328,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         lbtns = ttk.Frame(left); lbtns.pack(fill="x")
         ttk.Button(lbtns, text="New MCQ", command=self._new_mcq).pack(side="left")
         ttk.Button(lbtns, text="Sync MCQs", command=self._sync_mcqs).pack(side="left", padx=4)
+        ttk.Button(lbtns, text="Import Text…", command=self._import_mcq_text).pack(side="left", padx=4)
         ttk.Button(lbtns, text="Export JSON…", command=self._export_json).pack(side="right")
 
         self.id_var = tk.StringVar()
@@ -366,11 +368,79 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.exp_text.pack(fill="both", expand=True, pady=(2, 6))
 
         rbtns = ttk.Frame(right); rbtns.pack(fill="x")
+        ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
         ttk.Button(rbtns, text="Save Cloud Draft", command=self._save_cloud_draft).pack(side="left")
         ttk.Button(rbtns, text="Prepare Static GitHub PR…", style="Publish.TButton", command=self._prepare_static_pr).pack(side="left", padx=6)
 
         self._on_grade()
         self._new_mcq()
+
+    def _preview_student(self):
+        q = self.q_text.get("1.0", "end-1c").strip()
+        if not q:
+            messagebox.showinfo("Empty MCQ", "Enter a question statement to preview.", parent=self)
+            return
+        win = tk.Toplevel(self)
+        win.title("Student MCQ Preview")
+        win.geometry("620x460")
+        win.transient(self)
+        frm = ttk.Frame(win, padding=16)
+        frm.pack(fill="both", expand=True)
+        ttk.Label(frm, text=f"Question ({self.marks_var.get()} mark · {self.diff_var.get()})", foreground="#6E6E73", font=("Segoe UI", 9, "bold")).pack(anchor="w")
+        ttk.Label(frm, text=q, wraplength=560, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(6, 12))
+        choice_var = tk.StringVar(value="")
+        for k in ("A", "B", "C", "D"):
+            txt = self.opt_vars[k].get().strip() or "(empty option)"
+            ttk.Radiobutton(frm, text=f"{k}. {txt}", variable=choice_var, value=k).pack(anchor="w", pady=3)
+        feedback_var = tk.StringVar(value="Select an option and click Check Answer.")
+        ttk.Label(frm, textvariable=feedback_var, wraplength=560, foreground="#176B3A", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(12, 8))
+        def check():
+            sel = choice_var.get()
+            if not sel:
+                feedback_var.set("Please choose an option first.")
+                return
+            corr = self.correct_var.get()
+            exp = self.exp_text.get("1.0", "end-1c").strip()
+            if sel == corr:
+                feedback_var.set(f"Correct! Option {corr}.\n{exp}".strip())
+            else:
+                feedback_var.set(f"Incorrect. Correct option is {corr}.\n{exp}".strip())
+        ttk.Button(frm, text="Check Answer", style="Publish.TButton", command=check).pack(anchor="w")
+
+    def _import_mcq_text(self):
+        win = tk.Toplevel(self)
+        win.title("Import MCQs from Structured Text")
+        win.geometry("680x520")
+        win.transient(self)
+        frm = ttk.Frame(win, padding=12)
+        frm.pack(fill="both", expand=True)
+        ttk.Label(frm, text="Paste numbered MCQs (1. Question / A) ... / Answer: B / Explanation: ...):", font=("Segoe UI", 9, "bold")).pack(anchor="w")
+        txt = tk.Text(frm, wrap="word", font=("Segoe UI", 9))
+        txt.pack(fill="both", expand=True, pady=8)
+        def load_first():
+            parsed = parse_mcq_text(txt.get("1.0", "end-1c"))
+            if not parsed:
+                messagebox.showwarning("No MCQs Found", "Could not detect any numbered questions/options.", parent=win)
+                return
+            first = parsed[0]
+            self._new_mcq()
+            self.q_text.insert("1.0", first.question_text)
+            for k in ("A", "B", "C", "D"):
+                self.opt_vars[k].set(first.options.get(k, ""))
+            if first.correct_key in ("A", "B", "C", "D"):
+                self.correct_var.set(first.correct_key)
+            if first.explanation:
+                self.exp_text.insert("1.0", first.explanation)
+            self.marks_var.set(str(first.marks))
+            if first.needs_review:
+                self.status_var.set("needs_review")
+            review_count = sum(1 for item in parsed if item.needs_review)
+            msg = f"Parsed {len(parsed)} MCQ(s). Loaded Question 1 into the editor."
+            if review_count:
+                msg += f"\n{review_count} question(s) need manual review (missing/ambiguous answer or options): {', '.join(first.review_reasons)}"
+            messagebox.showinfo("MCQ Import Result", msg, parent=win)
+            win.destroy()
+        ttk.Button(frm, text="Parse & Load into Editor", style="Publish.TButton", command=load_first).pack(anchor="e")
 
     def _on_grade(self):
         g, st = self.grade_var.get(), self.stream_var.get()
