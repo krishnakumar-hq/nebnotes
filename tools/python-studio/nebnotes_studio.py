@@ -2351,7 +2351,11 @@ class ContentStudio(tk.Tk):
         SiteLibraryWindow(self, self.sync_client, self.admin_client, self.media_client, self.subjects, self.chapters, self.courses, self._open_synced_record)
 
     def _open_mcq_manager(self):
-        SchoolMcqManagerWindow(self, ROOT, self.sync_client, self.admin_client, self._ensure_cloud_store, self.subjects, self.chapters)
+        SchoolMcqManagerWindow(
+            self, ROOT, self.sync_client, self.admin_client,
+            self._ensure_cloud_store, self.subjects, self.chapters,
+            preview_callback=self._preview_draft,
+        )
 
     def _open_csit_manager(self):
         CsitManagerWindow(self, ROOT, self.admin_client, self.courses)
@@ -3478,26 +3482,32 @@ class ContentStudio(tk.Tk):
             )
             if not draft["title"] or not (draft["body"] or draft["question"] or structured):
                 raise ValueError("Enter a title and content or structured questions before previewing.")
-
-            PREVIEW_ROOT.mkdir(parents=True, exist_ok=True)
-            preview_id = uuid.uuid4().hex
-            atomic_json(PREVIEW_ROOT / (preview_id + ".json"), draft)
-
-            process = getattr(self, "preview_server_process", None)
-            port = getattr(self, "preview_server_port", None)
-            if process is None or process.poll() is not None or not port:
-                port = find_available_loopback_port()
-                page_url, draft_url = build_preview_urls(port, preview_id)
-                self._start_preview_server(port)
-            else:
-                page_url, draft_url = build_preview_urls(port, preview_id)
-
-            self.status.set("Starting the local website preview and checking its page and draft…")
-            self._open_preview_when_ready(
-                page_url, draft_url, preview_id, attempts=60
-            )
+            self._preview_draft(draft)
         except Exception as exc:
             messagebox.showerror("Preview could not start", str(exc), parent=self)
+
+    def _preview_draft(self, draft: dict) -> None:
+        """Render any private local draft (including a school MCQ) in the website UI."""
+        if not isinstance(draft, dict) or not str(draft.get("title") or "").strip():
+            raise ValueError("A title is required before opening the website preview.")
+
+        PREVIEW_ROOT.mkdir(parents=True, exist_ok=True)
+        preview_id = uuid.uuid4().hex
+        preview_payload = dict(draft)
+        preview_payload["id"] = preview_id
+        atomic_json(PREVIEW_ROOT / (preview_id + ".json"), preview_payload)
+
+        process = getattr(self, "preview_server_process", None)
+        port = getattr(self, "preview_server_port", None)
+        if process is None or process.poll() is not None or not port:
+            port = find_available_loopback_port()
+            page_url, draft_url = build_preview_urls(port, preview_id)
+            self._start_preview_server(port)
+        else:
+            page_url, draft_url = build_preview_urls(port, preview_id)
+
+        self.status.set("Starting the local website renderer and verifying this saved draft…")
+        self._open_preview_when_ready(page_url, draft_url, preview_id, attempts=60)
 
     def _start_preview_server(self, port: int) -> None:
         """Start an isolated Next.js development server on a dedicated loopback port."""
