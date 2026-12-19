@@ -1,0 +1,145 @@
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+STUDIO_DIR = Path(__file__).resolve().parents[1]
+if str(STUDIO_DIR) not in sys.path:
+    sys.path.insert(0, str(STUDIO_DIR))
+
+from cloud.record_adapters import (
+    SourceRecordAdapter,
+    decode_d1_bachelor_row,
+    decode_d1_calendar_row,
+    decode_d1_site_content_row,
+)
+
+
+class RecordAdapterTests(unittest.TestCase):
+    def test_school_d1_snake_case_json_fields_are_decoded(self):
+        row = {
+            "id": "school-note-1",
+            "content_type": "note",
+            "destination_type": "chapter",
+            "destination_id": "g12-phy-c01",
+            "title": "Motion",
+            "summary": "Summary",
+            "body": "Text",
+            "status": "published",
+            "version": 3,
+            "metadata_json": json.dumps({"topic": "Kinematics"}),
+            "attachments_json": json.dumps([{"url": "/a.pdf"}]),
+            "blocks_json": json.dumps([{"type": "text", "text": "Text"}]),
+        }
+        decoded = decode_d1_site_content_row(row)
+        self.assertEqual(decoded["metadata"]["topic"], "Kinematics")
+        self.assertEqual(decoded["attachments"][0]["url"], "/a.pdf")
+        self.assertEqual(decoded["blocks"][0]["type"], "text")
+        self.assertEqual(decoded["version"], 3)
+
+    def test_bachelor_row_preserves_nested_questions_attachments_and_blocks(self):
+        row = {
+            "id": "csit-resource-1",
+            "programme_id": "csit",
+            "curriculum_profile_id": "csit-2079-grading",
+            "semester_number": 1,
+            "course_id": "csit-2079-csc116",
+            "unit_id": "csc116-unit-1",
+            "unit_number": 1,
+            "resource_type": "notes",
+            "title": "Number Systems",
+            "content": "Binary",
+            "questions_json": json.dumps([{"id": "q1", "options": ["0", "1"], "correctIndex": 1}]),
+            "attachments_json": json.dumps([{"url": "/handout.pdf"}]),
+            "blocks_json": json.dumps([{"type": "text", "text": "Intro"}, {"type": "media"}]),
+            "version": 4,
+            "status": "published",
+            "source": "cloudflare-d1",
+        }
+        decoded = decode_d1_bachelor_row(row)
+        adapter = SourceRecordAdapter.from_fetched(
+            {"id": decoded["id"], "contentType": "csit:notes", "source": "cloudflare-d1"},
+            decoded,
+        )
+        payload = adapter.build_bachelor_payload(title="Updated Number Systems", content="Updated text")
+        self.assertEqual(payload["title"], "Updated Number Systems")
+        self.assertEqual(payload["questions"], row_questions := json.loads(row["questions_json"]))
+        self.assertEqual(payload["attachments"], json.loads(row["attachments_json"]))
+        self.assertEqual(payload["blocks"], json.loads(row["blocks_json"]))
+        self.assertEqual(payload["version"], 4)
+        self.assertEqual(row_questions[0]["correctIndex"], 1)
+
+    def test_calendar_adapter_preserves_fields_and_version(self):
+        row = {
+            "id": "event-1",
+            "title": "Board examination",
+            "nepali_title": "परीक्षा",
+            "description": "Description",
+            "category": "Board Examinations",
+            "date_iso": "2026-12-22",
+            "end_date_iso": "2026-12-23",
+            "date_bs": "२०८३",
+            "applicable_grade": "Grade 12",
+            "scope": "Nationwide",
+            "official_source": "NEB",
+            "source_url": "https://neb.gov.np",
+            "last_verified_date": "2026-12-18",
+            "verification_status": "official",
+            "status": "published",
+            "version": 2,
+        }
+        decoded = decode_d1_calendar_row(row)
+        adapter = SourceRecordAdapter.from_fetched(
+            {"id": "event-1", "contentType": "calendar", "source": "cloudflare-d1"},
+            decoded,
+        )
+        payload = adapter.build_calendar_payload({"title": "Updated exam"})
+        self.assertEqual(payload["title"], "Updated exam")
+        self.assertEqual(payload["nepaliTitle"], "परीक्षा")
+        self.assertEqual(payload["endDateIso"], "2026-12-23")
+        self.assertEqual(payload["sourceUrl"], "https://neb.gov.np")
+        self.assertEqual(payload["version"], 2)
+
+    def test_static_record_snapshot_and_update_preserve_unrelated_fields(self):
+        original = {
+            "id": "static-note-1",
+            "title": "Old title",
+            "summary": "Summary",
+            "lessonText": "Old body",
+            "sections": [{"heading": "Formulae", "content": "E=mc^2"}],
+            "definitions": [{"term": "Force", "definition": "Mass times acceleration"}],
+        }
+        adapter = SourceRecordAdapter.from_fetched(
+            {"id": "static-note-1", "contentType": "note", "source": "static", "sourcePath": "shared/data/editor-content/note.json"},
+            original,
+        )
+        adapter.working_record["sections"][0]["content"] = "mutated working copy"
+        updated = adapter.build_static_record_update(title="New title", body="New body")
+        self.assertEqual(adapter.original_snapshot["sections"][0]["content"], "E=mc^2")
+        self.assertEqual(updated["title"], "New title")
+        self.assertEqual(updated["lessonText"], "New body")
+        self.assertEqual(updated["definitions"][0]["term"], "Force")
+        self.assertEqual(updated["sections"][0]["content"], "E=mc^2")
+
+    def test_save_routes_are_source_aware(self):
+        school = SourceRecordAdapter.from_fetched(
+            {"id": "d1-school-1", "contentType": "note", "source": "cloudflare-d1"},
+            {"id": "d1-school-1", "contentType": "note", "destinationType": "chapter", "destinationId": "g12-phy-c01"},
+        )
+        calendar = SourceRecordAdapter.from_fetched(
+            {"id": "calendar-1", "contentType": "calendar", "source": "cloudflare-d1"},
+            {"id": "calendar-1", "dateIso": "2026-12-22", "verificationStatus": "official"},
+        )
+        static = SourceRecordAdapter.from_fetched(
+            {"id": "static-1", "contentType": "note", "source": "static"},
+            {"id": "static-1", "title": "Legacy"},
+        )
+        self.assertEqual(school.save_route, "site-content")
+        self.assertEqual(calendar.save_route, "calendar-events")
+        self.assertEqual(static.save_route, "static-pr")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
