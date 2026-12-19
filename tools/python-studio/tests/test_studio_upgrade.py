@@ -31,9 +31,45 @@ from cloud.importers import compress_image_preserving_gif, import_docx, import_p
 from cloud.manifest_client import load_local_manifest
 from cloud.mcq_importer import parse_mcq_text
 from cloud.studio_updater import backup_studio_and_drafts, read_installed_version
+from cloud.static_publisher import collect_static_media_paths, stage_static_media_assets
 
 
 class OrderedBlockModelTests(unittest.TestCase):
+    def test_static_record_media_assets_are_copied_into_clean_pr_worktree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_repo = root / "source"
+            worktree = root / "worktree"
+            image_rel = "images/editor-content/lesson-figure.png"
+            pdf_rel = "documents/editor-content/lesson-handout.pdf"
+            for rel, payload in ((image_rel, b"PNG fixture"), (pdf_rel, b"PDF fixture")):
+                source = source_repo / "web" / "public" / rel
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes(payload)
+
+            record = {
+                "id": "static-record-1",
+                "body": f"![Figure](/{image_rel})\\n\\n@[pdf](/{pdf_rel}|Handout)",
+                "fields": {"posterUrl": f"/{image_rel}"},
+            }
+            refs = collect_static_media_paths(record)
+            self.assertEqual(refs, sorted([image_rel, pdf_rel]))
+
+            staged = stage_static_media_assets(source_repo, worktree, record)
+            self.assertEqual(staged, ["web/public/" + image_rel, "web/public/" + pdf_rel])
+            self.assertEqual((worktree / "web" / "public" / image_rel).read_bytes(), b"PNG fixture")
+            self.assertEqual((worktree / "web" / "public" / pdf_rel).read_bytes(), b"PDF fixture")
+
+    def test_static_media_staging_rejects_missing_or_traversal_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaises(FileNotFoundError):
+                stage_static_media_assets(root / "source", root / "worktree", {
+                    "body": "![missing](/images/editor-content/missing.png)",
+                })
+            with self.assertRaises(ValueError):
+                collect_static_media_paths({"body": "![unsafe](/images/../../outside.txt)"})
+
     def test_all_15_block_types_serialize_and_preserve_order(self):
         self.assertEqual(len(BLOCK_TYPES), 15)
         blocks = [
