@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-19T04:17:02Z",
+  "items": [
+    {
+      "id": "draft-studio-smoke-test",
+      "title": "Cloud-First Smoke Test",
+      "contentType": "school-notes",
+      "destination": "Grade 11 / Physics / Units & Measurement",
+      "status": "draft",
+      "revision": 1,
+      "createdAt": "2026-12-19T04:16:53Z",
+      "updatedAt": "2026-12-19T04:16:53Z",
+      "archived": false,
+      "sha": "a60ca2259f91a57dba76fa8fc58a17df3bbdf17f"
+    }
+  ]
+}
