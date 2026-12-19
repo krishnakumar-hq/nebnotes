@@ -32,7 +32,7 @@ const notePreviewDraft = {
   title: 'Chapter 25: Recent Trends in Physics',
   summary: '',
   question: '',
-  body: '# **Chapter 25: Recent Trends in Physics**\n\nPHYSICS · GRADE 12 · NEB\n\n## **25.1 Earthquake**\n\n### **25.1.1 Introduction**\n\nAn earthquake is the sudden shaking of the Earth. A **fault** is a fracture or zone of fracture between two blocks of rock.\n\n#### **Important Magnitude Scales**\n\n**1. Richter Magnitude ($M_L$)**\n\n**Answer:** The local magnitude scale uses recorded seismic waves.',
+  body: '# **Chapter 25: Recent Trends in Physics**\n\nPHYSICS · GRADE 12 · NEB\n\n## **25.1 Earthquake**\n\n### **25.1.1 Introduction**\n\nAn earthquake is the sudden shaking of the Earth. A **fault** is a fracture or zone of fracture between two blocks of rock.\n\n#### **Important Magnitude Scales**\n\n**1. Richter Magnitude ($M_L$)**\n\n**Answer:** The local magnitude scale uses recorded seismic waves.\n\nThe amplitude ratio is:\n\n$$\n\\frac{A_2}{A_1}=10^{M_2-M_1}\n$$',
   fields: {},
   context: { programme: 'school', grade: '12', label: 'Grade 12 / Physics' },
   status: 'draft',
@@ -112,6 +112,7 @@ test('note preview renders Markdown headings without exposing asterisks', async 
   await expect(page.getByRole('heading', { name: /1\. Richter Magnitude/ })).toBeVisible();
   const magnitudeHeading = page.locator('h3, h4, h5').filter({ hasText: '1. Richter Magnitude' }).first();
   await expect(magnitudeHeading.locator('.katex')).toBeVisible();
+  await expect(page.locator('.katex-display .katex').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Answer:' })).toHaveCount(0);
   await expect(page.locator('strong', { hasText: 'Answer:' })).toBeVisible();
   await expect(page.locator('strong', { hasText: 'fault' })).toBeVisible();
