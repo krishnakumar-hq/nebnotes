@@ -35,9 +35,12 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
     ImageTk = None
 
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload
+from cloud.d1_admin_client import D1AdminClient
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
+from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
+from cloud.site_sync import WebsiteSyncClient
 
 STUDIO_DIR = Path(__file__).resolve().parent
 ROOT = STUDIO_DIR.parents[1]
@@ -1669,7 +1672,7 @@ class ContentStudio(tk.Tk):
         self.school=load_school_catalog(ROOT); self.courses=load_courses(ROOT)
         self.subjects=self.school.get("subjects",[]); self.chapters=self.school.get("chapters",[])
         self.subject_map={}; self.chapter_map={}; self.course_map={}; self.unit_map={}; self.topic_map={}
-        self.programme=tk.StringVar(value="School Grades 6–12"); self.grade=tk.StringVar(value="6"); self.subject=tk.StringVar(); self.chapter=tk.StringVar()
+        self.programme=tk.StringVar(value="School Grades 6–12"); self.grade=tk.StringVar(value="6"); self.stream_var=tk.StringVar(value="all"); self.subject=tk.StringVar(); self.chapter=tk.StringVar()
         self.topic=tk.StringVar(); self.subtopic=tk.StringVar()
         self.semester=tk.StringVar(value="1"); self.course=tk.StringVar(); self.unit=tk.StringVar()
         self.content_label=tk.StringVar(value="Chapter notes"); self.title_var=tk.StringVar(); self.summary_var=tk.StringVar(); self.question_var=tk.StringVar()
@@ -1680,6 +1683,9 @@ class ContentStudio(tk.Tk):
         self.fields_defaulted=False; self.current_id=None; self.suppress_autosave=False; self.autosave_job=None; self.last_loaded=None
         self.cloud_sha=None; self.cloud_disconnected=False; self.cloud_store=None
         self.media_client=D1MediaClient(base_url="https://nebnotes.pages.dev")
+        self.admin_client=D1AdminClient(base_url="https://nebnotes.pages.dev")
+        self.sync_client=WebsiteSyncClient(ROOT,self.admin_client,self.media_client)
+        self.active_record_meta={"source":"new","id":"","version":0}
         self.cloud_status_var=tk.StringVar(value="Cloud: Not checked")
         self.auto_merge_after_checks=tk.BooleanVar(value=True)
         self.title("NEB Notes Nepal — Universal Content Studio")
@@ -1711,12 +1717,14 @@ class ContentStudio(tk.Tk):
         ttk.Label(navigation,text="Content Studio V2",font=("Segoe UI",9),foreground="#64748B").pack(anchor="w",pady=(0,16))
         nav_items=(
             ("Dashboard",lambda:self._navigate("dashboard")),
+            ("Site Library & Sync",self._open_site_library),
             ("Create content",lambda:self._navigate("create")),
+            ("School MCQs",self._open_mcq_manager),
             ("Notices",lambda:self._navigate("notice")),
-            ("Calendar",lambda:self._navigate("calendar")),
+            ("Calendar (D1)",self._open_calendar_manager),
             ("Results",lambda:self._navigate("result")),
             ("School content",lambda:self._navigate("school")),
-            ("Bachelor / CSIT",lambda:self._navigate("bachelor")),
+            ("CSIT Manager",self._open_csit_manager),
             ("Media library",self._open_media_library),
             ("Cloud Media (D1)",self._open_cloud_media),
             ("Drafts (Local)",self._draft_library),
@@ -1743,7 +1751,9 @@ class ContentStudio(tk.Tk):
         pbox.bind("<<ComboboxSelected>>",lambda _e:self._programme_changed())
         self.school_frame=ttk.Frame(loc); self.school_frame.pack(fill="x",pady=(8,0))
         ttk.Label(self.school_frame,text="Grade").pack(side="left")
-        g=ttk.Combobox(self.school_frame,textvariable=self.grade,values=[str(n) for n in range(6,13)],state="readonly",width=6); g.pack(side="left",padx=5); g.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
+        g=ttk.Combobox(self.school_frame,textvariable=self.grade,values=[str(n) for n in range(6,13)],state="readonly",width=5); g.pack(side="left",padx=4); g.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
+        ttk.Label(self.school_frame,text="Stream").pack(side="left")
+        st=ttk.Combobox(self.school_frame,textvariable=self.stream_var,values=["all","general","science","management","humanities","education","law"],state="readonly",width=12); st.pack(side="left",padx=4); st.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
         ttk.Label(self.school_frame,text="Subject").pack(side="left")
         self.sbox=ttk.Combobox(self.school_frame,textvariable=self.subject,state="readonly",width=38); self.sbox.pack(side="left",padx=5,fill="x",expand=True); self.sbox.bind("<<ComboboxSelected>>",lambda _e:self._change_subject())
         ttk.Label(self.school_frame,text="Chapter / lesson").pack(side="left")
@@ -1840,6 +1850,7 @@ class ContentStudio(tk.Tk):
         ttk.Button(actions,text="New",command=self._new).pack(side="left",padx=3)
         ttk.Button(actions,text="Save Draft",command=self._save_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Save to Cloud",command=self._save_cloud_draft).pack(side="left",padx=3)
+        ttk.Button(actions,text="Update in D1 (Admin)",command=self._save_to_d1).pack(side="left",padx=3)
         ttk.Button(actions,text="Preview in website renderer",command=self._preview).pack(side="left",padx=3)
         ttk.Button(actions,text="Publish · Create GitHub PR",style="Publish.TButton",
                    command=self._publish).pack(side="right",padx=3)
@@ -2015,7 +2026,13 @@ class ContentStudio(tk.Tk):
             self.bach_frame.pack(fill="x",pady=(8,0)); self.topic_frame.pack(fill="x",pady=(5,0)); self._change_semester()
 
     def _change_grade(self):
-        rows=sorted([x for x in self.subjects if str(x.get("grade"))==self.grade.get()],key=lambda x:(x.get("displayOrder",999),x.get("name","")))
+        st=self.stream_var.get()
+        rows=sorted([
+            x for x in self.subjects
+            if str(x.get("grade"))==self.grade.get() and (
+                st=="all" or x.get("stream")==st or st in (x.get("applicableStreams") or []) or (st=="general" and x.get("category")=="compulsory")
+            )
+        ],key=lambda x:(x.get("displayOrder",999),x.get("name","")))
         self.subject_map={f"{x.get('name')} ({x.get('code',x.get('id'))})":x for x in rows}; vals=list(self.subject_map)
         self.sbox["values"]=vals; self.subject.set(vals[0] if vals else ""); self._change_subject()
     def _change_subject(self):
@@ -2100,6 +2117,60 @@ class ContentStudio(tk.Tk):
             self.status.set(f"Inserted template: {chosen.stem}")
             window.destroy()
         ttk.Button(window, text="Insert selected template", style="Publish.TButton", command=apply_selected).pack(pady=8)
+
+    def _open_site_library(self):
+        SiteLibraryWindow(self, self.sync_client, self.admin_client, self.media_client, self.subjects, self._open_synced_record)
+
+    def _open_mcq_manager(self):
+        SchoolMcqManagerWindow(self, self.sync_client, self.admin_client, self.subjects, self.chapters)
+
+    def _open_csit_manager(self):
+        CsitManagerWindow(self, self.admin_client, self.courses)
+
+    def _open_calendar_manager(self):
+        CalendarNoticesWindow(self, self.admin_client, lambda sys_name, val: convert_repository_date(ROOT, sys_name, val))
+
+    def _open_synced_record(self, item: dict, record: dict):
+        self.active_record_meta = {
+            "source": item.get("source", "static"),
+            "id": str(item.get("id", "")),
+            "version": int(item.get("version") or 1),
+            "contentType": str(item.get("contentType", "")),
+        }
+        title = str(record.get("title") or record.get("questionText") or item.get("title") or "")
+        summary = str(record.get("summary") or "")
+        body = str(record.get("body") or record.get("lessonText") or record.get("content") or record.get("fullVerifiedAnswer") or "")
+        if not body and isinstance(record.get("sections"), list):
+            body = "\n\n".join(f"## {s.get('heading', '')}\n{s.get('content', '')}" for s in record["sections"])
+        self.title_var.set(title[:200])
+        self.summary_var.set(summary[:800])
+        self.question_var.set(str(record.get("questionText") or ""))
+        self.body.delete("1.0", "end")
+        self.body.insert("1.0", body)
+        self.status.set(f"Opened {self.active_record_meta['source']} record '{self.active_record_meta['id']}' (v{self.active_record_meta['version']})")
+
+    def _save_to_d1(self):
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client, self.media_client):
+            return
+        try:
+            draft = self._draft_data()
+            bundle = build_admin_panel_payload(draft)
+            payload = dict(bundle["payload"])
+            if self.active_record_meta.get("source") == "cloudflare-d1" and self.active_record_meta.get("id"):
+                payload["id"] = self.active_record_meta["id"]
+                payload["version"] = self.active_record_meta.get("version", 1)
+            res = self.admin_client.save_site_content(payload)
+            saved = res.get("item") or {}
+            self.active_record_meta = {
+                "source": "cloudflare-d1",
+                "id": str(saved.get("id", "")),
+                "version": int(saved.get("version") or 1),
+                "contentType": str(saved.get("contentType", "")),
+            }
+            self.status.set(f"Saved to D1 ({self.active_record_meta['id']} · v{self.active_record_meta['version']})")
+            messagebox.showinfo("Saved to Website D1", f"Record '{saved.get('title')}' saved as {saved.get('status')} (v{saved.get('version')}).", parent=self)
+        except Exception as exc:
+            messagebox.showerror("D1 Save Failed", str(exc), parent=self)
 
     def _ensure_cloud_store(self) -> GitHubDraftStore:
         if self.cloud_disconnected:
@@ -2229,13 +2300,12 @@ class ContentStudio(tk.Tk):
         token_status = tk.StringVar(value="Connected (in-memory token)" if self.media_client.connected else "Not connected (set Admin token)")
         ttk.Label(conn_row, textvariable=token_status).pack(side="left")
         def set_token():
-            tok = simpledialog.askstring("Admin Firebase ID Token", "Paste your short-lived Admin Firebase ID token (kept in memory only):", show="*", parent=window)
-            if tok:
-                self.media_client.set_token(tok)
+            if prompt_admin_token(window, self.admin_client, self.media_client):
                 token_status.set("Connected (in-memory token)")
                 refresh_media()
         def clear_token():
             self.media_client.disconnect()
+            self.admin_client.disconnect()
             token_status.set("Disconnected")
             tree.delete(*tree.get_children())
         ttk.Button(conn_row, text="Disconnect", command=clear_token).pack(side="right", padx=4)
