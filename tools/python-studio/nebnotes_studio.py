@@ -3501,13 +3501,15 @@ class ContentStudio(tk.Tk):
 
     def _start_preview_server(self, port: int) -> None:
         """Start an isolated Next.js development server on a dedicated loopback port."""
-        npm = shutil.which("npm.cmd") or shutil.which("npm") or "npm"
         if os.name == "nt":
+            # Let cmd.exe resolve npm.cmd through PATH; quoting the full shim path
+            # is unreliable when Node is installed beneath Program Files.
             command = [
-                os.environ.get("COMSPEC", "cmd.exe"), "/d", "/s", "/c",
-                f'"{npm}" run dev -- --hostname 127.0.0.1 --port {port}',
+                os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c",
+                f"npm run dev -- --hostname 127.0.0.1 --port {port}",
             ]
         else:
+            npm = shutil.which("npm") or "npm"
             command = [
                 npm, "run", "dev", "--",
                 "--hostname", "127.0.0.1", "--port", str(port),
