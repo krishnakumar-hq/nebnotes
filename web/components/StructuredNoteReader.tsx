@@ -13,7 +13,7 @@ function cleanHeadingMarkdown(value: string): string {
 
 function renderHeadingMarkdown(value: string): string {
   // Prevent "1. Heading" from being parsed as an ordered list inside MathRenderer.
-  return cleanHeadingMarkdown(value).replace(/^(\\d+)\\.(\\s+)/, '$1\\\\.$2');
+  return cleanHeadingMarkdown(value).replace(/^(\d+)\.(\s+)/, '$1\\.$2');
 }
 
 interface StructuredNoteReaderProps {
