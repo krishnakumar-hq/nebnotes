@@ -529,6 +529,13 @@ _MEDIA_LINE_RE = re.compile(
 )
 
 
+def _strip_heading_emphasis(value: str) -> str:
+    """Remove only a complete outer Markdown emphasis wrapper from a heading label."""
+    text = str(value or "").strip()
+    wrapped = re.fullmatch(r"(\*{1,3}|_{1,3})(.+?)\1", text)
+    return wrapped.group(2).strip() if wrapped else text
+
+
 def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
     """Parse existing Markdown + LaTeX + media tokens into ordered blocks losslessly."""
     if not markdown or not markdown.strip():
@@ -543,6 +550,44 @@ def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
         para_buf.clear()
         if text:
             blocks.append(new_block("paragraph", text=text))
+
+
+    heading_stack: list[tuple[int, str]] = []
+
+    def remember_heading(level: int, title: str) -> None:
+        while heading_stack and heading_stack[-1][0] >= level:
+            heading_stack.pop()
+        heading_stack.append((level, title))
+
+    def infer_bold_heading_level(title: str) -> int:
+        dotted = re.match(r"^(\d+(?:\.\d+)+)\s+", title)
+        if dotted:
+            return min(6, len(dotted.group(1).split(".")))
+
+        if re.match(r"^\d+[.)]\s+", title):
+            parent = next(
+                (level for level, parent_title in reversed(heading_stack)
+                 if re.match(r"^\d+(?:\.\d+)+\s+", parent_title)),
+                heading_stack[-1][0] if heading_stack else 1,
+            )
+            return min(6, parent + 1)
+
+        if re.match(r"^[A-Z]\.\s+", title):
+            parent = next(
+                (level for level, parent_title in reversed(heading_stack)
+                 if re.match(r"^\d+[.)]\s+", parent_title)),
+                None,
+            )
+            if parent is None:
+                parent = next(
+                    (level for level, parent_title in reversed(heading_stack)
+                     if re.match(r"^\d+(?:\.\d+)+\s+", parent_title)),
+                    heading_stack[-1][0] if heading_stack else 1,
+                )
+            return min(6, parent + 1)
+
+        # Match the website outline parser's default level for standalone bold headings.
+        return 3
 
     while i < len(lines):
         line = lines[i]
@@ -588,11 +633,21 @@ def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
                 blocks.append(new_block("equation", latex="\n".join(eq_lines).strip()))
             continue
 
-        # ATX Heading
+        # ATX headings and legacy standalone bold headings.
+        # Normalize complete outer emphasis wrappers before entering the visual block model,
+        # so the Markdown and Visual Blocks tabs produce the same clean heading semantics.
         h_m = re.match(r"^(#{1,6})\s+(.+)$", stripped)
-        if h_m:
+        bold_h = re.fullmatch(r"\*\*(.+?)\*\*", stripped)
+        if h_m or bold_h:
             flush_para()
-            blocks.append(new_block("heading", level=len(h_m.group(1)), text=h_m.group(2).strip()))
+            if h_m:
+                level = len(h_m.group(1))
+                title = _strip_heading_emphasis(h_m.group(2))
+            else:
+                title = _strip_heading_emphasis(bold_h.group(1))
+                level = infer_bold_heading_level(title)
+            blocks.append(new_block("heading", level=level, text=title))
+            remember_heading(level, title)
             i += 1
             continue
 
