@@ -1,43 +1,50 @@
-# Python Website Update Workflow — NEB Notes Nepal
+# Python Studio — Website Update and Publishing Workflow
 
-There are **two separate workflows** for updating NEB Notes Nepal (`https://nebnotes.pages.dev`). Keep them separate.
+The Python Studio can author and prepare content, but different record sources must use different publishing paths. Do not assume every record is stored in the same database.
 
----
+## 1. Start the current application
 
-## Workflow A: Publishing Educational Content (Admin Panel)
+While the Studio feature is still on its feature branch, launch it from C:\Krishna\EduAPP-cloud-studio-integration\tools\python-studio\RUN_PYTHON_STUDIO.bat. After the feature is merged, use the updated master checkout. The older preservation checkout must not be overwritten just to launch the app.
 
-Use this workflow to publish notes, questions, important questions, assignments, resources, notices, and results without changing website source code.
+See tools/python-studio/README.md for requirements, authentication and troubleshooting.
 
-1. **Author & Validate in Python Studio:**
-   - Open `C:\Krishna\EduAPP\tools\python-studio\RUN_PYTHON_STUDIO.bat`.
-   - Select the exact Grade, Subject, and Chapter (or Notice/Result).
-   - Write your content, attach supported media, and click **Preview in website renderer** to check formatting.
-2. **Export Admin Panel Package:**
-   - Click **Export Package…** and save as a `.zip` file (e.g., `my-lesson-package.zip`).
-   - Extract the `.zip` file and open `ADMIN_IMPORT_INSTRUCTIONS.txt` and `admin-panel-import.json`.
-3. **Publish via the Authenticated Admin Panel:**
-   - Open `https://nebnotes.pages.dev/admin` in your browser and sign in with your verified administrator account.
-   - Open **School Content Library** (`SchoolContentManager`).
-   - Click **New draft**.
-   - Match the exact fields from `admin-panel-import.json`:
-     - **Category (`contentType`)**: `note`, `question`, `important_question`, `assignment`, `resource`, `notice`, or `result`.
-     - **Destination type (`destinationType`)**: `chapter`, `subject`, `notices`, or `results`.
-     - **Exact public destination (`destinationId`)**: exact chapter/subject ID or `notice-board` / `results-board`.
-     - **Title** (max 200 chars), **Summary** (max 800 chars), **Content** (max 80,000 chars).
-   - Click **Preview** in the Admin Panel, then **Save draft** or **Publish to selected route** (requires admin re-authentication).
-4. **Verify Live Update:**
-   - Click **Open public destination** in the Admin Panel to confirm the published item renders cleanly on `https://nebnotes.pages.dev`.
+## 2. Retrieve existing content
 
----
+Open Site Library & Sync, connect an Admin Firebase ID token, then choose Sync Now / Refresh Website. Check the availability status for every source. Unavailable means the source was not retrieved; it does not mean the source has no data.
 
-## Workflow B: Website Source-Code & Static Registry Updates (GitHub PR)
+Use the hierarchy filters to locate the record. Before opening or saving it, confirm its source, ID, version, type, destination and publication status.
 
-Use this workflow only for code changes or repository-backed static/JSON registries.
+## 3. Select the correct editor
 
-1. **From Python Studio (for static registries):**
-   - Click **Publish · Create GitHub PR**. The Studio creates a dedicated branch and Pull Request against `master` on `krishnakumar-hq/nebnotes`.
-   - Review the PR and Cloudflare Pages preview deployment on GitHub before merging.
-2. **Manual Git Workflow (for code updates):**
-   - Work on a feature branch in `C:\Krishna\EduAPP`, never directly on `master`.
-   - Run `npm run test:security` and `npm run build` before pushing.
-   - Open a Pull Request on `https://github.com/krishnakumar-hq/nebnotes` and merge only after checks pass.
+- New school notes, questions, worked examples, assignments and model papers: Create content.
+- Existing Cloudflare D1 school items: source-aware Update in D1 (Admin).
+- School MCQs: School MCQs manager; cloud draft or static GitHub PR.
+- TU B.Sc. CSIT resources: CSIT Manager.
+- Academic calendar: Academic Calendar (D1).
+- Notices and results: Notices & Results (D1).
+- Managed images, GIFs, videos, PDFs, PPTX and DOCX: Media Library / Cloud Media (D1).
+
+Legacy static TypeScript aggregators and unrecognised source records may be read-only. Do not force them into a D1 endpoint or publish them as a duplicate.
+
+## 4. Draft storage
+
+The GitHub cloud draft branch is python-studio-drafts. Save to Cloud stores a private draft and revision history there. Cloud Drafts & Revs opens those remote drafts.
+
+The application also currently keeps local auto-recovery and local Save Draft files. This is separate from GitHub cloud drafts. Do not interpret a local saved status as proof of a remote save.
+
+Do not merge python-studio-drafts into master. It is an authoring-data branch, not application source code.
+
+## 5. Publishing
+
+### D1-managed records
+Use the source-specific Admin API save action. These changes are written directly to the managed website database, after server authorization and validation. Preview the selected public route and verify the live result.
+
+### Static repository records
+Use the GitHub PR publishing action. The Studio creates a dedicated feature branch and a pull request against master. It never pushes directly to master and does not deploy production. Review the exact record, generated indexes, media references, destination and Cloudflare Pages preview. Merge only after the required checks pass.
+
+### Future publishing
+A draft saved to GitHub is not published automatically. When content is ready, open it in the Studio, validate and preview it, then use the appropriate D1 save or PR workflow. PR-based content becomes live only after review and merge. This remains subject to the website's current APIs, authentication policy, GitHub access and Cloudflare deployment configuration.
+
+## 6. Known limitations before production sign-off
+
+The feature branch still needs complete Python unit tests, AST patcher coverage, authenticated live API round-trips, a final standard/Cloudflare build and a controlled end-to-end publishing verification. The current Studio Library also surfaces only the source records exposed by its API and local registry scanner; it is not proof that every imported TypeScript array or external asset is editable.
