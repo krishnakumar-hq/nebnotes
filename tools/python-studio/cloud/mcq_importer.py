@@ -24,12 +24,12 @@ class ParsedMcq:
 _Q_START_RE = re.compile(r"^(?:Q(?:uestion)?\.?\s*)?(\d+)[.)\-:]\s+(.+)$", re.IGNORECASE)
 # Accept A) text, (A) text, A. text, A: text, A- text and Option A: text.
 _OPT_RE = re.compile(
-    r"^(?:Option\s+)?(?:\((?P<key_paren>[A-Da-d])\)|(?P<key_plain>[A-Da-d])[).:\-])\s+"
+    r"^(?:Option\s+)?(?:\((?P<key_paren>[A-Da-d])\)(?:[.:])?|(?P<key_plain>[A-Da-d])[).:\-])\s+"
     r"(?P<option_text>.+)$",
     re.IGNORECASE,
 )
 _ANS_RE = re.compile(
-    r"^(?:Ans(?:wer)?(?:\s+Key)?\.?|Correct(?:\s+(?:Answer|Option))?|Key)"
+    r"^(?:Ans(?:wer)?(?:\s+Key)?|Correct(?:\s+(?:Answer|Option))?|Key)"
     r"\s*(?::|[-–.]|is)\s*(?:Option\s*)?[\(\[]?([A-Da-d])[\)\]]?(?:\s+.*)?$",
     re.IGNORECASE,
 )
