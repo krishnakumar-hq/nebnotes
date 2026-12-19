@@ -11,6 +11,8 @@ import { MODEL_PAPERS } from '../../../../../shared/data/modelPapers';
 import { FLASHCARDS } from '../../../../../shared/data/flashcards';
 import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
+import { NOTICES } from '../../../../../shared/data/notices';
+import { OFFICIAL_RESULTS } from '../../../../../shared/data/results';
 
 export const runtime = 'edge';
 
@@ -156,6 +158,31 @@ function buildStaticCatalogue(): StudioLibraryItem[] {
       attachmentCount: Array.isArray(b.attachments) ? b.attachments.length : 0,
     });
   }
+  for (const notice of NOTICES) {
+    items.push({
+      id: notice.id,
+      contentType: 'notice',
+      source: 'static',
+      title: notice.title,
+      status: notice.status === 'active' ? 'published' : notice.status,
+      version: 1,
+      updatedAt: notice.updatedAtAD || notice.publishedAtISO,
+      attachmentCount: Number(Boolean(notice.image)) + Number(Boolean(notice.attachmentUrl)),
+    });
+  }
+  for (const result of OFFICIAL_RESULTS) {
+    items.push({
+      id: result.id,
+      contentType: 'result',
+      source: 'static',
+      title: result.title,
+      grade: result.grade,
+      status: 'published',
+      version: 1,
+      updatedAt: result.publishedDateAD,
+      attachmentCount: 0,
+    });
+  }
   for (const b of SERVER_PROTECTED_BACHELOR_RESOURCES) {
     items.push({
       id: b.id,
@@ -201,6 +228,14 @@ function findStaticRecord(id: string, type: string): { source: string; record: u
   }
   if (type === 'resource_document') {
     const found = SEE_RESOURCE_DOCUMENTS.find((d) => d.id === id);
+    return found ? { source: 'static', record: found } : null;
+  }
+  if (type === 'notice') {
+    const found = NOTICES.find((n) => n.id === id);
+    return found ? { source: 'static', record: found } : null;
+  }
+  if (type === 'result') {
+    const found = OFFICIAL_RESULTS.find((r) => r.id === id);
     return found ? { source: 'static', record: found } : null;
   }
   if (type.startsWith('csit:')) {
