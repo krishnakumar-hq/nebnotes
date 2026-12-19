@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { NextRequest } from 'next/server';
+import { describeRepoFilePath, detectGitHubSourceTool } from '../web/lib/adminActivity';
+import { GET as getContests, POST as postContests } from '../web/app/api/admin/contests/route';
+import { GET as getActivity, POST as postActivity } from '../web/app/api/admin/activity/route';
+import { POST as postStudents } from '../web/app/api/admin/students/route';
+import { POST as postReviews } from '../web/app/api/admin/content-reviews/route';
+
+async function run() {
+  console.log('==========================================================');
+  console.log('NEB NOTES NEPAL — ADMIN PORTAL STITCH & SECURITY TESTS');
+  console.log('==========================================================');
+
+  // 1. Verify Migration 0013 schema & tables
+  const migrationPath = path.join(
+    __dirname,
+    '../migrations/0013_admin_portal_contests_and_activity.sql'
+  );
+  const migrationSql = fs.readFileSync(migrationPath, 'utf8');
+  assert.match(migrationSql, /CREATE TABLE IF NOT EXISTS school_contests/);
+  assert.match(migrationSql, /CREATE TABLE IF NOT EXISTS contest_participants/);
+  assert.match(migrationSql, /CREATE TABLE IF NOT EXISTS admin_activity_events/);
+  assert.match(migrationSql, /ALTER TABLE analytics_users ADD COLUMN account_status/);
+  console.log('PASS [1]: Migration 0013 defines contests, participants, activity events, and account_status');
+
+  // 2. Verify repo file path & source tool detection (no guessing AI tools)
+  const schoolMeta = describeRepoFilePath(
+    'shared/data/editor-content/universal-studio/school/notes/grade-12/physics/ch-10.note.json'
+  );
+  assert.equal(schoolMeta.gradeOrSemester, 'Grade 12');
+  assert.ok(schoolMeta.subjectOrCourse);
+  assert.ok(schoolMeta.websiteRoute?.startsWith('/subjects'));
+
+  const csitMeta = describeRepoFilePath(
+    'shared/data/bachelors/editor-content/universal-studio/csc115/unit-2/note-1.json'
+  );
+  assert.equal(csitMeta.subjectOrCourse, 'CSC115');
+  assert.equal(csitMeta.websiteRoute, '/bachelors/csit');
+
+  assert.equal(
+    detectGitHubSourceTool({ branch: 'content-studio/physics-123' }).sourceTool,
+    'python-studio'
+  );
+  assert.equal(
+    detectGitHubSourceTool({ branch: 'master', commitMessage: 'chore: update readme' }).sourceTool,
+    'external-github'
+  );
+  assert.equal(
+    detectGitHubSourceTool({ branch: 'master', commitMessage: 'chore: update readme' }).label,
+    'External GitHub change — source not identified'
+  );
+  console.log('PASS [2]: Path mapping & deterministic source attribution verified');
+
+  // 3. Verify unauthenticated requests are rejected (401) on all new/updated admin endpoints
+  const unauthContestsGet = await getContests(new NextRequest('http://localhost/api/admin/contests'));
+  assert.equal(unauthContestsGet.status, 401);
+
+  const unauthContestsPost = await postContests(
+    new NextRequest('http://localhost/api/admin/contests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'upsert_contest', title: 'Test', startDate: '2026-12-20', endDate: '2026-12-21' }),
+    })
+  );
+  assert.equal(unauthContestsPost.status, 401);
+
+  const unauthActivityGet = await getActivity(new NextRequest('http://localhost/api/admin/activity'));
+  assert.equal(unauthActivityGet.status, 401);
+
+  const unauthStudentsPost = await postStudents(
+    new NextRequest('http://localhost/api/admin/students', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentKey: 'stu_aaaaaaaaaaaaaaaaaaaaaaaaaaaa', action: 'deactivate' }),
+    })
+  );
+  assert.equal(unauthStudentsPost.status, 401);
+
+  const unauthReviewsPost = await postReviews(
+    new NextRequest('http://localhost/api/admin/content-reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'review', id: 'sub-1', status: 'published' }),
+    })
+  );
+  assert.equal(unauthReviewsPost.status, 401);
+  console.log('PASS [3]: Unauthenticated requests rejected (401) across contests, activity, students, and reviews');
+
+  // 4. Verify invalid GitHub webhook signature is rejected (401)
+  const badWebhook = await postActivity(
+    new NextRequest('http://localhost/api/admin/activity', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-hub-signature-256': 'sha256=0000000000000000000000000000000000000000000000000000000000000000',
+        'x-github-event': 'push',
+      },
+      body: JSON.stringify({ ref: 'refs/heads/master', commits: [] }),
+    })
+  );
+  assert.equal(badWebhook.status, 401);
+  console.log('PASS [4]: Invalid GitHub webhook signature rejected (401)');
+
+  // 5. Verify all 8 Stitch screens and AdminShell are wired in AdminDashboardClient
+  const dashboardSrc = fs.readFileSync(
+    path.join(__dirname, '../web/app/admin/AdminDashboardClient.tsx'),
+    'utf8'
+  );
+  for (const symbol of [
+    'AdminShell',
+    'StitchOverviewPanel',
+    'StitchLearningAnalyticsPanel',
+    'StitchEditorialWorkspace',
+    'StitchSystemHealthPanel',
+    'AdminMediaManager',
+    'AdminContestManager',
+    'AdminActivityTimeline',
+    'AdminMcqAndImportPanel',
+    'ROLE_PERMISSIONS',
+  ]) {
+    assert.ok(dashboardSrc.includes(symbol), `Missing ${symbol} in AdminDashboardClient.tsx`);
+  }
+  console.log('PASS [5]: All 8 Stitch screens and operational modules wired into AdminDashboardClient');
+
+  console.log('==========================================================');
+  console.log('ALL ADMIN PORTAL STITCH & SECURITY TESTS PASSED.');
+  console.log('==========================================================');
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

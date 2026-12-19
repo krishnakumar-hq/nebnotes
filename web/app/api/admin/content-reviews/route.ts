@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 export const runtime = 'edge';
@@ -78,7 +79,8 @@ export async function POST(req: NextRequest) {
 
   if (action === 'submit') {
     const auth = await requirePermission(req.headers, 'content.create', {
-    primaryOwnerOnly: true,
+      primaryOwnerOnly: true,
+      requireReauth: true,
       auditAction: 'content_submission_create',
       auditTarget: '/api/admin/content-reviews',
     });
@@ -125,6 +127,18 @@ export async function POST(req: NextRequest) {
       ip,
     });
 
+    await recordAdminActivity({
+      sourceTool: 'admin-portal',
+      actorUid: auth.uid,
+      actorLabel: auth.email || auth.uid,
+      actionType: 'submitted_for_review',
+      description: `Submitted "${title}" for editorial review`,
+      recordId: id,
+      recordType: resourceType,
+      subjectOrCourse,
+      publicationStatus: status,
+    });
+
     return NextResponse.json({ ok: true, id, status }, { status: 200, headers: NO_STORE_HEADERS });
   }
 
@@ -133,7 +147,8 @@ export async function POST(req: NextRequest) {
     const requiredPerm = targetStatus === 'published' ? 'content.publish' : 'content.review';
 
     const auth = await requirePermission(req.headers, requiredPerm, {
-    primaryOwnerOnly: true,
+      primaryOwnerOnly: true,
+      requireReauth: true,
       auditAction: 'content_submission_review',
       auditTarget: '/api/admin/content-reviews',
     });
@@ -172,6 +187,17 @@ export async function POST(req: NextRequest) {
       targetResource: `content_submissions/${id}`,
       result: 'success',
       ip,
+    });
+
+    await recordAdminActivity({
+      sourceTool: 'admin-portal',
+      actorUid: auth.uid,
+      actorLabel: auth.email || auth.uid,
+      actionType: 'reviewed',
+      description: `Editorial decision "${targetStatus}" on ${id}${comment ? `: ${comment.slice(0, 80)}` : ''}`,
+      recordId: id,
+      recordType: 'content_submission',
+      publicationStatus: targetStatus,
     });
 
     return NextResponse.json({ ok: true, id, status: targetStatus }, { status: 200, headers: NO_STORE_HEADERS });

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 export const runtime = 'edge';
@@ -87,6 +88,7 @@ export async function POST(req: NextRequest) {
 
   const auth = await requirePermission(req.headers, 'students.support', {
     primaryOwnerOnly: true,
+    requireReauth: true,
     auditAction: 'student_support_action',
     auditTarget: '/api/admin/students',
   });
@@ -126,6 +128,45 @@ export async function POST(req: NextRequest) {
       .prepare(`UPDATE analytics_users SET leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
       .bind(nowIso, studentKey)
       .run();
+  } else if (action === 'deactivate') {
+    try {
+      await db
+        .prepare(`UPDATE analytics_users SET account_status = 'deactivated', updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    } catch {
+      await db
+        .prepare(`UPDATE analytics_users SET analytics_opt_out = 1, updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    }
+  } else if (action === 'reactivate') {
+    try {
+      await db
+        .prepare(`UPDATE analytics_users SET account_status = 'active', deleted_at = NULL, updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    } catch {
+      await db
+        .prepare(`UPDATE analytics_users SET analytics_opt_out = 0, deleted_at = NULL, updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    }
+  } else if (action === 'delete_account') {
+    if (raw.confirmDelete !== true) {
+      return NextResponse.json({ error: 'Explicit deletion confirmation is required.' }, { status: 400, headers: NO_STORE_HEADERS });
+    }
+    try {
+      await db
+        .prepare(`UPDATE analytics_users SET account_status = 'deleted', deleted_at = ?1, leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    } catch {
+      await db
+        .prepare(`UPDATE analytics_users SET deleted_at = ?1, leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    }
   } else {
     return NextResponse.json({ error: 'Unsupported support action.' }, { status: 400, headers: NO_STORE_HEADERS });
   }
@@ -137,6 +178,16 @@ export async function POST(req: NextRequest) {
     targetResource: `analytics_users/${studentKey}`,
     result: 'success',
     ip,
+  });
+
+  await recordAdminActivity({
+    sourceTool: 'admin-portal',
+    actorUid: auth.uid,
+    actorLabel: auth.email || auth.uid,
+    actionType: 'user_updated',
+    description: `Student support action "${action}" on ${studentKey}`,
+    recordId: studentKey,
+    recordType: 'student_account',
   });
 
   return NextResponse.json({ ok: true, studentKey, action }, { status: 200, headers: NO_STORE_HEADERS });

@@ -18,7 +18,16 @@ import {
   SecurityAuditLogsPanel,
   StudentManagementPanel,
 } from '../../components/admin/AdminGovernancePanels';
-import { hasPermission, ROLE_METADATA, type Permission, type StaffRole } from '../../lib/rbac';
+import { AdminShell, type AdminSectionId } from '../../components/admin/AdminShell';
+import { StitchOverviewPanel } from '../../components/admin/StitchOverviewPanel';
+import { StitchLearningAnalyticsPanel } from '../../components/admin/StitchLearningAnalyticsPanel';
+import { StitchEditorialWorkspace } from '../../components/admin/StitchEditorialWorkspace';
+import { StitchSystemHealthPanel } from '../../components/admin/StitchSystemHealthPanel';
+import { AdminMediaManager } from '../../components/admin/AdminMediaManager';
+import { AdminContestManager } from '../../components/admin/AdminContestManager';
+import { AdminActivityTimeline } from '../../components/admin/AdminActivityTimeline';
+import { AdminMcqAndImportPanel } from '../../components/admin/AdminMcqAndImportPanel';
+import { ALL_STAFF_ROLES, hasPermission, ROLE_METADATA, ROLE_PERMISSIONS, type Permission, type StaffRole } from '../../lib/rbac';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
@@ -67,28 +76,18 @@ function AdminDashboardContent() {
   const [serverVerifyStatus, setServerVerifyStatus] = useState<number | null>(null);
   const [verifyNonce, setVerifyNonce] = useState<number>(0);
   const [reauthOpen, setReauthOpen] = useState<boolean>(false);
+  const [reauthActionLabel, setReauthActionLabel] = useState<string>('');
   const [pendingReauthAction, setPendingReauthAction] = useState<(() => void) | null>(null);
+  const [globalSearch, setGlobalSearch] = useState<string>('');
+  const [pendingReviewCount, setPendingReviewCount] = useState<number>(0);
   const isAdmin = Boolean(user && serverAdminVerified);
 
   const hasPerm = (perm: Permission) =>
     serverPermissions.includes(perm) || hasPermission(serverRole, perm);
 
-  const [activeTab, setActiveTab] = useState<
-    | 'overview'
-    | 'analytics'
-    | 'students'
-    | 'coverage'
-    | 'schoolContent'
-    | 'calendar'
-    | 'bachelors'
-    | 'reviews'
-    | 'reports'
-    | 'import'
-    | 'roles'
-    | 'audit'
-    | 'settings'
-    | 'health'
-  >(initialTab === 'bachelors' ? 'bachelors' : 'overview');
+  const [activeTab, setActiveTab] = useState<AdminSectionId>(
+    initialTab === 'bachelors' ? 'bachelors' : 'overview'
+  );
 
   const coverageData = dataStore.getContentCoverage();
   const allNotes = dataStore.getAllNotes();
@@ -494,38 +493,52 @@ function AdminDashboardContent() {
       ...(editingBachelorResource?.restoreVersion ? { restoreVersion: true } : {}),
     };
 
-    try {
-      const idToken = await user.getIdToken();
-      const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken);
-      const finalItem = savedItem || newItem;
-      setBachelorResources((prev) => [finalItem, ...prev.filter((r) => r.id !== finalItem.id)]);
-      setResTitle('');
-      setResSummary('');
-      setResContent('');
-      setResAttachLabel('');
-      setResAttachUrl('');
-      setBachelorAttachments([]);
-      setBachelorBlocks([{ id: 'bch-text-main', type: 'text', text: '' }]);
-      setEditingBachelorResource(null);
-      setBachelorHistory([]);
-      setHistoryResourceId(null);
-      setBachelorNotice(`Saved "${finalItem.title}" to Cloudflare D1.`);
-    } catch (err: unknown) {
-      const eObj = err as { message?: string };
-      setBachelorError(eObj.message || 'Could not save Bachelor\'s content item.');
-    }
+    const commitSave = async () => {
+      try {
+        const idToken = await user.getIdToken(true);
+        const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken);
+        const finalItem = savedItem || newItem;
+        setBachelorResources((prev) => [finalItem, ...prev.filter((r) => r.id !== finalItem.id)]);
+        setResTitle('');
+        setResSummary('');
+        setResContent('');
+        setResAttachLabel('');
+        setResAttachUrl('');
+        setBachelorAttachments([]);
+        setBachelorBlocks([{ id: 'bch-text-main', type: 'text', text: '' }]);
+        setEditingBachelorResource(null);
+        setBachelorHistory([]);
+        setHistoryResourceId(null);
+        setBachelorNotice(`Saved "${finalItem.title}" to Cloudflare D1.`);
+      } catch (err: unknown) {
+        const eObj = err as { message?: string };
+        setBachelorError(eObj.message || 'Could not save Bachelor\'s content item.');
+      }
+    };
+
+    setReauthActionLabel(`Save B.Sc. CSIT resource "${newItem.title}" (${resStatus})`);
+    setPendingReauthAction(() => () => {
+      void commitSave();
+    });
+    setReauthOpen(true);
   };
 
   const handleDeleteBachelorResource = async (id: string) => {
     if (!isAdmin || !user) return;
-    try {
-      const idToken = await user.getIdToken();
-      await bachelorStore.deleteAdminResource(id, isAdmin, idToken);
-      setBachelorResources((prev) => prev.filter((r) => r.id !== id));
-    } catch (err: unknown) {
-      const eObj = err as { message?: string };
-      setBachelorError(eObj.message || 'Could not delete Bachelor\'s content item.');
-    }
+    setReauthActionLabel(`Unpublish / delete B.Sc. CSIT resource "${id}"`);
+    setPendingReauthAction(() => () => {
+      void (async () => {
+        try {
+          const idToken = await user.getIdToken(true);
+          await bachelorStore.deleteAdminResource(id, isAdmin, idToken);
+          setBachelorResources((prev) => prev.filter((r) => r.id !== id));
+        } catch (err: unknown) {
+          const eObj = err as { message?: string };
+          setBachelorError(eObj.message || 'Could not delete Bachelor\'s content item.');
+        }
+      })();
+    });
+    setReauthOpen(true);
   };
 
   const handleRetryVerification = async () => {
@@ -627,243 +640,25 @@ function AdminDashboardContent() {
   }
 
   return (
-    <div className="admin-dashboard-page mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <Breadcrumb items={[{ label: 'Administration & Curriculum Coverage' }]} />
-
-      {/* Header */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-soft space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#0F172A] text-white uppercase tracking-wider">
-              {serverRole ? ROLE_METADATA[serverRole].label : 'Admin Portal'}
-            </span>
-            {isPrimarySuperAdmin && (
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Primary Super Admin
-              </span>
-            )}
-            <span className="text-xs text-slate-500 font-medium">
-              Authenticated as {profile?.displayName || user.email}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/admin/profile"
-              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Admin Profile
-            </Link>
-            {hasPerm('system.monitor') && (
-              <Link
-                href="/developer"
-                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Developer Console
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={() => void signOutUser()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
-          Administration &amp; Governance Portal
-        </h1>
-        <p className="text-xs sm:text-sm text-nepal-slate max-w-3xl leading-relaxed">
-          Role-based institutional administration for Grades 6–12, Bachelor&apos;s (B.Sc. CSIT), student support, editorial review, and security governance.
-        </p>
-
-        {/* Permission-Filtered Admin Tabs */}
-        <div className="pt-4 border-t border-slate-200 flex flex-wrap gap-2 text-xs">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl font-semibold transition-all ${
-              activeTab === 'overview'
-                ? 'bg-[#0F172A] text-white shadow-soft'
-                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-            }`}
-          >
-            <LayoutDashboard className="w-3.5 h-3.5" />
-            <span>Overview</span>
-          </button>
-
-          {hasPerm('analytics.read') && (
-            <button
-              onClick={() => setActiveTab('analytics')}
-              className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl font-semibold transition-all ${
-                activeTab === 'analytics'
-                  ? 'bg-[#0F172A] text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>Learning Analytics</span>
-            </button>
-          )}
-
-          {hasPerm('students.read') && (
-            <button
-              onClick={() => setActiveTab('students')}
-              className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl font-semibold transition-all ${
-                activeTab === 'students'
-                  ? 'bg-[#0F172A] text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Student Management</span>
-            </button>
-          )}
-
-          {hasPerm('content.read') && (
-            <button
-              onClick={() => setActiveTab('schoolContent')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'schoolContent' ? 'bg-nepal-teal text-white shadow-soft' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
-            >
-              <FileCheck className="w-3.5 h-3.5" />
-              <span>School Content</span>
-            </button>
-          )}
-
-          {isPrimarySuperAdmin && hasPerm('content.read') && (
-            <button
-              onClick={() => setActiveTab('calendar')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'calendar' ? 'bg-nepal-teal text-white shadow-soft' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
-            >
-              <CalendarDays className="w-3.5 h-3.5" />
-              <span>Calendar</span>
-            </button>
-          )}
-
-          {hasPerm('content.read') && (
-            <button
-              onClick={() => setActiveTab('coverage')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
-                activeTab === 'coverage'
-                  ? 'bg-nepal-teal text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>School Curriculum</span>
-            </button>
-          )}
-
-          {hasPerm('content.read') && (
-            <button onClick={() => setActiveTab('health')} className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'health' ? 'bg-nepal-teal text-white shadow-soft' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}>
-              <ShieldCheck className="w-3.5 h-3.5" /><span>System Health &amp; Verification</span>
-            </button>
-          )}
-
-          {hasPerm('content.read') && (
-            <button
-              onClick={() => setActiveTab('bachelors')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
-                activeTab === 'bachelors'
-                  ? 'bg-[#2E7D32] text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <GraduationCap className="w-3.5 h-3.5" />
-              <span>Bachelor&apos;s (CSIT)</span>
-            </button>
-          )}
-
-          {(hasPerm('content.review') || hasPerm('content.create')) && (
-            <button
-              onClick={() => setActiveTab('reviews')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
-                activeTab === 'reviews'
-                  ? 'bg-nepal-teal text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <FileCheck className="w-3.5 h-3.5" />
-              <span>Editorial Review</span>
-            </button>
-          )}
-
-          {hasPerm('analytics.read') && (
-            <button
-              onClick={() => setActiveTab('reports')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
-                activeTab === 'reports'
-                  ? 'bg-nepal-teal text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <ShieldAlert className="w-3.5 h-3.5" />
-              <span>Reports ({errorReports.length})</span>
-            </button>
-          )}
-
-          {hasPerm('content.create') && (
-            <button
-              onClick={() => setActiveTab('import')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
-                activeTab === 'import'
-                  ? 'bg-nepal-teal text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>Content Import</span>
-            </button>
-          )}
-
-          {hasPerm('admins.read') && (
-            <button
-              onClick={() => setActiveTab('roles')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
-                activeTab === 'roles'
-                  ? 'bg-[#0F172A] text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Administrators</span>
-            </button>
-          )}
-
-          {hasPerm('security.audit.read') && (
-            <button
-              onClick={() => setActiveTab('audit')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
-                activeTab === 'audit'
-                  ? 'bg-[#0F172A] text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <ScrollText className="w-3.5 h-3.5" />
-              <span>Audit Logs</span>
-            </button>
-          )}
-
-          {hasPerm('settings.manage') && (
-            <button
-              onClick={() => setActiveTab('settings')}
-              className={`px-3.5 py-2 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
-                activeTab === 'settings'
-                  ? 'bg-[#0F172A] text-white shadow-soft'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <Settings className="w-3.5 h-3.5" />
-              <span>Settings</span>
-            </button>
-          )}
-        </div>
-      </div>
-
+    <AdminShell
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      hasPerm={hasPerm}
+      isPrimarySuperAdmin={isPrimarySuperAdmin}
+      serverRole={serverRole}
+      actorName={profile?.displayName || user.displayName || 'Administrator'}
+      actorEmail={user.email || ''}
+      pendingReviewCount={pendingReviewCount}
+      errorReportsCount={errorReports.length}
+      globalSearch={globalSearch}
+      onGlobalSearchChange={setGlobalSearch}
+      onSignOut={signOutUser}
+    >
       {user && (
         <ReauthModal
           open={reauthOpen}
           user={user}
+          actionLabel={reauthActionLabel}
           onClose={() => {
             setReauthOpen(false);
             setPendingReauthAction(null);
@@ -877,62 +672,158 @@ function AdminDashboardContent() {
         />
       )}
 
-      {activeTab === 'health' && hasPerm('content.read') && <AdminDataSourcesPanel user={user} />}
+      {activeTab === 'health' && hasPerm('content.read') && <StitchSystemHealthPanel user={user} />}
 
-      {activeTab === 'overview' && <AdminOverviewPanel user={user} />}
+      {activeTab === 'overview' && <StitchOverviewPanel user={user} onNavigate={setActiveTab} />}
 
       {activeTab === 'students' && hasPerm('students.read') && (
         <StudentManagementPanel user={user} canSupport={hasPerm('students.support')} />
       )}
 
       {activeTab === 'roles' && hasPerm('admins.read') && (
-        <AdminRoleManagementPanel
-          user={user}
-          canManage={hasPerm('admins.manage')}
-          onRequireReauth={(retry) => {
-            setPendingReauthAction(() => retry);
-            setReauthOpen(true);
-          }}
-        />
-      )}
+        <div className="space-y-6">
+          <AdminRoleManagementPanel
+            user={user}
+            canManage={hasPerm('admins.manage')}
+            onRequireReauth={(retry) => {
+              setReauthActionLabel('Update administrator role or status');
+              setPendingReauthAction(() => retry);
+              setReauthOpen(true);
+            }}
+          />
 
-      {activeTab === 'audit' && hasPerm('security.audit.read') && (
-        <><SecurityAuditLogsPanel user={user} /><AdminAuthEventsPanel user={user} /></>
-      )}
-
-      {activeTab === 'reviews' && (hasPerm('content.review') || hasPerm('content.create')) && (
-        <EditorialReviewQueuePanel
-          user={user}
-          canCreate={hasPerm('content.create')}
-          canReview={hasPerm('content.review')}
-          canPublish={hasPerm('content.publish')}
-        />
-      )}
-
-      {activeTab === 'settings' && hasPerm('settings.manage') && (
-        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-3">
-          <h2 className="text-lg font-bold text-slate-900">Security &amp; Platform Settings</h2>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Server-side RBAC is active. Privileged operations require verified Firebase ID tokens, email verification, and recent reauthentication for role governance, retention cleanup, and published content deletion.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2">
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="font-semibold text-slate-800">MFA &amp; Reauthentication</div>
-              <div className="text-slate-500 mt-1">
-                15-minute `auth_time` freshness window enforced server-side on `admins.manage`, `settings.manage`, and `content.delete`.
+          {/* Stitch Screen 8: Role & Permission Matrix derived from ROLE_PERMISSIONS */}
+          <div className="bg-white border border-[#E5E5EA] rounded-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-[#1D1D1F]">Role &amp; Permission Matrix</h3>
+                <p className="text-xs text-[#6E6E73]">Enforced server-side by RBAC Policy in web/lib/rbac.ts</p>
               </div>
+              <span className="px-2.5 py-1 rounded-full bg-[#E8F5E9] text-[#2E7D32] text-[11px] font-semibold">
+                Authoritative Server Policy
+              </span>
             </div>
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="font-semibold text-slate-800">Primary Super Admin Protection</div>
-              <div className="text-slate-500 mt-1">
-                Designated primary Super Administrator cannot be downgraded or revoked via API.
-              </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#E5E5EA] text-[#6E6E73]">
+                    <th className="py-2 pr-3 font-semibold">Role</th>
+                    <th className="py-2 px-2 font-semibold text-center">View</th>
+                    <th className="py-2 px-2 font-semibold text-center">Create</th>
+                    <th className="py-2 px-2 font-semibold text-center">Edit</th>
+                    <th className="py-2 px-2 font-semibold text-center">Review</th>
+                    <th className="py-2 px-2 font-semibold text-center">Publish</th>
+                    <th className="py-2 px-2 font-semibold text-center">Delete</th>
+                    <th className="py-2 px-2 font-semibold text-center">Analytics</th>
+                    <th className="py-2 px-2 font-semibold text-center">Students</th>
+                    <th className="py-2 pl-2 font-semibold text-center">Manage Perms</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E5EA]">
+                  {ALL_STAFF_ROLES.map((r) => {
+                    const perms = ROLE_PERMISSIONS[r];
+                    const mark = (p: Permission) => (perms.includes(p) ? '✓' : '—');
+                    return (
+                      <tr key={r} className="hover:bg-[#F7F7F5]">
+                        <td className="py-2.5 pr-3 font-semibold text-[#1D1D1F]">{ROLE_METADATA[r].label}</td>
+                        <td className="py-2.5 px-2 text-center">{mark('dashboard.view')}</td>
+                        <td className="py-2.5 px-2 text-center">{mark('content.create')}</td>
+                        <td className="py-2.5 px-2 text-center">{mark('content.edit')}</td>
+                        <td className="py-2.5 px-2 text-center">{mark('content.review')}</td>
+                        <td className="py-2.5 px-2 text-center">{mark('content.publish')}</td>
+                        <td className="py-2.5 px-2 text-center">{mark('content.delete')}</td>
+                        <td className="py-2.5 px-2 text-center">{mark('analytics.read')}</td>
+                        <td className="py-2.5 px-2 text-center">{mark('students.read')}</td>
+                        <td className="py-2.5 pl-2 text-center">{mark('admins.manage')}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
       )}
 
-      {activeTab === 'analytics' && hasPerm('analytics.read') && <AdminAnalyticsTab />}
+      {activeTab === 'audit' && hasPerm('security.audit.read') && (
+        <div className="space-y-6">
+          <AdminActivityTimeline user={user} />
+          <AdminAuthEventsPanel user={user} />
+        </div>
+      )}
+
+      {activeTab === 'reviews' && (hasPerm('content.review') || hasPerm('content.create')) && (
+        <StitchEditorialWorkspace user={user} />
+      )}
+
+      {activeTab === 'media' && hasPerm('content.read') && (
+        <AdminMediaManager user={user} />
+      )}
+
+      {activeTab === 'contests' && hasPerm('content.read') && (
+        <AdminContestManager user={user} />
+      )}
+
+      {activeTab === 'settings' && hasPerm('settings.manage') && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 p-6 rounded-2xl bg-white border border-[#E5E5EA] space-y-4">
+            <h2 className="text-base font-bold text-[#1D1D1F]">Security &amp; Platform Governance</h2>
+            <p className="text-xs text-[#6E6E73] leading-relaxed">
+              Server-side RBAC is active. Persistent mutations require verified Firebase ID tokens, email verification, primary owner authorization, and fresh credential reauthentication.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+              <div className="p-3.5 rounded-xl bg-[#F7F7F5] border border-[#E5E5EA]">
+                <div className="font-semibold text-[#1D1D1F]">Fresh Reauthentication</div>
+                <div className="text-[#6E6E73] mt-1">
+                  Enforced before every persistent mutation in the Admin Portal and on sensitive server endpoints.
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#F7F7F5] border border-[#E5E5EA]">
+                <div className="font-semibold text-[#1D1D1F]">Primary Super Admin Protection</div>
+                <div className="text-[#6E6E73] mt-1">
+                  Designated primary Super Administrator cannot be downgraded or revoked via API.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 p-6 rounded-2xl bg-white border border-[#E5E5EA] space-y-4">
+            <h3 className="text-base font-bold text-[#1D1D1F]">Regional Settings &amp; Session Control</h3>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-[#6E6E73] mb-1">System Timezone</label>
+                <input
+                  type="text"
+                  readOnly
+                  value="Asia/Kathmandu (UTC+05:45)"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E5EA] bg-[#F7F7F5] text-[#1D1D1F] font-medium"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[#6E6E73] mb-1">Academic Date Format</label>
+                <input
+                  type="text"
+                  readOnly
+                  value="Dual B.S. / A.D. (2083 / 2026)"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E5EA] bg-[#F7F7F5] text-[#1D1D1F] font-medium"
+                />
+              </div>
+            </div>
+            <div className="pt-2 border-t border-[#E5E5EA] flex items-center justify-between gap-3">
+              <span className="text-xs text-[#6E6E73]">End current administrator session</span>
+              <button
+                type="button"
+                onClick={() => void signOutUser()}
+                className="px-4 py-2 rounded-xl bg-[#D92332] text-white text-xs font-semibold hover:bg-red-700"
+              >
+                Confirm Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'analytics' && hasPerm('analytics.read') && <StitchLearningAnalyticsPanel user={user} />}
 
       {activeTab === 'coverage' && hasPerm('content.read') && (
         <div className="space-y-4">
@@ -1367,58 +1258,23 @@ function AdminDashboardContent() {
         </div>
       )}
 
-      {/* VIEW 5: BULK JSON / CSV INGESTION */}
+      {/* VIEW 5: BULK JSON / CSV INGESTION & MCQ AUTHORING */}
       {activeTab === 'import' && hasPerm('content.create') && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-4">
-          <div className="border-b border-cream-200 pb-3">
-            <h3 className="text-lg font-bold text-nepal-navy">
-              Curriculum Batch Ingestion (JSON Schema Validated)
-            </h3>
-            <p className="text-xs text-gray-500">
-              Paste structured JSON containing chapters, CSIT course materials, solved questions, or assignment items
-            </p>
-          </div>
-
-          <form onSubmit={handleBulkImport} className="space-y-4">
-            <textarea
-              rows={8}
-              value={importJsonText}
-              onChange={(e) => setImportJsonText(e.target.value)}
-              placeholder='[
-  {
-    "id": "bch-csc115-note-1",
-    "courseId": "csit-2079-csc115",
-    "resourceType": "notes",
-    "title": "Unit 1: Algorithms and Flowcharts",
-    "content": "..."
-  }
-]'
-              className="w-full p-4 rounded-2xl bg-cream-50 border border-cream-300 font-mono text-xs text-nepal-navy focus:outline-none focus:border-nepal-teal"
-              required
-            />
-
-            {importStatus && (
-              <div
-                className={`p-3 rounded-xl text-xs font-semibold ${
-                  importStatus.startsWith('Error')
-                    ? 'bg-rose-50 text-rose-800'
-                    : 'bg-emerald-50 text-emerald-800'
-                }`}
-              >
-                {importStatus}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-xl bg-nepal-teal text-white text-xs font-bold hover:bg-nepal-teal-dark shadow-soft"
-            >
-              Validate &amp; Stage Ingestion
-            </button>
-          </form>
-        </div>
+        <AdminMcqAndImportPanel
+          user={user}
+          importJsonText={importJsonText}
+          onImportJsonTextChange={setImportJsonText}
+          onRunLegacyJsonImport={() => {
+            setReauthActionLabel('Validate & stage JSON import');
+            setPendingReauthAction(() => () => {
+              handleBulkImport({ preventDefault: () => undefined } as React.FormEvent);
+            });
+            setReauthOpen(true);
+          }}
+          importStatus={importStatus}
+        />
       )}
-    </div>
+    </AdminShell>
   );
 }
 
