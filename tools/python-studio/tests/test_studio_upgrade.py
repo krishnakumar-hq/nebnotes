@@ -244,6 +244,48 @@ class OrderedBlockModelTests(unittest.TestCase):
         self.assertEqual(len(matts), 2)
         self.assertEqual([b["type"] for b in mblocks], ["text", "attachment", "attachment"])
 
+    def test_markdown_heading_emphasis_normalizes_in_visual_block_round_trip(self):
+        source = (
+            "# **Chapter 25: Recent Trends in Physics**\n\n"
+            "## **25.1 Earthquake**\n\n"
+            "### **25.1.1 Introduction**\n\n"
+            "**1. Focus or Hypocentre**\n\n"
+            "The **focus** is the point where an earthquake originates."
+        )
+        parsed = markdown_to_blocks(source)
+        headings = [
+            (block["level"], block["text"])
+            for block in parsed
+            if block["type"] == "heading"
+        ]
+        self.assertEqual(
+            headings,
+            [
+                (1, "Chapter 25: Recent Trends in Physics"),
+                (2, "25.1 Earthquake"),
+                (3, "25.1.1 Introduction"),
+                (4, "1. Focus or Hypocentre"),
+            ],
+        )
+
+        canonical = blocks_to_markdown(parsed)
+        self.assertIn("# Chapter 25: Recent Trends in Physics", canonical)
+        self.assertIn("## 25.1 Earthquake", canonical)
+        self.assertIn("### 25.1.1 Introduction", canonical)
+        self.assertIn("#### 1. Focus or Hypocentre", canonical)
+        self.assertNotIn("**Chapter 25", canonical)
+        self.assertNotIn("**25.1 Earthquake", canonical)
+        self.assertNotIn("**1. Focus", canonical)
+        self.assertIn("The **focus** is the point", canonical)
+
+        reparsed = markdown_to_blocks(canonical)
+        reparsed_headings = [
+            (block["level"], block["text"])
+            for block in reparsed
+            if block["type"] == "heading"
+        ]
+        self.assertEqual(reparsed_headings, headings)
+
     def test_windows_or_local_paths_are_blocked_until_staged_and_uploaded(self):
         local_blocks = [
             new_block("pdf", src=r"C:\Users\teacher\notes.pdf", title="Notes"),
