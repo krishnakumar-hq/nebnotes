@@ -60,7 +60,7 @@ class OrderedBlockModelTests(unittest.TestCase):
             )
 
             staged = stage_static_media_assets(source_repo, worktree, record)
-            self.assertEqual(staged, ["web/public/" + image_rel, "web/public/" + pdf_rel])
+            self.assertEqual(staged, sorted(["web/public/" + image_rel, "web/public/" + pdf_rel]))
             self.assertEqual((worktree / "web" / "public" / image_rel).read_bytes(), b"PNG fixture")
             self.assertEqual((worktree / "web" / "public" / pdf_rel).read_bytes(), b"PDF fixture")
 
