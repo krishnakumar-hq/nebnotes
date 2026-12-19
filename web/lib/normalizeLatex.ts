@@ -21,3 +21,10 @@ export function normalizeLatexBackslashes(input: string): string {
   }
   return output;
 }
+/**
+ * Brace unambiguous plain-text integer superscripts before passing a math expression to KaTeX.
+ * Existing braced exponents and LaTeX commands are preserved.
+ */
+export function normalizePlainMathExponents(input: string): string {
+  return input.replace(/([A-Za-z0-9])\s*\^\s*([+-]?\d+)(?![\w}])/g, '$1^{$2}');
+}
