@@ -408,9 +408,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 return
             exp = self.exp_text.get("1.0", "end-1c").strip()
             if sel == corr:
-                feedback_var.set(f"Correct! Option {corr}.\\n{exp}".strip())
+                feedback_var.set(f"Correct! Option {corr}.\n{exp}".strip())
             else:
-                feedback_var.set(f"Incorrect. Correct option is {corr}.\\n{exp}".strip())
+                feedback_var.set(f"Incorrect. Correct option is {corr}.\n{exp}".strip())
         ttk.Button(frm, text="Check Answer", style="Publish.TButton", command=check).pack(anchor="w")
 
     def _preview_website(self):
