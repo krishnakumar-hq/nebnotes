@@ -16,6 +16,7 @@ function loadTypeScript() {
     path.resolve('web/node_modules/typescript'),
     path.resolve('node_modules/typescript'),
     path.resolve('../EduAPP/web/node_modules/typescript'),
+    path.resolve('../EduAPP/node_modules/typescript'),
   ];
   for (const c of candidates) {
     if (fs.existsSync(c)) return require(c);
