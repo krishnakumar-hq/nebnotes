@@ -363,13 +363,22 @@ def stage_block_media(
                     raise PermissionError(
                         f"Cannot publish '{local_path.name}' to D1: Admin Firebase ID token is required to upload media."
                     )
-                res = media_client.upload_file(local_path, scope=scope)
-                blk["src"] = str(res["url"])
-                if res.get("storageKey"):
-                    blk["storageKey"] = str(res["storageKey"])
-                if res.get("contentType"):
-                    blk["contentType"] = str(res["contentType"])
-                blk["size"] = int(res.get("size") or size)
+                res = media_client.upload_media(local_path)
+                attachment = res.get("attachment") if isinstance(res, dict) else None
+                if not isinstance(attachment, dict) and isinstance(res, dict) and res.get("duplicate"):
+                    candidate = res.get("asset")
+                    attachment = candidate if isinstance(candidate, dict) else None
+                if not isinstance(attachment, dict):
+                    raise ValueError("D1 media upload did not return a valid attachment object.")
+                public_url = str(attachment.get("url") or "").strip()
+                storage_key = str(attachment.get("storageKey") or "").strip()
+                if not public_url.startswith("/api/media/") or not storage_key:
+                    raise ValueError("D1 media upload returned an invalid public URL or storage key.")
+                blk["src"] = public_url
+                blk["storageKey"] = storage_key
+                if attachment.get("contentType"):
+                    blk["contentType"] = str(attachment["contentType"])
+                blk["size"] = int(attachment.get("size") or size)
             else:
                 ext = local_path.suffix.lower()
                 if btype in ("image", "diagram"):
