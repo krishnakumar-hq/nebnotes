@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "draft-2e15230b9d27",
+  "contentType": "school-notes",
+  "contentLabel": "Chapter notes",
+  "title": "Recent Trends in Physics & Seismology",
+  "summary": "",
+  "question": "",
+  "body": "Hi there, this is a quick test email to verify that message delivery, formatting, and links are working properly on your end. If you received this without issues—including normal spacing, punctuation, and line breaks—no action is needed, though a short reply helps confirm everything came through.\n\n![logo](/images/notes/12/g12-sci-physics/g12-phy-c22/neb-notes-logo-503bad9a72.png)\n\n",
+  "fields": {
+    "definitions": [],
+    "formulas": [],
+    "stepByStepExamples": [],
+    "quickRevisionPoints": [],
+    "commonMistakesToAvoid": [],
+    "keyGlossary": [],
+    "sourceReferences": []
+  },
+  "context": {
+    "programme": "school",
+    "grade": "12",
+    "subjectId": "g12-sci-physics",
+    "chapterId": "g12-phy-c22",
+    "subjectName": "Physics",
+    "chapterTitle": "Recent Trends in Physics & Seismology",
+    "stream": "science",
+    "label": "Grade 12 / Physics / Recent Trends in Physics & Seismology"
+  },
+  "dateInput": "",
+  "dateSystem": "AD",
+  "sourcePath": null,
+  "status": "draft",
+  "createdAt": "2026-12-19T07:56:00Z",
+  "updatedAt": "2026-12-19T07:56:00Z",
+  "revision": 1
+}
