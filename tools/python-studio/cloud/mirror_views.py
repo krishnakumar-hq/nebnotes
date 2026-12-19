@@ -127,7 +127,7 @@ class SiteLibraryWindow(tk.Toplevel):
             width=16,
         ).pack(side="left", padx=3)
         ttk.Label(f2, text="Status:").pack(side="left")
-        ttk.Combobox(f2, textvariable=self.status_var, values=["", "published", "draft", "needs_review", "unpublished", "archived", "verified"], state="readonly", width=12).pack(side="left", padx=3)
+        ttk.Combobox(f2, textvariable=self.status_var, values=["", "published", "draft", "needs_review", "unpublished", "expired", "archived", "verified"], state="readonly", width=12).pack(side="left", padx=3)
         ttk.Label(f2, text="Source:").pack(side="left")
         ttk.Combobox(f2, textvariable=self.source_var, values=["", "static", "server-static", "cloudflare-d1", "legacy-firestore"], state="readonly", width=14).pack(side="left", padx=3)
         ttk.Button(f2, text="Apply", command=self.refresh_table).pack(side="left", padx=6)
@@ -188,7 +188,7 @@ class SiteLibraryWindow(tk.Toplevel):
         self.summary_var.set(
             f"Synced at {snap.synced_at} · Local HEAD: {snap.repo_commit_sha or '?'} · Remote master: {snap.remote_master_sha or '?'} | "
             f"Total: {c['total']} · Published: {c['published']} · Draft: {c['draft']} · "
-            f"Review: {c['needs_review']} · Unpublished: {c['unpublished']} · Archived: {c['archived']} · MCQs: {c['mcqs']}"
+            f"Review: {c['needs_review']} · Unpublished: {c['unpublished']} · Expired: {c['expired']} · Archived: {c['archived']} · MCQs: {c['mcqs']}"
         )
         src_parts = [f"[{'OK' if s.ok else 'UNAVAILABLE'}] {k}: {s.count if s.ok else s.error}" for k, s in snap.sources.items()]
         self.sources_var.set(" | ".join(src_parts))
