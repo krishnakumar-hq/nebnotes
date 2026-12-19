@@ -28,7 +28,7 @@ Legacy static TypeScript aggregators and unrecognised source records may be read
 
 ## 4. Draft storage
 
-The GitHub cloud draft branch is python-studio-drafts. Save to Cloud stores a private draft and revision history there. Cloud Drafts & Revs opens those remote drafts.
+The GitHub cloud draft branch is python-studio-drafts. Save to Cloud stores a private draft and revision history there. Cloud Drafts & Revs opens those remote drafts. Static TypeScript registries are exported locally by `scripts/export-studio-static-catalog.ts`; the owner-only Cloudflare Edge API is reserved for live D1 records so the large curriculum arrays do not exceed the Pages Worker bundle limit.
 
 The application also currently keeps local auto-recovery and local Save Draft files. This is separate from GitHub cloud drafts. Do not interpret a local saved status as proof of a remote save.
 

@@ -13,6 +13,8 @@ const viewports = [
 const pages = [
   { name: 'homepage', path: '/' },
   { name: 'academic-reading', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1' },
+  { name: 'subject-index', path: '/subjects/g12-sci-chem' },
+  { name: 'chapter-reading', path: '/subjects/g12-sci-chem/chapters/g12-chem-c01' },
   { name: 'dashboard-auth-gate', path: '/dashboard' },
   { name: 'student-sign-in', path: '/auth/login' },
   { name: 'admin-sign-in', path: '/admin/login' },

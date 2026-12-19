@@ -20,4 +20,4 @@ The current editor still writes local recovery and local Save Draft files under 
 The Python Studio does not push directly to master or deploy production. D1 actions require the Admin token; static repository publishing creates a feature branch and pull request. Inspect the source, record ID, destination, version, diff, preview, and CI status before a PR is merged.
 
 ## Verification status
-The full Python test suite, AST patcher tests, authenticated production round-trips, and final production build have not yet been verified for this feature branch. Do not treat the Studio as fully production-ready until those checks are complete.
+GitHub Actions has passed the Python Studio unit tests and TypeScript AST patcher tests. The latest Cloudflare Pages deployment still needs a successful Worker bundle-size check and subject/chapter route smoke test. Authenticated production Admin API round-trips and an end-to-end live content publication have not yet been verified. Do not treat live D1/media publishing as production-verified until those checks pass.

@@ -1,7 +1,5 @@
 'use client';
 
-export const runtime = 'edge';
-
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
@@ -814,7 +812,7 @@ function ChapterNotesReaderContent() {
                   </span>
                 </div>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 min-w-0 max-w-full">
                   <BookmarkButton
                     resourceId={note?.id || chapter.id}
                     resourceType="notes"

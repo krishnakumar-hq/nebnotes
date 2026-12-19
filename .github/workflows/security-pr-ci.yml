@@ -45,6 +45,9 @@ jobs:
       - name: Verify TypeScript AST publisher patcher
         run: node scripts/test-studio-ts-patcher.mjs
 
+      - name: Verify local static registry export for Python Studio
+        run: node scripts/test-studio-static-catalog.mjs
+
       - name: Generate Grade 6–12 editor catalogue
         run: node scripts/run-tsx.cjs scripts/generate_notes_editor_catalog.ts
 
@@ -99,6 +102,9 @@ jobs:
 
       - name: Run Cloudflare Pages build (next-on-pages)
         run: npm run pages:build
+
+      - name: Enforce Cloudflare Pages worker size and dynamic-route compatibility
+        run: node scripts/test-pages-worker-contract.mjs
 
       - name: Apply D1 migrations to disposable local browser-test database
         run: npx wrangler d1 migrations apply nebnotes-analytics --local --config web/wrangler.toml
