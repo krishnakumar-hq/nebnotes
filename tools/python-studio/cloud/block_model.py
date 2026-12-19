@@ -767,20 +767,31 @@ def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
     def is_emphasis_label(title: str) -> bool:
         return re.sub(r"\s+", " ", title.strip()).rstrip(":").casefold() in emphasis_labels
 
+    def is_list_item_heading(title: str) -> bool:
+        return bool(re.match(r"^(?:\d+[.)]\s+|[A-Z]\.\s+)", title))
+
     def infer_bold_heading_level(title: str) -> int:
         dotted = re.match(r"^(\d+(?:\.\d+)+)\s+", title)
         if dotted:
             return min(6, len(dotted.group(1).split(".")))
 
         if re.match(r"^\d+[.)]\s+", title):
-            parent = heading_stack[-1][0] if heading_stack else 1
+            parent = next(
+                (level for level, parent_title in reversed(heading_stack)
+                 if not is_list_item_heading(parent_title)),
+                heading_stack[-1][0] if heading_stack else 1,
+            )
             return min(6, parent + 1)
 
         if re.match(r"^[A-Z]\.\s+", title):
             parent = next(
                 (level for level, parent_title in reversed(heading_stack)
                  if re.match(r"^\d+[.)]\s+", parent_title)),
-                heading_stack[-1][0] if heading_stack else 2,
+                next(
+                    (level for level, parent_title in reversed(heading_stack)
+                     if not is_list_item_heading(parent_title)),
+                    heading_stack[-1][0] if heading_stack else 2,
+                ),
             )
             return min(6, parent + 1)
 
