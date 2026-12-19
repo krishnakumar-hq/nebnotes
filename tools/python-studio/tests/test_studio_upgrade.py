@@ -29,6 +29,7 @@ from cloud.block_model import (
     stage_block_media,
     upload_staged_media_to_d1,
     validate_blocks_for_publish,
+    validate_math_markdown,
 )
 from cloud.diagnostics import auto_repair_issues, run_full_diagnostics
 from cloud.importers import compress_image_preserving_gif, import_docx, import_pdf, import_pptx
@@ -285,6 +286,35 @@ class OrderedBlockModelTests(unittest.TestCase):
             if block["type"] == "heading"
         ]
         self.assertEqual(reparsed_headings, headings)
+
+    def test_math_preflight_rejects_broken_latex_and_accepts_valid_inline_and_display_math(self):
+        valid = (
+            "Heading with inline math $M_L$ and $m_b$.\\n\\n"
+            "$\\n"
+            r"\\frac{A_2}{A_1}=10^{M_2-M_1}" + "\\n"
+            "$\\n\\n"
+            "$1\\,\\text{nm}=10^{-9}\\,\\text{m}$"
+        )
+        self.assertEqual(validate_math_markdown(valid), [])
+
+        invalid = (
+            "Amplitude ratio:\\n\\n"
+            "$\\\\\\n"
+            r"\\frac=10^\\\\n"
+            "$\\n\\n"
+            r"\\boxed=100}" + "\\n"
+            r"\\=10^3"
+        )
+        issues = validate_math_markdown(invalid)
+        self.assertTrue(any("extra backslash" in issue or "single backslash" in issue for issue in issues), issues)
+        self.assertTrue(any(r"\\frac" in issue and "braced argument" in issue for issue in issues), issues)
+        self.assertTrue(any(r"\\boxed" in issue and "braced argument" in issue for issue in issues), issues)
+        self.assertTrue(any("unmatched closing brace" in issue for issue in issues), issues)
+        self.assertTrue(any(r"\\=" in issue for issue in issues), issues)
+
+        parsed = markdown_to_blocks(invalid)
+        publish_issues = validate_blocks_for_publish(parsed)
+        self.assertTrue(any(issue.startswith("Math formatting:") for issue in publish_issues), publish_issues)
 
     def test_windows_or_local_paths_are_blocked_until_staged_and_uploaded(self):
         local_blocks = [
