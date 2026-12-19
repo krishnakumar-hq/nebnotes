@@ -6,7 +6,7 @@ The full operating guide is maintained at **tools/python-studio/README.md** in t
 Use the current feature-branch checkout at C:\Krishna\EduAPP-cloud-studio-integration while the feature remains unmerged. Open tools/python-studio and double-click RUN_PYTHON_STUDIO.bat. The preserved C:\Krishna\EduAPP checkout does not contain this latest branch version.
 
 ## Core workflow
-- Use Site Library & Sync to retrieve existing content. A valid Admin Firebase ID token is required for live D1, CSIT, calendar, and media sources.
+- Use Site Library & Sync to retrieve existing content. Live D1, CSIT, calendar, and media sources require a short-lived Admin Firebase ID token. The app has no Firebase sign-in/token retrieval flow yet; without an approved way to obtain that token, use GitHub drafts and PR publishing only.
 - Use Save to Cloud and Cloud Drafts & Revs for GitHub-hosted private drafts on python-studio-drafts.
 - Use the School MCQ Manager for school MCQs.
 - Use CSIT Manager for TU B.Sc. CSIT resource records.
