@@ -40,22 +40,42 @@ import {
 interface ReauthModalProps {
   open: boolean;
   user: User;
+  actionLabel?: string;
+  impactWarning?: string;
+  requireSecondConfirmation?: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function ReauthModal({ open, user, onClose, onSuccess }: ReauthModalProps) {
+export function ReauthModal({
+  open,
+  user,
+  actionLabel,
+  impactWarning,
+  requireSecondConfirmation = false,
+  onClose,
+  onSuccess,
+}: ReauthModalProps) {
   const [password, setPassword] = useState('');
+  const [secondConfirmed, setSecondConfirmed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!open) return null;
 
   const isPasswordProvider = user.providerData.some((p) => p.providerId === 'password');
+  const blockedByConfirm = requireSecondConfirmation && !secondConfirmed;
+
+  const handleClose = () => {
+    setPassword('');
+    setSecondConfirmed(false);
+    setError(null);
+    onClose();
+  };
 
   const handlePasswordReauth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user.email) return;
+    if (!user.email || blockedByConfirm) return;
     setError(null);
     setLoading(true);
     try {
@@ -63,6 +83,7 @@ export function ReauthModal({ open, user, onClose, onSuccess }: ReauthModalProps
       await reauthenticateWithCredential(user, cred);
       await user.getIdToken(true);
       setPassword('');
+      setSecondConfirmed(false);
       onSuccess();
     } catch {
       setError('Reauthentication failed. Please verify your password.');
@@ -72,11 +93,13 @@ export function ReauthModal({ open, user, onClose, onSuccess }: ReauthModalProps
   };
 
   const handleGoogleReauth = async () => {
+    if (blockedByConfirm) return;
     setError(null);
     setLoading(true);
     try {
       await reauthenticateWithPopup(user, new GoogleAuthProvider());
       await user.getIdToken(true);
+      setSecondConfirmed(false);
       onSuccess();
     } catch {
       setError('Google reauthentication was cancelled or failed.');
@@ -86,19 +109,41 @@ export function ReauthModal({ open, user, onClose, onSuccess }: ReauthModalProps
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-        <div className="flex items-center space-x-2.5">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
-            <Lock className="w-4 h-4" />
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="reauth-modal-title">
+      <div className="bg-white border border-[#E5E5EA] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div className="flex items-start space-x-3">
+          <div className="w-10 h-10 rounded-xl bg-[#E8F5E9] text-[#2E7D32] flex items-center justify-center shrink-0">
+            <Lock className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Confirm Identity</h3>
-            <p className="text-xs text-slate-500">
-              Recent reauthentication is required for this sensitive operation.
+            <h3 id="reauth-modal-title" className="text-sm font-bold text-[#1D1D1F]">
+              Fresh Administrator Authentication Required
+            </h3>
+            <p className="text-xs text-[#6E6E73] mt-0.5">
+              {actionLabel
+                ? `Confirm your identity to execute: ${actionLabel}`
+                : 'Fresh credential verification is required before committing persistent changes.'}
             </p>
           </div>
         </div>
+
+        {impactWarning && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+            <strong className="font-semibold">Impact Notice:</strong> {impactWarning}
+          </div>
+        )}
+
+        {requireSecondConfirmation && (
+          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-red-50/70 border border-red-200 text-xs text-red-900 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={secondConfirmed}
+              onChange={(e) => setSecondConfirmed(e.target.checked)}
+              className="mt-0.5 rounded border-red-300 text-red-600 focus:ring-red-500"
+            />
+            <span>I understand the impact of this high-risk action and want to proceed.</span>
+          </label>
+        )}
 
         {error && (
           <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
@@ -109,33 +154,34 @@ export function ReauthModal({ open, user, onClose, onSuccess }: ReauthModalProps
         {isPasswordProvider ? (
           <form onSubmit={handlePasswordReauth} className="space-y-3">
             <div>
-              <label htmlFor="reauth-password" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="reauth-password" className="block text-xs font-semibold text-[#1D1D1F] mb-1">
                 Password for {user.email}
               </label>
               <input
                 id="reauth-password"
                 type="password"
                 required
+                autoFocus
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D2D2D7] text-sm focus:outline-none focus:border-[#2E7D32]"
                 placeholder="Enter current password"
               />
             </div>
             <div className="flex items-center justify-end space-x-2 pt-2">
               <button
                 type="button"
-                onClick={onClose}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                onClick={handleClose}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                disabled={loading}
-                className="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold disabled:opacity-50"
+                disabled={loading || blockedByConfirm}
+                className="px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold disabled:opacity-50"
               >
-                {loading ? 'Verifying...' : 'Confirm & Continue'}
+                {loading ? 'Verifying...' : 'Confirm & Execute'}
               </button>
             </div>
           </form>
@@ -144,15 +190,15 @@ export function ReauthModal({ open, user, onClose, onSuccess }: ReauthModalProps
             <button
               type="button"
               onClick={handleGoogleReauth}
-              disabled={loading}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#0F172A] text-white text-xs font-semibold disabled:opacity-50"
+              disabled={loading || blockedByConfirm}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold disabled:opacity-50"
             >
               {loading ? 'Verifying...' : 'Reauthenticate with Google'}
             </button>
             <button
               type="button"
-              onClick={onClose}
-              className="w-full py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+              onClick={handleClose}
+              className="w-full py-2 rounded-xl text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]"
             >
               Cancel
             </button>
@@ -435,9 +481,19 @@ export function StudentManagementPanel({
 }) {
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [students, setStudents] = useState<Array<Record<string, unknown>>>([]);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reauthState, setReauthState] = useState<{
+    open: boolean;
+    actionLabel: string;
+    impactWarning?: string;
+    requireSecondConfirmation?: boolean;
+    run: (() => Promise<void>) | null;
+  }>({ open: false, actionLabel: '', run: null });
 
   const loadStudents = useCallback(async () => {
     setLoading(true);
@@ -455,6 +511,11 @@ export function StudentManagementPanel({
       } | null;
       if (res.ok && data?.students) {
         setStudents(data.students);
+        setSelectedKey((prev) =>
+          prev && data.students?.some((s) => String(s.student_key) === prev)
+            ? prev
+            : String(data.students?.[0]?.student_key || '') || null
+        );
       }
     } finally {
       setLoading(false);
@@ -465,124 +526,302 @@ export function StudentManagementPanel({
     void loadStudents();
   }, [loadStudents]);
 
-  const handleSupportAction = async (studentKey: string, action: 'reset_goals' | 'disable_leaderboard') => {
-    setNotice(null);
-    const token = await user.getIdToken();
-    const res = await fetch('/api/admin/students', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
+  const filteredStudents = students.filter((s) => {
+    const acct = String(s.account_status || (s.analytics_opt_out ? 'deactivated' : 'active'));
+    if (statusFilter !== 'all' && acct !== statusFilter) return false;
+    return true;
+  });
+
+  const selectedStudent = filteredStudents.find((s) => String(s.student_key) === selectedKey) || null;
+
+  const handleSupportAction = (
+    studentKey: string,
+    action: 'reset_goals' | 'disable_leaderboard' | 'deactivate' | 'reactivate' | 'delete_account'
+  ) => {
+    const isDelete = action === 'delete_account';
+    const labels: Record<typeof action, string> = {
+      reset_goals: `Reset study goals for ${studentKey}`,
+      disable_leaderboard: `Opt out ${studentKey} from leaderboard`,
+      deactivate: `Deactivate student account ${studentKey}`,
+      reactivate: `Reactivate student account ${studentKey}`,
+      delete_account: `Soft-delete student account ${studentKey}`,
+    };
+    setReauthState({
+      open: true,
+      actionLabel: labels[action],
+      impactWarning: isDelete
+        ? 'Soft-deleting this student marks their analytics record as deleted and removes leaderboard participation while preserving security audit history.'
+        : undefined,
+      requireSecondConfirmation: isDelete,
+      run: async () => {
+        const token = await user.getIdToken(true);
+        const res = await fetch('/api/admin/students', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            studentKey,
+            action,
+            confirmDelete: isDelete ? true : undefined,
+          }),
+        });
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (!res.ok) {
+          throw new Error(data?.error || 'Support action failed.');
+        }
+        setNotice(`Completed "${action}" for ${studentKey}.`);
+        await loadStudents();
       },
-      body: JSON.stringify({ studentKey, action }),
     });
-    if (res.ok) {
-      setNotice(`Support action (${action}) completed for ${studentKey}.`);
-      void loadStudents();
-    }
+  };
+
+  const exportCsv = () => {
+    const headers = ['student_key', 'education_level', 'grade_or_programme', 'semester', 'current_streak', 'last_study_date', 'account_status'];
+    const rows = filteredStudents.map((s) =>
+      headers.map((h) => JSON.stringify(s[h] ?? '')).join(',')
+    );
+    const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nebnotes-students-directory.csv';
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900">Student Management</h2>
-          <p className="text-xs text-slate-500">
-            Privacy-minimized student directory using pseudonymized keys.
-          </p>
-        </div>
-        <div className="flex items-center space-x-2">
+      <ReauthModal
+        open={reauthState.open}
+        user={user}
+        actionLabel={reauthState.actionLabel}
+        impactWarning={reauthState.impactWarning}
+        requireSecondConfirmation={reauthState.requireSecondConfirmation}
+        onClose={() => setReauthState({ open: false, actionLabel: '', run: null })}
+        onSuccess={async () => {
+          const fn = reauthState.run;
+          setReauthState({ open: false, actionLabel: '', run: null });
+          if (fn) {
+            try {
+              setError(null);
+              await fn();
+            } catch (e) {
+              setError(e instanceof Error ? e.message : 'Student support action failed.');
+            }
+          }
+        }}
+      />
+
+      {/* Toolbar */}
+      <div className="bg-white border border-[#E5E5EA] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#6E6E73] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search key or grade..."
-              className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs"
+              placeholder="Search student key or grade..."
+              className="pl-8 pr-3 py-1.5 rounded-xl border border-[#D2D2D7] text-xs w-56"
             />
           </div>
           <select
             value={level}
             onChange={(e) => setLevel(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white"
+            className="px-3 py-1.5 rounded-xl border border-[#D2D2D7] text-xs bg-white font-semibold"
           >
             <option value="">All Levels</option>
-            <option value="school">School (6–12)</option>
-            <option value="bachelors">Bachelor&apos;s (CSIT)</option>
+            <option value="school">School (Grades 6–12)</option>
+            <option value="bachelors">TU B.Sc. CSIT</option>
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="px-3 py-1.5 rounded-xl border border-[#D2D2D7] text-xs bg-white font-semibold"
+          >
+            <option value="all">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="deactivated">Deactivated</option>
           </select>
         </div>
+
+        <button
+          type="button"
+          onClick={exportCsv}
+          className="px-3.5 py-1.5 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F]"
+        >
+          Export CSV
+        </button>
       </div>
 
       {notice && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+        <div className="p-3 rounded-xl bg-[#E8F5E9] border border-[#C8E6C9] text-xs text-[#1B4332]">
           {notice}
         </div>
       )}
+      {error && (
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+          {error}
+        </div>
+      )}
 
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Student Key</th>
-                <th className="px-4 py-3 font-semibold">Track</th>
-                <th className="px-4 py-3 font-semibold">Grade / Programme</th>
-                <th className="px-4 py-3 font-semibold">Streak</th>
-                <th className="px-4 py-3 font-semibold">Last Active</th>
-                {canSupport && <th className="px-4 py-3 font-semibold">Support</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
+      {/* Stitch Screen 3 Split: 8-col Table + 4-col Selected Student Profile */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-8 bg-white border border-[#E5E5EA] rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#F7F7F5] border-b border-[#E5E5EA] text-[#6E6E73]">
                 <tr>
-                  <td colSpan={canSupport ? 6 : 5} className="px-4 py-8 text-center text-slate-400">
-                    Loading student records...
-                  </td>
+                  <th className="px-4 py-3 font-semibold">Student</th>
+                  <th className="px-4 py-3 font-semibold">Academic Level</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold">Last Active</th>
                 </tr>
-              ) : students.length === 0 ? (
-                <tr>
-                  <td colSpan={canSupport ? 6 : 5} className="px-4 py-8 text-center text-slate-400">
-                    No matching student records found.
-                  </td>
-                </tr>
-              ) : (
-                students.map((s) => {
-                  const key = String(s.student_key || '');
-                  return (
-                    <tr key={key} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-mono text-[11px] text-slate-700">{key}</td>
-                      <td className="px-4 py-3 capitalize">{String(s.education_level || '—')}</td>
-                      <td className="px-4 py-3">
-                        {String(s.grade_or_programme || '—')}
-                        {s.semester ? ` (Sem ${s.semester})` : ''}
-                      </td>
-                      <td className="px-4 py-3">{Number(s.current_streak || 0)} days</td>
-                      <td className="px-4 py-3 text-slate-500">{String(s.last_study_date || '—')}</td>
-                      {canSupport && (
-                        <td className="px-4 py-3 space-x-2">
-                          <button
-                            type="button"
-                            onClick={() => handleSupportAction(key, 'reset_goals')}
-                            className="text-[11px] font-semibold text-slate-700 hover:text-slate-900 underline"
-                          >
-                            Reset Goals
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSupportAction(key, 'disable_leaderboard')}
-                            className="text-[11px] font-semibold text-amber-700 hover:text-amber-900 underline"
-                          >
-                            Opt-Out Leaderboard
-                          </button>
+              </thead>
+              <tbody className="divide-y divide-[#E5E5EA]">
+                {loading ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-[#6E6E73]">
+                      Loading student records...
+                    </td>
+                  </tr>
+                ) : filteredStudents.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-[#6E6E73]">
+                      No matching student records found.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredStudents.map((s) => {
+                    const key = String(s.student_key || '');
+                    const acct = String(s.account_status || (s.analytics_opt_out ? 'deactivated' : 'active'));
+                    const isSelected = key === selectedKey;
+                    return (
+                      <tr
+                        key={key}
+                        onClick={() => setSelectedKey(key)}
+                        className={`cursor-pointer transition-colors ${
+                          isSelected ? 'bg-[#F0F7F2]' : 'hover:bg-[#F7F7F5]'
+                        }`}
+                      >
+                        <td className="px-4 py-3">
+                          <div className="font-mono text-[11px] font-semibold text-[#1D1D1F]">{key}</div>
+                          <div className="text-[11px] text-[#6E6E73]">
+                            Streak: {Number(s.current_streak || 0)}d • Active Days: {Number(s.total_active_days || 0)}
+                          </div>
                         </td>
-                      )}
-                    </tr>
-                  );
-                })
+                        <td className="px-4 py-3 capitalize text-[#1D1D1F]">
+                          {String(s.education_level || '—')} • {String(s.grade_or_programme || '—')}
+                          {s.semester ? ` (Sem ${s.semester})` : ''}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                              acct === 'active'
+                                ? 'bg-[#E8F5E9] text-[#2E7D32]'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {acct}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-[#6E6E73] tabular-nums">
+                          {String(s.last_study_date || '—')}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* 4-col Selected Student Profile Inspector */}
+        <div className="lg:col-span-4 bg-white border border-[#E5E5EA] rounded-2xl p-6 space-y-4 h-fit">
+          <h3 className="text-base font-bold text-[#1D1D1F]">Selected Student Profile</h3>
+          {!selectedStudent ? (
+            <p className="text-xs text-[#6E6E73]">
+              Select a student row from the directory to inspect academic context and perform support actions.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              <div className="p-3.5 rounded-xl bg-[#F7F7F5] border border-[#E5E5EA]">
+                <div className="text-[11px] font-mono text-[#6E6E73] break-all">
+                  {String(selectedStudent.student_key)}
+                </div>
+                <div className="mt-1 text-xs font-semibold text-[#1D1D1F]">
+                  Joined {selectedStudent.created_at ? new Date(String(selectedStudent.created_at)).toLocaleDateString() : '—'}
+                </div>
+              </div>
+
+              <div className="space-y-1.5 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-[#6E6E73]">Academic Level:</span>
+                  <span className="font-semibold capitalize">{String(selectedStudent.education_level || '—')}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#6E6E73]">Grade / Programme:</span>
+                  <span className="font-semibold">{String(selectedStudent.grade_or_programme || '—')}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#6E6E73]">Weekly / Monthly Goal:</span>
+                  <span className="font-semibold tabular-nums">
+                    {Number(selectedStudent.weekly_goal_minutes || 150)}m / {Number(selectedStudent.monthly_goal_minutes || 600)}m
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#6E6E73]">Longest Streak:</span>
+                  <span className="font-semibold tabular-nums">{Number(selectedStudent.longest_streak || 0)} days</span>
+                </div>
+              </div>
+
+              {canSupport && (
+                <div className="pt-3 border-t border-[#E5E5EA] space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSupportAction(String(selectedStudent.student_key), 'reset_goals')}
+                    className="w-full py-2 px-3 rounded-xl border border-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                  >
+                    Reset Study Goals (Reauth)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSupportAction(String(selectedStudent.student_key), 'disable_leaderboard')}
+                    className="w-full py-2 px-3 rounded-xl border border-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                  >
+                    Opt-Out Leaderboard (Reauth)
+                  </button>
+                  {String(selectedStudent.account_status || 'active') === 'deactivated' ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSupportAction(String(selectedStudent.student_key), 'reactivate')}
+                      className="w-full py-2 px-3 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold"
+                    >
+                      Reactivate Account (Reauth)
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleSupportAction(String(selectedStudent.student_key), 'deactivate')}
+                      className="w-full py-2 px-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold"
+                    >
+                      Deactivate Account (Reauth)
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleSupportAction(String(selectedStudent.student_key), 'delete_account')}
+                    className="w-full py-2 px-3 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold"
+                  >
+                    Delete Account (2-Step Confirmation)
+                  </button>
+                </div>
               )}
-            </tbody>
-          </table>
+            </div>
+          )}
         </div>
       </div>
     </div>

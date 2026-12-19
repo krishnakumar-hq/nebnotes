@@ -136,12 +136,15 @@ export async function GET(req: NextRequest) {
         .prepare(
           `SELECT
              SUM(CASE WHEN status IN ('published', 'verified') THEN 1 ELSE 0 END) as published_csit,
-             SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft_csit
-           FROM bachelor_course_resources`
+             SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft_csit,
+             SUM(CASE WHEN status = 'needs_review' THEN 1 ELSE 0 END) as review_csit,
+             SUM(CASE WHEN status = 'archived' THEN 1 ELSE 0 END) as archived_csit
+           FROM managed_bachelor_content`
         )
-        .first<{ published_csit: number; draft_csit: number }>();
+        .first<{ published_csit: number; draft_csit: number; review_csit: number; archived_csit: number }>();
       publishedCsitResources = csitRow?.published_csit ?? 0;
       draftCsitResources = csitRow?.draft_csit ?? 0;
+      needsReviewSchoolResources += csitRow?.review_csit ?? 0;
     } catch {
       // Bachelor D1 table pending
     }
@@ -152,13 +155,23 @@ export async function GET(req: NextRequest) {
         .prepare(
           `SELECT COUNT(*) as upcoming_count
            FROM managed_calendar_events
-           WHERE status = 'published' AND event_date >= ?`
+           WHERE status = 'published' AND date_iso >= ?`
         )
         .bind(todayIso)
         .first<{ upcoming_count: number }>();
       upcomingCalendarEvents = calRow?.upcoming_count ?? 0;
     } catch {
       // Calendar table pending
+    }
+
+    let activeAdminsCount = 1;
+    try {
+      const adminRow = await db
+        .prepare(`SELECT COUNT(*) as active_admins FROM staff_roles WHERE status = 'active'`)
+        .first<{ active_admins: number }>();
+      activeAdminsCount = Math.max(1, adminRow?.active_admins ?? 1);
+    } catch {
+      // Staff roles table pending
     }
 
     try {
@@ -175,15 +188,15 @@ export async function GET(req: NextRequest) {
 
       const recentAud = await db
         .prepare(
-          `SELECT action, actor_email, target, result, created_at
+          `SELECT action, actor_uid, actor_role, target_resource, result, created_at
            FROM security_audit_logs
            ORDER BY created_at DESC LIMIT 6`
         )
-        .all<{ action: string; actor_email: string | null; target: string | null; result: string; created_at: string }>();
+        .all<{ action: string; actor_uid: string | null; actor_role: string | null; target_resource: string | null; result: string; created_at: string }>();
       recentAdminActivity = (recentAud.results ?? []).map((row) => ({
         action: row.action,
-        actorEmail: row.actor_email,
-        target: row.target,
+        actorEmail: row.actor_uid ? `${row.actor_role || 'STAFF'} (${row.actor_uid.slice(0, 8)})` : null,
+        target: row.target_resource,
         result: row.result,
         createdAt: row.created_at,
       }));
@@ -212,6 +225,7 @@ export async function GET(req: NextRequest) {
           publishedCsitResources,
           draftCsitResources,
           upcomingCalendarEvents,
+          activeAdminsCount,
           recentAuditCount,
           deniedEventsCount,
           gradeDistribution: gradeDist.results ?? [],

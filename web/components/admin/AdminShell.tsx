@@ -1,0 +1,500 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import {
+  LayoutDashboard,
+  BarChart3,
+  Users,
+  BookOpen,
+  CalendarDays,
+  GitBranch,
+  Activity,
+  Terminal,
+  FileCheck,
+  FileBarChart,
+  Upload,
+  ShieldCheck,
+  History,
+  Settings,
+  FolderOpen,
+  Trophy,
+  Search,
+  Bell,
+  HelpCircle,
+  LogOut,
+  Menu,
+  X,
+  UserCheck,
+  Code2,
+} from 'lucide-react';
+import type { Permission, StaffRole } from '../../lib/rbac';
+
+export type AdminSectionId =
+  | 'overview'
+  | 'analytics'
+  | 'students'
+  | 'schoolContent'
+  | 'calendar'
+  | 'coverage'
+  | 'health'
+  | 'bachelors'
+  | 'reviews'
+  | 'reports'
+  | 'import'
+  | 'roles'
+  | 'audit'
+  | 'settings'
+  | 'media'
+  | 'contests';
+
+interface NavItemConfig {
+  id: AdminSectionId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  requiredPerm?: Permission;
+  badge?: number;
+  group: 'primary' | 'operations';
+}
+
+interface AdminShellProps {
+  activeTab: AdminSectionId;
+  onSelectTab: (tab: AdminSectionId) => void;
+  hasPerm: (perm: Permission) => boolean;
+  isPrimarySuperAdmin: boolean;
+  serverRole: StaffRole | null;
+  actorName: string;
+  actorEmail: string;
+  pendingReviewCount: number;
+  errorReportsCount: number;
+  globalSearch: string;
+  onGlobalSearchChange: (q: string) => void;
+  onSignOut: () => Promise<void> | void;
+  children: React.ReactNode;
+}
+
+const SECTION_META: Record<AdminSectionId, { breadcrumb: string; title: string; footerLine1: string; footerLine2: string }> = {
+  overview: {
+    breadcrumb: 'Overview',
+    title: 'Administration Overview',
+    footerLine1: 'Asia/Kathmandu (NPT)',
+    footerLine2: 'NEB Notes Governance',
+  },
+  analytics: {
+    breadcrumb: 'Learning Analytics',
+    title: 'Learning Analytics',
+    footerLine1: 'Asia/Kathmandu (NPT)',
+    footerLine2: 'Pseudonymous Analytics',
+  },
+  students: {
+    breadcrumb: 'Student Management',
+    title: 'Student Directory & Profile',
+    footerLine1: 'Privacy-Preserving View',
+    footerLine2: 'D1 Student Records',
+  },
+  schoolContent: {
+    breadcrumb: 'School Contents (Grades 6–12)',
+    title: 'School Contents & Academic Editor',
+    footerLine1: 'Grades 6–12 Repository',
+    footerLine2: 'CDC & NEB Aligned',
+  },
+  calendar: {
+    breadcrumb: 'Academic Calendar',
+    title: 'Academic Calendar & Schedules',
+    footerLine1: 'Dual B.S. / A.D. Calendar',
+    footerLine2: 'Asia/Kathmandu (NPT)',
+  },
+  coverage: {
+    breadcrumb: 'School Curriculum',
+    title: 'Curriculum Hierarchy & Coverage',
+    footerLine1: 'Grades 6–12 • 5 Streams',
+    footerLine2: 'Dynamic Registry',
+  },
+  health: {
+    breadcrumb: 'System Health & Verifications',
+    title: 'System Health, Verifications & Security',
+    footerLine1: 'Platform Reliability',
+    footerLine2: 'Asia/Kathmandu (NPT)',
+  },
+  bachelors: {
+    breadcrumb: "Bachelor's (CSIT)",
+    title: 'TU B.Sc. CSIT Curriculum & Resource Manager',
+    footerLine1: 'Tribhuvan University',
+    footerLine2: 'B.Sc. CSIT • 8 Semesters',
+  },
+  reviews: {
+    breadcrumb: 'Editorial Review',
+    title: 'Editorial Review & Approval Workspace',
+    footerLine1: 'Editorial QA Gate',
+    footerLine2: '10-Point Verification',
+  },
+  reports: {
+    breadcrumb: 'Reports',
+    title: 'Error Reports & Data Exports',
+    footerLine1: 'Quality Assurance',
+    footerLine2: 'NEB Notes Nepal',
+  },
+  import: {
+    breadcrumb: 'Content Imports & Files',
+    title: 'Content Imports, MCQs & File Manager',
+    footerLine1: 'Python Studio Parity',
+    footerLine2: 'Validated Ingestion',
+  },
+  roles: {
+    breadcrumb: 'Administrators',
+    title: 'Administrators, Permissions & Governance',
+    footerLine1: 'Governance & RBAC',
+    footerLine2: 'Owner-Enforced Policy',
+  },
+  audit: {
+    breadcrumb: 'Activity & Audit Logs',
+    title: 'Unified Activity History & Audit Logs',
+    footerLine1: 'Append-Only Audit Trail',
+    footerLine2: 'Admin • Studio • GitHub',
+  },
+  settings: {
+    breadcrumb: 'Settings',
+    title: 'Regional Settings, Retention & Session',
+    footerLine1: 'Asia/Kathmandu (UTC+05:45)',
+    footerLine2: 'Security & Retention',
+  },
+  media: {
+    breadcrumb: 'Media Library',
+    title: 'Media & Educational File Manager',
+    footerLine1: 'D1 BLOB Media Storage',
+    footerLine2: 'Protected & Public Assets',
+  },
+  contests: {
+    breadcrumb: 'School Contests',
+    title: 'School Contests & Competitions',
+    footerLine1: 'Grades 6–12 Competitions',
+    footerLine2: 'Registrations & Results',
+  },
+};
+
+export function AdminShell({
+  activeTab,
+  onSelectTab,
+  hasPerm,
+  isPrimarySuperAdmin,
+  serverRole,
+  actorName,
+  actorEmail,
+  pendingReviewCount,
+  errorReportsCount,
+  globalSearch,
+  onGlobalSearchChange,
+  onSignOut,
+  children,
+}: AdminShellProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  const navItems: NavItemConfig[] = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'primary' },
+    { id: 'analytics', label: 'Learning Analytics', icon: BarChart3, requiredPerm: 'analytics.read', group: 'primary' },
+    { id: 'students', label: 'Student Management', icon: Users, requiredPerm: 'students.read', group: 'primary' },
+    { id: 'schoolContent', label: 'School Contents', icon: BookOpen, requiredPerm: 'content.read', group: 'primary' },
+    { id: 'calendar', label: 'Calendar', icon: CalendarDays, requiredPerm: 'content.read', group: 'primary' },
+    { id: 'coverage', label: 'School Curriculum', icon: GitBranch, requiredPerm: 'content.read', group: 'primary' },
+    { id: 'health', label: 'System Health & Verifications', icon: Activity, requiredPerm: 'content.read', group: 'primary' },
+    { id: 'bachelors', label: "Bachelor's (CSIT)", icon: Terminal, requiredPerm: 'content.read', group: 'primary' },
+    { id: 'reviews', label: 'Editorial Review', icon: FileCheck, requiredPerm: 'content.review', badge: pendingReviewCount, group: 'primary' },
+    { id: 'reports', label: `Reports (${errorReportsCount})`, icon: FileBarChart, requiredPerm: 'analytics.read', group: 'primary' },
+    { id: 'import', label: 'Content Imports & MCQs', icon: Upload, requiredPerm: 'content.create', group: 'primary' },
+    { id: 'roles', label: 'Administrators', icon: ShieldCheck, requiredPerm: 'admins.read', group: 'primary' },
+    { id: 'audit', label: 'Activity & Audit Logs', icon: History, requiredPerm: 'security.audit.read', group: 'primary' },
+    { id: 'settings', label: 'Settings', icon: Settings, requiredPerm: 'settings.manage', group: 'primary' },
+    { id: 'media', label: 'Media Library', icon: FolderOpen, requiredPerm: 'content.read', group: 'operations' },
+    { id: 'contests', label: 'School Contests', icon: Trophy, requiredPerm: 'content.read', group: 'operations' },
+  ];
+
+  const visibleItems = navItems.filter((item) => {
+    if (item.id === 'calendar' && !isPrimarySuperAdmin) return false;
+    if (!item.requiredPerm) return true;
+    return hasPerm(item.requiredPerm);
+  });
+
+  const primaryItems = visibleItems.filter((i) => i.group === 'primary');
+  const operationItems = visibleItems.filter((i) => i.group === 'operations');
+  const meta = SECTION_META[activeTab];
+  const initials = (actorName || actorEmail || 'A').charAt(0).toUpperCase();
+
+  const handleSelect = (id: AdminSectionId) => {
+    onSelectTab(id);
+    setMobileMenuOpen(false);
+  };
+
+  const renderNavList = () => (
+    <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      {primaryItems.map((item) => {
+        const Icon = item.icon;
+        const active = activeTab === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleSelect(item.id)}
+            className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left ${
+              active
+                ? 'bg-[#2E7D32] text-white shadow-sm font-semibold'
+                : 'text-slate-200/90 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{item.label}</span>
+            </span>
+            {typeof item.badge === 'number' && item.badge > 0 && (
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+                  active ? 'bg-white/20 text-white' : 'bg-[#D92332] text-white'
+                }`}
+              >
+                {item.badge}
+              </span>
+            )}
+          </button>
+        );
+      })}
+
+      {operationItems.length > 0 && (
+        <div className="pt-4 mt-4 border-t border-white/10">
+          <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-200/70">
+            Operations
+          </div>
+          <div className="space-y-1">
+            {operationItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelect(item.id)}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left ${
+                    active
+                      ? 'bg-[#2E7D32] text-white shadow-sm font-semibold'
+                      : 'text-slate-200/90 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-[#F7F7F5] text-[#1D1D1F]">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-[#12261C] text-white border-r border-[#1E3B2C] sticky top-0 h-screen">
+        <div className="px-4 py-4 border-b border-white/10 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden border border-white/20">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/neb-notes-logo.png" alt="NEB Notes Nepal" className="w-7 h-7 object-contain" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-bold tracking-wider uppercase text-white truncate">
+              NEB NOTES NEPAL
+            </div>
+            <div className="text-[11px] text-emerald-200/80 truncate">
+              Administration & Governance
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Admin primary navigation" className="flex-1 flex flex-col min-h-0">
+          {renderNavList()}
+        </nav>
+
+        <div className="px-4 py-3 border-t border-white/10 text-[11px] text-emerald-100/75 bg-[#0D1C14]">
+          <div className="font-medium truncate">{meta.footerLine1}</div>
+          <div className="text-emerald-200/60 truncate">{meta.footerLine2}</div>
+        </div>
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-slate-900/50" onClick={() => setMobileMenuOpen(false)} />
+          <aside className="relative w-72 max-w-[85vw] flex flex-col bg-[#12261C] text-white h-full shadow-2xl">
+            <div className="px-4 py-4 border-b border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/neb-notes-logo.png" alt="NEB Notes Nepal" className="w-6 h-6 object-contain" />
+                </div>
+                <span className="text-xs font-bold tracking-wider uppercase">NEB NOTES NEPAL</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close navigation"
+                className="p-1.5 rounded-lg hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <nav aria-label="Mobile admin navigation" className="flex-1 flex flex-col min-h-0">
+              {renderNavList()}
+            </nav>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Column */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Sticky Topbar */}
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5E5EA]">
+          <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open admin navigation"
+                className="lg:hidden p-2 rounded-xl border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+              <div className="min-w-0">
+                <div className="text-[11px] font-medium text-[#6E6E73] truncate">
+                  Administration / {meta.breadcrumb}
+                </div>
+                <h1 className="text-base sm:text-lg font-bold text-[#1D1D1F] truncate">
+                  {meta.title}
+                </h1>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <div className="hidden md:flex items-center relative">
+                <Search className="w-4 h-4 text-[#6E6E73] absolute left-3 pointer-events-none" />
+                <input
+                  type="search"
+                  value={globalSearch}
+                  onChange={(e) => onGlobalSearchChange(e.target.value)}
+                  placeholder="Global admin search..."
+                  aria-label="Global admin search"
+                  className="pl-9 pr-3 py-1.5 w-52 lg:w-64 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] text-xs text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:bg-white focus:border-[#2E7D32]"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleSelect('reviews')}
+                title="Pending Editorial Reviews"
+                className="relative p-2 rounded-xl border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              >
+                <Bell className="w-4 h-4" />
+                {pendingReviewCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#D92332]" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHelpOpen((prev) => !prev)}
+                title="Admin Portal Guide"
+                className="p-2 rounded-xl border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+
+              <div className="hidden xl:flex items-center gap-2.5 pl-2 border-l border-[#E5E5EA]">
+                <div className="w-8 h-8 rounded-full bg-[#2E7D32] text-white font-bold text-xs flex items-center justify-center">
+                  {initials}
+                </div>
+                <div className="text-right leading-tight">
+                  <div className="text-[11px] font-bold text-[#1D1D1F]">
+                    {isPrimarySuperAdmin ? 'Primary Super Admin' : serverRole || 'Administrator'}
+                  </div>
+                  <div className="text-[10px] text-[#6E6E73] truncate max-w-[160px]">
+                    Authenticated as {actorName || actorEmail}
+                  </div>
+                </div>
+              </div>
+
+              <div className="hidden xl:flex items-center gap-1.5">
+                <Link
+                  href="/admin/profile"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E5E5EA] text-xs font-medium text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                >
+                  <UserCheck className="w-3.5 h-3.5 text-[#2E7D32]" />
+                  Profile
+                </Link>
+                <Link
+                  href="/developer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E5E5EA] text-xs font-medium text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                >
+                  <Code2 className="w-3.5 h-3.5 text-[#0071E3]" />
+                  Dev Console
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setSignOutConfirmOpen(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {helpOpen && (
+            <div className="px-4 sm:px-6 lg:px-8 py-3 bg-[#F0F7F2] border-t border-[#C8E6C9] text-xs text-[#1B4332] flex flex-wrap items-center justify-between gap-2">
+              <span>
+                <strong>NEB Notes Admin Portal:</strong> All persistent mutations require fresh identity confirmation. School & CSIT content uses the shared 15-block Python Studio schema.
+              </span>
+              <button
+                type="button"
+                onClick={() => setHelpOpen(false)}
+                className="font-semibold underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {signOutConfirmOpen && (
+            <div className="px-4 sm:px-6 lg:px-8 py-3 bg-amber-50 border-t border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span className="font-medium text-amber-900">
+                Sign out of the NEB Notes Administrator session? Unsaved local form edits will be lost.
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSignOutConfirmOpen(false)}
+                  className="px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-amber-900 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSignOutConfirmOpen(false);
+                    void onSignOut();
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#D92332] text-white font-semibold"
+                >
+                  Confirm Sign Out
+                </button>
+              </div>
+            </div>
+          )}
+        </header>
+
+        {/* Main Workspace */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
