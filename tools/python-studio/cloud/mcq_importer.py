@@ -30,7 +30,7 @@ _OPT_RE = re.compile(
 )
 _ANS_RE = re.compile(
     r"^(?:Ans(?:wer)?(?:\s+Key)?|Correct(?:\s+(?:Answer|Option))?|Key)"
-    r"\s*(?::|[-–.]|is)\s*(?:Option\s*)?[\(\[]?([A-Da-d])[\)\]]?(?:\s+.*)?$",
+    r"\s*(?::|[-–.]|is)\s*(?:Option\s*)?[\(\[]?([A-Da-d])[\)\]]?[.!]?(?:\s+.*)?$",
     re.IGNORECASE,
 )
 _EXP_RE = re.compile(r"^(?:Explanation|Solution|Hint|Reason)\s*[:\-]\s*(.+)$", re.IGNORECASE)
