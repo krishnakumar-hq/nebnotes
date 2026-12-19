@@ -12,9 +12,9 @@ function stripDelimiters(source: string): string {
 }
 
 const exponentCases = [
-  ['10^-9', '10^{-9}'],
-  ['1.1 \times 10^25', '1.1 \times 10^{25}'],
-  ['\alpha^2', '\alpha^{2}'],
+  [String.raw`10^-9`, String.raw`10^{-9}`],
+  [String.raw`1.1 \times 10^25`, String.raw`1.1 \times 10^{25}`],
+  [String.raw`\alpha^2`, String.raw`\alpha^{2}`],
 ] as const;
 
 for (const [source, expected] of exponentCases) {
