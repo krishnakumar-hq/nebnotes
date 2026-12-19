@@ -1,0 +1,52 @@
+# Dependency and Runtime Remediation
+
+Updated: 2026-12-19
+Branch: `security/dependency-modernization-20261219`
+Verified branch base after fast-forward: `origin/master` at `93dc3e103ff0f6ed80a4382c58e18b544043151c`
+Original audit baseline: `5de2f475780645e72c2dcb5cdfc469f48458cdb5`
+
+## Audit results
+
+The original full tree contained **20 findings**: 1 Critical, 11 High, 7 Moderate, and 1 Low. The production-only tree contained 1 Critical. Complete baseline reports and the original installed dependency graph are preserved in `audit-full-baseline.json`, `audit-production-baseline.json`, and `npm-ls-baseline.txt`.
+
+The initial `npm audit fix --dry-run` failed with ERESOLVE because `@cloudflare/next-on-pages@1.13.16` only accepted Next `>=14.3.0 <=15.5.2`, while the repository had Next 14.2.35. No `npm audit fix --force` was used. The deprecated Pages adapter was removed as part of the runtime migration. A semver-compatible `npm audit fix` then updated vulnerable compatible transitive packages, and a narrow root override pins the OpenNext Terser dependency to patched Terser 5.51.3.
+
+A clean `npm ci` from the resulting root lockfile completed. The saved final registry reports and fresh post-synchronization `npm audit` requests show **0 vulnerabilities** in both the full tree and production tree (`audit-full-after-semver-fixes.json`, `audit-production-final.json`). `npm ls --all` completed without invalid dependency entries (`npm-ls-final.json`).
+
+## Runtime decision and migration
+
+- Next.js 16.5.3 is on the supported Active LTS line and requires Node >=20.9. CI uses Node 24; Wrangler 4.176.0 requires Node >=22.19.
+- The Cloudflare adapter peer range supports Next >=16.5.2. The deprecated `@cloudflare/next-on-pages` dependency and Pages build configuration were replaced with `@opennextjs/cloudflare` 1.21.2 and Wrangler 4.176.0.
+- OpenNext was selected over vinext because this app uses Next App Router and Route Handlers, React 18, extensive Server Components, and D1 bindings. Vinext would add a React/Vite/RSC migration to the security task. The app has no Node middleware or ISR/revalidation paths. The build continues to generate the curriculum and CSIT static routes; Worker requests use Node compatibility.
+- The app now reads D1, environment, and asset bindings through OpenNext request context. The Workers config preserves the existing D1 database IDs and public app settings. It does not change production routing from the current Pages hostname.
+- Next 16 route parameter APIs now await promise-based `params`. The flat ESLint config retains Next and established hooks checks while disabling new React Compiler diagnostics that produced 85 errors on existing effect-driven state code; no lesson or student content was changed.
+
+## Validation completed
+
+- `npm ci`: passed; 0 vulnerabilities.
+- `npm audit`: passed; 0 vulnerabilities.
+- `npx tsc -p web/tsconfig.json --noEmit`: passed after synchronizing to the latest master.
+- `npm run lint`: passed with 0 errors and 11 warnings. ESLint ignores generated OpenNext and Wrangler output.
+- `npm run build`: passed after synchronization; 791 pages/routes generated, including `sitemap.xml`, `robots.txt`, and protected CSIT routes.
+- `npm run cloudflare:build`: passed after synchronization; OpenNext generated `.open-next/worker.js` and static assets. OpenNext warns that Windows is not its recommended build environment. The ignored local `web/package-lock.json` was temporarily moved and restored so the adapter detects the tracked monorepo lockfile.
+- `node scripts/test-cloudflare-worker-contract.mjs`: passed after synchronization. Wrangler 4.176.0 dry-run bundled 436 assets and reported 36,580.79 KiB uncompressed (7,312.35 KiB gzip). [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+- `npm test`: passed, including 929 curriculum/content checks. `npm run test:security` and the math-rendering regression also passed.
+- The SEO contract passed after synchronization for 791 unique public URLs with production-origin canonicals, private-route exclusions, robots rules, and `lastmod` checks.
+
+## Still blocked
+
+- `opennextjs-cloudflare preview` uses the explicit `wrangler.toml`, isolated `preview` D1 bindings, a repository-local XDG configuration directory, and a dedicated local persistence directory. Wrangler listed both local preview D1 bindings and `ASSETS`, and reported `Ready on http://127.0.0.1:3000`. It could not resolve `workers.cloudflare.com`; HTTP requests from the shell and browser timed out. A responsive browser run against a responding Worker preview is therefore not verified. The Worker build and dry-run are not a substitute for that runtime check.
+- GitHub CLI authentication is valid, but no security PR, GitHub Actions run, or remote review/merge has been created or checked yet. No direct push was made.
+- Cloudflare account access is unavailable. Production SHA, deployed binding behavior, preview hostname, custom domain, rollback, and live production parity have not been verified. The existing `nebnotes.pages.dev` production deployment has not been changed.
+- The student-platform feature branch has not been started, as required until the security change is validated and merged (or a verified stacked-PR procedure is available).
+
+## Rollback procedure
+
+The migration changes the build/runtime configuration but has not changed production routing or deployed a Worker. Keep the existing Cloudflare Pages project, custom-domain attachment, and last successful production deployment available through the security release. If the Worker preview or release fails, do not change DNS or production traffic; use Cloudflare's Pages deployment rollback to restore the previous successful production deployment. If a Worker release is later promoted, first restore the prior production routing target in Cloudflare, then redeploy the preserved Pages release. Revert the security PR through a reviewed GitHub revert PR if the source branch itself must be rolled back; do not force-push or remove the saved audit reports. Re-run the security audit, build, SEO contract, and Worker checks before attempting promotion again.
+
+## References reviewed
+
+- [Next.js support policy](https://nextjs.org/support-policy)
+- [Cloudflare OpenNext guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/)
+- [OpenNext Cloudflare documentation](https://opennext.js.org/cloudflare)
+- [Cloudflare Worker size limit update](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/)

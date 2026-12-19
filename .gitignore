@@ -10,6 +10,9 @@ dist
 build
 .expo
 .vercel
+.open-next/
+.wrangler/
+/web/.wrangler/
 
 # Environment variables & secrets (Never commit secrets)
 .env

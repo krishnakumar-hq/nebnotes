@@ -1,4 +1,4 @@
-name: Security & Cloudflare Pages CI
+name: Security & Cloudflare Workers CI
 
 on:
   pull_request:
@@ -12,15 +12,15 @@ on:
 
 jobs:
   verify:
-    name: Security, TypeScript & Cloudflare Pages Build
+    name: Security, TypeScript & Cloudflare Workers Build
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
@@ -28,10 +28,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
       - name: Install dependencies
-        # The pinned Cloudflare Pages adapter has a Next.js peer range that does not
-        # include this repository's pinned Next 14 release. Match the supported local
-        # install mode instead of allowing npm to resolve a different framework.
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Install Chromium for real site browser tests
         run: npx playwright install --with-deps chromium
@@ -88,14 +85,9 @@ jobs:
         run: npm run test:content-studio
 
       - name: Audit repository dependency tree
-        continue-on-error: true
         run: |
-          npm audit --json > /tmp/nebnotes-npm-audit.json || true
-          node -e "const fs=require('fs');const audit=JSON.parse(fs.readFileSync('/tmp/nebnotes-npm-audit.json','utf8'));for(const [name,item] of Object.entries(audit.vulnerabilities||{})){console.log(JSON.stringify({name,severity:item.severity,range:item.range,fixAvailable:item.fixAvailable,via:item.via.map(v=>typeof v==='string'?v:{name:v.name,title:v.title,url:v.url,range:v.range})}));}console.log('AUDIT_TOTALS',JSON.stringify(audit.metadata?.vulnerabilities||{}));"
-      - name: Assess Next.js compatibility with Cloudflare vinext
-        continue-on-error: true
-        working-directory: web
-        run: npx --yes vinext@latest check
+          npm audit
+          npm audit --omit=dev
 
       - name: Run TypeScript typecheck
         run: npx tsc -p web/tsconfig.json --noEmit
@@ -103,21 +95,24 @@ jobs:
       - name: Run standard Next.js build
         run: npm run build
 
-      - name: Run Cloudflare Pages build (next-on-pages)
-        run: npm run pages:build
+      - name: Build OpenNext Cloudflare Worker
+        run: npm run cloudflare:build
 
-      - name: Enforce Cloudflare Pages worker size and dynamic-route compatibility
-        run: node scripts/test-pages-worker-contract.mjs
+      - name: Enforce Cloudflare Worker bundle and route contract
+        run: node scripts/test-cloudflare-worker-contract.mjs
 
       - name: Apply D1 migrations to disposable local browser-test database
-        run: npx wrangler d1 migrations apply nebnotes-analytics --local --config web/wrangler.toml
+        run: npx wrangler d1 migrations apply nebnotes-analytics --local --config web/wrangler.toml --env preview --persist-to web/.wrangler/e2e-state
+
+      - name: Apply managed media D1 migrations to disposable local browser-test database
+        run: npx wrangler d1 migrations apply nebnotes-media-preview --local --config web/wrangler.toml --env preview --persist-to web/.wrangler/e2e-state
 
       - name: Run responsive and keyboard browser tests
         run: npm run test:e2e
 
       - name: Upload real-site browser screenshots and report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nebnotes-pr61-browser-screenshots
           path: |

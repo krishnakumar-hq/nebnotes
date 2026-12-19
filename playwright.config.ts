@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import path from 'node:path';
 
 const localServerCommand = process.env.NEB_E2E_SERVER === 'node'
-  ? 'npm --prefix web run start -- --hostname 127.0.0.1'
+  ? 'node web/.next/standalone/web/server.js'
   : 'npm --prefix web run e2e:start';
 
 export default defineConfig({
@@ -20,6 +21,9 @@ export default defineConfig({
   webServer: {
     command: localServerCommand,
     url: 'http://127.0.0.1:3000',
+    env: {
+      XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME || path.resolve('.wrangler-home'),
+    },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
