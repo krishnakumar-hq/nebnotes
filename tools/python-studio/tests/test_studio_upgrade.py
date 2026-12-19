@@ -123,7 +123,7 @@ Correct answer is (A)
         self.assertEqual(parsed[1].options["A"], "Sound")
 
     def test_parser_flags_conflicting_answer_keys_without_overwriting_first(self):
-        source = "1. Choose the correct value.\\nA) One\\nB) Two\\nC) Three\\nD) Four\\nAnswer: B\\nCorrect answer: C"
+        source = "1. Choose the correct value.\nA) One\nB) Two\nC) Three\nD) Four\nAnswer: B\nCorrect answer: C"
         parsed = parse_mcq_text(source)
         self.assertEqual(len(parsed), 1)
         self.assertTrue(parsed[0].needs_review)
