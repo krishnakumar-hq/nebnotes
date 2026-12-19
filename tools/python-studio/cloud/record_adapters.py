@@ -126,18 +126,27 @@ class SourceRecordAdapter:
         rid = str(item.get("id") or raw_record.get("id") or "")
         spath = str(item.get("sourcePath") or raw_record.get("sourcePath") or "")
 
-        if ctype.startswith("csit:") or "courseId" in raw_record:
-            decoded = decode_d1_bachelor_row(raw_record)
-            save_route = "bachelor-resources"
-        elif ctype == "calendar" or "dateIso" in raw_record or "date_iso" in raw_record:
-            decoded = decode_d1_calendar_row(raw_record)
-            save_route = "calendar-events"
-        elif source == "cloudflare-d1":
-            decoded = decode_d1_site_content_row(raw_record)
-            save_route = "site-content"
-        else:
+        # The origin is authoritative. A static or Firestore record must never be
+        # routed into a D1 endpoint merely because its schema resembles a CSIT item.
+        if source == "cloudflare-d1":
+            if ctype.startswith("csit:") or "courseId" in raw_record:
+                decoded = decode_d1_bachelor_row(raw_record)
+                save_route = "bachelor-resources"
+            elif ctype == "calendar" or "dateIso" in raw_record or "date_iso" in raw_record:
+                decoded = decode_d1_calendar_row(raw_record)
+                save_route = "calendar-events"
+            else:
+                decoded = decode_d1_site_content_row(raw_record)
+                save_route = "site-content"
+        elif source in {"static", "server-static"}:
             decoded = copy.deepcopy(raw_record)
             save_route = "static-pr"
+        elif source == "legacy-firestore":
+            decoded = copy.deepcopy(raw_record)
+            save_route = "read-only"
+        else:
+            decoded = copy.deepcopy(raw_record)
+            save_route = "read-only"
 
         return cls(
             record_id=rid,
@@ -158,6 +167,8 @@ class SourceRecordAdapter:
             return str(w.get("content") or "")
         if self.save_route == "calendar-events":
             return str(w.get("description") or "")
+        if "content" in w:
+            return str(w.get("content") or "")
         if "lessonText" in w and w.get("lessonText"):
             return str(w["lessonText"])
         if isinstance(w.get("sections"), list) and w["sections"]:
@@ -217,6 +228,8 @@ class SourceRecordAdapter:
         blocks: list[dict] | None = None,
     ) -> dict[str, Any]:
         """Build a lossless `/api/admin/bachelor-resources` POST payload retaining questions, attachments, and blocks."""
+        if self.save_route != "bachelor-resources" or self.source != "cloudflare-d1":
+            raise ValueError(f"Record '{self.record_id}' is not a Cloudflare D1 CSIT resource; refusing a D1 write.")
         orig = self.original_snapshot
         payload: dict[str, Any] = {
             "id": orig["id"],
@@ -279,6 +292,8 @@ class SourceRecordAdapter:
         if body is not None:
             if "lessonText" in updated:
                 updated["lessonText"] = body.strip()
+            elif "content" in updated:
+                updated["content"] = body.strip()
             elif "fullVerifiedAnswer" in updated:
                 updated["fullVerifiedAnswer"] = body.strip()
             elif "questionText" in updated and self.content_type == "question":
