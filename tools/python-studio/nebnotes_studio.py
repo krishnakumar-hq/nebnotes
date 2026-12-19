@@ -630,10 +630,26 @@ def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
         hierarchical = re.match(r"^(\d+(?:\.\d+)+)\s+", title)
         if hierarchical:
             return min(6, len(hierarchical.group(1).split(".")))
-        if re.match(r"^[A-Z]\.\s+", title):
-            return 4
         if re.match(r"^\d+[.)]\s+", title):
-            return 3
+            parent_level = next(
+                (level for level, node in reversed(stack)
+                 if re.match(r"^\d+(?:\.\d+)+\s+", node.get("heading") or node.get("title", ""))),
+                stack[-1][0] if stack else 1,
+            )
+            return min(6, parent_level + 1)
+        if re.match(r"^[A-Z]\.\s+", title):
+            parent_level = next(
+                (level for level, node in reversed(stack)
+                 if re.match(r"^\d+[.)]\s+", node.get("heading") or node.get("title", ""))),
+                None,
+            )
+            if parent_level is None:
+                parent_level = next(
+                    (level for level, node in reversed(stack)
+                     if re.match(r"^\d+(?:\.\d+)+\s+", node.get("heading") or node.get("title", ""))),
+                    stack[-1][0] if stack else 2,
+                )
+            return min(6, parent_level + 1)
         return 3
     def clean_node(node: dict) -> dict:
         node["content"] = "\n".join(node.pop("_lines", [])).strip()
