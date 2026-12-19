@@ -42,6 +42,7 @@ from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationErro
 from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
+from cloud.static_publisher import find_static_source_module, publish_static_record_pr
 
 STUDIO_DIR = Path(__file__).resolve().parent
 ROOT = STUDIO_DIR.parents[1]
@@ -3293,16 +3294,69 @@ class ContentStudio(tk.Tk):
             self.status.set("Notice publication date normalized automatically from the date control.")
         return normalized
 
+    def _publish_existing_static_record(self):
+        """Update an existing static registry item through a reviewable GitHub PR."""
+        adapter = self.active_adapter
+        if not adapter or adapter.save_route != "static-pr":
+            raise ValueError("Select a repository-backed record before preparing a static update.")
+        rel_path = adapter.source_path or find_static_source_module(ROOT, adapter.record_id)
+        if not rel_path:
+            raise ValueError(
+                f"Could not locate the repository source for '{adapter.record_id}'. "
+                "The existing record was not modified."
+            )
+        updated = adapter.build_static_record_update(
+            title=self.title_var.get(),
+            summary=self.summary_var.get(),
+            body=self.body.get("1.0", "end").rstrip("\n"),
+        )
+        if updated == adapter.original_snapshot:
+            raise ValueError("No supported fields changed. The original static record remains unchanged.")
+        if not messagebox.askyesno(
+            "Prepare existing-record GitHub PR",
+            f"Update this exact repository-backed record?\n\n"
+            f"ID: {adapter.record_id}\nType: {adapter.content_type}\nSource: {adapter.source}\nFile: {rel_path}\n\n"
+            "The original nested fields, attachments, answer keys and metadata are preserved. "
+            "A reviewable GitHub PR will be created; master and the live website will not be changed now.",
+            parent=self,
+        ):
+            return
+        result = publish_static_record_pr(
+            ROOT,
+            rel_path,
+            updated,
+            mode="update",
+            commit_message=f"content-studio: update {adapter.content_type} {adapter.record_id}",
+        )
+        if result.get("prUrl"):
+            self.status.set(f"Static update PR prepared for {adapter.record_id}; review required.")
+            messagebox.showinfo(
+                "Static update PR prepared",
+                f"Pull request: {result['prUrl']}\n\n"
+                f"Source file: {rel_path}\n"
+                "Review the complete diff and preview before merging. The live website has not changed yet.",
+                parent=self,
+            )
+            webbrowser.open(result["prUrl"])
+        else:
+            messagebox.showwarning(
+                "GitHub branch prepared",
+                f"Branch: {result.get('branch', '')}\nSource file: {rel_path}\n"
+                f"{result.get('prNotice') or 'GitHub CLI did not return a PR URL.'}",
+                parent=self,
+            )
+
     def _publish(self):
         try:
             if self.active_adapter:
                 route = self.active_adapter.save_route
+                if route == "static-pr":
+                    self._publish_existing_static_record()
+                    return
                 if route == "site-content" or route == "bachelor-resources":
                     message = "This is an existing D1-managed record. Use 'Update in D1 (Admin)' so the exact record ID, version and structured fields are preserved."
                 elif route == "calendar-events":
                     message = "This is an existing calendar event. Use the dedicated Academic Calendar manager; the generic publisher would create a separate record."
-                elif route == "static-pr":
-                    message = "This is an existing repository-backed record. The generic publisher creates a new record and cannot safely update this source. Use the source-specific registry workflow; no new record was created."
                 else:
                     message = "This record is read-only in the current Studio. No copy or duplicate will be published."
                 messagebox.showerror("Existing record requires source-specific editing", message, parent=self)
