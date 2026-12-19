@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
 
 export const runtime = 'edge';
@@ -162,6 +163,17 @@ export async function POST(req: NextRequest) {
       actorUid: auth.uid, actorRole: auth.role, action: 'managed_calendar_' + action,
       targetResource: 'managed_calendar_events/' + eventId, result: 'success', ip,
       context: { category, dateIso, status, version: nextVersion },
+    });
+    await recordAdminActivity({
+      sourceTool: 'admin-portal',
+      actorUid: auth.uid,
+      actorLabel: auth.email || auth.uid,
+      actionType: `calendar_${action}`,
+      description: `Calendar event "${title}" (${dateIso}, ${status})`,
+      changedPaths: [`d1://managed_calendar_events/${eventId}`],
+      recordId: eventId,
+      recordType: 'calendar_event',
+      publicationStatus: status,
     });
     return NextResponse.json({ event }, { headers: HEADERS });
   } catch {

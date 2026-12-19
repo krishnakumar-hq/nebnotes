@@ -9,6 +9,7 @@ import {
   type StaffRoleRecord,
 } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { recordAdminActivity } from '../../../../lib/adminActivity';
 
 export const runtime = 'edge';
 
@@ -262,6 +263,15 @@ export async function POST(req: NextRequest) {
       context: { newRole, previousRole: existing?.role ?? null },
       ip,
     });
+    await recordAdminActivity({
+      sourceTool: 'admin-portal',
+      actorUid: auth.uid,
+      actorLabel: auth.email || auth.uid,
+      actionType: `staff_role_${action}`,
+      description: `Role ${action} for ${targetUid}: ${newRole}`,
+      recordId: targetUid,
+      recordType: 'staff_role',
+    });
 
     return NextResponse.json({ ok: true, uid: targetUid, role: newRole, action }, { status: 200, headers: NO_STORE_HEADERS });
   } catch {
@@ -363,6 +373,15 @@ export async function DELETE(req: NextRequest) {
       result: 'success',
       context: { revokedRole: existing.role },
       ip,
+    });
+    await recordAdminActivity({
+      sourceTool: 'admin-portal',
+      actorUid: auth.uid,
+      actorLabel: auth.email || auth.uid,
+      actionType: 'staff_role_revoked',
+      description: `Revoked staff role (${existing.role}) for ${targetUid}`,
+      recordId: targetUid,
+      recordType: 'staff_role',
     });
 
     return NextResponse.json({ ok: true, uid: targetUid, status: 'revoked' }, { status: 200, headers: NO_STORE_HEADERS });

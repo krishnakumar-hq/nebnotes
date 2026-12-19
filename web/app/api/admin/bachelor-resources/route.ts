@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
 import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
@@ -302,6 +303,21 @@ export async function POST(req: NextRequest) {
     ip,
   });
 
+  await recordAdminActivity({
+    sourceTool: 'admin-portal',
+    actorUid: auth.uid,
+    actorLabel: auth.email || auth.uid,
+    actionType: `csit_${status}`,
+    description: `CSIT ${resourceType} "${sanitizedResource.title}" (${status})`,
+    changedPaths: [`d1://managed_bachelor_content/${sanitizedResource.id}`],
+    recordId: sanitizedResource.id,
+    recordType: resourceType,
+    gradeOrSemester: `Semester ${sanitizedResource.semesterNumber}`,
+    subjectOrCourse: course?.courseCode || courseId,
+    chapterOrUnit: sanitizedResource.unitNumber ? `Unit ${sanitizedResource.unitNumber}` : null,
+    publicationStatus: status,
+  });
+
   return NextResponse.json(
     { success: true, source: 'cloudflare-d1', resource: { ...sanitizedResource, questions, source:'cloudflare-d1', version:nextVersion, blocks } },
     { status: 200, headers: NO_STORE_HEADERS }
@@ -358,6 +374,18 @@ export async function DELETE(req: NextRequest) {
     targetResource: `bachelor_content/${id}`,
     result: 'success',
     ip,
+  });
+
+  await recordAdminActivity({
+    sourceTool: 'admin-portal',
+    actorUid: auth.uid,
+    actorLabel: auth.email || auth.uid,
+    actionType: 'csit_unpublished',
+    description: `Unpublished CSIT resource ${id}`,
+    changedPaths: [`d1://managed_bachelor_content/${id}`],
+    recordId: id,
+    recordType: 'bachelor_csit',
+    publicationStatus: 'unpublished',
   });
 
   return NextResponse.json({ success: true, id }, { status: 200, headers: NO_STORE_HEADERS });

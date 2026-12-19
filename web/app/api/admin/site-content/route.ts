@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
 import { getMediaBucket } from '../../../../lib/mediaBucket';
@@ -233,6 +234,18 @@ export async function POST(req: NextRequest) {
       actorUid: auth.uid, actorRole: auth.role, action: `managed_site_content_${action}`,
       targetResource: `managed_site_content/${resourceId}`, result: 'success',
       context: { contentType, destinationType, destinationId, version: nextVersion, status }, ip,
+    });
+    await recordAdminActivity({
+      sourceTool: 'admin-portal',
+      actorUid: auth.uid,
+      actorLabel: auth.email || auth.uid,
+      actionType: `school_${action}`,
+      description: `School ${contentType} "${title}" (${status}, v${nextVersion})`,
+      changedPaths: [`d1://managed_site_content/${resourceId}`],
+      recordId: resourceId,
+      recordType: contentType,
+      subjectOrCourse: String(destinationId),
+      publicationStatus: String(status),
     });
     return NextResponse.json({ item: JSON.parse(snapshotJson) }, { status: 200, headers: HEADERS });
   } catch {

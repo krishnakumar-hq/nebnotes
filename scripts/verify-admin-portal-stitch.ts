@@ -114,6 +114,7 @@ async function run() {
     'StitchLearningAnalyticsPanel',
     'StitchEditorialWorkspace',
     'StitchSystemHealthPanel',
+    'StitchCurriculumManager',
     'AdminMediaManager',
     'AdminContestManager',
     'AdminActivityTimeline',

@@ -27,6 +27,7 @@ import { AdminMediaManager } from '../../components/admin/AdminMediaManager';
 import { AdminContestManager } from '../../components/admin/AdminContestManager';
 import { AdminActivityTimeline } from '../../components/admin/AdminActivityTimeline';
 import { AdminMcqAndImportPanel } from '../../components/admin/AdminMcqAndImportPanel';
+import { StitchCurriculumManager } from '../../components/admin/StitchCurriculumManager';
 import { ALL_STAFF_ROLES, hasPermission, ROLE_METADATA, ROLE_PERMISSIONS, type Permission, type StaffRole } from '../../lib/rbac';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
@@ -826,9 +827,7 @@ function AdminDashboardContent() {
       {activeTab === 'analytics' && hasPerm('analytics.read') && <StitchLearningAnalyticsPanel user={user} />}
 
       {activeTab === 'coverage' && hasPerm('content.read') && (
-        <div className="space-y-4">
-          <CoverageMatrix coverageData={coverageData} />
-        </div>
+        <StitchCurriculumManager onNavigate={setActiveTab} />
       )}
 
       {activeTab === 'schoolContent' && hasPerm('content.read') && (
