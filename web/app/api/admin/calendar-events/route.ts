@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
       ).bind(historyFor).all();
       return NextResponse.json({ history: history.results || [] }, { headers: HEADERS });
     }
-    const result = await db.prepare('SELECT * FROM managed_calendar_events ORDER BY date_iso ASC, updated_at DESC LIMIT 500').all<CalendarRow>();
+    const result = await db.prepare('SELECT * FROM managed_calendar_events ORDER BY date_iso ASC, updated_at DESC').all<CalendarRow>();
     return NextResponse.json({ events: (result.results || []).map(clientEvent) }, { headers: HEADERS });
   } catch {
     return fail('Calendar storage is unavailable. Apply migration 0008 before using calendar administration.', 503);

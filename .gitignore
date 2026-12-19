@@ -42,3 +42,12 @@ web/public/__editor-preview/
 /playwright-report/
 /test-results/
 /web/test-results/
+
+# Python Studio local runtime & private drafts
+tools/python-studio/.venv/
+tools/python-studio/logs/
+tools/python-studio/drafts/
+tools/python-studio/.studio-config.json
+__pycache__/
+*.pyc
+

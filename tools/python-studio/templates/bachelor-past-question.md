@@ -1,0 +1,6 @@
+# {title}
+
+## Question
+
+## Answer (optional)
+
