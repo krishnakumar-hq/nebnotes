@@ -9,9 +9,9 @@ import { OfflineIndicator } from '../components/ui/states';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nebnotes.pages.dev'),
-  title: 'NEB Notes Nepal | School (Grades 6–12) and TU B.Sc. CSIT Learning',
+  title: 'NEB Notes Nepal | Grades 6–12 & TU B.Sc. CSIT',
   description:
-    'Learning resources for Nepal school curriculum Grades 6–12 and the TU B.Sc. CSIT programme, including notes, course resources, solved questions, practice and study tools.',
+    "Study notes, solved questions and practice resources for Nepal's Grades 6–12 curriculum and TU B.Sc. CSIT. Learn clearly and prepare with confidence.",
   keywords: [
     'NEB Notes',
     'Class 12 Notes Nepal',

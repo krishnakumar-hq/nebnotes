@@ -5,8 +5,6 @@ import { NOTICES } from '../../shared/data/notices';
 import { BACHELOR_SEMESTERS, ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
 import { EDUCATIONAL_GUIDES } from '../../shared/data/guides';
 
-const CONTENT_LAST_MODIFIED = new Date('2026-12-16T00:00:00.000Z');
-
 export default function sitemap(): MetadataRoute.Sitemap {
   // Search-index URLs always describe production; preview builds must not leak their hostnames.
   const baseUrl = 'https://nebnotes.pages.dev';
@@ -19,7 +17,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/notices',
     '/results',
     '/calendar',
-    '/community',
     '/solutions',
     '/important-questions',
     '/model-papers',
@@ -38,7 +35,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRoutes: MetadataRoute.Sitemap = staticPaths.map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'weekly',
     priority: route === '' ? 1.0 : 0.8,
   }));
@@ -53,7 +49,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dynamic Notice Routes
   const noticeRoutes: MetadataRoute.Sitemap = NOTICES.map((n) => ({
     url: `${baseUrl}/notices/${n.slug}`,
-    lastModified: new Date(n.publishedAtISO),
+    ...(n.updatedAtAD && Number.isFinite(Date.parse(n.updatedAtAD))
+      ? { lastModified: new Date(n.updatedAtAD) }
+      : {}),
     changeFrequency: 'weekly',
     priority: n.pinned ? 0.9 : 0.75,
   }));
@@ -61,7 +59,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dynamic Grade Routes
   const gradeRoutes: MetadataRoute.Sitemap = GRADES.map((g) => ({
     url: `${baseUrl}/grades/${g.id}`,
-    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'weekly',
     priority: 0.9,
   }));
@@ -69,7 +66,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dynamic Subject Routes
   const subjectRoutes: MetadataRoute.Sitemap = SUBJECTS.map((s) => ({
     url: `${baseUrl}/subjects/${s.id}`,
-    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'weekly',
     priority: 0.85,
   }));
@@ -77,7 +73,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dynamic Chapter / Lesson Routes
   const chapterRoutes: MetadataRoute.Sitemap = CHAPTERS.map((c) => ({
     url: `${baseUrl}/subjects/${c.subjectId}/chapters/${c.id}`,
-    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'monthly',
     priority: 0.75,
   }));
@@ -86,24 +81,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((exercise) => exercise.dedicatedPage)
     .map((exercise) => ({
       url: `${baseUrl}/subjects/g11-sci-math/chapters/g11-mat-text-c${String(exercise.chapterNumber).padStart(2, '0')}/exercises/${exercise.exerciseId}`,
-      lastModified: CONTENT_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.7,
     }));
 
   const bachelorSemesterRoutes: MetadataRoute.Sitemap = BACHELOR_SEMESTERS.map((sem) => ({
     url: `${baseUrl}/bachelors/csit/${sem.slug}`,
-    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'weekly',
     priority: 0.85,
   }));
 
   const bachelorCourseRoutes: MetadataRoute.Sitemap = ALL_BACHELOR_COURSES.map((course) => ({
     url: `${baseUrl}/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`,
-    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: 'monthly',
     priority: 0.75,
   }));
+
+  // Unit 1 is public. Units 2 onward require verified student authentication and stay out of search.
+  const publicBachelorUnitRoutes: MetadataRoute.Sitemap = ALL_BACHELOR_COURSES.flatMap((course) =>
+    course.units
+      .filter((unit) => unit.unitNumber === 1)
+      .map((unit) => ({
+        url: `${baseUrl}/bachelors/csit/semester-${course.semesterNumber}/${course.slug}/${unit.slug}`,
+        changeFrequency: 'monthly' as const,
+        priority: 0.7,
+      }))
+  );
 
   return [
     ...staticRoutes,
@@ -115,5 +118,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...exerciseRoutes,
     ...bachelorSemesterRoutes,
     ...bachelorCourseRoutes,
+    ...publicBachelorUnitRoutes,
   ];
 }
