@@ -905,6 +905,15 @@ class StructuredContentRegressionTests(unittest.TestCase):
             "**25.1.2 Important Terms Related to Earthquakes**\n"
             "1. Focus or Hypocentre\n"
             "2. Epicentre\n\n"
+            "**25.1.7 Seismic Waves**\n\n"
+            "**1. Body Waves**\n\n"
+            "**A. P-Waves**\n"
+            "P-waves are longitudinal waves.\n\n"
+            "**B. S-Waves**\n"
+            "S-waves are transverse waves.\n\n"
+            "**2. Surface Waves**\n\n"
+            "**A. Love Waves**\n"
+            "Love waves produce horizontal motion.\n\n"
             "**25.2 Gorkha Earthquake – 2015 (2072 B.S.)**\n"
             "The earthquake occurred in Nepal."
         )
@@ -916,6 +925,10 @@ class StructuredContentRegressionTests(unittest.TestCase):
         self.assertEqual(earthquake["subsections"][0]["title"], "25.1.1 Introduction")
         self.assertIn("An earthquake is sudden shaking.", earthquake["subsections"][0]["content"])
         self.assertEqual(earthquake["subsections"][1]["title"], "25.1.2 Important Terms Related to Earthquakes")
+        seismic = next(item for item in earthquake["subsections"] if item["title"] == "25.1.7 Seismic Waves")
+        self.assertEqual([item["title"] for item in seismic["subsections"]], ["1. Body Waves", "2. Surface Waves"])
+        self.assertEqual([item["title"] for item in seismic["subsections"][0]["subsections"]], ["A. P-Waves", "B. S-Waves"])
+        self.assertEqual([item["title"] for item in seismic["subsections"][1]["subsections"]], ["A. Love Waves"])
 
     def test_plain_scientific_notation_is_wrapped_without_changing_code_or_existing_math(self):
         source = (
