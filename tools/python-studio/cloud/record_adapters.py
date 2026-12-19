@@ -294,16 +294,20 @@ class SourceRecordAdapter:
         if summary is not None and "summary" in updated:
             updated["summary"] = summary.strip()
         if body is not None:
+            body_text = body.strip()
             if "lessonText" in updated:
-                updated["lessonText"] = body.strip()
+                updated["lessonText"] = body_text
             elif "content" in updated:
-                updated["content"] = body.strip()
+                updated["content"] = body_text
             elif "fullVerifiedAnswer" in updated:
-                updated["fullVerifiedAnswer"] = body.strip()
+                updated["fullVerifiedAnswer"] = body_text
             elif "details" in updated:
-                updated["details"] = body.strip()
+                updated["details"] = body_text
             elif "gradingSystemSummary" in updated:
-                updated["gradingSystemSummary"] = body.strip()
-            elif "questionText" in updated and self.content_type == "question":
-                updated["finalAnswer"] = body.strip()
+                updated["gradingSystemSummary"] = body_text
+            elif body_text != self.display_text().strip():
+                raise ValueError(
+                    f"Record '{self.record_id}' uses structured fields that are not editable in the general text editor. "
+                    "No structured data was changed. Use the dedicated MCQ/CSIT editor or leave the body unchanged."
+                )
         return updated
