@@ -196,7 +196,7 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = []): string {
     html = html.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|#)[^)\s]+)\)/g, (_match, label: string, href: string) => {
       if (href.startsWith('//') || href.includes('javascript:') || href.includes('..')) return label;
       const external = /^https?:\/\//i.test(href);
-      return '<a href="' + href + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + ' class="text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950">' + label + '</a>';
+      return '<a href="' + escapeHtml(href) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + ' class="text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950">' + label + '</a>';
     });
     html = html.replace(/(?<!\*)\*\*\*([^*\n]+?)\*\*\*(?!\*)/g, '<strong><em>$1</em></strong>');
     html = html.replace(/\*\*([^\n]+?)\*\*/g, '<strong>$1</strong>');
