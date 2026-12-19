@@ -556,7 +556,7 @@ def normalize_math_markdown(markdown: str) -> str:
                 parts[idx] = "$" + normalize_latex_expression(part[1:-1]) + "$"
         line = "".join(parts)
         was_inside_display_math = in_display_math
-        if line.count("$") % 2:
+        if line.count("$$") % 2:
             in_display_math = not in_display_math
         if was_inside_display_math or in_display_math:
             result.append(line)
