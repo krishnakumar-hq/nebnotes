@@ -2,7 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 const localServerCommand = process.env.NEB_E2E_SERVER === 'node'
   ? 'npm --prefix web run start -- --hostname 127.0.0.1'
-  : 'npm --prefix web run e2e:start';
+  : process.env.NEB_E2E_SERVER === 'dev'
+    ? 'npm --prefix web run dev -- --hostname 127.0.0.1 --port 3000'
+    : 'npm --prefix web run e2e:start';
 
 export default defineConfig({
   testDir: './tests/browser',
