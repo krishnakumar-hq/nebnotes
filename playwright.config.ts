@@ -21,6 +21,8 @@ export default defineConfig({
   webServer: {
     command: localServerCommand,
     url: 'http://127.0.0.1:3000',
+    // Preserve Wrangler startup diagnostics when the Worker fails its URL probe in CI.
+    stdout: 'pipe',
     env: {
       XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME || path.resolve('.wrangler-home'),
     },

@@ -2,7 +2,7 @@
 
 Updated: 2026-12-19
 Branch: `security/dependency-modernization-20261219`
-Verified branch base after fast-forward: `origin/master` at `93dc3e103ff0f6ed80a4382c58e18b544043151c`; `origin/master` advanced to `fabea250b55860e97f018a3e645630481e771c0f` on 2026-12-19 and has not yet been merged into this branch.
+Verified branch base: `origin/master` at `fabea250b55860e97f018a3e645630481e771c0f`, merged into this branch in commit `a9b0b084ee0f8e7facc759897b5cd0edbf40bbca` on 2026-12-19.
 Original audit baseline: `5de2f475780645e72c2dcb5cdfc469f48458cdb5`
 
 ## Audit results
@@ -23,22 +23,22 @@ A clean `npm ci` from the resulting root lockfile completed. The saved final reg
 
 ## Validation completed
 
-- `npm ci`: passed; 0 vulnerabilities.
-- `npm audit`: passed; 0 vulnerabilities.
-- `npx tsc -p web/tsconfig.json --noEmit`: passed after synchronizing to the latest master.
-- `npm run lint`: passed with 0 errors and 11 warnings. ESLint ignores generated OpenNext and Wrangler output.
-- `npm run build`: passed after synchronization; 791 pages/routes generated, including `sitemap.xml`, `robots.txt`, and protected CSIT routes.
+- `npm ci`: passed in the updated GitHub Actions run using only the root workspace lockfile.
+- `npm audit` and `npm audit --omit=dev`: both passed in the updated GitHub Actions run; fresh local reports also show 0 vulnerabilities.
+- `npx tsc -p web/tsconfig.json --noEmit`: passed locally and in the updated GitHub Actions run.
+- `npm run lint`: 0 errors and 11 warnings after converting the internal notice-board anchor to Next `Link`; generated OpenNext and Wrangler output is ignored.
+- `npm run build`: passed locally before the latest-master synchronization and in the updated GitHub Actions run after it; 791 pages/routes generated, including `sitemap.xml`, `robots.txt`, and protected CSIT routes.
 - `npm run cloudflare:build`: passed locally on Next 16.5.3 and OpenNext 1.21.2. OpenNext warns that Windows is not its recommended build environment. The GitHub Actions failure was caused by the stale nested `web/package-lock.json`: OpenNext treated `web` as the monorepo root, while Next standalone output was rooted at `web/.next/standalone/web/`. The nested lockfile duplicated an outdated pre-migration dependency graph despite the root lockfile already declaring `web` as an npm workspace. Removing the duplicate makes OpenNext detect the repository root and resolve the actual standalone manifests at `web/.next/standalone/web/.next/server/`.
-- `node scripts/test-opennext-standalone-layout.mjs`: passed after the corrected build; it verifies the root workspace lock, both generated router manifests, the expected standalone path, and rejects the misplaced path from the failed CI run.
-- `node scripts/test-cloudflare-worker-contract.mjs`: passed after changing the dry-run target to the isolated `preview` environment. Wrangler 4.176.0 bundled 436 assets and reported 36,580.81 KiB uncompressed (7,312.37 KiB gzip), with `ANALYTICS_DB`, `MEDIA_DB (nebnotes-media-preview)`, and `ASSETS` bindings. [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+- `node scripts/test-opennext-standalone-layout.mjs`: passed locally and in the updated GitHub Actions run; it verifies the root workspace lock, both generated router manifests, the expected standalone path, and rejects the misplaced path from the failed CI run.
+- `node scripts/test-cloudflare-worker-contract.mjs`: passed locally and in the updated GitHub Actions run after changing the dry-run target to isolated `preview`. Wrangler 4.176.0 bundled 436 assets and reported 36,580.81 KiB uncompressed (7,312.37 KiB gzip), with `ANALYTICS_DB`, `MEDIA_DB (nebnotes-media-preview)`, and `ASSETS` bindings. [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
 - Fresh local `npm audit` and `npm audit --omit=dev`: passed with 0 vulnerabilities. `npm ls --all` exited successfully (platform-specific optional dependencies are absent on Windows as expected).
 - `npm test`: passed, including 929 curriculum/content checks. `npm run test:security` and the math-rendering regression also passed.
 - The SEO contract passed after synchronization for 791 unique public URLs with production-origin canonicals, private-route exclusions, robots rules, and `lastmod` checks.
 
 ## Still blocked
 
-- `opennextjs-cloudflare preview` uses the explicit `wrangler.toml`, isolated `preview` D1 bindings, a repository-local XDG configuration directory, and a dedicated local persistence directory. Wrangler listed both local preview D1 bindings and `ASSETS`, and reported `Ready on http://127.0.0.1:3000`. It could not resolve `workers.cloudflare.com`; local HTTP requests timed out and no listening socket was observable. A responsive browser run against a responding Worker preview is therefore not verified. The Worker build and dry-run are not a substitute for that runtime check.
-- Existing draft security PR [#72](https://github.com/krishnakumar-hq/nebnotes/pull/72) has GitHub Actions run `50486274422`; the `Build OpenNext Cloudflare Worker` step failed on the misplaced standalone manifest. The local correction and regression test are not yet committed or pushed. GitHub required reviews and merge conditions remain outstanding.
+- `opennextjs-cloudflare preview` uses explicit `wrangler.toml`, isolated `preview` D1 bindings, a repository-local XDG configuration directory, and dedicated local persistence. Wrangler reported `Ready on http://127.0.0.1:3000` but could not resolve `workers.cloudflare.com`; local HTTP requests timed out and no listening socket was observable. A responsive browser run from this Windows session is therefore not verified.
+- Existing draft security PR [#72](https://github.com/krishnakumar-hq/nebnotes/pull/72) is updated to head `a9b0b084ee0f8e7facc759897b5cd0edbf40bbca`. Its Actions run `50489763645` passed npm install/audits, security checks, TypeScript, standard Next build, OpenNext Worker build, both Worker contract checks, and local preview D1 migrations. Playwright failed before running route assertions because its webServer URL probe timed out after 120 seconds; Wrangler stdout was suppressed, so the startup cause is not yet known. The next rerun will pipe Wrangler stdout into the workflow log for diagnosis. GitHub required reviews and merge conditions remain outstanding.
 - The Cloudflare Pages PR check failed because the project still invokes its legacy Pages/Vercel build pipeline after the Pages adapter was removed. Wrangler CLI reports that it is unauthenticated. The Cloudflare dashboard was readable, but deployment credentials and an isolated remote Worker preview have not been established. Production SHA, deployed binding behavior, preview hostname, custom domain, rollback, and live production parity remain unverified. The existing `nebnotes.pages.dev` production deployment has not been changed.
 - The student-platform feature branch has not been started, as required until the security change is validated and merged (or a verified stacked-PR procedure is available).
 
