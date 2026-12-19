@@ -246,6 +246,35 @@ class RecordAdapterTests(unittest.TestCase):
         self.assertEqual(result_update["instructions"], result["instructions"])
         self.assertEqual(result_update["recheckingInfo"], result["recheckingInfo"])
 
+    def test_structured_question_body_edits_are_blocked_without_corrupting_steps(self):
+        original = {
+            "id": "question-structured-1",
+            "title": "Explain acceleration",
+            "summary": "A structured question",
+            "questionText": "Define acceleration.",
+            "intermediateSteps": ["Definition", "Explain change in velocity"],
+            "finalAnswer": "Rate of change of velocity.",
+            "options": [],
+            "sourceReferences": [{"name": "CDC"}],
+        }
+        adapter = SourceRecordAdapter.from_fetched(
+            {"id": original["id"], "contentType": "question", "source": "static"},
+            original,
+        )
+        unchanged = adapter.build_static_record_update(
+            title="Updated title",
+            summary="Updated summary",
+            body=adapter.display_text(),
+        )
+        self.assertEqual(unchanged["title"], "Updated title")
+        self.assertEqual(unchanged["intermediateSteps"], original["intermediateSteps"])
+        self.assertEqual(unchanged["finalAnswer"], original["finalAnswer"])
+        with self.assertRaisesRegex(ValueError, "structured fields"):
+            adapter.build_static_record_update(
+                title="Updated title",
+                body="A new answer that does not preserve separate steps",
+            )
+
     def test_cloudflare_d1_csit_record_remains_writable(self):
         record = {
             "id": "csit-d1-1",
