@@ -91,6 +91,25 @@ class ContentModelTests(unittest.TestCase):
         self.assertTrue(row["sections"][1]["content"])
         self.assertFalse(row["isPrescribedText"])
 
+    def test_invalid_latex_is_rejected_before_school_content_is_published(self):
+        broken = base_draft(
+            "school-notes",
+            question="",
+            body="Amplitude ratio:\\n\\n$\\\\\\n\\\\frac=10^\\\\n$",
+        )
+        with self.assertRaisesRegex(ValueError, "invalid Markdown/LaTeX"):
+            studio.validate_draft(broken)
+
+    def test_valid_inline_latex_in_headings_is_allowed(self):
+        draft = base_draft(
+            "school-notes",
+            question="",
+            body="#### **1. Richter Magnitude ($M_L$)**\\n\\nThe value is $M_w$.",
+        )
+        kind, row = studio.validate_draft(draft)
+        self.assertEqual(kind, "notes")
+        self.assertIn("$M_L$", row["lessonText"])
+
     def test_literal_zero_is_valid_note_content_and_numeric_answer(self):
         kind, row = studio.validate_draft(base_draft("school-notes", question="", body="0"))
         self.assertEqual(kind, "notes")
