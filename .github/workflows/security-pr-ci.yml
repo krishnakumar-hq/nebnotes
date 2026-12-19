@@ -118,6 +118,9 @@ jobs:
       - name: Run responsive and keyboard browser tests
         run: npm run test:e2e
 
+      - name: Run Python Studio local preview browser tests
+        run: npm run test:e2e:preview
+
       - name: Upload real-site browser screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
