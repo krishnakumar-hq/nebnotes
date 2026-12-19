@@ -1,45 +1,23 @@
 # NEB Notes Nepal — Python Studio User Guide
 
-## 1. How to Open Python Studio
+The full operating guide is maintained at **tools/python-studio/README.md** in the repository.
 
-1. Open File Explorer and go to:
-   `C:\Krishna\EduAPP\tools\python-studio`
-2. Double-click:
-   `RUN_PYTHON_STUDIO.bat`
-3. On the first run, the launcher automatically checks Python 3.10+, creates `.venv`, installs `Pillow`, and opens **NEB Notes Nepal — Universal Content Studio**.
-4. If an error occurs, the window stays open and saves details to:
-   `C:\Krishna\EduAPP\tools\python-studio\logs\startup.log`
+## Launch
+Use the current feature-branch checkout at C:\Krishna\EduAPP-cloud-studio-integration while the feature remains unmerged. Open tools/python-studio and double-click RUN_PYTHON_STUDIO.bat. The preserved C:\Krishna\EduAPP checkout does not contain this latest branch version.
 
-## 2. How to Create and Edit Content
+## Core workflow
+- Use Site Library & Sync to retrieve existing content. A valid Admin Firebase ID token is required for live D1, CSIT, calendar, and media sources.
+- Use Save to Cloud and Cloud Drafts & Revs for GitHub-hosted private drafts on python-studio-drafts.
+- Use the School MCQ Manager for school MCQs.
+- Use CSIT Manager for TU B.Sc. CSIT resource records.
+- Use Calendar / Notices / Results managers for those D1 records.
+- Use Publish · Create GitHub PR for repository-backed static content. Review and merge the pull request before expecting the production website to change.
 
-1. **Choose Location (Section 1):**
-   - Select **Programme**: `School Grades 6–12` or `TU B.Sc. CSIT`.
-   - Choose **Grade / Subject / Chapter** (or **Semester / Course / Unit**).
-   - Optionally enter a **Topic / Subtopic**.
-2. **Choose Content Type:**
-   - Select `Chapter notes`, `Numerical / derivation`, `Short / long answer`, `Important question`, `Assignment with solution`, `Model question paper`, `Bachelor course resource`, `Notice / announcement`, `Examination result information`, or `Academic calendar event`.
-3. **Fill Content Information (Section 2):**
-   - Enter **Title**, **Summary**, and (if applicable) **Question / prompt**.
-4. **Write Content (Section 3):**
-   - Write in Markdown + LaTeX in the main editor.
-   - Click **Templates…** to insert a starter structure (e.g., `school-notes`, `school-numerical`).
-   - Use the **Insert at text cursor** buttons to attach Images/GIFs, Videos, PDFs, PowerPoint decks, or Word documents.
+## Important storage distinction
+The current editor still writes local recovery and local Save Draft files under tools/python-studio/drafts. These are ignored by Git and are not the cloud drafts. Save to Cloud writes to the separate python-studio-drafts branch. The app is cloud-capable, not fully local-storage-free.
 
-## 3. Saving and Managing Drafts
+## Safety and publishing
+The Python Studio does not push directly to master or deploy production. D1 actions require the Admin token; static repository publishing creates a feature branch and pull request. Inspect the source, record ID, destination, version, diff, preview, and CI status before a PR is merged.
 
-- Click **Save Draft** to save privately to your active drafts folder.
-- Click **Draft Library…** (or **Drafts** in the left sidebar) to search, reopen, duplicate, or delete drafts.
-- **Using an existing drafts folder:** Click **Settings** in the left sidebar → **Select Drafts Folder…** and browse to your existing drafts folder (such as `%LOCALAPPDATA%\NEBNotesNepal\ContentStudio\Drafts`) when you are ready.
-
-## 4. Validating, Previewing, and Exporting
-
-- **Preview:** Click **Preview in website renderer** to view formatted text, equations, and embedded media.
-- **Export:** Click **Export Package…** and save a `.zip` package.
-  - Inside the `.zip`, you get `manifest.json`, `assets/`, `admin-panel-import.json` (formatted for the website Admin Panel), and `ADMIN_IMPORT_INSTRUCTIONS.txt`.
-- **Import & Publish via Website Admin Panel:** See `PYTHON_WEBSITE_UPDATE_WORKFLOW.md` for exact step-by-step instructions.
-
-## 5. Limitations
-
-- **MCQ Publishing:** Blocked in the Studio while client-side quiz data carries answer keys; MCQs can be saved as private drafts only.
-- **No AI Content Generation:** All educational content is authored manually.
-- **No Direct Database Writes:** The Studio never writes directly to Cloudflare D1 or Firebase.
+## Verification status
+The full Python test suite, AST patcher tests, authenticated production round-trips, and final production build have not yet been verified for this feature branch. Do not treat the Studio as fully production-ready until those checks are complete.
