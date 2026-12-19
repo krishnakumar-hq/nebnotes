@@ -1,0 +1,46 @@
+{
+  "id": "draft-2e15230b9d27",
+  "subjectId": "g12-sci-physics",
+  "chapterId": "g12-phy-c22",
+  "grade": "12",
+  "status": "published",
+  "stream": "science",
+  "title": "Recent Trends in Physics & Seismology",
+  "summary": "Study material for Recent Trends in Physics & Seismology.",
+  "introduction": "Study material for Recent Trends in Physics & Seismology.",
+  "lessonText": "Hi there, this is a quick test email to verify that message delivery, formatting, and links are working properly on your end. If you received this without issues—including normal spacing, punctuation, and line breaks—no action is needed, though a short reply helps confirm everything came through.\n\n![logo](/images/notes/12/g12-sci-physics/g12-phy-c22/neb-notes-logo-503bad9a72.png)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "Hi there, this is a quick test email to verify that message delivery, formatting, and links are working properly on your end. If you received this without issues—including normal spacing, punctuation, and line breaks—no action is needed, though a short reply helps confirm everything came through.\n\n![logo](/images/notes/12/g12-sci-physics/g12-phy-c22/neb-notes-logo-503bad9a72.png)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-19T08:06:47Z",
+  "readTimeMinutes": 1,
+  "outlinePath": [
+    "Recent Trends in Physics & Seismology"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "text",
+      "markdown": "Hi there, this is a quick test email to verify that message delivery, formatting, and links are working properly on your end. If you received this without issues—including normal spacing, punctuation, and line breaks—no action is needed, though a short reply helps confirm everything came through.\n\n"
+    },
+    {
+      "type": "image",
+      "src": "/images/notes/12/g12-sci-physics/g12-phy-c22/neb-notes-logo-503bad9a72.png",
+      "alt": "logo"
+    }
+  ]
+}
