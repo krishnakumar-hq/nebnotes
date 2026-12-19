@@ -10,7 +10,7 @@ const result = spawnSync(process.execPath, [runner, exporter, '--json'], {
   cwd: repo,
   encoding: 'utf8',
   timeout: 90000,
-  maxBuffer: 32 * 1024 * 1024,
+  maxBuffer: 128 * 1024 * 1024,
 });
 assert.equal(result.status, 0, result.stderr || result.stdout || 'Static catalogue export failed.');
 
