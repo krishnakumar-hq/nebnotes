@@ -54,9 +54,9 @@ test('Python Studio local preview loads the saved draft through the real website
   await expect(page.locator('.katex').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Mobile' }).click();
-  await expect(page.locator('main').first()).toHaveClass(/max-w-\[410px\]/);
+  await expect(page.locator('main.mx-auto').first()).toHaveClass(/max-w-\[410px\]/);
   await page.getByRole('button', { name: 'Desktop' }).click();
-  await expect(page.locator('main').first()).not.toHaveClass(/max-w-\[410px\]/);
+  await expect(page.locator('main.mx-auto').first()).not.toHaveClass(/max-w-\[410px\]/);
 });
 
 test('preview route gives useful errors for invalid and missing local drafts', async ({ page }) => {
