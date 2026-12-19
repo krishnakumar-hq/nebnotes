@@ -28,9 +28,21 @@ After the feature is reviewed and merged, use an updated checkout of master. Unt
 
 The launcher creates a Python virtual environment under tools/python-studio/.venv and installs the pinned Pillow dependency. It also writes a startup log under tools/python-studio/logs. These are local runtime files, not website content.
 
-## 2. Launch the app
+## 2. Sync the correct branch before launching
 
-Open the repository checkout in File Explorer, open the tools folder, then open python-studio.
+The latest Studio code is on `feature/nebnotes-cloud-first-python-studio` until PR #66 is merged. GitHub commits do not automatically update a copy already on your computer.
+
+When using GitHub Desktop:
+1. Open the repository `nebnotes` from `C:\Krishna\EduAPP-cloud-studio-integration`.
+2. Select the branch **feature/nebnotes-cloud-first-python-studio** in the Current Branch menu.
+3. Click **Fetch origin**. If GitHub Desktop then offers **Pull origin**, click it.
+4. Confirm the Current Branch label still says `feature/nebnotes-cloud-first-python-studio`. Do not pull this feature into the old preservation checkout or switch to `master` while it is still under review.
+
+If this repository is not already listed in GitHub Desktop, add the existing local repository by selecting that folder; do not clone over or replace either existing checkout.
+
+## 3. Launch the app
+
+Open the synced repository checkout in File Explorer, open the tools folder, then open python-studio.
 
 Double-click **RUN_PYTHON_STUDIO.bat**.
 
@@ -38,7 +50,7 @@ On first launch, the batch file checks for Python 3.10+, creates the .venv folde
 
 Do not launch the old Python editor from a different checkout. The application determines its repository root relative to its own file location, so it must be inside the NEB Notes repository.
 
-## 3. Connect to GitHub cloud drafts
+## 4. Connect to GitHub cloud drafts
 
 The Studio retrieves GitHub authentication from GitHub CLI or the GH_TOKEN / GITHUB_TOKEN process environment. The recommended method is GitHub CLI sign-in. The app checks that the account can write to the private repository before enabling cloud draft operations.
 
@@ -61,7 +73,7 @@ The current implementation still has local recovery behavior:
 
 Therefore, the current application is cloud-capable, but it is not a zero-local-draft-storage application. Use **Save to Cloud** and **Cloud Drafts & Revs** for persistent, cross-device drafts. Do not mistake the local Save Draft status for a remote GitHub save. The application still keeps local recovery data unless that behavior is changed in a later code update.
 
-## 4. Sync existing website content
+## 5. Sync existing website content
 
 1. Open **Site Library & Sync**.
 2. Connect an Admin Firebase ID token using the in-app prompt.
@@ -82,7 +94,7 @@ The Site Library includes the public TypeScript registries `NOTICES` and `OFFICI
 
 D1-managed notices/results remain separate and are updated using **Update in D1 (Admin)** after confirming the source is `cloudflare-d1`.
 
-## 5. Which workflow should be used?
+## 6. Which workflow should be used?
 
 ### School notes, questions, worked examples, assignments and model papers
 
@@ -125,7 +137,7 @@ Use **Calendar (D1)** for calendar events and the Notices & Results tab for noti
 
 Use **Media library** or **Cloud Media (D1)** for managed assets. Connect the Admin token first. Supported files include images/GIFs, MP4/WebM, PDF, PPTX, and DOCX. The media client validates the file and uploads in chunks; it reports the remote result. Do not assume a local file was uploaded merely because it was selected.
 
-## 6. How publishing reaches the website
+## 7. How publishing reaches the website
 
 There are two distinct publishing paths:
 
@@ -135,7 +147,7 @@ There are two distinct publishing paths:
 
 A GitHub pull request being created is not the same as a page being published. For PR-based content, the PR must be reviewed and merged before the production website changes.
 
-## 7. Authentication and troubleshooting
+## 8. Authentication and troubleshooting
 
 - **GitHub cloud save fails:** verify GitHub CLI is signed in to the correct account and that the account has write access to the private repository.
 - **Site Library shows unavailable sources:** connect a fresh Admin Firebase ID token and sync again. Do not interpret an unavailable source as zero records.
@@ -146,7 +158,7 @@ A GitHub pull request being created is not the same as a page being published. F
 
 Never paste access tokens into GitHub issues, pull-request descriptions, content drafts, screenshots, or this documentation.
 
-## 8. Current verification limits
+## 9. Current verification limits
 
 This documentation describes the code on feature/nebnotes-cloud-first-python-studio. It does not claim that production publishing has been fully validated. The following still require verification before calling the Studio production-ready:
 
