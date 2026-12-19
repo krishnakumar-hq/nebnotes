@@ -21,7 +21,7 @@ Use the hierarchy filters to locate the record. Before opening or saving it, con
 - School MCQs: School MCQs manager; cloud draft or static GitHub PR.
 - TU B.Sc. CSIT resources: CSIT Manager. Only records marked `cloudflare-d1` may use **Save D1 Resource**. Records marked `static` or `server-static` use **Prepare Static GitHub PR**; `legacy-firestore` records are read-only.
 - Academic calendar: Academic Calendar (D1).
-- Notices and results: D1-managed items use Notices & Results (D1). Static public registry items from `NOTICES` and `OFFICIAL_RESULTS` appear in Site Library as `static`; use **Publish · Create GitHub PR** to update the exact TypeScript record. The editor changes title, summary and primary body text while preserving the other structured fields.
+- Notices and results: D1-managed items use Notices & Results (D1). Static public registry items from `NOTICES` and `OFFICIAL_RESULTS` appear in Site Library as `static`; use **Publish · Create GitHub PR** to update the exact TypeScript record. The editor changes title, summary and the primary notice/result body text while preserving other fields. Other structured static records (question steps, MCQs, model-paper sections, nested note outlines) cannot be changed through the generic text box unless there is a lossless primary text field; their body edits are blocked rather than flattened.
 - Managed images, GIFs, videos, PDFs, PPTX and DOCX: Media Library / Cloud Media (D1).
 
 Legacy static TypeScript aggregators and unrecognised source records may be read-only. Existing records opened from Site Library are blocked from the generic Create content publisher: use the source-specific update path instead. Do not force them into a D1 endpoint or publish them as a duplicate.
