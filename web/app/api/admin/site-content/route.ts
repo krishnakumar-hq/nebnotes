@@ -75,10 +75,10 @@ export async function GET(req: NextRequest) {
     const type = new URL(req.url).searchParams.get('type');
     const rows = type
       ? await db.prepare(
-          `SELECT * FROM managed_site_content WHERE content_type = ?1 ORDER BY updated_at DESC LIMIT 500`
+          `SELECT * FROM managed_site_content WHERE content_type = ?1 ORDER BY updated_at DESC`
         ).bind(type).all<ContentRow>()
       : await db.prepare(
-          `SELECT * FROM managed_site_content ORDER BY updated_at DESC LIMIT 500`
+          `SELECT * FROM managed_site_content ORDER BY updated_at DESC`
         ).all<ContentRow>();
     return NextResponse.json({ items: (rows.results ?? []).map(clientItem) }, { headers: HEADERS });
   } catch {
