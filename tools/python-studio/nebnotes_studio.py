@@ -1560,13 +1560,19 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
         asset_paths = copy_public_assets(repo, worktree, assets)
         integrate_registries(worktree)
         run_git(worktree, "diff", "--check")
-        test_dir = repo / "tests"
-        if (test_dir / "test_universal_content_studio.py").is_file():
-            checks = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(test_dir),
-                                     "-p", "test_universal_content_studio.py"], cwd=repo,
-                                    text=True, encoding="utf-8", errors="replace", capture_output=True)
+        # Run the test suite belonging to this desktop application. The older
+        # root-level test_universal_content_studio.py targets the legacy standalone
+        # editor under scripts/ and is not the authoritative test suite for this app.
+        test_dir = repo / "tools" / "python-studio" / "tests"
+        if test_dir.is_dir():
+            checks = subprocess.run(
+                [sys.executable, "-m", "unittest", "discover", "-s", str(test_dir), "-p", "test_*.py", "-v"],
+                cwd=repo,
+                text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=180,
+            )
             if checks.returncode:
-                raise RuntimeError("Content Studio automated tests failed; nothing was pushed.\n" + (checks.stdout + checks.stderr)[-6000:])
+                detail = (checks.stdout + checks.stderr)[-8000:]
+                raise RuntimeError("Python Content Studio automated tests failed; nothing was pushed.\\n" + detail)
         registry_paths = publication_registry_paths(draft["contentType"])
         run_git(worktree, "add", "--", relative.as_posix(), *registry_paths, *asset_paths)
         staged = run_git(worktree, "diff", "--cached", "--name-only").stdout.splitlines()
