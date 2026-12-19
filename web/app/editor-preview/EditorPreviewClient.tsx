@@ -34,8 +34,15 @@ function parseOutline(markdown: string, documentTitle = ''): ChapterNoteSection[
   const boldLevel = (title: string) => {
     const hierarchy = title.match(/^(\d+(?:\.\d+)+)\s+/);
     if (hierarchy) return Math.min(6, hierarchy[1].split('.').length);
-    if (/^[A-Z]\.\s+/.test(title)) return 4;
-    if (/^\d+[.)]\s+/.test(title)) return 3;
+    if (/^\d+[.)]\s+/.test(title)) {
+      const dottedParent = [...stack].reverse().find(node => /^\d+(?:\.\d+)+\s+/.test(node.title));
+      return Math.min(6, (dottedParent?.level ?? stack[stack.length - 1]?.level ?? 1) + 1);
+    }
+    if (/^[A-Z]\.\s+/.test(title)) {
+      const numberedParent = [...stack].reverse().find(node => /^\d+[.)]\s+/.test(node.title));
+      const dottedParent = [...stack].reverse().find(node => /^\d+(?:\.\d+)+\s+/.test(node.title));
+      return Math.min(6, (numberedParent?.level ?? dottedParent?.level ?? stack[stack.length - 1]?.level ?? 2) + 1);
+    }
     return 3;
   };
   for (const line of markdown.split(/\r?\n/)) {
