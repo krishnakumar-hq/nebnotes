@@ -625,16 +625,22 @@ class MediaAndDraftTests(unittest.TestCase):
             studio.target_for(notice)
 
     def test_website_preview_uses_shared_renderer_and_structured_renderers(self):
-        repo_root = SCRIPT.parents[1]
+        repo_root = SCRIPT.parents[2]
         candidates = [
+            repo_root / "web/app/editor-preview/EditorPreviewClient.tsx",
             repo_root / "web/app/editor-preview/page.tsx",
+            repo_root / "website-integration/web/app/editor-preview/EditorPreviewClient.tsx",
             repo_root / "website-integration/web/app/editor-preview/page.tsx",
-            SCRIPT.parents[2] / "website-integration/web/app/editor-preview/page.tsx",
+            SCRIPT.parents[3] / "website-integration/web/app/editor-preview/EditorPreviewClient.tsx",
+            SCRIPT.parents[3] / "website-integration/web/app/editor-preview/page.tsx",
         ]
         preview = next((path for path in candidates if path.is_file()), None)
         if preview is None:
-            self.skipTest("Website preview route is supplied by the website integration PR and is not installed in this checkout yet.")
+            self.skipTest("Website preview route is not installed in this checkout yet.")
         source = preview.read_text(encoding="utf-8")
+        route = repo_root / "web/app/editor-preview/page.tsx"
+        if route.is_file():
+            self.assertIn("EditorPreviewClient", route.read_text(encoding="utf-8"))
         self.assertIn("import { MathRenderer } from '../../components/MathRenderer'", source)
         self.assertIn("function RenderAssignment", source)
         self.assertIn("function RenderModelPaper", source)
