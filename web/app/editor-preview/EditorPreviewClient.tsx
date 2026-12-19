@@ -171,6 +171,7 @@ function RenderBachelorQuestions({ questions }: { questions?: PreviewFields['que
 function PreviewBody() {
   const params = useSearchParams(), id = params.get('id') || '';
   const [draft,setDraft]=useState<PreviewDraft|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
+  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
   useEffect(() => {
     if (!/^[a-f0-9]{32}$/.test(id)) { setError('The local preview ID is invalid.'); setLoading(false); return; }
     let active = true;
@@ -187,8 +188,14 @@ function PreviewBody() {
   const isNote=draft.contentType==='school-notes',isAssignment=draft.contentType==='school-assignment';
   const isModelPaper=draft.contentType==='school-model-paper',isBachelor=draft.contentType==='bachelor-resource';
   const sections=isNote?parseOutline(draft.body||'',draft.title||''):[];
-  return <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
-    <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">Local preview only. This content has not been published.</div>
+  return <main className={`mx-auto px-4 py-8 transition-all ${viewport === 'mobile' ? 'max-w-[410px]' : 'max-w-5xl sm:px-8'}`}>
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <span>Local preview only. This content has not been published.</span>
+      <div className="inline-flex rounded-lg border border-amber-300 bg-white p-0.5 text-xs font-semibold">
+        <button type="button" onClick={() => setViewport('desktop')} className={`rounded-md px-2.5 py-1 ${viewport === 'desktop' ? 'bg-[#176B3A] text-white' : 'text-slate-700'}`}>Desktop</button>
+        <button type="button" onClick={() => setViewport('mobile')} className={`rounded-md px-2.5 py-1 ${viewport === 'mobile' ? 'bg-[#176B3A] text-white' : 'text-slate-700'}`}>Mobile</button>
+      </div>
+    </div>
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{String(context.label||context.programme||'NEB Notes Nepal')}</p>
       <h1 className="mb-3 text-2xl font-bold text-slate-900 sm:text-3xl">{draft.title}</h1>
