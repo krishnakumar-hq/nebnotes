@@ -30,6 +30,7 @@ QUESTION_TYPE_BY_LABEL = {
     # Legacy labels remain readable when older drafts are opened.
     "Short / long answer": "sa",
     "Numerical / derivation": "numerical",
+    "Numerical / derivation": "numerical",
 }
 
 VISIBLE_CONTENT_LABELS = (
@@ -131,6 +132,56 @@ def find_matching_workspace_draft(
         return None
     return max(matches, key=_sort_timestamp)
 
+
+
+def draft_has_authored_content(draft: dict[str, Any], *, already_saved: bool = False) -> bool:
+    """Distinguish an empty default form from an authored record worth persisting."""
+    if already_saved:
+        return True
+    if not isinstance(draft, dict):
+        return False
+    for key in ("summary", "question", "body"):
+        if str(draft.get(key) or "").strip():
+            return True
+
+    title = str(draft.get("title") or "").strip()
+    context = draft.get("context") if isinstance(draft.get("context"), dict) else {}
+    default_title = str(context.get("chapterTitle") or context.get("unitTitle") or "").strip()
+    if title and title != default_title:
+        return True
+
+    raw_fields = draft.get("fieldsText")
+    if isinstance(raw_fields, str) and raw_fields.strip() not in {"", "{}", "null"}:
+        return True
+
+    fields = draft.get("fields") if isinstance(draft.get("fields"), dict) else {}
+    authored_lists = (
+        "definitions", "formulas", "stepByStepExamples", "quickRevisionPoints",
+        "commonMistakesToAvoid", "keyGlossary", "sourceReferences",
+        "givenData", "intermediateSteps", "subQuestions", "questions",
+        "attachments", "keyPointsNeededForFullMarks",
+    )
+    for key in authored_lists:
+        value = fields.get(key)
+        if isinstance(value, list) and value:
+            return True
+
+    for key in (
+        "finalAnswer", "toCalculateOrProve", "relevantFormula", "solutionSummary",
+        "introduction", "description", "instructions", "image", "attachmentUrl",
+        "portalUrl", "portalName", "source", "sourceUrl", "officialSourceUrl",
+    ):
+        if str(fields.get(key) or "").strip():
+            return True
+
+    sections = fields.get("sections")
+    if isinstance(sections, list):
+        for section in sections:
+            if isinstance(section, dict) and (
+                section.get("questions") or str(section.get("instructions") or "").strip()
+            ):
+                return True
+    return False
 
 def question_type_for_label(label: str) -> str:
     """Resolve the public SolvedQuestion type represented by the selected editor label."""
