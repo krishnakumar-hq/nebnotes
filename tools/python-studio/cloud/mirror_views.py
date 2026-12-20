@@ -24,7 +24,7 @@ from .mcq_importer import parse_mcq_text
 from .mcq_drafts import build_private_mcq_draft
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
-from .static_publisher import build_school_mcq_record, find_static_source_module, publish_static_record_pr
+from .static_publisher import build_school_mcq_record, find_static_source_module, publish_static_mcq_batch_pr, publish_static_record_pr, validate_school_mcq_batch
 
 
 def prompt_admin_token(parent: tk.Misc, admin_client: D1AdminClient, media_client=None) -> bool:
@@ -385,8 +385,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
         ttk.Button(rbtns, text="Preview in Website Renderer", command=self._preview_website).pack(side="left", padx=4)
         ttk.Button(rbtns, text="Save Private Draft", command=self._save_private_cloud_draft).pack(side="left", padx=4)
-        ttk.Button(rbtns, text="Publish for Students (Create PR)", style="Publish.TButton", command=self._publish_public_mcq).pack(side="left", padx=4)
-        ttk.Label(right, text="Save Private Draft keeps this question private. Publish for Students creates a reviewable GitHub PR; students receive it only after the PR is reviewed, merged and deployed. The correct answer is checked on the server and revealed after submission.", foreground="#475569", wraplength=650, justify="left").pack(anchor="w", pady=(5,0))
+        ttk.Button(rbtns, text="Publish this MCQ", style="Publish.TButton", command=self._publish_public_mcq).pack(side="left", padx=4)
+        ttk.Button(rbtns, text="Publish all lesson MCQs", style="Publish.TButton", command=self._publish_lesson_mcq_batch).pack(side="left", padx=4)
+        ttk.Label(right, text="Publish this MCQ creates one reviewable PR. Publish all lesson MCQs collects every private draft for this exact Grade / Stream / Subject / Chapter and publishes the batch in one PR. Students receive questions only after review, merge and deployment; correct answers stay server-side.", foreground="#475569", wraplength=650, justify="left").pack(anchor="w", pady=(5,0))
 
         self._on_grade()
         self._new_mcq()
@@ -881,28 +882,32 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.status_var.set("published")
         self._prepare_static_pr()
 
+    def _save_current_private_record(self) -> tuple[dict, dict]:
+        """Save the open MCQ to the private branch and return its record and revision response."""
+        rec = self._build_current()
+        store = self.get_cloud_store()
+        payload = {
+            "id": f"mcq-draft-{rec['id']}",
+            "contentType": "school-mcq-draft",
+            "title": rec["questionText"][:120],
+            "record": rec,
+            "context": {
+                "programme": "school",
+                "grade": rec["grade"],
+                "stream": rec.get("stream", ""),
+                "subjectId": rec["subjectId"],
+                "chapterId": rec["chapterId"],
+                "topicTitle": rec.get("topicTitle", ""),
+                "subtopicTitle": rec.get("subtopicTitle", ""),
+            },
+        }
+        res = store.create_or_save_draft(payload)
+        self._append_mcq_list_item(self._private_draft_list_item(res["draft"], res["revision"]))
+        return rec, res
+
     def _save_cloud_draft(self):
         try:
-            rec = self._build_current()
-            store = self.get_cloud_store()
-            payload = {
-                "id": f"mcq-draft-{rec['id']}",
-                "contentType": "school-mcq-draft",
-                "title": rec["questionText"][:120],
-                "record": rec,
-                "context": {
-                    "programme": "school",
-                    "grade": rec["grade"],
-                    "stream": rec.get("stream", ""),
-                    "subjectId": rec["subjectId"],
-                    "chapterId": rec["chapterId"],
-                    "topicTitle": rec.get("topicTitle", ""),
-                    "subtopicTitle": rec.get("subtopicTitle", ""),
-                },
-            }
-            res = store.create_or_save_draft(payload)
-            item = self._private_draft_list_item(res["draft"], res["revision"])
-            self._append_mcq_list_item(item)
+            rec, res = self._save_current_private_record()
             self.source_info_var.set(
                 f"Saved private MCQ draft · revision {res['revision']} · {rec['chapterId']}. "
                 "Not visible to students."
@@ -967,6 +972,94 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 )
         except Exception as exc:
             messagebox.showerror("Public MCQ PR failed", str(exc), parent=self)
+
+    def _publish_lesson_mcq_batch(self):
+        """Publish all private MCQs belonging to the currently selected exact lesson in one PR."""
+        try:
+            # Save the active editor first only when it contains a question. This
+            # guarantees unsaved edits are included without trying to save an empty form.
+            if self.q_text.get("1.0", "end-1c").strip():
+                self._save_current_private_record()
+
+            subject = self.subject_map.get(self.subject_var.get()) or {}
+            chapter = self.chapter_map.get(self.chapter_var.get()) or {}
+            if not subject.get("id") or not chapter.get("id"):
+                raise ValueError("Choose the exact Grade, Subject and Chapter before publishing.")
+            store = self.get_cloud_store()
+            index = store.list_drafts(include_archived=False)
+            records_by_id: dict[str, dict] = {}
+            expected = {
+                "grade": self.grade_var.get(),
+                "stream": self.stream_var.get(),
+                "subjectId": subject["id"],
+                "chapterId": chapter["id"],
+            }
+            for entry in index:
+                if entry.get("contentType") != "school-mcq-draft":
+                    continue
+                try:
+                    payload, _sha = store.get_draft(str(entry.get("id") or ""))
+                except Exception:
+                    continue
+                context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
+                record = payload.get("record") if isinstance(payload.get("record"), dict) else {}
+                if (
+                    str(context.get("grade") or "") != expected["grade"]
+                    or str(context.get("subjectId") or "") != expected["subjectId"]
+                    or str(context.get("chapterId") or "") != expected["chapterId"]
+                    or str(context.get("stream") or "") != expected["stream"]
+                ):
+                    continue
+                # Preserve per-question topic/subtopic fields, but normalise the
+                # publication state only after retrieving the private draft.
+                record = dict(record)
+                record["status"] = "published"
+                records_by_id[str(record.get("id") or "")] = record
+
+            records = [record for record in records_by_id.values() if record.get("id")]
+            if not records:
+                raise ValueError("No private MCQ drafts were found for this exact lesson. Save or import MCQs first.")
+            records = validate_school_mcq_batch(records)
+            scope = (
+                f"Grade {expected['grade']} / {expected['stream']} / "
+                f"{subject.get('name')} / {chapter.get('title')}"
+            )
+            preview = "\\n".join(
+                f"{index}. {str(record.get('questionText') or '').strip()[:120]}"
+                for index, record in enumerate(records, 1)
+            )
+            if not messagebox.askyesno(
+                "Publish all MCQs for this lesson",
+                f"This will publish {len(records)} MCQ(s) in one reviewable PR.\\n\\n"
+                f"Lesson: {scope}\\n\\nQuestions:\\n{preview}\\n\\n"
+                "Every question must have four options, a correct answer and explanation. "
+                "Students see the batch only after PR review, merge and deployment.",
+                parent=self,
+            ):
+                return
+
+            result = publish_static_mcq_batch_pr(self.repo, records)
+            if result.get("prUrl"):
+                messagebox.showinfo(
+                    "Lesson MCQ batch PR created",
+                    f"Created one PR for {result.get('count', len(records))} MCQ(s).\\n\\n"
+                    f"{result['prUrl']}\\n\\nThe questions remain unpublished until the PR is reviewed, merged and deployed.",
+                    parent=self,
+                )
+                self.source_info_var.set(
+                    f"One PR created for {len(records)} MCQs · Grade {expected['grade']} / "
+                    f"{subject.get('name')} / {chapter.get('title')}."
+                )
+                webbrowser.open(result["prUrl"])
+            else:
+                messagebox.showwarning(
+                    "MCQ batch branch created; PR needs attention",
+                    f"Branch: {result.get('branch', '')}\\n"
+                    f"{result.get('prNotice') or 'GitHub CLI did not return a PR URL.'}",
+                    parent=self,
+                )
+        except Exception as exc:
+            messagebox.showerror("Lesson MCQ batch publishing failed", str(exc), parent=self)
 
     def _export_json(self):
         try:
