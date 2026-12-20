@@ -38,7 +38,7 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
 from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish, validate_math_markdown
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
-from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, context_identity, draft_has_authored_content, find_matching_workspace_draft, question_type_for_label
+from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, contexts_match_for_lesson, context_identity, draft_has_authored_content, find_matching_workspace_draft, question_type_for_label
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
@@ -1734,7 +1734,7 @@ class DraftLibrary(tk.Toplevel):
     def __init__(self, master, on_open, filter_context: dict | None = None):
         super().__init__(master)
         self.on_open = on_open
-        self.filter_context_identity = context_identity(filter_context) if filter_context else None
+        self.filter_context = dict(filter_context) if filter_context else None
         self.title("Drafts for this lesson" if filter_context else "Draft Library")
         self.geometry("800x500")
         self.search = tk.StringVar(); ttk.Entry(self, textvariable=self.search).pack(fill="x", padx=10, pady=8)
@@ -1754,7 +1754,7 @@ class DraftLibrary(tk.Toplevel):
         for p in self.items():
             try: d=json.loads(p.read_text(encoding="utf-8"))
             except Exception: continue
-            if self.filter_context_identity is not None and context_identity(d.get("context")) != self.filter_context_identity:
+            if self.filter_context is not None and not contexts_match_for_lesson(d.get("context"), self.filter_context):
                 continue
             label=f"{d.get('title','Untitled')} {d.get('id','')} {d.get('context',{}).get('label','')}".casefold()
             if needle and needle not in label: continue
@@ -2982,15 +2982,13 @@ class ContentStudio(tk.Tk):
             return
 
         old_context = self.active_context
-        old_identity = context_identity(old_context)
-        new_identity = context_identity(new_context)
         if old_context is None:
             self.active_context = new_context
             if not self.current_id and not getattr(self, "_restoring_workspace_draft", False):
                 self._restore_workspace_draft(current_label, new_context, reason="curriculum selected")
             return
 
-        if old_identity != new_identity:
+        if not contexts_match_for_lesson(old_context, new_context):
             self._persist_before_selection_change(
                 content_label=self.active_content_label or current_label,
                 context=old_context,
