@@ -13,6 +13,7 @@ assert.ok(extracted.some((entry) => entry.term === 'OCR' && entry.definition ===
 assert.ok(extracted.some((entry) => entry.term === 'OMR' && entry.definition === 'Optical Mark Recognition'));
 assert.ok(extracted.some((entry) => entry.term === 'WIMP' && entry.definition.includes('Windows, Icons, Menus')));
 assert.ok(extracted.some((entry) => entry.term === 'USB' && entry.definition === 'Universal Serial Bus'));
+assert.ok(!extractAbbreviationsFromText('GPU (Graphics Card)').some((entry) => entry.term === 'GPU'), 'a device description must not be mislabelled as an acronym expansion');
 assert.equal(isAbbreviationTerm('CPU'), true);
 assert.equal(isAbbreviationTerm('Central Processing Unit'), false);
 
