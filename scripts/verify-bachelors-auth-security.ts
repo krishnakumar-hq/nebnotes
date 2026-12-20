@@ -244,11 +244,15 @@ async function runTests() {
     assert.equal(publicSchoolMcqs.status, 200);
     console.log('PASS [3]: Published MCQ API keeps school and CSIT Unit 1 public, blocks CSIT Unit 2+ without verified email');
 
-    const authContextSource = fs.readFileSync(path.join(rootDir, 'web/lib/authContext.tsx'), 'utf8');
+    const verificationPageSource = fs.readFileSync(path.join(rootDir, 'web/app/auth/verify-email/page.tsx'), 'utf8');
     assert.match(
-      authContextSource,
-      /const reloadUser = async[\\s\\S]*?await currentUser\\.reload\\(\\);\\s*await currentUser\\.getIdToken\\(true\\);/,
-      'reloadUser must refresh the Firebase ID token after refreshing the user verification state'
+      verificationPageSource,
+      /reloadUserRef\\.current\\(\\)[\\s\\S]*?refreshed\\.getIdToken\\(true\\)/,
+      'Verification status refresh must force-refresh the Firebase ID token before protected requests continue'
+    );
+    assert.ok(
+      verificationPageSource.includes('}, [verifiedParam, user?.emailVerified]);'),
+      'Verification status polling must not depend on the unstable reloadUser callback'
     );
     console.log('PASS [4]: reloadUser refreshes ID token after verification changes');
   } finally {
