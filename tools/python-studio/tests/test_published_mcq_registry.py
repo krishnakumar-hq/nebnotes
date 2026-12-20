@@ -10,6 +10,7 @@ if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
 from cloud.static_publisher import merge_published_mcq_registry
+from cloud.published_mcqs import split_csit_mcq_questions
 
 
 def valid_school_mcq(**overrides):
@@ -101,6 +102,58 @@ class PublishedMcqRegistryTests(unittest.TestCase):
     def test_invalid_registry_mode_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "create or upsert"):
             merge_published_mcq_registry([], valid_school_mcq(), "update")
+
+    def test_csit_mcq_is_extracted_and_long_answer_is_preserved(self):
+        long_answer = {"question": "Explain pointer arithmetic in C.", "answer": "A pointer advances by the size of its type."}
+        mcq = {
+            "question": "Which operator accesses the value pointed to by a pointer?",
+            "options": ["*", "&", "->", "%"],
+            "correctIndex": 0,
+            "answer": "The unary * operator dereferences a pointer.",
+            "marks": 1,
+            "topicTitle": "Pointers",
+        }
+        remaining, published = split_csit_mcq_questions(
+            draft_id="csc115-unit-6",
+            course={"id": "csc115", "courseCode": "CSC115", "semesterNumber": 1},
+            unit={"id": "csc115-u6", "unitNumber": 6},
+            questions=[long_answer, mcq],
+        )
+        self.assertEqual(remaining, [long_answer])
+        self.assertEqual(len(published), 1)
+        self.assertEqual(published[0]["programme"], "csit")
+        self.assertEqual(published[0]["courseId"], "csc115")
+        self.assertEqual(published[0]["unitId"], "csc115-u6")
+        self.assertEqual(published[0]["correctOptionKey"], "A")
+        self.assertEqual(published[0]["options"][0]["key"], "A")
+        self.assertEqual(published[0]["mcqExplanation"], "The unary * operator dereferences a pointer.")
+
+    def test_csit_mcq_without_explanation_cannot_be_published(self):
+        with self.assertRaisesRegex(ValueError, "answer explanation"):
+            split_csit_mcq_questions(
+                draft_id="csc115-unit-6",
+                course={"id": "csc115", "semesterNumber": 1},
+                unit={"id": "csc115-u6", "unitNumber": 6},
+                questions=[{
+                    "question": "What is a pointer?",
+                    "options": ["A", "B", "C", "D"],
+                    "correctIndex": 0,
+                }],
+            )
+
+    def test_csit_mcq_without_exact_course_unit_cannot_be_published(self):
+        with self.assertRaisesRegex(ValueError, "verified course, unit and semester"):
+            split_csit_mcq_questions(
+                draft_id="orphan",
+                course={"id": "", "semesterNumber": 0},
+                unit={"id": ""},
+                questions=[{
+                    "question": "What is C?",
+                    "options": ["A", "B", "C", "D"],
+                    "correctIndex": 0,
+                    "answer": "A language.",
+                }],
+            )
 
 
 if __name__ == "__main__":
