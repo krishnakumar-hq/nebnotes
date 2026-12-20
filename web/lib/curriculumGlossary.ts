@@ -99,7 +99,7 @@ function addAuthoredNote(note: (typeof CHAPTER_NOTES)[number]): void {
   }
 }
 
-const computerUnitNotes = [
+const computerUnitNotes: Array<Array<{ title: string; content: string }>> = [
   COMPUTER_UNIT1_NOTES,
   COMPUTER_UNIT2_NOTES,
   COMPUTER_UNIT3_NOTES,
@@ -135,9 +135,9 @@ for (const entry of gradeLevelEntries) {
   });
 }
 
-for (const [index, sections] of computerUnitNotes.entries()) {
+computerUnitNotes.forEach((sections, index) => {
   const unit = GRADE11_COMPUTER_UNITS_META[index];
-  if (!unit) continue;
+  if (!unit) return;
   const source: CurriculumGlossarySource = {
     grade: '11',
     subjectId: 'g11-sci-cs',
@@ -154,9 +154,12 @@ for (const [index, sections] of computerUnitNotes.entries()) {
   for (const item of extractAbbreviationsFromText(authoredText)) {
     addEntry(item.term, item.definition, source);
   }
-}
+});
 
-export const CURRICULUM_GLOSSARY_ENTRIES: CurriculumGlossaryEntry[] = [...grouped.values()]
+const allGlossaryEntries: CurriculumGlossaryEntry[] = [];
+grouped.forEach((entry) => allGlossaryEntries.push(entry));
+
+export const CURRICULUM_GLOSSARY_ENTRIES: CurriculumGlossaryEntry[] = allGlossaryEntries
   .map((entry) => ({
     ...entry,
     sources: [...entry.sources].sort((a, b) =>
