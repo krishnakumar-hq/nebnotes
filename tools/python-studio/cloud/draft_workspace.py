@@ -30,7 +30,6 @@ QUESTION_TYPE_BY_LABEL = {
     # Legacy labels remain readable when older drafts are opened.
     "Short / long answer": "sa",
     "Numerical / derivation": "numerical",
-    "Numerical / derivation": "numerical",
 }
 
 VISIBLE_CONTENT_LABELS = (
@@ -63,9 +62,9 @@ def context_identity(context: dict[str, Any] | None) -> tuple[tuple[str, str], .
     programme = source.get("programme")
     fields = ["programme"]
     if programme == "school":
-        fields.extend(("grade", "subjectId", "chapterId", "topicTitle", "subtopicTitle"))
+        fields.extend(("grade", "stream", "subjectId", "chapterId"))
     elif programme == "csit":
-        fields.extend(("courseId", "unitId", "topicTitle", "subtopicTitle"))
+        fields.extend(("courseId", "unitId"))
     else:
         fields.extend(("grade", "subjectId", "chapterId", "courseId", "unitId"))
     return tuple((key, str(source.get(key) or "").strip()) for key in fields)
