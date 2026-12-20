@@ -1045,7 +1045,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             if result.get("prUrl"):
                 messagebox.showinfo(
                     "Lesson MCQ batch PR created",
-                    f"Created one PR for {result.get('count', len(records))} MCQ(s).\n\n"
+                    f"Created one PR for {result.get('count', len(records))} new MCQ(s); {result.get('skippedCount', 0)} already-published unchanged question(s) skipped.\n\n"
                     f"{result['prUrl']}\n\nThe questions remain unpublished until the PR is reviewed, merged and deployed.",
                     parent=self,
                 )
