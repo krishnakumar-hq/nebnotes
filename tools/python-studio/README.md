@@ -99,7 +99,7 @@ D1-managed notices/results remain separate and are updated using **Update in D1 
 
 ### School notes, questions, worked examples, assignments and model papers
 
-Use **Study Content**. Select Grade → Stream → Subject → Chapter, then choose the material type. Write the complete chapter in **Markdown + LaTeX Source**. For a question/answer item, put the exam question in **Question / prompt** and its answer or worked solution in the main source editor. Use **New item in this lesson** for the next separate question.
+Use **Study Content**. Select Grade → Stream → Subject → Chapter, then choose the material type. Write the complete chapter in **Markdown + LaTeX Source**. For a question/answer item, put the exam question in **Question / prompt** and its answer or worked solution in the main source editor. Use the **New** button for the next separate question.
 
 Each material type is an independent item under the selected lesson. Switching types saves the current item and reopens the matching item for that same lesson. If the primary local save fails, the selection change is cancelled and the editor is retained; do not close the app until the save error has been resolved.
 
