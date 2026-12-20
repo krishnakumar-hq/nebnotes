@@ -243,7 +243,7 @@ computerUnitContent.forEach((unitContent, index) => {
 
   // Index all authored study areas for this unit: notes, solved examples,
   // MCQ explanations, written answers and revision concepts.
-  const authoredText = JSON.stringify(unitContent);
+  const authoredText = String(JSON.stringify(unitContent) || '');
 
   for (const item of extractAbbreviationsFromText(authoredText)) {
     addEntry(item.term, item.definition, source);
