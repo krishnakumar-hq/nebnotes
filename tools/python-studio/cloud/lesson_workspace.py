@@ -175,14 +175,24 @@ def save_private_lesson_mcq_drafts(
     context: dict[str, Any],
     *,
     difficulty: str = "medium",
+    draft_ids: Sequence[str | None] | None = None,
 ) -> list[dict[str, Any]]:
-    """Atomically save an imported MCQ batch as separate private lesson drafts."""
+    """Save an imported MCQ batch as separate private lesson drafts.
+
+    Each file is written atomically. Optional draft_ids let the MCQ manager
+    update an existing private item instead of creating a duplicate.
+    """
     if not items:
         raise ValueError("There are no parsed MCQs to save.")
     drafts_root.mkdir(parents=True, exist_ok=True)
     saved: list[dict[str, Any]] = []
-    for item in items:
-        draft = build_private_lesson_mcq_draft(item, context, difficulty=difficulty)
+    if draft_ids is not None and len(draft_ids) != len(items):
+        raise ValueError("draft_ids length must match the imported MCQ item count.")
+    for index, item in enumerate(items):
+        draft_id = draft_ids[index] if draft_ids is not None else None
+        draft = build_private_lesson_mcq_draft(
+            item, context, difficulty=difficulty, draft_id=draft_id
+        )
         destination = drafts_root / f"{draft['id']}.json"
         fd, temp_name = tempfile.mkstemp(prefix=f".{draft['id']}-", suffix=".tmp", dir=drafts_root)
         try:
