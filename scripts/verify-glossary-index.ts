@@ -28,6 +28,18 @@ assert.ok(CURRICULUM_GLOSSARY_ENTRIES.length > 0, 'the student glossary must be 
 assert.ok(CURRICULUM_GLOSSARY_ENTRIES.some((entry) =>
   entry.term === 'OCR' && entry.sources.some((source) => source.subjectId === 'g11-sci-cs' && source.grade === '11'),
 ), 'Grade 11 Computer Science abbreviations must be discoverable');
+
+const requiredComputerScienceTerms = [
+  'OCR', 'OMR', 'BCR', 'MICR',
+  'MIPS', 'BIPS', 'FLOPS',
+  'PROM', 'EPROM', 'EEPROM',
+  'CLI', 'GUI', 'WIMP',
+];
+for (const term of requiredComputerScienceTerms) {
+  assert.ok(CURRICULUM_GLOSSARY_ENTRIES.some((entry) =>
+    entry.term === term && entry.sources.some((source) => source.subjectId === 'g11-sci-cs' && source.grade === '11'),
+  ), 'Grade 11 Computer Science glossary must include its explicitly taught ' + term + ' term');
+}
 assert.ok(CURRICULUM_GLOSSARY_ENTRIES.every((entry) =>
   entry.term && entry.definition && entry.sources.length > 0 && entry.sources.every((source) =>
     source.href.startsWith('/subjects/') || source.href.startsWith('/grades/'),
