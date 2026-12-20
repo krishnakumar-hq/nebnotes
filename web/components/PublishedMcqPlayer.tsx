@@ -36,6 +36,7 @@ interface PublishedMcqPlayerProps {
   subjectId?: string;
   courseId?: string;
   unitId?: string;
+  unitNumber?: number;
   subjectTitle: string;
   chapters: ChapterOption[];
 }
@@ -54,6 +55,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   subjectId,
   courseId,
   unitId,
+  unitNumber,
   subjectTitle,
   chapters,
 }) => {
@@ -113,7 +115,19 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
         ? new URLSearchParams({ programme, courseId: courseId || '', unitId: unitId || '' })
         : new URLSearchParams({ programme, subjectId: subjectId || '', chapterId, grade, stream });
       try {
-        const response = await fetch('/api/published-mcqs?' + params.toString(), { cache: 'no-store' });
+        const isRestrictedCsitUnit = programme === 'csit' && (unitNumber ?? 0) >= 2;
+        const headers: Record<string, string> = {};
+        if (isRestrictedCsitUnit) {
+          if (!user || !user.emailVerified) {
+            throw new Error('Sign in and verify your email to access MCQs for CSIT Unit 2 and onward.');
+          }
+          // Force-refresh to carry the current email_verified claim after a user clicks the mail link.
+          headers.Authorization = 'Bearer ' + await user.getIdToken(true);
+        }
+        const response = await fetch('/api/published-mcqs?' + params.toString(), {
+          cache: 'no-store',
+          ...(Object.keys(headers).length ? { headers } : {}),
+        });
         const payload = await response.json() as { ok?: boolean; items?: PublicMcq[]; error?: string };
         if (!response.ok || !payload.ok) throw new Error(payload.error || 'Published questions could not be loaded.');
         if (active) setItems(Array.isArray(payload.items) ? payload.items : []);
@@ -125,7 +139,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
     }
     void load();
     return () => { active = false; };
-  }, [programme, subjectId, chapterId, grade, stream, courseId, unitId]);
+  }, [programme, subjectId, chapterId, grade, stream, courseId, unitId, unitNumber, user]);
 
   const current = items[currentIndex];
 
@@ -238,7 +252,16 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
         </label>
       </div>
 
-      {loadError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{loadError}</p>}
+      {loadError && (
+        <div role="alert" className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+          <p>{loadError}</p>
+          {programme === 'csit' && (unitNumber ?? 0) >= 2 && (!user || !user.emailVerified) && (
+            <a className="inline-flex font-semibold underline" href="/auth/verify-email?returnUrl=%2Fbachelors">
+              Sign in or verify your email
+            </a>
+          )}
+        </div>
+      )}
 
       {!loadError && items.length === 0 && (
         <div className="rounded-xl bg-[#F5F5F7] p-5 text-sm text-[#6E6E73]">
