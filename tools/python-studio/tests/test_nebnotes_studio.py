@@ -862,6 +862,12 @@ class PublishingPreflightTests(unittest.TestCase):
 
 
 class DraftRecoveryAndContextTests(unittest.TestCase):
+    def test_legacy_mcq_draft_type_is_not_offered_as_a_new_content_type(self):
+        legacy_label = "MCQ — draft only (answer-key security gate)"
+        self.assertIn(legacy_label, studio.CONTENT_TYPES)
+        self.assertNotIn(legacy_label, studio.CONTENT_TYPE_OPTIONS)
+        self.assertEqual(studio.CONTENT_TYPES[legacy_label], "school-mcq-draft")
+
     def test_selection_persist_returns_false_and_keeps_error_visible_when_primary_write_fails(self):
         class FakeVar:
             def __init__(self): self.value = ""
