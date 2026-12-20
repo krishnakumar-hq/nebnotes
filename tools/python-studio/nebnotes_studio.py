@@ -2574,7 +2574,7 @@ class ContentStudio(tk.Tk):
         try:
             store = self._ensure_cloud_store()
             draft = self._draft_data(allow_invalid_fields=True)
-            if not draft_has_authored_content(draft, already_saved=bool(self.current_id)):
+            if not draft_has_authored_content(draft):
                 raise ValueError("Add lesson text, a question, an answer or structured content before saving to cloud.")
             try:
                 result = store.create_or_save_draft(draft, expected_sha=self.cloud_sha)
@@ -2924,7 +2924,7 @@ class ContentStudio(tk.Tk):
                 content_label_override=content_label or self.active_content_label,
                 allow_invalid_fields=True,
             )
-            if not draft_has_authored_content(data, already_saved=bool(self.current_id)):
+            if not draft_has_authored_content(data):
                 return True
             DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
             atomic_json(DRAFT_ROOT / (data["id"] + ".json"), data)
@@ -3458,7 +3458,7 @@ class ContentStudio(tk.Tk):
     def _save_draft(self):
         try:
             d=self._draft_data(allow_invalid_fields=True)
-            if not draft_has_authored_content(d, already_saved=bool(self.current_id)):
+            if not draft_has_authored_content(d):
                 raise ValueError("Add lesson text, a question, an answer, a summary or structured content before saving. The default chapter title alone is not content.")
             if not d["title"]:raise ValueError("Enter a title before saving")
             DRAFT_ROOT.mkdir(parents=True,exist_ok=True);atomic_json(DRAFT_ROOT/(d["id"]+".json"),d);atomic_json(DRAFT_ROOT/"recovery.json",d)
@@ -3742,7 +3742,7 @@ class ContentStudio(tk.Tk):
             snapshot = self._draft_data(allow_invalid_fields=True)
         except Exception:
             snapshot = {}
-        if draft_has_authored_content(snapshot, already_saved=bool(self.current_id)):
+        if draft_has_authored_content(snapshot):
             if not messagebox.askyesno(
                 "New item in this lesson",
                 "Save the current item as a separate private draft and start another item under the same lesson?",
