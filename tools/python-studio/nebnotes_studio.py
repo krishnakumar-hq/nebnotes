@@ -3451,7 +3451,7 @@ class ContentStudio(tk.Tk):
         self.autosave_job=None
         try:
             data=self._draft_data(allow_invalid_fields=True)
-            if not draft_has_authored_content(data, already_saved=bool(self.current_id)):return
+            if not draft_has_authored_content(data):return
             DRAFT_ROOT.mkdir(parents=True,exist_ok=True);path=DRAFT_ROOT/(data["id"]+".json");atomic_json(path,data);atomic_json(DRAFT_ROOT/"recovery.json",data)
             self.current_id=data["id"];self.status.set("Autosaved privately on this computer · not visible to students")
         except Exception as exc:self.status.set("Autosave needs attention: "+str(exc))
