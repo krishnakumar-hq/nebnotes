@@ -190,7 +190,7 @@ function RegisterContent() {
 
       // 2. Create student account with Firebase & Firestore profile
       if (isBachelorsFlow) {
-        await signUpBachelorWithEmail({
+        const regResult = await signUpBachelorWithEmail({
           fullName: nameCheck.value,
           email: emailCheck.value,
           password,
@@ -202,12 +202,29 @@ function RegisterContent() {
           previousCollege: previousCollege.trim() || undefined,
           profilePictureFile,
         });
-        router.push(
-          `/auth/verify-email?email=${encodeURIComponent(emailCheck.value)}&returnUrl=${encodeURIComponent(returnUrl)}`
-        );
+        const nextParams = new URLSearchParams({
+          email: emailCheck.value,
+          returnUrl,
+        });
+        if (!regResult.verificationEmailSent) {
+          nextParams.set('emailSent', '0');
+          if (regResult.verificationEmailError) {
+            nextParams.set('sendError', regResult.verificationEmailError.slice(0, 180));
+          }
+        }
+        router.push(`/auth/verify-email?${nextParams.toString()}`);
       } else {
-        await signUpWithEmail(emailCheck.value, password, nameCheck.value, normalizedPhone);
-        router.push(`/auth/verify-email?email=${encodeURIComponent(emailCheck.value)}`);
+        const regResult = await signUpWithEmail(emailCheck.value, password, nameCheck.value, normalizedPhone);
+        const nextParams = new URLSearchParams({
+          email: emailCheck.value,
+        });
+        if (!regResult.verificationEmailSent) {
+          nextParams.set('emailSent', '0');
+          if (regResult.verificationEmailError) {
+            nextParams.set('sendError', regResult.verificationEmailError.slice(0, 180));
+          }
+        }
+        router.push(`/auth/verify-email?${nextParams.toString()}`);
       }
     } catch (err: unknown) {
       // Turnstile tokens are single-use; reset widget so user gets a fresh token on retry
@@ -253,7 +270,8 @@ function RegisterContent() {
       } else if (e.code === 'auth/cancelled-popup-request') {
         setError('Registration request was cancelled. Please click once and wait for the Google window.');
       } else if (e.code === 'auth/unauthorized-domain') {
-        setError('Domain not authorized: Please ensure nebnotes.pages.dev is listed under Authorized Domains in the Firebase Console (Authentication > Settings).');
+        const currentHost = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setError(`Domain not authorized: Please ensure ${currentHost} is listed under Authorized Domains in the Firebase Console (Authentication > Settings).`);
       } else if (e.code === 'auth/account-exists-with-different-credential') {
         setError('An account already exists with this email using a different sign-in method. Please sign in instead.');
       } else if (e.code === 'auth/network-request-failed') {

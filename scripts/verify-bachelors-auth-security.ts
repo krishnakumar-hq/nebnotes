@@ -251,7 +251,7 @@ async function runTests() {
       'Verification status refresh must force-refresh the Firebase ID token before protected requests continue'
     );
     assert.ok(
-      verificationPageSource.includes('}, [verifiedParam, user?.emailVerified]);'),
+      verificationPageSource.includes('}, [verifiedParam, user?.uid, user?.emailVerified]);'),
       'Verification status polling must not depend on the unstable reloadUser callback'
     );
     console.log('PASS [4]: reloadUser refreshes ID token after verification changes');
