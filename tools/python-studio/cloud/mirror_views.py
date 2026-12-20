@@ -341,6 +341,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         self.id_var = tk.StringVar()
         self.topic_var = tk.StringVar()
+        self.subtopic_var = tk.StringVar()
         self.cref_var = tk.StringVar()
         self.marks_var = tk.StringVar(value="1")
         self.diff_var = tk.StringVar(value="medium")
@@ -368,8 +369,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ans_row = ttk.Frame(right); ans_row.pack(fill="x", pady=6)
         ttk.Label(ans_row, text="Correct Answer:").pack(side="left")
         ttk.Combobox(ans_row, textvariable=self.correct_var, values=["A", "B", "C", "D"], state="readonly", width=5).pack(side="left", padx=4)
-        ttk.Label(ans_row, text="Topic:").pack(side="left", padx=(8, 2)); ttk.Entry(ans_row, textvariable=self.topic_var, width=22).pack(side="left", padx=4)
-        ttk.Label(ans_row, text="Ref:").pack(side="left"); ttk.Entry(ans_row, textvariable=self.cref_var, width=16).pack(side="left", padx=4)
+        location_row = ttk.Frame(right); location_row.pack(fill="x", pady=(0, 6))
+        ttk.Label(location_row, text="Topic:").pack(side="left")
+        ttk.Entry(location_row, textvariable=self.topic_var, width=22).pack(side="left", padx=4)
+        ttk.Label(location_row, text="Subtopic:").pack(side="left", padx=(8, 2))
+        ttk.Entry(location_row, textvariable=self.subtopic_var, width=22).pack(side="left", padx=4)
+        ttk.Label(location_row, text="Ref:").pack(side="left")
+        ttk.Entry(location_row, textvariable=self.cref_var, width=16).pack(side="left", padx=4)
 
         ttk.Label(right, text="Answer explanation (LaTeX supported):").pack(anchor="w")
         self.exp_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 9))
@@ -456,6 +462,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                     "chapterId": chapter.get("id", ""),
                     "subjectName": subject.get("name", ""),
                     "chapterTitle": chapter.get("title", ""),
+                    "topicTitle": self.topic_var.get().strip(),
+                    "subtopicTitle": self.subtopic_var.get().strip(),
                     "label": context_label,
                 },
                 "fields": {
@@ -569,6 +577,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 "subjectId": subject["id"],
                 "chapterId": chapter["id"],
                 "topicTitle": self.topic_var.get().strip(),
+                "subtopicTitle": self.subtopic_var.get().strip(),
                 "label": f"Grade {self.grade_var.get()} / {subject.get('name')} / {chapter.get('title')}",
             }
             saved = 0
@@ -650,6 +659,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             self._refresh_mcqs()
         if hasattr(self, "topic_var"):
             self.topic_var.set(str(ctx.get("topicTitle") or ""))
+        if hasattr(self, "subtopic_var"):
+            self.subtopic_var.set(str(ctx.get("subtopicTitle") or ""))
         self.source_info_var.set(
             f"Lesson link: Grade {self.grade_var.get()} · {self.subject_var.get()} · {self.chapter_var.get()}. "
             "Every saved MCQ will use these exact curriculum IDs."
@@ -712,7 +723,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.marks_var.set("1")
         self.diff_var.set("medium")
         self.status_var.set("draft")
-        self.topic_var.set("")
+        # Keep the lesson topic and subtopic when starting another MCQ in
+        # the same chapter. Only the per-question reference is cleared.
         self.cref_var.set("")
         self.source_info_var.set("New MCQ · save as a private draft; select the lesson on the left.")
 
@@ -739,6 +751,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.marks_var.set(str(rec.get("marks", 1)))
         self.diff_var.set(str(rec.get("difficulty", "medium")))
         self.topic_var.set(str(rec.get("topicTitle", "")))
+        self.subtopic_var.set(str(rec.get("subtopicTitle", "")))
         self.cref_var.set(str(rec.get("curriculumRef", "")))
         self.status_var.set(str(rec.get("status", "published")))
         if item.get("_cloudDraft"):
@@ -753,7 +766,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     def _build_current(self) -> dict:
         s = self.subject_map.get(self.subject_var.get()) or {}
         c = self.chapter_map.get(self.chapter_var.get()) or {}
-        return build_school_mcq_record(
+        record = build_school_mcq_record(
             mcq_id=self.id_var.get(),
             grade=self.grade_var.get(), stream=self.stream_var.get(),
             subject_id=s.get("id", ""), chapter_id=c.get("id", ""),
@@ -764,6 +777,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             topic_title=self.topic_var.get(), curriculum_ref=self.cref_var.get(),
             status=self.status_var.get(), existing_record=self.loaded_record,
         )
+        record["subtopicTitle"] = self.subtopic_var.get().strip()
+        return record
 
     def _private_draft_list_item(self, draft: dict, revision: int | None = None) -> dict:
         record = draft.get("record") if isinstance(draft.get("record"), dict) else {}
@@ -857,6 +872,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                     "subjectId": rec["subjectId"],
                     "chapterId": rec["chapterId"],
                     "topicTitle": rec.get("topicTitle", ""),
+                    "subtopicTitle": rec.get("subtopicTitle", ""),
                 },
             }
             res = store.create_or_save_draft(payload)
