@@ -271,7 +271,7 @@ class SiteLibraryWindow(tk.Toplevel):
 
 
 class SchoolMcqManagerWindow(tk.Toplevel):
-    """Dedicated School MCQ Management (`SolvedQuestion` `type: 'mcq'`) with Cloud Draft + Static PR."""
+    """Dedicated School MCQ Management (`SolvedQuestion` `type: 'mcq'`) with private Cloud Drafts, batch import and local preview."""
 
     def __init__(
         self,
