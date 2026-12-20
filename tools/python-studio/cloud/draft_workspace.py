@@ -147,10 +147,8 @@ def find_matching_workspace_draft(
 
 
 
-def draft_has_authored_content(draft: dict[str, Any], *, already_saved: bool = False) -> bool:
+def draft_has_authored_content(draft: dict[str, Any]) -> bool:
     """Distinguish an empty default form from an authored record worth persisting."""
-    if already_saved:
-        return True
     if not isinstance(draft, dict):
         return False
     for key in ("summary", "question", "body"):
