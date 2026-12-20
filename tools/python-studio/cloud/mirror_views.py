@@ -879,7 +879,7 @@ class CsitManagerWindow(tk.Toplevel):
 
     def __init__(self, master: tk.Misc, repo: Path, admin_client: D1AdminClient, courses: list[dict]):
         super().__init__(master)
-        self.title("TU B.Sc. CSIT Manager — D1 and repository-backed resources")
+        self.title("Existing TU B.Sc. CSIT Resources — management only")
         self.repo = repo
         self.geometry("1040x680")
         self.transient(master)
@@ -908,10 +908,11 @@ class CsitManagerWindow(tk.Toplevel):
 
         ttk.Label(right, textvariable=self.source_var, foreground="#176B3A", font=("Segoe UI", 9, "bold")).pack(anchor="w")
         r1 = ttk.Frame(right); r1.pack(fill="x", pady=4)
-        ttk.Label(r1, text="Course ID:").pack(side="left"); ttk.Entry(r1, textvariable=self.course_var, width=22).pack(side="left", padx=4)
+        ttk.Label(r1, text="Registry Course ID:").pack(side="left"); ttk.Entry(r1, textvariable=self.course_var, width=22, state="readonly").pack(side="left", padx=4)
         ttk.Label(r1, text="Type:").pack(side="left"); ttk.Combobox(r1, textvariable=self.rtype_var, values=self.RESOURCE_TYPES, state="readonly", width=18).pack(side="left", padx=4)
         ttk.Label(r1, text="Status:").pack(side="left"); ttk.Combobox(r1, textvariable=self.status_var, values=["draft", "needs_review", "verified", "published", "unpublished", "archived"], state="readonly", width=12).pack(side="left", padx=4)
 
+        ttk.Label(right, text="This window edits resources that already exist in D1 or the repository. It does not create a new course. The Course ID is read-only and comes from the TU B.Sc. CSIT registry; to author a new resource, use the main Studio composer and select Semester → Course → Unit.", foreground="#475569", wraplength=700, justify="left").pack(anchor="w", pady=(0,6))
         ttk.Label(right, text="Title:").pack(anchor="w"); ttk.Entry(right, textvariable=self.title_var).pack(fill="x", pady=(2, 4))
         ttk.Label(right, text="Summary:").pack(anchor="w"); ttk.Entry(right, textvariable=self.summary_var).pack(fill="x", pady=(2, 4))
         ttk.Label(right, text="Content (Markdown + LaTeX; questions/attachments/blocks preserved automatically):").pack(anchor="w")
