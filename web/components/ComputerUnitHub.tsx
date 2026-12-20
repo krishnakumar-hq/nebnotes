@@ -341,8 +341,8 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
 
   const { meta, notes, examples, mcqs, written, revision, visual } = unitData;
   const unitAbbreviations = useMemo(
-    () => extractAbbreviationsFromText(notes.map((section) => `${section.title}\n${section.content}`).join('\n')),
-    [notes],
+    () => extractAbbreviationsFromText(JSON.stringify({ notes, examples, mcqs, written, revision })),
+    [notes, examples, mcqs, written, revision],
   );
 
   // MCQ score calculations
