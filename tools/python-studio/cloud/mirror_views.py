@@ -20,7 +20,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
 
 from .d1_admin_client import D1AdminClient
-from .lesson_workspace import build_private_lesson_mcq_draft, save_private_lesson_mcq_drafts
+from .lesson_workspace import save_private_lesson_mcq_drafts
 from .mcq_importer import parse_mcq_text
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
@@ -286,6 +286,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         preview_callback: Callable[[dict], None] | None = None,
         initial_context: dict | None = None,
         drafts_root: Path | None = None,
+        initial_draft: dict | None = None,
     ):
         super().__init__(master)
         self.title("School MCQ Management — NEB Notes Nepal")
@@ -300,6 +301,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.preview_callback = preview_callback
         self.initial_context = dict(initial_context or {})
         self.drafts_root = Path(drafts_root) if drafts_root else (repo / "tools" / "python-studio" / "drafts")
+        self.initial_private_draft = dict(initial_draft or {})
+        self.active_private_draft_id = str(self.initial_private_draft.get("id") or "")
         self.mcqs: list[dict] = []
         self.loaded_record: dict | None = None
         self.is_new_mcq = True
@@ -389,6 +392,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         if self.initial_context:
             self._select_initial_lesson(self.initial_context)
         self._new_mcq()
+        if self.initial_private_draft:
+            self._load_private_draft(self.initial_private_draft)
 
     def _select_initial_lesson(self, context: dict) -> None:
         """Preselect the Grade, subject and chapter from the main lesson editor."""
@@ -433,6 +438,35 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             ) if part
         )
         return context
+
+    def _load_private_draft(self, draft: dict) -> None:
+        """Load an existing local MCQ draft without changing its lesson identity."""
+        fields = draft.get("fields") or {}
+        context = draft.get("context") or {}
+        if context:
+            self.initial_context = dict(context)
+            self._select_initial_lesson(self.initial_context)
+        self.active_private_draft_id = str(draft.get("id") or "")
+        self.is_new_mcq = False
+        self.loaded_record = None
+        self.id_var.set(str(fields.get("sourceRecordId") or self.active_private_draft_id))
+        self.q_text.delete("1.0", "end")
+        self.q_text.insert("1.0", str(draft.get("question") or ""))
+        self.exp_text.delete("1.0", "end")
+        self.exp_text.insert("1.0", str(fields.get("mcqExplanation") or ""))
+        options = fields.get("options") or []
+        for key in ("A", "B", "C", "D"):
+            option = next((item for item in options if isinstance(item, dict) and str(item.get("key", "")).upper() == key), {})
+            self.opt_vars[key].set(str(option.get("text") or ""))
+        self.correct_var.set(str(fields.get("correctOptionKey") or ""))
+        self.marks_var.set(str(fields.get("marks") or 1))
+        self.diff_var.set(str(fields.get("difficulty") or "medium"))
+        self.topic_var.set(str(context.get("topicTitle") or ""))
+        self.cref_var.set(str(fields.get("curriculumRef") or ""))
+        self.status_var.set(str(draft.get("status") or "draft"))
+        self.source_info_var.set(
+            f"Editing private MCQ lesson draft · {draft.get('id')} · answer key stays local/private"
+        )
 
     def _preview_student(self):
         q = self.q_text.get("1.0", "end-1c").strip()
@@ -681,6 +715,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     def _new_mcq(self):
         self.is_new_mcq = True
         self.loaded_record = None
+        self.active_private_draft_id = ""
         self.id_var.set(f"mcq-{uuid.uuid4().hex[:10]}")
         self.q_text.delete("1.0", "end"); self.exp_text.delete("1.0", "end")
         for v in self.opt_vars.values(): v.set("")
@@ -752,8 +787,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 "curriculum_ref": self.cref_var.get().strip(),
             }
             saved = save_private_lesson_mcq_drafts(
-                self.drafts_root, [item], context, difficulty=self.diff_var.get()
+                self.drafts_root,
+                [item],
+                context,
+                difficulty=self.diff_var.get(),
+                draft_ids=[self.active_private_draft_id or None],
             )
+            self.active_private_draft_id = saved[0]["id"]
             refresh = getattr(self.master, "_refresh_lesson_materials", None)
             if callable(refresh):
                 refresh()
