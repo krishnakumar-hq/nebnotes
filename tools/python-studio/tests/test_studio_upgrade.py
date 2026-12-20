@@ -211,6 +211,10 @@ class LessonWorkspaceTests(unittest.TestCase):
             stored = json.loads(files[0].read_text(encoding="utf-8"))
             self.assertEqual(stored["fields"]["mcqExplanation"], "Updated explanation.")
 
+    def test_mcq_material_uses_clear_private_draft_label(self):
+        mcq = {"contentType": "school-mcq-draft", "contentLabel": "MCQ — draft only (answer-key security gate)"}
+        self.assertEqual(normalize_content_label(mcq), "Multiple-choice question (private draft)")
+
     def test_legacy_short_long_label_is_mapped_using_saved_question_type(self):
         short = {"contentLabel": "Short / long answer", "fields": {"type": "sa"}}
         long = {"contentLabel": "Short / long answer", "fields": {"type": "la"}}
