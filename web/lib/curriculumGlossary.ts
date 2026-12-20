@@ -112,6 +112,29 @@ const computerUnitNotes = [
 
 for (const note of CHAPTER_NOTES) addAuthoredNote(note);
 
+// These official grade-level abbreviations are expanded directly on their
+// corresponding curriculum landing pages, so each glossary entry links there.
+const gradeLevelEntries = [
+  { term: 'NEB', definition: 'National Examinations Board', grade: '11' },
+  { term: 'NEB', definition: 'National Examinations Board', grade: '12' },
+  { term: 'CDC', definition: 'Curriculum Development Centre', grade: '11' },
+  { term: 'CDC', definition: 'Curriculum Development Centre', grade: '12' },
+  { term: 'NCF', definition: 'National Curriculum Framework', grade: '11' },
+  { term: 'SEE', definition: 'Secondary Education Examination', grade: '10' },
+  { term: 'BLE', definition: 'Basic Level Examination', grade: '8' },
+];
+for (const entry of gradeLevelEntries) {
+  const href = '/grades/' + entry.grade;
+  addEntry(entry.term, entry.definition, {
+    grade: entry.grade,
+    subjectId: 'grade-' + entry.grade,
+    subjectName: 'Grade ' + entry.grade + ' curriculum',
+    chapterId: 'grade-' + entry.grade,
+    chapterTitle: 'Grade ' + entry.grade + ' curriculum overview',
+    href,
+  });
+}
+
 for (const [index, sections] of computerUnitNotes.entries()) {
   const unit = GRADE11_COMPUTER_UNITS_META[index];
   if (!unit) continue;
