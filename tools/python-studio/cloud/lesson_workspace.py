@@ -7,8 +7,12 @@ reopen the matching draft without conflating the different record types.
 from __future__ import annotations
 
 import json
+import os
+import tempfile
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping, Sequence
 
 LESSON_CONTEXT_FIELDS = (
     "programme",
@@ -84,3 +88,114 @@ def find_lesson_draft(
             continue
         return draft
     return None
+
+
+
+def build_private_lesson_mcq_draft(
+    item: Mapping[str, Any],
+    context: dict[str, Any],
+    *,
+    draft_id: str | None = None,
+    difficulty: str = "medium",
+    source_label: str = "Python Studio MCQ import",
+) -> dict[str, Any]:
+    """Build one private MCQ draft attached to a specific school lesson.
+
+    The answer key is intentionally retained only in private draft data. This
+    record must not be sent through the generic public content publisher.
+    """
+    question = str(item.get("question_text") or item.get("question") or "").strip()
+    if not question:
+        raise ValueError("An MCQ draft must contain a question statement.")
+    options_source = item.get("options") or {}
+    if isinstance(options_source, list):
+        options = {
+            key: str(next((opt.get("text", "") for opt in options_source
+                           if isinstance(opt, dict) and str(opt.get("key", "")).upper() == key), ""))
+            for key in ("A", "B", "C", "D")
+        }
+    elif isinstance(options_source, Mapping):
+        options = {key: str(options_source.get(key) or "").strip() for key in ("A", "B", "C", "D")}
+    else:
+        options = {key: "" for key in ("A", "B", "C", "D")}
+
+    correct = str(item.get("correct_key") or item.get("correctOptionKey") or "").strip().upper()
+    review_reasons = list(item.get("review_reasons") or item.get("reviewReasons") or [])
+    needs_review = bool(item.get("needs_review") or item.get("needsReview") or review_reasons)
+    if not all(options.get(key, "").strip() for key in ("A", "B", "C", "D")):
+        needs_review = True
+        if not any("option" in str(reason).lower() for reason in review_reasons):
+            review_reasons.append("One or more A–D options are missing.")
+    if correct not in {"A", "B", "C", "D"}:
+        needs_review = True
+        if not any("answer" in str(reason).lower() for reason in review_reasons):
+            review_reasons.append("Correct answer key is missing or requires review.")
+
+    lesson = dict(context or {})
+    if lesson.get("programme") != "school" or not lesson.get("chapterId") or not lesson.get("subjectId"):
+        raise ValueError("Choose a valid Grade, subject and chapter before saving lesson MCQs.")
+
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    uid = draft_id or f"draft-mcq-{uuid.uuid4().hex[:16]}"
+    number = item.get("number") or item.get("questionNumber") or 1
+    title = f"MCQ {number}: {question[:105]}".strip()
+    fields = {
+        "type": "mcq",
+        "options": [{"key": key, "text": options[key]} for key in ("A", "B", "C", "D")],
+        "correctOptionKey": correct,
+        "mcqExplanation": str(item.get("explanation") or item.get("mcqExplanation") or "").strip(),
+        "marks": max(1, int(item.get("marks") or 1)),
+        "difficulty": difficulty if difficulty in {"easy", "medium", "hard"} else "medium",
+        "needsReview": needs_review,
+        "reviewReasons": [str(reason) for reason in review_reasons],
+        "topicTitle": str(lesson.get("topicTitle") or "").strip(),
+        "curriculumRef": str(item.get("curriculum_ref") or item.get("curriculumRef") or "").strip(),
+        "source": source_label,
+    }
+    return {
+        "schemaVersion": 1,
+        "id": uid,
+        "contentType": "school-mcq-draft",
+        "contentLabel": "MCQ — draft only (answer-key security gate)",
+        "title": title,
+        "summary": str(lesson.get("label") or f"Grade {lesson.get('grade')} · {lesson.get('subjectName') or lesson.get('subjectId')} · {lesson.get('chapterTitle') or lesson.get('chapterId')}"),
+        "question": question,
+        "body": "",
+        "fields": fields,
+        "context": lesson,
+        "status": "needs_review" if needs_review else "draft",
+        "createdAt": now,
+        "updatedAt": now,
+    }
+
+
+def save_private_lesson_mcq_drafts(
+    drafts_root: Path,
+    items: Sequence[Mapping[str, Any]],
+    context: dict[str, Any],
+    *,
+    difficulty: str = "medium",
+) -> list[dict[str, Any]]:
+    """Atomically save an imported MCQ batch as separate private lesson drafts."""
+    if not items:
+        raise ValueError("There are no parsed MCQs to save.")
+    drafts_root.mkdir(parents=True, exist_ok=True)
+    saved: list[dict[str, Any]] = []
+    for item in items:
+        draft = build_private_lesson_mcq_draft(item, context, difficulty=difficulty)
+        destination = drafts_root / f"{draft['id']}.json"
+        fd, temp_name = tempfile.mkstemp(prefix=f".{draft['id']}-", suffix=".tmp", dir=drafts_root)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+                json.dump(draft, handle, ensure_ascii=False, indent=2)
+                handle.write("\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temp_name, destination)
+        finally:
+            try:
+                os.unlink(temp_name)
+            except FileNotFoundError:
+                pass
+        saved.append(draft)
+    return saved
