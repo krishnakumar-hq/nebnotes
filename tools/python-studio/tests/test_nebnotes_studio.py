@@ -922,6 +922,36 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
         self.assertEqual(fake.current_id, "draft-safe-item")
         fake._refresh_lesson_materials.assert_called_once()
 
+    def test_new_button_does_not_clear_editor_when_primary_save_fails(self):
+        class FakeVar:
+            def __init__(self, value=""): self.value = value
+            def get(self): return self.value
+            def set(self, value): self.value = value
+
+        fake = types.SimpleNamespace(
+            current_id="draft-current",
+            content_label=FakeVar("Chapter notes"),
+            active_content_label="Chapter notes",
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            title_var=FakeVar("Recent Trends in Physics"),
+            summary_var=FakeVar("Do not lose this summary"),
+            question_var=FakeVar(""),
+            body=mock.Mock(),
+            _default_fields=mock.Mock(),
+            status=FakeVar(""),
+            last_loaded={"id": "draft-current"},
+            active_adapter=object(),
+            record_source_var=FakeVar("Local draft"),
+        )
+        with mock.patch.object(studio.messagebox, "askyesno", return_value=True):
+            studio.ContentStudio._new(fake)
+        self.assertEqual(fake.title_var.get(), "Recent Trends in Physics")
+        self.assertEqual(fake.summary_var.get(), "Do not lose this summary")
+        self.assertEqual(fake.current_id, "draft-current")
+        fake.body.delete.assert_not_called()
+        fake._default_fields.assert_not_called()
+
     def test_type_switch_is_cancelled_and_keeps_old_content_type_when_save_fails(self):
         class FakeVar:
             def __init__(self, value): self.value = value
