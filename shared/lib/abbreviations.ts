@@ -55,7 +55,7 @@ export function extractAbbreviationsFromText(text: string): GlossaryTerm[] {
 
   const add = (termValue: string, definitionValue: string) => {
     const term = cleanText(termValue).toUpperCase();
-    const definition = cleanText(definitionValue);
+    const definition = cleanText(definitionValue).replace(/^(?:the|an|a)\\s+/i, '');
     if (!isAbbreviationTerm(term) || !definition || definition.length > 160) return;
     if (!/[a-z]/.test(definition) || isAbbreviationTerm(definition)) return;
     found.push({ term, definition });
