@@ -86,15 +86,26 @@ export function toStudentVisibleMcq(record: PublishedMcqRecord) {
 }
 
 export function buildPublishedMcqAssessmentDefinitions(records: PublishedMcqRecord[]) {
-  const groups = new Map<string, { subjectId: string; chapterId: string; programme: 'school' | 'csit'; ids: string[] }>();
+  const groups = new Map<string, {
+    subjectId: string;
+    chapterId: string;
+    programme: 'school' | 'csit';
+    grade: string;
+    stream: string;
+    ids: string[];
+  }>();
   for (const record of records) {
     if (record.status !== 'published' || !record.id) continue;
     const programme = (record.programme || 'school') === 'csit' ? 'csit' : 'school';
     const subjectId = String(record.subjectId || record.courseId || '');
     const chapterId = String(record.chapterId || record.unitId || '');
     if (!subjectId || !chapterId) continue;
-    const key = programme + ':' + subjectId + ':' + chapterId;
-    const group = groups.get(key) || { programme, subjectId, chapterId, ids: [] };
+    const grade = programme === 'school' ? String(record.grade || '') : '';
+    const stream = programme === 'school' ? String(record.stream || '') : '';
+    const key = programme === 'school'
+      ? [programme, grade, stream, subjectId, chapterId].join(':')
+      : [programme, subjectId, chapterId].join(':');
+    const group = groups.get(key) || { programme, subjectId, chapterId, grade, stream, ids: [] };
     if (!group.ids.includes(record.id)) group.ids.push(record.id);
     groups.set(key, group);
   }
