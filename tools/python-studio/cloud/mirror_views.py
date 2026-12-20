@@ -795,6 +795,11 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                     str(ctx.get("grade") or "") != self.grade_var.get()
                     or ctx.get("subjectId") != subject.get("id")
                     or ctx.get("chapterId") != chapter.get("id")
+                    or (
+                        str(ctx.get("stream") or "").strip()
+                        and str(self.stream_var.get() or "").strip()
+                        and str(ctx.get("stream") or "").strip() != str(self.stream_var.get() or "").strip()
+                    )
                 ):
                     continue
                 self._append_mcq_list_item(self._private_draft_list_item(payload, payload.get("revision")))
