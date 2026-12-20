@@ -811,6 +811,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 except Exception:
                     continue
                 ctx = payload.get("context") if isinstance(payload.get("context"), dict) else {}
+                selected_topic = self.topic_var.get().strip()
+                saved_topic = str(ctx.get("topicTitle") or "").strip()
                 if (
                     str(ctx.get("grade") or "") != self.grade_var.get()
                     or ctx.get("subjectId") != subject.get("id")
@@ -820,6 +822,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                         and str(self.stream_var.get() or "").strip()
                         and str(ctx.get("stream") or "").strip() != str(self.stream_var.get() or "").strip()
                     )
+                    or (selected_topic and saved_topic and selected_topic != saved_topic)
                 ):
                     continue
                 self._append_mcq_list_item(self._private_draft_list_item(payload, payload.get("revision")))
@@ -853,6 +856,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                     "stream": rec.get("stream", ""),
                     "subjectId": rec["subjectId"],
                     "chapterId": rec["chapterId"],
+                    "topicTitle": rec.get("topicTitle", ""),
                 },
             }
             res = store.create_or_save_draft(payload)
