@@ -303,6 +303,8 @@ def validate_school_mcq_batch(records: list[dict[str, Any]]) -> list[dict[str, A
         if record is None:
             raise ValueError(f"MCQ {index} is not a valid record.")
         record["status"] = "published"
+        if record.get("needsReview") or record.get("reviewReasons"):
+            raise ValueError(f"MCQ {index} is flagged for review and cannot be published in a batch.")
         # Reuse the same complete validation as single-question publication.
         merge_published_mcq_registry([], record, mode="create")
         identity = (
