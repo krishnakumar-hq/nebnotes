@@ -20,6 +20,7 @@ QUESTION_TYPE_BY_LABEL = {
     "Long answer question": "la",
     "Conceptual question": "conceptual",
     "Definition question": "definition",
+    "Vocabulary question": "vocabulary",
     "Diagram-based question": "diagram",
     "Comprehension question": "comprehension",
     "Critical-thinking question": "critical_thinking",
@@ -39,6 +40,7 @@ VISIBLE_CONTENT_LABELS = (
     "Long answer question",
     "Conceptual question",
     "Definition question",
+    "Vocabulary question",
     "Diagram-based question",
     "Comprehension question",
     "Critical-thinking question",
@@ -62,7 +64,7 @@ def context_identity(context: dict[str, Any] | None) -> tuple[tuple[str, str], .
     programme = source.get("programme")
     fields = ["programme"]
     if programme == "school":
-        fields.extend(("grade", "stream", "subjectId", "chapterId"))
+        fields.extend(("grade", "subjectId", "chapterId"))
     elif programme == "csit":
         fields.extend(("courseId", "unitId"))
     else:
