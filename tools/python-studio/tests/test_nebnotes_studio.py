@@ -862,6 +862,131 @@ class PublishingPreflightTests(unittest.TestCase):
 
 
 class DraftRecoveryAndContextTests(unittest.TestCase):
+    class _FakeVar:
+        def __init__(self, value=""):
+            self.value = value
+        def get(self):
+            return self.value
+        def set(self, value):
+            self.value = value
+
+    def test_primary_item_save_blocks_transition_when_disk_write_fails(self):
+        fake = types.SimpleNamespace(
+            suppress_autosave=False,
+            autosave_job=None,
+            status=self._FakeVar(),
+            current_id=None,
+            _draft_data=mock.Mock(return_value={
+                "id": "draft-do-not-lose",
+                "title": "Chapter notes",
+                "body": "Authored lesson text",
+                "fields": {},
+                "context": {"programme": "school", "chapterId": "physics-25"},
+            }),
+        )
+        with tempfile.TemporaryDirectory() as temp, \
+             mock.patch.object(studio, "DRAFT_ROOT", Path(temp)), \
+             mock.patch.object(studio, "atomic_json", side_effect=OSError("disk is read-only")), \
+             mock.patch.object(studio.messagebox, "showerror", create=True) as showerror:
+            saved = studio.ContentStudio._persist_before_selection_change(
+                fake,
+                content_label="Chapter notes",
+                context={"programme": "school", "chapterId": "physics-25"},
+            )
+        self.assertFalse(saved)
+        self.assertIn("disk is read-only", fake.status.get())
+        showerror.assert_called_once()
+
+    def test_secondary_recovery_snapshot_failure_does_not_block_saved_item(self):
+        fake = types.SimpleNamespace(
+            suppress_autosave=False,
+            autosave_job=None,
+            status=self._FakeVar(),
+            current_id=None,
+            _draft_data=mock.Mock(return_value={
+                "id": "draft-primary-is-safe",
+                "title": "Chapter notes",
+                "body": "Authored lesson text",
+                "fields": {},
+                "context": {"programme": "school", "chapterId": "physics-25"},
+            }),
+        )
+        original_atomic_json = studio.atomic_json
+        calls = {"count": 0}
+        def write_primary_then_fail_recovery(path, data):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                return original_atomic_json(path, data)
+            raise OSError("recovery snapshot unavailable")
+        with tempfile.TemporaryDirectory() as temp, \
+             mock.patch.object(studio, "DRAFT_ROOT", Path(temp)), \
+             mock.patch.object(studio, "atomic_json", side_effect=write_primary_then_fail_recovery):
+            saved = studio.ContentStudio._persist_before_selection_change(
+                fake,
+                content_label="Chapter notes",
+                context={"programme": "school", "chapterId": "physics-25"},
+            )
+            self.assertTrue((Path(temp) / "draft-primary-is-safe.json").is_file())
+        self.assertTrue(saved)
+        self.assertIn("recovery snapshot", fake.status.get().lower())
+
+    def test_draft_library_load_is_cancelled_when_current_item_cannot_be_saved(self):
+        fake = types.SimpleNamespace(
+            suppress_autosave=False,
+            _restoring_workspace_draft=False,
+            current_id="draft-current",
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            active_adapter="keep-current-adapter",
+            record_source_var=self._FakeVar("Current record"),
+        )
+        studio.ContentStudio._load_draft(fake, {"id": "draft-next"})
+        fake._persist_before_selection_change.assert_called_once()
+        self.assertEqual(fake.active_adapter, "keep-current-adapter")
+        self.assertEqual(fake.record_source_var.get(), "Current record")
+
+    def test_synced_record_load_is_cancelled_when_current_item_cannot_be_saved(self):
+        fake = types.SimpleNamespace(
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            active_adapter="keep-current-adapter",
+        )
+        studio.ContentStudio._open_synced_record(fake, {}, {})
+        fake._persist_before_selection_change.assert_called_once()
+        self.assertEqual(fake.active_adapter, "keep-current-adapter")
+
+    def test_published_record_load_is_cancelled_when_current_item_cannot_be_saved(self):
+        fake = types.SimpleNamespace(
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            active_adapter="keep-current-adapter",
+            record_source_var=self._FakeVar("Current record"),
+        )
+        studio.ContentStudio._load_published(fake)
+        fake._persist_before_selection_change.assert_called_once()
+        self.assertEqual(fake.active_adapter, "keep-current-adapter")
+        self.assertEqual(fake.record_source_var.get(), "Current record")
+
+    def test_close_is_cancelled_when_current_item_cannot_be_saved(self):
+        fake = types.SimpleNamespace(
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            _stop_preview_server=mock.Mock(),
+            destroy=mock.Mock(),
+        )
+        studio.ContentStudio._close(fake)
+        fake._persist_before_selection_change.assert_called_once()
+        fake._stop_preview_server.assert_not_called()
+        fake.destroy.assert_not_called()
+
     def test_invalid_json_text_can_be_saved_without_being_discarded(self):
         raw = '{"sections": [ { "questions": [ '
         fields, saved_text = studio.decode_structured_fields(raw, preserve_invalid=True)
