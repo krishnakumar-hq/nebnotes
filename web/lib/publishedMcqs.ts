@@ -49,7 +49,7 @@ export function filterPublishedMcqs(
         record.grade === filter.grade &&
         record.subjectId === filter.subjectId &&
         record.chapterId === filter.chapterId &&
-        (!filter.stream || !record.stream || record.stream === filter.stream)
+        (!filter.stream || record.stream === filter.stream)
       );
     }
     return Boolean(
