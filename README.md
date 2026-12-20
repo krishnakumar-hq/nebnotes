@@ -7,6 +7,10 @@
 **GitHub repository:** `krishnakumar-hq/nebnotes`  
 **Primary audience:** Students following Nepal's school curriculum (Grades 6–12) and TU B.Sc. CSIT students.
 
+**Hosting transition:** the application is configured for OpenNext on Cloudflare Workers. The current `nebnotes.pages.dev` address is still the Pages project and remains the rollback site until the Worker is deployed and a production hostname is cut over.
+
+The legacy Pages build command `@cloudflare/next-on-pages` must not be used for this application. See [Cloudflare Workers production cutover](docs/deployment/cloudflare-workers-production-cutover.md) for the supported deployment configuration.
+
 ---
 
 ## 1. About the Project
