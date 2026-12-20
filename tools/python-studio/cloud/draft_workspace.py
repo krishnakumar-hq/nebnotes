@@ -63,9 +63,9 @@ def context_identity(context: dict[str, Any] | None) -> tuple[tuple[str, str], .
     programme = source.get("programme")
     fields = ["programme"]
     if programme == "school":
-        fields.extend(("grade", "subjectId", "chapterId"))
+        fields.extend(("grade", "subjectId", "chapterId", "topicTitle", "subtopicTitle"))
     elif programme == "csit":
-        fields.extend(("courseId", "unitId"))
+        fields.extend(("courseId", "unitId", "topicTitle", "subtopicTitle"))
     else:
         fields.extend(("grade", "subjectId", "chapterId", "courseId", "unitId"))
     return tuple((key, str(source.get(key) or "").strip()) for key in fields)
