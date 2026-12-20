@@ -325,7 +325,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.sub_cb = ttk.Combobox(left, textvariable=self.subject_var, state="readonly")
         self.sub_cb.pack(fill="x", pady=2); self.sub_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_subject())
         self.ch_cb = ttk.Combobox(left, textvariable=self.chapter_var, state="readonly")
-        self.ch_cb.pack(fill="x", pady=2); self.ch_cb.bind("<<ComboboxSelected>>", lambda _e: self._refresh_mcqs())
+        self.ch_cb.pack(fill="x", pady=2); self.ch_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_chapter())
         ttk.Label(left, text="Every MCQ inherits the selected Grade / Stream / Subject / Chapter and optional Topic. Importing a batch creates one private draft per question; drafts are not visible to students.", foreground="#475569", wraplength=280, justify="left").pack(anchor="w", pady=(2,5))
 
         self.listbox = tk.Listbox(left, font=("Segoe UI", 9))
@@ -667,6 +667,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         )
 
     def _on_grade(self):
+        # A Grade/Stream change invalidates the previously selected topic path.
+        self.topic_var.set("")
+        self.subtopic_var.set("")
         g, st = self.grade_var.get(), self.stream_var.get()
         rows = [s for s in self.subjects if str(s.get("grade")) == g and (not st or s.get("stream") == st or st in (s.get("applicableStreams") or []) or (st == "general" and s.get("category") == "compulsory"))]
         self.subject_map = {f"{s.get('name')} ({s.get('id')})": s for s in rows}
@@ -674,11 +677,20 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.sub_cb["values"] = vals; self.subject_var.set(vals[0] if vals else ""); self._on_subject()
 
     def _on_subject(self):
+        # A Subject change invalidates topic/subtopic text from the old subject.
+        self.topic_var.set("")
+        self.subtopic_var.set("")
         s = self.subject_map.get(self.subject_var.get())
         rows = [c for c in self.chapters if s and c.get("subjectId") == s.get("id")]
         self.chapter_map = {f"{c.get('title')} ({c.get('id')})": c for c in rows}
         vals = list(self.chapter_map)
         self.ch_cb["values"] = vals; self.chapter_var.set(vals[0] if vals else ""); self._refresh_mcqs()
+
+    def _on_chapter(self):
+        # Do not carry a topic label from one chapter into another.
+        self.topic_var.set("")
+        self.subtopic_var.set("")
+        self._refresh_mcqs()
 
     def _sync_mcqs(self):
         if not self.admin_client.connected:
@@ -828,6 +840,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 ctx = payload.get("context") if isinstance(payload.get("context"), dict) else {}
                 selected_topic = self.topic_var.get().strip()
                 saved_topic = str(ctx.get("topicTitle") or "").strip()
+                selected_subtopic = self.subtopic_var.get().strip()
+                saved_subtopic = str(ctx.get("subtopicTitle") or "").strip()
                 if (
                     str(ctx.get("grade") or "") != self.grade_var.get()
                     or ctx.get("subjectId") != subject.get("id")
@@ -838,6 +852,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                         and str(ctx.get("stream") or "").strip() != str(self.stream_var.get() or "").strip()
                     )
                     or (selected_topic and saved_topic and selected_topic != saved_topic)
+                    or (selected_subtopic and saved_subtopic and selected_subtopic != saved_subtopic)
                 ):
                     continue
                 self._append_mcq_list_item(self._private_draft_list_item(payload, payload.get("revision")))
