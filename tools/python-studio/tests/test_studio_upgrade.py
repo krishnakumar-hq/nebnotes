@@ -33,11 +33,107 @@ from cloud.block_model import (
 )
 from cloud.diagnostics import auto_repair_issues, run_full_diagnostics
 from cloud.importers import compress_image_preserving_gif, import_docx, import_pdf, import_pptx
+from cloud.lesson_workspace import find_lesson_draft, list_lesson_drafts, normalize_content_label
 from cloud.manifest_client import load_local_manifest
 from cloud.mcq_importer import parse_mcq_text
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.studio_updater import backup_studio_and_drafts, read_installed_version
 from cloud.static_publisher import collect_static_media_paths, find_tsx_cli, stage_static_media_assets
+
+
+class LessonWorkspaceTests(unittest.TestCase):
+    def test_switching_material_types_restores_separate_drafts_for_same_lesson(self):
+        context = {
+            "programme": "school",
+            "grade": "12",
+            "stream": "science",
+            "subjectId": "g12-sci-physics",
+            "chapterId": "g12-phy-c25",
+            "topicTitle": "Earthquake",
+            "subtopicTitle": "Magnitude scales",
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            records = [
+                {
+                    "id": "notes-25",
+                    "contentType": "school-notes",
+                    "contentLabel": "Chapter notes",
+                    "context": context,
+                    "title": "Chapter 25",
+                    "body": "Full chapter notes with $M_L$.",
+                    "updatedAt": "2026-12-20T10:00:00Z",
+                },
+                {
+                    "id": "short-25",
+                    "contentType": "school-question",
+                    "contentLabel": "Short-answer question",
+                    "context": context,
+                    "title": "Short answer",
+                    "question": "Define magnitude.",
+                    "body": "Magnitude measures earthquake size.",
+                    "fields": {"type": "sa"},
+                    "updatedAt": "2026-12-20T10:01:00Z",
+                },
+                {
+                    "id": "long-25",
+                    "contentType": "school-question",
+                    "contentLabel": "Long-answer question",
+                    "context": context,
+                    "title": "Long answer",
+                    "question": "Explain magnitude scales.",
+                    "body": "Detailed comparison.",
+                    "fields": {"type": "la"},
+                    "updatedAt": "2026-12-20T10:02:00Z",
+                },
+            ]
+            for record in records:
+                (root / (record["id"] + ".json")).write_text(
+                    json.dumps(record), encoding="utf-8"
+                )
+
+            self.assertEqual(
+                find_lesson_draft(root, content_type="school-notes",
+                                  content_label="Chapter notes", context=context)["id"],
+                "notes-25",
+            )
+            self.assertEqual(
+                find_lesson_draft(root, content_type="school-question",
+                                  content_label="Short-answer question", context=context)["id"],
+                "short-25",
+            )
+            self.assertEqual(
+                find_lesson_draft(root, content_type="school-question",
+                                  content_label="Long-answer question", context=context)["id"],
+                "long-25",
+            )
+            self.assertEqual(len(list_lesson_drafts(root, context)), 3)
+
+    def test_lesson_draft_lookup_does_not_mix_different_topic_or_chapter(self):
+        context = {"programme": "school", "grade": "12", "subjectId": "physics",
+                   "chapterId": "chapter-25", "topicTitle": "Earthquake"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            record = {
+                "id": "notes-25", "contentType": "school-notes",
+                "contentLabel": "Chapter notes", "context": context,
+                "title": "Earthquake", "body": "Notes"
+            }
+            (root / "notes-25.json").write_text(json.dumps(record), encoding="utf-8")
+            self.assertIsNone(find_lesson_draft(
+                root, content_type="school-notes", content_label="Chapter notes",
+                context={**context, "topicTitle": "Seismic waves"}
+            ))
+            self.assertIsNone(find_lesson_draft(
+                root, content_type="school-notes", content_label="Chapter notes",
+                context={**context, "chapterId": "chapter-24"}
+            ))
+
+    def test_legacy_short_long_label_is_mapped_using_saved_question_type(self):
+        short = {"contentLabel": "Short / long answer", "fields": {"type": "sa"}}
+        long = {"contentLabel": "Short / long answer", "fields": {"type": "la"}}
+        self.assertEqual(normalize_content_label(short), "Short-answer question")
+        self.assertEqual(normalize_content_label(long), "Long-answer question")
 
 
 class PreviewServerTests(unittest.TestCase):
