@@ -116,12 +116,18 @@ export async function POST(req: NextRequest) {
 
   const studentKey = await deriveStudentKey(auth.uid);
   const attemptId = 'mcq_' + crypto.randomUUID().replace(/-/g, '');
-  const assessmentId = 'published-mcq:' + (isCsit ? 'csit' : 'school') + ':' + subjectId + ':' + lessonId;
+  const assessmentId = isCsit
+    ? 'published-mcq:csit:' + subjectId + ':' + lessonId
+    : 'published-mcq:school:' + String(record.grade || '') + ':' + String((record as PublishedMcqRecord & { stream?: string }).stream || '') + ':' + subjectId + ':' + lessonId;
   const totalPublishedQuestions = (publishedMcqs as PublishedMcqRecord[]).filter((item) =>
     item.status === 'published' &&
     (item.programme || 'school') === programme &&
     String(item.subjectId || item.courseId || '') === subjectId &&
-    String(item.chapterId || item.unitId || '') === lessonId
+    String(item.chapterId || item.unitId || '') === lessonId &&
+    (isCsit || (
+      String(item.grade || '') === String(record.grade || '') &&
+      String((item as PublishedMcqRecord & { stream?: string }).stream || '') === String((record as PublishedMcqRecord & { stream?: string }).stream || '')
+    ))
   ).length;
 
   const payload: AnalyticsBatchPayload = {
