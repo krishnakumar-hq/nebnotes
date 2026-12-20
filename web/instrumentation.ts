@@ -7,7 +7,7 @@ function redact(value: string): string {
     .replace(/([?&](?:key|token|code|api_key)=)[^&\s]+/gi, '$1[redacted]');
 }
 
-const onRequestError: NonNullable<Instrumentation['onRequestError']> = async (
+export const onRequestError: Instrumentation.onRequestError = async (
   error,
   request,
   context,
@@ -19,7 +19,7 @@ const onRequestError: NonNullable<Instrumentation['onRequestError']> = async (
     const record = {
       tag: 'NEB_NOTES_NEXT_REQUEST_ERROR',
       method: request.method,
-      pathname: new URL(request.url).pathname,
+      pathname: request.path.split('?')[0],
       routePath: context.routePath,
       routeType: context.routeType,
       renderSource: context.renderSource,
@@ -33,5 +33,3 @@ const onRequestError: NonNullable<Instrumentation['onRequestError']> = async (
     console.error('[NEB_NOTES_NEXT_REQUEST_ERROR] unable to serialize request error');
   }
 };
-
-export { onRequestError };
