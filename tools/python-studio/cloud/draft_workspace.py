@@ -12,8 +12,6 @@ _CONTEXT_FIELDS = (
     "chapterId",
     "courseId",
     "unitId",
-    "topicTitle",
-    "subtopicTitle",
 )
 
 QUESTION_TYPE_BY_LABEL = {
