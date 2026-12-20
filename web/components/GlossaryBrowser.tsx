@@ -20,8 +20,11 @@ export function GlossaryBrowser({ entries }: { entries: CurriculumGlossaryEntry[
         id: source.subjectId,
         name: source.subjectName,
       })));
-    return [...new Map(filtered.map((item) => [item.id, item])).values()]
-      .sort((a, b) => a.name.localeCompare(b.name));
+    const uniqueSubjects = new Map<string, { id: string; name: string }>();
+    filtered.forEach((item) => uniqueSubjects.set(item.id, item));
+    const result: Array<{ id: string; name: string }> = [];
+    uniqueSubjects.forEach((item) => result.push(item));
+    return result.sort((a, b) => a.name.localeCompare(b.name));
   }, [entries, selectedGrade]);
 
   const filteredEntries = useMemo(() => {
