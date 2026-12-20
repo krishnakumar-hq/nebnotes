@@ -1292,6 +1292,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     try {
       await currentUser.reload();
+      // Refresh the ID token so server-side access checks receive the updated email_verified claim.
+      await currentUser.getIdToken(true);
       const updatedUser = cloneFirebaseUser(currentUser);
       setUser(updatedUser);
       await loadProfile(currentUser);
