@@ -491,16 +491,12 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             draft = {
                 "schemaVersion": 1,
                 "contentType": "school-mcq-draft",
-                "contentLabel": "Multiple-choice question",
+                "contentLabel": "MCQ — draft only (answer-key security gate)",
                 "title": "MCQ Website Preview",
                 "summary": context_label,
                 "question": question,
                 "body": "",
-                "context": {
-                    "programme": "school",
-                    "grade": self.grade_var.get(),
-                    "label": context_label,
-                },
+                "context": self._lesson_context(),
                 "fields": {
                     "questionText": question,
                     "options": record_options,
@@ -688,8 +684,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.id_var.set(f"mcq-{uuid.uuid4().hex[:10]}")
         self.q_text.delete("1.0", "end"); self.exp_text.delete("1.0", "end")
         for v in self.opt_vars.values(): v.set("")
-        self.correct_var.set("A")
-        self.source_info_var.set("Mode: New MCQ (SolvedQuestion schema)")
+        self.correct_var.set("")
+        self.topic_var.set(str(self.initial_context.get("topicTitle") or ""))
+        self.source_info_var.set("Mode: New MCQ · attached to the selected lesson · private until reviewed")
 
     def _on_select_mcq(self, _event=None):
         sel = self.listbox.curselection()
@@ -734,6 +731,40 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             status=self.status_var.get(), existing_record=self.loaded_record,
         )
 
+    def _save_local_draft(self):
+        try:
+            context = self._lesson_context()
+            question = self.q_text.get("1.0", "end-1c").strip()
+            if not question:
+                raise ValueError("Enter the MCQ question before saving.")
+            item = {
+                "number": 1,
+                "question_text": question,
+                "options": {key: variable.get().strip() for key, variable in self.opt_vars.items()},
+                "correct_key": self.correct_var.get().strip().upper(),
+                "explanation": self.exp_text.get("1.0", "end-1c").strip(),
+                "marks": int(self.marks_var.get() or 1),
+                "needs_review": (
+                    any(not variable.get().strip() for variable in self.opt_vars.values())
+                    or self.correct_var.get().strip().upper() not in {"A", "B", "C", "D"}
+                ),
+                "review_reasons": [],
+                "curriculum_ref": self.cref_var.get().strip(),
+            }
+            saved = save_private_lesson_mcq_drafts(
+                self.drafts_root, [item], context, difficulty=self.diff_var.get()
+            )
+            refresh = getattr(self.master, "_refresh_lesson_materials", None)
+            if callable(refresh):
+                refresh()
+            messagebox.showinfo(
+                "Private lesson draft saved",
+                f"Saved this MCQ under {context.get('label')}.\nIt remains private and is not published.",
+                parent=self,
+            )
+        except Exception as exc:
+            messagebox.showerror("MCQ draft not saved", str(exc), parent=self)
+
     def _save_cloud_draft(self):
         try:
             rec = self._build_current()
@@ -743,73 +774,22 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 "contentType": "school-mcq-draft",
                 "title": rec["questionText"][:120],
                 "record": rec,
-                "context": {"programme": "school", "grade": rec["grade"], "subjectId": rec["subjectId"], "chapterId": rec["chapterId"]},
+                "context": self._lesson_context(),
             })
             messagebox.showinfo("Saved Cloud Draft", f"Saved to python-studio-drafts (rev {res['revision']}).", parent=self)
         except Exception as exc:
             messagebox.showerror("Cloud draft save failed", str(exc), parent=self)
 
     def _prepare_static_pr(self):
-        """Prepare a GitHub PR without blocking the Tkinter event loop."""
-        try:
-            rec = self._build_current()
-            rel_path = find_static_source_module(self.repo, rec["id"]) if not self.is_new_mcq else "shared/data/questions.ts"
-            if not rel_path:
-                messagebox.showerror("Source module not found", f"Could not locate source file for '{rec['id']}'.", parent=self)
-                return
-            if not messagebox.askyesno(
-                "Open Static GitHub PR",
-                f"Patch '{rel_path}' via TypeScript AST, regenerate MCQ_ANSWER_KEY_MAP, and open a PR against master?",
-                parent=self,
-            ):
-                return
-            mode = "insert" if self.is_new_mcq else "update"
-            self.status_var.set("Preparing a reviewable GitHub PR… this runs in the background.")
-            result = {"done": False, "value": None, "error": ""}
-
-            def publish() -> None:
-                try:
-                    result["value"] = publish_static_record_pr(self.repo, rel_path, rec, mode=mode)
-                except Exception as exc:
-                    result["error"] = str(exc)
-                finally:
-                    result["done"] = True
-
-            threading.Thread(
-                target=publish,
-                name="NEBNotesMcqStaticPublisher",
-                daemon=True,
-            ).start()
-
-            def poll_result() -> None:
-                try:
-                    if not self.winfo_exists():
-                        return
-                except tk.TclError:
-                    return
-                if not result["done"]:
-                    self.after(100, poll_result)
-                    return
-                if result["error"]:
-                    self.status_var.set("Static GitHub PR failed.")
-                    messagebox.showerror("Static PR failed", result["error"], parent=self)
-                    return
-
-                value = result["value"] or {}
-                self.status_var.set("Static GitHub PR prepared · review required.")
-                messagebox.showinfo(
-                    "Static PR Prepared",
-                    f"Branch: {value.get('branch', '')}\n"
-                    f"Modified: {', '.join(value.get('modifiedPaths') or [])}\n"
-                    f"PR: {value.get('prUrl') or value.get('prNotice') or 'No PR URL returned.'}",
-                    parent=self,
-                )
-                if value.get("prUrl"):
-                    webbrowser.open(value["prUrl"])
-
-            self.after(100, poll_result)
-        except Exception as exc:
-            messagebox.showerror("Static PR failed", str(exc), parent=self)
+        messagebox.showwarning(
+            "Student release is still blocked",
+            "The website still has quiz flows that receive correct-answer fields in client-side question data. "
+            "Creating a public content PR from this editor could expose answer keys. "
+            "MCQs can be saved as lesson-linked private drafts and previewed, but they must remain private "
+            "until all student quiz flows use server-side answer validation.",
+            parent=self,
+        )
+        return
 
     def _export_json(self):
         try:
