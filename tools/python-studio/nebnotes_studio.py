@@ -38,7 +38,7 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
 from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish, validate_math_markdown
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
-from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, context_identity, find_matching_workspace_draft, question_type_for_label
+from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, context_identity, draft_has_authored_content, find_matching_workspace_draft, question_type_for_label
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
@@ -2888,7 +2888,7 @@ class ContentStudio(tk.Tk):
                 content_label_override=content_label or self.active_content_label,
                 allow_invalid_fields=True,
             )
-            if not has_recoverable_draft_content(data):
+            if not draft_has_authored_content(data, already_saved=bool(self.current_id)):
                 return
             DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
             atomic_json(DRAFT_ROOT / (data["id"] + ".json"), data)
@@ -2947,7 +2947,11 @@ class ContentStudio(tk.Tk):
         try:
             existing = self._matching_workspace_draft(content_label, context)
             if existing:
-                self._load_draft(existing)
+                restored = dict(existing)
+                # Upgrade only the in-memory label so the selected editor choice is
+                # shown correctly; the saved legacy file is never rewritten in place.
+                restored["contentLabel"] = content_label
+                self._load_draft(restored)
                 self.status.set(
                     f"Restored saved {content_label.lower()} for this lesson · "
                     "your other content types remain separate."
@@ -3331,7 +3335,7 @@ class ContentStudio(tk.Tk):
         self.autosave_job=None
         try:
             data=self._draft_data(allow_invalid_fields=True)
-            if not has_recoverable_draft_content(data):return
+            if not draft_has_authored_content(data, already_saved=bool(self.current_id)):return
             DRAFT_ROOT.mkdir(parents=True,exist_ok=True);path=DRAFT_ROOT/(data["id"]+".json");atomic_json(path,data);atomic_json(DRAFT_ROOT/"recovery.json",data)
             self.current_id=data["id"];self.status.set("Autosaved privately on this computer · not visible to students")
         except Exception as exc:self.status.set("Autosave needs attention: "+str(exc))
@@ -3590,7 +3594,7 @@ class ContentStudio(tk.Tk):
             snapshot = self._draft_data(allow_invalid_fields=True)
         except Exception:
             snapshot = {}
-        if has_recoverable_draft_content(snapshot):
+        if draft_has_authored_content(snapshot, already_saved=bool(self.current_id)):
             if not messagebox.askyesno(
                 "New item in this lesson",
                 "Save the current item as a separate private draft and start another item under the same lesson?",
