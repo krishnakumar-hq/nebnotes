@@ -38,12 +38,12 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
 from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish, validate_math_markdown
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
-from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, contexts_match_for_lesson, context_identity, display_content_label_for_draft, draft_has_authored_content, find_matching_workspace_draft, question_type_for_label
+from cloud.draft_workspace import MCQ_CONTENT_LABEL, VISIBLE_CONTENT_LABELS, contexts_match_for_lesson, context_identity, display_content_label_for_draft, draft_has_authored_content, find_matching_workspace_draft, question_type_for_label
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
-from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
+from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, CsitMcqManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
@@ -145,6 +145,7 @@ CONTENT_TYPES = {
     "Important question": "school-important",
     "Assignment with solution": "school-assignment",
     "Model question paper": "school-model-paper",
+    MCQ_CONTENT_LABEL: "school-mcq-draft",
     "Bachelor course resource": "bachelor-resource",
     "Notice / announcement": "notice",
     "Examination result information": "result",
@@ -1149,8 +1150,8 @@ def validate_draft(draft: dict, courses: list[dict] | None = None, school_catalo
                 if not isinstance(question,dict): raise ValueError(f"questions[{index}] must be an object")
                 _require_text(question.get("question"), f"questions[{index}].question")
                 if question.get("marks") is not None and int(question["marks"]) <= 0: raise ValueError(f"questions[{index}].marks must be positive")
-        if not row.get("content", "").strip() and not row.get("questions") and not row.get("attachments"):
-            raise ValueError("Add course resource content, at least one structured question, or an attachment")
+        if not row.get("content", "").strip() and not row.get("questions") and not row.get("attachments") and not published_mcqs:
+            raise ValueError("Add course resource content, at least one structured question, an MCQ, or an attachment")
         return "bachelor", row
 
     row_type, row=build_platform_record(draft)
@@ -2088,10 +2089,14 @@ class ContentStudio(tk.Tk):
         editor.add(left,weight=1)
         self.editor_tabs=ttk.Notebook(left)
         self.editor_tabs.pack(fill="both",expand=True)
-        self.blocks_tab=ttk.Frame(self.editor_tabs,padding=4)
+        # Markdown + LaTeX is the primary authoring surface. Visual blocks are
+        # deliberately secondary and never replace the source unless the user
+        # explicitly switches to that tab and edits the blocks.
         self.source_tab=ttk.Frame(self.editor_tabs,padding=4)
-        self.editor_tabs.add(self.blocks_tab,text="Visual content order (optional)")
+        self.blocks_tab=ttk.Frame(self.editor_tabs,padding=4)
         self.editor_tabs.add(self.source_tab,text="Markdown + LaTeX Source")
+        self.editor_tabs.add(self.blocks_tab,text="Visual blocks (optional)")
+        self.editor_tabs.select(self.source_tab)
         self.block_editor=OrderedBlockEditor(
             self.blocks_tab,
             on_blocks_changed=self._on_blocks_changed,
@@ -2420,10 +2425,14 @@ class ContentStudio(tk.Tk):
             return
         self._syncing_editor = True
         try:
-            current_tab = self.editor_tabs.index(self.editor_tabs.select())
-            if current_tab == 0:
+            selected_widget = self.editor_tabs.nametowidget(self.editor_tabs.select())
+            if selected_widget is self.blocks_tab:
+                # Entering Visual blocks imports the current source as ordered
+                # blocks; merely opening the source tab never replaces Markdown.
                 self.block_editor.load_from_markdown(self.body.get("1.0", "end-1c"))
             else:
+                # Returning to Markdown serialises only an explicitly edited
+                # block sequence. An empty visual canvas cannot erase source text.
                 md = self.block_editor.to_markdown()
                 if md or not self.body.get("1.0", "end-1c").strip():
                     self.body.delete("1.0", "end")
@@ -2495,12 +2504,12 @@ class ContentStudio(tk.Tk):
     def _open_site_library(self):
         SiteLibraryWindow(self, self.sync_client, self.admin_client, self.media_client, self.subjects, self.chapters, self.courses, self._open_synced_record)
 
-    def _open_mcq_manager(self):
-        """Open the separate MCQ bank already filtered to the selected school chapter."""
+    def _open_mcq_manager(self, initial_context: dict | None = None):
+        """Open the School MCQ editor at the exact selected Grade/Stream/Subject/Chapter."""
         try:
-            if not self.programme.get().startswith("School"):
-                raise ValueError("The school MCQ bank is for Grades 6–12. Choose School Grades 6–12 first.")
-            context = self._context()
+            context = dict(initial_context or self._context())
+            if context.get("programme") != "school":
+                raise ValueError("The School MCQ bank requires a Grades 6–12 lesson.")
         except Exception as exc:
             messagebox.showinfo("Choose a lesson first", str(exc), parent=self)
             return
@@ -2515,6 +2524,78 @@ class ContentStudio(tk.Tk):
             preview_callback=self._preview_draft,
             initial_context=context,
         )
+
+    def _open_csit_mcq_manager(self, initial_context: dict | None = None):
+        """Open a dedicated CSIT MCQ queue for one verified course and unit."""
+        try:
+            context = dict(initial_context or self._context())
+            if context.get("programme") != "csit":
+                raise ValueError("Choose a TU B.Sc. CSIT Course and Unit first.")
+            course = next((row for row in self.courses if row.get("id") == context.get("courseId")), None)
+            unit = next((row for row in (course or {}).get("units", []) if row.get("id") == context.get("unitId")), None)
+            if not course or not unit:
+                raise ValueError("The selected Course/Unit is not present in the verified CSIT curriculum registry.")
+        except Exception as exc:
+            messagebox.showinfo("Choose a verified CSIT unit", str(exc), parent=self)
+            return
+        if not self._persist_before_selection_change(
+            content_label=self.active_content_label,
+            context=self.active_context or context,
+        ):
+            return
+        CsitMcqManagerWindow(
+            self,
+            course=course,
+            unit=unit,
+            context=context,
+            get_cloud_store=self._ensure_cloud_store,
+            on_publish=self._publish_csit_mcqs,
+        )
+
+    def _publish_csit_mcqs(self, questions: list[dict], context: dict) -> dict | None:
+        """Create a reviewable public-content PR containing secure, server-graded CSIT MCQs."""
+        if not questions:
+            raise ValueError("Add at least one MCQ before publishing.")
+        course = next((row for row in self.courses if row.get("id") == context.get("courseId")), None)
+        unit = next((row for row in (course or {}).get("units", []) if row.get("id") == context.get("unitId")), None)
+        if not course or not unit:
+            raise ValueError("The selected Course/Unit is no longer in the verified CSIT curriculum.")
+        draft = {
+            "schemaVersion": 2,
+            "id": "draft-csit-mcq-" + uuid.uuid4().hex[:12],
+            "contentType": "bachelor-resource",
+            "contentLabel": "Bachelor course resource",
+            "title": f"{course.get('courseCode')} Unit {unit.get('unitNumber')} MCQ Practice",
+            "summary": f"Practice MCQs for {course.get('courseCode')} · Unit {unit.get('unitNumber')}: {unit.get('title')}",
+            "question": "",
+            "body": "",
+            "fields": {
+                "resourceType": "mcqs",
+                "questions": questions,
+                "attachments": [],
+                "author": "NEB Notes Nepal",
+            },
+            "context": context,
+            "status": "draft",
+            "createdAt": now_iso(),
+            "updatedAt": now_iso(),
+        }
+        DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
+        atomic_json(DRAFT_ROOT / (draft["id"] + ".json"), draft)
+        atomic_json(DRAFT_ROOT / "recovery.json", draft)
+        review = publication_review_summary(draft, self.courses, self.school)
+        if not messagebox.askyesno(
+            "Publish CSIT MCQs for students",
+            "This creates a reviewable GitHub PR for the exact CSIT Course/Unit. "
+            "The questions will become public only after the PR is reviewed, merged and deployed.\n\n"
+            + review + "\n\nCreate the PR?",
+            parent=self,
+        ):
+            return None
+        result = publish_draft(draft, ROOT, auto_merge_after_checks=False)
+        self._record_publication(draft, result)
+        self.status.set(f"CSIT MCQ PR #{result.get('pr_number')} created for {course.get('courseCode')} Unit {unit.get('unitNumber')}.")
+        return result
 
     def _open_csit_manager(self):
         CsitManagerWindow(self, ROOT, self.admin_client, self.courses)
@@ -3187,6 +3268,40 @@ class ContentStudio(tk.Tk):
         old_label = self.active_content_label or new_label
         if new_label == old_label:
             self._refresh_content_type_ui()
+            return
+
+        # MCQs are a lesson-linked bank, not ordinary long-answer records.
+        # Selecting this content type opens the dedicated options/answer editor
+        # already bound to the current Grade/Stream/Subject/Chapter or CSIT Unit.
+        # The outgoing notes/question draft is saved first, then the selector is
+        # returned to its previous content type so no existing editor data is lost.
+        if new_label == MCQ_CONTENT_LABEL:
+            try:
+                launch_context = dict(self.active_context or self._context())
+            except Exception as exc:
+                self.content_label.set(old_label)
+                self.active_content_label = old_label
+                self._refresh_content_type_ui()
+                messagebox.showinfo("Choose a lesson first", str(exc), parent=self)
+                return
+            if not self._persist_before_selection_change(
+                content_label=old_label,
+                context=launch_context,
+            ):
+                self.content_label.set(old_label)
+                self.active_content_label = old_label
+                self._refresh_content_type_ui()
+                return
+            self.content_label.set(old_label)
+            self.active_content_label = old_label
+            self.active_context = launch_context
+            self._refresh_content_type_ui()
+            if launch_context.get("programme") == "school":
+                self.after_idle(lambda ctx=launch_context: self._open_mcq_manager(initial_context=ctx))
+            elif launch_context.get("programme") == "csit":
+                self.after_idle(lambda ctx=launch_context: self._open_csit_mcq_manager(initial_context=ctx))
+            else:
+                messagebox.showinfo("Choose a study programme", "Select a School lesson or TU B.Sc. CSIT Course/Unit before creating MCQs.", parent=self)
             return
 
         old_context = self.active_context
