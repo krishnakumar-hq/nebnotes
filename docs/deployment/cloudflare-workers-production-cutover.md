@@ -25,6 +25,16 @@ The root directory is `web` because that directory contains the Next.js applicat
 
 Cloudflare Workers Builds can create and manage its deployment token from the dashboard. No Cloudflare API token needs to be committed to this repository.
 
+## GitHub Actions deployment path
+
+The repository also includes `.github/workflows/cloudflare-workers-production.yml`. After that workflow is merged to `master`, it builds and deploys the OpenNext Worker whenever a site-code change is pushed to `master`. It can also be run manually, but the deployment job is deliberately restricted to `master`.
+
+The workflow requires the repository Actions secret `CLOUDFLARE_API_TOKEN`. Create a scoped Cloudflare API token with Workers Scripts edit permission and save it under **GitHub repository → Settings → Secrets and variables → Actions → New repository secret**. The token is read only by the workflow; it is never stored in source files. The Cloudflare account ID is configured in the workflow from the account identifier used by the Pages project.
+
+The workflow checks the token, runs `wrangler whoami`, installs the lockfile-pinned dependencies, builds the Worker, and deploys it using the existing `npm run cloudflare:deploy` command. A missing or invalid token makes the deployment job fail clearly; it does not fall back to the legacy Pages adapter.
+
+The separate Cloudflare Workers Builds dashboard connection remains an alternative. Do not configure both pathways to deploy the same Worker simultaneously.
+
 ## Runtime configuration to verify
 
 `web/wrangler.toml` already declares the production `ANALYTICS_DB` and `MEDIA_DB` D1 bindings, the public Firebase client configuration, and the Worker static-assets binding. Confirm the Worker dashboard shows those bindings after the first deployment.
