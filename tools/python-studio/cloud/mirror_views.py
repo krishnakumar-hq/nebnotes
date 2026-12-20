@@ -383,8 +383,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(right, text="MCQ answers are kept out of student-visible content. Public publishing will remain locked until the quiz checks answers on the server; Cloud Draft and preview are safe.", foreground="#9A3412", wraplength=650, justify="left").pack(anchor="w", pady=(5,0))
 
         self._on_grade()
-        self._apply_initial_context()
         self._new_mcq()
+        self._apply_initial_context()
 
     def _preview_student(self):
         q = self.q_text.get("1.0", "end-1c").strip()
