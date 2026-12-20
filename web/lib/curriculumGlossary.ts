@@ -2,14 +2,60 @@ import { CHAPTERS, SUBJECTS } from '../../shared/data/curriculum';
 import { CHAPTER_NOTES } from '../../shared/data/notes';
 import {
   COMPUTER_UNIT1_NOTES,
+  COMPUTER_UNIT1_WORKED_EXAMPLES,
+  COMPUTER_UNIT1_MCQS,
+  COMPUTER_UNIT1_EXERCISES_WRITTEN,
+  COMPUTER_UNIT1_REVISION_CONCEPTS,
 } from '../../shared/data/computerUnit1Learning';
-import { COMPUTER_UNIT2_NOTES } from '../../shared/data/computerUnit2Learning';
-import { COMPUTER_UNIT3_NOTES } from '../../shared/data/computerUnit3Learning';
-import { COMPUTER_UNIT4_NOTES } from '../../shared/data/computerUnit4Learning';
-import { COMPUTER_UNIT5_NOTES } from '../../shared/data/computerUnit5Learning';
-import { COMPUTER_UNIT6_NOTES } from '../../shared/data/computerUnit6Learning';
-import { COMPUTER_UNIT7_NOTES } from '../../shared/data/computerUnit7Learning';
-import { COMPUTER_UNIT8_NOTES } from '../../shared/data/computerUnit8Learning';
+import {
+  COMPUTER_UNIT2_NOTES,
+  COMPUTER_UNIT2_WORKED_EXAMPLES,
+  COMPUTER_UNIT2_MCQS,
+  COMPUTER_UNIT2_EXERCISES_WRITTEN,
+  COMPUTER_UNIT2_REVISION_CONCEPTS,
+} from '../../shared/data/computerUnit2Learning';
+import {
+  COMPUTER_UNIT3_NOTES,
+  COMPUTER_UNIT3_WORKED_EXAMPLES,
+  COMPUTER_UNIT3_MCQS,
+  COMPUTER_UNIT3_EXERCISES_WRITTEN,
+  COMPUTER_UNIT3_REVISION_CONCEPTS,
+} from '../../shared/data/computerUnit3Learning';
+import {
+  COMPUTER_UNIT4_NOTES,
+  COMPUTER_UNIT4_WORKED_EXAMPLES,
+  COMPUTER_UNIT4_MCQS,
+  COMPUTER_UNIT4_EXERCISES_WRITTEN,
+  COMPUTER_UNIT4_REVISION_CONCEPTS,
+} from '../../shared/data/computerUnit4Learning';
+import {
+  COMPUTER_UNIT5_NOTES,
+  COMPUTER_UNIT5_WORKED_EXAMPLES,
+  COMPUTER_UNIT5_MCQS,
+  COMPUTER_UNIT5_EXERCISES_WRITTEN,
+  COMPUTER_UNIT5_REVISION_CONCEPTS,
+} from '../../shared/data/computerUnit5Learning';
+import {
+  COMPUTER_UNIT6_NOTES,
+  COMPUTER_UNIT6_WORKED_EXAMPLES,
+  COMPUTER_UNIT6_MCQS,
+  COMPUTER_UNIT6_EXERCISES_WRITTEN,
+  COMPUTER_UNIT6_REVISION_CONCEPTS,
+} from '../../shared/data/computerUnit6Learning';
+import {
+  COMPUTER_UNIT7_NOTES,
+  COMPUTER_UNIT7_WORKED_EXAMPLES,
+  COMPUTER_UNIT7_MCQS,
+  COMPUTER_UNIT7_EXERCISES_WRITTEN,
+  COMPUTER_UNIT7_REVISION_CONCEPTS,
+} from '../../shared/data/computerUnit7Learning';
+import {
+  COMPUTER_UNIT8_NOTES,
+  COMPUTER_UNIT8_WORKED_EXAMPLES,
+  COMPUTER_UNIT8_MCQS,
+  COMPUTER_UNIT8_EXERCISES_WRITTEN,
+  COMPUTER_UNIT8_REVISION_CONCEPTS,
+} from '../../shared/data/computerUnit8Learning';
 import { GRADE11_COMPUTER_UNITS_META } from '../../shared/data/grade11ComputerChapters';
 import { extractAbbreviationsFromText, isAbbreviationTerm } from '../../shared/lib/abbreviations';
 
@@ -99,15 +145,63 @@ function addAuthoredNote(note: (typeof CHAPTER_NOTES)[number]): void {
   }
 }
 
-const computerUnitNotes: Array<Array<{ title: string; content: string }>> = [
-  COMPUTER_UNIT1_NOTES,
-  COMPUTER_UNIT2_NOTES,
-  COMPUTER_UNIT3_NOTES,
-  COMPUTER_UNIT4_NOTES,
-  COMPUTER_UNIT5_NOTES,
-  COMPUTER_UNIT6_NOTES,
-  COMPUTER_UNIT7_NOTES,
-  COMPUTER_UNIT8_NOTES,
+const computerUnitContent = [
+  {
+    notes: COMPUTER_UNIT1_NOTES,
+    workedExamples: COMPUTER_UNIT1_WORKED_EXAMPLES,
+    mcqs: COMPUTER_UNIT1_MCQS,
+    written: COMPUTER_UNIT1_EXERCISES_WRITTEN,
+    revision: COMPUTER_UNIT1_REVISION_CONCEPTS,
+  },
+  {
+    notes: COMPUTER_UNIT2_NOTES,
+    workedExamples: COMPUTER_UNIT2_WORKED_EXAMPLES,
+    mcqs: COMPUTER_UNIT2_MCQS,
+    written: COMPUTER_UNIT2_EXERCISES_WRITTEN,
+    revision: COMPUTER_UNIT2_REVISION_CONCEPTS,
+  },
+  {
+    notes: COMPUTER_UNIT3_NOTES,
+    workedExamples: COMPUTER_UNIT3_WORKED_EXAMPLES,
+    mcqs: COMPUTER_UNIT3_MCQS,
+    written: COMPUTER_UNIT3_EXERCISES_WRITTEN,
+    revision: COMPUTER_UNIT3_REVISION_CONCEPTS,
+  },
+  {
+    notes: COMPUTER_UNIT4_NOTES,
+    workedExamples: COMPUTER_UNIT4_WORKED_EXAMPLES,
+    mcqs: COMPUTER_UNIT4_MCQS,
+    written: COMPUTER_UNIT4_EXERCISES_WRITTEN,
+    revision: COMPUTER_UNIT4_REVISION_CONCEPTS,
+  },
+  {
+    notes: COMPUTER_UNIT5_NOTES,
+    workedExamples: COMPUTER_UNIT5_WORKED_EXAMPLES,
+    mcqs: COMPUTER_UNIT5_MCQS,
+    written: COMPUTER_UNIT5_EXERCISES_WRITTEN,
+    revision: COMPUTER_UNIT5_REVISION_CONCEPTS,
+  },
+  {
+    notes: COMPUTER_UNIT6_NOTES,
+    workedExamples: COMPUTER_UNIT6_WORKED_EXAMPLES,
+    mcqs: COMPUTER_UNIT6_MCQS,
+    written: COMPUTER_UNIT6_EXERCISES_WRITTEN,
+    revision: COMPUTER_UNIT6_REVISION_CONCEPTS,
+  },
+  {
+    notes: COMPUTER_UNIT7_NOTES,
+    workedExamples: COMPUTER_UNIT7_WORKED_EXAMPLES,
+    mcqs: COMPUTER_UNIT7_MCQS,
+    written: COMPUTER_UNIT7_EXERCISES_WRITTEN,
+    revision: COMPUTER_UNIT7_REVISION_CONCEPTS,
+  },
+  {
+    notes: COMPUTER_UNIT8_NOTES,
+    workedExamples: COMPUTER_UNIT8_WORKED_EXAMPLES,
+    mcqs: COMPUTER_UNIT8_MCQS,
+    written: COMPUTER_UNIT8_EXERCISES_WRITTEN,
+    revision: COMPUTER_UNIT8_REVISION_CONCEPTS,
+  },
 ];
 
 for (const note of CHAPTER_NOTES) addAuthoredNote(note);
@@ -135,7 +229,7 @@ for (const entry of gradeLevelEntries) {
   });
 }
 
-computerUnitNotes.forEach((sections, index) => {
+computerUnitContent.forEach((unitContent, index) => {
   const unit = GRADE11_COMPUTER_UNITS_META[index];
   if (!unit) return;
   const source: CurriculumGlossarySource = {
@@ -147,9 +241,9 @@ computerUnitNotes.forEach((sections, index) => {
     href: unit.route,
   };
 
-  const authoredText = sections.map((section) =>
-    String(section.title || '') + '\n' + String(section.content || ''),
-  ).join('\n');
+  // Index all authored study areas for this unit: notes, solved examples,
+  // MCQ explanations, written answers and revision concepts.
+  const authoredText = JSON.stringify(unitContent);
 
   for (const item of extractAbbreviationsFromText(authoredText)) {
     addEntry(item.term, item.definition, source);
