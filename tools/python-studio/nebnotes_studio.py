@@ -2602,7 +2602,11 @@ class ContentStudio(tk.Tk):
 
     def _open_synced_record(self, item: dict, record: dict):
         # Preserve any prior draft separately; a website record ID is not a local draft ID.
-        self._autosave()
+        if not self._persist_before_selection_change(
+            content_label=self.active_content_label or self.content_label.get(),
+            context=self.active_context,
+        ):
+            return
         self.current_id = None
         self.last_loaded = None
         adapter = SourceRecordAdapter.from_fetched(item, record)
@@ -3606,10 +3610,14 @@ class ContentStudio(tk.Tk):
             except Exception as exc:
                 messagebox.showerror("MCQ draft could not be opened", str(exc), parent=self)
             return
+        if not self.suppress_autosave and self.current_id != d.get("id"):
+            if not self._persist_before_selection_change(
+                content_label=self.active_content_label or self.content_label.get(),
+                context=self.active_context or self._context(),
+            ):
+                return
         self.active_adapter = None
         self.record_source_var.set("")
-        if not self.suppress_autosave and self.current_id and self.current_id != d.get("id"):
-            self._autosave()
         self.suppress_autosave=True
         self.current_id=d.get("id");self.last_loaded=d;self.title_var.set(d.get("title",""));self.summary_var.set(d.get("summary",""));self.question_var.set(d.get("question",""));self.body.delete("1.0","end");self.body.insert("1.0",d.get("body",""));self.fields.delete("1.0","end");self.fields.insert("1.0",d.get("fieldsText") if isinstance(d.get("fieldsText"),str) else json.dumps(d.get("fields",{}),ensure_ascii=False,indent=2));self.date_ad.set(d.get("dateInput",d.get("dateInputAD",""))); self.date_system.set(d.get("dateSystem","AD"))
         self.notice_audience_var.set(str((d.get("fields") or {}).get("audience", "everyone")))
@@ -3841,16 +3849,24 @@ class ContentStudio(tk.Tk):
     def _draft_library(self):DraftLibrary(self,self._load_draft)
     def _new(self):
         if self.current_id and not messagebox.askyesno("New draft","Start a new draft? The current one will stay saved.",parent=self):return
-        self._autosave()
+        if not self._persist_before_selection_change(
+            content_label=self.active_content_label or self.content_label.get(),
+            context=self.active_context,
+        ):
+            return
         self.current_id=None;self.last_loaded=None;self.active_adapter=None
         self.record_source_var.set("")
         self.title_var.set("");self.summary_var.set("");self.question_var.set("");self.body.delete("1.0","end");self._default_fields();self.status.set("New private draft")
 
     def _load_published(self):
         try:
+            if not self._persist_before_selection_change(
+                content_label=self.active_content_label or self.content_label.get(),
+                context=self.active_context,
+            ):
+                return
             self.active_adapter = None
             self.record_source_var.set("")
-            self._autosave()
             kind=CONTENT_TYPES[self.content_label.get()]
             ctx=self._context() if kind.startswith("school-") or kind=="bachelor-resource" else {"programme":"platform"}
             folders=[]
@@ -4226,8 +4242,11 @@ class ContentStudio(tk.Tk):
                 pass
 
     def _close(self):
-        try:self._autosave()
-        except Exception:pass
+        if not self._persist_before_selection_change(
+            content_label=self.active_content_label or self.content_label.get(),
+            context=self.active_context,
+        ):
+            return
         self._stop_preview_server()
         self.destroy()
 
