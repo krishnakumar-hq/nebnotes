@@ -325,6 +325,43 @@ def validate_school_mcq_batch(records: list[dict[str, Any]]) -> list[dict[str, A
     return normalized
 
 
+def partition_school_mcq_batch(
+    current_registry: list[dict[str, Any]],
+    records: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Split a validated batch into new items and unchanged items already published."""
+    normalized = validate_school_mcq_batch(records)
+    existing_by_id = {
+        str(item.get("id") or ""): item
+        for item in current_registry
+        if isinstance(item, dict) and item.get("id")
+    }
+    comparable_fields = (
+        "programme", "grade", "stream", "subjectId", "chapterId",
+        "questionText", "options", "correctOptionKey", "mcqExplanation",
+        "marks", "difficulty", "topicTitle", "subtopicTitle",
+    )
+    new_records: list[dict[str, Any]] = []
+    already_published: list[dict[str, Any]] = []
+    for record in normalized:
+        existing = existing_by_id.get(str(record.get("id") or ""))
+        if existing is None:
+            new_records.append(record)
+            continue
+        changed = [
+            field for field in comparable_fields
+            if (existing.get(field) or None) != (record.get(field) or None)
+        ]
+        if changed:
+            raise ValueError(
+                f"MCQ '{record['id']}' is already published but its private draft has changed "
+                f"({', '.join(changed)}). Use 'Publish this MCQ' to update that published question."
+            )
+        already_published.append(record)
+    return new_records, already_published
+
+
+
 def publish_static_mcq_batch_pr(repo: Path, records: list[dict[str, Any]]) -> dict[str, Any]:
     """Publish many same-lesson MCQs through one reviewable PR and one answer-key generation."""
     normalized = validate_school_mcq_batch(records)
@@ -350,7 +387,10 @@ def publish_static_mcq_batch_pr(repo: Path, records: list[dict[str, Any]]) -> di
         registry = json.loads(registry_path.read_text(encoding="utf-8")) if registry_path.is_file() else []
         if not isinstance(registry, list) or any(not isinstance(item, dict) for item in registry):
             raise RuntimeError("The published MCQ registry must be a JSON array.")
-        for record in normalized:
+        new_records, already_published = partition_school_mcq_batch(registry, normalized)
+        if not new_records:
+            raise ValueError("Every MCQ in this lesson batch is already published unchanged. No new PR is needed.")
+        for record in new_records:
             registry = merge_published_mcq_registry(registry, record, mode="create")
         registry_path.parent.mkdir(parents=True, exist_ok=True)
         registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -375,7 +415,7 @@ def publish_static_mcq_batch_pr(repo: Path, records: list[dict[str, Any]]) -> di
             raise RuntimeError("The answer-key generator did not create shared/data/mcqAnswerKeyMap.ts.")
         map_source = map_path.read_text(encoding="utf-8")
         missing = [
-            str(record["id"]) for record in normalized
+            str(record["id"]) for record in new_records
             if re.search(r'^\s*"' + re.escape(str(record["id"])) + r'"\s*:', map_source, re.MULTILINE) is None
         ]
         if missing:
@@ -392,7 +432,7 @@ def publish_static_mcq_batch_pr(repo: Path, records: list[dict[str, Any]]) -> di
         ).stdout.splitlines()
         if sorted(staged) != sorted(modified_paths):
             raise RuntimeError("The MCQ batch PR contains an unexpected staged file set: " + ", ".join(staged))
-        message = f"content-studio: publish {len(normalized)} MCQs for Grade {grade} · {subject_id} · {chapter_id}"
+        message = f"content-studio: publish {len(new_records)} MCQs for Grade {grade} · {subject_id} · {chapter_id}"
         subprocess.run(
             ["git", "-C", str(worktree), "commit", "-m", message],
             check=True, capture_output=True, text=True,
@@ -403,12 +443,12 @@ def publish_static_mcq_batch_pr(repo: Path, records: list[dict[str, Any]]) -> di
         )
         question_list = "\n".join(
             f"- `{record['id']}`: {str(record.get('questionText') or '').strip()[:150]}"
-            for record in normalized
+            for record in new_records
         )
         scope = f"Grade {grade} / {stream or 'not specified'} / {subject_id} / {chapter_id}"
         body = (
             "## Python Studio — public school MCQ batch\n\n"
-            f"- Lesson: {scope}\n- Questions: {len(normalized)}\n\n"
+            f"- Lesson: {scope}\n- New questions: {len(new_records)}\n- Already published unchanged: {len(already_published)}\n\n"
             "### Included questions\n" + question_list + "\n\n"
             "Correct answers remain in the server-generated answer-key map. The browser receives no answer key. "
             "Students see these questions only after this PR is reviewed, merged and deployed."
@@ -420,7 +460,8 @@ def publish_static_mcq_batch_pr(repo: Path, records: list[dict[str, Any]]) -> di
         return {
             "branch": branch,
             "modifiedPaths": modified_paths,
-            "count": len(normalized),
+            "count": len(new_records),
+            "skippedCount": len(already_published),
             "prUrl": (pr_res.stdout or "").strip() if pr_res.returncode == 0 else "",
             "prNotice": (pr_res.stderr or "").strip() if pr_res.returncode != 0 else "",
         }
