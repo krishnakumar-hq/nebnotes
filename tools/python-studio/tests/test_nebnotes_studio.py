@@ -887,7 +887,7 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, \
              mock.patch.object(studio, "DRAFT_ROOT", Path(temp)), \
              mock.patch.object(studio, "atomic_json", side_effect=OSError("disk is read-only")), \
-             mock.patch.object(studio.messagebox, "showerror") as showerror:
+             mock.patch.object(studio.messagebox, "showerror", create=True) as showerror:
             saved = studio.ContentStudio._persist_before_selection_change(
                 fake, content_label="Chapter notes",
                 context={"programme": "school", "chapterId": "physics-25"},
