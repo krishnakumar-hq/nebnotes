@@ -3,7 +3,7 @@
 1. SiteLibraryWindow: Dependent filters (Grade/Stream/Subject/Chapter/Semester/Course/Unit/Type/Status/Source),
    full counts, remote master vs local HEAD SHA, and lossless record open.
 2. SchoolMcqManagerWindow: Chapter-linked School MCQ bank with single/batch private Cloud Drafts,
-   local/student-style previews and explicit public-publishing security lock.
+   local/student-style previews and validated public PR publishing through server-only answer keys.
 3. CsitManagerWindow: TU B.Sc. CSIT Manager (`/api/admin/bachelor-resources`) preserving `questions`,
    `attachments`, `blocks`, `id`, and `version`.
 4. CalendarNoticesWindow: Complete Academic Calendar (`/api/admin/calendar-events`) + Notices & Results (`/api/admin/site-content`).
