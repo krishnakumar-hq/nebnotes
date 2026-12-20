@@ -29,7 +29,14 @@ assert.ok(CURRICULUM_GLOSSARY_ENTRIES.some((entry) =>
   entry.term === 'OCR' && entry.sources.some((source) => source.subjectId === 'g11-sci-cs' && source.grade === '11'),
 ), 'Grade 11 Computer Science abbreviations must be discoverable');
 assert.ok(CURRICULUM_GLOSSARY_ENTRIES.every((entry) =>
-  entry.term && entry.definition && entry.sources.length > 0 && entry.sources.every((source) => source.href.startsWith('/subjects/')),
-), 'every glossary entry must contain an explanation and a real lesson destination');
+  entry.term && entry.definition && entry.sources.length > 0 && entry.sources.every((source) =>
+    source.href.startsWith('/subjects/') || source.href.startsWith('/grades/'),
+  ),
+), 'every glossary entry must contain an explanation and a real curriculum destination');
+for (const [term, href] of [['NEB', '/grades/11'], ['CDC', '/grades/12'], ['NCF', '/grades/11'], ['SEE', '/grades/10'], ['BLE', '/grades/8']]) {
+  assert.ok(CURRICULUM_GLOSSARY_ENTRIES.some((entry) =>
+    entry.term === term && entry.sources.some((source) => source.href === href),
+  ), term + ' should link to the grade page where its full form is displayed');
+}
 
 console.log('Glossary verification passed: ' + CURRICULUM_GLOSSARY_ENTRIES.length + ' sourced entries.');
