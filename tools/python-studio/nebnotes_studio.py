@@ -43,7 +43,7 @@ from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraf
 from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
 from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
-from cloud.preview_server import build_preview_urls, find_available_loopback_port, preview_server_ready
+from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
 from cloud.static_publisher import find_static_source_module, publish_static_record_pr
@@ -3535,7 +3535,7 @@ class ContentStudio(tk.Tk):
             page_url, draft_url = build_preview_urls(port, preview_id)
 
         self.status.set("Starting the local website renderer and verifying this saved draft…")
-        self._open_preview_when_ready(page_url, draft_url, preview_id, attempts=60)
+        self._open_preview_when_ready(page_url, draft_url, preview_id, attempts=120)
 
     def _start_preview_server(self, port: int) -> None:
         """Start an isolated Next.js development server on a dedicated loopback port."""
@@ -3562,6 +3562,7 @@ class ContentStudio(tk.Tk):
                 cwd=ROOT / "web",
                 stdout=log_handle,
                 stderr=subprocess.STDOUT,
+                env=build_preview_server_env(),
                 creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
                 start_new_session=(os.name != "nt"),
             )
@@ -3646,7 +3647,9 @@ class ContentStudio(tk.Tk):
             details = self._preview_log_tail()
             message = (
                 "The Next.js server did not serve both the preview page and its saved draft. "
-                "No content was published. Check that Node.js dependencies are installed."
+                "This can be caused by a Next.js startup/build-cache error or a competing development server; "
+                "it does not necessarily mean npm dependencies are missing. "
+                "Review the preview-server.log details below. No content was published."
             )
             if details:
                 message += "\n\nLatest server output:\n" + details[-5000:]

@@ -5,6 +5,7 @@ node_modules
 
 # Build Outputs
 .next
+web/.next-python-studio-preview
 out
 dist
 build

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import socket
 from urllib.error import HTTPError, URLError
@@ -9,6 +10,14 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 
 _PREVIEW_ID = re.compile(r"^[a-f0-9]{32}$")
+
+
+def build_preview_server_env(base_env: dict[str, str] | None = None) -> dict[str, str]:
+    """Mark a child Next.js process as the Studio preview and isolate its distDir."""
+    environment = dict(os.environ if base_env is None else base_env)
+    environment["NEBNOTES_PYTHON_STUDIO_PREVIEW"] = "1"
+    return environment
+
 
 
 def find_available_loopback_port() -> int:
