@@ -31,6 +31,8 @@ LEGACY_QUESTION_LABEL = "Short / long answer"
 
 def normalize_content_label(draft: dict[str, Any]) -> str:
     """Return the current UI label for a saved draft, including legacy records."""
+    if str(draft.get("contentType") or "") == "school-mcq-draft":
+        return "Multiple-choice question (private draft)"
     label = str(draft.get("contentLabel") or "").strip()
     if label == LEGACY_QUESTION_LABEL:
         question_type = str((draft.get("fields") or {}).get("type") or "sa").strip().lower()
@@ -156,7 +158,7 @@ def build_private_lesson_mcq_draft(
         "schemaVersion": 1,
         "id": uid,
         "contentType": "school-mcq-draft",
-        "contentLabel": "MCQ — draft only (answer-key security gate)",
+        "contentLabel": "Multiple-choice question (private draft)",
         "title": title,
         "summary": str(lesson.get("label") or f"Grade {lesson.get('grade')} · {lesson.get('subjectName') or lesson.get('subjectId')} · {lesson.get('chapterTitle') or lesson.get('chapterId')}"),
         "question": question,
