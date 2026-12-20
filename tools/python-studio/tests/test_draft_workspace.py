@@ -161,6 +161,7 @@ class LessonDraftWorkspaceTests(unittest.TestCase):
     def test_answer_type_labels_match_website_question_type_union(self):
         expected = {
             "Very short answer question": "vsa",
+            "Vocabulary question": "vocabulary",
             "Short answer question": "sa",
             "Long answer question": "la",
             "Conceptual question": "conceptual",
@@ -171,10 +172,12 @@ class LessonDraftWorkspaceTests(unittest.TestCase):
             with self.subTest(label=label):
                 self.assertEqual(question_type_for_label(label), qtype)
 
-    def test_stream_is_part_of_the_lesson_identity(self):
-        science = dict(self.context)
-        management = dict(self.context, stream="management")
-        self.assertNotEqual(context_identity(science), context_identity(management))
+    def test_legacy_context_without_stream_still_matches_exact_lesson(self):
+        legacy = dict(self.context)
+        legacy.pop("stream")
+        current = dict(self.context, stream="science")
+        self.assertEqual(context_identity(legacy), context_identity(current))
+        self.assertEqual(context_identity(dict(current, chapterId="physics-26")) != context_identity(legacy), True)
 
     def test_blank_default_chapter_form_is_not_saved_as_an_authored_draft(self):
         blank = {
