@@ -75,6 +75,8 @@ class PrivateMcqDraftTests(unittest.TestCase):
         draft = build_private_mcq_draft(self.item(3), context, record_id="physics25-mcq-topic")
         self.assertEqual(draft["record"]["topicTitle"], "25.1 Earthquake")
         self.assertEqual(draft["context"]["topicTitle"], "25.1 Earthquake")
+        self.assertEqual(draft["record"]["subtopicTitle"], "Magnitude scales")
+        self.assertEqual(draft["context"]["subtopicTitle"], "Magnitude scales")
 
     def test_missing_lesson_identity_is_rejected(self):
         for bad in (
