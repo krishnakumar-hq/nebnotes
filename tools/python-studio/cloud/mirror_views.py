@@ -1027,14 +1027,14 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 f"Grade {expected['grade']} / {expected['stream']} / "
                 f"{subject.get('name')} / {chapter.get('title')}"
             )
-            preview = "\\n".join(
+            preview = "\n".join(
                 f"{index}. {str(record.get('questionText') or '').strip()[:120]}"
                 for index, record in enumerate(records, 1)
             )
             if not messagebox.askyesno(
                 "Publish all MCQs for this lesson",
-                f"This will publish {len(records)} MCQ(s) in one reviewable PR.\\n\\n"
-                f"Lesson: {scope}\\n\\nQuestions:\\n{preview}\\n\\n"
+                f"This will publish {len(records)} MCQ(s) in one reviewable PR.\n\n"
+                f"Lesson: {scope}\n\nQuestions:\n{preview}\n\n"
                 "Every question must have four options, a correct answer and explanation. "
                 "Students see the batch only after PR review, merge and deployment.",
                 parent=self,
@@ -1045,8 +1045,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             if result.get("prUrl"):
                 messagebox.showinfo(
                     "Lesson MCQ batch PR created",
-                    f"Created one PR for {result.get('count', len(records))} MCQ(s).\\n\\n"
-                    f"{result['prUrl']}\\n\\nThe questions remain unpublished until the PR is reviewed, merged and deployed.",
+                    f"Created one PR for {result.get('count', len(records))} MCQ(s).\n\n"
+                    f"{result['prUrl']}\n\nThe questions remain unpublished until the PR is reviewed, merged and deployed.",
                     parent=self,
                 )
                 self.source_info_var.set(
@@ -1057,7 +1057,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             else:
                 messagebox.showwarning(
                     "MCQ batch branch created; PR needs attention",
-                    f"Branch: {result.get('branch', '')}\\n"
+                    f"Branch: {result.get('branch', '')}\n"
                     f"{result.get('prNotice') or 'GitHub CLI did not return a PR URL.'}",
                     parent=self,
                 )
