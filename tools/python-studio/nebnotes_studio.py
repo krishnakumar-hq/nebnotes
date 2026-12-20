@@ -1844,7 +1844,7 @@ class ContentStudio(tk.Tk):
         nav_items=(
             ("Home",lambda:self._show_workspace("home")),
             ("Study Content",lambda:self._show_workspace("study")),
-            ("Questions and MCQs",self._open_mcq_manager),
+            ("Questions and MCQs",self._open_mcq_manager_for_current_lesson),
             ("Notices and Calendar",self._open_calendar_manager),
             ("Media Library",self._open_media_library),
             ("Website Preview",self._preview),
@@ -2316,7 +2316,7 @@ class ContentStudio(tk.Tk):
         if target == "study":
             self._show_workspace("study")
         elif target == "mcqs":
-            self._open_mcq_manager()
+            self._open_mcq_manager_for_current_lesson()
         elif target == "notices":
             self._open_calendar_manager()
         elif target == "media":
@@ -3050,7 +3050,7 @@ class ContentStudio(tk.Tk):
         if not self.suppress_autosave:
             try:
                 data=self._draft_data(context_override=context, content_label_override=content_label, allow_invalid_fields=True)
-                if data["title"].strip() or data["body"].strip() or data["question"].strip():
+                if any(str(data.get(key) or "").strip() for key in ("title", "summary", "body", "question", "dateInput")):
                     DRAFT_ROOT.mkdir(parents=True,exist_ok=True)
                     atomic_json(DRAFT_ROOT/(data["id"]+".json"),data)
                     atomic_json(DRAFT_ROOT/"recovery.json",data)
@@ -3479,6 +3479,20 @@ class ContentStudio(tk.Tk):
             self.current_id=d["id"];self.status.set("Draft saved ✓ · local/private · not published");self._refresh_lesson_materials()
         except Exception as exc:messagebox.showerror("Draft not saved",str(exc),parent=self)
     def _load_draft(self,d):
+        # MCQs have a dedicated editor so their options/answer key are never
+        # misrepresented as a generic Markdown content record.
+        if isinstance(d, dict) and d.get("contentType") == "school-mcq-draft":
+            try:
+                context = d.get("context") if isinstance(d.get("context"), dict) else None
+                self._persist_before_selection_change(
+                    content_label=self.active_content_label or self.content_label.get(),
+                    context=self.active_context or self._context(),
+                )
+                self._open_mcq_manager(initial_context=context, initial_draft=d)
+                self.status.set("Reopened private MCQ in its dedicated lesson editor.")
+            except Exception as exc:
+                messagebox.showerror("MCQ draft could not be opened", str(exc), parent=self)
+            return
         self.active_adapter = None
         self.record_source_var.set("")
         if not self.suppress_autosave and self.current_id and self.current_id != d.get("id"):
