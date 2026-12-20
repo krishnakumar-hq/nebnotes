@@ -115,15 +115,17 @@ Do not use the generic composer to try to overwrite an arbitrary legacy TypeScri
 
 ### School MCQs
 
-Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject and Chapter IDs. You can author one MCQ or use **Import batch…** to parse a source containing many questions, inspect entries marked `needs_review`, and click **Save ALL as Cloud Drafts**. Each parsed question is stored as a separate private draft under that exact chapter. Use **Load private drafts** to reopen the batch later.
+Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. You can author one MCQ or use **Import batch…** to parse a source containing many questions, inspect entries marked `needs_review`, and click **Save ALL as Cloud Drafts**. Each parsed question is stored as a separate private draft under that exact lesson. Use **Load private drafts** to reopen it.
 
-- **Save Cloud Draft** and **Save ALL as Cloud Drafts** write to the private `python-studio-drafts` branch.
-- **Load private drafts** lists saved private MCQs for the currently selected chapter.
-- **Preview as Student** and **Preview in Website Renderer** are previews only.
-- **Public publishing locked (security)** is intentionally disabled. The current public quiz still has a client-visible answer-key path. New MCQs are not visible to students until server-side answer checking is implemented and verified.
+- **Save Cloud Draft** and **Save ALL as Cloud Drafts** save privately; they do not publish.
+- **Load private drafts** lists saved private MCQs for the current lesson.
+- **Preview as Student** and **Preview in Website Renderer** let you inspect the question without publishing it.
+- **Create Public MCQ PR** validates the Published status, exact Grade/Subject/Chapter destination, four A–D options, correct answer and explanation. It adds the question to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens a GitHub PR.
+- Students see the question only after the content PR passes required checks, is reviewed and merged, and the production website deployment succeeds. The question/options are sent to the browser without the answer key. The server grades a verified student's submission and then returns correct/incorrect feedback and the explanation.
 
-Do not confuse “saved privately” with “published to the lesson page.” The private draft payload includes the selected chapter IDs so it is filed correctly, but public MCQ release is a separate security-gated change.
+**CSIT programming MCQs:** choose TU B.Sc. CSIT → Semester → Course → Unit in the main Study Content composer. Structured MCQs are extracted into the same server-only registry, keeping correctIndex out of the public course resource; long-answer questions remain in the normal resource. The published MCQ player appears on that matching CSIT Unit page.
 
+New Studio MCQs use this secure server-graded path. This does not migrate every older static website quiz or the mobile quiz screen; those legacy quiz flows remain separate technical work.
 ### TU B.Sc. CSIT
 
 For a new resource, use the main lesson composer: choose **TU B.Sc. CSIT**, then Semester → official Course → Unit. The Course ID is assigned from the repository's verified course registry. Do not invent or type one.
@@ -160,7 +162,7 @@ A GitHub pull request being created is not the same as a page being published. F
 - **D1 save returns a version conflict:** reload the current website record, compare versions, then re-apply the intended edit. Do not force an overwrite.
 - **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the `tsx` dependency under root `node_modules` (npm workspace-hoisted) or `web/node_modules`. Run `npm ci --legacy-peer-deps` from the repository root if needed.
 - **Website preview does not open:** launch with `tools/python-studio/RUN_PYTHON_STUDIO.bat`. The renderer binds to a dedicated `127.0.0.1` port and uses the isolated `web/.next-python-studio-preview` output directory. Check `tools/python-studio/drafts/preview-server.log`. Run `npm ci --legacy-peer-deps` only if `npm ls --workspace web --depth=0` reports missing or invalid dependencies, or the package lock has changed.
-- **MCQ publishing is locked:** this is intentional. Newly authored/imported MCQs can be saved as private chapter-linked Cloud Drafts and previewed locally, but public release is disabled until every student-facing quiz uses server-side answer checking. Do not try to bypass the lock by adding a correct answer to public client data.
+- **MCQ PR does not show the question yet:** private Cloud Drafts are not public. A school MCQ must be set to Published and sent with Create Public MCQ PR; a CSIT resource must be published from its exact Course/Unit. Merge the generated content PR and wait for a successful production deployment. Check that learning-progress recording is enabled for the student if attempt storage reports an opt-out.
 - **Launcher fails:** read tools/python-studio/logs/startup.log.
 
 Never paste access tokens into GitHub issues, pull-request descriptions, content drafts, screenshots, or this documentation.
