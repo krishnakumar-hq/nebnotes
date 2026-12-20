@@ -13,6 +13,7 @@ type PublishedMcqRecord = {
   id?: string;
   programme?: string;
   grade?: string;
+  stream?: string;
   subjectId?: string;
   chapterId?: string;
   topicTitle?: string;
@@ -118,7 +119,7 @@ export async function POST(req: NextRequest) {
   const attemptId = 'mcq_' + crypto.randomUUID().replace(/-/g, '');
   const assessmentId = isCsit
     ? 'published-mcq:csit:' + subjectId + ':' + lessonId
-    : 'published-mcq:school:' + String(record.grade || '') + ':' + String((record as PublishedMcqRecord & { stream?: string }).stream || '') + ':' + subjectId + ':' + lessonId;
+    : 'published-mcq:school:' + String(record.grade || '') + ':' + String(record.stream || '') + ':' + subjectId + ':' + lessonId;
   const totalPublishedQuestions = (publishedMcqs as PublishedMcqRecord[]).filter((item) =>
     item.status === 'published' &&
     (item.programme || 'school') === programme &&
@@ -126,7 +127,7 @@ export async function POST(req: NextRequest) {
     String(item.chapterId || item.unitId || '') === lessonId &&
     (isCsit || (
       String(item.grade || '') === String(record.grade || '') &&
-      String((item as PublishedMcqRecord & { stream?: string }).stream || '') === String((record as PublishedMcqRecord & { stream?: string }).stream || '')
+      String(item.stream || '') === String(record.stream || '')
     ))
   ).length;
 
