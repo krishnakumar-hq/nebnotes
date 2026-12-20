@@ -4,38 +4,40 @@ This is a manual authoring tool. You write or paste academic material, validate 
 
 ## 1. Install and launch
 
-Use the updated repository worktree:
+Use the maintained integration checkout:
 
-`C:\Krishna\EduAPP-cloud-studio-integration-updated`
+\`C:\Krishna\EduAPP-cloud-studio-integration\`
+
+Keep the separate preservation checkout \`C:\Krishna\EduAPP\` untouched. Do not clone over it or copy an old Studio folder on top of the integration checkout.
 
 Open PowerShell:
 
-```powershell
-Set-Location "C:\Krishna\EduAPP-cloud-studio-integration-updated"
+\`\`\`powershell
+Set-Location "C:\Krishna\EduAPP-cloud-studio-integration"
 git status --short --branch
 git rev-parse HEAD
-```
+\`\`\`
 
-Update only after the relevant PR is merged:
+Only install the fix after its GitHub pull request has been merged into \`master\`. Then update this integration checkout with the fast-forward-only commands below:
 
-```powershell
+\`\`\`powershell
 git fetch origin
 git merge --ff-only origin/master
-```
+\`\`\`
 
-The repository pins Node.js 24.12.0 in `.node-version`. Use that version for the most consistent local environment. Node dependencies have already been installed in this workspace. Run `npm ci --legacy-peer-deps` again only if the lockfile/dependencies change or diagnostics report missing packages.
+The repository pins Node.js 24.12.0 in \`.node-version\`. Use that version for the most consistent local environment. Run \`npm ci --legacy-peer-deps\` from the repository root only if diagnostics report missing Node packages or the lockfile/dependencies have changed.
 
 Launch:
 
-```powershell
+\`\`\`powershell
 & ".\tools\python-studio\RUN_PYTHON_STUDIO.bat"
-```
+\`\`\`
 
-The launcher creates/maintains `tools/python-studio/.venv` and installs the pinned Python requirements when needed.
+The launcher creates/maintains \`tools/python-studio/.venv\` and installs the pinned Python requirements when needed.
 
 Logs:
-- Startup: `tools/python-studio/logs/startup.log`
-- Preview: `tools/python-studio/drafts/preview-server.log`
+- Startup: \`tools/python-studio/logs/startup.log\`
+- Preview: \`tools/python-studio/drafts/preview-server.log\`
 
 ## 2. One lesson can contain many separate materials
 
@@ -50,13 +52,15 @@ Under that same lesson, you can save independent items:
 - Assignments
 - MCQs (private drafts until the answer-key security work is complete)
 
-Switching the Content type saves the current item and looks for the matching saved item at the same lesson location. When you switch back, the saved item should reopen instead of showing a blank editor.
+Changing the Content type saves the current item under its own type and returns the matching saved item for the same lesson. Chapter Notes, Short Answers, Long Answers, Numericals and other records are separate materials; they do not replace one another.
 
-Use **New** to create another item of the same type. For example, save Short-answer Question 1, click New, then create Short-answer Question 2.
+**Save-failure protection:** the editor must not clear your current text when a local draft cannot be written. The content-type or lesson change is cancelled, the old selection is restored, and an error is shown. Fix the disk/permission problem and save again before switching. A failed save must never silently discard the open material.
 
-Use **Lesson Materials…** to view all separate items saved under the currently selected lesson. Double-click a row to reopen it. The list includes MCQ private drafts, which reopen in the dedicated MCQ editor.
+Use **New item in this lesson** to create another independent item of the same type. For example, create Short-answer Question 1, click New item, then create Short-answer Question 2. Each item has its own draft ID and remains attached to the same selected lesson.
 
-Keep Topic/Subtopic names consistent for materials that belong together. A different topic or chapter is a different lesson location.
+Use **Lesson Materials…** to view all separate items saved under the selected lesson. Double-click a row to reopen it. MCQ private drafts appear in this list and reopen in the dedicated MCQ editor.
+
+The lesson match includes Grade, Stream, Subject, Chapter, Course/Unit where applicable, and the selected Topic/Subtopic. Keep Topic/Subtopic consistent when items should appear together. A different topic or chapter is a different lesson location.
 
 ## 3. Where to write: Markdown + LaTeX Source
 
@@ -126,8 +130,9 @@ Do not use the old general Content type called “MCQ — draft only”. New MCQ
 3. Use the separate **Topic**, **Subtopic** and optional **Curriculum ref** fields for the question. Topic/Subtopic identify where the MCQ belongs; Curriculum ref is an optional source/curriculum identifier, not the subtopic.
 4. Click **Import Text…** and paste numbered questions with options A–D, an Answer/Key line, and optional Explanation/Marks.
 5. Click **Parse MCQs**. Inspect every row. Missing options, missing answer keys or ambiguous keys are marked for review.
-6. Click **Save ALL as private lesson drafts**. Each MCQ becomes a separate private item with the same lesson context.
-7. Open **Lesson Materials…** in Study Content to see the imported MCQs beside the chapter notes and other question types. Double-click one to reopen it.
+6. Click **Save ALL as private lesson drafts**. This writes one separate JSON draft per parsed MCQ into the same local draft store used by Lesson Materials. For 22 parsed questions, it creates 22 separate lesson-linked items, not one combined question or a randomly assigned set.
+7. The selected Grade, Stream, Subject, Chapter, Topic and Subtopic are copied into every question's context. The lesson list uses that context to show the MCQs alongside the other materials for that exact lesson.
+8. Open **Lesson Materials…** in Study Content to see the imported MCQs beside Chapter Notes and other question types. Double-click one to reopen it in the MCQ editor.
 8. Use **Preview as Student** or **Preview in Website Renderer** to inspect the MCQ.
 
 You can also Load Selected into Editor and click **Save Private Lesson Draft** to save or update just one item.
@@ -158,7 +163,7 @@ Advanced fields contain machine-readable values used by the site, for example:
 
 Most authors should leave the defaults unchanged. Edit JSON only if you know the exact field name and data type. Keep valid JSON syntax.
 
-There is no separate Instructor login/role field in the current editor. The optional `author` value on supported records is content attribution only; it does not create an instructor account or grant permissions.
+There is no separate Instructor account/role field in this composer. The CSIT default `author` field is attribution text (for example, “NEB Notes Nepal”), not a teacher login, instructor identity or permission switch. Leave it at the default unless you are intentionally changing the displayed author/attribution.
 
 ## 7. Templates: insert an outline, not completed content
 
@@ -182,7 +187,7 @@ The Course and Unit lists come from the repository's registered curriculum. Pyth
 
 **CSIT Resources…** is a separate manager for viewing/editing existing repository-backed or D1 CSIT resources. When you select a record, it displays the registered course name and Course ID as read-only values. The ID is a system key, not a field you should invent or edit.
 
-The current registered programme is **TU B.Sc. CSIT**. There is no separate “VCS” curriculum registered in the current Studio catalog. If “VCS” refers to another programme, it needs its own curriculum registration rather than being typed into a CSIT Course ID.
+The current registered programme in this catalogue is **TU B.Sc. CSIT**. “VCS” is not a separate registered programme/course in the current Studio catalogue. Do not invent a VCS or CSIT Course ID; a new programme needs an explicitly verified curriculum registration first.
 
 ## 9. Save, preview and publish are different
 
