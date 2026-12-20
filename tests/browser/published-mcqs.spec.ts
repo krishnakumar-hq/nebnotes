@@ -45,6 +45,10 @@ test('published chapter MCQs render in Study Tools without exposing or enabling 
   const response = await page.goto('/study-tools', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(200);
 
+  // CookieConsent only renders this button after its client mount effect runs.
+  // Dismissing it gives the test a real hydration-ready signal before interacting
+  // with the Study Tools tabs, which otherwise can be clicked before React binds handlers.
+  await page.getByRole('button', { name: 'Reject Optional Cookies' }).click();
   await page.getByRole('button', { name: /Practice Quiz/ }).click();
   await expect(page.getByText('What is the SI unit of force?')).toBeVisible();
   await expect(page.getByText('Newton')).toBeVisible();
