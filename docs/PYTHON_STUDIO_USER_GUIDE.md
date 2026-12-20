@@ -145,7 +145,7 @@ $$
 - Bold is for emphasis inside text and labels, such as `**Answer:**`.
 - Inline mathematics uses a single dollar pair, such as `$M_L$` or `$v=f\lambda$`.
 - A standalone/display formula uses `$` on its own lines.
-- For numbered chapter sections, use a Markdown heading such as `## 25. Recent Trends in Physics` or `### 25.1 Earthquake`. Avoid typing a bare `25.` on a line when you mean a heading; Markdown may treat it as the start of an ordered list.
+- For numbered chapter sections, type the number as part of a heading: `## 25. Recent Trends in Physics` or `### 25.1 Earthquake`. A bare line such as `25. Recent Trends in Physics` is parsed as a numbered-list item, not a chapter heading.
 - Fractions need two braced arguments: `\frac{numerator}{denominator}`.
 - Text and units inside math need braces: `\text{m}`.
 - Do not invent a missing number, unit or equation argument. Correct the source or flag it for author review.
@@ -228,56 +228,45 @@ Most authors should leave this panel closed. Use it only when the specific resou
 
 The normal CSIT resource metadata currently has an **author** field which defaults to **NEB Notes Nepal**. There is no required instructor field in the main lesson composer. Do not add an invented `instructorId` or change author metadata unless the website schema is extended to support it.
 
-## 7. MCQ bank — private drafts and public publishing
+## 7. MCQs are attached to the selected lesson
 
-Use **MCQ bank for this chapter…** after selecting a Grade, Stream, Subject and Chapter. The bank inherits the selected Topic and Subtopic so questions remain attached to the right lesson.
+For school lessons, first select **Grade → Stream → Subject → Chapter** in Study Content. Optional Topic and Subtopic are carried into the MCQ manager.
 
-Each MCQ must have a question, four non-empty A–D options, a correct option, and a clear explanation. The publisher refuses missing or conflicting answer data.
+There are two ways to open the same lesson-linked manager:
+- Click **MCQ bank for this lesson…**.
+- Choose **Multiple-choice question (MCQ)** in **What are you adding?**. The current notes/question item is saved first, the MCQ manager opens with the same lesson selected, and the selector returns to the previous content type. That return is intentional: MCQs are managed as a separate question bank, not written into the notes text box.
 
-### Add and publish one school MCQ
+### One MCQ
 
-1. Select the exact Grade, Stream, Subject, Chapter, Topic and Subtopic.
-2. Open **MCQ bank for this chapter…**, then choose **New MCQ**.
-3. Write the question and all four options; set the correct answer and explanation.
-4. Use **Preview as Student** and **Preview in Website Renderer** to review the wording and layout.
-5. Keep **Status** set to **Published**.
-6. Click **Create Public MCQ PR**. The Studio validates the destination and answer fields, then creates a GitHub pull request. It does not publish directly to the live site.
-7. Review the PR, required checks and deployment preview. The question becomes visible only after the PR is merged and the production deployment succeeds.
+1. Open the manager and click **New MCQ**.
+2. Enter the question, all four A–D options, the correct option and a clear explanation.
+3. Use **Preview as Student** and **Preview in Website Renderer**.
+4. Click **Save Private Draft** to keep it private, or **Publish this MCQ** to create one reviewable content PR.
 
-The correct answer and explanation stay in a server-only registry. The student-facing API returns the question and options without the answer key. After a verified student submits an option, the server grades it and returns correct/incorrect feedback and the explanation.
+### A batch, such as 22 MCQs
 
-### Import a batch (for example, 22 MCQs)
+1. Keep the correct Grade, Stream, Subject and Chapter selected.
+2. Click **Import batch…**, paste the numbered questions with A–D options, an Answer/Key line and an Explanation for each question, then click **Parse MCQs**.
+3. Inspect the entire parsed list. Do not publish items marked **NEEDS REVIEW** until their missing/ambiguous answer data is corrected.
+4. Click **Save ALL as Cloud Drafts**. This saves each question as its own private record on the `python-studio-drafts` branch; it does not publish any question.
+5. Click **Publish all lesson MCQs**. The manager collects private MCQ drafts for the exact selected Grade, Stream, Subject and Chapter, validates them together, and creates **one** reviewable content PR for the new questions in that lesson.
 
-The importer recognises numbered questions, four labelled options, an Answer/Key line, optional Explanation and optional Marks. Example:
+You do not need to reopen and publish 22 questions one by one. The batch action is specifically for one lesson; it rejects mixed destinations and review-flagged questions. Already-published unchanged questions are skipped to avoid duplicate publication.
 
-\`\`\`text
-1. What is the SI unit of force?
-A) Joule
-B) Newton
-C) Watt
-D) Pascal
-Answer: B
-Explanation: Force is measured in newtons.
-Marks: 1
-\`\`\`
+### What “draft only” means
 
-1. Keep the correct Grade, Stream, Subject, Chapter, Topic and Subtopic selected.
-2. Open **Import batch…**, paste the questions, and click **Parse MCQs**.
-3. Review entries marked **needs_review**. Resolve missing or conflicting answer keys before publication.
-4. Click **Save ALL as Cloud Drafts** to save each parsed question separately.
-5. Reopen each private draft, review it, set its status to **Published**, and use **Create Public MCQ PR**. Each published question is attached to the selected lesson; saving a private batch does not make it public.
+A private MCQ draft is a saved question that students cannot see. It is stored separately from public lesson content. The old label **MCQ — draft only** is a legacy label, not the workflow to choose. Use **Multiple-choice question (MCQ)** or **MCQ bank for this lesson…**.
 
-### CSIT MCQs for programming courses
+A public MCQ action creates a GitHub pull request; it does not immediately make the question live. The software PR #84 must first be merged and deployed so the secure student player and server grading API exist. After that, each MCQ content PR must also pass checks, be reviewed, merged and deployed. Correct answers and explanations stay server-side until a verified student submits an answer.
 
-Use the main Studio composer and choose **TU B.Sc. CSIT → Semester → Course → Unit** from the verified course catalogue. Set the Bachelor resource type to **mcqs** and place structured questions in the \`questions\` field. Each MCQ needs a question, four options, a valid \`correctIndex\` (0–3) or \`correctOptionKey\` (A–D), and an explanation in \`answer\`, \`explanation\` or \`mcqExplanation\`.
+### TU B.Sc. CSIT MCQs
 
-When the CSIT resource is published:
-- MCQs are extracted into the server-only published MCQ registry and are not copied into the browser-visible \`correctIndex\` resource payload.
-- Long-answer questions without options remain in the normal CSIT course resource.
-- Every published MCQ retains the verified Course ID, Unit ID and semester, for example CSC115 → Unit 6.
-- The student MCQ player appears on the matching CSIT Unit page. Students must sign in with a verified email to submit answers and save attempts.
+1. Select **Programme: TU B.Sc. CSIT → Semester → Course → Unit** in Study Content.
+2. Choose **Multiple-choice question (MCQ)** or use the lesson MCQ action. The dedicated CSIT MCQ window inherits that exact registered Course and Unit.
+3. Add each question to the unit queue. Provide four options, a correct option and an explanation.
+4. Save a private draft or use **Publish for Students (Create PR)** to create one reviewable PR for the queue.
 
-The existing **Save Cloud Draft** action remains private. **Create Public MCQ PR** is the public release path for the school MCQ bank; the main CSIT composer creates a content PR using the exact CSIT unit destination.
+Do not put CSIT MCQs in a random course. The stored record retains the registered Course ID and Unit ID. The converter moves MCQs into the server-only registry and keeps non-MCQ/long-answer questions in the normal CSIT resource.
 
 ## 8. Save, preview, Cloud and publishing — what each action does
 
