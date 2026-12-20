@@ -29,6 +29,7 @@ from cloud.block_model import (
     stage_block_media,
     upload_staged_media_to_d1,
     validate_blocks_for_publish,
+    validate_math_markdown,
 )
 from cloud.diagnostics import auto_repair_issues, run_full_diagnostics
 from cloud.importers import compress_image_preserving_gif, import_docx, import_pdf, import_pptx
@@ -243,6 +244,99 @@ class OrderedBlockModelTests(unittest.TestCase):
         self.assertIn("E = mc^2", body)
         self.assertEqual(len(matts), 2)
         self.assertEqual([b["type"] for b in mblocks], ["text", "attachment", "attachment"])
+
+    def test_markdown_heading_emphasis_normalizes_in_visual_block_round_trip(self):
+        source = (
+            "# **Chapter 25: Recent Trends in Physics**\n\n"
+            "## **25.1 Earthquake**\n\n"
+            "### **25.1.1 Introduction**\n\n"
+            "**1. Focus or Hypocentre**\n\n"
+            "The **focus** is the point where an earthquake originates."
+        )
+        parsed = markdown_to_blocks(source)
+        headings = [
+            (block["level"], block["text"])
+            for block in parsed
+            if block["type"] == "heading"
+        ]
+        self.assertEqual(
+            headings,
+            [
+                (1, "Chapter 25: Recent Trends in Physics"),
+                (2, "25.1 Earthquake"),
+                (3, "25.1.1 Introduction"),
+                (4, "1. Focus or Hypocentre"),
+            ],
+        )
+
+        canonical = blocks_to_markdown(parsed)
+        self.assertIn("# Chapter 25: Recent Trends in Physics", canonical)
+        self.assertIn("## 25.1 Earthquake", canonical)
+        self.assertIn("### 25.1.1 Introduction", canonical)
+        self.assertIn("#### 1. Focus or Hypocentre", canonical)
+        self.assertNotIn("**Chapter 25", canonical)
+        self.assertNotIn("**25.1 Earthquake", canonical)
+        self.assertNotIn("**1. Focus", canonical)
+        self.assertIn("The **focus** is the point", canonical)
+
+        reparsed = markdown_to_blocks(canonical)
+        reparsed_headings = [
+            (block["level"], block["text"])
+            for block in reparsed
+            if block["type"] == "heading"
+        ]
+        self.assertEqual(reparsed_headings, headings)
+
+    def test_math_preflight_rejects_broken_latex_and_accepts_valid_inline_and_display_math(self):
+        valid = (
+            "Heading with inline math $M_L$ and $m_b$.\n\n"
+            "$$\n"
+            r"\frac{A_2}{A_1}=10^{M_2-M_1}" + "\n"
+            "$$\n\n"
+            r"$1\,\text{nm}=10^{-9}\,\text{m}$"
+        )
+        self.assertEqual(validate_math_markdown(valid), [])
+
+        invalid = (
+            "Amplitude ratio:\n\n"
+            "$$" + "\\" + "\n"
+            r"\frac=10^" + "\\" + "\n$$\n\n"
+            "$$\n"
+            r"\boxed=100}" + "\n"
+            r"\=10^3" + "\n$$"
+        )
+        issues = validate_math_markdown(invalid)
+        self.assertTrue(any("extra backslash" in issue or "single backslash" in issue for issue in issues), issues)
+        self.assertTrue(any(r"\frac" in issue and "braced argument" in issue for issue in issues), issues)
+        self.assertTrue(any(r"\boxed" in issue and "braced argument" in issue for issue in issues), issues)
+        self.assertTrue(any("unmatched closing brace" in issue for issue in issues), issues)
+        self.assertTrue(any(r"\=" in issue for issue in issues), issues)
+
+        parsed = markdown_to_blocks(invalid)
+        publish_issues = validate_blocks_for_publish(parsed)
+        self.assertTrue(any(issue.startswith("Math formatting:") for issue in publish_issues), publish_issues)
+
+    def test_bold_outline_headings_nest_beneath_their_parent_and_keep_answer_labels_as_text(self):
+        source = (
+            "## **25.1 Earthquake**\n\n"
+            "#### **Important Magnitude Scales**\n\n"
+            "**1. Richter Magnitude ($M_L$)**\n\n"
+            "**Answer:**\n\n"
+            "The local magnitude scale uses recorded seismic waves."
+        )
+        parsed = markdown_to_blocks(source)
+        headings = [(item["level"], item["text"]) for item in parsed if item["type"] == "heading"]
+        self.assertEqual(
+            headings,
+            [
+                (2, "25.1 Earthquake"),
+                (4, "Important Magnitude Scales"),
+                (5, "1. Richter Magnitude ($M_L$)"),
+            ],
+        )
+        canonical = blocks_to_markdown(parsed)
+        self.assertIn("**Answer:**", canonical)
+        self.assertNotIn("##### Answer:", canonical)
 
     def test_windows_or_local_paths_are_blocked_until_staged_and_uploaded(self):
         local_blocks = [

@@ -308,9 +308,208 @@ def is_local_file_path(src: str) -> bool:
     return Path(val).is_file()
 
 
-def validate_blocks_for_publish(blocks: list[dict[str, Any]]) -> list[str]:
-    """Verify no ordered block contains an unpublished local OS path or invalid media reference."""
+
+def _read_latex_group(source: str, start: int) -> int | None:
+    """Return the index after one balanced {...} argument, or None when missing."""
+    index = start
+    while index < len(source) and source[index].isspace():
+        index += 1
+    if index >= len(source) or source[index] != "{":
+        return None
+    depth = 0
+    while index < len(source):
+        char = source[index]
+        if char in "{}":
+            backslashes = 0
+            cursor = index - 1
+            while cursor >= 0 and source[cursor] == "\\":
+                backslashes += 1
+                cursor -= 1
+            if backslashes % 2 == 0:
+                if char == "{":
+                    depth += 1
+                else:
+                    depth -= 1
+                    if depth == 0:
+                        return index + 1
+        index += 1
+    return None
+
+
+def validate_math_markdown(markdown: str) -> list[str]:
+    """Report malformed Markdown math and common incomplete LaTeX commands.
+
+    This is a strict preflight, not an auto-corrector: formulas with missing
+    information must be fixed in the author's source rather than guessed.
+    """
     errors: list[str] = []
+    lines = (markdown or "").splitlines()
+    in_fence = False
+    fence_marker = ""
+    in_display = False
+    display_start = 0
+    display_lines: list[tuple[int, str]] = []
+    tick = chr(96)
+
+    def inspect_expression(expression_lines: list[tuple[int, str]]) -> None:
+        if not expression_lines or not any(value.strip() for _, value in expression_lines):
+            source_line = expression_lines[0][0] if expression_lines else display_start or 1
+            errors.append(f"Line {source_line}: math expression is empty.")
+            return
+
+        expression = "\n".join(value for _, value in expression_lines)
+        first_line = expression_lines[0][0]
+
+        for line_number, source_line in expression_lines:
+            trailing = re.search(r"(\\+)\s*$", source_line)
+            if trailing and len(trailing.group(1)) % 2:
+                errors.append(
+                    f"Line {line_number}: math ends with a single backslash. "
+                    "Remove it, or use two backslashes only for a row break in an aligned equation."
+                )
+
+        depth = 0
+        for char_index, char in enumerate(expression):
+            if char not in "{}":
+                continue
+            backslashes = 0
+            cursor = char_index - 1
+            while cursor >= 0 and expression[cursor] == "\\":
+                backslashes += 1
+                cursor -= 1
+            if backslashes % 2:
+                continue
+            depth += 1 if char == "{" else -1
+            if depth < 0:
+                errors.append(f"Line {first_line}: math contains an unmatched closing brace.")
+                depth = 0
+                break
+        if depth > 0:
+            errors.append(f"Line {first_line}: math contains an unclosed opening brace.")
+
+        for command_match in re.finditer(
+            r"\\(frac|dfrac|tfrac|boxed|text|mathrm|mathbf|mathit|operatorname|sqrt)\b",
+            expression,
+        ):
+            command = command_match.group(1)
+            position = command_match.end()
+            if command == "sqrt":
+                while position < len(expression) and expression[position].isspace():
+                    position += 1
+                if position < len(expression) and expression[position] == "[":
+                    close = expression.find("]", position + 1)
+                    if close < 0:
+                        errors.append(f"Line {first_line}: \\sqrt has an unclosed optional root index.")
+                        continue
+                    position = close + 1
+
+            first_group_end = _read_latex_group(expression, position)
+            if first_group_end is None:
+                errors.append(f"Line {first_line}: \\{command} must be followed by a braced argument.")
+                continue
+
+            if command in {"frac", "dfrac", "tfrac"}:
+                if _read_latex_group(expression, first_group_end) is None:
+                    errors.append(
+                        f"Line {first_line}: \\{command} must have two braced arguments, "
+                        "for example \\frac{numerator}{denominator}."
+                    )
+
+        if re.search(r"\\=(?=\s|[0-9])", expression):
+            errors.append(f"Line {first_line}: invalid LaTeX command \\=; remove the stray backslash.")
+
+        environment_stack: list[str] = []
+        for match in re.finditer(r"\\(begin|end)\{([^{}]+)\}", expression):
+            action, name = match.groups()
+            if action == "begin":
+                environment_stack.append(name)
+            elif not environment_stack or environment_stack[-1] != name:
+                errors.append(f"Line {first_line}: LaTeX environment \\end{{{name}}} does not match its opening environment.")
+                break
+            else:
+                environment_stack.pop()
+        if environment_stack:
+            errors.append(f"Line {first_line}: LaTeX environment \\begin{{{environment_stack[-1]}}} has no matching \\end.")
+
+    for line_number, line in enumerate(lines, start=1):
+        fence = re.match(r"^\s*(" + re.escape(tick) + r"{3,}|~{3,})", line)
+        if fence:
+            marker = fence.group(1)[:3]
+            if not in_fence:
+                in_fence, fence_marker = True, marker
+            elif marker.startswith(fence_marker):
+                in_fence, fence_marker = False, ""
+            continue
+        if in_fence:
+            continue
+
+        if in_display:
+            close_at = line.find("$$")
+            if close_at >= 0:
+                before = line[:close_at]
+                if before.strip():
+                    display_lines.append((line_number, before))
+                inspect_expression(display_lines)
+                display_lines = []
+                in_display = False
+                if line[close_at + 2:].strip():
+                    errors.append(f"Line {line_number}: put text after a display equation on a separate Markdown line.")
+            else:
+                display_lines.append((line_number, line))
+            continue
+
+        open_at = line.find("$$")
+        if open_at >= 0:
+            before = line[:open_at]
+            remainder = line[open_at + 2:]
+            if before.strip():
+                errors.append(f"Line {line_number}: put a display equation on its own Markdown line.")
+            close_at = remainder.find("$$")
+            if close_at >= 0:
+                expression = remainder[:close_at]
+                if expression.strip():
+                    inspect_expression([(line_number, expression)])
+                if remainder[close_at + 2:].strip():
+                    errors.append(f"Line {line_number}: put text after a display equation on a separate Markdown line.")
+            else:
+                if remainder.strip() == "\\":
+                    errors.append(f"Line {line_number}: display-math opener has an extra backslash; use $$ alone.")
+                in_display = True
+                display_start = line_number
+                display_lines = [(line_number, remainder)] if remainder.strip() else []
+            continue
+
+        without_code = re.sub(re.escape(tick) + r"[^" + re.escape(tick) + r"]*" + re.escape(tick), "", line)
+        dollar_positions: list[int] = []
+        for char_index, char in enumerate(without_code):
+            if char != "$":
+                continue
+            backslashes = 0
+            cursor = char_index - 1
+            while cursor >= 0 and without_code[cursor] == "\\":
+                backslashes += 1
+                cursor -= 1
+            if backslashes % 2 == 0:
+                dollar_positions.append(char_index)
+        if len(dollar_positions) % 2:
+            errors.append(f"Line {line_number}: inline dollar-math delimiter is not paired.")
+            continue
+        for pair_index in range(0, len(dollar_positions), 2):
+            expression = without_code[dollar_positions[pair_index] + 1:dollar_positions[pair_index + 1]]
+            inspect_expression([(line_number, expression)])
+
+    if in_display:
+        errors.append(f"Line {display_start}: display equation was opened with $$ but has no closing $$ delimiter.")
+        inspect_expression(display_lines)
+    return list(dict.fromkeys(errors))
+
+
+def validate_blocks_for_publish(blocks: list[dict[str, Any]]) -> list[str]:
+    """Verify math syntax and that ordered blocks contain no unpublished local paths."""
+    errors = [
+        f"Math formatting: {issue}"
+        for issue in validate_math_markdown(blocks_to_markdown(blocks))
+    ]
     for idx, blk in enumerate(blocks, start=1):
         btype = blk.get("type", "paragraph")
         src = str(blk.get("src") or blk.get("url") or "").strip()
@@ -529,6 +728,13 @@ _MEDIA_LINE_RE = re.compile(
 )
 
 
+def _strip_heading_emphasis(value: str) -> str:
+    """Remove only a complete outer Markdown emphasis wrapper from a heading label."""
+    text = str(value or "").strip()
+    wrapped = re.fullmatch(r"(\*{1,3}|_{1,3})(.+?)\1", text)
+    return wrapped.group(2).strip() if wrapped else text
+
+
 def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
     """Parse existing Markdown + LaTeX + media tokens into ordered blocks losslessly."""
     if not markdown or not markdown.strip():
@@ -543,6 +749,53 @@ def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
         para_buf.clear()
         if text:
             blocks.append(new_block("paragraph", text=text))
+
+
+    heading_stack: list[tuple[int, str]] = []
+
+    def remember_heading(level: int, title: str) -> None:
+        while heading_stack and heading_stack[-1][0] >= level:
+            heading_stack.pop()
+        heading_stack.append((level, title))
+
+    emphasis_labels = {
+        "answer", "explanation", "difference in magnitude", "amplitude ratio",
+        "energy ratio", "given", "to find", "solution", "working",
+        "substitution", "calculation", "therefore", "final answer", "note",
+    }
+
+    def is_emphasis_label(title: str) -> bool:
+        return re.sub(r"\s+", " ", title.strip()).rstrip(":").casefold() in emphasis_labels
+
+    def is_list_item_heading(title: str) -> bool:
+        return bool(re.match(r"^(?:\d+[.)]\s+|[A-Z]\.\s+)", title))
+
+    def infer_bold_heading_level(title: str) -> int:
+        dotted = re.match(r"^(\d+(?:\.\d+)+)\s+", title)
+        if dotted:
+            return min(6, len(dotted.group(1).split(".")))
+
+        if re.match(r"^\d+[.)]\s+", title):
+            parent = next(
+                (level for level, parent_title in reversed(heading_stack)
+                 if not is_list_item_heading(parent_title)),
+                heading_stack[-1][0] if heading_stack else 1,
+            )
+            return min(6, parent + 1)
+
+        if re.match(r"^[A-Z]\.\s+", title):
+            parent = next(
+                (level for level, parent_title in reversed(heading_stack)
+                 if re.match(r"^\d+[.)]\s+", parent_title)),
+                next(
+                    (level for level, parent_title in reversed(heading_stack)
+                     if not is_list_item_heading(parent_title)),
+                    heading_stack[-1][0] if heading_stack else 2,
+                ),
+            )
+            return min(6, parent + 1)
+
+        return min(6, (heading_stack[-1][0] if heading_stack else 2) + 1)
 
     while i < len(lines):
         line = lines[i]
@@ -588,11 +841,21 @@ def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
                 blocks.append(new_block("equation", latex="\n".join(eq_lines).strip()))
             continue
 
-        # ATX Heading
+        # ATX headings and legacy standalone bold headings.
+        # Normalize complete outer emphasis wrappers before entering the visual block model,
+        # so the Markdown and Visual Blocks tabs produce the same clean heading semantics.
         h_m = re.match(r"^(#{1,6})\s+(.+)$", stripped)
-        if h_m:
+        bold_h = re.fullmatch(r"\*\*(.+?)\*\*", stripped)
+        if h_m or (bold_h and not is_emphasis_label(bold_h.group(1))):
             flush_para()
-            blocks.append(new_block("heading", level=len(h_m.group(1)), text=h_m.group(2).strip()))
+            if h_m:
+                level = len(h_m.group(1))
+                title = _strip_heading_emphasis(h_m.group(2))
+            else:
+                title = _strip_heading_emphasis(bold_h.group(1))
+                level = infer_bold_heading_level(title)
+            blocks.append(new_block("heading", level=level, text=title))
+            remember_heading(level, title)
             i += 1
             continue
 

@@ -36,7 +36,7 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
     ImageTk = None
 
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
-from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish
+from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish, validate_math_markdown
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
@@ -632,6 +632,18 @@ def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
     fence_marker = ""
     def target_lines() -> list[str]:
         return active_lines if active_lines is not None else preamble
+    emphasis_labels = {
+        "answer", "explanation", "difference in magnitude", "amplitude ratio",
+        "energy ratio", "given", "to find", "solution", "working",
+        "substitution", "calculation", "therefore", "final answer", "note",
+    }
+
+    def is_emphasis_label(title: str) -> bool:
+        return re.sub(r"\s+", " ", title.strip()).rstrip(":").casefold() in emphasis_labels
+
+    def is_list_item_heading(title: str) -> bool:
+        return bool(re.match(r"^(?:\d+[.)]\s+|[A-Z]\.\s+)", title))
+
     def heading_level(title: str) -> int:
         hierarchical = re.match(r"^(\d+(?:\.\d+)+)\s+", title)
         if hierarchical:
@@ -639,7 +651,7 @@ def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
         if re.match(r"^\d+[.)]\s+", title):
             parent_level = next(
                 (level for level, node in reversed(stack)
-                 if re.match(r"^\d+(?:\.\d+)+\s+", node.get("heading") or node.get("title", ""))),
+                 if not is_list_item_heading(node.get("heading") or node.get("title", ""))),
                 stack[-1][0] if stack else 1,
             )
             return min(6, parent_level + 1)
@@ -647,16 +659,19 @@ def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
             parent_level = next(
                 (level for level, node in reversed(stack)
                  if re.match(r"^\d+[.)]\s+", node.get("heading") or node.get("title", ""))),
-                None,
-            )
-            if parent_level is None:
-                parent_level = next(
+                next(
                     (level for level, node in reversed(stack)
-                     if re.match(r"^\d+(?:\.\d+)+\s+", node.get("heading") or node.get("title", ""))),
+                     if not is_list_item_heading(node.get("heading") or node.get("title", ""))),
                     stack[-1][0] if stack else 2,
-                )
+                ),
+            )
             return min(6, parent_level + 1)
-        return 3
+        return min(6, (stack[-1][0] if stack else 2) + 1)
+
+    def clean_heading_title(value: str) -> str:
+        title = value.strip()
+        wrapped = re.fullmatch(r"(\*{1,3}|_{1,3})([\s\S]+?)\1", title)
+        return wrapped.group(2).strip() if wrapped else title
     def clean_node(node: dict) -> dict:
         node["content"] = "\n".join(node.pop("_lines", [])).strip()
         children = [clean_node(child) for child in node.pop("_children", [])]
@@ -688,8 +703,8 @@ def markdown_sections(markdown: str, document_title: str = "") -> list[dict]:
         bold_heading = None if in_fence else re.match(r"^\*\*(.+?)\*\*\s*$", stripped)
         heading: tuple[int, str] | None = None
         if markdown_heading:
-            heading = (len(markdown_heading.group(1)), markdown_heading.group(2).strip())
-        elif bold_heading:
+            heading = (len(markdown_heading.group(1)), clean_heading_title(markdown_heading.group(2)))
+        elif bold_heading and not is_emphasis_label(bold_heading.group(1)):
             title = bold_heading.group(1).strip()
             heading = (heading_level(title), title)
         elif not in_fence and stripped.casefold() == "introduction" and not roots and not stack:
@@ -727,6 +742,12 @@ def json_field(record: dict, key: str, default):
 def build_school_record(draft: dict) -> tuple[str, dict]:
     ctx, fields = draft["context"], draft.get("fields", {})
     body, title, summary = normalize_math_markdown(draft["body"].strip()), draft["title"].strip(), draft.get("summary", "").strip()
+    body_math_errors = validate_math_markdown(body)
+    if body_math_errors:
+        raise ValueError(
+            "The content contains invalid Markdown/LaTeX. Correct these issues before publishing:\n"
+            + "\n".join(body_math_errors[:12])
+        )
     kind = draft["contentType"]
     if kind == "school-notes":
         title = (ctx.get("chapterTitle") or title).strip()
@@ -757,6 +778,12 @@ def build_school_record(draft: dict) -> tuple[str, dict]:
         if outline: row["outlinePath"] = outline
         return "notes", with_ordered_content(row, body)
     question = normalize_math_markdown(draft.get("question", "").strip())
+    question_math_errors = validate_math_markdown(question)
+    if question_math_errors:
+        raise ValueError(
+            "The question contains invalid Markdown/LaTeX. Correct these issues before publishing:\n"
+            + "\n".join(question_math_errors[:12])
+        )
     if kind in {"school-question", "school-numerical"}:
         qtype = "numerical" if kind == "school-numerical" else fields.get("type", "sa")
         steps = fields.get("intermediateSteps")
