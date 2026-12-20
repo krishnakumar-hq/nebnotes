@@ -1947,6 +1947,7 @@ class ContentStudio(tk.Tk):
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
         ttk.Button(row2,text="This lesson’s drafts…",command=self._drafts_for_current_lesson).pack(side="right",padx=4)
+        ttk.Button(row2,text="Authoring guide…",command=self._show_authoring_guide).pack(side="right",padx=4)
         ttk.Button(row2,text="Load existing published…",command=self._load_published).pack(side="right",padx=4)
         common=ttk.LabelFrame(root,text="2 · Content information",padding=8); common.pack(fill="x",pady=(0,7))
         rr=ttk.Frame(common); rr.pack(fill="x")
@@ -3584,6 +3585,36 @@ class ContentStudio(tk.Tk):
 
     def _draft_library(self):
         DraftLibrary(self, self._load_draft)
+
+    def _show_authoring_guide(self):
+        """Show the repository's detailed lesson-first authoring guide inside the desktop app."""
+        guide_path = ROOT / "docs" / "PYTHON_STUDIO_USER_GUIDE.md"
+        try:
+            content = guide_path.read_text(encoding="utf-8")
+        except OSError as exc:
+            messagebox.showerror("Authoring guide unavailable", str(exc), parent=self)
+            return
+        window = tk.Toplevel(self)
+        window.title("Python Studio — Lesson Authoring Guide")
+        window.geometry("920x760")
+        window.transient(self)
+        frame = ttk.Frame(window, padding=10)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(
+            frame,
+            text="Lesson-first workflow · Markdown + LaTeX · Visual Blocks · MCQ Bank · CSIT",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(anchor="w", pady=(0, 8))
+        body = ttk.Frame(frame)
+        body.pack(fill="both", expand=True)
+        scrollbar = ttk.Scrollbar(body, orient="vertical")
+        viewer = tk.Text(body, wrap="word", font=("Segoe UI", 10), yscrollcommand=scrollbar.set)
+        scrollbar.configure(command=viewer.yview)
+        scrollbar.pack(side="right", fill="y")
+        viewer.pack(side="left", fill="both", expand=True)
+        viewer.insert("1.0", content)
+        viewer.configure(state="disabled")
+        ttk.Button(frame, text="Close guide", command=window.destroy).pack(anchor="e", pady=(8, 0))
 
     def _drafts_for_current_lesson(self):
         try:
