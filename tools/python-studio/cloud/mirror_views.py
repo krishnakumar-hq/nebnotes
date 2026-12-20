@@ -384,9 +384,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         rbtns = ttk.Frame(right); rbtns.pack(fill="x")
         ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
         ttk.Button(rbtns, text="Preview in Website Renderer", command=self._preview_website).pack(side="left", padx=4)
-        ttk.Button(rbtns, text="Save Cloud Draft", command=self._save_cloud_draft).pack(side="left", padx=4)
-        ttk.Button(rbtns, text="Create Public MCQ PR", style="Publish.TButton", command=self._prepare_static_pr).pack(side="left", padx=4)
-        ttk.Label(right, text="Create Public MCQ PR adds the question to the server-only answer registry. Students see it only after review, CI, merge and deployment; the answer is returned after submission.", foreground="#475569", wraplength=650, justify="left").pack(anchor="w", pady=(5,0))
+        ttk.Button(rbtns, text="Save Private Draft", command=self._save_private_cloud_draft).pack(side="left", padx=4)
+        ttk.Button(rbtns, text="Publish for Students (Create PR)", style="Publish.TButton", command=self._publish_public_mcq).pack(side="left", padx=4)
+        ttk.Label(right, text="Save Private Draft keeps this question private. Publish for Students creates a reviewable GitHub PR; students receive it only after the PR is reviewed, merged and deployed. The correct answer is checked on the server and revealed after submission.", foreground="#475569", wraplength=650, justify="left").pack(anchor="w", pady=(5,0))
 
         self._on_grade()
         self._new_mcq()
@@ -871,6 +871,16 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         except Exception as exc:
             messagebox.showerror("Could not load private MCQ drafts", str(exc), parent=self)
 
+    def _save_private_cloud_draft(self):
+        """Save a private draft regardless of the current publication-status selector."""
+        self.status_var.set("draft")
+        self._save_cloud_draft()
+
+    def _publish_public_mcq(self):
+        """The public action sets publication status; users do not have to discover a hidden status rule."""
+        self.status_var.set("published")
+        self._prepare_static_pr()
+
     def _save_cloud_draft(self):
         try:
             rec = self._build_current()
@@ -968,6 +978,310 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             messagebox.showinfo("Exported", f"Saved SolvedQuestion MCQ JSON to:\n{path}", parent=self)
         except Exception as exc:
             messagebox.showerror("Export failed", str(exc), parent=self)
+
+
+class CsitMcqManagerWindow(tk.Toplevel):
+    """Dedicated TU B.Sc. CSIT MCQ authoring queue bound to one verified Course/Unit."""
+
+    def __init__(
+        self,
+        master: tk.Misc,
+        *,
+        course: dict,
+        unit: dict,
+        context: dict,
+        get_cloud_store: Callable[[], object],
+        on_publish: Callable[[list[dict], dict], dict | None],
+    ):
+        super().__init__(master)
+        self.course = dict(course)
+        self.unit = dict(unit)
+        self.context = dict(context)
+        self.get_cloud_store = get_cloud_store
+        self.on_publish = on_publish
+        self.items: list[dict] = []
+        self.cloud_draft_id = ""
+
+        course_code = str(course.get("courseCode") or course.get("id") or "CSIT")
+        unit_number = int(unit.get("unitNumber") or 0)
+        self.title(f"CSIT MCQ Bank — {course_code} · Unit {unit_number}")
+        self.geometry("1060x760")
+        self.transient(master)
+
+        root = ttk.Frame(self, padding=12)
+        root.pack(fill="both", expand=True)
+        ttk.Label(
+            root,
+            text=f"{course_code} — {course.get('title', '')}  |  Unit {unit_number}: {unit.get('title', '')}",
+            font=("Segoe UI", 14, "bold"),
+        ).pack(anchor="w")
+        ttk.Label(
+            root,
+            text="Every question in this window belongs to this exact verified CSIT Course and Unit. "
+                 "Private drafts are not public. Use Publish for Students to create a reviewable PR.",
+            foreground="#475569",
+            wraplength=980,
+            justify="left",
+        ).pack(anchor="w", pady=(3, 10))
+
+        body = ttk.Panedwindow(root, orient="horizontal")
+        body.pack(fill="both", expand=True)
+        left = ttk.Frame(body, padding=5)
+        right = ttk.Frame(body, padding=5)
+        body.add(left, weight=1)
+        body.add(right, weight=2)
+
+        ttk.Label(left, text="Questions in this unit", font=("Segoe UI", 10, "bold")).pack(anchor="w")
+        self.listbox = tk.Listbox(left, font=("Segoe UI", 9), height=24)
+        self.listbox.pack(fill="both", expand=True, pady=(5, 8))
+        self.listbox.bind("<<ListboxSelect>>", self._load_selected)
+        left_buttons = ttk.Frame(left)
+        left_buttons.pack(fill="x")
+        ttk.Button(left_buttons, text="New MCQ", command=self._new_item).pack(side="left")
+        ttk.Button(left_buttons, text="Remove selected", command=self._remove_selected).pack(side="left", padx=4)
+
+        self.question_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 10))
+        ttk.Label(right, text="Question statement (Markdown + LaTeX)").pack(anchor="w")
+        self.question_text.pack(fill="x", pady=(3, 8))
+
+        self.option_vars = {key: tk.StringVar() for key in "ABCD"}
+        for key in "ABCD":
+            row = ttk.Frame(right)
+            row.pack(fill="x", pady=2)
+            ttk.Label(row, text=f"Option {key}", width=10).pack(side="left")
+            ttk.Entry(row, textvariable=self.option_vars[key]).pack(side="left", fill="x", expand=True)
+
+        meta = ttk.Frame(right)
+        meta.pack(fill="x", pady=(8, 5))
+        self.correct_var = tk.StringVar(value="A")
+        self.marks_var = tk.StringVar(value="1")
+        self.difficulty_var = tk.StringVar(value="medium")
+        ttk.Label(meta, text="Correct option").pack(side="left")
+        ttk.Combobox(meta, textvariable=self.correct_var, values=list("ABCD"), state="readonly", width=5).pack(side="left", padx=(4, 12))
+        ttk.Label(meta, text="Marks").pack(side="left")
+        ttk.Entry(meta, textvariable=self.marks_var, width=5).pack(side="left", padx=(4, 12))
+        ttk.Label(meta, text="Difficulty").pack(side="left")
+        ttk.Combobox(meta, textvariable=self.difficulty_var, values=["easy", "medium", "hard"], state="readonly", width=9).pack(side="left", padx=4)
+
+        topic = ttk.Frame(right)
+        topic.pack(fill="x", pady=(0, 6))
+        self.topic_var = tk.StringVar()
+        self.subtopic_var = tk.StringVar()
+        ttk.Label(topic, text="Topic").pack(side="left")
+        ttk.Entry(topic, textvariable=self.topic_var, width=28).pack(side="left", padx=4)
+        ttk.Label(topic, text="Subtopic").pack(side="left", padx=(8, 2))
+        ttk.Entry(topic, textvariable=self.subtopic_var).pack(side="left", fill="x", expand=True, padx=4)
+
+        ttk.Label(right, text="Answer explanation (shown after the student submits)").pack(anchor="w")
+        self.explanation_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 9))
+        self.explanation_text.pack(fill="both", expand=True, pady=(3, 8))
+
+        edit_buttons = ttk.Frame(right)
+        edit_buttons.pack(fill="x")
+        ttk.Button(edit_buttons, text="Add to unit / Update selected", style="Publish.TButton", command=self._add_or_update).pack(side="left")
+        ttk.Button(edit_buttons, text="Clear fields", command=self._clear_fields).pack(side="left", padx=5)
+
+        actions = ttk.Frame(root)
+        actions.pack(fill="x", pady=(10, 0))
+        ttk.Button(actions, text="Load Private Draft", command=self._load_private_draft).pack(side="left")
+        ttk.Button(actions, text="Save Private Draft", command=self._save_private_draft).pack(side="left", padx=6)
+        ttk.Button(actions, text="Publish for Students (Create PR)", style="Publish.TButton", command=self._publish_batch).pack(side="right")
+        self.status_var = tk.StringVar(value="No MCQs added yet. Add each question to the unit queue before publishing.")
+        ttk.Label(root, textvariable=self.status_var, foreground="#475569", wraplength=980, justify="left").pack(anchor="w", pady=(7, 0))
+
+    def _selected_index(self) -> int | None:
+        selection = self.listbox.curselection()
+        return int(selection[0]) if selection else None
+
+    def _read_current(self) -> dict:
+        question = self.question_text.get("1.0", "end-1c").strip()
+        if not question:
+            raise ValueError("Enter the MCQ question statement.")
+        options = [self.option_vars[key].get().strip() for key in "ABCD"]
+        if any(not option for option in options):
+            raise ValueError("Fill all four options A, B, C and D.")
+        explanation = self.explanation_text.get("1.0", "end-1c").strip()
+        if not explanation:
+            raise ValueError("Add an answer explanation. Students see it after submitting.")
+        key = self.correct_var.get().strip().upper()
+        if key not in "ABCD":
+            raise ValueError("Choose a correct option from A to D.")
+        try:
+            marks = int(self.marks_var.get())
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Marks must be a positive whole number.") from exc
+        if marks <= 0:
+            raise ValueError("Marks must be a positive whole number.")
+        difficulty = self.difficulty_var.get().strip().lower()
+        if difficulty not in {"easy", "medium", "hard"}:
+            raise ValueError("Choose easy, medium or hard difficulty.")
+        selected = self._selected_index()
+        existing_id = self.items[selected].get("id") if selected is not None and selected < len(self.items) else None
+        course_code = str(self.course.get("courseCode") or self.course.get("id") or "csit").lower()
+        unit_number = int(self.unit.get("unitNumber") or 1)
+        return {
+            "id": existing_id or f"{course_code}-u{unit_number}-mcq-{uuid.uuid4().hex[:12]}",
+            "type": "mcq",
+            "question": question,
+            "options": options,
+            "correctIndex": "ABCD".index(key),
+            "answer": explanation,
+            "marks": marks,
+            "difficulty": difficulty,
+            "topicTitle": self.topic_var.get().strip(),
+            "subtopicTitle": self.subtopic_var.get().strip(),
+        }
+
+    def _refresh_list(self, select_index: int | None = None) -> None:
+        self.listbox.delete(0, "end")
+        for index, item in enumerate(self.items, 1):
+            question = " ".join(str(item.get("question") or "").split())
+            self.listbox.insert("end", f"{index}. {question[:78]}")
+        if select_index is not None and 0 <= select_index < len(self.items):
+            self.listbox.selection_set(select_index)
+            self.listbox.see(select_index)
+
+    def _add_or_update(self) -> None:
+        try:
+            record = self._read_current()
+            selected = self._selected_index()
+            if selected is None:
+                self.items.append(record)
+                selected = len(self.items) - 1
+            else:
+                self.items[selected] = record
+            self._refresh_list(selected)
+            self.status_var.set(f"{len(self.items)} MCQ(s) queued for {self.course.get('courseCode')} Unit {self.unit.get('unitNumber')}.")
+        except Exception as exc:
+            messagebox.showerror("MCQ not added", str(exc), parent=self)
+
+    def _load_selected(self, _event=None) -> None:
+        selected = self._selected_index()
+        if selected is None or selected >= len(self.items):
+            return
+        item = self.items[selected]
+        self.question_text.delete("1.0", "end")
+        self.question_text.insert("1.0", str(item.get("question") or ""))
+        options = item.get("options") if isinstance(item.get("options"), list) else []
+        for index, key in enumerate("ABCD"):
+            value = options[index] if index < len(options) else ""
+            if isinstance(value, dict):
+                value = value.get("text") or value.get("label") or ""
+            self.option_vars[key].set(str(value))
+        self.correct_var.set("ABCD"[int(item.get("correctIndex", 0))] if int(item.get("correctIndex", 0)) in range(4) else "A")
+        self.explanation_text.delete("1.0", "end")
+        self.explanation_text.insert("1.0", str(item.get("answer") or item.get("explanation") or ""))
+        self.marks_var.set(str(item.get("marks", 1)))
+        self.difficulty_var.set(str(item.get("difficulty", "medium")))
+        self.topic_var.set(str(item.get("topicTitle") or ""))
+        self.subtopic_var.set(str(item.get("subtopicTitle") or ""))
+
+    def _clear_fields(self) -> None:
+        self.listbox.selection_clear(0, "end")
+        self.question_text.delete("1.0", "end")
+        for value in self.option_vars.values():
+            value.set("")
+        self.correct_var.set("A")
+        self.explanation_text.delete("1.0", "end")
+        self.marks_var.set("1")
+        self.difficulty_var.set("medium")
+        self.status_var.set(f"{len(self.items)} MCQ(s) remain in this unit queue.")
+
+    def _new_item(self) -> None:
+        self._clear_fields()
+
+    def _remove_selected(self) -> None:
+        selected = self._selected_index()
+        if selected is None:
+            messagebox.showinfo("Select a question", "Choose an MCQ in the unit queue first.", parent=self)
+            return
+        del self.items[selected]
+        self._refresh_list()
+        self._clear_fields()
+        self.status_var.set(f"{len(self.items)} MCQ(s) remain in this unit queue.")
+
+    def _save_private_draft(self) -> None:
+        try:
+            if not self.items:
+                selected = self._read_current()
+                self.items.append(selected)
+            store = self.get_cloud_store()
+            if not self.cloud_draft_id:
+                self.cloud_draft_id = f"csit-mcq-draft-{self.course.get('id')}-{self.unit.get('id')}-{uuid.uuid4().hex[:8]}"
+            payload = {
+                "id": self.cloud_draft_id,
+                "contentType": "csit-mcq-draft",
+                "title": f"{self.course.get('courseCode')} Unit {self.unit.get('unitNumber')} MCQs",
+                "record": {"questions": self.items},
+                "context": {
+                    "programme": "csit",
+                    "courseId": self.course.get("id"),
+                    "unitId": self.unit.get("id"),
+                    "semesterNumber": self.course.get("semesterNumber"),
+                },
+            }
+            result = store.create_or_save_draft(payload)
+            self.cloud_draft_id = str((result.get("draft") or {}).get("id") or self.cloud_draft_id)
+            self.status_var.set(f"Private cloud draft saved · revision {result.get('revision', '?')} · not visible to students.")
+            messagebox.showinfo("Private draft saved", "These CSIT MCQs are saved privately in the Python Studio cloud-draft branch. They are not public until you use Publish for Students and the resulting PR is merged and deployed.", parent=self)
+        except Exception as exc:
+            messagebox.showerror("Private draft not saved", str(exc), parent=self)
+
+    def _load_private_draft(self) -> None:
+        try:
+            store = self.get_cloud_store()
+            index = store.list_drafts(include_archived=False)
+            matches = []
+            for entry in index:
+                if entry.get("contentType") != "csit-mcq-draft":
+                    continue
+                try:
+                    payload, _sha = store.get_draft(str(entry.get("id") or ""))
+                except Exception:
+                    continue
+                context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
+                if context.get("courseId") == self.course.get("id") and context.get("unitId") == self.unit.get("id"):
+                    matches.append(payload)
+            if not matches:
+                messagebox.showinfo("No private drafts", "No private MCQ draft exists for this exact CSIT unit yet.", parent=self)
+                return
+            selected = max(matches, key=lambda row: str(row.get("updatedAt") or row.get("createdAt") or ""))
+            record = selected.get("record") if isinstance(selected.get("record"), dict) else {}
+            questions = record.get("questions") if isinstance(record.get("questions"), list) else []
+            if not questions:
+                messagebox.showinfo("Empty private draft", "The matching private draft has no MCQs.", parent=self)
+                return
+            self.items = [dict(question) for question in questions if isinstance(question, dict)]
+            self.cloud_draft_id = str(selected.get("id") or "")
+            self._refresh_list()
+            self._clear_fields()
+            self.status_var.set(f"Loaded {len(self.items)} private MCQ(s) for this exact CSIT unit.")
+        except Exception as exc:
+            messagebox.showerror("Could not load private drafts", str(exc), parent=self)
+
+    def _publish_batch(self) -> None:
+        if not self.items:
+            try:
+                self.items.append(self._read_current())
+            except Exception as exc:
+                messagebox.showerror("No MCQs to publish", str(exc), parent=self)
+                return
+        try:
+            result = self.on_publish(self.items, self.context)
+            if not result:
+                return
+            url = str(result.get("pr_url") or "")
+            if url.startswith("https://github.com/"):
+                messagebox.showinfo(
+                    "CSIT MCQ PR created",
+                    f"Created a reviewable PR for {len(self.items)} MCQ(s).\n\n{url}\n\n"
+                    "Students will see these questions only after the PR is reviewed, merged and deployed.",
+                    parent=self,
+                )
+                webbrowser.open(url)
+                self.status_var.set(f"PR #{result.get('pr_number')} created · {len(self.items)} CSIT MCQ(s).")
+        except Exception as exc:
+            messagebox.showerror("CSIT MCQ publishing failed", str(exc), parent=self)
 
 
 class CsitManagerWindow(tk.Toplevel):
