@@ -47,7 +47,7 @@ from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolM
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
-from cloud.static_publisher import find_static_source_module, publish_static_record_pr
+from cloud.static_publisher import find_static_source_module, merge_published_mcq_registry, publish_static_record_pr
 from cloud.published_mcqs import split_csit_mcq_questions
 from cloud.studio_updater import read_installed_version
 from cloud.workspace_views import DiagnosticsPanel, HomePanel, OrderedBlockEditor, SettingsUpdatesPanel
@@ -1560,7 +1560,12 @@ def publication_registry_paths(kind: str) -> list[str]:
         "school-important": ["shared/data/editorGeneratedStudioSchoolImportantQuestions.ts", "shared/data/importantQuestions.ts"],
         "school-assignment": ["shared/data/editorGeneratedStudioSchoolAssignments.ts", "shared/data/assignments.ts"],
         "school-model-paper": ["shared/data/editorGeneratedStudioSchoolModelPapers.ts", "shared/data/modelPapers.ts"],
-        "bachelor-resource": ["shared/data/bachelors/editorGeneratedPublic.ts", "shared/data/bachelors/editorGeneratedProtected.ts"],
+        "bachelor-resource": [
+            "shared/data/bachelors/editorGeneratedPublic.ts",
+            "shared/data/bachelors/editorGeneratedProtected.ts",
+            "shared/data/publishedMcqs.json",
+            "shared/data/mcqAnswerKeyMap.ts",
+        ],
         "notice": ["shared/data/editorGeneratedStudioPlatformNotices.ts", "shared/data/notices.ts"],
         "result": ["shared/data/editorGeneratedStudioPlatformResults.ts", "shared/data/results.ts"],
         "calendar-event": ["shared/data/editorGeneratedStudioPlatformCalendar.ts", "shared/data/academicCalendar.ts"],
@@ -1688,12 +1693,41 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
         courses = load_courses(worktree)
         school_catalog = load_school_catalog(worktree, dependency_root=repo)
         kind, record = validate_draft(draft, courses, school_catalog)
-        relative = target_for(draft)
-        destination = worktree / relative
-        atomic_json(destination, record)
-        assets = referenced_public_assets(draft, record)
+        published_mcqs = record.pop("_publishedMcqs", []) if isinstance(record, dict) else []
+        has_resource_record = bool(
+            record.get("content") or record.get("questions") or record.get("attachments") or record.get("blocks")
+        )
+        relative = target_for(draft) if has_resource_record or not published_mcqs else None
+        if relative is not None:
+            destination = worktree / relative
+            atomic_json(destination, record)
+
+        if published_mcqs:
+            registry_path = worktree / "shared/data/publishedMcqs.json"
+            current_registry = json.loads(registry_path.read_text(encoding="utf-8")) if registry_path.is_file() else []
+            if not isinstance(current_registry, list) or any(not isinstance(item, dict) for item in current_registry):
+                raise RuntimeError("The published MCQ registry must be an array of JSON objects.")
+            for mcq_record in published_mcqs:
+                current_registry = merge_published_mcq_registry(current_registry, mcq_record, mode="upsert")
+            atomic_json(registry_path, current_registry)
+
+        media_draft = dict(draft)
+        if published_mcqs:
+            media_fields = dict(media_draft.get("fields") or {})
+            media_fields["questions"] = published_mcqs
+            media_draft["fields"] = media_fields
+        assets = referenced_public_assets(media_draft, record)
         asset_paths = copy_public_assets(repo, worktree, assets)
         integrate_registries(worktree)
+
+        if published_mcqs:
+            generator = subprocess.run(
+                ["node", "scripts/run-tsx.cjs", "scripts/generate-mcq-answer-key.ts"],
+                cwd=worktree, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+            )
+            if generator.returncode:
+                detail = (generator.stdout + generator.stderr)[-8000:]
+                raise RuntimeError("Server MCQ answer-key generation failed; nothing was pushed.\n" + detail)
         run_git(worktree, "diff", "--check")
         # Run the test suite belonging to this desktop application. The older
         # root-level test_universal_content_studio.py targets the legacy standalone
@@ -1709,9 +1743,12 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
                 detail = (checks.stdout + checks.stderr)[-8000:]
                 raise RuntimeError("Python Content Studio automated tests failed; nothing was pushed.\\n" + detail)
         registry_paths = publication_registry_paths(draft["contentType"])
-        run_git(worktree, "add", "--", relative.as_posix(), *registry_paths, *asset_paths)
+        add_paths = ([relative.as_posix()] if relative is not None else []) + registry_paths + asset_paths
+        if not add_paths:
+            raise RuntimeError("No approved publication files were generated.")
+        run_git(worktree, "add", "--", *add_paths)
         staged = run_git(worktree, "diff", "--cached", "--name-only").stdout.splitlines()
-        allowed_staged = {relative.as_posix(), *registry_paths, *asset_paths}
+        allowed_staged = {*( [relative.as_posix()] if relative is not None else [] ), *registry_paths, *asset_paths}
         unexpected = sorted(set(staged) - allowed_staged)
         if unexpected:
             raise RuntimeError("Publishing stopped because unrelated files entered the staged change set: " + ", ".join(unexpected))
@@ -1734,7 +1771,8 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
         return {"branch": branch, "commit": commit, "pr_number": pr.get("number"), "pr_url": pr.get("html_url"),
                 "state": pr.get("state", "open"), "merge_commit_sha": pr.get("merge_commit_sha"),
                 "auto_merge_message": auto_message, "published_record_path": relative.as_posix(),
-                "media_asset_paths": asset_paths, "staged_paths": staged}
+                "media_asset_paths": asset_paths, "staged_paths": staged,
+                "published_mcq_count": len(published_mcqs)}
     finally:
         run_git(repo, "worktree", "remove", "--force", str(worktree), check=False)
         shutil.rmtree(worktree, ignore_errors=True)
