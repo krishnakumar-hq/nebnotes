@@ -204,19 +204,12 @@ class LessonDraftWorkspaceTests(unittest.TestCase):
             contexts_match_for_lesson(legacy, dict(current, chapterId="physics-26"))
         )
 
-    def test_topic_and_subtopic_are_separate_draft_destinations(self):
+    def test_topic_and_subtopic_remain_metadata_within_the_same_chapter(self):
         first_topic = dict(self.context, topicTitle="25.1 Earthquake", subtopicTitle="Magnitude scales")
         other_topic = dict(self.context, topicTitle="25.2 Seismology", subtopicTitle="Seismic waves")
         saved = self.draft("Chapter notes", kind="school-notes", context=first_topic)
+        self.assertTrue(contexts_match_for_lesson(first_topic, other_topic))
         self.assertTrue(
-            draft_matches_workspace(
-                saved,
-                content_type="school-notes",
-                content_label="Chapter notes",
-                context=first_topic,
-            )
-        )
-        self.assertFalse(
             draft_matches_workspace(
                 saved,
                 content_type="school-notes",
