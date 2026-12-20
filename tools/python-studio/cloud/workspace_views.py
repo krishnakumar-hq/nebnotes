@@ -73,6 +73,16 @@ class OrderedBlockEditor(_TtkFrame):
         ttk.Button(top, text="Import PDF…", command=self._import_pdf).pack(side="left", padx=2)
         ttk.Button(top, text="Import PPTX…", command=self._import_pptx).pack(side="left", padx=2)
         ttk.Button(top, text="Import DOCX…", command=self._import_docx).pack(side="left", padx=2)
+        ttk.Label(
+            self,
+            text=(
+                "Each row is one item in student reading order. Paragraph / Text means Markdown prose "
+                "with inline math such as $v=f\\lambda$. Equation means a standalone LaTeX formula. "
+                "Select a row, then Add Block to insert after it; drag rows or use Up / Down to reorder. "
+                "Prefer typing normally? Use the Markdown + LaTeX Source tab instead."
+            ),
+            foreground="#475569", wraplength=1050, justify="left",
+        ).pack(fill="x", pady=(0, 7))
 
         # Split pane: Left = Ordered block list, Right = Block detail editor
         paned = ttk.Panedwindow(self, orient="horizontal")
