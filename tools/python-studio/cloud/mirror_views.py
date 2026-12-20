@@ -20,6 +20,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
 
 from .d1_admin_client import D1AdminClient
+from .lesson_workspace import build_private_lesson_mcq_draft, save_private_lesson_mcq_drafts
 from .mcq_importer import parse_mcq_text
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
@@ -271,7 +272,7 @@ class SiteLibraryWindow(tk.Toplevel):
 
 
 class SchoolMcqManagerWindow(tk.Toplevel):
-    """Dedicated School MCQ Management (`SolvedQuestion` `type: 'mcq'`) with Cloud Draft + Static PR."""
+    """Lesson-linked MCQ authoring, student preview and private local/cloud draft management."""
 
     def __init__(
         self,
@@ -283,6 +284,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         subjects: list[dict],
         chapters: list[dict],
         preview_callback: Callable[[dict], None] | None = None,
+        initial_context: dict | None = None,
+        drafts_root: Path | None = None,
     ):
         super().__init__(master)
         self.title("School MCQ Management — NEB Notes Nepal")
@@ -295,6 +298,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.subjects = subjects
         self.chapters = chapters
         self.preview_callback = preview_callback
+        self.initial_context = dict(initial_context or {})
+        self.drafts_root = Path(drafts_root) if drafts_root else (repo / "tools" / "python-studio" / "drafts")
         self.mcqs: list[dict] = []
         self.loaded_record: dict | None = None
         self.is_new_mcq = True
@@ -377,7 +382,53 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Button(rbtns, text="Prepare Static GitHub PR…", style="Publish.TButton", command=self._prepare_static_pr).pack(side="left", padx=4)
 
         self._on_grade()
+        if self.initial_context:
+            self._select_initial_lesson(self.initial_context)
         self._new_mcq()
+
+    def _select_initial_lesson(self, context: dict) -> None:
+        """Preselect the Grade, subject and chapter from the main lesson editor."""
+        self.grade_var.set(str(context.get("grade") or self.grade_var.get()))
+        self.stream_var.set(str(context.get("stream") or ""))
+        self._on_grade()
+        subject_label = next(
+            (label for label, item in self.subject_map.items() if item.get("id") == context.get("subjectId")),
+            None,
+        )
+        if subject_label:
+            self.subject_var.set(subject_label)
+            self._on_subject()
+        chapter_label = next(
+            (label for label, item in self.chapter_map.items() if item.get("id") == context.get("chapterId")),
+            None,
+        )
+        if chapter_label:
+            self.chapter_var.set(chapter_label)
+            self._refresh_mcqs()
+        self.topic_var.set(str(context.get("topicTitle") or ""))
+        self.cref_var.set(str(context.get("subtopicTitle") or context.get("unitTitle") or ""))
+
+    def _lesson_context(self) -> dict:
+        subject = self.subject_map.get(self.subject_var.get()) or {}
+        chapter = self.chapter_map.get(self.chapter_var.get()) or {}
+        context = {
+            "programme": "school",
+            "grade": self.grade_var.get(),
+            "stream": self.stream_var.get(),
+            "subjectId": str(subject.get("id") or self.initial_context.get("subjectId") or ""),
+            "chapterId": str(chapter.get("id") or self.initial_context.get("chapterId") or ""),
+            "subjectName": str(subject.get("name") or self.initial_context.get("subjectName") or ""),
+            "chapterTitle": str(chapter.get("title") or self.initial_context.get("chapterTitle") or ""),
+            "topicTitle": self.topic_var.get().strip(),
+            "subtopicTitle": str(self.initial_context.get("subtopicTitle") or ""),
+        }
+        context["label"] = " / ".join(
+            part for part in (
+                f"Grade {context['grade']}" if context["grade"] else "",
+                context["subjectName"], context["chapterTitle"], context["topicTitle"],
+            ) if part
+        )
+        return context
 
     def _preview_student(self):
         q = self.q_text.get("1.0", "end-1c").strip()
