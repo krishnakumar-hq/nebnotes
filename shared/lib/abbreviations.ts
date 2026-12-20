@@ -39,7 +39,9 @@ export function mergeGlossaryTerms(entries: readonly GlossaryTerm[]): GlossaryTe
     }
   }
 
-  return [...unique.values()].sort((a, b) => {
+  const result: GlossaryTerm[] = [];
+  unique.forEach((entry) => result.push(entry));
+  return result.sort((a, b) => {
     const abbreviationOrder = Number(isAbbreviationTerm(b.term)) - Number(isAbbreviationTerm(a.term));
     return abbreviationOrder || a.term.localeCompare(b.term);
   });
@@ -64,19 +66,24 @@ export function extractAbbreviationsFromText(text: string): GlossaryTerm[] {
   };
 
   const termBeforeExpansion = /\b([A-Z][A-Z0-9/&.+-]{1,11})\s*\(([^()\n]{3,120})\)/g;
-  for (const match of source.matchAll(termBeforeExpansion)) add(match[1], match[2]);
+  let match: RegExpExecArray | null;
+  while ((match = termBeforeExpansion.exec(source)) !== null) add(match[1], match[2]);
 
   const expansionBeforeTerm = /\b([A-Za-z][A-Za-z0-9 /&,-]{4,90})\s*\(([A-Z][A-Z0-9/&.+-]{1,11})\)/g;
-  for (const match of source.matchAll(expansionBeforeTerm)) add(match[2], match[1]);
+  match = null;
+  while ((match = expansionBeforeTerm.exec(source)) !== null) add(match[2], match[1]);
 
   const standFor = /\b([A-Z][A-Z0-9/&.+-]{1,11})\s+(?:stands?|stand)\s+for\s+([^.;\n]{3,140})/gi;
-  for (const match of source.matchAll(standFor)) add(match[1], match[2]);
+  match = null;
+  while ((match = standFor.exec(source)) !== null) add(match[1], match[2]);
 
   const abbreviationFor = /\b([A-Z][A-Z0-9/&.+-]{1,11})\s+is\s+(?:an?\s+)?(?:abbreviation|acronym)\s+for\s+([^.;\n]{3,140})/gi;
-  for (const match of source.matchAll(abbreviationFor)) add(match[1], match[2]);
+  match = null;
+  while ((match = abbreviationFor.exec(source)) !== null) add(match[1], match[2]);
 
   const shortFor = /\b([A-Z][A-Z0-9/&.+-]{1,11})\s+is\s+short\s+for\s+([^.;\n]{3,140})/gi;
-  for (const match of source.matchAll(shortFor)) add(match[1], match[2]);
+  match = null;
+  while ((match = shortFor.exec(source)) !== null) add(match[1], match[2]);
 
   return mergeGlossaryTerms(found);
 }
