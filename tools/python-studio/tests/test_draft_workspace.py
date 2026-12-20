@@ -11,6 +11,7 @@ if str(STUDIO_DIR) not in sys.path:
 
 from cloud.draft_workspace import (
     context_identity,
+    contexts_match_for_lesson,
     draft_has_authored_content,
     draft_matches_workspace,
     find_matching_workspace_draft,
@@ -182,8 +183,26 @@ class LessonDraftWorkspaceTests(unittest.TestCase):
         legacy = dict(self.context)
         legacy.pop("stream")
         current = dict(self.context, stream="science")
+        legacy_draft = self.draft("Chapter notes", kind="school-notes", context=legacy)
         self.assertEqual(context_identity(legacy), context_identity(current))
-        self.assertEqual(context_identity(dict(current, chapterId="physics-26")) != context_identity(legacy), True)
+        self.assertTrue(contexts_match_for_lesson(legacy, current))
+        self.assertTrue(
+            draft_matches_workspace(
+                legacy_draft,
+                content_type="school-notes",
+                content_label="Chapter notes",
+                context=current,
+            )
+        )
+        self.assertFalse(
+            contexts_match_for_lesson(
+                dict(self.context, stream="science"),
+                dict(self.context, stream="management"),
+            )
+        )
+        self.assertFalse(
+            contexts_match_for_lesson(legacy, dict(current, chapterId="physics-26"))
+        )
 
     def test_blank_default_chapter_form_is_not_saved_as_an_authored_draft(self):
         blank = {
