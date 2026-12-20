@@ -291,6 +291,145 @@ def apply_static_record_patch(
 
 
 
+def validate_school_mcq_batch(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate a batch of public MCQs and require one exact shared lesson destination."""
+    if not isinstance(records, list) or not records:
+        raise ValueError("Select or load at least one MCQ to publish.")
+    normalized: list[dict[str, Any]] = []
+    lesson_identity: tuple[str, str, str, str] | None = None
+    seen_ids: set[str] = set()
+    for index, raw in enumerate(records, 1):
+        record = dict(raw) if isinstance(raw, dict) else None
+        if record is None:
+            raise ValueError(f"MCQ {index} is not a valid record.")
+        record["status"] = "published"
+        # Reuse the same complete validation as single-question publication.
+        merge_published_mcq_registry([], record, mode="create")
+        identity = (
+            str(record.get("grade") or ""),
+            str(record.get("stream") or ""),
+            str(record.get("subjectId") or ""),
+            str(record.get("chapterId") or ""),
+        )
+        if lesson_identity is None:
+            lesson_identity = identity
+        elif identity != lesson_identity:
+            raise ValueError("A public MCQ batch must belong to exactly one Grade, Stream, Subject and Chapter.")
+        record_id = str(record.get("id") or "")
+        if record_id in seen_ids:
+            raise ValueError(f"Duplicate MCQ ID in this publishing batch: {record_id}")
+        seen_ids.add(record_id)
+        normalized.append(record)
+    return normalized
+
+
+def publish_static_mcq_batch_pr(repo: Path, records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Publish many same-lesson MCQs through one reviewable PR and one answer-key generation."""
+    normalized = validate_school_mcq_batch(records)
+    if not shutil.which("gh"):
+        raise RuntimeError("GitHub CLI (`gh`) is required to create a public MCQ Pull Request.")
+    grade, stream, subject_id, chapter_id = (
+        str(normalized[0].get(key) or "")
+        for key in ("grade", "stream", "subjectId", "chapterId")
+    )
+    suffix = uuid.uuid4().hex[:8]
+    branch = f"content-studio/school-mcq-batch-g{grade}-{suffix}"
+    worktree = Path(tempfile.mkdtemp(prefix="nebnotes-mcq-batch-pr-"))
+    try:
+        subprocess.run(
+            ["git", "-C", str(repo), "fetch", "origin", "master"],
+            check=True, capture_output=True, text=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(repo), "worktree", "add", "-b", branch, str(worktree), "origin/master"],
+            check=True, capture_output=True, text=True,
+        )
+        registry_path = worktree / "shared/data/publishedMcqs.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8")) if registry_path.is_file() else []
+        if not isinstance(registry, list) or any(not isinstance(item, dict) for item in registry):
+            raise RuntimeError("The published MCQ registry must be a JSON array.")
+        for record in normalized:
+            registry = merge_published_mcq_registry(registry, record, mode="create")
+        registry_path.parent.mkdir(parents=True, exist_ok=True)
+        registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+        generator_source = repo / "scripts/generate-mcq-answer-key.ts"
+        generator_target = worktree / "scripts/generate-mcq-answer-key.ts"
+        if not generator_source.is_file():
+            raise RuntimeError("The server-only MCQ answer-key generator is missing. No branch was pushed.")
+        shutil.copy2(generator_source, generator_target)
+        tsx = find_tsx_cli(repo)
+        if tsx is None:
+            raise RuntimeError("The locked TypeScript runner (tsx) is missing. Install the repository dependencies before publishing MCQs.")
+        generated = subprocess.run(
+            ["node", str(tsx), str(generator_target)],
+            cwd=worktree, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+        )
+        if generated.returncode:
+            details = (generated.stdout + generated.stderr)[-8000:]
+            raise RuntimeError("MCQ answer-key generation failed. Nothing was pushed.\n" + details)
+        map_path = worktree / "shared/data/mcqAnswerKeyMap.ts"
+        if not map_path.is_file():
+            raise RuntimeError("The answer-key generator did not create shared/data/mcqAnswerKeyMap.ts.")
+        map_source = map_path.read_text(encoding="utf-8")
+        missing = [
+            str(record["id"]) for record in normalized
+            if re.search(r'^\s*"' + re.escape(str(record["id"])) + r'"\s*:', map_source, re.MULTILINE) is None
+        ]
+        if missing:
+            raise RuntimeError("The generated server answer-key map is missing MCQs: " + ", ".join(missing))
+        subprocess.run(["git", "-C", str(worktree), "diff", "--check"], check=True, capture_output=True, text=True)
+        modified_paths = ["shared/data/publishedMcqs.json", "shared/data/mcqAnswerKeyMap.ts"]
+        subprocess.run(
+            ["git", "-C", str(worktree), "add", "--", *modified_paths],
+            check=True, capture_output=True, text=True,
+        )
+        staged = subprocess.run(
+            ["git", "-C", str(worktree), "diff", "--cached", "--name-only"],
+            check=True, capture_output=True, text=True,
+        ).stdout.splitlines()
+        if sorted(staged) != sorted(modified_paths):
+            raise RuntimeError("The MCQ batch PR contains an unexpected staged file set: " + ", ".join(staged))
+        message = f"content-studio: publish {len(normalized)} MCQs for Grade {grade} · {subject_id} · {chapter_id}"
+        subprocess.run(
+            ["git", "-C", str(worktree), "commit", "-m", message],
+            check=True, capture_output=True, text=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(worktree), "push", "-u", "origin", branch],
+            check=True, capture_output=True, text=True,
+        )
+        question_list = "\n".join(
+            f"- `{record['id']}`: {str(record.get('questionText') or '').strip()[:150]}"
+            for record in normalized
+        )
+        scope = f"Grade {grade} / {stream or 'not specified'} / {subject_id} / {chapter_id}"
+        body = (
+            "## Python Studio — public school MCQ batch\n\n"
+            f"- Lesson: {scope}\n- Questions: {len(normalized)}\n\n"
+            "### Included questions\n" + question_list + "\n\n"
+            "Correct answers remain in the server-generated answer-key map. The browser receives no answer key. "
+            "Students see these questions only after this PR is reviewed, merged and deployed."
+        )
+        pr_res = subprocess.run(
+            ["gh", "pr", "create", "--base", "master", "--head", branch, "--title", message, "--body", body],
+            cwd=worktree, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+        )
+        return {
+            "branch": branch,
+            "modifiedPaths": modified_paths,
+            "count": len(normalized),
+            "prUrl": (pr_res.stdout or "").strip() if pr_res.returncode == 0 else "",
+            "prNotice": (pr_res.stderr or "").strip() if pr_res.returncode != 0 else "",
+        }
+    finally:
+        subprocess.run(
+            ["git", "-C", str(repo), "worktree", "remove", "--force", str(worktree)],
+            capture_output=True, text=True,
+        )
+        shutil.rmtree(worktree, ignore_errors=True)
+
+
 _PUBLIC_MEDIA_RE = re.compile(
     r"(?<![A-Za-z0-9:/])(?P<path>/(?:images|documents|videos|audio|notices)/[A-Za-z0-9._~%+/-]+)"
 )
