@@ -1358,3 +1358,62 @@ class ConsolidationEnhancementTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class VisualContentOrderRoundTripTests(unittest.TestCase):
+    """Opening the visual tab alone must not rewrite authored Markdown."""
+
+    class FakeText:
+        def __init__(self, value):
+            self.value=value
+        def get(self, *_args):
+            return self.value
+        def delete(self, *_args):
+            self.value=""
+        def insert(self, _index, value):
+            self.value=value
+
+    class FakeBlockEditor:
+        def __init__(self):
+            self.blocks=[]
+        def load_from_markdown(self, markdown):
+            self.blocks=[{"type":"paragraph","text":markdown}]
+        def _commit_current_detail(self, silent=False):
+            return None
+        def to_markdown(self):
+            return "edited Markdown from visual blocks"
+
+    def build_fake(self, original):
+        blocks_tab=object()
+        source_tab=object()
+        state={"selected":blocks_tab}
+        tabs=types.SimpleNamespace(
+            select=lambda: state["selected"],
+            nametowidget=lambda _selected: state["selected"],
+        )
+        fake=types.SimpleNamespace(
+            _syncing_editor=False,
+            editor_tabs=tabs,
+            blocks_tab=blocks_tab,
+            source_tab=source_tab,
+            block_editor=self.FakeBlockEditor(),
+            body=self.FakeText(original),
+        )
+        return fake,state,source_tab
+
+    def test_opening_and_closing_visual_tab_preserves_exact_markdown(self):
+        original="# Chapter 25\\n\\n25.1 Earthquake\\n\\nA sentence with $v=f\\lambda$.\\n"
+        fake,state,source_tab=self.build_fake(original)
+        studio.ContentStudio._on_editor_tab_changed(fake)
+        state["selected"]=source_tab
+        studio.ContentStudio._on_editor_tab_changed(fake)
+        self.assertEqual(fake.body.value,original)
+
+    def test_actual_visual_block_edits_are_serialized_back_to_markdown(self):
+        fake,state,source_tab=self.build_fake("# Original heading\\n\\nOriginal text")
+        studio.ContentStudio._on_editor_tab_changed(fake)
+        fake.block_editor.blocks.append({"type":"heading","text":"Added section","level":2})
+        state["selected"]=source_tab
+        studio.ContentStudio._on_editor_tab_changed(fake)
+        self.assertEqual(fake.body.value,"edited Markdown from visual blocks")
+
