@@ -195,6 +195,35 @@ def draft_has_authored_content(draft: dict[str, Any]) -> bool:
                 return True
     return False
 
+
+_LABEL_BY_QUESTION_TYPE = {
+    "vsa": "Very short answer question",
+    "sa": "Short answer question",
+    "la": "Long answer question",
+    "conceptual": "Conceptual question",
+    "definition": "Definition question",
+    "vocabulary": "Vocabulary question",
+    "diagram": "Diagram-based question",
+    "comprehension": "Comprehension question",
+    "critical_thinking": "Critical-thinking question",
+    "grammar": "Grammar question",
+    "writing": "Writing question",
+    "numerical": "Numerical question",
+    "derivation": "Derivation / proof",
+}
+
+
+def display_content_label_for_draft(draft: dict[str, Any]) -> str:
+    """Translate legacy generic resource labels into the visible specific content choice."""
+    label = str(draft.get("contentLabel") or "").strip()
+    fields = draft.get("fields") if isinstance(draft.get("fields"), dict) else {}
+    qtype = str(fields.get("type") or "").strip()
+    if label == "Short / long answer":
+        return _LABEL_BY_QUESTION_TYPE.get(qtype, "Short answer question")
+    if label == "Numerical / derivation":
+        return "Derivation / proof" if qtype == "derivation" else "Numerical question"
+    return label or "Chapter notes"
+
 def question_type_for_label(label: str) -> str:
     """Resolve the public SolvedQuestion type represented by the selected editor label."""
     return QUESTION_TYPE_BY_LABEL.get(label, "sa")
