@@ -99,9 +99,13 @@ D1-managed notices/results remain separate and are updated using **Update in D1 
 
 ### School notes, questions, worked examples, assignments and model papers
 
-Use **Create content** for new material. Select the exact grade, stream, subject, and chapter, choose the content type, add a title and summary, then write the body in Markdown and LaTeX. Use the media controls for supported images, video, PDF, PowerPoint, and Word resources.
+Use the lesson-first **Study Content** composer. Select Grade → Stream → Subject → Chapter first. The same chapter can hold separate Chapter Notes, Very Short, Short, Long, Conceptual, Definition, Vocabulary, Diagram-based, Comprehension, Critical-thinking, Grammar, Writing, Numerical, Derivation, Important-question and Assignment items.
 
-Use **Preview in website renderer** before publishing. Use **Publish · Create GitHub PR** to stage repository-backed content in a separate branch and open a pull request. It does not merge the pull request and does not deploy production.
+Changing the resource type saves the current authored draft under its original type and lesson, then restores the matching draft for the newly selected type. Use **New item in this lesson** to create another independent question of the same type without changing the chapter. Use **This lesson’s drafts…** to inspect all local draft items for that chapter.
+
+The default authoring tab is **Markdown + LaTeX Source**. **Visual content order** is an optional block-based alternative. See [docs/PYTHON_STUDIO_USER_GUIDE.md](../../docs/PYTHON_STUDIO_USER_GUIDE.md) for the meaning of every question type, block type, template, advanced field and CSIT destination.
+
+Use **Preview in website renderer** before publishing. A local preview does not publish. For supported repository-backed content, **Publish · Create GitHub PR** stages a separate branch and opens a reviewable pull request; it does not merge the PR or deploy production.
 
 ### Existing School content stored in Cloudflare D1
 
@@ -111,20 +115,20 @@ Do not use the generic composer to try to overwrite an arbitrary legacy TypeScri
 
 ### School MCQs
 
-Use **School MCQs**. Sync the question list, select the exact grade, subject, chapter, and record, then edit the question, four options, correct answer, explanation, marks, and difficulty.
+Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject and Chapter IDs. You can author one MCQ or use **Import batch…** to parse a source containing many questions, inspect entries marked `needs_review`, and click **Save ALL as Cloud Drafts**. Each parsed question is stored as a separate private draft under that exact chapter. Use **Load private drafts** to reopen the batch later.
 
-- **Save Cloud Draft** stores an unpublished MCQ draft on python-studio-drafts.
-- **Preview in Website Renderer** opens the current MCQ in the real NEB Notes website UI; student feedback and the explanation stay hidden until an answer is checked.
-- **Prepare Static GitHub PR** updates the static question registry, regenerates and verifies `MCQ_ANSWER_KEY_MAP`, and opens a reviewable feature-branch PR. The workflow stops with an explicit error if tsx is missing or the generated map does not contain the new question ID.
+- **Save Cloud Draft** and **Save ALL as Cloud Drafts** write to the private `python-studio-drafts` branch.
+- **Load private drafts** lists saved private MCQs for the currently selected chapter.
+- **Preview as Student** and **Preview in Website Renderer** are previews only.
+- **Public publishing locked (security)** is intentionally disabled. The current public quiz still has a client-visible answer-key path. New MCQs are not visible to students until server-side answer checking is implemented and verified.
 
-MCQ answer keys are security-sensitive. Do not put student-visible answer keys into a public client bundle without the repository's answer-key handling. Review the generated PR diff and preview before merging.
+Do not confuse “saved privately” with “published to the lesson page.” The private draft payload includes the selected chapter IDs so it is filed correctly, but public MCQ release is a separate security-gated change.
 
 ### TU B.Sc. CSIT
 
-Use **CSIT Manager** for the dedicated bachelor resource types: notes, textbook questions, solved questions, practical labs, assignments, MCQs, important questions, past questions, and resources.
+For a new resource, use the main lesson composer: choose **TU B.Sc. CSIT**, then Semester → official Course → Unit. The Course ID is assigned from the repository's verified course registry. Do not invent or type one.
 
-Connect the Admin token, refresh the resource list, select a record, and review its source and version before editing.
-
+Use **Existing CSIT Resources…** only to manage resources that already exist in D1 or repository source. Its Course ID display is read-only; it shows the record's existing registry ID. Connect the Admin token, refresh the resource list, select a record, and review its source and version before editing.
 - **Cloudflare D1** records may use **Save D1 Resource**. This is an authenticated update of the existing D1 record; the adapter retains the ID, version, questions, attachments and ordered blocks.
 - **Static / server-static** records must use **Prepare Static GitHub PR**. The Studio locates the repository source, preserves unrelated fields, creates a feature branch and opens a reviewable PR. Review the exact diff before merging.
 - **Legacy Firestore** records are read-only in this manager. They are not copied to D1.
