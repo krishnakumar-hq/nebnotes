@@ -38,7 +38,7 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
 from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish, validate_math_markdown
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
-from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, find_matching_workspace_draft, question_type_for_label
+from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, context_identity, find_matching_workspace_draft, question_type_for_label
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
@@ -1931,7 +1931,7 @@ class ContentStudio(tk.Tk):
         row2=ttk.Frame(root); row2.pack(fill="x",pady=(0,7))
         self.content_type_row=row2
         ttk.Label(row2,text="Content type").pack(side="left")
-        self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(VISIBLE_CONTENT_LABELS) + ["Important question","Assignment with solution","Model question paper","Bachelor course resource","Notice / announcement","Examination result information","Academic calendar event"],state="readonly",width=39); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
+        self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(VISIBLE_CONTENT_LABELS),state="readonly",width=39); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
@@ -2854,65 +2854,159 @@ class ContentStudio(tk.Tk):
         return ctx
 
     def _persist_before_selection_change(self, content_label: str | None = None, context: dict | None = None):
-        if not self.suppress_autosave:
-            try:
-                data=self._draft_data(context_override=context, content_label_override=content_label, allow_invalid_fields=True)
-                if data["title"] or data["body"].strip() or data["question"]:
-                    DRAFT_ROOT.mkdir(parents=True,exist_ok=True)
-                    atomic_json(DRAFT_ROOT/(data["id"]+".json"),data)
-                    atomic_json(DRAFT_ROOT/"recovery.json",data)
-                    self.current_id=data["id"]
-            except Exception as exc:
-                self.status.set("Previous draft could not be autosaved: "+str(exc))
+        """Persist the current editor snapshot under its original type and lesson before switching."""
+        if self.suppress_autosave:
+            return
+        try:
+            data = self._draft_data(
+                context_override=context,
+                content_label_override=content_label or self.active_content_label,
+                allow_invalid_fields=True,
+            )
+            if not has_recoverable_draft_content(data):
+                return
+            DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
+            atomic_json(DRAFT_ROOT / (data["id"] + ".json"), data)
+            atomic_json(DRAFT_ROOT / "recovery.json", data)
+            self.current_id = data["id"]
+        except Exception as exc:
+            self.status.set("Previous lesson item could not be saved: " + str(exc))
 
-    def _clear_for_new_selection(self):
-        self.current_id=None; self.last_loaded=None
+    def _clear_editor_preserving_location(self, content_label: str, context: dict | None):
+        """Start an empty item without changing the selected grade/chapter/course."""
+        self.current_id = None
+        self.last_loaded = None
         self.active_adapter = None
         if hasattr(self, "record_source_var"):
-            self.record_source_var.set("")
-        self.topic.set(""); self.subtopic.set("")
-        self.title_var.set(""); self.summary_var.set(""); self.question_var.set("")
-        self.body.delete("1.0","end"); self.date_ad.set("")
+            self.record_source_var.set("Source: New local draft")
+        self.title_var.set("")
+        self.summary_var.set("")
+        self.question_var.set("")
+        self.body.delete("1.0", "end")
+        self.date_ad.set("")
+        self.content_label.set(content_label)
+        self.active_content_label = content_label
+        self.active_context = context
         self._default_fields()
+        self._refresh_content_type_ui()
+        if CONTENT_TYPES.get(content_label) == "school-notes" and isinstance(context, dict):
+            self.title_var.set(context.get("chapterTitle") or context.get("unitTitle") or "")
+
+    def _matching_workspace_draft(self, content_label: str, context: dict | None):
+        """Find the newest local draft for this exact lesson and content type."""
+        kind = CONTENT_TYPES.get(content_label, "")
+        if not kind or not DRAFT_ROOT.is_dir():
+            return None
+        drafts = []
+        for path in DRAFT_ROOT.glob("*.json"):
+            if path.name in {"recovery.json", "publishing-history.json"}:
+                continue
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(payload, dict):
+                drafts.append(payload)
+        return find_matching_workspace_draft(
+            drafts,
+            content_type=kind,
+            content_label=content_label,
+            context=context,
+        )
+
+    def _restore_workspace_draft(self, content_label: str, context: dict | None, *, reason: str):
+        """Restore the latest matching draft, or prepare a blank item in the same lesson."""
+        if getattr(self, "_restoring_workspace_draft", False):
+            return
+        self._restoring_workspace_draft = True
+        try:
+            existing = self._matching_workspace_draft(content_label, context)
+            if existing:
+                self._load_draft(existing)
+                self.status.set(
+                    f"Restored saved {content_label.lower()} for this lesson · "
+                    "your other content types remain separate."
+                )
+            else:
+                self._clear_editor_preserving_location(content_label, context)
+                self.status.set(
+                    f"No saved {content_label.lower()} exists for this lesson yet. "
+                    "A new item is ready; other lesson drafts are unchanged."
+                )
+        finally:
+            self._restoring_workspace_draft = False
 
     def _context_changed(self):
-        current_kind=CONTENT_TYPES.get(self.content_label.get(), "")
+        current_label = self.content_label.get()
+        current_kind = CONTENT_TYPES.get(current_label, "")
         if not (current_kind.startswith("school-") or current_kind == "bachelor-resource"):
             return
-        try: new_context=self._context()
-        except Exception: return
-        if self.suppress_autosave:
-            self.active_context=new_context
+        try:
+            new_context = self._context()
+        except Exception:
             return
-        old=self.active_context
-        if old and (old.get("programme"),old.get("grade"),old.get("subjectId"),old.get("chapterId"),old.get("courseId"),old.get("unitId")) != (new_context.get("programme"),new_context.get("grade"),new_context.get("subjectId"),new_context.get("chapterId"),new_context.get("courseId"),new_context.get("unitId")):
-            self._persist_before_selection_change(context=old)
-            self._clear_for_new_selection()
-            self.status.set("Previous location saved as a private draft. A blank draft is ready for the new location.")
-        self.active_context=new_context
+        if self.suppress_autosave:
+            self.active_context = new_context
+            return
+
+        old_context = self.active_context
+        old_identity = context_identity(old_context)
+        new_identity = context_identity(new_context)
+        if old_context is None:
+            self.active_context = new_context
+            if not self.current_id and not getattr(self, "_restoring_workspace_draft", False):
+                self._restore_workspace_draft(current_label, new_context, reason="curriculum selected")
+            return
+
+        if old_identity != new_identity:
+            self._persist_before_selection_change(
+                content_label=self.active_content_label or current_label,
+                context=old_context,
+            )
+            self.active_context = new_context
+            self._restore_workspace_draft(current_label, new_context, reason="lesson changed")
+            return
+
+        self.active_context = new_context
         if current_kind == "school-notes" and not self.title_var.get().strip():
             self.title_var.set(new_context.get("chapterTitle") or new_context.get("unitTitle") or "")
 
     def _type_changed(self):
-        new_label=self.content_label.get()
-        if self.active_content_label and new_label != self.active_content_label:
-            self._persist_before_selection_change(content_label=self.active_content_label, context=self.active_context)
-            self._clear_for_new_selection()
-            self.status.set("Previous content type saved privately. A new blank draft is ready.")
-        self.active_content_label=new_label
-        new_kind=CONTENT_TYPES[new_label]
-        if new_kind.startswith("school-") and not self.programme.get().startswith("School"):
-            self.active_context = None
-            self.programme.set("School Grades 6–12"); self._programme_changed()
-        elif new_kind == "bachelor-resource" and not self.programme.get().startswith("TU B.Sc. CSIT"):
-            self.active_context = None
-            self.programme.set("TU B.Sc. CSIT"); self._programme_changed()
+        new_label = self.content_label.get()
+        old_label = self.active_content_label or new_label
+        if new_label == old_label:
+            self._refresh_content_type_ui()
+            return
+
+        old_context = self.active_context
+        self._persist_before_selection_change(content_label=old_label, context=old_context)
+
+        # Switching programme may rebuild the selectors. Suppress the intermediate
+        # callbacks so they cannot autosave a half-selected destination.
+        previous_suppression = self.suppress_autosave
+        self.suppress_autosave = True
+        try:
+            new_kind = CONTENT_TYPES[new_label]
+            if new_kind.startswith("school-") and not self.programme.get().startswith("School"):
+                self.programme.set("School Grades 6–12")
+                self._programme_changed()
+            elif new_kind == "bachelor-resource" and not self.programme.get().startswith("TU B.Sc. CSIT"):
+                self.programme.set("TU B.Sc. CSIT")
+                self._programme_changed()
+        finally:
+            self.suppress_autosave = previous_suppression
+
         if new_kind.startswith("school-") or new_kind == "bachelor-resource":
-            try: self.active_context=self._context()
-            except Exception: self.active_context=None
+            try:
+                new_context = self._context()
+            except Exception:
+                new_context = self.active_context
         else:
-            self.active_context={"programme":"platform", "label":"NEB Notes Nepal platform registry"}
-        self._default_fields(); self._refresh_content_type_ui(); self._queue_autosave()
+            new_context = {"programme": "platform", "label": "NEB Notes Nepal platform registry"}
+
+        self.active_context = new_context
+        self.active_content_label = new_label
+        self._restore_workspace_draft(new_label, new_context, reason="content type changed")
     def _default_fields(self):
         kind=CONTENT_TYPES[self.content_label.get()]
         defaults={
