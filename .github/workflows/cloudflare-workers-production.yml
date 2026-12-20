@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/master'
     name: Build and deploy OpenNext Worker
     runs-on: ubuntu-latest
     timeout-minutes: 30
