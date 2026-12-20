@@ -344,6 +344,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         self.id_var = tk.StringVar()
         self.topic_var = tk.StringVar()
+        self.subtopic_var = tk.StringVar()
         self.cref_var = tk.StringVar()
         self.marks_var = tk.StringVar(value="1")
         self.diff_var = tk.StringVar(value="medium")
@@ -371,8 +372,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ans_row = ttk.Frame(right); ans_row.pack(fill="x", pady=6)
         ttk.Label(ans_row, text="Correct Answer:").pack(side="left")
         ttk.Combobox(ans_row, textvariable=self.correct_var, values=["A", "B", "C", "D"], state="readonly", width=5).pack(side="left", padx=4)
-        ttk.Label(ans_row, text="Topic:").pack(side="left", padx=(8, 2)); ttk.Entry(ans_row, textvariable=self.topic_var, width=22).pack(side="left", padx=4)
-        ttk.Label(ans_row, text="Ref:").pack(side="left"); ttk.Entry(ans_row, textvariable=self.cref_var, width=16).pack(side="left", padx=4)
+        ttk.Label(ans_row, text="Topic:").pack(side="left", padx=(8, 2)); ttk.Entry(ans_row, textvariable=self.topic_var, width=18).pack(side="left", padx=4)
+        ttk.Label(ans_row, text="Subtopic:").pack(side="left"); ttk.Entry(ans_row, textvariable=self.subtopic_var, width=18).pack(side="left", padx=4)
+        ttk.Label(ans_row, text="Curriculum ref:").pack(side="left"); ttk.Entry(ans_row, textvariable=self.cref_var, width=14).pack(side="left", padx=4)
 
         ttk.Label(right, text="Answer explanation (LaTeX supported):").pack(anchor="w")
         self.exp_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 9))
@@ -415,7 +417,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             self.chapter_var.set(chapter_label)
             self._refresh_mcqs()
         self.topic_var.set(str(context.get("topicTitle") or ""))
-        self.cref_var.set(str(context.get("subtopicTitle") or context.get("unitTitle") or ""))
+        self.subtopic_var.set(str(context.get("subtopicTitle") or ""))
+        self.cref_var.set(str(self.initial_private_draft.get("fields", {}).get("curriculumRef") or ""))
 
     def _lesson_context(self) -> dict:
         subject = self.subject_map.get(self.subject_var.get()) or {}
@@ -429,7 +432,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             "subjectName": str(subject.get("name") or self.initial_context.get("subjectName") or ""),
             "chapterTitle": str(chapter.get("title") or self.initial_context.get("chapterTitle") or ""),
             "topicTitle": self.topic_var.get().strip(),
-            "subtopicTitle": str(self.initial_context.get("subtopicTitle") or ""),
+            "subtopicTitle": self.subtopic_var.get().strip(),
         }
         context["label"] = " / ".join(
             part for part in (
@@ -462,6 +465,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.marks_var.set(str(fields.get("marks") or 1))
         self.diff_var.set(str(fields.get("difficulty") or "medium"))
         self.topic_var.set(str(context.get("topicTitle") or ""))
+        self.subtopic_var.set(str(context.get("subtopicTitle") or ""))
         self.cref_var.set(str(fields.get("curriculumRef") or ""))
         self.status_var.set(str(draft.get("status") or "draft"))
         self.source_info_var.set(
