@@ -42,6 +42,7 @@ from cloud.github_auth import GitHubAuthSession, check_github_connection, get_gi
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
+from cloud.lesson_workspace import find_lesson_draft, lesson_context_signature, normalize_content_label
 from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
@@ -127,7 +128,8 @@ PREVIEW_ROOT = ROOT / "web/public/__editor-preview"
 
 CONTENT_TYPES = {
     "Chapter notes": "school-notes",
-    "Short / long answer": "school-question",
+    "Short-answer question": "school-question",
+    "Long-answer question": "school-question",
     "Numerical / derivation": "school-numerical",
     "Important question": "school-important",
     "Assignment with solution": "school-assignment",
@@ -136,8 +138,14 @@ CONTENT_TYPES = {
     "Notice / announcement": "notice",
     "Examination result information": "result",
     "Academic calendar event": "calendar-event",
+    # Kept only so older local MCQ drafts can still be reopened. New MCQs are
+    # created in the integrated Questions and MCQs manager, not here.
     "MCQ — draft only (answer-key security gate)": "school-mcq-draft",
 }
+CONTENT_TYPE_OPTIONS = tuple(
+    label for label in CONTENT_TYPES
+    if label != "MCQ — draft only (answer-key security gate)"
+)
 
 SUPPORTED = {
     "school-notes", "school-question", "school-numerical", "school-important",
@@ -1917,7 +1925,7 @@ class ContentStudio(tk.Tk):
         row2=ttk.Frame(root); row2.pack(fill="x",pady=(0,7))
         self.content_type_row=row2
         ttk.Label(row2,text="Content type").pack(side="left")
-        self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(CONTENT_TYPES),state="readonly",width=40); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
+        self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=CONTENT_TYPE_OPTIONS,state="readonly",width=40); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
@@ -1994,6 +2002,8 @@ class ContentStudio(tk.Tk):
         ttk.Button(actions,text="Save to Cloud",command=self._save_cloud_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Update in D1 (Admin)",command=self._save_to_d1).pack(side="left",padx=3)
         ttk.Button(actions,text="Preview in website renderer",command=self._preview).pack(side="left",padx=3)
+        self.mcq_lesson_button=ttk.Button(actions,text="MCQs for this lesson…",command=self._open_mcq_manager_for_current_lesson)
+        self.mcq_lesson_button.pack(side="left",padx=3)
         ttk.Button(actions,text="Publish · Create GitHub PR",style="Publish.TButton",
                    command=self._publish).pack(side="right",padx=3)
         editor=ttk.Panedwindow(root,orient="horizontal"); editor.pack(fill="both",expand=True,pady=(0,7))
@@ -2005,8 +2015,18 @@ class ContentStudio(tk.Tk):
         self.editor_tabs.pack(fill="both",expand=True)
         self.blocks_tab=ttk.Frame(self.editor_tabs,padding=4)
         self.source_tab=ttk.Frame(self.editor_tabs,padding=4)
-        self.editor_tabs.add(self.blocks_tab,text="Ordered Blocks (Visual)")
+        # Source-first: ordinary authors should write Markdown + LaTeX directly.
+        # The visual ordered-block tab is optional and can be used to rearrange content.
         self.editor_tabs.add(self.source_tab,text="Markdown + LaTeX Source")
+        self.editor_tabs.add(self.blocks_tab,text="Visual Layout (optional)")
+        self.block_help=ttk.Label(
+            self.blocks_tab,
+            text="Optional visual view of the same source. Blocks are shown top-to-bottom in student reading order. "
+                 "Paragraph = Markdown text with inline $…$ math; Equation = display LaTeX. "
+                 "You do not need to build blocks manually when writing in the source tab.",
+            foreground="#526174",wraplength=1050,justify="left"
+        )
+        self.block_help.pack(anchor="w",fill="x",pady=(2,6))
         self.block_editor=OrderedBlockEditor(
             self.blocks_tab,
             on_blocks_changed=self._on_blocks_changed,
@@ -2015,8 +2035,9 @@ class ContentStudio(tk.Tk):
         )
         self.block_editor.pack(fill="both",expand=True)
         bar=ttk.Frame(self.source_tab); bar.pack(fill="x",pady=(0,2))
-        self.advanced_toggle=ttk.Button(bar,text="Advanced fields ▸",command=self._toggle_advanced)
+        self.advanced_toggle=ttk.Button(bar,text="Optional metadata (Advanced) ▸",command=self._toggle_advanced)
         self.advanced_toggle.pack(side="right",padx=2)
+        ttk.Button(bar,text="What is this?",command=self._explain_advanced_fields).pack(side="right",padx=2)
         ttk.Button(bar,text="Templates…",command=self._insert_template_dialog).pack(side="right",padx=2)
         for label,text in [("H2","\n## Heading\n"),("Bold","**text**"),("Italic","*text*"),("Equation","\n$$\nx = y\n$$\n"),("Table","\n| Column | Value |\n|---|---|\n| Item | Text |\n"),("Code","\n```c\nint main(void) { return 0; }\n```\n"),("Bullets","\n- Item one\n- Item two\n"),("Numbered","\n1. First\n2. Second\n")]: ttk.Button(bar,text=label,command=lambda t=text:self._insert(t)).pack(side="left",padx=2)
         media_bar=ttk.Frame(self.source_tab); media_bar.pack(fill="x",pady=(0,5))
@@ -2089,10 +2110,18 @@ class ContentStudio(tk.Tk):
             self.notice_source_row.pack_forget()
         if kind == "school-notes":
             title="Chapter / topic notes"
-            hint="Public curriculum resource: choose the correct programme, grade, subject and chapter above. Notes are filed under that syllabus location, not assigned to a notice audience. Add text, images, PDFs, slide decks and videos at the cursor in the order students should read them. No question or answer fields are required."
+            hint="Write or paste the complete lesson in the Markdown + LaTeX Source tab. Choose the grade, subject and chapter above; topic/subtopic are optional. Add images or documents at the exact cursor position. Your notes stay saved separately from short answers, long answers, numericals and MCQs."
         elif kind in {"school-question", "school-numerical", "school-important"}:
             title="Answer / worked solution"
-            hint="Enter the original question in the Question / prompt field above, then enter its complete answer or solution here."
+            if kind == "school-question":
+                answer_kind = "long-answer" if self.content_label.get() == "Long-answer question" else "short-answer"
+                hint = (
+                    "SHORT ANSWER: enter one concise exam question above and its verified concise answer here. "
+                    if answer_kind == "short-answer" else
+                    "LONG ANSWER: enter one exam question above and its complete structured answer, explanation or derivation here. "
+                ) + "This saved item stays attached to the selected lesson when you switch to another material type."
+            else:
+                hint="Enter the original question in the Question / prompt field above, then enter its complete answer or solution here."
         elif kind == "school-assignment":
             title="Assignment instructions / solution"
             hint="Use Advanced fields → subQuestions for multiple parts. The Question / prompt and this content box are used for a single-part assignment."
@@ -2116,6 +2145,8 @@ class ContentStudio(tk.Tk):
             hint="Enter the content for the selected record type."
         self.content_frame.configure(text="3 · " + title + " (Markdown + LaTeX)")
         self.body_hint.configure(text=hint)
+        if hasattr(self, "mcq_lesson_button"):
+            self.mcq_lesson_button.configure(state="normal" if self.programme.get().startswith("School") else "disabled")
         self._refresh_platform_form(kind)
 
     def _refresh_platform_form(self,kind: str):
@@ -2223,6 +2254,19 @@ class ContentStudio(tk.Tk):
         if self.topic.get() and self.topic.get() not in values:
             # Preserve explicitly authored topics, but distinguish them from catalogue-listed topics.
             return
+
+    def _explain_advanced_fields(self):
+        messagebox.showinfo(
+            "What are Optional Metadata (Advanced)?",
+            "This panel contains structured JSON metadata that the website uses for fields such as marks, "
+            "difficulty, question type, worked steps, answer keys for permitted records, source references, "
+            "revision points and course-resource details.\n\n"
+            "It is NOT the place to write your lesson paragraphs, Markdown or LaTeX. Write those in "
+            "Markdown + LaTeX Source. Most authors can leave the defaults in this panel unchanged.\n\n"
+            "Only edit JSON here when you know the field name and expected data type. Invalid JSON is saved "
+            "as a private draft but cannot be published. Use the dedicated Questions and MCQs manager for MCQs.",
+            parent=self,
+        )
 
     def _toggle_advanced(self):
         if self.show_advanced.get():
@@ -2353,37 +2397,77 @@ class ContentStudio(tk.Tk):
     def _insert_template_dialog(self):
         templates = sorted(TEMPLATES_DIR.glob("*.md")) if TEMPLATES_DIR.is_dir() else []
         if not templates:
-            messagebox.showinfo("No templates found", f"No starter templates were found in:\n{TEMPLATES_DIR}", parent=self)
+            messagebox.showinfo("No templates found", f"No starter templates were found in:\\n{TEMPLATES_DIR}", parent=self)
             return
-        window = tk.Toplevel(self); window.title("Insert starter template"); window.geometry("460x420"); window.transient(self)
-        frame = ttk.Frame(window, padding=12); frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Starter content templates", font=("Segoe UI", 12, "bold")).pack(anchor="w")
-        ttk.Label(frame, text="Select a template to insert at your current cursor position.", foreground="#64748B").pack(anchor="w", pady=(2, 8))
-        listbox = tk.Listbox(frame, exportselection=False, font=("Segoe UI", 9))
-        scroll = ttk.Scrollbar(frame, orient="vertical", command=listbox.yview)
+        window=tk.Toplevel(self); window.title("Insert a starter template"); window.geometry("820x580"); window.transient(self)
+        frame=ttk.Frame(window,padding=12); frame.pack(fill="both",expand=True)
+        ttk.Label(frame,text="Templates are ready-made outlines, not generated answers.",font=("Segoe UI",12,"bold")).pack(anchor="w")
+        ttk.Label(
+            frame,
+            text="Choose a template to inspect it. Insert adds the template at the current cursor in Markdown + LaTeX Source; it does not replace your existing lesson.",
+            foreground="#526174",wraplength=780,justify="left"
+        ).pack(anchor="w",pady=(3,10))
+        split=ttk.Panedwindow(frame,orient="horizontal"); split.pack(fill="both",expand=True)
+        left=ttk.Frame(split); right=ttk.LabelFrame(split,text="Template preview",padding=8)
+        split.add(left,weight=1); split.add(right,weight=3)
+        listbox=tk.Listbox(left,exportselection=False,font=("Segoe UI",9))
+        scroll=ttk.Scrollbar(left,orient="vertical",command=listbox.yview)
         listbox.configure(yscrollcommand=scroll.set)
-        listbox.pack(side="left", fill="both", expand=True); scroll.pack(side="right", fill="y")
-        for t in templates:
-            listbox.insert("end", t.stem)
+        listbox.pack(side="left",fill="both",expand=True);scroll.pack(side="right",fill="y")
+        preview=tk.Text(right,wrap="word",font=("Consolas",9),height=20)
+        preview.pack(fill="both",expand=True)
+        preview.configure(state="disabled")
+        for template in templates:listbox.insert("end",template.stem.replace("-"," ").title())
+        def show_selected(_event=None):
+            selection=listbox.curselection()
+            if not selection:return
+            chosen=templates[selection[0]]
+            source=chosen.read_text(encoding="utf-8")
+            preview.configure(state="normal");preview.delete("1.0","end");preview.insert("1.0",source);preview.configure(state="disabled")
         def apply_selected():
-            sel = listbox.curselection()
-            if not sel:
-                return
-            chosen = templates[sel[0]]
-            self._insert("\n" + chosen.read_text(encoding="utf-8") + "\n")
-            self.status.set(f"Inserted template: {chosen.stem}")
+            selection=listbox.curselection()
+            if not selection:return
+            chosen=templates[selection[0]]
+            source=chosen.read_text(encoding="utf-8").replace("{title}",self.title_var.get().strip() or "Lesson title")
+            if self.editor_tabs.index(self.editor_tabs.select()) != 0:
+                self.editor_tabs.select(self.source_tab)
+            self._insert("\\n"+source.rstrip()+"\\n")
+            self.status.set(f"Inserted {chosen.stem} at the source cursor. Existing content was not replaced.")
             window.destroy()
-        ttk.Button(window, text="Insert selected template", style="Publish.TButton", command=apply_selected).pack(pady=8)
+        listbox.bind("<<ListboxSelect>>",show_selected)
+        if templates:
+            listbox.selection_set(0);show_selected()
+        controls=ttk.Frame(frame);controls.pack(fill="x",pady=(10,0))
+        ttk.Button(controls,text="Insert at cursor",style="Publish.TButton",command=apply_selected).pack(side="left")
+        ttk.Button(controls,text="Close",command=window.destroy).pack(side="right")
 
     def _open_site_library(self):
         SiteLibraryWindow(self, self.sync_client, self.admin_client, self.media_client, self.subjects, self.chapters, self.courses, self._open_synced_record)
 
-    def _open_mcq_manager(self):
+    def _open_mcq_manager(self, initial_context: dict | None = None):
         SchoolMcqManagerWindow(
             self, ROOT, self.sync_client, self.admin_client,
             self._ensure_cloud_store, self.subjects, self.chapters,
             preview_callback=self._preview_draft,
+            initial_context=initial_context,
         )
+
+    def _open_mcq_manager_for_current_lesson(self):
+        try:
+            if not self.programme.get().startswith("School"):
+                raise ValueError("School MCQs are attached to Grades 6–12 lessons. TU B.Sc. CSIT resources use the CSIT resource workflow.")
+            context=self._context()
+            if not context.get("chapterId"):
+                raise ValueError("Select the Grade, subject and chapter/lesson first.")
+            self._persist_before_selection_change(context=self.active_context or context)
+            SchoolMcqManagerWindow(
+                self, ROOT, self.sync_client, self.admin_client,
+                self._ensure_cloud_store, self.subjects, self.chapters,
+                preview_callback=self._preview_draft,
+                initial_context=context,
+            )
+        except Exception as exc:
+            messagebox.showinfo("Select a school lesson", str(exc), parent=self)
 
     def _open_csit_manager(self):
         CsitManagerWindow(self, ROOT, self.admin_client, self.courses)
@@ -2837,10 +2921,19 @@ class ContentStudio(tk.Tk):
         return ctx
 
     def _persist_before_selection_change(self, content_label: str | None = None, context: dict | None = None):
+        # Cancel any queued autosave before changing the selected type/location.
+        # Otherwise that delayed callback could write the new blank form into
+        # recovery.json immediately after the previous material was saved.
+        if self.autosave_job:
+            try:
+                self.after_cancel(self.autosave_job)
+            except tk.TclError:
+                pass
+            self.autosave_job = None
         if not self.suppress_autosave:
             try:
                 data=self._draft_data(context_override=context, content_label_override=content_label, allow_invalid_fields=True)
-                if data["title"] or data["body"].strip() or data["question"]:
+                if data["title"] or data["body"].strip() or data["question"] or data.get("fields"):
                     DRAFT_ROOT.mkdir(parents=True,exist_ok=True)
                     atomic_json(DRAFT_ROOT/(data["id"]+".json"),data)
                     atomic_json(DRAFT_ROOT/"recovery.json",data)
@@ -2848,59 +2941,120 @@ class ContentStudio(tk.Tk):
             except Exception as exc:
                 self.status.set("Previous draft could not be autosaved: "+str(exc))
 
-    def _clear_for_new_selection(self):
+    def _clear_for_new_selection(self, preserve_location: bool = False):
         self.current_id=None; self.last_loaded=None
         self.active_adapter = None
         if hasattr(self, "record_source_var"):
             self.record_source_var.set("")
-        self.topic.set(""); self.subtopic.set("")
+        if not preserve_location:
+            self.topic.set(""); self.subtopic.set("")
         self.title_var.set(""); self.summary_var.set(""); self.question_var.set("")
         self.body.delete("1.0","end"); self.date_ad.set("")
         self._default_fields()
 
+    def _restore_lesson_material(self, kind: str, label: str, context: dict) -> bool:
+        saved = find_lesson_draft(
+            DRAFT_ROOT,
+            content_type=kind,
+            content_label=label,
+            context=context,
+        )
+        if not saved:
+            return False
+        self._load_draft(saved)
+        self.status.set(f"Reopened saved {label} for this lesson · nothing was overwritten.")
+        return True
+
     def _context_changed(self):
-        current_kind=CONTENT_TYPES.get(self.content_label.get(), "")
+        current_label=self.content_label.get()
+        current_kind=CONTENT_TYPES.get(current_label, "")
         if not (current_kind.startswith("school-") or current_kind == "bachelor-resource"):
             return
-        try: new_context=self._context()
-        except Exception: return
+        try:
+            new_context=self._context()
+        except Exception:
+            return
         if self.suppress_autosave:
             self.active_context=new_context
             return
         old=self.active_context
-        if old and (old.get("programme"),old.get("grade"),old.get("subjectId"),old.get("chapterId"),old.get("courseId"),old.get("unitId")) != (new_context.get("programme"),new_context.get("grade"),new_context.get("subjectId"),new_context.get("chapterId"),new_context.get("courseId"),new_context.get("unitId")):
-            self._persist_before_selection_change(context=old)
-            self._clear_for_new_selection()
-            self.status.set("Previous location saved as a private draft. A blank draft is ready for the new location.")
+        if old and lesson_context_signature(old) != lesson_context_signature(new_context):
+            self._persist_before_selection_change(content_label=self.active_content_label or current_label, context=old)
+            self._clear_for_new_selection(preserve_location=True)
+            self.active_context=new_context
+            if not self._restore_lesson_material(current_kind, current_label, new_context):
+                self.active_context=new_context
+                if current_kind == "school-notes":
+                    self.title_var.set(new_context.get("topicTitle") or new_context.get("chapterTitle") or "")
+                self.status.set("New lesson workspace. Other lesson drafts remain saved separately.")
+            return
         self.active_context=new_context
         if current_kind == "school-notes" and not self.title_var.get().strip():
-            self.title_var.set(new_context.get("chapterTitle") or new_context.get("unitTitle") or "")
+            self.title_var.set(new_context.get("topicTitle") or new_context.get("chapterTitle") or new_context.get("unitTitle") or "")
 
     def _type_changed(self):
         new_label=self.content_label.get()
-        if self.active_content_label and new_label != self.active_content_label:
-            self._persist_before_selection_change(content_label=self.active_content_label, context=self.active_context)
-            self._clear_for_new_selection()
-            self.status.set("Previous content type saved privately. A new blank draft is ready.")
-        self.active_content_label=new_label
+        if new_label not in CONTENT_TYPES:
+            return
+        old_label=self.active_content_label or new_label
+        if old_label == new_label:
+            self._refresh_content_type_ui()
+            return
+
+        old_context=dict(self.active_context) if isinstance(self.active_context, dict) else None
+        self._persist_before_selection_change(content_label=old_label, context=old_context)
+
+        preserve_location = True
         new_kind=CONTENT_TYPES[new_label]
         if new_kind.startswith("school-") and not self.programme.get().startswith("School"):
+            preserve_location = False
             self.active_context = None
-            self.programme.set("School Grades 6–12"); self._programme_changed()
+            self.programme.set("School Grades 6–12")
+            self._programme_changed()
         elif new_kind == "bachelor-resource" and not self.programme.get().startswith("TU B.Sc. CSIT"):
+            preserve_location = False
             self.active_context = None
-            self.programme.set("TU B.Sc. CSIT"); self._programme_changed()
+            self.programme.set("TU B.Sc. CSIT")
+            self._programme_changed()
+
         if new_kind.startswith("school-") or new_kind == "bachelor-resource":
-            try: self.active_context=self._context()
-            except Exception: self.active_context=None
+            try:
+                new_context=self._context()
+            except Exception:
+                new_context=None
         else:
-            self.active_context={"programme":"platform", "label":"NEB Notes Nepal platform registry"}
-        self._default_fields(); self._refresh_content_type_ui(); self._queue_autosave()
+            preserve_location = False
+            new_context={"programme":"platform", "label":"NEB Notes Nepal platform registry"}
+
+        self.active_content_label=new_label
+        self._clear_for_new_selection(preserve_location=preserve_location)
+        self.active_context=new_context
+
+        if new_context and self._restore_lesson_material(new_kind, new_label, new_context):
+            self._refresh_content_type_ui()
+            return
+
+        if new_context and preserve_location:
+            self.topic.set(str(new_context.get("topicTitle") or ""))
+            self.subtopic.set(str(new_context.get("subtopicTitle") or ""))
+        if new_context and new_kind in {"school-notes", "school-question", "school-numerical", "school-important"}:
+            self.title_var.set(
+                new_context.get("topicTitle")
+                or new_context.get("chapterTitle")
+                or new_context.get("unitTitle")
+                or ""
+            )
+        self._default_fields()
+        self._refresh_content_type_ui()
+        self._queue_autosave()
+        self.status.set(
+            f"New {new_label.lower()} draft for this lesson. Other material types remain saved and will reopen when selected."
+        )
     def _default_fields(self):
         kind=CONTENT_TYPES[self.content_label.get()]
         defaults={
           "school-notes":{"definitions":[],"formulas":[],"stepByStepExamples":[],"quickRevisionPoints":[],"commonMistakesToAvoid":[],"keyGlossary":[],"sourceReferences":[]},
-          "school-question":{"type":"sa","difficulty":"medium","marks":5,"givenData":[],"intermediateSteps":[],"finalAnswer":"","sourceReferences":[]},
+          "school-question":{"type":"la" if self.content_label.get() == "Long-answer question" else "sa","difficulty":"medium","marks":5,"givenData":[],"intermediateSteps":[],"finalAnswer":"","sourceReferences":[]},
           "school-numerical":{"type":"numerical","difficulty":"medium","marks":5,"givenData":[],"toCalculateOrProve":"","relevantFormula":"","intermediateSteps":[],"finalAnswer":"","unit":"","sourceReferences":[]},
           "school-important":{"category":"high_priority","frequencyLabel":"Editorial priority","importanceRating":3,"defensibleBasis":"Curriculum-aligned and exam-relevant","marks":5,"solutionSummary":"","keyPointsNeededForFullMarks":[],"sourceReferences":[]},
           "school-assignment":{"assignmentNumber":1,"totalMarks":10,"suggestedDurationMinutes":30,"subQuestions":[],"sourceReferences":[]},
@@ -3217,7 +3371,8 @@ class ContentStudio(tk.Tk):
         self.notice_source_var.set(str((d.get("fields") or {}).get("source", "")))
         self.notice_source_url_var.set(str((d.get("fields") or {}).get("sourceUrl", "")))
         try:
-            self.content_label.set(d.get("contentLabel",next((k for k,v in CONTENT_TYPES.items() if v==d.get("contentType")),"Chapter notes")))
+            loaded_label=normalize_content_label(d) or next((k for k,v in CONTENT_TYPES.items() if v==d.get("contentType")),"Chapter notes")
+            self.content_label.set(loaded_label)
             ctx=d.get("context",{})
             if ctx.get("programme")=="school":
                 self.programme.set("School Grades 6–12");self._programme_changed();self.grade.set(str(ctx.get("grade","6")));self._change_grade()
