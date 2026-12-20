@@ -56,7 +56,7 @@ Changing the Content type saves the current item under its own type and returns 
 
 **Save-failure protection:** the editor must not clear your current text when a local draft cannot be written. The content-type or lesson change is cancelled, the old selection is restored, and an error is shown. Fix the disk/permission problem and save again before switching. A failed save must never silently discard the open material.
 
-Use **New** to create another independent item of the same type. For example, create Short-answer Question 1, click New item, then create Short-answer Question 2. Each item has its own draft ID and remains attached to the same selected lesson.
+Use **New** to create another independent item of the same type. For example, create Short-answer Question 1, click **New**, then create Short-answer Question 2. Each item has its own draft ID and remains attached to the same selected lesson.
 
 Use **Lesson Materials…** to view all separate items saved under the selected lesson. Double-click a row to reopen it. MCQ private drafts appear in this list and reopen in the dedicated MCQ editor.
 
@@ -84,96 +84,9 @@ $$
 $$
 ```
 
-Use Markdown for headings, paragraphs, bold/italic, lists, tables and code fences. Use inline math such as `$M_L# NEB Notes Python Studio — Lesson Authoring Guide
-
-This is a manual authoring tool. You write or paste academic material, validate it, preview the website rendering and choose an approved save/publish route. It does not generate academic answers for you.
-
-## 1. Install and launch
-
-Use the maintained integration checkout:
-
-`C:\Krishna\EduAPP-cloud-studio-integration`
-
-Keep the separate preservation checkout `C:\Krishna\EduAPP` untouched. Do not clone over it or copy an old Studio folder on top of the integration checkout.
-
-Open PowerShell:
-
-```powershell
-Set-Location "C:\Krishna\EduAPP-cloud-studio-integration"
-git status --short --branch
-git rev-parse HEAD
-```
-
-Only install the fix after its GitHub pull request has been merged into `master`. Then update this integration checkout with the fast-forward-only commands below:
-
-```powershell
-git fetch origin
-git merge --ff-only origin/master
-```
-
-The repository pins Node.js 24.12.0 in `.node-version`. Use that version for the most consistent local environment. Run `npm ci --legacy-peer-deps` from the repository root only if diagnostics report missing Node packages or the lockfile/dependencies have changed.
-
-Launch:
-
-```powershell
-& ".\tools\python-studio\RUN_PYTHON_STUDIO.bat"
-```
-
-The launcher creates/maintains `tools/python-studio/.venv` and installs the pinned Python requirements when needed.
-
-Logs:
-- Startup: `tools/python-studio/logs/startup.log`
-- Preview: `tools/python-studio/drafts/preview-server.log`
-
-## 2. One lesson can contain many separate materials
-
-Think of the selected curriculum location as the **lesson**. Its location is defined by Grade, Stream, Subject, Chapter and optional Topic/Subtopic (or by CSIT Semester, Course and Unit).
-
-Under that same lesson, you can save independent items:
-- Chapter notes
-- Short-answer questions
-- Long-answer questions
-- Numericals / derivations
-- Important questions
-- Assignments
-- MCQs (private drafts until the answer-key security work is complete)
-
-Changing the Content type saves the current item under its own type and returns the matching saved item for the same lesson. Chapter Notes, Short Answers, Long Answers, Numericals and other records are separate materials; they do not replace one another.
-
-**Save-failure protection:** the editor must not clear your current text when a local draft cannot be written. The content-type or lesson change is cancelled, the old selection is restored, and an error is shown. Fix the disk/permission problem and save again before switching. A failed save must never silently discard the open material.
-
-Use **New** to create another independent item of the same type. For example, create Short-answer Question 1, click New item, then create Short-answer Question 2. Each item has its own draft ID and remains attached to the same selected lesson.
-
-Use **Lesson Materials…** to view all separate items saved under the selected lesson. Double-click a row to reopen it. MCQ private drafts appear in this list and reopen in the dedicated MCQ editor.
-
-The lesson match includes Grade, Stream, Subject, Chapter, Course/Unit where applicable, and the selected Topic/Subtopic. Keep Topic/Subtopic consistent when items should appear together. A different topic or chapter is a different lesson location.
-
-## 3. Where to write: Markdown + LaTeX Source
-
-The first editor tab, **Markdown + LaTeX Source**, is the normal writing area. Paste or write your complete lesson there. Markdown and LaTeX can be mixed.
-
-Example:
-
-```markdown
-# Chapter 25: Recent Trends in Physics
-
-## 25.1 Earthquake
-
-### 25.1.1 Introduction
-
-An earthquake is the sudden shaking of the Earth.
-
-The local magnitude is written as $M_L$.
-
-$$
-\frac{A_2}{A_1}=10^{M_2-M_1}
-$$
-```
-
- inside a sentence, and `$ ... $` for a standalone equation.
+Use Markdown for headings, paragraphs, bold/italic, lists, tables and code fences. Use inline math such as `$M_L$` inside a sentence, and `$$ ... $$` for a standalone equation.
 
 For numbered chapter sections, write a heading such as `## 25. Recent Trends in Physics` or `### 25.1 Earthquake`. Do not type a bare `25.` on its own line when you mean a heading: Markdown can interpret a number followed by a period as an ordered-list item. A numbered exercise question can be written as `### Question 25` or as a normal numbered-list item when that is what you intend.
-
 ### Short/long questions
 
 - **Short-answer question:** enter one question in the Short-answer question prompt field. Write its concise verified answer in the main Markdown + LaTeX Source area.
@@ -221,7 +134,7 @@ Do not use the old general Content type called “MCQ — draft only”. New MCQ
 6. Click **Save ALL as private lesson drafts**. This writes one separate JSON draft per parsed MCQ into the same local draft store used by Lesson Materials. For 22 parsed questions, it creates 22 separate lesson-linked items, not one combined question or a randomly assigned set.
 7. The selected Grade, Stream, Subject, Chapter, Topic and Subtopic are copied into every question's context. The lesson list uses that context to show the MCQs alongside the other materials for that exact lesson.
 8. Open **Lesson Materials…** in Study Content to see the imported MCQs beside Chapter Notes and other question types. Double-click one to reopen it in the MCQ editor.
-8. Use **Preview as Student** or **Preview in Website Renderer** to inspect the MCQ.
+9. Use **Preview as Student** or **Preview in Website Renderer** to inspect the MCQ.
 
 You can also Load Selected into Editor and click **Save Private Lesson Draft** to save or update just one item.
 
