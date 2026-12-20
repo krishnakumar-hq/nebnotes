@@ -2488,7 +2488,7 @@ class ContentStudio(tk.Tk):
             text=(
                 "Templates are starter text only. Choose the Content type and lesson first. "
                 "The selected template is inserted at the text cursor; it does not create a record or publish. "
-                "Replace placeholders. For real MCQs use “MCQ bank for this chapter…”; the school-mcq template is only a text starter."
+                "Replace placeholders. For real MCQs use “MCQ bank for this lesson…”; the school-mcq template is only a text starter."
             ),
             foreground="#64748B", wraplength=420, justify="left",
         ).pack(anchor="w", pady=(2, 8))
