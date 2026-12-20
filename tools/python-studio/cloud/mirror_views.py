@@ -568,6 +568,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 "stream": self.stream_var.get(),
                 "subjectId": subject["id"],
                 "chapterId": chapter["id"],
+                "topicTitle": self.topic_var.get().strip(),
                 "label": f"Grade {self.grade_var.get()} / {subject.get('name')} / {chapter.get('title')}",
             }
             saved = 0
@@ -647,6 +648,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         if chapter_label:
             self.chapter_var.set(chapter_label)
             self._refresh_mcqs()
+        if hasattr(self, "topic_var"):
+            self.topic_var.set(str(ctx.get("topicTitle") or ""))
         self.source_info_var.set(
             f"Lesson link: Grade {self.grade_var.get()} · {self.subject_var.get()} · {self.chapter_var.get()}. "
             "Every saved MCQ will use these exact curriculum IDs."
@@ -674,6 +677,23 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     def _refresh_mcqs(self):
         s = self.subject_map.get(self.subject_var.get())
         c = self.chapter_map.get(self.chapter_var.get())
+        # Never keep an old lesson's question loaded after changing Grade/Stream/Subject/Chapter.
+        loaded = self.loaded_record if isinstance(self.loaded_record, dict) else None
+        if loaded:
+            selected_grade = self.grade_var.get()
+            selected_stream = str(self.stream_var.get() or "").strip()
+            loaded_stream = str(loaded.get("stream") or "").strip()
+            wrong_lesson = (
+                str(loaded.get("grade") or "") != selected_grade
+                or (loaded.get("subjectId") or "") != (s.get("id", "") if s else "")
+                or (loaded.get("chapterId") or "") != (c.get("id", "") if c else "")
+                or (
+                    selected_stream and loaded_stream
+                    and selected_stream != loaded_stream
+                )
+            )
+            if wrong_lesson:
+                self._new_mcq()
         self.mcqs = self.sync_client.filter_items(
             grade=self.grade_var.get(), subject_id=s.get("id", "") if s else "",
             chapter_id=c.get("id", "") if c else "", content_type="mcq",
