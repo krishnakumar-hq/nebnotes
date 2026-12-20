@@ -255,6 +255,11 @@ def apply_static_record_patch(
     if record.get("type") == "mcq":
         tsx = find_tsx_cli(tool_root)
         gen_script = repo / "scripts/generate-mcq-answer-key.ts"
+        if PurePosixPath(rel_path).as_posix() == "shared/data/publishedMcqs.json":
+            source_generator = tool_root / "scripts/generate-mcq-answer-key.ts"
+            if not source_generator.is_file():
+                raise RuntimeError("The updated server answer-key generator is missing from the Studio checkout.")
+            shutil.copy2(source_generator, gen_script)
         map_file = repo / "shared/data/mcqAnswerKeyMap.ts"
         if tsx is None:
             raise RuntimeError(
