@@ -9,7 +9,7 @@ STUDIO_DIR = Path(__file__).resolve().parents[1]
 if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
-from cloud.static_publisher import merge_published_mcq_registry, validate_school_mcq_batch
+from cloud.static_publisher import merge_published_mcq_registry, partition_school_mcq_batch, validate_school_mcq_batch
 from cloud.published_mcqs import split_csit_mcq_questions
 
 
@@ -126,6 +126,26 @@ class PublishedMcqRegistryTests(unittest.TestCase):
         record = valid_school_mcq(needsReview=True, reviewReasons=["Answer key needs confirmation"])
         with self.assertRaisesRegex(ValueError, "flagged for review"):
             validate_school_mcq_batch([record])
+
+    def test_school_batch_skips_unchanged_questions_that_are_already_public(self):
+        existing = valid_school_mcq()
+        new_records, already_public = partition_school_mcq_batch(
+            [existing],
+            [valid_school_mcq(), valid_school_mcq(
+                id="g12-physics-25-mcq-002",
+                questionText="Which quantity remains constant for a photon in vacuum?",
+            )],
+        )
+        self.assertEqual(len(new_records), 1)
+        self.assertEqual(new_records[0]["id"], "g12-physics-25-mcq-002")
+        self.assertEqual(len(already_public), 1)
+        self.assertEqual(already_public[0]["id"], existing["id"])
+
+    def test_school_batch_refuses_to_overwrite_a_changed_already_public_question(self):
+        existing = valid_school_mcq()
+        revised = valid_school_mcq(questionText="Revised question wording")
+        with self.assertRaisesRegex(ValueError, "Use 'Publish this MCQ'"):
+            partition_school_mcq_batch([existing], [revised])
 
     def test_school_batch_rejects_duplicate_question_ids(self):
         with self.assertRaisesRegex(ValueError, "Duplicate MCQ ID"):
