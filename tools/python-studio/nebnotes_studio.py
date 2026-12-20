@@ -2471,7 +2471,11 @@ class ContentStudio(tk.Tk):
 
     def _open_synced_record(self, item: dict, record: dict):
         # Preserve any prior draft separately; a website record ID is not a local draft ID.
-        self._autosave()
+        if not self._persist_before_selection_change(
+            content_label=self.active_content_label or self.content_label.get(),
+            context=self.active_context,
+        ):
+            return
         self.current_id = None
         self.last_loaded = None
         adapter = SourceRecordAdapter.from_fetched(item, record)
@@ -2925,6 +2929,7 @@ class ContentStudio(tk.Tk):
             except tk.TclError:
                 pass
             self.autosave_job = None
+
         try:
             data = self._draft_data(
                 context_override=context,
@@ -2934,10 +2939,10 @@ class ContentStudio(tk.Tk):
             if not draft_has_authored_content(data):
                 return True
             DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
+            # The item-specific file is the primary source of truth. A failure
+            # here must cancel the transition and leave the editor untouched.
             atomic_json(DRAFT_ROOT / (data["id"] + ".json"), data)
-            atomic_json(DRAFT_ROOT / "recovery.json", data)
             self.current_id = data["id"]
-            return True
         except Exception as exc:
             self.status.set("Previous lesson item could not be saved; selection was not changed: " + str(exc))
             messagebox.showerror(
@@ -2947,6 +2952,15 @@ class ContentStudio(tk.Tk):
                 parent=self,
             )
             return False
+
+        # recovery.json is only a secondary convenience snapshot. The item
+        # file is already safe; a secondary snapshot error must not block a
+        # valid switch or make the user believe the primary item was lost.
+        try:
+            atomic_json(DRAFT_ROOT / "recovery.json", data)
+        except Exception as exc:
+            self.status.set("Item saved; recovery snapshot could not be refreshed: " + str(exc))
+        return True
 
     def _restore_curriculum_selection(self, context: dict | None) -> None:
         """Restore the visible Grade/Subject/Chapter or Semester/Course/Unit after a failed save."""
@@ -3472,10 +3486,21 @@ class ContentStudio(tk.Tk):
             self.current_id=d["id"];self.status.set("Draft saved ✓ · local/private · not published")
         except Exception as exc:messagebox.showerror("Draft not saved",str(exc),parent=self)
     def _load_draft(self,d):
+        # Internal lesson-type restore has already saved the outgoing draft.
+        # For a Draft Library load, persist any open authored content even if
+        # it has not yet been assigned a draft ID.
+        if (
+            not self.suppress_autosave
+            and not getattr(self, "_restoring_workspace_draft", False)
+            and self.current_id != d.get("id")
+            and not self._persist_before_selection_change(
+                content_label=self.active_content_label or self.content_label.get(),
+                context=self.active_context,
+            )
+        ):
+            return
         self.active_adapter = None
         self.record_source_var.set("")
-        if not self.suppress_autosave and self.current_id and self.current_id != d.get("id"):
-            self._autosave()
         self.suppress_autosave=True
         self.current_id=d.get("id");self.last_loaded=d;self.title_var.set(d.get("title",""));self.summary_var.set(d.get("summary",""));self.question_var.set(d.get("question",""));self.body.delete("1.0","end");self.body.insert("1.0",d.get("body",""));self.fields.delete("1.0","end");self.fields.insert("1.0",d.get("fieldsText") if isinstance(d.get("fieldsText"),str) else json.dumps(d.get("fields",{}),ensure_ascii=False,indent=2));self.date_ad.set(d.get("dateInput",d.get("dateInputAD",""))); self.date_system.set(d.get("dateSystem","AD"))
         self.notice_audience_var.set(str((d.get("fields") or {}).get("audience", "everyone")))
@@ -3770,9 +3795,13 @@ class ContentStudio(tk.Tk):
 
     def _load_published(self):
         try:
+            if not self._persist_before_selection_change(
+                content_label=self.active_content_label or self.content_label.get(),
+                context=self.active_context,
+            ):
+                return
             self.active_adapter = None
             self.record_source_var.set("")
-            self._autosave()
             kind=CONTENT_TYPES[self.content_label.get()]
             ctx=self._context() if kind.startswith("school-") or kind=="bachelor-resource" else {"programme":"platform"}
             folders=[]
@@ -4148,8 +4177,11 @@ class ContentStudio(tk.Tk):
                 pass
 
     def _close(self):
-        try:self._autosave()
-        except Exception:pass
+        if not self._persist_before_selection_change(
+            content_label=self.active_content_label or self.content_label.get(),
+            context=self.active_context,
+        ):
+            return
         self._stop_preview_server()
         self.destroy()
 
