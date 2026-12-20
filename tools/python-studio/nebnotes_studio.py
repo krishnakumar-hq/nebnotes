@@ -1833,7 +1833,7 @@ class ContentStudio(tk.Tk):
         self.geometry("1320x900"); self.minsize(1020,720); self.configure(bg="#F7F7F5")
         self.active_context = None
         self.active_content_label = self.content_label.get()
-        self._build_ui(); self._change_grade(); self._change_semester(); self._default_fields()
+        self._build_ui(); self._default_fields(); self._change_grade()
         recovery=DRAFT_ROOT/"recovery.json"
         if recovery.exists():
             try:
