@@ -157,7 +157,7 @@ function VerifyEmailContent() {
             <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
               {isVerified
                 ? 'Your student account is now fully active. You can now use all profile features.'
-                : 'We have dispatched a verification link to your email address:'}
+                : 'Check your inbox for a verification link. If it has not arrived, use Resend below and check your spam folder:'}
             </p>
             <div className="p-2.5 rounded-xl bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] border border-[#E5E5EA] break-all">
               {displayEmail}
