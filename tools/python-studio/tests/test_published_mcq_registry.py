@@ -122,6 +122,11 @@ class PublishedMcqRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exactly one Grade, Stream, Subject and Chapter"):
             validate_school_mcq_batch([first, second])
 
+    def test_school_batch_rejects_questions_flagged_for_review(self):
+        record = valid_school_mcq(needsReview=True, reviewReasons=["Answer key needs confirmation"])
+        with self.assertRaisesRegex(ValueError, "flagged for review"):
+            validate_school_mcq_batch([record])
+
     def test_school_batch_rejects_duplicate_question_ids(self):
         with self.assertRaisesRegex(ValueError, "Duplicate MCQ ID"):
             validate_school_mcq_batch([valid_school_mcq(), valid_school_mcq()])
