@@ -162,7 +162,11 @@ test('student and administrator forms expose labelled fields and visible keyboar
     await expect(email).toBeVisible();
     await expect(email).toHaveAttribute('id', /.+/);
     const id = await email.getAttribute('id');
-    await expect(page.locator(`label[for="${id}"]`)).toBeVisible();
+    const associatedLabels = page.locator(`label[for="${id}"]`);
+    // A control may have more than one associated label. Verify that at least
+    // one is visible and that the computed accessible name remains meaningful.
+    await expect(associatedLabels.first()).toBeVisible();
+    await expect(email).toHaveAccessibleName(/Email Address/i);
     for (let attempt = 0; attempt < 30; attempt += 1) {
       if (await email.evaluate((element) => element === document.activeElement)) break;
       await page.keyboard.press('Tab');
