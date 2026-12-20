@@ -132,8 +132,42 @@ async function extractModuleMcqs() {
   }
 }
 
+function registerPublishedStudioMcqs() {
+  const registryPath = path.join(dataDir, 'publishedMcqs.json');
+  if (!fs.existsSync(registryPath)) return;
+  const raw = JSON.parse(fs.readFileSync(registryPath, 'utf8')) as unknown;
+  if (!Array.isArray(raw)) {
+    throw new Error('shared/data/publishedMcqs.json must contain a JSON array.');
+  }
+  for (const [index, item] of raw.entries()) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error('Published MCQ registry entry ' + (index + 1) + ' is not an object.');
+    }
+    const q = item as Record<string, unknown>;
+    if (q.status !== 'published') continue;
+    const id = typeof q.id === 'string' ? q.id.trim() : '';
+    const key = typeof q.correctOptionKey === 'string' ? q.correctOptionKey.trim() : '';
+    const options = Array.isArray(q.options) ? q.options : [];
+    if (!id || !/^[A-Za-z0-9:_./-]{1,120}$/.test(id)) {
+      throw new Error('Published MCQ registry entry ' + (index + 1) + ' has an invalid ID.');
+    }
+    if (!['A', 'B', 'C', 'D'].includes(key)) {
+      throw new Error('Published MCQ "' + id + '" has no valid A-D answer key.');
+    }
+    if (options.length !== 4 || options.some((option) => {
+      if (!option || typeof option !== 'object') return true;
+      const entry = option as Record<string, unknown>;
+      return typeof entry.key !== 'string' || typeof entry.text !== 'string' || !entry.text.trim();
+    })) {
+      throw new Error('Published MCQ "' + id + '" must contain four non-empty options.');
+    }
+    registerKey(id, [key], 'publishedMcqs.json');
+  }
+}
+
 async function main() {
   await extractModuleMcqs();
+  registerPublishedStudioMcqs();
   const sortedEntries = Object.entries(keyMap).sort(([a], [b]) => a.localeCompare(b));
   const sortedObj = Object.fromEntries(sortedEntries);
   const outPath = path.join(dataDir, 'mcqAnswerKeyMap.ts');
