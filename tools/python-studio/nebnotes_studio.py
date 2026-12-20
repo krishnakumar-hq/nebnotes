@@ -1770,7 +1770,7 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
         auto_message = protected_auto_merge_status(token, int(pr["number"]), repo) if auto_merge_after_checks else "Manual review PR created; not merged."
         return {"branch": branch, "commit": commit, "pr_number": pr.get("number"), "pr_url": pr.get("html_url"),
                 "state": pr.get("state", "open"), "merge_commit_sha": pr.get("merge_commit_sha"),
-                "auto_merge_message": auto_message, "published_record_path": relative.as_posix(),
+                "auto_merge_message": auto_message, "published_record_path": relative.as_posix() if relative is not None else None,
                 "media_asset_paths": asset_paths, "staged_paths": staged,
                 "published_mcq_count": len(published_mcqs)}
     finally:
