@@ -38,7 +38,7 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
 from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish, validate_math_markdown
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
-from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, contexts_match_for_lesson, context_identity, draft_has_authored_content, find_matching_workspace_draft, question_type_for_label
+from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, contexts_match_for_lesson, context_identity, display_content_label_for_draft, draft_has_authored_content, find_matching_workspace_draft, question_type_for_label
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
@@ -2090,6 +2090,10 @@ class ContentStudio(tk.Tk):
         self._refresh_content_type_ui()
 
     def _refresh_content_type_ui(self):
+        if hasattr(self, "mcq_bank_button"):
+            self.mcq_bank_button.configure(
+                state="normal" if self.programme.get().startswith("School") else "disabled"
+            )
         """Show only the controls relevant to the currently selected content type."""
         kind=CONTENT_TYPES.get(self.content_label.get(), "")
         try:
@@ -3478,7 +3482,7 @@ class ContentStudio(tk.Tk):
         self.notice_source_var.set(str((d.get("fields") or {}).get("source", "")))
         self.notice_source_url_var.set(str((d.get("fields") or {}).get("sourceUrl", "")))
         try:
-            self.content_label.set(d.get("contentLabel",next((k for k,v in CONTENT_TYPES.items() if v==d.get("contentType")),"Chapter notes")))
+            self.content_label.set(display_content_label_for_draft(d) if d.get("contentLabel") in {"Short / long answer", "Numerical / derivation"} else d.get("contentLabel",next((k for k,v in CONTENT_TYPES.items() if v==d.get("contentType")),"Chapter notes")))
             ctx=d.get("context",{})
             if ctx.get("programme")=="school":
                 self.programme.set("School Grades 6–12");self._programme_changed();self.grade.set(str(ctx.get("grade","6")));self._change_grade()
