@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import publishedMcqs from '../../../../../shared/data/publishedMcqs.json';
-import { verifyVerifiedStudentRequest } from '../../../../../lib/firebaseServerAuth';
-import { deriveStudentKey } from '../../../../../lib/analytics/pseudonym';
-import { getAnalyticsDb } from '../../../../../lib/analytics/d1Client';
-import { ingestAnalyticsBatch } from '../../../../../lib/analytics/service';
-import type { CurriculumContext, AnalyticsBatchPayload } from '../../../../../lib/analytics/types';
-import { BoundedRateLimiter, getClientIp } from '../../../../../lib/securityUtils';
+import { verifyVerifiedStudentRequest } from '../../../../lib/firebaseServerAuth';
+import { deriveStudentKey } from '../../../../lib/analytics/pseudonym';
+import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
+import { ingestAnalyticsBatch } from '../../../../lib/analytics/service';
+import type { CurriculumContext, AnalyticsBatchPayload } from '../../../../lib/analytics/types';
+import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 export const dynamic = 'force-dynamic';
 
