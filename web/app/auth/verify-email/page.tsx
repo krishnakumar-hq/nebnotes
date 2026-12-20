@@ -1,7 +1,7 @@
 'use client';
 
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
@@ -17,6 +17,7 @@ function VerifyEmailContent() {
   const returnUrl = sanitizeReturnUrl(searchParams.get('returnUrl'), '/profile');
 
   const { user, resendVerificationEmail, reloadUser } = useAuth();
+  const reloadUserRef = useRef(reloadUser);
 
   const [resendCooldown, setResendCooldown] = useState(0);
   const [resending, setResending] = useState(false);
@@ -26,6 +27,10 @@ function VerifyEmailContent() {
   const [error, setError] = useState<string | null>(null);
 
   const displayEmail = user?.email || emailParam || 'your registered email';
+
+  useEffect(() => {
+    reloadUserRef.current = reloadUser;
+  }, [reloadUser]);
 
   // Check initial verification state from React user state
   useEffect(() => {
@@ -42,10 +47,11 @@ function VerifyEmailContent() {
       return;
     }
 
-    reloadUser()
-      .then((refreshed) => {
+    reloadUserRef.current()
+      .then(async (refreshed) => {
         if (isMounted && refreshed?.emailVerified) {
-          setIsVerified(true);
+          await refreshed.getIdToken(true).catch(() => {});
+          if (isMounted) setIsVerified(true);
         }
       })
       .catch((err) => {
@@ -55,15 +61,16 @@ function VerifyEmailContent() {
     return () => {
       isMounted = false;
     };
-  }, [verifiedParam, reloadUser, user?.emailVerified]);
+  }, [verifiedParam, user?.emailVerified]);
 
   // Cross-device and tab return listener: auto-refresh verification when student returns to tab
   useEffect(() => {
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible' && !isVerified) {
-        reloadUser()
-          .then((refreshed) => {
+        reloadUserRef.current()
+          .then(async (refreshed) => {
             if (refreshed?.emailVerified) {
+              await refreshed.getIdToken(true).catch(() => {});
               setIsVerified(true);
             }
           })
@@ -78,7 +85,7 @@ function VerifyEmailContent() {
       document.removeEventListener('visibilitychange', onVisibilityOrFocus);
       window.removeEventListener('focus', onVisibilityOrFocus);
     };
-  }, [isVerified, reloadUser]);
+  }, [isVerified]);
 
   // Resend cooldown timer
   useEffect(() => {
