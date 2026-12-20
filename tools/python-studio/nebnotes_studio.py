@@ -1938,7 +1938,7 @@ class ContentStudio(tk.Tk):
         ttk.Label(rr,text="Title").pack(side="left"); ttk.Entry(rr,textvariable=self.title_var,font=("Segoe UI",10)).pack(side="left",fill="x",expand=True,padx=6)
         ttk.Label(rr,text="Summary").pack(side="left"); ttk.Entry(rr,textvariable=self.summary_var,width=28).pack(side="left",padx=6)
         self.prompt_row=ttk.Frame(common)
-        ttk.Label(self.prompt_row,text="Question / prompt").pack(side="left")
+        self.prompt_label=ttk.Label(self.prompt_row,text="Question / prompt");self.prompt_label.pack(side="left")
         self.question_entry = ttk.Entry(self.prompt_row, textvariable=self.question_var)
         self.question_entry.pack(side="left",fill="x",expand=True,padx=6)
         self.media_target = None
@@ -2026,8 +2026,11 @@ class ContentStudio(tk.Tk):
         self.block_help=ttk.Label(
             self.blocks_tab,
             text="Optional visual view of the same source. Blocks are shown top-to-bottom in student reading order. "
-                 "Paragraph = Markdown text with inline $…$ math; Equation = display LaTeX. "
-                 "You do not need to build blocks manually when writing in the source tab.",
+                 "Paragraph / Text = Markdown, headings, bold and inline $…$ math; Equation = display LaTeX ($…$); "
+                 "List = bullets or numbered steps; Table = rows and columns; Image / Diagram = visual material; "
+                 "PDF / PPTX / DOCX = documents; Audio / Video / Link = learning resources; Code = code example; "
+                 "Callout = highlighted note. Use this tab only to edit or reorder visually. If you write Markdown + LaTeX "
+                 "in the first tab, you do not have to create blocks by hand.",
             foreground="#526174",wraplength=1050,justify="left"
         )
         self.block_help.pack(anchor="w",fill="x",pady=(2,6))
@@ -2119,11 +2122,13 @@ class ContentStudio(tk.Tk):
             title="Answer / worked solution"
             if kind == "school-question":
                 answer_kind = "long-answer" if self.content_label.get() == "Long-answer question" else "short-answer"
+                self.prompt_label.configure(text="Long-answer question:" if answer_kind == "long-answer" else "Short-answer question:")
+                title = "Detailed answer / explanation" if answer_kind == "long-answer" else "Concise answer"
                 hint = (
-                    "SHORT ANSWER: enter one concise exam question above and its verified concise answer here. "
-                    if answer_kind == "short-answer" else
-                    "LONG ANSWER: enter one exam question above and its complete structured answer, explanation or derivation here. "
-                ) + "This saved item stays attached to the selected lesson when you switch to another material type."
+                    "Enter ONE long exam question above, then write its complete structured answer, explanation or derivation here. "
+                    if answer_kind == "long-answer" else
+                    "Enter ONE short exam question above, then write its concise verified answer here. "
+                ) + "Use New to create another item. Each answer is saved separately under this lesson and appears in Lesson Materials."
             else:
                 hint="Enter the original question in the Question / prompt field above, then enter its complete answer or solution here."
         elif kind == "school-assignment":
@@ -2151,6 +2156,12 @@ class ContentStudio(tk.Tk):
         self.body_hint.configure(text=hint)
         if hasattr(self, "mcq_lesson_button"):
             self.mcq_lesson_button.configure(state="normal" if self.programme.get().startswith("School") else "disabled")
+        if kind == "school-numerical":
+            self.prompt_label.configure(text="Numerical / derivation question:")
+        elif kind == "school-important":
+            self.prompt_label.configure(text="Important exam question:")
+        elif kind == "school-assignment":
+            self.prompt_label.configure(text="Assignment question / instructions:")
         self._refresh_platform_form(kind)
 
     def _refresh_platform_form(self,kind: str):
@@ -2262,13 +2273,15 @@ class ContentStudio(tk.Tk):
     def _explain_advanced_fields(self):
         messagebox.showinfo(
             "What are Optional Metadata (Advanced)?",
-            "This panel contains structured JSON metadata that the website uses for fields such as marks, "
-            "difficulty, question type, worked steps, answer keys for permitted records, source references, "
-            "revision points and course-resource details.\n\n"
-            "It is NOT the place to write your lesson paragraphs, Markdown or LaTeX. Write those in "
-            "Markdown + LaTeX Source. Most authors can leave the defaults in this panel unchanged.\n\n"
-            "Only edit JSON here when you know the field name and expected data type. Invalid JSON is saved "
-            "as a private draft but cannot be published. Use the dedicated Questions and MCQs manager for MCQs.",
+            "This panel contains optional structured JSON metadata used for marks, difficulty, question type, "
+            "worked steps, revision points, glossary entries, source references, assignment parts and model-paper sections.\n\n"
+            "It is NOT where you write the lesson. Write chapter notes, question text, answers and all Markdown/LaTeX "
+            "in the main Markdown + LaTeX Source editor. Most authors can leave Advanced unchanged.\n\n"
+            "There is no separate Instructor account/role field in this editor. The optional 'author' value on supported "
+            "records is content attribution only; it does not grant access or permissions.\n\n"
+            "Only edit JSON if you know the field name and expected type. Invalid JSON cannot be published. "
+            "Use 'MCQs for this lesson' for MCQ authoring; answer-key records remain private until the website quiz "
+            "flows are made server-side.",
             parent=self,
         )
 
@@ -2399,7 +2412,7 @@ class ContentStudio(tk.Tk):
             self.status.set("Dashboard · your draft autosaves privately on this computer")
 
     def _insert_template_dialog(self):
-        templates = sorted(TEMPLATES_DIR.glob("*.md")) if TEMPLATES_DIR.is_dir() else []
+        templates = sorted(p for p in TEMPLATES_DIR.glob("*.md") if p.stem not in {"school-mcq", "bachelor-mcq"}) if TEMPLATES_DIR.is_dir() else []
         if not templates:
             messagebox.showinfo("No templates found", f"No starter templates were found in:\\n{TEMPLATES_DIR}", parent=self)
             return
@@ -3042,6 +3055,7 @@ class ContentStudio(tk.Tk):
                     atomic_json(DRAFT_ROOT/(data["id"]+".json"),data)
                     atomic_json(DRAFT_ROOT/"recovery.json",data)
                     self.current_id=data["id"]
+                    self._refresh_lesson_materials()
             except Exception as exc:
                 self.status.set("Previous draft could not be autosaved: "+str(exc))
 
@@ -3513,7 +3527,7 @@ class ContentStudio(tk.Tk):
                 if image_path.is_file(): self._show_image_preview(image_path,"Existing notice poster loaded from this draft.")
         except Exception:
             pass
-        self.suppress_autosave=False;self.status.set("Draft reopened for editing · still private")
+        self.suppress_autosave=False;self.status.set("Draft reopened for editing · still private");self._refresh_lesson_materials()
     def _package_media_destination(self, kind: str, context: dict, suffix: str) -> tuple[Path, str]:
         if kind == "image":
             if context.get("programme") == "school":
