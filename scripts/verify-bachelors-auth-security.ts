@@ -4,6 +4,7 @@ import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { verifyVerifiedStudentRequest } from '../web/lib/firebaseServerAuth';
 import { GET as bachelorResourcesGet } from '../web/app/api/bachelors/resources/route';
+import { GET as publishedMcqsGet } from '../web/app/api/published-mcqs/route';
 import { BACHELOR_RESOURCES } from '../shared/data/bachelors';
 import {
   validateFullName,
@@ -208,6 +209,48 @@ async function runTests() {
     assert.ok(verifiedBody.resources.length > 0);
     assert.ok(verifiedBody.resources.every((r) => r.unitNumber === 5));
     console.log('PASS [2]: /api/bachelors/resources allows Unit 1 publicly and gates Unit 2+ to verified students');
+
+    // 3. Published CSIT MCQ reads must follow the same Unit 1 public / Unit 2+ verified policy.
+    const csitMcqUnit1 = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=csit&courseId=csit-2079-csc115&unitId=csit-2079-csc115-u1')
+    );
+    assert.equal(csitMcqUnit1.status, 200);
+
+    const csitMcqUnit2Visitor = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=csit&courseId=csit-2079-csc115&unitId=csit-2079-csc115-u2')
+    );
+    assert.equal(csitMcqUnit2Visitor.status, 401);
+
+    const csitMcqUnit2Unverified = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=csit&courseId=csit-2079-csc115&unitId=csit-2079-csc115-u2', {
+        headers: { Authorization: `Bearer ${unverifiedToken}` },
+      })
+    );
+    assert.equal(csitMcqUnit2Unverified.status, 403);
+    const mcqUnverifiedBody = (await csitMcqUnit2Unverified.json()) as { code?: string };
+    assert.equal(mcqUnverifiedBody.code, 'EMAIL_NOT_VERIFIED');
+
+    const csitMcqUnit2Verified = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=csit&courseId=csit-2079-csc115&unitId=csit-2079-csc115-u2', {
+        headers: { Authorization: `Bearer ${verifiedToken}` },
+      })
+    );
+    assert.equal(csitMcqUnit2Verified.status, 200);
+    assert.match(csitMcqUnit2Verified.headers.get('cache-control') || '', /no-store/);
+
+    const publicSchoolMcqs = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=school&grade=12&stream=Science&subjectId=g12-sci-physics&chapterId=g12-phy-c01')
+    );
+    assert.equal(publicSchoolMcqs.status, 200);
+    console.log('PASS [3]: Published MCQ API keeps school and CSIT Unit 1 public, blocks CSIT Unit 2+ without verified email');
+
+    const authContextSource = fs.readFileSync(path.join(rootDir, 'web/lib/authContext.tsx'), 'utf8');
+    assert.match(
+      authContextSource,
+      /const reloadUser = async[\\s\\S]*?await currentUser\\.reload\\(\\);\\s*await currentUser\\.getIdToken\\(true\\);/,
+      'reloadUser must refresh the Firebase ID token after refreshing the user verification state'
+    );
+    console.log('PASS [4]: reloadUser refreshes ID token after verification changes');
   } finally {
     globalThis.fetch = originalFetch;
     mockGlobals.__MOCK_ANALYTICS_DB__ = originalMockDb;
