@@ -5,6 +5,7 @@ import unittest
 
 from cloud.draft_workspace import (
     context_identity,
+    draft_has_authored_content,
     draft_matches_workspace,
     find_matching_workspace_draft,
     question_type_for_label,
@@ -174,6 +175,53 @@ class LessonDraftWorkspaceTests(unittest.TestCase):
         science = dict(self.context)
         management = dict(self.context, stream="management")
         self.assertNotEqual(context_identity(science), context_identity(management))
+
+    def test_blank_default_chapter_form_is_not_saved_as_an_authored_draft(self):
+        blank = {
+            "title": "Recent Trends in Physics",
+            "summary": "",
+            "question": "",
+            "body": "",
+            "context": {
+                "programme": "school",
+                "grade": "12",
+                "subjectId": "physics",
+                "chapterId": "physics-25",
+                "chapterTitle": "Recent Trends in Physics",
+            },
+            "fields": {
+                "definitions": [],
+                "formulas": [],
+                "stepByStepExamples": [],
+                "quickRevisionPoints": [],
+                "commonMistakesToAvoid": [],
+                "keyGlossary": [],
+                "sourceReferences": [],
+            },
+        }
+        self.assertFalse(draft_has_authored_content(blank))
+
+    def test_authored_notes_and_question_answer_are_preserved(self):
+        notes = {
+            "title": "Recent Trends in Physics",
+            "body": "# Chapter 25\\n\\n## Earthquake\\nNotes...",
+            "context": self.context,
+            "fields": {"definitions": [], "formulas": []},
+        }
+        question = {
+            "title": "",
+            "question": "Define Richter magnitude.",
+            "body": "Richter magnitude measures...",
+            "context": self.context,
+            "fields": {"type": "sa", "marks": 2, "difficulty": "medium"},
+        }
+        self.assertTrue(draft_has_authored_content(notes))
+        self.assertTrue(draft_has_authored_content(question))
+
+    def test_existing_draft_is_preserved_even_if_its_text_was_cleared(self):
+        empty_existing = {"title": "", "question": "", "body": "", "fields": {}}
+        self.assertTrue(draft_has_authored_content(empty_existing, already_saved=True))
+
 
 
 if __name__ == "__main__":
