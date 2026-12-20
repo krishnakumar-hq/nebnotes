@@ -228,32 +228,29 @@ Most authors should leave this panel closed. Use it only when the specific resou
 
 The normal CSIT resource metadata currently has an **author** field which defaults to **NEB Notes Nepal**. There is no required instructor field in the main lesson composer. Do not add an invented `instructorId` or change author metadata unless the website schema is extended to support it.
 
-## 7. MCQ bank — what works and what is not public yet
+## 7. MCQ bank — private drafts and public publishing
 
-The main content-type list no longer uses “MCQ — draft only” as an ordinary lesson item. Use the **MCQ bank for this chapter…** button after selecting a Grade, Stream, Subject and Chapter.
+Use **MCQ bank for this chapter…** after selecting a Grade, Stream, Subject and Chapter. The bank inherits the selected Topic and Subtopic so questions remain attached to the right lesson.
 
-The MCQ bank is a separate question editor because each MCQ has:
-- Question statement.
-- Options A–D.
-- Correct option.
-- Explanation.
-- Marks and difficulty.
-- Exact Grade, Subject and Chapter IDs.
+Each MCQ must have a question, four non-empty A–D options, a correct option, and a clear explanation. The publisher refuses missing or conflicting answer data.
 
-### Add one MCQ
+### Add and publish one school MCQ
 
-1. Select the target school lesson in the main editor.
-2. Click **MCQ bank for this chapter…**. It opens with the same Grade, Stream, Subject, Chapter, Topic and Subtopic selected. The manager keeps those lesson details as the destination for new and imported questions.
-3. Click **New MCQ**, enter the question/options/correct answer/explanation.
-4. Use **Preview as Student** or **Preview in Website Renderer**.
-5. Click **Save Cloud Draft**.
-6. Use **Load private drafts** to find it again later.
+1. Select the exact Grade, Stream, Subject, Chapter, Topic and Subtopic.
+2. Open **MCQ bank for this chapter…**, then choose **New MCQ**.
+3. Write the question and all four options; set the correct answer and explanation.
+4. Use **Preview as Student** and **Preview in Website Renderer** to review the wording and layout.
+5. Keep **Status** set to **Published**.
+6. Click **Create Public MCQ PR**. The Studio validates the destination and answer fields, then creates a GitHub pull request. It does not publish directly to the live site.
+7. Review the PR, required checks and deployment preview. The question becomes visible only after the PR is merged and the production deployment succeeds.
+
+The correct answer and explanation stay in a server-only registry. The student-facing API returns the question and options without the answer key. After a verified student submits an option, the server grades it and returns correct/incorrect feedback and the explanation.
 
 ### Import a batch (for example, 22 MCQs)
 
-The importer recognises numbered questions, four labelled options, an Answer/Key line, optional Explanation and optional Marks. Use a plain-text pattern such as:
+The importer recognises numbered questions, four labelled options, an Answer/Key line, optional Explanation and optional Marks. Example:
 
-```text
+\`\`\`text
 1. What is the SI unit of force?
 A) Joule
 B) Newton
@@ -262,35 +259,28 @@ D) Pascal
 Answer: B
 Explanation: Force is measured in newtons.
 Marks: 1
+\`\`\`
 
-2. Which quantity is a vector?
-A) Speed
-B) Distance
-C) Velocity
-D) Time
-Answer: C
-Explanation: Velocity has magnitude and direction.
-```
+1. Keep the correct Grade, Stream, Subject, Chapter, Topic and Subtopic selected.
+2. Open **Import batch…**, paste the questions, and click **Parse MCQs**.
+3. Review entries marked **needs_review**. Resolve missing or conflicting answer keys before publication.
+4. Click **Save ALL as Cloud Drafts** to save each parsed question separately.
+5. Reopen each private draft, review it, set its status to **Published**, and use **Create Public MCQ PR**. Each published question is attached to the selected lesson; saving a private batch does not make it public.
 
-1. Keep the correct Grade, Stream, Subject and Chapter selected.
-2. Open **Import batch…** and paste the questions with A–D options, an Answer/Key line and optional Explanation/Marks.
-3. Click **Parse MCQs**.
-4. Review entries marked **needs_review**. Do not assume a missing or conflicting key is correct.
-5. Click **Save ALL as Cloud Drafts**.
-6. The manager writes one separate private draft per question, each with the same selected Grade, Stream, Subject ID, Chapter ID, Topic and Subtopic. For 22 parsed items, the result is 22 independently identified private drafts, not one combined question. Saved questions appear in the manager list immediately; use **Load private drafts** after reopening the manager.
+### CSIT MCQs for programming courses
 
-### Why public MCQ publishing is locked
+Use the main Studio composer and choose **TU B.Sc. CSIT → Semester → Course → Unit** from the verified course catalogue. Set the Bachelor resource type to **mcqs** and place structured questions in the \`questions\` field. Each MCQ needs a question, four options, a valid \`correctIndex\` (0–3) or \`correctOptionKey\` (A–D), and an explanation in \`answer\`, \`explanation\` or \`mcqExplanation\`.
 
-Private Cloud Drafts work: the MCQ and answer key are saved to the dedicated private `python-studio-drafts` GitHub branch. The public publishing button is intentionally disabled because the current student quiz still has a client-visible answer-key path. Publishing new answer keys before moving answer checking server-side could expose correct answers to students.
+When the CSIT resource is published:
+- MCQs are extracted into the server-only published MCQ registry and are not copied into the browser-visible \`correctIndex\` resource payload.
+- Long-answer questions without options remain in the normal CSIT course resource.
+- Every published MCQ retains the verified Course ID, Unit ID and semester, for example CSC115 → Unit 6.
+- The student MCQ player appears on the matching CSIT Unit page. Students must sign in with a verified email to submit answers and save attempts.
 
-Therefore:
-- **Private Cloud Draft** = saved, retrievable by the Studio, not visible to students.
-- **Preview** = local check of the question layout, not publication.
-- **Public on the website** = not yet enabled for newly authored MCQs in this workflow.
-
-Do not claim an imported MCQ batch is live on the student website merely because it is saved to Cloud Drafts. A separate server-side answer-checking change and its tests are required before safe public MCQ publishing can be enabled.
+The existing **Save Cloud Draft** action remains private. **Create Public MCQ PR** is the public release path for the school MCQ bank; the main CSIT composer creates a content PR using the exact CSIT unit destination.
 
 ## 8. Save, preview, Cloud and publishing — what each action does
+
 
 - **Save Draft** writes the current item to the local private draft folder.
 - **Save to Cloud** writes a private draft to the dedicated `python-studio-drafts` GitHub branch. It does not write to `master`.
