@@ -1730,8 +1730,12 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
 
 
 class DraftLibrary(tk.Toplevel):
-    def __init__(self, master, on_open):
-        super().__init__(master); self.title("Draft Library"); self.geometry("800x500"); self.on_open = on_open
+    def __init__(self, master, on_open, filter_context: dict | None = None):
+        super().__init__(master)
+        self.on_open = on_open
+        self.filter_context_identity = context_identity(filter_context) if filter_context else None
+        self.title("Drafts for this lesson" if filter_context else "Draft Library")
+        self.geometry("800x500")
         self.search = tk.StringVar(); ttk.Entry(self, textvariable=self.search).pack(fill="x", padx=10, pady=8)
         self.tree = ttk.Treeview(self, columns=("type", "updated"), show="tree headings", height=16)
         self.tree.heading("#0", text="Draft title"); self.tree.heading("type", text="Content type"); self.tree.heading("updated", text="Last saved")
@@ -1749,6 +1753,8 @@ class DraftLibrary(tk.Toplevel):
         for p in self.items():
             try: d=json.loads(p.read_text(encoding="utf-8"))
             except Exception: continue
+            if self.filter_context_identity is not None and context_identity(d.get("context")) != self.filter_context_identity:
+                continue
             label=f"{d.get('title','Untitled')} {d.get('id','')} {d.get('context',{}).get('label','')}".casefold()
             if needle and needle not in label: continue
             self.tree.insert("", "end", iid=d.get("id", p.stem), text=d.get("title","Untitled"),
@@ -1907,6 +1913,7 @@ class ContentStudio(tk.Tk):
         ttk.Label(row,text="Programme").pack(side="left")
         pbox=ttk.Combobox(row,textvariable=self.programme,values=["School Grades 6–12","TU B.Sc. CSIT","IOE / BCE / Other — curriculum not yet registered"],state="readonly",width=43); pbox.pack(side="left",padx=6)
         pbox.bind("<<ComboboxSelected>>",lambda _e:self._programme_changed())
+        ttk.Label(loc,text="School = Grades 6–12. TU B.Sc. CSIT = the eight-semester Tribhuvan University course catalogue. Select a course and unit below; the Course ID is assigned automatically from the verified registry.",foreground="#475569",wraplength=1080,justify="left").pack(anchor="w",pady=(4,0))
         self.school_frame=ttk.Frame(loc); self.school_frame.pack(fill="x",pady=(8,0))
         ttk.Label(self.school_frame,text="Grade").pack(side="left")
         g=ttk.Combobox(self.school_frame,textvariable=self.grade,values=[str(n) for n in range(6,13)],state="readonly",width=5); g.pack(side="left",padx=4); g.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
@@ -1937,6 +1944,7 @@ class ContentStudio(tk.Tk):
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
+        ttk.Button(row2,text="This lesson’s drafts…",command=self._drafts_for_current_lesson).pack(side="right",padx=4)
         ttk.Button(row2,text="Load existing published…",command=self._load_published).pack(side="right",padx=4)
         common=ttk.LabelFrame(root,text="2 · Content information",padding=8); common.pack(fill="x",pady=(0,7))
         rr=ttk.Frame(common); rr.pack(fill="x")
@@ -2057,6 +2065,8 @@ class ContentStudio(tk.Tk):
         self.media_preview_photo=None
         self.body=tk.Text(self.source_tab,wrap="word",undo=True,font=("Segoe UI",10),padx=10,pady=9); self.body.pack(fill="both",expand=True)
         self.editor_tabs.bind("<<NotebookTabChanged>>",self._on_editor_tab_changed)
+        # Start in the text-first editor; Visual content order is optional.
+        self.editor_tabs.select(self.source_tab)
         self._syncing_editor=False
         self.body.bind("<FocusIn>", lambda _event: self._set_media_target(self.body))
         self.body.bind("<FocusOut>", lambda _event: self._remember_media_cursor(self.body))
@@ -3564,7 +3574,16 @@ class ContentStudio(tk.Tk):
             self.status.set("Academic package exported · text and referenced media bundled · not published")
         except Exception as exc:messagebox.showerror("Package export failed",str(exc),parent=self)
 
-    def _draft_library(self):DraftLibrary(self,self._load_draft)
+    def _draft_library(self):
+        DraftLibrary(self, self._load_draft)
+
+    def _drafts_for_current_lesson(self):
+        try:
+            context = self._context()
+        except Exception as exc:
+            messagebox.showinfo("Choose a lesson first", str(exc), parent=self)
+            return
+        DraftLibrary(self, self._load_draft, filter_context=context)
     def _new(self):
         """Create a second independent item while keeping the same lesson and content type."""
         try:
