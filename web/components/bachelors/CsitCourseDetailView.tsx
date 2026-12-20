@@ -41,6 +41,7 @@ import { legacyManagedContentBlocks } from '../../../shared/data/managedContentB
 import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
 import { BachelorSubnav } from './BachelorSubnav';
 import { BachelorUnitAccessGate } from './BachelorUnitAccessGate';
+import { PublishedMcqPlayer } from '../PublishedMcqPlayer';
 
 function CsitCodeBlock({ code, language = 'c' }: { code: string; language?: string }) {
   const [copied, setCopied] = useState(false);
@@ -1176,6 +1177,20 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
               </div>
             )}
           </div>
+        )}
+
+        {focusedUnit && activeTab === 'materials' && (
+          <PublishedMcqPlayer
+            key={course.id + ':' + focusedUnit.id}
+            programme="csit"
+            courseId={course.id}
+            unitId={focusedUnit.id}
+            subjectTitle={course.courseCode + ' · ' + course.title}
+            chapters={[{
+              id: focusedUnit.id,
+              title: 'Unit ' + focusedUnit.unitNumber + ': ' + focusedUnit.title,
+            }]}
+          />
         )}
 
         {/* Prev / Next Course Footer Navigation */}
