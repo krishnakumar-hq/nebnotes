@@ -10,6 +10,8 @@ if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
 from cloud.draft_workspace import (
+    MCQ_CONTENT_LABEL,
+    VISIBLE_CONTENT_LABELS,
     context_identity,
     contexts_match_for_lesson,
     display_content_label_for_draft,
@@ -42,6 +44,25 @@ class LessonDraftWorkspaceTests(unittest.TestCase):
             "title": label,
             "body": "Saved content",
         }
+
+    def test_mcq_is_a_visible_lesson_content_type_not_a_draft_only_option(self):
+        self.assertIn(MCQ_CONTENT_LABEL, VISIBLE_CONTENT_LABELS)
+        self.assertNotIn("MCQ — draft only (answer-key security gate)", VISIBLE_CONTENT_LABELS)
+        self.assertEqual(MCQ_CONTENT_LABEL, "Multiple-choice question (MCQ)")
+
+    def test_mcq_and_notes_share_the_exact_same_lesson_identity(self):
+        mcq = self.draft(MCQ_CONTENT_LABEL, kind="school-mcq-draft")
+        notes = self.draft("Chapter notes", kind="school-notes")
+        self.assertTrue(contexts_match_for_lesson(mcq["context"], notes["context"]))
+        self.assertIs(
+            find_matching_workspace_draft(
+                [mcq, notes],
+                content_type="school-mcq-draft",
+                content_label=MCQ_CONTENT_LABEL,
+                context=self.context,
+            ),
+            mcq,
+        )
 
     def test_switching_content_types_restores_separate_items_for_same_chapter(self):
         notes = self.draft("Chapter notes", kind="school-notes")
