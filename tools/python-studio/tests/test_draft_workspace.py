@@ -12,6 +12,7 @@ if str(STUDIO_DIR) not in sys.path:
 from cloud.draft_workspace import (
     context_identity,
     contexts_match_for_lesson,
+    display_content_label_for_draft,
     draft_has_authored_content,
     draft_matches_workspace,
     find_matching_workspace_draft,
@@ -164,6 +165,16 @@ class LessonDraftWorkspaceTests(unittest.TestCase):
                 context=self.context,
             )
         )
+
+    def test_legacy_generic_labels_restore_the_saved_specific_question_type(self):
+        long_answer = {"contentLabel": "Short / long answer", "fields": {"type": "la"}}
+        short_answer = {"contentLabel": "Short / long answer", "fields": {"type": "sa"}}
+        derivation = {"contentLabel": "Numerical / derivation", "fields": {"type": "derivation"}}
+        numerical = {"contentLabel": "Numerical / derivation", "fields": {"type": "numerical"}}
+        self.assertEqual(display_content_label_for_draft(long_answer), "Long answer question")
+        self.assertEqual(display_content_label_for_draft(short_answer), "Short answer question")
+        self.assertEqual(display_content_label_for_draft(derivation), "Derivation / proof")
+        self.assertEqual(display_content_label_for_draft(numerical), "Numerical question")
 
     def test_answer_type_labels_match_website_question_type_union(self):
         expected = {
