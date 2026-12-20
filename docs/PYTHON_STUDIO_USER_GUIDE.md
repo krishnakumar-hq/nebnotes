@@ -202,6 +202,14 @@ A template does not change the selected resource type, create a second item, sav
 
 **Templates included in this repository**
 
+- **School Grades 6–12:** Notes, Question, Numerical, Derivation, Formula Sheet, Flashcard, Revision, Practical, Important Question, Assignment, Model Paper, Past Paper, Past Question and Resource.
+- **TU B.Sc. CSIT:** Notes, Question, Solved Question, Programming, Lab, Past Question, Past Solution, Assignment, Important Question, MCQ and Resource.
+- **Platform:** Notice, Result and Academic Calendar Event.
+
+The school/CSIT MCQ template files are text starters only. They do not add a question to the MCQ bank. Use **MCQ bank for this chapter…** to create and save an actual chapter-linked MCQ record.
+
+**Templates included in this repository**
+
 - **School:** notes, question, numerical, derivation, formula sheet, flashcard, revision, practical, important question, assignment, model paper, past paper, past question and general resource.
 - **TU B.Sc. CSIT:** notes, question, solved question, programming, lab, past question, past solution, assignment, important question, MCQ and general resource.
 - **Platform:** notice, result and academic calendar event.
