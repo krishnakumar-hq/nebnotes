@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/about',
     '/contact',
     '/guides',
+    '/glossary',
     '/privacy',
     '/terms',
     '/cookies',
