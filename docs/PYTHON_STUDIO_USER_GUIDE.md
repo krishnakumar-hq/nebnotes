@@ -209,7 +209,7 @@ A template does not change the selected resource type, create a second item, sav
 - **TU B.Sc. CSIT:** Notes, Question, Solved Question, Programming, Lab, Past Question, Past Solution, Assignment, Important Question, MCQ and Resource.
 - **Platform:** Notice, Result and Academic Calendar Event.
 
-The school/CSIT MCQ template files are text starters only. They do not add a question to the MCQ bank. Use **MCQ bank for this chapter…** to create and save an actual chapter-linked MCQ record.
+The school/CSIT MCQ template files are text starters only. They do not add a question to the MCQ bank. Use **MCQ bank for this lesson…** to create and save an actual chapter-linked MCQ record.
 
 ### Optional metadata (Advanced)
 
