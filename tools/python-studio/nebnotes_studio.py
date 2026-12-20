@@ -2026,7 +2026,7 @@ class ContentStudio(tk.Tk):
         self.block_help=ttk.Label(
             self.blocks_tab,
             text="Optional visual view of the same source. Blocks are shown top-to-bottom in student reading order. "
-                 "Paragraph / Text = Markdown, headings, bold and inline $…$ math; Equation = display LaTeX ($…$); "
+                 "Paragraph / Text = Markdown, headings, bold and inline $…$ math; Equation = a standalone display formula between double-dollar delimiters; "
                  "List = bullets or numbered steps; Table = rows and columns; Image / Diagram = visual material; "
                  "PDF / PPTX / DOCX = documents; Audio / Video / Link = learning resources; Code = code example; "
                  "Callout = highlighted note. Use this tab only to edit or reorder visually. If you write Markdown + LaTeX "
