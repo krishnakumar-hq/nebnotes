@@ -29,7 +29,11 @@ Cloudflare Workers Builds can create and manage its deployment token from the da
 
 The repository also includes `.github/workflows/cloudflare-workers-production.yml`. After that workflow is merged to `master`, it builds and deploys the OpenNext Worker whenever a site-code change is pushed to `master`. It can also be run manually, but the deployment job is deliberately restricted to `master`.
 
-The workflow requires the repository Actions secret `CLOUDFLARE_API_TOKEN`. Create a scoped Cloudflare API token with Workers Scripts edit permission and save it under **GitHub repository → Settings → Secrets and variables → Actions → New repository secret**. The token is read only by the workflow; it is never stored in source files. The Cloudflare account ID is configured in the workflow from the account identifier used by the Pages project.
+The workflow requires the repository Actions secret `CLOUDFLARE_API_TOKEN`. **This secret is currently missing**: the first preview deployment attempt received an empty value and stopped at its credential check.
+
+Create a Cloudflare account API token in the Cloudflare dashboard under **Account settings → Access management → Account API tokens → Create token**. For the simplest scoped setup, use the **Edit Cloudflare Workers** template for the NEB Notes account. Cloudflare's current Workers authorization model requires product-level Admin permission when the deployment needs to create a new Worker (the first production Worker or the isolated preview Worker); an existing Worker can be updated with Workers Editor. The workflow also runs `wrangler whoami`, so the token template should retain the account/user read permissions it supplies. Review the token's account scope carefully.
+
+Then add the token to **GitHub repository → Settings → Secrets and variables → Actions → New repository secret**, with the exact name `CLOUDFLARE_API_TOKEN`. Paste the token only into GitHub's secret-value field; do not send it in ChatGPT, commit it, or place it in workflow YAML. The Cloudflare account ID is configured in the workflow from the account identifier used by the Pages project. After saving the secret, re-run the failed **Build and deploy isolated OpenNext preview Worker** job in the Actions run for PR #80.
 
 The workflow checks the token, runs `wrangler whoami`, installs the lockfile-pinned dependencies, builds the Worker, and deploys it using the existing `npm run cloudflare:deploy` command. A missing or invalid token makes the deployment job fail clearly; it does not fall back to the legacy Pages adapter.
 
