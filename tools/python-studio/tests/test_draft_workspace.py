@@ -1,7 +1,13 @@
 """Regression tests for context-aware, non-destructive lesson draft switching."""
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
+
+STUDIO_DIR = Path(__file__).resolve().parents[1]
+if str(STUDIO_DIR) not in sys.path:
+    sys.path.insert(0, str(STUDIO_DIR))
 
 from cloud.draft_workspace import (
     context_identity,
