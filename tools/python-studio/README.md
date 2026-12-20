@@ -160,7 +160,7 @@ A GitHub pull request being created is not the same as a page being published. F
 - **D1 save returns a version conflict:** reload the current website record, compare versions, then re-apply the intended edit. Do not force an overwrite.
 - **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the `tsx` dependency under root `node_modules` (npm workspace-hoisted) or `web/node_modules`. Run `npm ci --legacy-peer-deps` from the repository root if needed.
 - **Website preview does not open:** launch with `tools/python-studio/RUN_PYTHON_STUDIO.bat`. The renderer binds to a dedicated `127.0.0.1` port; check `tools/python-studio/drafts/preview-server.log` and confirm root Node dependencies are installed with `npm ci --legacy-peer-deps`.
-- **MCQ answer-key map generation fails:** the publisher checks root-hoisted and web-local TSX paths, then verifies that the generated map contains the MCQ ID. Run `npm ci --legacy-peer-deps` at the repository root if dependencies are missing, then retry.
+- **MCQ publishing is locked:** this is intentional. Newly authored/imported MCQs can be saved as private chapter-linked Cloud Drafts and previewed locally, but public release is disabled until every student-facing quiz uses server-side answer checking. Do not try to bypass the lock by adding a correct answer to public client data.
 - **Launcher fails:** read tools/python-studio/logs/startup.log.
 
 Never paste access tokens into GitHub issues, pull-request descriptions, content drafts, screenshots, or this documentation.
