@@ -21,6 +21,7 @@ from typing import Callable
 
 from .d1_admin_client import D1AdminClient
 from .mcq_importer import parse_mcq_text
+from .mcq_drafts import build_private_mcq_draft
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
 from .static_publisher import build_school_mcq_record, find_static_source_module, publish_static_record_pr
@@ -561,49 +562,40 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             if not subject.get("id") or not chapter.get("id"):
                 messagebox.showerror("Lesson not selected", "Choose the exact Grade, Subject and Chapter before saving MCQs.", parent=win)
                 return
+            context = {
+                "programme": "school",
+                "grade": self.grade_var.get(),
+                "stream": self.stream_var.get(),
+                "subjectId": subject["id"],
+                "chapterId": chapter["id"],
+                "label": f"Grade {self.grade_var.get()} / {subject.get('name')} / {chapter.get('title')}",
+            }
             saved = 0
+            failures: list[str] = []
             try:
                 store = self.get_cloud_store()
                 for item in parsed_items:
-                    options = [
-                        {"key": key, "text": str(item.options.get(key, "")).strip()}
-                        for key in ("A", "B", "C", "D")
-                    ]
-                    record = {
-                        "id": f"mcq-{uuid.uuid4().hex[:12]}",
-                        "type": "mcq",
-                        "grade": self.grade_var.get(),
-                        "stream": self.stream_var.get(),
-                        "subjectId": subject["id"],
-                        "chapterId": chapter["id"],
-                        "questionText": item.question_text.strip(),
-                        "options": options,
-                        "marks": int(item.marks or 1),
-                        "difficulty": "medium",
-                        "status": "needs_review" if item.needs_review else "draft",
-                        "mcqExplanation": item.explanation.strip(),
-                        "sourceQuestionNumber": item.number,
-                        "reviewReasons": list(item.review_reasons),
-                    }
-                    if item.correct_key in {"A", "B", "C", "D"}:
-                        record["correctOptionKey"] = item.correct_key
-                    payload = {
-                        "id": f"mcq-draft-{record['id']}",
-                        "contentType": "school-mcq-draft",
-                        "title": record["questionText"][:120] or f"Imported MCQ {item.number}",
-                        "record": record,
-                        "context": {
-                            "programme": "school",
-                            "grade": self.grade_var.get(),
-                            "stream": self.stream_var.get(),
-                            "subjectId": subject["id"],
-                            "chapterId": chapter["id"],
-                            "label": f"Grade {self.grade_var.get()} / {subject.get('name')} / {chapter.get('title')}",
-                        },
-                    }
-                    result = store.create_or_save_draft(payload)
-                    self._append_mcq_list_item(self._private_draft_list_item(result["draft"], result["revision"]))
-                    saved += 1
+                    try:
+                        payload = build_private_mcq_draft(item, context)
+                        result = store.create_or_save_draft(payload)
+                        self._append_mcq_list_item(
+                            self._private_draft_list_item(result["draft"], result["revision"])
+                        )
+                        saved += 1
+                    except Exception as exc:
+                        failures.append(f"Question {getattr(item, 'number', '?')}: {exc}")
+                        break
+
+                if failures:
+                    messagebox.showerror(
+                        "MCQ batch partially saved" if saved else "MCQ batch not saved",
+                        f"Saved {saved} of {len(parsed_items)} separate MCQ draft(s). "
+                        "Already-saved drafts remain in the private branch and are visible in the manager.\n\n"
+                        + "\n".join(failures),
+                        parent=win,
+                    )
+                    return
+
                 details_var.set(
                     f"Saved {saved} separate MCQ draft(s) to the private Cloud Draft branch for "
                     f"{subject.get('name')} / {chapter.get('title')}. Nothing was published to students."
@@ -613,14 +605,14 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                     "MCQ batch saved",
                     f"Saved {saved} individual MCQ draft(s) under:\n"
                     f"Grade {self.grade_var.get()} · {subject.get('name')} · {chapter.get('title')}\n\n"
-                    "They remain private. Questions needing review are marked needs_review.",
+                    "They remain private. Questions needing review are marked needs_review. "
+                    "Use Load private drafts to reopen them later.",
                     parent=win,
                 )
             except Exception as exc:
                 messagebox.showerror(
-                    "MCQ batch partially saved" if saved else "MCQ batch not saved",
-                    f"Saved {saved} of {len(parsed_items)} MCQ draft(s) before the error. "
-                    f"Already-saved drafts remain on the private branch and are listed in the manager.\n\n{exc}",
+                    "MCQ batch not saved",
+                    f"Saved {saved} of {len(parsed_items)} draft(s) before the operation failed.\n\n{exc}",
                     parent=win,
                 )
 
