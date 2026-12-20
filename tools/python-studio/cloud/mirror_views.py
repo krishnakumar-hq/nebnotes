@@ -737,6 +737,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.correct_var.set("")
         self.status_var.set("draft")
         self.topic_var.set(str(self.initial_context.get("topicTitle") or ""))
+        self.subtopic_var.set(str(self.initial_context.get("subtopicTitle") or ""))
+        self.cref_var.set("")
         self.source_info_var.set("Mode: New MCQ · attached to the selected lesson · private until reviewed")
 
     def _on_select_mcq(self, _event=None):
