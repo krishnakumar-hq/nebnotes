@@ -35,7 +35,7 @@ from cloud.diagnostics import auto_repair_issues, run_full_diagnostics
 from cloud.importers import compress_image_preserving_gif, import_docx, import_pdf, import_pptx
 from cloud.manifest_client import load_local_manifest
 from cloud.mcq_importer import parse_mcq_text
-from cloud.preview_server import build_preview_urls, find_available_loopback_port, preview_server_ready
+from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.studio_updater import backup_studio_and_drafts, read_installed_version
 from cloud.static_publisher import collect_static_media_paths, find_tsx_cli, stage_static_media_assets
 
@@ -49,6 +49,12 @@ class PreviewServerTests(unittest.TestCase):
             build_preview_urls(3000, "invalid")
         with self.assertRaises(ValueError):
             build_preview_urls(70000, "a" * 32)
+
+    def test_preview_server_environment_isolated_from_normal_next_build_directory(self):
+        environment = build_preview_server_env({"PATH": "test-path", "NODE_ENV": "development"})
+        self.assertEqual(environment["NEBNOTES_PYTHON_STUDIO_PREVIEW"], "1")
+        self.assertEqual(environment["PATH"], "test-path")
+        self.assertEqual(environment["NODE_ENV"], "development")
 
     def test_preview_port_is_available_on_loopback(self):
         port = find_available_loopback_port()
