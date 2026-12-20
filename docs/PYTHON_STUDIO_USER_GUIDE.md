@@ -200,6 +200,14 @@ Templates are starter text, not content records.
 
 A template does not change the selected resource type, create a second item, save to Cloud, publish or replace an existing lesson automatically.
 
+**Templates included in this repository**
+
+- **School:** notes, question, numerical, derivation, formula sheet, flashcard, revision, practical, important question, assignment, model paper, past paper, past question and general resource.
+- **TU B.Sc. CSIT:** notes, question, solved question, programming, lab, past question, past solution, assignment, important question, MCQ and general resource.
+- **Platform:** notice, result and academic calendar event.
+
+The school/CSIT MCQ template files are text starters only. They do not add a question to the MCQ bank. Use **MCQ bank for this chapter…** to create and save an actual chapter-linked MCQ record.
+
 ### Optional metadata (Advanced)
 
 The panel labelled **Optional metadata (advanced — usually leave unchanged)** contains JSON that matches the website's structured record fields. It is not where normal lesson text is written.
