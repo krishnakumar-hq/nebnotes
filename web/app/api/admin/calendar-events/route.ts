@@ -4,7 +4,6 @@ import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer'
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
 
-export const runtime = 'edge';
 
 type EventStatus = 'draft' | 'published' | 'archived';
 type EventCategory = 'Board Examinations' | 'Public Holidays' | 'Academic Deadlines' | 'Results' | 'School Events';

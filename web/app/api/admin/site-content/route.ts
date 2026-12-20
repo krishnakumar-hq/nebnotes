@@ -8,7 +8,6 @@ import { getMediaBucket } from '../../../../lib/mediaBucket';
 import { isManagedContentType, isManagedDestination, type ManagedContentStatus } from '../../../../../shared/data/managedSiteContent';
 import { safeManagedContentBlocks } from '../../../../../shared/data/managedContentBlocks';
 
-export const runtime = 'edge';
 
 const limiter = new BoundedRateLimiter(60_000, 50);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };

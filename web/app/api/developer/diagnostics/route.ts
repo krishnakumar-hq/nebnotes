@@ -4,7 +4,6 @@ import { readEnvVar } from '../../../../lib/edgeEnv';
 import { requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
-export const runtime = 'edge';
 
 const devDiagLimiter = new BoundedRateLimiter(60_000, 30);
 

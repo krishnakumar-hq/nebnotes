@@ -1,7 +1,6 @@
 import type { D1DatabaseLike } from './types';
 import { readEnvVar } from '../edgeEnv';
-
-const CLOUDFLARE_REQUEST_CONTEXT_SYMBOL = Symbol.for('__cloudflare-request-context__');
+import { getCloudflareEnv } from '../cloudflareContext';
 
 // Cloudflare D1 Free Tier daily limits
 export const D1_FREE_DAILY_WRITES_LIMIT = 100_000;
@@ -11,10 +10,7 @@ export const D1_SOFT_READS_THRESHOLD = 4_250_000;
 
 export function getAnalyticsDb(): D1DatabaseLike | null {
   try {
-    const ctx = (globalThis as unknown as Record<symbol, { env?: Record<string, unknown> } | undefined>)[
-      CLOUDFLARE_REQUEST_CONTEXT_SYMBOL
-    ];
-    const binding = ctx?.env?.ANALYTICS_DB as D1DatabaseLike | undefined;
+    const binding = getCloudflareEnv()?.ANALYTICS_DB as D1DatabaseLike | undefined;
     if (binding && typeof binding.prepare === 'function') {
       return binding;
     }

@@ -2,19 +2,20 @@ import type { Metadata } from 'next';
 import { ALL_BACHELOR_COURSES, BACHELOR_PROGRAMMES, CURRICULUM_PROFILES, getSemesterByNumberOrSlug, getBachelorCourseBySlugOrCode } from '../../../../../../shared/data/bachelors';
 import { publicPageMetadata } from '../../../../../lib/seoMetadata';
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { semester: string; course: string };
-}): Metadata {
+  params: Promise<{ semester: string; course: string }>;
+}): Promise<Metadata> {
+  const { semester: semesterSlug, course: courseSlug } = await params;
   const programme = BACHELOR_PROGRAMMES.find((item) => item.id === 'csit');
   const profile = CURRICULUM_PROFILES.find((item) => item.id === programme?.activeCurriculumProfileId);
   if (!profile) {
     return { title: 'CSIT course resources | NEB Notes Nepal', robots: { index: false, follow: false } };
   }
 
-  const semester = getSemesterByNumberOrSlug(profile.id, params.semester);
-  const course = getBachelorCourseBySlugOrCode(profile.id, params.course, semester?.semesterNumber);
+  const semester = getSemesterByNumberOrSlug(profile.id, semesterSlug);
+  const course = getBachelorCourseBySlugOrCode(profile.id, courseSlug, semester?.semesterNumber);
   if (!semester || !course) {
     return { title: 'CSIT course resources | NEB Notes Nepal', robots: { index: false, follow: false } };
   }

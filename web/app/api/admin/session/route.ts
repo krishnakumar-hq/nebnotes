@@ -3,7 +3,6 @@ import { ADMIN_SESSION_COOKIE } from '../../../../lib/adminPageAuth';
 import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
 import { PRIMARY_SUPER_ADMIN_UID } from '../../../../lib/rbacServer';
 
-export const runtime = 'edge';
 
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 

@@ -11,7 +11,7 @@ import {
   updatePassword,
   verifyBeforeUpdateEmail,
 } from 'firebase/auth';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc } from 'firebase/firestore/lite';
 import { auth, db } from '../../../lib/firebase';
 import { useAuth } from '../../../lib/authContext';
 import { validateAndNormalizePhoneNumber, validateEmailAddress } from '../../../lib/bachelorAuthValidation';

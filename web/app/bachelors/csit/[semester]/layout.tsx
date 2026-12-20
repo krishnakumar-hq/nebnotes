@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { BACHELOR_SEMESTERS } from '../../../../../shared/data/bachelors';
 import { publicPageMetadata } from '../../../../lib/seoMetadata';
 
-export function generateMetadata({ params }: { params: { semester: string } }): Metadata {
-  const semester = BACHELOR_SEMESTERS.find((item) => item.slug === params.semester);
+export async function generateMetadata({ params }: { params: Promise<{ semester: string }> }): Promise<Metadata> {
+  const { semester: semesterSlug } = await params;
+  const semester = BACHELOR_SEMESTERS.find((item) => item.slug === semesterSlug);
   if (!semester) {
     return { title: 'CSIT semester resources | NEB Notes Nepal', robots: { index: false, follow: false } };
   }

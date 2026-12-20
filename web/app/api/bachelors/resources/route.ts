@@ -10,7 +10,6 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
 import { safeManagedContentBlocks } from '../../../../../shared/data/managedContentBlocks';
 
-export const runtime = 'edge';
 
 const resourcesReadLimiter = new BoundedRateLimiter(60_000, 120);
 

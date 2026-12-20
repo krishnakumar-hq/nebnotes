@@ -1,4 +1,7 @@
 import { expect, test, type Route } from '@playwright/test';
+import path from 'node:path';
+
+const screenshotDir = path.resolve(__dirname, '../../artifacts/browser-screenshots');
 
 const crc32=(b:Buffer)=>{let c=0xffffffff;for(const x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;};
 function zip(files:Record<string,string|Buffer>):Buffer {
@@ -108,7 +111,7 @@ test('public calendar page displays events from administrator calendar publishin
   await expect(scheduleTab).toBeVisible();
   await scheduleTab.click();
   await expect(page.getByText('Synthetic Calendar Event Check', { exact: true })).toBeVisible({ timeout: 15000 });
-  await page.screenshot({ path: '../artifacts/browser-screenshots/managed-calendar-agenda-desktop.png', fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: path.join(screenshotDir, 'managed-calendar-agenda-desktop.png'), fullPage: true, animations: 'disabled' });
 });
 
 test('admin route remains protected and directs unauthenticated visitors to admin login', async ({ page }) => {
@@ -151,5 +154,5 @@ test('public feed renders synthetic PDF DOCX PPTX and preserves the persisted bl
  expect(orderedBoxes.every((box) => box !== null)).toBe(true);
  const tops = orderedBoxes.map((box) => box!.y);
  expect(tops).toEqual([...tops].sort((a,b)=>a-b), 'rendered media/text must match the persisted block order');
- await page.screenshot({path:'../artifacts/browser-screenshots/managed-content-viewers-desktop.png',fullPage:true,animations:'disabled'});
+ await page.screenshot({path:path.join(screenshotDir,'managed-content-viewers-desktop.png'),fullPage:true,animations:'disabled'});
 });

@@ -11,7 +11,6 @@ import {
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 
-export const runtime = 'edge';
 
 const rolesLimiter = new BoundedRateLimiter(60_000, 30);
 

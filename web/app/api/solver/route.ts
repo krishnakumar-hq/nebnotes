@@ -19,7 +19,6 @@ const SOLVED_QUESTIONS = [
   ...CORE_SOLVED_QUESTIONS,
 ];
 
-export const runtime = 'edge';
 
 // Supported Gemini model configured for NEB Notes Nepal
 const GEMINI_MODEL = 'gemini-3.8-flash';

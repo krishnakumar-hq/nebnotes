@@ -3,7 +3,6 @@ import { verifyVerifiedStudentRequest } from '../../../../../lib/firebaseServerA
 import { getAnalyticsDb } from '../../../../../lib/analytics/d1Client';
 import { getMediaBucket } from '../../../../../lib/mediaBucket';
 
-export const runtime = 'edge';
 const HEADERS = {
   'Cache-Control': 'private, no-store, no-cache, must-revalidate',
   'X-Content-Type-Options': 'nosniff',

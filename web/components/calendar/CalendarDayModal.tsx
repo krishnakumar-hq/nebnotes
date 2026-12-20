@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import Link from 'next/link';
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -301,9 +302,9 @@ export function CalendarDayModal({
                               {isEn ? 'View Notice / Source →' : 'सूचना हेर्नुहोस् →'}
                             </a>
                           ) : (isExam || String(event.category) === 'Results' || event.category === 'Academic Deadlines') ? (
-                            <a href="/notices" className="font-semibold text-[#0071E3] hover:underline">
+                            <Link href="/notices" className="font-semibold text-[#0071E3] hover:underline">
                               {isEn ? 'Open Notice Board →' : 'सूचना पाटी →'}
-                            </a>
+                            </Link>
                           ) : null}
                           <span>Verified: {event.lastVerifiedDate}</span>
                         </div>

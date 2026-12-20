@@ -8,7 +8,6 @@ import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 import { getMediaBucket } from '../../../../lib/mediaBucket';
 
-export const runtime = 'edge';
 
 const limiter = new BoundedRateLimiter(60_000, 20);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };

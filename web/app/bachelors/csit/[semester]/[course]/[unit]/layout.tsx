@@ -7,16 +7,17 @@ import {
 } from '../../../../../../../shared/data/bachelors';
 import { publicPageMetadata } from '../../../../../../lib/seoMetadata';
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { semester: string; course: string; unit: string };
-}): Metadata {
+  params: Promise<{ semester: string; course: string; unit: string }>;
+}): Promise<Metadata> {
+  const { semester: semesterSlug, course: courseSlug, unit: unitSlug } = await params;
   const programme = BACHELOR_PROGRAMMES.find((item) => item.id === 'csit');
   const profile = CURRICULUM_PROFILES.find((item) => item.id === programme?.activeCurriculumProfileId);
-  const semester = profile && getSemesterByNumberOrSlug(profile.id, params.semester);
-  const course = profile && getBachelorCourseBySlugOrCode(profile.id, params.course, semester?.semesterNumber);
-  const unit = course?.units.find((item) => item.slug === params.unit);
+  const semester = profile && getSemesterByNumberOrSlug(profile.id, semesterSlug);
+  const course = profile && getBachelorCourseBySlugOrCode(profile.id, courseSlug, semester?.semesterNumber);
+  const unit = course?.units.find((item) => item.slug === unitSlug);
 
   if (!semester || !course || !unit) {
     return { title: 'CSIT unit resources | NEB Notes Nepal', robots: { index: false, follow: false } };
