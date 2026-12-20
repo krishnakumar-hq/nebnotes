@@ -70,6 +70,12 @@ class PrivateMcqDraftTests(unittest.TestCase):
         self.assertNotIn("correctOptionKey", draft["record"])
         self.assertEqual(draft["record"]["reviewReasons"], ["Missing answer key"])
 
+    def test_selected_topic_is_preserved_in_private_mcq_record_and_context(self):
+        context = dict(self.context, topicTitle="25.1 Earthquake", subtopicTitle="Magnitude scales")
+        draft = build_private_mcq_draft(self.item(3), context, record_id="physics25-mcq-topic")
+        self.assertEqual(draft["record"]["topicTitle"], "25.1 Earthquake")
+        self.assertEqual(draft["context"]["topicTitle"], "25.1 Earthquake")
+
     def test_missing_lesson_identity_is_rejected(self):
         for bad in (
             {"programme": "school", "grade": "12", "subjectId": "physics"},
