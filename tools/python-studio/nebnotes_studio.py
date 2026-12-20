@@ -2197,7 +2197,13 @@ class ContentStudio(tk.Tk):
             if requested_label != self.content_label.get() or (
                 selected_programme.startswith("School") and self.active_context.get("programme") == "csit"
             ) or (selected_programme.startswith("TU B.Sc. CSIT") and self.active_context.get("programme") == "school"):
-                self._persist_before_selection_change(content_label=self.active_content_label, context=self.active_context)
+                previous_context = self.active_context
+                if not self._persist_before_selection_change(
+                    content_label=self.active_content_label,
+                    context=previous_context,
+                ):
+                    self._restore_curriculum_selection(previous_context)
+                    return
                 self._clear_for_new_selection()
 
         compatible_label = compatible_content_label(selected_programme, self.content_label.get())
