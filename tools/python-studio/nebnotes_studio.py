@@ -1721,6 +1721,11 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
         integrate_registries(worktree)
 
         if published_mcqs:
+            source_generator = repo / "scripts" / "generate-mcq-answer-key.ts"
+            target_generator = worktree / "scripts" / "generate-mcq-answer-key.ts"
+            if not source_generator.is_file():
+                raise RuntimeError("The updated server answer-key generator is missing from the Studio checkout.")
+            shutil.copy2(source_generator, target_generator)
             generator = subprocess.run(
                 ["node", "scripts/run-tsx.cjs", "scripts/generate-mcq-answer-key.ts"],
                 cwd=worktree, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
