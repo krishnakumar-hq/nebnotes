@@ -149,7 +149,7 @@ async function runTests() {
     { ...studioQuestion, id: 'draft-only', status: 'draft' },
   ]);
   assert.equal(studioManifest.length, 1);
-  assert.equal(studioManifest[0].assessmentId, 'published-mcq:school:g12-sci-physics:g12-phy-c25');
+  assert.equal(studioManifest[0].assessmentId, 'published-mcq:school:12:science:g12-sci-physics:g12-phy-c25');
   assert.deepEqual(studioManifest[0].expectedQuestionIds, [
     'published-g12-physics-c25-001',
     'published-g12-physics-c25-002',
