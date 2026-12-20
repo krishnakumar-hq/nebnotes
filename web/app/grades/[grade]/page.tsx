@@ -102,6 +102,10 @@ function GradeDetailContent() {
           <p className="text-[17px] sm:text-[18px] text-[#6E6E73] max-w-2xl leading-relaxed">
             {grade.description}
           </p>
+          <Link href="/glossary" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#0071E3] hover:underline">
+            Browse glossary and abbreviations
+            <ChevronRight className="h-4 w-4" />
+          </Link>
         </div>
 
         {/* Stream Filter Pills */}
