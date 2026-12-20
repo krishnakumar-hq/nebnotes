@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import publishedMcqs from '../../../../shared/data/publishedMcqs.json';
+import { ALL_BACHELOR_COURSES } from '../../../../../shared/data/bachelors';
+import { verifyVerifiedStudentRequest } from '../../../lib/firebaseServerAuth';
 import { filterPublishedMcqs, toStudentVisibleMcq, type PublishedMcqRecord } from '../../../lib/publishedMcqs';
+
+const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 
 export const dynamic = 'force-dynamic';
 
@@ -22,8 +26,31 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Grade, Subject and Chapter are required.' }, { status: 400 });
   }
 
-  if (programme === 'csit' && (!courseId || !unitId)) {
-    return NextResponse.json({ ok: false, error: 'CSIT Course and Unit are required.' }, { status: 400 });
+  let restrictedCsitUnit = false;
+  if (programme === 'csit') {
+    if (!courseId || !unitId) {
+      return NextResponse.json({ ok: false, error: 'CSIT Course and Unit are required.' }, { status: 400 });
+    }
+
+    // Resolve the requested unit from the official catalogue. Unknown or forged IDs fail closed.
+    const course = ALL_BACHELOR_COURSES.find((item) => item.id === courseId);
+    const unit = course?.units.find((item) => item.id === unitId);
+    if (!course || !unit) {
+      return NextResponse.json({ ok: false, error: 'Unknown or invalid CSIT course unit.' }, { status: 400, headers: NO_STORE });
+    }
+
+    // Keep the published MCQ API aligned with /api/bachelors/resources: Unit 1 is public;
+    // Unit 2 onward requires a cryptographically verified Firebase token and verified email.
+    if (unit.unitNumber >= 2) {
+      const auth = await verifyVerifiedStudentRequest(req.headers);
+      if (!auth.authorized) {
+        return NextResponse.json(
+          { ok: false, error: auth.error || 'A verified student account is required for Unit 2 and onward.', code: auth.code || 'UNAUTHENTICATED' },
+          { status: auth.status, headers: NO_STORE }
+        );
+      }
+      restrictedCsitUnit = true;
+    }
   }
 
   const items = filterPublishedMcqs(publishedMcqs as PublishedMcqRecord[], {
@@ -42,6 +69,6 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json(
     { ok: true, count: items.length, items },
-    { headers: { 'Cache-Control': 'public, max-age=30, s-maxage=30, stale-while-revalidate=60' } }
+    { headers: restrictedCsitUnit ? NO_STORE : { 'Cache-Control': 'public, max-age=30, s-maxage=30, stale-while-revalidate=60' } }
   );
 }
