@@ -267,9 +267,9 @@ class LessonDraftWorkspaceTests(unittest.TestCase):
         self.assertTrue(draft_has_authored_content(notes))
         self.assertTrue(draft_has_authored_content(question))
 
-    def test_existing_draft_is_preserved_even_if_its_text_was_cleared(self):
+    def test_empty_edit_does_not_qualify_to_overwrite_a_saved_draft(self):
         empty_existing = {"title": "", "question": "", "body": "", "fields": {}}
-        self.assertTrue(draft_has_authored_content(empty_existing, already_saved=True))
+        self.assertFalse(draft_has_authored_content(empty_existing))
 
 
 
