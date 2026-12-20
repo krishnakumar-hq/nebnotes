@@ -859,6 +859,11 @@ class CsitManagerWindow(tk.Toplevel):
         self.transient(master)
         self.admin_client = admin_client
         self.courses = courses
+        self.course_by_id = {
+            str(course.get("id")): course
+            for course in courses
+            if isinstance(course, dict) and course.get("id")
+        }
         self.resources: list[dict] = []
         self.adapter: SourceRecordAdapter | None = None
 
@@ -876,14 +881,21 @@ class CsitManagerWindow(tk.Toplevel):
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
 
-        self.title_var = tk.StringVar(); self.summary_var = tk.StringVar(); self.course_var = tk.StringVar()
-        self.rtype_var = tk.StringVar(value="notes"); self.status_var = tk.StringVar(value="draft")
+        self.title_var = tk.StringVar()
+        self.summary_var = tk.StringVar()
+        self.course_var = tk.StringVar()
+        self.course_name_var = tk.StringVar(value="The selected resource's registered course appears here.")
+        self.rtype_var = tk.StringVar(value="notes")
+        self.status_var = tk.StringVar(value="draft")
         self.source_var = tk.StringVar(value="Select a CSIT resource")
 
         ttk.Label(right, textvariable=self.source_var, foreground="#176B3A", font=("Segoe UI", 9, "bold")).pack(anchor="w")
         r1 = ttk.Frame(right); r1.pack(fill="x", pady=4)
-        ttk.Label(r1, text="Course ID:").pack(side="left"); ttk.Entry(r1, textvariable=self.course_var, width=22).pack(side="left", padx=4)
-        ttk.Label(r1, text="Type:").pack(side="left"); ttk.Combobox(r1, textvariable=self.rtype_var, values=self.RESOURCE_TYPES, state="readonly", width=18).pack(side="left", padx=4)
+        ttk.Label(right, text="Registered course (resolved from the TU B.Sc. CSIT curriculum):").pack(anchor="w")
+        ttk.Entry(right, textvariable=self.course_name_var, state="readonly").pack(fill="x", pady=(2, 2))
+        ttk.Label(right, text="Course ID (read-only system identifier; you do not need to type it):", foreground="#64748B").pack(anchor="w")
+        ttk.Entry(right, textvariable=self.course_var, state="readonly").pack(fill="x", pady=(2, 5))
+        ttk.Label(r1, text="Resource type:").pack(side="left"); ttk.Combobox(r1, textvariable=self.rtype_var, values=self.RESOURCE_TYPES, state="readonly", width=18).pack(side="left", padx=4)
         ttk.Label(r1, text="Status:").pack(side="left"); ttk.Combobox(r1, textvariable=self.status_var, values=["draft", "needs_review", "verified", "published", "unpublished", "archived"], state="readonly", width=12).pack(side="left", padx=4)
 
         ttk.Label(right, text="Title:").pack(anchor="w"); ttk.Entry(right, textvariable=self.title_var).pack(fill="x", pady=(2, 4))
@@ -918,7 +930,13 @@ class CsitManagerWindow(tk.Toplevel):
         orig = self.adapter.original_snapshot
         self.title_var.set(str(orig.get("title", "")))
         self.summary_var.set(str(orig.get("summary", "")))
-        self.course_var.set(str(orig.get("courseId", "")))
+        course_id = str(orig.get("courseId", ""))
+        self.course_var.set(course_id)
+        registered_course = self.course_by_id.get(course_id) or {}
+        if registered_course:
+            self.course_name_var.set(f"{registered_course.get('courseCode', '')} — {registered_course.get('title', '')}".strip(" —"))
+        else:
+            self.course_name_var.set("Unmatched course ID — refresh the repository curriculum registry.")
         self.rtype_var.set(str(orig.get("resourceType", "notes")))
         self.status_var.set(str(orig.get("status", "published")))
         q_cnt = len(orig.get("questions") or [])
