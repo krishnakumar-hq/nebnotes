@@ -33,7 +33,7 @@ from cloud.block_model import (
 )
 from cloud.diagnostics import auto_repair_issues, run_full_diagnostics
 from cloud.importers import compress_image_preserving_gif, import_docx, import_pdf, import_pptx
-from cloud.lesson_workspace import find_lesson_draft, list_lesson_drafts, normalize_content_label
+from cloud.lesson_workspace import find_lesson_draft, list_lesson_drafts, normalize_content_label, save_private_lesson_mcq_drafts
 from cloud.manifest_client import load_local_manifest
 from cloud.mcq_importer import parse_mcq_text
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
@@ -128,6 +128,62 @@ class LessonWorkspaceTests(unittest.TestCase):
                 root, content_type="school-notes", content_label="Chapter notes",
                 context={**context, "chapterId": "chapter-24"}
             ))
+
+    def test_imported_mcq_batch_is_saved_as_separate_private_drafts_for_one_lesson(self):
+        context = {
+            "programme": "school",
+            "grade": "12",
+            "stream": "science",
+            "subjectId": "g12-sci-physics",
+            "chapterId": "g12-phy-c25",
+            "topicTitle": "Earthquake",
+            "subtopicTitle": "Magnitude scales",
+            "label": "Grade 12 / Physics / Chapter 25",
+        }
+        parsed = [
+            {
+                "number": index,
+                "question_text": f"What is magnitude item {index}?",
+                "options": {"A": "A", "B": "B", "C": "C", "D": "D"},
+                "correct_key": "B",
+                "explanation": "A checked explanation.",
+                "marks": 1,
+                "needs_review": False,
+                "review_reasons": [],
+            }
+            for index in range(1, 23)
+        ]
+        parsed.append({
+            "number": 23,
+            "question_text": "Which option needs review?",
+            "options": {"A": "One", "B": "", "C": "Three", "D": "Four"},
+            "correct_key": "",
+            "explanation": "",
+            "marks": 1,
+            "needs_review": True,
+            "review_reasons": ["Missing option(s): B", "Answer key is missing or ambiguous"],
+        })
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            saved = save_private_lesson_mcq_drafts(root, parsed, context)
+            self.assertEqual(len(saved), 23)
+            self.assertEqual(len(list_lesson_drafts(root, context)), 23)
+            self.assertTrue(all(item["contentType"] == "school-mcq-draft" for item in saved))
+            self.assertTrue(all(item["context"]["chapterId"] == "g12-phy-c25" for item in saved))
+            self.assertTrue(all(item["context"]["topicTitle"] == "Earthquake" for item in saved))
+            self.assertEqual(saved[-1]["status"], "needs_review")
+            self.assertEqual(saved[-1]["fields"]["correctOptionKey"], "")
+            self.assertTrue(saved[-1]["fields"]["needsReview"])
+            self.assertFalse(any(item["contentType"] != "school-mcq-draft" for item in saved))
+
+    def test_private_mcq_batch_rejects_missing_lesson_destination(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "valid Grade, subject and chapter"):
+                save_private_lesson_mcq_drafts(
+                    Path(temp),
+                    [{"question_text": "Question", "options": {"A": "1", "B": "2", "C": "3", "D": "4"}, "correct_key": "A"}],
+                    {"programme": "school", "grade": "12"},
+                )
 
     def test_legacy_short_long_label_is_mapped_using_saved_question_type(self):
         short = {"contentLabel": "Short / long answer", "fields": {"type": "sa"}}
