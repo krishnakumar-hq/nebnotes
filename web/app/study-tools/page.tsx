@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { FlashcardDeck } from '../../components/FlashcardDeck';
-import { QuizPlayer } from '../../components/QuizPlayer';
+import { PublishedMcqPlayer } from '../../components/PublishedMcqPlayer';
 import { MathRenderer } from '../../components/MathRenderer';
 import { dataStore } from '../../lib/dataStore';
 import {
@@ -20,7 +20,6 @@ export default function StudyToolsPage() {
 
   const allSubjects = dataStore.getSubjects();
   const flashcards = dataStore.getFlashcards(selectedSubject);
-  const questions = dataStore.getQuestions({ subjectId: selectedSubject });
   const subjectObj = dataStore.getSubjectById(selectedSubject);
   const subjectNotes = dataStore.getAllNotes().filter((n) => n.subjectId === selectedSubject);
 
@@ -115,11 +114,17 @@ export default function StudyToolsPage() {
       {/* ACTIVE TOOL VIEW 2: QUIZ */}
       {activeTool === 'quiz' && (
         <div className="space-y-4">
-          <QuizPlayer
+          <PublishedMcqPlayer
             key={selectedSubject}
-            assessmentId={`study-tools:${selectedSubject}`}
-            questions={questions}
-            quizTitle={`${subjectObj?.name || 'Subject'} Unit Quiz`}
+            programme="school"
+            grade={String(subjectObj?.grade || '')}
+            stream={String(subjectObj?.stream || '')}
+            subjectId={selectedSubject}
+            subjectTitle={subjectObj?.name || 'Subject'}
+            chapters={dataStore.getChaptersBySubject(selectedSubject).map((chapter) => ({
+              id: chapter.id,
+              title: chapter.title,
+            }))}
           />
         </div>
       )}
