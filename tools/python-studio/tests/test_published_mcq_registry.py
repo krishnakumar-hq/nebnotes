@@ -9,7 +9,7 @@ STUDIO_DIR = Path(__file__).resolve().parents[1]
 if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
-from cloud.static_publisher import merge_published_mcq_registry
+from cloud.static_publisher import merge_published_mcq_registry, validate_school_mcq_batch
 from cloud.published_mcqs import split_csit_mcq_questions
 
 
@@ -98,6 +98,33 @@ class PublishedMcqRegistryTests(unittest.TestCase):
         self.assertEqual(rows[0]["programme"], "csit")
         self.assertEqual(rows[0]["courseId"], "csc115")
         self.assertEqual(rows[0]["unitId"], "unit-6-arrays")
+
+    def test_school_batch_requires_exactly_one_lesson_and_marks_records_published(self):
+        first = valid_school_mcq(status="draft")
+        second = valid_school_mcq(
+            id="g12-physics-25-mcq-002",
+            status="needs_review",
+            questionText="Which wave type travels through a liquid?",
+            correctOptionKey="B",
+        )
+        rows = validate_school_mcq_batch([first, second])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({row["status"] for row in rows}, {"published"})
+        self.assertEqual({row["chapterId"] for row in rows}, {"g12-phy-c25"})
+        self.assertEqual({row["subjectId"] for row in rows}, {"g12-sci-physics"})
+
+    def test_school_batch_rejects_mixed_chapters(self):
+        first = valid_school_mcq()
+        second = valid_school_mcq(
+            id="g12-physics-26-mcq-001",
+            chapterId="g12-phy-c26",
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one Grade, Stream, Subject and Chapter"):
+            validate_school_mcq_batch([first, second])
+
+    def test_school_batch_rejects_duplicate_question_ids(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate MCQ ID"):
+            validate_school_mcq_batch([valid_school_mcq(), valid_school_mcq()])
 
     def test_invalid_registry_mode_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "create or upsert"):
