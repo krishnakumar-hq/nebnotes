@@ -97,7 +97,9 @@ For question types, use **Question / prompt** for the question statement and the
 
 ### Switching resource types without losing work
 
-The editor saves the current item against its original lesson and resource type, then looks for a matching draft for the newly selected type.
+The editor saves the current item against its original lesson and resource type, then looks for a matching draft for the newly selected type. The main identity is Grade + Subject + Chapter (or CSIT Semester + Course + Unit); Topic/Subtopic remain metadata within that chapter or unit.
+ 
+If the primary local save fails, the editor must cancel the switch, restore the previous content-type/lesson selection and keep the current text visible. It must not clear the editor and silently continue. The same protection applies when opening another local draft or website record and when closing the Studio.
 
 Example for Grade 12 → Science → Physics → Chapter 25:
 
@@ -111,7 +113,7 @@ Each item remains separate. The editor should not replace the notes with the sho
 
 Use **New item in this lesson** when you need a second or third question of the same type in the same chapter. It saves the current item as a separate local draft and starts another item without changing the selected Grade, Subject, Chapter, Course or Unit.
 
-Use **This lesson’s drafts…** to see local draft files associated with the selected lesson. Use **Draft Library…** to browse all local drafts. These are local drafts, not proof that something is public on the website.
+Use **This lesson’s drafts…** to see local draft files associated with the selected lesson. Use **Draft Library…** to browse all local drafts. These are local drafts, not proof that something is public on the website. The MCQ bank uses the separate private Cloud Draft store; reopen that manager and click **Load private drafts** to retrieve those questions.
 
 ## 4. Where to write Markdown and LaTeX
 
@@ -142,7 +144,8 @@ $$
 - Markdown headings use `#`, `##`, `###`, and so on.
 - Bold is for emphasis inside text and labels, such as `**Answer:**`.
 - Inline mathematics uses a single dollar pair, such as `$M_L$` or `$v=f\lambda$`.
-- A standalone/display formula uses `$$` on its own lines.
+- A standalone/display formula uses `$` on its own lines.
+- For numbered chapter sections, use a Markdown heading such as `## 25. Recent Trends in Physics` or `### 25.1 Earthquake`. Avoid typing a bare `25.` on a line when you mean a heading; Markdown may treat it as the start of an ordered list.
 - Fractions need two braced arguments: `\frac{numerator}{denominator}`.
 - Text and units inside math need braces: `\text{m}`.
 - Do not invent a missing number, unit or equation argument. Correct the source or flag it for author review.
@@ -208,14 +211,6 @@ A template does not change the selected resource type, create a second item, sav
 
 The school/CSIT MCQ template files are text starters only. They do not add a question to the MCQ bank. Use **MCQ bank for this chapter…** to create and save an actual chapter-linked MCQ record.
 
-**Templates included in this repository**
-
-- **School:** notes, question, numerical, derivation, formula sheet, flashcard, revision, practical, important question, assignment, model paper, past paper, past question and general resource.
-- **TU B.Sc. CSIT:** notes, question, solved question, programming, lab, past question, past solution, assignment, important question, MCQ and general resource.
-- **Platform:** notice, result and academic calendar event.
-
-The school/CSIT MCQ template files are text starters only. They do not add a question to the MCQ bank. Use **MCQ bank for this chapter…** to create and save an actual chapter-linked MCQ record.
-
 ### Optional metadata (Advanced)
 
 The panel labelled **Optional metadata (advanced — usually leave unchanged)** contains JSON that matches the website's structured record fields. It is not where normal lesson text is written.
@@ -248,7 +243,7 @@ The MCQ bank is a separate question editor because each MCQ has:
 ### Add one MCQ
 
 1. Select the target school lesson in the main editor.
-2. Click **MCQ bank for this chapter…**. It opens with the same Grade, Subject and Chapter selected.
+2. Click **MCQ bank for this chapter…**. It opens with the same Grade, Stream, Subject, Chapter, Topic and Subtopic selected. The manager keeps those lesson details as the destination for new and imported questions.
 3. Click **New MCQ**, enter the question/options/correct answer/explanation.
 4. Use **Preview as Student** or **Preview in Website Renderer**.
 5. Click **Save Cloud Draft**.
@@ -282,7 +277,7 @@ Explanation: Velocity has magnitude and direction.
 3. Click **Parse MCQs**.
 4. Review entries marked **needs_review**. Do not assume a missing or conflicting key is correct.
 5. Click **Save ALL as Cloud Drafts**.
-6. The manager writes one separate private draft per question, each with the same selected Grade/Subject/Chapter IDs. Saved questions appear in the manager list immediately; use **Load private drafts** after reopening the manager.
+6. The manager writes one separate private draft per question, each with the same selected Grade, Stream, Subject ID, Chapter ID, Topic and Subtopic. For 22 parsed items, the result is 22 independently identified private drafts, not one combined question. Saved questions appear in the manager list immediately; use **Load private drafts** after reopening the manager.
 
 ### Why public MCQ publishing is locked
 
