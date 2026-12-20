@@ -5,17 +5,19 @@ This is the Windows desktop authoring and publishing tool for the NEB Notes Nepa
 Repository: https://github.com/krishnakumar-hq/nebnotes  
 Website: https://nebnotes.pages.dev
 
-## Important: use the correct repository checkout
+## Which Studio version should you run?
 
-The cloud-first Universal Python Studio was merged into **master** through [PR #66](https://github.com/krishnakumar-hq/nebnotes/pull/66). The merge commit is `524ae1d7e3d497e26d320413f53ed8e0554209fb`. Use the master branch for the current supported version.
+The updated lesson workspace and secure student MCQ workflow are in **PR #84**, branch `feature/secure-published-mcq-20261220`.
 
-The integration checkout currently used for this work is:
+- While PR #84 is open, use that feature branch in the integration checkout below. The current `master` branch does not yet contain the new secure public-MCQ workflow.
+- After PR #84 is reviewed, merged and deployed, switch the integration checkout back to `master`.
+- Keep the separate preservation checkout `C:\\Krishna\\EduAPP` untouched. Do not copy individual Python files into it.
 
-- C:\Krishna\EduAPP-cloud-studio-integration
+The intended integration checkout is:
 
-The older C:\Krishna\EduAPP checkout is a separate preservation checkout and does not contain the latest Studio branch work. Do not overwrite it to install this version.
+`C:\\Krishna\\EduAPP-cloud-studio-integration`
 
-Use the existing integration checkout at `C:\Krishna\EduAPP-cloud-studio-integration` and update it to the latest `master` branch before launching. Keep the separate preservation checkout `C:\Krishna\EduAPP` untouched.
+Use that existing folder. Do not clone over it or overwrite the preservation checkout.
 
 ## 1. Requirements
 
@@ -28,18 +30,17 @@ Use the existing integration checkout at `C:\Krishna\EduAPP-cloud-studio-integra
 
 The launcher creates a Python virtual environment under tools/python-studio/.venv and installs the pinned Pillow dependency. It also writes a startup log under tools/python-studio/logs. These are local runtime files, not website content.
 
-## 2. Sync the correct branch before launching
+## 2. Sync the branch before launching
 
-The Studio is now part of `master` (PR #66 is merged). GitHub commits do not automatically update a copy already on your computer.
+Use GitHub Desktop with the existing integration checkout:
 
-When using GitHub Desktop:
-1. Open the repository `nebnotes` from `C:\Krishna\EduAPP-cloud-studio-integration`.
+1. Select the `nebnotes` repository at `C:\\Krishna\\EduAPP-cloud-studio-integration`.
 2. Click **Fetch origin**.
-3. Select **master** in the Current Branch menu.
-4. Click **Pull origin** to update the integration checkout to the merged Studio release.
-5. Confirm the Current Branch label says `master` and the latest commit includes PR #66. Do not alter the separate preservation checkout `C:\Krishna\EduAPP`.
+3. Open **Current Branch** and select `feature/secure-published-mcq-20261220`.
+4. Click **Pull origin**.
+5. Confirm the branch name is exactly `feature/secure-published-mcq-20261220` before launching this PR's version.
 
-If this repository is not already listed in GitHub Desktop, add the existing local repository by selecting that folder; do not clone over or replace either existing checkout.
+After PR #84 has been merged and the secure MCQ feature deployed, switch to `master` and pull the merge. Do not switch to `master` early expecting the new MCQ workflow to be present.
 
 ## 3. Launch the app
 
