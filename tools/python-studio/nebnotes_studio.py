@@ -48,6 +48,7 @@ from cloud.preview_server import build_preview_server_env, build_preview_urls, f
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
 from cloud.static_publisher import find_static_source_module, publish_static_record_pr
+from cloud.published_mcqs import split_csit_mcq_questions
 from cloud.studio_updater import read_installed_version
 from cloud.workspace_views import DiagnosticsPanel, HomePanel, OrderedBlockEditor, SettingsUpdatesPanel
 
@@ -1125,8 +1126,17 @@ def validate_draft(draft: dict, courses: list[dict] | None = None, school_catalo
         ctx=draft.get("context",{})
         if not isinstance(ctx,dict) or ctx.get("programme")!="csit": raise ValueError("Choose a verified TU B.Sc. CSIT semester, course and unit")
         row=build_bachelor_record(draft,courses)
-        if row.get("resourceType") == "mcqs" or any(isinstance(q, dict) and (q.get("correctIndex") is not None or (isinstance(q.get("options"), list) and q.get("options"))) for q in row.get("questions", [])):
-            raise ValueError("Bachelor MCQ publication is blocked: CsitCourseDetailView currently receives correctIndex in client-side resources. Keep MCQ material private until answer checking is server-side.")
+        course = next((c for c in courses if c.get("id") == ctx.get("courseId")), None)
+        unit = next((u for u in (course or {}).get("units", []) if u.get("unitNumber") == ctx.get("unitNumber")), None)
+        remaining_questions, published_mcqs = split_csit_mcq_questions(
+            draft_id=draft["id"],
+            course=course or {},
+            unit=unit or {},
+            questions=row.get("questions", []),
+        )
+        row["questions"] = remaining_questions
+        if published_mcqs:
+            row["_publishedMcqs"] = published_mcqs
         if row.get("attachments") is not None:
             if not isinstance(row["attachments"],list): raise ValueError("Bachelor attachments must be an array")
             for index, attachment in enumerate(row["attachments"]):
