@@ -2995,6 +2995,11 @@ class ContentStudio(tk.Tk):
         finally:
             self.suppress_autosave = previous_suppression
 
+    def _clear_for_new_selection(self):
+        """Clear the outgoing editor after it was safely saved, before changing programme."""
+        self._clear_editor_preserving_location(self.content_label.get(), None)
+        self.active_context = None
+
     def _clear_editor_preserving_location(self, content_label: str, context: dict | None):
         """Start an empty item without changing the selected grade/chapter/course."""
         self.current_id = None
