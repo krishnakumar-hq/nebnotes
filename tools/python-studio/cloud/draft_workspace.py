@@ -88,7 +88,14 @@ def draft_matches_workspace(
     # Content labels distinguish short, long, numerical, and other independently
     # authored resource variants that share one website record collection.
     stored_label = str(draft.get("contentLabel") or "")
-    if stored_label != content_label:
+    label_matches = stored_label == content_label
+    if not label_matches and stored_label == "Short / long answer" and content_label in QUESTION_TYPE_BY_LABEL:
+        stored_fields = draft.get("fields") if isinstance(draft.get("fields"), dict) else {}
+        label_matches = str(stored_fields.get("type") or "sa") == question_type_for_label(content_label)
+    if not label_matches and stored_label == "Numerical / derivation" and content_label in QUESTION_TYPE_BY_LABEL:
+        stored_fields = draft.get("fields") if isinstance(draft.get("fields"), dict) else {}
+        label_matches = str(stored_fields.get("type") or "numerical") == question_type_for_label(content_label)
+    if not label_matches:
         return False
     stored_context = draft.get("context")
     if not isinstance(stored_context, dict):
