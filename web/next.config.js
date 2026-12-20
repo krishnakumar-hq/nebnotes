@@ -34,6 +34,11 @@ function loadWranglerPublicVars() {
 const isProd = process.env.NODE_ENV === 'production';
 
 const nextConfig = {
+  // Python Studio runs its own local preview server. Keep its incremental
+  // manifests/cache separate from a developer's regular `next dev` or build.
+  distDir: process.env.NEBNOTES_PYTHON_STUDIO_PREVIEW === '1'
+    ? '.next-python-studio-preview'
+    : '.next',
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
