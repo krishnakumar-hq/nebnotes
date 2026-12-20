@@ -33,11 +33,193 @@ from cloud.block_model import (
 )
 from cloud.diagnostics import auto_repair_issues, run_full_diagnostics
 from cloud.importers import compress_image_preserving_gif, import_docx, import_pdf, import_pptx
+from cloud.lesson_workspace import find_lesson_draft, list_lesson_drafts, normalize_content_label, save_private_lesson_mcq_drafts
 from cloud.manifest_client import load_local_manifest
 from cloud.mcq_importer import parse_mcq_text
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.studio_updater import backup_studio_and_drafts, read_installed_version
 from cloud.static_publisher import collect_static_media_paths, find_tsx_cli, stage_static_media_assets
+
+
+class LessonWorkspaceTests(unittest.TestCase):
+    def test_switching_material_types_restores_separate_drafts_for_same_lesson(self):
+        context = {
+            "programme": "school",
+            "grade": "12",
+            "stream": "science",
+            "subjectId": "g12-sci-physics",
+            "chapterId": "g12-phy-c25",
+            "topicTitle": "Earthquake",
+            "subtopicTitle": "Magnitude scales",
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            records = [
+                {
+                    "id": "notes-25",
+                    "contentType": "school-notes",
+                    "contentLabel": "Chapter notes",
+                    "context": context,
+                    "title": "Chapter 25",
+                    "body": "Full chapter notes with $M_L$.",
+                    "updatedAt": "2026-12-20T10:00:00Z",
+                },
+                {
+                    "id": "short-25",
+                    "contentType": "school-question",
+                    "contentLabel": "Short-answer question",
+                    "context": context,
+                    "title": "Short answer",
+                    "question": "Define magnitude.",
+                    "body": "Magnitude measures earthquake size.",
+                    "fields": {"type": "sa"},
+                    "updatedAt": "2026-12-20T10:01:00Z",
+                },
+                {
+                    "id": "long-25",
+                    "contentType": "school-question",
+                    "contentLabel": "Long-answer question",
+                    "context": context,
+                    "title": "Long answer",
+                    "question": "Explain magnitude scales.",
+                    "body": "Detailed comparison.",
+                    "fields": {"type": "la"},
+                    "updatedAt": "2026-12-20T10:02:00Z",
+                },
+            ]
+            for record in records:
+                (root / (record["id"] + ".json")).write_text(
+                    json.dumps(record), encoding="utf-8"
+                )
+
+            self.assertEqual(
+                find_lesson_draft(root, content_type="school-notes",
+                                  content_label="Chapter notes", context=context)["id"],
+                "notes-25",
+            )
+            self.assertEqual(
+                find_lesson_draft(root, content_type="school-question",
+                                  content_label="Short-answer question", context=context)["id"],
+                "short-25",
+            )
+            self.assertEqual(
+                find_lesson_draft(root, content_type="school-question",
+                                  content_label="Long-answer question", context=context)["id"],
+                "long-25",
+            )
+            self.assertEqual(len(list_lesson_drafts(root, context)), 3)
+
+    def test_lesson_draft_lookup_does_not_mix_different_topic_or_chapter(self):
+        context = {"programme": "school", "grade": "12", "subjectId": "physics",
+                   "chapterId": "chapter-25", "topicTitle": "Earthquake"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            record = {
+                "id": "notes-25", "contentType": "school-notes",
+                "contentLabel": "Chapter notes", "context": context,
+                "title": "Earthquake", "body": "Notes"
+            }
+            (root / "notes-25.json").write_text(json.dumps(record), encoding="utf-8")
+            self.assertIsNone(find_lesson_draft(
+                root, content_type="school-notes", content_label="Chapter notes",
+                context={**context, "topicTitle": "Seismic waves"}
+            ))
+            self.assertIsNone(find_lesson_draft(
+                root, content_type="school-notes", content_label="Chapter notes",
+                context={**context, "chapterId": "chapter-24"}
+            ))
+
+    def test_imported_mcq_batch_is_saved_as_separate_private_drafts_for_one_lesson(self):
+        context = {
+            "programme": "school",
+            "grade": "12",
+            "stream": "science",
+            "subjectId": "g12-sci-physics",
+            "chapterId": "g12-phy-c25",
+            "topicTitle": "Earthquake",
+            "subtopicTitle": "Magnitude scales",
+            "label": "Grade 12 / Physics / Chapter 25",
+        }
+        parsed = [
+            {
+                "number": index,
+                "question_text": f"What is magnitude item {index}?",
+                "options": {"A": "A", "B": "B", "C": "C", "D": "D"},
+                "correct_key": "B",
+                "explanation": "A checked explanation.",
+                "marks": 1,
+                "needs_review": False,
+                "review_reasons": [],
+            }
+            for index in range(1, 23)
+        ]
+        parsed.append({
+            "number": 23,
+            "question_text": "Which option needs review?",
+            "options": {"A": "One", "B": "", "C": "Three", "D": "Four"},
+            "correct_key": "",
+            "explanation": "",
+            "marks": 1,
+            "needs_review": True,
+            "review_reasons": ["Missing option(s): B", "Answer key is missing or ambiguous"],
+        })
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            saved = save_private_lesson_mcq_drafts(root, parsed, context)
+            self.assertEqual(len(saved), 23)
+            self.assertEqual(len(list_lesson_drafts(root, context)), 23)
+            self.assertTrue(all(item["contentType"] == "school-mcq-draft" for item in saved))
+            self.assertTrue(all(item["context"]["chapterId"] == "g12-phy-c25" for item in saved))
+            self.assertTrue(all(item["context"]["topicTitle"] == "Earthquake" for item in saved))
+            self.assertEqual(saved[-1]["status"], "needs_review")
+            self.assertEqual(saved[-1]["fields"]["correctOptionKey"], "")
+            self.assertTrue(saved[-1]["fields"]["needsReview"])
+            self.assertFalse(any(item["contentType"] != "school-mcq-draft" for item in saved))
+
+    def test_private_mcq_batch_rejects_missing_lesson_destination(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "valid Grade, subject and chapter"):
+                save_private_lesson_mcq_drafts(
+                    Path(temp),
+                    [{"question_text": "Question", "options": {"A": "1", "B": "2", "C": "3", "D": "4"}, "correct_key": "A"}],
+                    {"programme": "school", "grade": "12"},
+                )
+
+    def test_private_mcq_draft_update_reuses_same_id_without_duplicate_file(self):
+        context = {
+            "programme": "school", "grade": "12", "stream": "science",
+            "subjectId": "g12-sci-physics", "chapterId": "g12-phy-c25",
+            "topicTitle": "Earthquake",
+        }
+        item = {
+            "question_text": "What does magnitude measure?",
+            "options": {"A": "Distance", "B": "Size", "C": "Depth", "D": "Time"},
+            "correct_key": "B",
+            "explanation": "Magnitude is a measure of earthquake size.",
+            "marks": 1,
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            first = save_private_lesson_mcq_drafts(root, [item], context)[0]
+            second = save_private_lesson_mcq_drafts(
+                root, [{**item, "explanation": "Updated explanation."}], context,
+                draft_ids=[first["id"]],
+            )[0]
+            files = list(root.glob("draft-mcq-*.json"))
+            self.assertEqual(first["id"], second["id"])
+            self.assertEqual(len(files), 1)
+            stored = json.loads(files[0].read_text(encoding="utf-8"))
+            self.assertEqual(stored["fields"]["mcqExplanation"], "Updated explanation.")
+
+    def test_mcq_material_uses_clear_private_draft_label(self):
+        mcq = {"contentType": "school-mcq-draft", "contentLabel": "MCQ — draft only (answer-key security gate)"}
+        self.assertEqual(normalize_content_label(mcq), "Multiple-choice question (private draft)")
+
+    def test_legacy_short_long_label_is_mapped_using_saved_question_type(self):
+        short = {"contentLabel": "Short / long answer", "fields": {"type": "sa"}}
+        long = {"contentLabel": "Short / long answer", "fields": {"type": "la"}}
+        self.assertEqual(normalize_content_label(short), "Short-answer question")
+        self.assertEqual(normalize_content_label(long), "Long-answer question")
 
 
 class PreviewServerTests(unittest.TestCase):

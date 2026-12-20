@@ -1,108 +1,235 @@
-# NEB Notes Python Studio — Quick Launch & User Guide
+# NEB Notes Python Studio — Lesson Authoring Guide
 
-## 1. First-time setup
+This is a manual authoring tool. You write or paste academic material, validate it, preview the website rendering and choose an approved save/publish route. It does not generate academic answers for you.
 
-Use the existing repository checkout. Do not open the older preservation copy.
+## 1. Install and launch
 
-Workspace:
-`C:\\Krishna\\EduAPP-cloud-studio-integration`
+Use the updated repository worktree:
 
-Open PowerShell and run:
+`C:\Krishna\EduAPP-cloud-studio-integration-updated`
 
-```powershell
-Set-Location "C:\\Krishna\\EduAPP-cloud-studio-integration"
-git status --short
-```
-
-If `git status --short` shows changes you still need, do not overwrite them. Back them up or finish the current work first.
-
-The Studio reads the real TypeScript curriculum registries to build its catalogue. Therefore, install the repository's locked Node dependencies once from the repository root:
+Open PowerShell:
 
 ```powershell
-npm ci --legacy-peer-deps
+Set-Location "C:\Krishna\EduAPP-cloud-studio-integration-updated"
+git status --short --branch
+git rev-parse HEAD
 ```
 
-You need Git, Node.js and Python 3.10 or newer available on PATH. The repository's CI currently uses Node.js 24.
-
-## 2. Launch Python Studio
-
-Double-click the canonical launcher:
-
-`tools\\python-studio\\RUN_PYTHON_STUDIO.bat`
-
-Or launch it from PowerShell:
+Update only after the relevant PR is merged:
 
 ```powershell
-& ".\\tools\\python-studio\\RUN_PYTHON_STUDIO.bat"
+git fetch origin
+git merge --ff-only origin/master
 ```
 
-The older `scripts/Launch_NEbNotes_Universal_Content_Studio.bat` shortcut and direct `scripts/nebnotes_universal_content_studio.py` entrypoint now forward to the canonical application. The supported preview uses a dedicated `127.0.0.1` port and verifies the exact saved draft; it does not reuse an arbitrary process on `localhost:3000`.
+The repository pins Node.js 24.12.0 in `.node-version`. Use that version for the most consistent local environment. Node dependencies have already been installed in this workspace. Run `npm ci --legacy-peer-deps` again only if the lockfile/dependencies change or diagnostics report missing packages.
 
-The repository pins Node.js `24.12.0` in `.node-version` and CI uses Node.js 24. Diagnostics now show the installed Node.js version and the repository pin separately. A mismatch is an environment consistency warning, not proof that a question or content record is invalid.
+Launch:
 
-On the first launch, the Windows launcher creates a local virtual environment at `tools/python-studio/.venv` and installs the free Python packages in `tools/python-studio/requirements.txt` (Pillow and pypdf). It then opens the desktop application.
+```powershell
+& ".\tools\python-studio\RUN_PYTHON_STUDIO.bat"
+```
 
-If startup fails, open:
+The launcher creates/maintains `tools/python-studio/.venv` and installs the pinned Python requirements when needed.
 
-`tools\\python-studio\\logs\\startup.log`
+Logs:
+- Startup: `tools/python-studio/logs/startup.log`
+- Preview: `tools/python-studio/drafts/preview-server.log`
 
-The Studio must be launched from the actual NEB Notes Git checkout with the configured GitHub remote. Do not copy the Python Studio folder into a different directory and run it separately.
+## 2. One lesson can contain many separate materials
 
-## 3. Navigation
+Think of the selected curriculum location as the **lesson**. Its location is defined by Grade, Stream, Subject, Chapter and optional Topic/Subtopic (or by CSIT Semester, Course and Unit).
 
-- **Home**: Project connection status, local draft status, recent activity and health checks.
-- **Study Content**: Choose Grade/Stream/Subject/Chapter or TU B.Sc. CSIT Semester/Course/Unit in the curriculum's official order. Edit using **Ordered Blocks (Visual)** or **Markdown + LaTeX Source**.
-- **Questions and MCQs**: Use the dedicated School MCQ Manager to create and edit questions, import a complete parsed queue, review missing or conflicting answers/options, preview in the desktop popup or the real website renderer, save private cloud drafts, and prepare static GitHub PRs.
-- **Notices and Calendar**: Work with notices and calendar events using Nepal's `Asia/Kathmandu` timezone and the repository's B.S./A.D. calendar conversion.
-- **Media Library**: Review local and cloud media assets, file types and storage limits. Animated GIFs are preserved.
-- **Website Preview**: Open the website's editor preview and inspect desktop/mobile layouts.
-- **Publish and Changes**: Review the exact destination, validation results and changes before using the appropriate publishing route.
-- **Diagnostics**: Check connections, dependencies, manifest and draft integrity. Safe repairs create a backup first.
-- **Settings and Updates**: Refresh the local website manifest, check the trusted GitHub Studio version and create a backup.
+Under that same lesson, you can save independent items:
+- Chapter notes
+- Short-answer questions
+- Long-answer questions
+- Numericals / derivations
+- Important questions
+- Assignments
+- MCQs (private drafts until the answer-key security work is complete)
 
-## 4. Basic editing workflow
+Switching the Content type saves the current item and looks for the matching saved item at the same lesson location. When you switch back, the saved item should reopen instead of showing a blank editor.
 
-1. Open **Study Content**.
-2. Browse the correct grade, stream, subject and chapter (or the CSIT semester, course and unit).
-3. Open the existing item from the website library.
-4. Edit existing text or add ordered blocks. Use the Markdown/LaTeX tab when that is easier.
-5. Import a PDF, PPTX or DOCX where appropriate. Review the extraction report; scanned PDFs may require local OCR that is not included automatically.
-6. Add images, attachments, equations, tables, diagrams or links in the intended reading order.
-7. Save a local draft.
-8. Open **Website Preview** and verify the content as a student would see it. The Studio starts a dedicated local Next.js development server on a free 127.0.0.1 port, waits for both the preview page and its matching saved draft JSON to respond, and only then opens the browser. It does not use a potentially unrelated service already listening on port 3000.
-9. Review the exact destination and warnings before publishing.
+Use **New** to create another item of the same type. For example, save Short-answer Question 1, click New, then create Short-answer Question 2.
 
-Do not treat a successful local import as proof that the file is online. The file must be staged into the GitHub publishing branch or uploaded through the authenticated D1 media workflow. The Studio now rejects local computer paths in public payloads.
+Use **Lesson Materials…** to view all separate items saved under the currently selected lesson. Double-click a row to reopen it. The list includes MCQ private drafts, which reopen in the dedicated MCQ editor.
 
-If the preview does not open, check `tools/python-studio/drafts/preview-server.log`. The error dialog includes the latest server output. Run `npm ci --legacy-peer-deps` from the repository root if the log reports that Next.js or another Node dependency is missing.\n\n## 5. Publishing routes and access
+Keep Topic/Subtopic names consistent for materials that belong together. A different topic or chapter is a different lesson location.
 
-The project has different sources of truth for different content types:
+## 3. Where to write: Markdown + LaTeX Source
 
-- Repository-backed curriculum and static MCQ records use a reviewable GitHub Pull Request. For School MCQs, use **School MCQ Management → Prepare Static GitHub PR**; the publisher must regenerate and verify `shared/data/mcqAnswerKeyMap.ts`. Generic **Publish** intentionally blocks private `school-mcq-draft` records because answer-key exposure in the public quiz path has not been removed across every student quiz flow.
-- Managed school, notice and supported CSIT content use the existing authenticated website APIs/D1 workflow.
-- Calendar records use the dedicated calendar manager rather than the generic editor.
+The first editor tab, **Markdown + LaTeX Source**, is the normal writing area. Paste or write your complete lesson there. Markdown and LaTeX can be mixed.
 
-A GitHub CLI sign-in is required for the GitHub-based draft and static-content PR workflows. Sign in using `gh auth login` if the Studio reports that GitHub CLI authentication is missing.
+Example:
 
-Managed media uploads require the appropriate owner/admin Firebase session and any server-side reauthentication required by the website. The desktop app does not bypass those permissions.
+```markdown
+# Chapter 25: Recent Trends in Physics
 
-The Python Studio's direct media staging limit is 12 MiB per file. Larger files should use a supported external link or another approved route; the Studio must not enable a paid storage plan automatically.
+## 25.1 Earthquake
 
-Never publish a real notice or replace public learning material until you have checked its destination and preview.
+### 25.1.1 Introduction
 
-## 6. Website structure refresh and Studio updates — important distinction
+An earthquake is the sudden shaking of the Earth.
 
-**Refresh Website Structure** regenerates the manifest from the TypeScript registries in the currently open local repository. It does not independently pull the latest GitHub branch. To pick up website changes committed by someone else, update the repository checkout first, then use this button.
+The local magnitude is written as $M_L$.
 
-**Check for Updates** checks the trusted NEB Notes GitHub `master` version and shows whether a newer Studio version is available. In this version it is a checker, not an automatic installer. It does not download or replace Studio code. Back up your drafts before updating the repository or Studio files manually.
+$$
+\frac{A_2}{A_1}=10^{M_2-M_1}
+$$
+```
 
-Use **Backup Studio & Drafts Now** before making significant changes.
+Use Markdown for headings, paragraphs, bold/italic, lists, tables and code fences. Use inline math such as `$M_L$` inside a sentence, and `$$ ... $$` for a standalone equation.
 
-## 7. Where to find help
+### Short/long questions
 
-- Startup log: `tools\\python-studio\\logs\\startup.log`
-- User guide: `docs\\PYTHON_STUDIO_USER_GUIDE.md`
-- Integration progress: `docs\\STUDIO_INTEGRATION_PROGRESS.md`
-- Launcher: `tools\\python-studio\\RUN_PYTHON_STUDIO.bat`
+- **Short-answer question:** enter one question in the Short-answer question prompt field. Write its concise verified answer in the main Markdown + LaTeX Source area.
+- **Long-answer question:** enter one question in the Long-answer question prompt field. Write the full structured answer, explanation or derivation in the main source area.
+- Use **New** to create the next question. Each question/answer pair is a separate draft.
+- The main Title field is the item title; the prompt field is the actual exam question.
 
-The Studio and website support the formats actually implemented in the current renderer. PDF text extraction cannot perfectly reproduce every page layout, a scanned PDF needs OCR, a PPTX/DOCX attachment is preserved as a download, and a video file is not a video-editing timeline. The tool reports these boundaries rather than pretending that an import is lossless when it is not.
+## 4. What Ordered Blocks / Visual Layout means
+
+The second tab, **Visual Layout (optional)**, is an alternate view of the same source. You do not need to use it if you prefer Markdown + LaTeX.
+
+Blocks are arranged from top to bottom in the order students should read them. The 15 block types are:
+
+| Block | Meaning |
+|---|---|
+| Section Heading | Section or subsection title. |
+| Paragraph / Text | Normal Markdown text, including bold and inline math such as $M_L$. |
+| Equation (LaTeX) | Standalone display formula. |
+| List / Procedure | Bullets, numbered steps or a procedure. |
+| Data Table | Rows and columns. |
+| Image + Caption | Figure with caption/alt text. |
+| Diagram | Diagram or staged visual. |
+| PDF Attachment | Downloadable PDF. |
+| PowerPoint (PPTX) | Downloadable slide deck. |
+| Word Document (DOCX) | Downloadable Word document. |
+| Audio Resource | Audio file or learning link. |
+| Video / Embed | Video or supported embed. |
+| Learning Link | External learning URL. |
+| Code Example | Fenced code sample such as C. |
+| Notice / Callout | Highlighted key point or warning. |
+
+For example, arrange a lesson as: introductory paragraph → equation → explanation paragraph → worked example → table → figure. Use drag/move controls to change the reading order.
+
+When you write in Markdown + LaTeX Source, the visual view is created from that source automatically. You do not need to add one Paragraph block for each paragraph. If you manually edit/reorder the visual blocks, the Markdown source is updated from them.
+
+## 5. MCQs: add a batch to the selected lesson
+
+Do not use the old general Content type called “MCQ — draft only”. New MCQs are created from **MCQs for this lesson…**.
+
+1. Select the correct Grade, Stream, Subject, Chapter and optional Topic.
+2. Click **MCQs for this lesson…**. The manager opens with that exact lesson selected; Grade, Subject, Chapter, Topic and Subtopic carry over.
+3. Use the separate **Topic**, **Subtopic** and optional **Curriculum ref** fields for the question. Topic/Subtopic identify where the MCQ belongs; Curriculum ref is an optional source/curriculum identifier, not the subtopic.
+4. Click **Import Text…** and paste numbered questions with options A–D, an Answer/Key line, and optional Explanation/Marks.
+5. Click **Parse MCQs**. Inspect every row. Missing options, missing answer keys or ambiguous keys are marked for review.
+6. Click **Save ALL as private lesson drafts**. Each MCQ becomes a separate private item with the same lesson context.
+7. Open **Lesson Materials…** in Study Content to see the imported MCQs beside the chapter notes and other question types. Double-click one to reopen it.
+8. Use **Preview as Student** or **Preview in Website Renderer** to inspect the MCQ.
+
+You can also Load Selected into Editor and click **Save Private Lesson Draft** to save or update just one item.
+
+### Why MCQs are private/draft-only
+
+MCQ authoring, parsing, answer-key entry, local saving and preview are available. Public student release is deliberately blocked because some website quiz flows still receive correct-answer fields in client-side question data. Publishing MCQs in that state could expose the answers.
+
+Therefore, the current manager:
+- Saves imported MCQs as private local drafts (or private cloud drafts through the authenticated draft store).
+- Shows a local student preview for author review.
+- Does not offer a public release action.
+- Blocks the old static PR action until the quiz answer-checking path is fully server-side.
+
+This is a security restriction, not a missing npm dependency. Do not merge MCQ answer-key data into the public site while this restriction remains.
+
+## 6. Advanced fields: optional JSON metadata
+
+**Optional metadata (Advanced)** opens a JSON editor. It is not where you write the chapter or equations. Use the Markdown + LaTeX Source editor for lesson text.
+
+Advanced fields contain machine-readable values used by the site, for example:
+- Notes: definitions, formulas, worked-example metadata, quick revision, common mistakes, glossary and source references.
+- Short/long questions: question type (`sa` / `la`), marks, difficulty, given data, steps and final answer.
+- Numericals: given data, formula, steps, final answer and unit.
+- Assignments: `subQuestions`.
+- Model papers: `sections[].questions`.
+- CSIT resources: resource type, questions, attachments and blocks.
+
+Most authors should leave the defaults unchanged. Edit JSON only if you know the exact field name and data type. Keep valid JSON syntax.
+
+There is no separate Instructor login/role field in the current editor. The optional `author` value on supported records is content attribution only; it does not create an instructor account or grant permissions.
+
+## 7. Templates: insert an outline, not completed content
+
+**Templates…** opens the ready-made Markdown outlines. Select one to preview, then click **Insert at cursor**. The template is added at the current cursor in Markdown + LaTeX Source; it does not replace existing text.
+
+A template is only a structure. You must write and verify the actual academic content. The generic template picker excludes old MCQ text skeletons because real MCQs must be saved through the lesson-linked MCQ manager.
+
+Template categories include School notes, questions, numericals/derivations, important questions, assignments, model papers, past papers/questions, practicals, revision, formula sheets, resources, as well as TU B.Sc. CSIT notes/questions/programming/lab outlines, notices and calendar events.
+
+## 8. TU B.Sc. CSIT, course ID and CSIT Resources
+
+For a new CSIT resource in Study Content:
+
+1. Set Programme to **TU B.Sc. CSIT**.
+2. Select Semester.
+3. Select the registered Course.
+4. Select the registered Unit.
+5. Write the resource in Markdown + LaTeX Source and save it.
+
+The Course and Unit lists come from the repository's registered curriculum. Python Studio derives the internal `courseId` and `unitId` automatically. You do not need to type a Course ID in the main editor.
+
+**CSIT Resources…** is a separate manager for viewing/editing existing repository-backed or D1 CSIT resources. When you select a record, it displays the registered course name and Course ID as read-only values. The ID is a system key, not a field you should invent or edit.
+
+The current registered programme is **TU B.Sc. CSIT**. There is no separate “VCS” curriculum registered in the current Studio catalog. If “VCS” refers to another programme, it needs its own curriculum registration rather than being typed into a CSIT Course ID.
+
+## 9. Save, preview and publish are different
+
+| Action | Purpose | Public? |
+|---|---|---|
+| Save Draft / Autosave | Save a local JSON draft on this computer. | No |
+| Lesson Materials | List and reopen local drafts for this lesson. | No |
+| Save Private Lesson Draft (MCQ) | Save one MCQ to the lesson as a private draft. | No |
+| Save ALL as private lesson drafts | Save every parsed MCQ as a separate private item. | No |
+| Save to Cloud / Save Cloud Draft | Save through the authenticated private draft workflow. | No |
+| Preview in Website Renderer | Render the exact saved draft using the website UI. | No |
+| Update in D1 (Admin) | Update an eligible existing managed record through the authenticated admin API. | May update the live managed record; inspect the destination first. |
+| Publish / Create GitHub PR | Prepare a reviewable change. A PR is not public until merged/deployed. | Not immediately |
+| MCQ student release | Currently blocked until answer checking is server-side. | Not available |
+
+The local preview banner explicitly says the content has not been published. A successful preview does not publish anything.
+
+## 10. Safe updates and troubleshooting
+
+The normal website uses `web\\\\.next`; the Python Studio preview uses `web\\\\.next-python-studio-preview`. Do not manually delete either build directory while Next.js is running.
+
+If preview fails, inspect:
+
+```powershell
+Get-Content ".\tools\python-studio\drafts\preview-server.log" -Tail 120
+```
+
+If the log says a dependency is missing, verify:
+
+```powershell
+npm ls --workspace web --depth=0
+```
+
+If Python Studio fails to launch, inspect:
+
+```powershell
+Get-Content ".\tools\python-studio\logs\startup.log" -Tail 120
+```
+
+Before updating repository code, inspect local changes:
+
+```powershell
+git status --short --branch
+git fetch origin
+git merge --ff-only origin/master
+```
+
+Do not use `git reset --hard`, `git clean -fd` or force-pull as routine update commands. They can destroy local drafts, media or code changes.
+
+The Studio validates common Markdown/LaTeX errors, but it cannot invent missing academic values, units, source references or answer keys. Review all content manually before any public release.

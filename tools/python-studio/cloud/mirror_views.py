@@ -20,6 +20,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
 
 from .d1_admin_client import D1AdminClient
+from .lesson_workspace import save_private_lesson_mcq_drafts
 from .mcq_importer import parse_mcq_text
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
@@ -271,7 +272,7 @@ class SiteLibraryWindow(tk.Toplevel):
 
 
 class SchoolMcqManagerWindow(tk.Toplevel):
-    """Dedicated School MCQ Management (`SolvedQuestion` `type: 'mcq'`) with Cloud Draft + Static PR."""
+    """Lesson-linked MCQ authoring, student preview and private local/cloud draft management."""
 
     def __init__(
         self,
@@ -283,6 +284,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         subjects: list[dict],
         chapters: list[dict],
         preview_callback: Callable[[dict], None] | None = None,
+        initial_context: dict | None = None,
+        drafts_root: Path | None = None,
+        initial_draft: dict | None = None,
     ):
         super().__init__(master)
         self.title("School MCQ Management — NEB Notes Nepal")
@@ -295,6 +299,10 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.subjects = subjects
         self.chapters = chapters
         self.preview_callback = preview_callback
+        self.initial_context = dict(initial_context or {})
+        self.drafts_root = Path(drafts_root) if drafts_root else (repo / "tools" / "python-studio" / "drafts")
+        self.initial_private_draft = dict(initial_draft or {})
+        self.active_private_draft_id = str(self.initial_private_draft.get("id") or "")
         self.mcqs: list[dict] = []
         self.loaded_record: dict | None = None
         self.is_new_mcq = True
@@ -336,11 +344,12 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         self.id_var = tk.StringVar()
         self.topic_var = tk.StringVar()
+        self.subtopic_var = tk.StringVar()
         self.cref_var = tk.StringVar()
         self.marks_var = tk.StringVar(value="1")
         self.diff_var = tk.StringVar(value="medium")
         self.correct_var = tk.StringVar(value="A")
-        self.status_var = tk.StringVar(value="published")
+        self.status_var = tk.StringVar(value="draft")
         self.opt_vars = {k: tk.StringVar() for k in ("A", "B", "C", "D")}
         self.source_info_var = tk.StringVar(value="Mode: New MCQ (SolvedQuestion schema)")
 
@@ -349,7 +358,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(meta, text="ID:").pack(side="left"); ttk.Entry(meta, textvariable=self.id_var, width=22).pack(side="left", padx=4)
         ttk.Label(meta, text="Marks:").pack(side="left"); ttk.Entry(meta, textvariable=self.marks_var, width=4).pack(side="left", padx=4)
         ttk.Label(meta, text="Difficulty:").pack(side="left"); ttk.Combobox(meta, textvariable=self.diff_var, values=["easy", "medium", "hard"], state="readonly", width=8).pack(side="left", padx=4)
-        ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["published", "draft", "needs_review"], state="readonly", width=12).pack(side="left", padx=4)
+        ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["draft", "needs_review"], state="readonly", width=12).pack(side="left", padx=4)
 
         ttk.Label(right, text="Question statement (Markdown + LaTeX):").pack(anchor="w")
         self.q_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 10))
@@ -363,8 +372,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ans_row = ttk.Frame(right); ans_row.pack(fill="x", pady=6)
         ttk.Label(ans_row, text="Correct Answer:").pack(side="left")
         ttk.Combobox(ans_row, textvariable=self.correct_var, values=["A", "B", "C", "D"], state="readonly", width=5).pack(side="left", padx=4)
-        ttk.Label(ans_row, text="Topic:").pack(side="left", padx=(8, 2)); ttk.Entry(ans_row, textvariable=self.topic_var, width=22).pack(side="left", padx=4)
-        ttk.Label(ans_row, text="Ref:").pack(side="left"); ttk.Entry(ans_row, textvariable=self.cref_var, width=16).pack(side="left", padx=4)
+        ttk.Label(ans_row, text="Topic:").pack(side="left", padx=(8, 2)); ttk.Entry(ans_row, textvariable=self.topic_var, width=18).pack(side="left", padx=4)
+        ttk.Label(ans_row, text="Subtopic:").pack(side="left"); ttk.Entry(ans_row, textvariable=self.subtopic_var, width=18).pack(side="left", padx=4)
+        ttk.Label(ans_row, text="Curriculum ref:").pack(side="left"); ttk.Entry(ans_row, textvariable=self.cref_var, width=14).pack(side="left", padx=4)
 
         ttk.Label(right, text="Answer explanation (LaTeX supported):").pack(anchor="w")
         self.exp_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 9))
@@ -373,11 +383,94 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         rbtns = ttk.Frame(right); rbtns.pack(fill="x")
         ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
         ttk.Button(rbtns, text="Preview in Website Renderer", command=self._preview_website).pack(side="left", padx=4)
+        ttk.Button(rbtns, text="Save Private Lesson Draft", command=self._save_local_draft).pack(side="left", padx=4)
         ttk.Button(rbtns, text="Save Cloud Draft", command=self._save_cloud_draft).pack(side="left", padx=4)
-        ttk.Button(rbtns, text="Prepare Static GitHub PR…", style="Publish.TButton", command=self._prepare_static_pr).pack(side="left", padx=4)
+        self.security_note_var = tk.StringVar(
+            value="Private authoring and preview only. Student release is blocked until all quiz flows validate answers server-side."
+        )
+        ttk.Label(right, textvariable=self.security_note_var, foreground="#9A5B16", wraplength=650, justify="left").pack(anchor="w", pady=(5, 0))
 
         self._on_grade()
+        if self.initial_context:
+            self._select_initial_lesson(self.initial_context)
         self._new_mcq()
+        if self.initial_private_draft:
+            self._load_private_draft(self.initial_private_draft)
+
+    def _select_initial_lesson(self, context: dict) -> None:
+        """Preselect the Grade, subject and chapter from the main lesson editor."""
+        self.grade_var.set(str(context.get("grade") or self.grade_var.get()))
+        self.stream_var.set(str(context.get("stream") or ""))
+        self._on_grade()
+        subject_label = next(
+            (label for label, item in self.subject_map.items() if item.get("id") == context.get("subjectId")),
+            None,
+        )
+        if subject_label:
+            self.subject_var.set(subject_label)
+            self._on_subject()
+        chapter_label = next(
+            (label for label, item in self.chapter_map.items() if item.get("id") == context.get("chapterId")),
+            None,
+        )
+        if chapter_label:
+            self.chapter_var.set(chapter_label)
+            self._refresh_mcqs()
+        self.topic_var.set(str(context.get("topicTitle") or ""))
+        self.subtopic_var.set(str(context.get("subtopicTitle") or ""))
+        self.cref_var.set(str(self.initial_private_draft.get("fields", {}).get("curriculumRef") or ""))
+
+    def _lesson_context(self) -> dict:
+        subject = self.subject_map.get(self.subject_var.get()) or {}
+        chapter = self.chapter_map.get(self.chapter_var.get()) or {}
+        context = {
+            "programme": "school",
+            "grade": self.grade_var.get(),
+            "stream": self.stream_var.get(),
+            "subjectId": str(subject.get("id") or self.initial_context.get("subjectId") or ""),
+            "chapterId": str(chapter.get("id") or self.initial_context.get("chapterId") or ""),
+            "subjectName": str(subject.get("name") or self.initial_context.get("subjectName") or ""),
+            "chapterTitle": str(chapter.get("title") or self.initial_context.get("chapterTitle") or ""),
+            "topicTitle": self.topic_var.get().strip(),
+            "subtopicTitle": self.subtopic_var.get().strip(),
+        }
+        context["label"] = " / ".join(
+            part for part in (
+                f"Grade {context['grade']}" if context["grade"] else "",
+                context["subjectName"], context["chapterTitle"], context["topicTitle"],
+            ) if part
+        )
+        return context
+
+    def _load_private_draft(self, draft: dict) -> None:
+        """Load an existing local MCQ draft without changing its lesson identity."""
+        fields = draft.get("fields") or {}
+        context = draft.get("context") or {}
+        if context:
+            self.initial_context = dict(context)
+            self._select_initial_lesson(self.initial_context)
+        self.active_private_draft_id = str(draft.get("id") or "")
+        self.is_new_mcq = False
+        self.loaded_record = None
+        self.id_var.set(str(fields.get("sourceRecordId") or self.active_private_draft_id))
+        self.q_text.delete("1.0", "end")
+        self.q_text.insert("1.0", str(draft.get("question") or ""))
+        self.exp_text.delete("1.0", "end")
+        self.exp_text.insert("1.0", str(fields.get("mcqExplanation") or ""))
+        options = fields.get("options") or []
+        for key in ("A", "B", "C", "D"):
+            option = next((item for item in options if isinstance(item, dict) and str(item.get("key", "")).upper() == key), {})
+            self.opt_vars[key].set(str(option.get("text") or ""))
+        self.correct_var.set(str(fields.get("correctOptionKey") or ""))
+        self.marks_var.set(str(fields.get("marks") or 1))
+        self.diff_var.set(str(fields.get("difficulty") or "medium"))
+        self.topic_var.set(str(context.get("topicTitle") or ""))
+        self.subtopic_var.set(str(context.get("subtopicTitle") or ""))
+        self.cref_var.set(str(fields.get("curriculumRef") or ""))
+        self.status_var.set(str(draft.get("status") or "draft"))
+        self.source_info_var.set(
+            f"Editing private MCQ lesson draft · {draft.get('id')} · answer key stays local/private"
+        )
 
     def _preview_student(self):
         q = self.q_text.get("1.0", "end-1c").strip()
@@ -436,16 +529,12 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             draft = {
                 "schemaVersion": 1,
                 "contentType": "school-mcq-draft",
-                "contentLabel": "Multiple-choice question",
+                "contentLabel": "Multiple-choice question (private draft)",
                 "title": "MCQ Website Preview",
                 "summary": context_label,
                 "question": question,
                 "body": "",
-                "context": {
-                    "programme": "school",
-                    "grade": self.grade_var.get(),
-                    "label": context_label,
-                },
+                "context": self._lesson_context(),
                 "fields": {
                     "questionText": question,
                     "options": record_options,
@@ -469,7 +558,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         frm.pack(fill="both", expand=True)
         ttk.Label(
             frm,
-            text="Paste numbered questions with A–D options, an Answer/Key line, and optional Explanation/Marks.",
+            text="Paste numbered questions with A–D options, an Answer/Key line, and optional Explanation/Marks. The parsed queue can be saved as private drafts attached to the lesson selected on the left.",
             font=("Segoe UI", 9, "bold"),
             wraplength=710,
         ).pack(anchor="w")
@@ -485,6 +574,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         result_scroll.pack(side="right", fill="y", padx=(0, 8), pady=8)
 
         parsed_items = []
+        batch_state = {"saved": False, "save_button": None}
         details_var = tk.StringVar(value="Paste source text, then click Parse MCQs.")
         ttk.Label(frm, textvariable=details_var, foreground="#475569", wraplength=710).pack(anchor="w", pady=(0, 8))
 
@@ -502,6 +592,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         def parse_batch():
             parsed_items.clear()
+            batch_state["saved"] = False
+            if batch_state["save_button"] is not None:
+                batch_state["save_button"].configure(state="normal")
             parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
             result_list.delete(0, "end")
             if not parsed_items:
@@ -539,12 +632,69 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 f"Imported Q{item.number} · {len(item.options)}/4 options · "
                 f"{'manual review required' if item.needs_review else 'parser checks passed'}"
             )
-            details_var.set(f"Loaded Q{item.number}. The source queue remains intact; select another item when ready.")
+            details_var.set(f"Loaded Q{item.number}. The source queue remains intact; use Save Private Lesson Draft to keep it with this lesson.")
 
         controls = ttk.Frame(frm)
         controls.pack(fill="x")
         ttk.Button(controls, text="Parse MCQs", style="Publish.TButton", command=parse_batch).pack(side="left")
         ttk.Button(controls, text="Load Selected into Editor", command=load_selected).pack(side="left", padx=8)
+
+        def save_all_private():
+            if batch_state["saved"]:
+                messagebox.showinfo("Batch already saved", "This parsed queue has already been saved. Parse a new queue before saving another batch.", parent=win)
+                return
+            if not parsed_items:
+                messagebox.showinfo("No parsed MCQs", "Parse the source text first.", parent=win)
+                return
+            try:
+                context = self._lesson_context()
+                if not context.get("subjectId") or not context.get("chapterId"):
+                    raise ValueError("Select the Grade, subject and chapter before saving MCQs.")
+                values = [
+                    {
+                        "number": item.number,
+                        "question_text": item.question_text,
+                        "options": item.options,
+                        "correct_key": item.correct_key,
+                        "explanation": item.explanation,
+                        "marks": item.marks,
+                        "needs_review": item.needs_review,
+                        "review_reasons": item.review_reasons,
+                        "curriculum_ref": self.cref_var.get().strip(),
+                    }
+                    for item in parsed_items
+                ]
+                saved = save_private_lesson_mcq_drafts(
+                    self.drafts_root, values, context, difficulty=self.diff_var.get()
+                )
+                batch_state["saved"] = True
+                if batch_state["save_button"] is not None:
+                    batch_state["save_button"].configure(state="disabled")
+                review_count = sum(1 for item in saved if item.get("status") == "needs_review")
+                refresh = getattr(self.master, "_refresh_lesson_materials", None)
+                if callable(refresh):
+                    refresh()
+                details_var.set(
+                    f"Saved {len(saved)} MCQ draft(s) under {context.get('label')}. "
+                    f"{review_count} need manual review. All remain private; nothing was published."
+                )
+                messagebox.showinfo(
+                    "Lesson MCQs saved privately",
+                    f"Saved {len(saved)} separate MCQ draft(s) for this exact lesson.\n"
+                    f"Needs review: {review_count}.\n\n"
+                    "You can reopen them from Lesson Materials. Nothing was sent to students.",
+                    parent=win,
+                )
+            except Exception as exc:
+                messagebox.showerror("Could not save MCQ batch", str(exc), parent=win)
+
+        batch_state["save_button"] = ttk.Button(
+            controls,
+            text="Save ALL as private lesson drafts",
+            style="Publish.TButton",
+            command=save_all_private,
+        )
+        batch_state["save_button"].pack(side="left", padx=8)
         ttk.Button(controls, text="Close Queue", command=win.destroy).pack(side="right")
 
     def _on_grade(self):
@@ -580,11 +730,16 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     def _new_mcq(self):
         self.is_new_mcq = True
         self.loaded_record = None
+        self.active_private_draft_id = ""
         self.id_var.set(f"mcq-{uuid.uuid4().hex[:10]}")
         self.q_text.delete("1.0", "end"); self.exp_text.delete("1.0", "end")
         for v in self.opt_vars.values(): v.set("")
-        self.correct_var.set("A")
-        self.source_info_var.set("Mode: New MCQ (SolvedQuestion schema)")
+        self.correct_var.set("")
+        self.status_var.set("draft")
+        self.topic_var.set(str(self.initial_context.get("topicTitle") or ""))
+        self.subtopic_var.set(str(self.initial_context.get("subtopicTitle") or ""))
+        self.cref_var.set("")
+        self.source_info_var.set("Mode: New MCQ · attached to the selected lesson · private until reviewed")
 
     def _on_select_mcq(self, _event=None):
         sel = self.listbox.curselection()
@@ -597,8 +752,11 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             except Exception as exc:
                 messagebox.showerror("Fetch MCQ failed", str(exc), parent=self); return
         if not isinstance(rec, dict): return
+        # Selecting a published catalog record must not accidentally overwrite
+        # a previously opened local/private draft. Save as a new private copy.
         self.is_new_mcq = False
         self.loaded_record = rec
+        self.active_private_draft_id = ""
         self.id_var.set(str(rec.get("id", "")))
         self.q_text.delete("1.0", "end"); self.q_text.insert("1.0", rec.get("questionText", ""))
         for opt in rec.get("options") or []:
@@ -610,9 +768,10 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.diff_var.set(str(rec.get("difficulty", "medium")))
         self.topic_var.set(str(rec.get("topicTitle", "")))
         self.cref_var.set(str(rec.get("curriculumRef", "")))
-        self.status_var.set(str(rec.get("status", "published")))
+        # Catalog status is not a permission to publish from this private editor.
+        self.status_var.set("draft")
         mod = find_static_source_module(self.repo, str(rec.get("id", "")))
-        self.source_info_var.set(f"Editing: {rec.get('id')} · Source: {mod or 'static'} (unrelated fields preserved)")
+        self.source_info_var.set(f"Loaded catalog MCQ: {rec.get('id')} · Save Private Lesson Draft creates a separate private lesson item; the original published record is not modified.")
 
     def _build_current(self) -> dict:
         s = self.subject_map.get(self.subject_var.get()) or {}
@@ -629,6 +788,45 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             status=self.status_var.get(), existing_record=self.loaded_record,
         )
 
+    def _save_local_draft(self):
+        try:
+            context = self._lesson_context()
+            question = self.q_text.get("1.0", "end-1c").strip()
+            if not question:
+                raise ValueError("Enter the MCQ question before saving.")
+            item = {
+                "number": 1,
+                "question_text": question,
+                "options": {key: variable.get().strip() for key, variable in self.opt_vars.items()},
+                "correct_key": self.correct_var.get().strip().upper(),
+                "explanation": self.exp_text.get("1.0", "end-1c").strip(),
+                "marks": int(self.marks_var.get() or 1),
+                "needs_review": (
+                    any(not variable.get().strip() for variable in self.opt_vars.values())
+                    or self.correct_var.get().strip().upper() not in {"A", "B", "C", "D"}
+                ),
+                "review_reasons": [],
+                "curriculum_ref": self.cref_var.get().strip(),
+            }
+            saved = save_private_lesson_mcq_drafts(
+                self.drafts_root,
+                [item],
+                context,
+                difficulty=self.diff_var.get(),
+                draft_ids=[self.active_private_draft_id or None],
+            )
+            self.active_private_draft_id = saved[0]["id"]
+            refresh = getattr(self.master, "_refresh_lesson_materials", None)
+            if callable(refresh):
+                refresh()
+            messagebox.showinfo(
+                "Private lesson draft saved",
+                f"Saved this MCQ under {context.get('label')}.\nIt remains private and is not published.",
+                parent=self,
+            )
+        except Exception as exc:
+            messagebox.showerror("MCQ draft not saved", str(exc), parent=self)
+
     def _save_cloud_draft(self):
         try:
             rec = self._build_current()
@@ -638,73 +836,22 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 "contentType": "school-mcq-draft",
                 "title": rec["questionText"][:120],
                 "record": rec,
-                "context": {"programme": "school", "grade": rec["grade"], "subjectId": rec["subjectId"], "chapterId": rec["chapterId"]},
+                "context": self._lesson_context(),
             })
             messagebox.showinfo("Saved Cloud Draft", f"Saved to python-studio-drafts (rev {res['revision']}).", parent=self)
         except Exception as exc:
             messagebox.showerror("Cloud draft save failed", str(exc), parent=self)
 
     def _prepare_static_pr(self):
-        """Prepare a GitHub PR without blocking the Tkinter event loop."""
-        try:
-            rec = self._build_current()
-            rel_path = find_static_source_module(self.repo, rec["id"]) if not self.is_new_mcq else "shared/data/questions.ts"
-            if not rel_path:
-                messagebox.showerror("Source module not found", f"Could not locate source file for '{rec['id']}'.", parent=self)
-                return
-            if not messagebox.askyesno(
-                "Open Static GitHub PR",
-                f"Patch '{rel_path}' via TypeScript AST, regenerate MCQ_ANSWER_KEY_MAP, and open a PR against master?",
-                parent=self,
-            ):
-                return
-            mode = "insert" if self.is_new_mcq else "update"
-            self.status_var.set("Preparing a reviewable GitHub PR… this runs in the background.")
-            result = {"done": False, "value": None, "error": ""}
-
-            def publish() -> None:
-                try:
-                    result["value"] = publish_static_record_pr(self.repo, rel_path, rec, mode=mode)
-                except Exception as exc:
-                    result["error"] = str(exc)
-                finally:
-                    result["done"] = True
-
-            threading.Thread(
-                target=publish,
-                name="NEBNotesMcqStaticPublisher",
-                daemon=True,
-            ).start()
-
-            def poll_result() -> None:
-                try:
-                    if not self.winfo_exists():
-                        return
-                except tk.TclError:
-                    return
-                if not result["done"]:
-                    self.after(100, poll_result)
-                    return
-                if result["error"]:
-                    self.status_var.set("Static GitHub PR failed.")
-                    messagebox.showerror("Static PR failed", result["error"], parent=self)
-                    return
-
-                value = result["value"] or {}
-                self.status_var.set("Static GitHub PR prepared · review required.")
-                messagebox.showinfo(
-                    "Static PR Prepared",
-                    f"Branch: {value.get('branch', '')}\n"
-                    f"Modified: {', '.join(value.get('modifiedPaths') or [])}\n"
-                    f"PR: {value.get('prUrl') or value.get('prNotice') or 'No PR URL returned.'}",
-                    parent=self,
-                )
-                if value.get("prUrl"):
-                    webbrowser.open(value["prUrl"])
-
-            self.after(100, poll_result)
-        except Exception as exc:
-            messagebox.showerror("Static PR failed", str(exc), parent=self)
+        messagebox.showwarning(
+            "Student release is still blocked",
+            "The website still has quiz flows that receive correct-answer fields in client-side question data. "
+            "Creating a public content PR from this editor could expose answer keys. "
+            "MCQs can be saved as lesson-linked private drafts and previewed, but they must remain private "
+            "until all student quiz flows use server-side answer validation.",
+            parent=self,
+        )
+        return
 
     def _export_json(self):
         try:
@@ -734,6 +881,11 @@ class CsitManagerWindow(tk.Toplevel):
         self.transient(master)
         self.admin_client = admin_client
         self.courses = courses
+        self.course_by_id = {
+            str(course.get("id")): course
+            for course in courses
+            if isinstance(course, dict) and course.get("id")
+        }
         self.resources: list[dict] = []
         self.adapter: SourceRecordAdapter | None = None
 
@@ -751,14 +903,21 @@ class CsitManagerWindow(tk.Toplevel):
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
 
-        self.title_var = tk.StringVar(); self.summary_var = tk.StringVar(); self.course_var = tk.StringVar()
-        self.rtype_var = tk.StringVar(value="notes"); self.status_var = tk.StringVar(value="draft")
+        self.title_var = tk.StringVar()
+        self.summary_var = tk.StringVar()
+        self.course_var = tk.StringVar()
+        self.course_name_var = tk.StringVar(value="The selected resource's registered course appears here.")
+        self.rtype_var = tk.StringVar(value="notes")
+        self.status_var = tk.StringVar(value="draft")
         self.source_var = tk.StringVar(value="Select a CSIT resource")
 
         ttk.Label(right, textvariable=self.source_var, foreground="#176B3A", font=("Segoe UI", 9, "bold")).pack(anchor="w")
         r1 = ttk.Frame(right); r1.pack(fill="x", pady=4)
-        ttk.Label(r1, text="Course ID:").pack(side="left"); ttk.Entry(r1, textvariable=self.course_var, width=22).pack(side="left", padx=4)
-        ttk.Label(r1, text="Type:").pack(side="left"); ttk.Combobox(r1, textvariable=self.rtype_var, values=self.RESOURCE_TYPES, state="readonly", width=18).pack(side="left", padx=4)
+        ttk.Label(right, text="Registered course (resolved from the TU B.Sc. CSIT curriculum):").pack(anchor="w")
+        ttk.Entry(right, textvariable=self.course_name_var, state="readonly").pack(fill="x", pady=(2, 2))
+        ttk.Label(right, text="Course ID (read-only system identifier; you do not need to type it):", foreground="#64748B").pack(anchor="w")
+        ttk.Entry(right, textvariable=self.course_var, state="readonly").pack(fill="x", pady=(2, 5))
+        ttk.Label(r1, text="Resource type:").pack(side="left"); ttk.Combobox(r1, textvariable=self.rtype_var, values=self.RESOURCE_TYPES, state="readonly", width=18).pack(side="left", padx=4)
         ttk.Label(r1, text="Status:").pack(side="left"); ttk.Combobox(r1, textvariable=self.status_var, values=["draft", "needs_review", "verified", "published", "unpublished", "archived"], state="readonly", width=12).pack(side="left", padx=4)
 
         ttk.Label(right, text="Title:").pack(anchor="w"); ttk.Entry(right, textvariable=self.title_var).pack(fill="x", pady=(2, 4))
@@ -793,7 +952,13 @@ class CsitManagerWindow(tk.Toplevel):
         orig = self.adapter.original_snapshot
         self.title_var.set(str(orig.get("title", "")))
         self.summary_var.set(str(orig.get("summary", "")))
-        self.course_var.set(str(orig.get("courseId", "")))
+        course_id = str(orig.get("courseId", ""))
+        self.course_var.set(course_id)
+        registered_course = self.course_by_id.get(course_id) or {}
+        if registered_course:
+            self.course_name_var.set(f"{registered_course.get('courseCode', '')} — {registered_course.get('title', '')}".strip(" —"))
+        else:
+            self.course_name_var.set("Unmatched course ID — refresh the repository curriculum registry.")
         self.rtype_var.set(str(orig.get("resourceType", "notes")))
         self.status_var.set(str(orig.get("status", "published")))
         q_cnt = len(orig.get("questions") or [])
