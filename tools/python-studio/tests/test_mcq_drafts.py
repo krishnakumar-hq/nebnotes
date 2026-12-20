@@ -1,8 +1,14 @@
 """Tests for safe, chapter-bound private MCQ draft creation."""
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
+
+STUDIO_DIR = Path(__file__).resolve().parents[1]
+if str(STUDIO_DIR) not in sys.path:
+    sys.path.insert(0, str(STUDIO_DIR))
 
 from cloud.mcq_drafts import build_private_mcq_draft
 
