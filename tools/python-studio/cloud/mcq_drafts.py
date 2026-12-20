@@ -55,6 +55,7 @@ def build_private_mcq_draft(item: Any, context: dict[str, Any], *, record_id: st
     record = {
         "id": safe_record_id,
         "type": "mcq",
+        "topicTitle": str(context.get("topicTitle") or "").strip(),
         "grade": grade,
         "stream": str(context.get("stream") or ""),
         "subjectId": subject_id,
@@ -83,6 +84,7 @@ def build_private_mcq_draft(item: Any, context: dict[str, Any], *, record_id: st
             "stream": str(context.get("stream") or ""),
             "subjectId": subject_id,
             "chapterId": chapter_id,
+            "topicTitle": str(context.get("topicTitle") or "").strip(),
             "label": lesson_label,
         },
         "status": "draft",
