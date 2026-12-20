@@ -385,8 +385,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
         ttk.Button(rbtns, text="Preview in Website Renderer", command=self._preview_website).pack(side="left", padx=4)
         ttk.Button(rbtns, text="Save Private Draft", command=self._save_private_cloud_draft).pack(side="left", padx=4)
-        ttk.Button(rbtns, text="Publish this MCQ", style="Publish.TButton", command=self._publish_public_mcq).pack(side="left", padx=4)
-        ttk.Button(rbtns, text="Publish all lesson MCQs", style="Publish.TButton", command=self._publish_lesson_mcq_batch).pack(side="left", padx=4)
+        publish_row = ttk.Frame(right); publish_row.pack(fill="x", pady=(5, 0))
+        ttk.Button(publish_row, text="Publish this MCQ", style="Publish.TButton", command=self._publish_public_mcq).pack(side="left", padx=(0, 6))
+        ttk.Button(publish_row, text="Publish all lesson MCQs", style="Publish.TButton", command=self._publish_lesson_mcq_batch).pack(side="left", padx=4)
         ttk.Label(right, text="Publish this MCQ creates one reviewable PR. Publish all lesson MCQs collects every private draft for this exact Grade / Stream / Subject / Chapter and publishes the batch in one PR. Students receive questions only after review, merge and deployment; correct answers stay server-side.", foreground="#475569", wraplength=650, justify="left").pack(anchor="w", pady=(5,0))
 
         self._on_grade()
@@ -979,6 +980,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             # Save the active editor first only when it contains a question. This
             # guarantees unsaved edits are included without trying to save an empty form.
             if self.q_text.get("1.0", "end-1c").strip():
+                if not self.is_new_mcq:
+                    raise ValueError("The batch action is for new private MCQs. Use 'Publish this MCQ' to update an already-published question.")
                 self._save_current_private_record()
 
             subject = self.subject_map.get(self.subject_var.get()) or {}
