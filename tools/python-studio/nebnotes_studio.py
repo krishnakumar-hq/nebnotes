@@ -2524,9 +2524,16 @@ class ContentStudio(tk.Tk):
                 content_label=self.active_content_label or self.content_label.get(),
                 context=self.active_context or context,
             )
-            self._load_draft(draft)
-            self._show_workspace("study")
-            self.status.set("Reopened lesson material · local/private · no other material was overwritten.")
+            if draft.get("contentType") == "school-mcq-draft":
+                self._open_mcq_manager(
+                    initial_context=draft.get("context") or context,
+                    initial_draft=draft,
+                )
+                self.status.set("Reopened private MCQ in the lesson-linked MCQ editor.")
+            else:
+                self._load_draft(draft)
+                self._show_workspace("study")
+                self.status.set("Reopened lesson material · local/private · no other material was overwritten.")
             window.destroy()
         tree.bind("<Double-1>",open_selected)
         buttons=ttk.Frame(frame);buttons.pack(fill="x",pady=(8,0))
@@ -2534,13 +2541,18 @@ class ContentStudio(tk.Tk):
         ttk.Button(buttons,text="Refresh list",command=self._refresh_lesson_materials).pack(side="left",padx=6)
         ttk.Button(buttons,text="Close",command=window.destroy).pack(side="right")
 
-    def _open_mcq_manager(self, initial_context: dict | None = None):
+    def _open_mcq_manager(
+        self,
+        initial_context: dict | None = None,
+        initial_draft: dict | None = None,
+    ):
         SchoolMcqManagerWindow(
             self, ROOT, self.sync_client, self.admin_client,
             self._ensure_cloud_store, self.subjects, self.chapters,
             preview_callback=self._preview_draft,
             initial_context=initial_context,
             drafts_root=DRAFT_ROOT,
+            initial_draft=initial_draft,
         )
 
     def _open_mcq_manager_for_current_lesson(self):
