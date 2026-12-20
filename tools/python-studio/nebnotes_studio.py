@@ -38,6 +38,7 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
 from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish, validate_math_markdown
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
+from cloud.draft_workspace import VISIBLE_CONTENT_LABELS, find_matching_workspace_draft, question_type_for_label
 from cloud.github_auth import GitHubAuthSession, check_github_connection, get_github_token_secure
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
@@ -127,8 +128,18 @@ PREVIEW_ROOT = ROOT / "web/public/__editor-preview"
 
 CONTENT_TYPES = {
     "Chapter notes": "school-notes",
-    "Short / long answer": "school-question",
-    "Numerical / derivation": "school-numerical",
+    "Very short answer question": "school-question",
+    "Short answer question": "school-question",
+    "Long answer question": "school-question",
+    "Conceptual question": "school-question",
+    "Definition question": "school-question",
+    "Diagram-based question": "school-question",
+    "Comprehension question": "school-question",
+    "Critical-thinking question": "school-question",
+    "Grammar question": "school-question",
+    "Writing question": "school-question",
+    "Numerical question": "school-numerical",
+    "Derivation / proof": "school-numerical",
     "Important question": "school-important",
     "Assignment with solution": "school-assignment",
     "Model question paper": "school-model-paper",
@@ -136,6 +147,9 @@ CONTENT_TYPES = {
     "Notice / announcement": "notice",
     "Examination result information": "result",
     "Academic calendar event": "calendar-event",
+    # Legacy labels stay readable for drafts created by older Studio versions.
+    "Short / long answer": "school-question",
+    "Numerical / derivation": "school-numerical",
     "MCQ — draft only (answer-key security gate)": "school-mcq-draft",
 }
 
@@ -1917,7 +1931,7 @@ class ContentStudio(tk.Tk):
         row2=ttk.Frame(root); row2.pack(fill="x",pady=(0,7))
         self.content_type_row=row2
         ttk.Label(row2,text="Content type").pack(side="left")
-        self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(CONTENT_TYPES),state="readonly",width=40); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
+        self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(VISIBLE_CONTENT_LABELS) + ["Important question","Assignment with solution","Model question paper","Bachelor course resource","Notice / announcement","Examination result information","Academic calendar event"],state="readonly",width=39); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
@@ -1989,15 +2003,17 @@ class ContentStudio(tk.Tk):
         # Keep the publishing controls above the expanding editor so they remain
         # visible on smaller laptop displays and with Windows display scaling.
         actions=ttk.Frame(root); actions.pack(fill="x",pady=(0,7))
-        ttk.Button(actions,text="New",command=self._new).pack(side="left",padx=3)
+        ttk.Button(actions,text="New item in this lesson",command=self._new).pack(side="left",padx=3)
         ttk.Button(actions,text="Save Draft",command=self._save_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Save to Cloud",command=self._save_cloud_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Update in D1 (Admin)",command=self._save_to_d1).pack(side="left",padx=3)
         ttk.Button(actions,text="Preview in website renderer",command=self._preview).pack(side="left",padx=3)
+        self.mcq_bank_button=ttk.Button(actions,text="MCQ bank for this chapter…",command=self._open_mcq_manager)
+        self.mcq_bank_button.pack(side="left",padx=3)
         ttk.Button(actions,text="Publish · Create GitHub PR",style="Publish.TButton",
                    command=self._publish).pack(side="right",padx=3)
         editor=ttk.Panedwindow(root,orient="horizontal"); editor.pack(fill="both",expand=True,pady=(0,7))
-        left=ttk.Labelframe(editor,text="3 · Academic content (Markdown + LaTeX)",padding=7); right=ttk.Labelframe(editor,text="4 · Structured fields (advanced)",padding=7)
+        left=ttk.Labelframe(editor,text="3 · Lesson content — write here",padding=7); right=ttk.Labelframe(editor,text="Optional metadata (advanced — usually leave unchanged)",padding=7)
         self.content_frame=left
         self.editor_pane=editor; self.advanced_pane=right; self.show_advanced=tk.BooleanVar(value=False)
         editor.add(left,weight=1)
@@ -2005,7 +2021,7 @@ class ContentStudio(tk.Tk):
         self.editor_tabs.pack(fill="both",expand=True)
         self.blocks_tab=ttk.Frame(self.editor_tabs,padding=4)
         self.source_tab=ttk.Frame(self.editor_tabs,padding=4)
-        self.editor_tabs.add(self.blocks_tab,text="Ordered Blocks (Visual)")
+        self.editor_tabs.add(self.blocks_tab,text="Visual content order (optional)")
         self.editor_tabs.add(self.source_tab,text="Markdown + LaTeX Source")
         self.block_editor=OrderedBlockEditor(
             self.blocks_tab,
@@ -2015,6 +2031,7 @@ class ContentStudio(tk.Tk):
         )
         self.block_editor.pack(fill="both",expand=True)
         bar=ttk.Frame(self.source_tab); bar.pack(fill="x",pady=(0,2))
+        ttk.Label(self.source_tab,text="Recommended: write directly in Markdown + LaTeX. Use the Visual tab only when you prefer adding and moving separate content blocks.",foreground="#475569",wraplength=820).pack(anchor="w",pady=(0,5))
         self.advanced_toggle=ttk.Button(bar,text="Advanced fields ▸",command=self._toggle_advanced)
         self.advanced_toggle.pack(side="right",padx=2)
         ttk.Button(bar,text="Templates…",command=self._insert_template_dialog).pack(side="right",padx=2)
@@ -2045,7 +2062,7 @@ class ContentStudio(tk.Tk):
         self.body.mark_set("studio_media_cursor", "insert")
         self.body.mark_gravity("studio_media_cursor", "right")
         self.fields=tk.Text(right,wrap="none",undo=True,font=("Consolas",9),padx=8,pady=8); self.fields.pack(fill="both",expand=True)
-        ttk.Label(right,text="This is structured content metadata, not a website source file. Only fields matching the existing TypeScript interfaces are published.",wraplength=430,foreground="#555").pack(anchor="w",pady=(5,0))
+        ttk.Label(right,text="Optional technical metadata in JSON. Most authors should leave this panel closed. It controls extra fields such as marks, difficulty, structured model-paper sections and CSIT resource type; it is not where you write the lesson.",wraplength=430,foreground="#555",justify="left").pack(anchor="w",pady=(5,0))
         ttk.Label(root,textvariable=self.status,foreground="#255F39",wraplength=1200).pack(anchor="w",pady=(8,0))
         for var in (self.title_var,self.summary_var,self.question_var,self.date_ad,self.topic,self.subtopic,self.notice_audience_var,self.notice_source_var,self.notice_source_url_var,*self.metadata_vars.values(),self.portal_is_official_gov): var.trace_add("write",lambda *_:self._queue_autosave())
         self.body.bind("<KeyRelease>",lambda _e:self._queue_autosave())
@@ -2089,10 +2106,10 @@ class ContentStudio(tk.Tk):
             self.notice_source_row.pack_forget()
         if kind == "school-notes":
             title="Chapter / topic notes"
-            hint="Public curriculum resource: choose the correct programme, grade, subject and chapter above. Notes are filed under that syllabus location, not assigned to a notice audience. Add text, images, PDFs, slide decks and videos at the cursor in the order students should read them. No question or answer fields are required."
+            hint="This is the chapter-notes record for the selected Grade / Subject / Chapter. Type Markdown + LaTeX directly in the source tab. To add short answers, long answers, numericals or important questions, change Content type — the saved notes will reopen when you switch back. All resource types use this same chapter location."
         elif kind in {"school-question", "school-numerical", "school-important"}:
             title="Answer / worked solution"
-            hint="Enter the original question in the Question / prompt field above, then enter its complete answer or solution here."
+            hint="Write the exact question in Question / prompt. Write the answer in the main editor below. The selected answer type is saved separately for this chapter. Use New item in this lesson to create another question of the same type."
         elif kind == "school-assignment":
             title="Assignment instructions / solution"
             hint="Use Advanced fields → subQuestions for multiple parts. The Question / prompt and this content box are used for a single-part assignment."
@@ -2101,7 +2118,7 @@ class ContentStudio(tk.Tk):
             hint="Model papers are entered in Advanced fields → sections[].questions. A separate answer/content box is not required."
         elif kind == "bachelor-resource":
             title="Course resource content"
-            hint="Enter course notes here, or provide structured questions / attachments in Advanced fields."
+            hint="Choose the official semester, course and unit above. Course ID is filled from the verified TU B.Sc. CSIT registry automatically — do not type or invent an ID. Write notes or study material here; use Advanced metadata only for a special resource type or attachments."
         elif kind == "notice":
             title="Notice details"
             hint="Enter the notice text in reading order. Notices are public; use Intended audience to label Everyone, Students, Teachers, Parents or School staff. Insert posters, inline images, PDFs, slide decks and videos where the caret is placed."
@@ -2900,8 +2917,8 @@ class ContentStudio(tk.Tk):
         kind=CONTENT_TYPES[self.content_label.get()]
         defaults={
           "school-notes":{"definitions":[],"formulas":[],"stepByStepExamples":[],"quickRevisionPoints":[],"commonMistakesToAvoid":[],"keyGlossary":[],"sourceReferences":[]},
-          "school-question":{"type":"sa","difficulty":"medium","marks":5,"givenData":[],"intermediateSteps":[],"finalAnswer":"","sourceReferences":[]},
-          "school-numerical":{"type":"numerical","difficulty":"medium","marks":5,"givenData":[],"toCalculateOrProve":"","relevantFormula":"","intermediateSteps":[],"finalAnswer":"","unit":"","sourceReferences":[]},
+          "school-question":{"type":question_type_for_label(self.content_label.get()),"difficulty":"medium","marks":5,"givenData":[],"intermediateSteps":[],"finalAnswer":"","sourceReferences":[]},
+          "school-numerical":{"type":question_type_for_label(self.content_label.get()),"difficulty":"medium","marks":5,"givenData":[],"toCalculateOrProve":"","relevantFormula":"","intermediateSteps":[],"finalAnswer":"","unit":"","sourceReferences":[]},
           "school-important":{"category":"high_priority","frequencyLabel":"Editorial priority","importanceRating":3,"defensibleBasis":"Curriculum-aligned and exam-relevant","marks":5,"solutionSummary":"","keyPointsNeededForFullMarks":[],"sourceReferences":[]},
           "school-assignment":{"assignmentNumber":1,"totalMarks":10,"suggestedDurationMinutes":30,"subQuestions":[],"sourceReferences":[]},
           "school-model-paper":{"examinationType":"practice_model_set","academicYear":"2083","fullMarks":75,"passMarks":27,"timeAllowedHours":3,"specificationGridNotes":"","sections":[{"sectionName":"Section A","instructions":"Answer all questions.","totalMarks":75,"questions":[]}]},
@@ -2914,7 +2931,7 @@ class ContentStudio(tk.Tk):
         self.fields.delete("1.0","end"); self.fields.insert("1.0",json.dumps(defaults[kind],ensure_ascii=False,indent=2))
         if kind == "notice": self.notice_audience_var.set("everyone"); self.notice_source_var.set(""); self.notice_source_url_var.set("")
         self._sync_metadata_controls()
-        if kind=="school-mcq-draft": self.status.set("MCQ is draft-only. Production publishing is disabled until answer-key delivery is moved server-side.")
+        if kind=="school-mcq-draft": self.status.set("Legacy private MCQ draft. Use MCQ bank for this chapter to manage MCQs.")
 
     def _insert(self,text):
         self.body.insert("insert",text)
