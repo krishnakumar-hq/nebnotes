@@ -799,8 +799,10 @@ def build_school_record(draft: dict) -> tuple[str, dict]:
             + "\n".join(question_math_errors[:12])
         )
     if kind in {"school-question", "school-numerical"}:
-        qtype = "numerical" if kind == "school-numerical" else fields.get("type", "sa")
+        qtype = fields.get("type") or ("numerical" if kind == "school-numerical" else "sa")
         steps = fields.get("intermediateSteps")
+        if qtype not in {"vsa", "sa", "la", "conceptual", "numerical", "derivation", "definition", "diagram", "comprehension", "critical_thinking", "grammar", "writing"}:
+            raise ValueError(f"Unsupported school question format: {qtype}")
         if not steps: steps = [line.strip() for line in body.splitlines() if line.strip()]
         answer = fields.get("finalAnswer") or body.strip()
         row = {**common, "type": qtype, "questionText": question, "difficulty": fields.get("difficulty", "medium"),
@@ -2396,10 +2398,23 @@ class ContentStudio(tk.Tk):
         SiteLibraryWindow(self, self.sync_client, self.admin_client, self.media_client, self.subjects, self.chapters, self.courses, self._open_synced_record)
 
     def _open_mcq_manager(self):
+        """Open the separate MCQ bank already filtered to the selected school chapter."""
+        try:
+            if not self.programme.get().startswith("School"):
+                raise ValueError("The school MCQ bank is for Grades 6–12. Choose School Grades 6–12 first.")
+            context = self._context()
+        except Exception as exc:
+            messagebox.showinfo("Choose a lesson first", str(exc), parent=self)
+            return
+        self._persist_before_selection_change(
+            content_label=self.active_content_label,
+            context=self.active_context or context,
+        )
         SchoolMcqManagerWindow(
             self, ROOT, self.sync_client, self.admin_client,
             self._ensure_cloud_store, self.subjects, self.chapters,
             preview_callback=self._preview_draft,
+            initial_context=context,
         )
 
     def _open_csit_manager(self):
@@ -3551,11 +3566,28 @@ class ContentStudio(tk.Tk):
 
     def _draft_library(self):DraftLibrary(self,self._load_draft)
     def _new(self):
-        if self.current_id and not messagebox.askyesno("New draft","Start a new draft? The current one will stay saved.",parent=self):return
-        self._autosave()
-        self.current_id=None;self.last_loaded=None;self.active_adapter=None
-        self.record_source_var.set("")
-        self.title_var.set("");self.summary_var.set("");self.question_var.set("");self.body.delete("1.0","end");self._default_fields();self.status.set("New private draft")
+        """Create a second independent item while keeping the same lesson and content type."""
+        try:
+            snapshot = self._draft_data(allow_invalid_fields=True)
+        except Exception:
+            snapshot = {}
+        if has_recoverable_draft_content(snapshot):
+            if not messagebox.askyesno(
+                "New item in this lesson",
+                "Save the current item as a separate private draft and start another item under the same lesson?",
+                parent=self,
+            ):
+                return
+        self._persist_before_selection_change(
+            content_label=self.active_content_label,
+            context=self.active_context,
+        )
+        label = self.content_label.get()
+        context = self.active_context
+        self._clear_editor_preserving_location(label, context)
+        self.status.set(
+            f"New {label.lower()} · attached to the same selected lesson · save this item separately."
+        )
 
     def _load_published(self):
         try:
