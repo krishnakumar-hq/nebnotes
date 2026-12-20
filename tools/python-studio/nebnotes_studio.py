@@ -2396,18 +2396,37 @@ class ContentStudio(tk.Tk):
         window = tk.Toplevel(self); window.title("Insert starter template"); window.geometry("460x420"); window.transient(self)
         frame = ttk.Frame(window, padding=12); frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="Starter content templates", font=("Segoe UI", 12, "bold")).pack(anchor="w")
-        ttk.Label(frame, text="Templates are starter text only. Choose the Content type and lesson first. The template is inserted at the current cursor; it does not create a new record or publish anything. Replace placeholders such as {title} with your own content.", foreground="#64748B", wraplength=420, justify="left").pack(anchor="w", pady=(2, 8))
+        ttk.Label(
+            frame,
+            text=(
+                "Templates are starter text only. Choose the Content type and lesson first. "
+                "The selected template is inserted at the text cursor; it does not create a record or publish. "
+                "Replace placeholders. For real MCQs use “MCQ bank for this chapter…”; the school-mcq template is only a text starter."
+            ),
+            foreground="#64748B", wraplength=420, justify="left",
+        ).pack(anchor="w", pady=(2, 8))
         listbox = tk.Listbox(frame, exportselection=False, font=("Segoe UI", 9))
         scroll = ttk.Scrollbar(frame, orient="vertical", command=listbox.yview)
         listbox.configure(yscrollcommand=scroll.set)
         listbox.pack(side="left", fill="both", expand=True); scroll.pack(side="right", fill="y")
-        for t in templates:
-            listbox.insert("end", t.stem)
+        categories = {
+            "school": "School · Grades 6–12",
+            "bachelor": "TU B.Sc. CSIT",
+            "calendar": "Academic Calendar",
+            "notice": "Notices",
+            "result": "Results",
+        }
+        template_map = []
+        for template in templates:
+            category, _, name = template.stem.partition("-")
+            display = f"{categories.get(category, category.title())} · {name.replace('-', ' ').title()}"
+            listbox.insert("end", display)
+            template_map.append(template)
         def apply_selected():
             sel = listbox.curselection()
             if not sel:
                 return
-            chosen = templates[sel[0]]
+            chosen = template_map[sel[0]]
             self._insert("\n" + chosen.read_text(encoding="utf-8") + "\n")
             self.status.set(f"Inserted template: {chosen.stem}")
             window.destroy()
