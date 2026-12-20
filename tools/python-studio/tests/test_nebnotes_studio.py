@@ -214,6 +214,58 @@ class ContentModelTests(unittest.TestCase):
         self.assertEqual(row["_publishedMcqs"][0]["unitId"], "csc116-unit-1")
         self.assertEqual(row["_publishedMcqs"][0]["correctOptionKey"], "A")
 
+    def test_bachelor_mcq_only_resource_is_publishable_without_long_answer_body(self):
+        question = {
+            "question": "Which operator dereferences a pointer in C?",
+            "options": ["*", "&", "->", "%"],
+            "correctIndex": 0,
+            "answer": "The unary * operator dereferences the value stored at the pointer address.",
+            "marks": 1,
+        }
+        draft = base_draft(
+            "bachelor-resource",
+            title="CSC115 Unit 6 MCQ Practice",
+            body="",
+            question="",
+            context={
+                "programme": "csit",
+                "courseId": "csit-2079-csc116",
+                "courseCode": "CSC116",
+                "semesterNumber": 1,
+                "unitId": "csc116-unit-1",
+                "unitNumber": 1,
+            },
+            fields={
+                "resourceType": "mcqs",
+                "questions": [question],
+                "attachments": [],
+                "author": "NEB Notes Nepal",
+            },
+        )
+        kind, row = studio.validate_draft(draft, COURSES)
+        self.assertEqual(kind, "bachelor")
+        self.assertEqual(row["questions"], [])
+        self.assertEqual(len(row["_publishedMcqs"]), 1)
+        self.assertEqual(row["_publishedMcqs"][0]["courseId"], "csit-2079-csc116")
+        self.assertEqual(row["_publishedMcqs"][0]["unitId"], "csc116-unit-1")
+
+    def test_school_mcq_public_action_sets_published_status_automatically(self):
+        class FakeVar:
+            def __init__(self, value):
+                self.value = value
+            def get(self):
+                return self.value
+            def set(self, value):
+                self.value = value
+
+        window = types.SimpleNamespace(
+            status_var=FakeVar("draft"),
+            _prepare_static_pr=mock.Mock(),
+        )
+        studio.SchoolMcqManagerWindow._publish_public_mcq(window)
+        self.assertEqual(window.status_var.get(), "published")
+        window._prepare_static_pr.assert_called_once_with()
+
     def test_school_curriculum_location_is_checked_against_latest_catalogue(self):
         catalog = {
             "subjects": [{"id": "g12-sci-physics", "grade": "12"}],
