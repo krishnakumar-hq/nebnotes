@@ -64,6 +64,9 @@ jobs:
       - name: Verify sitemap, robots and public SEO routes
         run: npm run test:seo
 
+      - name: Verify sourced glossary and abbreviation index
+        run: npm run test:glossary
+
       - name: Run LaTeX / KaTeX regression checks
         run: node scripts/run-tsx.cjs web/scripts/test-math-rendering.ts
 
