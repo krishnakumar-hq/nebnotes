@@ -240,6 +240,27 @@ The MCQ bank is a separate question editor because each MCQ has:
 
 ### Import a batch (for example, 22 MCQs)
 
+The importer recognises numbered questions, four labelled options, an Answer/Key line, optional Explanation and optional Marks. Use a plain-text pattern such as:
+
+```text
+1. What is the SI unit of force?
+A) Joule
+B) Newton
+C) Watt
+D) Pascal
+Answer: B
+Explanation: Force is measured in newtons.
+Marks: 1
+
+2. Which quantity is a vector?
+A) Speed
+B) Distance
+C) Velocity
+D) Time
+Answer: C
+Explanation: Velocity has magnitude and direction.
+```
+
 1. Keep the correct Grade, Stream, Subject and Chapter selected.
 2. Open **Import batch…** and paste the questions with A–D options, an Answer/Key line and optional Explanation/Marks.
 3. Click **Parse MCQs**.
