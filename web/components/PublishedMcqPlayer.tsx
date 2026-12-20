@@ -52,6 +52,8 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   grade = '',
   stream = '',
   subjectId,
+  courseId,
+  unitId,
   subjectTitle,
   chapters,
 }) => {
@@ -130,7 +132,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   const submitAnswer = async (optionKey: string) => {
     if (!current || selectedOption || submitting) return;
     setSubmitError('');
-    if (!verifiedStudent) {
+    if (!verifiedStudent || !user) {
       setSubmitError('Sign in with a verified student account to submit answers and save your result.');
       return;
     }
