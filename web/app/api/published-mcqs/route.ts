@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import publishedMcqs from '../../../../shared/data/publishedMcqs.json';
-import { ALL_BACHELOR_COURSES } from '../../../../../shared/data/bachelors';
+import { ALL_BACHELOR_COURSES } from '../../../../shared/data/bachelors';
 import { verifyVerifiedStudentRequest } from '../../../lib/firebaseServerAuth';
 import { filterPublishedMcqs, toStudentVisibleMcq, type PublishedMcqRecord } from '../../../lib/publishedMcqs';
 
