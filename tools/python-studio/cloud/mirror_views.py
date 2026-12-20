@@ -358,7 +358,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(meta, text="ID:").pack(side="left"); ttk.Entry(meta, textvariable=self.id_var, width=22).pack(side="left", padx=4)
         ttk.Label(meta, text="Marks:").pack(side="left"); ttk.Entry(meta, textvariable=self.marks_var, width=4).pack(side="left", padx=4)
         ttk.Label(meta, text="Difficulty:").pack(side="left"); ttk.Combobox(meta, textvariable=self.diff_var, values=["easy", "medium", "hard"], state="readonly", width=8).pack(side="left", padx=4)
-        ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["draft", "needs_review"], state="readonly", width=12).pack(side="left", padx=4)
+        ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["draft", "needs_review", "published"], state="readonly", width=12).pack(side="left", padx=4)
 
         ttk.Label(right, text="Question statement (Markdown + LaTeX):").pack(anchor="w")
         self.q_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 10))
@@ -385,8 +385,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Button(rbtns, text="Preview in Website Renderer", command=self._preview_website).pack(side="left", padx=4)
         ttk.Button(rbtns, text="Save Private Lesson Draft", command=self._save_local_draft).pack(side="left", padx=4)
         ttk.Button(rbtns, text="Save Cloud Draft", command=self._save_cloud_draft).pack(side="left", padx=4)
+        ttk.Button(rbtns, text="Create Public MCQ PR", style="Publish.TButton", command=self._prepare_static_pr).pack(side="left", padx=4)
         self.security_note_var = tk.StringVar(
-            value="Private authoring and preview only. Student release is blocked until all quiz flows validate answers server-side."
+            value="Create Public MCQ PR sends the question and correct answer to a server-only registry. Students see it only after review, merge and deployment; the answer is returned after submission."
         )
         ttk.Label(right, textvariable=self.security_note_var, foreground="#9A5B16", wraplength=650, justify="left").pack(anchor="w", pady=(5, 0))
 
@@ -450,7 +451,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             self.initial_context = dict(context)
             self._select_initial_lesson(self.initial_context)
         self.active_private_draft_id = str(draft.get("id") or "")
-        self.is_new_mcq = False
+        self.is_new_mcq = True
         self.loaded_record = None
         self.id_var.set(str(fields.get("sourceRecordId") or self.active_private_draft_id))
         self.q_text.delete("1.0", "end")
@@ -843,15 +844,55 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             messagebox.showerror("Cloud draft save failed", str(exc), parent=self)
 
     def _prepare_static_pr(self):
-        messagebox.showwarning(
-            "Student release is still blocked",
-            "The website still has quiz flows that receive correct-answer fields in client-side question data. "
-            "Creating a public content PR from this editor could expose answer keys. "
-            "MCQs can be saved as lesson-linked private drafts and previewed, but they must remain private "
-            "until all student quiz flows use server-side answer validation.",
-            parent=self,
-        )
-        return
+        try:
+            rec = self._build_current()
+            subject = self.subject_map.get(self.subject_var.get()) or {}
+            chapter = self.chapter_map.get(self.chapter_var.get()) or {}
+            if rec.get("status") != "published":
+                raise ValueError("Set Status to Published before creating a public MCQ PR.")
+            if not rec.get("id") or not rec.get("grade") or not rec.get("subjectId") or not rec.get("chapterId"):
+                raise ValueError("Select the exact Grade, Subject and Chapter and provide a stable MCQ ID.")
+            if not subject.get("id") or not chapter.get("id"):
+                raise ValueError("The selected subject and chapter must resolve to valid curriculum records.")
+            if not str(rec.get("mcqExplanation") or "").strip():
+                raise ValueError("Add a clear explanation. Students will see it after submitting an answer.")
+            if rec.get("correctOptionKey") not in ("A", "B", "C", "D"):
+                raise ValueError("A valid correct answer is required.")
+            options = rec.get("options") or []
+            if len(options) != 4 or any(not str(option.get("text") or "").strip() for option in options):
+                raise ValueError("All four A-D options must contain text.")
+            if rec.get("needsReview") or rec.get("reviewReasons"):
+                raise ValueError("This MCQ is flagged for review. Resolve its review warnings before publication.")
+
+            result = publish_static_record_pr(
+                self.repo,
+                "shared/data/publishedMcqs.json",
+                rec,
+                mode="create" if self.is_new_mcq else "upsert",
+                commit_message=(
+                    f"content-studio: publish MCQ {rec['id']} · "
+                    f"Grade {rec['grade']} / {rec['subjectId']} / {rec['chapterId']}"
+                ),
+            )
+            if result.get("prUrl"):
+                messagebox.showinfo(
+                    "Public MCQ PR created",
+                    "The question and server-side answer key are in the PR.\n\n"
+                    f"PR: {result['prUrl']}\n\n"
+                    "It is not live yet. The PR must pass CI, be reviewed and merged, and the website deployment must succeed.",
+                    parent=self,
+                )
+                webbrowser.open(result["prUrl"])
+            else:
+                messagebox.showwarning(
+                    "MCQ branch created; PR needs attention",
+                    f"Branch: {result.get('branch', '')}\n"
+                    f"Files: {', '.join(result.get('modifiedPaths') or [])}\n"
+                    f"{result.get('prNotice') or 'GitHub CLI did not return a PR URL.'}",
+                    parent=self,
+                )
+        except Exception as exc:
+            messagebox.showerror("Public MCQ PR failed", str(exc), parent=self)
 
     def _export_json(self):
         try:
