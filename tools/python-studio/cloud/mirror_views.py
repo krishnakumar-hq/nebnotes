@@ -348,7 +348,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.marks_var = tk.StringVar(value="1")
         self.diff_var = tk.StringVar(value="medium")
         self.correct_var = tk.StringVar(value="A")
-        self.status_var = tk.StringVar(value="published")
+        self.status_var = tk.StringVar(value="draft")
         self.opt_vars = {k: tk.StringVar() for k in ("A", "B", "C", "D")}
         self.source_info_var = tk.StringVar(value="Mode: New MCQ (SolvedQuestion schema)")
 
@@ -357,7 +357,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(meta, text="ID:").pack(side="left"); ttk.Entry(meta, textvariable=self.id_var, width=22).pack(side="left", padx=4)
         ttk.Label(meta, text="Marks:").pack(side="left"); ttk.Entry(meta, textvariable=self.marks_var, width=4).pack(side="left", padx=4)
         ttk.Label(meta, text="Difficulty:").pack(side="left"); ttk.Combobox(meta, textvariable=self.diff_var, values=["easy", "medium", "hard"], state="readonly", width=8).pack(side="left", padx=4)
-        ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["published", "draft", "needs_review"], state="readonly", width=12).pack(side="left", padx=4)
+        ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["draft", "needs_review"], state="readonly", width=12).pack(side="left", padx=4)
 
         ttk.Label(right, text="Question statement (Markdown + LaTeX):").pack(anchor="w")
         self.q_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 10))
@@ -570,6 +570,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         result_scroll.pack(side="right", fill="y", padx=(0, 8), pady=8)
 
         parsed_items = []
+        batch_state = {"saved": False, "save_button": None}
         details_var = tk.StringVar(value="Paste source text, then click Parse MCQs.")
         ttk.Label(frm, textvariable=details_var, foreground="#475569", wraplength=710).pack(anchor="w", pady=(0, 8))
 
@@ -587,6 +588,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         def parse_batch():
             parsed_items.clear()
+            batch_state["saved"] = False
+            if batch_state["save_button"] is not None:
+                batch_state["save_button"].configure(state="normal")
             parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
             result_list.delete(0, "end")
             if not parsed_items:
@@ -632,6 +636,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Button(controls, text="Load Selected into Editor", command=load_selected).pack(side="left", padx=8)
 
         def save_all_private():
+            if batch_state["saved"]:
+                messagebox.showinfo("Batch already saved", "This parsed queue has already been saved. Parse a new queue before saving another batch.", parent=win)
+                return
             if not parsed_items:
                 messagebox.showinfo("No parsed MCQs", "Parse the source text first.", parent=win)
                 return
@@ -656,6 +663,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 saved = save_private_lesson_mcq_drafts(
                     self.drafts_root, values, context, difficulty=self.diff_var.get()
                 )
+                batch_state["saved"] = True
+                if batch_state["save_button"] is not None:
+                    batch_state["save_button"].configure(state="disabled")
                 review_count = sum(1 for item in saved if item.get("status") == "needs_review")
                 refresh = getattr(self.master, "_refresh_lesson_materials", None)
                 if callable(refresh):
@@ -674,12 +684,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             except Exception as exc:
                 messagebox.showerror("Could not save MCQ batch", str(exc), parent=win)
 
-        ttk.Button(
+        batch_state["save_button"] = ttk.Button(
             controls,
             text="Save ALL as private lesson drafts",
             style="Publish.TButton",
             command=save_all_private,
-        ).pack(side="left", padx=8)
+        )
+        batch_state["save_button"].pack(side="left", padx=8)
         ttk.Button(controls, text="Close Queue", command=win.destroy).pack(side="right")
 
     def _on_grade(self):
@@ -720,6 +731,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.q_text.delete("1.0", "end"); self.exp_text.delete("1.0", "end")
         for v in self.opt_vars.values(): v.set("")
         self.correct_var.set("")
+        self.status_var.set("draft")
         self.topic_var.set(str(self.initial_context.get("topicTitle") or ""))
         self.source_info_var.set("Mode: New MCQ · attached to the selected lesson · private until reviewed")
 
