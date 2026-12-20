@@ -296,7 +296,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
           {!verifiedStudent && (
             <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>Sign in with a verified email account to answer and save your progress. <a className="font-semibold underline" href="/login">Sign in / verify email</a>.</span>
+              <span>Sign in with a verified email account to answer and save your progress. <a className="font-semibold underline" href="/auth/login">Sign in / verify email</a>.</span>
             </div>
           )}
           {submitError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{submitError}</p>}
