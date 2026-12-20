@@ -33,7 +33,9 @@ interface PublishedMcqPlayerProps {
   programme?: 'school' | 'csit';
   grade?: string;
   stream?: string;
-  subjectId: string;
+  subjectId?: string;
+  courseId?: string;
+  unitId?: string;
   subjectTitle: string;
   chapters: ChapterOption[];
 }
@@ -95,12 +97,18 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
       quizStartRef.current = Date.now();
       questionStartRef.current = Date.now();
 
-      if (!subjectId || !chapterId) {
+      if (programme === 'school' && (!subjectId || !chapterId)) {
+        if (active) setLoading(false);
+        return;
+      }
+      if (programme === 'csit' && (!courseId || !unitId)) {
         if (active) setLoading(false);
         return;
       }
 
-      const params = new URLSearchParams({ programme, subjectId, chapterId, grade, stream });
+      const params = programme === 'csit'
+        ? new URLSearchParams({ programme, courseId: courseId || '', unitId: unitId || '' })
+        : new URLSearchParams({ programme, subjectId: subjectId || '', chapterId, grade, stream });
       try {
         const response = await fetch('/api/published-mcqs?' + params.toString(), { cache: 'no-store' });
         const payload = await response.json() as { ok?: boolean; items?: PublicMcq[]; error?: string };
@@ -114,7 +122,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
     }
     void load();
     return () => { active = false; };
-  }, [programme, subjectId, chapterId, grade, stream]);
+  }, [programme, subjectId, chapterId, grade, stream, courseId, unitId]);
 
   const current = items[currentIndex];
 
