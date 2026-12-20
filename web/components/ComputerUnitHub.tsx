@@ -341,7 +341,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
 
   const { meta, notes, examples, mcqs, written, revision, visual } = unitData;
   const unitAbbreviations = useMemo(
-    () => extractAbbreviationsFromText(JSON.stringify({ notes, examples, mcqs, written, revision })),
+    () => extractAbbreviationsFromText(String(JSON.stringify({ notes, examples, mcqs, written, revision }) || '')),
     [notes, examples, mcqs, written, revision],
   );
 
