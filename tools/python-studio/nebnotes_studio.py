@@ -2211,7 +2211,12 @@ class ContentStudio(tk.Tk):
             if requested_label != self.content_label.get() or (
                 selected_programme.startswith("School") and self.active_context.get("programme") == "csit"
             ) or (selected_programme.startswith("TU B.Sc. CSIT") and self.active_context.get("programme") == "school"):
-                self._persist_before_selection_change(content_label=self.active_content_label, context=self.active_context)
+                previous_context = dict(self.active_context)
+                previous_label = self.active_content_label or self.content_label.get()
+                if not self._persist_before_selection_change(content_label=previous_label, context=previous_context):
+                    self._restore_curriculum_selection(previous_context, previous_label)
+                    self.status.set("Programme change cancelled because the current material could not be saved. Your editor text is still here.")
+                    return
                 self._clear_for_new_selection()
 
         compatible_label = compatible_content_label(selected_programme, self.content_label.get())
@@ -2496,10 +2501,11 @@ class ContentStudio(tk.Tk):
         except Exception as exc:
             messagebox.showinfo("Select a lesson", "Choose a school chapter or CSIT course/unit first. " + str(exc), parent=self)
             return
-        self._persist_before_selection_change(
+        if not self._persist_before_selection_change(
             content_label=self.active_content_label or self.content_label.get(),
             context=self.active_context or context,
-        )
+        ):
+            return
         window=tk.Toplevel(self)
         window.title("Lesson Materials — " + str(context.get("label") or context.get("chapterTitle") or "Selected lesson"))
         window.geometry("940x470")
@@ -2533,10 +2539,11 @@ class ContentStudio(tk.Tk):
             draft=self.lesson_material_rows.get(selection[0])
             if not draft:
                 return
-            self._persist_before_selection_change(
+            if not self._persist_before_selection_change(
                 content_label=self.active_content_label or self.content_label.get(),
                 context=self.active_context or context,
-            )
+            ):
+                return
             if draft.get("contentType") == "school-mcq-draft":
                 self._open_mcq_manager(
                     initial_context=draft.get("context") or context,
@@ -2575,7 +2582,8 @@ class ContentStudio(tk.Tk):
             context=self._context()
             if not context.get("chapterId"):
                 raise ValueError("Select the Grade, subject and chapter/lesson first.")
-            self._persist_before_selection_change(context=self.active_context or context)
+            if not self._persist_before_selection_change(context=self.active_context or context):
+                return
             SchoolMcqManagerWindow(
                 self, ROOT, self.sync_client, self.admin_client,
                 self._ensure_cloud_store, self.subjects, self.chapters,
@@ -3037,27 +3045,50 @@ class ContentStudio(tk.Tk):
         ctx.setdefault("label",f"Grade {ctx.get('grade')} / {ctx.get('subjectName')} / {ctx.get('chapterTitle')}")
         return ctx
 
-    def _persist_before_selection_change(self, content_label: str | None = None, context: dict | None = None):
-        # Cancel any queued autosave before changing the selected type/location.
-        # Otherwise that delayed callback could write the new blank form into
-        # recovery.json immediately after the previous material was saved.
+    def _persist_before_selection_change(self, content_label: str | None = None, context: dict | None = None) -> bool:
+        """Save the outgoing item before a selection change; never let a failed save clear the editor."""
         if self.autosave_job:
             try:
                 self.after_cancel(self.autosave_job)
             except tk.TclError:
                 pass
             self.autosave_job = None
-        if not self.suppress_autosave:
-            try:
-                data=self._draft_data(context_override=context, content_label_override=content_label, allow_invalid_fields=True)
-                if any(str(data.get(key) or "").strip() for key in ("title", "summary", "body", "question", "dateInput")):
-                    DRAFT_ROOT.mkdir(parents=True,exist_ok=True)
-                    atomic_json(DRAFT_ROOT/(data["id"]+".json"),data)
-                    atomic_json(DRAFT_ROOT/"recovery.json",data)
-                    self.current_id=data["id"]
-                    self._refresh_lesson_materials()
-            except Exception as exc:
-                self.status.set("Previous draft could not be autosaved: "+str(exc))
+
+        if self.suppress_autosave:
+            return True
+
+        try:
+            data = self._draft_data(
+                context_override=context,
+                content_label_override=content_label or self.active_content_label,
+                allow_invalid_fields=True,
+            )
+            if not has_recoverable_draft_content(data):
+                return True
+
+            DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
+            # The item file is the primary recovery source. Do not proceed to
+            # clear/change the editor unless this write has completed.
+            atomic_json(DRAFT_ROOT / (data["id"] + ".json"), data)
+            self.current_id = data["id"]
+        except Exception as exc:
+            message = "Previous lesson material could not be saved. The current editor has been kept open and the selection change was cancelled.\n\n" + str(exc)
+            self.status.set("Selection change cancelled — previous item was not saved: " + str(exc))
+            messagebox.showerror("Material not saved", message, parent=self)
+            return False
+
+        # Recovery snapshot is a second safety net. The primary item file is
+        # already safe, so a recovery-file failure must not discard the edit.
+        try:
+            atomic_json(DRAFT_ROOT / "recovery.json", data)
+        except Exception as exc:
+            self.status.set("Material saved, but the extra recovery snapshot could not be refreshed: " + str(exc))
+
+        try:
+            self._refresh_lesson_materials()
+        except (tk.TclError, OSError):
+            pass
+        return True
 
     def _clear_for_new_selection(self, preserve_location: bool = False):
         self.current_id=None; self.last_loaded=None
@@ -3069,6 +3100,75 @@ class ContentStudio(tk.Tk):
         self.title_var.set(""); self.summary_var.set(""); self.question_var.set("")
         self.body.delete("1.0","end"); self.date_ad.set("")
         self._default_fields()
+
+    def _restore_curriculum_selection(self, context: dict | None, content_label: str | None = None) -> bool:
+        """Roll the curriculum selectors back after a save failure without firing autosaves."""
+        if not isinstance(context, dict):
+            return False
+        previous_suppression = self.suppress_autosave
+        self.suppress_autosave = True
+        try:
+            if content_label in CONTENT_TYPES:
+                self.content_label.set(content_label)
+                self.active_content_label = content_label
+
+            if context.get("programme") == "school":
+                self.programme.set("School Grades 6–12")
+                self._programme_changed()
+                self.grade.set(str(context.get("grade") or "6"))
+                self._change_grade()
+                subject_label = next(
+                    (label for label, row in self.subject_map.items() if row.get("id") == context.get("subjectId")),
+                    None,
+                )
+                if not subject_label:
+                    raise ValueError("The previous subject is no longer present in the curriculum registry.")
+                self.subject.set(subject_label)
+                self._change_subject()
+                chapter_label = next(
+                    (label for label, row in self.chapter_map.items() if row.get("id") == context.get("chapterId")),
+                    None,
+                )
+                if not chapter_label:
+                    raise ValueError("The previous chapter is no longer present in the curriculum registry.")
+                self.chapter.set(chapter_label)
+                self._refresh_topic_options(self.chapter_map.get(chapter_label))
+                self.topic.set(str(context.get("topicTitle") or ""))
+                self.subtopic.set(str(context.get("subtopicTitle") or ""))
+            elif context.get("programme") == "csit":
+                self.programme.set("TU B.Sc. CSIT")
+                self.semester.set(str(context.get("semesterNumber") or "1"))
+                self._programme_changed()
+                course_label = next(
+                    (label for label, row in self.course_map.items() if row.get("id") == context.get("courseId")),
+                    None,
+                )
+                if not course_label:
+                    raise ValueError("The previous CSIT course is no longer present in the curriculum registry.")
+                self.course.set(course_label)
+                self._change_course()
+                unit_label = next(
+                    (label for label, row in self.unit_map.items() if row.get("id") == context.get("unitId")),
+                    None,
+                )
+                if not unit_label:
+                    raise ValueError("The previous CSIT unit is no longer present in the curriculum registry.")
+                self.unit.set(unit_label)
+                self._refresh_topic_options(self.unit_map.get(unit_label))
+                self.topic.set(str(context.get("topicTitle") or ""))
+                self.subtopic.set(str(context.get("subtopicTitle") or ""))
+            else:
+                raise ValueError("The previous curriculum location could not be identified.")
+
+            self.active_context = self._context()
+            return True
+        except Exception as exc:
+            self.active_context = dict(context)
+            self.status.set("The previous editor content is safe, but the old curriculum selector could not be restored automatically: " + str(exc))
+            return False
+        finally:
+            self.suppress_autosave = previous_suppression
+            self._refresh_content_type_ui()
 
     def _restore_lesson_material(self, kind: str, label: str, context: dict) -> bool:
         saved = find_lesson_draft(
@@ -3097,7 +3197,11 @@ class ContentStudio(tk.Tk):
             return
         old=self.active_context
         if old and lesson_context_signature(old) != lesson_context_signature(new_context):
-            self._persist_before_selection_change(content_label=self.active_content_label or current_label, context=old)
+            old_label = self.active_content_label or current_label
+            if not self._persist_before_selection_change(content_label=old_label, context=old):
+                self._restore_curriculum_selection(old, old_label)
+                self.status.set("Lesson change cancelled because the current material could not be saved. Your editor text is still here.")
+                return
             self._clear_for_new_selection(preserve_location=True)
             self.active_context=new_context
             if not self._restore_lesson_material(current_kind, current_label, new_context):
@@ -3120,7 +3224,15 @@ class ContentStudio(tk.Tk):
             return
 
         old_context=dict(self.active_context) if isinstance(self.active_context, dict) else None
-        self._persist_before_selection_change(content_label=old_label, context=old_context)
+        if not self._persist_before_selection_change(content_label=old_label, context=old_context):
+            self.suppress_autosave = True
+            try:
+                self.content_label.set(old_label)
+                self.active_content_label = old_label
+            finally:
+                self.suppress_autosave = False
+            self._refresh_content_type_ui()
+            return
 
         preserve_location = True
         new_kind=CONTENT_TYPES[new_label]
@@ -3484,10 +3596,11 @@ class ContentStudio(tk.Tk):
         if isinstance(d, dict) and d.get("contentType") == "school-mcq-draft":
             try:
                 context = d.get("context") if isinstance(d.get("context"), dict) else None
-                self._persist_before_selection_change(
+                if not self._persist_before_selection_change(
                     content_label=self.active_content_label or self.content_label.get(),
                     context=self.active_context or self._context(),
-                )
+                ):
+                    return
                 self._open_mcq_manager(initial_context=context, initial_draft=d)
                 self.status.set("Reopened private MCQ in its dedicated lesson editor.")
             except Exception as exc:
