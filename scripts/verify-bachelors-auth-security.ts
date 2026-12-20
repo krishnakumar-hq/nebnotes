@@ -247,7 +247,7 @@ async function runTests() {
     const verificationPageSource = fs.readFileSync(path.join(rootDir, 'web/app/auth/verify-email/page.tsx'), 'utf8');
     assert.match(
       verificationPageSource,
-      /reloadUserRef\\.current\\(\\)[\\s\\S]*?refreshed\\.getIdToken\\(true\\)/,
+      /reloadUserRef\.current\(\)[\s\S]*?refreshed\.getIdToken\(true\)/,
       'Verification status refresh must force-refresh the Firebase ID token before protected requests continue'
     );
     assert.ok(
