@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle, XCircle, RotateCcw, Award, ArrowRight, LockKeyhole } from 'lucide-react';
 import { useAuth } from '../lib/authContext';
+import { auth } from '../lib/firebase';
 import { MathRenderer } from './MathRenderer';
 
 type ChapterOption = { id: string; title: string };
@@ -60,6 +61,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   chapters,
 }) => {
   const { user } = useAuth();
+  const userUid = user?.uid;
   const verifiedStudent = Boolean(user?.emailVerified);
   const [chapterId, setChapterId] = useState(chapters[0]?.id || '');
   const [items, setItems] = useState<PublicMcq[]>([]);
@@ -118,11 +120,12 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
         const isRestrictedCsitUnit = programme === 'csit' && (unitNumber ?? 0) >= 2;
         const headers: Record<string, string> = {};
         if (isRestrictedCsitUnit) {
-          if (!user || !user.emailVerified) {
+          const currentUser = auth.currentUser;
+          if (!currentUser || currentUser.uid !== userUid || !currentUser.emailVerified) {
             throw new Error('Sign in and verify your email to access MCQs for CSIT Unit 2 and onward.');
           }
           // Force-refresh to carry the current email_verified claim after a user clicks the mail link.
-          headers.Authorization = 'Bearer ' + await user.getIdToken(true);
+          headers.Authorization = 'Bearer ' + await currentUser.getIdToken(true);
         }
         const response = await fetch('/api/published-mcqs?' + params.toString(), {
           cache: 'no-store',
@@ -139,7 +142,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
     }
     void load();
     return () => { active = false; };
-  }, [programme, subjectId, chapterId, grade, stream, courseId, unitId, unitNumber, user]);
+  }, [programme, subjectId, chapterId, grade, stream, courseId, unitId, unitNumber, userUid, verifiedStudent]);
 
   const current = items[currentIndex];
 
