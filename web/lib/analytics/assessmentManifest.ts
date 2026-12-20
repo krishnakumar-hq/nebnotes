@@ -1,5 +1,6 @@
 import { MCQ_ANSWER_KEY_MAP } from '../../../shared/data/mcqAnswerKeyMap';
 import { SOLVED_QUESTIONS } from '../../../shared/data/questions';
+import publishedMcqs from '../../../shared/data/publishedMcqs.json';
 
 export interface AuthoritativeAssessmentDefinition {
   assessmentId: string;
@@ -45,6 +46,44 @@ for (const q of SOLVED_QUESTIONS) {
 }
 
 const ASSESSMENT_MANIFEST = new Map<string, AuthoritativeAssessmentDefinition>();
+
+// Studio-published MCQs use a dedicated assessment namespace, keeping their
+// authoritative totals separate from legacy question banks.
+const publishedGroups = new Map<string, {
+  programme: string;
+  subjectId: string;
+  chapterId: string;
+  ids: string[];
+}>();
+for (const item of publishedMcqs as Array<Record<string, unknown>>) {
+  if (item.status !== 'published') continue;
+  const id = typeof item.id === 'string' ? item.id : '';
+  const programme = item.programme === 'csit' ? 'csit' : 'school';
+  const subjectId = String(item.subjectId || item.courseId || '');
+  const chapterId = String(item.chapterId || item.unitId || '');
+  if (!id || !subjectId || !chapterId) continue;
+  const key = programme + ':' + subjectId + ':' + chapterId;
+  const group = publishedGroups.get(key) || { programme, subjectId, chapterId, ids: [] };
+  if (!group.ids.includes(id)) group.ids.push(id);
+  publishedGroups.set(key, group);
+}
+for (const [groupKey, group] of publishedGroups) {
+  if (group.ids.length === 0) continue;
+  const assessmentId = 'published-mcq:' + groupKey;
+  ASSESSMENT_MANIFEST.set(assessmentId, {
+    assessmentId,
+    title: 'Published MCQs · ' + group.subjectId + ' · ' + group.chapterId,
+    subjectId: group.subjectId,
+    chapterId: group.chapterId,
+    expectedQuestionIds: group.ids,
+    expectedQuestionSet: new Set(group.ids),
+    totalQuestions: group.ids.length,
+    maxMarks: group.ids.length,
+    marksPerCorrect: 1,
+    negativeMarks: 0,
+    skippedMarks: 0,
+  });
+}
 
 for (const [subjectId, ids] of Array.from(subjectMcqGroups.entries())) {
   if (ids.length === 0) continue;
