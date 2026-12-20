@@ -2427,16 +2427,34 @@ class ContentStudio(tk.Tk):
         try:
             selected_widget = self.editor_tabs.nametowidget(self.editor_tabs.select())
             if selected_widget is self.blocks_tab:
-                # Entering Visual blocks imports the current source as ordered
-                # blocks; merely opening the source tab never replaces Markdown.
-                self.block_editor.load_from_markdown(self.body.get("1.0", "end-1c"))
-            else:
-                # Returning to Markdown serialises only an explicitly edited
-                # block sequence. An empty visual canvas cannot erase source text.
-                md = self.block_editor.to_markdown()
-                if md or not self.body.get("1.0", "end-1c").strip():
+                # Remember the exact source and the parsed block baseline.
+                # Merely viewing Visual content order must never rewrite Markdown
+                # (for example, turning a numbered chapter heading into a list).
+                source = self.body.get("1.0", "end-1c")
+                self.block_editor.load_from_markdown(source)
+                self._visual_source_snapshot = source
+                self._visual_blocks_baseline = json.dumps(
+                    self.block_editor.blocks, ensure_ascii=False, sort_keys=True
+                )
+            elif getattr(self, "_visual_blocks_baseline", None) is not None:
+                # Commit the active detail editor before comparing. If no block
+                # changed, restore the exact original Markdown instead of its
+                # parser/serializer approximation. If blocks changed, serialize
+                # the edited order. An empty canvas cannot erase existing source.
+                self.block_editor._commit_current_detail(silent=True)
+                source = getattr(self, "_visual_source_snapshot", "")
+                current_blocks = json.dumps(
+                    self.block_editor.blocks, ensure_ascii=False, sort_keys=True
+                )
+                if current_blocks == self._visual_blocks_baseline:
+                    md = source
+                else:
+                    md = self.block_editor.to_markdown()
+                if md or not source.strip():
                     self.body.delete("1.0", "end")
                     self.body.insert("1.0", md)
+                self._visual_source_snapshot = None
+                self._visual_blocks_baseline = None
         finally:
             self._syncing_editor = False
 
