@@ -746,8 +746,11 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             except Exception as exc:
                 messagebox.showerror("Fetch MCQ failed", str(exc), parent=self); return
         if not isinstance(rec, dict): return
+        # Selecting a published catalog record must not accidentally overwrite
+        # a previously opened local/private draft. Save as a new private copy.
         self.is_new_mcq = False
         self.loaded_record = rec
+        self.active_private_draft_id = ""
         self.id_var.set(str(rec.get("id", "")))
         self.q_text.delete("1.0", "end"); self.q_text.insert("1.0", rec.get("questionText", ""))
         for opt in rec.get("options") or []:
@@ -759,9 +762,10 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.diff_var.set(str(rec.get("difficulty", "medium")))
         self.topic_var.set(str(rec.get("topicTitle", "")))
         self.cref_var.set(str(rec.get("curriculumRef", "")))
-        self.status_var.set(str(rec.get("status", "published")))
+        # Catalog status is not a permission to publish from this private editor.
+        self.status_var.set("draft")
         mod = find_static_source_module(self.repo, str(rec.get("id", "")))
-        self.source_info_var.set(f"Editing: {rec.get('id')} · Source: {mod or 'static'} (unrelated fields preserved)")
+        self.source_info_var.set(f"Loaded catalog MCQ: {rec.get('id')} · Save Private Lesson Draft creates a separate private lesson item; the original published record is not modified.")
 
     def _build_current(self) -> dict:
         s = self.subject_map.get(self.subject_var.get()) or {}
