@@ -10,7 +10,6 @@ import {
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
-export const runtime = 'edge';
 
 const limiter = new BoundedRateLimiter(60_000, 30);
 const NO_STORE_HEADERS = {
