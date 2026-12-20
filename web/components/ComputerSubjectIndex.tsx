@@ -61,6 +61,10 @@ export function ComputerSubjectIndex() {
               <strong className="text-white underline decoration-cyan-300">Science</strong> and{' '}
               <strong className="text-white underline decoration-cyan-300">Management</strong> streams. All eight units complete with interactive logic gate simulations, step-by-step algorithms, modern C programming, responsive web development, and certified cyber law provisions.
             </p>
+            <Link href="/glossary" className="inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white">
+              Glossary and abbreviations
+              <ArrowRight className="h-4 w-4" />
+            </Link>
 
             {/* Metrics */}
             <div className="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
