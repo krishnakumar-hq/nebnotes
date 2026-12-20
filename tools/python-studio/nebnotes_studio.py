@@ -42,7 +42,7 @@ from cloud.github_auth import GitHubAuthSession, check_github_connection, get_gi
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
-from cloud.lesson_workspace import find_lesson_draft, lesson_context_signature, normalize_content_label
+from cloud.lesson_workspace import find_lesson_draft, lesson_context_signature, list_lesson_drafts, normalize_content_label
 from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
@@ -1913,8 +1913,11 @@ class ContentStudio(tk.Tk):
         self.topic_box=ttk.Combobox(self.topic_frame,textvariable=self.topic,state="normal",width=44)
         self.topic_box.pack(side="left",padx=5,fill="x",expand=True)
         self.topic_box.bind("<<ComboboxSelected>>",lambda _e:self._context_changed())
+        self.topic_box.bind("<FocusOut>",lambda _e:self._context_changed())
         ttk.Label(self.topic_frame,text="Subtopic").pack(side="left")
-        ttk.Entry(self.topic_frame,textvariable=self.subtopic,width=34).pack(side="left",padx=5,fill="x",expand=True)
+        self.subtopic_entry=ttk.Entry(self.topic_frame,textvariable=self.subtopic,width=34)
+        self.subtopic_entry.pack(side="left",padx=5,fill="x",expand=True)
+        self.subtopic_entry.bind("<FocusOut>",lambda _e:self._context_changed())
         self.bach_frame=ttk.Frame(loc)
         ttk.Label(self.bach_frame,text="Semester").pack(side="left")
         sb=ttk.Combobox(self.bach_frame,textvariable=self.semester,values=[str(n) for n in range(1,9)],state="readonly",width=6); sb.pack(side="left",padx=5); sb.bind("<<ComboboxSelected>>",lambda _e:self._change_semester())
@@ -2002,6 +2005,7 @@ class ContentStudio(tk.Tk):
         ttk.Button(actions,text="Save to Cloud",command=self._save_cloud_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Update in D1 (Admin)",command=self._save_to_d1).pack(side="left",padx=3)
         ttk.Button(actions,text="Preview in website renderer",command=self._preview).pack(side="left",padx=3)
+        ttk.Button(actions,text="Lesson Materials…",command=self._open_lesson_materials).pack(side="left",padx=3)
         self.mcq_lesson_button=ttk.Button(actions,text="MCQs for this lesson…",command=self._open_mcq_manager_for_current_lesson)
         self.mcq_lesson_button.pack(side="left",padx=3)
         ttk.Button(actions,text="Publish · Create GitHub PR",style="Publish.TButton",
@@ -2444,12 +2448,99 @@ class ContentStudio(tk.Tk):
     def _open_site_library(self):
         SiteLibraryWindow(self, self.sync_client, self.admin_client, self.media_client, self.subjects, self.chapters, self.courses, self._open_synced_record)
 
+    def _current_lesson_drafts(self) -> list[dict]:
+        try:
+            context=self._context()
+        except Exception:
+            return []
+        return list_lesson_drafts(DRAFT_ROOT, context)
+
+    def _refresh_lesson_materials(self):
+        tree=getattr(self, "lesson_material_tree", None)
+        if tree is None:
+            return
+        try:
+            if not tree.winfo_exists():
+                self.lesson_material_tree=None
+                return
+            for item in tree.get_children():
+                tree.delete(item)
+            self.lesson_material_rows={}
+            for index, draft in enumerate(self._current_lesson_drafts()):
+                label=normalize_content_label(draft) or str(draft.get("contentType") or "Material")
+                status=str(draft.get("status") or "draft")
+                title=str(draft.get("title") or "Untitled")
+                updated=str(draft.get("updatedAt") or draft.get("createdAt") or "")
+                iid=f"lesson-material-{index}"
+                tree.insert("", "end", iid=iid, values=(label, title[:92], status, updated[:19]))
+                self.lesson_material_rows[iid]=draft
+        except tk.TclError:
+            self.lesson_material_tree=None
+
+    def _open_lesson_materials(self):
+        try:
+            context=self._context()
+        except Exception as exc:
+            messagebox.showinfo("Select a lesson", "Choose a school chapter or CSIT course/unit first. " + str(exc), parent=self)
+            return
+        self._persist_before_selection_change(
+            content_label=self.active_content_label or self.content_label.get(),
+            context=self.active_context or context,
+        )
+        window=tk.Toplevel(self)
+        window.title("Lesson Materials — " + str(context.get("label") or context.get("chapterTitle") or "Selected lesson"))
+        window.geometry("940x470")
+        window.transient(self)
+        frame=ttk.Frame(window,padding=12);frame.pack(fill="both",expand=True)
+        ttk.Label(
+            frame,
+            text="Every row is a separate private item stored under this exact Grade/Subject/Chapter/Topic location. "
+                 "Double-click a row to reopen it. Switching the Content type also restores the matching item.",
+            wraplength=900,foreground="#475569",justify="left"
+        ).pack(anchor="w",pady=(0,8))
+        columns=("type","title","status","updated")
+        tree=ttk.Treeview(frame,columns=columns,show="headings",height=13)
+        for column,label,width in (
+            ("type","Material type",180),("title","Title / question",470),
+            ("status","Status",110),("updated","Last saved",145)
+        ):
+            tree.heading(column,text=label)
+            tree.column(column,width=width,anchor="w")
+        scroll=ttk.Scrollbar(frame,orient="vertical",command=tree.yview)
+        tree.configure(yscrollcommand=scroll.set)
+        tree.pack(side="left",fill="both",expand=True)
+        scroll.pack(side="right",fill="y")
+        self.lesson_material_tree=tree
+        self.lesson_material_rows={}
+        self._refresh_lesson_materials()
+        def open_selected(_event=None):
+            selection=tree.selection()
+            if not selection:
+                return
+            draft=self.lesson_material_rows.get(selection[0])
+            if not draft:
+                return
+            self._persist_before_selection_change(
+                content_label=self.active_content_label or self.content_label.get(),
+                context=self.active_context or context,
+            )
+            self._load_draft(draft)
+            self._show_workspace("study")
+            self.status.set("Reopened lesson material · local/private · no other material was overwritten.")
+            window.destroy()
+        tree.bind("<Double-1>",open_selected)
+        buttons=ttk.Frame(frame);buttons.pack(fill="x",pady=(8,0))
+        ttk.Button(buttons,text="Open selected",command=open_selected).pack(side="left")
+        ttk.Button(buttons,text="Refresh list",command=self._refresh_lesson_materials).pack(side="left",padx=6)
+        ttk.Button(buttons,text="Close",command=window.destroy).pack(side="right")
+
     def _open_mcq_manager(self, initial_context: dict | None = None):
         SchoolMcqManagerWindow(
             self, ROOT, self.sync_client, self.admin_client,
             self._ensure_cloud_store, self.subjects, self.chapters,
             preview_callback=self._preview_draft,
             initial_context=initial_context,
+            drafts_root=DRAFT_ROOT,
         )
 
     def _open_mcq_manager_for_current_lesson(self):
@@ -2465,6 +2556,7 @@ class ContentStudio(tk.Tk):
                 self._ensure_cloud_store, self.subjects, self.chapters,
                 preview_callback=self._preview_draft,
                 initial_context=context,
+                drafts_root=DRAFT_ROOT,
             )
         except Exception as exc:
             messagebox.showinfo("Select a school lesson", str(exc), parent=self)
@@ -2933,7 +3025,7 @@ class ContentStudio(tk.Tk):
         if not self.suppress_autosave:
             try:
                 data=self._draft_data(context_override=context, content_label_override=content_label, allow_invalid_fields=True)
-                if data["title"] or data["body"].strip() or data["question"] or data.get("fields"):
+                if data["title"].strip() or data["body"].strip() or data["question"].strip():
                     DRAFT_ROOT.mkdir(parents=True,exist_ok=True)
                     atomic_json(DRAFT_ROOT/(data["id"]+".json"),data)
                     atomic_json(DRAFT_ROOT/"recovery.json",data)
@@ -3351,14 +3443,14 @@ class ContentStudio(tk.Tk):
             data=self._draft_data(allow_invalid_fields=True)
             if not has_recoverable_draft_content(data):return
             DRAFT_ROOT.mkdir(parents=True,exist_ok=True);path=DRAFT_ROOT/(data["id"]+".json");atomic_json(path,data);atomic_json(DRAFT_ROOT/"recovery.json",data)
-            self.current_id=data["id"];self.status.set("Autosaved privately on this computer · not visible to students")
+            self.current_id=data["id"];self.status.set("Autosaved privately on this computer · not visible to students");self._refresh_lesson_materials()
         except Exception as exc:self.status.set("Autosave needs attention: "+str(exc))
     def _save_draft(self):
         try:
             d=self._draft_data(allow_invalid_fields=True)
             if not d["title"]:raise ValueError("Enter a title before saving")
             DRAFT_ROOT.mkdir(parents=True,exist_ok=True);atomic_json(DRAFT_ROOT/(d["id"]+".json"),d);atomic_json(DRAFT_ROOT/"recovery.json",d)
-            self.current_id=d["id"];self.status.set("Draft saved ✓ · local/private · not published")
+            self.current_id=d["id"];self.status.set("Draft saved ✓ · local/private · not published");self._refresh_lesson_materials()
         except Exception as exc:messagebox.showerror("Draft not saved",str(exc),parent=self)
     def _load_draft(self,d):
         self.active_adapter = None
