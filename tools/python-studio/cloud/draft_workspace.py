@@ -32,11 +32,15 @@ QUESTION_TYPE_BY_LABEL = {
     "Numerical / derivation": "numerical",
 }
 
+MCQ_CONTENT_LABEL = "Multiple-choice question (MCQ)"
+
+
 VISIBLE_CONTENT_LABELS = (
     "Chapter notes",
     "Very short answer question",
     "Short answer question",
     "Long answer question",
+    MCQ_CONTENT_LABEL,
     "Conceptual question",
     "Definition question",
     "Vocabulary question",
