@@ -1141,17 +1141,28 @@ class CsitMcqManagerWindow(tk.Toplevel):
             self.listbox.selection_set(select_index)
             self.listbox.see(select_index)
 
+    def _store_current_in_queue(self, *, required: bool) -> bool:
+        """Sync unsaved editor fields into the queue before save or public publishing."""
+        has_question = bool(self.question_text.get("1.0", "end-1c").strip())
+        if not has_question:
+            if required:
+                raise ValueError("Enter an MCQ question before continuing.")
+            return False
+        record = self._read_current()
+        selected = self._selected_index()
+        if selected is None:
+            self.items.append(record)
+            self._refresh_list()
+            self._clear_fields()
+        else:
+            self.items[selected] = record
+            self._refresh_list(selected)
+        self.status_var.set(f"{len(self.items)} MCQ(s) queued for {self.course.get('courseCode')} Unit {self.unit.get('unitNumber')}.")
+        return True
+
     def _add_or_update(self) -> None:
         try:
-            record = self._read_current()
-            selected = self._selected_index()
-            if selected is None:
-                self.items.append(record)
-                selected = len(self.items) - 1
-            else:
-                self.items[selected] = record
-            self._refresh_list(selected)
-            self.status_var.set(f"{len(self.items)} MCQ(s) queued for {self.course.get('courseCode')} Unit {self.unit.get('unitNumber')}.")
+            self._store_current_in_queue(required=True)
         except Exception as exc:
             messagebox.showerror("MCQ not added", str(exc), parent=self)
 
@@ -1202,9 +1213,9 @@ class CsitMcqManagerWindow(tk.Toplevel):
 
     def _save_private_draft(self) -> None:
         try:
+            self._store_current_in_queue(required=not self.items)
             if not self.items:
-                selected = self._read_current()
-                self.items.append(selected)
+                raise ValueError("Add at least one MCQ before saving a private draft.")
             store = self.get_cloud_store()
             if not self.cloud_draft_id:
                 self.cloud_draft_id = f"csit-mcq-draft-{self.course.get('id')}-{self.unit.get('id')}-{uuid.uuid4().hex[:8]}"
@@ -1260,13 +1271,10 @@ class CsitMcqManagerWindow(tk.Toplevel):
             messagebox.showerror("Could not load private drafts", str(exc), parent=self)
 
     def _publish_batch(self) -> None:
-        if not self.items:
-            try:
-                self.items.append(self._read_current())
-            except Exception as exc:
-                messagebox.showerror("No MCQs to publish", str(exc), parent=self)
-                return
         try:
+            self._store_current_in_queue(required=not self.items)
+            if not self.items:
+                raise ValueError("Add at least one MCQ to the unit queue before publishing.")
             result = self.on_publish(self.items, self.context)
             if not result:
                 return
