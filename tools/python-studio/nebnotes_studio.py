@@ -133,6 +133,7 @@ CONTENT_TYPES = {
     "Long answer question": "school-question",
     "Conceptual question": "school-question",
     "Definition question": "school-question",
+    "Vocabulary question": "school-question",
     "Diagram-based question": "school-question",
     "Comprehension question": "school-question",
     "Critical-thinking question": "school-question",
@@ -801,7 +802,7 @@ def build_school_record(draft: dict) -> tuple[str, dict]:
     if kind in {"school-question", "school-numerical"}:
         qtype = fields.get("type") or ("numerical" if kind == "school-numerical" else "sa")
         steps = fields.get("intermediateSteps")
-        if qtype not in {"vsa", "sa", "la", "conceptual", "numerical", "derivation", "definition", "diagram", "comprehension", "critical_thinking", "grammar", "writing"}:
+        if qtype not in {"vsa", "sa", "la", "conceptual", "numerical", "derivation", "definition", "diagram", "vocabulary", "comprehension", "critical_thinking", "grammar", "writing"}:
             raise ValueError(f"Unsupported school question format: {qtype}")
         if not steps: steps = [line.strip() for line in body.splitlines() if line.strip()]
         answer = fields.get("finalAnswer") or body.strip()
@@ -1939,8 +1940,9 @@ class ContentStudio(tk.Tk):
         self.ubox=ttk.Combobox(self.bach_frame,textvariable=self.unit,state="readonly",width=38); self.ubox.pack(side="left",padx=5,fill="x",expand=True); self.ubox.bind("<<ComboboxSelected>>",lambda _e:self._unit_selected())
         row2=ttk.Frame(root); row2.pack(fill="x",pady=(0,7))
         self.content_type_row=row2
-        ttk.Label(row2,text="Content type").pack(side="left")
+        ttk.Label(row2,text="What are you adding?").pack(side="left")
         self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(VISIBLE_CONTENT_LABELS),state="readonly",width=39); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
+        ttk.Label(root,text="Each choice is a separate item under the selected lesson. Switch types to reopen saved notes, answers or numericals; use “New item in this lesson” to add another item of the same type.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
@@ -2544,9 +2546,9 @@ class ContentStudio(tk.Tk):
     def _save_cloud_draft(self):
         try:
             store = self._ensure_cloud_store()
-            draft = self._draft_data()
-            if not draft["title"] and not draft["body"].strip():
-                raise ValueError("Add a title or content before saving to cloud.")
+            draft = self._draft_data(allow_invalid_fields=True)
+            if not draft_has_authored_content(draft, already_saved=bool(self.current_id)):
+                raise ValueError("Add lesson text, a question, an answer or structured content before saving to cloud.")
             try:
                 result = store.create_or_save_draft(draft, expected_sha=self.cloud_sha)
             except ConcurrentEditError as conflict:
@@ -3342,6 +3344,8 @@ class ContentStudio(tk.Tk):
     def _save_draft(self):
         try:
             d=self._draft_data(allow_invalid_fields=True)
+            if not draft_has_authored_content(d, already_saved=bool(self.current_id)):
+                raise ValueError("Add lesson text, a question, an answer, a summary or structured content before saving. The default chapter title alone is not content.")
             if not d["title"]:raise ValueError("Enter a title before saving")
             DRAFT_ROOT.mkdir(parents=True,exist_ok=True);atomic_json(DRAFT_ROOT/(d["id"]+".json"),d);atomic_json(DRAFT_ROOT/"recovery.json",d)
             self.current_id=d["id"];self.status.set("Draft saved ✓ · local/private · not published")
