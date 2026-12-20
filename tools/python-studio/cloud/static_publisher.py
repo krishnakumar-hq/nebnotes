@@ -161,7 +161,28 @@ def apply_static_record_patch(
 
     if target.suffix == ".json":
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if PurePosixPath(rel_path).as_posix() == "shared/data/publishedMcqs.json":
+            current = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
+            if not isinstance(current, list):
+                raise ValueError("The published MCQ registry must be a JSON array.")
+            record_id = str(record.get("id") or "").strip()
+            if not record_id:
+                raise ValueError("A stable MCQ ID is required for publication.")
+            matches = [
+                i for i, item in enumerate(current)
+                if isinstance(item, dict) and item.get("id") == record_id
+            ]
+            if mode == "create" and matches:
+                raise ValueError(f"Published MCQ ID already exists: {record_id}")
+            if matches:
+                current[matches[0]] = record
+                for index in reversed(matches[1:]):
+                    del current[index]
+            else:
+                current.append(record)
+            target.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        else:
+            target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     else:
         patcher = tool_root / "scripts/studio_ts_patcher.mjs"
         if not patcher.is_file():
