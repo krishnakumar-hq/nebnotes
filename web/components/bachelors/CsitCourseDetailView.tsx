@@ -1185,6 +1185,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
             programme="csit"
             courseId={course.id}
             unitId={focusedUnit.id}
+            unitNumber={focusedUnit.unitNumber}
             subjectTitle={course.courseCode + ' · ' + course.title}
             chapters={[{
               id: focusedUnit.id,
