@@ -53,6 +53,7 @@ def build_school_mcq_record(
     record: dict[str, Any] = dict(existing_record) if existing_record else {}
     record.update({
         "id": (mcq_id or record.get("id") or "").strip(),
+        "programme": "school",
         "chapterId": chapter_id or record.get("chapterId", ""),
         "subjectId": subject_id or record.get("subjectId", ""),
         "grade": str(grade or record.get("grade", "")),
