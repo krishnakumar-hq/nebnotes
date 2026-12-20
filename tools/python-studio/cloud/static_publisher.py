@@ -17,6 +17,68 @@ from urllib.parse import unquote
 from typing import Any
 
 
+def merge_published_mcq_registry(
+    current: list[dict[str, Any]],
+    record: dict[str, Any],
+    mode: str = "create",
+) -> list[dict[str, Any]]:
+    """Validate and insert/update one server-graded MCQ in the public registry."""
+    if mode not in {"create", "upsert"}:
+        raise ValueError("Published MCQ registry supports only create or upsert.")
+    if not isinstance(record, dict) or record.get("type") != "mcq":
+        raise ValueError("Only canonical MCQ records can enter the published MCQ registry.")
+    if record.get("status") != "published":
+        raise ValueError("Only records with Published status can be added to the public registry.")
+    record_id = str(record.get("id") or "").strip()
+    if not record_id or not re.fullmatch(r"[A-Za-z0-9:_./-]{1,120}", record_id):
+        raise ValueError("A valid stable MCQ ID is required.")
+    programme = str(record.get("programme") or "school")
+    if programme not in {"school", "csit"}:
+        raise ValueError("MCQ programme must be school or csit.")
+    if programme == "school":
+        if not str(record.get("grade") or "").strip() or not str(record.get("subjectId") or "").strip() or not str(record.get("chapterId") or "").strip():
+            raise ValueError("School MCQs must be bound to Grade, Subject and Chapter.")
+    elif not str(record.get("courseId") or "").strip() or not str(record.get("unitId") or "").strip():
+        raise ValueError("CSIT MCQs must be bound to Course and Unit.")
+
+    key = str(record.get("correctOptionKey") or "").strip().upper()
+    if key not in {"A", "B", "C", "D"}:
+        raise ValueError("A valid A-D correct answer is required.")
+    if not str(record.get("questionText") or "").strip():
+        raise ValueError("MCQ question text is required.")
+    if not str(record.get("mcqExplanation") or "").strip():
+        raise ValueError("A detailed answer explanation is required.")
+    options = record.get("options")
+    if not isinstance(options, list) or len(options) != 4:
+        raise ValueError("Every published MCQ must have exactly four options.")
+    normalized: dict[str, str] = {}
+    for option in options:
+        if not isinstance(option, dict):
+            raise ValueError("Every MCQ option must be an object.")
+        option_key = str(option.get("key") or "").strip().upper()
+        option_text = str(option.get("text") or "").strip()
+        if option_key not in {"A", "B", "C", "D"} or not option_text or option_key in normalized:
+            raise ValueError("Every A-D option must have unique key and non-empty text.")
+        normalized[option_key] = option_text
+    if set(normalized) != {"A", "B", "C", "D"}:
+        raise ValueError("All four A-D options are required.")
+
+    rows = list(current)
+    matches = [
+        index for index, item in enumerate(rows)
+        if isinstance(item, dict) and item.get("id") == record_id
+    ]
+    if mode == "create" and matches:
+        raise ValueError(f"Published MCQ ID already exists: {record_id}")
+    if matches:
+        rows[matches[0]] = dict(record)
+        for index in reversed(matches[1:]):
+            del rows[index]
+    else:
+        rows.append(dict(record))
+    return rows
+
+
 def build_school_mcq_record(
     *,
     mcq_id: str,
@@ -164,24 +226,10 @@ def apply_static_record_patch(
         target.parent.mkdir(parents=True, exist_ok=True)
         if PurePosixPath(rel_path).as_posix() == "shared/data/publishedMcqs.json":
             current = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
-            if not isinstance(current, list):
-                raise ValueError("The published MCQ registry must be a JSON array.")
-            record_id = str(record.get("id") or "").strip()
-            if not record_id:
-                raise ValueError("A stable MCQ ID is required for publication.")
-            matches = [
-                i for i, item in enumerate(current)
-                if isinstance(item, dict) and item.get("id") == record_id
-            ]
-            if mode == "create" and matches:
-                raise ValueError(f"Published MCQ ID already exists: {record_id}")
-            if matches:
-                current[matches[0]] = record
-                for index in reversed(matches[1:]):
-                    del current[index]
-            else:
-                current.append(record)
-            target.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            if not isinstance(current, list) or any(not isinstance(item, dict) for item in current):
+                raise ValueError("The published MCQ registry must be an array of objects.")
+            updated_registry = merge_published_mcq_registry(current, record, mode=mode)
+            target.write_text(json.dumps(updated_registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         else:
             target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     else:
