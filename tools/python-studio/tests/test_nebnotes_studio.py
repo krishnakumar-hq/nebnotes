@@ -194,10 +194,25 @@ class ContentModelTests(unittest.TestCase):
         self.assertEqual(kind, "bachelor")
         self.assertEqual(row["attachments"][0]["label"], "Reference PDF")
 
-    def test_bachelor_mcq_resources_are_blocked_because_correct_index_is_client_visible(self):
-        draft = base_draft("bachelor-resource", context={"programme": "csit", "courseId": "csit-2079-csc116", "courseCode": "CSC116", "semesterNumber": 1, "unitId": "csc116-unit-1", "unitNumber": 1}, fields={"resourceType": "mcqs", "questions": [{"question": "1+1?", "options": ["1", "2"], "correctIndex": 1}]})
-        with self.assertRaisesRegex(ValueError, "correctIndex in client-side resources"):
-            studio.validate_draft(draft, COURSES)
+    def test_bachelor_mcqs_are_extracted_to_server_registry_not_client_resource(self):
+        draft = base_draft(
+            "bachelor-resource",
+            context={"programme": "csit", "courseId": "csit-2079-csc116", "courseCode": "CSC116",
+                     "semesterNumber": 1, "unitId": "csc116-unit-1", "unitNumber": 1},
+            fields={"resourceType": "mcqs", "questions": [{
+                "question": "Which symbol starts a single-line comment in C?",
+                "options": ["//", "/*", "#", "<!--"],
+                "correctIndex": 0,
+                "answer": "The // sequence starts a single-line comment in C.",
+            }]},
+        )
+        kind, row = studio.validate_draft(draft, COURSES)
+        self.assertEqual(kind, "bachelor")
+        self.assertEqual(row["questions"], [])
+        self.assertEqual(len(row["_publishedMcqs"]), 1)
+        self.assertEqual(row["_publishedMcqs"][0]["courseId"], "csit-2079-csc116")
+        self.assertEqual(row["_publishedMcqs"][0]["unitId"], "csc116-unit-1")
+        self.assertEqual(row["_publishedMcqs"][0]["correctOptionKey"], "A")
 
     def test_school_curriculum_location_is_checked_against_latest_catalogue(self):
         catalog = {
