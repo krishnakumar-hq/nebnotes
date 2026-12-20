@@ -16,11 +16,11 @@ import {
 } from './humanitiesEducationLawCurriculum';
 
 export const GRADES: { id: GradeId; name: string; nepaliName: string; level: string; description: string }[] = [
-  { id: '12', name: 'Grade 12', nepaliName: 'कक्षा १२', level: 'NEB Higher Secondary', description: 'National Examinations Board final graduation level (Science, Management, Humanities)' },
-  { id: '11', name: 'Grade 11', nepaliName: 'कक्षा ११', level: 'NEB Higher Secondary', description: 'Foundational higher secondary syllabus under CDC revised credit framework' },
-  { id: '10', name: 'Grade 10 (SEE)', nepaliName: 'कक्षा १० (एसईई)', level: 'Secondary Education Exam', description: 'Comprehensive SEE preparation with model tests and specification grid solutions' },
+  { id: '12', name: 'Grade 12', nepaliName: 'कक्षा १२', level: 'National Examinations Board (NEB) Higher Secondary', description: 'Final higher-secondary grade under the National Examinations Board (NEB), aligned with the Curriculum Development Centre (CDC) curriculum across Science, Management and other streams.' },
+  { id: '11', name: 'Grade 11', nepaliName: 'कक्षा ११', level: 'National Examinations Board (NEB) Higher Secondary', description: 'Foundational higher-secondary grade under the National Examinations Board (NEB), following the Curriculum Development Centre (CDC) curriculum and National Curriculum Framework (NCF).' },
+  { id: '10', name: 'Grade 10 (SEE)', nepaliName: 'कक्षा १० (एसईई)', level: 'Secondary Education Examination (SEE)', description: 'Preparation for Nepal’s Secondary Education Examination (SEE), with curriculum-aligned subjects, model tests and specification-grid practice.' },
   { id: '9', name: 'Grade 9', nepaliName: 'कक्षा ९', level: 'Secondary Level', description: 'Core secondary conceptual foundation in Science, Math, Computer Science, and Languages' },
-  { id: '8', name: 'Grade 8 (BLE)', nepaliName: 'कक्षा ८ (बीएलई)', level: 'Basic Level Exam', description: 'Municipality-level board examination curriculum and practice materials' },
+  { id: '8', name: 'Grade 8 (BLE)', nepaliName: 'कक्षा ८ (बीएलई)', level: 'Basic Level Examination (BLE)', description: 'Basic Level Examination (BLE) preparation using the applicable municipal and school curriculum, with practice resources for core subjects.' },
   { id: '7', name: 'Grade 7', nepaliName: 'कक्षा ७', level: 'Basic Level', description: 'Integrated basic science (11 units), math, and social studies conceptual learning' },
   { id: '6', name: 'Grade 6', nepaliName: 'कक्षा ६', level: 'Basic Level', description: 'Transition to structured secondary foundation with clear, visual guides' },
 ];
