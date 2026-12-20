@@ -99,7 +99,13 @@ D1-managed notices/results remain separate and are updated using **Update in D1 
 
 ### School notes, questions, worked examples, assignments and model papers
 
-Use **Create content** for new material. Select the exact grade, stream, subject, and chapter, choose the content type, add a title and summary, then write the body in Markdown and LaTeX. Use the media controls for supported images, video, PDF, PowerPoint, and Word resources.
+Use **Study Content**. Select Grade → Stream → Subject → Chapter, then choose the material type. Write the complete chapter in **Markdown + LaTeX Source**. For a question/answer item, put the exam question in **Question / prompt** and its answer or worked solution in the main source editor. Use **New item in this lesson** for the next separate question.
+
+Each material type is an independent item under the selected lesson. Switching types saves the current item and reopens the matching item for that same lesson. If the primary local save fails, the selection change is cancelled and the editor is retained; do not close the app until the save error has been resolved.
+
+Use **Lesson Materials…** to see and reopen all saved items for the current Grade/Stream/Subject/Chapter/Topic. Use **MCQs for this lesson…** (or **Questions and MCQs** in navigation) to create MCQs. Batch import saves every parsed MCQ as a separate private item under that exact lesson; 22 parsed questions become 22 individually identified lesson items. Public MCQ release remains disabled until answer checking is safely server-side.
+
+The source editor is the normal authoring path. **Visual Layout** is an optional alternative for arranging headings, paragraphs, equations, lists, tables, diagrams and attachments. You do not need to manually create visual blocks when writing Markdown + LaTeX. **Optional metadata (Advanced)** is structured JSON for site fields; most authors should leave it unchanged. **Templates…** inserts a previewed outline at the cursor and does not generate academic answers.
 
 Use **Preview in website renderer** before publishing. Use **Publish · Create GitHub PR** to stage repository-backed content in a separate branch and open a pull request. It does not merge the pull request and does not deploy production.
 
