@@ -36,8 +36,8 @@ vars = { NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaSyAENLq9pi23E6RezBdkIGweAUAfwvOz3Vk
 
 [[env.preview.d1_databases]]
 binding = "ANALYTICS_DB"
-database_name = "nebnotes-analytics"
-database_id = "3d8781aa-d239-4cad-b177-4cc15a4cb79a"
+database_name = "nebnotes-analytics-preview"
+database_id = "37131cb4-edd4-4aad-867c-e8c49bf6bc57"
 migrations_dir = "../migrations"
 
 # Cloudflare D1 Free-Tier Binary BLOB Media Database (Preview — isolated from Production)
