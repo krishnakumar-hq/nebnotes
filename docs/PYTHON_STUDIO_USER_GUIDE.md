@@ -122,12 +122,13 @@ When you write in Markdown + LaTeX Source, the visual view is created from that 
 Do not use the old general Content type called “MCQ — draft only”. New MCQs are created from **MCQs for this lesson…**.
 
 1. Select the correct Grade, Stream, Subject, Chapter and optional Topic.
-2. Click **MCQs for this lesson…**. The manager opens with that exact lesson selected.
-3. Click **Import Text…** and paste numbered questions with options A–D, an Answer/Key line, and optional Explanation/Marks.
-4. Click **Parse MCQs**. Inspect every row. Missing options, missing answer keys or ambiguous keys are marked for review.
-5. Click **Save ALL as private lesson drafts**. Each MCQ becomes a separate private item with the same lesson context.
-6. Open **Lesson Materials…** in Study Content to see the imported MCQs beside the chapter notes and other question types. Double-click one to reopen it.
-7. Use **Preview as Student** or **Preview in Website Renderer** to inspect the MCQ.
+2. Click **MCQs for this lesson…**. The manager opens with that exact lesson selected; Grade, Subject, Chapter, Topic and Subtopic carry over.
+3. Use the separate **Topic**, **Subtopic** and optional **Curriculum ref** fields for the question. Topic/Subtopic identify where the MCQ belongs; Curriculum ref is an optional source/curriculum identifier, not the subtopic.
+4. Click **Import Text…** and paste numbered questions with options A–D, an Answer/Key line, and optional Explanation/Marks.
+5. Click **Parse MCQs**. Inspect every row. Missing options, missing answer keys or ambiguous keys are marked for review.
+6. Click **Save ALL as private lesson drafts**. Each MCQ becomes a separate private item with the same lesson context.
+7. Open **Lesson Materials…** in Study Content to see the imported MCQs beside the chapter notes and other question types. Double-click one to reopen it.
+8. Use **Preview as Student** or **Preview in Website Renderer** to inspect the MCQ.
 
 You can also Load Selected into Editor and click **Save Private Lesson Draft** to save or update just one item.
 
