@@ -185,6 +185,32 @@ class LessonWorkspaceTests(unittest.TestCase):
                     {"programme": "school", "grade": "12"},
                 )
 
+    def test_private_mcq_draft_update_reuses_same_id_without_duplicate_file(self):
+        context = {
+            "programme": "school", "grade": "12", "stream": "science",
+            "subjectId": "g12-sci-physics", "chapterId": "g12-phy-c25",
+            "topicTitle": "Earthquake",
+        }
+        item = {
+            "question_text": "What does magnitude measure?",
+            "options": {"A": "Distance", "B": "Size", "C": "Depth", "D": "Time"},
+            "correct_key": "B",
+            "explanation": "Magnitude is a measure of earthquake size.",
+            "marks": 1,
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            first = save_private_lesson_mcq_drafts(root, [item], context)[0]
+            second = save_private_lesson_mcq_drafts(
+                root, [{**item, "explanation": "Updated explanation."}], context,
+                draft_ids=[first["id"]],
+            )[0]
+            files = list(root.glob("draft-mcq-*.json"))
+            self.assertEqual(first["id"], second["id"])
+            self.assertEqual(len(files), 1)
+            stored = json.loads(files[0].read_text(encoding="utf-8"))
+            self.assertEqual(stored["fields"]["mcqExplanation"], "Updated explanation.")
+
     def test_legacy_short_long_label_is_mapped_using_saved_question_type(self):
         short = {"contentLabel": "Short / long answer", "fields": {"type": "sa"}}
         long = {"contentLabel": "Short / long answer", "fields": {"type": "la"}}
