@@ -2090,11 +2090,11 @@ class ContentStudio(tk.Tk):
         self._refresh_content_type_ui()
 
     def _refresh_content_type_ui(self):
+        """Show only the controls relevant to the currently selected content type."""
         if hasattr(self, "mcq_bank_button"):
             self.mcq_bank_button.configure(
                 state="normal" if self.programme.get().startswith("School") else "disabled"
             )
-        """Show only the controls relevant to the currently selected content type."""
         kind=CONTENT_TYPES.get(self.content_label.get(), "")
         try:
             current_fields=self._read_fields()
