@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
 // OpenNext Cloudflare runs Next.js through its Node.js runtime. Route-level
 // Edge Runtime exports are unsupported and can turn individual Worker routes into 500s.
 function collectSourceFiles(directory) {
@@ -13,18 +14,19 @@ function collectSourceFiles(directory) {
     const absolute = path.join(directory, entry.name);
     return entry.isDirectory()
       ? collectSourceFiles(absolute)
-      : /\\.(?:[cm]?[jt]sx?)$/i.test(entry.name)
+      : /\.(?:[cm]?[jt]sx?)$/i.test(entry.name)
         ? [absolute]
         : [];
   });
 }
+
 const appRoot = path.join(root, 'web/app');
 for (const absolute of collectSourceFiles(appRoot)) {
   const relative = path.relative(root, absolute).replaceAll(path.sep, '/');
   const source = fs.readFileSync(absolute, 'utf8');
   assert.doesNotMatch(
     source,
-    /^\\s*export\\s+const\\s+runtime\\s*=\\s*(['"])edge\\1(?:\\s+as\\s+const)?\\s*;?\\s*$/m,
+    /^\s*export\s+const\s+runtime\s*=\s*(['"])edge\1(?:\s+as\s+const)?\s*;?\s*$/m,
     relative + ' must use the OpenNext Node.js runtime; route-level Edge Runtime exports are unsupported.'
   );
 }
@@ -49,10 +51,10 @@ const dryRun = spawnSync(process.execPath, [wranglerCli, 'deploy', '--dry-run', 
   encoding: 'utf8',
   env: { ...process.env, NO_COLOR: '1' },
 });
-const output = `${dryRun.stdout || ''}${dryRun.stderr || ''}`;
+const output = (dryRun.stdout || '') + (dryRun.stderr || '');
 if (dryRun.status !== 0) {
   process.stderr.write(output);
-  throw new Error(`Wrangler Worker dry-run failed with exit ${dryRun.status ?? dryRun.error?.message}.`);
+  throw new Error('Wrangler Worker dry-run failed with exit ' + (dryRun.status ?? dryRun.error?.message) + '.');
 }
 process.stdout.write(output);
 console.log('Cloudflare Worker contract passed: Node runtime-only app routes, static curriculum routes, isolated preview D1 bindings, and Wrangler dry-run bundle validation.');
