@@ -6,38 +6,38 @@ This is a manual authoring tool. You write or paste academic material, validate 
 
 Use the maintained integration checkout:
 
-\`C:\Krishna\EduAPP-cloud-studio-integration\`
+`C:\Krishna\EduAPP-cloud-studio-integration`
 
-Keep the separate preservation checkout \`C:\Krishna\EduAPP\` untouched. Do not clone over it or copy an old Studio folder on top of the integration checkout.
+Keep the separate preservation checkout `C:\Krishna\EduAPP` untouched. Do not clone over it or copy an old Studio folder on top of the integration checkout.
 
 Open PowerShell:
 
-\`\`\`powershell
+```powershell
 Set-Location "C:\Krishna\EduAPP-cloud-studio-integration"
 git status --short --branch
 git rev-parse HEAD
-\`\`\`
+```
 
-Only install the fix after its GitHub pull request has been merged into \`master\`. Then update this integration checkout with the fast-forward-only commands below:
+Only install the fix after its GitHub pull request has been merged into `master`. Then update this integration checkout with the fast-forward-only commands below:
 
-\`\`\`powershell
+```powershell
 git fetch origin
 git merge --ff-only origin/master
-\`\`\`
+```
 
-The repository pins Node.js 24.12.0 in \`.node-version\`. Use that version for the most consistent local environment. Run \`npm ci --legacy-peer-deps\` from the repository root only if diagnostics report missing Node packages or the lockfile/dependencies have changed.
+The repository pins Node.js 24.12.0 in `.node-version`. Use that version for the most consistent local environment. Run `npm ci --legacy-peer-deps` from the repository root only if diagnostics report missing Node packages or the lockfile/dependencies have changed.
 
 Launch:
 
-\`\`\`powershell
+```powershell
 & ".\tools\python-studio\RUN_PYTHON_STUDIO.bat"
-\`\`\`
+```
 
-The launcher creates/maintains \`tools/python-studio/.venv\` and installs the pinned Python requirements when needed.
+The launcher creates/maintains `tools/python-studio/.venv` and installs the pinned Python requirements when needed.
 
 Logs:
-- Startup: \`tools/python-studio/logs/startup.log\`
-- Preview: \`tools/python-studio/drafts/preview-server.log\`
+- Startup: `tools/python-studio/logs/startup.log`
+- Preview: `tools/python-studio/drafts/preview-server.log`
 
 ## 2. One lesson can contain many separate materials
 
