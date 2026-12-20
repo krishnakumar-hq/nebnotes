@@ -8,7 +8,6 @@ export interface PublishedMcqRecord {
   programme?: string;
   grade?: string;
   stream?: string;
-  stream?: string;
   subjectId?: string;
   chapterId?: string;
   topicTitle?: string;
