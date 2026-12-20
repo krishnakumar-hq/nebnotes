@@ -197,6 +197,18 @@ async function runTests() {
   assert.equal(String(storedStudioAttempt.correct_option).toLowerCase(), 'b');
   assert.equal(storedStudioAttempt.is_correct, 1);
   assert.equal(storedStudioAttempt.verification_source, 'server_registry');
+  // The analytics suite shares one in-memory D1 database across scenarios.
+  // Remove this isolated synthetic student from every table before the aggregate tests.
+  const syntheticStudentKey = 'stu_published_mcq_test';
+  const tables = sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>;
+  for (const table of tables) {
+    const safeName = '"' + table.name.replace(/"/g, '""') + '"';
+    const columns = sqlite.prepare('PRAGMA table_info(' + safeName + ')').all() as Array<{ name: string }>;
+    if (columns.some((column) => column.name === 'student_key')) {
+      sqlite.prepare('DELETE FROM ' + safeName + ' WHERE student_key = ?').run(syntheticStudentKey);
+    }
+  }
+  sqlite.prepare('DELETE FROM mcq_attempts WHERE attempt_id = ?').run('attempt-studio-mcq-test-001');
   delete (MCQ_ANSWER_KEY_MAP as Record<string, readonly string[]>)[studioTestId];
   console.log('PASS [1c]: Server-graded published MCQ attempts persist to authenticated student D1 rows');
 
