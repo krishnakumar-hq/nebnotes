@@ -1,45 +1,41 @@
 import { defineConfig, devices } from '@playwright/test';
+import path from 'node:path';
 
-const serverMode = process.env.NEB_E2E_SERVER || 'pages';
+const serverMode = process.env.NEB_E2E_SERVER || 'worker';
 const rawPort = process.env.NEB_E2E_PORT || '3000';
 const e2ePort = Number(rawPort);
 
 if (!Number.isInteger(e2ePort) || e2ePort < 1 || e2ePort > 65535) {
   throw new Error(`Invalid NEB_E2E_PORT: ${rawPort}`);
 }
+if (!['worker', 'node', 'dev'].includes(serverMode)) {
+  throw new Error(`Unsupported NEB_E2E_SERVER: ${serverMode}`);
+}
+if (serverMode === 'worker' && e2ePort !== 3000) {
+  throw new Error('The Cloudflare Worker preview uses port 3000; use NEB_E2E_SERVER=node or dev for a custom port.');
+}
 
 const e2eBaseUrl = `http://127.0.0.1:${e2ePort}`;
-
 const localServerCommand =
   serverMode === 'node'
-    ? `npm --prefix web run start -- --hostname 127.0.0.1 --port ${e2ePort}`
+    ? 'node web/.next/standalone/web/server.js'
     : serverMode === 'dev'
       ? `npm --prefix web run dev -- --hostname 127.0.0.1 --port ${e2ePort}`
-      : `npm --prefix web run e2e:start -- --ip 127.0.0.1 --port ${e2ePort}`;
+      : 'npm --prefix web run e2e:start';
 
 export default defineConfig({
   testDir: './tests/browser',
-
-  // Python Studio's local preview test requires the real Next.js
-  // development server and its dynamically written preview fixture.
-  testIgnore:
-    serverMode === 'dev'
-      ? []
-      : ['**/editor-preview.spec.ts'],
-
+  testIgnore: serverMode === 'dev' ? [] : ['**/editor-preview.spec.ts'],
   fullyParallel: false,
   workers: 1,
-
   reporter: [
     ['list'],
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
   ],
-
   use: {
     baseURL: e2eBaseUrl,
     trace: 'retain-on-failure',
     ...devices['Desktop Chrome'],
-
     launchOptions: process.env.CI
       ? {}
       : {
@@ -48,10 +44,21 @@ export default defineConfig({
             'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
         },
   },
-
   webServer: {
     command: localServerCommand,
     url: e2eBaseUrl,
+    ...(serverMode === 'worker'
+      ? { wait: { stdout: /Ready on http:\/\/(?:localhost|127\.0\.0\.1):3000/ } }
+      : {}),
+    stdout: 'pipe',
+    stderr: 'pipe',
+    env: {
+      XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME || path.resolve('.wrangler-home'),
+      NEB_E2E_PORT: String(e2ePort),
+      NEB_RUNTIME_DIAGNOSTICS: '1',
+      PORT: String(e2ePort),
+      HOSTNAME: '127.0.0.1',
+    },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

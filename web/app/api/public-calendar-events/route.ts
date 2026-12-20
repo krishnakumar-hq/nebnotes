@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../lib/analytics/d1Client';
 import { BoundedRateLimiter, getClientIp } from '../../../lib/securityUtils';
 
-export const runtime = 'edge';
 const limiter = new BoundedRateLimiter(60_000, 120);
 const HEADERS = { 'Cache-Control': 'no-store, max-age=0, must-revalidate', 'X-Content-Type-Options': 'nosniff' };
 function validDate(value: string | null): value is string {

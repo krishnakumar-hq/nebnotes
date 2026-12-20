@@ -4,7 +4,6 @@ import { getClientIp } from '../../../../lib/securityUtils';
 import { checkSharedRateLimit } from '../../../../lib/sharedRateLimit';
 import { verifyTurnstileToken } from '../../../../lib/turnstileServer';
 
-export const runtime = 'edge';
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 20;

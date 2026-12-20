@@ -4,7 +4,6 @@ import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer'
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
-export const runtime = 'edge';
 
 const reviewsLimiter = new BoundedRateLimiter(60_000, 40);
 

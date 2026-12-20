@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { getNoticeBySlug } from '../../../../shared/data/notices';
 import { publicPageMetadata } from '../../../lib/seoMetadata';
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const notice = getNoticeBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const notice = getNoticeBySlug(slug);
   if (!notice) {
     return { title: 'Notice | NEB Notes Nepal', robots: { index: false, follow: false } };
   }

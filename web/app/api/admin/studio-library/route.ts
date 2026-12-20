@@ -9,7 +9,6 @@ import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
  * Keep this Edge route limited to live D1 records so static curriculum datasets
  * are not duplicated into the Cloudflare Pages Functions bundle.
  */
-export const runtime = 'edge';
 
 const limiter = new BoundedRateLimiter(60_000, 60);
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };

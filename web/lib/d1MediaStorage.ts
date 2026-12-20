@@ -1,11 +1,10 @@
 import type { D1DatabaseLike } from './analytics/types';
+import { getCloudflareEnv } from './cloudflareContext';
 import {
   inferManagedAttachmentKind,
   MANAGED_MEDIA_CHUNK_BYTES,
   MAX_MANAGED_MEDIA_BYTES,
 } from './managedContentAttachments';
-
-const CLOUDFLARE_REQUEST_CONTEXT_SYMBOL = Symbol.for('__cloudflare-request-context__');
 
 export const D1_MEDIA_CHUNK_BYTES = MANAGED_MEDIA_CHUNK_BYTES; // 1,500,000 bytes (< 2,000,000 D1 row limit)
 export const D1_MEDIA_MAX_FILE_BYTES = MAX_MANAGED_MEDIA_BYTES; // 20 MiB per file
@@ -102,10 +101,7 @@ export class MediaStorageError extends Error {
 
 export function getMediaDb(): D1DatabaseLike | null {
   try {
-    const ctx = (globalThis as unknown as Record<symbol, { env?: Record<string, unknown> } | undefined>)[
-      CLOUDFLARE_REQUEST_CONTEXT_SYMBOL
-    ];
-    const binding = ctx?.env?.MEDIA_DB as D1DatabaseLike | undefined;
+    const binding = getCloudflareEnv()?.MEDIA_DB as D1DatabaseLike | undefined;
     if (binding && typeof binding.prepare === 'function') {
       return binding;
     }

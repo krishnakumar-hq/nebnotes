@@ -9,7 +9,6 @@ import {
   runRetentionCleanup,
 } from '../../../../lib/analytics/service';
 
-export const runtime = 'edge';
 
 const adminAnalyticsLimiter = new BoundedRateLimiter(60_000, 60);
 

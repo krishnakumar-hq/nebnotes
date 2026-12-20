@@ -22,7 +22,7 @@ const pages = [
   { name: 'admin-sign-in', path: '/admin/login' },
 ];
 
-const screenshotDir = path.resolve('..', 'artifacts/browser-screenshots');
+const screenshotDir = path.resolve(__dirname, '../../artifacts/browser-screenshots');
 
 test.beforeAll(() => fs.mkdirSync(screenshotDir, { recursive: true }));
 

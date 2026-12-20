@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchStaticAsset } from '../../../lib/cloudflareStaticAssets';
 import { preetiToUnicode } from '../../../../shared/utils/preetiToUnicode';
 
-export const runtime = 'edge';
 
 interface CompactSearchRecord {
   id: string;

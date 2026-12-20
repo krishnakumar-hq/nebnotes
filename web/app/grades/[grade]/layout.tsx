@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { GRADES } from '../../../../shared/data/curriculum';
 import { publicPageMetadata } from '../../../lib/seoMetadata';
 
-export function generateMetadata({ params }: { params: { grade: string } }): Metadata {
-  const grade = GRADES.find((item) => item.id === params.grade);
+export async function generateMetadata({ params }: { params: Promise<{ grade: string }> }): Promise<Metadata> {
+  const { grade: gradeId } = await params;
+  const grade = GRADES.find((item) => item.id === gradeId);
   if (!grade) {
     return { title: 'Grade resources | NEB Notes Nepal', robots: { index: false, follow: false } };
   }

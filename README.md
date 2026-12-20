@@ -878,18 +878,15 @@ The repository includes `firestore.rules` and `storage.rules` for access control
 
 Firebase is the primary authentication integration represented by the current web authentication implementation.
 
-### D. Cloudflare Pages
+### D. Cloudflare hosting
 
-The website is configured for Cloudflare Pages deployment.
+The current production deployment remains on Cloudflare Pages. The security modernization branch migrates the build target to a Cloudflare Worker using the OpenNext adapter; production routing will change only after a separate verified preview and rollout.
 
-Cloudflare is responsible for hosting the deployed website and executing the application's supported deployment/runtime configuration.
+The Worker target uses:
 
-The project uses:
-
-- Cloudflare Pages.
-- `@cloudflare/next-on-pages`.
-- Wrangler configuration.
-- Cloudflare D1 for learning analytics and shared rate-limit functionality.
+- `@opennextjs/cloudflare` and Wrangler 4.
+- Cloudflare Workers Static Assets.
+- Cloudflare D1 for learning analytics, managed media and shared rate-limit functionality.
 
 ### E. Cloudflare D1 analytics
 

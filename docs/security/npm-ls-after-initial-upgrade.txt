@@ -1,0 +1,2838 @@
+neb-notes-nepal@1.0.0 C:\Krishna\NEBNotes-Phase2
+├─┬ @types/react-dom@18.3.7
+│ └── @types/react@18.3.32 deduped
+├─┬ @types/react@18.3.32
+│ ├── @types/prop-types@15.7.15
+│ └── csstype@3.2.4
+├─┬ neb-notes-nepal-web@1.0.0 -> .\web
+│ ├─┬ @cloudflare/next-on-pages@1.13.16
+│ │ ├── UNMET OPTIONAL DEPENDENCY @cloudflare/workers-types@^4.20240208.0
+│ │ ├── acorn@8.19.0
+│ │ ├─┬ ast-types@0.14.2
+│ │ │ └── tslib@2.9.1
+│ │ ├── chalk@5.6.2
+│ │ ├─┬ chokidar@3.6.0
+│ │ │ ├─┬ anymatch@3.1.3
+│ │ │ │ ├── normalize-path@3.0.0 deduped
+│ │ │ │ └── picomatch@2.3.2
+│ │ │ ├─┬ braces@3.0.3
+│ │ │ │ └─┬ fill-range@7.1.1
+│ │ │ │   └─┬ to-regex-range@5.0.1
+│ │ │ │     └── is-number@7.0.0
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY fsevents@~2.3.2
+│ │ │ ├─┬ glob-parent@5.1.2
+│ │ │ │ └── is-glob@4.0.3 deduped
+│ │ │ ├─┬ is-binary-path@2.1.0
+│ │ │ │ └── binary-extensions@2.3.0
+│ │ │ ├── is-glob@4.0.3 deduped
+│ │ │ ├── normalize-path@3.0.0 deduped
+│ │ │ └─┬ readdirp@3.6.0
+│ │ │   └── picomatch@2.3.2
+│ │ ├── commander@11.1.0
+│ │ ├── cookie@0.5.0
+│ │ ├─┬ esbuild@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-arm@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-loong64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-android-64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-android-arm64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-darwin-64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-darwin-arm64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-freebsd-64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-freebsd-arm64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-32@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-arm@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-arm64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-mips64le@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-ppc64le@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-riscv64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-s390x@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-netbsd-64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-openbsd-64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-sunos-64@0.15.18
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-windows-32@0.15.18
+│ │ │ ├── esbuild-windows-64@0.15.18
+│ │ │ └── UNMET OPTIONAL DEPENDENCY esbuild-windows-arm64@0.15.18
+│ │ ├─┬ js-yaml@4.3.2
+│ │ │ └── argparse@2.0.1
+│ │ ├─┬ miniflare@3.20250718.3
+│ │ │ ├── @cspotcode/source-map-support@0.8.1 deduped
+│ │ │ ├── acorn-walk@8.3.2
+│ │ │ ├── acorn@8.14.0
+│ │ │ ├── exit-hook@2.2.1
+│ │ │ ├── glob-to-regexp@0.4.1
+│ │ │ ├── stoppable@1.1.0
+│ │ │ ├─┬ undici@5.29.0
+│ │ │ │ └── @fastify/busboy@2.1.1
+│ │ │ ├─┬ workerd@1.20250718.0
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-darwin-64@1.20250718.0
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-darwin-arm64@1.20250718.0
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-linux-64@1.20250718.0
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-linux-arm64@1.20250718.0
+│ │ │ │ └── @cloudflare/workerd-windows-64@1.20250718.0
+│ │ │ ├─┬ ws@8.18.0
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY bufferutil@^4.0.1
+│ │ │ │ └── UNMET OPTIONAL DEPENDENCY utf-8-validate@>=5.0.2
+│ │ │ ├─┬ youch@3.3.4
+│ │ │ │ ├── cookie@0.7.2
+│ │ │ │ ├── mustache@4.2.0
+│ │ │ │ └─┬ stacktracey@2.2.0
+│ │ │ │   ├─┬ as-table@1.0.55
+│ │ │ │   │ └── printable-characters@1.0.42
+│ │ │ │   └─┬ get-source@2.0.12
+│ │ │ │     ├── data-uri-to-buffer@2.0.2
+│ │ │ │     └── source-map@0.6.1
+│ │ │ └── zod@3.22.3
+│ │ ├─┬ next@15.4.11
+│ │ │ ├── @next/env@15.4.11
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-darwin-arm64@15.4.8
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-darwin-x64@15.4.8
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-linux-arm64-gnu@15.4.8
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-linux-arm64-musl@15.4.8
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-linux-x64-gnu@15.4.8
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-linux-x64-musl@15.4.8
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-win32-arm64-msvc@15.4.8
+│ │ │ ├── @next/swc-win32-x64-msvc@15.4.8
+│ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ ├── @playwright/test@1.66.0 deduped
+│ │ │ ├─┬ @swc/helpers@0.5.15
+│ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY babel-plugin-react-compiler@*
+│ │ │ ├── caniuse-lite@1.0.30001820 deduped
+│ │ │ ├── postcss@8.5.32 deduped
+│ │ │ ├── react-dom@18.3.1 deduped
+│ │ │ ├── react@18.3.1 deduped
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY sass@^1.3.0
+│ │ │ ├─┬ sharp@0.34.5
+│ │ │ │ ├── @img/colour@1.1.0 deduped
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-arm64@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-x64@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-arm64@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-x64@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm64@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-ppc64@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-riscv64@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-s390x@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-x64@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-arm64@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-x64@1.2.4
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm64@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-ppc64@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-riscv64@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-s390x@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-x64@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-arm64@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-x64@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-wasm32@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-win32-arm64@0.34.5
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-win32-ia32@0.34.5
+│ │ │ │ ├── @img/sharp-win32-x64@0.34.5
+│ │ │ │ ├── detect-libc@2.1.2 deduped
+│ │ │ │ └── semver@7.8.6 deduped
+│ │ │ └── styled-jsx@5.1.6 deduped
+│ │ ├─┬ package-manager-manager@0.2.0
+│ │ │ ├── js-yaml@4.3.2 deduped
+│ │ │ └─┬ shellac@0.8.0
+│ │ │   └── reghex@1.0.2
+│ │ ├── pcre-to-regexp@1.1.0
+│ │ ├── semver@7.8.6
+│ │ ├─┬ vercel@47.0.4
+│ │ │ ├─┬ @vercel/blob@1.0.2
+│ │ │ │ ├─┬ async-retry@1.3.3
+│ │ │ │ │ └── retry@0.13.1
+│ │ │ │ ├── is-buffer@2.0.5
+│ │ │ │ ├── is-node-process@1.2.0
+│ │ │ │ ├── throttleit@2.1.0
+│ │ │ │ └── undici@5.29.0 deduped
+│ │ │ ├── @vercel/build-utils@12.1.0
+│ │ │ ├── @vercel/detect-agent@0.2.0
+│ │ │ ├─┬ @vercel/express@0.0.13
+│ │ │ │ ├── @vercel/node@5.3.20 deduped
+│ │ │ │ ├─┬ @vercel/static-config@3.1.2
+│ │ │ │ │ ├─┬ ajv@8.6.3
+│ │ │ │ │ │ ├── fast-deep-equal@3.1.3 deduped
+│ │ │ │ │ │ ├── json-schema-traverse@1.0.0
+│ │ │ │ │ │ ├── require-from-string@2.0.2
+│ │ │ │ │ │ └── uri-js@4.4.1 deduped
+│ │ │ │ │ ├─┬ json-schema-to-ts@1.6.4
+│ │ │ │ │ │ ├── @types/json-schema@7.0.15 deduped
+│ │ │ │ │ │ └── ts-toolbelt@6.15.5
+│ │ │ │ │ └── ts-morph@12.0.0 deduped
+│ │ │ │ └─┬ ts-morph@12.0.0
+│ │ │ │   ├─┬ @ts-morph/common@0.11.1
+│ │ │ │   │ ├── fast-glob@3.3.3 deduped
+│ │ │ │   │ ├─┬ minimatch@3.1.5
+│ │ │ │   │ │ └─┬ brace-expansion@1.1.22
+│ │ │ │   │ │   ├── balanced-match@1.0.2
+│ │ │ │   │ │   └── concat-map@0.0.1 deduped
+│ │ │ │   │ ├── mkdirp@1.0.4 deduped
+│ │ │ │   │ └── path-browserify@1.0.1
+│ │ │ │   └── code-block-writer@10.1.1
+│ │ │ ├─┬ @vercel/fun@1.1.6
+│ │ │ │ ├── @tootallnate/once@2.0.0
+│ │ │ │ ├── async-listen@1.2.0
+│ │ │ │ ├─┬ debug@4.3.4
+│ │ │ │ │ └── ms@2.1.2
+│ │ │ │ ├── generic-pool@3.4.2
+│ │ │ │ ├─┬ micro@9.3.5-canary.3
+│ │ │ │ │ ├── arg@4.1.0
+│ │ │ │ │ ├── content-type@1.0.4
+│ │ │ │ │ └─┬ raw-body@2.4.1
+│ │ │ │ │   ├── bytes@3.1.0
+│ │ │ │ │   ├─┬ http-errors@1.7.3
+│ │ │ │ │   │ ├── depd@1.1.2
+│ │ │ │ │   │ ├── inherits@2.0.4 deduped
+│ │ │ │ │   │ ├── setprototypeof@1.1.1
+│ │ │ │ │   │ ├── statuses@1.5.0 deduped
+│ │ │ │ │   │ └── toidentifier@1.0.0
+│ │ │ │ │   ├─┬ iconv-lite@0.4.24
+│ │ │ │ │   │ └── safer-buffer@2.1.2 deduped
+│ │ │ │ │   └── unpipe@1.0.0
+│ │ │ │ ├── ms@2.1.1
+│ │ │ │ ├─┬ node-fetch@2.6.7
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY encoding@^0.1.0
+│ │ │ │ │ └── whatwg-url@5.0.0 deduped
+│ │ │ │ ├─┬ path-match@1.2.4
+│ │ │ │ │ ├─┬ http-errors@1.4.0
+│ │ │ │ │ │ ├── inherits@2.0.1
+│ │ │ │ │ │ └── statuses@1.5.0
+│ │ │ │ │ └─┬ path-to-regexp@1.9.0
+│ │ │ │ │   └── isarray@0.0.1
+│ │ │ │ ├── promisepipe@3.0.0
+│ │ │ │ ├─┬ semver@7.5.4
+│ │ │ │ │ └─┬ lru-cache@6.0.0
+│ │ │ │ │   └── yallist@4.0.0 deduped
+│ │ │ │ ├── stat-mode@0.3.0
+│ │ │ │ ├─┬ stream-to-promise@2.2.0
+│ │ │ │ │ ├── any-promise@1.3.0 deduped
+│ │ │ │ │ ├─┬ end-of-stream@1.1.0
+│ │ │ │ │ │ └─┬ once@1.3.3
+│ │ │ │ │ │   └── wrappy@1.0.2 deduped
+│ │ │ │ │ └─┬ stream-to-array@2.3.0
+│ │ │ │ │   └── any-promise@1.3.0 deduped
+│ │ │ │ ├─┬ tar@6.2.1
+│ │ │ │ │ ├── chownr@2.0.0
+│ │ │ │ │ ├─┬ fs-minipass@2.1.0
+│ │ │ │ │ │ └─┬ minipass@3.3.6
+│ │ │ │ │ │   └── yallist@4.0.0 deduped
+│ │ │ │ │ ├── minipass@5.0.0
+│ │ │ │ │ ├─┬ minizlib@2.1.2
+│ │ │ │ │ │ ├─┬ minipass@3.3.6
+│ │ │ │ │ │ │ └── yallist@4.0.0 deduped
+│ │ │ │ │ │ └── yallist@4.0.0 deduped
+│ │ │ │ │ ├── mkdirp@1.0.4
+│ │ │ │ │ └── yallist@4.0.0
+│ │ │ │ ├── tinyexec@0.3.2
+│ │ │ │ ├── tree-kill@1.2.2
+│ │ │ │ ├── uid-promise@1.0.0
+│ │ │ │ ├─┬ xdg-app-paths@5.1.0
+│ │ │ │ │ └─┬ xdg-portable@7.3.0
+│ │ │ │ │   └── os-paths@4.4.0
+│ │ │ │ └─┬ yauzl-promise@2.1.3
+│ │ │ │   ├─┬ yauzl-clone@1.0.4
+│ │ │ │   │ └── events-intercept@2.0.0
+│ │ │ │   └─┬ yauzl@2.10.0
+│ │ │ │     ├── buffer-crc32@0.2.13
+│ │ │ │     └─┬ fd-slicer@1.1.0
+│ │ │ │       └── pend@1.2.0
+│ │ │ ├── @vercel/go@3.2.3
+│ │ │ ├─┬ @vercel/hono@0.0.21
+│ │ │ │ ├── @vercel/node@5.3.20 deduped
+│ │ │ │ ├── @vercel/static-config@3.1.2 deduped
+│ │ │ │ └── ts-morph@12.0.0 deduped
+│ │ │ ├─┬ @vercel/hydrogen@1.2.4
+│ │ │ │ ├── @vercel/static-config@3.1.2 deduped
+│ │ │ │ └── ts-morph@12.0.0 deduped
+│ │ │ ├─┬ @vercel/next@4.12.4
+│ │ │ │ └─┬ @vercel/nft@0.30.1
+│ │ │ │   ├─┬ @mapbox/node-pre-gyp@2.0.3
+│ │ │ │   │ ├── consola@3.4.2
+│ │ │ │   │ ├── detect-libc@2.1.2 deduped
+│ │ │ │   │ ├─┬ https-proxy-agent@7.0.6
+│ │ │ │   │ │ ├── agent-base@7.1.4
+│ │ │ │   │ │ └── debug@4.4.3 deduped
+│ │ │ │   │ ├── node-fetch@2.7.0 deduped
+│ │ │ │   │ ├─┬ nopt@8.1.0
+│ │ │ │   │ │ └── abbrev@3.0.1
+│ │ │ │   │ ├── semver@7.8.6 deduped
+│ │ │ │   │ └─┬ tar@7.5.24
+│ │ │ │   │   ├─┬ @isaacs/fs-minipass@4.0.1
+│ │ │ │   │   │ └── minipass@7.1.3 deduped
+│ │ │ │   │   ├── chownr@3.0.0
+│ │ │ │   │   ├── minipass@7.1.3 deduped
+│ │ │ │   │   ├─┬ minizlib@3.1.0
+│ │ │ │   │   │ └── minipass@7.1.3 deduped
+│ │ │ │   │   └── yallist@5.0.0
+│ │ │ │   ├─┬ @rollup/pluginutils@5.6.1
+│ │ │ │   │ ├── @types/estree@1.0.11 deduped
+│ │ │ │   │ ├── estree-walker@2.0.2 deduped
+│ │ │ │   │ ├── picomatch@4.0.7 deduped
+│ │ │ │   │ └── UNMET OPTIONAL DEPENDENCY rollup@^1.20.0||^2.0.0||^3.0.0||^4.0.0||^5.0.0
+│ │ │ │   ├─┬ acorn-import-attributes@1.9.5
+│ │ │ │   │ └── acorn@8.19.0 deduped
+│ │ │ │   ├── acorn@8.19.0 deduped
+│ │ │ │   ├── async-sema@3.1.1
+│ │ │ │   ├─┬ bindings@1.5.0
+│ │ │ │   │ └── file-uri-to-path@1.0.0
+│ │ │ │   ├── estree-walker@2.0.2
+│ │ │ │   ├─┬ glob@10.5.0
+│ │ │ │   │ ├─┬ foreground-child@3.3.1
+│ │ │ │   │ │ ├── cross-spawn@7.1.2 deduped
+│ │ │ │   │ │ └── signal-exit@4.1.0 deduped
+│ │ │ │   │ ├─┬ jackspeak@3.4.3
+│ │ │ │   │ │ ├─┬ @isaacs/cliui@8.0.2
+│ │ │ │   │ │ │ ├─┬ string-width-cjs@npm:string-width@4.2.3
+│ │ │ │   │ │ │ │ ├── emoji-regex@8.0.0 deduped
+│ │ │ │   │ │ │ │ ├── is-fullwidth-code-point@3.0.0 deduped
+│ │ │ │   │ │ │ │ └── strip-ansi@6.0.1 deduped
+│ │ │ │   │ │ │ ├─┬ string-width@5.1.2
+│ │ │ │   │ │ │ │ ├── eastasianwidth@0.2.0
+│ │ │ │   │ │ │ │ ├── emoji-regex@9.2.2
+│ │ │ │   │ │ │ │ └── strip-ansi@7.2.0 deduped
+│ │ │ │   │ │ │ ├─┬ strip-ansi-cjs@npm:strip-ansi@6.0.1
+│ │ │ │   │ │ │ │ └── ansi-regex@5.0.1 deduped
+│ │ │ │   │ │ │ ├─┬ strip-ansi@7.2.0
+│ │ │ │   │ │ │ │ └── ansi-regex@6.6.0
+│ │ │ │   │ │ │ ├─┬ wrap-ansi-cjs@npm:wrap-ansi@7.0.0
+│ │ │ │   │ │ │ │ ├── ansi-styles@4.3.0 deduped
+│ │ │ │   │ │ │ │ ├── string-width@4.2.3 deduped
+│ │ │ │   │ │ │ │ └── strip-ansi@6.0.1 deduped
+│ │ │ │   │ │ │ └─┬ wrap-ansi@8.1.0
+│ │ │ │   │ │ │   ├── ansi-styles@6.2.3
+│ │ │ │   │ │ │   ├── string-width@5.1.2 deduped
+│ │ │ │   │ │ │   └── strip-ansi@7.2.0 deduped
+│ │ │ │   │ │ └── @pkgjs/parseargs@0.11.0
+│ │ │ │   │ ├─┬ minimatch@9.0.9
+│ │ │ │   │ │ └─┬ brace-expansion@2.1.8
+│ │ │ │   │ │   └── balanced-match@1.0.2
+│ │ │ │   │ ├── minipass@7.1.3 deduped
+│ │ │ │   │ ├── package-json-from-dist@1.0.1
+│ │ │ │   │ └─┬ path-scurry@1.11.1
+│ │ │ │   │   ├── lru-cache@10.4.3
+│ │ │ │   │   └── minipass@7.1.3 deduped
+│ │ │ │   ├── graceful-fs@4.2.12
+│ │ │ │   ├── node-gyp-build@4.8.4
+│ │ │ │   ├── picomatch@4.0.7 deduped
+│ │ │ │   └── resolve-from@5.0.0
+│ │ │ ├─┬ @vercel/node@5.3.20
+│ │ │ │ ├── @edge-runtime/node-utils@2.3.0
+│ │ │ │ ├── @edge-runtime/primitives@4.1.0
+│ │ │ │ ├─┬ @edge-runtime/vm@3.2.0
+│ │ │ │ │ └── @edge-runtime/primitives@4.1.0 deduped
+│ │ │ │ ├── @types/node@16.18.11
+│ │ │ │ ├── @vercel/build-utils@12.1.0 deduped
+│ │ │ │ ├── @vercel/error-utils@2.0.3
+│ │ │ │ ├── @vercel/nft@0.30.1 deduped
+│ │ │ │ ├── @vercel/static-config@3.1.2 deduped
+│ │ │ │ ├── async-listen@3.0.0
+│ │ │ │ ├── cjs-module-lexer@1.2.3
+│ │ │ │ ├─┬ edge-runtime@2.5.9
+│ │ │ │ │ ├── @edge-runtime/format@2.2.1
+│ │ │ │ │ ├── @edge-runtime/ponyfill@2.4.2
+│ │ │ │ │ ├── @edge-runtime/vm@3.2.0 deduped
+│ │ │ │ │ ├── async-listen@3.0.1
+│ │ │ │ │ ├── mri@1.2.0
+│ │ │ │ │ ├── picocolors@1.0.0
+│ │ │ │ │ ├─┬ pretty-ms@7.0.1
+│ │ │ │ │ │ └── parse-ms@2.1.0
+│ │ │ │ │ ├── signal-exit@4.0.2
+│ │ │ │ │ └─┬ time-span@4.0.0
+│ │ │ │ │   └── convert-hrtime@3.0.0
+│ │ │ │ ├── es-module-lexer@1.4.1
+│ │ │ │ ├─┬ esbuild@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-android-64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-android-arm64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-darwin-64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-darwin-arm64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-freebsd-64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-freebsd-arm64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-32@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-arm@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-arm64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-mips64le@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-ppc64le@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-riscv64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-s390x@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-netbsd-64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-openbsd-64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-sunos-64@0.14.47
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-windows-32@0.14.47
+│ │ │ │ │ ├── esbuild-windows-64@0.14.47
+│ │ │ │ │ └── UNMET OPTIONAL DEPENDENCY esbuild-windows-arm64@0.14.47
+│ │ │ │ ├── etag@1.8.1
+│ │ │ │ ├─┬ node-fetch@2.6.9
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY encoding@^0.1.0
+│ │ │ │ │ └── whatwg-url@5.0.0 deduped
+│ │ │ │ ├── path-to-regexp-updated@npm:path-to-regexp@6.3.0
+│ │ │ │ ├── path-to-regexp@6.1.0
+│ │ │ │ ├── ts-morph@12.0.0 deduped
+│ │ │ │ ├─┬ ts-node@10.9.1
+│ │ │ │ │ ├── @cspotcode/source-map-support@0.8.1 deduped
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @swc/core@>=1.2.50
+│ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @swc/wasm@>=1.2.50
+│ │ │ │ │ ├── @tsconfig/node10@1.0.14
+│ │ │ │ │ ├── @tsconfig/node12@1.0.11
+│ │ │ │ │ ├── @tsconfig/node14@1.0.3
+│ │ │ │ │ ├── @tsconfig/node16@1.0.4
+│ │ │ │ │ ├── @types/node@26.6.12 deduped
+│ │ │ │ │ ├── acorn-walk@8.3.2 deduped
+│ │ │ │ │ ├── acorn@8.19.0 deduped
+│ │ │ │ │ ├── arg@4.1.3
+│ │ │ │ │ ├── create-require@1.1.1
+│ │ │ │ │ ├── diff@4.0.4 deduped invalid: "^9.0.0" from web/node_modules/@opennextjs/aws
+│ │ │ │ │ ├── make-error@1.3.6
+│ │ │ │ │ ├── typescript@5.9.3 deduped
+│ │ │ │ │ ├── v8-compile-cache-lib@3.0.1
+│ │ │ │ │ └── yn@3.1.1
+│ │ │ │ ├── typescript@4.9.5
+│ │ │ │ └─┬ undici@5.28.4
+│ │ │ │   └── @fastify/busboy@2.1.1 deduped
+│ │ │ ├── @vercel/python@5.0.0
+│ │ │ ├─┬ @vercel/redwood@2.3.6
+│ │ │ │ ├── @vercel/nft@0.30.1 deduped
+│ │ │ │ ├── @vercel/static-config@3.1.2 deduped
+│ │ │ │ ├── semver@6.3.1
+│ │ │ │ └── ts-morph@12.0.0 deduped
+│ │ │ ├─┬ @vercel/remix-builder@5.4.12
+│ │ │ │ ├── @vercel/error-utils@2.0.3 deduped
+│ │ │ │ ├── @vercel/nft@0.30.1 deduped
+│ │ │ │ ├── @vercel/static-config@3.1.2 deduped
+│ │ │ │ ├── path-to-regexp-updated@npm:path-to-regexp@6.3.0 deduped
+│ │ │ │ ├── path-to-regexp@6.1.0
+│ │ │ │ └── ts-morph@12.0.0 deduped
+│ │ │ ├── @vercel/ruby@2.2.1
+│ │ │ ├─┬ @vercel/static-build@2.7.22
+│ │ │ │ ├─┬ @vercel/gatsby-plugin-vercel-analytics@1.0.11
+│ │ │ │ │ └── web-vitals@0.2.4
+│ │ │ │ ├─┬ @vercel/gatsby-plugin-vercel-builder@2.0.95
+│ │ │ │ │ ├── @sinclair/typebox@0.25.24
+│ │ │ │ │ ├── @vercel/build-utils@12.1.0 deduped
+│ │ │ │ │ ├─┬ esbuild@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-android-64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-android-arm64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-darwin-64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-darwin-arm64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-freebsd-64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-freebsd-arm64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-32@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-arm@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-arm64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-mips64le@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-ppc64le@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-riscv64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-linux-s390x@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-netbsd-64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-openbsd-64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-sunos-64@0.14.47
+│ │ │ │ │ │ ├── UNMET OPTIONAL DEPENDENCY esbuild-windows-32@0.14.47
+│ │ │ │ │ │ ├── esbuild-windows-64@0.14.47
+│ │ │ │ │ │ └── UNMET OPTIONAL DEPENDENCY esbuild-windows-arm64@0.14.47
+│ │ │ │ │ ├── etag@1.8.1 deduped
+│ │ │ │ │ └─┬ fs-extra@11.1.0
+│ │ │ │ │   ├── graceful-fs@4.2.12 deduped
+│ │ │ │ │   ├─┬ jsonfile@6.2.1
+│ │ │ │ │   │ ├── graceful-fs@4.2.12 deduped
+│ │ │ │ │   │ └── universalify@2.0.1 deduped
+│ │ │ │ │   └── universalify@2.0.1
+│ │ │ │ ├── @vercel/static-config@3.1.2 deduped
+│ │ │ │ └── ts-morph@12.0.0 deduped
+│ │ │ ├─┬ chokidar@4.0.0
+│ │ │ │ └── readdirp@4.1.2
+│ │ │ └── jose@5.9.6
+│ │ └── wrangler@4.176.0 deduped
+│ ├─┬ @opennextjs/cloudflare@1.21.2
+│ │ ├─┬ @ast-grep/napi@0.45.3
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @ast-grep/napi-darwin-arm64@0.45.3
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @ast-grep/napi-darwin-x64@0.45.3
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @ast-grep/napi-linux-arm64-gnu@0.45.3
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @ast-grep/napi-linux-arm64-musl@0.45.3
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @ast-grep/napi-linux-x64-gnu@0.45.3
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @ast-grep/napi-linux-x64-musl@0.45.3
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @ast-grep/napi-win32-arm64-msvc@0.45.3
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @ast-grep/napi-win32-ia32-msvc@0.45.3
+│ │ │ └── @ast-grep/napi-win32-x64-msvc@0.45.3
+│ │ ├─┬ @dotenvx/dotenvx@2.38.2
+│ │ │ ├── @dotenvx/primitives@3.3.1
+│ │ │ ├─┬ @dotenvx/providers@0.3.13
+│ │ │ │ ├── @dotenvx/primitives@4.4.0
+│ │ │ │ └── @dotenvx/tooling@1.0.6 deduped
+│ │ │ ├── @dotenvx/tooling@1.0.6
+│ │ │ ├── undici@6.29.2
+│ │ │ ├─┬ write-file-atomic@5.0.1
+│ │ │ │ ├── imurmurhash@0.1.4 deduped
+│ │ │ │ └── signal-exit@4.1.0
+│ │ │ └─┬ yocto-spinner@1.2.2
+│ │ │   └── yoctocolors@2.2.0
+│ │ ├─┬ @opennextjs/aws@4.3.1
+│ │ │ ├── @ast-grep/napi@0.45.3 deduped
+│ │ │ ├─┬ @aws-sdk/client-cloudfront@3.984.0
+│ │ │ │ ├─┬ @aws-crypto/sha256-browser@5.2.0
+│ │ │ │ │ ├── @aws-crypto/sha256-js@5.2.0 deduped
+│ │ │ │ │ ├─┬ @aws-crypto/supports-web-crypto@5.2.0
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├─┬ @aws-crypto/util@5.2.0
+│ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ ├─┬ @smithy/util-utf8@2.3.0
+│ │ │ │ │ │ │ ├── @smithy/util-buffer-from@2.2.0 deduped
+│ │ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ ├─┬ @aws-sdk/util-locate-window@3.965.10
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├─┬ @smithy/util-utf8@2.3.0
+│ │ │ │ │ │ ├─┬ @smithy/util-buffer-from@2.2.0
+│ │ │ │ │ │ │ ├─┬ @smithy/is-array-buffer@2.2.0
+│ │ │ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-crypto/sha256-js@5.2.0
+│ │ │ │ │ ├── @aws-crypto/util@5.2.0 deduped
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/core@3.982.2
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ ├─┬ @aws-sdk/xml-builder@3.972.45
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├── @aws/lambda-invoke-store@0.3.0
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ ├─┬ @smithy/signature-v4@5.7.6
+│ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ ├── bowser@2.15.1
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/credential-provider-node@3.973.2
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ ├─┬ @aws-sdk/credential-provider-env@3.972.91
+│ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├─┬ @aws-sdk/credential-provider-http@3.973.2
+│ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ ├── @smithy/fetch-http-handler@5.8.1 deduped
+│ │ │ │ │ │ ├── @smithy/node-http-handler@4.14.2 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├─┬ @aws-sdk/credential-provider-ini@3.974.2
+│ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ ├── @aws-sdk/credential-provider-env@3.972.91 deduped
+│ │ │ │ │ │ ├── @aws-sdk/credential-provider-http@3.973.2 deduped
+│ │ │ │ │ │ ├─┬ @aws-sdk/credential-provider-login@3.973.2
+│ │ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ │ ├── @aws-sdk/nested-clients@3.998.10 deduped
+│ │ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ │ ├── @aws-sdk/credential-provider-process@3.972.91 deduped
+│ │ │ │ │ │ ├── @aws-sdk/credential-provider-sso@3.974.2 deduped
+│ │ │ │ │ │ ├── @aws-sdk/credential-provider-web-identity@3.973.2 deduped
+│ │ │ │ │ │ ├─┬ @aws-sdk/nested-clients@3.998.10
+│ │ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ │ ├─┬ @aws-sdk/signature-v4-multi-region@3.996.53
+│ │ │ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ │ │ ├── @smithy/signature-v4@5.7.6 deduped
+│ │ │ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ │ ├── @smithy/fetch-http-handler@5.8.1 deduped
+│ │ │ │ │ │ │ ├── @smithy/node-http-handler@4.14.2 deduped
+│ │ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ ├── @smithy/credential-provider-imds@4.6.0 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├─┬ @aws-sdk/credential-provider-process@3.972.91
+│ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├─┬ @aws-sdk/credential-provider-sso@3.974.2
+│ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ ├── @aws-sdk/nested-clients@3.998.10 deduped
+│ │ │ │ │ │ ├─┬ @aws-sdk/token-providers@3.1194.0
+│ │ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ │ ├── @aws-sdk/nested-clients@3.998.10 deduped
+│ │ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├─┬ @aws-sdk/credential-provider-web-identity@3.973.2
+│ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ ├── @aws-sdk/nested-clients@3.998.10 deduped
+│ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ ├─┬ @smithy/credential-provider-imds@4.6.0
+│ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-host-header@3.972.66
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-logger@3.972.65
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-recursion-detection@3.972.67
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-user-agent@3.972.95
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/region-config-resolver@3.972.69
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/types@3.975.2
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/util-endpoints@3.984.0
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ ├── @smithy/url-parser@4.5.2 deduped
+│ │ │ │ │ ├── @smithy/util-endpoints@3.7.2 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/util-user-agent-browser@3.972.66
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/util-user-agent-node@3.973.81
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/config-resolver@4.7.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/core@3.43.3
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/fetch-http-handler@5.8.1
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/hash-node@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/invalid-dependency@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/middleware-content-length@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/middleware-endpoint@4.7.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/middleware-retry@4.8.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/middleware-serde@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/middleware-stack@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/node-config-provider@4.6.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/node-http-handler@4.14.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/protocol-http@5.6.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/smithy-client@4.15.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/types@4.21.0
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/url-parser@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-base64@4.6.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-body-length-browser@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-body-length-node@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-defaults-mode-browser@4.6.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-defaults-mode-node@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-endpoints@3.7.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-middleware@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-retry@4.6.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-stream@4.8.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-utf8@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/util-waiter@4.6.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ ├─┬ @aws-sdk/client-dynamodb@3.984.0
+│ │ │ │ ├── @aws-crypto/sha256-browser@5.2.0 deduped
+│ │ │ │ ├── @aws-crypto/sha256-js@5.2.0 deduped
+│ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ ├── @aws-sdk/credential-provider-node@3.973.2 deduped
+│ │ │ │ ├─┬ @aws-sdk/dynamodb-codec@3.973.67
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-endpoint-discovery@3.972.43
+│ │ │ │ │ ├─┬ @aws-sdk/endpoint-cache@3.972.11
+│ │ │ │ │ │ ├─┬ mnemonist@0.38.3
+│ │ │ │ │ │ │ └── obliterator@1.6.1
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @aws-sdk/middleware-host-header@3.972.66 deduped
+│ │ │ │ ├── @aws-sdk/middleware-logger@3.972.65 deduped
+│ │ │ │ ├── @aws-sdk/middleware-recursion-detection@3.972.67 deduped
+│ │ │ │ ├── @aws-sdk/middleware-user-agent@3.972.95 deduped
+│ │ │ │ ├── @aws-sdk/region-config-resolver@3.972.69 deduped
+│ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ ├── @aws-sdk/util-endpoints@3.984.0 deduped
+│ │ │ │ ├── @aws-sdk/util-user-agent-browser@3.972.66 deduped
+│ │ │ │ ├── @aws-sdk/util-user-agent-node@3.973.81 deduped
+│ │ │ │ ├── @smithy/config-resolver@4.7.2 deduped
+│ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ ├── @smithy/fetch-http-handler@5.8.1 deduped
+│ │ │ │ ├── @smithy/hash-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/invalid-dependency@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-content-length@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-endpoint@4.7.2 deduped
+│ │ │ │ ├── @smithy/middleware-retry@4.8.2 deduped
+│ │ │ │ ├── @smithy/middleware-serde@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-stack@4.5.2 deduped
+│ │ │ │ ├── @smithy/node-config-provider@4.6.2 deduped
+│ │ │ │ ├── @smithy/node-http-handler@4.14.2 deduped
+│ │ │ │ ├── @smithy/protocol-http@5.6.2 deduped
+│ │ │ │ ├── @smithy/smithy-client@4.15.2 deduped
+│ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ ├── @smithy/url-parser@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-base64@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-body-length-browser@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-body-length-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-defaults-mode-browser@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-defaults-mode-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-endpoints@3.7.2 deduped
+│ │ │ │ ├── @smithy/util-middleware@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-retry@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-utf8@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-waiter@4.6.2 deduped
+│ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ ├─┬ @aws-sdk/client-lambda@3.984.0
+│ │ │ │ ├── @aws-crypto/sha256-browser@5.2.0 deduped
+│ │ │ │ ├── @aws-crypto/sha256-js@5.2.0 deduped
+│ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ ├── @aws-sdk/credential-provider-node@3.973.2 deduped
+│ │ │ │ ├── @aws-sdk/middleware-host-header@3.972.66 deduped
+│ │ │ │ ├── @aws-sdk/middleware-logger@3.972.65 deduped
+│ │ │ │ ├── @aws-sdk/middleware-recursion-detection@3.972.67 deduped
+│ │ │ │ ├── @aws-sdk/middleware-user-agent@3.972.95 deduped
+│ │ │ │ ├── @aws-sdk/region-config-resolver@3.972.69 deduped
+│ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ ├── @aws-sdk/util-endpoints@3.984.0 deduped
+│ │ │ │ ├── @aws-sdk/util-user-agent-browser@3.972.66 deduped
+│ │ │ │ ├── @aws-sdk/util-user-agent-node@3.973.81 deduped
+│ │ │ │ ├── @smithy/config-resolver@4.7.2 deduped
+│ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ ├─┬ @smithy/eventstream-serde-browser@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/eventstream-serde-config-resolver@4.6.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @smithy/eventstream-serde-node@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @smithy/fetch-http-handler@5.8.1 deduped
+│ │ │ │ ├── @smithy/hash-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/invalid-dependency@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-content-length@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-endpoint@4.7.2 deduped
+│ │ │ │ ├── @smithy/middleware-retry@4.8.2 deduped
+│ │ │ │ ├── @smithy/middleware-serde@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-stack@4.5.2 deduped
+│ │ │ │ ├── @smithy/node-config-provider@4.6.2 deduped
+│ │ │ │ ├── @smithy/node-http-handler@4.14.2 deduped
+│ │ │ │ ├── @smithy/protocol-http@5.6.2 deduped
+│ │ │ │ ├── @smithy/smithy-client@4.15.2 deduped
+│ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ ├── @smithy/url-parser@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-base64@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-body-length-browser@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-body-length-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-defaults-mode-browser@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-defaults-mode-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-endpoints@3.7.2 deduped
+│ │ │ │ ├── @smithy/util-middleware@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-retry@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-stream@4.8.2 deduped
+│ │ │ │ ├── @smithy/util-utf8@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-waiter@4.6.2 deduped
+│ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ ├─┬ @aws-sdk/client-s3@3.984.0
+│ │ │ │ ├─┬ @aws-crypto/sha1-browser@5.2.0
+│ │ │ │ │ ├── @aws-crypto/supports-web-crypto@5.2.0 deduped
+│ │ │ │ │ ├── @aws-crypto/util@5.2.0 deduped
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ ├── @aws-sdk/util-locate-window@3.965.10 deduped
+│ │ │ │ │ ├─┬ @smithy/util-utf8@2.3.0
+│ │ │ │ │ │ ├── @smithy/util-buffer-from@2.2.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @aws-crypto/sha256-browser@5.2.0 deduped
+│ │ │ │ ├── @aws-crypto/sha256-js@5.2.0 deduped
+│ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ ├── @aws-sdk/credential-provider-node@3.973.2 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-bucket-endpoint@3.972.71
+│ │ │ │ │ ├── @aws-sdk/middleware-sdk-s3@3.972.98 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-expect-continue@3.972.67
+│ │ │ │ │ ├── @aws-sdk/middleware-sdk-s3@3.972.98 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-flexible-checksums@3.974.75
+│ │ │ │ │ ├─┬ @aws-sdk/checksums@3.1003.0
+│ │ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @aws-sdk/middleware-host-header@3.972.66 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-location-constraint@3.972.64
+│ │ │ │ │ ├── @aws-sdk/middleware-sdk-s3@3.972.98 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @aws-sdk/middleware-logger@3.972.65 deduped
+│ │ │ │ ├── @aws-sdk/middleware-recursion-detection@3.972.67 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-sdk-s3@3.972.98
+│ │ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ │ ├─┬ @aws-sdk/signature-v4-multi-region@3.996.53
+│ │ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ │ ├── @smithy/signature-v4@5.7.6 deduped
+│ │ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-ssec@3.972.64
+│ │ │ │ │ ├── @aws-sdk/middleware-sdk-s3@3.972.98 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @aws-sdk/middleware-user-agent@3.972.95 deduped
+│ │ │ │ ├── @aws-sdk/region-config-resolver@3.972.69 deduped
+│ │ │ │ ├─┬ @aws-sdk/signature-v4-multi-region@3.984.0
+│ │ │ │ │ ├── @aws-sdk/middleware-sdk-s3@3.972.98 deduped
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ ├── @smithy/protocol-http@5.6.2 deduped
+│ │ │ │ │ ├── @smithy/signature-v4@5.7.6 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ ├── @aws-sdk/util-endpoints@3.984.0 deduped
+│ │ │ │ ├── @aws-sdk/util-user-agent-browser@3.972.66 deduped
+│ │ │ │ ├── @aws-sdk/util-user-agent-node@3.973.81 deduped
+│ │ │ │ ├── @smithy/config-resolver@4.7.2 deduped
+│ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ ├── @smithy/eventstream-serde-browser@4.5.2 deduped
+│ │ │ │ ├── @smithy/eventstream-serde-config-resolver@4.6.2 deduped
+│ │ │ │ ├── @smithy/eventstream-serde-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/fetch-http-handler@5.8.1 deduped
+│ │ │ │ ├─┬ @smithy/hash-blob-browser@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @smithy/hash-node@4.5.2 deduped
+│ │ │ │ ├─┬ @smithy/hash-stream-node@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @smithy/invalid-dependency@4.5.2 deduped
+│ │ │ │ ├─┬ @smithy/md5-js@4.5.2
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @smithy/middleware-content-length@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-endpoint@4.7.2 deduped
+│ │ │ │ ├── @smithy/middleware-retry@4.8.2 deduped
+│ │ │ │ ├── @smithy/middleware-serde@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-stack@4.5.2 deduped
+│ │ │ │ ├── @smithy/node-config-provider@4.6.2 deduped
+│ │ │ │ ├── @smithy/node-http-handler@4.14.2 deduped
+│ │ │ │ ├── @smithy/protocol-http@5.6.2 deduped
+│ │ │ │ ├── @smithy/smithy-client@4.15.2 deduped
+│ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ ├── @smithy/url-parser@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-base64@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-body-length-browser@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-body-length-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-defaults-mode-browser@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-defaults-mode-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-endpoints@3.7.2 deduped
+│ │ │ │ ├── @smithy/util-middleware@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-retry@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-stream@4.8.2 deduped
+│ │ │ │ ├── @smithy/util-utf8@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-waiter@4.6.2 deduped
+│ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ ├─┬ @aws-sdk/client-sqs@3.984.0
+│ │ │ │ ├── @aws-crypto/sha256-browser@5.2.0 deduped
+│ │ │ │ ├── @aws-crypto/sha256-js@5.2.0 deduped
+│ │ │ │ ├── @aws-sdk/core@3.982.2 deduped
+│ │ │ │ ├── @aws-sdk/credential-provider-node@3.973.2 deduped
+│ │ │ │ ├── @aws-sdk/middleware-host-header@3.972.66 deduped
+│ │ │ │ ├── @aws-sdk/middleware-logger@3.972.65 deduped
+│ │ │ │ ├── @aws-sdk/middleware-recursion-detection@3.972.67 deduped
+│ │ │ │ ├─┬ @aws-sdk/middleware-sdk-sqs@3.972.54
+│ │ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ │ ├── @aws-sdk/middleware-user-agent@3.972.95 deduped
+│ │ │ │ ├── @aws-sdk/region-config-resolver@3.972.69 deduped
+│ │ │ │ ├── @aws-sdk/types@3.975.2 deduped
+│ │ │ │ ├── @aws-sdk/util-endpoints@3.984.0 deduped
+│ │ │ │ ├── @aws-sdk/util-user-agent-browser@3.972.66 deduped
+│ │ │ │ ├── @aws-sdk/util-user-agent-node@3.973.81 deduped
+│ │ │ │ ├── @smithy/config-resolver@4.7.2 deduped
+│ │ │ │ ├── @smithy/core@3.43.3 deduped
+│ │ │ │ ├── @smithy/fetch-http-handler@5.8.1 deduped
+│ │ │ │ ├── @smithy/hash-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/invalid-dependency@4.5.2 deduped
+│ │ │ │ ├── @smithy/md5-js@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-content-length@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-endpoint@4.7.2 deduped
+│ │ │ │ ├── @smithy/middleware-retry@4.8.2 deduped
+│ │ │ │ ├── @smithy/middleware-serde@4.5.2 deduped
+│ │ │ │ ├── @smithy/middleware-stack@4.5.2 deduped
+│ │ │ │ ├── @smithy/node-config-provider@4.6.2 deduped
+│ │ │ │ ├── @smithy/node-http-handler@4.14.2 deduped
+│ │ │ │ ├── @smithy/protocol-http@5.6.2 deduped
+│ │ │ │ ├── @smithy/smithy-client@4.15.2 deduped
+│ │ │ │ ├── @smithy/types@4.21.0 deduped
+│ │ │ │ ├── @smithy/url-parser@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-base64@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-body-length-browser@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-body-length-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-defaults-mode-browser@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-defaults-mode-node@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-endpoints@3.7.2 deduped
+│ │ │ │ ├── @smithy/util-middleware@4.5.2 deduped
+│ │ │ │ ├── @smithy/util-retry@4.6.2 deduped
+│ │ │ │ ├── @smithy/util-utf8@4.5.2 deduped
+│ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ ├─┬ @node-minify/core@10.5.0
+│ │ │ │ └─┬ @node-minify/utils@10.5.0
+│ │ │ │   ├── fast-glob@3.3.3 deduped
+│ │ │ │   └─┬ gzip-size@7.0.0
+│ │ │ │     └── duplexer@0.1.2
+│ │ │ ├─┬ @node-minify/terser@10.5.0
+│ │ │ │ ├── @node-minify/utils@10.5.0 deduped
+│ │ │ │ └─┬ terser@5.46.0
+│ │ │ │   ├─┬ @jridgewell/source-map@0.3.11
+│ │ │ │   │ ├── @jridgewell/gen-mapping@0.3.13 deduped
+│ │ │ │   │ └── @jridgewell/trace-mapping@0.3.31 deduped
+│ │ │ │   ├── acorn@8.19.0 deduped
+│ │ │ │   ├── commander@2.20.3
+│ │ │ │   └─┬ source-map-support@0.5.21
+│ │ │ │     ├── buffer-from@1.1.2
+│ │ │ │     └── source-map@0.6.1 deduped
+│ │ │ ├── @tsconfig/node18@18.2.8
+│ │ │ ├── aws4fetch@1.0.20
+│ │ │ ├── chalk@5.6.2
+│ │ │ ├── cookie@1.1.1
+│ │ │ ├── diff@4.0.4 invalid: "^9.0.0" from web/node_modules/@opennextjs/aws
+│ │ │ ├── esbuild@0.28.2 deduped
+│ │ │ ├─┬ express@5.3.0
+│ │ │ │ ├─┬ accepts@2.0.0
+│ │ │ │ │ ├─┬ mime-types@3.0.2
+│ │ │ │ │ │ └── mime-db@1.54.0
+│ │ │ │ │ └─┬ negotiator@1.1.0
+│ │ │ │ │   └── content-type@2.1.0
+│ │ │ │ ├─┬ body-parser@2.4.0
+│ │ │ │ │ ├── bytes@3.1.2
+│ │ │ │ │ ├── content-type@2.1.0
+│ │ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ │ ├─┬ http-errors@2.0.1
+│ │ │ │ │ │ ├── depd@2.0.0 deduped
+│ │ │ │ │ │ ├── inherits@2.0.4 deduped
+│ │ │ │ │ │ ├── setprototypeof@1.2.0 deduped
+│ │ │ │ │ │ ├── statuses@2.0.2
+│ │ │ │ │ │ └── toidentifier@1.0.1 deduped
+│ │ │ │ │ ├─┬ iconv-lite@0.7.3
+│ │ │ │ │ │ └── safer-buffer@2.1.2
+│ │ │ │ │ ├── on-finished@2.4.2 deduped
+│ │ │ │ │ ├── qs@6.17.2 deduped
+│ │ │ │ │ ├─┬ raw-body@3.0.2
+│ │ │ │ │ │ ├── bytes@3.1.2 deduped
+│ │ │ │ │ │ ├── http-errors@2.0.1 deduped
+│ │ │ │ │ │ ├── iconv-lite@0.7.3 deduped
+│ │ │ │ │ │ └── unpipe@1.0.0 deduped
+│ │ │ │ │ └── type-is@2.1.0 deduped
+│ │ │ │ ├── content-disposition@2.0.1
+│ │ │ │ ├── content-type@2.1.0
+│ │ │ │ ├── cookie-signature@1.2.2
+│ │ │ │ ├── cookie@0.7.2
+│ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ ├── depd@2.0.0
+│ │ │ │ ├── encodeurl@2.0.3
+│ │ │ │ ├── escape-html@1.0.3
+│ │ │ │ ├── etag@1.8.1 deduped
+│ │ │ │ ├─┬ finalhandler@2.1.1
+│ │ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ │ ├── encodeurl@2.0.3 deduped
+│ │ │ │ │ ├── escape-html@1.0.3 deduped
+│ │ │ │ │ ├── on-finished@2.4.2 deduped
+│ │ │ │ │ ├── parseurl@1.3.3 deduped
+│ │ │ │ │ └── statuses@2.0.2
+│ │ │ │ ├── fresh@2.0.0
+│ │ │ │ ├─┬ http-errors@2.0.1
+│ │ │ │ │ ├── depd@2.0.0 deduped
+│ │ │ │ │ ├── inherits@2.0.4
+│ │ │ │ │ ├── setprototypeof@1.2.0
+│ │ │ │ │ ├── statuses@2.0.2 deduped
+│ │ │ │ │ └── toidentifier@1.0.1
+│ │ │ │ ├── merge-descriptors@2.0.0
+│ │ │ │ ├─┬ mime-types@3.0.2
+│ │ │ │ │ └── mime-db@1.54.0
+│ │ │ │ ├─┬ on-finished@2.4.2
+│ │ │ │ │ └── ee-first@1.1.1
+│ │ │ │ ├─┬ once@1.4.0
+│ │ │ │ │ └── wrappy@1.0.2
+│ │ │ │ ├── parseurl@1.3.3
+│ │ │ │ ├─┬ proxy-addr@2.0.8
+│ │ │ │ │ ├── forwarded@0.2.0
+│ │ │ │ │ └── ipaddr.js@1.9.1
+│ │ │ │ ├─┬ qs@6.17.2
+│ │ │ │ │ ├── es-define-property@1.0.1
+│ │ │ │ │ └── side-channel@1.1.1 deduped
+│ │ │ │ ├── range-parser@1.3.0
+│ │ │ │ ├─┬ router@2.3.0
+│ │ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ │ ├── depd@2.0.0 deduped
+│ │ │ │ │ ├── is-promise@4.0.0
+│ │ │ │ │ ├── parseurl@1.3.3 deduped
+│ │ │ │ │ └── path-to-regexp@8.4.2
+│ │ │ │ ├─┬ send@1.2.1
+│ │ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ │ ├── encodeurl@2.0.3 deduped
+│ │ │ │ │ ├── escape-html@1.0.3 deduped
+│ │ │ │ │ ├── etag@1.8.1 deduped
+│ │ │ │ │ ├── fresh@2.0.0 deduped
+│ │ │ │ │ ├─┬ http-errors@2.0.1
+│ │ │ │ │ │ ├── depd@2.0.0 deduped
+│ │ │ │ │ │ ├── inherits@2.0.4 deduped
+│ │ │ │ │ │ ├── setprototypeof@1.2.0 deduped
+│ │ │ │ │ │ ├── statuses@2.0.2 deduped
+│ │ │ │ │ │ └── toidentifier@1.0.1 deduped
+│ │ │ │ │ ├─┬ mime-types@3.0.2
+│ │ │ │ │ │ └── mime-db@1.54.0
+│ │ │ │ │ ├── ms@2.1.3 deduped
+│ │ │ │ │ ├── on-finished@2.4.2 deduped
+│ │ │ │ │ ├── range-parser@1.3.0 deduped
+│ │ │ │ │ └── statuses@2.0.2
+│ │ │ │ ├─┬ serve-static@2.2.1
+│ │ │ │ │ ├── encodeurl@2.0.3 deduped
+│ │ │ │ │ ├── escape-html@1.0.3 deduped
+│ │ │ │ │ ├── parseurl@1.3.3 deduped
+│ │ │ │ │ └── send@1.2.1 deduped
+│ │ │ │ ├── statuses@2.0.2
+│ │ │ │ ├─┬ type-is@2.1.0
+│ │ │ │ │ ├── content-type@2.1.0
+│ │ │ │ │ ├── media-typer@1.1.1
+│ │ │ │ │ └─┬ mime-types@3.0.2
+│ │ │ │ │   └── mime-db@1.54.0
+│ │ │ │ └── vary@1.1.2
+│ │ │ ├── next@16.5.3 deduped
+│ │ │ ├── path-to-regexp@6.3.0 deduped
+│ │ │ ├── urlpattern-polyfill@10.1.0
+│ │ │ └── yaml@2.9.1
+│ │ ├── ci-info@4.5.0
+│ │ ├─┬ comment-json@4.6.2
+│ │ │ ├── array-timsort@1.0.3
+│ │ │ └── esprima@4.0.1
+│ │ ├─┬ enquirer@2.4.1
+│ │ │ ├── ansi-colors@4.1.3
+│ │ │ └─┬ strip-ansi@6.0.1
+│ │ │   └── ansi-regex@5.0.1
+│ │ ├─┬ esbuild@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/aix-ppc64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-arm@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/darwin-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/darwin-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-ia32@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-loong64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-mips64el@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-ppc64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-riscv64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-s390x@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/openharmony-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/sunos-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/win32-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/win32-ia32@0.28.2
+│ │ │ └── @esbuild/win32-x64@0.28.2
+│ │ ├─┬ glob@14.0.9
+│ │ │ ├─┬ minimatch@11.0.13
+│ │ │ │ ├── @isaacs/nonrecursive-glob-match@1.1.0
+│ │ │ │ └─┬ brace-expansion@5.0.12
+│ │ │ │   └── balanced-match@4.0.4
+│ │ │ ├── minipass@7.1.3
+│ │ │ └─┬ path-scurry@3.0.3
+│ │ │   ├── lru-cache@11.6.3
+│ │ │   └── minipass@7.1.3 deduped
+│ │ ├── next@16.5.3 deduped
+│ │ ├── UNMET OPTIONAL DEPENDENCY rclone.js@^0.6.6
+│ │ ├── resolve.exports@2.0.4
+│ │ ├── ts-tqdm@0.8.6
+│ │ ├── wrangler@4.176.0 deduped
+│ │ └─┬ yargs@18.2.1
+│ │   ├─┬ cliui@9.0.1
+│ │   │ ├─┬ string-width@7.2.0
+│ │   │ │ ├── emoji-regex@10.6.0
+│ │   │ │ ├── get-east-asian-width@1.7.0 deduped
+│ │   │ │ └── strip-ansi@7.2.0 deduped
+│ │   │ ├─┬ strip-ansi@7.2.0
+│ │   │ │ └── ansi-regex@6.6.0
+│ │   │ └─┬ wrap-ansi@9.0.2
+│ │   │   ├── ansi-styles@6.2.3
+│ │   │   ├─┬ string-width@7.2.0
+│ │   │   │ ├── emoji-regex@10.6.0 deduped
+│ │   │   │ ├── get-east-asian-width@1.7.0 deduped
+│ │   │   │ └── strip-ansi@7.2.0 deduped
+│ │   │   └── strip-ansi@7.2.0 deduped
+│ │   ├── escalade@3.2.0
+│ │   ├── get-caller-file@2.0.5
+│ │   ├─┬ string-width@8.3.0
+│ │   │ ├── get-east-asian-width@1.7.0
+│ │   │ └── strip-ansi@7.2.0 deduped
+│ │   ├── y18n@5.0.8
+│ │   └── yargs-parser@22.0.1
+│ ├─┬ @playwright/test@1.66.0
+│ │ └─┬ playwright@1.66.0
+│ │   └── playwright-core@1.66.0
+│ ├─┬ @supabase/supabase-js@2.118.0
+│ │ ├── @opentelemetry/api@1.10.0
+│ │ ├─┬ @supabase/auth-js@2.118.0
+│ │ │ └── tslib@2.8.1 deduped
+│ │ ├─┬ @supabase/functions-js@2.118.0
+│ │ │ └── tslib@2.8.1 deduped
+│ │ ├─┬ @supabase/postgrest-js@2.118.0
+│ │ │ └── tslib@2.8.1 deduped
+│ │ ├─┬ @supabase/realtime-js@2.118.0
+│ │ │ ├── @supabase/phoenix@0.4.5
+│ │ │ └── tslib@2.8.1 deduped
+│ │ └─┬ @supabase/storage-js@2.118.0
+│ │   ├── iceberg-js@0.8.1
+│ │   └── tslib@2.8.1 deduped
+│ ├── @types/canvas-confetti@1.9.0
+│ ├── @types/katex@0.16.8
+│ ├─┬ @types/node@20.19.43
+│ │ └── undici-types@6.21.0
+│ ├── @types/react-dom@18.3.7 deduped
+│ ├── @types/react@18.3.32 deduped
+│ ├─┬ @types/three@0.186.0
+│ │ ├── @dimforge/rapier3d-compat@0.12.0
+│ │ ├── @tweenjs/tween.js@23.1.3
+│ │ ├── @types/stats.js@0.17.4
+│ │ ├── @types/webxr@0.5.24
+│ │ ├── fflate@0.8.4
+│ │ └── meshoptimizer@1.1.1
+│ ├─┬ autoprefixer@10.6.1
+│ │ ├─┬ browserslist@4.29.5
+│ │ │ ├── baseline-browser-mapping@2.11.34 deduped
+│ │ │ ├── caniuse-lite@1.0.30001820 deduped
+│ │ │ ├── electron-to-chromium@1.5.472
+│ │ │ ├── node-releases@2.0.63
+│ │ │ └─┬ update-browserslist-db@1.3.4
+│ │ │   ├── browserslist@4.29.5 deduped
+│ │ │   ├── escalade@3.2.0 deduped
+│ │ │   └── picocolors@1.1.1 deduped
+│ │ ├── caniuse-lite@1.0.30001820
+│ │ ├── fraction.js@5.3.4
+│ │ ├── picocolors@1.1.1
+│ │ ├── postcss-value-parser@4.2.0
+│ │ └── postcss@8.5.32 deduped
+│ ├── canvas-confetti@1.9.4
+│ ├── clsx@2.1.1
+│ ├─┬ eslint-config-next@16.5.3
+│ │ ├─┬ @next/eslint-plugin-next@16.5.3
+│ │ │ ├── @eslint-community/eslint-utils@4.9.1 deduped
+│ │ │ └─┬ fast-glob@3.3.1
+│ │ │   ├── @nodelib/fs.stat@2.0.5 deduped
+│ │ │   ├── @nodelib/fs.walk@1.2.8 deduped
+│ │ │   ├─┬ glob-parent@5.1.2
+│ │ │   │ └── is-glob@4.0.3 deduped
+│ │ │   ├── merge2@1.4.1 deduped
+│ │ │   └── micromatch@4.0.8 deduped
+│ │ ├─┬ eslint-import-resolver-node@0.3.10
+│ │ │ ├─┬ debug@3.2.7
+│ │ │ │ └── ms@2.1.3 deduped
+│ │ │ ├─┬ is-core-module@2.17.0
+│ │ │ │ └── hasown@2.0.4 deduped
+│ │ │ └─┬ resolve@2.0.0-next.7
+│ │ │   ├── es-errors@1.3.0 deduped
+│ │ │   ├── is-core-module@2.17.0 deduped
+│ │ │   ├─┬ node-exports-info@1.6.2
+│ │ │   │ ├── array.prototype.flatmap@1.3.3 deduped
+│ │ │   │ ├── es-errors@1.3.0 deduped
+│ │ │   │ ├── object.entries@1.1.9 deduped
+│ │ │   │ └── semver@6.3.2
+│ │ │   ├── object-keys@1.1.1
+│ │ │   ├── path-parse@1.0.7 deduped
+│ │ │   └── supports-preserve-symlinks-flag@1.0.0 deduped
+│ │ ├─┬ eslint-import-resolver-typescript@3.10.1
+│ │ │ ├── @nolyfill/is-core-module@1.0.39
+│ │ │ ├── debug@4.4.3 deduped
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY eslint-plugin-import-x@*
+│ │ │ ├── eslint-plugin-import@2.32.0 deduped
+│ │ │ ├─┬ eslint@8.57.1
+│ │ │ │ ├─┬ @eslint-community/eslint-utils@4.10.1
+│ │ │ │ │ ├── eslint-visitor-keys@3.4.3 deduped
+│ │ │ │ │ └── eslint@8.57.1 deduped
+│ │ │ │ ├── @eslint-community/regexpp@4.12.3 deduped
+│ │ │ │ ├─┬ @eslint/eslintrc@2.1.4
+│ │ │ │ │ ├── ajv@6.15.0 deduped
+│ │ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ │ ├── espree@9.6.1 deduped
+│ │ │ │ │ ├── globals@13.24.0 deduped
+│ │ │ │ │ ├── ignore@5.3.2 deduped
+│ │ │ │ │ ├── import-fresh@3.3.1 deduped
+│ │ │ │ │ ├── js-yaml@4.3.2 deduped
+│ │ │ │ │ ├─┬ minimatch@3.1.5
+│ │ │ │ │ │ └─┬ brace-expansion@1.1.22
+│ │ │ │ │ │   ├── balanced-match@1.0.2
+│ │ │ │ │ │   └── concat-map@0.0.1 deduped
+│ │ │ │ │ └── strip-json-comments@3.1.1 deduped
+│ │ │ │ ├── @eslint/js@8.57.1
+│ │ │ │ ├─┬ @humanwhocodes/config-array@0.13.0
+│ │ │ │ │ ├── @humanwhocodes/object-schema@2.0.3
+│ │ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ │ └─┬ minimatch@3.1.5
+│ │ │ │ │   └─┬ brace-expansion@1.1.22
+│ │ │ │ │     ├── balanced-match@1.0.2
+│ │ │ │ │     └── concat-map@0.0.1 deduped
+│ │ │ │ ├── @humanwhocodes/module-importer@1.0.1 deduped
+│ │ │ │ ├── @nodelib/fs.walk@1.2.8 deduped
+│ │ │ │ ├── @ungap/structured-clone@1.4.0
+│ │ │ │ ├── ajv@6.15.0 deduped
+│ │ │ │ ├── chalk@4.1.2 deduped
+│ │ │ │ ├── cross-spawn@7.1.2 deduped
+│ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ ├─┬ doctrine@3.0.0
+│ │ │ │ │ └── esutils@2.0.3 deduped
+│ │ │ │ ├── escape-string-regexp@4.0.0 deduped
+│ │ │ │ ├─┬ eslint-scope@7.2.2
+│ │ │ │ │ ├── esrecurse@4.3.0 deduped
+│ │ │ │ │ └── estraverse@5.3.0 deduped
+│ │ │ │ ├── eslint-visitor-keys@3.4.3
+│ │ │ │ ├─┬ espree@9.6.1
+│ │ │ │ │ ├── acorn-jsx@5.3.2 deduped
+│ │ │ │ │ ├── acorn@8.19.0 deduped
+│ │ │ │ │ └── eslint-visitor-keys@3.4.3 deduped
+│ │ │ │ ├── esquery@1.7.0 deduped
+│ │ │ │ ├── esutils@2.0.3 deduped
+│ │ │ │ ├── fast-deep-equal@3.1.3 deduped
+│ │ │ │ ├─┬ file-entry-cache@6.0.1
+│ │ │ │ │ └─┬ flat-cache@3.2.0
+│ │ │ │ │   ├── flatted@3.4.4 deduped
+│ │ │ │ │   ├── keyv@4.5.4 deduped
+│ │ │ │ │   └─┬ rimraf@3.0.2
+│ │ │ │ │     └─┬ glob@7.2.3
+│ │ │ │ │       ├── fs.realpath@1.0.0
+│ │ │ │ │       ├─┬ inflight@1.0.6
+│ │ │ │ │       │ ├── once@1.4.0 deduped
+│ │ │ │ │       │ └── wrappy@1.0.2 deduped
+│ │ │ │ │       ├── inherits@2.0.4 deduped
+│ │ │ │ │       ├─┬ minimatch@3.1.5
+│ │ │ │ │       │ └─┬ brace-expansion@1.1.22
+│ │ │ │ │       │   ├── balanced-match@1.0.2
+│ │ │ │ │       │   └── concat-map@0.0.1 deduped
+│ │ │ │ │       ├── once@1.4.0 deduped
+│ │ │ │ │       └── path-is-absolute@1.0.1
+│ │ │ │ ├── find-up@5.0.0 deduped
+│ │ │ │ ├── glob-parent@6.0.2 deduped
+│ │ │ │ ├─┬ globals@13.24.0
+│ │ │ │ │ └── type-fest@0.20.2
+│ │ │ │ ├── graphemer@1.4.0
+│ │ │ │ ├── ignore@5.3.2 deduped
+│ │ │ │ ├── imurmurhash@0.1.4 deduped
+│ │ │ │ ├── is-glob@4.0.3 deduped
+│ │ │ │ ├── is-path-inside@3.0.3
+│ │ │ │ ├── js-yaml@4.3.2 deduped
+│ │ │ │ ├── json-stable-stringify-without-jsonify@1.0.1 deduped
+│ │ │ │ ├── levn@0.4.1 deduped
+│ │ │ │ ├── lodash.merge@4.6.2 deduped
+│ │ │ │ ├─┬ minimatch@3.1.5
+│ │ │ │ │ └─┬ brace-expansion@1.1.22
+│ │ │ │ │   ├── balanced-match@1.0.2
+│ │ │ │ │   └── concat-map@0.0.1 deduped
+│ │ │ │ ├── natural-compare@1.4.0 deduped
+│ │ │ │ ├── optionator@0.9.4 deduped
+│ │ │ │ ├── strip-ansi@6.0.1 deduped
+│ │ │ │ └── text-table@0.2.0
+│ │ │ ├─┬ get-tsconfig@4.14.3
+│ │ │ │ └── resolve-pkg-maps@1.0.0
+│ │ │ ├─┬ is-bun-module@2.0.0
+│ │ │ │ └── semver@7.8.6 deduped
+│ │ │ ├── stable-hash@0.0.5
+│ │ │ ├─┬ tinyglobby@0.2.17
+│ │ │ │ ├─┬ fdir@6.5.0
+│ │ │ │ │ └── picomatch@4.0.7 deduped
+│ │ │ │ └── picomatch@4.0.7
+│ │ │ └─┬ unrs-resolver@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-android-arm-eabi@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-android-arm64@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-darwin-arm64@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-darwin-x64@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-freebsd-x64@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-arm-gnueabihf@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-arm-musleabihf@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-arm64-gnu@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-arm64-musl@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-loong64-gnu@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-loong64-musl@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-ppc64-gnu@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-riscv64-gnu@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-riscv64-musl@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-s390x-gnu@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-x64-gnu@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-linux-x64-musl@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-openharmony-arm64@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-win32-arm64-msvc@1.13.0
+│ │ │   ├── UNMET OPTIONAL DEPENDENCY @unrs/resolver-binding-win32-ia32-msvc@1.13.0
+│ │ │   ├── @unrs/resolver-binding-win32-x64-msvc@1.13.0
+│ │ │   └── napi-postinstall@0.3.8
+│ │ ├─┬ eslint-plugin-import@2.32.0
+│ │ │ ├── @rtsao/scc@1.1.0
+│ │ │ ├─┬ array-includes@3.2.0
+│ │ │ │ ├─┬ call-bind@1.0.9
+│ │ │ │ │ ├─┬ call-bind-apply-helpers@1.0.2
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── function-bind@1.1.2 deduped
+│ │ │ │ │ ├── es-define-property@1.0.1 deduped
+│ │ │ │ │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ └─┬ set-function-length@1.2.2
+│ │ │ │ │   ├── define-data-property@1.1.4 deduped
+│ │ │ │ │   ├── es-errors@1.3.0 deduped
+│ │ │ │ │   ├── function-bind@1.1.2 deduped
+│ │ │ │ │   ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │   ├── gopd@1.2.0 deduped
+│ │ │ │ │   └── has-property-descriptors@1.0.2 deduped
+│ │ │ │ ├─┬ call-bound@1.0.4
+│ │ │ │ │ ├── call-bind-apply-helpers@1.0.2 deduped
+│ │ │ │ │ └── get-intrinsic@1.3.0 deduped
+│ │ │ │ ├─┬ define-properties@1.2.1
+│ │ │ │ │ ├─┬ define-data-property@1.1.4
+│ │ │ │ │ │ ├── es-define-property@1.0.1 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── gopd@1.2.0 deduped
+│ │ │ │ │ ├── has-property-descriptors@1.0.2 deduped
+│ │ │ │ │ └── object-keys@1.1.1 deduped
+│ │ │ │ ├─┬ es-abstract@1.24.2
+│ │ │ │ │ ├─┬ array-buffer-byte-length@1.0.2
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ └── is-array-buffer@3.0.5 deduped
+│ │ │ │ │ ├─┬ arraybuffer.prototype.slice@1.0.4
+│ │ │ │ │ │ ├── array-buffer-byte-length@1.0.2 deduped
+│ │ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ │ └── is-array-buffer@3.0.5 deduped
+│ │ │ │ │ ├─┬ available-typed-arrays@1.0.7
+│ │ │ │ │ │ └── possible-typed-array-names@1.1.0
+│ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ ├─┬ data-view-buffer@1.0.2
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── is-data-view@1.0.2 deduped
+│ │ │ │ │ ├─┬ data-view-byte-length@1.0.2
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── is-data-view@1.0.2 deduped
+│ │ │ │ │ ├─┬ data-view-byte-offset@1.0.1
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── is-data-view@1.0.2 deduped
+│ │ │ │ │ ├── es-define-property@1.0.1 deduped
+│ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ ├── es-set-tostringtag@2.1.0 deduped
+│ │ │ │ │ ├─┬ es-to-primitive@1.3.4
+│ │ │ │ │ │ ├─┬ es-abstract-get@1.0.0
+│ │ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ │ ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ │ │ ├── is-callable@1.2.7 deduped
+│ │ │ │ │ │ │ └── object-inspect@1.14.0 deduped
+│ │ │ │ │ │ ├── es-define-property@1.0.1 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ ├── is-callable@1.2.7 deduped
+│ │ │ │ │ │ ├─┬ is-date-object@1.1.0
+│ │ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ │ └── has-tostringtag@1.0.2 deduped
+│ │ │ │ │ │ └─┬ is-symbol@1.1.1
+│ │ │ │ │ │   ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │   ├── has-symbols@1.1.0 deduped
+│ │ │ │ │ │   └── safe-regex-test@1.1.0 deduped
+│ │ │ │ │ ├─┬ function.prototype.name@1.2.0
+│ │ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── es-define-property@1.0.1 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ ├── functions-have-names@1.2.3 deduped
+│ │ │ │ │ │ ├── has-property-descriptors@1.0.2 deduped
+│ │ │ │ │ │ ├── hasown@2.0.4 deduped
+│ │ │ │ │ │ ├── is-callable@1.2.7 deduped
+│ │ │ │ │ │ └─┬ is-document.all@1.0.0
+│ │ │ │ │ │   └── call-bound@1.0.4 deduped
+│ │ │ │ │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ ├─┬ get-proto@1.0.1
+│ │ │ │ │ │ ├── dunder-proto@1.0.1 deduped
+│ │ │ │ │ │ └── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ ├─┬ get-symbol-description@1.1.0
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ ├── globalthis@1.0.4 deduped
+│ │ │ │ │ ├── gopd@1.2.0 deduped
+│ │ │ │ │ ├── has-property-descriptors@1.0.2 deduped
+│ │ │ │ │ ├── has-proto@1.2.0 deduped
+│ │ │ │ │ ├── has-symbols@1.1.0 deduped
+│ │ │ │ │ ├── hasown@2.0.4 deduped
+│ │ │ │ │ ├── internal-slot@1.1.0 deduped
+│ │ │ │ │ ├─┬ is-array-buffer@3.0.5
+│ │ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ └── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ ├── is-callable@1.2.7
+│ │ │ │ │ ├─┬ is-data-view@1.0.2
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ │ └── is-typed-array@1.1.15 deduped
+│ │ │ │ │ ├── is-negative-zero@2.0.3
+│ │ │ │ │ ├── is-regex@1.2.1 deduped
+│ │ │ │ │ ├── is-set@2.0.3
+│ │ │ │ │ ├─┬ is-shared-array-buffer@1.0.4
+│ │ │ │ │ │ └── call-bound@1.0.4 deduped
+│ │ │ │ │ ├── is-string@1.1.1 deduped
+│ │ │ │ │ ├─┬ is-typed-array@1.1.15
+│ │ │ │ │ │ └── which-typed-array@1.1.24 deduped
+│ │ │ │ │ ├─┬ is-weakref@1.1.1
+│ │ │ │ │ │ └── call-bound@1.0.4 deduped
+│ │ │ │ │ ├── math-intrinsics@1.1.0 deduped
+│ │ │ │ │ ├── object-inspect@1.14.0
+│ │ │ │ │ ├── object-keys@1.1.1 deduped
+│ │ │ │ │ ├── object.assign@4.1.7 deduped
+│ │ │ │ │ ├─┬ own-keys@1.0.2
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ │ ├── object-keys@1.1.1 deduped
+│ │ │ │ │ │ └── safe-push-apply@1.0.0 deduped
+│ │ │ │ │ ├── regexp.prototype.flags@1.5.4 deduped
+│ │ │ │ │ ├─┬ safe-array-concat@1.1.4
+│ │ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ │ ├── has-symbols@1.1.0 deduped
+│ │ │ │ │ │ └── isarray@2.0.5
+│ │ │ │ │ ├─┬ safe-push-apply@1.0.0
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── isarray@2.0.5 deduped
+│ │ │ │ │ ├── safe-regex-test@1.1.0 deduped
+│ │ │ │ │ ├─┬ set-proto@1.0.0
+│ │ │ │ │ │ ├── dunder-proto@1.0.1 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ ├─┬ stop-iteration-iterator@1.1.0
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── internal-slot@1.1.0 deduped
+│ │ │ │ │ ├─┬ string.prototype.trim@1.2.11
+│ │ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── define-data-property@1.1.4 deduped
+│ │ │ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ │ │ ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ │ ├── has-property-descriptors@1.0.2 deduped
+│ │ │ │ │ │ └── safe-regex-test@1.1.0 deduped
+│ │ │ │ │ ├── string.prototype.trimend@1.0.10 deduped
+│ │ │ │ │ ├─┬ string.prototype.trimstart@1.0.8
+│ │ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ │ │ └── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ ├─┬ typed-array-buffer@1.0.3
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │ └── is-typed-array@1.1.15 deduped
+│ │ │ │ │ ├─┬ typed-array-byte-length@1.0.3
+│ │ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │ ├─┬ for-each@0.3.5
+│ │ │ │ │ │ │ └── is-callable@1.2.7 deduped
+│ │ │ │ │ │ ├── gopd@1.2.0 deduped
+│ │ │ │ │ │ ├── has-proto@1.2.0 deduped
+│ │ │ │ │ │ └── is-typed-array@1.1.15 deduped
+│ │ │ │ │ ├─┬ typed-array-byte-offset@1.0.5
+│ │ │ │ │ │ ├── available-typed-arrays@1.0.7 deduped
+│ │ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │ ├── for-each@0.3.5 deduped
+│ │ │ │ │ │ ├── gopd@1.2.0 deduped
+│ │ │ │ │ │ ├── is-typed-array@1.1.15 deduped
+│ │ │ │ │ │ └─┬ reflect.getprototypeof@1.0.10
+│ │ │ │ │ │   ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │   ├── define-properties@1.2.1 deduped
+│ │ │ │ │ │   ├── es-abstract@1.24.2 deduped
+│ │ │ │ │ │   ├── es-errors@1.3.0 deduped
+│ │ │ │ │ │   ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ │   ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ │   ├── get-proto@1.0.1 deduped
+│ │ │ │ │ │   └─┬ which-builtin-type@1.2.1
+│ │ │ │ │ │     ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │     ├── function.prototype.name@1.2.0 deduped
+│ │ │ │ │ │     ├── has-tostringtag@1.0.2 deduped
+│ │ │ │ │ │     ├─┬ is-async-function@2.1.1
+│ │ │ │ │ │     │ ├── async-function@1.0.0
+│ │ │ │ │ │     │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │     │ ├── get-proto@1.0.1 deduped
+│ │ │ │ │ │     │ ├── has-tostringtag@1.0.2 deduped
+│ │ │ │ │ │     │ └── safe-regex-test@1.1.0 deduped
+│ │ │ │ │ │     ├── is-date-object@1.1.0 deduped
+│ │ │ │ │ │     ├─┬ is-finalizationregistry@1.1.1
+│ │ │ │ │ │     │ └── call-bound@1.0.4 deduped
+│ │ │ │ │ │     ├─┬ is-generator-function@1.1.2
+│ │ │ │ │ │     │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │     │ ├── generator-function@2.0.1
+│ │ │ │ │ │     │ ├── get-proto@1.0.1 deduped
+│ │ │ │ │ │     │ ├── has-tostringtag@1.0.2 deduped
+│ │ │ │ │ │     │ └── safe-regex-test@1.1.0 deduped
+│ │ │ │ │ │     ├── is-regex@1.2.1 deduped
+│ │ │ │ │ │     ├── is-weakref@1.1.1 deduped
+│ │ │ │ │ │     ├── isarray@2.0.5 deduped
+│ │ │ │ │ │     ├── which-boxed-primitive@1.1.1 deduped
+│ │ │ │ │ │     ├─┬ which-collection@1.0.2
+│ │ │ │ │ │     │ ├── is-map@2.0.3
+│ │ │ │ │ │     │ ├── is-set@2.0.3 deduped
+│ │ │ │ │ │     │ ├── is-weakmap@2.0.2
+│ │ │ │ │ │     │ └─┬ is-weakset@2.0.4
+│ │ │ │ │ │     │   ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │     │   └── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ │     └── which-typed-array@1.1.24 deduped
+│ │ │ │ │ ├─┬ typed-array-length@1.0.8
+│ │ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ │ ├── for-each@0.3.5 deduped
+│ │ │ │ │ │ ├── gopd@1.2.0 deduped
+│ │ │ │ │ │ ├── is-typed-array@1.1.15 deduped
+│ │ │ │ │ │ ├── possible-typed-array-names@1.1.0 deduped
+│ │ │ │ │ │ └── reflect.getprototypeof@1.0.10 deduped
+│ │ │ │ │ ├─┬ unbox-primitive@1.1.0
+│ │ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │ ├── has-bigints@1.1.0
+│ │ │ │ │ │ ├── has-symbols@1.1.0 deduped
+│ │ │ │ │ │ └─┬ which-boxed-primitive@1.1.1
+│ │ │ │ │ │   ├─┬ is-bigint@1.1.0
+│ │ │ │ │ │   │ └── has-bigints@1.1.0 deduped
+│ │ │ │ │ │   ├─┬ is-boolean-object@1.2.2
+│ │ │ │ │ │   │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │   │ └── has-tostringtag@1.0.2 deduped
+│ │ │ │ │ │   ├─┬ is-number-object@1.1.1
+│ │ │ │ │ │   │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ │   │ └── has-tostringtag@1.0.2 deduped
+│ │ │ │ │ │   ├── is-string@1.1.1 deduped
+│ │ │ │ │ │   └── is-symbol@1.1.1 deduped
+│ │ │ │ │ └─┬ which-typed-array@1.1.24
+│ │ │ │ │   ├── available-typed-arrays@1.0.7 deduped
+│ │ │ │ │   ├── call-bind@1.0.9 deduped
+│ │ │ │ │   ├── call-bound@1.0.4 deduped
+│ │ │ │ │   ├── for-each@0.3.5 deduped
+│ │ │ │ │   ├── get-proto@1.0.1 deduped
+│ │ │ │ │   ├── gopd@1.2.0 deduped
+│ │ │ │ │   └── has-tostringtag@1.0.2 deduped
+│ │ │ │ ├─┬ es-object-atoms@1.1.2
+│ │ │ │ │ └── es-errors@1.3.0 deduped
+│ │ │ │ ├─┬ es-shim-unscopables@1.1.0
+│ │ │ │ │ └── hasown@2.0.4 deduped
+│ │ │ │ ├─┬ is-string@1.1.1
+│ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ └─┬ has-tostringtag@1.0.2
+│ │ │ │ │   └── has-symbols@1.1.0 deduped
+│ │ │ │ └── math-intrinsics@1.1.0
+│ │ │ ├─┬ array.prototype.findlastindex@1.2.6
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ └── es-shim-unscopables@1.1.0 deduped
+│ │ │ ├─┬ array.prototype.flat@1.3.3
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ └── es-shim-unscopables@1.1.0 deduped
+│ │ │ ├─┬ array.prototype.flatmap@1.3.3
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ └── es-shim-unscopables@1.1.0 deduped
+│ │ │ ├─┬ debug@3.2.7
+│ │ │ │ └── ms@2.1.3 deduped
+│ │ │ ├─┬ doctrine@2.1.0
+│ │ │ │ └── esutils@2.0.3 deduped
+│ │ │ ├── eslint-import-resolver-node@0.3.10 deduped
+│ │ │ ├─┬ eslint-module-utils@2.14.0
+│ │ │ │ └─┬ debug@3.2.7
+│ │ │ │   └── ms@2.1.3 deduped
+│ │ │ ├── eslint@8.57.1 deduped
+│ │ │ ├─┬ hasown@2.0.4
+│ │ │ │ └── function-bind@1.1.2
+│ │ │ ├── is-core-module@2.17.0 deduped
+│ │ │ ├── is-glob@4.0.3 deduped
+│ │ │ ├─┬ minimatch@3.1.5
+│ │ │ │ └─┬ brace-expansion@1.1.22
+│ │ │ │   ├── balanced-match@1.0.2
+│ │ │ │   └── concat-map@0.0.1 deduped
+│ │ │ ├─┬ object.fromentries@2.0.8
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ └── es-object-atoms@1.1.2 deduped
+│ │ │ ├─┬ object.groupby@1.0.3
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ └── es-abstract@1.24.2 deduped
+│ │ │ ├─┬ object.values@1.2.1
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ └── es-object-atoms@1.1.2 deduped
+│ │ │ ├── semver@6.3.2
+│ │ │ ├─┬ string.prototype.trimend@1.0.10
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ └── es-object-atoms@1.1.2 deduped
+│ │ │ └─┬ tsconfig-paths@3.15.0
+│ │ │   ├── @types/json5@0.0.29
+│ │ │   ├─┬ json5@1.0.2
+│ │ │   │ └── minimist@1.2.8 deduped
+│ │ │   ├── minimist@1.2.8
+│ │ │   └── strip-bom@3.0.0
+│ │ ├─┬ eslint-plugin-jsx-a11y@6.10.2
+│ │ │ ├── aria-query@5.3.2
+│ │ │ ├── array-includes@3.2.0 deduped
+│ │ │ ├── array.prototype.flatmap@1.3.3 deduped
+│ │ │ ├── ast-types-flow@0.0.8
+│ │ │ ├── axe-core@4.14.1
+│ │ │ ├── axobject-query@4.1.0
+│ │ │ ├── damerau-levenshtein@1.0.8
+│ │ │ ├── emoji-regex@9.2.2
+│ │ │ ├── eslint@8.57.1 deduped
+│ │ │ ├── hasown@2.0.4 deduped
+│ │ │ ├─┬ jsx-ast-utils@3.3.5
+│ │ │ │ ├── array-includes@3.2.0 deduped
+│ │ │ │ ├── array.prototype.flat@1.3.3 deduped
+│ │ │ │ ├─┬ object.assign@4.1.7
+│ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ │ ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ ├── has-symbols@1.1.0 deduped
+│ │ │ │ │ └── object-keys@1.1.1 deduped
+│ │ │ │ └── object.values@1.2.1 deduped
+│ │ │ ├─┬ language-tags@1.0.9
+│ │ │ │ └── language-subtag-registry@0.3.23
+│ │ │ ├─┬ minimatch@3.1.5
+│ │ │ │ └─┬ brace-expansion@1.1.22
+│ │ │ │   ├── balanced-match@1.0.2
+│ │ │ │   └── concat-map@0.0.1 deduped
+│ │ │ ├── object.fromentries@2.0.8 deduped
+│ │ │ ├─┬ safe-regex-test@1.1.0
+│ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ └─┬ is-regex@1.2.1
+│ │ │ │   ├── call-bound@1.0.4 deduped
+│ │ │ │   ├── gopd@1.2.0 deduped
+│ │ │ │   ├── has-tostringtag@1.0.2 deduped
+│ │ │ │   └── hasown@2.0.4 deduped
+│ │ │ └─┬ string.prototype.includes@2.0.1
+│ │ │   ├── call-bind@1.0.9 deduped
+│ │ │   ├── define-properties@1.2.1 deduped
+│ │ │   └── es-abstract@1.24.2 deduped
+│ │ ├─┬ eslint-plugin-react-hooks@7.1.1
+│ │ │ ├─┬ @babel/core@7.29.21
+│ │ │ │ ├─┬ @babel/code-frame@7.29.20
+│ │ │ │ │ ├── @babel/helper-validator-identifier@7.29.20
+│ │ │ │ │ ├── js-tokens@4.0.0 deduped
+│ │ │ │ │ └── picocolors@1.1.1 deduped
+│ │ │ │ ├─┬ @babel/generator@7.29.21
+│ │ │ │ │ ├── @babel/parser@7.29.21 deduped
+│ │ │ │ │ ├── @babel/types@7.29.20 deduped
+│ │ │ │ │ ├── @jridgewell/gen-mapping@0.3.13 deduped
+│ │ │ │ │ ├── @jridgewell/trace-mapping@0.3.31 deduped
+│ │ │ │ │ └── jsesc@3.1.0
+│ │ │ │ ├─┬ @babel/helper-compilation-targets@7.29.17
+│ │ │ │ │ ├── @babel/compat-data@7.29.17
+│ │ │ │ │ ├── @babel/helper-validator-option@7.29.17
+│ │ │ │ │ ├── browserslist@4.29.5 deduped
+│ │ │ │ │ ├─┬ lru-cache@5.1.1
+│ │ │ │ │ │ └── yallist@3.1.1
+│ │ │ │ │ └── semver@6.3.2
+│ │ │ │ ├─┬ @babel/helper-module-transforms@7.29.20
+│ │ │ │ │ ├── @babel/core@7.29.21 deduped
+│ │ │ │ │ ├─┬ @babel/helper-module-imports@7.29.17
+│ │ │ │ │ │ ├── @babel/traverse@7.29.20 deduped
+│ │ │ │ │ │ └── @babel/types@7.29.20 deduped
+│ │ │ │ │ ├── @babel/helper-validator-identifier@7.29.20 deduped
+│ │ │ │ │ └── @babel/traverse@7.29.20 deduped
+│ │ │ │ ├─┬ @babel/helpers@7.29.20
+│ │ │ │ │ ├── @babel/template@7.29.17 deduped
+│ │ │ │ │ └── @babel/types@7.29.20 deduped
+│ │ │ │ ├── @babel/parser@7.29.21 deduped
+│ │ │ │ ├─┬ @babel/template@7.29.17
+│ │ │ │ │ ├── @babel/code-frame@7.29.20 deduped
+│ │ │ │ │ ├── @babel/parser@7.29.21 deduped
+│ │ │ │ │ └── @babel/types@7.29.20 deduped
+│ │ │ │ ├─┬ @babel/traverse@7.29.20
+│ │ │ │ │ ├── @babel/code-frame@7.29.20 deduped
+│ │ │ │ │ ├── @babel/generator@7.29.21 deduped
+│ │ │ │ │ ├── @babel/helper-globals@7.29.17
+│ │ │ │ │ ├── @babel/parser@7.29.21 deduped
+│ │ │ │ │ ├── @babel/template@7.29.17 deduped
+│ │ │ │ │ ├── @babel/types@7.29.20 deduped
+│ │ │ │ │ └── debug@4.4.3 deduped
+│ │ │ │ ├─┬ @babel/types@7.29.20
+│ │ │ │ │ ├── @babel/helper-string-parser@7.29.20
+│ │ │ │ │ └── @babel/helper-validator-identifier@7.29.20 deduped
+│ │ │ │ ├─┬ @jridgewell/remapping@2.3.5
+│ │ │ │ │ ├── @jridgewell/gen-mapping@0.3.13 deduped
+│ │ │ │ │ └── @jridgewell/trace-mapping@0.3.31 deduped
+│ │ │ │ ├── convert-source-map@2.0.0
+│ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ ├── gensync@1.0.0-beta.2
+│ │ │ │ ├── json5@2.2.3
+│ │ │ │ └── semver@6.3.2
+│ │ │ ├─┬ @babel/parser@7.29.21
+│ │ │ │ └── @babel/types@7.29.20 deduped
+│ │ │ ├── eslint@9.39.5 deduped
+│ │ │ ├─┬ hermes-parser@0.25.1
+│ │ │ │ └── hermes-estree@0.25.1
+│ │ │ ├─┬ zod-validation-error@4.0.2
+│ │ │ │ └── zod@4.6.7 deduped
+│ │ │ └── zod@4.6.7
+│ │ ├─┬ eslint-plugin-react@7.37.5
+│ │ │ ├── array-includes@3.2.0 deduped
+│ │ │ ├─┬ array.prototype.findlast@1.2.5
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ └── es-shim-unscopables@1.1.0 deduped
+│ │ │ ├── array.prototype.flatmap@1.3.3 deduped
+│ │ │ ├─┬ array.prototype.tosorted@1.1.4
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ └── es-shim-unscopables@1.1.0 deduped
+│ │ │ ├─┬ doctrine@2.1.0
+│ │ │ │ └── esutils@2.0.3 deduped
+│ │ │ ├─┬ es-iterator-helpers@1.4.0
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ ├─┬ es-set-tostringtag@2.1.0
+│ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ ├── has-tostringtag@1.0.2 deduped
+│ │ │ │ │ └── hasown@2.0.4 deduped
+│ │ │ │ ├── function-bind@1.1.2 deduped
+│ │ │ │ ├─┬ get-intrinsic@1.3.0
+│ │ │ │ │ ├── call-bind-apply-helpers@1.0.2 deduped
+│ │ │ │ │ ├── es-define-property@1.0.1 deduped
+│ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ ├── function-bind@1.1.2 deduped
+│ │ │ │ │ ├── get-proto@1.0.1 deduped
+│ │ │ │ │ ├── gopd@1.2.0 deduped
+│ │ │ │ │ ├── has-symbols@1.1.0 deduped
+│ │ │ │ │ ├── hasown@2.0.4 deduped
+│ │ │ │ │ └── math-intrinsics@1.1.0 deduped
+│ │ │ │ ├─┬ globalthis@1.0.4
+│ │ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ │ └── gopd@1.2.0 deduped
+│ │ │ │ ├── gopd@1.2.0
+│ │ │ │ ├─┬ has-property-descriptors@1.0.2
+│ │ │ │ │ └── es-define-property@1.0.1 deduped
+│ │ │ │ ├─┬ has-proto@1.2.0
+│ │ │ │ │ └─┬ dunder-proto@1.0.1
+│ │ │ │ │   ├── call-bind-apply-helpers@1.0.2 deduped
+│ │ │ │ │   ├── es-errors@1.3.0 deduped
+│ │ │ │ │   └── gopd@1.2.0 deduped
+│ │ │ │ ├── has-symbols@1.1.0
+│ │ │ │ ├─┬ internal-slot@1.1.0
+│ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ ├── hasown@2.0.4 deduped
+│ │ │ │ │ └── side-channel@1.1.1 deduped
+│ │ │ │ ├─┬ iterator.prototype@1.1.5
+│ │ │ │ │ ├── define-data-property@1.1.4 deduped
+│ │ │ │ │ ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ │ ├── get-proto@1.0.1 deduped
+│ │ │ │ │ ├── has-symbols@1.1.0 deduped
+│ │ │ │ │ └── set-function-name@2.0.2 deduped
+│ │ │ │ └── math-intrinsics@1.1.0 deduped
+│ │ │ ├── eslint@8.57.1 deduped
+│ │ │ ├── estraverse@5.3.0
+│ │ │ ├── hasown@2.0.4 deduped
+│ │ │ ├── jsx-ast-utils@3.3.5 deduped
+│ │ │ ├─┬ minimatch@3.1.5
+│ │ │ │ └─┬ brace-expansion@1.1.22
+│ │ │ │   ├── balanced-match@1.0.2
+│ │ │ │   └── concat-map@0.0.1 deduped
+│ │ │ ├─┬ object.entries@1.1.9
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ └── es-object-atoms@1.1.2 deduped
+│ │ │ ├── object.fromentries@2.0.8 deduped
+│ │ │ ├── object.values@1.2.1 deduped
+│ │ │ ├─┬ prop-types@15.8.1
+│ │ │ │ ├── loose-envify@1.4.0 deduped
+│ │ │ │ ├── object-assign@4.1.1
+│ │ │ │ └── react-is@16.13.1
+│ │ │ ├─┬ resolve@2.0.0-next.7
+│ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ ├── is-core-module@2.17.0 deduped
+│ │ │ │ ├── node-exports-info@1.6.2 deduped
+│ │ │ │ ├── object-keys@1.1.1 deduped
+│ │ │ │ ├── path-parse@1.0.7 deduped
+│ │ │ │ └── supports-preserve-symlinks-flag@1.0.0 deduped
+│ │ │ ├── semver@6.3.2
+│ │ │ ├─┬ string.prototype.matchall@4.1.0
+│ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ ├── call-bound@1.0.4 deduped
+│ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ ├── es-abstract@1.24.2 deduped
+│ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ ├── es-object-atoms@1.1.2 deduped
+│ │ │ │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │ ├── gopd@1.2.0 deduped
+│ │ │ │ ├── has-symbols@1.1.0 deduped
+│ │ │ │ ├── internal-slot@1.1.0 deduped
+│ │ │ │ ├─┬ regexp.prototype.flags@1.5.4
+│ │ │ │ │ ├── call-bind@1.0.9 deduped
+│ │ │ │ │ ├── define-properties@1.2.1 deduped
+│ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ ├── get-proto@1.0.1 deduped
+│ │ │ │ │ ├── gopd@1.2.0 deduped
+│ │ │ │ │ └── set-function-name@2.0.2 deduped
+│ │ │ │ ├─┬ set-function-name@2.0.2
+│ │ │ │ │ ├── define-data-property@1.1.4 deduped
+│ │ │ │ │ ├── es-errors@1.3.0 deduped
+│ │ │ │ │ ├── functions-have-names@1.2.3
+│ │ │ │ │ └── has-property-descriptors@1.0.2 deduped
+│ │ │ │ └─┬ side-channel@1.1.1
+│ │ │ │   ├── es-errors@1.3.0 deduped
+│ │ │ │   ├── object-inspect@1.14.0 deduped
+│ │ │ │   ├─┬ side-channel-list@1.0.1
+│ │ │ │   │ ├── es-errors@1.3.0 deduped
+│ │ │ │   │ └── object-inspect@1.14.0 deduped
+│ │ │ │   ├─┬ side-channel-map@1.0.1
+│ │ │ │   │ ├── call-bound@1.0.4 deduped
+│ │ │ │   │ ├── es-errors@1.3.0 deduped
+│ │ │ │   │ ├── get-intrinsic@1.3.0 deduped
+│ │ │ │   │ └── object-inspect@1.14.0 deduped
+│ │ │ │   └─┬ side-channel-weakmap@1.0.2
+│ │ │ │     ├── call-bound@1.0.4 deduped
+│ │ │ │     ├── es-errors@1.3.0 deduped
+│ │ │ │     ├── get-intrinsic@1.3.0 deduped
+│ │ │ │     ├── object-inspect@1.14.0 deduped
+│ │ │ │     └── side-channel-map@1.0.1 deduped
+│ │ │ └─┬ string.prototype.repeat@1.0.0
+│ │ │   ├── define-properties@1.2.1 deduped
+│ │ │   └── es-abstract@1.24.2 deduped
+│ │ ├── eslint@9.39.5 deduped
+│ │ ├── globals@16.4.0
+│ │ ├─┬ typescript-eslint@8.76.0
+│ │ │ ├─┬ @typescript-eslint/eslint-plugin@8.76.0
+│ │ │ │ ├── @eslint-community/regexpp@4.12.3 deduped
+│ │ │ │ ├── @typescript-eslint/parser@8.76.0 deduped
+│ │ │ │ ├─┬ @typescript-eslint/scope-manager@8.76.0
+│ │ │ │ │ ├── @typescript-eslint/types@8.76.0 deduped
+│ │ │ │ │ └── @typescript-eslint/visitor-keys@8.76.0 deduped
+│ │ │ │ ├─┬ @typescript-eslint/type-utils@8.76.0
+│ │ │ │ │ ├── @typescript-eslint/types@8.76.0 deduped
+│ │ │ │ │ ├── @typescript-eslint/typescript-estree@8.76.0 deduped
+│ │ │ │ │ ├── @typescript-eslint/utils@8.76.0 deduped
+│ │ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ │ ├── eslint@9.39.5 deduped
+│ │ │ │ │ ├── ts-api-utils@2.5.0 deduped
+│ │ │ │ │ └── typescript@5.9.3 deduped
+│ │ │ │ ├── @typescript-eslint/utils@8.76.0 deduped
+│ │ │ │ ├─┬ @typescript-eslint/visitor-keys@8.76.0
+│ │ │ │ │ ├── @typescript-eslint/types@8.76.0 deduped
+│ │ │ │ │ └── eslint-visitor-keys@5.0.1
+│ │ │ │ ├── eslint@9.39.5 deduped
+│ │ │ │ ├── ignore@7.0.18
+│ │ │ │ ├── natural-compare@1.4.0 deduped
+│ │ │ │ ├─┬ ts-api-utils@2.5.0
+│ │ │ │ │ └── typescript@5.9.3 deduped
+│ │ │ │ └── typescript@5.9.3 deduped
+│ │ │ ├─┬ @typescript-eslint/parser@8.76.0
+│ │ │ │ ├── @typescript-eslint/scope-manager@8.76.0 deduped
+│ │ │ │ ├── @typescript-eslint/types@8.76.0
+│ │ │ │ ├── @typescript-eslint/typescript-estree@8.76.0 deduped
+│ │ │ │ ├── @typescript-eslint/visitor-keys@8.76.0 deduped
+│ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ ├── eslint@9.39.5 deduped
+│ │ │ │ └── typescript@5.9.3 deduped
+│ │ │ ├─┬ @typescript-eslint/typescript-estree@8.76.0
+│ │ │ │ ├─┬ @typescript-eslint/project-service@8.76.0
+│ │ │ │ │ ├── @typescript-eslint/tsconfig-utils@8.76.0 deduped
+│ │ │ │ │ ├── @typescript-eslint/types@8.76.0 deduped
+│ │ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ │ └── typescript@5.9.3 deduped
+│ │ │ │ ├─┬ @typescript-eslint/tsconfig-utils@8.76.0
+│ │ │ │ │ └── typescript@5.9.3 deduped
+│ │ │ │ ├── @typescript-eslint/types@8.76.0 deduped
+│ │ │ │ ├── @typescript-eslint/visitor-keys@8.76.0 deduped
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY @typescript/native@npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev
+│ │ │ │ ├── debug@4.4.3 deduped
+│ │ │ │ ├── minimatch@11.0.13 deduped
+│ │ │ │ ├── semver@7.8.6 deduped
+│ │ │ │ ├── tinyglobby@0.2.17 deduped
+│ │ │ │ ├── ts-api-utils@2.5.0 deduped
+│ │ │ │ ├── UNMET OPTIONAL DEPENDENCY tsrs@>=7.1.0-beta.tsrs2
+│ │ │ │ └── typescript@5.9.3 deduped
+│ │ │ ├─┬ @typescript-eslint/utils@8.76.0
+│ │ │ │ ├── @eslint-community/eslint-utils@4.9.1 deduped
+│ │ │ │ ├── @typescript-eslint/scope-manager@8.76.0 deduped
+│ │ │ │ ├── @typescript-eslint/types@8.76.0 deduped
+│ │ │ │ ├── @typescript-eslint/typescript-estree@8.76.0 deduped
+│ │ │ │ ├── eslint@9.39.5 deduped
+│ │ │ │ └── typescript@5.9.3 deduped
+│ │ │ ├── eslint@9.39.5 deduped
+│ │ │ └── typescript@5.9.3 deduped
+│ │ └── typescript@5.9.3 deduped
+│ ├─┬ eslint@9.39.5
+│ │ ├─┬ @eslint-community/eslint-utils@4.9.1
+│ │ │ ├── eslint-visitor-keys@3.4.3
+│ │ │ └── eslint@9.39.5 deduped
+│ │ ├── @eslint-community/regexpp@4.12.3
+│ │ ├─┬ @eslint/config-array@0.21.2
+│ │ │ ├── @eslint/object-schema@2.1.7
+│ │ │ ├── debug@4.4.3 deduped
+│ │ │ └─┬ minimatch@3.1.5
+│ │ │   └─┬ brace-expansion@1.1.22
+│ │ │     ├── balanced-match@1.0.2
+│ │ │     └── concat-map@0.0.1 deduped
+│ │ ├─┬ @eslint/config-helpers@0.4.2
+│ │ │ └── @eslint/core@0.17.0 deduped
+│ │ ├─┬ @eslint/core@0.17.0
+│ │ │ └── @types/json-schema@7.0.15
+│ │ ├─┬ @eslint/eslintrc@3.3.7
+│ │ │ ├── ajv@6.15.0 deduped
+│ │ │ ├── debug@4.4.3 deduped
+│ │ │ ├── espree@10.4.0 deduped
+│ │ │ ├── globals@14.0.0
+│ │ │ ├── ignore@5.3.2 deduped
+│ │ │ ├─┬ import-fresh@3.3.1
+│ │ │ │ ├─┬ parent-module@1.0.1
+│ │ │ │ │ └── callsites@3.1.0
+│ │ │ │ └── resolve-from@4.0.0
+│ │ │ ├── js-yaml@4.3.2 deduped
+│ │ │ ├─┬ minimatch@3.1.5
+│ │ │ │ └── brace-expansion@1.1.22 deduped
+│ │ │ └── strip-json-comments@3.1.1
+│ │ ├── @eslint/js@9.39.5
+│ │ ├─┬ @eslint/plugin-kit@0.4.1
+│ │ │ ├── @eslint/core@0.17.0 deduped
+│ │ │ └─┬ levn@0.4.1
+│ │ │   ├── prelude-ls@1.2.1 deduped
+│ │ │   └── type-check@0.4.0 deduped
+│ │ ├─┬ @humanfs/node@0.16.8
+│ │ │ ├─┬ @humanfs/core@0.19.2
+│ │ │ │ └── @humanfs/types@0.15.0 deduped
+│ │ │ ├── @humanfs/types@0.15.0
+│ │ │ └── @humanwhocodes/retry@0.4.3 deduped
+│ │ ├── @humanwhocodes/module-importer@1.0.1
+│ │ ├── @humanwhocodes/retry@0.4.3
+│ │ ├── @types/estree@1.0.11
+│ │ ├─┬ ajv@6.15.0
+│ │ │ ├── fast-deep-equal@3.1.3 deduped
+│ │ │ ├── fast-json-stable-stringify@2.1.0
+│ │ │ ├── json-schema-traverse@0.4.1
+│ │ │ └─┬ uri-js@4.4.1
+│ │ │   └── punycode@2.3.1
+│ │ ├─┬ chalk@4.1.2
+│ │ │ ├─┬ ansi-styles@4.3.0
+│ │ │ │ └─┬ color-convert@2.0.1
+│ │ │ │   └── color-name@1.1.4
+│ │ │ └─┬ supports-color@7.2.0
+│ │ │   └── has-flag@4.0.0
+│ │ ├─┬ cross-spawn@7.1.2
+│ │ │ ├── path-key@3.1.1
+│ │ │ ├─┬ shebang-command@2.0.0
+│ │ │ │ └── shebang-regex@3.0.0
+│ │ │ └─┬ which@2.0.2
+│ │ │   └── isexe@2.0.0
+│ │ ├─┬ debug@4.4.3
+│ │ │ └── ms@2.1.3
+│ │ ├── escape-string-regexp@4.0.0
+│ │ ├─┬ eslint-scope@8.4.0
+│ │ │ ├─┬ esrecurse@4.3.0
+│ │ │ │ └── estraverse@5.3.0 deduped
+│ │ │ └── estraverse@5.3.0 deduped
+│ │ ├── eslint-visitor-keys@4.2.1
+│ │ ├─┬ espree@10.4.0
+│ │ │ ├─┬ acorn-jsx@5.3.2
+│ │ │ │ └── acorn@8.19.0 deduped
+│ │ │ ├── acorn@8.19.0 deduped
+│ │ │ └── eslint-visitor-keys@4.2.1 deduped
+│ │ ├─┬ esquery@1.7.0
+│ │ │ └── estraverse@5.3.0 deduped
+│ │ ├── esutils@2.0.3
+│ │ ├── fast-deep-equal@3.1.3
+│ │ ├─┬ file-entry-cache@8.0.0
+│ │ │ └─┬ flat-cache@4.0.1
+│ │ │   ├── flatted@3.4.4
+│ │ │   └─┬ keyv@4.5.4
+│ │ │     └── json-buffer@3.0.1
+│ │ ├─┬ find-up@5.0.0
+│ │ │ ├─┬ locate-path@6.0.0
+│ │ │ │ └─┬ p-locate@5.0.0
+│ │ │ │   └─┬ p-limit@3.1.0
+│ │ │ │     └── yocto-queue@0.1.0
+│ │ │ └── path-exists@4.0.0
+│ │ ├─┬ glob-parent@6.0.2
+│ │ │ └── is-glob@4.0.3 deduped
+│ │ ├── ignore@5.3.2
+│ │ ├── imurmurhash@0.1.4
+│ │ ├─┬ is-glob@4.0.3
+│ │ │ └── is-extglob@2.1.1
+│ │ ├── jiti@1.21.7
+│ │ ├── json-stable-stringify-without-jsonify@1.0.1
+│ │ ├── lodash.merge@4.6.2
+│ │ ├─┬ minimatch@3.1.5
+│ │ │ └─┬ brace-expansion@1.1.22
+│ │ │   ├── balanced-match@1.0.2
+│ │ │   └── concat-map@0.0.1
+│ │ ├── natural-compare@1.4.0
+│ │ └─┬ optionator@0.9.4
+│ │   ├── deep-is@0.1.4
+│ │   ├── fast-levenshtein@2.0.6
+│ │   ├── levn@0.4.1 deduped
+│ │   ├── prelude-ls@1.2.1
+│ │   ├─┬ type-check@0.4.0
+│ │   │ └── prelude-ls@1.2.1 deduped
+│ │   └── word-wrap@1.2.5
+│ ├─┬ firebase@13.5.0
+│ │ ├─┬ @firebase/ai@3.2.0
+│ │ │ ├── @firebase/app-check-interop-types@0.3.6
+│ │ │ ├── @firebase/app-types@0.9.6 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├─┬ @firebase/component@0.7.6
+│ │ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ ├─┬ @firebase/logger@0.5.2
+│ │ │ │ └── tslib@2.9.1 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/analytics-compat@0.2.33
+│ │ │ ├── @firebase/analytics-types@0.8.5
+│ │ │ ├── @firebase/analytics@0.10.27 deduped
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/analytics@0.10.27
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/installations@0.6.25 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/app-check-compat@0.5.0
+│ │ │ ├── @firebase/app-check-types@0.6.0
+│ │ │ ├── @firebase/app-check@0.14.0 deduped
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/app-check@0.14.0
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/app-compat@0.5.24
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/app-types@0.9.6
+│ │ │ └── @firebase/logger@0.5.2 deduped
+│ │ ├─┬ @firebase/app@0.16.8
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ ├── idb@7.1.1
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/auth-compat@0.6.17
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├─┬ @firebase/auth-types@0.13.2
+│ │ │ │ ├── @firebase/app-types@0.9.6 deduped
+│ │ │ │ └── @firebase/util@1.15.4 deduped
+│ │ │ ├── @firebase/auth@1.13.12 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/auth@1.13.12
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @react-native-async-storage/async-storage@^2.2.0 || ^3.0.0
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/crashlytics@0.2.1
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @angular/core@>= 14.0.0
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @angular/router@>= 14.0.0
+│ │ │ ├── @firebase/app-types@0.9.6 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/installations@0.6.25 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ ├─┬ @opentelemetry/browser-api@0.1.0
+│ │ │ │ ├─┬ @opentelemetry/api-logs@0.223.0
+│ │ │ │ │ └── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ └── @opentelemetry/api@1.10.0 deduped
+│ │ │ ├─┬ @opentelemetry/browser-instrumentation@0.11.0
+│ │ │ │ ├── @opentelemetry/api-logs@0.223.0 deduped
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├── @opentelemetry/browser-api@0.1.0 deduped
+│ │ │ │ ├── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ └── web-vitals@6.2.3
+│ │ │ ├─┬ @opentelemetry/core@3.1.2
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ ├─┬ @opentelemetry/instrumentation-document-load@0.70.1
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├── @opentelemetry/core@3.1.2 deduped
+│ │ │ │ ├── @opentelemetry/instrumentation@0.301.2 deduped
+│ │ │ │ ├── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ └─┬ @opentelemetry/web-common@0.301.2
+│ │ │ │   ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │   ├─┬ @opentelemetry/core@3.1.1
+│ │ │ │   │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │   │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │   ├─┬ @opentelemetry/sdk-logs@3.1.1
+│ │ │ │   │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │   │ ├── @opentelemetry/core@3.1.1 deduped
+│ │ │ │   │ ├─┬ @opentelemetry/resources@3.1.1
+│ │ │ │   │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │   │ │ ├── @opentelemetry/core@3.1.1 deduped
+│ │ │ │   │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │   │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │   └─┬ @opentelemetry/sdk-trace@3.1.1
+│ │ │ │     ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │     ├── @opentelemetry/core@3.1.1 deduped
+│ │ │ │     ├── @opentelemetry/resources@3.1.1 deduped
+│ │ │ │     └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ ├─┬ @opentelemetry/instrumentation-fetch@0.301.2
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├─┬ @opentelemetry/core@3.1.1
+│ │ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ ├── @opentelemetry/instrumentation@0.301.2 deduped
+│ │ │ │ ├── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ └── @opentelemetry/web-common@0.301.2 deduped
+│ │ │ ├─┬ @opentelemetry/instrumentation-xml-http-request@0.301.2
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├─┬ @opentelemetry/core@3.1.1
+│ │ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ ├── @opentelemetry/instrumentation@0.301.2 deduped
+│ │ │ │ ├── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ └── @opentelemetry/web-common@0.301.2 deduped
+│ │ │ ├─┬ @opentelemetry/instrumentation@0.301.2
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├─┬ import-in-the-middle@3.7.2
+│ │ │ │ │ ├── cjs-module-lexer@2.3.0
+│ │ │ │ │ ├── es-module-lexer@3.0.5
+│ │ │ │ │ └── module-details-from-path@1.0.4
+│ │ │ │ └─┬ require-in-the-middle@8.0.1
+│ │ │ │   ├── debug@4.4.3 deduped
+│ │ │ │   └── module-details-from-path@1.0.4 deduped
+│ │ │ ├─┬ @opentelemetry/otlp-exporter-base@0.301.2
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├─┬ @opentelemetry/core@3.1.1
+│ │ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ └── @opentelemetry/otlp-transformer@0.301.2 deduped
+│ │ │ ├─┬ @opentelemetry/otlp-transformer@0.301.2
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├─┬ @opentelemetry/core@3.1.1
+│ │ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ ├─┬ @opentelemetry/resources@3.1.1
+│ │ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ │ ├── @opentelemetry/core@3.1.1 deduped
+│ │ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ ├─┬ @opentelemetry/sdk-logs@3.1.1
+│ │ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ │ ├── @opentelemetry/core@3.1.1 deduped
+│ │ │ │ │ ├── @opentelemetry/resources@3.1.1 deduped
+│ │ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ ├─┬ @opentelemetry/sdk-metrics@3.1.1
+│ │ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ │ ├─┬ @opentelemetry/core@3.1.1
+│ │ │ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ │ └─┬ @opentelemetry/resources@3.1.1
+│ │ │ │ │   ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ │   ├── @opentelemetry/core@3.1.1 deduped
+│ │ │ │ │   └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ │ └─┬ @opentelemetry/sdk-trace@3.1.1
+│ │ │ │   ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │   ├── @opentelemetry/core@3.1.1 deduped
+│ │ │ │   ├── @opentelemetry/resources@3.1.1 deduped
+│ │ │ │   └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ ├─┬ @opentelemetry/resources@3.1.2
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├── @opentelemetry/core@3.1.2 deduped
+│ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ ├─┬ @opentelemetry/sdk-logs@3.1.2
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├── @opentelemetry/core@3.1.2 deduped
+│ │ │ │ ├── @opentelemetry/resources@3.1.2 deduped
+│ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ ├─┬ @opentelemetry/sdk-trace@3.1.2
+│ │ │ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ │ │ ├── @opentelemetry/core@3.1.2 deduped
+│ │ │ │ ├── @opentelemetry/resources@3.1.2 deduped
+│ │ │ │ └── @opentelemetry/semantic-conventions@1.45.0 deduped
+│ │ │ ├── @opentelemetry/semantic-conventions@1.45.0
+│ │ │ ├── @types/react@18.3.32 deduped
+│ │ │ ├── next@15.4.11 deduped
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY react-router-dom@>= 6.0.0
+│ │ │ ├── react@18.3.1 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/data-connect@0.7.5
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/auth-interop-types@0.2.6
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/database-compat@2.1.9
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├─┬ @firebase/database-types@1.0.23
+│ │ │ │ ├── @firebase/app-types@0.9.6 deduped
+│ │ │ │ └── @firebase/util@1.15.4 deduped
+│ │ │ ├── @firebase/database@1.1.7 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/database@1.1.7
+│ │ │ ├── @firebase/app-check-interop-types@0.3.6 deduped
+│ │ │ ├── @firebase/auth-interop-types@0.2.6 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ ├─┬ faye-websocket@0.11.4
+│ │ │ │ └─┬ websocket-driver@0.8.3
+│ │ │ │   ├── http-parser-js@0.5.10
+│ │ │ │   ├── safe-buffer@5.2.1
+│ │ │ │   └── websocket-extensions@0.3.0
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/firestore-compat@0.4.19
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├─┬ @firebase/firestore-types@3.0.5
+│ │ │ │ ├── @firebase/app-types@0.9.6 deduped
+│ │ │ │ └── @firebase/util@1.15.4 deduped
+│ │ │ ├── @firebase/firestore@4.21.0 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/firestore@4.21.0
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ ├── @firebase/webchannel-wrapper@1.0.7
+│ │ │ ├─┬ @grpc/grpc-js@1.14.7
+│ │ │ │ ├── @grpc/proto-loader@0.8.1 deduped
+│ │ │ │ └── @js-sdsl/ordered-map@4.4.2
+│ │ │ ├─┬ @grpc/proto-loader@0.8.1
+│ │ │ │ ├── lodash.camelcase@4.3.0
+│ │ │ │ ├── long@5.3.2
+│ │ │ │ ├─┬ protobufjs@7.6.6
+│ │ │ │ │ ├── @protobufjs/aspromise@1.1.2
+│ │ │ │ │ ├── @protobufjs/base64@1.1.2
+│ │ │ │ │ ├── @protobufjs/codegen@2.0.5
+│ │ │ │ │ ├── @protobufjs/eventemitter@1.1.1
+│ │ │ │ │ ├─┬ @protobufjs/fetch@1.1.1
+│ │ │ │ │ │ └── @protobufjs/aspromise@1.1.2 deduped
+│ │ │ │ │ ├── @protobufjs/float@1.0.2
+│ │ │ │ │ ├── @protobufjs/path@1.1.2
+│ │ │ │ │ ├── @protobufjs/pool@1.1.0
+│ │ │ │ │ ├── @protobufjs/utf8@1.1.2
+│ │ │ │ │ ├── @types/node@26.6.12 deduped
+│ │ │ │ │ └── long@5.3.2 deduped
+│ │ │ │ └─┬ yargs@17.7.3
+│ │ │ │   ├─┬ cliui@8.0.1
+│ │ │ │   │ ├── string-width@4.2.3 deduped
+│ │ │ │   │ ├── strip-ansi@6.0.1 deduped
+│ │ │ │   │ └─┬ wrap-ansi@7.0.0
+│ │ │ │   │   ├── ansi-styles@4.3.0 deduped
+│ │ │ │   │   ├── string-width@4.2.3 deduped
+│ │ │ │   │   └── strip-ansi@6.0.1 deduped
+│ │ │ │   ├── escalade@3.2.0 deduped
+│ │ │ │   ├── get-caller-file@2.0.5 deduped
+│ │ │ │   ├── require-directory@2.1.1
+│ │ │ │   ├─┬ string-width@4.2.3
+│ │ │ │   │ ├── emoji-regex@8.0.0
+│ │ │ │   │ ├── is-fullwidth-code-point@3.0.0
+│ │ │ │   │ └── strip-ansi@6.0.1 deduped
+│ │ │ │   ├── y18n@5.0.8 deduped
+│ │ │ │   └── yargs-parser@21.1.1
+│ │ │ ├── re2js@2.11.0
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/functions-compat@0.5.1
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/functions-types@0.6.5
+│ │ │ ├── @firebase/functions@0.15.0 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/functions@0.15.0
+│ │ │ ├── @firebase/app-check-interop-types@0.3.6 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/auth-interop-types@0.2.6 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/messaging-interop-types@0.2.6
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/installations-compat@0.2.25
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├─┬ @firebase/installations-types@0.5.5
+│ │ │ │ └── @firebase/app-types@0.9.6 deduped
+│ │ │ ├── @firebase/installations@0.6.25 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/installations@0.6.25
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ ├── idb@7.1.1 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/messaging-compat@0.2.31
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/messaging@0.13.4 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/messaging@0.13.4
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/installations@0.6.25 deduped
+│ │ │ ├── @firebase/messaging-interop-types@0.2.6 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ ├── idb@7.1.1 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/performance-compat@0.2.28
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/performance-types@0.2.5
+│ │ │ ├── @firebase/performance@0.7.15 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/performance@0.7.15
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/installations@0.6.25 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ ├── tslib@2.9.1 deduped
+│ │ │ └── web-vitals@4.2.4
+│ │ ├─┬ @firebase/remote-config-compat@0.2.32
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/remote-config-types@0.5.2
+│ │ │ ├── @firebase/remote-config@0.10.1 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/remote-config@0.10.1
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/installations@0.6.25 deduped
+│ │ │ ├── @firebase/logger@0.5.2 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/storage-compat@0.4.7
+│ │ │ ├── @firebase/app-compat@0.5.24 deduped
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├─┬ @firebase/storage-types@0.8.5
+│ │ │ │ ├── @firebase/app-types@0.9.6 deduped
+│ │ │ │ └── @firebase/util@1.15.4 deduped
+│ │ │ ├── @firebase/storage@0.14.7 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ ├─┬ @firebase/storage@0.14.7
+│ │ │ ├── @firebase/app@0.16.8 deduped
+│ │ │ ├── @firebase/component@0.7.6 deduped
+│ │ │ ├── @firebase/util@1.15.4 deduped
+│ │ │ └── tslib@2.9.1 deduped
+│ │ └─┬ @firebase/util@1.15.4
+│ │   └── tslib@2.9.1 deduped
+│ ├─┬ framer-motion@11.18.2
+│ │ ├── UNMET OPTIONAL DEPENDENCY @emotion/is-prop-valid@*
+│ │ ├─┬ motion-dom@11.18.1
+│ │ │ └── motion-utils@11.18.1 deduped
+│ │ ├── motion-utils@11.18.1
+│ │ ├── react-dom@18.3.1 deduped
+│ │ ├── react@18.3.1 deduped
+│ │ └── tslib@2.8.1
+│ ├─┬ jspdf@4.2.1
+│ │ ├── @babel/runtime@7.29.10
+│ │ ├─┬ canvg@3.0.11
+│ │ │ ├── @babel/runtime@7.29.10 deduped
+│ │ │ ├── @types/raf@3.4.3
+│ │ │ ├── core-js@3.51.0 deduped
+│ │ │ ├─┬ raf@3.4.1
+│ │ │ │ └── performance-now@2.1.0
+│ │ │ ├── regenerator-runtime@0.13.11
+│ │ │ ├── rgbcolor@1.0.1
+│ │ │ ├── stackblur-canvas@2.7.0
+│ │ │ └── svg-pathdata@6.0.3
+│ │ ├── core-js@3.51.0
+│ │ ├─┬ dompurify@3.5.1
+│ │ │ └── @types/trusted-types@2.0.7
+│ │ ├─┬ fast-png@6.4.0
+│ │ │ ├── @types/pako@2.0.4
+│ │ │ ├── iobuffer@5.4.0
+│ │ │ └── pako@2.2.0
+│ │ ├── fflate@0.8.4 deduped
+│ │ └─┬ html2canvas@1.4.1
+│ │   ├─┬ css-line-break@2.1.0
+│ │   │ └─┬ utrie@1.0.2
+│ │   │   └── base64-arraybuffer@1.0.2
+│ │   └─┬ text-segmentation@1.0.3
+│ │     └── utrie@1.0.2 deduped
+│ ├─┬ katex@0.19.1
+│ │ └── commander@15.1.0
+│ ├─┬ lucide-react@0.453.0
+│ │ └── react@18.3.1 deduped
+│ ├── nepdate-core@1.0.0-rc.1 deduped
+│ ├── nepdate-patro@1.0.0-rc.1 deduped
+│ ├─┬ next@16.5.3
+│ │ ├── @next/env@16.5.3
+│ │ ├─┬ @next/safe-image-optimization@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-darwin-arm64@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-darwin-x64@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-freebsd-wasm@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-arm64-gnu@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-arm64-musl@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-riscv64-gnu@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-x64-gnu@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-x64-musl@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-wasm32@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-webcontainers-wasm@0.0.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-win32-arm64-msvc@0.0.5
+│ │ │ └── @next/safe-image-optimization-win32-x64-msvc@0.0.5
+│ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-darwin-arm64@16.5.3
+│ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-darwin-x64@16.5.3
+│ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-linux-arm64-gnu@16.5.3
+│ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-linux-arm64-musl@16.5.3
+│ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-linux-x64-gnu@16.5.3
+│ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-linux-x64-musl@16.5.3
+│ │ ├── UNMET OPTIONAL DEPENDENCY @next/swc-win32-arm64-msvc@16.5.3
+│ │ ├── @next/swc-win32-x64-msvc@16.5.3
+│ │ ├── @opentelemetry/api@1.10.0 deduped
+│ │ ├── @playwright/test@1.66.0 deduped
+│ │ ├── @swc/helpers@0.5.24
+│ │ ├── UNMET OPTIONAL DEPENDENCY babel-plugin-react-compiler@*
+│ │ ├── baseline-browser-mapping@2.11.34
+│ │ ├── caniuse-lite@1.0.30001820 deduped
+│ │ ├── postcss@8.5.32 deduped
+│ │ ├── react-dom@18.3.1 deduped
+│ │ ├── react@18.3.1 deduped
+│ │ ├── UNMET OPTIONAL DEPENDENCY sass@^1.3.0
+│ │ ├─┬ sharp@0.35.6
+│ │ │ ├── @img/colour@1.1.0
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-arm64@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-x64@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-freebsd-wasm32@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-arm64@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-x64@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm64@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-ppc64@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-riscv64@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-s390x@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-x64@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-arm64@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-x64@1.3.5
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm64@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-ppc64@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-riscv64@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-s390x@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-x64@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-arm64@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-x64@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-webcontainers-wasm32@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-win32-arm64@0.35.6
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-win32-ia32@0.35.6
+│ │ │ ├── @img/sharp-win32-x64@0.35.6
+│ │ │ ├── detect-libc@2.1.2
+│ │ │ └── semver@7.8.6 deduped
+│ │ └─┬ styled-jsx@5.1.6
+│ │   ├── client-only@0.0.1
+│ │   └── react@18.3.1 deduped
+│ ├─┬ pdfjs-dist@4.10.38
+│ │ └─┬ @napi-rs/canvas@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-android-arm64@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-darwin-arm64@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-darwin-x64@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-arm-gnueabihf@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-arm64-gnu@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-arm64-musl@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-riscv64-gnu@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-x64-gnu@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-linux-x64-musl@0.1.100
+│ │   ├── UNMET OPTIONAL DEPENDENCY @napi-rs/canvas-win32-arm64-msvc@0.1.100
+│ │   └── @napi-rs/canvas-win32-x64-msvc@0.1.100
+│ ├─┬ postcss@8.5.32 overridden
+│ │ ├── nanoid@3.3.20
+│ │ ├── picocolors@1.1.1 deduped
+│ │ └── source-map-js@1.2.2
+│ ├── react-dom@18.3.1 deduped
+│ ├── react@18.3.1 deduped
+│ ├── tailwind-merge@2.6.1
+│ ├─┬ tailwindcss@3.4.19
+│ │ ├── @alloc/quick-lru@5.3.0
+│ │ ├── arg@5.0.2
+│ │ ├── chokidar@3.6.0 deduped
+│ │ ├── didyoumean@1.2.2
+│ │ ├── dlv@1.1.3
+│ │ ├─┬ fast-glob@3.3.3
+│ │ │ ├── @nodelib/fs.stat@2.0.5
+│ │ │ ├─┬ @nodelib/fs.walk@1.2.8
+│ │ │ │ ├─┬ @nodelib/fs.scandir@2.1.5
+│ │ │ │ │ ├── @nodelib/fs.stat@2.0.5 deduped
+│ │ │ │ │ └─┬ run-parallel@1.2.0
+│ │ │ │ │   └── queue-microtask@1.2.3
+│ │ │ │ └─┬ fastq@1.20.3
+│ │ │ │   └── reusify@1.1.0
+│ │ │ ├─┬ glob-parent@5.1.2
+│ │ │ │ └── is-glob@4.0.3 deduped
+│ │ │ ├── merge2@1.4.1
+│ │ │ └── micromatch@4.0.8 deduped
+│ │ ├── glob-parent@6.0.2 deduped
+│ │ ├── is-glob@4.0.3 deduped
+│ │ ├── jiti@1.21.7 deduped
+│ │ ├── lilconfig@3.1.4
+│ │ ├─┬ micromatch@4.0.8
+│ │ │ ├── braces@3.0.3 deduped
+│ │ │ └── picomatch@2.3.2
+│ │ ├── normalize-path@3.0.0
+│ │ ├── object-hash@3.0.0
+│ │ ├── picocolors@1.1.1 deduped
+│ │ ├─┬ postcss-import@15.1.0
+│ │ │ ├── postcss-value-parser@4.2.0 deduped
+│ │ │ ├── postcss@8.5.32 deduped
+│ │ │ ├── read-cache@1.0.2
+│ │ │ └── resolve@1.22.13 deduped
+│ │ ├─┬ postcss-js@4.1.0
+│ │ │ ├── camelcase-css@2.0.1
+│ │ │ └── postcss@8.5.32 deduped
+│ │ ├─┬ postcss-load-config@6.0.1
+│ │ │ ├── jiti@1.21.7 deduped
+│ │ │ ├── lilconfig@3.1.4 deduped
+│ │ │ ├── postcss@8.5.32 deduped
+│ │ │ ├── tsx@4.23.16 deduped
+│ │ │ └── yaml@2.9.1 deduped
+│ │ ├─┬ postcss-nested@6.2.0
+│ │ │ ├── postcss-selector-parser@6.1.5 deduped
+│ │ │ └── postcss@8.5.32 deduped
+│ │ ├─┬ postcss-selector-parser@6.1.5
+│ │ │ ├── cssesc@3.0.0
+│ │ │ └── util-deprecate@1.0.2
+│ │ ├── postcss@8.5.32 deduped
+│ │ ├─┬ resolve@1.22.13
+│ │ │ ├── es-errors@1.3.0
+│ │ │ ├── is-core-module@2.17.0 deduped
+│ │ │ ├── path-parse@1.0.7
+│ │ │ └── supports-preserve-symlinks-flag@1.0.0
+│ │ └─┬ sucrase@3.35.1
+│ │   ├─┬ @jridgewell/gen-mapping@0.3.13
+│ │   │ ├── @jridgewell/sourcemap-codec@1.6.0
+│ │   │ └─┬ @jridgewell/trace-mapping@0.3.31
+│ │   │   ├── @jridgewell/resolve-uri@3.1.2 deduped
+│ │   │   └── @jridgewell/sourcemap-codec@1.6.0 deduped
+│ │   ├── commander@4.1.1
+│ │   ├── lines-and-columns@1.2.4
+│ │   ├─┬ mz@2.7.0
+│ │   │ ├── any-promise@1.3.0
+│ │   │ ├── object-assign@4.1.1 deduped
+│ │   │ └─┬ thenify-all@1.6.0
+│ │   │   └─┬ thenify@3.3.1
+│ │   │     └── any-promise@1.3.0 deduped
+│ │   ├── pirates@4.0.7
+│ │   ├── tinyglobby@0.2.17 deduped
+│ │   └── ts-interface-checker@0.1.13
+│ ├── three@0.186.1
+│ ├─┬ tsx@4.23.16
+│ │ ├─┬ esbuild@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/aix-ppc64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-arm@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/darwin-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/darwin-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-ia32@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-loong64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-mips64el@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-ppc64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-riscv64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-s390x@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/openharmony-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/sunos-x64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/win32-arm64@0.28.2
+│ │ │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/win32-ia32@0.28.2
+│ │ │ └── @esbuild/win32-x64@0.28.2 deduped
+│ │ └── UNMET OPTIONAL DEPENDENCY fsevents@~2.3.3
+│ ├── typescript@5.9.3
+│ └─┬ wrangler@4.176.0
+│   ├── @cloudflare/kv-asset-handler@0.5.1
+│   ├─┬ @cloudflare/unenv-preset@2.16.2
+│   │ ├── unenv@2.0.0-rc.24 deduped
+│   │ └── workerd@1.20261216.1 deduped
+│   ├── @cloudflare/workers-types@5.20261216.1
+│   ├─┬ @cloudflare/workers-utils@0.67.0
+│   │ ├── @cspotcode/source-map-support@0.8.1 deduped
+│   │ ├── chalk@5.3.0
+│   │ ├── dotenv@16.3.1
+│   │ ├── undici@8.13.1
+│   │ └── UNMET OPTIONAL DEPENDENCY vitest@^4.1.0 || ^5.0.0
+│   ├─┬ @cspotcode/source-map-support@0.8.1
+│   │ └─┬ @jridgewell/trace-mapping@0.3.9
+│   │   ├── @jridgewell/resolve-uri@3.1.2
+│   │   └── @jridgewell/sourcemap-codec@1.6.0 deduped
+│   ├─┬ @types/yargs@17.0.24
+│   │ └── @types/yargs-parser@21.0.3
+│   ├─┬ cloudflare@5.2.0
+│   │ ├─┬ @types/node-fetch@2.6.13
+│   │ │ ├─┬ @types/node@26.6.12
+│   │ │ │ └── undici-types@8.9.0
+│   │ │ └─┬ form-data@4.0.7
+│   │ │   ├── asynckit@0.4.0
+│   │ │   ├─┬ combined-stream@1.0.8
+│   │ │   │ └── delayed-stream@1.0.0
+│   │ │   ├── es-set-tostringtag@2.1.0 deduped
+│   │ │   ├── hasown@2.0.4 deduped
+│   │ │   └─┬ mime-types@2.1.35
+│   │ │     └── mime-db@1.52.0
+│   │ ├─┬ @types/node@18.19.130
+│   │ │ └── undici-types@5.26.5
+│   │ ├─┬ abort-controller@3.0.0
+│   │ │ └── event-target-shim@5.0.1
+│   │ ├─┬ agentkeepalive@4.6.0
+│   │ │ └─┬ humanize-ms@1.2.1
+│   │ │   └── ms@2.1.3 deduped
+│   │ ├── form-data-encoder@1.7.2
+│   │ ├─┬ formdata-node@4.4.1
+│   │ │ ├── node-domexception@1.0.0
+│   │ │ └── web-streams-polyfill@4.0.0-beta.3
+│   │ └─┬ node-fetch@2.7.0
+│   │   ├── UNMET OPTIONAL DEPENDENCY encoding@^0.1.0
+│   │   └─┬ whatwg-url@5.0.0
+│   │     ├── tr46@0.0.3
+│   │     └── webidl-conversions@3.0.1
+│   ├── devtools-protocol@0.0.1182435
+│   ├─┬ esbuild@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/aix-ppc64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-arm@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-arm64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/android-x64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/darwin-arm64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/darwin-x64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-arm64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/freebsd-x64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-arm64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-ia32@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-loong64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-mips64el@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-ppc64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-riscv64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-s390x@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/linux-x64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-arm64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/netbsd-x64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-arm64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/openbsd-x64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/openharmony-arm64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/sunos-x64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/win32-arm64@0.28.2
+│   │ ├── UNMET OPTIONAL DEPENDENCY @esbuild/win32-ia32@0.28.2
+│   │ └── @esbuild/win32-x64@0.28.2 deduped
+│   ├── UNMET OPTIONAL DEPENDENCY fsevents@2.3.3
+│   ├─┬ miniflare@5.20261216.0
+│   │ ├── @cloudflare/workers-types@5.20261216.1 deduped
+│   │ ├── @cspotcode/source-map-support@0.8.1 deduped
+│   │ ├─┬ @types/ws@8.5.10
+│   │ │ └── @types/node@26.6.12 deduped
+│   │ ├── UNMET OPTIONAL DEPENDENCY kerberos@^2.0.0
+│   │ ├─┬ sharp@0.35.5
+│   │ │ ├── @img/colour@1.1.0 deduped
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-arm64@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-x64@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-freebsd-wasm32@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-arm64@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-x64@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm64@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-ppc64@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-riscv64@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-s390x@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-x64@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-arm64@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-x64@1.3.4
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm64@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-ppc64@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-riscv64@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-s390x@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linux-x64@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-arm64@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-x64@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-webcontainers-wasm32@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-win32-arm64@0.35.5
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY @img/sharp-win32-ia32@0.35.5
+│   │ │ ├── @img/sharp-win32-x64@0.35.5
+│   │ │ ├── detect-libc@2.1.2 deduped
+│   │ │ └── semver@7.8.6 deduped
+│   │ ├── undici@8.13.1 deduped
+│   │ ├── workerd@1.20261216.1 deduped
+│   │ ├─┬ ws@8.23.1
+│   │ │ ├── UNMET OPTIONAL DEPENDENCY bufferutil@^4.0.1
+│   │ │ └── UNMET OPTIONAL DEPENDENCY utf-8-validate@>=5.0.2
+│   │ ├─┬ youch@4.1.0-beta.10
+│   │ │ ├─┬ @poppinss/colors@4.1.6
+│   │ │ │ └── kleur@4.1.5
+│   │ │ ├─┬ @poppinss/dumper@0.6.5
+│   │ │ │ ├── @poppinss/colors@4.1.6 deduped
+│   │ │ │ ├── @sindresorhus/is@7.2.0
+│   │ │ │ └── supports-color@10.2.2
+│   │ │ ├── @speed-highlight/core@1.2.24
+│   │ │ ├── cookie@1.1.1
+│   │ │ └─┬ youch-core@0.3.3
+│   │ │   ├── @poppinss/exception@1.2.3
+│   │ │   └── error-stack-parser-es@1.0.5
+│   │ └── zod@4.6.6
+│   ├── path-to-regexp@6.3.0
+│   ├── undici@8.13.1
+│   ├─┬ unenv@2.0.0-rc.24
+│   │ └── pathe@2.0.3
+│   └─┬ workerd@1.20261216.1
+│     ├── UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-darwin-64@1.20261216.1
+│     ├── UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-darwin-arm64@1.20261216.1
+│     ├── UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-linux-64@1.20261216.1
+│     ├── UNMET OPTIONAL DEPENDENCY @cloudflare/workerd-linux-arm64@1.20261216.1
+│     └── @cloudflare/workerd-windows-64@1.20261216.1
+├── nepdate-core@1.0.0-rc.1
+├─┬ nepdate-patro@1.0.0-rc.1
+│ └── nepdate-core@1.0.0-rc.1 deduped
+├─┬ react-dom@18.3.1
+│ ├─┬ loose-envify@1.4.0
+│ │ └── js-tokens@4.0.0
+│ ├── react@18.3.1 deduped
+│ └─┬ scheduler@0.23.2
+│   └── loose-envify@1.4.0 deduped
+└─┬ react@18.3.1
+  └── loose-envify@1.4.0 deduped
+
+npm error code ELSPROBLEMS
+npm error invalid: diff@4.0.4 C:\Krishna\NEBNotes-Phase2\node_modules\diff
+npm error A complete log of this run can be found in: C:\Users\thisi\AppData\Local\npm-cache\_logs\2026-12-19T08_22_10_370Z-debug-0.log

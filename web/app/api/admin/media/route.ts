@@ -10,7 +10,6 @@ import {
 import { getMediaStorage } from '../../../../lib/mediaBucket';
 import { inferManagedAttachmentKind, managedMediaUrl } from '../../../../lib/managedContentAttachments';
 
-export const runtime = 'edge';
 
 const limiter = new BoundedRateLimiter(60_000, 60);
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
