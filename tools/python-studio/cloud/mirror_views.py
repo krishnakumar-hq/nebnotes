@@ -525,7 +525,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             draft = {
                 "schemaVersion": 1,
                 "contentType": "school-mcq-draft",
-                "contentLabel": "MCQ — draft only (answer-key security gate)",
+                "contentLabel": "Multiple-choice question (private draft)",
                 "title": "MCQ Website Preview",
                 "summary": context_label,
                 "question": question,
