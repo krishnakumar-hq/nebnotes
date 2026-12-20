@@ -378,8 +378,12 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         rbtns = ttk.Frame(right); rbtns.pack(fill="x")
         ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
         ttk.Button(rbtns, text="Preview in Website Renderer", command=self._preview_website).pack(side="left", padx=4)
+        ttk.Button(rbtns, text="Save Private Lesson Draft", command=self._save_local_draft).pack(side="left", padx=4)
         ttk.Button(rbtns, text="Save Cloud Draft", command=self._save_cloud_draft).pack(side="left", padx=4)
-        ttk.Button(rbtns, text="Prepare Static GitHub PR…", style="Publish.TButton", command=self._prepare_static_pr).pack(side="left", padx=4)
+        self.security_note_var = tk.StringVar(
+            value="Private authoring and preview only. Student release is blocked until all quiz flows validate answers server-side."
+        )
+        ttk.Label(right, textvariable=self.security_note_var, foreground="#9A5B16", wraplength=650, justify="left").pack(anchor="w", pady=(5, 0))
 
         self._on_grade()
         if self.initial_context:
@@ -520,7 +524,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         frm.pack(fill="both", expand=True)
         ttk.Label(
             frm,
-            text="Paste numbered questions with A–D options, an Answer/Key line, and optional Explanation/Marks.",
+            text="Paste numbered questions with A–D options, an Answer/Key line, and optional Explanation/Marks. The parsed queue can be saved as private drafts attached to the lesson selected on the left.",
             font=("Segoe UI", 9, "bold"),
             wraplength=710,
         ).pack(anchor="w")
@@ -590,12 +594,62 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 f"Imported Q{item.number} · {len(item.options)}/4 options · "
                 f"{'manual review required' if item.needs_review else 'parser checks passed'}"
             )
-            details_var.set(f"Loaded Q{item.number}. The source queue remains intact; select another item when ready.")
+            details_var.set(f"Loaded Q{item.number}. The source queue remains intact; use Save Private Lesson Draft to keep it with this lesson.")
 
         controls = ttk.Frame(frm)
         controls.pack(fill="x")
         ttk.Button(controls, text="Parse MCQs", style="Publish.TButton", command=parse_batch).pack(side="left")
         ttk.Button(controls, text="Load Selected into Editor", command=load_selected).pack(side="left", padx=8)
+
+        def save_all_private():
+            if not parsed_items:
+                messagebox.showinfo("No parsed MCQs", "Parse the source text first.", parent=win)
+                return
+            try:
+                context = self._lesson_context()
+                if not context.get("subjectId") or not context.get("chapterId"):
+                    raise ValueError("Select the Grade, subject and chapter before saving MCQs.")
+                values = [
+                    {
+                        "number": item.number,
+                        "question_text": item.question_text,
+                        "options": item.options,
+                        "correct_key": item.correct_key,
+                        "explanation": item.explanation,
+                        "marks": item.marks,
+                        "needs_review": item.needs_review,
+                        "review_reasons": item.review_reasons,
+                        "curriculum_ref": self.cref_var.get().strip(),
+                    }
+                    for item in parsed_items
+                ]
+                saved = save_private_lesson_mcq_drafts(
+                    self.drafts_root, values, context, difficulty=self.diff_var.get()
+                )
+                review_count = sum(1 for item in saved if item.get("status") == "needs_review")
+                refresh = getattr(self.master, "_refresh_lesson_materials", None)
+                if callable(refresh):
+                    refresh()
+                details_var.set(
+                    f"Saved {len(saved)} MCQ draft(s) under {context.get('label')}. "
+                    f"{review_count} need manual review. All remain private; nothing was published."
+                )
+                messagebox.showinfo(
+                    "Lesson MCQs saved privately",
+                    f"Saved {len(saved)} separate MCQ draft(s) for this exact lesson.\n"
+                    f"Needs review: {review_count}.\n\n"
+                    "You can reopen them from Lesson Materials. Nothing was sent to students.",
+                    parent=win,
+                )
+            except Exception as exc:
+                messagebox.showerror("Could not save MCQ batch", str(exc), parent=win)
+
+        ttk.Button(
+            controls,
+            text="Save ALL as private lesson drafts",
+            style="Publish.TButton",
+            command=save_all_private,
+        ).pack(side="left", padx=8)
         ttk.Button(controls, text="Close Queue", command=win.destroy).pack(side="right")
 
     def _on_grade(self):
