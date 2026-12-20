@@ -2,8 +2,8 @@
 
 1. SiteLibraryWindow: Dependent filters (Grade/Stream/Subject/Chapter/Semester/Course/Unit/Type/Status/Source),
    full counts, remote master vs local HEAD SHA, and lossless record open.
-2. SchoolMcqManagerWindow: Dedicated School MCQ Manager (`SolvedQuestion` `type: 'mcq'`) with
-   cloud draft save (`python-studio-drafts`) and AST-safe static PR publishing (`MCQ_ANSWER_KEY_MAP`).
+2. SchoolMcqManagerWindow: Chapter-linked School MCQ bank with single/batch private Cloud Drafts,
+   local/student-style previews and explicit public-publishing security lock.
 3. CsitManagerWindow: TU B.Sc. CSIT Manager (`/api/admin/bachelor-resources`) preserving `questions`,
    `attachments`, `blocks`, `id`, and `version`.
 4. CalendarNoticesWindow: Complete Academic Calendar (`/api/admin/calendar-events`) + Notices & Results (`/api/admin/site-content`).
