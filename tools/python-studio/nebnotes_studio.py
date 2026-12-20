@@ -1999,7 +1999,7 @@ class ContentStudio(tk.Tk):
         self.content_type_row=row2
         ttk.Label(row2,text="What are you adding?").pack(side="left")
         self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(VISIBLE_CONTENT_LABELS),state="readonly",width=39); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
-        ttk.Label(root,text="Each choice is a separate item under the selected lesson. Switch types to reopen saved notes, answers or numericals; use “New item in this lesson” to add another item of the same type.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
+        ttk.Label(root,text="Choose the lesson once. Notes, answers, numericals and other types are separate items under that same lesson; switching type saves the current item and restores the saved item for the new type. MCQ opens the lesson-linked MCQ bank in a separate window and returns here when you close it. Use “New item in this lesson” for another item of the current type.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
@@ -2078,7 +2078,7 @@ class ContentStudio(tk.Tk):
         ttk.Button(actions,text="Save to Cloud",command=self._save_cloud_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Update in D1 (Admin)",command=self._save_to_d1).pack(side="left",padx=3)
         ttk.Button(actions,text="Preview in website renderer",command=self._preview).pack(side="left",padx=3)
-        self.mcq_bank_button=ttk.Button(actions,text="MCQ bank for this chapter…",command=self._open_mcq_manager)
+        self.mcq_bank_button=ttk.Button(actions,text="MCQ bank for this lesson…",command=self._open_mcq_manager)
         self.mcq_bank_button.pack(side="left",padx=3)
         ttk.Button(actions,text="Publish · Create GitHub PR",style="Publish.TButton",
                    command=self._publish).pack(side="right",padx=3)
@@ -2095,7 +2095,7 @@ class ContentStudio(tk.Tk):
         self.source_tab=ttk.Frame(self.editor_tabs,padding=4)
         self.blocks_tab=ttk.Frame(self.editor_tabs,padding=4)
         self.editor_tabs.add(self.source_tab,text="Markdown + LaTeX Source")
-        self.editor_tabs.add(self.blocks_tab,text="Visual blocks (optional)")
+        self.editor_tabs.add(self.blocks_tab,text="Visual content order (optional)")
         self.editor_tabs.select(self.source_tab)
         self.block_editor=OrderedBlockEditor(
             self.blocks_tab,
@@ -2106,7 +2106,7 @@ class ContentStudio(tk.Tk):
         self.block_editor.pack(fill="both",expand=True)
         bar=ttk.Frame(self.source_tab); bar.pack(fill="x",pady=(0,2))
         ttk.Label(self.source_tab,text="Recommended: write directly in Markdown + LaTeX. Use the Visual tab only when you prefer adding and moving separate content blocks.",foreground="#475569",wraplength=820).pack(anchor="w",pady=(0,5))
-        self.advanced_toggle=ttk.Button(bar,text="Advanced fields ▸",command=self._toggle_advanced)
+        self.advanced_toggle=ttk.Button(bar,text="Optional metadata ▸",command=self._toggle_advanced)
         self.advanced_toggle.pack(side="right",padx=2)
         ttk.Button(bar,text="Templates…",command=self._insert_template_dialog).pack(side="right",padx=2)
         for label,text in [("H2","\n## Heading\n"),("Bold","**text**"),("Italic","*text*"),("Equation","\n$$\nx = y\n$$\n"),("Table","\n| Column | Value |\n|---|---|\n| Item | Text |\n"),("Code","\n```c\nint main(void) { return 0; }\n```\n"),("Bullets","\n- Item one\n- Item two\n"),("Numbered","\n1. First\n2. Second\n")]: ttk.Button(bar,text=label,command=lambda t=text:self._insert(t)).pack(side="left",padx=2)
@@ -2138,7 +2138,7 @@ class ContentStudio(tk.Tk):
         self.body.mark_set("studio_media_cursor", "insert")
         self.body.mark_gravity("studio_media_cursor", "right")
         self.fields=tk.Text(right,wrap="none",undo=True,font=("Consolas",9),padx=8,pady=8); self.fields.pack(fill="both",expand=True)
-        ttk.Label(right,text="Optional technical metadata in JSON. Most authors should leave this panel closed. It controls marks, difficulty, model-paper structure and CSIT resource type. The CSIT author defaults to NEB Notes Nepal; there is no required instructor field in this composer. This is not where you write lesson text.",wraplength=430,foreground="#555",justify="left").pack(anchor="w",pady=(5,0))
+        ttk.Label(right,text="Optional technical metadata in JSON. Most authors should leave this panel closed. It controls marks, difficulty, model-paper structure and CSIT resource type. The CSIT author defaults to NEB Notes Nepal; there is no required instructor field in this composer. The optional author value is content attribution only; it is not an instructor account or permission setting. This is not where you write lesson text.",wraplength=430,foreground="#555",justify="left").pack(anchor="w",pady=(5,0))
         ttk.Label(root,textvariable=self.status,foreground="#255F39",wraplength=1200).pack(anchor="w",pady=(8,0))
         for var in (self.title_var,self.summary_var,self.question_var,self.date_ad,self.topic,self.subtopic,self.notice_audience_var,self.notice_source_var,self.notice_source_url_var,*self.metadata_vars.values(),self.portal_is_official_gov): var.trace_add("write",lambda *_:self._queue_autosave())
         self.body.bind("<KeyRelease>",lambda _e:self._queue_autosave())
@@ -2331,11 +2331,11 @@ class ContentStudio(tk.Tk):
         if self.show_advanced.get():
             self.editor_pane.forget(self.advanced_pane)
             self.show_advanced.set(False)
-            self.advanced_toggle.configure(text="Advanced fields ▸")
+            self.advanced_toggle.configure(text="Optional metadata ▸")
         else:
             self.editor_pane.add(self.advanced_pane,weight=1)
             self.show_advanced.set(True)
-            self.advanced_toggle.configure(text="Advanced fields ▾")
+            self.advanced_toggle.configure(text="Optional metadata ▾")
 
     def _show_workspace(self, name: str):
         for panel in (self.home_panel, self.study_workspace, self.diagnostics_panel, self.settings_panel):
