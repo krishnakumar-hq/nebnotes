@@ -3647,7 +3647,9 @@ class ContentStudio(tk.Tk):
             details = self._preview_log_tail()
             message = (
                 "The Next.js server did not serve both the preview page and its saved draft. "
-                "No content was published. Check that Node.js dependencies are installed."
+                "This can be caused by a Next.js startup/build-cache error or a competing development server; "
+                "it does not necessarily mean npm dependencies are missing. "
+                "Review the preview-server.log details below. No content was published."
             )
             if details:
                 message += "\n\nLatest server output:\n" + details[-5000:]
