@@ -157,6 +157,10 @@ async function runTests() {
   console.log('PASS [1b]: Published MCQ API whitelist hides answer keys and scopes by exact lesson');
 
   // 1c. End-to-end D1 storage: a published registry answer is server-graded and written to the student's attempt row.
+  const studioSqlite = new DatabaseSync(':memory:');
+  studioSqlite.exec(migrationSql);
+  studioSqlite.exec(migration2Sql);
+  const studioD1 = createSqliteD1Adapter(studioSqlite);
   const studioTestId = 'published-test-server-grade-001';
   (MCQ_ANSWER_KEY_MAP as Record<string, readonly string[]>)[studioTestId] = ['B'];
   const studioAttempt = await ingestAnalyticsBatch(
@@ -184,11 +188,11 @@ async function runTests() {
       }],
     },
     { studentKey: 'stu_published_mcq_test', educationLevel: 'school', gradeOrProgramme: '12' },
-    d1,
+    studioD1,
   );
   assert.equal(studioAttempt.storedMcqs, 1);
   assert.equal(studioAttempt.results?.[0]?.isCorrect, true);
-  const storedStudioAttempt = sqlite.prepare(
+  const storedStudioAttempt = studioSqlite.prepare(
     'SELECT student_key, question_id, selected_option, correct_option, is_correct, verification_source FROM mcq_attempts WHERE attempt_id = ?'
   ).get('attempt-studio-mcq-test-001') as Record<string, unknown>;
   assert.equal(storedStudioAttempt.student_key, 'stu_published_mcq_test');
@@ -197,18 +201,7 @@ async function runTests() {
   assert.equal(String(storedStudioAttempt.correct_option).toLowerCase(), 'b');
   assert.equal(storedStudioAttempt.is_correct, 1);
   assert.equal(storedStudioAttempt.verification_source, 'server_registry');
-  // The analytics suite shares one in-memory D1 database across scenarios.
-  // Remove this isolated synthetic student from every table before the aggregate tests.
-  const syntheticStudentKey = 'stu_published_mcq_test';
-  const tables = sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>;
-  for (const table of tables) {
-    const safeName = '"' + table.name.replace(/"/g, '""') + '"';
-    const columns = sqlite.prepare('PRAGMA table_info(' + safeName + ')').all() as Array<{ name: string }>;
-    if (columns.some((column) => column.name === 'student_key')) {
-      sqlite.prepare('DELETE FROM ' + safeName + ' WHERE student_key = ?').run(syntheticStudentKey);
-    }
-  }
-  sqlite.prepare('DELETE FROM mcq_attempts WHERE attempt_id = ?').run('attempt-studio-mcq-test-001');
+  studioSqlite.close();
   delete (MCQ_ANSWER_KEY_MAP as Record<string, readonly string[]>)[studioTestId];
   console.log('PASS [1c]: Server-graded published MCQ attempts persist to authenticated student D1 rows');
 
