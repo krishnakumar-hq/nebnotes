@@ -1,7 +1,6 @@
 """Context-aware local draft selection for the NEB Notes Python Studio workspace."""
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any, Iterable
 
 
@@ -72,6 +71,19 @@ def context_identity(context: dict[str, Any] | None) -> tuple[tuple[str, str], .
     return tuple((key, str(source.get(key) or "").strip()) for key in fields)
 
 
+def contexts_match_for_lesson(left: dict[str, Any] | None, right: dict[str, Any] | None) -> bool:
+    """Match stable IDs; compare stream when both old/new records actually contain it."""
+    if context_identity(left) != context_identity(right):
+        return False
+    left_context = left if isinstance(left, dict) else {}
+    right_context = right if isinstance(right, dict) else {}
+    if left_context.get("programme") == "school":
+        left_stream = str(left_context.get("stream") or "").strip()
+        right_stream = str(right_context.get("stream") or "").strip()
+        return not (left_stream and right_stream and left_stream != right_stream)
+    return True
+
+
 def draft_matches_workspace(
     draft: dict[str, Any],
     *,
@@ -102,7 +114,7 @@ def draft_matches_workspace(
     stored_context = draft.get("context")
     if not isinstance(stored_context, dict):
         return False
-    return context_identity(stored_context) == context_identity(context)
+    return contexts_match_for_lesson(stored_context, context)
 
 
 def _sort_timestamp(draft: dict[str, Any]) -> str:
@@ -179,7 +191,8 @@ def draft_has_authored_content(draft: dict[str, Any], *, already_saved: bool = F
     if isinstance(sections, list):
         for section in sections:
             if isinstance(section, dict) and (
-                section.get("questions") or str(section.get("instructions") or "").strip()
+                section.get("questions")
+                or str(section.get("instructions") or "").strip() not in {"", "Answer all questions."}
             ):
                 return True
     return False
