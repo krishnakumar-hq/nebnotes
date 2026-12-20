@@ -24,7 +24,7 @@ test('published chapter MCQs render in Study Tools without exposing or enabling 
   let postAttempts = 0;
   let requestedUrl = '';
 
-  await page.route('**/api/published-mcqs?*', async (route) => {
+  await page.route(/\/api\/published-mcqs(?:\?.*)?$/, async (route) => {
     requestedUrl = route.request().url();
     await route.fulfill({
       status: 200,
