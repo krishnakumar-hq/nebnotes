@@ -6,36 +6,36 @@ This is a manual authoring tool. You write or paste academic material, validate 
 
 Use the updated repository worktree:
 
-\`C:\Krishna\EduAPP-cloud-studio-integration-updated\`
+`C:\Krishna\EduAPP-cloud-studio-integration-updated`
 
 Open PowerShell:
 
-\`\`\`powershell
+```powershell
 Set-Location "C:\Krishna\EduAPP-cloud-studio-integration-updated"
 git status --short --branch
 git rev-parse HEAD
-\`\`\`
+```
 
 Update only after the relevant PR is merged:
 
-\`\`\`powershell
+```powershell
 git fetch origin
 git merge --ff-only origin/master
-\`\`\`
+```
 
-The repository pins Node.js 24.12.0 in \`.node-version\`. Use that version for the most consistent local environment. Node dependencies have already been installed in this workspace. Run \`npm ci --legacy-peer-deps\` again only if the lockfile/dependencies change or diagnostics report missing packages.
+The repository pins Node.js 24.12.0 in `.node-version`. Use that version for the most consistent local environment. Node dependencies have already been installed in this workspace. Run `npm ci --legacy-peer-deps` again only if the lockfile/dependencies change or diagnostics report missing packages.
 
 Launch:
 
-\`\`\`powershell
+```powershell
 & ".\tools\python-studio\RUN_PYTHON_STUDIO.bat"
-\`\`\`
+```
 
-The launcher creates/maintains \`tools/python-studio/.venv\` and installs the pinned Python requirements when needed.
+The launcher creates/maintains `tools/python-studio/.venv` and installs the pinned Python requirements when needed.
 
 Logs:
-- Startup: \`tools/python-studio/logs/startup.log\`
-- Preview: \`tools/python-studio/drafts/preview-server.log\`
+- Startup: `tools/python-studio/logs/startup.log`
+- Preview: `tools/python-studio/drafts/preview-server.log`
 
 ## 2. One lesson can contain many separate materials
 
@@ -64,7 +64,7 @@ The first editor tab, **Markdown + LaTeX Source**, is the normal writing area. P
 
 Example:
 
-\`\`\`markdown
+```markdown
 # Chapter 25: Recent Trends in Physics
 
 ## 25.1 Earthquake
@@ -78,9 +78,9 @@ The local magnitude is written as $M_L$.
 $$
 \frac{A_2}{A_1}=10^{M_2-M_1}
 $$
-\`\`\`
+```
 
-Use Markdown for headings, paragraphs, bold/italic, lists, tables and code fences. Use inline math such as \`$M_L$\` inside a sentence, and \`$$ ... $$\` for a standalone equation.
+Use Markdown for headings, paragraphs, bold/italic, lists, tables and code fences. Use inline math such as `$M_L$` inside a sentence, and `$$ ... $$` for a standalone equation.
 
 ### Short/long questions
 
@@ -149,15 +149,15 @@ This is a security restriction, not a missing npm dependency. Do not merge MCQ a
 
 Advanced fields contain machine-readable values used by the site, for example:
 - Notes: definitions, formulas, worked-example metadata, quick revision, common mistakes, glossary and source references.
-- Short/long questions: question type (\`sa\` / \`la\`), marks, difficulty, given data, steps and final answer.
+- Short/long questions: question type (`sa` / `la`), marks, difficulty, given data, steps and final answer.
 - Numericals: given data, formula, steps, final answer and unit.
-- Assignments: \`subQuestions\`.
-- Model papers: \`sections[].questions\`.
+- Assignments: `subQuestions`.
+- Model papers: `sections[].questions`.
 - CSIT resources: resource type, questions, attachments and blocks.
 
 Most authors should leave the defaults unchanged. Edit JSON only if you know the exact field name and data type. Keep valid JSON syntax.
 
-There is no separate Instructor login/role field in the current editor. The optional \`author\` value on supported records is content attribution only; it does not create an instructor account or grant permissions.
+There is no separate Instructor login/role field in the current editor. The optional `author` value on supported records is content attribution only; it does not create an instructor account or grant permissions.
 
 ## 7. Templates: insert an outline, not completed content
 
@@ -177,7 +177,7 @@ For a new CSIT resource in Study Content:
 4. Select the registered Unit.
 5. Write the resource in Markdown + LaTeX Source and save it.
 
-The Course and Unit lists come from the repository's registered curriculum. Python Studio derives the internal \`courseId\` and \`unitId\` automatically. You do not need to type a Course ID in the main editor.
+The Course and Unit lists come from the repository's registered curriculum. Python Studio derives the internal `courseId` and `unitId` automatically. You do not need to type a Course ID in the main editor.
 
 **CSIT Resources…** is a separate manager for viewing/editing existing repository-backed or D1 CSIT resources. When you select a record, it displays the registered course name and Course ID as read-only values. The ID is a system key, not a field you should invent or edit.
 
@@ -201,34 +201,34 @@ The local preview banner explicitly says the content has not been published. A s
 
 ## 10. Safe updates and troubleshooting
 
-The normal website uses \`web\\\\.next\`; the Python Studio preview uses \`web\\\\.next-python-studio-preview\`. Do not manually delete either build directory while Next.js is running.
+The normal website uses `web\\\\.next`; the Python Studio preview uses `web\\\\.next-python-studio-preview`. Do not manually delete either build directory while Next.js is running.
 
 If preview fails, inspect:
 
-\`\`\`powershell
+```powershell
 Get-Content ".\tools\python-studio\drafts\preview-server.log" -Tail 120
-\`\`\`
+```
 
 If the log says a dependency is missing, verify:
 
-\`\`\`powershell
+```powershell
 npm ls --workspace web --depth=0
-\`\`\`
+```
 
 If Python Studio fails to launch, inspect:
 
-\`\`\`powershell
+```powershell
 Get-Content ".\tools\python-studio\logs\startup.log" -Tail 120
-\`\`\`
+```
 
 Before updating repository code, inspect local changes:
 
-\`\`\`powershell
+```powershell
 git status --short --branch
 git fetch origin
 git merge --ff-only origin/master
-\`\`\`
+```
 
-Do not use \`git reset --hard\`, \`git clean -fd\` or force-pull as routine update commands. They can destroy local drafts, media or code changes.
+Do not use `git reset --hard`, `git clean -fd` or force-pull as routine update commands. They can destroy local drafts, media or code changes.
 
 The Studio validates common Markdown/LaTeX errors, but it cannot invent missing academic values, units, source references or answer keys. Review all content manually before any public release.
