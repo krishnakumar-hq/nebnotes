@@ -15,7 +15,7 @@ from typing import Any, Mapping, Sequence
 
 
 QUESTION_MARKER = re.compile(
-    r"^(?:Q(?:uestion)?\.?|प्रश्न)\s*(?:(?:No\.?|#)\s*)?"
+    r"^(?:(?:Q(?:uestion)?\.?(?=\s|[0-9#.:)\-–]|$))|प्रश्न)\s*(?:(?:No\.?|#)\s*)?"
     r"([0-9]{1,3}(?:\([A-Za-z]\))?)?\s*(?:[.):\-–]\s*)?(.*)$",
     re.IGNORECASE,
 )
