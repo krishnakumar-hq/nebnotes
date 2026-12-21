@@ -243,6 +243,25 @@ test('solver configuration errors offer published resources without exposing env
   await expect(page.getByText('GEMINI_API_KEY', { exact: false })).toHaveCount(0);
 });
 
+test('unconfigured solver API reports unavailable instead of inventing an answer', async ({ request }) => {
+  const response = await request.post('/api/solver', {
+    data: {
+      question: 'Explain the fictional concept of glimmerfold for a service-configuration check.',
+      grade: '12',
+      subject: 'Chemistry',
+    },
+  });
+
+  expect(response.status()).toBe(200);
+  const result = await response.json();
+  expect(result).toMatchObject({
+    error: 'config_missing',
+    isConfigured: false,
+  });
+  expect(result.message).toContain('AI-generated answers are unavailable');
+  expect(JSON.stringify(result)).not.toContain('GEMINI_API_KEY');
+});
+
 test('question detail preserves an MCQ prompt when its source has no gradeable key', async ({ page }) => {
   await page.goto('/questions/q-g11-nep-p08-comp-05');
 

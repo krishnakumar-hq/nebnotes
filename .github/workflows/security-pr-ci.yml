@@ -100,6 +100,9 @@ jobs:
         run: npm run build
 
       - name: Build OpenNext Cloudflare Worker
+        env:
+          WORKERS_CI: '1'
+          WORKERS_CI_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: npm run cloudflare:build
 
       - name: Verify OpenNext standalone monorepo layout
@@ -109,7 +112,7 @@ jobs:
         run: node scripts/test-cloudflare-worker-contract.mjs
 
       - name: Apply D1 migrations to disposable local browser-test database
-        run: npx wrangler d1 migrations apply nebnotes-analytics --local --config web/wrangler.toml --env preview --persist-to web/.wrangler/e2e-state
+        run: npx wrangler d1 migrations apply nebnotes-analytics-preview --local --config web/wrangler.toml --env preview --persist-to web/.wrangler/e2e-state
 
       - name: Apply managed media D1 migrations to disposable local browser-test database
         run: npx wrangler d1 migrations apply nebnotes-media-preview --local --config web/wrangler.toml --env preview --persist-to web/.wrangler/e2e-state

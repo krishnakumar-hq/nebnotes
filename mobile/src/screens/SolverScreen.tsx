@@ -6,27 +6,12 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
 } from 'react-native';
 import { THEME } from '../theme';
-import { generateDeterministicSolution, StructuredSolution } from '../../../shared';
 
 export const SolverScreen: React.FC = () => {
   const [question, setQuestion] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('Physics');
-  const [grade, setGrade] = useState('12');
-  const [loading, setLoading] = useState(false);
-  const [solution, setSolution] = useState<StructuredSolution | null>(null);
-
-  const handleSolve = () => {
-    if (!question.trim()) return;
-    setLoading(true);
-    setTimeout(() => {
-      const res = generateDeterministicSolution(question, grade, selectedSubject);
-      setSolution(res);
-      setLoading(false);
-    }, 500);
-  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -36,7 +21,14 @@ export const SolverScreen: React.FC = () => {
         </View>
         <Text style={styles.title}>Step-by-Step Question Solver</Text>
         <Text style={styles.subtitle}>
-          Get structured working formatted for Nepal examinations board standards.
+          This tool requires a configured AI answer service.
+        </Text>
+      </View>
+
+      <View style={styles.unavailableNotice} accessibilityRole="alert">
+        <Text style={styles.unavailableTitle}>AI solver unavailable</Text>
+        <Text style={styles.unavailableText}>
+          No answer service is configured in this mobile app. It will not generate a solution. Published learning materials remain available.
         </Text>
       </View>
 
@@ -93,67 +85,13 @@ export const SolverScreen: React.FC = () => {
         </View>
 
         <TouchableOpacity
-          onPress={handleSolve}
-          disabled={loading || !question.trim()}
-          style={[styles.solveButton, (!question.trim() || loading) && styles.solveButtonDisabled]}
-          activeOpacity={0.8}
+          disabled
+          accessibilityState={{ disabled: true }}
+          style={[styles.solveButton, styles.solveButtonDisabled]}
         >
-          {loading ? (
-            <ActivityIndicator color="#FFF" size="small" />
-          ) : (
-            <Text style={styles.solveButtonText}>Generate Step-by-Step Solution ✨</Text>
-          )}
+          <Text style={styles.solveButtonText}>AI solver unavailable</Text>
         </TouchableOpacity>
       </View>
-
-      {/* Solution Display */}
-      {solution && (
-        <View style={styles.solutionCard}>
-          <View style={styles.solutionHeader}>
-            <Text style={styles.topicTag}>TOPIC: {solution.identifiedTopic.toUpperCase()}</Text>
-            <Text style={styles.aiLabel}>AI-Assisted</Text>
-          </View>
-
-          {/* Governing Concept */}
-          <View style={styles.stepBlock}>
-            <Text style={styles.stepTitle}>Governing Principle / Law:</Text>
-            <Text style={styles.stepBody}>{solution.conceptOrLaw.replace(/\$/g, '')}</Text>
-          </View>
-
-          {/* Given Data */}
-          {solution.givenData && solution.givenData.length > 0 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.stepTitle}>Given Parameters:</Text>
-              {solution.givenData.map((g, idx) => (
-                <Text key={idx} style={styles.bulletLine}>• {g.replace(/\$/g, '')}</Text>
-              ))}
-            </View>
-          )}
-
-          {/* Step by step working */}
-          <View style={styles.stepBlock}>
-            <Text style={styles.stepTitle}>Detailed Mathematical Working:</Text>
-            {solution.stepByStepWorking.map((st, idx) => (
-              <Text key={idx} style={styles.stepBody}>
-                {st.replace(/\$/g, '').replace(/\*\*/g, '')}
-              </Text>
-            ))}
-          </View>
-
-          {/* Final Answer Banner */}
-          <View style={styles.finalAnswerBox}>
-            <Text style={styles.finalAnswerLabel}>Final Result with Units:</Text>
-            <Text style={styles.finalAnswerText}>{solution.finalAnswer}</Text>
-            {solution.unit && (
-              <Text style={styles.unitText}>SI Unit: {solution.unit}</Text>
-            )}
-          </View>
-
-          <Text style={styles.disclaimerText}>
-            Notice: {solution.disclaimer}
-          </Text>
-        </View>
-      )}
     </ScrollView>
   );
 };
@@ -194,6 +132,25 @@ const styles = StyleSheet.create({
     color: THEME.colors.textSecondary,
     marginTop: 2,
     lineHeight: 16,
+  },
+  unavailableNotice: {
+    backgroundColor: THEME.colors.amberSoft,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    borderRadius: THEME.borderRadius.md,
+    padding: 12,
+    marginBottom: 14,
+  },
+  unavailableTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: THEME.colors.amber,
+    marginBottom: 4,
+  },
+  unavailableText: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textPrimary,
+    lineHeight: 17,
   },
   card: {
     backgroundColor: THEME.colors.card,
@@ -282,93 +239,5 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontSize: THEME.typography.sizes.sm,
     fontWeight: '700',
-  },
-  solutionCard: {
-    backgroundColor: THEME.colors.card,
-    borderRadius: THEME.borderRadius.lg,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  solutionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.borderLight,
-    paddingBottom: 10,
-    marginBottom: 12,
-  },
-  topicTag: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: THEME.colors.teal,
-  },
-  aiLabel: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    backgroundColor: THEME.colors.amberSoft,
-    color: THEME.colors.amber,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  stepBlock: {
-    marginBottom: 12,
-  },
-  stepTitle: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: THEME.colors.textMuted,
-    textTransform: 'uppercase',
-    marginBottom: 3,
-  },
-  stepBody: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textPrimary,
-    lineHeight: 18,
-    marginBottom: 4,
-  },
-  bulletLine: {
-    fontSize: 11,
-    color: THEME.colors.textSecondary,
-    lineHeight: 16,
-  },
-  finalAnswerBox: {
-    backgroundColor: THEME.colors.emeraldSoft,
-    borderRadius: THEME.borderRadius.md,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
-    marginVertical: 10,
-  },
-  finalAnswerLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: THEME.colors.emerald,
-    textTransform: 'uppercase',
-    marginBottom: 2,
-  },
-  finalAnswerText: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: 'bold',
-    color: '#064E3B',
-    lineHeight: 18,
-  },
-  unitText: {
-    fontSize: 10,
-    color: THEME.colors.emerald,
-    marginTop: 2,
-    fontWeight: '600',
-  },
-  disclaimerText: {
-    fontSize: 9,
-    color: THEME.colors.textMuted,
-    marginTop: 6,
-    fontStyle: 'italic',
   },
 });

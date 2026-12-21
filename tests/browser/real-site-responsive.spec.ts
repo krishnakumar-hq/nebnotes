@@ -15,6 +15,8 @@ const pages = [
   { name: 'grade-12', path: '/grades/12' },
   { name: 'subject-index', path: '/subjects/g12-sci-chem' },
   { name: 'chapter-reading', path: '/subjects/g12-sci-chem/chapters/g12-chem-c01' },
+  { name: 'english-subject', path: '/subjects/g12-eng' },
+  { name: 'nepali-subject', path: '/subjects/g12-nep' },
   { name: 'academic-reading', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1' },
   { name: 'protected-csit-unit-gate', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-2' },
   { name: 'dashboard-auth-gate', path: '/dashboard' },
@@ -101,6 +103,12 @@ for (const route of pages) {
       }
       if (route.name === 'developer-auth-gate') {
         await expect(page.getByRole('heading', { name: 'Developer Sign-In Required' })).toBeVisible();
+      }
+      if (route.name === 'english-subject') {
+        await expect(page.locator('body')).toContainText('Compulsory English');
+      }
+      if (route.name === 'nepali-subject') {
+        await expect(page.locator('body')).toContainText('अनिवार्य नेपाली');
       }
       await expect(page.locator('body')).toBeVisible();
       await page.screenshot({
