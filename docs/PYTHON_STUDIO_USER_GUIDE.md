@@ -109,7 +109,7 @@ Answer:
 It is periodic motion in which acceleration is proportional to displacement
 and directed towards the mean position.
 
-$a=-\\omega^2x$
+$a=-\omega^2x$
 
 Question 2: Define amplitude.
 Answer:
