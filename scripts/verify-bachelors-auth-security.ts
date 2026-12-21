@@ -19,6 +19,7 @@ import {
 import {
   DISPOSABLE_EMAIL_ERROR,
   getRegistrationEmailError,
+  getPasswordPolicyError,
   getRegistrationPasswordError,
   isDisposableEmailAddress,
   MIN_NEW_ACCOUNT_PASSWORD_LENGTH,
@@ -315,6 +316,10 @@ async function runTests() {
   assert.equal(isDisposableEmailAddress('student@college.edu.np'), false);
   assert.equal(isDisposableEmailAddress('student@simplelogin.com'), false);
   assert.equal(MIN_NEW_ACCOUNT_PASSWORD_LENGTH, 10);
+  // The shared validator used by registration and administrator password changes has one policy.
+  assert.equal(getPasswordPolicyError('Abcdef12!@'), null);
+  assert.match(getPasswordPolicyError('Abcdef1!@') || '', /at least 10 characters/);
+  assert.match(getPasswordPolicyError('abcdefgh12!'), /uppercase/);
   // Valid 10-character password with all 4 classes
   assert.equal(getRegistrationPasswordError('Abcdef12!@'), null);
   // Valid password longer than 10 characters
