@@ -337,21 +337,28 @@ def validate_school_mcq_batch(records: list[dict[str, Any]]) -> list[dict[str, A
         seen_ids.add(record_id)
         normalized.append(record)
 
-    # The source question number is the stable lesson order. Cloud draft indexes
-    # can be returned newest-first, so never let API listing order scramble a batch.
+    # Persisted editor sort order takes precedence. Imported question numbers
+    # remain the stable fallback when a draft has never been manually reordered.
     indexed = list(enumerate(normalized))
     def _order_key(pair):
         original_index, record = pair
+        raw_order = record.get("sortOrder")
+        try:
+            order = int(raw_order)
+            if order > 0:
+                return (0, order, original_index)
+        except (TypeError, ValueError):
+            pass
         raw_number = record.get("sourceQuestionNumber")
         if raw_number in (None, ""):
             raw_number = record.get("questionNumber")
         try:
             number = int(raw_number)
             if number > 0:
-                return (0, number, original_index)
+                return (1, number, original_index)
         except (TypeError, ValueError):
             pass
-        return (1, original_index, 0)
+        return (2, original_index, 0)
 
     return [record for _index, record in sorted(indexed, key=_order_key)]
 
