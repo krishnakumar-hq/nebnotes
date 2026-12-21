@@ -20,7 +20,7 @@ QUESTION_MARKER = re.compile(
     re.IGNORECASE,
 )
 ANSWER_MARKER = re.compile(
-    r"^(?:Ans(?:wer)?|Solution|Soln|उत्तर|A)"
+    r"^(?:Ans(?:wer)?|Solution|Soln|उत्तर)"
     r"(?=\s|#|No\.?|[.):\-–]|$)\s*(?:(?:No\.?|#)\s*)?"
     r"[0-9]{0,3}\s*(?:[.):\-–]\s*)?(.*)$",
     re.IGNORECASE,
