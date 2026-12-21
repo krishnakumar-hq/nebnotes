@@ -193,10 +193,13 @@ html[data-theme="dark"] .site-header button:hover { background-color: #22342a; }
 .structured-note-reader .note-section:last-child { border-bottom: 0; }
 
 .math-content .inline-katex {
+  display: inline-block;
   max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
   vertical-align: middle;
+  overscroll-behavior-inline: contain;
 }
 
 .math-content .katex {

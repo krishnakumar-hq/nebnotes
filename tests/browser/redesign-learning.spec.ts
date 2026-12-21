@@ -8,12 +8,12 @@ test('public navigation is responsive and the theme preference survives reload',
   const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
   await expect(primaryNavigation.locator(':scope > *')).toHaveText([
     'Grades',
-    'Exam Prep',
+    'Exam Preparation',
     'Notices & Announcements',
     'Student Dashboard',
   ]);
   await expect(primaryNavigation.getByRole('button', { name: 'Grades' })).toBeVisible();
-  await expect(primaryNavigation.getByRole('button', { name: 'Exam Prep' })).toBeVisible();
+  await expect(primaryNavigation.getByRole('button', { name: 'Exam Preparation' })).toBeVisible();
   await expect(primaryNavigation.getByRole('link', { name: 'Notices & Announcements' })).toBeVisible();
   await expect(primaryNavigation.getByRole('link', { name: 'Student Dashboard' })).toHaveAttribute(
     'href',
@@ -38,7 +38,7 @@ test('public navigation is responsive and the theme preference survives reload',
       await expect(mobileMenuButton, `${viewport.name} drawer trigger`).toBeVisible();
       await expect(tabletNavigation.locator(':scope > *')).toHaveText([
         'Grades',
-        'Exam Prep',
+        'Exam Preparation',
         'Notices & Announcements',
         'Student Dashboard',
       ]);
@@ -52,9 +52,9 @@ test('public navigation is responsive and the theme preference survives reload',
   await primaryNavigation.getByRole('button', { name: 'Grades' }).click();
   await expect(page.getByRole('menu', { name: 'Grades' }).getByRole('menuitem', { name: 'Grade 11' })).toBeVisible();
   await primaryNavigation.getByRole('button', { name: 'Grades' }).click();
-  await primaryNavigation.getByRole('button', { name: 'Exam Prep' }).click();
-  await expect(page.getByRole('menu', { name: 'Exam Prep' }).getByRole('menuitem', { name: 'Model Question Papers' })).toBeVisible();
-  await primaryNavigation.getByRole('button', { name: 'Exam Prep' }).click();
+  await primaryNavigation.getByRole('button', { name: 'Exam Preparation' }).click();
+  await expect(page.getByRole('menu', { name: 'Exam Preparation' }).getByRole('menuitem', { name: 'Model Question Papers' })).toBeVisible();
+  await primaryNavigation.getByRole('button', { name: 'Exam Preparation' }).click();
 
   const streamSection = page.locator('section[aria-labelledby="academic-stream-heading"]');
   await expect(streamSection.locator('li')).toHaveCount(6);
