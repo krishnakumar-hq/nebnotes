@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,7 +10,7 @@ STUDIO_DIR = Path(__file__).resolve().parents[1]
 if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
-from cloud.static_publisher import build_school_mcq_record, merge_published_mcq_registry, partition_school_mcq_batch, validate_school_mcq_batch
+from cloud.static_publisher import build_school_mcq_record, collect_static_media_paths, merge_published_mcq_registry, parse_optional_positive_question_number, partition_school_mcq_batch, stage_static_media_assets, validate_school_mcq_batch
 from cloud.published_mcqs import split_csit_mcq_questions
 
 
@@ -38,6 +39,43 @@ def valid_school_mcq(**overrides):
 
 
 class PublishedMcqRegistryTests(unittest.TestCase):
+    def test_optional_question_number_requires_positive_whole_number(self):
+        self.assertIsNone(parse_optional_positive_question_number(""))
+        self.assertIsNone(parse_optional_positive_question_number(None))
+        self.assertEqual(parse_optional_positive_question_number("10"), 10)
+        self.assertEqual(parse_optional_positive_question_number(" 003 "), 3)
+        for invalid in ("0", "-1", "abc", "1.5"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "positive integer"):
+                    parse_optional_positive_question_number(invalid)
+
+    def test_school_batch_is_sorted_by_source_question_number(self):
+        rows = validate_school_mcq_batch([
+            valid_school_mcq(id="q3", sourceQuestionNumber=3),
+            valid_school_mcq(id="q1", sourceQuestionNumber=1),
+            valid_school_mcq(id="q2", sourceQuestionNumber=2),
+        ])
+        self.assertEqual([row["id"] for row in rows], ["q1", "q2", "q3"])
+
+    def test_batch_media_assets_are_copied_into_publication_worktree(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source_repo = Path(temporary) / "source"
+            target_worktree = Path(temporary) / "worktree"
+            relative = Path("images/editor-content/mcqs/diagram.png")
+            source = source_repo / "web" / "public" / relative
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_bytes(b"test-png")
+            record = valid_school_mcq(
+                questionText="Identify the structure. ![Diagram](/images/editor-content/mcqs/diagram.png)"
+            )
+            self.assertEqual(
+                collect_static_media_paths(record),
+                ["images/editor-content/mcqs/diagram.png"],
+            )
+            staged = stage_static_media_assets(source_repo, target_worktree, record)
+            self.assertEqual(staged, ["web/public/images/editor-content/mcqs/diagram.png"])
+            copied = target_worktree / "web" / "public" / relative
+            self.assertEqual(copied.read_bytes(), b"test-png")
     def test_create_adds_lesson_bound_public_mcq(self):
         record = valid_school_mcq()
         rows = merge_published_mcq_registry([], record, "create")
