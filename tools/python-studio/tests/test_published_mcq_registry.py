@@ -57,6 +57,14 @@ class PublishedMcqRegistryTests(unittest.TestCase):
         ])
         self.assertEqual([row["id"] for row in rows], ["q1", "q2", "q3"])
 
+    def test_school_batch_honours_persisted_editor_order_before_source_number(self):
+        rows = validate_school_mcq_batch([
+            valid_school_mcq(id="q3", sourceQuestionNumber=3, sortOrder=2),
+            valid_school_mcq(id="q1", sourceQuestionNumber=1, sortOrder=3),
+            valid_school_mcq(id="q2", sourceQuestionNumber=2, sortOrder=1),
+        ])
+        self.assertEqual([row["id"] for row in rows], ["q2", "q3", "q1"])
+
     def test_batch_media_assets_are_copied_into_publication_worktree(self):
         with tempfile.TemporaryDirectory() as temporary:
             source_repo = Path(temporary) / "source"
