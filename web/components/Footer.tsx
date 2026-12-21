@@ -181,7 +181,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-[#E5E5EA] flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#86868B]">
           <div>
-            Copyright © {new Date().getFullYear()} NEB Notes Nepal. All curriculum references belong to their respective statutory authorities (CDC / NEB Nepal).
+            Copyright © {new Date().getFullYear()} NEB Notes Nepal. Original project code and editorial material are not open-source licensed; curriculum and third-party rights remain with their respective owners.
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/privacy" className="hover:text-[#1D1D1F] transition-colors">

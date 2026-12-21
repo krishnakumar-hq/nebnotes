@@ -1403,7 +1403,7 @@ Official examination schedules, admission requirements, results, and academic no
 
 ### Repository licensing
 
-The current repository is marked `UNLICENSED` and is private. Unless a clear licence is added by the project owner, visitors should not assume they have permission to reuse, redistribute, or commercially use the source code or project content.
+The GitHub repository is **publicly viewable**, but it is marked `UNLICENSED` and has no open-source licence. Public visibility allows people to inspect the repository; it does **not** grant permission to copy, adapt, redistribute, rehost, or commercially use the original source code, design, or editorial material. No open-source reuse licence is granted unless a separate licence is added by the applicable rights holder. Curriculum documents, official references, images, fonts, libraries, and other third-party works remain subject to their respective owners' rights and licences. The repository and its `python-studio-drafts` branch are publicly readable; do not place confidential or unpublished material in either.
 
 ---
 
