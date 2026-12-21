@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
+    <div className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50 text-[#2E7D32]">
         <BookOpen aria-hidden="true" className="h-8 w-8" />
       </div>
@@ -20,6 +20,6 @@ export default function NotFound() {
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2E7D32] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1B5E20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Return home</Link>
         <Link href="/grades" className="inline-flex min-h-11 items-center rounded-xl border border-[#D2D2D7] px-4 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">Explore grades</Link>
       </div>
-    </main>
+    </div>
   );
 }

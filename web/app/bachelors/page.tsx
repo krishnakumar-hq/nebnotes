@@ -66,7 +66,7 @@ export default function BachelorsLandingPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FCFCFE]">
+    <div className="min-h-screen bg-[#F1F5F0]">
       <BachelorSubnav
         breadcrumbs={[]}
         currentSemester={activeSemester}
@@ -113,7 +113,7 @@ export default function BachelorsLandingPage() {
               ) : (
                 <Link
                   href="/auth/login?returnUrl=/bachelors"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1D1D1F] hover:bg-black text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#21652A] text-white text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <UserIcon className="w-4 h-4" />
                   <span>Sign In with Existing Account</span>
@@ -138,7 +138,7 @@ export default function BachelorsLandingPage() {
               ].map((item) => (
                 <div
                   key={item.step}
-                  className="p-3 rounded-xl bg-[#FAF8F8] border border-[#E5E5EA] space-y-0.5"
+                  className="p-3 rounded-xl bg-[#F1F5F0] border border-[#E5E5EA] space-y-0.5"
                 >
                   <div className="font-bold text-[#1D1D1F]">{item.step}</div>
                   <div className="text-[11px] text-[#6E6E73]">{item.desc}</div>

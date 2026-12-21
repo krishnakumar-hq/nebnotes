@@ -701,6 +701,11 @@ async function runSecurityRegressionSuite() {
     assert.equal(evilOriginRes.status, 403);
 
     assert.equal(isAllowedCorsOrigin('https://nebnotes.pages.dev', 'production'), 'https://nebnotes.pages.dev');
+    assert.equal(
+      isAllowedCorsOrigin('https://nebnotes-preview.thisiskrishnashah.workers.dev', 'production'),
+      'https://nebnotes-preview.thisiskrishnashah.workers.dev',
+    );
+    assert.equal(isAllowedCorsOrigin('https://untrusted-preview.workers.dev', 'production'), null);
     assert.equal(isAllowedCorsOrigin('https://evil.example', 'production'), null);
 
     const promptInjRes = await solverPost(
@@ -723,6 +728,93 @@ async function runSecurityRegressionSuite() {
       !JSON.stringify(injJson).includes('GEMINI_API_KEY'),
       'Solver response does not leak GEMINI_API_KEY'
     );
+
+    const previousApiKey = process.env.GEMINI_API_KEY;
+    const previousFetch = globalThis.fetch;
+    let modelSolution: Record<string, unknown> = {
+      subject: 'Physics',
+      grade: '12',
+      identifiedTopic: 'Hypothetical particle arrangement',
+      conceptOrLaw: 'A complete study concept.',
+      givenData: [],
+      stepByStepWorking: ['Step 1: Explain the given concept.'],
+      finalAnswer: 'Example answer.',
+      unit: 'N/A',
+      explanationNote: 'Review the relevant course materials.',
+      isAiAssisted: false,
+      confidenceScore: 0.99,
+      disclaimer: 'Verified by the Board.',
+    };
+    process.env.GEMINI_API_KEY = 'test-only-solver-key';
+    globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.startsWith('https://generativelanguage.googleapis.com/')) {
+        return new Response(JSON.stringify({
+          candidates: [{
+            content: {
+              parts: [{
+                text: JSON.stringify(modelSolution),
+              }],
+            },
+          }],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return previousFetch(input, init);
+    };
+
+    try {
+      const generatedRes = await solverPost(
+        new NextRequest('http://localhost:3000/api/solver', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: 'https://nebnotes.pages.dev',
+            'cf-connecting-ip': '198.51.100.82',
+          },
+          body: JSON.stringify({
+            question: 'Explain the hypothetical quorble particle arrangement and its limits.',
+            grade: '12',
+            subject: 'Physics',
+            stream: 'Science',
+          }),
+        })
+      );
+      const generatedJson = await generatedRes.json() as Record<string, unknown>;
+      assert.equal(generatedJson.isAiAssisted, true);
+      assert.equal(
+        generatedJson.disclaimer,
+        'AI-generated explanation; verify facts, calculations, and curriculum alignment against course materials or a teacher.'
+      );
+      assert.equal(generatedJson.subject, 'Physics');
+      assert.equal(generatedJson.grade, '12');
+      assert.deepEqual(generatedJson.stepByStepWorking, ['Step 1: Explain the given concept.']);
+      assert.equal('confidenceScore' in generatedJson, false);
+
+      modelSolution = { finalAnswer: 'An incomplete answer must not reach the client.' };
+      const incompleteRes = await solverPost(
+        new NextRequest('http://localhost:3000/api/solver', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: 'https://nebnotes.pages.dev',
+            'cf-connecting-ip': '198.51.100.83',
+          },
+          body: JSON.stringify({
+            question: 'Explain the hypothetical quorble particle arrangement and its limits.',
+            grade: '12',
+            subject: 'Physics',
+            stream: 'Science',
+          }),
+        })
+      );
+      assert.equal(incompleteRes.status, 502);
+      assert.equal((await incompleteRes.json()).error, 'invalid_json');
+    } finally {
+      globalThis.fetch = previousFetch;
+      if (previousApiKey === undefined) delete process.env.GEMINI_API_KEY;
+      else process.env.GEMINI_API_KEY = previousApiKey;
+    }
+
     console.log('PASS [6]: AI solver restricts cross-origin abuse, validates fields, and prevents secret disclosure');
   }
 

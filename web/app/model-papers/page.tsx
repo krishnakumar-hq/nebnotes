@@ -4,6 +4,7 @@
 import React, { useState } from 'react';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
+import { ModelPaperPractice } from '../../components/ModelPaperPractice';
 import { dataStore } from '../../lib/dataStore';
 import {
   ExternalLink,
@@ -16,6 +17,7 @@ export default function ModelPapersPage() {
   const allPapers = dataStore.getModelPapers();
   const modelPapers = allPapers.filter((p) => selectedGrade === 'all' || p.grade === selectedGrade);
   const [expandedPaperId, setExpandedPaperId] = useState<string | null>(allPapers[0]?.id || null);
+  const [practicePaperId, setPracticePaperId] = useState<string | null>(null);
 
   const toggleExpand = (id: string) => {
     setExpandedPaperId(expandedPaperId === id ? null : id);
@@ -27,10 +29,10 @@ export default function ModelPapersPage() {
 
       <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
-          Official NEB Model Sets & Past Papers
+          Model Papers & Past Papers
         </h1>
         <p className="text-[17px] text-[#6E6E73] leading-relaxed">
-          Authentic board examination question papers structured by official specification grids with full marks, time limits, and section breakdowns.
+          Browse curriculum practice papers and source-backed question sets by grade. Each paper keeps its recorded marks, time limit, and section breakdown; solutions are shown only when provided.
         </p>
       </div>
 
@@ -92,10 +94,22 @@ export default function ModelPapersPage() {
                   )}
                   <button
                     onClick={() => toggleExpand(paper.id)}
+                    aria-expanded={isExpanded}
+                    aria-controls={`paper-${paper.id}-content`}
                     className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] transition-colors flex items-center gap-1"
                   >
                     <span>{isExpanded ? 'Collapse Paper' : 'View Full Paper'}</span>
                     {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExpandedPaperId(paper.id);
+                      setPracticePaperId(paper.id);
+                    }}
+                    className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#2E7D32] text-white hover:bg-[#21652A] transition-colors"
+                  >
+                    Practice with timer
                   </button>
                 </div>
               </div>
@@ -131,7 +145,13 @@ export default function ModelPapersPage() {
 
               {/* Expandable Sections */}
               {isExpanded && (
-                <div className="space-y-6 pt-4 border-t border-[#E5E5EA]">
+                <div id={`paper-${paper.id}-content`} className="space-y-6 pt-4 border-t border-[#E5E5EA]">
+                  {practicePaperId === paper.id && (
+                    <ModelPaperPractice
+                      paper={paper}
+                      onClose={() => setPracticePaperId(null)}
+                    />
+                  )}
                   {paper.specificationGridNotes && (
                     <div className="p-4 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-xs text-[#6E6E73] space-y-1">
                       <span className="font-semibold text-[#1D1D1F] uppercase text-[10px] tracking-wider block">
@@ -141,7 +161,7 @@ export default function ModelPapersPage() {
                     </div>
                   )}
 
-                  {paper.sections.map((sec, sIdx) => (
+                  {practicePaperId !== paper.id && paper.sections.map((sec, sIdx) => (
                     <div key={sIdx} className="space-y-3">
                       <div className="flex items-center justify-between border-b border-[#E5E5EA] pb-2">
                         <span className="text-sm font-bold text-[#1D1D1F]">

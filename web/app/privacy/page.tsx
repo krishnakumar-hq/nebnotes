@@ -22,9 +22,9 @@ const sections = [
 ];
 
 export default function PrivacyPolicyPage() {
-  return <main className="mx-auto min-h-screen max-w-4xl space-y-7 bg-white px-4 py-10 sm:px-6 lg:px-8">
+  return <div className="mx-auto min-h-screen max-w-4xl space-y-7 bg-white px-4 py-10 sm:px-6 lg:px-8">
     <Breadcrumb items={[{ label: 'Privacy Policy' }]} />
     <header className="border-b border-[#E5E5EA] pb-6"><p className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Student and visitor information</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Privacy Policy</h1><p className="mt-3 text-sm leading-relaxed text-[#555]">This policy explains information handled by NEB Notes Nepal, where it is used, and how to make a request.</p><p className="mt-2 text-xs text-[#777]">Effective and reviewed: 13 December 2026</p></header>
     <div className="space-y-6 text-sm leading-7 text-[#303038]">{sections.map((section) => <section key={section.title}><h2 className="text-lg font-bold text-[#1D1D1F]">{section.title}</h2><p className="mt-2">{section.body}</p></section>)}</div>
-  </main>;
+  </div>;
 }

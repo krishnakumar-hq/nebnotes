@@ -1,7 +1,7 @@
 'use client';
 
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { FlashcardDeck } from '../../components/FlashcardDeck';
 import { PublishedMcqPlayer } from '../../components/PublishedMcqPlayer';
@@ -9,6 +9,7 @@ import { MathRenderer } from '../../components/MathRenderer';
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
 import { CHAPTER_NOTES } from '../../../shared/data/notes';
 import { FLASHCARDS } from '../../../shared/data/flashcards';
+import { dataStore } from '../../lib/dataStore';
 import {
   HelpCircle,
   FileText,
@@ -19,12 +20,56 @@ import {
 export default function StudyToolsPage() {
   const [activeTool, setActiveTool] = useState<'flashcards' | 'quiz' | 'formula_sheet' | 'checklist'>('flashcards');
   const [selectedSubject, setSelectedSubject] = useState<string>('g12-sci-physics');
+  const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>({});
+  const [checklistStorageError, setChecklistStorageError] = useState<string | null>(null);
 
   const allSubjects = SUBJECTS;
   const flashcards = FLASHCARDS.filter((card) => card.subjectId === selectedSubject);
   const subjectObj = SUBJECTS.find((subject) => subject.id === selectedSubject);
   const subjectNotes = CHAPTER_NOTES.filter((note) => note.subjectId === selectedSubject);
   const subjectChapters = CHAPTERS.filter((chapter) => chapter.subjectId === selectedSubject).sort((a, b) => a.number - b.number);
+  const questions = dataStore.getQuestions({ subjectId: selectedSubject });
+  const revisionTasks = [
+    ...dataStore.getChaptersBySubject(selectedSubject)
+      .filter((chapter) => Boolean(dataStore.getChapterNote(chapter.id, selectedSubject)))
+      .slice(0, 3)
+      .map((chapter) => ({
+        id: `notes:${chapter.id}`,
+        label: `Review the notes for ${chapter.title} and summarize one key idea.`,
+      })),
+    ...(questions.length > 0
+      ? [{ id: `questions:${selectedSubject}`, label: `Work through the ${questions.length} available questions in ${subjectObj?.name || 'this subject'}.` }]
+      : []),
+    ...(flashcards.length > 0
+      ? [{ id: `flashcards:${selectedSubject}`, label: `Use the ${flashcards.length} available flashcards for active recall.` }]
+      : []),
+    ...(subjectNotes.some((note) => note.formulas.length > 0)
+      ? [{ id: `formulas:${selectedSubject}`, label: 'Review the formulas and rules available in the formula sheet.' }]
+      : []),
+  ];
+
+  useEffect(() => {
+    setChecklistStorageError(null);
+    try {
+      const saved = window.localStorage.getItem(`nebnotes-revision-checklist:${selectedSubject}`);
+      setCompletedTasks(saved ? JSON.parse(saved) as Record<string, boolean> : {});
+    } catch {
+      setCompletedTasks({});
+      setChecklistStorageError('This browser could not load your saved checklist. Your changes will remain visible for this visit.');
+    }
+  }, [selectedSubject]);
+
+  const toggleRevisionTask = (taskId: string) => {
+    const next = { ...completedTasks, [taskId]: !completedTasks[taskId] };
+    setCompletedTasks(next);
+    try {
+      window.localStorage.setItem(`nebnotes-revision-checklist:${selectedSubject}`, JSON.stringify(next));
+      setChecklistStorageError(null);
+    } catch {
+      setChecklistStorageError('This browser could not save the checklist. Your changes will remain visible for this visit.');
+    }
+  };
+  const completedTaskCount = revisionTasks.filter((task) => completedTasks[task.id]).length;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
@@ -91,12 +136,13 @@ export default function StudyToolsPage() {
         </div>
 
         {/* Subject Picker */}
-        <div className="flex items-center space-x-2">
-          <span className="text-[#86868B] font-medium text-xs">Subject:</span>
+        <div className="flex min-w-0 w-full items-center gap-2 sm:w-auto">
+          <label htmlFor="study-tools-subject" className="shrink-0 text-xs font-medium text-[#86868B]">Subject:</label>
           <select
+            id="study-tools-subject"
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value)}
-            className="bg-white border border-[#D2D2D7] rounded-xl px-3 py-1.5 font-medium text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+            className="min-w-0 max-w-full flex-1 rounded-xl border border-[#D2D2D7] bg-white px-3 py-1.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3] sm:flex-none"
           >
             {allSubjects.map((s) => (
               <option key={s.id} value={s.id}>
@@ -198,24 +244,27 @@ export default function StudyToolsPage() {
           </div>
 
           <div className="space-y-2 text-xs">
-            {[
-              'Derived key theorems and verified boundary conditions with intermediate steps.',
-              'Memorized standard SI units, dimensions, and numerical constants (e.g. G, g, pi).',
-              'Practiced at least 2 numerical problems from each prescribed chapter unit.',
-              'Reviewed common examiner traps and mistakes highlighted in the notes.',
-              'Attempted at least one timed 3-hour model examination question set without consulting notes.',
-              'Verified company accounts journal entries format compliant with Nepal Accounting Standards (NAS).',
-            ].map((item, idx) => (
+            <p className="text-sm text-[#6E6E73]">
+              {completedTaskCount} of {revisionTasks.length} study steps complete for {subjectObj?.name || 'this subject'}.
+            </p>
+            {checklistStorageError && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">{checklistStorageError}</p>}
+            {revisionTasks.length === 0 ? (
+              <p className="rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] p-4 text-sm text-[#6E6E73]">
+                Revision steps will appear when notes, questions, flashcards, or formulas are available for this subject.
+              </p>
+            ) : revisionTasks.map((task) => (
               <label
-                key={idx}
+                key={task.id}
                 className="flex items-start space-x-3 p-3.5 rounded-xl border border-[#E5E5EA] hover:bg-[#F5F5F7] cursor-pointer transition-colors"
               >
                 <input
                   type="checkbox"
+                  checked={Boolean(completedTasks[task.id])}
+                  onChange={() => toggleRevisionTask(task.id)}
                   className="rounded border-[#D2D2D7] text-[#0071E3] focus:ring-[#0071E3] mt-0.5"
                 />
                 <span className="text-[#1D1D1F] font-medium leading-relaxed">
-                  {item}
+                  {task.label}
                 </span>
               </label>
             ))}
