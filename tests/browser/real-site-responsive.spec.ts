@@ -26,7 +26,7 @@ const screenshotDir = path.resolve(__dirname, '../../artifacts/browser-screensho
 
 test.beforeAll(() => fs.mkdirSync(screenshotDir, { recursive: true }));
 
-test('homepage metadata is concise, canonical and the featured notice image is lazy-loaded', async ({ page }) => {
+test('homepage metadata is concise, canonical and does not render the removed homepage notice image', async ({ page }) => {
   const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle('NEB Notes Nepal | Grades 6–12 & TU B.Sc. CSIT');
@@ -35,7 +35,7 @@ test('homepage metadata is concise, canonical and the featured notice image is l
     "Study notes, solved questions and practice resources for Nepal's Grades 6–12 curriculum and TU B.Sc. CSIT. Learn clearly and prepare with confidence.",
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nebnotes.pages.dev');
-  await expect(page.locator('img[src="/notices/website-coming-soon.jpg"]')).toHaveAttribute('loading', 'lazy');
+  await expect(page.locator('img[src="/notices/website-coming-soon.jpg"]')).toHaveCount(0);
 });
 
 async function dismissOptionalCookies(page: import('@playwright/test').Page) {
