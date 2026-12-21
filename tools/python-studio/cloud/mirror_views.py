@@ -15,6 +15,7 @@ import tkinter as tk
 import threading
 import uuid
 import webbrowser
+import shutil
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
@@ -24,7 +25,7 @@ from .mcq_importer import parse_mcq_text
 from .mcq_drafts import build_private_mcq_draft
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
-from .static_publisher import build_school_mcq_record, find_static_source_module, publish_static_mcq_batch_pr, publish_static_record_pr, validate_school_mcq_batch
+from .static_publisher import build_school_mcq_record, find_static_source_module, parse_optional_positive_question_number, publish_static_mcq_batch_pr, publish_static_record_pr, validate_school_mcq_batch
 
 
 def prompt_admin_token(parent: tk.Misc, admin_client: D1AdminClient, media_client=None) -> bool:
@@ -809,18 +810,33 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     def _insert_image_token(self):
         path = filedialog.askopenfilename(
             title="Select image for MCQ",
-            filetypes=[("Images", "*.png *.jpg *.jpeg *.webp *.svg"), ("All files", "*.*")],
+            filetypes=[("Images", "*.png *.jpg *.jpeg *.webp"), ("All files", "*.*")],
             parent=self,
         )
         if not path:
             return
-        src = Path(path)
-        if src.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".svg"}:
-            messagebox.showerror("Unsupported image", "Use PNG, JPG, WebP, or SVG images.", parent=self)
-            return
-        alt = src.stem.replace("_", " ").replace("-", " ").strip() or "Diagram"
-        token = f"\n![{alt}]({src.as_posix()})\n"
-        self.q_text.insert("insert", token)
+        try:
+            src = Path(path).resolve(strict=True)
+            if not src.is_file() or src.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+                raise ValueError("Choose a PNG, JPG, JPEG or WebP image.")
+            if src.stat().st_size > 20 * 1024 * 1024:
+                raise ValueError("The selected image is larger than the 20 MB authoring limit.")
+
+            repo_root = Path(self.repo).resolve()
+            public_root = (repo_root / "web" / "public").resolve()
+            asset_dir = (public_root / "images" / "editor-content" / "mcqs").resolve()
+            asset_dir.relative_to(public_root)
+            asset_dir.mkdir(parents=True, exist_ok=True)
+            destination = asset_dir / f"mcq-{uuid.uuid4().hex}{src.suffix.lower()}"
+            shutil.copy2(src, destination)
+
+            alt = " ".join(src.stem.replace("_", " ").replace("-", " ").split())
+            alt = alt.replace("[", "").replace("]", "").replace("(", "").replace(")", "") or "Diagram"
+            public_path = f"/images/editor-content/mcqs/{destination.name}"
+            token = f"\n![{alt}]({public_path})\n"
+            self.q_text.insert("insert", token)
+        except Exception as exc:
+            messagebox.showerror("Could not add MCQ image", str(exc), parent=self)
 
     def _new_mcq(self):
         self.is_new_mcq = True
@@ -890,14 +906,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             status=self.status_var.get(), existing_record=self.loaded_record,
         )
         record["subtopicTitle"] = self.subtopic_var.get().strip()
-        raw_num = self.num_var.get().strip()
-        if raw_num:
-            try:
-                num_val = int(raw_num)
-                if num_val > 0:
-                    record["sourceQuestionNumber"] = num_val
-            except ValueError:
-                raise ValueError("Question number (Q#) must be a positive integer.")
+        num_val = parse_optional_positive_question_number(self.num_var.get())
+        if num_val is not None:
+            record["sourceQuestionNumber"] = num_val
         return record
 
     def _private_draft_list_item(self, draft: dict, revision: int | None = None) -> dict:
