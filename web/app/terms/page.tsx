@@ -18,7 +18,7 @@ const terms = [
   ['8. External providers and links', 'Sign-in, hosting, databases, CAPTCHA, email and optional analytics may rely on external providers. External websites and services have their own terms and privacy practices. NEB Notes Nepal does not control their availability or content.'],
   ['9. Suspension and termination', 'Access may be restricted or an account may be suspended when reasonably needed to address abuse, security risks, legal obligations or material violations of these terms. Where practical, the account holder may be notified and given a way to contact the team. Account deletion requests can be submitted through available profile controls or by contacting support.'],
   ['10. Intellectual property and feedback', 'Do not upload or submit material unless you have the rights or permission needed to do so. You retain rights you hold in your submissions; you grant the service only the limited permission needed to receive, review, store and respond to them. Feedback may be used to improve the service without disclosing private account details.'],
-  ['11. Contact, effective date and review', 'Questions about these terms can be sent to nebnotes1@gmail.com. Effective and reviewed: 13 December 2026. This page is a service notice and has not received jurisdiction-specific legal review. Please obtain qualified local legal advice where that review is required.'],
+  ['11. Contact, effective date and review', 'Questions about these terms can be sent to nebnotes1@gmail.com. Effective and reviewed: 21 December 2026. This page is a service notice and has not received jurisdiction-specific legal review. Please obtain qualified local legal advice where that review is required.'],
 ];
 
 export default function TermsPage() {
