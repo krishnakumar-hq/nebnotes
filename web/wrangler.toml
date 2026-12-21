@@ -16,6 +16,7 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = "nebnotes-nepal.firebasestorage.app"
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID = "505598000315"
 NEXT_PUBLIC_FIREBASE_APP_ID = "1:505598000315:web:2a97733d436307c1aabd9e"
 NEXT_PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGVdqi2qmEou1VEk"
+ALLOWED_TURNSTILE_HOSTNAMES = "nebnotes.thisiskrishnashah.workers.dev"
 
 # Cloudflare D1 Free-Tier Learning Analytics Database
 [[d1_databases]]
