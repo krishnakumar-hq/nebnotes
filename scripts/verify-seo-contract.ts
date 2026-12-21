@@ -11,6 +11,7 @@ import { generateMetadata as subjectMetadata } from '../web/app/subjects/[subjec
 import { generateMetadata as chapterMetadata } from '../web/app/subjects/[subjectId]/chapters/[chapterId]/layout';
 import { generateMetadata as noticeMetadata } from '../web/app/notices/[slug]/layout';
 import { generateMetadata as bachelorUnitMetadata } from '../web/app/bachelors/csit/[semester]/[course]/[unit]/layout';
+import { metadata as glossaryMetadata } from '../web/app/glossary/layout';
 
 async function main() {
 const productionOrigin = 'https://nebnotes.pages.dev';
@@ -37,7 +38,7 @@ for (const entry of entries) {
 const expectedPaths = [
   '/', '/grades', '/subjects', '/notices', '/results', '/calendar', '/solutions',
   '/important-questions', '/model-papers', '/assignments', '/study-tools', '/ai-solver',
-  '/about', '/contact', '/guides', '/privacy', '/terms', '/cookies', '/bachelors', '/bachelors/csit',
+  '/about', '/contact', '/guides', '/glossary', '/privacy', '/terms', '/cookies', '/bachelors', '/bachelors/csit',
   ...EDUCATIONAL_GUIDES.map((guide) => `/guides/${guide.slug}`),
   ...NOTICES.map((notice) => `/notices/${notice.slug}`),
   ...GRADES.map((grade) => `/grades/${grade.id}`),
@@ -80,6 +81,9 @@ for (const metadata of metadataSamples) {
 assert.match(String(metadataSamples[0].title), /Grade 12/);
 assert.match(String(metadataSamples[1].title), /Chemistry/);
 assert.match(String(metadataSamples[2].title), /Grade 12 Chemistry/);
+assert.match(String(glossaryMetadata.title), /Glossary and Abbreviations/);
+assert.ok(typeof glossaryMetadata.description === 'string' && glossaryMetadata.description.length > 0);
+assert.ok(glossaryMetadata.alternates?.canonical, 'student glossary needs a canonical URL');
 
 const sampleCourse = ALL_BACHELOR_COURSES[0];
 const publicUnit = sampleCourse.units.find((unit) => unit.unitNumber === 1);

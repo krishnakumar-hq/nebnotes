@@ -15,7 +15,8 @@ NEXT_PUBLIC_FIREBASE_PROJECT_ID = "nebnotes-nepal"
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = "nebnotes-nepal.firebasestorage.app"
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID = "505598000315"
 NEXT_PUBLIC_FIREBASE_APP_ID = "1:505598000315:web:2a97733d436307c1aabd9e"
-NEXT_PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGVdqi2qmEou1VEk"
+NEXT_PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAG6fO65mWYGp8POE"
+ALLOWED_TURNSTILE_HOSTNAMES = "nebnotes.thisiskrishnashah.workers.dev"
 
 # Cloudflare D1 Free-Tier Learning Analytics Database
 [[d1_databases]]
@@ -31,13 +32,37 @@ database_name = "nebnotes-media-prod"
 database_id = "ddb07535-9578-463d-ace8-b4717533a698"
 migrations_dir = "../media-migrations"
 
+# Worker Previews do not inherit production variables or bindings.
+# Keep preview resources isolated from the production D1 databases above.
+[previews.vars]
+NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaSyAENLq9pi23E6RezBdkIGweAUAfwvOz3Vk"
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "nebnotes-nepal.firebaseapp.com"
+NEXT_PUBLIC_FIREBASE_PROJECT_ID = "nebnotes-nepal"
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = "nebnotes-nepal.firebasestorage.app"
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID = "505598000315"
+NEXT_PUBLIC_FIREBASE_APP_ID = "1:505598000315:web:2a97733d436307c1aabd9e"
+NEXT_PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGVdqi2qmEou1VEk"
+NEB_RUNTIME_DIAGNOSTICS = "1"
+
+[[previews.d1_databases]]
+binding = "ANALYTICS_DB"
+database_name = "nebnotes-analytics-preview"
+database_id = "37131cb4-edd4-4aad-867c-e8c49bf6bc57"
+migrations_dir = "../migrations"
+
+[[previews.d1_databases]]
+binding = "MEDIA_DB"
+database_name = "nebnotes-media-preview"
+database_id = "91ca5ed7-96e1-4889-9c47-79e1bc727d43"
+migrations_dir = "../media-migrations"
+
 [env.preview]
-vars = { NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaSyAENLq9pi23E6RezBdkIGweAUAfwvOz3Vk", NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "nebnotes-nepal.firebaseapp.com", NEXT_PUBLIC_FIREBASE_PROJECT_ID = "nebnotes-nepal", NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = "nebnotes-nepal.firebasestorage.app", NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID = "505598000315", NEXT_PUBLIC_FIREBASE_APP_ID = "1:505598000315:web:2a97733d436307c1aabd9e", NEXT_PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGVdqi2qmEou1VEk", NEB_RUNTIME_DIAGNOSTICS = "1" }
+vars = { NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaSyAENLq9pi23E6RezBdkIGweAUAfwvOzVk", NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "nebnotes-nepal.firebaseapp.com", NEXT_PUBLIC_FIREBASE_PROJECT_ID = "nebnotes-nepal", NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = "nebnotes-nepal.firebasestorage.app", NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID = "505598000315", NEXT_PUBLIC_FIREBASE_APP_ID = "1:505598000315:web:2a97733d436307c1aabd9e", NEXT_PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGVdqi2qmEou1VEk", NEB_RUNTIME_DIAGNOSTICS = "1" }
 
 [[env.preview.d1_databases]]
 binding = "ANALYTICS_DB"
-database_name = "nebnotes-analytics"
-database_id = "3d8781aa-d239-4cad-b177-4cc15a4cb79a"
+database_name = "nebnotes-analytics-preview"
+database_id = "37131cb4-edd4-4aad-867c-e8c49bf6bc57"
 migrations_dir = "../migrations"
 
 # Cloudflare D1 Free-Tier Binary BLOB Media Database (Preview — isolated from Production)

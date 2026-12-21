@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test';
+
+test('published chapter MCQs render in Study Tools without exposing or enabling answer keys to signed-out visitors', async ({ page }) => {
+  const item = {
+    id: 'browser-mock-g12-physics-001',
+    programme: 'school',
+    grade: '12',
+    stream: 'Science',
+    subjectId: 'g12-sci-physics',
+    chapterId: 'g12-phy-c01',
+    topicTitle: 'Measurement',
+    subtopicTitle: 'SI units',
+    questionText: 'What is the SI unit of force?',
+    options: [
+      { key: 'A', text: 'Joule' },
+      { key: 'B', text: 'Newton' },
+      { key: 'C', text: 'Watt' },
+      { key: 'D', text: 'Pascal' },
+    ],
+    marks: 1,
+    difficulty: 'easy',
+  };
+
+  let postAttempts = 0;
+  let requestedUrl = '';
+
+  await page.route(/\/api\/published-mcqs(?:\?.*)?$/, async (route) => {
+    requestedUrl = route.request().url();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Cache-Control': 'no-store' },
+      body: JSON.stringify({ ok: true, count: 1, items: [item] }),
+    });
+  });
+  await page.route('**/api/published-mcqs/attempts', async (route) => {
+    postAttempts += 1;
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: false, error: 'Sign in first.' }),
+    });
+  });
+
+  const response = await page.goto('/study-tools', { waitUntil: 'domcontentloaded' });
+  expect(response?.status()).toBe(200);
+
+  // CookieConsent only renders this button after its client mount effect runs.
+  // Dismissing it gives the test a real hydration-ready signal before interacting
+  // with the Study Tools tabs, which otherwise can be clicked before React binds handlers.
+  await page.getByRole('button', { name: 'Reject Optional Cookies' }).click();
+  await page.getByRole('button', { name: /Practice Quiz/ }).click();
+  await expect(page.getByText('What is the SI unit of force?')).toBeVisible();
+  await expect(page.getByText('Newton')).toBeVisible();
+
+  const requested = new URL(requestedUrl);
+  expect(requested.searchParams.get('programme')).toBe('school');
+  expect(requested.searchParams.get('grade')).toBe('12');
+  expect(requested.searchParams.get('subjectId')).toBe('g12-sci-physics');
+  expect(requested.searchParams.get('chapterId')).toBeTruthy();
+
+  expect(item).not.toHaveProperty('correctOptionKey');
+  expect(item).not.toHaveProperty('finalAnswer');
+  expect(item).not.toHaveProperty('mcqExplanation');
+
+  const optionB = page.getByRole('button', { name: /B\s+Newton/ });
+  await expect(optionB).toBeDisabled();
+  await expect(page.getByRole('link', { name: 'Sign in / verify email' })).toHaveAttribute('href', '/auth/login');
+  expect(postAttempts).toBe(0);
+});

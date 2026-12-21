@@ -13,14 +13,16 @@ export const metadata: Metadata = {
   description:
     "Study notes, solved questions and practice resources for Nepal's Grades 6–12 curriculum and TU B.Sc. CSIT. Learn clearly and prepare with confidence.",
   keywords: [
-    'NEB Notes',
-    'Class 12 Notes Nepal',
-    'Class 11 Science Notes',
-    'SEE Class 10 Science Math',
-    'Grade 12 Management Accountancy',
-    'NEB Model Questions 2080 2081',
-    'Nepal CDC Curriculum',
-    'AI Physics Solver Nepal'
+    'NEB Notes Nepal',
+    'Nepal Grade 6 to 12 notes',
+    'Grade 10 SEE preparation Nepal',
+    'Grade 11 Science notes Nepal',
+    'Grade 12 Science and Management notes',
+    'National Examinations Board curriculum',
+    'Curriculum Development Centre Nepal',
+    'TU B.Sc. CSIT notes Nepal',
+    'NEB glossary and abbreviations',
+    'school subject definitions and full forms'
   ],
   authors: [{ name: 'NEB Notes Nepal Editorial Committee' }],
   verification: {

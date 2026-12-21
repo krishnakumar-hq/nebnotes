@@ -5,17 +5,19 @@ This is the Windows desktop authoring and publishing tool for the NEB Notes Nepa
 Repository: https://github.com/krishnakumar-hq/nebnotes  
 Website: https://nebnotes.pages.dev
 
-## Important: use the correct repository checkout
+## Which Studio version should you run?
 
-The cloud-first Universal Python Studio was merged into **master** through [PR #66](https://github.com/krishnakumar-hq/nebnotes/pull/66). The merge commit is `524ae1d7e3d497e26d320413f53ed8e0554209fb`. Use the master branch for the current supported version.
+The updated lesson workspace and secure student MCQ workflow are in **PR #84**, branch `feature/secure-published-mcq-20261220`.
 
-The integration checkout currently used for this work is:
+- While PR #84 is open, use that feature branch in the integration checkout below. The current `master` branch does not yet contain the new secure public-MCQ workflow.
+- After PR #84 is reviewed, merged and deployed, switch the integration checkout back to `master`.
+- Keep the separate preservation checkout `C:\\Krishna\\EduAPP` untouched. Do not copy individual Python files into it.
 
-- C:\Krishna\EduAPP-cloud-studio-integration
+The intended integration checkout is:
 
-The older C:\Krishna\EduAPP checkout is a separate preservation checkout and does not contain the latest Studio branch work. Do not overwrite it to install this version.
+`C:\\Krishna\\EduAPP-cloud-studio-integration`
 
-Use the existing integration checkout at `C:\Krishna\EduAPP-cloud-studio-integration` and update it to the latest `master` branch before launching. Keep the separate preservation checkout `C:\Krishna\EduAPP` untouched.
+Use that existing folder. Do not clone over it or overwrite the preservation checkout.
 
 ## 1. Requirements
 
@@ -28,18 +30,17 @@ Use the existing integration checkout at `C:\Krishna\EduAPP-cloud-studio-integra
 
 The launcher creates a Python virtual environment under tools/python-studio/.venv and installs the pinned Pillow dependency. It also writes a startup log under tools/python-studio/logs. These are local runtime files, not website content.
 
-## 2. Sync the correct branch before launching
+## 2. Sync the branch before launching
 
-The Studio is now part of `master` (PR #66 is merged). GitHub commits do not automatically update a copy already on your computer.
+Use GitHub Desktop with the existing integration checkout:
 
-When using GitHub Desktop:
-1. Open the repository `nebnotes` from `C:\Krishna\EduAPP-cloud-studio-integration`.
+1. Select the `nebnotes` repository at `C:\\Krishna\\EduAPP-cloud-studio-integration`.
 2. Click **Fetch origin**.
-3. Select **master** in the Current Branch menu.
-4. Click **Pull origin** to update the integration checkout to the merged Studio release.
-5. Confirm the Current Branch label says `master` and the latest commit includes PR #66. Do not alter the separate preservation checkout `C:\Krishna\EduAPP`.
+3. Open **Current Branch** and select `feature/secure-published-mcq-20261220`.
+4. Click **Pull origin**.
+5. Confirm the branch name is exactly `feature/secure-published-mcq-20261220` before launching this PR's version.
 
-If this repository is not already listed in GitHub Desktop, add the existing local repository by selecting that folder; do not clone over or replace either existing checkout.
+After PR #84 has been merged and the secure MCQ feature deployed, switch to `master` and pull the merge. Do not switch to `master` early expecting the new MCQ workflow to be present.
 
 ## 3. Launch the app
 
@@ -74,6 +75,17 @@ The current implementation still has local recovery behavior:
 
 Therefore, the current application is cloud-capable, but it is not a zero-local-draft-storage application. Use **Save to Cloud** and **Cloud Drafts & Revs** for persistent, cross-device drafts. Do not mistake the local Save Draft status for a remote GitHub save. The application still keeps local recovery data unless that behavior is changed in a later code update.
 
+### Export all drafts as one file
+
+When you need help reviewing your unfinished work, use the one-click exporter:
+
+1. Open the repository folder in File Explorer.
+2. Open `tools/python-studio`.
+3. Double-click `EXPORT_PYTHON_STUDIO_DRAFTS.bat`.
+4. Attach the resulting `NEBNotes-Python-Drafts.zip` from your Desktop (or Documents) in ChatGPT.
+
+The ZIP gathers JSON drafts from the configured Studio draft folder, the preserved LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It also downloads the accessible cloud draft/revision JSON from the `python-studio-drafts` branch. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
+
 ## 5. Sync existing website content
 
 1. Open **Site Library & Sync**.
@@ -99,9 +111,13 @@ D1-managed notices/results remain separate and are updated using **Update in D1 
 
 ### School notes, questions, worked examples, assignments and model papers
 
-Use **Create content** for new material. Select the exact grade, stream, subject, and chapter, choose the content type, add a title and summary, then write the body in Markdown and LaTeX. Use the media controls for supported images, video, PDF, PowerPoint, and Word resources.
+Use the lesson-first **Study Content** composer. Select Grade → Stream → Subject → Chapter first. The same chapter can hold separate Chapter Notes, Very Short, Short, Long, Conceptual, Definition, Vocabulary, Diagram-based, Comprehension, Critical-thinking, Grammar, Writing, Numerical, Derivation, Important-question and Assignment items.
 
-Use **Preview in website renderer** before publishing. Use **Publish · Create GitHub PR** to stage repository-backed content in a separate branch and open a pull request. It does not merge the pull request and does not deploy production.
+Changing the resource type saves the current authored draft under its original type and lesson, then restores the matching draft for the newly selected type. Use **New item in this lesson** to create another independent question of the same type without changing the chapter. Use **This lesson’s drafts…** to inspect all local draft items for that chapter.
+
+The default authoring tab is **Markdown + LaTeX Source**. **Visual content order** is an optional block-based alternative. See [docs/PYTHON_STUDIO_USER_GUIDE.md](../../docs/PYTHON_STUDIO_USER_GUIDE.md) for the meaning of every question type, block type, template, advanced field and CSIT destination.
+
+Use **Preview in website renderer** before publishing. A local preview does not publish. For supported repository-backed content, **Publish · Create GitHub PR** stages a separate branch and opens a reviewable pull request; it does not merge the PR or deploy production.
 
 ### Existing School content stored in Cloudflare D1
 
@@ -111,20 +127,22 @@ Do not use the generic composer to try to overwrite an arbitrary legacy TypeScri
 
 ### School MCQs
 
-Use **School MCQs**. Sync the question list, select the exact grade, subject, chapter, and record, then edit the question, four options, correct answer, explanation, marks, and difficulty.
+Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. You can author one MCQ or use **Import batch…** to parse a source containing many questions, inspect entries marked `needs_review`, and click **Save ALL as Cloud Drafts**. Each parsed question is stored as a separate private draft under that exact lesson. Use **Load private drafts** to reopen it.
 
-- **Save Cloud Draft** stores an unpublished MCQ draft on python-studio-drafts.
-- **Preview in Website Renderer** opens the current MCQ in the real NEB Notes website UI; student feedback and the explanation stay hidden until an answer is checked.
-- **Prepare Static GitHub PR** updates the static question registry, regenerates and verifies `MCQ_ANSWER_KEY_MAP`, and opens a reviewable feature-branch PR. The workflow stops with an explicit error if tsx is missing or the generated map does not contain the new question ID.
+- **Save Cloud Draft** and **Save ALL as Cloud Drafts** save privately; they do not publish.
+- **Load private drafts** lists saved private MCQs for the current lesson.
+- **Preview as Student** and **Preview in Website Renderer** let you inspect the question without publishing it.
+- **Create Public MCQ PR** validates the Published status, exact Grade/Subject/Chapter destination, four A–D options, correct answer and explanation. It adds the question to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens a GitHub PR.
+- Students see the question only after the content PR passes required checks, is reviewed and merged, and the production website deployment succeeds. The question/options are sent to the browser without the answer key. The server grades a verified student's submission and then returns correct/incorrect feedback and the explanation.
 
-MCQ answer keys are security-sensitive. Do not put student-visible answer keys into a public client bundle without the repository's answer-key handling. Review the generated PR diff and preview before merging.
+**CSIT programming MCQs:** choose TU B.Sc. CSIT → Semester → Course → Unit in the main Study Content composer. Structured MCQs are extracted into the same server-only registry, keeping correctIndex out of the public course resource; long-answer questions remain in the normal resource. The published MCQ player appears on that matching CSIT Unit page.
 
+New Studio MCQs use this secure server-graded path. This does not migrate every older static website quiz or the mobile quiz screen; those legacy quiz flows remain separate technical work.
 ### TU B.Sc. CSIT
 
-Use **CSIT Manager** for the dedicated bachelor resource types: notes, textbook questions, solved questions, practical labs, assignments, MCQs, important questions, past questions, and resources.
+For a new resource, use the main lesson composer: choose **TU B.Sc. CSIT**, then Semester → official Course → Unit. The Course ID is assigned from the repository's verified course registry. Do not invent or type one.
 
-Connect the Admin token, refresh the resource list, select a record, and review its source and version before editing.
-
+Use **Existing CSIT Resources…** only to manage resources that already exist in D1 or repository source. Its Course ID display is read-only; it shows the record's existing registry ID. Connect the Admin token, refresh the resource list, select a record, and review its source and version before editing.
 - **Cloudflare D1** records may use **Save D1 Resource**. This is an authenticated update of the existing D1 record; the adapter retains the ID, version, questions, attachments and ordered blocks.
 - **Static / server-static** records must use **Prepare Static GitHub PR**. The Studio locates the repository source, preserves unrelated fields, creates a feature branch and opens a reviewable PR. Review the exact diff before merging.
 - **Legacy Firestore** records are read-only in this manager. They are not copied to D1.
@@ -155,15 +173,15 @@ A GitHub pull request being created is not the same as a page being published. F
 - **Site Library shows unavailable sources:** connect a fresh Admin Firebase ID token and sync again. Do not interpret an unavailable source as zero records.
 - **D1 save returns a version conflict:** reload the current website record, compare versions, then re-apply the intended edit. Do not force an overwrite.
 - **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the `tsx` dependency under root `node_modules` (npm workspace-hoisted) or `web/node_modules`. Run `npm ci --legacy-peer-deps` from the repository root if needed.
-- **Website preview does not open:** launch with `tools/python-studio/RUN_PYTHON_STUDIO.bat`. The renderer binds to a dedicated `127.0.0.1` port; check `tools/python-studio/drafts/preview-server.log` and confirm root Node dependencies are installed with `npm ci --legacy-peer-deps`.
-- **MCQ answer-key map generation fails:** the publisher checks root-hoisted and web-local TSX paths, then verifies that the generated map contains the MCQ ID. Run `npm ci --legacy-peer-deps` at the repository root if dependencies are missing, then retry.
+- **Website preview does not open:** launch with `tools/python-studio/RUN_PYTHON_STUDIO.bat`. The renderer binds to a dedicated `127.0.0.1` port and uses the isolated `web/.next-python-studio-preview` output directory. Check `tools/python-studio/drafts/preview-server.log`. Run `npm ci --legacy-peer-deps` only if `npm ls --workspace web --depth=0` reports missing or invalid dependencies, or the package lock has changed.
+- **MCQ PR does not show the question yet:** private Cloud Drafts are not public. A school MCQ must be set to Published and sent with Create Public MCQ PR; a CSIT resource must be published from its exact Course/Unit. Merge the generated content PR and wait for a successful production deployment. Check that learning-progress recording is enabled for the student if attempt storage reports an opt-out.
 - **Launcher fails:** read tools/python-studio/logs/startup.log.
 
 Never paste access tokens into GitHub issues, pull-request descriptions, content drafts, screenshots, or this documentation.
 
 ## 9. Current verification limits
 
-This documentation describes the Studio now merged into `master` through PR #66. GitHub Actions passed the full Python Studio unit-test step, TypeScript AST patcher verification, security suites, TypeScript typecheck, standard Next.js build, Cloudflare Pages build, disposable local D1 migrations, and browser tests on the merged PR head. This is strong code-level verification, but it is not a complete live production acceptance test.
+This documentation is maintained with the current Python Studio source. The complete lesson-authoring workflow, non-destructive draft switching, chapter-linked private MCQ bank and in-app authoring guide are covered by the current feature branch and its CI run. A green CI run verifies automated tests/builds; it is not a substitute for checking your actual lesson in the local browser preview.
 
 Still not verified end-to-end:
 

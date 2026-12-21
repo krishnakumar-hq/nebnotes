@@ -15,6 +15,7 @@ import { doc, updateDoc } from 'firebase/firestore/lite';
 import { auth, db } from '../../../lib/firebase';
 import { useAuth } from '../../../lib/authContext';
 import { validateAndNormalizePhoneNumber, validateEmailAddress } from '../../../lib/bachelorAuthValidation';
+import { getPasswordPolicyError, getPasswordPolicyChecks, PASSWORD_POLICY_DESCRIPTION } from '../../../lib/registrationSecurity';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { ProfilePhotoUploader } from '../../../components/ProfilePhotoUploader';
 import { ROLE_METADATA, type Permission, type StaffRole } from '../../../lib/rbac';
@@ -232,8 +233,9 @@ function AdminProfileContent() {
     setPasswordNotice(null);
     setPasswordError(null);
 
-    if (newPassword.length < 8) {
-      setPasswordError('New password must be at least 8 characters.');
+    const policyError = getPasswordPolicyError(newPassword);
+    if (policyError) {
+      setPasswordError(policyError);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -544,7 +546,7 @@ function AdminProfileContent() {
               required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="New password (min 8 chars)"
+              placeholder="New password (10+ chars, mixed combination)"
               className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
             />
             <div className="flex gap-2">
@@ -563,6 +565,22 @@ function AdminProfileContent() {
               >
                 {savingPassword ? 'Updating...' : 'Update'}
               </button>
+            </div>
+            <div className="sm:col-span-3">
+              <p className="text-[11px] text-slate-500">{PASSWORD_POLICY_DESCRIPTION}</p>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500" aria-label="Password requirements">
+                {[
+                  { ok: getPasswordPolicyChecks(newPassword).minLength, label: '10+ characters' },
+                  { ok: getPasswordPolicyChecks(newPassword).hasUppercase, label: 'Uppercase' },
+                  { ok: getPasswordPolicyChecks(newPassword).hasLowercase, label: 'Lowercase' },
+                  { ok: getPasswordPolicyChecks(newPassword).hasNumber, label: 'Number' },
+                  { ok: getPasswordPolicyChecks(newPassword).hasSymbol, label: 'Special symbol' },
+                ].map((item) => (
+                  <li key={item.label} className={item.ok ? 'font-semibold text-emerald-700' : ''}>
+                    {item.ok ? '✓' : '•'} {item.label}
+                  </li>
+                ))}
+              </ul>
             </div>
           </form>
         ) : (

@@ -190,8 +190,16 @@ interface AuthContextType {
   profileLoading: boolean;
   needsProfileCompletion: boolean;
   isConfigured: boolean;
-  signUpWithEmail: (email: string, pass: string, name: string, phone: string, dateOfBirth?: string) => Promise<void>;
-  signUpBachelorWithEmail: (input: BachelorRegistrationInput) => Promise<void>;
+  signUpWithEmail: (
+    email: string,
+    pass: string,
+    name: string,
+    phone: string,
+    dateOfBirth?: string
+  ) => Promise<{ verificationEmailSent: boolean; verificationEmailError?: string }>;
+  signUpBachelorWithEmail: (
+    input: BachelorRegistrationInput
+  ) => Promise<{ verificationEmailSent: boolean; verificationEmailError?: string }>;
   signInWithEmail: (email: string, pass: string, rememberMe?: boolean) => Promise<void>;
   signInWithGoogle: () => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
   completeProfile: (phone: string, targetGrade?: string, targetStream?: string, dateOfBirth?: string) => Promise<void>;
@@ -374,10 +382,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // 2. Update display name in Firebase Auth
     await updateProfile(newUser, { displayName: name });
 
-    // 3. Send email verification safely
+    // 3. Send email verification safely without discarding the created account on mail-dispatch failure
+    let verificationEmailSent = true;
+    let verificationEmailError: string | undefined;
     try {
       await dispatchEmailVerification(newUser);
-    } catch (e) {
+    } catch (e: unknown) {
+      verificationEmailSent = false;
+      const err = e as { code?: string; message?: string };
+      verificationEmailError = err?.message || 'Could not send the initial verification email.';
       console.warn('Initial email verification send warning:', e);
     }
 
@@ -401,6 +414,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     trackAnalyticsEvent('student_registration', { method: 'email' });
     setProfile(newProfile);
     setNeedsProfileCompletion(false);
+    return { verificationEmailSent, verificationEmailError };
   };
 
   // Upload optional profile picture to Firebase Storage (validated: JPG/JPEG/PNG/WebP, <= 5 MB)
@@ -558,10 +572,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       uploadedPhoto = await uploadProfilePictureForUser(newUser, input.profilePictureFile);
     }
 
-    // 4. Send Firebase email verification
+    // 4. Send Firebase email verification without discarding the created account on mail-dispatch failure
+    let verificationEmailSent = true;
+    let verificationEmailError: string | undefined;
     try {
       await dispatchEmailVerification(newUser);
-    } catch (e) {
+    } catch (e: unknown) {
+      verificationEmailSent = false;
+      const err = e as { code?: string; message?: string };
+      verificationEmailError = err?.message || 'Could not send the initial verification email.';
       console.warn('Initial email verification send warning:', e);
     }
 
@@ -611,6 +630,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setProfile(newProfile);
     setNeedsProfileCompletion(false);
     trackAnalyticsEvent('student_registration', { method: 'email', programme_type: 'bachelors' });
+    return { verificationEmailSent, verificationEmailError };
   };
 
   // 2. Email & Password Login

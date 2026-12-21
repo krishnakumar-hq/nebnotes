@@ -4,9 +4,11 @@
 import React, { useState } from 'react';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { FlashcardDeck } from '../../components/FlashcardDeck';
-import { QuizPlayer } from '../../components/QuizPlayer';
+import { PublishedMcqPlayer } from '../../components/PublishedMcqPlayer';
 import { MathRenderer } from '../../components/MathRenderer';
-import { dataStore } from '../../lib/dataStore';
+import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
+import { CHAPTER_NOTES } from '../../../shared/data/notes';
+import { FLASHCARDS } from '../../../shared/data/flashcards';
 import {
   HelpCircle,
   FileText,
@@ -18,11 +20,11 @@ export default function StudyToolsPage() {
   const [activeTool, setActiveTool] = useState<'flashcards' | 'quiz' | 'formula_sheet' | 'checklist'>('flashcards');
   const [selectedSubject, setSelectedSubject] = useState<string>('g12-sci-physics');
 
-  const allSubjects = dataStore.getSubjects();
-  const flashcards = dataStore.getFlashcards(selectedSubject);
-  const questions = dataStore.getQuestions({ subjectId: selectedSubject });
-  const subjectObj = dataStore.getSubjectById(selectedSubject);
-  const subjectNotes = dataStore.getAllNotes().filter((n) => n.subjectId === selectedSubject);
+  const allSubjects = SUBJECTS;
+  const flashcards = FLASHCARDS.filter((card) => card.subjectId === selectedSubject);
+  const subjectObj = SUBJECTS.find((subject) => subject.id === selectedSubject);
+  const subjectNotes = CHAPTER_NOTES.filter((note) => note.subjectId === selectedSubject);
+  const subjectChapters = CHAPTERS.filter((chapter) => chapter.subjectId === selectedSubject).sort((a, b) => a.number - b.number);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
@@ -115,11 +117,17 @@ export default function StudyToolsPage() {
       {/* ACTIVE TOOL VIEW 2: QUIZ */}
       {activeTool === 'quiz' && (
         <div className="space-y-4">
-          <QuizPlayer
+          <PublishedMcqPlayer
             key={selectedSubject}
-            assessmentId={`study-tools:${selectedSubject}`}
-            questions={questions}
-            quizTitle={`${subjectObj?.name || 'Subject'} Unit Quiz`}
+            programme="school"
+            grade={String(subjectObj?.grade || '')}
+            stream={String(subjectObj?.stream || '')}
+            subjectId={selectedSubject}
+            subjectTitle={subjectObj?.name || 'Subject'}
+            chapters={subjectChapters.map((chapter) => ({
+              id: chapter.id,
+              title: chapter.title,
+            }))}
           />
         </div>
       )}

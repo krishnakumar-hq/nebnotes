@@ -1,4 +1,14 @@
-export const MIN_NEW_ACCOUNT_PASSWORD_LENGTH = 15;
+export const MIN_NEW_ACCOUNT_PASSWORD_LENGTH = 10;
+export const PASSWORD_POLICY_DESCRIPTION =
+  'At least 10 characters with uppercase (A–Z), lowercase (a–z), a number (0–9), and a special symbol (e.g. !@#$%&*).';
+
+export interface PasswordPolicyChecks {
+  minLength: boolean;
+  hasUppercase: boolean;
+  hasLowercase: boolean;
+  hasNumber: boolean;
+  hasSymbol: boolean;
+}
 export const DISPOSABLE_EMAIL_ERROR =
   'Temporary or disposable email addresses are not supported. Please register using a permanent email address.';
 
@@ -79,8 +89,30 @@ export function getRegistrationEmailError(email: string): string | null {
   return isDisposableEmailAddress(email) ? DISPOSABLE_EMAIL_ERROR : null;
 }
 
+export function getPasswordPolicyChecks(password: string): PasswordPolicyChecks {
+  return {
+    minLength: Array.from(password).length >= MIN_NEW_ACCOUNT_PASSWORD_LENGTH,
+    hasUppercase: /[A-Z]/.test(password),
+    hasLowercase: /[a-z]/.test(password),
+    hasNumber: /[0-9]/.test(password),
+    hasSymbol: /[^A-Za-z0-9\s]/.test(password),
+  };
+}
+
+export function getPasswordPolicyError(password: string): string | null {
+  const checks = getPasswordPolicyChecks(password);
+  const missing: string[] = [];
+  if (!checks.minLength) missing.push(`at least ${MIN_NEW_ACCOUNT_PASSWORD_LENGTH} characters`);
+  if (!checks.hasUppercase) missing.push('an uppercase letter (A-Z)');
+  if (!checks.hasLowercase) missing.push('a lowercase letter (a-z)');
+  if (!checks.hasNumber) missing.push('a numerical digit (0-9)');
+  if (!checks.hasSymbol) missing.push('a special symbol (e.g. !@#$%&*)');
+
+  if (missing.length === 0) return null;
+  return `Password must include ${missing.join(', ')}.`;
+}
+
+/** Backwards-compatible name for registration forms; the policy is shared with password changes. */
 export function getRegistrationPasswordError(password: string): string | null {
-  return Array.from(password).length < MIN_NEW_ACCOUNT_PASSWORD_LENGTH
-    ? `Password must be at least ${MIN_NEW_ACCOUNT_PASSWORD_LENGTH} characters long.`
-    : null;
+  return getPasswordPolicyError(password);
 }

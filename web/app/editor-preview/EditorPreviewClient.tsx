@@ -166,15 +166,38 @@ function RenderBachelorQuestions({ questions }: { questions?: PreviewFields['que
   if (!questions?.length) return null;
   return <section className="my-6 space-y-4">
     <h2 className="text-lg font-bold text-slate-900">Questions and Worked Material</h2>
-    {questions.map((item,index)=><div key={String(item.id || index)} className="space-y-2 border-b border-slate-100 pb-4">
-      {item.question ? <MathRenderer content={item.question} /> : null}
-      {typeof item.answer === 'string' ? <MathRenderer content={item.answer} /> : null}
-      {Array.isArray(item.options) ? <ul className="list-disc pl-6">{(item.options as Array<{text?:string}>).map((option,i)=><li key={i}>{option.text || ''}</li>)}</ul> : null}
-    </div>)}
+    {questions.map((item,index)=>{
+      const isMcq = item.type === 'mcq' || (Array.isArray(item.options) && item.options.length > 0);
+      if (isMcq) {
+        const correctIdx = typeof item.correctIndex === 'number' ? item.correctIndex : Number(item.correctIndex);
+        const derivedKey = typeof item.correctOptionKey === 'string' && item.correctOptionKey.trim()
+          ? item.correctOptionKey.trim().toUpperCase()
+          : (Number.isInteger(correctIdx) && correctIdx >= 0 && correctIdx < 4 ? 'ABCD'[correctIdx] : '');
+        const mcqFields: PreviewFields = {
+          options: item.options as PreviewFields['options'],
+          correctOptionKey: derivedKey,
+          mcqExplanation: String(item.mcqExplanation || item.answer || item.explanation || ''),
+          marks: typeof item.marks === 'number' ? item.marks : 1,
+          difficulty: typeof item.difficulty === 'string' ? item.difficulty : 'medium',
+        };
+        return <div key={String(item.id || index)} className="border-b border-slate-100 pb-4 last:border-0">
+          <RenderMcqPreview
+            question={String(item.question || item.questionText || '')}
+            fields={mcqFields}
+            questionNumber={typeof item.questionNumber === 'number' ? item.questionNumber : index + 1}
+          />
+        </div>;
+      }
+      return <div key={String(item.id || index)} className="space-y-2 border-b border-slate-100 pb-4">
+        {item.question ? <MathRenderer content={item.question} /> : null}
+        {typeof item.answer === 'string' ? <MathRenderer content={item.answer} /> : null}
+      </div>;
+    })}
   </section>;
 }
 
-function RenderMcqPreview({ question, fields }: { question: string; fields: PreviewFields }) {
+function RenderMcqPreview({ question, fields, questionNumber }: { question: string; fields: PreviewFields; questionNumber?: number }) {
+  const radioName = React.useId();
   const [selected, setSelected] = useState('');
   const [checked, setChecked] = useState(false);
   const rawOptions = fields.options as Array<{ key?: string; text?: string } | string> | Record<string, string> | undefined;
@@ -194,14 +217,16 @@ function RenderMcqPreview({ question, fields }: { question: string; fields: Prev
 
   return <section className="my-5 space-y-4" aria-label="Student multiple-choice preview">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Multiple-choice question</span>
+      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        {questionNumber ? `Question ${questionNumber} · Multiple-choice` : 'Multiple-choice question'}
+      </span>
       <span className="text-xs font-medium text-slate-500">{Number(fields.marks) > 0 ? fields.marks : 1} mark · {String(fields.difficulty || 'medium')} difficulty</span>
     </div>
     <h2 className="text-lg font-semibold leading-7 text-slate-900"><MathRenderer content={question} /></h2>
     <fieldset className="space-y-2">
       <legend className="sr-only">Choose one answer</legend>
       {options.map(option => <label key={option.key} className={'flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition-colors ' + (selected === option.key ? 'border-emerald-700 bg-emerald-50' : 'border-slate-200 bg-white hover:bg-slate-50')}>
-        <input type="radio" name="studio-mcq-preview-answer" value={option.key} checked={selected === option.key}
+        <input type="radio" name={radioName} value={option.key} checked={selected === option.key}
           onChange={() => { setSelected(option.key); setChecked(false); }} className="mt-1 accent-emerald-700" />
         <span className="font-semibold text-slate-600">{option.key}.</span>
         <span className="min-w-0 text-slate-800"><MathRenderer content={option.text || '(Option text missing)'} /></span>

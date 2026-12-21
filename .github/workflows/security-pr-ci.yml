@@ -64,6 +64,12 @@ jobs:
       - name: Verify sitemap, robots and public SEO routes
         run: npm run test:seo
 
+      - name: Verify sourced glossary and abbreviation index
+        run: npm run test:glossary
+
+      - name: Verify consent, navigation and approved homepage content
+        run: npm run test:consent-navigation
+
       - name: Run LaTeX / KaTeX regression checks
         run: node scripts/run-tsx.cjs web/scripts/test-math-rendering.ts
 
@@ -109,7 +115,7 @@ jobs:
         run: node scripts/test-cloudflare-worker-contract.mjs
 
       - name: Apply D1 migrations to disposable local browser-test database
-        run: npx wrangler d1 migrations apply nebnotes-analytics --local --config web/wrangler.toml --env preview --persist-to web/.wrangler/e2e-state
+        run: npx wrangler d1 migrations apply nebnotes-analytics-preview --local --config web/wrangler.toml --env preview --persist-to web/.wrangler/e2e-state
 
       - name: Apply managed media D1 migrations to disposable local browser-test database
         run: npx wrangler d1 migrations apply nebnotes-media-preview --local --config web/wrangler.toml --env preview --persist-to web/.wrangler/e2e-state

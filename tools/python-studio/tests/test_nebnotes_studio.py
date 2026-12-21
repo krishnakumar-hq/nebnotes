@@ -194,10 +194,77 @@ class ContentModelTests(unittest.TestCase):
         self.assertEqual(kind, "bachelor")
         self.assertEqual(row["attachments"][0]["label"], "Reference PDF")
 
-    def test_bachelor_mcq_resources_are_blocked_because_correct_index_is_client_visible(self):
-        draft = base_draft("bachelor-resource", context={"programme": "csit", "courseId": "csit-2079-csc116", "courseCode": "CSC116", "semesterNumber": 1, "unitId": "csc116-unit-1", "unitNumber": 1}, fields={"resourceType": "mcqs", "questions": [{"question": "1+1?", "options": ["1", "2"], "correctIndex": 1}]})
-        with self.assertRaisesRegex(ValueError, "correctIndex in client-side resources"):
-            studio.validate_draft(draft, COURSES)
+    def test_bachelor_mcqs_are_extracted_to_server_registry_not_client_resource(self):
+        draft = base_draft(
+            "bachelor-resource",
+            context={"programme": "csit", "courseId": "csit-2079-csc116", "courseCode": "CSC116",
+                     "semesterNumber": 1, "unitId": "csc116-unit-1", "unitNumber": 1},
+            fields={"resourceType": "mcqs", "questions": [{
+                "question": "Which symbol starts a single-line comment in C?",
+                "options": ["//", "/*", "#", "<!--"],
+                "correctIndex": 0,
+                "answer": "The // sequence starts a single-line comment in C.",
+            }]},
+        )
+        kind, row = studio.validate_draft(draft, COURSES)
+        self.assertEqual(kind, "bachelor")
+        self.assertEqual(row["questions"], [])
+        self.assertEqual(len(row["_publishedMcqs"]), 1)
+        self.assertEqual(row["_publishedMcqs"][0]["courseId"], "csit-2079-csc116")
+        self.assertEqual(row["_publishedMcqs"][0]["unitId"], "csc116-unit-1")
+        self.assertEqual(row["_publishedMcqs"][0]["correctOptionKey"], "A")
+
+    def test_bachelor_mcq_only_resource_is_publishable_without_long_answer_body(self):
+        question = {
+            "question": "Which operator dereferences a pointer in C?",
+            "options": ["*", "&", "->", "%"],
+            "correctIndex": 0,
+            "answer": "The unary * operator dereferences the value stored at the pointer address.",
+            "marks": 1,
+        }
+        draft = base_draft(
+            "bachelor-resource",
+            title="CSC115 Unit 6 MCQ Practice",
+            body="",
+            question="",
+            context={
+                "programme": "csit",
+                "courseId": "csit-2079-csc116",
+                "courseCode": "CSC116",
+                "semesterNumber": 1,
+                "unitId": "csc116-unit-1",
+                "unitNumber": 1,
+            },
+            fields={
+                "resourceType": "mcqs",
+                "questions": [question],
+                "attachments": [],
+                "author": "NEB Notes Nepal",
+            },
+        )
+        kind, row = studio.validate_draft(draft, COURSES)
+        self.assertEqual(kind, "bachelor")
+        self.assertEqual(row["questions"], [])
+        self.assertEqual(len(row["_publishedMcqs"]), 1)
+        self.assertEqual(row["_publishedMcqs"][0]["courseId"], "csit-2079-csc116")
+        self.assertEqual(row["_publishedMcqs"][0]["unitId"], "csc116-unit-1")
+
+    def test_school_mcq_public_action_sets_published_status_automatically(self):
+        class FakeVar:
+            def __init__(self, value):
+                self.value = value
+            def get(self):
+                return self.value
+            def set(self, value):
+                self.value = value
+
+        window = types.SimpleNamespace(
+            status_var=FakeVar("draft"),
+            _prepare_static_pr=mock.Mock(),
+        )
+        studio.SchoolMcqManagerWindow._publish_public_mcq(window)
+        self.assertEqual(window.status_var.get(), "published")
+        window._prepare_static_pr.assert_called_once_with()
 
     def test_school_curriculum_location_is_checked_against_latest_catalogue(self):
         catalog = {
@@ -862,6 +929,131 @@ class PublishingPreflightTests(unittest.TestCase):
 
 
 class DraftRecoveryAndContextTests(unittest.TestCase):
+    class _FakeVar:
+        def __init__(self, value=""):
+            self.value = value
+        def get(self):
+            return self.value
+        def set(self, value):
+            self.value = value
+
+    def test_primary_item_save_blocks_transition_when_disk_write_fails(self):
+        fake = types.SimpleNamespace(
+            suppress_autosave=False,
+            autosave_job=None,
+            status=self._FakeVar(),
+            current_id=None,
+            _draft_data=mock.Mock(return_value={
+                "id": "draft-do-not-lose",
+                "title": "Chapter notes",
+                "body": "Authored lesson text",
+                "fields": {},
+                "context": {"programme": "school", "chapterId": "physics-25"},
+            }),
+        )
+        with tempfile.TemporaryDirectory() as temp, \
+             mock.patch.object(studio, "DRAFT_ROOT", Path(temp)), \
+             mock.patch.object(studio, "atomic_json", side_effect=OSError("disk is read-only")), \
+             mock.patch.object(studio.messagebox, "showerror", create=True) as showerror:
+            saved = studio.ContentStudio._persist_before_selection_change(
+                fake,
+                content_label="Chapter notes",
+                context={"programme": "school", "chapterId": "physics-25"},
+            )
+        self.assertFalse(saved)
+        self.assertIn("disk is read-only", fake.status.get())
+        showerror.assert_called_once()
+
+    def test_secondary_recovery_snapshot_failure_does_not_block_saved_item(self):
+        fake = types.SimpleNamespace(
+            suppress_autosave=False,
+            autosave_job=None,
+            status=self._FakeVar(),
+            current_id=None,
+            _draft_data=mock.Mock(return_value={
+                "id": "draft-primary-is-safe",
+                "title": "Chapter notes",
+                "body": "Authored lesson text",
+                "fields": {},
+                "context": {"programme": "school", "chapterId": "physics-25"},
+            }),
+        )
+        original_atomic_json = studio.atomic_json
+        calls = {"count": 0}
+        def write_primary_then_fail_recovery(path, data):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                return original_atomic_json(path, data)
+            raise OSError("recovery snapshot unavailable")
+        with tempfile.TemporaryDirectory() as temp, \
+             mock.patch.object(studio, "DRAFT_ROOT", Path(temp)), \
+             mock.patch.object(studio, "atomic_json", side_effect=write_primary_then_fail_recovery):
+            saved = studio.ContentStudio._persist_before_selection_change(
+                fake,
+                content_label="Chapter notes",
+                context={"programme": "school", "chapterId": "physics-25"},
+            )
+            self.assertTrue((Path(temp) / "draft-primary-is-safe.json").is_file())
+        self.assertTrue(saved)
+        self.assertIn("recovery snapshot", fake.status.get().lower())
+
+    def test_draft_library_load_is_cancelled_when_current_item_cannot_be_saved(self):
+        fake = types.SimpleNamespace(
+            suppress_autosave=False,
+            _restoring_workspace_draft=False,
+            current_id="draft-current",
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            active_adapter="keep-current-adapter",
+            record_source_var=self._FakeVar("Current record"),
+        )
+        studio.ContentStudio._load_draft(fake, {"id": "draft-next"})
+        fake._persist_before_selection_change.assert_called_once()
+        self.assertEqual(fake.active_adapter, "keep-current-adapter")
+        self.assertEqual(fake.record_source_var.get(), "Current record")
+
+    def test_synced_record_load_is_cancelled_when_current_item_cannot_be_saved(self):
+        fake = types.SimpleNamespace(
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            active_adapter="keep-current-adapter",
+        )
+        studio.ContentStudio._open_synced_record(fake, {}, {})
+        fake._persist_before_selection_change.assert_called_once()
+        self.assertEqual(fake.active_adapter, "keep-current-adapter")
+
+    def test_published_record_load_is_cancelled_when_current_item_cannot_be_saved(self):
+        fake = types.SimpleNamespace(
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            active_adapter="keep-current-adapter",
+            record_source_var=self._FakeVar("Current record"),
+        )
+        studio.ContentStudio._load_published(fake)
+        fake._persist_before_selection_change.assert_called_once()
+        self.assertEqual(fake.active_adapter, "keep-current-adapter")
+        self.assertEqual(fake.record_source_var.get(), "Current record")
+
+    def test_close_is_cancelled_when_current_item_cannot_be_saved(self):
+        fake = types.SimpleNamespace(
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            _stop_preview_server=mock.Mock(),
+            destroy=mock.Mock(),
+        )
+        studio.ContentStudio._close(fake)
+        fake._persist_before_selection_change.assert_called_once()
+        fake._stop_preview_server.assert_not_called()
+        fake.destroy.assert_not_called()
+
     def test_invalid_json_text_can_be_saved_without_being_discarded(self):
         raw = '{"sections": [ { "questions": [ '
         fields, saved_text = studio.decode_structured_fields(raw, preserve_invalid=True)
@@ -1166,3 +1358,62 @@ class ConsolidationEnhancementTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class VisualContentOrderRoundTripTests(unittest.TestCase):
+    """Opening the visual tab alone must not rewrite authored Markdown."""
+
+    class FakeText:
+        def __init__(self, value):
+            self.value=value
+        def get(self, *_args):
+            return self.value
+        def delete(self, *_args):
+            self.value=""
+        def insert(self, _index, value):
+            self.value=value
+
+    class FakeBlockEditor:
+        def __init__(self):
+            self.blocks=[]
+        def load_from_markdown(self, markdown):
+            self.blocks=[{"type":"paragraph","text":markdown}]
+        def _commit_current_detail(self, silent=False):
+            return None
+        def to_markdown(self):
+            return "edited Markdown from visual blocks"
+
+    def build_fake(self, original):
+        blocks_tab=object()
+        source_tab=object()
+        state={"selected":blocks_tab}
+        tabs=types.SimpleNamespace(
+            select=lambda: state["selected"],
+            nametowidget=lambda _selected: state["selected"],
+        )
+        fake=types.SimpleNamespace(
+            _syncing_editor=False,
+            editor_tabs=tabs,
+            blocks_tab=blocks_tab,
+            source_tab=source_tab,
+            block_editor=self.FakeBlockEditor(),
+            body=self.FakeText(original),
+        )
+        return fake,state,source_tab
+
+    def test_opening_and_closing_visual_tab_preserves_exact_markdown(self):
+        original="# Chapter 25\\n\\n25.1 Earthquake\\n\\nA sentence with $v=f\\lambda$.\\n"
+        fake,state,source_tab=self.build_fake(original)
+        studio.ContentStudio._on_editor_tab_changed(fake)
+        state["selected"]=source_tab
+        studio.ContentStudio._on_editor_tab_changed(fake)
+        self.assertEqual(fake.body.value,original)
+
+    def test_actual_visual_block_edits_are_serialized_back_to_markdown(self):
+        fake,state,source_tab=self.build_fake("# Original heading\\n\\nOriginal text")
+        studio.ContentStudio._on_editor_tab_changed(fake)
+        fake.block_editor.blocks.append({"type":"heading","text":"Added section","level":2})
+        state["selected"]=source_tab
+        studio.ContentStudio._on_editor_tab_changed(fake)
+        self.assertEqual(fake.body.value,"edited Markdown from visual blocks")
+

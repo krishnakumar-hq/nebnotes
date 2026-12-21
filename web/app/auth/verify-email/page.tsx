@@ -1,7 +1,7 @@
 'use client';
 
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
@@ -14,18 +14,29 @@ function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const emailParam = searchParams.get('email');
   const verifiedParam = searchParams.get('verified');
+  const emailSentParam = searchParams.get('emailSent');
+  const sendErrorParam = searchParams.get('sendError');
   const returnUrl = sanitizeReturnUrl(searchParams.get('returnUrl'), '/profile');
 
-  const { user, resendVerificationEmail, reloadUser } = useAuth();
+  const { user, loading: authLoading, resendVerificationEmail, reloadUser } = useAuth();
+  const reloadUserRef = useRef(reloadUser);
 
   const [resendCooldown, setResendCooldown] = useState(0);
   const [resending, setResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [isVerified, setIsVerified] = useState(Boolean(user?.emailVerified));
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    emailSentParam === '0'
+      ? `Your account was created, but we could not send the initial verification email${sendErrorParam ? ` (${sendErrorParam})` : ''}. Please click "Resend Verification Email" below to try again.`
+      : null
+  );
 
   const displayEmail = user?.email || emailParam || 'your registered email';
+
+  useEffect(() => {
+    reloadUserRef.current = reloadUser;
+  }, [reloadUser]);
 
   // Check initial verification state from React user state
   useEffect(() => {
@@ -42,10 +53,11 @@ function VerifyEmailContent() {
       return;
     }
 
-    reloadUser()
-      .then((refreshed) => {
+    reloadUserRef.current()
+      .then(async (refreshed) => {
         if (isMounted && refreshed?.emailVerified) {
-          setIsVerified(true);
+          await refreshed.getIdToken(true).catch(() => {});
+          if (isMounted) setIsVerified(true);
         }
       })
       .catch((err) => {
@@ -55,15 +67,16 @@ function VerifyEmailContent() {
     return () => {
       isMounted = false;
     };
-  }, [verifiedParam, reloadUser, user?.emailVerified]);
+  }, [verifiedParam, user?.uid, user?.emailVerified]);
 
   // Cross-device and tab return listener: auto-refresh verification when student returns to tab
   useEffect(() => {
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible' && !isVerified) {
-        reloadUser()
-          .then((refreshed) => {
+        reloadUserRef.current()
+          .then(async (refreshed) => {
             if (refreshed?.emailVerified) {
+              await refreshed.getIdToken(true).catch(() => {});
               setIsVerified(true);
             }
           })
@@ -78,7 +91,7 @@ function VerifyEmailContent() {
       document.removeEventListener('visibilitychange', onVisibilityOrFocus);
       window.removeEventListener('focus', onVisibilityOrFocus);
     };
-  }, [isVerified, reloadUser]);
+  }, [isVerified]);
 
   // Resend cooldown timer
   useEffect(() => {
@@ -119,7 +132,9 @@ function VerifyEmailContent() {
 
     try {
       const freshUser = await reloadUser();
-      if (freshUser?.emailVerified) {
+      if (!freshUser) {
+        setError('No active student session found. Please sign in to check your verification status.');
+      } else if (freshUser.emailVerified) {
         await freshUser.getIdToken(true).catch(() => {});
         setIsVerified(true);
       } else {
@@ -157,7 +172,7 @@ function VerifyEmailContent() {
             <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
               {isVerified
                 ? 'Your student account is now fully active. You can now use all profile features.'
-                : 'We have dispatched a verification link to your email address:'}
+                : 'Check your inbox for a verification link. If it has not arrived, use Resend below and check your spam folder:'}
             </p>
             <div className="p-2.5 rounded-xl bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] border border-[#E5E5EA] break-all">
               {displayEmail}
@@ -165,6 +180,22 @@ function VerifyEmailContent() {
           </div>
 
           {/* Alert Messages */}
+          {!authLoading && !user && !isVerified && (
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 text-left flex items-start space-x-2">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                You are not currently signed in on this browser. If you already clicked the verification link,{' '}
+                <Link
+                  href={returnUrl !== '/profile' ? `/auth/login?returnUrl=${encodeURIComponent(returnUrl)}` : '/auth/login'}
+                  className="font-semibold underline"
+                >
+                  sign in here
+                </Link>{' '}
+                to continue.
+              </span>
+            </div>
+          )}
+
           {error && (
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 text-left flex items-start space-x-2">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />

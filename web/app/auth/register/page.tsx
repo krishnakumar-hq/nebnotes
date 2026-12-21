@@ -5,7 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
 import { sanitizeReturnUrl } from '../../../lib/securityUtils';
-import { getRegistrationEmailError, getRegistrationPasswordError } from '../../../lib/registrationSecurity';
+import {
+  getPasswordPolicyChecks,
+  getRegistrationEmailError,
+  getRegistrationPasswordError,
+} from '../../../lib/registrationSecurity';
 import { bachelorStore } from '../../../lib/bachelorStore';
 import {
   NEPAL_BACHELOR_COLLEGES,
@@ -190,7 +194,7 @@ function RegisterContent() {
 
       // 2. Create student account with Firebase & Firestore profile
       if (isBachelorsFlow) {
-        await signUpBachelorWithEmail({
+        const regResult = await signUpBachelorWithEmail({
           fullName: nameCheck.value,
           email: emailCheck.value,
           password,
@@ -202,12 +206,29 @@ function RegisterContent() {
           previousCollege: previousCollege.trim() || undefined,
           profilePictureFile,
         });
-        router.push(
-          `/auth/verify-email?email=${encodeURIComponent(emailCheck.value)}&returnUrl=${encodeURIComponent(returnUrl)}`
-        );
+        const nextParams = new URLSearchParams({
+          email: emailCheck.value,
+          returnUrl,
+        });
+        if (!regResult.verificationEmailSent) {
+          nextParams.set('emailSent', '0');
+          if (regResult.verificationEmailError) {
+            nextParams.set('sendError', regResult.verificationEmailError.slice(0, 180));
+          }
+        }
+        router.push(`/auth/verify-email?${nextParams.toString()}`);
       } else {
-        await signUpWithEmail(emailCheck.value, password, nameCheck.value, normalizedPhone);
-        router.push(`/auth/verify-email?email=${encodeURIComponent(emailCheck.value)}`);
+        const regResult = await signUpWithEmail(emailCheck.value, password, nameCheck.value, normalizedPhone);
+        const nextParams = new URLSearchParams({
+          email: emailCheck.value,
+        });
+        if (!regResult.verificationEmailSent) {
+          nextParams.set('emailSent', '0');
+          if (regResult.verificationEmailError) {
+            nextParams.set('sendError', regResult.verificationEmailError.slice(0, 180));
+          }
+        }
+        router.push(`/auth/verify-email?${nextParams.toString()}`);
       }
     } catch (err: unknown) {
       // Turnstile tokens are single-use; reset widget so user gets a fresh token on retry
@@ -219,7 +240,7 @@ function RegisterContent() {
       } else if (e.code === 'auth/invalid-email') {
         setError('The email address provided is not properly formatted.');
       } else if (e.code === 'auth/weak-password') {
-        setError('Password is too weak. Please use at least 15 characters.');
+        setError('Password is too weak. Use at least 10 characters with uppercase, lowercase, a number, and a special symbol.');
       } else {
         setError(e.message || 'Could not complete registration. Please try again.');
       }
@@ -253,7 +274,8 @@ function RegisterContent() {
       } else if (e.code === 'auth/cancelled-popup-request') {
         setError('Registration request was cancelled. Please click once and wait for the Google window.');
       } else if (e.code === 'auth/unauthorized-domain') {
-        setError('Domain not authorized: Please ensure nebnotes.pages.dev is listed under Authorized Domains in the Firebase Console (Authentication > Settings).');
+        const currentHost = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setError(`Domain not authorized: Please ensure ${currentHost} is listed under Authorized Domains in the Firebase Console (Authentication > Settings).`);
       } else if (e.code === 'auth/account-exists-with-different-credential') {
         setError('An account already exists with this email using a different sign-in method. Please sign in instead.');
       } else if (e.code === 'auth/network-request-failed') {
@@ -453,7 +475,7 @@ function RegisterContent() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder="At least 10 characters (A-Z, a-z, 0-9, symbol)"
                   className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl pl-3.5 pr-10 py-2.5 text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#0071E3] transition-colors"
                 />
                 <button
@@ -465,6 +487,25 @@ function RegisterContent() {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              {(() => {
+                const checks = getPasswordPolicyChecks(password);
+                const items = [
+                  { ok: checks.minLength, label: '10+ characters' },
+                  { ok: checks.hasUppercase, label: 'Uppercase (A–Z)' },
+                  { ok: checks.hasLowercase, label: 'Lowercase (a–z)' },
+                  { ok: checks.hasNumber, label: 'Number (0–9)' },
+                  { ok: checks.hasSymbol, label: 'Symbol (!@#$%&*)' },
+                ];
+                return (
+                  <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-[#6E6E73]" aria-label="Password requirements">
+                    {items.map((item) => (
+                      <li key={item.label} className={item.ok ? 'text-[#248A3D] font-medium' : 'text-[#6E6E73]'}>
+                        {item.ok ? '✓' : '•'} {item.label}
+                      </li>
+                    ))}
+                  </ul>
+                );
+              })()}
             </div>
 
             {/* Mandatory Mobile Number with Country Code Selector */}

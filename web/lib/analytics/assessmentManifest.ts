@@ -1,5 +1,7 @@
 import { MCQ_ANSWER_KEY_MAP } from '../../../shared/data/mcqAnswerKeyMap';
 import { SOLVED_QUESTIONS } from '../../../shared/data/questions';
+import publishedMcqs from '../../../shared/data/publishedMcqs.json';
+import { buildPublishedMcqAssessmentDefinitions, type PublishedMcqRecord } from '../publishedMcqs';
 
 export interface AuthoritativeAssessmentDefinition {
   assessmentId: string;
@@ -45,6 +47,11 @@ for (const q of SOLVED_QUESTIONS) {
 }
 
 const ASSESSMENT_MANIFEST = new Map<string, AuthoritativeAssessmentDefinition>();
+
+// Published Studio MCQs use a dedicated server-authored assessment manifest.
+for (const definition of buildPublishedMcqAssessmentDefinitions(publishedMcqs as PublishedMcqRecord[])) {
+  ASSESSMENT_MANIFEST.set(definition.assessmentId, definition);
+}
 
 for (const [subjectId, ids] of Array.from(subjectMcqGroups.entries())) {
   if (ids.length === 0) continue;

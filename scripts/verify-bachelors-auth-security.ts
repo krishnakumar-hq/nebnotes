@@ -4,6 +4,7 @@ import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { verifyVerifiedStudentRequest } from '../web/lib/firebaseServerAuth';
 import { GET as bachelorResourcesGet } from '../web/app/api/bachelors/resources/route';
+import { GET as publishedMcqsGet } from '../web/app/api/published-mcqs/route';
 import { BACHELOR_RESOURCES } from '../shared/data/bachelors';
 import {
   validateFullName,
@@ -18,6 +19,7 @@ import {
 import {
   DISPOSABLE_EMAIL_ERROR,
   getRegistrationEmailError,
+  getPasswordPolicyError,
   getRegistrationPasswordError,
   isDisposableEmailAddress,
   MIN_NEW_ACCOUNT_PASSWORD_LENGTH,
@@ -208,6 +210,52 @@ async function runTests() {
     assert.ok(verifiedBody.resources.length > 0);
     assert.ok(verifiedBody.resources.every((r) => r.unitNumber === 5));
     console.log('PASS [2]: /api/bachelors/resources allows Unit 1 publicly and gates Unit 2+ to verified students');
+
+    // 3. Published CSIT MCQ reads must follow the same Unit 1 public / Unit 2+ verified policy.
+    const csitMcqUnit1 = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=csit&courseId=csit-2079-csc115&unitId=csit-2079-csc115-u1')
+    );
+    assert.equal(csitMcqUnit1.status, 200);
+
+    const csitMcqUnit2Visitor = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=csit&courseId=csit-2079-csc115&unitId=csit-2079-csc115-u2')
+    );
+    assert.equal(csitMcqUnit2Visitor.status, 401);
+
+    const csitMcqUnit2Unverified = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=csit&courseId=csit-2079-csc115&unitId=csit-2079-csc115-u2', {
+        headers: { Authorization: `Bearer ${unverifiedToken}` },
+      })
+    );
+    assert.equal(csitMcqUnit2Unverified.status, 403);
+    const mcqUnverifiedBody = (await csitMcqUnit2Unverified.json()) as { code?: string };
+    assert.equal(mcqUnverifiedBody.code, 'EMAIL_NOT_VERIFIED');
+
+    const csitMcqUnit2Verified = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=csit&courseId=csit-2079-csc115&unitId=csit-2079-csc115-u2', {
+        headers: { Authorization: `Bearer ${verifiedToken}` },
+      })
+    );
+    assert.equal(csitMcqUnit2Verified.status, 200);
+    assert.match(csitMcqUnit2Verified.headers.get('cache-control') || '', /no-store/);
+
+    const publicSchoolMcqs = await publishedMcqsGet(
+      new NextRequest('https://nebnotes.pages.dev/api/published-mcqs?programme=school&grade=12&stream=Science&subjectId=g12-sci-physics&chapterId=g12-phy-c01')
+    );
+    assert.equal(publicSchoolMcqs.status, 200);
+    console.log('PASS [3]: Published MCQ API keeps school and CSIT Unit 1 public, blocks CSIT Unit 2+ without verified email');
+
+    const verificationPageSource = fs.readFileSync(path.join(rootDir, 'web/app/auth/verify-email/page.tsx'), 'utf8');
+    assert.match(
+      verificationPageSource,
+      /reloadUserRef\.current\(\)[\s\S]*?refreshed\.getIdToken\(true\)/,
+      'Verification status refresh must force-refresh the Firebase ID token before protected requests continue'
+    );
+    assert.ok(
+      verificationPageSource.includes('}, [verifiedParam, user?.uid, user?.emailVerified]);'),
+      'Verification status polling must not depend on the unstable reloadUser callback'
+    );
+    console.log('PASS [4]: reloadUser refreshes ID token after verification changes');
   } finally {
     globalThis.fetch = originalFetch;
     mockGlobals.__MOCK_ANALYTICS_DB__ = originalMockDb;
@@ -267,14 +315,28 @@ async function runTests() {
   assert.equal(isDisposableEmailAddress('student@yahoo.com'), false);
   assert.equal(isDisposableEmailAddress('student@college.edu.np'), false);
   assert.equal(isDisposableEmailAddress('student@simplelogin.com'), false);
-  assert.equal(getRegistrationPasswordError('short'), 'Password must be at least 15 characters long.');
-  assert.equal(
-    getRegistrationPasswordError('a'.repeat(MIN_NEW_ACCOUNT_PASSWORD_LENGTH - 1)),
-    'Password must be at least 15 characters long.'
-  );
-  assert.equal(getRegistrationPasswordError('a'.repeat(MIN_NEW_ACCOUNT_PASSWORD_LENGTH)), null);
-  assert.equal(getRegistrationPasswordError(' pass phrase with spaces '), null);
-  assert.equal(getRegistrationPasswordError('A1!'.repeat(100)), null);
+  assert.equal(MIN_NEW_ACCOUNT_PASSWORD_LENGTH, 10);
+  // The shared validator used by registration and administrator password changes has one policy.
+  assert.equal(getPasswordPolicyError('Abcdef12!@'), null);
+  assert.match(getPasswordPolicyError('Abcdef1!@') || '', /at least 10 characters/);
+  assert.match(getPasswordPolicyError('abcdefgh12!'), /uppercase/);
+  // Valid 10-character password with all 4 classes
+  assert.equal(getRegistrationPasswordError('Abcdef12!@'), null);
+  // Valid password longer than 10 characters
+  assert.equal(getRegistrationPasswordError('NebNotes2026#Secure'), null);
+  assert.equal(getRegistrationPasswordError('Aa1!'.repeat(100)), null);
+  // 9-character password rejected
+  assert.match(getRegistrationPasswordError('Abcdef1!@') || '', /at least 10 characters/);
+  // Missing uppercase rejected
+  assert.match(getRegistrationPasswordError('abcdef12!@') || '', /uppercase/);
+  // Missing lowercase rejected
+  assert.match(getRegistrationPasswordError('ABCDEF12!@') || '', /lowercase/);
+  // Missing number rejected
+  assert.match(getRegistrationPasswordError('Abcdefgh!@') || '', /numerical digit/);
+  // Missing special symbol rejected
+  assert.match(getRegistrationPasswordError('Abcdef1234') || '', /special symbol/);
+  // Letters and numbers only rejected
+  assert.match(getRegistrationPasswordError('NebNotes1234') || '', /special symbol/);
   assert.equal(validateAndNormalizePhoneNumber('+977 12345').valid, false);
   assert.equal(validateAndNormalizePhoneNumber('+977 9841234567').value, '+977 9841234567');
   assert.equal(validateAndNormalizePhoneNumber('+91 98765-43210').value, '+91 9876543210');

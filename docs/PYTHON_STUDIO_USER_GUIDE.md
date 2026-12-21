@@ -1,68 +1,123 @@
 # NEB Notes Python Studio — Lesson Authoring Guide
 
-This is a manual authoring tool. You write or paste academic material, validate it, preview the website rendering and choose an approved save/publish route. It does not generate academic answers for you.
+This guide describes the canonical Python Studio in `tools/python-studio/`. It explains the difference between a lesson, a resource type, an ordered content block, a private draft and a public website record.
 
-## 1. Install and launch
+## 1. First launch and requirements
 
-Use the updated repository worktree:
+Use the current NEB Notes Git checkout. Do not run a copied Python Studio folder outside the repository.
 
-`C:\Krishna\EduAPP-cloud-studio-integration-updated`
+You need:
+- Windows PowerShell and Git.
+- Python 3.10 or newer with Tkinter.
+- Node.js and npm for the website preview and registry tools.
+- GitHub CLI authentication (`gh auth login`) for private Cloud Drafts and GitHub pull requests.
 
-Open PowerShell:
-
-```powershell
-Set-Location "C:\Krishna\EduAPP-cloud-studio-integration-updated"
-git status --short --branch
-git rev-parse HEAD
-```
-
-Update only after the relevant PR is merged:
+The repository pins Node.js `24.12.0` in `.node-version`. Use that version when possible so the local environment matches CI. The normal website dependencies are installed from the repository root:
 
 ```powershell
-git fetch origin
-git merge --ff-only origin/master
+npm ci --legacy-peer-deps
+npm ls --workspace web --depth=0
 ```
 
-The repository pins Node.js 24.12.0 in `.node-version`. Use that version for the most consistent local environment. Node dependencies have already been installed in this workspace. Run `npm ci --legacy-peer-deps` again only if the lockfile/dependencies change or diagnostics report missing packages.
+Do not run `npm ci` each time you open Python Studio. Run it again only after a dependency/lockfile update or if the installation is damaged.
 
-Launch:
+Launch the desktop app:
 
 ```powershell
 & ".\tools\python-studio\RUN_PYTHON_STUDIO.bat"
 ```
 
-The launcher creates/maintains `tools/python-studio/.venv` and installs the pinned Python requirements when needed.
+The Windows launcher prepares the Python virtual environment and installs the pinned Python packages. Startup diagnostics are written to `tools/python-studio/logs/startup.log`.
 
-Logs:
-- Startup: `tools/python-studio/logs/startup.log`
-- Preview: `tools/python-studio/drafts/preview-server.log`
+## 2. Understand the lesson location first
 
-## 2. One lesson can contain many separate materials
+At the top of the Study Content workspace, select the destination before writing.
 
-Think of the selected curriculum location as the **lesson**. Its location is defined by Grade, Stream, Subject, Chapter and optional Topic/Subtopic (or by CSIT Semester, Course and Unit).
+### School Grades 6–12
 
-Under that same lesson, you can save independent items:
-- Chapter notes
-- Short-answer questions
-- Long-answer questions
-- Numericals / derivations
-- Important questions
-- Assignments
-- MCQs (private drafts until the answer-key security work is complete)
+Choose, in order:
 
-Switching the Content type saves the current item and looks for the matching saved item at the same lesson location. When you switch back, the saved item should reopen instead of showing a blank editor.
+1. **Programme:** School Grades 6–12.
+2. **Grade:** for example, 12.
+3. **Stream:** Science, Management, Humanities, Education, Law, General or All.
+4. **Subject:** for example, Physics.
+5. **Chapter / lesson:** for example, Chapter 25 — Recent Trends in Physics.
+6. **Topic / subtopic:** optional subdivisions inside the chapter.
 
-Use **New** to create another item of the same type. For example, save Short-answer Question 1, click New, then create Short-answer Question 2.
+The selected Grade, Subject ID and Chapter ID determine where the item belongs on the public website. Chapter Notes, Short Answers, Long Answers, Numericals, Important Questions and Assignments can all be separate resources for that same chapter. Changing the resource type must not move the item to a different chapter.
 
-Use **Lesson Materials…** to view all separate items saved under the currently selected lesson. Double-click a row to reopen it. The list includes MCQ private drafts, which reopen in the dedicated MCQ editor.
+### TU B.Sc. CSIT
 
-Keep Topic/Subtopic names consistent for materials that belong together. A different topic or chapter is a different lesson location.
+Choose:
 
-## 3. Where to write: Markdown + LaTeX Source
+1. **Programme:** TU B.Sc. CSIT.
+2. **Semester:** 1–8.
+3. **Course:** select the official course in the registry.
+4. **Unit:** select the unit in that course.
+5. **Topic / subtopic:** optional.
 
-The first editor tab, **Markdown + LaTeX Source**, is the normal writing area. Paste or write your complete lesson there. Markdown and LaTeX can be mixed.
+The Course ID is an internal registry identifier. The main lesson composer gets it from the selected official course. Do not guess or type a Course ID. “VCS” is not a separate registered programme in this editor; the registered option is **TU B.Sc. CSIT**.
 
-Example:
+### What is “Existing CSIT Resources”?
+
+This opens a separate manager for resources that already exist in Cloudflare D1 or the repository. It is not the normal new-lesson composer.
+
+- **Refresh** retrieves existing records.
+- **Course ID** is read-only and displays the ID stored on the existing record.
+- **Save D1 Resource** updates an existing D1 record, if the record really came from D1 and the admin session is authorized.
+- **Prepare Static GitHub PR** prepares a reviewable PR for an existing repository-backed record.
+
+To create a new CSIT resource, use the main Study Content workspace, choose Semester → Course → Unit, choose **Bachelor course resource**, and write in the main editor.
+
+## 3. What does “What are you adding?” mean?
+
+This is the resource type for the selected lesson. It does not change the selected Grade, Subject or Chapter. Each type is saved as its own draft.
+
+| Choice | What belongs in it | Website question type (where applicable) |
+|---|---|---|
+| Chapter notes | Full chapter/topic teaching notes, explanations, examples and formulas | Notes |
+| Very short answer question | Direct factual answer, normally one phrase or a few lines | `vsa` |
+| Short answer question | A concise explanation or a few logical points | `sa` |
+| Long answer question | A developed answer with explanation, steps or subheadings | `la` |
+| Conceptual question | Explain a concept or reason without mainly calculating | `conceptual` |
+| Definition question | Define a term precisely | `definition` |
+| Vocabulary question | Word/term meaning or usage | `vocabulary` |
+| Diagram-based question | A question whose answer needs a labelled diagram or visual interpretation | `diagram` |
+| Comprehension question | Answer based on a supplied passage or source | `comprehension` |
+| Critical-thinking question | Analyse, infer, evaluate or justify | `critical_thinking` |
+| Grammar question | Grammar exercise or analysis | `grammar` |
+| Writing question | A writing task with the expected response | `writing` |
+| Numerical question | Given data, formula, working and final numerical answer | `numerical` |
+| Derivation / proof | A mathematical or scientific derivation/proof | `derivation` |
+| Important question | An exam-priority question with importance metadata | Important-question record |
+| Assignment with solution | One assignment or multiple parts/subquestions | Assignment record |
+| Model question paper | An examination paper with structured sections and questions | Model-paper record |
+
+For question types, use **Question / prompt** for the question statement and the main Markdown + LaTeX editor for the answer, explanation or worked solution. The selected item type is saved separately, so a Short Answer draft and a Long Answer draft are not the same record.
+
+### Switching resource types without losing work
+
+The editor saves the current item against its original lesson and resource type, then looks for a matching draft for the newly selected type. The main identity is Grade + Subject + Chapter (or CSIT Semester + Course + Unit); Topic/Subtopic remain metadata within that chapter or unit.
+ 
+If the primary local save fails, the editor must cancel the switch, restore the previous content-type/lesson selection and keep the current text visible. It must not clear the editor and silently continue. The same protection applies when opening another local draft or website record and when closing the Studio.
+
+Example for Grade 12 → Science → Physics → Chapter 25:
+
+- Write and save **Chapter notes**.
+- Change “What are you adding?” to **Short answer question** and create the answer.
+- Change it to **Long answer question** and add another answer.
+- Return to **Chapter notes**. The saved Chapter Notes draft should reopen.
+- Choose **Short answer question** again. Its saved draft should reopen.
+
+Each item remains separate. The editor should not replace the notes with the short answer or combine different answer types into one record.
+
+Use **New item in this lesson** when you need a second or third question of the same type in the same chapter. It saves the current item as a separate local draft and starts another item without changing the selected Grade, Subject, Chapter, Course or Unit.
+
+Use **This lesson’s drafts…** to see local draft files associated with the selected lesson. Use **Draft Library…** to browse all local drafts. These are local drafts, not proof that something is public on the website. The MCQ bank uses the separate private Cloud Draft store; reopen that manager and click **Load private drafts** to retrieve those questions.
+
+## 4. Where to write Markdown and LaTeX
+
+The **Markdown + LaTeX Source** tab is the recommended/default authoring area. Write the whole lesson in normal reading order. For example:
 
 ```markdown
 # Chapter 25: Recent Trends in Physics
@@ -73,163 +128,195 @@ Example:
 
 An earthquake is the sudden shaking of the Earth.
 
-The local magnitude is written as $M_L$.
+**Important Magnitude Scales**
+
+#### 1. Richter Magnitude ($M_L$)
+
+The amplitude ratio is:
 
 $$
 \frac{A_2}{A_1}=10^{M_2-M_1}
 $$
+
+**Answer:** A concise answer belongs here.
 ```
 
-Use Markdown for headings, paragraphs, bold/italic, lists, tables and code fences. Use inline math such as `$M_L$` inside a sentence, and `$$ ... $$` for a standalone equation.
+- Markdown headings use `#`, `##`, `###`, and so on.
+- Bold is for emphasis inside text and labels, such as `**Answer:**`.
+- Inline mathematics uses a single dollar pair, such as `$M_L$` or `$v=f\lambda$`.
+- A standalone/display formula uses `$` on its own lines.
+- For numbered chapter sections, type the number as part of a heading: `## 25. Recent Trends in Physics` or `### 25.1 Earthquake`. A bare line such as `25. Recent Trends in Physics` is parsed as a numbered-list item, not a chapter heading.
+- Fractions need two braced arguments: `\frac{numerator}{denominator}`.
+- Text and units inside math need braces: `\text{m}`.
+- Do not invent a missing number, unit or equation argument. Correct the source or flag it for author review.
 
-### Short/long questions
+The Studio checks common LaTeX/Markdown errors before publishing. It reports broken syntax; it cannot reconstruct a missing scientific value from context.
 
-- **Short-answer question:** enter one question in the Short-answer question prompt field. Write its concise verified answer in the main Markdown + LaTeX Source area.
-- **Long-answer question:** enter one question in the Long-answer question prompt field. Write the full structured answer, explanation or derivation in the main source area.
-- Use **New** to create the next question. Each question/answer pair is a separate draft.
-- The main Title field is the item title; the prompt field is the actual exam question.
+## 5. What are “Visual content order” and the block types?
 
-## 4. What Ordered Blocks / Visual Layout means
+**Visual content order** is an optional visual alternative to writing one Markdown document. It is a list of separate items in the order students should read them.
 
-The second tab, **Visual Layout (optional)**, is an alternate view of the same source. You do not need to use it if you prefer Markdown + LaTeX.
-
-Blocks are arranged from top to bottom in the order students should read them. The 15 block types are:
-
-| Block | Meaning |
-|---|---|
-| Section Heading | Section or subsection title. |
-| Paragraph / Text | Normal Markdown text, including bold and inline math such as $M_L$. |
-| Equation (LaTeX) | Standalone display formula. |
-| List / Procedure | Bullets, numbered steps or a procedure. |
-| Data Table | Rows and columns. |
-| Image + Caption | Figure with caption/alt text. |
-| Diagram | Diagram or staged visual. |
-| PDF Attachment | Downloadable PDF. |
-| PowerPoint (PPTX) | Downloadable slide deck. |
-| Word Document (DOCX) | Downloadable Word document. |
-| Audio Resource | Audio file or learning link. |
-| Video / Embed | Video or supported embed. |
-| Learning Link | External learning URL. |
-| Code Example | Fenced code sample such as C. |
-| Notice / Callout | Highlighted key point or warning. |
-
-For example, arrange a lesson as: introductory paragraph → equation → explanation paragraph → worked example → table → figure. Use drag/move controls to change the reading order.
-
-When you write in Markdown + LaTeX Source, the visual view is created from that source automatically. You do not need to add one Paragraph block for each paragraph. If you manually edit/reorder the visual blocks, the Markdown source is updated from them.
-
-## 5. MCQs: add a batch to the selected lesson
-
-Do not use the old general Content type called “MCQ — draft only”. New MCQs are created from **MCQs for this lesson…**.
-
-1. Select the correct Grade, Stream, Subject, Chapter and optional Topic.
-2. Click **MCQs for this lesson…**. The manager opens with that exact lesson selected; Grade, Subject, Chapter, Topic and Subtopic carry over.
-3. Use the separate **Topic**, **Subtopic** and optional **Curriculum ref** fields for the question. Topic/Subtopic identify where the MCQ belongs; Curriculum ref is an optional source/curriculum identifier, not the subtopic.
-4. Click **Import Text…** and paste numbered questions with options A–D, an Answer/Key line, and optional Explanation/Marks.
-5. Click **Parse MCQs**. Inspect every row. Missing options, missing answer keys or ambiguous keys are marked for review.
-6. Click **Save ALL as private lesson drafts**. Each MCQ becomes a separate private item with the same lesson context.
-7. Open **Lesson Materials…** in Study Content to see the imported MCQs beside the chapter notes and other question types. Double-click one to reopen it.
-8. Use **Preview as Student** or **Preview in Website Renderer** to inspect the MCQ.
-
-You can also Load Selected into Editor and click **Save Private Lesson Draft** to save or update just one item.
-
-### Why MCQs are private/draft-only
-
-MCQ authoring, parsing, answer-key entry, local saving and preview are available. Public student release is deliberately blocked because some website quiz flows still receive correct-answer fields in client-side question data. Publishing MCQs in that state could expose the answers.
-
-Therefore, the current manager:
-- Saves imported MCQs as private local drafts (or private cloud drafts through the authenticated draft store).
-- Shows a local student preview for author review.
-- Does not offer a public release action.
-- Blocks the old static PR action until the quiz answer-checking path is fully server-side.
-
-This is a security restriction, not a missing npm dependency. Do not merge MCQ answer-key data into the public site while this restriction remains.
-
-## 6. Advanced fields: optional JSON metadata
-
-**Optional metadata (Advanced)** opens a JSON editor. It is not where you write the chapter or equations. Use the Markdown + LaTeX Source editor for lesson text.
-
-Advanced fields contain machine-readable values used by the site, for example:
-- Notes: definitions, formulas, worked-example metadata, quick revision, common mistakes, glossary and source references.
-- Short/long questions: question type (`sa` / `la`), marks, difficulty, given data, steps and final answer.
-- Numericals: given data, formula, steps, final answer and unit.
-- Assignments: `subQuestions`.
-- Model papers: `sections[].questions`.
-- CSIT resources: resource type, questions, attachments and blocks.
-
-Most authors should leave the defaults unchanged. Edit JSON only if you know the exact field name and data type. Keep valid JSON syntax.
-
-There is no separate Instructor login/role field in the current editor. The optional `author` value on supported records is content attribution only; it does not create an instructor account or grant permissions.
-
-## 7. Templates: insert an outline, not completed content
-
-**Templates…** opens the ready-made Markdown outlines. Select one to preview, then click **Insert at cursor**. The template is added at the current cursor in Markdown + LaTeX Source; it does not replace existing text.
-
-A template is only a structure. You must write and verify the actual academic content. The generic template picker excludes old MCQ text skeletons because real MCQs must be saved through the lesson-linked MCQ manager.
-
-Template categories include School notes, questions, numericals/derivations, important questions, assignments, model papers, past papers/questions, practicals, revision, formula sheets, resources, as well as TU B.Sc. CSIT notes/questions/programming/lab outlines, notices and calendar events.
-
-## 8. TU B.Sc. CSIT, course ID and CSIT Resources
-
-For a new CSIT resource in Study Content:
-
-1. Set Programme to **TU B.Sc. CSIT**.
-2. Select Semester.
-3. Select the registered Course.
-4. Select the registered Unit.
-5. Write the resource in Markdown + LaTeX Source and save it.
-
-The Course and Unit lists come from the repository's registered curriculum. Python Studio derives the internal `courseId` and `unitId` automatically. You do not need to type a Course ID in the main editor.
-
-**CSIT Resources…** is a separate manager for viewing/editing existing repository-backed or D1 CSIT resources. When you select a record, it displays the registered course name and Course ID as read-only values. The ID is a system key, not a field you should invent or edit.
-
-The current registered programme is **TU B.Sc. CSIT**. There is no separate “VCS” curriculum registered in the current Studio catalog. If “VCS” refers to another programme, it needs its own curriculum registration rather than being typed into a CSIT Course ID.
-
-## 9. Save, preview and publish are different
-
-| Action | Purpose | Public? |
+| Block type | Meaning | Example use |
 |---|---|---|
-| Save Draft / Autosave | Save a local JSON draft on this computer. | No |
-| Lesson Materials | List and reopen local drafts for this lesson. | No |
-| Save Private Lesson Draft (MCQ) | Save one MCQ to the lesson as a private draft. | No |
-| Save ALL as private lesson drafts | Save every parsed MCQ as a separate private item. | No |
-| Save to Cloud / Save Cloud Draft | Save through the authenticated private draft workflow. | No |
-| Preview in Website Renderer | Render the exact saved draft using the website UI. | No |
-| Update in D1 (Admin) | Update an eligible existing managed record through the authenticated admin API. | May update the live managed record; inspect the destination first. |
-| Publish / Create GitHub PR | Prepare a reviewable change. A PR is not public until merged/deployed. | Not immediately |
-| MCQ student release | Currently blocked until answer checking is server-side. | Not available |
+| Section Heading | A heading with a level | “25.1 Earthquake” |
+| Paragraph / Text | Markdown prose, bold/italic, lists and inline math | Explanations with `$M_L$` inside a sentence |
+| Equation (LaTeX) | A standalone LaTeX formula | A separate displayed fraction or derivation |
+| List / Procedure | Ordered or unordered steps | Experimental steps or a solution method |
+| Data Table | Rows and columns | Comparison or numerical data |
+| Image + Caption | An image with alternative text/caption | Labelled diagram or figure |
+| Diagram | A diagram asset | Concept map or schematic |
+| PDF Attachment | A downloadable/viewable PDF | Worksheet or reference handout |
+| PowerPoint (PPTX) | A slide deck attachment | Lecture slides |
+| Word Document (DOCX) | A Word document attachment | Assignment sheet |
+| Audio Resource | An audio file/link | Listening material |
+| Video / Embed | A video or embed | Demonstration |
+| Learning Link | A relevant external resource | Official source or lesson link |
+| Code Example | A code block | C programming example |
+| Notice / Callout | A highlighted note or warning | Important exam note |
 
-The local preview banner explicitly says the content has not been published. A successful preview does not publish anything.
+How to use it:
 
-## 10. Safe updates and troubleshooting
+1. Select a block type in **Add block**.
+2. Click **+ Add Block**. The new block is inserted after the currently selected row (or at the end if nothing is selected).
+3. Select a row to edit its detail on the right.
+4. Drag rows or use **Up / Down** to change the reading order.
+5. Use **Duplicate** to copy a block or **Delete** to remove the selected block.
+6. Switch back to **Markdown + LaTeX Source** if you prefer typing directly.
 
-The normal website uses `web\\\\.next`; the Python Studio preview uses `web\\\\.next-python-studio-preview`. Do not manually delete either build directory while Next.js is running.
+The distinction between **Paragraph / Text** and **Equation (LaTeX)** is important:
+- Paragraph / Text accepts Markdown and inline math inside a sentence.
+- Equation accepts a standalone LaTeX formula; the renderer places it as display math.
+- You do not need to create a separate Equation block for every inline symbol or variable.
 
-If preview fails, inspect:
+Both tabs edit the same lesson body. Use one as your primary authoring method at a time, then preview the result in the website renderer.
+
+## 6. Templates, Advanced fields and instructor/author
+
+### Templates
+
+Templates are starter text, not content records.
+
+- Select the lesson location and resource type first.
+- Click **Templates…** in the Markdown + LaTeX Source toolbar.
+- Choose a template. It is inserted at the current text cursor.
+- Replace placeholder text such as `{title}` with the actual title/content.
+
+A template does not change the selected resource type, create a second item, save to Cloud, publish or replace an existing lesson automatically.
+
+**Templates included in this repository**
+
+- **School Grades 6–12:** Notes, Question, Numerical, Derivation, Formula Sheet, Flashcard, Revision, Practical, Important Question, Assignment, Model Paper, Past Paper, Past Question and Resource.
+- **TU B.Sc. CSIT:** Notes, Question, Solved Question, Programming, Lab, Past Question, Past Solution, Assignment, Important Question, MCQ and Resource.
+- **Platform:** Notice, Result and Academic Calendar Event.
+
+The school/CSIT MCQ template files are text starters only. They do not add a question to the MCQ bank. Use **MCQ bank for this lesson…** to create and save an actual chapter-linked MCQ record.
+
+### Optional metadata (Advanced)
+
+The panel labelled **Optional metadata (advanced — usually leave unchanged)** contains JSON that matches the website's structured record fields. It is not where normal lesson text is written.
+
+Examples include:
+- Question marks and difficulty.
+- Given data, intermediate working and final answer.
+- Assignment subquestions.
+- Model paper sections and mark allocations.
+- CSIT resource type, attachments and question metadata.
+
+Most authors should leave this panel closed. Use it only when the specific resource requires structured fields that do not have their own visible controls. Invalid JSON is preserved for recovery and must be corrected before publishing.
+
+### Is there an instructor field?
+
+The normal CSIT resource metadata currently has an **author** field which defaults to **NEB Notes Nepal**. There is no required instructor field in the main lesson composer. Do not add an invented `instructorId` or change author metadata unless the website schema is extended to support it.
+
+## 7. MCQs are attached to the selected lesson
+
+For school lessons, first select **Grade → Stream → Subject → Chapter** in Study Content. Optional Topic and Subtopic are carried into the MCQ manager.
+
+There are two ways to open the same lesson-linked manager:
+- Click **MCQ bank for this lesson…**.
+- Choose **Multiple-choice question (MCQ)** in **What are you adding?**. The current notes/question item is saved first, the MCQ manager opens with the same lesson selected, and the selector returns to the previous content type. That return is intentional: MCQs are managed as a separate question bank, not written into the notes text box.
+
+### One MCQ
+
+1. Open the manager and click **New MCQ**.
+2. Enter the question, all four A–D options, the correct option and a clear explanation.
+3. Use **Preview as Student** and **Preview in Website Renderer**.
+4. Click **Save Private Draft** to keep it private, or **Publish this MCQ** to create one reviewable content PR.
+
+### A batch, such as 22 MCQs
+
+1. Keep the correct Grade, Stream, Subject and Chapter selected.
+2. Click **Import batch…**, paste the numbered questions with A–D options, an Answer/Key line and an Explanation for each question, then click **Parse MCQs**.
+3. Inspect the entire parsed list. Do not publish items marked **NEEDS REVIEW** until their missing/ambiguous answer data is corrected.
+4. Click **Save ALL as Cloud Drafts**. This saves each question as its own private record on the `python-studio-drafts` branch; it does not publish any question.
+5. Click **Publish all lesson MCQs**. The manager collects private MCQ drafts for the exact selected Grade, Stream, Subject and Chapter, validates them together, and creates **one** reviewable content PR for the new questions in that lesson.
+
+You do not need to reopen and publish 22 questions one by one. The batch action is specifically for one lesson; it rejects mixed destinations and review-flagged questions. Already-published unchanged questions are skipped to avoid duplicate publication.
+
+### What “draft only” means
+
+A private MCQ draft is a saved question that students cannot see. It is stored separately from public lesson content. The old label **MCQ — draft only** is a legacy label, not the workflow to choose. Use **Multiple-choice question (MCQ)** or **MCQ bank for this lesson…**.
+
+A public MCQ action creates a GitHub pull request; it does not immediately make the question live. The software PR #84 must first be merged and deployed so the secure student player and server grading API exist. After that, each MCQ content PR must also pass checks, be reviewed, merged and deployed. Correct answers and explanations stay server-side until a verified student submits an answer.
+
+### TU B.Sc. CSIT MCQs
+
+1. Select **Programme: TU B.Sc. CSIT → Semester → Course → Unit** in Study Content.
+2. Choose **Multiple-choice question (MCQ)** or use the lesson MCQ action. The dedicated CSIT MCQ window inherits that exact registered Course and Unit.
+3. Add each question to the unit queue. Provide four options, a correct option and an explanation.
+4. Save a private draft or use **Publish for Students (Create PR)** to create one reviewable PR for the queue.
+
+Do not put CSIT MCQs in a random course. The stored record retains the registered Course ID and Unit ID. The converter moves MCQs into the server-only registry and keeps non-MCQ/long-answer questions in the normal CSIT resource.
+
+## 8. Save, preview, Cloud and publishing — what each action does
+
+
+- **Save Draft** writes the current item to the local private draft folder.
+- **Save to Cloud** writes a private draft to the dedicated `python-studio-drafts` GitHub branch. It does not write to `master`.
+- **Preview in website renderer** starts the isolated local Next.js preview, serves the exact saved draft and opens the browser. It does not publish.
+- **Update in D1 (Admin)** uses the authenticated admin API for supported existing managed content. It requires the correct admin session and permissions.
+- **Publish · Create GitHub PR** prepares a reviewable content PR for supported static content. It does not push directly to `master`; the PR must pass checks and be reviewed/merged.
+- **Existing CSIT Resources** is for managing existing D1/repository-backed CSIT resources, not creating a new course or guessing a course ID.
+
+A successful local preview is not proof of public publication. Verify the final destination and live page after the appropriate PR or admin update has completed.
+
+## 9. Troubleshooting
+
+### Preview does not become ready
+
+Python Studio has a separate Next.js output directory: `web/.next-python-studio-preview`. The ordinary website server/build uses `web/.next`. Do not start another manual dev server while testing the Studio preview.
+
+Check:
 
 ```powershell
 Get-Content ".\tools\python-studio\drafts\preview-server.log" -Tail 120
 ```
 
-If the log says a dependency is missing, verify:
+If the log reports missing Node packages and the repository lockfile/dependencies changed, run `npm ci --legacy-peer-deps` from the repository root. Do not rerun it repeatedly when `npm ls --workspace web --depth=0` already succeeds.
+
+### Draft not found after switching
+
+Check the lesson location (Grade, Stream, Subject, Chapter or Semester, Course, Unit) and the selected resource type. Use **This lesson’s drafts…** to inspect local records for that location, or **Draft Library…** to inspect all local drafts.
+
+### Cloud save is unavailable
+
+Sign in to GitHub CLI:
 
 ```powershell
-npm ls --workspace web --depth=0
+gh auth status
+gh auth login
 ```
 
-If Python Studio fails to launch, inspect:
+Cloud drafts use the private `python-studio-drafts` branch. They are not public curriculum content.
 
-```powershell
-Get-Content ".\tools\python-studio\logs\startup.log" -Tail 120
-```
+### Startup log
 
-Before updating repository code, inspect local changes:
+`tools/python-studio/logs/startup.log`
 
-```powershell
-git status --short --branch
-git fetch origin
-git merge --ff-only origin/master
-```
+### Back up before major changes
 
-Do not use `git reset --hard`, `git clean -fd` or force-pull as routine update commands. They can destroy local drafts, media or code changes.
+Use **Backup Studio & Drafts Now** in Settings and Updates. Do not delete the local drafts folder or reset the repository to troubleshoot a preview or draft issue.
 
-The Studio validates common Markdown/LaTeX errors, but it cannot invent missing academic values, units, source references or answer keys. Review all content manually before any public release.
+---
+
+**Primary rule:** select the exact lesson first, choose the resource type, write in Markdown + LaTeX, save, preview, then use the appropriate publishing route. Changing resource type should never be treated as starting over or erasing the other resource types for the lesson.

@@ -6,6 +6,7 @@ import { ActiveStudyTimer } from '../web/lib/analytics/activeTimer';
 import { listAssessmentIds, resolveAssessmentDefinition } from '../web/lib/analytics/assessmentManifest';
 import { resolveCurriculumContextFromPath } from '../web/lib/analytics/curriculumContext';
 import { validateMcqAttemptServer } from '../web/lib/analytics/mcqAnswerKey';
+import { buildPublishedMcqAssessmentDefinitions, filterPublishedMcqs, toStudentVisibleMcq } from '../web/lib/publishedMcqs';
 import { MCQ_ANSWER_KEY_MAP } from '../shared/data/mcqAnswerKeyMap';
 import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
 import {
@@ -106,6 +107,104 @@ async function runTests() {
   assert.equal(unverifiedMcq.isCorrect, false);
   assert.equal(unverifiedMcq.verificationSource, 'unverified_client');
   console.log('PASS [1]: Server-side MCQ answer validation rejects unverified/fake correctness');
+
+  // 1b. Published Studio MCQs: exact curriculum scope, server-only answer keys and assessment totals.
+  const studioQuestion = {
+    id: 'published-g12-physics-c25-001',
+    programme: 'school',
+    grade: '12',
+    stream: 'science',
+    subjectId: 'g12-sci-physics',
+    chapterId: 'g12-phy-c25',
+    topicTitle: 'Earthquake',
+    subtopicTitle: 'Magnitude scales',
+    questionText: 'Which scale measures earthquake magnitude?',
+    options: [
+      { key: 'A', text: 'Beaufort scale' },
+      { key: 'B', text: 'Richter scale' },
+      { key: 'C', text: 'Celsius scale' },
+      { key: 'D', text: 'Mohs scale' },
+    ],
+    correctOptionKey: 'B',
+    finalAnswer: 'Option B: Richter scale',
+    mcqExplanation: 'The Richter scale measures earthquake magnitude.',
+    status: 'published',
+    marks: 1,
+    difficulty: 'easy',
+  };
+  const visibleStudioQuestion = toStudentVisibleMcq(studioQuestion);
+  assert.equal(visibleStudioQuestion.id, studioQuestion.id);
+  assert.equal('correctOptionKey' in visibleStudioQuestion, false);
+  assert.equal('finalAnswer' in visibleStudioQuestion, false);
+  assert.equal('mcqExplanation' in visibleStudioQuestion, false);
+  assert.deepEqual(
+    filterPublishedMcqs([studioQuestion, { ...studioQuestion, id: 'draft-id', status: 'draft' }, { ...studioQuestion, id: 'other-chapter', chapterId: 'g12-phy-c24' }], {
+      programme: 'school', grade: '12', stream: 'science', subjectId: 'g12-sci-physics', chapterId: 'g12-phy-c25',
+    }).map((item) => item.id),
+    [studioQuestion.id],
+  );
+  const studioManifest = buildPublishedMcqAssessmentDefinitions([
+    studioQuestion,
+    { ...studioQuestion, id: 'published-g12-physics-c25-002' },
+    { ...studioQuestion, id: 'draft-only', status: 'draft' },
+  ]);
+  assert.equal(studioManifest.length, 1);
+  assert.equal(studioManifest[0].assessmentId, 'published-mcq:school:12:science:g12-sci-physics:g12-phy-c25');
+  assert.deepEqual(studioManifest[0].expectedQuestionIds, [
+    'published-g12-physics-c25-001',
+    'published-g12-physics-c25-002',
+  ]);
+  console.log('PASS [1b]: Published MCQ API whitelist hides answer keys and scopes by exact lesson');
+
+  // 1c. End-to-end D1 storage: a published registry answer is server-graded and written to the student's attempt row.
+  const studioSqlite = new DatabaseSync(':memory:');
+  studioSqlite.exec(migrationSql);
+  studioSqlite.exec(migration2Sql);
+  const studioD1 = createSqliteD1Adapter(studioSqlite);
+  const studioTestId = 'published-test-server-grade-001';
+  (MCQ_ANSWER_KEY_MAP as Record<string, readonly string[]>)[studioTestId] = ['B'];
+  const studioAttempt = await ingestAnalyticsBatch(
+    {
+      sessionId: 'session-studio-mcq-test',
+      platform: 'web',
+      mcqAttempts: [{
+        attemptId: 'attempt-studio-mcq-test-001',
+        sessionId: 'session-studio-mcq-test',
+        platform: 'web',
+        context: {
+          educationLevel: 'school',
+          gradeOrProgramme: '12',
+          subjectId: 'g12-sci-physics',
+          unitId: 'g12-phy-c25',
+          lessonId: 'g12-phy-c25',
+          topicId: 'Earthquake',
+          resourceId: studioTestId,
+        },
+        questionId: studioTestId,
+        selectedOption: 'B',
+        timeTakenMs: 1200,
+        attemptNumber: 1,
+        quizSessionId: 'quiz-studio-mcq-test',
+      }],
+    },
+    { studentKey: 'stu_published_mcq_test', educationLevel: 'school', gradeOrProgramme: '12' },
+    studioD1,
+  );
+  assert.equal(studioAttempt.storedMcqs, 1);
+  assert.equal(studioAttempt.results?.[0]?.isCorrect, true);
+  const storedStudioAttempt = studioSqlite.prepare(
+    'SELECT student_key, question_id, selected_option, correct_option, is_correct, verification_source FROM mcq_attempts WHERE attempt_id = ?'
+  ).get('attempt-studio-mcq-test-001') as Record<string, unknown>;
+  assert.equal(storedStudioAttempt.student_key, 'stu_published_mcq_test');
+  assert.equal(storedStudioAttempt.question_id, studioTestId);
+  assert.equal(storedStudioAttempt.selected_option, 'B');
+  assert.equal(String(storedStudioAttempt.correct_option).toLowerCase(), 'b');
+  assert.equal(storedStudioAttempt.is_correct, 1);
+  assert.equal(storedStudioAttempt.verification_source, 'server_registry');
+  studioSqlite.close();
+  delete (MCQ_ANSWER_KEY_MAP as Record<string, readonly string[]>)[studioTestId];
+  console.log('PASS [1c]: Server-graded published MCQ attempts persist to authenticated student D1 rows');
+
 
   // 2. Active Study Timer: visibility, focus, and idle exclusion
   const t0 = 1_700_000_000_000;
