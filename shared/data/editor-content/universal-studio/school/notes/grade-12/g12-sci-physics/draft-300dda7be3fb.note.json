@@ -1,0 +1,360 @@
+{
+  "id": "draft-300dda7be3fb",
+  "subjectId": "g12-sci-physics",
+  "chapterId": "g12-phy-c01",
+  "grade": "12",
+  "status": "published",
+  "stream": "science",
+  "title": "Rotational Dynamics",
+  "summary": "Study material for Rotational Dynamics.",
+  "introduction": "Study material for Rotational Dynamics.",
+  "lessonText": "# Chapter 1: Rotational Dynamics and Oscillatory Motion\n\n## 1.1 Introduction\n\nFrom a spinning top to the rotation of the Earth, rotational motion is part of everyday life. In physics, the motion of an extended object is often studied by treating it as a **rigid body**—an ideal body whose shape and dimensions do not change during motion.\n\nRotational motion follows principles that are closely related to those of linear motion. Force produces linear acceleration, whereas **torque** produces angular acceleration. Mass measures resistance to a change in linear motion, whereas **moment of inertia** measures resistance to a change in rotational motion.\n\nThe study of rotational dynamics helps explain how objects turn, balance, store rotational energy and maintain their motion.\n\n### 1.1.1 Rigid Body\n\nA **rigid body** is an ideal object that does not deform when external forces or torques act on it. The distance between any two points in the body remains constant during its motion.\n\nIn a real object, small deformations may occur. However, when these deformations are negligible for the problem being studied, the object can be treated as a rigid body.\n\nThe motion of a rigid body can be classified into two main types:\n\n1. **Translational motion:** Every point of the body moves through an equal displacement in the same direction during a given time interval. For example, a vehicle moving along a straight road.\n2. **Rotational motion:** The body turns about an axis. The points of the body move along circular paths centred on that axis. For example, a rotating wheel.\n\nA rigid body may also undergo combined translational and rotational motion, as in the rolling motion of a wheel.\n\n## 1.2 Moment of Inertia\n\nIn linear motion, mass measures the resistance of a body to a change in its velocity. In rotational motion, the corresponding quantity is the **moment of inertia**, represented by $I$.\n\nThe moment of inertia of a body about a given axis depends on:\n\n- The total mass of the body.\n- The distribution of mass relative to the axis.\n- The position and direction of the axis of rotation.\n\nMass situated farther from the axis contributes more strongly to the moment of inertia because its contribution is proportional to the square of its perpendicular distance from the axis.\n\nFor a system of particles, the moment of inertia is defined as:\n\n$$\nI=\\sum_{i=1}^{n}m_i r_i^2\n$$\n\nFor a continuous body, the summation is replaced by integration:\n\n$$\nI=\\int r^2\\,dm\n$$\n\nWhere:\n\n- $I$ = moment of inertia.\n- $m_i$ = mass of the $i$th particle.\n- $r_i$ = perpendicular distance of the $i$th particle from the axis.\n- $dm$ = an infinitesimal mass element.\n\nThe SI unit of moment of inertia is kilogram metre squared ($\\text{kg}\\,\\text{m}^2$).\n\n### 1.2.1 Moment of Inertia of a Point Mass\n\nFor a point mass $M$ at a perpendicular distance $R$ from the axis of rotation:\n\n$$\nI=MR^2\n$$\n\nTherefore, for a fixed mass, the moment of inertia increases with the square of the distance from the axis.\n\nFor extended objects such as rods, discs, rings and spheres, the moment of inertia depends on the shape of the object and the distribution of its mass.\n\n### 1.2.2 Importance of Mass Distribution\n\nConsider two objects having the same mass and outer radius. If one has more of its mass concentrated near the axis and the other has more mass near its outer edge, the second object generally has a larger moment of inertia.\n\nA ring has a larger moment of inertia than a solid disc of the same mass and radius when both rotate about their central axes perpendicular to their planes. This is because the mass of the ring is concentrated farther from the axis.\n\n#### Activity 1.1: Comparing the Moment of Inertia of Different Discs\n\n**Materials required:** A ramp, two objects of equal mass and outer radius but different mass distributions, and a stopwatch.\n\n**Method:**\n\n1. Place a gently inclined ramp on a level surface.\n2. Take two objects having equal mass and outer radius but different mass distributions. One should have more of its mass concentrated near the centre, while the other should have more mass near the outer edge.\n3. Predict which object will reach the bottom first when both roll without slipping.\n4. Place both objects at the same height and release them simultaneously without giving them an initial push.\n5. Observe which object reaches the bottom first.\n6. Compare the result with the difference in their mass distributions and moments of inertia.\n\n**Observation and explanation:** The object with a smaller moment of inertia generally accelerates faster down the ramp, provided both objects roll without slipping and other conditions are the same. The object with more mass concentrated near its outer edge has a larger moment of inertia and generally accelerates less rapidly.\n\n**Question:** Why does an object with more of its mass concentrated near the centre have a smaller moment of inertia?\n\n**Answer:** The moment of inertia depends on the square of the distance of each mass element from the axis. When more mass is closer to the axis, the values of $r^2$ are smaller. Therefore, the total moment of inertia is smaller.\n\n### 1.2.3 Dependence on the Axis of Rotation\n\nThe moment of inertia of an object changes when the axis of rotation changes. For example, a solid sphere has a smaller moment of inertia about an axis passing through its centre than about a parallel tangent axis. The tangent axis is farther from much of the sphere's mass.\n\nThis dependence is important when analysing the rotational motion of objects because the same body can have different moments of inertia about different axes.\n\n## 1.3 Radius of Gyration\n\nThe **radius of gyration** of a body about a given axis is the distance from the axis at which the entire mass of the body may be assumed to be concentrated so that its moment of inertia remains unchanged.\n\nIt is represented by $K$ and is related to the moment of inertia by:\n\n$$\nI=MK^2\n$$\n\nRearranging,\n\n$$\nK=\\sqrt{\\frac{I}{M}}\n$$\n\nWhere:\n\n- $K$ = radius of gyration.\n- $I$ = moment of inertia about the specified axis.\n- $M$ = total mass of the body.\n\nThe SI unit of radius of gyration is metre (m).\n\nFor a body consisting of particles of masses $m_1,m_2,\\ldots,m_n$ at distances $r_1,r_2,\\ldots,r_n$ from the axis:\n\n$$\nI=m_1r_1^2+m_2r_2^2+\\cdots+m_nr_n^2\n$$\n\nSince $I=MK^2$ and $M=\\sum m_i$,\n\n$$\nK=\\sqrt{\\frac{m_1r_1^2+m_2r_2^2+\\cdots+m_nr_n^2}{m_1+m_2+\\cdots+m_n}}\n$$\n\nFor $n$ equal point masses, this becomes the root-mean-square distance:\n\n$$\nK=\\sqrt{\\frac{r_1^2+r_2^2+\\cdots+r_n^2}{n}}\n$$\n\n### 1.3.1 Significance of Radius of Gyration\n\nThe radius of gyration describes how widely the mass of a body is distributed around an axis. A larger radius of gyration means that, on average, the mass is farther from the axis and the moment of inertia is greater for the same total mass.\n\n#### Activity 1.2: Demonstrating Radius of Gyration\n\n**Materials required:** Two rulers, four small masses such as coins, tape, a pivot arrangement and a stopwatch.\n\n**Method:**\n\n1. Attach two equal small masses near the ends of the first ruler.\n2. Attach two equal small masses closer to the centre of the second ruler.\n3. Place each ruler on a suitable central pivot so that it can rotate freely.\n4. Predict which arrangement has the smaller moment of inertia.\n5. Apply a similar small turning action to each ruler and compare their rotational response.\n6. Record and compare the observations.\n\n**Observation and explanation:** The ruler with masses closer to the central axis has a smaller moment of inertia and radius of gyration. The ruler with masses farther from the axis has a larger moment of inertia and radius of gyration.\n\n**Questions:**\n\n1. Why does the ruler with masses near the centre have a smaller radius of gyration?\n2. How would the moment of inertia change if the attached masses were made heavier while their positions remained unchanged?\n\n**Answers:**\n\n1. The radius of gyration depends on the mass-weighted square of the distance from the axis. Moving the masses closer to the axis reduces this value.\n2. Increasing the masses while keeping their positions unchanged increases the moment of inertia. If all masses are multiplied by the same factor, the radius of gyration remains unchanged because the total mass and moment of inertia increase by the same factor.\n\n## 1.4 Moment of Inertia of a Uniform Rod\n\nFor a continuous body, the moment of inertia is calculated by dividing the body into small mass elements and adding the contribution of each element:\n\n$$\nI=\\int r^2\\,dm\n$$\n\nFor a uniform rod, the mass per unit length is constant. If the rod has mass $M$ and length $L$, its linear mass density is:\n\n$$\n\\lambda=\\frac{M}{L}\n$$\n\nA small element of length $dx$ has mass:\n\n$$\ndm=\\lambda\\,dx=\\frac{M}{L}\\,dx\n$$\n\n### 1.4.1 Moment of Inertia of a Uniform Rod About an Axis Through Its Centre and Perpendicular to Its Length\n\n**To derive:** The moment of inertia of a uniform rod of mass $M$ and length $L$ about an axis passing through its centre of mass and perpendicular to its length.\n\n**Solution:**\n\nConsider a uniform rod along the $x$-axis with its centre at the origin. Let a small mass element $dm$ be at a distance $x$ from the centre.\n\nThe moment of inertia of the small element is:\n\n$$\ndI=x^2\\,dm\n$$\n\nFor a uniform rod:\n\n$$\ndm=\\frac{M}{L}\\,dx\n$$\n\nTherefore,\n\n$$\nI=\\int_{-L/2}^{L/2}x^2\\,dm\n$$\n\nSubstituting $dm$:\n\n$$\nI=\\frac{M}{L}\\int_{-L/2}^{L/2}x^2\\,dx\n$$\n\nIntegrating:\n\n$$\nI=\\frac{M}{L}\\left[\\frac{x^3}{3}\\right]_{-L/2}^{L/2}\n$$\n\nApplying the limits:\n\n$$\nI=\\frac{M}{3L}\\left[\\left(\\frac{L}{2}\\right)^3-\\left(-\\frac{L}{2}\\right)^3\\right]\n$$\n\n$$\nI=\\frac{M}{3L}\\left[\\frac{L^3}{8}+\\frac{L^3}{8}\\right]\n$$\n\n$$\nI=\\frac{M}{3L}\\times\\frac{L^3}{4}\n$$\n\nHence,\n\n$$\n\\boxed{I=\\frac{1}{12}ML^2}\n$$\n\nThis is the moment of inertia of a uniform thin rod about an axis through its centre and perpendicular to its length.\n\n**Radius of gyration:** Since $I=MK^2$,\n\n$$\nMK^2=\\frac{1}{12}ML^2\n$$\n\n$$\nK^2=\\frac{L^2}{12}\n$$\n\n$$\n\\boxed{K=\\frac{L}{\\sqrt{12}}=\\frac{L}{2\\sqrt{3}}}\n$$\n\n### 1.4.2 Moment of Inertia of a Uniform Rod About an Axis Through One End and Perpendicular to Its Length\n\n**To derive:** The moment of inertia of a uniform rod of mass $M$ and length $L$ about an axis passing through one end and perpendicular to its length.\n\n**Solution:**\n\nTake the axis through one end of the rod as the origin. A small element $dm$ is at a distance $x$ from the axis.\n\nThe moment of inertia of the element is:\n\n$$\ndI=x^2\\,dm\n$$\n\nFor a uniform rod:\n\n$$\ndm=\\frac{M}{L}\\,dx\n$$\n\nTherefore,\n\n$$\nI=\\int_0^Lx^2\\,dm\n$$\n\nSubstituting:\n\n$$\nI=\\frac{M}{L}\\int_0^Lx^2\\,dx\n$$\n\nIntegrating:\n\n$$\nI=\\frac{M}{L}\\left[\\frac{x^3}{3}\\right]_0^L\n$$\n\nApplying the limits:\n\n$$\nI=\\frac{M}{L}\\left(\\frac{L^3}{3}-0\\right)\n$$\n\nHence,\n\n$$\n\\boxed{I=\\frac{1}{3}ML^2}\n$$\n\n**Radius of gyration:**\n\n$$\nMK^2=\\frac{1}{3}ML^2\n$$\n\n$$\n\\boxed{K=\\frac{L}{\\sqrt{3}}}\n$$\n\n## 1.5 Rotational Kinetic Energy of a Rigid Body\n\nA rotating rigid body consists of particles moving in circular paths about the axis of rotation. All particles have the same angular velocity $\\omega$, but their linear speeds depend on their distances from the axis.\n\nFor a particle of mass $m_i$ at a distance $r_i$ from the axis, its tangential speed is:\n\n$$\nv_i=\\omega r_i\n$$\n\nIts kinetic energy is:\n\n$$\nKE_i=\\frac{1}{2}m_iv_i^2\n$$\n\nSubstituting $v_i=\\omega r_i$:\n\n$$\nKE_i=\\frac{1}{2}m_i(\\omega r_i)^2\n$$\n\n$$\nKE_i=\\frac{1}{2}m_ir_i^2\\omega^2\n$$\n\nThe total rotational kinetic energy is the sum of the kinetic energies of all particles:\n\n$$\nKE_{\\text{rot}}=\\sum_{i=1}^{n}\\frac{1}{2}m_ir_i^2\\omega^2\n$$\n\nSince $\\omega$ is the same for all particles, it can be taken outside the summation:\n\n$$\nKE_{\\text{rot}}=\\frac{1}{2}\\omega^2\\sum_{i=1}^{n}m_ir_i^2\n$$\n\nBut,\n\n$$\nI=\\sum_{i=1}^{n}m_ir_i^2\n$$\n\nTherefore,\n\n$$\n\\boxed{KE_{\\text{rot}}=\\frac{1}{2}I\\omega^2}\n$$\n\nWhere:\n\n- $KE_{\\text{rot}}$ = rotational kinetic energy.\n- $I$ = moment of inertia about the axis.\n- $\\omega$ = angular velocity.\n\nThe SI unit of rotational kinetic energy is joule (J).\n\nFor a fixed angular velocity, a larger moment of inertia gives a larger rotational kinetic energy. More work is required to bring a body from rest to a specified angular velocity when its moment of inertia is larger.\n\n## 1.6 Torque and Angular Acceleration of a Rigid Body\n\n**Torque** is the turning effect of a force about a point or an axis. It depends on the magnitude of the force and its perpendicular distance from the axis of rotation.\n\nThe vector expression for torque is:\n\n$$\n\\vec{\\tau}=\\vec{r}\\times\\vec{F}\n$$\n\nIts magnitude is:\n\n$$\n\\tau=rF\\sin\\theta\n$$\n\nWhere:\n\n- $\\tau$ = magnitude of torque.\n- $r$ = distance from the axis to the point where the force is applied.\n- $F$ = magnitude of the applied force.\n- $\\theta$ = angle between $\\vec r$ and $\\vec F$.\n\nThe SI unit of torque is newton metre (N m).\n\nTorque is maximum when the force is perpendicular to the position vector ($\\theta=90^\\circ$), and zero when the force acts along the position vector ($\\theta=0^\\circ$ or $180^\\circ$).\n\n### 1.6.1 Relation Between Torque and Angular Acceleration\n\nConsider a rigid body rotating about a fixed axis with angular acceleration $\\alpha$. Let its particles have masses $m_i$ and distances $r_i$ from the axis.\n\nThe tangential acceleration of the $i$th particle is:\n\n$$\na_i=r_i\\alpha\n$$\n\nBy Newton's second law, the tangential force on that particle is:\n\n$$\nF_i=m_ia_i=m_ir_i\\alpha\n$$\n\nThe torque due to this force is:\n\n$$\n\\tau_i=F_ir_i\n$$\n\nSubstituting:\n\n$$\n\\tau_i=m_ir_i^2\\alpha\n$$\n\nThe total torque is:\n\n$$\n\\tau=\\sum_{i=1}^{n}m_ir_i^2\\alpha\n$$\n\nTaking the common angular acceleration outside the summation:\n\n$$\n\\tau=\\alpha\\sum_{i=1}^{n}m_ir_i^2\n$$\n\nSince $I=\\sum m_ir_i^2$,\n\n$$\n\\boxed{\\tau=I\\alpha}\n$$\n\nThis is the rotational form of Newton's second law for a rigid body rotating about a fixed axis when its moment of inertia is constant.\n\nThe gravitational torque on an extended body can be calculated by considering its weight to act at its centre of mass.\n\n## 1.7 Work and Power in Rotational Motion\n\n### 1.7.1 Work Done by a Torque\n\nIn rotational motion, work is done when a torque causes angular displacement.\n\nFor a constant torque acting about the same axis as the angular displacement:\n\n$$\nW=\\tau\\theta\n$$\n\nWhere:\n\n- $W$ = work done.\n- $\\tau$ = torque.\n- $\\theta$ = angular displacement in radians.\n\nFor a variable torque, the work is expressed as:\n\n$$\nW=\\int_{\\theta_1}^{\\theta_2}\\tau\\,d\\theta\n$$\n\nThe work done on a body changes its rotational kinetic energy. If a body starts from rest and reaches angular velocity $\\omega$, then:\n\n$$\nW=\\frac{1}{2}I\\omega^2\n$$\n\n### 1.7.2 Power in Rotational Motion\n\nPower is the rate of doing work. In rotational motion:\n\n$$\nP=\\frac{dW}{dt}\n$$\n\nFor constant torque, $dW=\\tau\\,d\\theta$. Therefore,\n\n$$\nP=\\tau\\frac{d\\theta}{dt}\n$$\n\nSince $d\\theta/dt=\\omega$,\n\n$$\n\\boxed{P=\\tau\\omega}\n$$\n\nThe SI unit of power is watt (W).\n\n## 1.8 Angular Momentum and Conservation of Angular Momentum\n\n**Angular momentum** is the moment of linear momentum of a particle about a point or axis. It is a vector quantity.\n\nFor a particle:\n\n$$\n\\vec L=\\vec r\\times\\vec p\n$$\n\nWhere:\n\n- $\\vec L$ = angular momentum.\n- $\\vec r$ = position vector from the reference point.\n- $\\vec p=m\\vec v$ = linear momentum.\n\nFor a rigid body rotating about a fixed principal axis:\n\n$$\n\\boxed{L=I\\omega}\n$$\n\nThe SI unit of angular momentum is kilogram metre squared per second ($\\text{kg}\\,\\text{m}^2\\,\\text{s}^{-1}$).\n\n### 1.8.1 Torque as the Rate of Change of Angular Momentum\n\nThe net external torque acting on a system is equal to the rate of change of its angular momentum:\n\n$$\n\\vec\\tau_{\\text{net}}=\\frac{d\\vec L}{dt}\n$$\n\nFor rotation about a fixed axis with constant moment of inertia:\n\n$$\n\\tau=I\\alpha\n$$\n\n### 1.8.2 Principle of Conservation of Angular Momentum\n\nThe **principle of conservation of angular momentum** states that if the net external torque acting on a system is zero, the total angular momentum of the system remains constant.\n\nMathematically:\n\n$$\n\\tau_{\\text{ext}}=0\\quad\\Rightarrow\\quad L=\\text{constant}\n$$\n\nFor a rotating body:\n\n$$\nI\\omega=\\text{constant}\n$$\n\nBetween two states:\n\n$$\n\\boxed{I_1\\omega_1=I_2\\omega_2}\n$$\n\nThus, if the moment of inertia decreases, the angular velocity increases to keep angular momentum constant. If the moment of inertia increases, the angular velocity decreases.\n\n### 1.8.3 Examples of Conservation of Angular Momentum\n\n#### 1. Ice Skater\n\nWhen an ice skater pulls her arms towards her body, her moment of inertia decreases. To conserve angular momentum, her angular velocity increases. When she stretches her arms outward, her moment of inertia increases and her angular velocity decreases.\n\n#### 2. Diver\n\nA diver pulls the arms and legs inward to reduce the moment of inertia and rotate faster. Extending the arms and legs increases the moment of inertia and reduces the angular velocity.\n\n#### 3. Planetary Motion\n\nA planet moving under the gravitational attraction of the Sun experiences a central force. The torque of this force about the Sun is zero, so the planet's orbital angular momentum is conserved. Consequently, the planet moves faster when it is closer to the Sun and slower when it is farther away.\n\n#### 4. Tornado\n\nAir moving towards the centre of a rotating vortex can increase its angular speed as its distance from the axis decreases, illustrating the conservation of angular momentum approximately when external torques are small.\n\n#### 5. Earth's Rotation and Redistribution of Mass\n\nA redistribution of mass on Earth changes its moment of inertia. If angular momentum is approximately conserved, an increase in moment of inertia produces a small decrease in angular velocity, and a decrease in moment of inertia produces an increase in angular velocity.\n\n### 1.8.4 Activity 1.3: Angular Momentum of a Spinning Wheel\n\n**Materials required:** A bicycle wheel with a handle attached to its axle and a stable arrangement for safely holding the wheel.\n\n**Method:**\n\n1. Hold the wheel securely by its axle.\n2. Spin the wheel.\n3. Carefully change the orientation of the spinning wheel while maintaining a secure grip.\n4. Observe the resistance to changing the direction of its angular momentum.\n5. Compare the observation with the behaviour of a stationary wheel.\n\n**Discussion:**\n\n1. Explain why a spinning wheel resists a change in the direction of its rotation axis.\n2. Relate the observation to the conservation of angular momentum.\n3. Give other examples in which angular momentum is important.\n\n**Conclusion:** A spinning wheel has angular momentum. Changing the direction of its angular momentum requires a torque. This explains why a rapidly rotating wheel can resist changes in its orientation.\n\n### 1.8.5 Gyroscopic Motion and Stability\n\nA rapidly spinning wheel has angular momentum. When an external torque is applied, the direction of its angular momentum changes. The resulting motion can include **precession**, in which the rotation axis moves around another direction rather than simply tipping over.\n\nFor the same applied torque, a rapidly spinning wheel has greater angular momentum and generally changes the direction of its rotation axis more slowly. This is why a rapidly spinning gyroscope tends to resist changes in orientation.\n\n## 1.9 Analogy Between Linear and Angular Motion\n\nMany quantities in rotational motion have corresponding quantities in linear motion.\n\n| S.N. | Linear motion | Rotational motion |\n| ---- | ------------- | ----------------- |\n| 1 | Linear displacement, $s$ | Angular displacement, $\\theta$ |\n| 2 | Linear velocity, $v$ | Angular velocity, $\\omega$ |\n| 3 | Linear acceleration, $a$ | Angular acceleration, $\\alpha$ |\n| 4 | Mass, $m$ | Moment of inertia, $I$ |\n| 5 | Linear momentum, $p=mv$ | Angular momentum, $L=I\\omega$ |\n| 6 | Force, $F=ma$ | Torque, $\\tau=I\\alpha$ |\n| 7 | Work, $W=Fs$ | Work, $W=\\tau\\theta$ |\n| 8 | Translational kinetic energy, $\\frac12mv^2$ | Rotational kinetic energy, $\\frac12I\\omega^2$ |\n| 9 | Power, $P=Fv$ | Power, $P=\\tau\\omega$ |\n\n### 1.9.1 Equations of Linear and Angular Motion\n\nFor constant linear acceleration:\n\n$$\nv=u+at\n$$\n\n$$\nv^2=u^2+2as\n$$\n\n$$\ns=ut+\\frac{1}{2}at^2\n$$\n\nFor constant angular acceleration:\n\n$$\n\\omega=\\omega_0+\\alpha t\n$$\n\n$$\n\\omega^2=\\omega_0^2+2\\alpha\\theta\n$$\n\n$$\n\\theta=\\omega_0t+\\frac{1}{2}\\alpha t^2\n$$\n\nWhere:\n\n- $u$ = initial linear velocity.\n- $v$ = final linear velocity.\n- $a$ = linear acceleration.\n- $s$ = linear displacement.\n- $\\omega_0$ = initial angular velocity.\n- $\\omega$ = final angular velocity.\n- $\\alpha$ = angular acceleration.\n- $\\theta$ = angular displacement.\n- $t$ = time.\n\n## 1.10 Worked Examples\n\n### Example 1.1: Moment of Inertia and Rotational Kinetic Energy of a Rod\n\nA uniform rod of length $1.2\\,\\text{m}$ and mass $3\\,\\text{kg}$ rotates about an axis perpendicular to its length and passing through one end. Calculate:\n\n1. The moment of inertia of the rod about this axis.\n2. Its rotational kinetic energy when its angular velocity is $5\\,\\text{rad/s}$.\n\n**Given:**\n\n$$\nL=1.2\\,\\text{m},\\quad M=3\\,\\text{kg},\\quad \\omega=5\\,\\text{rad/s}\n$$\n\n**To find:** Moment of inertia $I$ and rotational kinetic energy $K$.\n\n**Formula:** For a rod about one end:\n\n$$\nI=\\frac{1}{3}ML^2\n$$\n\nRotational kinetic energy:\n\n$$\nK=\\frac{1}{2}I\\omega^2\n$$\n\n**Solution:**\n\nMoment of inertia:\n\n$$\nI=\\frac{1}{3}\\times3\\times(1.2)^2\n$$\n\n$$\nI=1\\times1.44\n$$\n\n$$\n\\boxed{I=1.44\\,\\text{kg}\\,\\text{m}^2}\n$$\n\nRotational kinetic energy:\n\n$$\nK=\\frac{1}{2}\\times1.44\\times5^2\n$$\n\n$$\nK=0.72\\times25\n$$\n\n$$\n\\boxed{K=18\\,\\text{J}}\n$$\n\n### Example 1.2: Torque and Angular Acceleration of a Hinged Rod\n\nA uniform rod of mass $2\\,\\text{kg}$ and length $1.2\\,\\text{m}$ is hinged at one end and held horizontally. It is released from rest in a vertical plane. Calculate:\n\n1. The torque about the hinge immediately after release.\n2. The angular acceleration of the rod.\n3. The linear acceleration of its free end.\n\n**Given:**\n\n$$\nM=2\\,\\text{kg},\\quad L=1.2\\,\\text{m},\\quad g=9.8\\,\\text{m/s}^2\n$$\n\n**Formula:** The weight acts at the centre of mass, at a distance $L/2$ from the hinge.\n\n$$\n\\tau=Mg\\frac{L}{2}\n$$\n\nFor a rod about one end:\n\n$$\nI=\\frac{1}{3}ML^2\n$$\n\n$$\n\\alpha=\\frac{\\tau}{I},\\qquad a=\\alpha L\n$$\n\n**Solution:**\n\nTorque about the hinge:\n\n$$\n\\tau=2\\times9.8\\times\\frac{1.2}{2}\n$$\n\n$$\n\\tau=19.6\\times0.6\n$$\n\n$$\n\\boxed{\\tau=11.76\\,\\text{N}\\,\\text{m}}\n$$\n\nMoment of inertia:\n\n$$\nI=\\frac{1}{3}\\times2\\times(1.2)^2\n$$\n\n$$\nI=\\frac{2\\times1.44}{3}=0.96\\,\\text{kg}\\,\\text{m}^2\n$$\n\nAngular acceleration:\n\n$$\n\\alpha=\\frac{11.76}{0.96}\n$$\n\n$$\n\\boxed{\\alpha=12.25\\,\\text{rad/s}^2}\n$$\n\nLinear acceleration of the free end:\n\n$$\na=\\alpha L=12.25\\times1.2\n$$\n\n$$\n\\boxed{a=14.7\\,\\text{m/s}^2}\n$$\n\n### Example 1.3: Tangential Force Required to Stop Earth's Rotation\n\nThe Earth has a radius of approximately $6371\\,\\text{km}$ and completes one rotation in $24$ hours. Estimate the tangential force required to stop its rotation in one hour. Take the mass of the Earth as $5.97\\times10^{24}\\,\\text{kg}$.\n\n**Given:**\n\n$$\nR=6371\\,\\text{km}=6.371\\times10^6\\,\\text{m}\n$$\n\n$$\nT=24\\times3600=86400\\,\\text{s}\n$$\n\n$$\nt=3600\\,\\text{s},\\qquad M=5.97\\times10^{24}\\,\\text{kg}\n$$\n\n**To find:** The tangential force, using the approximation that the Earth is a uniform solid sphere and the force acts tangentially at its equator.\n\n**Formula:**\n\nInitial angular velocity:\n\n$$\n\\omega_0=\\frac{2\\pi}{T}\n$$\n\nMagnitude of angular deceleration:\n\n$$\n\\alpha=\\frac{\\omega_0}{t}\n$$\n\nFor a uniform solid sphere:\n\n$$\nI=\\frac{2}{5}MR^2\n$$\n\nThe torque supplied by a tangential force at the surface is $\\tau=FR$. Using $\\tau=I\\alpha$:\n\n$$\nF=\\frac{I\\alpha}{R}=\\frac{2}{5}MR\\alpha\n$$\n\n**Solution:**\n\nInitial angular velocity:\n\n$$\n\\omega_0=\\frac{2\\pi}{86400}\n$$\n\n$$\n\\omega_0\\approx7.27\\times10^{-5}\\,\\text{rad/s}\n$$\n\nAngular deceleration magnitude:\n\n$$\n\\alpha=\\frac{7.27\\times10^{-5}}{3600}\n$$\n\n$$\n\\alpha\\approx2.02\\times10^{-8}\\,\\text{rad/s}^2\n$$\n\nTangential force:\n\n$$\nF=\\frac{2}{5}\\times5.97\\times10^{24}\\times6.371\\times10^6\\times2.02\\times10^{-8}\n$$\n\n$$\n\\boxed{F\\approx3.07\\times10^{23}\\,\\text{N}}\n$$\n\nThis is an idealised estimate based on the uniform-solid-sphere model. A more accurate value would require the Earth's actual moment of inertia and a precise description of how the braking torque is applied.\n\n### Example 1.4: Angular Velocity of a Wheel Pulled by a String\n\nA string is wrapped around the rim of a wheel having moment of inertia $0.1\\,\\text{kg}\\,\\text{m}^2$ and radius $20\\,\\text{cm}$. The wheel is initially at rest and can rotate freely about its axis. A force of $20\\,\\text{N}$ is applied to the string. Find the angular velocity after $2\\,\\text{s}$.\n\n**Given:**\n\n$$\nI=0.1\\,\\text{kg}\\,\\text{m}^2,\\quad r=0.20\\,\\text{m}\n$$\n\n$$\nF=20\\,\\text{N},\\quad t=2\\,\\text{s},\\quad \\omega_0=0\n$$\n\n**Formula:**\n\n$$\n\\tau=Fr,\\qquad \\tau=I\\alpha\n$$\n\n$$\n\\omega=\\omega_0+\\alpha t\n$$\n\n**Solution:**\n\nTorque:\n\n$$\n\\tau=20\\times0.20=4\\,\\text{N}\\,\\text{m}\n$$\n\nAngular acceleration:\n\n$$\n\\alpha=\\frac{\\tau}{I}=\\frac{4}{0.1}\n$$\n\n$$\n\\alpha=40\\,\\text{rad/s}^2\n$$\n\nAngular velocity after two seconds:\n\n$$\n\\omega=0+40\\times2\n$$\n\n$$\n\\boxed{\\omega=80\\,\\text{rad/s}}\n$$\n\n### Example 1.5: Torque, Power and Work Done by an Aircraft Propeller\n\nAn aircraft engine delivers a power of $200\\,\\text{kW}$ to a propeller rotating at $1500\\,\\text{rpm}$. Calculate:\n\n1. The torque exerted by the engine.\n2. The work done in one revolution.\n\n**Given:**\n\n$$\nP=200\\,\\text{kW}=2.0\\times10^5\\,\\text{W}\n$$\n\n$$\nf=1500\\,\\text{rpm}=\\frac{1500}{60}=25\\,\\text{rev/s}\n$$\n\n**Formula:**\n\n$$\n\\omega=2\\pi f,\\qquad P=\\tau\\omega\n$$\n\n$$\nW=\\tau\\theta,\\qquad \\theta=2\\pi\\text{ rad for one revolution}\n$$\n\n**Solution:**\n\nAngular velocity:\n\n$$\n\\omega=2\\pi\\times25=50\\pi\\,\\text{rad/s}\n$$\n\nTorque:\n\n$$\n\\tau=\\frac{P}{\\omega}=\\frac{2.0\\times10^5}{50\\pi}\n$$\n\n$$\n\\boxed{\\tau\\approx1.27\\times10^3\\,\\text{N}\\,\\text{m}}\n$$\n\nWork done in one revolution:\n\n$$\nW=\\tau(2\\pi)\n$$\n\nUsing $\\tau=P/(50\\pi)$:\n\n$$\nW=\\frac{2.0\\times10^5}{50\\pi}\\times2\\pi\n$$\n\n$$\n\\boxed{W=8000\\,\\text{J}}\n$$\n\n## 1.11 Test Yourself: Short Numerical Problems\n\n### Question 1.1: Hinged Rod Released at an Angle\n\nA uniform rod of mass $2.5\\,\\text{kg}$ and length $1.2\\,\\text{m}$ is hinged at one end. It is held at an angle of $60^\\circ$ with the vertical in a vertical plane and then released from rest. Calculate:\n\n(a) The initial torque due to gravity about the hinge.\n\n(b) The angular acceleration immediately after release.\n\n(c) The initial linear acceleration of the free end.\n\n**Given:**\n\n$$\nM=2.5\\,\\text{kg},\\quad L=1.2\\,\\text{m},\\quad g=9.8\\,\\text{m/s}^2\n$$\n\nThe angle between the rod and the downward gravitational force is $60^\\circ$.\n\n**Formula:**\n\n$$\n\\tau=Mg\\frac{L}{2}\\sin60^\\circ\n$$\n\n$$\nI=\\frac{1}{3}ML^2,\\qquad \\alpha=\\frac{\\tau}{I},\\qquad a=\\alpha L\n$$\n\n**Solution:**\n\n(a) Torque:\n\n$$\n\\tau=2.5\\times9.8\\times0.6\\times\\sin60^\\circ\n$$\n\n$$\n\\tau=14.7\\times0.8660\n$$\n\n$$\n\\boxed{\\tau\\approx12.73\\,\\text{N}\\,\\text{m}}\n$$\n\n(b) Moment of inertia:\n\n$$\nI=\\frac{1}{3}\\times2.5\\times(1.2)^2\n$$\n\n$$\nI=\\frac{3.6}{3}=1.2\\,\\text{kg}\\,\\text{m}^2\n$$\n\nAngular acceleration:\n\n$$\n\\alpha=\\frac{12.73}{1.2}\n$$\n\n$$\n\\boxed{\\alpha\\approx10.61\\,\\text{rad/s}^2}\n$$\n\n(c) Linear acceleration of the free end:\n\n$$\na=10.61\\times1.2\n$$\n\n$$\n\\boxed{a\\approx12.73\\,\\text{m/s}^2}\n$$\n\n### Question 1.2: Torque and Work Done by an Aircraft Engine\n\nAn aircraft engine delivers a power of $300\\,\\text{hp}$ to a propeller rotating at a constant frequency of $1800\\,\\text{rpm}$. Calculate:\n\n(a) The torque exerted by the engine.\n\n(b) The work done in one revolution.\n\nTake $1\\,\\text{hp}=746\\,\\text{W}$.\n\n**Given:**\n\n$$\nP=300\\times746=223800\\,\\text{W}\n$$\n\n$$\nf=\\frac{1800}{60}=30\\,\\text{rev/s}\n$$\n\n**Solution:**\n\nAngular velocity:\n\n$$\n\\omega=2\\pi f=60\\pi\\,\\text{rad/s}\n$$\n\n(a) Torque:\n\n$$\n\\tau=\\frac{P}{\\omega}=\\frac{223800}{60\\pi}\n$$\n\n$$\n\\boxed{\\tau\\approx1186.8\\,\\text{N}\\,\\text{m}}\n$$\n\n(b) Work in one revolution:\n\n$$\nW=\\tau(2\\pi)\n$$\n\n$$\nW=\\frac{223800}{60\\pi}\\times2\\pi\n$$\n\n$$\n\\boxed{W=7460\\,\\text{J}}\n$$\n\n## 1.12 Project Work: Understanding Gyroscopic Motion and Stability\n\n**Objective:** To investigate angular momentum and gyroscopic behaviour using a spinning wheel or gyroscope.\n\n### Step 1: Estimating Angular Momentum\n\n**Materials required:**\n\n- A bicycle wheel or toy gyroscope.\n- A suitable axle or handle.\n- Measuring tape.\n- Weighing scale.\n- Stopwatch.\n\n**Procedure:**\n\n1. Measure the mass of the wheel.\n2. Measure its radius.\n3. Identify the appropriate moment-of-inertia model for the wheel. For an ideal uniform solid disc:\n\n$$\nI=\\frac{1}{2}MR^2\n$$\n\n4. Spin the wheel and count the number of rotations completed in a measured time interval.\n5. Calculate its frequency and angular velocity:\n\n$$\nf=\\frac{\\text{number of rotations}}{\\text{time taken}}\n$$\n\n$$\n\\omega=2\\pi f\n$$\n\n6. Calculate angular momentum:\n\n$$\nL=I\\omega\n$$\n\n### Step 2: Observing Gyroscopic Behaviour\n\n1. Spin the wheel and hold it securely by its axle.\n2. Apply a small, controlled torque to change the direction of its axle.\n3. Observe the resulting motion of the axis.\n4. Repeat at a different spin speed while keeping the applied torque approximately the same.\n5. Compare the resistance to a change in orientation and the precession rate.\n\n**Record:** Prepare a table containing mass, radius, number of rotations, measured time, angular velocity and calculated angular momentum.\n\n**Discussion:** Explain how gyroscopic effects are useful in bicycles, aircraft, drones and spacecraft. A rapidly spinning wheel has greater angular momentum and generally resists changes in the direction of its rotation axis more strongly.\n\n## 1.13 Additional Project: Investigating the Moment of Inertia of Different Shapes\n\n**Objective:** To study how moment of inertia changes with the shape and mass distribution of an object.\n\n**Suggested procedure:**\n\n1. Select objects with different shapes, such as a ring, disc and sphere.\n2. Record their masses and dimensions.\n3. Identify the axis about which each object is to rotate.\n4. Find the appropriate theoretical moment of inertia for that shape and axis.\n5. Compare the theoretical values for objects having equal mass and a common characteristic radius.\n6. Discuss how the position of mass relative to the axis affects rotational motion.",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "1.1 Introduction",
+      "content": "From a spinning top to the rotation of the Earth, rotational motion is part of everyday life. In physics, the motion of an extended object is often studied by treating it as a **rigid body**—an ideal body whose shape and dimensions do not change during motion.\n\nRotational motion follows principles that are closely related to those of linear motion. Force produces linear acceleration, whereas **torque** produces angular acceleration. Mass measures resistance to a change in linear motion, whereas **moment of inertia** measures resistance to a change in rotational motion.\n\nThe study of rotational dynamics helps explain how objects turn, balance, store rotational energy and maintain their motion.",
+      "subsections": [
+        {
+          "title": "1.1.1 Rigid Body",
+          "content": "A **rigid body** is an ideal object that does not deform when external forces or torques act on it. The distance between any two points in the body remains constant during its motion.\n\nIn a real object, small deformations may occur. However, when these deformations are negligible for the problem being studied, the object can be treated as a rigid body.\n\nThe motion of a rigid body can be classified into two main types:\n\n1. **Translational motion:** Every point of the body moves through an equal displacement in the same direction during a given time interval. For example, a vehicle moving along a straight road.\n2. **Rotational motion:** The body turns about an axis. The points of the body move along circular paths centred on that axis. For example, a rotating wheel.\n\nA rigid body may also undergo combined translational and rotational motion, as in the rolling motion of a wheel."
+        }
+      ]
+    },
+    {
+      "heading": "1.2 Moment of Inertia",
+      "content": "In linear motion, mass measures the resistance of a body to a change in its velocity. In rotational motion, the corresponding quantity is the **moment of inertia**, represented by $I$.\n\nThe moment of inertia of a body about a given axis depends on:\n\n- The total mass of the body.\n- The distribution of mass relative to the axis.\n- The position and direction of the axis of rotation.\n\nMass situated farther from the axis contributes more strongly to the moment of inertia because its contribution is proportional to the square of its perpendicular distance from the axis.\n\nFor a system of particles, the moment of inertia is defined as:\n\n$$\nI=\\sum_{i=1}^{n}m_i r_i^2\n$$\n\nFor a continuous body, the summation is replaced by integration:\n\n$$\nI=\\int r^2\\,dm\n$$\n\nWhere:\n\n- $I$ = moment of inertia.\n- $m_i$ = mass of the $i$th particle.\n- $r_i$ = perpendicular distance of the $i$th particle from the axis.\n- $dm$ = an infinitesimal mass element.\n\nThe SI unit of moment of inertia is kilogram metre squared ($\\text{kg}\\,\\text{m}^2$).",
+      "subsections": [
+        {
+          "title": "1.2.1 Moment of Inertia of a Point Mass",
+          "content": "For a point mass $M$ at a perpendicular distance $R$ from the axis of rotation:\n\n$$\nI=MR^2\n$$\n\nTherefore, for a fixed mass, the moment of inertia increases with the square of the distance from the axis.\n\nFor extended objects such as rods, discs, rings and spheres, the moment of inertia depends on the shape of the object and the distribution of its mass."
+        },
+        {
+          "title": "1.2.2 Importance of Mass Distribution",
+          "content": "Consider two objects having the same mass and outer radius. If one has more of its mass concentrated near the axis and the other has more mass near its outer edge, the second object generally has a larger moment of inertia.\n\nA ring has a larger moment of inertia than a solid disc of the same mass and radius when both rotate about their central axes perpendicular to their planes. This is because the mass of the ring is concentrated farther from the axis.",
+          "subsections": [
+            {
+              "title": "Activity 1.1: Comparing the Moment of Inertia of Different Discs",
+              "content": "**Materials required:** A ramp, two objects of equal mass and outer radius but different mass distributions, and a stopwatch."
+            }
+          ]
+        },
+        {
+          "title": "Method:",
+          "content": "1. Place a gently inclined ramp on a level surface.\n2. Take two objects having equal mass and outer radius but different mass distributions. One should have more of its mass concentrated near the centre, while the other should have more mass near the outer edge.\n3. Predict which object will reach the bottom first when both roll without slipping.\n4. Place both objects at the same height and release them simultaneously without giving them an initial push.\n5. Observe which object reaches the bottom first.\n6. Compare the result with the difference in their mass distributions and moments of inertia.\n\n**Observation and explanation:** The object with a smaller moment of inertia generally accelerates faster down the ramp, provided both objects roll without slipping and other conditions are the same. The object with more mass concentrated near its outer edge has a larger moment of inertia and generally accelerates less rapidly.\n\n**Question:** Why does an object with more of its mass concentrated near the centre have a smaller moment of inertia?\n\n**Answer:** The moment of inertia depends on the square of the distance of each mass element from the axis. When more mass is closer to the axis, the values of $r^2$ are smaller. Therefore, the total moment of inertia is smaller."
+        },
+        {
+          "title": "1.2.3 Dependence on the Axis of Rotation",
+          "content": "The moment of inertia of an object changes when the axis of rotation changes. For example, a solid sphere has a smaller moment of inertia about an axis passing through its centre than about a parallel tangent axis. The tangent axis is farther from much of the sphere's mass.\n\nThis dependence is important when analysing the rotational motion of objects because the same body can have different moments of inertia about different axes."
+        }
+      ]
+    },
+    {
+      "heading": "1.3 Radius of Gyration",
+      "content": "The **radius of gyration** of a body about a given axis is the distance from the axis at which the entire mass of the body may be assumed to be concentrated so that its moment of inertia remains unchanged.\n\nIt is represented by $K$ and is related to the moment of inertia by:\n\n$$\nI=MK^2\n$$\n\nRearranging,\n\n$$\nK=\\sqrt{\\frac{I}{M}}\n$$\n\nWhere:\n\n- $K$ = radius of gyration.\n- $I$ = moment of inertia about the specified axis.\n- $M$ = total mass of the body.\n\nThe SI unit of radius of gyration is metre (m).\n\nFor a body consisting of particles of masses $m_1,m_2,\\ldots,m_n$ at distances $r_1,r_2,\\ldots,r_n$ from the axis:\n\n$$\nI=m_1r_1^2+m_2r_2^2+\\cdots+m_nr_n^2\n$$\n\nSince $I=MK^2$ and $M=\\sum m_i$,\n\n$$\nK=\\sqrt{\\frac{m_1r_1^2+m_2r_2^2+\\cdots+m_nr_n^2}{m_1+m_2+\\cdots+m_n}}\n$$\n\nFor $n$ equal point masses, this becomes the root-mean-square distance:\n\n$$\nK=\\sqrt{\\frac{r_1^2+r_2^2+\\cdots+r_n^2}{n}}\n$$",
+      "subsections": [
+        {
+          "title": "1.3.1 Significance of Radius of Gyration",
+          "content": "The radius of gyration describes how widely the mass of a body is distributed around an axis. A larger radius of gyration means that, on average, the mass is farther from the axis and the moment of inertia is greater for the same total mass.",
+          "subsections": [
+            {
+              "title": "Activity 1.2: Demonstrating Radius of Gyration",
+              "content": "**Materials required:** Two rulers, four small masses such as coins, tape, a pivot arrangement and a stopwatch."
+            }
+          ]
+        },
+        {
+          "title": "Method:",
+          "content": "1. Attach two equal small masses near the ends of the first ruler.\n2. Attach two equal small masses closer to the centre of the second ruler.\n3. Place each ruler on a suitable central pivot so that it can rotate freely.\n4. Predict which arrangement has the smaller moment of inertia.\n5. Apply a similar small turning action to each ruler and compare their rotational response.\n6. Record and compare the observations.\n\n**Observation and explanation:** The ruler with masses closer to the central axis has a smaller moment of inertia and radius of gyration. The ruler with masses farther from the axis has a larger moment of inertia and radius of gyration."
+        },
+        {
+          "title": "Questions:",
+          "content": "1. Why does the ruler with masses near the centre have a smaller radius of gyration?\n2. How would the moment of inertia change if the attached masses were made heavier while their positions remained unchanged?"
+        },
+        {
+          "title": "Answers:",
+          "content": "1. The radius of gyration depends on the mass-weighted square of the distance from the axis. Moving the masses closer to the axis reduces this value.\n2. Increasing the masses while keeping their positions unchanged increases the moment of inertia. If all masses are multiplied by the same factor, the radius of gyration remains unchanged because the total mass and moment of inertia increase by the same factor."
+        }
+      ]
+    },
+    {
+      "heading": "1.4 Moment of Inertia of a Uniform Rod",
+      "content": "For a continuous body, the moment of inertia is calculated by dividing the body into small mass elements and adding the contribution of each element:\n\n$$\nI=\\int r^2\\,dm\n$$\n\nFor a uniform rod, the mass per unit length is constant. If the rod has mass $M$ and length $L$, its linear mass density is:\n\n$$\n\\lambda=\\frac{M}{L}\n$$\n\nA small element of length $dx$ has mass:\n\n$$\ndm=\\lambda\\,dx=\\frac{M}{L}\\,dx\n$$",
+      "subsections": [
+        {
+          "title": "1.4.1 Moment of Inertia of a Uniform Rod About an Axis Through Its Centre and Perpendicular to Its Length",
+          "content": "**To derive:** The moment of inertia of a uniform rod of mass $M$ and length $L$ about an axis passing through its centre of mass and perpendicular to its length."
+        },
+        {
+          "title": "Solution:",
+          "content": "Consider a uniform rod along the $x$-axis with its centre at the origin. Let a small mass element $dm$ be at a distance $x$ from the centre.\n\nThe moment of inertia of the small element is:\n\n$$\ndI=x^2\\,dm\n$$\n\nFor a uniform rod:\n\n$$\ndm=\\frac{M}{L}\\,dx\n$$\n\nTherefore,\n\n$$\nI=\\int_{-L/2}^{L/2}x^2\\,dm\n$$\n\nSubstituting $dm$:\n\n$$\nI=\\frac{M}{L}\\int_{-L/2}^{L/2}x^2\\,dx\n$$\n\nIntegrating:\n\n$$\nI=\\frac{M}{L}\\left[\\frac{x^3}{3}\\right]_{-L/2}^{L/2}\n$$\n\nApplying the limits:\n\n$$\nI=\\frac{M}{3L}\\left[\\left(\\frac{L}{2}\\right)^3-\\left(-\\frac{L}{2}\\right)^3\\right]\n$$\n\n$$\nI=\\frac{M}{3L}\\left[\\frac{L^3}{8}+\\frac{L^3}{8}\\right]\n$$\n\n$$\nI=\\frac{M}{3L}\\times\\frac{L^3}{4}\n$$\n\nHence,\n\n$$\n\\boxed{I=\\frac{1}{12}ML^2}\n$$\n\nThis is the moment of inertia of a uniform thin rod about an axis through its centre and perpendicular to its length.\n\n**Radius of gyration:** Since $I=MK^2$,\n\n$$\nMK^2=\\frac{1}{12}ML^2\n$$\n\n$$\nK^2=\\frac{L^2}{12}\n$$\n\n$$\n\\boxed{K=\\frac{L}{\\sqrt{12}}=\\frac{L}{2\\sqrt{3}}}\n$$"
+        },
+        {
+          "title": "1.4.2 Moment of Inertia of a Uniform Rod About an Axis Through One End and Perpendicular to Its Length",
+          "content": "**To derive:** The moment of inertia of a uniform rod of mass $M$ and length $L$ about an axis passing through one end and perpendicular to its length."
+        },
+        {
+          "title": "Solution:",
+          "content": "Take the axis through one end of the rod as the origin. A small element $dm$ is at a distance $x$ from the axis.\n\nThe moment of inertia of the element is:\n\n$$\ndI=x^2\\,dm\n$$\n\nFor a uniform rod:\n\n$$\ndm=\\frac{M}{L}\\,dx\n$$\n\nTherefore,\n\n$$\nI=\\int_0^Lx^2\\,dm\n$$\n\nSubstituting:\n\n$$\nI=\\frac{M}{L}\\int_0^Lx^2\\,dx\n$$\n\nIntegrating:\n\n$$\nI=\\frac{M}{L}\\left[\\frac{x^3}{3}\\right]_0^L\n$$\n\nApplying the limits:\n\n$$\nI=\\frac{M}{L}\\left(\\frac{L^3}{3}-0\\right)\n$$\n\nHence,\n\n$$\n\\boxed{I=\\frac{1}{3}ML^2}\n$$"
+        },
+        {
+          "title": "Radius of gyration:",
+          "content": "$$\nMK^2=\\frac{1}{3}ML^2\n$$\n\n$$\n\\boxed{K=\\frac{L}{\\sqrt{3}}}\n$$"
+        }
+      ]
+    },
+    {
+      "heading": "1.5 Rotational Kinetic Energy of a Rigid Body",
+      "content": "A rotating rigid body consists of particles moving in circular paths about the axis of rotation. All particles have the same angular velocity $\\omega$, but their linear speeds depend on their distances from the axis.\n\nFor a particle of mass $m_i$ at a distance $r_i$ from the axis, its tangential speed is:\n\n$$\nv_i=\\omega r_i\n$$\n\nIts kinetic energy is:\n\n$$\nKE_i=\\frac{1}{2}m_iv_i^2\n$$\n\nSubstituting $v_i=\\omega r_i$:\n\n$$\nKE_i=\\frac{1}{2}m_i(\\omega r_i)^2\n$$\n\n$$\nKE_i=\\frac{1}{2}m_ir_i^2\\omega^2\n$$\n\nThe total rotational kinetic energy is the sum of the kinetic energies of all particles:\n\n$$\nKE_{\\text{rot}}=\\sum_{i=1}^{n}\\frac{1}{2}m_ir_i^2\\omega^2\n$$\n\nSince $\\omega$ is the same for all particles, it can be taken outside the summation:\n\n$$\nKE_{\\text{rot}}=\\frac{1}{2}\\omega^2\\sum_{i=1}^{n}m_ir_i^2\n$$\n\nBut,\n\n$$\nI=\\sum_{i=1}^{n}m_ir_i^2\n$$\n\nTherefore,\n\n$$\n\\boxed{KE_{\\text{rot}}=\\frac{1}{2}I\\omega^2}\n$$\n\nWhere:\n\n- $KE_{\\text{rot}}$ = rotational kinetic energy.\n- $I$ = moment of inertia about the axis.\n- $\\omega$ = angular velocity.\n\nThe SI unit of rotational kinetic energy is joule (J).\n\nFor a fixed angular velocity, a larger moment of inertia gives a larger rotational kinetic energy. More work is required to bring a body from rest to a specified angular velocity when its moment of inertia is larger."
+    },
+    {
+      "heading": "1.6 Torque and Angular Acceleration of a Rigid Body",
+      "content": "**Torque** is the turning effect of a force about a point or an axis. It depends on the magnitude of the force and its perpendicular distance from the axis of rotation.\n\nThe vector expression for torque is:\n\n$$\n\\vec{\\tau}=\\vec{r}\\times\\vec{F}\n$$\n\nIts magnitude is:\n\n$$\n\\tau=rF\\sin\\theta\n$$\n\nWhere:\n\n- $\\tau$ = magnitude of torque.\n- $r$ = distance from the axis to the point where the force is applied.\n- $F$ = magnitude of the applied force.\n- $\\theta$ = angle between $\\vec r$ and $\\vec F$.\n\nThe SI unit of torque is newton metre (N m).\n\nTorque is maximum when the force is perpendicular to the position vector ($\\theta=90^\\circ$), and zero when the force acts along the position vector ($\\theta=0^\\circ$ or $180^\\circ$).",
+      "subsections": [
+        {
+          "title": "1.6.1 Relation Between Torque and Angular Acceleration",
+          "content": "Consider a rigid body rotating about a fixed axis with angular acceleration $\\alpha$. Let its particles have masses $m_i$ and distances $r_i$ from the axis.\n\nThe tangential acceleration of the $i$th particle is:\n\n$$\na_i=r_i\\alpha\n$$\n\nBy Newton's second law, the tangential force on that particle is:\n\n$$\nF_i=m_ia_i=m_ir_i\\alpha\n$$\n\nThe torque due to this force is:\n\n$$\n\\tau_i=F_ir_i\n$$\n\nSubstituting:\n\n$$\n\\tau_i=m_ir_i^2\\alpha\n$$\n\nThe total torque is:\n\n$$\n\\tau=\\sum_{i=1}^{n}m_ir_i^2\\alpha\n$$\n\nTaking the common angular acceleration outside the summation:\n\n$$\n\\tau=\\alpha\\sum_{i=1}^{n}m_ir_i^2\n$$\n\nSince $I=\\sum m_ir_i^2$,\n\n$$\n\\boxed{\\tau=I\\alpha}\n$$\n\nThis is the rotational form of Newton's second law for a rigid body rotating about a fixed axis when its moment of inertia is constant.\n\nThe gravitational torque on an extended body can be calculated by considering its weight to act at its centre of mass."
+        }
+      ]
+    },
+    {
+      "heading": "1.7 Work and Power in Rotational Motion",
+      "content": "",
+      "subsections": [
+        {
+          "title": "1.7.1 Work Done by a Torque",
+          "content": "In rotational motion, work is done when a torque causes angular displacement.\n\nFor a constant torque acting about the same axis as the angular displacement:\n\n$$\nW=\\tau\\theta\n$$\n\nWhere:\n\n- $W$ = work done.\n- $\\tau$ = torque.\n- $\\theta$ = angular displacement in radians.\n\nFor a variable torque, the work is expressed as:\n\n$$\nW=\\int_{\\theta_1}^{\\theta_2}\\tau\\,d\\theta\n$$\n\nThe work done on a body changes its rotational kinetic energy. If a body starts from rest and reaches angular velocity $\\omega$, then:\n\n$$\nW=\\frac{1}{2}I\\omega^2\n$$"
+        },
+        {
+          "title": "1.7.2 Power in Rotational Motion",
+          "content": "Power is the rate of doing work. In rotational motion:\n\n$$\nP=\\frac{dW}{dt}\n$$\n\nFor constant torque, $dW=\\tau\\,d\\theta$. Therefore,\n\n$$\nP=\\tau\\frac{d\\theta}{dt}\n$$\n\nSince $d\\theta/dt=\\omega$,\n\n$$\n\\boxed{P=\\tau\\omega}\n$$\n\nThe SI unit of power is watt (W)."
+        }
+      ]
+    },
+    {
+      "heading": "1.8 Angular Momentum and Conservation of Angular Momentum",
+      "content": "**Angular momentum** is the moment of linear momentum of a particle about a point or axis. It is a vector quantity.\n\nFor a particle:\n\n$$\n\\vec L=\\vec r\\times\\vec p\n$$\n\nWhere:\n\n- $\\vec L$ = angular momentum.\n- $\\vec r$ = position vector from the reference point.\n- $\\vec p=m\\vec v$ = linear momentum.\n\nFor a rigid body rotating about a fixed principal axis:\n\n$$\n\\boxed{L=I\\omega}\n$$\n\nThe SI unit of angular momentum is kilogram metre squared per second ($\\text{kg}\\,\\text{m}^2\\,\\text{s}^{-1}$).",
+      "subsections": [
+        {
+          "title": "1.8.1 Torque as the Rate of Change of Angular Momentum",
+          "content": "The net external torque acting on a system is equal to the rate of change of its angular momentum:\n\n$$\n\\vec\\tau_{\\text{net}}=\\frac{d\\vec L}{dt}\n$$\n\nFor rotation about a fixed axis with constant moment of inertia:\n\n$$\n\\tau=I\\alpha\n$$"
+        },
+        {
+          "title": "1.8.2 Principle of Conservation of Angular Momentum",
+          "content": "The **principle of conservation of angular momentum** states that if the net external torque acting on a system is zero, the total angular momentum of the system remains constant.\n\nMathematically:\n\n$$\n\\tau_{\\text{ext}}=0\\quad\\Rightarrow\\quad L=\\text{constant}\n$$\n\nFor a rotating body:\n\n$$\nI\\omega=\\text{constant}\n$$\n\nBetween two states:\n\n$$\n\\boxed{I_1\\omega_1=I_2\\omega_2}\n$$\n\nThus, if the moment of inertia decreases, the angular velocity increases to keep angular momentum constant. If the moment of inertia increases, the angular velocity decreases."
+        },
+        {
+          "title": "1.8.3 Examples of Conservation of Angular Momentum",
+          "content": "",
+          "subsections": [
+            {
+              "title": "1. Ice Skater",
+              "content": "When an ice skater pulls her arms towards her body, her moment of inertia decreases. To conserve angular momentum, her angular velocity increases. When she stretches her arms outward, her moment of inertia increases and her angular velocity decreases."
+            },
+            {
+              "title": "2. Diver",
+              "content": "A diver pulls the arms and legs inward to reduce the moment of inertia and rotate faster. Extending the arms and legs increases the moment of inertia and reduces the angular velocity."
+            },
+            {
+              "title": "3. Planetary Motion",
+              "content": "A planet moving under the gravitational attraction of the Sun experiences a central force. The torque of this force about the Sun is zero, so the planet's orbital angular momentum is conserved. Consequently, the planet moves faster when it is closer to the Sun and slower when it is farther away."
+            },
+            {
+              "title": "4. Tornado",
+              "content": "Air moving towards the centre of a rotating vortex can increase its angular speed as its distance from the axis decreases, illustrating the conservation of angular momentum approximately when external torques are small."
+            },
+            {
+              "title": "5. Earth's Rotation and Redistribution of Mass",
+              "content": "A redistribution of mass on Earth changes its moment of inertia. If angular momentum is approximately conserved, an increase in moment of inertia produces a small decrease in angular velocity, and a decrease in moment of inertia produces an increase in angular velocity."
+            }
+          ]
+        },
+        {
+          "title": "1.8.4 Activity 1.3: Angular Momentum of a Spinning Wheel",
+          "content": "**Materials required:** A bicycle wheel with a handle attached to its axle and a stable arrangement for safely holding the wheel."
+        },
+        {
+          "title": "Method:",
+          "content": "1. Hold the wheel securely by its axle.\n2. Spin the wheel.\n3. Carefully change the orientation of the spinning wheel while maintaining a secure grip.\n4. Observe the resistance to changing the direction of its angular momentum.\n5. Compare the observation with the behaviour of a stationary wheel."
+        },
+        {
+          "title": "Discussion:",
+          "content": "1. Explain why a spinning wheel resists a change in the direction of its rotation axis.\n2. Relate the observation to the conservation of angular momentum.\n3. Give other examples in which angular momentum is important.\n\n**Conclusion:** A spinning wheel has angular momentum. Changing the direction of its angular momentum requires a torque. This explains why a rapidly rotating wheel can resist changes in its orientation."
+        },
+        {
+          "title": "1.8.5 Gyroscopic Motion and Stability",
+          "content": "A rapidly spinning wheel has angular momentum. When an external torque is applied, the direction of its angular momentum changes. The resulting motion can include **precession**, in which the rotation axis moves around another direction rather than simply tipping over.\n\nFor the same applied torque, a rapidly spinning wheel has greater angular momentum and generally changes the direction of its rotation axis more slowly. This is why a rapidly spinning gyroscope tends to resist changes in orientation."
+        }
+      ]
+    },
+    {
+      "heading": "1.9 Analogy Between Linear and Angular Motion",
+      "content": "Many quantities in rotational motion have corresponding quantities in linear motion.\n\n| S.N. | Linear motion | Rotational motion |\n| ---- | ------------- | ----------------- |\n| 1 | Linear displacement, $s$ | Angular displacement, $\\theta$ |\n| 2 | Linear velocity, $v$ | Angular velocity, $\\omega$ |\n| 3 | Linear acceleration, $a$ | Angular acceleration, $\\alpha$ |\n| 4 | Mass, $m$ | Moment of inertia, $I$ |\n| 5 | Linear momentum, $p=mv$ | Angular momentum, $L=I\\omega$ |\n| 6 | Force, $F=ma$ | Torque, $\\tau=I\\alpha$ |\n| 7 | Work, $W=Fs$ | Work, $W=\\tau\\theta$ |\n| 8 | Translational kinetic energy, $\\frac12mv^2$ | Rotational kinetic energy, $\\frac12I\\omega^2$ |\n| 9 | Power, $P=Fv$ | Power, $P=\\tau\\omega$ |",
+      "subsections": [
+        {
+          "title": "1.9.1 Equations of Linear and Angular Motion",
+          "content": "For constant linear acceleration:\n\n$$\nv=u+at\n$$\n\n$$\nv^2=u^2+2as\n$$\n\n$$\ns=ut+\\frac{1}{2}at^2\n$$\n\nFor constant angular acceleration:\n\n$$\n\\omega=\\omega_0+\\alpha t\n$$\n\n$$\n\\omega^2=\\omega_0^2+2\\alpha\\theta\n$$\n\n$$\n\\theta=\\omega_0t+\\frac{1}{2}\\alpha t^2\n$$\n\nWhere:\n\n- $u$ = initial linear velocity.\n- $v$ = final linear velocity.\n- $a$ = linear acceleration.\n- $s$ = linear displacement.\n- $\\omega_0$ = initial angular velocity.\n- $\\omega$ = final angular velocity.\n- $\\alpha$ = angular acceleration.\n- $\\theta$ = angular displacement.\n- $t$ = time."
+        }
+      ]
+    },
+    {
+      "heading": "1.10 Worked Examples",
+      "content": "",
+      "subsections": [
+        {
+          "title": "Example 1.1: Moment of Inertia and Rotational Kinetic Energy of a Rod",
+          "content": "A uniform rod of length $1.2\\,\\text{m}$ and mass $3\\,\\text{kg}$ rotates about an axis perpendicular to its length and passing through one end. Calculate:\n\n1. The moment of inertia of the rod about this axis.\n2. Its rotational kinetic energy when its angular velocity is $5\\,\\text{rad/s}$."
+        },
+        {
+          "title": "Given:",
+          "content": "$$\nL=1.2\\,\\text{m},\\quad M=3\\,\\text{kg},\\quad \\omega=5\\,\\text{rad/s}\n$$\n\n**To find:** Moment of inertia $I$ and rotational kinetic energy $K$.\n\n**Formula:** For a rod about one end:\n\n$$\nI=\\frac{1}{3}ML^2\n$$\n\nRotational kinetic energy:\n\n$$\nK=\\frac{1}{2}I\\omega^2\n$$"
+        },
+        {
+          "title": "Solution:",
+          "content": "Moment of inertia:\n\n$$\nI=\\frac{1}{3}\\times3\\times(1.2)^2\n$$\n\n$$\nI=1\\times1.44\n$$\n\n$$\n\\boxed{I=1.44\\,\\text{kg}\\,\\text{m}^2}\n$$\n\nRotational kinetic energy:\n\n$$\nK=\\frac{1}{2}\\times1.44\\times5^2\n$$\n\n$$\nK=0.72\\times25\n$$\n\n$$\n\\boxed{K=18\\,\\text{J}}\n$$"
+        },
+        {
+          "title": "Example 1.2: Torque and Angular Acceleration of a Hinged Rod",
+          "content": "A uniform rod of mass $2\\,\\text{kg}$ and length $1.2\\,\\text{m}$ is hinged at one end and held horizontally. It is released from rest in a vertical plane. Calculate:\n\n1. The torque about the hinge immediately after release.\n2. The angular acceleration of the rod.\n3. The linear acceleration of its free end."
+        },
+        {
+          "title": "Given:",
+          "content": "$$\nM=2\\,\\text{kg},\\quad L=1.2\\,\\text{m},\\quad g=9.8\\,\\text{m/s}^2\n$$\n\n**Formula:** The weight acts at the centre of mass, at a distance $L/2$ from the hinge.\n\n$$\n\\tau=Mg\\frac{L}{2}\n$$\n\nFor a rod about one end:\n\n$$\nI=\\frac{1}{3}ML^2\n$$\n\n$$\n\\alpha=\\frac{\\tau}{I},\\qquad a=\\alpha L\n$$"
+        },
+        {
+          "title": "Solution:",
+          "content": "Torque about the hinge:\n\n$$\n\\tau=2\\times9.8\\times\\frac{1.2}{2}\n$$\n\n$$\n\\tau=19.6\\times0.6\n$$\n\n$$\n\\boxed{\\tau=11.76\\,\\text{N}\\,\\text{m}}\n$$\n\nMoment of inertia:\n\n$$\nI=\\frac{1}{3}\\times2\\times(1.2)^2\n$$\n\n$$\nI=\\frac{2\\times1.44}{3}=0.96\\,\\text{kg}\\,\\text{m}^2\n$$\n\nAngular acceleration:\n\n$$\n\\alpha=\\frac{11.76}{0.96}\n$$\n\n$$\n\\boxed{\\alpha=12.25\\,\\text{rad/s}^2}\n$$\n\nLinear acceleration of the free end:\n\n$$\na=\\alpha L=12.25\\times1.2\n$$\n\n$$\n\\boxed{a=14.7\\,\\text{m/s}^2}\n$$"
+        },
+        {
+          "title": "Example 1.3: Tangential Force Required to Stop Earth's Rotation",
+          "content": "The Earth has a radius of approximately $6371\\,\\text{km}$ and completes one rotation in $24$ hours. Estimate the tangential force required to stop its rotation in one hour. Take the mass of the Earth as $5.97\\times10^{24}\\,\\text{kg}$."
+        },
+        {
+          "title": "Given:",
+          "content": "$$\nR=6371\\,\\text{km}=6.371\\times10^6\\,\\text{m}\n$$\n\n$$\nT=24\\times3600=86400\\,\\text{s}\n$$\n\n$$\nt=3600\\,\\text{s},\\qquad M=5.97\\times10^{24}\\,\\text{kg}\n$$\n\n**To find:** The tangential force, using the approximation that the Earth is a uniform solid sphere and the force acts tangentially at its equator."
+        },
+        {
+          "title": "Formula:",
+          "content": "Initial angular velocity:\n\n$$\n\\omega_0=\\frac{2\\pi}{T}\n$$\n\nMagnitude of angular deceleration:\n\n$$\n\\alpha=\\frac{\\omega_0}{t}\n$$\n\nFor a uniform solid sphere:\n\n$$\nI=\\frac{2}{5}MR^2\n$$\n\nThe torque supplied by a tangential force at the surface is $\\tau=FR$. Using $\\tau=I\\alpha$:\n\n$$\nF=\\frac{I\\alpha}{R}=\\frac{2}{5}MR\\alpha\n$$"
+        },
+        {
+          "title": "Solution:",
+          "content": "Initial angular velocity:\n\n$$\n\\omega_0=\\frac{2\\pi}{86400}\n$$\n\n$$\n\\omega_0\\approx7.27\\times10^{-5}\\,\\text{rad/s}\n$$\n\nAngular deceleration magnitude:\n\n$$\n\\alpha=\\frac{7.27\\times10^{-5}}{3600}\n$$\n\n$$\n\\alpha\\approx2.02\\times10^{-8}\\,\\text{rad/s}^2\n$$\n\nTangential force:\n\n$$\nF=\\frac{2}{5}\\times5.97\\times10^{24}\\times6.371\\times10^6\\times2.02\\times10^{-8}\n$$\n\n$$\n\\boxed{F\\approx3.07\\times10^{23}\\,\\text{N}}\n$$\n\nThis is an idealised estimate based on the uniform-solid-sphere model. A more accurate value would require the Earth's actual moment of inertia and a precise description of how the braking torque is applied."
+        },
+        {
+          "title": "Example 1.4: Angular Velocity of a Wheel Pulled by a String",
+          "content": "A string is wrapped around the rim of a wheel having moment of inertia $0.1\\,\\text{kg}\\,\\text{m}^2$ and radius $20\\,\\text{cm}$. The wheel is initially at rest and can rotate freely about its axis. A force of $20\\,\\text{N}$ is applied to the string. Find the angular velocity after $2\\,\\text{s}$."
+        },
+        {
+          "title": "Given:",
+          "content": "$$\nI=0.1\\,\\text{kg}\\,\\text{m}^2,\\quad r=0.20\\,\\text{m}\n$$\n\n$$\nF=20\\,\\text{N},\\quad t=2\\,\\text{s},\\quad \\omega_0=0\n$$"
+        },
+        {
+          "title": "Formula:",
+          "content": "$$\n\\tau=Fr,\\qquad \\tau=I\\alpha\n$$\n\n$$\n\\omega=\\omega_0+\\alpha t\n$$"
+        },
+        {
+          "title": "Solution:",
+          "content": "Torque:\n\n$$\n\\tau=20\\times0.20=4\\,\\text{N}\\,\\text{m}\n$$\n\nAngular acceleration:\n\n$$\n\\alpha=\\frac{\\tau}{I}=\\frac{4}{0.1}\n$$\n\n$$\n\\alpha=40\\,\\text{rad/s}^2\n$$\n\nAngular velocity after two seconds:\n\n$$\n\\omega=0+40\\times2\n$$\n\n$$\n\\boxed{\\omega=80\\,\\text{rad/s}}\n$$"
+        },
+        {
+          "title": "Example 1.5: Torque, Power and Work Done by an Aircraft Propeller",
+          "content": "An aircraft engine delivers a power of $200\\,\\text{kW}$ to a propeller rotating at $1500\\,\\text{rpm}$. Calculate:\n\n1. The torque exerted by the engine.\n2. The work done in one revolution."
+        },
+        {
+          "title": "Given:",
+          "content": "$$\nP=200\\,\\text{kW}=2.0\\times10^5\\,\\text{W}\n$$\n\n$$\nf=1500\\,\\text{rpm}=\\frac{1500}{60}=25\\,\\text{rev/s}\n$$"
+        },
+        {
+          "title": "Formula:",
+          "content": "$$\n\\omega=2\\pi f,\\qquad P=\\tau\\omega\n$$\n\n$$\nW=\\tau\\theta,\\qquad \\theta=2\\pi\\text{ rad for one revolution}\n$$"
+        },
+        {
+          "title": "Solution:",
+          "content": "Angular velocity:\n\n$$\n\\omega=2\\pi\\times25=50\\pi\\,\\text{rad/s}\n$$\n\nTorque:\n\n$$\n\\tau=\\frac{P}{\\omega}=\\frac{2.0\\times10^5}{50\\pi}\n$$\n\n$$\n\\boxed{\\tau\\approx1.27\\times10^3\\,\\text{N}\\,\\text{m}}\n$$\n\nWork done in one revolution:\n\n$$\nW=\\tau(2\\pi)\n$$\n\nUsing $\\tau=P/(50\\pi)$:\n\n$$\nW=\\frac{2.0\\times10^5}{50\\pi}\\times2\\pi\n$$\n\n$$\n\\boxed{W=8000\\,\\text{J}}\n$$"
+        }
+      ]
+    },
+    {
+      "heading": "1.11 Test Yourself: Short Numerical Problems",
+      "content": "",
+      "subsections": [
+        {
+          "title": "Question 1.1: Hinged Rod Released at an Angle",
+          "content": "A uniform rod of mass $2.5\\,\\text{kg}$ and length $1.2\\,\\text{m}$ is hinged at one end. It is held at an angle of $60^\\circ$ with the vertical in a vertical plane and then released from rest. Calculate:\n\n(a) The initial torque due to gravity about the hinge.\n\n(b) The angular acceleration immediately after release.\n\n(c) The initial linear acceleration of the free end."
+        },
+        {
+          "title": "Given:",
+          "content": "$$\nM=2.5\\,\\text{kg},\\quad L=1.2\\,\\text{m},\\quad g=9.8\\,\\text{m/s}^2\n$$\n\nThe angle between the rod and the downward gravitational force is $60^\\circ$."
+        },
+        {
+          "title": "Formula:",
+          "content": "$$\n\\tau=Mg\\frac{L}{2}\\sin60^\\circ\n$$\n\n$$\nI=\\frac{1}{3}ML^2,\\qquad \\alpha=\\frac{\\tau}{I},\\qquad a=\\alpha L\n$$"
+        },
+        {
+          "title": "Solution:",
+          "content": "(a) Torque:\n\n$$\n\\tau=2.5\\times9.8\\times0.6\\times\\sin60^\\circ\n$$\n\n$$\n\\tau=14.7\\times0.8660\n$$\n\n$$\n\\boxed{\\tau\\approx12.73\\,\\text{N}\\,\\text{m}}\n$$\n\n(b) Moment of inertia:\n\n$$\nI=\\frac{1}{3}\\times2.5\\times(1.2)^2\n$$\n\n$$\nI=\\frac{3.6}{3}=1.2\\,\\text{kg}\\,\\text{m}^2\n$$\n\nAngular acceleration:\n\n$$\n\\alpha=\\frac{12.73}{1.2}\n$$\n\n$$\n\\boxed{\\alpha\\approx10.61\\,\\text{rad/s}^2}\n$$\n\n(c) Linear acceleration of the free end:\n\n$$\na=10.61\\times1.2\n$$\n\n$$\n\\boxed{a\\approx12.73\\,\\text{m/s}^2}\n$$"
+        },
+        {
+          "title": "Question 1.2: Torque and Work Done by an Aircraft Engine",
+          "content": "An aircraft engine delivers a power of $300\\,\\text{hp}$ to a propeller rotating at a constant frequency of $1800\\,\\text{rpm}$. Calculate:\n\n(a) The torque exerted by the engine.\n\n(b) The work done in one revolution.\n\nTake $1\\,\\text{hp}=746\\,\\text{W}$."
+        },
+        {
+          "title": "Given:",
+          "content": "$$\nP=300\\times746=223800\\,\\text{W}\n$$\n\n$$\nf=\\frac{1800}{60}=30\\,\\text{rev/s}\n$$"
+        },
+        {
+          "title": "Solution:",
+          "content": "Angular velocity:\n\n$$\n\\omega=2\\pi f=60\\pi\\,\\text{rad/s}\n$$\n\n(a) Torque:\n\n$$\n\\tau=\\frac{P}{\\omega}=\\frac{223800}{60\\pi}\n$$\n\n$$\n\\boxed{\\tau\\approx1186.8\\,\\text{N}\\,\\text{m}}\n$$\n\n(b) Work in one revolution:\n\n$$\nW=\\tau(2\\pi)\n$$\n\n$$\nW=\\frac{223800}{60\\pi}\\times2\\pi\n$$\n\n$$\n\\boxed{W=7460\\,\\text{J}}\n$$"
+        }
+      ]
+    },
+    {
+      "heading": "1.12 Project Work: Understanding Gyroscopic Motion and Stability",
+      "content": "**Objective:** To investigate angular momentum and gyroscopic behaviour using a spinning wheel or gyroscope.",
+      "subsections": [
+        {
+          "title": "Step 1: Estimating Angular Momentum",
+          "content": ""
+        },
+        {
+          "title": "Materials required:",
+          "content": "- A bicycle wheel or toy gyroscope.\n- A suitable axle or handle.\n- Measuring tape.\n- Weighing scale.\n- Stopwatch."
+        },
+        {
+          "title": "Procedure:",
+          "content": "1. Measure the mass of the wheel.\n2. Measure its radius.\n3. Identify the appropriate moment-of-inertia model for the wheel. For an ideal uniform solid disc:\n\n$$\nI=\\frac{1}{2}MR^2\n$$\n\n4. Spin the wheel and count the number of rotations completed in a measured time interval.\n5. Calculate its frequency and angular velocity:\n\n$$\nf=\\frac{\\text{number of rotations}}{\\text{time taken}}\n$$\n\n$$\n\\omega=2\\pi f\n$$\n\n6. Calculate angular momentum:\n\n$$\nL=I\\omega\n$$"
+        },
+        {
+          "title": "Step 2: Observing Gyroscopic Behaviour",
+          "content": "1. Spin the wheel and hold it securely by its axle.\n2. Apply a small, controlled torque to change the direction of its axle.\n3. Observe the resulting motion of the axis.\n4. Repeat at a different spin speed while keeping the applied torque approximately the same.\n5. Compare the resistance to a change in orientation and the precession rate.\n\n**Record:** Prepare a table containing mass, radius, number of rotations, measured time, angular velocity and calculated angular momentum.\n\n**Discussion:** Explain how gyroscopic effects are useful in bicycles, aircraft, drones and spacecraft. A rapidly spinning wheel has greater angular momentum and generally resists changes in the direction of its rotation axis more strongly."
+        }
+      ]
+    },
+    {
+      "heading": "1.13 Additional Project: Investigating the Moment of Inertia of Different Shapes",
+      "content": "**Objective:** To study how moment of inertia changes with the shape and mass distribution of an object.",
+      "subsections": [
+        {
+          "title": "Suggested procedure:",
+          "content": "1. Select objects with different shapes, such as a ring, disc and sphere.\n2. Record their masses and dimensions.\n3. Identify the axis about which each object is to rotate.\n4. Find the appropriate theoretical moment of inertia for that shape and axis.\n5. Compare the theoretical values for objects having equal mass and a common characteristic radius.\n6. Discuss how the position of mass relative to the axis affects rotational motion."
+        }
+      ]
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-21T16:16:09Z",
+  "readTimeMinutes": 22,
+  "outlinePath": [
+    "Rotational Dynamics"
+  ]
+}
