@@ -153,6 +153,20 @@ Maximum displacement from the mean position.
         self.assertTrue(records[0]["answer"].startswith("A restoring force"))
         self.assertEqual(records[1]["question"], "Define amplitude.")
 
+    def test_markdown_emphasis_in_question_and_answer_is_preserved(self):
+        source = """## **Question 1:** Explain oscillation.
+Answer:
+**Oscillation** is repeated motion about an equilibrium position.
+
+Question 2: Give its symbol.
+Answer:
+The symbol is *T*.
+"""
+        records = parse_qa_text(source)
+        self.assertEqual(records[0]["question"], "Explain oscillation.")
+        self.assertIn("**Oscillation**", records[0]["answer"])
+        self.assertIn("*T*", records[1]["answer"])
+
     def test_questionnaire_is_not_misread_as_a_question_label(self):
         with self.assertRaisesRegex(ValueError, "Could not identify a question"):
             parse_qa_text("Questionnaire notes: periodic motion")
