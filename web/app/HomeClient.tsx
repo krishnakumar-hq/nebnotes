@@ -14,7 +14,6 @@ import {
   Layers,
   HelpCircle,
   FileText,
-  Bell,
   CheckCircle2,
   ExternalLink,
   Users,
@@ -27,7 +26,6 @@ import {
 import { SearchModal } from '../components/SearchModal';
 import { GradeExplorer3D } from '../components/3d/GradeExplorer3D';
 import { dataStore } from '../lib/dataStore';
-import { NOTICES } from '../../shared/data/notices';
 import { OFFICIAL_RESULTS } from '../../shared/data/results';
 
 export default function HomePage() {
@@ -42,7 +40,6 @@ export default function HomePage() {
   const streamCount = dataStore.getStreams().length;
   const chapterCount = dataStore.getChapters().length;
   const verifiedQuestionCount = dataStore.getQuestions({ status: 'verified' }).length;
-  const latestNotice = NOTICES[0];
   const primaryResult = OFFICIAL_RESULTS[0];
 
   return (
@@ -114,12 +111,6 @@ export default function HomePage() {
                   <span>Explore All Grades (6–12)</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <Link
-                  href="/notices"
-                  className="inline-flex items-center space-x-2 bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] border border-[#D2D2D7] px-6 py-3 rounded-full text-[14px] font-semibold transition-all shadow-apple-sm"
-                >
-                  <Bell className="w-4 h-4 text-[#2E7D32]" />
-                  <span>Notice Board</span>
                 </Link>
               </div>
             </div>
@@ -165,13 +156,6 @@ export default function HomePage() {
                 </div>
 
                 <section aria-labelledby="bachelors-feature-title" className="overflow-hidden rounded-2xl border border-[#DCE8DD] bg-gradient-to-br from-green-50 via-white to-emerald-50 p-4">
-                  <div className="grid grid-cols-[1.1fr_.9fr] gap-2" aria-label="Computer science learning illustrations">
-                    {/* These existing diagrams are from published CSIT course material. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/images/csit/csc115/unit1-largest-of-three.svg" alt="C programming flow diagram from CSIT programming material" width={320} height={190} className="h-28 w-full rounded-xl border border-white bg-white object-contain p-2" />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/images/csit/csc114/unit4-io-architecture.svg" alt="Computer input and output architecture illustration from CSIT course material" width={260} height={190} className="mt-4 h-28 w-full rounded-xl border border-white bg-white object-contain p-2" />
-                  </div>
                   <div className="mt-3">
                     <h3 id="bachelors-feature-title" className="mt-1 text-lg font-bold leading-tight text-[#1D1D1F]">TU B.Sc. CSIT</h3>
                     <p className="mt-1 text-xs leading-relaxed text-[#555]">Course-wise notes, practice, and resources for university study alongside school learning.</p>
@@ -566,85 +550,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. LATEST NOTICES PREVIEW — Connected to Notice Board */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="bg-white rounded-3xl border border-[#E5E5EA] shadow-apple-sm p-6 sm:p-10 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-[#E5E5EA]">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E7D32] uppercase tracking-wider">
-                <Bell className="w-3.5 h-3.5" />
-                <span>Notice Board</span>
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#1D1D1F] tracking-tight">
-                Latest Platform & Board Announcements
-              </h2>
-            </div>
-
-            <Link
-              href="/notices"
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#2E7D32] hover:underline"
-            >
-              <span>View All Notices</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          {/* Featured Notice Card */}
-          {latestNotice && (
-            <div className="flex flex-col md:flex-row gap-6 items-center bg-[#FAF8F8] p-5 sm:p-7 rounded-2xl border border-[#E5E5EA]">
-              {latestNotice.image && (
-                <div className="w-full md:w-56 shrink-0 flex items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={latestNotice.image}
-                    alt={latestNotice.title}
-                    width={1024}
-                    height={1024}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full max-w-[200px] h-auto object-contain rounded-xl shadow-apple-sm border border-[#E5E5EA]"
-                  />
-                </div>
-              )}
-
-              <div className="flex-1 space-y-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="px-2.5 py-0.5 rounded-full font-bold bg-[#2E7D32]/10 text-[#2E7D32]">
-                    Featured Announcement
-                  </span>
-                  <span className="text-[#86868B]">
-                    {latestNotice.publishedAtBS} (B.S.) • {latestNotice.publishedAtAD} (A.D.)
-                  </span>
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">
-                  {latestNotice.title}
-                </h3>
-
-                <p className="text-xs sm:text-sm text-[#3A3A3C] leading-relaxed">
-                  {latestNotice.summary}
-                </p>
-
-                <div className="pt-2 flex items-center gap-4 text-xs font-semibold">
-                  <Link
-                    href={`/notices/${latestNotice.slug}`}
-                    className="text-[#0071E3] hover:underline"
-                  >
-                    Read Full Notice →
-                  </Link>
-                  <Link
-                    href="/notices"
-                    className="text-[#6E6E73] hover:text-[#1D1D1F]"
-                  >
-                    All Notices Directory
-                  </Link>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
       {/* 8. RESULTS DIRECTORY PREVIEW */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="bg-white rounded-3xl border border-[#E5E5EA] shadow-apple-sm p-6 sm:p-10 space-y-6">
@@ -717,91 +622,6 @@ export default function HomePage() {
                 </a>
                 <Link href="/results" className="text-[#6E6E73] hover:text-[#1D1D1F]">
                   Grading Scale Details →
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. SMART STUDY TOOLS — Clean Academic Light Theme (Replaced Dark Background) */}
-      <section className="bg-[#FAF8F8] py-16 sm:py-20 border-t border-[#E5E5EA]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="max-w-3xl mx-auto text-center space-y-2">
-            <span className="text-[12px] font-bold text-[#2E7D32] uppercase tracking-wider">
-              Smart Study Tools
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#1D1D1F]">
-              Engineered for Exam Confidence
-            </h2>
-            <p className="text-[16px] text-[#6E6E73] leading-relaxed">
-              Active recall flashcards, step-by-step AI question reasoning, and official board blueprint specifications.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <h3 className="text-xl font-bold text-[#1D1D1F]">
-                  AI Question Solver
-                </h3>
-                <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
-                  Submit numerical calculations or theoretical questions for structured steps with formulas and SI units.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[#E5E5EA]">
-                <Link
-                  href="/ai-solver"
-                  className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
-                >
-                  <span>Try AI Solver →</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#2E7D32]/10 text-[#2E7D32] flex items-center justify-center">
-                  <BookOpen className="w-5 h-5" />
-                </div>
-                <h3 className="text-xl font-bold text-[#1D1D1F]">
-                  Active Recall Suite
-                </h3>
-                <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
-                  Digital flashcards, interactive quizzes, and printable formula cheat sheets tailored to CDC specifications.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[#E5E5EA]">
-                <Link
-                  href="/study-tools"
-                  className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#2E7D32] hover:underline"
-                >
-                  <span>Open Study Suite →</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#D97706]/10 text-[#D97706] flex items-center justify-center">
-                  <Award className="w-5 h-5" />
-                </div>
-                <h3 className="text-xl font-bold text-[#1D1D1F]">
-                  Model Question Papers
-                </h3>
-                <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
-                  Authentic board question sets with marking schemes, time limits, and section breakdowns for top exam performance.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[#E5E5EA]">
-                <Link
-                  href="/model-papers"
-                  className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#D97706] hover:underline"
-                >
-                  <span>Practice Model Sets →</span>
                 </Link>
               </div>
             </div>
