@@ -757,7 +757,21 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         if exp != str(rec.get("mcqExplanation") or "").strip():
             return True
         rec_opts = {str(o.get("key") or "").upper(): str(o.get("text") or "").strip() for o in (rec.get("options") or [])}
-        return any(self.opt_vars[k].get().strip() != rec_opts.get(k, "") for k in ("A", "B", "C", "D"))
+        if any(self.opt_vars[k].get().strip() != rec_opts.get(k, "") for k in ("A", "B", "C", "D")):
+            return True
+        expected_number = rec.get("sourceQuestionNumber") or rec.get("questionNumber")
+        if self.num_var.get().strip() != (str(expected_number) if expected_number is not None else ""):
+            return True
+        comparisons = (
+            (self.correct_var.get().strip().upper(), str(rec.get("correctOptionKey") or "A").strip().upper()),
+            (self.topic_var.get().strip(), str(rec.get("topicTitle") or "").strip()),
+            (self.subtopic_var.get().strip(), str(rec.get("subtopicTitle") or "").strip()),
+            (self.cref_var.get().strip(), str(rec.get("curriculumRef") or "").strip()),
+            (self.marks_var.get().strip(), str(rec.get("marks", 1))),
+            (self.diff_var.get().strip(), str(rec.get("difficulty", "medium"))),
+            (self.status_var.get().strip(), str(rec.get("status", "published"))),
+        )
+        return any(current != saved for current, saved in comparisons)
 
     def _render_mcq_listbox(self, select_index: int | None = None):
         self.listbox.delete(0, "end")
@@ -823,6 +837,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         store = self.get_cloud_store()
         for order, row in enumerate(private_rows, 1):
             raw = dict(row.get("_rawRecord") or {})
+            if raw.get("sortOrder") == order:
+                continue
             raw["sortOrder"] = order
             row["_rawRecord"] = raw
             payload = {
