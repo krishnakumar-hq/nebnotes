@@ -18,8 +18,16 @@ const pages = [
   { name: 'academic-reading', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1' },
   { name: 'protected-csit-unit-gate', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-2' },
   { name: 'dashboard-auth-gate', path: '/dashboard' },
+  { name: 'student-profile', path: '/profile' },
+  { name: 'question-bank', path: '/solutions' },
+  { name: 'model-papers', path: '/model-papers' },
+  { name: 'study-tools', path: '/study-tools' },
+  { name: 'ai-solver', path: '/ai-solver' },
+  { name: 'academic-calendar', path: '/calendar' },
   { name: 'student-sign-in', path: '/auth/login' },
   { name: 'admin-sign-in', path: '/admin/login' },
+  { name: 'developer-sign-in', path: '/developer/login' },
+  { name: 'developer-auth-gate', path: '/developer' },
 ];
 
 const screenshotDir = path.resolve(__dirname, '../../artifacts/browser-screenshots');
@@ -70,6 +78,15 @@ for (const route of pages) {
 
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await dismissOptionalCookies(page);
+    if (route.name === 'academic-calendar') {
+      await page.route('**/api/public-calendar-events*', async (requestRoute) => {
+        await requestRoute.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ events: [] }),
+        });
+      });
+    }
 
     for (const viewport of viewports) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -81,6 +98,9 @@ for (const route of pages) {
       if (route.name === 'protected-csit-unit-gate') {
         await expect(page.getByRole('heading', { name: 'Sign In to Access Unit 2' })).toBeVisible();
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      }
+      if (route.name === 'developer-auth-gate') {
+        await expect(page.getByRole('heading', { name: 'Developer Sign-In Required' })).toBeVisible();
       }
       await expect(page.locator('body')).toBeVisible();
       await page.screenshot({
@@ -162,7 +182,8 @@ test('student and administrator forms expose labelled fields and visible keyboar
     await expect(email).toBeVisible();
     await expect(email).toHaveAttribute('id', /.+/);
     const id = await email.getAttribute('id');
-    await expect(page.locator(`label[for="${id}"]`)).toBeVisible();
+    const visibleLabels = page.locator(`label[for="${id}"]`).filter({ visible: true });
+    await expect(visibleLabels).toHaveCount(1);
     for (let attempt = 0; attempt < 30; attempt += 1) {
       if (await email.evaluate((element) => element === document.activeElement)) break;
       await page.keyboard.press('Tab');

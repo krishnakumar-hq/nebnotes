@@ -21,9 +21,9 @@ const terms = [
 ];
 
 export default function TermsPage() {
-  return <main className="mx-auto min-h-screen max-w-4xl space-y-7 bg-white px-4 py-10 sm:px-6 lg:px-8">
+  return <div className="mx-auto min-h-screen max-w-4xl space-y-7 bg-white px-4 py-10 sm:px-6 lg:px-8">
     <Breadcrumb items={[{ label: 'Terms and Conditions' }]} />
     <header className="border-b border-[#E5E5EA] pb-6"><p className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Using the learning platform</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Terms and Conditions</h1><p className="mt-3 text-sm leading-relaxed text-[#555]">These terms describe basic expectations when using NEB Notes Nepal.</p></header>
     <div className="space-y-6 text-sm leading-7 text-[#303038]">{terms.map(([title, body]) => <section key={title}><h2 className="text-lg font-bold text-[#1D1D1F]">{title}</h2><p className="mt-2">{body}</p></section>)}</div>
-  </main>;
+  </div>;
 }

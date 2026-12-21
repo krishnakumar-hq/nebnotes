@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { Navbar } from '../components/Navbar';
-import { Footer } from '../components/Footer';
+import { PublicSiteChrome } from '../components/PublicSiteChrome';
 import { AuthProvider } from '../lib/authContext';
 import { AnalyticsTrackerProvider } from '../components/AnalyticsTrackerProvider';
 import { CookieConsent } from '../components/CookieConsent';
@@ -73,10 +72,8 @@ export default function RootLayout({
         ]).replace(/</g, '\\u003c') }} />
         <AuthProvider>
           <AnalyticsTrackerProvider>
-            <Navbar />
             <OfflineIndicator />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <PublicSiteChrome>{children}</PublicSiteChrome>
             <CookieConsent />
           </AnalyticsTrackerProvider>
         </AuthProvider>

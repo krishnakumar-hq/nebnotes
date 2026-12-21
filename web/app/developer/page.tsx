@@ -52,20 +52,23 @@ function DeveloperConsoleContent() {
   const [roleLabel, setRoleLabel] = useState<string>('DEVELOPER');
   const [diagnostics, setDiagnostics] = useState<DiagnosticsPayload | null>(null);
   const [diagLoading, setDiagLoading] = useState(false);
+  const [diagnosticsError, setDiagnosticsError] = useState<string | null>(null);
 
   const loadDiagnostics = useCallback(async () => {
     if (!user) return;
     setDiagLoading(true);
+    setDiagnosticsError(null);
     try {
       const token = await user.getIdToken();
       const res = await fetch('/api/developer/diagnostics', {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
       });
-      if (res.ok) {
-        const data = (await res.json()) as DiagnosticsPayload;
-        setDiagnostics(data);
-      }
+      const data = (await res.json()) as DiagnosticsPayload;
+      if (!res.ok) throw new Error(`Diagnostics request failed (HTTP ${res.status}).`);
+      setDiagnostics(data);
+    } catch (error: unknown) {
+      setDiagnosticsError(error instanceof Error ? error.message : 'Unable to load developer diagnostics.');
     } finally {
       setDiagLoading(false);
     }
@@ -235,9 +238,29 @@ function DeveloperConsoleContent() {
         </p>
       </div>
 
+      {diagnosticsError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+          <span>{diagnosticsError}</span>
+          <button
+            type="button"
+            onClick={() => void loadDiagnostics()}
+            disabled={diagLoading}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-900 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${diagLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            Retry diagnostics
+          </button>
+        </div>
+      )}
+      {diagLoading && !diagnostics && (
+        <p role="status" className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+          Loading infrastructure diagnostics…
+        </p>
+      )}
+
       {diagnostics && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white rounded-2xl p-5 border border-slate-200 space-y-2">
+          <div id="runtime" className="bg-white rounded-2xl p-5 border border-slate-200 space-y-2">
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-xs font-semibold uppercase">Runtime &amp; Deployment</span>
               <Server className="w-4 h-4" />
@@ -250,7 +273,7 @@ function DeveloperConsoleContent() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 border border-slate-200 space-y-2">
+          <div id="database" className="bg-white rounded-2xl p-5 border border-slate-200 space-y-2">
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-xs font-semibold uppercase">D1 Database Health</span>
               <Database className="w-4 h-4" />
@@ -286,7 +309,7 @@ function DeveloperConsoleContent() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 border border-slate-200 space-y-2">
+          <div id="schema" className="bg-white rounded-2xl p-5 border border-slate-200 space-y-2">
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-xs font-semibold uppercase">Schema Table Counts</span>
               <Activity className="w-4 h-4" />
@@ -308,7 +331,7 @@ function DeveloperConsoleContent() {
       )}
 
       {diagnostics && (
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 space-y-3">
+        <div id="security" className="bg-white rounded-2xl p-6 border border-slate-200 space-y-3">
           <h2 className="text-sm font-bold text-slate-900">
             24-Hour Security Event Summary (Aggregated, Non-PII)
           </h2>

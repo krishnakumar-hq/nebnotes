@@ -152,6 +152,16 @@ function ChapterNotesReaderContent() {
     }
   }, [crossSubjectChapter, defaultMathExerciseHref, isChapterOverview, isGrade11MathChapter1, legacyMathChapter, subjectId, router]);
 
+  useEffect(() => {
+    if (!chapter || !subject || legacyMathChapter?.compatibility === 'redirect') return;
+    if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) return;
+    try {
+      setChapterHistoryUnavailable(!dataStore.recordChapterView(chapter.id, subject.id));
+    } catch {
+      setChapterHistoryUnavailable(true);
+    }
+  }, [chapter, crossSubjectChapter, legacyMathChapter, subject, subjectId]);
+
   // Read initial filter params
   const initialSection = searchParams.get('section') || 'all';
   const initialExercise = searchParams.get('exercise') || 'all';
@@ -166,6 +176,7 @@ function ChapterNotesReaderContent() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   // Mobile drawer open state
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
+  const [chapterHistoryUnavailable, setChapterHistoryUnavailable] = useState(false);
 
   // Font size toggle for prescribed lesson text
   const [readingTextFontSize, setReadingTextFontSize] = useState<'base' | 'lg'>('base');
@@ -633,6 +644,12 @@ function ChapterNotesReaderContent() {
         </div>
       </div>
 
+      {chapterHistoryUnavailable && (
+        <p role="status" className="mx-auto max-w-7xl px-4 pt-3 text-xs text-[#805A00]">
+          This browser could not save this chapter to your recent activity.
+        </p>
+      )}
+
       {/* Main Study Container: Sidebar + Content */}
       <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8">
         <div className="flex gap-8 items-start">
@@ -797,7 +814,7 @@ function ChapterNotesReaderContent() {
           {/* ============================================================ */}
           {/* MAIN LESSON STUDY COLUMN (Fluid width for comfortable reading) */}
           {/* ============================================================ */}
-          <main className="flex-1 min-w-0 max-w-none mx-auto space-y-8 w-full editorial-main">
+          <div className="flex-1 min-w-0 max-w-none mx-auto space-y-8 w-full editorial-main">
             {/* Lesson Master Header Card */}
             <div className="bg-white rounded-2xl p-4 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1668,7 +1685,7 @@ function ChapterNotesReaderContent() {
                 <span>Back to {subject.name} (All Lessons)</span>
               </Link>
             </div>
-          </main>
+          </div>
         </div>
       </div>
 

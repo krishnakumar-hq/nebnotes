@@ -136,10 +136,14 @@ test('public feed renders synthetic PDF DOCX PPTX and preserves the persisted bl
  await expect(article.getByText('DOCX Synthetic Heading',{exact:true})).toBeVisible();
  await expect(article.getByText('DOCX Synthetic Paragraph',{exact:true})).toBeVisible();
  await expect(article.getByText('DOCX table cell',{exact:true})).toBeVisible();
- await expect(article.getByAltText('Word embedded synthetic image')).toBeVisible();
+ const wordImage = article.getByAltText('Word embedded synthetic image');
+ await wordImage.scrollIntoViewIfNeeded();
+ await expect(wordImage).toBeVisible();
  await expect(article.getByText(/PowerPoint slide reader/)).toBeVisible();
  await expect(article.getByText('Slide one synthetic content',{exact:true})).toBeVisible();
- await expect(article.getByAltText('PowerPoint slide image')).toBeVisible();
+ const slideImage = article.getByAltText('PowerPoint slide image');
+ await slideImage.scrollIntoViewIfNeeded();
+ await expect(slideImage).toBeVisible();
  await expect(article.locator('video[aria-label="Synthetic MP4"]')).toBeAttached();
  await expect(article.getByText('Synthetic text after all media blocks',{exact:true})).toBeVisible();
  const orderedElements = [

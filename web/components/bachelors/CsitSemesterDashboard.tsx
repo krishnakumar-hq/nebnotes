@@ -178,7 +178,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-[#1D1D1F] text-white">
+              <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-[#2E7D32] text-white">
                 {course.courseCode}
               </span>
               {course.alternateCourseCodes && course.alternateCourseCodes.length > 0 && (
@@ -254,7 +254,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#FCFCFE]">
+    <div className="min-h-screen bg-[#F1F5F0]">
       <BachelorSubnav
         breadcrumbs={[
           { label: programme.shortTitle, href: '/bachelors/csit' },

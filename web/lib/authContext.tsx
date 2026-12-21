@@ -331,6 +331,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   useEffect(() => {
+    if (!configured) {
+      setUser(null);
+      setProfile(null);
+      setNeedsProfileCompletion(false);
+      setLoading(false);
+      setProfileLoading(false);
+      return;
+    }
+
     // onIdTokenChanged fires on sign-in, sign-out, token refresh, and after user.reload()
     const unsubscribe = onIdTokenChanged(auth, (currentUser) => {
       if (currentUser) {
@@ -353,7 +362,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [configured]);
 
   // 1. Email & Password Registration
   const signUpWithEmail = async (

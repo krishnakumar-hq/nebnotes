@@ -94,6 +94,50 @@ function jsonResponse(data: unknown, init?: { status?: number; headers?: Record<
   });
 }
 
+type GeneratedSolution = {
+  subject: string;
+  grade: string;
+  identifiedTopic: string;
+  conceptOrLaw: string;
+  givenData?: string[];
+  toFindOrProve?: string;
+  relevantFormula?: string;
+  stepByStepWorking: string[];
+  finalAnswer: string;
+  unit?: string;
+  explanationNote: string;
+};
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isGeneratedSolution(value: unknown): value is GeneratedSolution {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const solution = value as Record<string, unknown>;
+  const requiredTextFields = [
+    'subject',
+    'grade',
+    'identifiedTopic',
+    'conceptOrLaw',
+    'finalAnswer',
+    'explanationNote',
+  ];
+  if (!requiredTextFields.every((field) => isNonEmptyString(solution[field]))) return false;
+  if (
+    !Array.isArray(solution.stepByStepWorking) ||
+    solution.stepByStepWorking.length === 0 ||
+    !solution.stepByStepWorking.every(isNonEmptyString)
+  ) return false;
+  if (
+    solution.givenData !== undefined &&
+    (!Array.isArray(solution.givenData) || !solution.givenData.every(isNonEmptyString))
+  ) return false;
+  return ['toFindOrProve', 'relevantFormula', 'unit'].every(
+    (field) => solution[field] === undefined || typeof solution[field] === 'string'
+  );
+}
+
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204 });
 }
@@ -194,7 +238,6 @@ export async function POST(req: NextRequest) {
           unit: curatedMatch.unit,
           explanationNote: curatedMatch.conclusionOrNote || 'Aligned directly with official NEB examination marking criteria.',
           isAiAssisted: false,
-          confidenceScore: 1.0,
           disclaimer: 'Curated verified solution from NEB Notes Nepal syllabus database.',
         });
       }
@@ -212,7 +255,7 @@ export async function POST(req: NextRequest) {
         {
           error: 'config_missing',
           message:
-            'The AI solver service is not configured on this environment. Please try curated examples.',
+            'AI-generated answers are unavailable in this environment. Published learning materials remain available.',
           isConfigured: false,
         },
         { status: 200 }
@@ -235,6 +278,8 @@ Student Request: "${cleanQuestion.replace(/"/g, '\\"')}"
 Instructions:
 - Ground your answer in the provided Verified Chapter Context when relevant; never invent source citations.
 - If the question is outside the provided chapter context, clearly answer using accurate CDC/NEB academic principles.
+- Do not describe an answer as official, verified, or approved unless the provided source material explicitly supports that claim.
+- State when information is incomplete or an assumption is required; do not invent missing values or conditions.
 - Return a valid JSON object matching this schema:
 {
   "subject": "${cleanSubject || 'Curriculum Subject'}",
@@ -252,8 +297,7 @@ Instructions:
   "quizItems": [{"question": "...", "options": ["A", "B", "C", "D"], "correctIndex": 0, "explanation": "..."}],
   "answerFeedback": "feedback when checking a student answer",
   "isAiAssisted": true,
-  "confidenceScore": 0.95,
-  "disclaimer": "AI-generated study assistance aligned with CDC Nepal guidelines."
+  "disclaimer": "AI-generated explanation; verify facts, calculations, and curriculum alignment against course materials or a teacher."
 }`;
 
     const controller = new AbortController();
@@ -286,10 +330,10 @@ Instructions:
       let errorDetail = `Gemini API returned HTTP status ${status}.`;
       if (status === 401 || status === 403) {
         errorCode = 'upstream_auth_failed';
-        errorDetail = 'The AI solver service is currently unavailable. Please try curated examples.';
+        errorDetail = 'The AI solver service is currently unavailable. Published learning materials remain available.';
       } else if (status === 404) {
         errorCode = 'model_not_found';
-        errorDetail = `The configured model '${GEMINI_MODEL}' is unavailable or unsupported on this API endpoint.`;
+        errorDetail = 'The AI solver service is currently unavailable. Please try again later.';
       } else if (status === 429) {
         errorCode = 'upstream_rate_limited';
         errorDetail = 'Gemini API rate limit exceeded. Please wait a moment and try again.';
@@ -321,13 +365,28 @@ Instructions:
     }
 
     try {
-      const parsed = JSON.parse(responseText);
-      return jsonResponse(parsed);
+      const parsed: unknown = JSON.parse(responseText);
+      if (!isGeneratedSolution(parsed)) throw new Error('The model response was incomplete.');
+      return jsonResponse({
+        subject: cleanSubject || parsed.subject.trim(),
+        grade: cleanGrade || parsed.grade.trim(),
+        identifiedTopic: parsed.identifiedTopic.trim(),
+        conceptOrLaw: parsed.conceptOrLaw.trim(),
+        ...(parsed.givenData ? { givenData: parsed.givenData.map((item) => item.trim()) } : {}),
+        ...(parsed.toFindOrProve ? { toFindOrProve: parsed.toFindOrProve.trim() } : {}),
+        ...(parsed.relevantFormula ? { relevantFormula: parsed.relevantFormula.trim() } : {}),
+        stepByStepWorking: parsed.stepByStepWorking.map((step) => step.trim()),
+        finalAnswer: parsed.finalAnswer.trim(),
+        ...(parsed.unit ? { unit: parsed.unit.trim() } : {}),
+        explanationNote: parsed.explanationNote.trim(),
+        isAiAssisted: true,
+        disclaimer: 'AI-generated explanation; verify facts, calculations, and curriculum alignment against course materials or a teacher.',
+      });
     } catch {
       return jsonResponse(
         {
           error: 'invalid_json',
-          message: 'The model response could not be parsed as valid JSON. Please try again.',
+          message: 'The AI response could not be used as a complete structured solution. Please try again.',
         },
         { status: 502 }
       );

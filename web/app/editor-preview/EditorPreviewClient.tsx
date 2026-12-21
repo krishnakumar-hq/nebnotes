@@ -232,14 +232,14 @@ function PreviewBody() {
       .finally(()=>{if(active)setLoading(false);});
     return ()=>{active=false;};
   },[id]);
-  if(loading)return <main className="mx-auto max-w-5xl p-8 text-slate-600">Loading local preview…</main>;
-  if(error||!draft)return <main className="mx-auto max-w-5xl p-8 text-red-700">{error||'Preview unavailable.'}</main>;
+  if(loading)return <div className="mx-auto max-w-5xl p-8 text-slate-600">Loading local preview…</div>;
+  if(error||!draft)return <div className="mx-auto max-w-5xl p-8 text-red-700">{error||'Preview unavailable.'}</div>;
   const context=draft.context||{},fields=draft.fields||{};
   const isNote=draft.contentType==='school-notes',isAssignment=draft.contentType==='school-assignment';
   const isModelPaper=draft.contentType==='school-model-paper',isBachelor=draft.contentType==='bachelor-resource';
   const isMcq=draft.contentType==='school-mcq-draft' || draft.contentType==='school-mcq';
   const sections=isNote?parseOutline(draft.body||'',draft.title||''):[];
-  return <main className={`mx-auto px-4 py-8 transition-all ${viewport === 'mobile' ? 'max-w-[410px]' : 'max-w-5xl sm:px-8'}`}>
+  return <div className={`mx-auto px-4 py-8 transition-all ${viewport === 'mobile' ? 'max-w-[410px]' : 'max-w-5xl sm:px-8'}`}>
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
       <span>Local preview only. This content has not been published.</span>
       <div className="inline-flex rounded-lg border border-amber-300 bg-white p-0.5 text-xs font-semibold">
@@ -268,11 +268,11 @@ function PreviewBody() {
       {isBachelor?<RenderBachelorQuestions questions={fields.questions}/>:null}
       <RenderAttachments attachments={fields.attachments} body={draft.body} attachmentUrl={typeof fields.attachmentUrl === 'string' && !draft.body?.includes('@[pdf](' + fields.attachmentUrl) ? fields.attachmentUrl : undefined}/>
     </article>
-  </main>;
+  </div>;
 }
 
 export default function EditorPreviewPage() {
-  return <Suspense fallback={<main className="mx-auto max-w-5xl p-8 text-slate-600">Opening preview…</main>}>
+  return <Suspense fallback={<div className="mx-auto max-w-5xl p-8 text-slate-600">Opening preview…</div>}>
     <PreviewBody/>
   </Suspense>;
 }
