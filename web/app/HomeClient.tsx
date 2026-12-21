@@ -111,7 +111,6 @@ export default function HomePage() {
                   <span>Explore All Grades (6–12)</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                </Link>
               </div>
             </div>
 
