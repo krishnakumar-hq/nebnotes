@@ -9,6 +9,7 @@ import { Breadcrumb } from '../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../components/MathRenderer';
 import { StructuredNoteReader } from '../../../../../components/StructuredNoteReader';
 import { ChapterNoteContent } from '../../../../../components/ChapterNoteContent';
+import { ChapterNoteGlossary } from '../../../../../components/ChapterNoteGlossary';
 import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout';
 import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
@@ -997,6 +998,7 @@ function ChapterNotesReaderContent() {
                       ) : (
                         <ChapterNoteContent note={note} />
                       )}
+                      <ChapterNoteGlossary note={note} />
                     </article>
                   )}
                   {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-unit-7-gaseous-state' && (

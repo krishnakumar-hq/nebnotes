@@ -25,6 +25,8 @@ import {
 import { Breadcrumb } from './Breadcrumb';
 import { MathRenderer } from './MathRenderer';
 import { analyticsTracker } from '../lib/analytics/tracker';
+import { AbbreviationPanel } from './AbbreviationPanel';
+import { extractAbbreviationsFromText } from '../../shared/lib/abbreviations';
 
 // Visual Components
 import {
@@ -338,6 +340,10 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
   }, [unitNumber]);
 
   const { meta, notes, examples, mcqs, written, revision, visual } = unitData;
+  const unitAbbreviations = useMemo(
+    () => extractAbbreviationsFromText(String(JSON.stringify({ notes, examples, mcqs, written, revision }) || '')),
+    [notes, examples, mcqs, written, revision],
+  );
 
   // MCQ score calculations
   const mcqScore = useMemo(() => {
@@ -600,6 +606,11 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
                   </section>
                 ))}
               </div>
+              <AbbreviationPanel
+                entries={unitAbbreviations}
+                title={`Unit ${unitNumber} abbreviations and full forms`}
+                description="Full forms are collected from explanations already present in this unit's lesson notes."
+              />
             </div>
           )}
 
