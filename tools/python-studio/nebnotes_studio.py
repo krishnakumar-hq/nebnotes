@@ -2568,6 +2568,7 @@ class ContentStudio(tk.Tk):
             context=context,
             get_cloud_store=self._ensure_cloud_store,
             on_publish=self._publish_csit_mcqs,
+            preview_callback=self._preview_draft,
         )
 
     def _publish_csit_mcqs(self, questions: list[dict], context: dict) -> dict | None:

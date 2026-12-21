@@ -9,7 +9,7 @@ STUDIO_DIR = Path(__file__).resolve().parents[1]
 if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
-from cloud.static_publisher import merge_published_mcq_registry, partition_school_mcq_batch, validate_school_mcq_batch
+from cloud.static_publisher import build_school_mcq_record, merge_published_mcq_registry, partition_school_mcq_batch, validate_school_mcq_batch
 from cloud.published_mcqs import split_csit_mcq_questions
 
 
@@ -204,6 +204,64 @@ class PublishedMcqRegistryTests(unittest.TestCase):
                     "options": ["A", "B", "C", "D"],
                     "correctIndex": 0,
                     "answer": "A language.",
+                }],
+            )
+
+    def test_school_mcq_builder_rejects_empty_question_missing_option_and_invalid_key(self):
+        with self.assertRaisesRegex(ValueError, "question statement"):
+            build_school_mcq_record(
+                mcq_id="m1",
+                grade="12",
+                subject_id="g12-sci-physics",
+                chapter_id="g12-phy-c01",
+                question_text="   ",
+                options={"A": "1", "B": "2", "C": "3", "D": "4"},
+                correct_key="A",
+            )
+        with self.assertRaisesRegex(ValueError, "Option C"):
+            build_school_mcq_record(
+                mcq_id="m1",
+                grade="12",
+                subject_id="g12-sci-physics",
+                chapter_id="g12-phy-c01",
+                question_text="What is $E = mc^2$?",
+                options={"A": "1", "B": "2", "C": "", "D": "4"},
+                correct_key="A",
+            )
+        with self.assertRaisesRegex(ValueError, "A, B, C, or D"):
+            build_school_mcq_record(
+                mcq_id="m1",
+                grade="12",
+                subject_id="g12-sci-physics",
+                chapter_id="g12-phy-c01",
+                question_text="What is $E = mc^2$?",
+                options={"A": "1", "B": "2", "C": "3", "D": "4"},
+                correct_key="E",
+            )
+
+    def test_csit_mcq_rejects_invalid_option_count_and_out_of_range_index(self):
+        with self.assertRaisesRegex(ValueError, "exactly four options"):
+            split_csit_mcq_questions(
+                draft_id="csc115-unit-1",
+                course={"id": "csc115", "semesterNumber": 1},
+                unit={"id": "csc115-u1", "unitNumber": 1},
+                questions=[{
+                    "question": "Incomplete?",
+                    "options": ["Only one", "Two"],
+                    "correctIndex": 0,
+                    "answer": "Needs 4 options.",
+                }],
+            )
+        with self.assertRaisesRegex(ValueError, "0 to 3"):
+            split_csit_mcq_questions(
+                draft_id="csc115-unit-1",
+                course={"id": "csc115", "semesterNumber": 1},
+                unit={"id": "csc115-u1", "unitNumber": 1},
+                questions=[{
+                    "question": "Bad index?",
+                    "options": ["A", "B", "C", "D"],
+                    "correctIndex": 5,
+                    "answer": "Out of range.",
                 }],
             )
 

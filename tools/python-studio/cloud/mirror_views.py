@@ -334,12 +334,17 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         lbtns = ttk.Frame(left); lbtns.pack(fill="x")
         ttk.Button(lbtns, text="New MCQ", command=self._new_mcq).pack(side="left")
-        ttk.Button(lbtns, text="Sync published", command=self._sync_mcqs).pack(side="left", padx=4)
-        ttk.Button(lbtns, text="Load private drafts", command=self._load_private_drafts).pack(side="left", padx=4)
-        ttk.Button(lbtns, text="Import batch…", command=self._import_mcq_text).pack(side="left", padx=4)
-        ttk.Button(lbtns, text="Export JSON…", command=self._export_json).pack(side="right")
+        ttk.Button(lbtns, text="↑ Up", width=5, command=lambda: self._move_mcq(-1)).pack(side="left", padx=2)
+        ttk.Button(lbtns, text="↓ Down", width=6, command=lambda: self._move_mcq(1)).pack(side="left", padx=2)
+        ttk.Button(lbtns, text="Delete", command=self._delete_selected_mcq).pack(side="left", padx=2)
+        lbtns2 = ttk.Frame(left); lbtns2.pack(fill="x", pady=(4, 0))
+        ttk.Button(lbtns2, text="Sync published", command=self._sync_mcqs).pack(side="left")
+        ttk.Button(lbtns2, text="Load private drafts", command=self._load_private_drafts).pack(side="left", padx=4)
+        ttk.Button(lbtns2, text="Import batch…", command=self._import_mcq_text).pack(side="left", padx=4)
+        ttk.Button(lbtns2, text="Export JSON…", command=self._export_json).pack(side="right")
 
         self.id_var = tk.StringVar()
+        self.num_var = tk.StringVar(value="")
         self.topic_var = tk.StringVar()
         self.subtopic_var = tk.StringVar()
         self.cref_var = tk.StringVar()
@@ -352,7 +357,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         ttk.Label(right, textvariable=self.source_info_var, foreground="#176B3A", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(0, 4))
         meta = ttk.Frame(right); meta.pack(fill="x", pady=(0, 6))
-        ttk.Label(meta, text="ID:").pack(side="left"); ttk.Entry(meta, textvariable=self.id_var, width=22).pack(side="left", padx=4)
+        ttk.Label(meta, text="ID:").pack(side="left"); ttk.Entry(meta, textvariable=self.id_var, width=20).pack(side="left", padx=4)
+        ttk.Label(meta, text="Q#:").pack(side="left"); ttk.Entry(meta, textvariable=self.num_var, width=4).pack(side="left", padx=4)
         ttk.Label(meta, text="Marks:").pack(side="left"); ttk.Entry(meta, textvariable=self.marks_var, width=4).pack(side="left", padx=4)
         ttk.Label(meta, text="Difficulty:").pack(side="left"); ttk.Combobox(meta, textvariable=self.diff_var, values=["easy", "medium", "hard"], state="readonly", width=8).pack(side="left", padx=4)
         ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["published", "draft", "needs_review"], state="readonly", width=12).pack(side="left", padx=4)
@@ -369,6 +375,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ans_row = ttk.Frame(right); ans_row.pack(fill="x", pady=6)
         ttk.Label(ans_row, text="Correct Answer:").pack(side="left")
         ttk.Combobox(ans_row, textvariable=self.correct_var, values=["A", "B", "C", "D"], state="readonly", width=5).pack(side="left", padx=4)
+        ttk.Button(ans_row, text="Insert Image Token…", command=self._insert_image_token).pack(side="right")
         location_row = ttk.Frame(right); location_row.pack(fill="x", pady=(0, 6))
         ttk.Label(location_row, text="Topic:").pack(side="left")
         ttk.Entry(location_row, textvariable=self.topic_var, width=22).pack(side="left", padx=4)
@@ -555,6 +562,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             self.correct_var.set(item.correct_key if item.correct_key in ("A", "B", "C", "D") else "")
             if item.explanation:
                 self.exp_text.insert("1.0", item.explanation)
+            self.num_var.set(str(item.number) if item.number else "")
             self.marks_var.set(str(item.marks))
             self.status_var.set("needs_review" if item.needs_review else "draft")
             self.source_info_var.set(
@@ -718,19 +726,107 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 )
             )
             if wrong_lesson:
+                if self._has_unsaved_mcq_edits():
+                    save_first = messagebox.askyesnocancel(
+                        "Unsaved MCQ edits",
+                        "You have unsaved edits in the current MCQ. Save as a private draft before switching lessons?\n\n"
+                        "Yes = Save private draft & switch\nNo = Discard edits & switch\nCancel = Stay",
+                        parent=self,
+                    )
+                    if save_first is True:
+                        self._save_private_cloud_draft()
+                    elif save_first is None:
+                        return
                 self._new_mcq()
         self.mcqs = self.sync_client.filter_items(
             grade=self.grade_var.get(), subject_id=s.get("id", "") if s else "",
             chapter_id=c.get("id", "") if c else "", content_type="mcq",
         )
+        self._render_mcq_listbox()
+
+    def _has_unsaved_mcq_edits(self) -> bool:
+        q = self.q_text.get("1.0", "end-1c").strip()
+        exp = self.exp_text.get("1.0", "end-1c").strip()
+        opts = [v.get().strip() for v in self.opt_vars.values()]
+        if not self.loaded_record:
+            return bool(q or exp or any(opts))
+        rec = self.loaded_record
+        if q != str(rec.get("questionText") or "").strip():
+            return True
+        if exp != str(rec.get("mcqExplanation") or "").strip():
+            return True
+        rec_opts = {str(o.get("key") or "").upper(): str(o.get("text") or "").strip() for o in (rec.get("options") or [])}
+        return any(self.opt_vars[k].get().strip() != rec_opts.get(k, "") for k in ("A", "B", "C", "D"))
+
+    def _render_mcq_listbox(self, select_index: int | None = None):
         self.listbox.delete(0, "end")
-        for m in self.mcqs:
-            self.listbox.insert("end", f"[PUBLISHED] [{m.get('id')}] {m.get('title', '')[:62]}")
+        for idx, row in enumerate(self.mcqs, 1):
+            source = "[PRIVATE DRAFT] " if row.get("_cloudDraft") else "[PUBLISHED] "
+            title = row.get("title") or row.get("questionText") or row.get("id", "MCQ")
+            self.listbox.insert("end", f"{idx}. {source}{row.get('id')} · {str(title)[:60]}")
+        if select_index is not None and 0 <= select_index < len(self.mcqs):
+            self.listbox.selection_set(select_index)
+            self.listbox.see(select_index)
+
+    def _move_mcq(self, delta: int):
+        sel = self.listbox.curselection()
+        if not sel:
+            messagebox.showinfo("Select an MCQ", "Select an MCQ in the list to reorder it.", parent=self)
+            return
+        idx = int(sel[0])
+        target = idx + delta
+        if target < 0 or target >= len(self.mcqs):
+            return
+        self.mcqs[idx], self.mcqs[target] = self.mcqs[target], self.mcqs[idx]
+        self._render_mcq_listbox(select_index=target)
+
+    def _delete_selected_mcq(self):
+        sel = self.listbox.curselection()
+        if not sel:
+            messagebox.showinfo("Select an MCQ", "Select an MCQ in the list first.", parent=self)
+            return
+        idx = int(sel[0])
+        item = self.mcqs[idx]
+        label = item.get("title") or item.get("questionText") or item.get("id", "MCQ")
+        if not messagebox.askyesno(
+            "Confirm Delete MCQ",
+            f"Delete this MCQ from the current list?\n\n{str(label)[:140]}",
+            parent=self,
+        ):
+            return
+        if item.get("_cloudDraft") and item.get("_cloudDraftId"):
+            try:
+                store = self.get_cloud_store()
+                store.archive_draft(str(item["_cloudDraftId"]))
+            except Exception as exc:
+                messagebox.showerror("Cloud draft delete failed", str(exc), parent=self)
+                return
+        del self.mcqs[idx]
+        self._render_mcq_listbox()
+        self._new_mcq()
+        self.source_info_var.set("Deleted selected MCQ.")
+
+    def _insert_image_token(self):
+        path = filedialog.askopenfilename(
+            title="Select image for MCQ",
+            filetypes=[("Images", "*.png *.jpg *.jpeg *.webp *.svg"), ("All files", "*.*")],
+            parent=self,
+        )
+        if not path:
+            return
+        src = Path(path)
+        if src.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".svg"}:
+            messagebox.showerror("Unsupported image", "Use PNG, JPG, WebP, or SVG images.", parent=self)
+            return
+        alt = src.stem.replace("_", " ").replace("-", " ").strip() or "Diagram"
+        token = f"\n![{alt}]({src.as_posix()})\n"
+        self.q_text.insert("insert", token)
 
     def _new_mcq(self):
         self.is_new_mcq = True
         self.loaded_record = None
         self.id_var.set(f"mcq-{uuid.uuid4().hex[:10]}")
+        self.num_var.set(str(len(self.mcqs) + 1))
         self.q_text.delete("1.0", "end"); self.exp_text.delete("1.0", "end")
         for v in self.opt_vars.values(): v.set("")
         self.correct_var.set("A")
@@ -762,6 +858,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             if k in self.opt_vars: self.opt_vars[k].set(str(opt.get("text", "")))
         self.correct_var.set(str(rec.get("correctOptionKey") or "A"))
         self.exp_text.delete("1.0", "end"); self.exp_text.insert("1.0", rec.get("mcqExplanation", ""))
+        q_num = rec.get("sourceQuestionNumber") or rec.get("questionNumber")
+        self.num_var.set(str(q_num) if q_num is not None else "")
         self.marks_var.set(str(rec.get("marks", 1)))
         self.diff_var.set(str(rec.get("difficulty", "medium")))
         self.topic_var.set(str(rec.get("topicTitle", "")))
@@ -792,6 +890,14 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             status=self.status_var.get(), existing_record=self.loaded_record,
         )
         record["subtopicTitle"] = self.subtopic_var.get().strip()
+        raw_num = self.num_var.get().strip()
+        if raw_num:
+            try:
+                num_val = int(raw_num)
+                if num_val > 0:
+                    record["sourceQuestionNumber"] = num_val
+            except ValueError:
+                raise ValueError("Question number (Q#) must be a positive integer.")
         return record
 
     def _private_draft_list_item(self, draft: dict, revision: int | None = None) -> dict:
@@ -818,11 +924,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             self.mcqs.append(item)
         else:
             self.mcqs[existing_index] = item
-        self.listbox.delete(0, "end")
-        for row in self.mcqs:
-            source = "[PRIVATE DRAFT] " if row.get("_cloudDraft") else "[PUBLISHED] "
-            title = row.get("title") or row.get("questionText") or row.get("id", "MCQ")
-            self.listbox.insert("end", f"{source}{row.get('id')} · {str(title)[:64]}")
+        self._render_mcq_listbox()
 
     def _load_private_drafts(self):
         try:
@@ -1088,6 +1190,7 @@ class CsitMcqManagerWindow(tk.Toplevel):
         context: dict,
         get_cloud_store: Callable[[], object],
         on_publish: Callable[[list[dict], dict], dict | None],
+        preview_callback: Callable[[dict], None] | None = None,
     ):
         super().__init__(master)
         self.course = dict(course)
@@ -1095,6 +1198,7 @@ class CsitMcqManagerWindow(tk.Toplevel):
         self.context = dict(context)
         self.get_cloud_store = get_cloud_store
         self.on_publish = on_publish
+        self.preview_callback = preview_callback
         self.items: list[dict] = []
         self.cloud_draft_id = ""
 
@@ -1134,7 +1238,9 @@ class CsitMcqManagerWindow(tk.Toplevel):
         left_buttons = ttk.Frame(left)
         left_buttons.pack(fill="x")
         ttk.Button(left_buttons, text="New MCQ", command=self._new_item).pack(side="left")
-        ttk.Button(left_buttons, text="Remove selected", command=self._remove_selected).pack(side="left", padx=4)
+        ttk.Button(left_buttons, text="↑ Up", width=5, command=lambda: self._move_item(-1)).pack(side="left", padx=2)
+        ttk.Button(left_buttons, text="↓ Down", width=6, command=lambda: self._move_item(1)).pack(side="left", padx=2)
+        ttk.Button(left_buttons, text="Remove selected", command=self._remove_selected).pack(side="right")
 
         self.question_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 10))
         ttk.Label(right, text="Question statement (Markdown + LaTeX)").pack(anchor="w")
@@ -1149,9 +1255,12 @@ class CsitMcqManagerWindow(tk.Toplevel):
 
         meta = ttk.Frame(right)
         meta.pack(fill="x", pady=(8, 5))
+        self.num_var = tk.StringVar(value="")
         self.correct_var = tk.StringVar(value="A")
         self.marks_var = tk.StringVar(value="1")
         self.difficulty_var = tk.StringVar(value="medium")
+        ttk.Label(meta, text="Q#").pack(side="left")
+        ttk.Entry(meta, textvariable=self.num_var, width=4).pack(side="left", padx=(4, 10))
         ttk.Label(meta, text="Correct option").pack(side="left")
         ttk.Combobox(meta, textvariable=self.correct_var, values=list("ABCD"), state="readonly", width=5).pack(side="left", padx=(4, 12))
         ttk.Label(meta, text="Marks").pack(side="left")
@@ -1181,6 +1290,9 @@ class CsitMcqManagerWindow(tk.Toplevel):
         actions.pack(fill="x", pady=(10, 0))
         ttk.Button(actions, text="Load Private Draft", command=self._load_private_draft).pack(side="left")
         ttk.Button(actions, text="Save Private Draft", command=self._save_private_draft).pack(side="left", padx=6)
+        ttk.Button(actions, text="Preview as Student", command=self._preview_student).pack(side="left", padx=4)
+        ttk.Button(actions, text="Preview in Website Renderer", command=self._preview_website).pack(side="left", padx=4)
+        ttk.Button(actions, text="Export JSON…", command=self._export_json).pack(side="left", padx=4)
         ttk.Button(actions, text="Publish for Students (Create PR)", style="Publish.TButton", command=self._publish_batch).pack(side="right")
         self.status_var = tk.StringVar(value="No MCQs added yet. Add each question to the unit queue before publishing.")
         ttk.Label(root, textvariable=self.status_var, foreground="#475569", wraplength=980, justify="left").pack(anchor="w", pady=(7, 0))
@@ -1215,7 +1327,7 @@ class CsitMcqManagerWindow(tk.Toplevel):
         existing_id = self.items[selected].get("id") if selected is not None and selected < len(self.items) else None
         course_code = str(self.course.get("courseCode") or self.course.get("id") or "csit").lower()
         unit_number = int(self.unit.get("unitNumber") or 1)
-        return {
+        record = {
             "id": existing_id or f"{course_code}-u{unit_number}-mcq-{uuid.uuid4().hex[:12]}",
             "type": "mcq",
             "question": question,
@@ -1227,6 +1339,16 @@ class CsitMcqManagerWindow(tk.Toplevel):
             "topicTitle": self.topic_var.get().strip(),
             "subtopicTitle": self.subtopic_var.get().strip(),
         }
+        raw_num = self.num_var.get().strip()
+        if raw_num:
+            try:
+                num_val = int(raw_num)
+                if num_val <= 0:
+                    raise ValueError()
+                record["questionNumber"] = num_val
+            except ValueError as exc:
+                raise ValueError("Question number (Q#) must be a positive whole number.") from exc
+        return record
 
     def _refresh_list(self, select_index: int | None = None) -> None:
         self.listbox.delete(0, "end")
@@ -1278,6 +1400,8 @@ class CsitMcqManagerWindow(tk.Toplevel):
         self.correct_var.set("ABCD"[int(item.get("correctIndex", 0))] if int(item.get("correctIndex", 0)) in range(4) else "A")
         self.explanation_text.delete("1.0", "end")
         self.explanation_text.insert("1.0", str(item.get("answer") or item.get("explanation") or ""))
+        q_num = item.get("questionNumber")
+        self.num_var.set(str(q_num) if q_num is not None else "")
         self.marks_var.set(str(item.get("marks", 1)))
         self.difficulty_var.set(str(item.get("difficulty", "medium")))
         self.topic_var.set(str(item.get("topicTitle") or ""))
@@ -1285,6 +1409,7 @@ class CsitMcqManagerWindow(tk.Toplevel):
 
     def _clear_fields(self) -> None:
         self.listbox.selection_clear(0, "end")
+        self.num_var.set(str(len(self.items) + 1))
         self.question_text.delete("1.0", "end")
         for value in self.option_vars.values():
             value.set("")
@@ -1297,15 +1422,114 @@ class CsitMcqManagerWindow(tk.Toplevel):
     def _new_item(self) -> None:
         self._clear_fields()
 
+    def _move_item(self, delta: int) -> None:
+        selected = self._selected_index()
+        if selected is None:
+            messagebox.showinfo("Select an MCQ", "Choose an MCQ in the unit queue to reorder it.", parent=self)
+            return
+        target = selected + delta
+        if target < 0 or target >= len(self.items):
+            return
+        self.items[selected], self.items[target] = self.items[target], self.items[selected]
+        self._refresh_list(select_index=target)
+
     def _remove_selected(self) -> None:
         selected = self._selected_index()
         if selected is None:
             messagebox.showinfo("Select a question", "Choose an MCQ in the unit queue first.", parent=self)
             return
+        q_preview = " ".join(str(self.items[selected].get("question") or "").split())[:120]
+        if not messagebox.askyesno(
+            "Confirm Remove MCQ",
+            f"Remove this MCQ from the unit queue?\n\n{q_preview}",
+            parent=self,
+        ):
+            return
         del self.items[selected]
         self._refresh_list()
         self._clear_fields()
         self.status_var.set(f"{len(self.items)} MCQ(s) remain in this unit queue.")
+
+    def _preview_student(self) -> None:
+        q = self.question_text.get("1.0", "end-1c").strip()
+        if not q:
+            messagebox.showinfo("Empty MCQ", "Enter a question statement to preview.", parent=self)
+            return
+        win = tk.Toplevel(self)
+        win.title("CSIT Student MCQ Preview")
+        win.geometry("620x460")
+        win.transient(self)
+        frm = ttk.Frame(win, padding=16)
+        frm.pack(fill="both", expand=True)
+        ttk.Label(frm, text=f"Question ({self.marks_var.get()} mark · {self.difficulty_var.get()})", foreground="#6E6E73", font=("Segoe UI", 9, "bold")).pack(anchor="w")
+        ttk.Label(frm, text=q, wraplength=560, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(6, 12))
+        choice_var = tk.StringVar(value="")
+        for k in ("A", "B", "C", "D"):
+            txt = self.option_vars[k].get().strip() or "(empty option)"
+            ttk.Radiobutton(frm, text=f"{k}. {txt}", variable=choice_var, value=k).pack(anchor="w", pady=3)
+        feedback_var = tk.StringVar(value="Select an option and click Check Answer.")
+        ttk.Label(frm, textvariable=feedback_var, wraplength=560, foreground="#176B3A", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(12, 8))
+        def check():
+            sel = choice_var.get()
+            if not sel:
+                feedback_var.set("Please choose an option first.")
+                return
+            corr = self.correct_var.get().strip().upper()
+            exp = self.explanation_text.get("1.0", "end-1c").strip()
+            if sel == corr:
+                feedback_var.set(f"Correct! Option {corr}.\n{exp}".strip())
+            else:
+                feedback_var.set(f"Incorrect. Correct option is {corr}.\n{exp}".strip())
+        ttk.Button(frm, text="Check Answer", style="Publish.TButton", command=check).pack(anchor="w")
+
+    def _preview_website(self) -> None:
+        try:
+            if not self.preview_callback:
+                raise RuntimeError("Website preview is unavailable. Launch the canonical Python Studio.")
+            self._store_current_in_queue(required=not self.items)
+            if not self.items:
+                raise ValueError("Add at least one MCQ before opening the website preview.")
+            draft = {
+                "schemaVersion": 2,
+                "contentType": "bachelor-resource",
+                "contentLabel": "Bachelor course resource",
+                "title": f"{self.course.get('courseCode')} Unit {self.unit.get('unitNumber')} MCQ Preview",
+                "summary": f"Practice MCQs for {self.course.get('courseCode')} · Unit {self.unit.get('unitNumber')}: {self.unit.get('title')}",
+                "question": "",
+                "body": "",
+                "context": dict(self.context),
+                "fields": {
+                    "resourceType": "mcqs",
+                    "questions": list(self.items),
+                    "attachments": [],
+                    "author": "NEB Notes Nepal",
+                },
+                "status": "draft",
+            }
+            self.preview_callback(draft)
+        except Exception as exc:
+            messagebox.showerror("Website MCQ preview failed", str(exc), parent=self)
+
+    def _export_json(self) -> None:
+        try:
+            self._store_current_in_queue(required=not self.items)
+            if not self.items:
+                raise ValueError("Add at least one MCQ before exporting.")
+            course_code = str(self.course.get("courseCode") or "csit").lower()
+            unit_num = self.unit.get("unitNumber") or 1
+            path = filedialog.asksaveasfilename(
+                title="Export CSIT MCQs (JSON)",
+                defaultextension=".json",
+                initialfile=f"{course_code}-unit-{unit_num}-mcqs.json",
+                parent=self,
+            )
+            if not path:
+                return
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(self.items, f, ensure_ascii=False, indent=2)
+            messagebox.showinfo("Exported", f"Saved {len(self.items)} CSIT MCQ(s) to:\n{path}", parent=self)
+        except Exception as exc:
+            messagebox.showerror("Export failed", str(exc), parent=self)
 
     def _save_private_draft(self) -> None:
         try:
