@@ -778,8 +778,61 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         target = idx + delta
         if target < 0 or target >= len(self.mcqs):
             return
+        if self._has_unsaved_mcq_edits():
+            choice = messagebox.askyesnocancel(
+                "Unsaved MCQ edits",
+                "Save the current MCQ as a private draft before reordering?\n\n"
+                "Yes = Save & continue\nNo = Discard current edits & continue\nCancel = Stay",
+                parent=self,
+            )
+            if choice is None:
+                return
+            if choice:
+                self._save_private_cloud_draft()
         self.mcqs[idx], self.mcqs[target] = self.mcqs[target], self.mcqs[idx]
         self._render_mcq_listbox(select_index=target)
+        try:
+            self._persist_private_mcq_order()
+            self.source_info_var.set("Private MCQ order saved to cloud drafts.")
+        except Exception as exc:
+            messagebox.showerror(
+                "MCQ order not saved",
+                "The visible order changed in this window, but cloud persistence failed. "
+                "Do not close the editor until you retry.\n\n" + str(exc),
+                parent=self,
+            )
+
+    def _persist_private_mcq_order(self):
+        """Persist the current relative order of private lesson MCQs across sessions."""
+        private_rows = [
+            row for row in self.mcqs
+            if row.get("_cloudDraft") and row.get("_cloudDraftId")
+        ]
+        if not private_rows:
+            return
+        store = self.get_cloud_store()
+        for order, row in enumerate(private_rows, 1):
+            raw = dict(row.get("_rawRecord") or {})
+            raw["sortOrder"] = order
+            row["_rawRecord"] = raw
+            payload = {
+                "id": str(row["_cloudDraftId"]),
+                "contentType": "school-mcq-draft",
+                "title": str(raw.get("questionText") or "Untitled MCQ")[:120],
+                "record": raw,
+                "context": {
+                    "programme": "school",
+                    "grade": str(raw.get("grade") or self.grade_var.get()),
+                    "stream": str(raw.get("stream") or self.stream_var.get()),
+                    "subjectId": str(raw.get("subjectId") or ""),
+                    "chapterId": str(raw.get("chapterId") or ""),
+                    "topicTitle": str(raw.get("topicTitle") or ""),
+                    "subtopicTitle": str(raw.get("subtopicTitle") or ""),
+                },
+                "status": str(raw.get("status") or "draft"),
+            }
+            result = store.create_or_save_draft(payload)
+            row["_cloudRevision"] = result.get("revision")
 
     def _delete_selected_mcq(self):
         sel = self.listbox.curselection()
@@ -972,6 +1025,23 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                     continue
                 self._append_mcq_list_item(self._private_draft_list_item(payload, payload.get("revision")))
                 loaded += 1
+            private_rows = [row for row in self.mcqs if row.get("_cloudDraft")]
+            published_rows = [row for row in self.mcqs if not row.get("_cloudDraft")]
+
+            def _private_order(row):
+                record = row.get("_rawRecord") if isinstance(row.get("_rawRecord"), dict) else {}
+                for key in ("sortOrder", "sourceQuestionNumber", "questionNumber"):
+                    try:
+                        value = int(record.get(key))
+                        if value > 0:
+                            return (0 if key == "sortOrder" else 1, value, str(row.get("id") or ""))
+                    except (TypeError, ValueError):
+                        pass
+                return (2, 0, str(row.get("id") or ""))
+
+            private_rows.sort(key=_private_order)
+            self.mcqs = published_rows + private_rows
+            self._render_mcq_listbox()
             self.source_info_var.set(
                 f"Loaded {loaded} private MCQ draft(s) for {chapter.get('title')}. "
                 "Private drafts are not yet visible to students."
@@ -999,6 +1069,12 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     def _save_current_private_record(self) -> tuple[dict, dict]:
         """Save the open MCQ to the private branch and return its record and revision response."""
         rec = self._build_current()
+        if not rec.get("sortOrder"):
+            existing_orders = [
+                int((row.get("_rawRecord") or {}).get("sortOrder") or 0)
+                for row in self.mcqs if row.get("_cloudDraft")
+            ]
+            rec["sortOrder"] = max(existing_orders, default=0) + 1
         store = self.get_cloud_store()
         payload = {
             "id": f"mcq-draft-{rec['id']}",
