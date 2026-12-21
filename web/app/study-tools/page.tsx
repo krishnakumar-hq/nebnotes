@@ -9,6 +9,7 @@ import { MathRenderer } from '../../components/MathRenderer';
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
 import { CHAPTER_NOTES } from '../../../shared/data/notes';
 import { FLASHCARDS } from '../../../shared/data/flashcards';
+import { dataStore } from '../../lib/dataStore';
 import {
   HelpCircle,
   FileText,
@@ -27,6 +28,7 @@ export default function StudyToolsPage() {
   const subjectObj = SUBJECTS.find((subject) => subject.id === selectedSubject);
   const subjectNotes = CHAPTER_NOTES.filter((note) => note.subjectId === selectedSubject);
   const subjectChapters = CHAPTERS.filter((chapter) => chapter.subjectId === selectedSubject).sort((a, b) => a.number - b.number);
+  const questions = dataStore.getQuestions({ subjectId: selectedSubject });
   const revisionTasks = [
     ...dataStore.getChaptersBySubject(selectedSubject)
       .filter((chapter) => Boolean(dataStore.getChapterNote(chapter.id, selectedSubject)))
