@@ -701,6 +701,11 @@ async function runSecurityRegressionSuite() {
     assert.equal(evilOriginRes.status, 403);
 
     assert.equal(isAllowedCorsOrigin('https://nebnotes.pages.dev', 'production'), 'https://nebnotes.pages.dev');
+    assert.equal(
+      isAllowedCorsOrigin('https://nebnotes-preview.thisiskrishnashah.workers.dev', 'production'),
+      'https://nebnotes-preview.thisiskrishnashah.workers.dev',
+    );
+    assert.equal(isAllowedCorsOrigin('https://untrusted-preview.workers.dev', 'production'), null);
     assert.equal(isAllowedCorsOrigin('https://evil.example', 'production'), null);
 
     const promptInjRes = await solverPost(

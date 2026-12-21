@@ -245,6 +245,9 @@ test('solver configuration errors offer published resources without exposing env
 
 test('unconfigured solver API reports unavailable instead of inventing an answer', async ({ request }) => {
   const response = await request.post('/api/solver', {
+    headers: {
+      Origin: 'https://nebnotes-preview.thisiskrishnashah.workers.dev',
+    },
     data: {
       question: 'Explain the fictional concept of glimmerfold for a service-configuration check.',
       grade: '12',
