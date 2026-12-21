@@ -75,6 +75,17 @@ The current implementation still has local recovery behavior:
 
 Therefore, the current application is cloud-capable, but it is not a zero-local-draft-storage application. Use **Save to Cloud** and **Cloud Drafts & Revs** for persistent, cross-device drafts. Do not mistake the local Save Draft status for a remote GitHub save. The application still keeps local recovery data unless that behavior is changed in a later code update.
 
+### Export all drafts as one file
+
+When you need help reviewing your unfinished work, use the one-click exporter:
+
+1. Open the repository folder in File Explorer.
+2. Open `tools/python-studio`.
+3. Double-click `EXPORT_PYTHON_STUDIO_DRAFTS.bat`.
+4. Attach the resulting `NEBNotes-Python-Drafts.zip` from your Desktop (or Documents) in ChatGPT.
+
+The ZIP gathers JSON drafts from the configured Studio draft folder, the preserved LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It also downloads the accessible cloud draft/revision JSON from the `python-studio-drafts` branch. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
+
 ## 5. Sync existing website content
 
 1. Open **Site Library & Sync**.
