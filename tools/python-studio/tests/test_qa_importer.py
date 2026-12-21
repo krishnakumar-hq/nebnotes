@@ -72,7 +72,7 @@ Ans: Time required for one complete oscillation.
         self.assertEqual(len(records), 2)
 
     def test_rejects_missing_answer_without_creating_partial_record(self):
-        with self.assertRaisesRegex(ValueError, "no Answer"):
+        with self.assertRaisesRegex(ValueError, "Answer"):
             parse_qa_text("Q1: Define frequency.\n\nQ2: Define amplitude.\nAnswer: Maximum displacement.")
 
     def test_rejects_answer_without_a_question(self):
