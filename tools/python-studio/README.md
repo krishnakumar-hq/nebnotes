@@ -115,6 +115,8 @@ Use the lesson-first **Study Content** composer. Select Grade → Stream → Sub
 
 Changing the resource type saves the current authored draft under its original type and lesson, then restores the matching draft for the newly selected type. Use **New item in this lesson** to create another independent question of the same type without changing the chapter. Use **This lesson’s drafts…** to inspect all local draft items for that chapter.
 
+For **Very short**, **Short**, **Long**, **Numerical** and **Important** questions, use **Paste multiple Q&A…** when you have a whole question bank. Paste all Question / Answer pairs once, preview the detected count, then create one reviewable PR for the batch. The Studio saves each question as a separate record under the same selected Grade / Subject / Chapter. It preserves Markdown and LaTeX. Use explicit `Question 1:` and `Answer:` labels; use the dedicated MCQ manager for MCQs.
+
 The default authoring tab is **Markdown + LaTeX Source**. **Visual content order** is an optional block-based alternative. See [docs/PYTHON_STUDIO_USER_GUIDE.md](../../docs/PYTHON_STUDIO_USER_GUIDE.md) for the meaning of every question type, block type, template, advanced field and CSIT destination.
 
 Use **Preview in website renderer** before publishing. A local preview does not publish. For supported repository-backed content, **Publish · Create GitHub PR** stages a separate branch and opens a reviewable pull request; it does not merge the PR or deploy production.
