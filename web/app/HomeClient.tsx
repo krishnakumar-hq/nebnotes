@@ -549,7 +549,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8. RESULTS DIRECTORY PREVIEW */}
+      {/* 6. RESULTS DIRECTORY PREVIEW */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="bg-white rounded-3xl border border-[#E5E5EA] shadow-apple-sm p-6 sm:p-10 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-[#E5E5EA]">
@@ -628,7 +628,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 10. STUDENT DASHBOARD & LEARNING GUIDES CTA */}
+      {/* 7. STUDENT DASHBOARD & LEARNING GUIDES CTA */}
       <section className="bg-white py-14 sm:py-16 border-t border-[#E5E5EA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl border border-[#E5E5EA] bg-[#F5F5F7]/70 p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
