@@ -139,5 +139,24 @@ Ans: Time required for one complete oscillation.
         self.assertEqual(first[0]["id"], second[0]["id"])
 
 
+    def test_q_marker_requires_a_boundary_and_answer_may_begin_with_letter_a(self):
+        source = """Q1: Explain the restoring force.
+Answer:
+A restoring force acts towards the equilibrium position.
+
+Question 2: Define amplitude.
+Answer:
+Maximum displacement from the mean position.
+"""
+        records = parse_qa_text(source)
+        self.assertEqual(len(records), 2)
+        self.assertTrue(records[0]["answer"].startswith("A restoring force"))
+        self.assertEqual(records[1]["question"], "Define amplitude.")
+
+    def test_questionnaire_is_not_misread_as_a_question_label(self):
+        with self.assertRaisesRegex(ValueError, "Could not identify a question"):
+            parse_qa_text("Questionnaire notes: periodic motion")
+
+
 if __name__ == "__main__":
     unittest.main()
