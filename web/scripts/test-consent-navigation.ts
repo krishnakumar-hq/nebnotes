@@ -58,7 +58,7 @@ assert.ok(nav.includes('Primary navigation') && nav.includes('Exam Preparation')
 assert.ok(read('web/app/auth/login/page.tsx').includes('href="/admin/login"') && read('web/app/auth/login/page.tsx').includes('ADMINISTRATOR PORTAL'), 'administrator entry remains available from the student sign-in page');
 assert.ok(nav.includes('h-0.5 w-5') && !nav.includes('xl:hidden shrink-0 p-1.5'), 'desktop and mobile share a visible hamburger');
 assert.ok(!nav.includes('href="/calendar"') && !footer.includes('href="/calendar"'));
-assert.ok(nav.includes('More from NEB Notes') && nav.includes('href="/results"') && nav.includes('href="/about"') && nav.includes('href="/community"'), 'secondary routes remain accessible');
+assert.ok(nav.includes('Updates &amp; Community') && nav.includes('href="/results"') && nav.includes('href="/about"') && nav.includes('href="/community"'), 'secondary routes remain accessible in the drawer');
 assert.ok(!home.includes('MiniNepalCalendar') && home.includes('Explore Bachelor&apos;s Portal'));
 assert.ok(!home.includes('/images/csit/'), 'homepage does not use decorative CSIT course diagrams');
 for (const rejected of ['Notice Board', 'Smart Study Tools', 'Engineered for Exam Confidence', 'AI Question Solver', 'Active Recall Suite']) {
