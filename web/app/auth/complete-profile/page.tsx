@@ -247,14 +247,14 @@ function CompleteProfileContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#F1F5F0] flex items-center justify-center">
         <Loader2 className="w-6 h-6 animate-spin text-[#0071E3]" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+    <div className="min-h-screen bg-[#F1F5F0] py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto space-y-6">
         <Breadcrumb
           items={[{ label: isBachelorsFlow ? "Complete Bachelor's Profile" : 'Complete Student Profile' }]}
@@ -278,12 +278,12 @@ function CompleteProfileContent() {
             <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
               {isBachelorsFlow
                 ? 'Provide your required Bachelor\'s details so we can remember your semester and personalize your workspace.'
-                : 'Please enter your mobile contact number and select your current grade so we can tailor your notes and reminders.'}
+                : 'Add your mobile number, date of birth, and current grade so we can tailor your learning workspace.'}
             </p>
           </div>
 
           {error && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start space-x-2 text-xs text-rose-800">
+            <div role="alert" className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start space-x-2 text-xs text-rose-800">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -320,14 +320,16 @@ function CompleteProfileContent() {
                       </button>
                     )}
                   </div>
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D2D2D7] hover:bg-[#FAF8F8] text-xs font-medium text-[#1D1D1F] cursor-pointer transition-colors">
-                    <span>{profilePicturePreview ? 'Change Photo' : 'Upload Photo'}</span>
+                  <label className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D2D2D7] hover:bg-[#FAF8F8] text-xs font-medium text-[#1D1D1F] cursor-pointer transition-colors">
                     <input
                       type="file"
                       accept="image/jpeg,image/jpg,image/png,image/webp"
                       onChange={handlePictureSelect}
-                      className="hidden"
+                      className="sr-only peer"
                     />
+                    <span className="peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#2E7D32]">
+                      {profilePicturePreview ? 'Change Photo' : 'Upload Photo'}
+                    </span>
                   </label>
                   <p className="text-[10px] text-[#86868B]">JPG, PNG, or WebP up to 5 MB.</p>
                 </div>
@@ -477,7 +479,8 @@ function CompleteProfileContent() {
                       key={g}
                       type="button"
                       onClick={() => handleGradeChange(g)}
-                      className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-all ${
+                      aria-pressed={targetGrade === g}
+                      className={`min-h-11 px-2 rounded-xl text-xs font-semibold border transition-all ${
                         targetGrade === g
                           ? 'bg-[#0071E3] text-white border-[#0071E3] shadow-sm'
                           : 'bg-[#F5F5F7] text-[#1D1D1F] border-[#D2D2D7] hover:bg-[#E5E5EA]'

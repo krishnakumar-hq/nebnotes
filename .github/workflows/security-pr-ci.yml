@@ -106,6 +106,9 @@ jobs:
         run: npm run build
 
       - name: Build OpenNext Cloudflare Worker
+        env:
+          WORKERS_CI: '1'
+          WORKERS_CI_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: npm run cloudflare:build
 
       - name: Verify OpenNext standalone monorepo layout

@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { RotateCw, ChevronLeft, ChevronRight, Lightbulb, Check } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { RotateCw, ChevronLeft, ChevronRight, Lightbulb, Check, RotateCcw } from 'lucide-react';
 import { Flashcard } from '../../shared';
 import { MathRenderer } from './MathRenderer';
 
@@ -13,6 +14,9 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({ cards }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [knownCards, setKnownCards] = useState<Set<number>>(() => new Set());
+  const [reviewCards, setReviewCards] = useState<Set<number>>(() => new Set());
+  const prefersReducedMotion = useReducedMotion();
 
   if (cards.length === 0) {
     return (
@@ -23,6 +27,26 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({ cards }) => {
   }
 
   const current = cards[currentIndex];
+  const currentStatus = knownCards.has(currentIndex)
+    ? 'known'
+    : reviewCards.has(currentIndex)
+      ? 'review'
+      : null;
+
+  const markCard = (status: 'known' | 'review') => {
+    setKnownCards((previous) => {
+      const next = new Set(previous);
+      if (status === 'known') next.add(currentIndex);
+      else next.delete(currentIndex);
+      return next;
+    });
+    setReviewCards((previous) => {
+      const next = new Set(previous);
+      if (status === 'review') next.add(currentIndex);
+      else next.delete(currentIndex);
+      return next;
+    });
+  };
 
   const handleNext = () => {
     setIsFlipped(false);
@@ -39,69 +63,116 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({ cards }) => {
   return (
     <div className="max-w-xl mx-auto space-y-4">
       {/* Header Info */}
-      <div className="flex items-center justify-between text-xs text-nepal-slate px-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-nepal-slate px-1">
         <span className="font-semibold uppercase tracking-wider text-nepal-teal">
           Flashcard Recall • {current.category}
         </span>
-        <span className="font-bold">
-          {currentIndex + 1} / {cards.length}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="font-medium" aria-live="polite">
+            {knownCards.size} known · {reviewCards.size} to review
+          </span>
+          <span className="font-bold">{currentIndex + 1} / {cards.length}</span>
+        </div>
       </div>
 
       {/* Flip Card Container */}
-      <div
-        onClick={() => setIsFlipped(!isFlipped)}
-        className="cursor-pointer min-h-[260px] sm:min-h-[280px] bg-white rounded-3xl p-6 sm:p-8 border-2 border-cream-200 hover:border-nepal-teal/50 shadow-card transition-all duration-300 flex flex-col justify-between relative group"
+      <motion.button
+        type="button"
+        onClick={() => setIsFlipped((flipped) => !flipped)}
+        aria-pressed={isFlipped}
+        aria-label={`${isFlipped ? 'Show question' : 'Reveal answer'}: ${current.front}`}
+        className="min-h-[260px] w-full rounded-3xl border-2 border-cream-200 bg-white p-6 text-left shadow-card transition-colors hover:border-nepal-teal/50 sm:min-h-[280px] sm:p-8"
+        initial={false}
+        animate={{ rotateY: isFlipped ? 180 : 0 }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: [0.2, 0.7, 0.2, 1] }}
+        style={{ transformStyle: 'preserve-3d' }}
       >
-        {/* Top Tag and Flip indicator */}
-        <div className="flex items-center justify-between">
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cream-100 text-nepal-navy">
-            {isFlipped ? 'Answer & Explanation' : 'Prompt / Question'}
-          </span>
-          <div className="flex items-center space-x-1 text-[11px] text-gray-400 group-hover:text-nepal-teal transition-colors">
-            <RotateCw className="w-3.5 h-3.5" />
-            <span>Click to flip</span>
-          </div>
-        </div>
-
-        {/* Content Body */}
-        <div className="py-6 text-center">
-          <div className="text-base sm:text-lg font-bold text-nepal-navy leading-relaxed">
-            <MathRenderer content={isFlipped ? current.back : current.front} />
+        <div style={{ transform: isFlipped ? 'rotateY(180deg)' : undefined }}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-full bg-cream-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-nepal-navy">
+              {isFlipped ? 'Answer & Explanation' : 'Prompt / Question'}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
+              <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isFlipped ? 'Tap to return' : 'Tap to reveal'}</span>
+            </span>
           </div>
 
-          {/* Hint section */}
-          {!isFlipped && showHint && current.hint && (
-            <div className="mt-4 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 text-center animate-in fade-in duration-200">
-              💡 <strong>Hint:</strong> {current.hint}
+          <div className="py-8 text-center">
+            <div className="text-base font-bold leading-relaxed text-nepal-navy sm:text-lg">
+              <MathRenderer content={isFlipped ? current.back : current.front} />
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* Bottom Bar inside Card */}
-        <div className="flex items-center justify-between pt-2 border-t border-cream-100 text-[11px] text-gray-400">
-          {!isFlipped && current.hint ? (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowHint(!showHint);
-              }}
-              className="text-amber-700 hover:underline flex items-center gap-1 font-medium"
-            >
-              <Lightbulb className="w-3.5 h-3.5" />
-              <span>{showHint ? 'Hide Hint' : 'Show Hint'}</span>
-            </button>
-          ) : (
-            <span />
-          )}
-          <span>Tap anywhere to reveal</span>
+          <div className="flex items-center justify-between border-t border-cream-100 pt-3 text-[11px] text-gray-500">
+            <span>{isFlipped ? 'Answer revealed' : 'Think of your answer before revealing'}</span>
+            {currentStatus && isFlipped && (
+              <span className="inline-flex items-center gap-1 font-semibold text-nepal-teal">
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                {currentStatus === 'known' ? 'Marked known' : 'Marked to review'}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      </motion.button>
+
+      {!isFlipped && current.hint && (
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => setShowHint((visible) => !visible)}
+            aria-expanded={showHint}
+            aria-controls="flashcard-hint"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-amber-800 hover:bg-amber-50"
+          >
+            <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+            {showHint ? 'Hide hint' : 'Show hint'}
+          </button>
+          {showHint && (
+            <p id="flashcard-hint" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+              <strong>Hint:</strong> {current.hint}
+            </p>
+          )}
+        </div>
+      )}
+
+      {isFlipped && (
+        <div className="grid grid-cols-2 gap-3" aria-label="Flashcard recall rating">
+          <button
+            type="button"
+            onClick={() => markCard('review')}
+            aria-pressed={currentStatus === 'review'}
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              currentStatus === 'review'
+                ? 'border-amber-600 bg-amber-50 text-amber-900'
+                : 'border-cream-300 bg-white text-nepal-navy hover:bg-cream-50'
+            }`}
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            Study again
+          </button>
+          <button
+            type="button"
+            onClick={() => markCard('known')}
+            aria-pressed={currentStatus === 'known'}
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              currentStatus === 'known'
+                ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
+                : 'border-cream-300 bg-white text-nepal-navy hover:bg-cream-50'
+            }`}
+          >
+            <Check className="h-4 w-4" aria-hidden="true" />
+            I knew this
+          </button>
+        </div>
+      )}
 
       {/* Navigation Controls */}
-      <div className="flex items-center justify-center space-x-4 pt-1">
+      <div className="flex items-center justify-center gap-3 pt-1">
         <button
+          type="button"
           onClick={handlePrev}
+          aria-label="Previous flashcard"
           className="p-2.5 rounded-xl border border-cream-300 bg-white hover:bg-cream-100 text-nepal-navy transition-all shadow-soft"
           title="Previous Card"
         >
@@ -109,6 +180,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({ cards }) => {
         </button>
 
         <button
+          type="button"
           onClick={() => setIsFlipped(!isFlipped)}
           className="px-5 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-nepal-navy text-xs font-semibold transition-all"
         >
@@ -116,7 +188,9 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({ cards }) => {
         </button>
 
         <button
+          type="button"
           onClick={handleNext}
+          aria-label="Next flashcard"
           className="p-2.5 rounded-xl border border-cream-300 bg-white hover:bg-cream-100 text-nepal-navy transition-all shadow-soft"
           title="Next Card"
         >

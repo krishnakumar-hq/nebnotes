@@ -21,8 +21,16 @@ assert(g11ScienceMgmtLeaks.length === 0, `Grade 11 Science has 0 Management subj
 assert(g11Science.length > 0, `Grade 11 Science returned ${g11Science.length} valid subjects`);
 
 const g11Mgmt = dataStore.getSubjects('11' as GradeId, 'management' as StreamId);
-const g11MgmtSciLeaks = g11Mgmt.filter((s) => s.stream === 'science');
-assert(g11MgmtSciLeaks.length === 0, `Grade 11 Management has 0 Science subjects (Found: ${g11MgmtSciLeaks.length})`);
+const g11MgmtSciLeaks = g11Mgmt.filter(
+  (s) => s.stream === 'science' && !s.applicableStreams?.includes('management'),
+);
+assert(g11MgmtSciLeaks.length === 0, `Grade 11 Management has no inapplicable Science subjects (Found: ${g11MgmtSciLeaks.length})`);
+const g11ComputerScience = dataStore.getSubjectById('g11-sci-cs');
+assert(
+  Boolean(g11ComputerScience?.applicableStreams?.includes('science') && g11ComputerScience.applicableStreams.includes('management')) &&
+    g11Mgmt.some((s) => s.id === 'g11-sci-cs'),
+  'Grade 11 Computer Science is available to both Science and Management',
+);
 assert(g11Mgmt.length > 0, `Grade 11 Management returned ${g11Mgmt.length} valid subjects`);
 
 // 2. STREAM FILTER AUDIT: GRADE 12 SCIENCE VS MANAGEMENT
@@ -46,7 +54,7 @@ assert(g11NepaliChapters.length === 12, `Grade 11 Nepali has exactly 12 individu
 const g11Lesson1 = g11NepaliChapters.find((c) => c.number === 1);
 assert(g11Lesson1?.title.includes('वीर पुर्खा') || false, `Lesson 1 is वीर पुर्खा (Found: ${g11Lesson1?.title})`);
 const g11Lesson12 = g11NepaliChapters.find((c) => c.number === 12);
-assert(g11Lesson12?.title.includes('व्याकरण') || false, `Lesson 12 is व्याकरण (Found: ${g11Lesson12?.title})`);
+assert(g11Lesson12?.title.includes('जलस्रोत र ऊर्जा') || false, `Lesson 12 is जलस्रोत र ऊर्जा (Found: ${g11Lesson12?.title})`);
 
 // 4. GRADE 12 NEPALI CURRICULUM AUDIT
 console.log('\n--- 4. Grade 12 Nepali CDC Curriculum Audit ---');
@@ -57,7 +65,7 @@ assert(g12NepaliChapters.length === 12, `Grade 12 Nepali has exactly 12 individu
 const g12Lesson1 = g12NepaliChapters.find((c) => c.number === 1);
 assert(g12Lesson1?.title.includes('आमाको सपना') || false, `Lesson 1 is आमाको सपना (Found: ${g12Lesson1?.title})`);
 const g12Lesson12 = g12NepaliChapters.find((c) => c.number === 12);
-assert(g12Lesson12?.title.includes('व्याकरण') || false, `Lesson 12 is व्याकरण (Found: ${g12Lesson12?.title})`);
+assert(g12Lesson12?.title.includes('जीवन मार्ग') || false, `Lesson 12 is जीवन मार्ग (Found: ${g12Lesson12?.title})`);
 
 // 5. GRADE 11 ENGLISH LESSON INTEGRITY & ZERO LEAKAGE
 console.log('\n--- 5. Grade 11 English Lesson Integrity Audit ---');

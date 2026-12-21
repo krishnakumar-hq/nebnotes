@@ -1,4 +1,5 @@
 const PRODUCTION_HOST = 'nebnotes.pages.dev';
+const PREVIEW_HOST = 'nebnotes-preview.thisiskrishnashah.workers.dev';
 
 /**
  * Escapes HTML special characters to prevent XSS in HTML rendering contexts.
@@ -100,7 +101,11 @@ export function isAllowedCorsOrigin(
     const host = parsed.hostname.toLowerCase();
     if (
       parsed.protocol === 'https:' &&
-      (host === PRODUCTION_HOST || /^[a-z0-9-]+\.nebnotes\.pages\.dev$/.test(host))
+      (
+        host === PRODUCTION_HOST ||
+        host === PREVIEW_HOST ||
+        /^[a-z0-9-]+\.nebnotes\.pages\.dev$/.test(host)
+      )
     ) {
       return parsed.origin;
     }
