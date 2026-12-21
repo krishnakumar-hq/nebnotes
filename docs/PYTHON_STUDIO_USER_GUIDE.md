@@ -95,6 +95,36 @@ This is the resource type for the selected lesson. It does not change the select
 
 For question types, use **Question / prompt** for the question statement and the main Markdown + LaTeX editor for the answer, explanation or worked solution. The selected item type is saved separately, so a Short Answer draft and a Long Answer draft are not the same record.
 
+### Paste a whole set of short or long questions at once
+
+You do not need to create one item in the composer for every question.
+
+1. Select the Grade, Stream, Subject and Chapter. Select the question type: **Very short answer**, **Short answer**, **Long answer**, **Numerical**, or **Important question**.
+2. Click **Paste multiple Q&A…**.
+3. Paste the entire set into the large text area. Use a clear Question label and an Answer / Ans / Solution label for every pair. For example:
+
+```text
+Question 1: Define simple harmonic motion.
+Answer:
+It is periodic motion in which acceleration is proportional to displacement
+and directed towards the mean position.
+
+$a=-\\omega^2x$
+
+Question 2: Define amplitude.
+Answer:
+Amplitude is the maximum displacement from the mean position.
+```
+
+4. Click **Preview questions**. The Studio reports how many complete pairs it found and shows a question preview. Correct the paste if the count is wrong.
+5. Click **Create one review PR for N questions**. The Studio saves a private recovery copy for each item, validates the whole batch, and creates **one GitHub PR** containing separate question records and the lesson registry update.
+
+The question text and answer are not merged together: each pair becomes its own record under the same selected lesson. Markdown, inline math and LaTeX in your paste are preserved. The workflow supports up to 250 pairs in one batch. For answers containing numbered working steps, use explicit labels such as `Question 2:` rather than relying on a bare `2.` line as a new question marker.
+
+**MCQs are intentionally excluded.** Use the dedicated School or CSIT MCQ manager for options, correct answer and explanation; the bulk Q&A importer cannot publish MCQs or expose their answer keys.
+
+The generated PR is for review. It does not make the questions live until the PR passes checks, is reviewed, merged and the website deployment succeeds.
+
 ### Switching resource types without losing work
 
 The editor saves the current item against its original lesson and resource type, then looks for a matching draft for the newly selected type. The main identity is Grade + Subject + Chapter (or CSIT Semester + Course + Unit); Topic/Subtopic remain metadata within that chapter or unit.
