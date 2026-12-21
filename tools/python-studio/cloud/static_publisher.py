@@ -17,6 +17,20 @@ from urllib.parse import unquote
 from typing import Any
 
 
+def parse_optional_positive_question_number(value: Any) -> int | None:
+    """Parse a blank-or-positive whole-number question label; reject zero and negatives."""
+    raw = "" if value is None else str(value).strip()
+    if not raw:
+        return None
+    try:
+        number = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Question number (Q#) must be a positive integer.") from exc
+    if number <= 0:
+        raise ValueError("Question number (Q#) must be a positive integer.")
+    return number
+
+
 def merge_published_mcq_registry(
     current: list[dict[str, Any]],
     record: dict[str, Any],
@@ -322,7 +336,24 @@ def validate_school_mcq_batch(records: list[dict[str, Any]]) -> list[dict[str, A
             raise ValueError(f"Duplicate MCQ ID in this publishing batch: {record_id}")
         seen_ids.add(record_id)
         normalized.append(record)
-    return normalized
+
+    # The source question number is the stable lesson order. Cloud draft indexes
+    # can be returned newest-first, so never let API listing order scramble a batch.
+    indexed = list(enumerate(normalized))
+    def _order_key(pair):
+        original_index, record = pair
+        raw_number = record.get("sourceQuestionNumber")
+        if raw_number in (None, ""):
+            raw_number = record.get("questionNumber")
+        try:
+            number = int(raw_number)
+            if number > 0:
+                return (0, number, original_index)
+        except (TypeError, ValueError):
+            pass
+        return (1, original_index, 0)
+
+    return [record for _index, record in sorted(indexed, key=_order_key)]
 
 
 def partition_school_mcq_batch(
@@ -420,8 +451,19 @@ def publish_static_mcq_batch_pr(repo: Path, records: list[dict[str, Any]]) -> di
         ]
         if missing:
             raise RuntimeError("The generated server answer-key map is missing MCQs: " + ", ".join(missing))
+
+        # A Markdown image path in an MCQ is only deployable when its local
+        # public asset is copied into this isolated publication worktree.
+        media_paths: list[str] = []
+        for record in new_records:
+            media_paths.extend(stage_static_media_assets(repo, worktree, record))
+
         subprocess.run(["git", "-C", str(worktree), "diff", "--check"], check=True, capture_output=True, text=True)
-        modified_paths = ["shared/data/publishedMcqs.json", "shared/data/mcqAnswerKeyMap.ts"]
+        modified_paths = list(dict.fromkeys([
+            "shared/data/publishedMcqs.json",
+            "shared/data/mcqAnswerKeyMap.ts",
+            *media_paths,
+        ]))
         subprocess.run(
             ["git", "-C", str(worktree), "add", "--", *modified_paths],
             check=True, capture_output=True, text=True,
