@@ -64,6 +64,9 @@ jobs:
       - name: Verify sitemap, robots and public SEO routes
         run: npm run test:seo
 
+      - name: Verify sourced glossary and abbreviation index
+        run: npm run test:glossary
+
       - name: Verify consent, navigation and approved homepage content
         run: npm run test:consent-navigation
 
