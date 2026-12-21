@@ -64,6 +64,9 @@ jobs:
       - name: Verify sitemap, robots and public SEO routes
         run: npm run test:seo
 
+      - name: Verify consent, navigation and approved homepage content
+        run: npm run test:consent-navigation
+
       - name: Run LaTeX / KaTeX regression checks
         run: node scripts/run-tsx.cjs web/scripts/test-math-rendering.ts
 
