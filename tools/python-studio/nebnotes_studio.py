@@ -2188,9 +2188,9 @@ class ContentStudio(tk.Tk):
         self.content_type_row=row2
         ttk.Label(row2,text="What are you adding?").pack(side="left")
         self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(VISIBLE_CONTENT_LABELS),state="readonly",width=39); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
-        ttk.Label(root,text="Choose the lesson once. Notes, answers, numericals and other types are separate items under that same lesson; switching type saves the current item and restores the saved item for the new type. MCQ opens the lesson-linked MCQ bank in a separate window and returns here when you close it. Use “New item in this lesson” for another item of the current type.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
+        ttk.Label(root,text="Choose Grade, Subject and Chapter once. For Very Short, Short, Long, Numerical and Important questions, use “Paste Q&A bank once…” to paste the whole set; preview the detected pairs and create one review PR. Each pair becomes its own question record — you do not need to open an editor for every question. MCQs use the separate secure MCQ manager.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
-        self.bulk_qa_button=ttk.Button(row2,text="Paste multiple Q&A…",command=self._open_bulk_qa_import)
+        self.bulk_qa_button=ttk.Button(row2,text="Paste Q&A bank once…",command=self._open_bulk_qa_import)
         self.bulk_qa_button.pack(side="right",padx=4)
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
@@ -4218,8 +4218,9 @@ class ContentStudio(tk.Tk):
             shell,
             text=(
                 f"Destination: {destination_label}\n"
-                "Paste the complete question bank. Each question needs an Answer, Ans or Solution label. "
-                "Markdown and LaTeX are kept as written. The importer creates separate question records and one reviewable GitHub PR."
+                "Paste the entire question-and-answer set here — one question followed by its Answer, Ans or Solution. "
+                "Use Question 1:, Q1: or numbered headings such as 1. Each pair is detected automatically; Markdown and LaTeX are preserved. "
+                "Preview the count, then create one reviewable GitHub PR. You do not need to edit questions one by one."
             ),
             wraplength=940, justify="left", foreground="#475569",
         ).pack(anchor="w", pady=(5, 8))
