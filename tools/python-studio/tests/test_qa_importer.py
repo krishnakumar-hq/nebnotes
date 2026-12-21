@@ -173,6 +173,23 @@ The symbol is *T*.
         self.assertIn("**Oscillation**", records[0]["answer"])
         self.assertIn("*T*", records[1]["answer"])
 
+    def test_explicit_question_labels_preserve_numbered_answer_steps(self):
+        source = """Question 1: Explain the derivation.
+Answer:
+1. Start with the definition.
+
+2. Substitute the known values.
+
+Question 2: State the final result.
+Answer:
+The final result follows.
+"""
+        records = parse_qa_text(source)
+        self.assertEqual(len(records), 2)
+        self.assertIn("1. Start with the definition.", records[0]["answer"])
+        self.assertIn("2. Substitute the known values.", records[0]["answer"])
+        self.assertEqual(records[1]["question"], "State the final result.")
+
     def test_questionnaire_is_not_misread_as_a_question_label(self):
         with self.assertRaisesRegex(ValueError, "Could not identify a question"):
             parse_qa_text("Questionnaire notes: periodic motion")
