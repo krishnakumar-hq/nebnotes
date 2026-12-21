@@ -1,13 +1,106 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { DatabaseSync, type SQLInputValue, type SQLOutputValue } from 'node:sqlite';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { GET as getResources } from '../web/app/api/bachelors/resources/route';
 import { CSC115_PRACTICAL_RESOURCES } from '../shared/data/bachelors/csitCsc115Practicals';
 import { filterCourseWideResources } from '../shared/data/bachelors/resourceAccessPolicy';
 import { PRIMARY_SUPER_ADMIN_EMAIL, PRIMARY_SUPER_ADMIN_UID } from '../web/lib/rbacServer';
+import type { D1DatabaseLike, D1PreparedStatementLike } from '../web/lib/analytics/types';
 
 const enc = (value: Uint8Array | string) => Buffer.from(value).toString('base64url');
+function toSqlInputValue(value: unknown): SQLInputValue {
+  if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'bigint') return value;
+  if (typeof value === 'boolean') return Number(value);
+  if (ArrayBuffer.isView(value)) return value;
+  throw new TypeError('Unsupported value in local D1 test binding.');
+}
+
+class LocalD1Statement implements D1PreparedStatementLike {
+  private values: SQLInputValue[] = [];
+
+  constructor(private readonly database: DatabaseSync, private readonly query: string) {}
+
+  bind(...values: unknown[]): D1PreparedStatementLike {
+    this.values = values.map(toSqlInputValue);
+    return this;
+  }
+
+  async first<T = Record<string, unknown>>(colName?: string): Promise<T | null> {
+    const row = this.database.prepare(this.query).get(...this.values);
+    if (!row) return null;
+    return (colName ? (row as Record<string, SQLOutputValue>)[colName] ?? null : row) as T | null;
+  }
+
+  async run<T = Record<string, unknown>>(): Promise<{ success: boolean; meta?: Record<string, unknown>; results?: T[] }> {
+    const result = this.database.prepare(this.query).run(...this.values);
+    return { success: true, meta: { changes: Number(result.changes), last_row_id: Number(result.lastInsertRowid) } };
+  }
+
+  async all<T = Record<string, unknown>>(): Promise<{ success: boolean; results: T[] }> {
+    const results = this.database.prepare(this.query).all(...this.values) as Record<string, SQLOutputValue>[];
+    return { success: true, results: results as T[] };
+  }
+}
+
+class LocalD1TestBinding implements D1DatabaseLike {
+  private readonly database = new DatabaseSync(':memory:');
+
+  constructor() {
+    const migrationsDirectory = resolve(__dirname, '../migrations');
+    const migrations = readdirSync(migrationsDirectory).filter((file) => file.endsWith('.sql')).sort();
+    for (const migration of migrations) {
+      this.database.exec(readFileSync(join(migrationsDirectory, migration), 'utf8'));
+    }
+
+    this.database.prepare(`
+      INSERT INTO managed_bachelor_content (
+        id, programme_id, curriculum_profile_id, semester_number, course_id, course_code,
+        unit_id, unit_number, resource_type, title, summary, content, questions_json,
+        attachments_json, blocks_json, status, created_by_uid, updated_by_uid,
+        updated_by_email, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      'test-managed-csc115-unit-2',
+      'bsc-csit',
+      'csit-2079',
+      1,
+      'csit-2079-csc115',
+      'CSC115',
+      'unit-2',
+      2,
+      'notes',
+      'Isolated managed Unit 2 fixture',
+      'Test-only D1 record',
+      'Test-only content',
+      '[]',
+      '[]',
+      '[]',
+      'published',
+      'test-admin-uid',
+      'test-admin-uid',
+      'test-admin@example.test',
+      '2026-01-01T00:00:00.000Z',
+      '2026-01-01T00:00:00.000Z',
+    );
+  }
+
+  prepare(query: string): D1PreparedStatementLike {
+    return new LocalD1Statement(this.database, query);
+  }
+
+  async batch<T = unknown>(statements: D1PreparedStatementLike[]): Promise<Array<{ success: boolean; results?: T[]; meta?: Record<string, unknown> }>> {
+    const results: Array<{ success: boolean; results?: T[]; meta?: Record<string, unknown> }> = [];
+    for (const statement of statements) results.push(await statement.run<T>());
+    return results;
+  }
+
+  close(): void {
+    this.database.close();
+  }
+}
+
 async function token(privateKey: CryptoKey, kid: string, emailVerified: boolean) {
   const now = Math.floor(Date.now() / 1000);
   const head = enc(JSON.stringify({ alg: 'RS256', kid, typ: 'JWT' }));
@@ -27,7 +120,10 @@ async function run() {
   const keyPair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
   const kid = 'bachelors-access-integration-test';
   const jwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
-  (globalThis as any).fetch = async (input: RequestInfo | URL) => {
+  const originalFetch = globalThis.fetch;
+  const globalState = globalThis as typeof globalThis & { __MOCK_ANALYTICS_DB__?: D1DatabaseLike };
+  let localD1: LocalD1TestBinding | undefined;
+  globalThis.fetch = async (input: RequestInfo | URL) => {
     const target = String(input);
     if (target.includes('service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')) return Response.json({ keys: [{ ...jwk, kid, alg: 'RS256', use: 'sig' }] }, { headers: { 'cache-control': 'max-age=3600' } });
     if (target.includes('firestore.googleapis.com')) return Response.json([]);
@@ -37,11 +133,21 @@ async function run() {
   const unverified = await token(keyPair.privateKey, kid, false);
   const courseId = 'csit-2079-csc115';
 
+  delete globalState.__MOCK_ANALYTICS_DB__;
+  const unavailablePublic = await getResources(request(`courseId=${courseId}`));
+  assert.equal(unavailablePublic.status, 503, 'missing D1 configuration fails closed for public course reads');
+  assert.equal(unavailablePublic.headers.get('cache-control'), 'no-store, no-cache, must-revalidate, private');
+  const unavailableProtected = await getResources(request(`courseId=${courseId}&unitNumber=2`, verified));
+  assert.equal(unavailableProtected.status, 503, 'missing D1 configuration fails closed for verified protected reads');
+
+  localD1 = new LocalD1TestBinding();
+  globalState.__MOCK_ANALYTICS_DB__ = localD1;
   const publicCourse = await getResources(request(`courseId=${courseId}`));
   assert.equal(publicCourse.status, 200);
   const publicItems = (await publicCourse.json() as any).resources;
   assert.ok(publicItems.length > 0, 'Unit 1 resources remain public');
   assert.ok(publicItems.every((item: any) => item.unitNumber === 1));
+  assert.ok(!publicItems.some((item: any) => item.id === 'test-managed-csc115-unit-2'), 'anonymous course-wide reads exclude managed Unit 2 content');
   assert.ok(!publicItems.some((item: any) => item.id === practical.id), 'visitor cannot get CSC115 practical report identifiers or content');
 
   const visitorUnit1 = await getResources(request(`courseId=${courseId}&unitNumber=1`));
@@ -60,8 +166,10 @@ async function run() {
   const verifiedCourse = await getResources(request(`courseId=${courseId}`, verified));
   const verifiedItems = (await verifiedCourse.json() as any).resources;
   assert.ok(verifiedItems.some((item: any) => item.id === practical.id), 'verified user receives the practical resource');
+  assert.ok(verifiedItems.some((item: any) => item.id === 'test-managed-csc115-unit-2'), 'verified user receives managed protected content from the isolated D1 fixture');
   const verifiedUnit2 = await getResources(request(`courseId=${courseId}&unitNumber=2`, verified));
   assert.equal(verifiedUnit2.status, 200);
+  assert.ok(((await verifiedUnit2.json() as any).resources).some((item: any) => item.id === 'test-managed-csc115-unit-2'));
 
   const anotherProtectedCourse = await getResources(request('courseId=csit-2079-mth117'));
   assert.ok(((await anotherProtectedCourse.json() as any).resources).every((item: any) => item.unitNumber === 1), 'other protected course stays protected');
@@ -76,6 +184,9 @@ async function run() {
 
   const courseWide = filterCourseWideResources([{ unitNumber: 1 }, { unitNumber: 2 }, { unitNumber: undefined }], false);
   assert.deepEqual(courseWide, [{ unitNumber: 1 }]);
+  globalThis.fetch = originalFetch;
+  delete globalState.__MOCK_ANALYTICS_DB__;
+  localD1.close();
   console.log('CSIT public/protected API integration checks passed. Storage/Firestore rule regressions passed.');
 }
 run().catch((error) => { console.error(error); process.exitCode = 1; });

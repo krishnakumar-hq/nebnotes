@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { MathRenderer } from '../../../components/MathRenderer';
+import { QuizPlayer } from '../../../components/QuizPlayer';
 import { BookmarkButton } from '../../../components/BookmarkButton';
 import { Card3D, Card3DLayer } from '../../../components/3d/Card3D';
 import { dataStore } from '../../../lib/dataStore';
@@ -44,6 +45,7 @@ function QuestionDetailContent() {
         steps: solved.intermediateSteps || [],
         finalAnswer: solved.finalAnswer,
         sourceCategory: 'Textbook Exercise & Past Exam',
+        sourceRecord: solved,
       };
     }
 
@@ -62,6 +64,7 @@ function QuestionDetailContent() {
         steps: important.keyPointsNeededForFullMarks || [],
         finalAnswer: important.fullVerifiedAnswer || important.solutionSummary,
         sourceCategory: 'High-Frequency NEB Board Question',
+        sourceRecord: undefined,
       };
     }
     return null;
@@ -167,54 +170,76 @@ function QuestionDetailContent() {
               </div>
             </div>
 
-            {/* Question Text */}
-            <div className="space-y-3">
-              <span className="text-xs font-bold text-[#86868B] uppercase tracking-wider block">
-                Question Prompt
-              </span>
-              <div className="text-xl sm:text-2xl font-bold text-[#1D1D1F] leading-snug">
-                <MathRenderer content={question.questionText} />
-              </div>
-            </div>
-
-            {/* Step-by-Step Working if present */}
-            {question.steps && question.steps.length > 0 && (
-              <div className="space-y-4 pt-2">
-                <span className="text-xs font-bold text-[#0071E3] uppercase tracking-wider block flex items-center space-x-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Structured Derivation & Solution Steps</span>
-                </span>
-
+            {question.type !== 'mcq' && (
+              <>
                 <div className="space-y-3">
-                  {question.steps.map((step, idx) => (
-                    <div
-                      key={idx}
-                      className="p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] space-y-1.5"
-                    >
-                      <span className="text-[11px] font-bold text-[#6E6E73] uppercase tracking-wider">
-                        Step {idx + 1}
-                      </span>
-                      <div className="text-[15px] text-[#1D1D1F] leading-relaxed">
-                        <MathRenderer content={step} />
-                      </div>
-                    </div>
-                  ))}
+                  <span className="text-xs font-bold text-[#86868B] uppercase tracking-wider block">
+                    Question Prompt
+                  </span>
+                  <div className="text-xl sm:text-2xl font-bold text-[#1D1D1F] leading-snug">
+                    <MathRenderer content={question.questionText} />
+                  </div>
                 </div>
-              </div>
+                {question.steps && question.steps.length > 0 && (
+                  <div className="space-y-4 pt-2">
+                    <span className="text-xs font-bold text-[#0071E3] uppercase tracking-wider block flex items-center space-x-1.5">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Structured Derivation &amp; Solution Steps</span>
+                    </span>
+                    <div className="space-y-3">
+                      {question.steps.map((step, idx) => (
+                        <div key={idx} className="p-4 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] space-y-1.5">
+                          <span className="text-[11px] font-bold text-[#6E6E73] uppercase tracking-wider">Step {idx + 1}</span>
+                          <div className="text-[15px] text-[#1D1D1F] leading-relaxed"><MathRenderer content={step} /></div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="pt-2">
+                  <div className="p-5 sm:p-6 rounded-2xl bg-[#0071E3]/5 border border-[#0071E3]/20 space-y-2">
+                    <div className="flex items-center space-x-1.5 text-xs font-bold text-[#0071E3] uppercase tracking-wider">
+                      <CheckCircle2 className="w-4 h-4 text-[#0071E3]" />
+                      <span>Complete Answer / Final Result</span>
+                    </div>
+                    <div className="text-[16px] sm:text-[17px] text-[#1D1D1F] leading-relaxed">
+                      <MathRenderer content={question.finalAnswer} />
+                    </div>
+                  </div>
+                </div>
+              </>
             )}
 
-            {/* Final Answer Block — Always naturally visible and clearly presented */}
-            <div className="pt-2">
-              <div className="p-5 sm:p-6 rounded-2xl bg-[#0071E3]/5 border border-[#0071E3]/20 space-y-2">
-                <div className="flex items-center space-x-1.5 text-xs font-bold text-[#0071E3] uppercase tracking-wider">
-                  <CheckCircle2 className="w-4 h-4 text-[#0071E3]" />
-                  <span>Complete Answer / Final Result</span>
+            {question.type === 'mcq' &&
+            question.sourceRecord?.options?.length &&
+            question.sourceRecord.correctOptionKey ? (
+              <QuizPlayer
+                questions={[question.sourceRecord]}
+                quizTitle="Question Practice"
+                assessmentId={`question-detail:${question.id}`}
+              />
+            ) : question.type === 'mcq' ? (
+              <section className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+                <div className="space-y-2">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-amber-800">Question Prompt</span>
+                  <div className="text-base font-semibold leading-relaxed">
+                    <MathRenderer content={question.questionText} />
+                  </div>
                 </div>
-                <div className="text-[16px] sm:text-[17px] text-[#1D1D1F] leading-relaxed">
-                  <MathRenderer content={question.finalAnswer} />
-                </div>
-              </div>
-            </div>
+                {question.sourceRecord?.options && question.sourceRecord.options.length > 0 && (
+                  <ul aria-label="Answer choices" className="space-y-2">
+                    {question.sourceRecord.options.map((option) => (
+                      <li key={option.key} className="rounded-lg border border-amber-200 bg-white/70 p-3 text-sm">
+                        <MathRenderer content={`${option.key}. ${option.text}`} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p role="status" className="border-t border-amber-200 pt-3 text-sm">
+                  The answer key is hidden because gradeable options are not available for this question. It is not included in scored practice.
+                </p>
+              </section>
+            ) : null}
           </div>
         </Card3D>
 

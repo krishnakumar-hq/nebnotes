@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function CookiePolicyPage() {
-  return <main className="mx-auto min-h-screen max-w-4xl space-y-7 bg-white px-4 py-10 sm:px-6 lg:px-8">
+  return <div className="mx-auto min-h-screen max-w-4xl space-y-7 bg-white px-4 py-10 sm:px-6 lg:px-8">
     <Breadcrumb items={[{ label: 'Cookie Policy' }]} />
     <header className="border-b border-[#E5E5EA] pb-6"><p className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Browser storage choices</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Cookie Policy</h1><p className="mt-3 text-sm leading-relaxed text-[#555]">The application uses browser storage as well as provider features. Local storage and session storage are not cookies.</p><p className="mt-2 text-xs text-[#777]">Reviewed: 13 December 2026</p></header>
     <div className="space-y-6 text-sm leading-7 text-[#303038]">
@@ -19,5 +19,5 @@ export default function CookiePolicyPage() {
       <section><h2 className="text-lg font-bold text-[#1D1D1F]">Manage your choice</h2><p className="mt-2">Use the control below or Cookie Preferences in the site footer at any time. You can also clear this site’s browser storage in your browser settings; doing so may sign you out or remove locally saved study preferences.</p><div className="mt-4"><CookiePreferencesButton /></div></section>
       <section><h2 className="text-lg font-bold text-[#1D1D1F]">Policy updates</h2><p className="mt-2">This notice will be updated when the site’s browser storage or analytics integrations materially change.</p></section>
     </div>
-  </main>;
+  </div>;
 }
