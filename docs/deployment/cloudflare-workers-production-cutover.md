@@ -26,17 +26,19 @@ Connect the GitHub repository through Cloudflare's **Workers Builds** integratio
 
 The Worker name must match `name = "nebnotes"` in `web/wrangler.toml`. If a Worker named `nebnotes` already exists, connect that Worker under **Settings → Builds** rather than creating a second Worker. The Pages project named `nebnotes` is a separate product and must not be deleted or overwritten during this step.
 
-### Preview builds: do not enable until isolation is configured
+### Preview builds: isolated resources are configured
 
-The existing `[env.preview]` section in `web/wrangler.toml` is a named Wrangler environment; it is **not** the new Workers Previews configuration. It currently points `ANALYTICS_DB` at the production analytics database, even though `MEDIA_DB` points at the separate `nebnotes-media-preview` database.
+The root `web/wrangler.toml` now contains a dedicated `[previews]` configuration. Worker previews receive their own `ANALYTICS_DB` binding to `nebnotes-analytics-preview` and `MEDIA_DB` binding to `nebnotes-media-preview`; they do not write to either production D1 database. Public Firebase client values and the Turnstile site key are present in `[previews.vars]`.
 
-Therefore, initially leave **Enable Preview Builds** turned off. Before enabling Worker Previews for pull requests, add a proper `[previews]` block in `web/wrangler.toml` with a dedicated preview analytics D1 database and the existing preview media database. Do not let branch previews write to the production analytics database. The preview command, once the Wrangler preview settings have been prepared, is:
+The separate `[env.preview]` block is a named Wrangler environment used by local contract/E2E testing. It is not a replacement for the top-level `[previews]` configuration. Both preview database IDs are deliberately distinct from the production database IDs.
 
-```sh
-cd web && npx wrangler preview
-```
+Cloudflare Workers Builds has already reported a successful preview deployment for PR #84's commit `84437be7907e42ac18fe9fa271f8c95ded1c28de` at:
 
-Worker Previews use `wrangler preview`, not OpenNext's local `opennextjs-cloudflare preview` command. The latter starts a local preview server and does not publish a Cloudflare Worker Preview.
+`https://c07f22ec-nebnotes.thisiskrishnashah.workers.dev`
+
+That is a branch preview, not the production Worker and not the canonical `nebnotes.pages.dev` site. Cloudflare's deployment status is confirmed; an authenticated browser-level runtime and email-verification smoke test is still outstanding.
+
+Worker Previews use the Cloudflare Workers Builds preview flow (or `wrangler preview` for a manual preview), not OpenNext's local `opennextjs-cloudflare preview` command. The latter starts a local preview server and does not publish a Cloudflare Worker Preview.
 
 ## Runtime variables, secrets, and bindings
 
@@ -70,18 +72,25 @@ If `NEXT_PUBLIC_APP_URL` is needed during the Next.js build, also add it under W
 
 Once the Worker hostname is known, add that exact hostname to the Turnstile widget's allowed hostnames and `ALLOWED_TURNSTILE_HOSTNAMES` if login testing is needed there. Add it to Firebase Authentication's Authorized domains only if you need to test Google/email sign-in on that hostname. Do not remove `nebnotes.pages.dev`.
 
-## Safe first deployment and validation
+## Production release and validation
 
-1. Connect the Worker to `krishnakumar-hq/nebnotes` with the settings above, using `master` as the production branch.
-2. Keep Preview Builds disabled for now. Save and allow the first build from `master` to deploy to the Worker's `workers.dev` hostname.
-3. In the Worker dashboard, verify the `ANALYTICS_DB` and `MEDIA_DB` bindings and copy the required Pages production variables/secrets into Worker runtime settings.
-4. Verify the Worker hostname without changing the existing website hostname. Check the home page, grade pages, subject/chapter pages, notices, calendar, results, glossary (once its PR is merged), and CSIT pages. Check public and protected routes separately: unauthenticated admin/CSIT-protected requests must remain protected.
-5. Check Worker build history, runtime logs, and errors. Confirm no 500s, missing D1 bindings, or authentication/configuration failures.
-6. Keep `https://nebnotes.pages.dev` as the canonical live website and rollback. Do not attach a production custom domain, change DNS, disconnect Pages, or delete the Pages project during the first Worker deployment.
-7. Only after the Worker is fully validated should the production hostname/canonical-origin cutover be planned separately. Keep Pages available for rollback until that cutover is stable.
+The Worker preview connection is active, but the production release is not complete. Before merging the candidate branch to `master` (the Workers Builds production branch):
 
-## Current status
+1. In the existing `nebnotes` Worker, confirm production `ANALYTICS_DB` and `MEDIA_DB` bindings point to the existing production databases.
+2. Copy the required production role/access and public-origin variables from the existing Pages environment into Worker **Production** runtime settings. Configure `TURNSTILE_SECRET_KEY`, `ANALYTICS_PSEUDONYM_PEPPER`, and `RESEND_API_KEY` as Worker secrets; configure `GITHUB_WEBHOOK_SECRET` only when that webhook is enabled. Never put secret values in Git, chat, or build logs.
+3. Add the exact Worker `workers.dev` hostname to Firebase Authentication's Authorized domains and Turnstile allowed hostnames for the validation environment. Do not remove `nebnotes.pages.dev`.
+4. Complete a real test-inbox flow on the Worker hostname: register, receive the Firebase verification email, open the link, refresh the session/token, confirm the verified claim, and verify that CSIT Unit 2+ and protected MCQ reads are rejected for anonymous/unverified users and accepted for a verified test user.
+5. Smoke-test student MCQ submission and the D1 attempt write, email/password and Google sign-in, Turnstile, role-gated admin/developer routes, media upload/read, and representative home/grade/glossary/chapter/CSIT pages. Inspect Worker runtime logs for 500s and binding/auth errors.
+6. Only after all checks pass should the candidate be merged and Workers Builds allowed to deploy the `master` production revision to the Worker's `workers.dev` hostname. Verify that deployment's commit SHA and smoke-test it again.
+7. Keep `https://nebnotes.pages.dev` as the canonical live website and rollback. Do not disconnect Pages, delete it, change DNS, or claim that `pages.dev` has moved to the Worker. Plan a separate hostname cutover only when a suitable Worker custom domain is available and the Worker is stable.
 
-- Repository CI has already verified the OpenNext build, Worker contract, D1 migration files, and browser tests on the glossary branch.
-- The GitHub Actions deployment workflow that required a manually supplied `CLOUDFLARE_API_TOKEN` is intentionally not used; native Workers Builds is the deployment path.
-- The current Pages site remains unchanged. No Worker deployment or production hostname cutover is claimed until the Cloudflare dashboard connection has completed successfully.
+Do not merge solely because GitHub CI passes or a branch preview says **Deployed**. Those results do not prove production secrets are configured or Firebase email verification works.
+
+## Verified status for PR #84 (2026-12-21)
+
+- Latest candidate commit: `84437be7907e42ac18fe9fa271f8c95ded1c28de`.
+- GitHub Actions run `50786152857` completed successfully with all 39 CI steps passing, including Python Studio tests, glossary/SEO checks, TypeScript, Next.js/OpenNext builds, Worker contract, local D1 migration checks, responsive/keyboard browser tests, and Python Studio preview browser tests.
+- Cloudflare Workers Builds reports the exact candidate commit deployed as a **branch Preview** at `https://c07f22ec-nebnotes.thisiskrishnashah.workers.dev`. This is not a production deployment and does not replace the existing Pages site.
+- Cloudflare Pages still serves `https://nebnotes.pages.dev` from the earlier production commit `29afc4cd6377189d52454ad23d27377207e8a6a8`. The Pages project continues to use the legacy `@cloudflare/next-on-pages` build configuration, which is incompatible with the current Next.js 16 / OpenNext Worker setup. Keep it intact as rollback.
+- The exact Worker production runtime secrets/bindings have not been independently verified from this chat. The Firebase Authorized Domains entry for the Worker hostname and a real test-inbox email-verification smoke test have not been confirmed.
+- No production Worker release, canonical hostname cutover, or production Firebase verification is claimed. Keep PR #84 open until those external checks are completed.
