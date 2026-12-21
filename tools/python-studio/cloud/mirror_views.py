@@ -788,7 +788,17 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             if choice is None:
                 return
             if choice:
-                self._save_private_cloud_draft()
+                try:
+                    self._save_current_private_record()
+                except Exception as exc:
+                    messagebox.showerror(
+                        "MCQ not saved",
+                        "The current question could not be saved, so its order was not changed.\n\n" + str(exc),
+                        parent=self,
+                    )
+                    return
+            else:
+                self._new_mcq()
         self.mcqs[idx], self.mcqs[target] = self.mcqs[target], self.mcqs[idx]
         self._render_mcq_listbox(select_index=target)
         try:
