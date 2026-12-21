@@ -85,7 +85,7 @@ def check_github_connection(repo: str = "krishnakumar-hq/nebnotes", token_overri
         except Exception:
             username = "authenticated-user"
         if not data.get("private", False):
-            return GitHubAuthSession(connected=False, can_push=False, repo=repo, source=source, error="Target repository is not private.")
+            return GitHubAuthSession(connected=False, can_push=False, repo=repo, source=source, error="GitHub cloud drafts are disabled because this repository is public. The python-studio-drafts branch is publicly readable. Do not store unpublished questions, answers or answer keys there. Cloud drafts require a private repository.")
         perms = data.get("permissions") or {}
         can_push = bool(perms.get("push", False))
         if not can_push:
