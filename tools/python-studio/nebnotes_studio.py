@@ -49,6 +49,7 @@ from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
 from cloud.static_publisher import find_static_source_module, merge_published_mcq_registry, publish_static_record_pr
 from cloud.published_mcqs import split_csit_mcq_questions
+from cloud.qa_importer import build_school_qa_drafts, parse_qa_text
 from cloud.studio_updater import read_installed_version
 from cloud.workspace_views import DiagnosticsPanel, HomePanel, OrderedBlockEditor, SettingsUpdatesPanel
 
@@ -1784,6 +1785,194 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
         shutil.rmtree(worktree, ignore_errors=True)
 
 
+
+def _bulk_question_records_match(content_type: str, existing: dict, candidate: dict) -> bool:
+    """Return true only when an existing public item is the same Q&A record."""
+    common = ("id", "grade", "subjectId", "chapterId", "questionText")
+    if any(existing.get(key) != candidate.get(key) for key in common):
+        return False
+    if content_type == "school-important":
+        keys = ("fullVerifiedAnswer", "marks", "category", "importanceRating")
+    else:
+        keys = ("type", "content", "finalAnswer", "marks")
+    return all(existing.get(key) == candidate.get(key) for key in keys)
+
+
+def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
+    """Publish one lesson's short/long Q&A batch in a single reviewable PR."""
+    allowed_types = {"school-question", "school-numerical", "school-important"}
+    if not isinstance(drafts, list) or not drafts or len(drafts) > 250:
+        raise ValueError("A bulk Q&A publication must contain between 1 and 250 questions.")
+    if any(not isinstance(item, dict) for item in drafts):
+        raise ValueError("Every bulk Q&A item must be a structured draft.")
+    types = {str(item.get("contentType") or "") for item in drafts}
+    if len(types) != 1 or not types.issubset(allowed_types):
+        raise ValueError("Bulk publishing supports one school short/long-answer, numerical or important-question type at a time. MCQs use the separate MCQ manager.")
+    kind = next(iter(types))
+    if any(item.get("sourcePath") for item in drafts):
+        raise ValueError("Bulk import creates new questions only. Edit existing published records through the source-specific editor.")
+    context_signatures = {
+        json.dumps(item.get("context") or {}, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        for item in drafts
+    }
+    if len(context_signatures) != 1:
+        raise ValueError("All pasted questions must belong to exactly the same Grade, Subject, Chapter, Topic and Subtopic.")
+    context = drafts[0].get("context") or {}
+    if (
+        context.get("programme") != "school"
+        or not context.get("subjectId")
+        or not context.get("chapterId")
+        or str(context.get("grade")) not in {str(n) for n in range(6, 13)}
+    ):
+        raise ValueError("Select a valid school Grade, Subject and Chapter before bulk publishing.")
+    ids = [str(item.get("id") or "") for item in drafts]
+    if any(not re.fullmatch(r"draft-qa-[0-9a-f]{20}", value) for value in ids) or len(set(ids)) != len(ids):
+        raise ValueError("Bulk Q&A draft IDs are invalid or duplicated. Re-parse the pasted questions.")
+    titles = [str(item.get("title") or "").strip() for item in drafts]
+    if any(not title for title in titles):
+        raise ValueError("Every imported question needs a title.")
+
+    token = get_github_token()
+    remote = run_git(repo, "remote", "get-url", "origin").stdout.strip()
+    if not re.search(r"github\.com[:/]krishnakumar-hq/nebnotes(?:\.git)?$", remote, re.I):
+        raise RuntimeError("Git origin must be krishnakumar-hq/nebnotes.")
+
+    fingerprint_payload = [
+        {key: item.get(key) for key in ("id", "contentType", "title", "question", "body", "fields", "context")}
+        for item in drafts
+    ]
+    fingerprint = hashlib.sha256(
+        json.dumps(fingerprint_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()[:12]
+    location = slug(str(context.get("label") or f"grade-{context.get('grade')}-{context.get('chapterId')}"))[:24]
+    branch = f"content-studio/bulk-qa-{location}-{fingerprint}"
+
+    run_git(repo, "fetch", "origin", "master")
+    existing_branch = run_git(
+        repo, "ls-remote", "--heads", "origin", f"refs/heads/{branch}", check=False
+    ).stdout.strip()
+    if existing_branch:
+        existing_pr = github_find_pr_by_branch(token, branch)
+        if existing_pr:
+            head_sha = (existing_pr.get("head") or {}).get("sha", "")
+            return {
+                "branch": branch, "commit": head_sha,
+                "pr_number": existing_pr.get("number"), "pr_url": existing_pr.get("html_url"),
+                "state": existing_pr.get("state", "open"),
+                "merge_commit_sha": existing_pr.get("merge_commit_sha"),
+                "existing": True, "published_count": len(drafts), "skipped_count": 0,
+                "auto_merge_message": "An identical bulk Q&A version already has a GitHub PR. Reused it instead of creating a duplicate.",
+            }
+        raise RuntimeError(
+            f"A remote branch already exists for this exact bulk import ({branch}), but no matching PR was found. No overwrite or force-push was attempted."
+        )
+
+    worktree = Path(tempfile.gettempdir()) / ("nebnotes-bulk-qa-" + uuid.uuid4().hex[:10])
+    base = run_git(repo, "rev-parse", "origin/master").stdout.strip()
+    run_git(repo, "worktree", "add", "--detach", str(worktree), base)
+    try:
+        link_installed_node_modules(repo, worktree)
+        courses = load_courses(worktree)
+        school_catalog = load_school_catalog(worktree, dependency_root=repo)
+        records_to_add: list[tuple[dict, dict, Path]] = []
+        skipped = 0
+        asset_references: set[str] = set()
+
+        for draft in drafts:
+            row_type, record = validate_draft(draft, courses, school_catalog)
+            if row_type not in {"questions", "important"}:
+                raise ValueError(f"Bulk Q&A generated an unsupported destination: {row_type}")
+            if record.get("_publishedMcqs"):
+                raise ValueError("Bulk Q&A cannot contain MCQs. Use the dedicated MCQ manager.")
+            relative = target_for(draft)
+            destination = worktree / relative
+            if destination.exists():
+                existing_record = json.loads(destination.read_text(encoding="utf-8"))
+                if _bulk_question_records_match(kind, existing_record, record):
+                    skipped += 1
+                    continue
+                raise ValueError(
+                    f"Question ID {draft['id']} already exists in the public registry with different content. No overwrite was made."
+                )
+            records_to_add.append((draft, record, relative))
+            asset_references.update(referenced_public_assets(draft, record))
+
+        if not records_to_add:
+            raise ValueError(
+                f"All {len(drafts)} imported questions already exist unchanged on master. No duplicate PR was created."
+            )
+
+        for _draft, record, relative in records_to_add:
+            destination = worktree / relative
+            atomic_json(destination, record)
+
+        media_paths = copy_public_assets(repo, worktree, sorted(asset_references))
+        integrate_registries(worktree)
+        run_git(worktree, "diff", "--check")
+
+        test_dir = repo / "tools" / "python-studio" / "tests"
+        if test_dir.is_dir():
+            checks = subprocess.run(
+                [sys.executable, "-m", "unittest", "discover", "-s", str(test_dir), "-p", "test_*.py", "-v"],
+                cwd=repo, text=True, encoding="utf-8", errors="replace",
+                capture_output=True, timeout=240,
+            )
+            if checks.returncode:
+                detail = (checks.stdout + checks.stderr)[-10000:]
+                raise RuntimeError("Python Content Studio tests failed; the bulk PR was not pushed.\n" + detail)
+
+        registry_paths = publication_registry_paths(kind)
+        record_paths = [relative.as_posix() for _draft, _record, relative in records_to_add]
+        allowed_staged = set(record_paths) | set(registry_paths) | set(media_paths)
+        run_git(worktree, "add", "--", *sorted(allowed_staged))
+        staged = run_git(worktree, "diff", "--cached", "--name-only").stdout.splitlines()
+        unexpected = sorted(set(staged) - allowed_staged)
+        if unexpected:
+            raise RuntimeError("Bulk publishing stopped because unrelated files entered the staged set: " + ", ".join(unexpected))
+        if not staged:
+            raise RuntimeError("No approved files were generated for the bulk Q&A import.")
+
+        run_git(
+            worktree, "commit",
+            "-m", f"content: publish {len(records_to_add)} Q&A items — {titles[0][:55]}",
+        )
+        commit = run_git(worktree, "rev-parse", "HEAD").stdout.strip()
+        run_git(worktree, "push", "origin", f"HEAD:refs/heads/{branch}")
+
+        title_summary = "; ".join(titles[:4])
+        if len(titles) > 4:
+            title_summary += f"; and {len(titles) - 4} more"
+        pr_body = (
+            "## Bulk question-and-answer publication\n\n"
+            f"- Curriculum destination: {context.get('label', 'School lesson')}\n"
+            f"- Question type: {drafts[0].get('contentLabel')}\n"
+            f"- Questions in this import: **{len(drafts)}**\n"
+            f"- New records in this PR: **{len(records_to_add)}**\n"
+            f"- Already-present identical records skipped: **{skipped}**\n"
+            f"- Commit: {commit}\n\n"
+            "Each question and answer is stored as its own record under the selected lesson. "
+            "The batch was validated against the current master curriculum catalogue. "
+            "MCQs are excluded and must use the secure MCQ manager.\n\n"
+            f"Included questions: {title_summary}\n\n"
+            "This is one reviewable content PR. It is not merged or deployed automatically; "
+            "review the complete diff and required checks before merging."
+        )
+        pr = github_create_pr(token, f"Bulk Q&A ({len(records_to_add)}): {titles[0][:150]}", pr_body, branch, draft=True)
+        return {
+            "branch": branch, "commit": commit, "pr_number": pr.get("number"),
+            "pr_url": pr.get("html_url"), "state": pr.get("state", "open"),
+            "merge_commit_sha": pr.get("merge_commit_sha"), "existing": False,
+            "published_count": len(records_to_add), "skipped_count": skipped,
+            "media_asset_paths": media_paths, "staged_paths": staged,
+            "auto_merge_message": "One draft PR created for the complete Q&A batch; it remains open for review.",
+        }
+    finally:
+        run_git(repo, "worktree", "remove", "--force", str(worktree), check=False)
+        shutil.rmtree(worktree, ignore_errors=True)
+
+
+
+
 class DraftLibrary(tk.Toplevel):
     def __init__(self, master, on_open, filter_context: dict | None = None):
         super().__init__(master)
@@ -2001,6 +2190,8 @@ class ContentStudio(tk.Tk):
         self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(VISIBLE_CONTENT_LABELS),state="readonly",width=39); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
         ttk.Label(root,text="Choose the lesson once. Notes, answers, numericals and other types are separate items under that same lesson; switching type saves the current item and restores the saved item for the new type. MCQ opens the lesson-linked MCQ bank in a separate window and returns here when you close it. Use “New item in this lesson” for another item of the current type.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
+        self.bulk_qa_button=ttk.Button(row2,text="Paste multiple Q&A…",command=self._open_bulk_qa_import)
+        self.bulk_qa_button.pack(side="right",padx=4)
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
         ttk.Button(row2,text="Draft Library…",command=self._draft_library).pack(side="right",padx=4)
         ttk.Button(row2,text="This lesson’s drafts…",command=self._drafts_for_current_lesson).pack(side="right",padx=4)
@@ -2154,6 +2345,8 @@ class ContentStudio(tk.Tk):
                 state="normal" if self.programme.get().startswith("School") else "disabled"
             )
         kind=CONTENT_TYPES.get(self.content_label.get(), "")
+        if hasattr(self, "bulk_qa_button"):
+            self.bulk_qa_button.configure(state="normal" if kind in {"school-question", "school-numerical", "school-important"} and self.programme.get().startswith("School") else "disabled")
         try:
             current_fields=self._read_fields()
         except Exception:
@@ -2189,7 +2382,7 @@ class ContentStudio(tk.Tk):
             hint="This is the chapter-notes record for the selected Grade / Subject / Chapter. Type Markdown + LaTeX directly in the source tab. To add short answers, long answers, numericals or important questions, change Content type — the saved notes will reopen when you switch back. All resource types use this same chapter location."
         elif kind in {"school-question", "school-numerical", "school-important"}:
             title="Answer / worked solution"
-            hint="Write the exact question in Question / prompt. Write the answer in the main editor below. The selected answer type is saved separately for this chapter. Use New item in this lesson to create another question of the same type."
+            hint="For one item, put the question in Question / prompt and its answer below. For a whole question bank, use Paste multiple Q&A… to paste all numbered questions and answers once and create one review PR. MCQs remain in the separate MCQ manager."
         elif kind == "school-assignment":
             title="Assignment instructions / solution"
             hint="Use Advanced fields → subQuestions for multiple parts. The Question / prompt and this content box are used for a single-part assignment."
@@ -3979,6 +4172,187 @@ class ContentStudio(tk.Tk):
         self.status.set(
             f"New {label.lower()} · attached to the same selected lesson · save this item separately."
         )
+
+    def _open_bulk_qa_import(self):
+        """Paste a whole lesson Q&A set and publish it as one reviewable PR."""
+        label = self.content_label.get()
+        kind = CONTENT_TYPES.get(label, "")
+        if kind not in {"school-question", "school-numerical", "school-important"}:
+            messagebox.showinfo(
+                "Choose a question type",
+                "Select Very short answer, Short answer, Long answer, Numerical or Important question first. MCQs have their own manager.",
+                parent=self,
+            )
+            return
+        if not self.programme.get().startswith("School"):
+            messagebox.showinfo("School lesson required", "Bulk Q&A import is for School Grades 6–12. CSIT MCQs and resources use their dedicated tools.", parent=self)
+            return
+        try:
+            context = dict(self.active_context or self._context())
+            if not self._persist_before_selection_change(
+                content_label=self.active_content_label or label,
+                context=self.active_context or context,
+            ):
+                return
+            base_fields = self._read_fields()
+            base_fields["type"] = question_type_for_label(label) if kind in {"school-question", "school-numerical"} else base_fields.get("type")
+        except Exception as exc:
+            messagebox.showerror("Cannot start bulk import", str(exc), parent=self)
+            return
+
+        window = tk.Toplevel(self)
+        window.title("Paste multiple questions and answers")
+        window.geometry("1000x760")
+        window.minsize(820, 620)
+        window.transient(self)
+        window.grab_set()
+
+        shell = ttk.Frame(window, padding=14)
+        shell.pack(fill="both", expand=True)
+        ttk.Label(shell, text=f"Paste all {label.lower()} items at once", font=("Segoe UI", 16, "bold")).pack(anchor="w")
+        destination_label = context.get("label") or (
+            f"Grade {context.get('grade')} · {context.get('subjectName') or context.get('subjectId')} · "
+            f"{context.get('chapterTitle') or context.get('chapterId')}"
+        )
+        ttk.Label(
+            shell,
+            text=(
+                f"Destination: {destination_label}\n"
+                "Paste the complete question bank. Each question needs an Answer, Ans or Solution label. "
+                "Markdown and LaTeX are kept as written. The importer creates separate question records and one reviewable GitHub PR."
+            ),
+            wraplength=940, justify="left", foreground="#475569",
+        ).pack(anchor="w", pady=(5, 8))
+
+        format_box = ttk.LabelFrame(shell, text="Accepted paste format", padding=8)
+        format_box.pack(fill="x", pady=(0, 8))
+        format_hint = (
+            "Question 1: Write the complete question here.\n"
+            "Answer:\n"
+            "Write the complete answer here. Multiple paragraphs and LaTeX are allowed.\n\n"
+            "Question 2: Write the next question here.\n"
+            "Solution:\n"
+            "Write its answer here."
+        )
+        sample = tk.Text(format_box, height=6, wrap="word", font=("Consolas", 9), padx=8, pady=6)
+        sample.pack(fill="x")
+        sample.insert("1.0", format_hint)
+        sample.configure(state="disabled")
+
+        ttk.Label(shell, text="Paste your full question-and-answer set below:", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(3, 4))
+        paste_area = ttk.Frame(shell)
+        paste_area.pack(fill="both", expand=True)
+        paste_scroll = ttk.Scrollbar(paste_area, orient="vertical")
+        paste_box = tk.Text(paste_area, wrap="word", undo=True, font=("Segoe UI", 10), padx=10, pady=8, yscrollcommand=paste_scroll.set)
+        paste_scroll.configure(command=paste_box.yview)
+        paste_scroll.pack(side="right", fill="y")
+        paste_box.pack(side="left", fill="both", expand=True)
+
+        preview_frame = ttk.LabelFrame(shell, text="Import preview", padding=8)
+        preview_frame.pack(fill="x", pady=(8, 6))
+        preview_status = tk.StringVar(value="Paste your items, then click Preview questions.")
+        ttk.Label(preview_frame, textvariable=preview_status, foreground="#176B3A").pack(anchor="w")
+        preview_tree = ttk.Treeview(preview_frame, columns=("number", "question"), show="headings", height=5)
+        preview_tree.heading("number", text="No.")
+        preview_tree.heading("question", text="Question detected")
+        preview_tree.column("number", width=65, stretch=False)
+        preview_tree.column("question", width=800, stretch=True)
+        preview_tree.pack(fill="x", pady=(4, 0))
+        parsed_state = {"items": None}
+
+        def clear_preview(_event=None):
+            parsed_state["items"] = None
+            preview_status.set("Paste changed. Preview the questions again before creating a PR.")
+            for item_id in preview_tree.get_children():
+                preview_tree.delete(item_id)
+            publish_button.configure(state="disabled")
+
+        def preview_questions():
+            try:
+                items = parse_qa_text(paste_box.get("1.0", "end-1c"))
+                parsed_state["items"] = items
+                for item_id in preview_tree.get_children():
+                    preview_tree.delete(item_id)
+                for item in items[:100]:
+                    question = " ".join(item["question"].split())
+                    preview_tree.insert("", "end", values=(item["number"], question[:180]))
+                more = f" ({len(items) - 100} more not shown)" if len(items) > 100 else ""
+                preview_status.set(f"{len(items)} complete question-and-answer pairs detected{more}. Every pair will become a separate record.")
+                publish_button.configure(text=f"Create one review PR for {len(items)} questions", state="normal")
+            except Exception as exc:
+                parsed_state["items"] = None
+                preview_status.set("Import could not be parsed.")
+                for item_id in preview_tree.get_children():
+                    preview_tree.delete(item_id)
+                publish_button.configure(state="disabled")
+                messagebox.showerror("Check the pasted format", str(exc), parent=window)
+
+        def create_batch_pr():
+            items = parsed_state.get("items")
+            if not items:
+                messagebox.showinfo("Preview first", "Click Preview questions after pasting your content.", parent=window)
+                return
+            try:
+                drafts = build_school_qa_drafts(
+                    items, context, content_label=label, content_type=kind,
+                    base_fields=base_fields,
+                    summary=self.summary_var.get().strip(),
+                )
+                DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
+                for draft in drafts:
+                    draft_path = DRAFT_ROOT / (draft["id"] + ".json")
+                    if draft_path.exists():
+                        existing = json.loads(draft_path.read_text(encoding="utf-8"))
+                        same = (
+                            existing.get("contentType") == draft["contentType"]
+                            and existing.get("context") == draft["context"]
+                            and existing.get("question") == draft["question"]
+                            and existing.get("body") == draft["body"]
+                        )
+                        if not same:
+                            raise ValueError(f"Private draft ID conflict for question {draft['title']}. Existing draft was left unchanged.")
+                    else:
+                        atomic_json(draft_path, draft)
+                self.status.set(f"Saved {len(drafts)} pasted questions privately · preparing one review PR…")
+                self.update_idletasks()
+                result = publish_drafts_batch(drafts, ROOT)
+                for draft in drafts:
+                    try:
+                        self._record_publication(draft, result)
+                    except Exception:
+                        pass
+                self.status.set(
+                    f"Bulk Q&A complete · {result.get('published_count', len(drafts))} new questions in PR #{result.get('pr_number')}"
+                )
+                messagebox.showinfo(
+                    "One bulk Q&A PR created",
+                    f"Questions imported: {len(drafts)}\n"
+                    f"New records in PR: {result.get('published_count', len(drafts))}\n"
+                    f"Identical records already on the website: {result.get('skipped_count', 0)}\n\n"
+                    f"Pull request: {result.get('pr_url')}\n\n"
+                    "The separate question records and the lesson registry are included in one PR. "
+                    "Students will see them only after review, merge and successful website deployment.",
+                    parent=window,
+                )
+                if result.get("pr_url"):
+                    webbrowser.open(result["pr_url"])
+                window.destroy()
+            except Exception as exc:
+                self.status.set("Bulk Q&A was not published: " + str(exc))
+                messagebox.showerror(
+                    "Bulk Q&A publication failed",
+                    "Your paste and local private drafts have been kept. No direct change was made to master.\n\n" + str(exc),
+                    parent=window,
+                )
+
+        paste_box.bind("<KeyRelease>", clear_preview)
+        action_row = ttk.Frame(shell)
+        action_row.pack(fill="x", pady=(6, 0))
+        ttk.Button(action_row, text="Preview questions", command=preview_questions).pack(side="left")
+        publish_button = ttk.Button(action_row, text="Create one review PR", command=create_batch_pr, state="disabled")
+        publish_button.pack(side="left", padx=7)
+        ttk.Button(action_row, text="Close", command=window.destroy).pack(side="right")
+        paste_box.focus_set()
 
     def _load_published(self):
         try:
