@@ -38,9 +38,10 @@ MAX_BULK_QUESTIONS = 250
 
 
 def _clean_marker_line(value: str) -> str:
+    """Remove only wrappers around a leading marker, not authored Markdown."""
     line = value.strip()
     line = re.sub(r"^\s{0,3}#{1,6}\s*", "", line)
-    line = line.replace("**", "").replace("__", "")
+    line = re.sub(r"^(?:\*\*(.*?)\*\*|__(.*?)__)", lambda match: match.group(1) or match.group(2), line)
     return line.strip()
 
 
