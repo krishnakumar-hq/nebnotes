@@ -192,4 +192,4 @@ Still not verified end-to-end:
 - A real managed-media upload and retrieval.
 - A controlled content update, version-conflict test, restore, PR preview review, merge, and live-page verification.
 
-The Studio does not yet provide its own Firebase administrator sign-in. D1/CSIT/calendar/media operations therefore remain unavailable unless you obtain a short-lived Admin Firebase ID token through an approved secure process. GitHub cloud drafts and GitHub PR publishing use GitHub CLI authentication and do not require that Firebase token.
+The Studio does not yet provide its own Firebase administrator sign-in. D1/CSIT/calendar/media operations therefore remain unavailable unless you obtain a short-lived Admin Firebase ID token through an approved secure process. GitHub PR publishing uses GitHub CLI authentication and does not require that Firebase token. Cloud draft storage is separately disabled while the repository is public.
