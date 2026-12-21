@@ -314,14 +314,24 @@ async function runTests() {
   assert.equal(isDisposableEmailAddress('student@yahoo.com'), false);
   assert.equal(isDisposableEmailAddress('student@college.edu.np'), false);
   assert.equal(isDisposableEmailAddress('student@simplelogin.com'), false);
-  assert.equal(getRegistrationPasswordError('short'), 'Password must be at least 15 characters long.');
-  assert.equal(
-    getRegistrationPasswordError('a'.repeat(MIN_NEW_ACCOUNT_PASSWORD_LENGTH - 1)),
-    'Password must be at least 15 characters long.'
-  );
-  assert.equal(getRegistrationPasswordError('a'.repeat(MIN_NEW_ACCOUNT_PASSWORD_LENGTH)), null);
-  assert.equal(getRegistrationPasswordError(' pass phrase with spaces '), null);
-  assert.equal(getRegistrationPasswordError('A1!'.repeat(100)), null);
+  assert.equal(MIN_NEW_ACCOUNT_PASSWORD_LENGTH, 10);
+  // Valid 10-character password with all 4 classes
+  assert.equal(getRegistrationPasswordError('Abcdef12!@'), null);
+  // Valid password longer than 10 characters
+  assert.equal(getRegistrationPasswordError('NebNotes2026#Secure'), null);
+  assert.equal(getRegistrationPasswordError('Aa1!'.repeat(100)), null);
+  // 9-character password rejected
+  assert.match(getRegistrationPasswordError('Abcdef1!@') || '', /at least 10 characters/);
+  // Missing uppercase rejected
+  assert.match(getRegistrationPasswordError('abcdef12!@') || '', /uppercase/);
+  // Missing lowercase rejected
+  assert.match(getRegistrationPasswordError('ABCDEF12!@') || '', /lowercase/);
+  // Missing number rejected
+  assert.match(getRegistrationPasswordError('Abcdefgh!@') || '', /numerical digit/);
+  // Missing special symbol rejected
+  assert.match(getRegistrationPasswordError('Abcdef1234') || '', /special symbol/);
+  // Letters and numbers only rejected
+  assert.match(getRegistrationPasswordError('NebNotes1234') || '', /special symbol/);
   assert.equal(validateAndNormalizePhoneNumber('+977 12345').valid, false);
   assert.equal(validateAndNormalizePhoneNumber('+977 9841234567').value, '+977 9841234567');
   assert.equal(validateAndNormalizePhoneNumber('+91 98765-43210').value, '+91 9876543210');

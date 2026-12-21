@@ -5,7 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
 import { sanitizeReturnUrl } from '../../../lib/securityUtils';
-import { getRegistrationEmailError, getRegistrationPasswordError } from '../../../lib/registrationSecurity';
+import {
+  getPasswordPolicyChecks,
+  getRegistrationEmailError,
+  getRegistrationPasswordError,
+} from '../../../lib/registrationSecurity';
 import { bachelorStore } from '../../../lib/bachelorStore';
 import {
   NEPAL_BACHELOR_COLLEGES,
@@ -236,7 +240,7 @@ function RegisterContent() {
       } else if (e.code === 'auth/invalid-email') {
         setError('The email address provided is not properly formatted.');
       } else if (e.code === 'auth/weak-password') {
-        setError('Password is too weak. Please use at least 15 characters.');
+        setError('Password is too weak. Use at least 10 characters with uppercase, lowercase, a number, and a special symbol.');
       } else {
         setError(e.message || 'Could not complete registration. Please try again.');
       }
@@ -471,7 +475,7 @@ function RegisterContent() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder="At least 10 characters (A-Z, a-z, 0-9, symbol)"
                   className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl pl-3.5 pr-10 py-2.5 text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#0071E3] transition-colors"
                 />
                 <button
@@ -483,6 +487,25 @@ function RegisterContent() {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              {(() => {
+                const checks = getPasswordPolicyChecks(password);
+                const items = [
+                  { ok: checks.minLength, label: '10+ characters' },
+                  { ok: checks.hasUppercase, label: 'Uppercase (A–Z)' },
+                  { ok: checks.hasLowercase, label: 'Lowercase (a–z)' },
+                  { ok: checks.hasNumber, label: 'Number (0–9)' },
+                  { ok: checks.hasSymbol, label: 'Symbol (!@#$%&*)' },
+                ];
+                return (
+                  <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-[#6E6E73]" aria-label="Password requirements">
+                    {items.map((item) => (
+                      <li key={item.label} className={item.ok ? 'text-[#248A3D] font-medium' : 'text-[#6E6E73]'}>
+                        {item.ok ? '✓' : '•'} {item.label}
+                      </li>
+                    ))}
+                  </ul>
+                );
+              })()}
             </div>
 
             {/* Mandatory Mobile Number with Country Code Selector */}
