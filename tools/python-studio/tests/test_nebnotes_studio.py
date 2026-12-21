@@ -1356,6 +1356,54 @@ class ConsolidationEnhancementTests(unittest.TestCase):
         self.assertGreaterEqual(len(list(studio.TEMPLATES_DIR.glob("*.md"))), 20)
 
 
+class BulkQAPublishPreflightTests(unittest.TestCase):
+    def build_items(self):
+        context = {
+            "programme": "school",
+            "grade": "12",
+            "stream": "science",
+            "subjectId": "g12-sci-physics",
+            "subjectName": "Physics",
+            "chapterId": "g12-phy-c25",
+            "chapterTitle": "Periodic Motion",
+            "label": "Grade 12 · Physics · Periodic Motion",
+        }
+        return studio.build_school_qa_drafts(
+            [
+                {"number": "1", "question": "Define amplitude.", "answer": "Maximum displacement."},
+                {"number": "2", "question": "Define time period.", "answer": "Time for one oscillation."},
+            ],
+            context,
+            content_label="Long answer question",
+            content_type="school-question",
+            base_fields={"type": "la", "marks": 5},
+        )
+
+    def test_mixed_chapter_batch_is_refused_before_github_auth(self):
+        drafts = self.build_items()
+        drafts[1]["context"] = dict(drafts[1]["context"], chapterId="g12-phy-c24")
+        with mock.patch.object(studio, "get_github_token") as auth:
+            with self.assertRaisesRegex(ValueError, "exactly the same"):
+                studio.publish_drafts_batch(drafts, Path(tempfile.gettempdir()))
+        auth.assert_not_called()
+
+    def test_mcq_batch_is_refused_before_github_auth(self):
+        draft = self.build_items()[0]
+        draft["contentType"] = "school-mcq-draft"
+        with mock.patch.object(studio, "get_github_token") as auth:
+            with self.assertRaisesRegex(ValueError, "MCQs use the separate MCQ manager"):
+                studio.publish_drafts_batch([draft], Path(tempfile.gettempdir()))
+        auth.assert_not_called()
+
+    def test_batch_requires_unique_studio_qa_ids(self):
+        drafts = self.build_items()
+        drafts[1]["id"] = drafts[0]["id"]
+        with mock.patch.object(studio, "get_github_token") as auth:
+            with self.assertRaisesRegex(ValueError, "invalid or duplicated"):
+                studio.publish_drafts_batch(drafts, Path(tempfile.gettempdir()))
+        auth.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
