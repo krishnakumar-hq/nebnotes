@@ -7,10 +7,11 @@ Website: https://nebnotes.pages.dev
 
 ## Which Studio version should you run?
 
-The updated lesson workspace and secure student MCQ workflow are in **PR #84**, branch `feature/secure-published-mcq-20261220`.
+The current release is **Python Studio 2.2.1** on `master`. It includes the secure student MCQ workflow from PR #84 and the paste-once school Q&A importer from PR #89.
 
-- While PR #84 is open, use that feature branch in the integration checkout below. The current `master` branch does not yet contain the new secure public-MCQ workflow.
-- After PR #84 is reviewed, merged and deployed, switch the integration checkout back to `master`.
+- Use the latest `master` branch; do not use the old PR #84 feature branch.
+- The **Paste Q&A bank once…** workflow is for Very Short, Short, Long, Numerical and Important questions.
+- MCQs continue to use their separate secure MCQ manager.
 - Keep the separate preservation checkout `C:\\Krishna\\EduAPP` untouched. Do not copy individual Python files into it.
 
 The intended integration checkout is:
@@ -30,17 +31,9 @@ Use that existing folder. Do not clone over it or overwrite the preservation che
 
 The launcher creates a Python virtual environment under tools/python-studio/.venv and installs the pinned Pillow dependency. It also writes a startup log under tools/python-studio/logs. These are local runtime files, not website content.
 
-## 2. Sync the branch before launching
+## 2. Sync the release before launching
 
-Use GitHub Desktop with the existing integration checkout:
-
-1. Select the `nebnotes` repository at `C:\\Krishna\\EduAPP-cloud-studio-integration`.
-2. Click **Fetch origin**.
-3. Open **Current Branch** and select `feature/secure-published-mcq-20261220`.
-4. Click **Pull origin**.
-5. Confirm the branch name is exactly `feature/secure-published-mcq-20261220` before launching this PR's version.
-
-After PR #84 has been merged and the secure MCQ feature deployed, switch to `master` and pull the merge. Do not switch to `master` early expecting the new MCQ workflow to be present.
+Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is the source of Python Studio 2.2.1.
 
 ## 3. Launch the app
 
@@ -54,15 +47,15 @@ Do not launch the old Python editor from a different checkout. The application d
 
 ## 4. Connect to GitHub cloud drafts
 
-The Studio retrieves GitHub authentication from GitHub CLI or the GH_TOKEN / GITHUB_TOKEN process environment. The recommended method is GitHub CLI sign-in. The app checks that the account can write to the private repository before enabling cloud draft operations.
+The Studio can authenticate with GitHub CLI or the GH_TOKEN / GITHUB_TOKEN process environment. Cloud draft storage is intentionally allowed only when the target GitHub repository is **private**.
 
-The cloud draft store is the separate branch:
+**Current limitation — important:** `krishnakumar-hq/nebnotes` is a **public** repository. Its `python-studio-drafts` branch is therefore publicly readable too. The Studio's GitHub connection check rejects this public repository and disables **Save to Cloud** / **Cloud Drafts & Revs** rather than pretending those drafts are private. Do not store unpublished answers, MCQ answer keys, student information or confidential content on this public branch. Existing files on that branch remain publicly visible until the repository owner changes the repository visibility or moves the drafts into a genuinely private repository.
+
+The branch link is:
 
 https://github.com/krishnakumar-hq/nebnotes/tree/python-studio-drafts
 
-Use the Studio's **Save to Cloud** action to create or update a remote draft. Use **Cloud Drafts & Revs** to find drafts, review revisions, and restore an earlier version. Cloud drafts are saved under content-studio/drafts, with revision snapshots under content-studio/revisions and an index under content-studio/metadata.
-
-**Do not merge python-studio-drafts into master.** It is a private data-storage branch, not a software feature branch. It is intentionally separate from the website's production code.
+**Do not merge `python-studio-drafts` into `master`.** It is a separate draft-data branch, not a software feature branch. A branch in a public repository is not private merely because its name is unfamiliar or it is not linked from the website.
 
 ### Local drafts versus cloud drafts — read this carefully
 
@@ -127,6 +120,12 @@ Use **Site Library & Sync** to identify the record and verify its source and ver
 
 Do not use the generic composer to try to overwrite an arbitrary legacy TypeScript record. Static records and D1-managed records are different storage systems.
 
+### Short and long questions — paste the whole bank once
+
+Select the Grade, Stream, Subject, Chapter, Topic and Subtopic, then choose **Very short answer question**, **Short answer question**, or **Long answer question**. Click **Paste Q&A bank once…**. Paste the complete question-and-answer document into the large text area.
+
+Accepted starts include `Question 1:`, `Q1:`, or numbered headings such as `1. Question text`. Each question must have an `Answer:`, `Ans:`, or `Solution:` section. Answers may contain multiple paragraphs, Markdown and LaTeX. Click **Preview questions** to confirm the number of detected pairs, then create one reviewable GitHub PR for the entire batch. The importer creates a separate website record for each pair automatically; you do not need to open or edit each question individually. One batch can contain up to 250 pairs and must belong to the same selected lesson and question type. This importer does not handle MCQs.
+
 ### School MCQs
 
 Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. You can author one MCQ or use **Import batch…** to parse a source containing many questions, inspect entries marked `needs_review`, and click **Save ALL as Cloud Drafts**. Each parsed question is stored as a separate private draft under that exact lesson. Use **Load private drafts** to reopen it.
@@ -135,6 +134,8 @@ Use **MCQ bank for this chapter…** from the lesson composer. It inherits the s
 - **Load private drafts** lists saved private MCQs for the current lesson.
 - **Preview as Student** and **Preview in Website Renderer** let you inspect the question without publishing it.
 - **Create Public MCQ PR** validates the Published status, exact Grade/Subject/Chapter destination, four A–D options, correct answer and explanation. It adds the question to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens a GitHub PR.
+
+**Current MCQ content status:** The publishing and server-grading workflow is implemented, but `shared/data/publishedMcqs.json` is currently empty. The automated 22-item test uses synthetic questions; it does not mean the real Grade 12 Physics Chapter 25 question set has been entered.
 - Students see the question only after the content PR passes required checks, is reviewed and merged, and the production website deployment succeeds. The question/options are sent to the browser without the answer key. The server grades a verified student's submission and then returns correct/incorrect feedback and the explanation.
 
 **CSIT programming MCQs:** choose TU B.Sc. CSIT → Semester → Course → Unit in the main Study Content composer. Structured MCQs are extracted into the same server-only registry, keeping correctIndex out of the public course resource; long-answer questions remain in the normal resource. The published MCQ player appears on that matching CSIT Unit page.
