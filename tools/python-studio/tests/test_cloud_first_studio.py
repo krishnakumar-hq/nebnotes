@@ -64,6 +64,21 @@ class CloudDraftStoreTests(unittest.TestCase):
         with self.assertRaises(CloudDraftError):
             GitHubDraftStore(token="tok", branch="master")
 
+    def test_github_cloud_drafts_reject_public_repository(self):
+        repo_resp = mock.MagicMock()
+        repo_resp.__enter__.return_value.read.return_value = json.dumps({
+            "private": False,
+            "permissions": {"pull": True, "push": True},
+        }).encode("utf-8")
+        user_resp = mock.MagicMock()
+        user_resp.__enter__.return_value.read.return_value = b'{"login":"krishnakumar-hq"}'
+        with mock.patch("cloud.github_auth.urllib.request.urlopen", side_effect=[repo_resp, user_resp]):
+            sess = check_github_connection("krishnakumar-hq/nebnotes", token_override="tok")
+        self.assertFalse(sess.connected)
+        self.assertFalse(sess.can_push)
+        self.assertIn("repository is public", sess.error)
+        self.assertIn("publicly readable", sess.error)
+
     def test_github_auth_requires_push_permission(self):
         repo_resp = mock.MagicMock()
         repo_resp.__enter__.return_value.read.return_value = json.dumps({
