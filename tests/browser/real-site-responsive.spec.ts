@@ -162,7 +162,9 @@ test('student and administrator forms expose labelled fields and visible keyboar
     await expect(email).toBeVisible();
     await expect(email).toHaveAttribute('id', /.+/);
     const id = await email.getAttribute('id');
-    await expect(page.locator(`label[for="${id}"]`)).toBeVisible();
+    const associatedLabel = page.locator(`label[for="${id}"]`).filter({ visible: true });
+    await expect(associatedLabel).toHaveCount(1);
+    await expect(associatedLabel).toBeVisible();
     for (let attempt = 0; attempt < 30; attempt += 1) {
       if (await email.evaluate((element) => element === document.activeElement)) break;
       await page.keyboard.press('Tab');
