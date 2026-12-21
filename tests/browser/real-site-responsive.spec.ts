@@ -111,6 +111,10 @@ for (const route of pages) {
         await expect(page.locator('body')).toContainText('अनिवार्य नेपाली');
       }
       await expect(page.locator('body')).toBeVisible();
+      if (route.name === 'question-bank') {
+        await expect(page.getByRole('navigation', { name: 'Question bank pagination' })).toBeVisible();
+        await expect(page.locator('.question-bank-card')).toHaveCount(20);
+      }
       await page.screenshot({
         path: path.join(screenshotDir, `${route.name}-${viewport.name}.png`),
         fullPage: false,

@@ -17,6 +17,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
+const QUESTIONS_PER_PAGE = 20;
+
 const hasPublishedAnswer = (question: SolvedQuestion) => Boolean(
   question.finalAnswer?.trim()
   || question.intermediateSteps?.some((step) => step.trim())
@@ -50,6 +52,7 @@ function SolutionsContent() {
   const [selectedSolutionAvailability, setSelectedSolutionAvailability] = useState<string>(initialSolution);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
   const [mcqPracticeOpen, setMcqPracticeOpen] = useState(false);
+  const [questionPage, setQuestionPage] = useState(1);
 
   useEffect(() => {
     setSelectedGrade(searchParams.get('grade') || 'all');
@@ -304,6 +307,18 @@ function SolutionsContent() {
     if (selectedSolutionAvailability === 'unavailable' && hasAnswer) return false;
     return true;
   }), [questionsInScope, selectedMark, selectedSolutionAvailability]);
+
+  useEffect(() => {
+    setQuestionPage(1);
+  }, [filteredQuestions]);
+
+  const totalQuestionPages = Math.max(1, Math.ceil(filteredQuestions.length / QUESTIONS_PER_PAGE));
+  const paginatedQuestions = useMemo(() => {
+    const start = (questionPage - 1) * QUESTIONS_PER_PAGE;
+    return filteredQuestions.slice(start, start + QUESTIONS_PER_PAGE);
+  }, [filteredQuestions, questionPage]);
+  const firstQuestionNumber = filteredQuestions.length === 0 ? 0 : (questionPage - 1) * QUESTIONS_PER_PAGE + 1;
+  const lastQuestionNumber = Math.min(questionPage * QUESTIONS_PER_PAGE, filteredQuestions.length);
   const displayQuestionNumbers = useMemo(() => {
     const categoryCounts = new Map<string, number>();
     const numbers = new Map<string, number>();
@@ -693,7 +708,7 @@ function SolutionsContent() {
       {filteredQuestions.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <p className="text-sm font-medium text-[#6E6E73]">
-            Showing {filteredQuestions.length} questions
+            Showing {firstQuestionNumber}–{lastQuestionNumber} of {filteredQuestions.length} questions
           </p>
         </div>
       )}
@@ -717,7 +732,7 @@ function SolutionsContent() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredQuestions.map((q) => {
+          {paginatedQuestions.map((q) => {
             const subject = dataStore.getSubjectById(q.subjectId);
             const chapter = dataStore.getChapterForQuestion(q);
             const isLanguageSubject = subject
@@ -732,7 +747,7 @@ function SolutionsContent() {
             return (
               <div
                 key={q.id}
-                className="bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
+                className="question-bank-card min-w-0 max-w-full bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
               >
                 {/* Question Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
@@ -891,6 +906,32 @@ function SolutionsContent() {
               </div>
             );
           })}
+          {totalQuestionPages > 1 && (
+            <nav
+              aria-label="Question bank pagination"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E5EA] bg-white px-4 py-3"
+            >
+              <button
+                type="button"
+                onClick={() => setQuestionPage((current) => Math.max(1, current - 1))}
+                disabled={questionPage === 1}
+                className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <p aria-live="polite" className="text-sm font-medium text-[#6E6E73]">
+                Page {questionPage} of {totalQuestionPages}
+              </p>
+              <button
+                type="button"
+                onClick={() => setQuestionPage((current) => Math.min(totalQuestionPages, current + 1))}
+                disabled={questionPage === totalQuestionPages}
+                className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </nav>
+          )}
         </div>
       )}
     </div>
