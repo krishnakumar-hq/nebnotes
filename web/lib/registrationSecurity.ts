@@ -99,7 +99,7 @@ export function getPasswordPolicyChecks(password: string): PasswordPolicyChecks 
   };
 }
 
-export function getRegistrationPasswordError(password: string): string | null {
+export function getPasswordPolicyError(password: string): string | null {
   const checks = getPasswordPolicyChecks(password);
   const missing: string[] = [];
   if (!checks.minLength) missing.push(`at least ${MIN_NEW_ACCOUNT_PASSWORD_LENGTH} characters`);
@@ -110,4 +110,9 @@ export function getRegistrationPasswordError(password: string): string | null {
 
   if (missing.length === 0) return null;
   return `Password must include ${missing.join(', ')}.`;
+}
+
+/** Backwards-compatible name for registration forms; the policy is shared with password changes. */
+export function getRegistrationPasswordError(password: string): string | null {
+  return getPasswordPolicyError(password);
 }
