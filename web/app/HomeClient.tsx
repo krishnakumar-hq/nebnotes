@@ -177,7 +177,7 @@ export default function HomePage() {
                   </Link>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-                  <Link href="/bachelors" className="text-[#005A96] hover:underline">Bachelor&apos;s programmes</Link>
+                  <Link href="/bachelors" className="text-[#005A96] hover:underline">Explore Bachelor&apos;s Portal</Link>
                   <Link href="/solutions" className="text-[#005A96] hover:underline">Question bank</Link>
                   <Link href="/calendar" className="text-[#005A96] hover:underline">Academic calendar</Link>
                 </div>
