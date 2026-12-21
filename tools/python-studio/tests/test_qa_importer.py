@@ -1,8 +1,14 @@
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
 
-from qa_importer import build_school_qa_drafts, parse_qa_text
+STUDIO_DIR = Path(__file__).resolve().parents[1]
+if str(STUDIO_DIR) not in sys.path:
+    sys.path.insert(0, str(STUDIO_DIR))
+
+from cloud.qa_importer import build_school_qa_drafts, parse_qa_text
 
 
 CONTEXT = {
