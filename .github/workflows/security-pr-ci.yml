@@ -94,6 +94,12 @@ jobs:
       - name: Verify Admin Content Studio ordering, readers and calendar wiring
         run: npm run test:content-studio
 
+      - name: Verify curriculum, stream separation and student progress regressions
+        run: npm run test:redesign
+
+      - name: Verify B.Sc. CSIT protected content with isolated local D1 fixtures
+        run: npm run test:bachelors-access
+
       - name: Audit repository dependency tree
         run: |
           npm audit
