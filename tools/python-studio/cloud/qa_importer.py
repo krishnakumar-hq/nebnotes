@@ -117,6 +117,7 @@ def parse_qa_text(text: str, *, max_items: int = MAX_BULK_QUESTIONS) -> list[dic
                 "number": question_match.group(1) or str(len(records) + 1),
                 "question": [],
                 "answer": [],
+                "bare_numbered": False,
             }
             mode = "question"
             if question_match.group(2).strip():
@@ -128,7 +129,7 @@ def parse_qa_text(text: str, *, max_items: int = MAX_BULK_QUESTIONS) -> list[dic
         # after a blank line once the previous answer has started.
         if numbered_match and (
             current is None or (
-                mode == "answer" and previous_blank and current["answer"]
+                mode == "answer" and previous_blank and current["answer"] and current.get("bare_numbered")
             )
         ):
             if current is not None:
@@ -137,6 +138,7 @@ def parse_qa_text(text: str, *, max_items: int = MAX_BULK_QUESTIONS) -> list[dic
                 "number": numbered_match.group(1),
                 "question": [numbered_match.group(2).strip()],
                 "answer": [],
+                "bare_numbered": True,
             }
             mode = "question"
             previous_blank = False
