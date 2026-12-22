@@ -1,0 +1,201 @@
+"""One-paste importer for complete School chapter content packages.
+
+Section headings decide where content is stored. Notes become a ChapterNote;
+answer banks become individual SolvedQuestion records. This parser never
+guesses a question's type from LaTeX alone.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import re
+from datetime import datetime, timezone
+from typing import Any, Mapping
+
+from .qa_importer import build_school_qa_drafts, parse_qa_text, MAX_BULK_QUESTIONS
+
+
+_SECTION_PATTERNS = (
+    ("notes", re.compile(r"^(?:chapter\s+)?notes?$|^theory(?:\s+notes?)?$|^lesson\s+notes?$|^explanation(?:s)?$", re.I)),
+    ("vsa", re.compile(r"^(?:very\s+short|vsa)(?:\s+(?:answer\s+)?questions?)?$|^one[- ]word\s+answers?$", re.I)),
+    ("short", re.compile(r"^(?:short|sa)(?:\s+(?:answer\s+)?questions?)?$|^short\s+q\s*&\s*a$", re.I)),
+    ("long", re.compile(r"^(?:long|la)(?:\s+(?:answer\s+)?questions?)?$|^essay\s+questions?$", re.I)),
+    ("numerical", re.compile(r"^(?:numericals?|numerical\s+problems?|solved\s+numericals?|derivations?(?:\s*(?:and|&)\s*proofs?)?|proofs?)$", re.I)),
+    ("important", re.compile(r"^(?:important|exam[- ]important)(?:\s+questions?)?$", re.I)),
+)
+
+
+def _section_heading(line: str) -> str | None:
+    raw = line.strip()
+    is_marked = bool(re.match(r"^\s{0,3}#{1,6}\s+", raw))
+    heading = re.sub(r"^\s{0,3}#{1,6}\s*", "", raw)
+    heading = re.sub(r"^\*\*(.*?)\*\*$", r"\1", heading).strip()
+    heading = heading.rstrip(":").strip()
+    # Accept unmarked section labels commonly copied from PDFs, but avoid
+    # treating ordinary sentence text as a heading.
+    plain_label = len(heading) <= 64 and ("\n" not in heading)
+    if not is_marked and not (plain_label and (
+        heading.isupper() or heading.lower() in {
+            "chapter notes", "notes", "very short questions",
+            "very short answer questions", "short questions",
+            "short answer questions", "long questions",
+            "long answer questions", "numericals", "numerical problems",
+            "derivations", "derivations and proofs", "important questions",
+        }
+    )):
+        return None
+    normalized = re.sub(r"\s+", " ", heading).strip()
+    for key, pattern in _SECTION_PATTERNS:
+        if pattern.fullmatch(normalized):
+            return key
+    return None
+
+
+def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
+    """Split one pasted School chapter into notes and typed Q&A groups.
+
+    Recommended headings:
+      # Chapter Notes
+      # Very Short Answer Questions
+      # Short Answer Questions
+      # Long Answer Questions
+      # Numericals / Derivations
+      # Important Questions
+
+    Each Q&A item uses Question 1: ... followed by Answer:, Ans: or Solution:.
+    Markdown and LaTeX in all sections are preserved. Unrecognised headings stay
+    inside the current section, so normal note subheadings are not discarded.
+    """
+    if not isinstance(raw_text, str) or not raw_text.strip():
+        raise ValueError("Paste the complete chapter package first.")
+
+    sections: dict[str, list[str]] = {
+        "notes": [], "vsa": [], "short": [], "long": [],
+        "numerical": [], "important": [],
+    }
+    current = "notes"
+    for raw_line in raw_text.splitlines():
+        detected = _section_heading(raw_line)
+        if detected:
+            current = detected
+            continue
+        sections[current].append(raw_line.rstrip())
+
+    notes = "\n".join(sections["notes"]).strip()
+    question_groups: dict[str, list[dict[str, str]]] = {}
+    total_questions = 0
+    for key in ("vsa", "short", "long", "numerical", "important"):
+        source = "\n".join(sections[key]).strip()
+        if not source:
+            continue
+        items = parse_qa_text(source)
+        total_questions += len(items)
+        if total_questions > MAX_BULK_QUESTIONS:
+            raise ValueError(
+                f"This chapter package contains more than {MAX_BULK_QUESTIONS} questions. Split it into smaller chapter batches."
+            )
+        question_groups[key] = items
+
+    if not notes and not question_groups:
+        raise ValueError(
+            "No chapter content was detected. Add a Chapter Notes section or one of the supported question section headings."
+        )
+    return {
+        "notes": notes,
+        "question_groups": question_groups,
+        "counts": {key: len(value) for key, value in question_groups.items()},
+        "total_questions": total_questions,
+    }
+
+
+def build_school_chapter_package_drafts(
+    parsed: Mapping[str, Any],
+    context: Mapping[str, Any],
+    *,
+    base_fields: Mapping[str, Any] | None = None,
+    summary: str = "",
+) -> list[dict[str, Any]]:
+    """Build one notes draft plus separate question drafts for one School lesson."""
+    if not isinstance(context, Mapping):
+        raise ValueError("Select a School Grade, Subject and Chapter before importing.")
+    ctx = copy.deepcopy(dict(context))
+    if (
+        ctx.get("programme") != "school"
+        or not ctx.get("subjectId")
+        or not ctx.get("chapterId")
+        or str(ctx.get("grade") or "") not in {str(n) for n in range(6, 13)}
+    ):
+        raise ValueError("Select a valid School Grade, Subject and Chapter before importing.")
+
+    notes = str(parsed.get("notes") or "").strip()
+    groups = parsed.get("question_groups")
+    if not isinstance(groups, Mapping):
+        raise ValueError("The chapter package preview is invalid.")
+    labels = {
+        "vsa": ("Very short answer question", "school-question", "vsa"),
+        "short": ("Short answer question", "school-question", "sa"),
+        "long": ("Long answer question", "school-question", "la"),
+        "numerical": ("Numerical question", "school-numerical", "numerical"),
+        "important": ("Important question", "school-important", ""),
+    }
+    drafts: list[dict[str, Any]] = []
+    fields = copy.deepcopy(dict(base_fields or {}))
+    if notes:
+        identity = {
+            "kind": "school-notes",
+            "context": ctx,
+            "body": notes,
+            "summary": summary.strip(),
+        }
+        digest = hashlib.sha256(
+            json.dumps(identity, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()[:20]
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        drafts.append({
+            "schemaVersion": 2,
+            "id": "draft-chapter-" + digest,
+            "contentType": "school-notes",
+            "contentLabel": "Chapter notes",
+            "title": str(ctx.get("chapterTitle") or "Chapter Notes"),
+            "summary": summary.strip(),
+            "question": "",
+            "body": notes,
+            "fields": copy.deepcopy(fields),
+            "context": copy.deepcopy(ctx),
+            "status": "draft",
+            "createdAt": now,
+            "updatedAt": now,
+            "sourcePath": None,
+            "chapterPackage": {"section": "notes"},
+        })
+
+    total = 0
+    for key in ("vsa", "short", "long", "numerical", "important"):
+        items = groups.get(key) or []
+        if not items:
+            continue
+        if key not in labels:
+            raise ValueError(f"Unsupported chapter package section: {key}")
+        label, content_type, question_type = labels[key]
+        item_fields = copy.deepcopy(fields)
+        if question_type:
+            item_fields["type"] = question_type
+        built = build_school_qa_drafts(
+            items,
+            ctx,
+            content_label=label,
+            content_type=content_type,
+            base_fields=item_fields,
+            summary=summary,
+        )
+        for draft in built:
+            draft["chapterPackage"] = {"section": key}
+        drafts.extend(built)
+        total += len(built)
+
+    if not drafts:
+        raise ValueError("The chapter package is empty.")
+    if total > MAX_BULK_QUESTIONS:
+        raise ValueError(f"Import no more than {MAX_BULK_QUESTIONS} questions in one chapter package.")
+    return drafts
