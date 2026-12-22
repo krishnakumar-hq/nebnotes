@@ -47,8 +47,6 @@ def _section_heading(line: str) -> str | None:
             "very short answer questions and answers", "numericals", "numerical questions",
             "numerical questions and answers", "numerical problems", "derivation questions",
             "derivations", "derivations and proofs",
-            "long questions & answers", "long answer questions", "numericals",
-            "numerical problems", "derivations", "derivations and proofs",
             "numericals / derivations", "numerical / derivation", "proofs",
             "important questions", "important questions and answers",
         }
@@ -75,8 +73,9 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
       # Important Questions
 
     Each Q&A item uses Question 1: ... followed by Answer:, Ans: or Solution:.
-    Markdown and LaTeX in all sections are preserved. Unrecognised headings stay
-    inside the current section, so normal note subheadings are not discarded.
+    Markdown and LaTeX in all sections are preserved. Ordinary note subheadings
+    remain with notes; unsupported question-like headings are rejected so they
+    cannot silently leak into Chapter Notes.
     """
     if not isinstance(raw_text, str) or not raw_text.strip():
         raise ValueError("Paste the complete chapter package first.")
@@ -86,13 +85,10 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
         "numerical": [], "derivation": [], "mixed_numerical": [], "important": [],
     }
     current = "notes"
-    explicit_notes_heading = False
     for raw_line in raw_text.splitlines():
         detected = _section_heading(raw_line)
         if detected:
             current = detected
-            if detected == "notes":
-                explicit_notes_heading = True
             continue
 
         # Do not silently treat an unrecognised question-bank heading as a
@@ -102,8 +98,10 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
         heading = re.sub(r"^\s{0,3}#{1,6}\s*", "", raw).strip()
         heading = re.sub(r"^\*\*(.*?)\*\*$", r"\1", heading).strip()
         question_heading_pattern = r"\b(?:questions?|q\s*&\s*a|q&a|mcqs?|multiple\s+choice|numericals?|derivations?|proofs?)\b"
+        is_question_record = bool(re.match(r"^(?:Question|Q)\s*\d+\s*[:.)\-]\s*", raw, re.I))
         heading_candidate = bool(
-            heading
+            not is_question_record
+            and heading
             and len(heading) <= 80
             and (
                 re.match(r"^\s{0,3}#{1,6}\s+", raw)
