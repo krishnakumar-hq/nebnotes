@@ -3264,6 +3264,25 @@ class ContentStudio(tk.Tk):
         ctx.setdefault("label",f"Grade {ctx.get('grade')} / {ctx.get('subjectName')} / {ctx.get('chapterTitle')}")
         return ctx
 
+    def _snapshot_matches_local_draft(self, data: dict) -> bool:
+        """Check whether this exact editor state is already durably autosaved locally."""
+        if not isinstance(data, dict) or not data.get("id"):
+            return False
+        keys = (
+            "id", "contentType", "contentLabel", "title", "summary", "question",
+            "body", "fields", "fieldsText", "context", "dateInput", "dateSystem",
+            "sourcePath",
+        )
+        candidates = (DRAFT_ROOT / (str(data["id"]) + ".json"), DRAFT_ROOT / "recovery.json")
+        for candidate in candidates:
+            try:
+                saved = json.loads(candidate.read_text(encoding="utf-8"))
+            except (OSError, ValueError, TypeError):
+                continue
+            if isinstance(saved, dict) and all(saved.get(key) == data.get(key) for key in keys):
+                return True
+        return False
+
     def _persist_before_selection_change(self, content_label: str | None = None, context: dict | None = None) -> bool:
         """Persist the current editor snapshot before switching; False prevents a destructive switch."""
         if self.suppress_autosave:
@@ -3276,6 +3295,7 @@ class ContentStudio(tk.Tk):
                 pass
             self.autosave_job = None
 
+        data = None
         try:
             data = self._draft_data(
                 context_override=context,
@@ -3285,16 +3305,22 @@ class ContentStudio(tk.Tk):
             if not draft_has_authored_content(data):
                 return True
             DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
-            # The item-specific file is the primary source of truth. A failure
-            # here must cancel the transition and leave the editor untouched.
+            # The item-specific file is the primary source of truth.
             atomic_json(DRAFT_ROOT / (data["id"] + ".json"), data)
             self.current_id = data["id"]
         except Exception as exc:
+            # Autosave may already have written this exact item moments before a
+            # transient file-lock or antivirus error affected the final flush.
+            if data and self._snapshot_matches_local_draft(data):
+                self.current_id = data.get("id")
+                self.status.set("Current item was already autosaved locally; continuing safely.")
+                return True
             self.status.set("Previous lesson item could not be saved; selection was not changed: " + str(exc))
             messagebox.showerror(
                 "Current item not saved",
-                "Python Studio could not save the item you are editing. The current editor content has been kept open. "
-                "Fix the reported local draft/save problem before switching lessons or content types.\n\n" + str(exc),
+                "Python Studio could not verify a saved copy of the item you are editing. "
+                "The editor remains open and your text is still visible. Close other apps that may be locking the Drafts folder, "
+                "then retry.\n\n" + str(exc),
                 parent=self,
             )
             return False
@@ -4739,11 +4765,23 @@ class ContentStudio(tk.Tk):
                 pass
 
     def _close(self):
-        if not self._persist_before_selection_change(
+        if getattr(self, "_closing", False):
+            return
+        saved = self._persist_before_selection_change(
             content_label=self.active_content_label or self.content_label.get(),
             context=self.active_context,
-        ):
-            return
+        )
+        if not saved:
+            close_anyway = messagebox.askyesno(
+                "Close Python Studio?",
+                "A fresh local save could not be completed or verified. The editor is still open.\n\n"
+                "Choose Yes to close Python Studio now. Any text not present in Saved Drafts may be lost.\n"
+                "Choose No to keep the editor open and try saving again.",
+                parent=self,
+            )
+            if not close_anyway:
+                return
+        self._closing = True
         self._stop_preview_server()
         self.destroy()
 
