@@ -15,6 +15,7 @@ import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 import { PublishedContentFeed } from '../../../../../components/PublishedContentFeed';
+import { PublishedMcqPlayer } from '../../../../../components/PublishedMcqPlayer';
 const MathChapter1Hub = dynamic(() => import('../../../../../components/MathChapter1Hub').then((m) => m.MathChapter1Hub));
 const MathChapter2Hub = dynamic(() => import('../../../../../components/MathChapter2Hub').then((m) => m.MathChapter2Hub));
 const MathChapter3Hub = dynamic(() => import('../../../../../components/MathChapter3Hub').then((m) => m.MathChapter3Hub));
@@ -920,6 +921,12 @@ function ChapterNotesReaderContent() {
                     Important Questions
                   </a>
                 )}
+                <a
+                  href="#section-mcqs"
+                  className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                >
+                  MCQ Practice
+                </a>
               </nav>
             )}
 
@@ -1508,8 +1515,32 @@ function ChapterNotesReaderContent() {
               </section>
             )}
 
+
             {/* ============================================================ */}
-            {/* SECTION 4: HIGH-YIELD IMPORTANT QUESTIONS                    */}
+            {/* SECTION 4: SEPARATE PUBLISHED MCQ PRACTICE                    */}
+            {/* ============================================================ */}
+            <section id="section-mcqs" className="scroll-mt-32 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">MCQ Practice</h2>
+                  <p className="mt-1 text-sm text-[#6E6E73]">
+                    Multiple-choice questions are kept separate from written answers, numericals and Chapter Notes.
+                  </p>
+                </div>
+              </div>
+              <PublishedMcqPlayer
+                key={`${subject.id}-${chapter.id}`}
+                programme="school"
+                grade={String(subject.grade)}
+                stream={String(subject.stream || '')}
+                subjectId={subject.id}
+                subjectTitle={subject.name}
+                chapters={[{ id: chapter.id, title: chapter.lessonTitle || chapter.title }]}
+              />
+            </section>
+
+            {/* ============================================================ */}
+            {/* SECTION 5: HIGH-YIELD IMPORTANT QUESTIONS                    */}
             {/* ============================================================ */}
             {chapterImportantQuestions.length > 0 && (
               <section id="section-important" className="scroll-mt-32 space-y-4">
