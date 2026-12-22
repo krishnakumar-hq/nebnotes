@@ -1106,6 +1106,30 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
         self.assertIn("already autosaved", fake.status.get())
         showerror.assert_not_called()
 
+    def test_snapshot_matcher_verifies_the_exact_saved_item(self):
+        data = {
+            "id": "draft-exact-match",
+            "contentType": "school-notes",
+            "contentLabel": "Chapter notes",
+            "title": "Chapter 25",
+            "summary": "",
+            "question": "",
+            "body": "Original saved body",
+            "fields": {"difficulty": "medium"},
+            "context": {"programme": "school", "chapterId": "physics-25"},
+            "dateInput": "",
+            "dateSystem": "AD",
+            "sourcePath": None,
+        }
+        fake = types.SimpleNamespace()
+        with tempfile.TemporaryDirectory() as temp, \\
+             mock.patch.object(studio, "DRAFT_ROOT", Path(temp)):
+            draft_path = Path(temp) / (data["id"] + ".json")
+            draft_path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertTrue(studio.ContentStudio._snapshot_matches_local_draft(fake, data))
+            changed = {**data, "body": "Different unsaved body"}
+            self.assertFalse(studio.ContentStudio._snapshot_matches_local_draft(fake, changed))
+
     def test_invalid_json_text_can_be_saved_without_being_discarded(self):
         raw = '{"sections": [ { "questions": [ '
         fields, saved_text = studio.decode_structured_fields(raw, preserve_invalid=True)
