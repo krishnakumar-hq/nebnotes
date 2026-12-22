@@ -83,6 +83,46 @@ COURSES = [{
 
 
 class ContentModelTests(unittest.TestCase):
+    def test_basic_level_subject_filter_ignores_previous_higher_secondary_stream(self):
+        subjects = [
+            {"id": "g6-sci", "grade": "6", "category": "compulsory", "name": "Science"},
+            {"id": "g6-math", "grade": "6", "category": "compulsory", "name": "Mathematics"},
+            {"id": "g7-sci", "grade": "7", "category": "compulsory", "name": "Science"},
+            {"id": "g7-math", "grade": "7", "category": "compulsory", "name": "Mathematics"},
+            {"id": "g12-physics", "grade": "12", "stream": "science", "name": "Physics"},
+            {"id": "g12-accountancy", "grade": "12", "stream": "management", "name": "Accountancy"},
+        ]
+        grade6 = studio.filter_school_subjects_by_grade(subjects, "6", "science")
+        grade7 = studio.filter_school_subjects_by_grade(subjects, "7", "management")
+        grade12 = studio.filter_school_subjects_by_grade(subjects, "12", "science")
+        self.assertEqual({row["id"] for row in grade6}, {"g6-sci", "g6-math"})
+        self.assertEqual({row["id"] for row in grade7}, {"g7-sci", "g7-math"})
+        self.assertEqual({row["id"] for row in grade12}, {"g12-physics"})
+
+    def test_mcq_next_question_uses_highest_existing_number_and_handles_bad_legacy_data(self):
+        rows = [
+            {"_rawRecord": {"sourceQuestionNumber": 1}},
+            {"_rawRecord": {"questionNumber": "5"}},
+            {"sourceQuestionNumber": 9},
+            {"questionNumber": "not-a-number"},
+            {"sourceQuestionNumber": 0},
+            {"id": "legacy-without-number"},
+        ]
+        self.assertEqual(studio.SchoolMcqManagerWindow._next_question_number(rows), 10)
+        self.assertEqual(studio.SchoolMcqManagerWindow._next_question_number([]), 1)
+
+    def test_bulk_qa_from_chapter_notes_defaults_to_separate_short_answer_records(self):
+        self.assertEqual(
+            studio.resolve_school_bulk_qa_target("Chapter notes"),
+            ("Short answer question", "school-question"),
+        )
+        self.assertEqual(
+            studio.resolve_school_bulk_qa_target("Numerical question"),
+            ("Numerical question", "school-numerical"),
+        )
+        with self.assertRaisesRegex(ValueError, "separate MCQ bank"):
+            studio.resolve_school_bulk_qa_target(studio.MCQ_CONTENT_LABEL)
+
     def test_note_maps_to_chapter_note_without_question_or_answer_fields(self):
         kind, row = studio.validate_draft(base_draft("school-notes", question="", body="# Introduction\nConcepts.\n\n## Formula\n$$E=mc^2$$"))
         self.assertEqual(kind, "notes")
