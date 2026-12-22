@@ -7,17 +7,18 @@ Website: https://nebnotes.pages.dev
 
 ## Which Studio version should you run?
 
-### 2.2.4 authoring changes
+### 2.2.5 authoring changes
 
 - Main Markdown + LaTeX source is the primary authoring surface; use **Expand writing area…** for a resizable writing window. The main body, MCQ question, MCQ explanation, and both MCQ batch paste areas have vertical scrollbars.
 - The main Studio and import windows fit the current display height instead of forcing a 900-pixel-tall window. Empty media preview space is hidden until an attachment is inserted.
-- **Paste Q&A bank once…** is enabled for School lessons. From Chapter Notes it opens with Short Answer as the default, creates separate question records, and leaves the Chapter Notes body untouched. For mixed chapter sections, use **Import whole School chapter once…**; MCQs stay separate.
+- **Chapter Notes is free-form for School and CSIT.** Keep theory, definitions, theorems, solved questions and answers, derivations, numericals and media together in one Markdown + LaTeX document. No question-count or phrase detector blocks Chapter Notes.
+- **Paste Q&A bank once…** is optional. It previews each full question and answer, copies formatted Markdown, can append the parsed batch to the current Chapter Notes body, or can deliberately create separate typed question records in one review PR. **Import whole School chapter once…** remains an optional splitter for authors who want separate question pages; MCQs stay separate.
 - Grade 6–10 subject selection is independent of the Grade 11–12 stream selection. Grade 6 and 7 subject names were present in the catalogue already; the old filter could hide them after switching from Science/Management.
 - The MCQ manager loads the selected lesson before setting the first question number. New question numbers use the highest existing source question number plus one, including private drafts loaded for that lesson.
 - The current Grade 6–7 chapter registry is still incomplete. The UI now exposes the subject entries that exist; empty chapter lists must be populated from the correct CDC textbooks before lesson authoring can use those subjects.
 
 
-The current release candidate is **Python Studio 2.2.4**. It builds on the secure student MCQ workflow and chapter bulk importer with screen-aware windows, a larger scrollable Markdown + LaTeX writing surface, a working School Q&A bank from Chapter Notes, corrected Grade 6–10 subject filtering and more reliable next-MCQ numbering.
+The current release candidate is **Python Studio 2.2.5**. It builds on the secure student MCQ workflow and chapter bulk importer with screen-aware windows, a larger scrollable Markdown + LaTeX writing surface, a working School Q&A bank from Chapter Notes, corrected Grade 6–10 subject filtering and more reliable next-MCQ numbering.
 
 - Use the latest `master` branch; do not use the old PR #84 feature branch.
 - **Import whole School chapter once…** accepts notes plus very-short, short, long, numerical/derivation and important Q&A sections in one paste. Notes and each question are stored separately under the same lesson in one review PR.
@@ -46,7 +47,7 @@ The launcher creates a Python virtual environment under tools/python-studio/.ven
 
 ## 2. Sync the release before launching
 
-Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is Python Studio 2.2.3. PR #93 contains the mixed School chapter-package importer, separate MCQ answer-sheet paste and chapter reading-layout improvements.
+Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is Python Studio 2.2.5. Chapter Notes is free-form for both School and CSIT. The optional School Q&A importer provides a complete answer preview, Markdown copy and an insert-into-notes action; separate question records are created only when explicitly selected.
 
 ## 3. Launch the app
 
