@@ -917,6 +917,23 @@ class RegistryIntegrationTests(unittest.TestCase):
 
 
 class PublishingPreflightTests(unittest.TestCase):
+    def test_github_create_pr_defaults_to_ready_for_review_and_supports_explicit_drafts(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "number": 123,
+            "html_url": "https://github.com/krishnakumar-hq/nebnotes/pull/123",
+        }).encode("utf-8")
+        with mock.patch.object(studio.urllib.request, "urlopen", return_value=response) as urlopen:
+            studio.github_create_pr("token", "Content test", "Body", "content-studio/test")
+            request = urlopen.call_args.args[0]
+            payload = json.loads(request.data.decode("utf-8"))
+            self.assertFalse(payload["draft"])
+
+            studio.github_create_pr("token", "Draft test", "Body", "content-studio/draft", draft=True)
+            draft_request = urlopen.call_args.args[0]
+            draft_payload = json.loads(draft_request.data.decode("utf-8"))
+            self.assertTrue(draft_payload["draft"])
+
     def test_missing_github_auth_fails_before_any_git_or_worktree_operation(self):
         draft = base_draft("school-notes")
         with mock.patch.object(studio, "get_github_token", side_effect=RuntimeError("GitHub CLI authentication required")), \
@@ -1310,10 +1327,42 @@ class StructuredContentRegressionTests(unittest.TestCase):
         self.assertEqual(row["contentSchemaVersion"], 2)
         self.assertEqual(row["outlinePath"], ["Algebra", "Functions", "Domain and range"])
 
-    def test_bulk_question_bank_cannot_be_published_as_chapter_notes(self):
-        body = "# Functions\n\n## Exercise\n\n### Question 1. Define a function.\nAnswer.\n\n### Question 2. Find range.\nAnswer.\n\n### Question 3. Find inverse.\nAnswer.\n\n### Question 4. Composite function.\nAnswer."
-        with self.assertRaisesRegex(ValueError, "bulk set of solved questions"):
-            studio.validate_draft(base_draft("school-notes", question="", body=body))
+    def test_chapter_notes_accepts_bulk_solved_qa_and_preserves_the_complete_document(self):
+        body = (
+            "# Fluid Statics and Dynamics\n\n"
+            "## Bernoulli and Torricelli\n\n"
+            "### Question 1: State Bernoulli's theorem.\n"
+            "Answer: Total mechanical energy per unit volume remains constant along a streamline.\n\n"
+            "### Question 2: Write Bernoulli's equation.\n"
+            + "Answer:\n"
+            + r"$P + \frac{1}{2}\rho v^2 + \rho gh = C$"
+            + "\n\n### Question 3: Explain Torricelli's theorem.\n"
+            "Solution: The speed of efflux is related to the height of the liquid column.\n\n"
+            "### Question 4: Give one application.\n"
+            "Answer: It estimates the speed of liquid leaving a small opening.\n\n"
+            "This is a question bank and solved exercises may remain in the same Chapter Notes document."
+        )
+        kind, row = studio.validate_draft(base_draft("school-notes", question="", body=body))
+        self.assertEqual(kind, "notes")
+        self.assertEqual(row["lessonText"], body.strip())
+        self.assertIn("### Question 4", row["lessonText"])
+        self.assertIn(r"\rho gh", row["lessonText"])
+
+    def test_bulk_qa_markdown_copy_and_chapter_notes_append_preserve_answers_and_latex(self):
+        items = [{
+            "number": "7",
+            "question": "State Bernoulli's theorem.",
+            "answer": r"The relation is $$P + \frac{1}{2}\rho v^2 + \rho gh = C$$.",
+        }]
+        markdown = studio.format_qa_items_as_markdown(items)
+        self.assertIn("### Question 7", markdown)
+        self.assertIn("**Answer:**", markdown)
+        self.assertIn(r"\frac{1}{2}\rho", markdown)
+        combined = studio.append_qa_markdown_to_notes("# Theory\n\nOriginal notes.", items)
+        self.assertTrue(combined.startswith("# Theory\n\nOriginal notes."))
+        self.assertIn("## Questions and Answers", combined)
+        self.assertIn("The relation is", combined)
+        self.assertIn("### Question 7", combined)
 
     def test_animated_gif_signature_is_accepted(self):
         with tempfile.TemporaryDirectory() as temp:

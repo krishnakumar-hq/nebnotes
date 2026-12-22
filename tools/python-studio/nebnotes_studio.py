@@ -167,6 +167,34 @@ def resolve_school_bulk_qa_target(content_label: str) -> tuple[str, str]:
         return content_label, kind
     return "Short answer question", "school-question"
 
+
+def format_qa_items_as_markdown(items: list[dict[str, str]]) -> str:
+    """Format parsed question/answer pairs as copyable Markdown, preserving LaTeX."""
+    if not isinstance(items, list) or not items:
+        raise ValueError("Preview a complete question-and-answer batch first.")
+    sections = []
+    for index, item in enumerate(items, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Question item {index} is not a valid question/answer record.")
+        number = str(item.get("number") or index).strip()
+        question = str(item.get("question") or "").strip()
+        answer = str(item.get("answer") or "").strip()
+        if not question or not answer:
+            raise ValueError(f"Question {number} must have both question text and an answer.")
+        sections.append(
+            f"### Question {number}\n\n{question}\n\n**Answer:**\n\n{answer}"
+        )
+    return "\n\n".join(sections)
+
+
+def append_qa_markdown_to_notes(existing_markdown: str, items: list[dict[str, str]]) -> str:
+    """Append a parsed Q&A batch to Chapter Notes without replacing existing text."""
+    addition = format_qa_items_as_markdown(items)
+    existing = str(existing_markdown or "").rstrip()
+    section = "## Questions and Answers\n\n" + addition
+    return f"{existing}\n\n{section}" if existing else section
+
+
 SUPPORTED = {
     "school-notes", "school-question", "school-numerical", "school-important",
     "school-assignment", "school-model-paper", "bachelor-resource", "notice",
@@ -1063,12 +1091,10 @@ def validate_draft(draft: dict, courses: list[dict] | None = None, school_catalo
         _require_text(body or draft.get("summary", ""), "Event description or summary")
 
     if kind.startswith("school-"):
-        if kind == "school-notes":
-            body_text = draft.get("body", "")
-            question_headings = re.findall(r"(?im)^#{2,6}\s+.*(?:question|प्रश्न)\s*\d+", body_text)
-            looks_like_solution_bank = len(question_headings) >= 4 or bool(re.search(r"(?i)complete original questions and solutions|question bank|solved exercises", body_text))
-            if looks_like_solution_bank:
-                raise ValueError("This content contains a bulk set of solved questions. Do not publish it as Chapter Notes. Create one school-question / school-numerical draft per original question, or import a structured academic package so notes and questions are stored separately.")
+        # Chapter Notes is a free-form Markdown + LaTeX document.
+        # Do not reject its content based on question count or wording: authors
+        # may keep theory, solved Q&A, derivations and numericals together.
+        # Separate School question records are an optional publication choice.
         ctx=draft.get("context", {})
         if not isinstance(ctx, dict) or not ctx.get("subjectId") or not ctx.get("chapterId") or str(ctx.get("grade")) not in {str(n) for n in range(6,13)}:
             raise ValueError("Select a valid published school grade, subject and chapter")
@@ -1488,7 +1514,7 @@ def get_github_token() -> str:
     raise RuntimeError("GitHub publishing needs GitHub CLI authentication (`gh auth login`) or GITHUB_TOKEN. No token is stored in this application.")
 
 
-def github_create_pr(token: str, title: str, body: str, head: str, draft: bool = True) -> dict:
+def github_create_pr(token: str, title: str, body: str, head: str, draft: bool = False) -> dict:
     payload = json.dumps({"title": title, "head": head, "base": "master", "body": body,
                           "draft": draft, "maintainer_can_modify": True}).encode("utf-8")
     request = urllib.request.Request(f"https://api.github.com/repos/{REPO}/pulls", data=payload, method="POST",
@@ -1781,10 +1807,10 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
         if auto_merge_after_checks:
             pr_body += "GitHub auto-merge was requested. It will not bypass master branch protection or required checks.\n"
         else:
-            pr_body += "This is a draft PR for manual review. It has not been merged or deployed.\n"
+            pr_body += "This PR is ready for manual review. It has not been merged or deployed.\n"
         pr_body += "No force push or direct master push was performed."
-        pr = github_create_pr(token, f"Content: {draft['title'][:180]}", pr_body, branch, draft=not auto_merge_after_checks)
-        auto_message = protected_auto_merge_status(token, int(pr["number"]), repo) if auto_merge_after_checks else "Manual review PR created; not merged."
+        pr = github_create_pr(token, f"Content: {draft['title'][:180]}", pr_body, branch, draft=False)
+        auto_message = protected_auto_merge_status(token, int(pr["number"]), repo) if auto_merge_after_checks else "Review-ready PR created; it remains open until reviewed, checks pass and it is merged."
         return {"branch": branch, "commit": commit, "pr_number": pr.get("number"), "pr_url": pr.get("html_url"),
                 "state": pr.get("state", "open"), "merge_commit_sha": pr.get("merge_commit_sha"),
                 "auto_merge_message": auto_message, "published_record_path": relative.as_posix() if relative is not None else None,
@@ -2001,14 +2027,14 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
             "This is one reviewable content PR. It is not merged or deployed automatically; "
             "review the complete diff and required checks before merging."
         )
-        pr = github_create_pr(token, f"Chapter package ({len(records_to_add)} records): {titles[0][:130]}", pr_body, branch, draft=True)
+        pr = github_create_pr(token, f"Chapter package ({len(records_to_add)} records): {titles[0][:130]}", pr_body, branch, draft=False)
         return {
             "branch": branch, "commit": commit, "pr_number": pr.get("number"),
             "pr_url": pr.get("html_url"), "state": pr.get("state", "open"),
             "merge_commit_sha": pr.get("merge_commit_sha"), "existing": False,
             "published_count": len(records_to_add), "skipped_count": skipped,
             "media_asset_paths": media_paths, "staged_paths": staged,
-            "auto_merge_message": "One draft PR created for the complete Q&A batch; it remains open for review.",
+            "auto_merge_message": "One review-ready PR created for the complete Q&A batch; it remains open until reviewed, checks pass and it is merged.",
         }
     finally:
         run_git(repo, "worktree", "remove", "--force", str(worktree), check=False)
@@ -2233,7 +2259,7 @@ class ContentStudio(tk.Tk):
         self.content_type_row=row2
         ttk.Label(row2,text="What are you adding?").pack(side="left")
         self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(VISIBLE_CONTENT_LABELS),state="readonly",width=39); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
-        ttk.Label(root,text="School: paste a whole chapter once and the importer will separate notes, short/long answers and numericals into their correct lesson sections. B.Sc. CSIT: keep notes, questions and solutions together in the Chapter Notes body. MCQs stay in their separate manager.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
+        ttk.Label(root,text="School and CSIT: Chapter Notes is a free-form document for theory, definitions, theorems, solved questions and answers, derivations, numericals and inserted media. Optional School importers can create separate question records when you choose. MCQs use the secure separate manager.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
         self.chapter_package_button=ttk.Button(row2,text="Import whole School chapter once…",command=self._open_chapter_package_import)
         self.chapter_package_button.pack(side="right",padx=4)
@@ -2435,10 +2461,10 @@ class ContentStudio(tk.Tk):
             self.notice_source_row.pack_forget()
         if kind == "school-notes":
             title="Chapter / topic notes"
-            hint="This is the chapter-notes record for the selected Grade / Subject / Chapter. Type Markdown + LaTeX directly in the source tab. To add short answers, long answers, numericals or important questions, change Content type — the saved notes will reopen when you switch back. All resource types use this same chapter location."
+            hint="Chapter Notes is a free-form document. Keep theory, definitions, theorems, worked question-and-answer pairs, derivations, numericals and examples together here in reading order. Insert images/GIFs, video links/files, PDFs, PowerPoint slides and Word files at the cursor. Publishing keeps the complete document as one Chapter Notes item. Use Paste Q&A bank once only when you deliberately want separate question records."
         elif kind in {"school-question", "school-numerical", "school-important"}:
             title="Answer / worked solution"
-            hint="For one item, put the question in Question / prompt and its answer below. For a whole question bank, use Paste multiple Q&A… to paste all numbered questions and answers once and create one review PR. MCQs remain in the separate MCQ manager."
+            hint="Use this type when you want a question to become its own website question record. Paste Q&A bank once can preview each full answer, copy formatted Markdown, append it to Chapter Notes, or deliberately create separate question records. MCQs remain in the secure separate manager."
         elif kind == "school-assignment":
             title="Assignment instructions / solution"
             hint="Use Advanced fields → subQuestions for multiple parts. The Question / prompt and this content box are used for a single-part assignment."
@@ -4547,6 +4573,7 @@ class ContentStudio(tk.Tk):
                 return
             base_fields = self._read_fields()
             base_fields["type"] = question_type_for_label(label) if kind in {"school-question", "school-numerical"} else base_fields.get("type")
+            insert_to_notes_available = self.content_label.get().strip().casefold() == "chapter notes"
         except Exception as exc:
             messagebox.showerror("Cannot start bulk import", str(exc), parent=self)
             return
@@ -4560,7 +4587,7 @@ class ContentStudio(tk.Tk):
         shell = ttk.Frame(window, padding=14)
         shell.pack(fill="both", expand=True)
         ttk.Label(shell, text=f"Paste all {label.lower()} items at once", font=("Segoe UI", 16, "bold")).pack(anchor="w")
-        ttk.Label(shell, text="This creates separate question records; it does not insert questions into Chapter Notes. MCQs use the separate MCQ bank.", foreground="#475569").pack(anchor="w", pady=(2, 0))
+        ttk.Label(shell, text="Preview each complete question and answer. You can copy formatted Markdown, append the batch to your current Chapter Notes document, or deliberately create separate question records. MCQs use the secure MCQ bank.", foreground="#475569", wraplength=940).pack(anchor="w", pady=(2, 0))
         destination_label = context.get("label") or (
             f"Grade {context.get('grade')} · {context.get('subjectName') or context.get('subjectId')} · "
             f"{context.get('chapterTitle') or context.get('chapterId')}"
@@ -4604,19 +4631,61 @@ class ContentStudio(tk.Tk):
         preview_frame.pack(fill="x", pady=(8, 6))
         preview_status = tk.StringVar(value="Paste your items, then click Preview questions.")
         ttk.Label(preview_frame, textvariable=preview_status, foreground="#176B3A").pack(anchor="w")
-        preview_tree = ttk.Treeview(preview_frame, columns=("number", "question"), show="headings", height=5)
+        tree_frame = ttk.Frame(preview_frame)
+        tree_frame.pack(fill="x", pady=(4, 0))
+        preview_tree = ttk.Treeview(tree_frame, columns=("number", "question"), show="headings", height=5)
         preview_tree.heading("number", text="No.")
         preview_tree.heading("question", text="Question detected")
         preview_tree.column("number", width=65, stretch=False)
         preview_tree.column("question", width=800, stretch=True)
-        preview_tree.pack(fill="x", pady=(4, 0))
+        tree_scroll = ttk.Scrollbar(tree_frame, orient="vertical", command=preview_tree.yview)
+        preview_tree.configure(yscrollcommand=tree_scroll.set)
+        preview_tree.pack(side="left", fill="x", expand=True)
+        tree_scroll.pack(side="right", fill="y")
+
+        ttk.Label(preview_frame, text="Selected question and answer", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(6, 2))
+        detail_frame = ttk.Frame(preview_frame)
+        detail_frame.pack(fill="x")
+        detail_scroll = ttk.Scrollbar(detail_frame, orient="vertical")
+        detail_preview = tk.Text(
+            detail_frame, height=5, wrap="word", font=("Segoe UI", 9),
+            padx=8, pady=6, yscrollcommand=detail_scroll.set
+        )
+        detail_scroll.configure(command=detail_preview.yview)
+        detail_preview.pack(side="left", fill="x", expand=True)
+        detail_scroll.pack(side="right", fill="y")
+        detail_preview.configure(state="disabled")
         parsed_state = {"items": None}
+
+        def show_selected_preview(_event=None):
+            selection = preview_tree.selection()
+            items = parsed_state.get("items") or []
+            if not selection:
+                return
+            try:
+                item = items[int(selection[0])]
+            except (ValueError, IndexError):
+                return
+            detail_text = (
+                f"Question {item['number']}:\n\n{item['question']}\n\n"
+                f"Answer:\n\n{item['answer']}"
+            )
+            detail_preview.configure(state="normal")
+            detail_preview.delete("1.0", "end")
+            detail_preview.insert("1.0", detail_text)
+            detail_preview.configure(state="disabled")
 
         def clear_preview(_event=None):
             parsed_state["items"] = None
-            preview_status.set("Paste changed. Preview the questions again before creating a PR.")
+            preview_status.set("Paste changed. Preview the questions again before copying, inserting or creating a PR.")
             for item_id in preview_tree.get_children():
                 preview_tree.delete(item_id)
+            detail_preview.configure(state="normal")
+            detail_preview.delete("1.0", "end")
+            detail_preview.configure(state="disabled")
+            copy_button.configure(state="disabled")
+            if insert_notes_button is not None:
+                insert_notes_button.configure(state="disabled")
             publish_button.configure(state="disabled")
 
         def preview_questions():
@@ -4625,19 +4694,78 @@ class ContentStudio(tk.Tk):
                 parsed_state["items"] = items
                 for item_id in preview_tree.get_children():
                     preview_tree.delete(item_id)
-                for item in items[:100]:
+                for index, item in enumerate(items):
                     question = " ".join(item["question"].split())
-                    preview_tree.insert("", "end", values=(item["number"], question[:180]))
-                more = f" ({len(items) - 100} more not shown)" if len(items) > 100 else ""
-                preview_status.set(f"{len(items)} complete question-and-answer pairs detected{more}. Every pair will become a separate record.")
-                publish_button.configure(text=f"Create one review PR for {len(items)} questions", state="normal")
+                    preview_tree.insert("", "end", iid=str(index), values=(item["number"], question[:180]))
+                if items:
+                    preview_tree.selection_set("0")
+                    show_selected_preview()
+                preview_status.set(
+                    f"{len(items)} complete question-and-answer pairs detected. "
+                    "Select any row to inspect its full answer."
+                )
+                copy_button.configure(state="normal")
+                if insert_notes_button is not None:
+                    insert_notes_button.configure(state="normal")
+                publish_button.configure(
+                    text=f"Create separate question records — one review PR for {len(items)} items",
+                    state="normal",
+                )
             except Exception as exc:
                 parsed_state["items"] = None
                 preview_status.set("Import could not be parsed.")
                 for item_id in preview_tree.get_children():
                     preview_tree.delete(item_id)
+                detail_preview.configure(state="normal")
+                detail_preview.delete("1.0", "end")
+                detail_preview.configure(state="disabled")
+                copy_button.configure(state="disabled")
+                if insert_notes_button is not None:
+                    insert_notes_button.configure(state="disabled")
                 publish_button.configure(state="disabled")
                 messagebox.showerror("Check the pasted format", str(exc), parent=window)
+
+        def copy_formatted_qa():
+            items = parsed_state.get("items") or []
+            try:
+                formatted = format_qa_items_as_markdown(items)
+                window.clipboard_clear()
+                window.clipboard_append(formatted)
+                window.update_idletasks()
+                self.status.set(f"Copied {len(items)} question-and-answer items as Markdown.")
+                messagebox.showinfo(
+                    "Markdown copied",
+                    "The complete parsed Q&A batch is copied and ready to paste.",
+                    parent=window,
+                )
+            except Exception as exc:
+                messagebox.showerror("Could not copy Q&A", str(exc), parent=window)
+
+        def insert_into_chapter_notes():
+            items = parsed_state.get("items") or []
+            try:
+                if not insert_to_notes_available or self.content_label.get().strip().casefold() != "chapter notes":
+                    raise ValueError("Open Paste Q&A bank once… from Chapter Notes to add this batch to the notes document.")
+                combined = append_qa_markdown_to_notes(self.body.get("1.0", "end-1c"), items)
+                self.body.delete("1.0", "end")
+                self.body.insert("1.0", combined)
+                self.body.see("end")
+                self._queue_autosave()
+                self.status.set(
+                    f"Added {len(items)} question-and-answer items to Chapter Notes. "
+                    "Review, then Publish · Create GitHub PR."
+                )
+                messagebox.showinfo(
+                    "Added to Chapter Notes",
+                    f"Added {len(items)} complete question-and-answer items to the current Chapter Notes document.\n\n"
+                    "The original notes were preserved. Review the combined Markdown + LaTeX, then publish the Chapter Notes item.",
+                    parent=window,
+                )
+                window.destroy()
+            except Exception as exc:
+                messagebox.showerror("Could not add Q&A to Chapter Notes", str(exc), parent=window)
+
+        preview_tree.bind("<<TreeviewSelect>>", show_selected_preview)
 
         def create_batch_pr():
             items = parsed_state.get("items")
@@ -4701,7 +4829,19 @@ class ContentStudio(tk.Tk):
         action_row = ttk.Frame(shell)
         action_row.pack(fill="x", pady=(6, 0))
         ttk.Button(action_row, text="Preview questions", command=preview_questions).pack(side="left")
-        publish_button = ttk.Button(action_row, text="Create one review PR", command=create_batch_pr, state="disabled")
+        copy_button = ttk.Button(action_row, text="Copy formatted Q&A", command=copy_formatted_qa, state="disabled")
+        copy_button.pack(side="left", padx=7)
+        insert_notes_button = None
+        if insert_to_notes_available:
+            insert_notes_button = ttk.Button(
+                action_row, text="Add to Chapter Notes",
+                command=insert_into_chapter_notes, state="disabled"
+            )
+            insert_notes_button.pack(side="left", padx=4)
+        publish_button = ttk.Button(
+            action_row, text="Create separate question records",
+            command=create_batch_pr, state="disabled"
+        )
         publish_button.pack(side="left", padx=7)
         ttk.Button(action_row, text="Close", command=window.destroy).pack(side="right")
         paste_box.focus_set()
@@ -5041,7 +5181,7 @@ class ContentStudio(tk.Tk):
             if kind not in SUPPORTED:raise ValueError("This content type has no verified student-facing registry adapter")
             review = publication_review_summary(d,self.courses,self.school)
             auto_merge=False
-            prompt=("This will validate the content, create a clean worktree from latest origin/master, push a new content branch and open a draft PR. The PR will remain open for review; this workflow will not merge it or deploy the live website.\n\n" + review + "\n\nContinue?")
+            prompt=("This will validate the content, create a clean worktree from latest origin/master, push a new content branch and open a review-ready GitHub PR. It will not merge or deploy automatically; review the checks and merge it to publish the live website.\n\n" + review + "\n\nContinue?")
             if not messagebox.askyesno("Review exact publishing scope",prompt,parent=self):return
             self.status.set("Private draft saved ✓ · validating and preparing a clean worktree from latest GitHub master…");self.update_idletasks()
             result=publish_draft(d,ROOT,auto_merge_after_checks=auto_merge)

@@ -44,7 +44,7 @@ Choose, in order:
 5. **Chapter / lesson:** for example, Chapter 25 — Recent Trends in Physics.
 6. **Topic / subtopic:** optional subdivisions inside the chapter.
 
-The selected Grade, Subject ID and Chapter ID determine where the item belongs on the public website. Chapter Notes, Short Answers, Long Answers, Numericals, Important Questions and Assignments can all be separate resources for that same chapter. Changing the resource type must not move the item to a different chapter.
+The selected Grade, Subject ID and Chapter ID determine where the item belongs on the public website. **Chapter Notes is a free-form document:** it may contain the complete theory, definitions, examples, theorem statements, solved questions and answers, derivations and numericals together. It is published as one Chapter Notes item. Select a separate question type only when you intentionally want that question to become its own website question record.
 
 ### TU B.Sc. CSIT
 
@@ -73,11 +73,11 @@ To create a new CSIT resource, use the main Study Content workspace, choose Seme
 
 ## 3. What does “What are you adding?” mean?
 
-This is the resource type for the selected lesson. It does not change the selected Grade, Subject or Chapter. Each type is saved as its own draft.
+This is the resource type for the selected lesson. It does not change the selected Grade, Subject or Chapter. **You do not need to switch away from Chapter Notes just because your notes contain questions and answers.** Separate question types are optional records when you want dedicated question pages.
 
 | Choice | What belongs in it | Website question type (where applicable) |
 |---|---|---|
-| Chapter notes | Full chapter/topic teaching notes, explanations, examples and formulas | Notes |
+| Chapter notes | One complete Markdown + LaTeX document: teaching notes, formulas, explanations, examples, solved Q&A, derivations, numericals and inline media | Notes |
 | Very short answer question | Direct factual answer, normally one phrase or a few lines | `vsa` |
 | Short answer question | A concise explanation or a few logical points | `sa` |
 | Long answer question | A developed answer with explanation, steps or subheadings | `la` |
@@ -138,7 +138,7 @@ Answer: Write the model answer.
 
 The importer creates one Chapter Notes record and individual typed question records under the exact same chapter. Questions are not appended to the Chapter Notes record. The whole chapter is published together through one reviewable GitHub PR, not one PR per question. Markdown and LaTeX are preserved.
 
-**Important:** section headings determine the destination. The importer does not infer a numerical merely because it contains LaTeX. A question-answer pair that appears before any question-section heading is rejected rather than being silently placed in Chapter Notes. Keep MCQs out of this paste; use the separate MCQ manager.
+**This splitter is optional.** Its section headings determine the separate-record destination, and it asks you to label sections clearly. That rule applies only inside **Import whole School chapter once…**; it does not apply when you type or paste directly into the main Chapter Notes Markdown + LaTeX editor. In the main editor, question-answer pairs remain part of the Chapter Notes document. Keep MCQs out of this splitter; use the separate MCQ manager.
 
 ### Paste a whole set of short or long questions at once
 
@@ -161,8 +161,11 @@ Answer:
 Amplitude is the maximum displacement from the mean position.
 ```
 
-4. Click **Preview questions**. The Studio reports how many complete pairs it found and shows a question preview. Correct the paste if the count is wrong.
-5. Click **Create one review PR for N questions**. The Studio saves a private recovery copy for each item, validates the whole batch, and creates **one GitHub PR** containing separate question records and the lesson registry update.
+4. Click **Preview questions**. The Studio reports how many complete pairs it found. Select any row to inspect its full question and answer.
+5. Choose what to do with the parsed batch:
+   - **Copy formatted Q&A** copies a clean Markdown version to the clipboard.
+   - When opened from Chapter Notes, **Add to Chapter Notes** appends the complete batch to existing notes without replacing the original text. Close the dialog, review the combined document and use **Publish · Create GitHub PR** from the main composer.
+   - **Create separate question records** creates individual website question items in one review PR. Choose this only when you want separate question pages.
 
 The question text and answer are not merged together: each pair becomes its own record under the same selected lesson. Markdown, inline math and LaTeX in your paste are preserved. The workflow supports up to 250 pairs in one batch. For answers containing numbered working steps, use explicit labels such as `Question 2:` rather than relying on a bare `2.` line as a new question marker.
 
@@ -428,3 +431,10 @@ Use **Backup Studio & Drafts Now** in Settings and Updates. Do not delete the lo
 ---
 
 **Primary rule:** select the exact lesson first, choose the resource type, write in Markdown + LaTeX, save, preview, then use the appropriate publishing route. Changing resource type should never be treated as starting over or erasing the other resource types for the lesson.
+
+## Publishing and deployment
+
+**Publish · Create GitHub PR** creates a normal, review-ready content pull request, not a draft PR. It never pushes directly to `master` or deploys automatically. Review the content and media in the PR, let its required checks finish, then merge it. The live website updates only after the production deployment succeeds.
+
+**Save Draft** and **Save to Cloud** are authoring/recovery actions; they do not make content visible to students. The lower-left **Cloud: Not checked** indicator refers to the separate GitHub Cloud Drafts session, not the main publishing connection. Main publishing requires GitHub CLI authentication (`gh auth login`) or a configured `GITHUB_TOKEN` / `GH_TOKEN` environment variable.
+
