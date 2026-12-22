@@ -230,6 +230,16 @@ $$
 
 The Studio checks common LaTeX/Markdown errors before publishing. It reports broken syntax; it cannot reconstruct a missing scientific value from context.
 
+### Writing area, scrolling, images and reset
+
+The Study Content page scrolls vertically. Use the page scrollbar or mouse wheel when the full form is taller than your screen. The Markdown + LaTeX source box has its own vertical scrollbar, so long notes remain editable without scrolling the entire page.
+
+The source editor opens with a larger bordered writing area. **Expand writing area…** opens a separate resizable writing window; **Ctrl+S** saves a private draft and **Ctrl+Shift+E** opens the expanded editor when the source box has focus.
+
+To add several images to one Chapter Notes document, place the text cursor where each image belongs and use **Image / GIF…** repeatedly. Each accepted image is inserted as its own Markdown image reference at the cursor. The desktop thumbnail appears below the editor so it does not take away the writing area. The existing image limit is 5 MB per file; total repository and hosting capacity still applies, so this is multiple-image support, not unlimited storage.
+
+**New item in this lesson** saves the current item as a private draft before clearing the form for another item in the same lesson. **Reset current item…** asks for confirmation and also preserves authored work as a private draft before clearing the open form. Neither action deletes uploaded media, previous drafts or published content.
+
 ## 5. What are “Visual content order” and the block types?
 
 **Visual content order** is an optional visual alternative to writing one Markdown document. It is a list of separate items in the order students should read them.
