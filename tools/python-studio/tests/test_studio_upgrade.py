@@ -712,7 +712,7 @@ class ManifestDiagnosticsUpdaterTests(unittest.TestCase):
         self.assertIsNotNone(manifest)
         self.assertGreater(len(manifest["subjects"]), 50)
         self.assertGreater(len(manifest["chapters"]), 300)
-        self.assertEqual(read_installed_version(STUDIO_DIR), "2.2.5")
+        self.assertEqual(read_installed_version(STUDIO_DIR), "2.2.6")
 
         with tempfile.TemporaryDirectory() as tmp:
             draft_dir = Path(tmp) / "drafts"

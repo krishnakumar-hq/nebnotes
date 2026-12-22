@@ -7,6 +7,15 @@ Website: https://nebnotes.pages.dev
 
 ## Which Studio version should you run?
 
+### 2.2.6 authoring workspace fixes
+
+- The Study Content page now has its own vertical scrollbar and supports mouse-wheel scrolling without replacing the text editor's own scrollbar.
+- The Markdown + LaTeX source editor has a visible border and a larger 360-pixel writing area on initial load. It remains resizable with **Expand writing area…**; use **Ctrl+S** to save a draft and **Ctrl+Shift+E** to open the expanded editor.
+- Image/document preview details are shown below the writing area so they do not push the editor out of view. Adding more than one image to the same Chapter Notes body is supported; each image is inserted at the current text cursor and is retained as a separate Markdown image reference.
+- Asset hashing is streamed in chunks to avoid reading the entire media file into an additional in-memory buffer. The existing per-image validation limit remains **5 MB**; there is no promise of unlimited storage or unlimited file size. Keep total repository, build and hosting limits in mind.
+- **New item in this lesson** verifies the selected lesson, asks before moving on when there is authored content, and saves the current item privately before clearing the editor.
+- **Reset current item…** asks for confirmation, saves the current authored item as a private draft first, then clears only the open form. It does not delete previous drafts, uploaded assets or published content.
+
 ### 2.2.5 authoring changes
 
 - Main Markdown + LaTeX source is the primary authoring surface; use **Expand writing area…** for a resizable writing window. The main body, MCQ question, MCQ explanation, and both MCQ batch paste areas have vertical scrollbars.
@@ -19,7 +28,7 @@ Website: https://nebnotes.pages.dev
 - The current Grade 6–7 chapter registry is still incomplete. The UI now exposes the subject entries that exist; empty chapter lists must be populated from the correct CDC textbooks before lesson authoring can use those subjects.
 
 
-The current release candidate is **Python Studio 2.2.5**. It builds on the secure student MCQ workflow and chapter bulk importer with screen-aware windows, a larger scrollable Markdown + LaTeX writing surface, a working School Q&A bank from Chapter Notes, corrected Grade 6–10 subject filtering and more reliable next-MCQ numbering.
+The current release candidate is **Python Studio 2.2.6**. It builds on the secure student MCQ workflow and chapter bulk importer with screen-aware windows, a larger scrollable Markdown + LaTeX writing surface, a working School Q&A bank from Chapter Notes, corrected Grade 6–10 subject filtering and more reliable next-MCQ numbering.
 
 - Use the latest `master` branch; do not use the old PR #84 feature branch.
 - **Import whole School chapter once…** accepts notes plus very-short, short, long, numerical/derivation and important Q&A sections in one paste. Notes and each question are stored separately under the same lesson in one review PR.
