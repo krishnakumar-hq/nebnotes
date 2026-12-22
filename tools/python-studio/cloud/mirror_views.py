@@ -2346,7 +2346,7 @@ class CalendarNoticesWindow(tk.Toplevel):
         except Exception as exc:
             detail = str(exc)
             if getattr(exc, "status", 0) == 403 and self.c_status.get() != "draft":
-                detail += "\\n\\nPublishing or archiving requires the primary owner account and a recent administrator sign-in. Save as Draft first if you are still preparing the event."
+                detail += "\n\nPublishing or archiving requires the primary owner account and a recent administrator sign-in. Save as Draft first if you are still preparing the event."
             messagebox.showerror("Calendar save failed", detail, parent=self)
 
     def _new_notice(self, content_type: str = "notice"):
@@ -2448,6 +2448,6 @@ class CalendarNoticesWindow(tk.Toplevel):
         except Exception as exc:
             detail = str(exc)
             if getattr(exc, "status", 0) == 403 and self.n_status.get() != "draft":
-                detail += "\\n\\nPublishing, unpublishing or archiving requires the primary owner account and a recent administrator sign-in. Save as Draft first if you are still preparing this item."
+                detail += "\n\nPublishing, unpublishing or archiving requires the primary owner account and a recent administrator sign-in. Save as Draft first if you are still preparing this item."
             messagebox.showerror("Notice / Result save failed", detail, parent=self)
 
