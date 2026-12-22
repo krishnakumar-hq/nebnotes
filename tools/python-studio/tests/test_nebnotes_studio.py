@@ -950,6 +950,7 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
                 "fields": {},
                 "context": {"programme": "school", "chapterId": "physics-25"},
             }),
+            _snapshot_matches_local_draft=mock.Mock(return_value=False),
         )
         with tempfile.TemporaryDirectory() as temp, \
              mock.patch.object(studio, "DRAFT_ROOT", Path(temp)), \
