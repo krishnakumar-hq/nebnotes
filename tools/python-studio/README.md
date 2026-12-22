@@ -139,7 +139,7 @@ Accepted starts include `Question 1:`, `Q1:`, or numbered headings such as `1. Q
 
 Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. In **Import batch…**, paste all numbered questions and A–D options into the first box. Paste the separate answer-key and explanation source into the second box. Click **Parse questions + options + answer sheet**, inspect the complete queue, then click **Create one public MCQ PR**. The importer matches answer rows by the question numbers, not by list order.
 
-- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require a private GitHub repository. They are blocked while this repository remains public; do not put unpublished answers or answer keys on its public draft branch.
+- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require private-repository access and valid GitHub authentication. This repository is currently private, so these actions should be available to authorized collaborators. Recheck repository visibility before storing unpublished content.
 - **Create one public MCQ PR** publishes the complete validated import queue in one reviewable PR without using cloud drafts. It generates a unique ID for each MCQ and retains its source question number.
 - **NEEDS REVIEW** items (missing A–D option, answer key, explanation or other validation issue) block the public batch.
 - The publisher validates the exact Grade/Stream/Subject/Chapter destination, adds the questions to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens one GitHub PR. Correct answers are not sent to the student browser.
@@ -198,7 +198,7 @@ A GitHub pull request being created is not the same as a page being published. F
 
 ## 8. Authentication and troubleshooting
 
-- **GitHub cloud save is disabled:** the main `nebnotes` repository is public. The Studio blocks cloud draft storage because the draft branch would be publicly readable. Do not work around this by saving answer keys to that branch; a separate private draft repository must be configured.
+- **GitHub cloud save is disabled:** verify that the repository is still private and that `gh auth status` shows the correct account with repository access. If the repository has become public, stop storing unpublished answers and answer keys on its branches.
 - **Site Library shows unavailable sources:** connect a fresh Admin Firebase ID token and sync again. Do not interpret an unavailable source as zero records.
 - **D1 save returns a version conflict:** reload the current website record, compare versions, then re-apply the intended edit. Do not force an overwrite.
 - **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the `tsx` dependency under root `node_modules` (npm workspace-hoisted) or `web/node_modules`. Run `npm ci --legacy-peer-deps` from the repository root if needed.
@@ -210,7 +210,7 @@ Never paste access tokens into GitHub issues, pull-request descriptions, content
 
 ## 9. Current verification limits
 
-This documentation is maintained with the current Python Studio source. The complete lesson-authoring workflow, non-destructive draft switching, paste-once bulk Q&A importer, secure MCQ publishing workflow and in-app authoring guide are covered by the merged master branch and its CI run. Cloud draft storage is gated until a private repository is configured. A green CI run verifies automated tests/builds; it is not a substitute for checking your actual lesson in the local browser preview.
+This documentation is maintained with the current Python Studio source. The new whole-chapter importer, two-source MCQ batch import, question-category tabs and reader spacing changes are in draft PR #93 and are not yet part of master. Cloud draft storage requires private-repository access. A green CI run verifies automated tests/builds; it is not a substitute for checking your actual lesson in the local browser preview.
 
 Still not verified end-to-end:
 
@@ -218,4 +218,4 @@ Still not verified end-to-end:
 - A real managed-media upload and retrieval.
 - A controlled content update, version-conflict test, restore, PR preview review, merge, and live-page verification.
 
-The Studio does not yet provide its own Firebase administrator sign-in. D1/CSIT/calendar/media operations therefore remain unavailable unless you obtain a short-lived Admin Firebase ID token through an approved secure process. GitHub PR publishing uses GitHub CLI authentication and does not require that Firebase token. Cloud draft storage is separately disabled while the repository is public.
+The Studio does not yet provide its own Firebase administrator sign-in. D1/CSIT/calendar/media operations therefore remain unavailable unless you obtain a short-lived Admin Firebase ID token through an approved secure process. GitHub PR publishing uses GitHub CLI authentication and does not require that Firebase token. Cloud draft storage is allowed only while the repository is private and GitHub authentication is valid.
