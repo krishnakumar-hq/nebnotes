@@ -431,3 +431,10 @@ Use **Backup Studio & Drafts Now** in Settings and Updates. Do not delete the lo
 ---
 
 **Primary rule:** select the exact lesson first, choose the resource type, write in Markdown + LaTeX, save, preview, then use the appropriate publishing route. Changing resource type should never be treated as starting over or erasing the other resource types for the lesson.
+
+## Publishing and deployment
+
+**Publish · Create GitHub PR** creates a normal, review-ready content pull request, not a draft PR. It never pushes directly to `master` or deploys automatically. Review the content and media in the PR, let its required checks finish, then merge it. The live website updates only after the production deployment succeeds.
+
+**Save Draft** and **Save to Cloud** are authoring/recovery actions; they do not make content visible to students. The lower-left **Cloud: Not checked** indicator refers to the separate GitHub Cloud Drafts session, not the main publishing connection. Main publishing requires GitHub CLI authentication (`gh auth login`) or a configured `GITHUB_TOKEN` / `GH_TOKEN` environment variable.
+
