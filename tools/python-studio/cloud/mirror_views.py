@@ -323,7 +323,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     ):
         super().__init__(master)
         self.title("School MCQ Bank — linked to a Grade 6–12 lesson")
-        self.geometry("1080x700")
+        fit_window_to_screen(self, 1080, 700, min_width=780, min_height=560)
         self.transient(master)
         self.repo = repo
         self.sync_client = sync_client
@@ -354,8 +354,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         gcb = ttk.Combobox(f1, textvariable=self.grade_var, values=["6", "7", "8", "9", "10", "11", "12"], state="readonly", width=5)
         gcb.pack(side="left", padx=4); gcb.bind("<<ComboboxSelected>>", lambda _e: self._on_grade())
         ttk.Label(f1, text="Stream:").pack(side="left")
-        scb = ttk.Combobox(f1, textvariable=self.stream_var, values=["", "general", "science", "management", "humanities", "education", "law"], state="readonly", width=13)
-        scb.pack(side="left", padx=4); scb.bind("<<ComboboxSelected>>", lambda _e: self._on_grade())
+        self.stream_combo = ttk.Combobox(f1, textvariable=self.stream_var, values=["", "general", "science", "management", "humanities", "education", "law"], state="readonly", width=13)
+        self.stream_combo.pack(side="left", padx=4); self.stream_combo.bind("<<ComboboxSelected>>", lambda _e: self._on_grade())
 
         self.sub_cb = ttk.Combobox(left, textvariable=self.subject_var, state="readonly")
         self.sub_cb.pack(fill="x", pady=2); self.sub_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_subject())
@@ -399,8 +399,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["published", "draft", "needs_review"], state="readonly", width=12).pack(side="left", padx=4)
 
         ttk.Label(right, text="Question statement (Markdown + LaTeX):").pack(anchor="w")
-        self.q_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 10))
-        self.q_text.pack(fill="x", pady=(2, 6))
+        question_area = ttk.Frame(right)
+        question_area.pack(fill="x", pady=(2, 6))
+        question_scroll = ttk.Scrollbar(question_area, orient="vertical")
+        self.q_text = tk.Text(question_area, height=7, wrap="word", font=("Segoe UI", 10), yscrollcommand=question_scroll.set)
+        question_scroll.configure(command=self.q_text.yview)
+        question_scroll.pack(side="right", fill="y")
+        self.q_text.pack(side="left", fill="both", expand=True)
 
         for k in ("A", "B", "C", "D"):
             r = ttk.Frame(right); r.pack(fill="x", pady=2)
@@ -420,8 +425,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Entry(location_row, textvariable=self.cref_var, width=16).pack(side="left", padx=4)
 
         ttk.Label(right, text="Answer explanation (LaTeX supported):").pack(anchor="w")
-        self.exp_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 9))
-        self.exp_text.pack(fill="both", expand=True, pady=(2, 6))
+        explanation_area = ttk.Frame(right)
+        explanation_area.pack(fill="both", expand=True, pady=(2, 6))
+        explanation_scroll = ttk.Scrollbar(explanation_area, orient="vertical")
+        self.exp_text = tk.Text(explanation_area, height=7, wrap="word", font=("Segoe UI", 9), yscrollcommand=explanation_scroll.set)
+        explanation_scroll.configure(command=self.exp_text.yview)
+        explanation_scroll.pack(side="right", fill="y")
+        self.exp_text.pack(side="left", fill="both", expand=True)
 
         rbtns = ttk.Frame(right); rbtns.pack(fill="x")
         ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
@@ -433,8 +443,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(right, text="Publish this MCQ creates one reviewable PR. Publish all lesson MCQs collects every private draft for this exact Grade / Stream / Subject / Chapter and publishes the batch in one PR. Students receive questions only after review, merge and deployment; correct answers stay server-side.", foreground="#475569", wraplength=650, justify="left").pack(anchor="w", pady=(5,0))
 
         self._on_grade()
-        self._new_mcq()
         self._apply_initial_context()
+        self._new_mcq()
 
     def _preview_student(self):
         q = self.q_text.get("1.0", "end-1c").strip()
